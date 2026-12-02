@@ -1849,3 +1849,22 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 - `b2bkingpreloader` и `b2bking_loader_icon_button` — загрузочная разметка, оставлена вне текущего переименования.
 
 Дополнительных безопасных собственных классов в проверенном JS-срезе не обнаружено. Системные селекторы и идентификаторы не менялись.
+
+## 21. Синхронизация селекторов дашборда
+
+Обнаружено, что PHP-разметка дашборда уже использовала новые классы и ID `codematrix-b2b-dashboard-*`, тогда как отдельный файл `admin/assets/dashboard/cssjs/dashboard.js` продолжал обращаться к старым именам `b2bking_*`. Из-за этого обработчик выбора периода и переключение показателей могли обращаться к отсутствующим элементам.
+
+Синхронизированы селекторы JS с фактической PHP-разметкой:
+
+| Старый селектор JS | Фактический селектор PHP |
+|---|---|
+| `#b2bking_dashboard_days_select` | `#codematrix-b2b-dashboard-days-select` |
+| `#b2bking_dashboard_blue_button` | `#codematrix-b2b-dashboard-period-button` |
+| `.b2bking_total_b2b_sales_today` | `.codematrix-b2b-dashboard-total-sales-today` |
+| `.b2bking_total_b2b_sales_seven_days` | `.codematrix-b2b-dashboard-total-sales-seven-days` |
+| `.b2bking_total_b2b_sales_thirtyone_days` | `.codematrix-b2b-dashboard-total-sales-thirtyone-days` |
+| `.b2bking_number_orders_today` / `_seven` / `_thirtyone` | `.codematrix-b2b-dashboard-orders-today` / `-seven-days` / `-thirtyone-days` |
+| `.b2bking_number_customers_today` / `_seven` / `_thirtyone` | `.codematrix-b2b-dashboard-customers-today` / `-seven-days` / `-thirtyone-days` |
+| `.b2bking_net_earnings_today` / `_seven` / `_thirtyone` | `.codematrix-b2b-dashboard-net-earnings-today` / `-seven-days` / `-thirtyone-days` |
+
+Также обновлены CSS-селекторы `b2bking_refresh_data_container` и `b2bking_refresh_data_text` на `codematrix-b2b-dashboard-refresh-data` и `codematrix-b2b-dashboard-refresh-text` соответственно. Системный ID `b2bking_dashboard_wrapper` и WordPress body class `b2bking_page_b2bking_dashboard` не менялись.
