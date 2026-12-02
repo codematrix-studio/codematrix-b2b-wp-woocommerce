@@ -1897,3 +1897,13 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 Источник классов — присваивание полю класса пунктов подменю в `admin/class-codematrix-b2b-admin.php`. Селекторы обновлены в `admin/assets/css/adminglobal.css`; JS-селектор ссылки на Premium обновлён в `admin/assets/js/adminglobal.js`. Сами menu slug, capability, URL и идентификаторы меню не менялись.
 
 Проверка после коммитов: оба старых класса отсутствуют в трёх проверенных файлах; новые классы присутствуют в PHP, CSS и JS в соответствии с назначением.
+
+## 25. Класс вкладки CodeMatrix на странице товара WooCommerce
+
+Переименован собственный класс вкладки товара:
+
+- `b2bking_tab` → `codematrix-b2b-product-tab`
+
+Источник: массив дополнительных классов вкладки в `admin/class-codematrix-b2b-admin.php`. Поиск по PHP, JS и CSS не выявил других зависимостей от старого класса. Не менялись ключ вкладки `b2bking`, target/ID панели `b2bking_product` и WooCommerce API-поля.
+
+Проверка: старое имя отсутствует в PHP; новое присутствует один раз.
