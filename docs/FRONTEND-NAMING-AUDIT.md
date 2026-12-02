@@ -1493,5 +1493,5 @@ Renamed local identifiers in the Chartist chart-rendering callbacks and setup:
 - value -> codeMatrixB2BDashboardAxisValue: 2
 
 - Updated declarations, callback parameters, and their local references only.
-- Chartist options, callback logic, SVG attributes, gradient values, and data sources are unchanged.
+- Chartist options, callback logic, SVG attributes, gradient values, and data sources are unchanged. The SVG element name `defs` remains the required literal; only the JavaScript variable holding that element was renamed.
 - Manual verification: pending.
