@@ -114,7 +114,7 @@
 
         // Create the gradient definition on created event (always after codeMatrixB2BDashboardSalesChart re-render)
         codeMatrixB2BDashboardSalesChart.on('created', function(codeMatrixB2BDashboardChartContext) {
-            var codeMatrixB2BDashboardGradientDefinitions = codeMatrixB2BDashboardChartContext.svg.elem('codeMatrixB2BDashboardGradientDefinitions');
+            var codeMatrixB2BDashboardGradientDefinitions = codeMatrixB2BDashboardChartContext.svg.elem('defs');
             codeMatrixB2BDashboardGradientDefinitions.elem('linearGradient', {
                 id: 'gradient',
                 x1: 0,
