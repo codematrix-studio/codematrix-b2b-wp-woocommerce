@@ -5946,11 +5946,11 @@ class B2bkingcore_Admin{
 		echo self::get_header_bar();
 
 		?>
-		<div class="wrap plugin-install-tab-featured b2bking_pro_modules_container">
-			<div class="b2bking_core_modules_header">
+		<div class="wrap plugin-install-tab-featured codematrix-b2b-pro-modules-container">
+			<div class="codematrix-b2b-core-modules-header">
 				<div>
 					<h1 class="wp-heading-inline"><strong><?php esc_html_e('Pro Features','b2bking');?></strong>
-						<span class="dashicons dashicons-lock b2bking_modules_lock"></span>
+						<span class="dashicons dashicons-lock codematrix-b2b-modules-lock"></span>
 					</h1>
 					<a href="#" class="b2bkingproswitch b2bking_upgrade_modal_trigger"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','b2bking');?></strong></a>
 				</div>
@@ -7894,36 +7894,36 @@ class B2bkingcore_Admin{
 		ob_start();
 		$active_number = get_option('b2bking_posts_per_page_backend_setting', 20);
 		?>
-		<div class="b2bking_post_toolbar">
-			<div class="b2bking_toolbar_selected_count b2bking_toolbar_selected_inactive">
-				<span class="b2bking_toolbar_selected_count_number">3</span>
-				<span class="b2bking_toolbar_selected_count_text"><?php esc_html_e('selected','b2bking');?></span>
+		<div class="codematrix-b2b-post-toolbar">
+			<div class="codematrix-b2b-toolbar-selected-count codematrix-b2b-toolbar-selected-inactive">
+				<span class="codematrix-b2b-toolbar-selected-count-number">3</span>
+				<span class="codematrix-b2b-toolbar-selected-count-text"><?php esc_html_e('selected','b2bking');?></span>
 			</div>
-			<div id="b2bking_toolbar_settings_tab" class="b2bking_toolbar_settings_tab_inactive">
+			<div id="b2bking_toolbar_settings_tab" class="codematrix-b2b-toolbar-settings-tab-inactive">
 				<ul class="b2bking_toolbar_settings_list">
-					<li><span class="b2bking_show_per_page"><?php esc_html_e('SHOW','b2bking');?></span></li>
-					<li class="b2bking_show_per_page_number <?php if ($active_number == 20){echo 'b2bking_active_page_number';}?>">20</li>
-					<li class="b2bking_show_per_page_number <?php if ($active_number == 50){echo 'b2bking_active_page_number';}?>">50</li>
-					<li class="b2bking_show_per_page_number <?php if ($active_number == 100){echo 'b2bking_active_page_number';}?>">100</li>
+					<li><span class="codematrix-b2b-show-per-page"><?php esc_html_e('SHOW','b2bking');?></span></li>
+					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 20){echo 'b2bking_active_page_number';}?>">20</li>
+					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 50){echo 'b2bking_active_page_number';}?>">50</li>
+					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 100){echo 'b2bking_active_page_number';}?>">100</li>
 				</ul>
 			</div>
 			<div class="b2bking_toolbar_select b2bking_select">
 				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
 				  <path fill="#A0A0A0" d="M17.08 4.69a1.875 1.875 0 0 1 1.253 1.768v8.334a3.542 3.542 0 0 1-3.541 3.541H6.458A1.875 1.875 0 0 1 4.69 17.08l1.748.003h8.355a2.291 2.291 0 0 0 2.291-2.291V6.458l-.003-.042V4.689Zm-2.708-3.023a1.875 1.875 0 0 1 1.875 1.875v10.83a1.875 1.875 0 0 1-1.875 1.875H3.542a1.875 1.875 0 0 1-1.875-1.874V3.542a1.875 1.875 0 0 1 1.875-1.875h10.83Zm-3.147 4.558-3.242 3.24-.816-1.09a.625.625 0 1 0-1 .75l1.25 1.667a.626.626 0 0 0 .941.066l3.75-3.75a.625.625 0 0 0-.883-.883Z"/>
 				</svg>
-				<span class="b2bking_toolbar_select_text"><?php esc_html_e('Select All','b2bking');?></span>
+				<span class="codematrix-b2b-toolbar-select-text"><?php esc_html_e('Select All','b2bking');?></span>
 			</div>
-			<div class="b2bking_toolbar_enable_disable b2bking_toolbar_enable b2bking_toolbar_inactive">
+			<div class="codematrix-b2b-toolbar-enable-disable codematrix-b2b-toolbar-enable codematrix-b2b-toolbar-inactive">
 				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
 				  <path fill="#A0A0A0" d="M17 7H7a5 5 0 1 0 0 10h10a5 5 0 1 0 0-10Zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/>
 				</svg>
-				<span class="b2bking_toolbar_select_text"><?php esc_html_e('Enable','b2bking');?></span>
+				<span class="codematrix-b2b-toolbar-select-text"><?php esc_html_e('Enable','b2bking');?></span>
 			</div>
-			<div class="b2bking_toolbar_enable_disable b2bking_toolbar_disable b2bking_toolbar_inactive">
+			<div class="codematrix-b2b-toolbar-enable-disable codematrix-b2b-toolbar-disable codematrix-b2b-toolbar-inactive">
 				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
 				  <path fill="#A0A0A0" d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6Zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4ZM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Z"/>
 				</svg>
-				<span class="b2bking_toolbar_select_text"><?php esc_html_e('Disable','b2bking');?></span>
+				<span class="codematrix-b2b-toolbar-select-text"><?php esc_html_e('Disable','b2bking');?></span>
 			</div>
 			<div id="b2bking_toolbar_settings">
 				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20" style="pointer-events: none">
@@ -7983,8 +7983,8 @@ class B2bkingcore_Admin{
 		ob_start();
 
 		?>
-		<div class="b2bking_post_searchbar">
-			<input type="text" class="b2bking_searchbar_input" placeholder="<?php esc_html_e('Search items...','b2bking');?>" value="<?php 
+		<div class="codematrix-b2b-post-searchbar">
+			<input type="text" class="codematrix-b2b-searchbar-input" placeholder="<?php esc_html_e('Search items...','b2bking');?>" value="<?php 
 			if (isset($_GET['s'])){
 				echo esc_html($_GET['s']);
 			}
@@ -7999,8 +7999,8 @@ class B2bkingcore_Admin{
 			if (!empty($_GET['s'])){
 				// show clear button
 				?>
-				<div class="b2bking_post_searchbar_clear">
-					<span class="b2bking_post_searchbar_clear_text"><?php esc_html_e('Clear','b2bking');?></span>
+				<div class="codematrix-b2b-post-searchbar-clear">
+					<span class="codematrix-b2b-post-searchbar-clear-text"><?php esc_html_e('Clear','b2bking');?></span>
 					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
 					  <path fill="#919191" d="M10 1.667A8.326 8.326 0 0 1 18.333 10 8.326 8.326 0 0 1 10 18.333 8.326 8.326 0 0 1 1.667 10 8.326 8.326 0 0 1 10 1.667Zm2.992 4.166L10 8.825 7.008 5.833 5.833 7.008 8.825 10l-2.992 2.992 1.175 1.175L10 11.175l2.992 2.992 1.175-1.175L11.175 10l2.992-2.992-1.175-1.175Z"/>
 					</svg>
