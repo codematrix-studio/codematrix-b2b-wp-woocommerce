@@ -1300,8 +1300,8 @@ class B2bkingcore_Admin{
 	// Group Users Metabox Content
 	function b2bking_group_users_metabox_content(){
 		?>
-		<div id="b2bking_metabox_product_categories_wrapper">
-			<div id="b2bking_metabox_product_categories_wrapper_content">
+		<div id="codematrix-b2b-metabox-product-categories-wrapper">
+			<div id="codematrix-b2b-metabox-product-categories-wrapper-content">
 				<div class="codematrix-b2b-metabox-product-categories-wrapper-content-line">
 					<?php
 					global $post;
@@ -3263,11 +3263,11 @@ class B2bkingcore_Admin{
 
 
 		<br /><hr>
-		<div id="b2bking_offer_total_text">
+		<div id="codematrix-b2b-offer-total-text">
 			<?php 
 			esc_html_e('Offer Total: ','b2bking'); 
 			?>
-			<div id="b2bking_offer_total_text_number">
+			<div id="codematrix-b2b-offer-total-text-number">
 				<?php echo get_woocommerce_currency_symbol();?>0
 			</div>
 		</div>
@@ -6758,7 +6758,7 @@ class B2bkingcore_Admin{
 		echo self::get_header_bar();
 		?>
 
-		<div id="b2bking_orderform_container">
+		<div id="codematrix-b2b-orderform-container">
 			<h1 class="codematrix-b2b-page-title-upgrade"><?php esc_html_e('Supercharge Your Wholesale Experience!','b2bking');?></h1>
 			<h3 class="codematrix-b2b-page-subtitle-upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
 			<div class="codematrix-b2b-upgrade-container-box"></div>
@@ -6779,7 +6779,7 @@ class B2bkingcore_Admin{
 		echo self::get_header_bar();
 		?>
 
-		<div id="b2bking_orderform_container">
+		<div id="codematrix-b2b-orderform-container">
 			<h1 class="codematrix-b2b-page-title-upgrade"><?php esc_html_e('Supercharge Your Wholesale Pricing!','b2bking');?></h1>
 			<h3 class="codematrix-b2b-page-subtitle-upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
 			<div class="codematrix-b2b-upgrade-container-box"></div>
@@ -6799,7 +6799,7 @@ class B2bkingcore_Admin{
 		echo self::get_header_bar();
 		?>
 
-		<div id="b2bking_orderform_container">
+		<div id="codematrix-b2b-orderform-container">
 			<h1 class="codematrix-b2b-page-title-upgrade"><?php esc_html_e('Supercharge Business Customer Registration!','b2bking');?></h1>
 			<h3 class="codematrix-b2b-page-subtitle-upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
 			<div class="codematrix-b2b-upgrade-container-box"></div>
@@ -7955,7 +7955,7 @@ class B2bkingcore_Admin{
 				<div id="b2bkingcore_pro_upgrade_modal_image_container">
 					<img class="codematrix-b2b-core-pro-upgrade-modal-img" src="<?php echo esc_attr(plugins_url('../includes/assets/images/upgrade-pro-optimized.png', __FILE__));?>">
 				</div>
-				<div id="b2bkingcore_pro_upgrade_header">
+				<div id="codematrix-b2b-core-pro-upgrade-header">
 					<h2>
 						<?php esc_html_e('Unlock 137+ Pro Features','b2bking');?>
 					</h2>
@@ -8127,7 +8127,7 @@ class B2bkingcore_Admin{
 			if ( 1 !== intval( get_user_meta( get_current_user_id(), 'b2bking_dismiss_onboarding_notice', true ) ) ) {
 				?>
 				<div class="codematrix-b2b-dismiss-onboarding-notice notice notice-info is-dismissible">
-					<p><?php echo esc_html__( 'B2BKing is ready to go! ', 'b2bking' ) . esc_html__( 'Go to ', 'b2bking' ) . '<a id="b2bking_dismiss_onboarding_link" href="' . esc_attr( admin_url( 'admin.php?page=b2bking' ) ) . '">' . esc_html__( 'Settings', 'b2bking' ) . '</a>' . esc_html__( ' to configure the plugin. ','b2bking' ).' '.esc_html__( 'Here is the ','b2bking').'<a href="https://b2bkingplugin.com/docs/set-up-woocommerce-wholesale-store-step-by-step-guide/">'.esc_html__('Initial Configuration', 'b2bking').'</a> '.esc_html__('guide.', 'b2bking');?></p>
+					<p><?php echo esc_html__( 'B2BKing is ready to go! ', 'b2bking' ) . esc_html__( 'Go to ', 'b2bking' ) . '<a id="codematrix-b2b-dismiss-onboarding-link" href="' . esc_attr( admin_url( 'admin.php?page=b2bking' ) ) . '">' . esc_html__( 'Settings', 'b2bking' ) . '</a>' . esc_html__( ' to configure the plugin. ','b2bking' ).' '.esc_html__( 'Here is the ','b2bking').'<a href="https://b2bkingplugin.com/docs/set-up-woocommerce-wholesale-store-step-by-step-guide/">'.esc_html__('Initial Configuration', 'b2bking').'</a> '.esc_html__('guide.', 'b2bking');?></p>
 				</div>
 				<?php
 			}
