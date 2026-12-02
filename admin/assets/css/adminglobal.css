@@ -2684,7 +2684,7 @@ select#b2bking_rule_select_countries {
     margin: 20px 0px 10px 10px;
     display: flex;
 }
-.b2bking_user_payment_shipping_methods_container{
+.codematrix-b2b-user-payment-shipping-methods-container{
 	margin: 20px 0px 45px 10px;
     display: flex;
 }
@@ -2774,7 +2774,7 @@ input.codematrix-b2b-group-payment-shipping-methods-container-element-method-che
 }
 
 /* 9. User shipping and payment methods */
-.b2bking_user_shipping_payment_methods_container {
+.codematrix-b2b-user-shipping-payment-methods-container {
     border-radius: 5px;
     background: #ffffff;
     max-width: 1040px;
@@ -2783,7 +2783,7 @@ input.codematrix-b2b-group-payment-shipping-methods-container-element-method-che
     padding-bottom: 12px;
     margin-bottom: 32px;
 }
-.b2bking_user_shipping_payment_methods_container_top {
+.codematrix-b2b-user-shipping-payment-methods-container-top {
     background: #7D7D7D;
     border-radius: 5px 5px 0px 0px;
     height: 32px;
@@ -2797,11 +2797,11 @@ input.codematrix-b2b-group-payment-shipping-methods-container-element-method-che
     line-height: 21px;
     color: #FFFFFF;
 }
-.b2bking_user_shipping_payment_methods_container_content_override {
+.codematrix-b2b-user-shipping-payment-methods-container-content-override {
     margin: 12px 30px 30px 10px;
 }
 
-select.b2bking_user_shipping_payment_methods_container_content_override_select {
+select.codematrix-b2b-user-shipping-payment-methods-container-content-override-select {
     background-color: #ECECEC;
     border-radius: 3px;
     height: 40px;
@@ -2820,16 +2820,16 @@ select.b2bking_user_shipping_payment_methods_container_content_override_select {
 	color: #252525;
 	box-shadow: none;
 }
-select.b2bking_user_shipping_payment_methods_container_content_override_select option{
+select.codematrix-b2b-user-shipping-payment-methods-container-content-override-select option{
 	min-height: 40px;
 	padding: 10px;
 }
-svg.b2bking_user_shipping_payment_methods_container_content_override_title_icon {
+svg.codematrix-b2b-user-shipping-payment-methods-container-content-override-title-icon {
     position: absolute;
     width: 28px;
     left: 0px;
 }
-.b2bking_user_shipping_payment_methods_container_content_override_title {
+.codematrix-b2b-user-shipping-payment-methods-container-content-override-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -2842,7 +2842,7 @@ svg.b2bking_user_shipping_payment_methods_container_content_override_title_icon 
     padding-left: 38px;
     color: #6B6B6B;
 }
-.b2bking_user_shipping_payment_methods_container_content {
+.codematrix-b2b-user-shipping-payment-methods-container-content {
     padding: 0 12px;
 }
 .b2bking_page_title {
@@ -3695,14 +3695,14 @@ button.codematrix-b2b-user-registration-user-data-container-element-approval_but
 }
 
 /* 13. User Settings */
-.b2bking_user_settings_container {
+.codematrix-b2b-user-settings-container {
     margin: 20px 20px 20px 20px;
     display: flex;
 }
-.b2bking_user_settings_container_column {
+.codematrix-b2b-user-settings-container-column {
     width: 100%;
 }
-.b2bking_user_settings_container_column_title {
+.codematrix-b2b-user-settings-container-column-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3714,7 +3714,7 @@ button.codematrix-b2b-user-registration-user-data-container-element-approval_but
     padding-left: 38px;
     color: #6B6B6B;
 }
-.b2bking_user_settings_container_column_title_role {
+.codematrix-b2b-user-settings-container-column-title-role {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3726,19 +3726,19 @@ button.codematrix-b2b-user-registration-user-data-container-element-approval_but
     padding-left: 38px;
     color: #6B6B6B;
 }
-svg.b2bking_user_settings_container_column_title_icon {
+svg.codematrix-b2b-user-settings-container-column-title-icon {
     position: absolute;
     width: 26px;
     left: 1px;
     top: -6px;
 }
-svg.b2bking_user_settings_container_column_title_icon_right {
+svg.codematrix-b2b-user-settings-container-column-title-icon-right {
     position: absolute;
     width: 26px;
     left: 1px;
     top: -6px;
 }
-select.b2bking_user_settings_select{
+select.codematrix-b2b-user-settings-select{
 	background-color: #ECECEC;
     border-radius: 3px;
     height: 40px;
@@ -3753,11 +3753,11 @@ select.b2bking_user_settings_select{
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_user_settings_select:focus{
+select.codematrix-b2b-user-settings-select:focus{
 	box-shadow: none;
 	color:#252525;
 }
-.b2bking_user_settings_information_box{
+.codematrix-b2b-user-settings-information-box{
 	background: #E0F3FE;
     border-radius: 2px;
     min-height: 53px;
@@ -4082,7 +4082,7 @@ svg.codematrix-b2b-groups-overview-consumer-icon-guest {
     line-height: 28px;
     color: #797B7E;
 }
-.b2bking_special_group_container {
+.codematrix-b2b-special-group-container {
     margin: 100px 75px 10px 75px;
     position: relative;
 }
@@ -5338,7 +5338,7 @@ table#codematrix-b2b-customers-table td.codematrix-b2b-crm-hub-cell {
 
 
 
-.b2bking_parent_account_user {
+.codematrix-b2b-parent-account-user {
     font-size: 15px;
     background: #949494;
     color: #fff;
@@ -5348,7 +5348,7 @@ table#codematrix-b2b-customers-table td.codematrix-b2b-crm-hub-cell {
     box-shadow: 0 3px 6px rgba(0,0,0,.07);
     margin-bottom: 18px !important;
 }
-a.b2bking_parent_account_link {
+a.codematrix-b2b-parent-account-link {
     color: white;
 }
 
