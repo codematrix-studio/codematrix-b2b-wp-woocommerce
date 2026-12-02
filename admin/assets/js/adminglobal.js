@@ -667,7 +667,7 @@
 			}
 
 			// CRM Panel tab switching
-			$(document).off('click.bk_crm_tab').on('click.bk_crm_tab', '.codematrix-b2b-crm-tab-btn', function() {
+			$(document).off('click.codematrix_b2b_crm_tab').on('click.codematrix_b2b_crm_tab', '.codematrix-b2b-crm-tab-btn', function() {
 				var $btn = $(this);
 				var $panel = $(this).closest('.codematrix-b2b-crm-panel');
 				$panel.find('.codematrix-b2b-crm-tab-btn').removeClass('active');
