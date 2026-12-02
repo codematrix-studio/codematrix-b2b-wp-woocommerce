@@ -546,7 +546,7 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 
 ## 17. Седьмая frontend-связка: административная панель Dashboard
 
-**Статус:** переименование выполнено в `main`; ожидается функциональная проверка пользователем.
+**Статус:** переименование выполнено и подтверждено пользователем на тестовом стенде.
 
 ### Границы компонента
 
@@ -596,5 +596,73 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 4. Проверить обновление показателей продаж, заказов, клиентов и чистого дохода.
 5. Нажать Refresh Data и убедиться, что данные обновляются.
 6. Обновить страницу и проверить отсутствие ошибок в консоли и PHP-журнале.
+
+Функциональная проверка пользователем ожидается.
+
+
+
+## 18. Восьмая frontend-связка: административная страница Reports
+
+**Статус:** переименование выполнено в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы собственные CSS-классы и DOM ID страницы Reports в PHP-разметке, CSS и связанных JS-селекторах. Обновлены фильтр клиентов, поля дат, быстрый выбор периода, подписи, блоки показателей, индикатор загрузки, кнопка экспорта и скрытая таблица экспорта.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_reports_chart_info` | `codematrix-b2b-reports-chart-info` |
+| `b2bking_reports_topright_container` | `codematrix-b2b-reports-topright-container` |
+| `b2bking_reports_topright` | `codematrix-b2b-reports-topright` |
+| `b2bking_reports_days_select` | `codematrix-b2b-reports-customer-filter` |
+| `b2bking_reports_fromto_text` | `codematrix-b2b-reports-date-label` |
+| `b2bking_reports_fromto` | `codematrix-b2b-reports-date-range` |
+| `b2bking_reports_date_input_from` | `codematrix-b2b-reports-date-from` |
+| `b2bking_reports_date_input_to` | `codematrix-b2b-reports-date-to` |
+| `b2bking_reports_date_input` | `codematrix-b2b-reports-date-input` |
+| `b2bking_reports_quick_links` | `codematrix-b2b-reports-quick-links` |
+| `b2bking_reports_linktext` | `codematrix-b2b-reports-quick-links-label` |
+| `b2bking_reports_link_thismonth` | `codematrix-b2b-reports-quick-link-this-month` |
+| `b2bking_reports_link` | `codematrix-b2b-reports-quick-link` |
+| `b2bking_reports_icon_loader` | `codematrix-b2b-reports-loader` |
+| `b2bking_reports_first_row` | `codematrix-b2b-reports-metrics-row-primary` |
+| `b2bking_reports_second_row` | `codematrix-b2b-reports-metrics-row-secondary` |
+| `b2bking_reports_gross_sales` | `codematrix-b2b-reports-gross-sales` |
+| `b2bking_reports_net_sales` | `codematrix-b2b-reports-net-sales` |
+| `b2bking_reports_number_orders` | `codematrix-b2b-reports-orders-count` |
+| `b2bking_reports_items_purchased` | `codematrix-b2b-reports-items-purchased` |
+| `b2bking_reports_average_order_value` | `codematrix-b2b-reports-average-order-value` |
+| `b2bking_reports_refund_amount` | `codematrix-b2b-reports-refund-amount` |
+| `b2bking_reports_coupons_amount` | `codematrix-b2b-reports-coupons-amount` |
+| `b2bking_reports_shipping_charges` | `codematrix-b2b-reports-shipping-charges` |
+| `b2bking_export_report_button` | `codematrix-b2b-reports-export-button` |
+| `b2bking_admin_reports_export_table` | `codematrix-b2b-reports-export-table` |
+
+### Что намеренно оставлено без изменений
+
+- Общие контейнеры `b2bking_dashboard_wrapper`, `b2bking_dashboard_page_wrapper` и `b2bking_reports_page_wrapper`, поскольку они участвуют в общей структуре Dashboard/Reports.
+- Классы показателей Dashboard `codematrix-b2b-dashboard-total-sales-today` и `codematrix-b2b-dashboard-orders-today`, используемые также на Reports.
+- WordPress body class `b2bking_page_b2bking_reports`.
+- PHP callback `b2bking_reports_page_content`, фильтр `b2bking_reports_customer_display_name_filter`, AJAX action `b2bking_reports_get_data`, nonce, локализованный объект и серверные параметры.
+- Общие стили, библиотека Chartist и сторонние классы.
+
+### Статические проверки
+
+- Собственные CSS/DOM имена синхронизированы в PHP, CSS и JS.
+- Серверные AJAX/filter/localization contracts сохранены.
+- Общие с Dashboard контейнеры и селекторы не переименовывались.
+- Старые имена собственных элементов Reports отсутствуют в трёх изменённых файлах.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Reports**.
+2. Проверить загрузку страницы, графиков и показателей.
+3. Переключить фильтр клиентов (если доступны варианты).
+4. Проверить быстрый выбор This Month, Last Month, This Year и Last Year.
+5. Изменить даты From/To вручную и проверить обновление данных.
+6. Убедиться, что кнопка Export Report File отображается и ведёт себя как раньше (экспорт может быть Premium-функцией).
+7. Проверить консоль браузера и PHP-журнал.
 
 Функциональная проверка пользователем ожидается.

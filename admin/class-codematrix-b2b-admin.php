@@ -5997,15 +5997,15 @@ class B2bkingcore_Admin{
 		                                    <h5 class="card-subtitle"><?php esc_html_e('Total Sales Value','b2bking');?></h5>
 		                                </div>
 		                                <div class="ml-auto d-flex no-block align-items-center">
-		                                    <ul class="list-inline font-12 dl m-r-15 m-b-0 b2bking_reports_chart_info">
+		                                    <ul class="list-inline font-12 dl m-r-15 m-b-0 codematrix-b2b-reports-chart-info">
 		                                        <li class="list-inline-item text-primary"><i class="mdi mdi-checkbox-blank-circle"></i> <?php esc_html_e('Gross Sales','b2bking');?></li>
 		                                        <li class="list-inline-item text-cyan"><i class="mdi mdi-checkbox-blank-circle"></i> <?php esc_html_e('Net Sales','b2bking');?></li>
 		                                        <li class="list-inline-item text-info"><i class="mdi mdi-checkbox-blank-circle"></i> <?php esc_html_e('Number of Orders','b2bking');?></li>
 		                                        
 		                                    </ul>
-		                                    <div class="b2bking_reports_topright_container">
-			                                    <div class="dl b2bking_reports_topright">
-			                                        <select id="b2bking_reports_days_select" class="custom-select">
+		                                    <div class="codematrix-b2b-reports-topright-container">
+			                                    <div class="dl codematrix-b2b-reports-topright">
+			                                        <select id="codematrix-b2b-reports-customer-filter" class="custom-select">
 			                                        	<?php
 			                                        	if(get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid'){
 			                                        		?>
@@ -6064,21 +6064,21 @@ class B2bkingcore_Admin{
 				                                            ?>
 				                                        </optgroup>	
 			                                        </select>
-			                                        <div class="b2bking_reports_fromto">
-				                                        <div class="b2bking_reports_fromto_text"><?php esc_html_e('From:','b2bking'); ?></div>
-				                                        <input type="date" id="b2bking_reports_date_input_from" class="b2bking_reports_date_input b2bking_reports_date_input_from">
+			                                        <div class="codematrix-b2b-reports-date-range">
+				                                        <div class="codematrix-b2b-reports-date-label"><?php esc_html_e('From:','b2bking'); ?></div>
+				                                        <input type="date" id="codematrix-b2b-reports-date-from" class="codematrix-b2b-reports-date-input codematrix-b2b-reports-date-from">
 				                                    </div>
-				                                    <div class="b2bking_reports_fromto">
-				                                        <div class="b2bking_reports_fromto_text"><?php esc_html_e('To:','b2bking'); ?></div>
-				                                        <input type="date" class="b2bking_reports_date_input b2bking_reports_date_input_to">
+				                                    <div class="codematrix-b2b-reports-date-range">
+				                                        <div class="codematrix-b2b-reports-date-label"><?php esc_html_e('To:','b2bking'); ?></div>
+				                                        <input type="date" class="codematrix-b2b-reports-date-input codematrix-b2b-reports-date-to">
 				                                    </div>	
 			                                    </div>
-			                                    <div id="b2bking_reports_quick_links">
-			                                    	<div class="b2bking_reports_linktext"><?php esc_html_e('Quick Select:','b2bking'); ?></div>
-			                                    	<a id="b2bking_reports_link_thismonth" hreflang="thismonth" class="b2bking_reports_link"><?php esc_html_e('This Month','b2bking'); ?></a>
-			                                    	<a hreflang="lastmonth" class="b2bking_reports_link"><?php esc_html_e('Last Month','b2bking'); ?></a>
-			                                    	<a hreflang="thisyear" class="b2bking_reports_link"><?php esc_html_e('This Year','b2bking'); ?></a>
-			                                    	<a hreflang="lastyear" class="b2bking_reports_link"><?php esc_html_e('Last Year','b2bking'); ?></a>
+			                                    <div id="codematrix-b2b-reports-quick-links">
+			                                    	<div class="codematrix-b2b-reports-quick-links-label"><?php esc_html_e('Quick Select:','b2bking'); ?></div>
+			                                    	<a id="codematrix-b2b-reports-quick-link-this-month" hreflang="thismonth" class="codematrix-b2b-reports-quick-link"><?php esc_html_e('This Month','b2bking'); ?></a>
+			                                    	<a hreflang="lastmonth" class="codematrix-b2b-reports-quick-link"><?php esc_html_e('Last Month','b2bking'); ?></a>
+			                                    	<a hreflang="thisyear" class="codematrix-b2b-reports-quick-link"><?php esc_html_e('This Year','b2bking'); ?></a>
+			                                    	<a hreflang="lastyear" class="codematrix-b2b-reports-quick-link"><?php esc_html_e('Last Year','b2bking'); ?></a>
 			                                    </div>
 			                                </div>
 
@@ -6092,10 +6092,10 @@ class B2bkingcore_Admin{
 		                                    <h6 class="font-light text-muted"><?php esc_html_e('Sales','b2bking');?></h6>
 		                                    <h3 class="codematrix-b2b-dashboard-orders-today m-t-30 m-b-0"><?php echo 0; ?></h3>
 		                                    <h6 class="font-light text-muted"><?php esc_html_e('Orders','b2bking');?></h6>
-		                                    <a id="b2bking_export_report_button" class="btn btn-info m-t-20 p-15 p-l-25 p-r-25 m-b-20" href="javascript:void(0)"><?php esc_html_e('Export Report File','b2bking');?>&nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-lock"></i></a>
+		                                    <a id="codematrix-b2b-reports-export-button" class="btn btn-info m-t-20 p-15 p-l-25 p-r-25 m-b-20" href="javascript:void(0)"><?php esc_html_e('Export Report File','b2bking');?>&nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-lock"></i></a>
 		                                </div>
 		                                <!-- column -->
-		                                <img class="b2bking_reports_icon_loader" src="<?php echo esc_attr(plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__));?>">
+		                                <img class="codematrix-b2b-reports-loader" src="<?php echo esc_attr(plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__));?>">
 		                                <div class="col-lg-9">
 		                                    <div class="campaign ct-charts"></div>
 		                                </div>
@@ -6111,13 +6111,13 @@ class B2bkingcore_Admin{
 		                        <!-- Info Box -->
 		                        <!-- ============================================================== -->
 		                        <div class="card-body border-top">
-		                            <div class="row m-b-0" id="b2bking_reports_first_row">
+		                            <div class="row m-b-0" id="codematrix-b2b-reports-metrics-row-primary">
 		                            	<!-- col -->
 		                            	<div class="col-lg-3 col-md-6">
 		                            	    <div class="d-flex align-items-center">
 		                            	        <div class="m-r-10"><span class="text-orange display-5"><i class="mdi mdi-cart"></i></span></div>
 		                            	        <div><span><?php esc_html_e('Gross Sales','b2bking');?></span>
-		                            	            <h3 class="b2bking_reports_gross_sales font-medium m-b-0"><?php echo 0; ?></h3>
+		                            	            <h3 class="codematrix-b2b-reports-gross-sales font-medium m-b-0"><?php echo 0; ?></h3>
 		                            	        </div>
 		                            	    </div>
 		                            	</div>
@@ -6126,7 +6126,7 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-cyan display-5"><i class="mdi mdi-cart-outline"></i></i></span></div>
 		                                        <div><span><?php esc_html_e('Net Sales','b2bking');?></span>
-		                                            <h3 class="b2bking_reports_net_sales font-medium m-b-0">
+		                                            <h3 class="codematrix-b2b-reports-net-sales font-medium m-b-0">
 		                                            	<?php echo 0; ?>
 		                                           	</h3>
 		                                        </div>
@@ -6137,7 +6137,7 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-info display-5"><i class="mdi mdi-package-variant"></i></span></div>
 		                                        <div><span><?php esc_html_e('Orders Placed','b2bking');?></span>
-		                                            <h3 class="b2bking_reports_number_orders font-medium m-b-0"><?php echo 0; ?></h3>
+		                                            <h3 class="codematrix-b2b-reports-orders-count font-medium m-b-0"><?php echo 0; ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
@@ -6147,19 +6147,19 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-primary display-5"><i class="mdi mdi-tag-multiple"></i></i></span></div>
 		                                        <div><span><?php esc_html_e('Items Purchased','b2bking');?></span>
-		                                            <h3 class="b2bking_reports_items_purchased font-medium m-b-0"><?php echo 0; ?></h3>
+		                                            <h3 class="codematrix-b2b-reports-items-purchased font-medium m-b-0"><?php echo 0; ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
 		                                <!-- col -->
 		                            </div>
-		                            <div class="row m-b-0" id="b2bking_reports_second_row">
+		                            <div class="row m-b-0" id="codematrix-b2b-reports-metrics-row-secondary">
 		                            	<!-- col -->
 		                            	<div class="col-lg-3 col-md-6">
 		                            	    <div class="d-flex align-items-center">
 		                            	        <div class="m-r-10"><span class="text-orange display-5"><i class="mdi mdi-shopping"></i></span></div>
 		                            	        <div><span><?php esc_html_e('Average Order Value','b2bking');?></span>
-		                            	            <h3 class="b2bking_reports_average_order_value font-medium m-b-0"><?php echo 0; ?></h3>
+		                            	            <h3 class="codematrix-b2b-reports-average-order-value font-medium m-b-0"><?php echo 0; ?></h3>
 		                            	        </div>
 		                            	    </div>
 		                            	</div>
@@ -6168,7 +6168,7 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-cyan display-5"><i class="mdi mdi-credit-card-off"></i></i></span></div>
 		                                        <div><span><?php esc_html_e('Refund Amount','b2bking');?></span>
-		                                            <h3 class="b2bking_reports_refund_amount font-medium m-b-0">
+		                                            <h3 class="codematrix-b2b-reports-refund-amount font-medium m-b-0">
 		                                            	<?php echo 0; ?>
 		                                           	</h3>
 		                                        </div>
@@ -6179,7 +6179,7 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-info display-5"><i class="mdi mdi-ticket-percent"></i></span></div>
 		                                        <div><span><?php esc_html_e('Coupons Used','b2bking');?></span>
-		                                            <h3 class="b2bking_reports_coupons_amount font-medium m-b-0"><?php echo 0; ?></h3>
+		                                            <h3 class="codematrix-b2b-reports-coupons-amount font-medium m-b-0"><?php echo 0; ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
@@ -6189,7 +6189,7 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-primary display-5"><i class="mdi mdi-truck-delivery"></i></i></span></div>
 		                                        <div><span><?php esc_html_e('Shipping Charges','b2bking');?></span>
-		                                            <h3 class="b2bking_reports_shipping_charges font-medium m-b-0"><?php echo 0; ?></h3>
+		                                            <h3 class="codematrix-b2b-reports-shipping-charges font-medium m-b-0"><?php echo 0; ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
@@ -6293,7 +6293,7 @@ class B2bkingcore_Admin{
 		        </div>
 		    </div>
 		</div>
-		<table id="b2bking_admin_reports_export_table" style="display:none">
+		<table id="codematrix-b2b-reports-export-table" style="display:none">
 	        <thead>
 	            <tr>
 	                <th><?php esc_html_e('Date','b2bking'); ?></th>

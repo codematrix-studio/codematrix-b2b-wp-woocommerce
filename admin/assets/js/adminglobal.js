@@ -808,7 +808,7 @@
 			// reports
 			// load first chart in reports
 			setTimeout(function(){
-				$('#b2bking_reports_link_thismonth').click();
+				$('#codematrix-b2b-reports-quick-link-this-month').click();
 			}, 150);
 
 			set_registration_fields_opacity();
@@ -920,9 +920,9 @@
 				show_reports_preloader();
 			}
 
-			let customers = jQuery('#b2bking_reports_days_select').val();
-			let firstday = jQuery('.b2bking_reports_date_input_from').val();
-			let lastday = jQuery('.b2bking_reports_date_input_to').val();
+			let customers = jQuery('#codematrix-b2b-reports-customer-filter').val();
+			let firstday = jQuery('.codematrix-b2b-reports-date-from').val();
+			let lastday = jQuery('.codematrix-b2b-reports-date-to').val();
 
 			// if dates are set
 			if (firstday !== '' && lastday !== ''){
@@ -955,15 +955,15 @@
 					let shipping_charges = data[11];
 					
 
-					$('.b2bking_reports_gross_sales, .codematrix-b2b-dashboard-total-sales-today').html(gross_sales_wc);
-					$('.b2bking_reports_net_sales').html(net_total_wc);
-					$('.b2bking_reports_number_orders, .codematrix-b2b-dashboard-orders-today').html(order_number);
-					$('.b2bking_reports_items_purchased').html(items_purchased);
+					$('.codematrix-b2b-reports-gross-sales, .codematrix-b2b-dashboard-total-sales-today').html(gross_sales_wc);
+					$('.codematrix-b2b-reports-net-sales').html(net_total_wc);
+					$('.codematrix-b2b-reports-orders-count, .codematrix-b2b-dashboard-orders-today').html(order_number);
+					$('.codematrix-b2b-reports-items-purchased').html(items_purchased);
 
-					$('.b2bking_reports_average_order_value').html(average_order_value);
-					$('.b2bking_reports_refund_amount').html(refund_amount);
-					$('.b2bking_reports_coupons_amount').html(coupons_amount);
-					$('.b2bking_reports_shipping_charges').html(shipping_charges);
+					$('.codematrix-b2b-reports-average-order-value').html(average_order_value);
+					$('.codematrix-b2b-reports-refund-amount').html(refund_amount);
+					$('.codematrix-b2b-reports-coupons-amount').html(coupons_amount);
+					$('.codematrix-b2b-reports-shipping-charges').html(shipping_charges);
 
 					drawReportsSalesChart(labels, netsalestotal, ordernumbers, grosssalestotal);
 
@@ -997,7 +997,7 @@
 			trigger_update_modal();
 		});
 		
-		$('body').on('click', '#b2bking_export_report_button', function(){
+		$('body').on('click', '#codematrix-b2b-reports-export-button', function(){
 			trigger_update_modal();
 		});
 
@@ -1015,10 +1015,10 @@
 			let shipping = JSON.parse(data[15]);
 
 			// show table temporarily
-			jQuery('#b2bking_admin_reports_export_table').css('display','');
+			jQuery('#codematrix-b2b-reports-export-table').css('display','');
 
 			// clear existing table info 
-			jQuery('#b2bking_admin_reports_export_table tbody tr').remove();
+			jQuery('#codematrix-b2b-reports-export-table tbody tr').remove();
 
 			// build html row to add to exports table
 			labels.forEach(function(item, index){
@@ -1035,12 +1035,12 @@
 
 				row += '</tr>';
 
-				jQuery('#b2bking_admin_reports_export_table tbody').append(row);
+				jQuery('#codematrix-b2b-reports-export-table tbody').append(row);
 			});
 
 			// make table into datatables
-			let filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();
-			var reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({
+			let filen = 'report-'+jQuery('.codematrix-b2b-reports-date-from').val()+'-to-'+jQuery('.codematrix-b2b-reports-date-to').val();
+			var reportstable = jQuery('#codematrix-b2b-reports-export-table').DataTable({
 				dom: 'Bfrtip',
 				buttons: {
 				    buttons: [
@@ -1064,11 +1064,11 @@
 			reportstable.destroy();
 
 			// hide table again
-			jQuery('#b2bking_admin_reports_export_table').css('display','none');
+			jQuery('#codematrix-b2b-reports-export-table').css('display','none');
 
 		}
 
-		$('body').on('click', '.b2bking_reports_link' ,function(){
+		$('body').on('click', '.codematrix-b2b-reports-quick-link' ,function(){
 		   	let quicklink = jQuery(this).prop('hreflang');
 
 		   	if (quicklink === 'thismonth'){
@@ -1103,7 +1103,7 @@
 		   	var month = firstDay.getMonth()+1;
 		   	if (month<10) { month="0"+month;}
 
-		   	jQuery('.b2bking_reports_date_input_from').val(firstDay.getFullYear()+'-'+month+'-'+day);
+		   	jQuery('.codematrix-b2b-reports-date-from').val(firstDay.getFullYear()+'-'+month+'-'+day);
 
 		   	var day = lastDay.getDate();
 		   	if (day<10) { day="0"+day;}
@@ -1111,22 +1111,22 @@
 		   	var month = lastDay.getMonth()+1;
 		   	if (month<10) { month="0"+month;}
 
-		   	jQuery('.b2bking_reports_date_input_to').val(lastDay.getFullYear()+'-'+month+'-'+day);
+		   	jQuery('.codematrix-b2b-reports-date-to').val(lastDay.getFullYear()+'-'+month+'-'+day);
 
 		   	reports_set_chart();
 		   
 		});
 
-		$('body').on('change', '.b2bking_reports_date_input', function(){
+		$('body').on('change', '.codematrix-b2b-reports-date-input', function(){
 			reports_set_chart();
 		});
-		$('body').on('change', '#b2bking_reports_days_select', function(){
+		$('body').on('change', '#codematrix-b2b-reports-customer-filter', function(){
 			reports_set_chart();
 		});
 
 		function show_reports_preloader(){
-			$('.b2bking_reports_icon_loader').show();
-			$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 0.12);
+			$('.codematrix-b2b-reports-loader').show();
+			$('.ct-charts, #codematrix-b2b-reports-metrics-row-primary, #codematrix-b2b-reports-metrics-row-secondary').css('opacity', 0.12);
 			// minimum time between show / hide, otherwise looks wrong
 			last_reports_loading_time = Date.now();
 		}
@@ -1136,13 +1136,13 @@
 			if (last_reports_loading_time === 0 || (Date.now()-last_reports_loading_time) > 250 ){
 
 				// First, hide preloader
-				$('.b2bking_reports_icon_loader').hide();
-				$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);
+				$('.codematrix-b2b-reports-loader').hide();
+				$('.ct-charts, #codematrix-b2b-reports-metrics-row-primary, #codematrix-b2b-reports-metrics-row-secondary').css('opacity', 1);
 
 				// Second draw chart
 				if ($(".b2bking_reports_page_wrapper").val()!== undefined ){
 
-				    $('#codematrix-b2b-dashboard-period-button').text($('#b2bking_reports_days_select option:selected').text());
+				    $('#codematrix-b2b-dashboard-period-button').text($('#codematrix-b2b-reports-customer-filter option:selected').text());
 
 				    var chart = new Chartist.Line('.campaign', {
 				        labels: labelsdraw,
