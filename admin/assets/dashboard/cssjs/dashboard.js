@@ -46,8 +46,8 @@
               if (parseInt(item)<=0){
                 let codeMatrixB2BPreviousMonthDate = new Date();
                 let codeMatrixB2BPreviousMonthIndex = codeMatrixB2BPreviousMonthDate.getMonth()-1;
-                let year = codeMatrixB2BPreviousMonthDate.getFullYear();
-                let lastMonthDays = new Date(year, codeMatrixB2BPreviousMonthIndex, 0).getDate();
+                let codeMatrixB2BPreviousMonthYear = codeMatrixB2BPreviousMonthDate.getFullYear();
+                let lastMonthDays = new Date(codeMatrixB2BPreviousMonthYear, codeMatrixB2BPreviousMonthIndex, 0).getDate();
                 codeMatrixB2BDashboardLabels[index] = lastMonthDays+item;
               }
             }
