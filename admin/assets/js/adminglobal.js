@@ -3626,16 +3626,16 @@
 			let selectedcount = get_selected_count();
 			if (selectedcount > 0) {
 				// show X selected message
-				$('.codematrix-b2b-toolbar-selected-count').removeClass('b2bking_toolbar_selected_inactive');
+				$('.codematrix-b2b-toolbar-selected-count').removeClass('codematrix-b2b-toolbar-selected-inactive');
 				// enable action buttons
-				$('.codematrix-b2b-toolbar-enable-disable').removeClass('b2bking_toolbar_inactive');
+				$('.codematrix-b2b-toolbar-enable-disable').removeClass('codematrix-b2b-toolbar-inactive');
 
 				set_button_unselect();
 			} else {
 				// hide X selected message
-				$('.codematrix-b2b-toolbar-selected-count').addClass('b2bking_toolbar_selected_inactive');
+				$('.codematrix-b2b-toolbar-selected-count').addClass('codematrix-b2b-toolbar-selected-inactive');
 				// disable action buttons
-				$('.codematrix-b2b-toolbar-enable-disable').addClass('b2bking_toolbar_inactive');
+				$('.codematrix-b2b-toolbar-enable-disable').addClass('codematrix-b2b-toolbar-inactive');
 				set_button_select();
 			}
 			$('.codematrix-b2b-toolbar-selected-count-number').text(selectedcount);
@@ -3713,20 +3713,20 @@
 		// toolbar settings open tab
 		$('body').on('click', '#b2bking_toolbar_settings', function(){
 			// show settings tab if hidden
-			if ($('#b2bking_toolbar_settings_tab').hasClass('b2bking_toolbar_settings_tab_inactive')){
+			if ($('#b2bking_toolbar_settings_tab').hasClass('codematrix-b2b-toolbar-settings-tab-inactive')){
 				$('#b2bking_toolbar_settings').addClass('b2bking_toolbar_settings_button_active');
-				$('#b2bking_toolbar_settings_tab').removeClass('b2bking_toolbar_settings_tab_inactive');
+				$('#b2bking_toolbar_settings_tab').removeClass('codematrix-b2b-toolbar-settings-tab-inactive');
 			} else {
 				// hide it if visible
 				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
-				$('#b2bking_toolbar_settings_tab').addClass('b2bking_toolbar_settings_tab_inactive');
+				$('#b2bking_toolbar_settings_tab').addClass('codematrix-b2b-toolbar-settings-tab-inactive');
 			}
 			
 		});
 		// hide toolbar settings on click outside
 		$(document).on('click', function(e) {
 			if( e.target.id != 'b2bking_toolbar_settings_tab' && e.target.id != 'b2bking_toolbar_settings') {
-				$("#b2bking_toolbar_settings_tab").addClass('b2bking_toolbar_settings_tab_inactive');
+				$("#b2bking_toolbar_settings_tab").addClass('codematrix-b2b-toolbar-settings-tab-inactive');
 				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
 			}
 		});
