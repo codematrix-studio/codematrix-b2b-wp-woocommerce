@@ -810,11 +810,11 @@ div#b2bking_admin_header_version2 {
     display: flex;
     justify-content: space-between;
 }
-.b2bking_admin_header_right_element.b2bking_upgrade_top_button{
+.codematrix-b2b-admin-header-right-element.b2bking_upgrade_top_button{
     background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #c4255c 0%, #e59a45 100%);
     color: #fbf7ef;
 }
-.b2bking_admin_header_right_element.b2bking_upgrade_top_button:hover{
+.codematrix-b2b-admin-header-right-element.b2bking_upgrade_top_button:hover{
     background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #a1053b 0%, #e59a45 100%);
     color: #fff;
 }
@@ -1687,7 +1687,7 @@ ul.b2bking_registration_shortcodes_html_content {
 .b2bking_page_b2bking_rule a.page-title-action:focus, .b2bking_page_b2bking_group a.page-title-action:focus, .b2bking_page_b2bking_grule a.page-title-action:focus, .b2bking_page_b2bking_offer a.page-title-action:focus, .b2bking_page_b2bking_custom_role a.page-title-action:focus, .b2bking_page_b2bking_custom_field a.page-title-action:focus, .b2bking_page_b2bking_conversation a.page-title-action:focus, .post-type-b2bking_custom_role a.page-title-action:focus, .post-type-b2bking_rule a.page-title-action:focus, .post-type-b2bking_group a.page-title-action:focus, .post-type-b2bking_grule a.page-title-action:focus, .post-type-b2bking_custom_role a.page-title-action:focus, .post-type-b2bking_conversation a.page-title-action:focus, .post-type-b2bking_offer a.page-title-action:focus, .post-type-b2bking_custom_field a.page-title-action:focus, .post-type-b2bking_quote_field a.page-title-action:focus{
     box-shadow: none !important;
 }
-a.b2bking_admin_header_right_element {
+a.codematrix-b2b-admin-header-right-element {
     color: #c9c8cf;
     background: #333333;
     border-radius: 5px;
@@ -1698,7 +1698,7 @@ a.b2bking_admin_header_right_element {
     letter-spacing: 0.3px;
     font-size: 13px;
 }
-a.b2bking_admin_header_right_element_button {
+a.codematrix-b2b-admin-header-right-element_button {
     color: #c9c8cf;
     background: #292929;
     border-radius: 3px;
@@ -1708,10 +1708,10 @@ a.b2bking_admin_header_right_element_button {
     letter-spacing: 0.3px;
     font-size: 13px;
 }
-a.b2bking_admin_header_right_element:hover{
+a.codematrix-b2b-admin-header-right-element:hover{
     background: #444546;
 }
-a.b2bking_admin_header_right_element_button:hover button{
+a.codematrix-b2b-admin-header-right-element_button:hover button{
     background: #b07d15;
     cursor: pointer;
     color:#ffffff;
