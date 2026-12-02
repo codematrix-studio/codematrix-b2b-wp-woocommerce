@@ -704,7 +704,7 @@
 			});
 
 			// CRM Files: download uploaded CRM file
-			$(document).off('click.bk_crm_dl').on('click.bk_crm_dl', '.codematrix-b2b-crm-file-dl', function() {
+			$(document).off('click.codematrix_b2b_crm_download_file').on('click.codematrix_b2b_crm_download_file', '.codematrix-b2b-crm-file-dl', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
 				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
