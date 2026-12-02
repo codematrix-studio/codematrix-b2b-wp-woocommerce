@@ -1479,3 +1479,19 @@ Renamed local variables and callback parameters in the seven-day and thirty-one-
 
 - Changes are limited to local identifiers and their references; date arithmetic, array operations, and chart behavior are unchanged.
 - Manual verification: pending.
+
+
+## 37. Dashboard: Chartist rendering local identifiers
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+Renamed local identifiers in the Chartist chart-rendering callbacks and setup:
+
+- chart -> codeMatrixB2BDashboardSalesChart: 7
+- ctx -> codeMatrixB2BDashboardChartContext: 6
+- defs -> codeMatrixB2BDashboardGradientDefinitions: 3
+- value -> codeMatrixB2BDashboardAxisValue: 2
+
+- Updated declarations, callback parameters, and their local references only.
+- Chartist options, callback logic, SVG attributes, gradient values, and data sources are unchanged.
+- Manual verification: pending.
