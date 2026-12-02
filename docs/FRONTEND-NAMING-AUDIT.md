@@ -734,3 +734,60 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 7. Проверить переход по Pending иконке/ссылке и работу CRM Hub (CRM Hub ранее проверен, повторно проверять его не обязательно).
 8. Проверить консоль браузера.
 
+
+
+## 20. Десятая frontend-связка: обзорная страница Groups
+
+**Статус:** переименование выполнено в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы собственные CSS-классы и DOM ID обзорной страницы Groups: карточка Business Groups, карточки B2C Users и Logged Out Users, заголовки, подписи, иконки и ссылки. Связанные JS-обработчики кликов обновлены одновременно.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_admin_groups_main_container` | `codematrix-b2b-groups-overview` |
+| `b2bking_admin_groups_main_title` | `codematrix-b2b-groups-overview-title` |
+| `b2bking_admin_groups_main_container_main_row` | `codematrix-b2b-groups-overview-row` |
+| `b2bking_admin_groups_main_container_main_row_left` | `codematrix-b2b-groups-overview-business` |
+| `b2bking_admin_groups_main_container_main_row_right` | `codematrix-b2b-groups-overview-consumer` |
+| `b2bking_admin_groups_main_container_main_row_left_box` | `codematrix-b2b-groups-overview-business-card` |
+| `b2bking_admin_groups_main_container_main_row_left_box_icon` | `codematrix-b2b-groups-overview-business-icon` |
+| `b2bking_admin_groups_main_container_main_row_box_text` | `codematrix-b2b-groups-overview-card-text` |
+| `b2bking_admin_groups_box_link` | `codematrix-b2b-groups-overview-card-link` |
+| `b2bking_admin_groups_main_container_main_row_right_boxes` | `codematrix-b2b-groups-overview-consumer-cards` |
+| `b2bking_admin_groups_main_container_main_row_right_box` | `codematrix-b2b-groups-overview-consumer-card` |
+| `b2bking_admin_groups_main_container_main_row_right_box_first` | `codematrix-b2b-groups-overview-consumer-card-b2c` |
+| `b2bking_admin_groups_main_container_main_row_right_box_second` | `codematrix-b2b-groups-overview-consumer-card-guest` |
+| `b2bking_admin_groups_main_container_main_row_right_box_icon_first` | `codematrix-b2b-groups-overview-consumer-icon-b2c` |
+| `b2bking_admin_groups_main_container_main_row_right_box_icon_second` | `codematrix-b2b-groups-overview-consumer-icon-guest` |
+| `b2bking_admin_groups_main_container_main_row_right_box_text` | `codematrix-b2b-groups-overview-consumer-card-text` |
+| `b2bking_admin_groups_main_container_main_row_right_box_first_text` | `codematrix-b2b-groups-overview-consumer-card-text-b2c` |
+| `b2bking_admin_groups_main_container_main_row_right_box_second_text` | `codematrix-b2b-groups-overview-consumer-card-text-guest` |
+| `b2bking_admin_groups_main_container_main_row_title` | `codematrix-b2b-groups-overview-section-title` |
+| `b2bking_admin_groups_main_container_main_row_subtitle` | `codematrix-b2b-groups-overview-section-description` |
+
+### Что намеренно оставлено без изменений
+
+- CPT slug `b2bking_group`, URL-параметры и ссылки на страницы редактирования.
+- PHP callback `b2bking_groups_page_content` и все server-side функции/хуки.
+- Метаполя, POST/AJAX-параметры, ключи настроек и сохранение групп.
+- Стили и селекторы редактора групп, payment/shipping metabox, Rules и CRM Hub.
+
+### Статические проверки
+
+- Имена обзорной страницы синхронизированы в PHP, CSS и JS.
+- Старые имена собственных элементов обзорной страницы отсутствуют в трёх изменённых файлах.
+- CPT slug, ссылки и PHP callback сохранены.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Groups**.
+2. Проверить, что отображаются Business Groups, B2C Groups, B2C Users и Logged Out Users.
+3. Нажать Business Groups и убедиться, что открывается список групп.
+4. Вернуться назад и проверить переходы B2C Users и Logged Out Users.
+5. Проверить консоль браузера.
+
+Функциональная проверка пользователем ожидается.

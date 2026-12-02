@@ -239,14 +239,14 @@
 
 		initialize_elements();
 
-		$('body').on('click','.b2bking_admin_groups_main_container_main_row_right_box_first', function(e){
+		$('body').on('click','.codematrix-b2b-groups-overview_main_row_right_box_first', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('b2c_users');
 			}
 		});
 
-		$('body').on('click','.b2bking_admin_groups_main_container_main_row_right_box_second', function(e){
+		$('body').on('click','.codematrix-b2b-groups-overview_main_row_right_box_second', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('logged_out_users');
@@ -395,7 +395,7 @@
 			}
 		});
 
-		$('body').on('click','.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_go_edit_groups', function(e){
+		$('body').on('click','.codematrix-b2b-groups-overview_main_row_left_box, .b2bking_go_edit_groups', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_group');

@@ -173,7 +173,7 @@ input.codematrix-b2b-reports-date-input {
 .b2bking_dynamic_rule_condition_add_button:hover, .b2bking_dynamic_rule_condition_delete_button:hover{
     cursor: pointer;
 }
-.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_admin_groups_main_container_main_row_right_box {
+.codematrix-b2b-groups-overview_main_row_left_box, .codematrix-b2b-groups-overview_main_row_right_box {
     border-radius: 3px;
 }
 
@@ -3973,26 +3973,26 @@ button.b2bking_demo_feature_button span, button.b2bking_demo_feature_button_whit
 .b2bking_page_b2bking_groups, .admin_page_b2bking_b2c_users, .admin_page_b2bking_logged_out_users{
     background-color:#202224;
 }
-div#b2bking_admin_groups_main_container {
+div#codematrix-b2b-groups-overview {
     margin: 50px 100px;
 }
-.b2bking_admin_groups_main_title {
+.codematrix-b2b-groups-overview-title {
     font-style: normal;
     font-weight: 500;
     font-size: 43px;
     line-height: 76px;
     color: #E7E7E7;
 }
-.b2bking_admin_groups_main_container_main_row {
+.codematrix-b2b-groups-overview_main_row {
     margin-top: 80px;
     justify-content: space-between;
 }
-.b2bking_admin_groups_main_container_main_row_left, .b2bking_admin_groups_main_container_main_row_right{
+.codematrix-b2b-groups-overview_main_row_left, .codematrix-b2b-groups-overview_main_row_right{
     width: 50%;
     min-width: 355px;
     margin-right: 50px;
 }
-.b2bking_admin_groups_main_container_main_row_left_box {
+.codematrix-b2b-groups-overview_main_row_left_box {
     background: #0D3C83;
     min-height: 150px;
     margin-top: 10px;
@@ -4007,41 +4007,41 @@ div#b2bking_admin_groups_main_container {
     color: #E4EDF8;
     flex-flow: column;
 }
-.b2bking_admin_groups_box_link{
+.codematrix-b2b-groups-overview-card-link{
     text-decoration: none;
     display: contents;
 }
-.b2bking_admin_groups_box_link:focus, .b2bking_admin_groups_box_link:active, .b2bking_admin_groups_main_container_main_row_right_box:focus, .b2bking_admin_groups_main_container_main_row_right_box:active{
+.codematrix-b2b-groups-overview-card-link:focus, .codematrix-b2b-groups-overview-card-link:active, .codematrix-b2b-groups-overview_main_row_right_box:focus, .codematrix-b2b-groups-overview_main_row_right_box:active{
     outline: 0;
     border: none;
     -moz-outline-style: none; 
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
     box-shadow: none;
 }
-.b2bking_admin_groups_main_container_main_row_left_box:hover, .b2bking_admin_groups_main_container_main_row_right_box:hover {
+.codematrix-b2b-groups-overview_main_row_left_box:hover, .codematrix-b2b-groups-overview_main_row_right_box:hover {
     cursor: pointer;
     background:#1654b2;
 }
-.b2bking_admin_groups_main_container_main_row_left_box:hover .b2bking_admin_groups_main_container_main_row_left_box_icon{
+.codematrix-b2b-groups-overview_main_row_left_box:hover .codematrix-b2b-groups-overview_main_row_left_box_icon{
     fill: #fff;
 }
-.b2bking_admin_groups_main_container_main_row_left_box:hover .b2bking_admin_groups_main_container_main_row_box_text{
+.codematrix-b2b-groups-overview_main_row_left_box:hover .codematrix-b2b-groups-overview_main_row_box_text{
     color:#fff;
 }
-.b2bking_admin_groups_main_container_main_row_right_box_first:hover .b2bking_admin_groups_main_container_main_row_right_box_icon_first{
+.codematrix-b2b-groups-overview_main_row_right_box_first:hover .codematrix-b2b-groups-overview_main_row_right_box_icon_first{
     fill: #fff;
 }
-.b2bking_admin_groups_main_container_main_row_right_box_second:hover .b2bking_admin_groups_main_container_main_row_right_box_icon_second{
+.codematrix-b2b-groups-overview_main_row_right_box_second:hover .codematrix-b2b-groups-overview_main_row_right_box_icon_second{
     fill: #fff;
 }
-.b2bking_admin_groups_main_container_main_row_right_box_first:hover .b2bking_admin_groups_main_container_main_row_right_box_first_text{
+.codematrix-b2b-groups-overview_main_row_right_box_first:hover .codematrix-b2b-groups-overview_main_row_right_box_first_text{
     color: #fff;
 }
-.b2bking_admin_groups_main_container_main_row_right_box_second:hover .b2bking_admin_groups_main_container_main_row_right_box_second_text{
+.codematrix-b2b-groups-overview_main_row_right_box_second:hover .codematrix-b2b-groups-overview_main_row_right_box_second_text{
     color: #fff;
 }
 
-.b2bking_admin_groups_main_container_main_row_right_box {
+.codematrix-b2b-groups-overview_main_row_right_box {
     background: #282A2D;
     min-height: 150px;
     margin-top: 10px;
@@ -4056,18 +4056,18 @@ div#b2bking_admin_groups_main_container {
     color: #B7BBC0;
     flex-flow: column;
 }
-svg.b2bking_admin_groups_main_container_main_row_left_box_icon {
+svg.codematrix-b2b-groups-overview_main_row_left_box_icon {
     width: 45px;
 }
-svg.b2bking_admin_groups_main_container_main_row_right_box_icon_first{
+svg.codematrix-b2b-groups-overview_main_row_right_box_icon_first{
     width: 32px;
 }
-svg.b2bking_admin_groups_main_container_main_row_right_box_icon_second {
+svg.codematrix-b2b-groups-overview_main_row_right_box_icon_second {
     width: 30px;
     position: relative;
     top: 3px;
 }
-.b2bking_admin_groups_main_container_main_row_title {
+.codematrix-b2b-groups-overview_main_row_title {
     font-family: "Roboto Medium",'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -4075,7 +4075,7 @@ svg.b2bking_admin_groups_main_container_main_row_right_box_icon_second {
     line-height: 42px;
     color: #E7E7E7;
 }
-.b2bking_admin_groups_main_container_main_row_subtitle {
+.codematrix-b2b-groups-overview_main_row_subtitle {
     font-family: "Roboto Medium",'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -5500,32 +5500,32 @@ a.b2bking_parent_account_link {
     }
 } 
 @media screen and (min-width: 1290px) { 
-    .b2bking_admin_groups_main_container_main_row{
+    .codematrix-b2b-groups-overview_main_row{
         display: flex;
     }
-    .b2bking_admin_groups_main_container_main_row_right{
+    .codematrix-b2b-groups-overview_main_row_right{
         margin-top: 0px;
     }
-    .b2bking_admin_groups_main_container_main_row_right_box{
+    .codematrix-b2b-groups-overview_main_row_right_box{
         margin-right: 45px;
         width: 38%;
     }
 } 
 @media screen and (max-width: 1290px) { 
-    .b2bking_admin_groups_main_container_main_row{
+    .codematrix-b2b-groups-overview_main_row{
         display: block;
     }
     .b2bking_product_wrap{
         width:80%;
     }
-    .b2bking_admin_groups_main_container_main_row_right{
+    .codematrix-b2b-groups-overview_main_row_right{
         margin-top: 30px;
     }
-    .b2bking_admin_groups_main_container_main_row_right_box{
+    .codematrix-b2b-groups-overview_main_row_right_box{
         margin-right: 5px;
         width: 45%;
     }
-    .b2bking_admin_groups_main_container_main_row_right_boxes{
+    .codematrix-b2b-groups-overview_main_row_right_boxes{
         display: flex;
         justify-content: space-between;
     }
