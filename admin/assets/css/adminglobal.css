@@ -236,7 +236,7 @@ div#codematrix-b2b-reports-quick-links {
     box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
     padding: 5px 12px;
 }
-.b2bking-wp-7-plus .b2bking_searchbar_input{
+.b2bking-wp-7-plus .codematrix-b2b-searchbar-input{
     padding-left: 3px !important;
 }
 .b2bking-wp-7-plus.b2bking_page_b2bking_rule .tablenav.top .alignleft.actions.bulkactions, .b2bking-wp-7-plus.b2bking_page_b2bking_rule .subsubsub, .b2bking-wp-7-plus.post-type-b2bking_rule .tablenav.top .alignleft.actions.bulkactions{
@@ -466,7 +466,7 @@ div#codematrix-b2b-reports-quick-links {
 .b2bking-wp-7-plus #b2bking_category_users_textarea{
     border-radius: 3px;
 }
-.b2bking-wp-7-plus.b2bking_page_b2bking_profeatures .plugin-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_profeatures .b2bking_pro_modules_container a{
+.b2bking-wp-7-plus.b2bking_page_b2bking_profeatures .plugin-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_profeatures .codematrix-b2b-pro-modules-container a{
     color: #2271b1 !important;
 }
 .b2bking-wp-7-plus .codematrix-b2b-customers-howto-notice a, .b2bking-wp-7-plus .b2bking_dismiss_onboarding_notice a, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible a {
@@ -1026,7 +1026,7 @@ div#b2bking_admin_header_bar_right {
 }
 
 
-.b2bking_post_searchbar {
+.codematrix-b2b-post-searchbar {
     border-radius: 5px !important;
     color: #4D4D4D !important;
     background: #fff;
@@ -1046,20 +1046,20 @@ div#b2bking_admin_header_bar_right {
     padding: 0px 13px;
     overflow: hidden;
 }
-input.b2bking_searchbar_input {
+input.codematrix-b2b-searchbar-input {
     width: 125px;
     border: none;
     font-size: 13px;
 }
-input.b2bking_searchbar_input:focus, input.b2bking_searchbar_input:active{
+input.codematrix-b2b-searchbar-input:focus, input.codematrix-b2b-searchbar-input:active{
     border: none;
     outline: none;
     box-shadow: none;
 }
-input.b2bking_searchbar_input::placeholder{
+input.codematrix-b2b-searchbar-input::placeholder{
     color: #A4A4A4;
 }
-.b2bking_post_searchbar_clear {
+.codematrix-b2b-post-searchbar-clear {
     float: right;
     display: flex;
     height: 36px;
@@ -1070,20 +1070,20 @@ input.b2bking_searchbar_input::placeholder{
     justify-content: space-between;
     width: 56px;
 }
-span.b2bking_post_searchbar_clear_text {
+span.codematrix-b2b-post-searchbar-clear-text {
     font-size: 13px;
     color: #777;
 }
-.b2bking_post_searchbar_clear:hover {
+.codematrix-b2b-post-searchbar-clear:hover {
     cursor: pointer;
 }
-.b2bking_post_searchbar_clear:hover .b2bking_post_searchbar_clear_text{
+.codematrix-b2b-post-searchbar-clear:hover .codematrix-b2b-post-searchbar-clear-text{
     color: #111;
 }
-.b2bking_post_searchbar_clear:hover svg{
+.codematrix-b2b-post-searchbar-clear:hover svg{
     filter:brightness(0.5);
 }
-.b2bking_post_toolbar {
+.codematrix-b2b-post-toolbar {
     border-radius: 5px !important;
     margin-left: 21px !important;
     color: #4D4D4D !important;
@@ -1101,7 +1101,7 @@ span.b2bking_post_searchbar_clear_text {
     margin-bottom: 1px;
     box-shadow: 0 3px 6px rgba(0,0,0,.06);
 }
-.b2bking_toolbar_enable_disable {
+.codematrix-b2b-toolbar-enable-disable {
     display: flex;
     align-items: center;
     justify-content: space-around;
@@ -1136,7 +1136,7 @@ span.b2bking_post_searchbar_clear_text {
 .b2bking_toolbar_settings_button_active{
     background: whitesmoke;
 }
-#b2bking_toolbar_settings_tab.b2bking_toolbar_settings_tab_inactive{
+#b2bking_toolbar_settings_tab.codematrix-b2b-toolbar-settings-tab-inactive{
     display: none;
 }
 #b2bking_toolbar_settings_tab {
@@ -1153,21 +1153,21 @@ span.b2bking_post_searchbar_clear_text {
     border-radius: 9px;
     min-width: 80px;
 }
-span.b2bking_show_per_page {
+span.codematrix-b2b-show-per-page {
     font-weight: 600;
     font-size: 13px;
 }
-li.b2bking_show_per_page_number {
+li.codematrix-b2b-show-per-page-number {
     padding: 4px 6px;
     font-size: 12.5px;
 }
 .b2bking_active_page_number {
     background: #f7efde;
 }
-.b2bking_show_per_page{
+.codematrix-b2b-show-per-page{
     padding: 3px 6px;
 }
-li.b2bking_show_per_page_number:hover {
+li.codematrix-b2b-show-per-page-number:hover {
     background: #ebebeb;
     cursor: pointer;
 }
@@ -1181,22 +1181,22 @@ li.b2bking_show_per_page_number:hover {
     background: #fffaf2;
     border-radius: 5px 0px 0px 5px;
 }
-.b2bking_toolbar_inactive{
+.codematrix-b2b-toolbar-inactive{
     opacity:0.4;
     cursor: not-allowed;
 }
-.b2bking_toolbar_enable_disable:not(.b2bking_toolbar_inactive):hover {
+.codematrix-b2b-toolbar-enable-disable:not(.codematrix-b2b-toolbar-inactive):hover {
     background: #d2b270;
     cursor: pointer;
     color: white;
 }
-.b2bking_toolbar_select_text{
+.codematrix-b2b-toolbar-select-text{
     user-select: none;
 }
-.b2bking_toolbar_enable_disable:not(.b2bking_toolbar_inactive) svg  {
+.codematrix-b2b-toolbar-enable-disable:not(.codematrix-b2b-toolbar-inactive) svg  {
     filter: brightness(0.5);
 }
-.b2bking_toolbar_select:hover svg, .b2bking_toolbar_enable_disable:not(.b2bking_toolbar_inactive):hover svg  {
+.b2bking_toolbar_select:hover svg, .codematrix-b2b-toolbar-enable-disable:not(.codematrix-b2b-toolbar-inactive):hover svg  {
     filter: brightness(5);
 }
 .b2bking_page_b2bking_grule .wp-list-table, .post-type-b2bking_grule.b2bking_page_initial .wp-list-table, .b2bking_page_b2bking_offer .wp-list-table, .post-type-b2bking_offer.b2bking_page_initial .wp-list-table{
@@ -1223,19 +1223,19 @@ li.b2bking_show_per_page_number:hover {
     border: none !important;
 }
 
-.b2bking_toolbar_selected_count {
+.codematrix-b2b-toolbar-selected-count {
     position: absolute;
     right: 1px;
     top: -21px;
     font-size: 12px;
 }
-.b2bking_toolbar_selected_inactive{
+.codematrix-b2b-toolbar-selected-inactive{
     display: none;
 }
-span.b2bking_toolbar_selected_count_number {
+span.codematrix-b2b-toolbar-selected-count-number {
     font-weight: bold;
 }
-span.b2bking_toolbar_selected_count_text {
+span.codematrix-b2b-toolbar-selected-count-text {
     font-weight: 300;
 }
 
@@ -2130,13 +2130,13 @@ button#b2bking_category_add_user {
 .b2bking-upgrade-menu {
     /*background: #40403f;*/
 }
-.b2bking_core_modules_header {
+.codematrix-b2b-core-modules-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
 }
-.b2bking_modules_lock {
+.codematrix-b2b-modules-lock {
     position: relative;
     left: -4px;
 }
