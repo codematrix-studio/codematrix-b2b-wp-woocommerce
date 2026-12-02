@@ -31,7 +31,7 @@
 
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
+			jQuery('#wpbody-content').prepend('<div id="codematrix-b2b-admin-overlay"><img class="codematrix-b2b-loader-icon-button" src="'+b2bking.loaderurl+'">');
 
 			// 2. Get page content
 			var datavar = {
@@ -43,7 +43,7 @@
 
 			// Timeout mechanism for loading issues
 			var loadingTimeout = setTimeout(function(){
-				if (jQuery('#b2bking_admin_overlay').length > 0) {
+				if (jQuery('#codematrix-b2b-admin-overlay').length > 0) {
 					var errorHtml = '<div style="' +
 						'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(25, 24, 33, 0.95); ' +
 						'display: flex; align-items: center; justify-content: center; z-index: 999999; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;' +
@@ -94,7 +94,7 @@
 						'</div>' +
 						'</div>' +
 						'</div>';
-					jQuery('#b2bking_admin_overlay').html(errorHtml);
+					jQuery('#codematrix-b2b-admin-overlay').html(errorHtml);
 					
 					// Add hover effects
 					jQuery('#b2bking_disable_ajax_loading').hover(
@@ -102,7 +102,7 @@
 						function(){ jQuery(this).css('transform', 'translateY(0)').css('box-shadow', '0 4px 12px rgba(144, 106, 29, 0.3)'); }
 					);
 					
-					jQuery('#b2bking_admin_overlay a').hover(
+					jQuery('#codematrix-b2b-admin-overlay a').hover(
 						function(){ jQuery(this).css('border-color', '#906a1d').css('color', '#906a1d'); },
 						function(){ jQuery(this).css('border-color', '#e9ecef').css('color', '#191821'); }
 					);
@@ -129,11 +129,11 @@
 
 				// response is the HTML content of the page
 				// if page is dashboard, drop preloader first
-				let preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
+				let preloaderhtml = '<div class="codematrix-b2b-preloader"><img class="codematrix-b2b-loader-icon-button" src="'+b2bking.loaderurl+'"></div>';
 				if (switchto === 'dashboard' || switchto === 'reports'){
 					jQuery('#wpbody-content').html(preloaderhtml);
 					setTimeout(function(){
-						jQuery('.b2bkingpreloader').after(response);
+						jQuery('.codematrix-b2b-preloader').after(response);
 
 					}, 10);
 
@@ -764,7 +764,7 @@
 			});
 
 			// Dashboard
-			if ($(".b2bkingpreloader").val()!== undefined){
+			if ($(".codematrix-b2b-preloader").val()!== undefined){
 				if (jQuery('#b2bking_admin_dashboard-css').val() === undefined){
 					// add it to page
 					jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+b2bking.dashboardstyleurl+'" media="all">');
@@ -773,7 +773,7 @@
 
 				setTimeout(function(){
 					// hide preloader and show page
-					$(".b2bkingpreloader").fadeOut();
+					$(".codematrix-b2b-preloader").fadeOut();
 					$(".b2bking_dashboard_page_wrapper").show();
 
 					if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
@@ -1792,7 +1792,7 @@
 		function ajax_page_reload(){
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
+			jQuery('#wpbody-content').prepend('<div id="codematrix-b2b-admin-overlay"><img class="codematrix-b2b-loader-icon-button" src="'+b2bking.loaderurl+'">');
 
 			// if pageslug contains user, remove it
 			let slugsplit = window.location.href.split('&user=');
