@@ -5958,7 +5958,7 @@ class B2bkingcore_Admin{
 			
 			<form class="plugin-filter" method="post">			
 				<div class="wp-list-table widefat plugin-install plugin-install-php">
-					<div id="the-list" class="b2bking_pro_plugin_cards">
+					<div id="the-list" class="codematrix-b2b-pro-plugin-cards">
 						<?php 
 						self::b2bking_display_modules_cards('pro');
 						?>
