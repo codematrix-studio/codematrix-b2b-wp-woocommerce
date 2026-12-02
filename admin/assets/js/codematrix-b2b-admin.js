@@ -45,7 +45,7 @@
 		    $(this).closest('.message').transition('fade');
 		});
 
-		var settingsSavedNoticeKey = 'b2bking_settings_saved_notice';
+		var settingsSavedNoticeKey = 'codematrix_b2b_settings_saved_notice';
 
 		// On Submit (Save Settings), Get Current Tab and Pass The Tab as a Setting. 
 		$('#codematrix-b2b-admin-form').on('submit', function() {
