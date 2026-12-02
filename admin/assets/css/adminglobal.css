@@ -818,7 +818,7 @@ div#b2bking_admin_header_version2 {
     background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #a1053b 0%, #e59a45 100%);
     color: #fff;
 }
-div#b2bking_admin_header_bar_right {
+div#codematrix-b2b-admin-header-bar-right {
     display: flex;
     align-items: center;
 }
