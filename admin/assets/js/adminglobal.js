@@ -3626,24 +3626,24 @@
 			let selectedcount = get_selected_count();
 			if (selectedcount > 0) {
 				// show X selected message
-				$('.b2bking_toolbar_selected_count').removeClass('b2bking_toolbar_selected_inactive');
+				$('.codematrix-b2b-toolbar-selected-count').removeClass('b2bking_toolbar_selected_inactive');
 				// enable action buttons
-				$('.b2bking_toolbar_enable_disable').removeClass('b2bking_toolbar_inactive');
+				$('.codematrix-b2b-toolbar-enable-disable').removeClass('b2bking_toolbar_inactive');
 
 				set_button_unselect();
 			} else {
 				// hide X selected message
-				$('.b2bking_toolbar_selected_count').addClass('b2bking_toolbar_selected_inactive');
+				$('.codematrix-b2b-toolbar-selected-count').addClass('b2bking_toolbar_selected_inactive');
 				// disable action buttons
-				$('.b2bking_toolbar_enable_disable').addClass('b2bking_toolbar_inactive');
+				$('.codematrix-b2b-toolbar-enable-disable').addClass('b2bking_toolbar_inactive');
 				set_button_select();
 			}
-			$('.b2bking_toolbar_selected_count_number').text(selectedcount);
+			$('.codematrix-b2b-toolbar-selected-count-number').text(selectedcount);
 
 
 		});
 
-		$('body').on('click','.b2bking_toolbar_enable', function(){
+		$('body').on('click','.codematrix-b2b-toolbar-enable', function(){
 			
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
@@ -3662,7 +3662,7 @@
 			clear_all_checkboxes();
 
 		});
-		$('body').on('click','.b2bking_toolbar_disable', function(){
+		$('body').on('click','.codematrix-b2b-toolbar-disable', function(){
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
 					let status = $(this).parent().parent().find('.b2bking_status .codematrix-b2b-switch-input');
@@ -3696,16 +3696,16 @@
 			return selected;
 		}
 		function set_button_unselect(){
-			$('.b2bking_toolbar_select .b2bking_toolbar_select_text').text(b2bking.unselect);
+			$('.b2bking_toolbar_select .codematrix-b2b-toolbar-select-text').text(b2bking.unselect);
 			$('.b2bking_toolbar_select').removeClass('b2bking_select').addClass('b2bking_unselect');
 		}
 		function set_button_select(){
-			$('.b2bking_toolbar_select .b2bking_toolbar_select_text').text(b2bking.select_all);
+			$('.b2bking_toolbar_select .codematrix-b2b-toolbar-select-text').text(b2bking.select_all);
 			$('.b2bking_toolbar_select').addClass('b2bking_select').removeClass('b2bking_unselect');
 		}
 
 		// search bar searches real post
-		$('body').on('input','.b2bking_searchbar_input', function(){
+		$('body').on('input','.codematrix-b2b-searchbar-input', function(){
 			let text = $(this).val();
 			$('#post-search-input').val(text);
 		});
@@ -3731,7 +3731,7 @@
 			}
 		});
 		// on click on number of posts per page
-		$('body').on('click', '.b2bking_show_per_page_number', function(){
+		$('body').on('click', '.codematrix-b2b-show-per-page-number', function(){
 			let value = parseInt($(this).text());
 			// save and show "saved successfully"
 			var datavar = {
@@ -3747,7 +3747,7 @@
 			});
 		});
 		// clear search button 
-		$('body').on('click', '.b2bking_post_searchbar_clear', function(){
+		$('body').on('click', '.codematrix-b2b-post-searchbar-clear', function(){
 			$('#post-search-input').val('');
 			$('#search-submit').click();
 		});
