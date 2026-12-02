@@ -716,7 +716,7 @@
 
 
 			// CRM Files: view file in new tab (no forced download)
-			$(document).off('click.bk_crm_view').on('click.bk_crm_view', '.codematrix-b2b-crm-file-view', function() {
+			$(document).off('click.codematrix_b2b_crm_view_file').on('click.codematrix_b2b_crm_view_file', '.codematrix-b2b-crm-file-view', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
 				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
