@@ -1626,3 +1626,20 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 Проверка после изменения файла: все шесть старых токенов отсутствуют; новые имена присутствуют во всех ожидаемых вхождениях PHP-разметки и inline CSS. URL, page slug, текстовый домен, классы WordPress `notice` / `notice-info` / `is-dismissible` и другие серверные идентификаторы не менялись.
 
 Функциональная проверка отображения уведомлений в WordPress ожидает подтверждения пользователя.
+
+## Пакет: классы всплывающих окон SweetAlert
+
+Переименованы только CSS-классы, задаваемые через `customClass` в административном JavaScript, и соответствующие CSS-селекторы.
+
+| Было | Стало |
+|---|---|
+| `b2bking_registration_shortcodes_icon` | `codematrix-b2b-registration-shortcodes-icon` |
+| `b2bking_registration_shortcodes_title` | `codematrix-b2b-registration-shortcodes-title` |
+| `b2bking_registration_shortcodes_container` | `codematrix-b2b-registration-shortcodes-container` |
+| `b2bking_bulkorder_shortcodes_container` | `codematrix-b2b-bulkorder-shortcodes-container` |
+| `b2bking_upgrade_modal_title` | `codematrix-b2b-upgrade-modal-title` |
+| `b2bking_upgrade_modal` | `codematrix-b2b-upgrade-modal` |
+
+Файлы: `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`.
+
+Проверка после записи: все шесть старых имён отсутствуют в обоих файлах; новые имена присутствуют в JavaScript и/или CSS согласно назначению. Идентификаторы кнопок, AJAX actions, shortcode-строки и другие программные значения не изменялись. Функциональная проверка ожидается от пользователя.
