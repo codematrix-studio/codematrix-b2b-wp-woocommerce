@@ -1726,3 +1726,13 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 | `b2bkingcore_modal_bottom_half` | `codematrix-b2b-core-modal-bottom-half` |
 
 Для `b2bking_tiered_pricing` заменены только два значения атрибута `class`; значения `for="b2bking_tiered_pricing"` у label оставлены без изменений. В окне Pro синхронизированы PHP-классы и CSS-селекторы, включая вложенный селектор заголовка. JS-селекторы этих пяти классов не обнаружены.
+
+## 13. Маркеры Pro-элементов
+
+**Статус:** переименован дополнительный DOM-класс на двух элементах PHP-разметки.
+
+| Было | Стало |
+|---|---|
+| `b2bkingproswitch` | `codematrix-b2b-pro-switch` |
+
+Проверено: старый токен встречался ровно дважды в атрибутах `class` файла `admin/class-codematrix-b2b-admin.php`; совпадений в CSS и JS исходниках нет. Существующий `codematrix-b2b-upgrade-modal-trigger` оставлен без изменений.
