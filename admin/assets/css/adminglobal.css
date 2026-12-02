@@ -2277,7 +2277,7 @@ table.wp-list-table #b2bking_user, table.wp-list-table #b2bking_lastreplydate{
     width: 70%;
     position: relative;
 }
-.b2bking_conversation_message_self{
+.codematrix-b2b-conversation-message-self{
 	margin-left: auto;
     background: #e9f1f8;
 }
