@@ -169,3 +169,18 @@ admin/assets/images/upgrade-pro-optimized.png — иллюстрация рак�
 5. **Перекрасить и переименовать при миграции графики:** loaderpagegold5.svg.
 
 Никакие бинарные файлы и ссылки в коде в рамках визуального осмотра не менялись. Причина: у CodeMatrix пока нет подтверждённого нового логотипа/знака, а подмена старого бренда случайной графикой была бы неверным решением.
+
+
+## Переименование файлов (02.12.2026)
+
+Изменены только имена файлов; графическое содержимое не редактировалось.
+
+| Старое имя | Новое имя |
+|---|---|
+| `b2bking-icon.svg` | `codematrix-b2b-icon.svg` |
+| `b2bking-icon-gray2.svg` | `codematrix-b2b-icon-gray.svg` |
+| `b2bking-icon-blue.svg` | `codematrix-b2b-icon-blue.svg` |
+| `b2bking-icon-gray.svg` | `codematrix-b2b-icon-gray-alt.svg` |
+| `crownmodified.svg` | `codematrix-b2b-crown.svg` |
+
+Обновлены ссылки на используемые файлы в `admin/class-codematrix-b2b-admin.php` и `admin/assets/css/adminglobal.css`. Файлы без ссылок также переименованы, но не удалялись. Остальные изображения, включая `logo.png` и `module-*.png`, оставлены без изменений.
