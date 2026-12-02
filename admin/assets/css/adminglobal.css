@@ -2166,18 +2166,18 @@ a#codematrix-b2b-reports-export-button i {
 div#b2bkingcore_pro_upgrade_header {
     font-size: 20.5px;
 }
-.b2bkingcore_upgrade_header_description {
+.codematrix-b2b-core-upgrade-header-description {
     font-size: 16px;
     color: #f8903b;
 }
-.b2bkingcore_upgrade_header_small_description {
+.codematrix-b2b-core-upgrade-header-small-description {
     font-size: 14px;
     color: #7c7c7c;
     margin: 27px 69px;
     line-height: 23px;
     text-align: center;
 }
-.b2bkingcore_modal_bottom_half {
+.codematrix-b2b-core-modal-bottom-half {
     width: 100%;
     display: flex;
     margin-top: 14px;
@@ -2208,7 +2208,7 @@ button#b2bkingcore_modal_upgrade_now_button:hover {
     background: #da7a2f;
     cursor: pointer;
 }
-img.b2bkingcore_pro_upgrade_modal_img {
+img.codematrix-b2b-core-pro-upgrade-modal-img {
     width: 200px;
     height: 200px;
     margin-bottom: 2px;
@@ -2231,7 +2231,7 @@ div#b2bkingcore_pro_upgrade_header h2 {
     margin-top: 0.7em;
     font-weight: 600;
 }
-.b2bkingcore_upgrade_header_description strong {
+.codematrix-b2b-core-upgrade-header-description strong {
     font-weight: 600;
 }
 /* 5. Conversations */
