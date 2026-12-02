@@ -44,9 +44,9 @@
             codeMatrixB2BDashboardLabels.forEach(codeMatrixB2BNormalizeDashboardLabels);
             function codeMatrixB2BNormalizeDashboardLabels(item, index) {
               if (parseInt(item)<=0){
-                let last = new Date();
-                let month = last.getMonth()-1;
-                let year = last.getFullYear();
+                let codeMatrixB2BPreviousMonthDate = new Date();
+                let month = codeMatrixB2BPreviousMonthDate.getMonth()-1;
+                let year = codeMatrixB2BPreviousMonthDate.getFullYear();
                 let lastMonthDays = new Date(year, month, 0).getDate();
                 codeMatrixB2BDashboardLabels[index] = lastMonthDays+item;
               }
