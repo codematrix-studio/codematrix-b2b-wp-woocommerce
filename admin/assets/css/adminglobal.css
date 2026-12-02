@@ -1578,7 +1578,7 @@ div#b2bking_notification_holder {
 h2#swal2-title {
     line-height: 37px;
 }
-.b2bking_dashboard_page_wrapper h4.card-title, .b2bking_reports_page_wrapper h4.card-title {
+.codematrix-b2b-dashboard-page-wrapper h4.card-title, .b2bking_reports_page_wrapper h4.card-title {
     font-size: 23px;
 }
 .b2bking_reports_page_wrapper .col-12 .card {
@@ -1886,7 +1886,7 @@ button.button-secondary.b2bking_notice_button {
     border: 1px solid #ccc;
     color: #333 !important;
 }
-.b2bking_dashboard_page_wrapper .card {
+.codematrix-b2b-dashboard-page-wrapper .card {
     border-radius: 5px;
 }
 .b2bking_page_b2bking_dashboard .b2bking_main_notice {
