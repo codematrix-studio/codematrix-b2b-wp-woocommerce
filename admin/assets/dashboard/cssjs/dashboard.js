@@ -39,8 +39,8 @@
         } else if (codeMatrixB2BDashboardPeriod === 1){
             // set label
             var codeMatrixB2BDashboardCurrentDate = new Date();
-            var d = codeMatrixB2BDashboardCurrentDate.getDate();
-            var codeMatrixB2BDashboardLabels = [d-6, d-5, d-4, d-3, d-2, d-1, d];
+            var codeMatrixB2BDashboardCurrentDayOfMonth = codeMatrixB2BDashboardCurrentDate.getDate();
+            var codeMatrixB2BDashboardLabels = [codeMatrixB2BDashboardCurrentDayOfMonth-6, codeMatrixB2BDashboardCurrentDayOfMonth-5, codeMatrixB2BDashboardCurrentDayOfMonth-4, codeMatrixB2BDashboardCurrentDayOfMonth-3, codeMatrixB2BDashboardCurrentDayOfMonth-2, codeMatrixB2BDashboardCurrentDayOfMonth-1, codeMatrixB2BDashboardCurrentDayOfMonth];
             codeMatrixB2BDashboardLabels.forEach(codeMatrixB2BNormalizeDashboardLabels);
             function codeMatrixB2BNormalizeDashboardLabels(item, index) {
               if (parseInt(item)<=0){
