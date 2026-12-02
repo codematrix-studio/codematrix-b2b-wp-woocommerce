@@ -404,7 +404,7 @@ class B2bkingcore_Admin{
 	        case 'b2bking_approval' :
 	        	$approval = get_post_meta($post_id,'b2bking_custom_role_approval',true);
 
-	            echo '<span class="b2bking_custom_role_column_approval_'.esc_attr($approval).'">'.esc_html(ucfirst($approval)).'</span>';;
+	            echo '<span class="codematrix-b2b-custom-role-column-approval-'.esc_attr($approval).'">'.esc_html(ucfirst($approval)).'</span>';;
 	            break;
 
 	        case 'b2bking_automatic_approval_group' :
@@ -415,7 +415,7 @@ class B2bkingcore_Admin{
 	        	} else {
 	        		$approval_group = get_the_title(explode('_',$approval_group)[1]);
 	        	}
-	            echo '<span class="b2bking_custom_role_column_approval_'.esc_attr($approval).'">'.esc_html(ucfirst($approval_group)).'</span>';;
+	            echo '<span class="codematrix-b2b-custom-role-column-approval-'.esc_attr($approval).'">'.esc_html(ucfirst($approval_group)).'</span>';;
 	            break;
 
 	        case 'b2bking_sort' :
