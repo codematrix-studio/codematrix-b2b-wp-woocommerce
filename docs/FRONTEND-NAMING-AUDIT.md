@@ -162,6 +162,7 @@ Handles внешних библиотек (например, `semantic`, `select
 | `b2bking_upgrade_panel_description` | `codematrix-b2b-upgrade-panel-description` |
 | `b2bking_upgrade_panel_list` | `codematrix-b2b-upgrade-panel-list` |
 | `b2bking_upgrade_section_header` | `codematrix-b2b-upgrade-section-header` |
+| `b2bking_upgrade_section_copy` | `codematrix-b2b-upgrade-section-copy` |
 | `b2bking_upgrade_section_kicker` | `codematrix-b2b-upgrade-section-kicker` |
 | `b2bking_upgrade_grid` | `codematrix-b2b-upgrade-grid` |
 | `b2bking_upgrade_card` | `codematrix-b2b-upgrade-card` |
@@ -188,6 +189,8 @@ Handles внешних библиотек (например, `semantic`, `select
 - Семантические классы Semantic UI (`.ui`, `.menu`, `.item`, `.message` и др.).
 - Общие селекторы WordPress и WooCommerce.
 - Локализованный глобальный JS-объект `b2bking` и его свойства: это общий PHP→JS контракт, его нужно рассматривать отдельным этапом.
+- Контейнер `b2bking_upgrade_premium_settings`: он используется не только на экране настроек, но и в других административных экранах; его переименование отложено до отдельной связки Upgrade UI.
+- Селекторы `.b2bking_upgrade_icon` и `.b2bking_upgrade_list`: в просмотренной разметке их источник не найден, поэтому оставлены до трассировки.
 - Селектор `.b2bking_purchase_lists_language_setting`: в просмотренной разметке его точный источник не найден, поэтому он не переименован до трассировки.
 - Остальные не подтверждённые селекторы в `adminstyle.css`, которые могут относиться к другим экранам.
 - Внешние CSS/JS-библиотеки и их handles.

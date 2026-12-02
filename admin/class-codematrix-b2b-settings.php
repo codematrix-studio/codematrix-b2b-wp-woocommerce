@@ -467,7 +467,7 @@ class B2bkingcore_Settings {
 									</div>
 
 									<div class="codematrix-b2b-upgrade-section-header">
-										<div class="b2bking_upgrade_section_copy">
+										<div class="codematrix-b2b-upgrade-section-copy">
 											<span class="codematrix-b2b-upgrade-section-kicker"><?php esc_html_e( 'Premium feature highlights', 'b2bking' ); ?></span>
 											<h3><?php esc_html_e( 'Everything beyond the free core plugin', 'b2bking' ); ?></h3>
 										</div>
