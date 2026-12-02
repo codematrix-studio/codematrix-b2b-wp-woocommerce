@@ -7902,12 +7902,12 @@ class B2bkingcore_Admin{
 			<div id="b2bking_toolbar_settings_tab" class="codematrix-b2b-toolbar-settings-tab-inactive">
 				<ul class="b2bking_toolbar_settings_list">
 					<li><span class="codematrix-b2b-show-per-page"><?php esc_html_e('SHOW','b2bking');?></span></li>
-					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 20){echo 'b2bking_active_page_number';}?>">20</li>
-					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 50){echo 'b2bking_active_page_number';}?>">50</li>
-					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 100){echo 'b2bking_active_page_number';}?>">100</li>
+					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 20){echo 'codematrix-b2b-active-page-number';}?>">20</li>
+					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 50){echo 'codematrix-b2b-active-page-number';}?>">50</li>
+					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 100){echo 'codematrix-b2b-active-page-number';}?>">100</li>
 				</ul>
 			</div>
-			<div class="b2bking_toolbar_select b2bking_select">
+			<div class="codematrix-b2b-toolbar-select b2bking_select">
 				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
 				  <path fill="#A0A0A0" d="M17.08 4.69a1.875 1.875 0 0 1 1.253 1.768v8.334a3.542 3.542 0 0 1-3.541 3.541H6.458A1.875 1.875 0 0 1 4.69 17.08l1.748.003h8.355a2.291 2.291 0 0 0 2.291-2.291V6.458l-.003-.042V4.689Zm-2.708-3.023a1.875 1.875 0 0 1 1.875 1.875v10.83a1.875 1.875 0 0 1-1.875 1.875H3.542a1.875 1.875 0 0 1-1.875-1.874V3.542a1.875 1.875 0 0 1 1.875-1.875h10.83Zm-3.147 4.558-3.242 3.24-.816-1.09a.625.625 0 1 0-1 .75l1.25 1.667a.626.626 0 0 0 .941.066l3.75-3.75a.625.625 0 0 0-.883-.883Z"/>
 				</svg>
