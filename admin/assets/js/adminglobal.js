@@ -635,7 +635,7 @@
 					});
 
 					// Column visibility — custom dropdown using DataTables column API
-					function bkBuildColvisMenu() {
+					function codematrixB2BBuildCustomersColumnVisibilityMenu() {
 						var $menu = $('#codematrix-b2b-customers-column-visibility-menu').empty();
 						customersTable.columns().every(function() {
 							var col = this;
@@ -654,7 +654,7 @@
 
 					$('#codematrix-b2b-customers-column-visibility-toggle').on('click', function(e) {
 						e.stopPropagation();
-						bkBuildColvisMenu();
+						codematrixB2BBuildCustomersColumnVisibilityMenu();
 						$('#codematrix-b2b-customers-column-visibility-menu').toggle();
 					});
 
