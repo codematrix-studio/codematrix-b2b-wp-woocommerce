@@ -2206,3 +2206,18 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 ### Итог
 
 Новых безопасных для одностороннего переименования DOM-классов в этом проходе не выявлено. Ничего в коде не менялось; dashboard screen IDs, локализованные JS-данные, frontend Pro-селекторы и регистрационные field IDs сохранены.
+
+
+## 42. Переименование собственного dashboard wrapper ID
+
+Подтверждено, что `b2bking_dashboard_wrapper` — ID контейнера dashboard, который Core сам выводит в `admin/class-codematrix-b2b-admin.php` (два места). Он используется как корневой селектор темы dashboard и в дополнительном правиле WordPress 7 в `admin/assets/css/adminglobal.css`. Это собственная разметка CodeMatrix Core, не WordPress screen ID и не Pro DOM-контракт.
+
+Выполнено синхронное переименование:
+
+| Было | Стало | Файл | Замен |
+|---|---|---|---:|
+| `b2bking_dashboard_wrapper` | `codematrix-b2b-dashboard-wrapper` | `admin/class-codematrix-b2b-admin.php` | 2 |
+| `b2bking_dashboard_wrapper` | `codematrix-b2b-dashboard-wrapper` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | 198 |
+| `b2bking_dashboard_wrapper` | `codematrix-b2b-dashboard-wrapper` | `admin/assets/css/adminglobal.css` | 1 |
+
+После записи повторно загружены все три файла и проверены счётчики: старое имя — 0 во всех трёх файлах; новое имя — соответственно 2, 198 и 1. JS dashboard и проверенные основные JS админки не содержали ссылок на этот ID. Браузерная проверка не выполнялась.
