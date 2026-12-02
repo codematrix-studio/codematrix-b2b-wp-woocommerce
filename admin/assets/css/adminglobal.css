@@ -3854,7 +3854,7 @@ span.codematrix-b2b-rules-discount-info-text {
 .notifyjs-bootstrap-hidden, #wpfooter .notifyjs-arrow{
     display: none !important;
 }
-div#b2bking_admin_overlay {
+div#codematrix-b2b-admin-overlay {
     justify-content: center;
     align-items: center;
     display: flex;
@@ -3868,7 +3868,7 @@ div#b2bking_admin_overlay {
     background-color: rgba(0,0,0,.5);
     z-index: 99900;
 }
-.b2bkingpreloader{width:100%;height:100%;top:0;position:fixed; margin-left:-20px;z-index:99999;background:#202224;
+.codematrix-b2b-preloader{width:100%;height:100%;top:0;position:fixed; margin-left:-20px;z-index:99999;background:#202224;
     justify-content: center;
     align-items: center;
     display: flex;
@@ -3877,7 +3877,7 @@ div#b2bking_admin_overlay {
     min-height: 360px;
     z-index: 99900;
 }
-.b2bking_loader_icon_button{
+.codematrix-b2b-loader-icon-button{
     width: 200px;
 }
 div#codematrix-b2b-customers-table_container {
