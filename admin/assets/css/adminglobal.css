@@ -2547,31 +2547,31 @@ div#codematrix-b2b-rules-container-tax-shipping-rate {
     margin-top: 15px;
 }
 
-.b2bking_dynamic_rule_column_text_discount_amount, .b2bking_dynamic_rule_column_text_discount_percentage{
+.codematrix-b2b-dynamic-rule-column-text-discount-amount, .codematrix-b2b-dynamic-rule-column-text-discount-percentage{
 	font-weight: bold;
 	color:#ff2539;
 }
-.b2bking_dynamic_rule_column_text_free_shipping{
+.codematrix-b2b-dynamic-rule-column-text-free-shipping{
 	font-weight: bold;
 	color:#0c7fff;
 }
-.b2bking_dynamic_rule_column_text_fixed_price{
+.codematrix-b2b-dynamic-rule-column-text-fixed-price{
 	font-weight: bold;
 	color:#51db07;
 }
-.b2bking_dynamic_rule_column_text_hidden_price{
+.codematrix-b2b-dynamic-rule-column-text-hidden-price{
 	font-weight: bold;
 	color:#3f3f3f;
 }
-.b2bking_dynamic_rule_column_text_minimum_order, .b2bking_dynamic_rule_column_text_maximum_order{
+.codematrix-b2b-dynamic-rule-column-text-minimum-order, .codematrix-b2b-dynamic-rule-column-text-maximum-order{
 	font-weight: bold;
 	color:#c50aff;
 }
-.b2bking_dynamic_rule_column_text_required_multiple{
+.codematrix-b2b-dynamic-rule-column-text-required-multiple{
 	font-weight: bold;
 	color:#ffc47c;
 }
-.b2bking_dynamic_rule_column_text_payment_method_minimum_order, .b2bking_dynamic_rule_column_text_tax_exemption_user, .b2bking_dynamic_rule_column_text_tax_exemption, .b2bking_dynamic_rule_column_text_add_tax_percentage, .b2bking_dynamic_rule_column_text_add_tax_amount, .b2bking_dynamic_rule_column_text_replace_prices_quote, .b2bking_dynamic_rule_column_text_set_currency_symbol {
+.codematrix-b2b-dynamic-rule-column-text-payment-method-minimum-order, .codematrix-b2b-dynamic-rule-column-text-tax-exemption-user, .codematrix-b2b-dynamic-rule-column-text-tax-exemption, .codematrix-b2b-dynamic-rule-column-text-add-tax-percentage, .codematrix-b2b-dynamic-rule-column-text-add-tax-amount, .codematrix-b2b-dynamic-rule-column-text-replace-prices-quote, .codematrix-b2b-dynamic-rule-column-text-set-currency-symbol {
     color: #0000cb;
     font-weight: bold;
 }
