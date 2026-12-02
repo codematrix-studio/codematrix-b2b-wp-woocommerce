@@ -3598,7 +3598,7 @@
 		}
 
 		// Toolbar actions
-		$('body').on('click','.codematrix-b2b-toolbar-select.b2bking_select', function(){
+		$('body').on('click','.codematrix-b2b-toolbar-select.codematrix-b2b-toolbar-select-active', function(){
 			//$('.wp-list-table thead .check-column input').click();
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				$(this).prop('checked', true);
@@ -3710,11 +3710,11 @@
 		}
 		function set_button_unselect(){
 			$('.codematrix-b2b-toolbar-select .codematrix-b2b-toolbar-select-text').text(b2bking.unselect);
-			$('.codematrix-b2b-toolbar-select').removeClass('b2bking_select').addClass('codematrix-b2b-unselect');
+			$('.codematrix-b2b-toolbar-select').removeClass('codematrix-b2b-toolbar-select-active').addClass('codematrix-b2b-unselect');
 		}
 		function set_button_select(){
 			$('.codematrix-b2b-toolbar-select .codematrix-b2b-toolbar-select-text').text(b2bking.select_all);
-			$('.codematrix-b2b-toolbar-select').addClass('b2bking_select').removeClass('codematrix-b2b-unselect');
+			$('.codematrix-b2b-toolbar-select').addClass('codematrix-b2b-toolbar-select-active').removeClass('codematrix-b2b-unselect');
 		}
 
 		// search bar searches real post
