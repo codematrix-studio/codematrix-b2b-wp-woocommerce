@@ -1509,3 +1509,15 @@ Renamed the local jQuery references used to animate settings-tab transitions:
 - Updated declarations, animation callbacks, and all references.
 - Tab selectors, Semantic UI initialization, timing, and transition behavior are unchanged.
 - Manual verification: pending.
+
+
+## 39. Selective rollback of unnecessary local-variable renames
+
+**Status:** completed in `main`.
+
+Restored concise, context-appropriate local names that did not benefit from the CodeMatrix prefix:
+
+- In `admin/assets/dashboard/cssjs/dashboard.js`: restored `selectValue`, `date`, `d`, `last`, `month`, `year`, `item`, `index`, `lastMonthDays`, `i`, `now`, `pastDate`, `day`, `chart`, `ctx`, `defs`, and `value`.
+- In `admin/assets/js/codematrix-b2b-admin.js`: restored `previous` and `current` for the settings-tab transition.
+
+No selectors, event names, external contracts, calculations, or rendering logic were changed. Earlier entries documenting these names as renamed are superseded by this rollback. Meaningful function names and the dashboard series/labels naming changes remain in place.
