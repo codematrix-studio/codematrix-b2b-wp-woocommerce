@@ -786,7 +786,7 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 
-			<div class="b2bking_custom_mapping_container">
+			<div class="codematrix-b2b-custom-mapping-container">
 				<input class="codematrix-b2b-registration-field-mapping-input" type="text" name="b2bking_custom_field_mapping" placeholder="<?php esc_attr_e('Enter your custom user meta key here (e.g. "billing_cnpj", "vat_number", etc.)', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID,'b2bking_custom_field_mapping', true)); ?>">
 			</div>
 
@@ -1302,7 +1302,7 @@ class B2bkingcore_Admin{
 		?>
 		<div id="b2bking_metabox_product_categories_wrapper">
 			<div id="b2bking_metabox_product_categories_wrapper_content">
-				<div class="b2bking_metabox_product_categories_wrapper_content_line">
+				<div class="codematrix-b2b-metabox-product-categories-wrapper-content-line">
 					<?php
 					global $post;
 					// get all users in the group
@@ -2078,7 +2078,7 @@ class B2bkingcore_Admin{
 				<div class="codematrix-b2b-registration-field-select-multiple-products-categories-title">
 					<?php esc_html_e('Select multiple products and categories','b2bking'); ?>
 				</div>
-				<select class="b2bking_select_multiple_product_categories_selector_select" name="b2bking_select_multiple_product_categories_selector_select[]" multiple>
+				<select class="codematrix-b2b-select-multiple-product-categories-selector-select" name="b2bking_select_multiple_product_categories_selector_select[]" multiple>
 					<?php
 					// if page not "Add new", get selected options
 					$selected_options = array();
@@ -2163,7 +2163,7 @@ class B2bkingcore_Admin{
 				<div class="codematrix-b2b-registration-field-select-multiple-products-categories-title">
 					<?php esc_html_e('Select multiple options','b2bking'); ?>
 				</div>
-				<select class="b2bking_select_multiple_product_categories_selector_select" name="b2bking_select_multiple_users_selector_select[]" multiple>
+				<select class="codematrix-b2b-select-multiple-product-categories-selector-select" name="b2bking_select_multiple_users_selector_select[]" multiple>
 					<?php
 					// if page not "Add new", get selected options
 					$selected_options = array();
@@ -2268,14 +2268,14 @@ class B2bkingcore_Admin{
 				</div>			</div>
 			<!-- Information panel -->
 			<div class="codematrix-b2b-rules-discount-info">
-				<svg class="b2bking_info_box_icon" width="35px" height="35px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M18.3801 15.27V7.57999C18.3801 6.80999 17.7601 6.25 17.0001 6.31H16.9601C15.6201 6.42 13.5901 7.11001 12.4501 7.82001L12.3401 7.89002C12.1601 8.00002 11.8501 8.00002 11.6601 7.89002L11.5001 7.79001C10.3701 7.08001 8.34012 6.40999 7.00012 6.29999C6.24012 6.23999 5.62012 6.81001 5.62012 7.57001V15.27C5.62012 15.88 6.1201 16.46 6.7301 16.53L6.9101 16.56C8.2901 16.74 10.4301 17.45 11.6501 18.12L11.6801 18.13C11.8501 18.23 12.1301 18.23 12.2901 18.13C13.5101 17.45 15.6601 16.75 17.0501 16.56L17.2601 16.53C17.8801 16.46 18.3801 15.89 18.3801 15.27Z" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M12 8.1001V17.6601" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
+				<svg class="codematrix-b2b-info-box-icon" width="35px" height="35px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M18.3801 15.27V7.57999C18.3801 6.80999 17.7601 6.25 17.0001 6.31H16.9601C15.6201 6.42 13.5901 7.11001 12.4501 7.82001L12.3401 7.89002C12.1601 8.00002 11.8501 8.00002 11.6601 7.89002L11.5001 7.79001C10.3701 7.08001 8.34012 6.40999 7.00012 6.29999C6.24012 6.23999 5.62012 6.81001 5.62012 7.57001V15.27C5.62012 15.88 6.1201 16.46 6.7301 16.53L6.9101 16.56C8.2901 16.74 10.4301 17.45 11.6501 18.12L11.6801 18.13C11.8501 18.23 12.1301 18.23 12.2901 18.13C13.5101 17.45 15.6601 16.75 17.0501 16.56L17.2601 16.53C17.8801 16.46 18.3801 15.89 18.3801 15.27Z" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M12 8.1001V17.6601" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
 				<span class="codematrix-b2b-rules-discount-info-text">
 				<?php 
 					echo esc_html__('If enabled, this applies the discount as a sale price. If disabled, it adds the discount to the cart totals.','b2bking');
 
 					echo '&nbsp;';
 
-					$tip = '<img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/discount-sale-price-explained.webp">';
+					$tip = '<img class="codematrix-b2b-tooltip-img" src="https://kingsplugins.com/wp-content/uploads/2024/08/discount-sale-price-explained.webp">';
 
 					echo wc_help_tip($tip, false);
 
@@ -3189,7 +3189,7 @@ class B2bkingcore_Admin{
 				<?php
 				if (intval(get_option( 'b2bking_offers_product_selector_setting', 0 )) === 1){
 					?>
-					<select class="b2bking_offer_product_selector codematrix-b2b-offer-item-name">
+					<select class="codematrix-b2b-offer-product-selector codematrix-b2b-offer-item-name">
 						<?php
 						// if page not "Add new", get selected
 						$selected = '';
@@ -3586,7 +3586,7 @@ class B2bkingcore_Admin{
 					    	$timestring = date_i18n( get_option('date_format'), $time+(get_option('gmt_offset')*3600) ); 
 					    }
 				    ?>
-				    <div class="b2bking_conversation_message <?php echo esc_attr($self); ?>">
+				    <div class="codematrix-b2b-conversation-message <?php echo esc_attr($self); ?>">
 				    	<?php echo wp_kses( $message, array( 'br' => true ) ); ?>
 				    	<div class="codematrix-b2b-conversation-message-time">
 				    		<?php echo esc_html($author).' - '; ?>
@@ -4679,7 +4679,7 @@ class B2bkingcore_Admin{
 	        case 'b2bking_approval' :
 	        	$account_approved = get_user_meta($user_id, 'b2bking_account_approved', true );
 	        	if ($account_approved === 'no'){
-	        		return '<span class="b2bking_users_column_waiting_approval">'.esc_html__('Waiting approval', 'b2bking').'</span>';
+	        		return '<span class="codematrix-b2b-users-column-waiting-approval">'.esc_html__('Waiting approval', 'b2bking').'</span>';
 	        	} else {
 	        		return esc_html__('No', 'b2bking');
 	        	}
@@ -5378,11 +5378,11 @@ class B2bkingcore_Admin{
 	    ?>
     	<p class="form-field b2bking_tiered_pricing">
     		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'b2bking' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
-    		<span class="wrap b2bking_product_wrap">
+    		<span class="wrap codematrix-b2b-product-wrap">
     			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
     			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
     		</span>
-			<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+			<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 	    	</span>
     	</p>
@@ -5436,11 +5436,11 @@ class B2bkingcore_Admin{
 	    	<p class="form-field b2bking_tiered_pricing">
 	    		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'b2bking' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
 	    		
-	    		<span class="wrap b2bking_product_wrap">
+	    		<span class="wrap codematrix-b2b-product-wrap">
 	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
 	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
 	    		</span>
-				<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+				<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 					<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 		    	</span>
 	    	</p>
@@ -5457,7 +5457,7 @@ class B2bkingcore_Admin{
 	    // Show Tiered Prices for B2C
 	    ?>
 	    <p class="form-field form-row codematrix-b2b-tiered-pricing-variation">
-			<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+			<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 	    	</span>
 		</p>
@@ -5512,7 +5512,7 @@ class B2bkingcore_Admin{
 	    	  );
 	    		?>
 				<p class="form-field form-row codematrix-b2b-tiered-pricing-variation">
-					<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+					<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 						<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 			    	</span>
 	    		</p>
@@ -5915,7 +5915,7 @@ class B2bkingcore_Admin{
 							   <input type="checkbox" value="1" name="status" class="codematrix-b2b-input-checkbox">
 							   
 							   <div class="codematrix-b2b-checkbox-animate codematrix-b2b-pro-checkbox">
-							      <span class="b2bking-checkbox-off">PRO</span>
+							      <span class="codematrix-b2b-checkbox-off">PRO</span>
 							   </div>
 							</div>
 						</li></ul></div>
@@ -6524,7 +6524,7 @@ class B2bkingcore_Admin{
 			</div>
 		</div>
 		
-		<button type="button" class="b2bking_b2c_special_group_container_save_settings_button codematrix-b2b-settings-button">
+		<button type="button" class="codematrix-b2b-b2c-special-group-container-save-settings-button codematrix-b2b-settings-button">
 			<?php esc_html_e('Save Settings', 'b2bking'); ?>
 		</button>
 
@@ -6678,7 +6678,7 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 		</div>
-		<button type="button" class="b2bking_logged_out_special_group_container_save_settings_button codematrix-b2b-settings-button">
+		<button type="button" class="codematrix-b2b-logged-out-special-group-container-save-settings-button codematrix-b2b-settings-button">
 			<?php esc_html_e('Save Settings', 'b2bking'); ?>
 		</button>
 
@@ -7606,7 +7606,7 @@ class B2bkingcore_Admin{
 		                	        <h3 class="text-white">
 		                	    	<?php esc_html_e('Messages', 'b2bking'); ?>
 		                	        </h3>
-		                	        <i class="mdi mdi-email b2bking_mail_icon"></i>
+		                	        <i class="mdi mdi-email codematrix-b2b-mail-icon"></i>
 		                	    </div>
 		                	</div>
 	                        <a href="<?php echo admin_url('/edit.php?post_type=shop_order'); ?>">
@@ -7622,7 +7622,7 @@ class B2bkingcore_Admin{
 		                                	esc_html_e(' New Orders','b2bking');
 		                                	?>
 		                                </h3>
-		                                <i class="mdi mdi-shopping b2bking_mail_icon"></i>
+		                                <i class="mdi mdi-shopping codematrix-b2b-mail-icon"></i>
 		                            </div>
 		                        </div>
 		                    </a>
