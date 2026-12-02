@@ -33,8 +33,8 @@
             // set label
             var labelsdraw = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
             // set series
-            var seriesdrawb2b = b2bking_dashboard.hours_sales_b2b.concat();
-            var seriesdrawb2c = b2bking_dashboard.hours_sales_b2c.concat();
+            var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.hours_sales_b2b.concat();
+            var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.hours_sales_b2c.concat();
 
         } else if (selectValue === 1){
             // set label
@@ -52,12 +52,12 @@
               }
             }
             // set series
-            var seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
-            var seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
-            seriesdrawb2b.splice(7,24);
-            seriesdrawb2c.splice(7,24);
-            seriesdrawb2b.reverse();
-            seriesdrawb2c.reverse();
+            var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.days_sales_b2b.concat();
+            var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.days_sales_b2c.concat();
+            codeMatrixB2BDashboardB2BSeries.splice(7,24);
+            codeMatrixB2BDashboardB2CSeries.splice(7,24);
+            codeMatrixB2BDashboardB2BSeries.reverse();
+            codeMatrixB2BDashboardB2CSeries.reverse();
         } else if (selectValue === 2){
             // set label
             var labelsdraw = [];
@@ -70,21 +70,21 @@
                 i++;
             }
             // set series
-            var seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
-            var seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
-            seriesdrawb2b.reverse();
-            seriesdrawb2c.reverse();
+            var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.days_sales_b2b.concat();
+            var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.days_sales_b2c.concat();
+            codeMatrixB2BDashboardB2BSeries.reverse();
+            codeMatrixB2BDashboardB2CSeries.reverse();
         }
 
         var chart = new Chartist.Line('.campaign', {
             labels: labelsdraw,
             series: [
-                seriesdrawb2b,
-                seriesdrawb2c
+                codeMatrixB2BDashboardB2BSeries,
+                codeMatrixB2BDashboardB2CSeries
             ]
         }, {
             low: 0,
-            high: Math.max(seriesdrawb2c, seriesdrawb2b),
+            high: Math.max(codeMatrixB2BDashboardB2CSeries, codeMatrixB2BDashboardB2BSeries),
 
             showArea: true,
             fullWidth: true,
