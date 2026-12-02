@@ -1608,3 +1608,21 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 - Старые CSS-селекторы динамических типов удалены; новые селекторы проверены по всем 15 вариантам.
 - DOM ID и программные ключи колонок сохранены.
 - Функциональная проверка в WordPress ещё не выполнена.
+
+
+## Системные уведомления в корневом файле плагина
+
+В `b2bking.php` классы двух системных уведомлений и соответствующие inline CSS-селекторы переименованы синхронно:
+
+| Было | Стало |
+|---|---|
+| `b2bking_dismiss_review_notice` | `codematrix-b2b-dismiss-review-notice` |
+| `b2bking_main_notice` | `codematrix-b2b-main-notice` |
+| `b2bking_notice_left_screen` | `codematrix-b2b-notice-left-screen` |
+| `b2bking_notice_icon` | `codematrix-b2b-notice-icon` |
+| `b2bking_notice_right_screen` | `codematrix-b2b-notice-right-screen` |
+| `b2bking_notice_button` | `codematrix-b2b-notice-button` |
+
+Проверка после изменения файла: все шесть старых токенов отсутствуют; новые имена присутствуют во всех ожидаемых вхождениях PHP-разметки и inline CSS. URL, page slug, текстовый домен, классы WordPress `notice` / `notice-info` / `is-dismissible` и другие серверные идентификаторы не менялись.
+
+Функциональная проверка отображения уведомлений в WordPress ожидает подтверждения пользователя.
