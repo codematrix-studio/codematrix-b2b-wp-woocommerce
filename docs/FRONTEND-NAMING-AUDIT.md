@@ -1972,3 +1972,21 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 Синхронно обновлены PHP-разметка, переключение видимости в `admin/assets/js/adminglobal.js` и отступы в `admin/assets/css/adminglobal.css`. Второй блок настроек (Non-Selectable) не затронут; имена полей, meta keys и значения настроек не менялись.
 
 Проверка после коммитов: старый селектор отсутствует во всех трёх файлах; новый класс присутствует в PHP, дважды используется в JS и один раз — в CSS.
+
+
+## 32. Повторная проверка оставшихся CSS/JS-селекторов без найденной разметки
+
+Повторно проверены все 23 PHP-файла репозитория (включая административные классы, динамические правила, публичные классы, helper/activator, email-шаблоны и welcome page), а также основные собственные JS-файлы.
+
+В PHP-разметке и PHP-генерации HTML не найдены источники для следующих оставшихся селекторов:
+- `.b2bking_notice_button`
+- `.b2bking_conversation_status_resolved`
+- `.b2bking_product_button_wrap`
+- `.b2bking_minimum_options_information_box`
+- `.b2bking_rule_conditions_information_box`
+- `.b2bking_dynamic_rule_minimum_all_checkbox_container`
+- `.b2bking_dynamic_rule_quotes_checkbox_container`
+- `.b2bking_quotes_options_information_box`
+- регистрационные preview/edit-селекторы, включая `.b2bking_field_preview`.
+
+Подтверждены только ссылки на эти имена из JS/CSS; исходная HTML-разметка может поступать из внешнего/унаследованного кода или локализованных HTML-фрагментов, которых нет в текущих PHP-файлах репозитория. Поэтому имена не переименовывались: менять только JS/CSS без установленного источника разметки небезопасно и может нарушить работу интерфейса. Отдельно найденный ранее контейнер автоматического одобрения уже синхронизирован в разделе 31.
