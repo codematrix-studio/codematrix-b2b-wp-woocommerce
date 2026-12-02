@@ -265,7 +265,11 @@
 			if (!target.length) {
 				return;
 			}
-			jQuery('a.' + className).remove();
+			if (targetSelector.indexOf('post-php.post-type-b2bking_group') !== -1) {
+				jQuery('a.b2bking_go_edit_groups, a.b2bking_go_groups').remove();
+			} else {
+				jQuery('a.' + className).remove();
+			}
 			target.after(linkHtml);
 		}
 
