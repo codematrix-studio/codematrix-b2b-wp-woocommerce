@@ -2182,3 +2182,27 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 ### Результат прохода
 
 В проверенных дополнительных PHP-файлах не найдено новых подтверждённых собственных DOM-классов с префиксом `b2bking`, которые можно безопасно переименовать только в текущем файле. Изменения исходного PHP-кода не выполнялись. Идентификаторы email и внутренние PHP-имена оставлены без изменений.
+
+
+## 41. Dashboard и frontend CSS: внешние DOM-контракты и идентификаторы
+
+Проверены `admin/assets/dashboard/cssjs/dashboard.js`, `admin/assets/dashboard/cssjs/dashboardstyle.min.css`, `includes/assets/css/codematrix-b2b-interface.css`, `includes/class-codematrix-b2b-dashboard-stats.php` и соответствующие участки `public/class-codematrix-b2b-public.php`.
+
+### Dashboard
+
+- `b2bking_dashboard` в `dashboard.js` — локализованный JavaScript-объект с данными графиков, не DOM-класс.
+- `.b2bking_page_b2bking_dashboard` и `.b2bking_page_b2bking_reports` — WordPress admin screen classes.
+- `#b2bking_dashboard_wrapper` и `#b2bking_admin_header_bar_left` используются стилями dashboard. Они относятся к существующей разметке/контракту административного dashboard и не являются подтверждёнными самостоятельными Core-классами для одностороннего переименования.
+- `b2bking_dashboard_stats_v1`, `b2bking_enable_dashboard_data`, `b2bking_dashboard_stats_cache_time` и другие найденные в `class-codematrix-b2b-dashboard-stats.php` имена — option/filter/cache identifiers, не DOM.
+
+### Frontend interface stylesheet
+
+В `includes/assets/css/codematrix-b2b-interface.css` обнаружено 153 уникальных селектора с префиксом `b2bking`, охватывающих offers, conversations, bulk order, registration fields, subaccounts и purchase lists. Это стили для сложной frontend-разметки B2BKing; соответствующие интерфейсные компоненты относятся к интеграционному контракту Core/Pro. Одного наличия селектора в CSS недостаточно, чтобы объявить его собственным Core DOM-классом. Не переименовывать CSS в отрыве от генератора разметки и JS внешнего компонента.
+
+### Отдельно: registration dropdown ID
+
+В `public/class-codematrix-b2b-public.php` Core действительно формирует `id="b2bking_registration_roles_dropdown"` и связанный `name="b2bking_registration_roles_dropdown"` в разметке регистрации. Это HTML ID и имя отправляемого поля, а не CSS-класс. Значение `name` используется PHP при обработке регистрации и сохранении роли; его нельзя менять в рамках аудита CSS-классов. Сам ID также связан с `label for` и CSS-селекторами, поэтому оставлен без изменений до отдельного согласованного аудита HTML ID.
+
+### Итог
+
+Новых безопасных для одностороннего переименования DOM-классов в этом проходе не выявлено. Ничего в коде не менялось; dashboard screen IDs, локализованные JS-данные, frontend Pro-селекторы и регистрационные field IDs сохранены.
