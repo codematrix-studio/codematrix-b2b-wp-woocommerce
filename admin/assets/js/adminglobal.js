@@ -2151,11 +2151,11 @@
 			// Hide countries and requires
 			$('#codematrix-b2b-rules-container-countries, #codematrix-b2b-rules-container-requires, #codematrix-b2b-rules-container-show-tax').css('display','none');
 			// Hide tax name
-			$('#codematrix-b2b-rules-container-tax-name, #b2bking_container_tax_taxable, #codematrix-b2b-rules-container-tax-shipping, #codematrix-b2b-rules-container-tax-shipping_rate, #b2bking_container_tiered_price, #b2bking_container_rulepriority').css('display','none');
+			$('#codematrix-b2b-rules-container-tax-name, #b2bking_container_tax_taxable, #codematrix-b2b-rules-container-tax-shipping, #codematrix-b2b-rules-container-tax-shipping-rate, #b2bking_container_tiered_price, #b2bking_container_rulepriority').css('display','none');
 			// Hide discount checkbox
 			$('.b2bking_dynamic_rule_minimum_all_checkbox_container, .codematrix-b2b-rules-discount-checkbox, .b2bking_dynamic_rule_quotes_checkbox_container, .codematrix-b2b-rules-discount-info, .b2bking_minimum_options_information_box').css('display','none');
 			$('#codematrix-b2b-rules-container-discount-name').css('display','none');
-			$('.codematrix-b2b-rules-label_discount, .codematrix-b2b-rules-label_minimum, .codematrix-b2b-rules-label_quotes').css('display','none');
+			$('.codematrix-b2b-rules-discount-label, .codematrix-b2b-rules-label_minimum, .codematrix-b2b-rules-label_quotes').css('display','none');
 
 			// conditions box text
 			$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_apply_cumulatively);
@@ -2188,7 +2188,7 @@
 				}
 				// Show discount everywhere checkbox
 				$('.codematrix-b2b-rules-discount-checkbox, .codematrix-b2b-rules-discount-info').css('display','flex');
-				$('.codematrix-b2b-rules-label_discount').css('display','block');
+				$('.codematrix-b2b-rules-discount-label').css('display','block');
 				$('#codematrix-b2b-rules-container-discount-name').css('display','inline-block');
 
 				$('#b2bking_container_rulepriority').css('display','block');
@@ -2310,7 +2310,7 @@
 				if ($('#b2bking_rule_select_showtax').val() === 'display_only'){
 					$('#codematrix-b2b-rules-container-tax-shipping').css('display','inline-block');
 					if ($('#b2bking_rule_select_tax_shipping').val() === 'yes'){
-						$('#codematrix-b2b-rules-container-tax-shipping_rate').css('display', 'inline-block');
+						$('#codematrix-b2b-rules-container-tax-shipping-rate').css('display', 'inline-block');
 					}
 				}
 				// hide Conditions input and available conditions text

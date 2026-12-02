@@ -2045,7 +2045,7 @@ class B2bkingcore_Admin{
 					<option value="yes" <?php selected('yes',$selected,true); ?>><?php esc_html_e('Yes','b2bking'); ?></option>
 				</select>
 			</div>
-			<div id="codematrix-b2b-rules-container-tax-shipping_rate" class="codematrix-b2b-rules-field">
+			<div id="codematrix-b2b-rules-container-tax-shipping-rate" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Shipping tax rate (%):','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_tax_shipping_rate" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_tax_shipping_rate', true));?>">
 			</div>
@@ -2250,7 +2250,7 @@ class B2bkingcore_Admin{
 			</div>
 
 		
-			<div class="codematrix-b2b-rules-label_discount"><?php esc_html_e('Additional options:','b2bking'); ?></div>
+			<div class="codematrix-b2b-rules-discount-label"><?php esc_html_e('Additional options:','b2bking'); ?></div>
 			<div class="codematrix-b2b-rules-discount-checkbox">
 				<div class="codematrix-b2b-rules-discount-checkbox-label">
 					<?php esc_html_e('Apply Discount as Sale Price','b2bking'); ?>
