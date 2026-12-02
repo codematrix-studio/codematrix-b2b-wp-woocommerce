@@ -1111,7 +1111,7 @@ span.codematrix-b2b-post-searchbar-clear-text {
     padding-right: 7px;
     border-right: 1px solid #EEEEEE;
 }
-.b2bking_toolbar_select {
+.codematrix-b2b-toolbar-select {
     display: flex;
     align-items: center;
     justify-content: space-around;
@@ -1133,7 +1133,7 @@ span.codematrix-b2b-post-searchbar-clear-text {
     border-radius: 0px 5px 5px 0px;
     cursor: pointer;
 }
-.b2bking_toolbar_settings_button_active{
+.codematrix-b2b-toolbar-settings-button-active{
     background: whitesmoke;
 }
 #b2bking_toolbar_settings_tab.codematrix-b2b-toolbar-settings-tab-inactive{
@@ -1161,7 +1161,7 @@ li.codematrix-b2b-show-per-page-number {
     padding: 4px 6px;
     font-size: 12.5px;
 }
-.b2bking_active_page_number {
+.codematrix-b2b-active-page-number {
     background: #f7efde;
 }
 .codematrix-b2b-show-per-page{
@@ -1171,13 +1171,13 @@ li.codematrix-b2b-show-per-page-number:hover {
     background: #ebebeb;
     cursor: pointer;
 }
-.b2bking_toolbar_select:hover {
+.codematrix-b2b-toolbar-select:hover {
     background: #d2b270;
     border-radius: 5px 0px 0px 5px;
     cursor: pointer;
     color: white;
 }
-.b2bking_unselect {
+.codematrix-b2b-unselect {
     background: #fffaf2;
     border-radius: 5px 0px 0px 5px;
 }
@@ -1196,7 +1196,7 @@ li.codematrix-b2b-show-per-page-number:hover {
 .codematrix-b2b-toolbar-enable-disable:not(.codematrix-b2b-toolbar-inactive) svg  {
     filter: brightness(0.5);
 }
-.b2bking_toolbar_select:hover svg, .codematrix-b2b-toolbar-enable-disable:not(.codematrix-b2b-toolbar-inactive):hover svg  {
+.codematrix-b2b-toolbar-select:hover svg, .codematrix-b2b-toolbar-enable-disable:not(.codematrix-b2b-toolbar-inactive):hover svg  {
     filter: brightness(5);
 }
 .b2bking_page_b2bking_grule .wp-list-table, .post-type-b2bking_grule.b2bking_page_initial .wp-list-table, .b2bking_page_b2bking_offer .wp-list-table, .post-type-b2bking_offer.b2bking_page_initial .wp-list-table{
@@ -1214,11 +1214,11 @@ li.codematrix-b2b-show-per-page-number:hover {
     border-style: none;
     box-shadow: 0 1px 6px rgba(0,0,0,.13) !important;
 }
-.b2bking_row_selected{
+.codematrix-b2b-row-selected{
     background: #fffaf2 !important;
     border: 2px dashed #d7bb83 !important;
 }
-.type-b2bking_custom_field.b2bking_row_selected {
+.type-b2bking_custom_field.codematrix-b2b-row-selected {
     background: #e4e4e4 !important;
     border: none !important;
 }
@@ -2187,7 +2187,7 @@ div#b2bkingcore_pro_upgrade_header {
     height: 100%;
     border-radius: 0px 0px 10px 10px;
 }
-span.wrap.codematrix-b2b-product-wrap.codematrix-b2b-upgrade-modal-trigger:hover, span.wrap.b2bking_product_wrap_variation.codematrix-b2b-upgrade-modal-trigger:hover  {
+span.wrap.codematrix-b2b-product-wrap.codematrix-b2b-upgrade-modal-trigger:hover, span.wrap.codematrix-b2b-product-wrap-variation.codematrix-b2b-upgrade-modal-trigger:hover  {
     color: black;
 }
 .codematrix-b2b-upgrade-modal-title{
@@ -3005,11 +3005,11 @@ span.codematrix-b2b-custom-role-column-approval_automatic {
     font-weight: bold;
     color:#009bdd;
 }
-span.b2bking_custom_role_column_status_enabled {
+span.codematrix-b2b-custom-role-column-status-enabled {
     font-weight: bold;
     color: #00df00;
 }
-span.b2bking_custom_role_column_status_disabled{
+span.codematrix-b2b-custom-role-column-status-disabled{
 	font-weight: bold;
 	color: red;
 }
@@ -3469,7 +3469,7 @@ svg.codematrix-b2b-vat-container-column-title-icon {
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_VAT_container_VIES_validation_checkbox_input {
+input.codematrix-b2b-vat-vies-validation-checkbox-input {
     background: #C4C4C4;
     border-radius: 3px;
     border: none;
@@ -3478,7 +3478,7 @@ input.b2bking_VAT_container_VIES_validation_checkbox_input {
     position: relative;
     transform: scale(1.3);
 }
-input.b2bking_VAT_container_VIES_validation_checkbox_input:focus{
+input.codematrix-b2b-vat-vies-validation-checkbox-input:focus{
     box-shadow: none;
     outline: none;
 }
@@ -4268,13 +4268,13 @@ img.b2bking_pro_upgrade_modal_img {
     justify-content: space-between;
     margin-bottom: 15px !important;
 }
-.b2bking_customrows_wrap{
+.codematrix-b2b-custom-rows-wrap{
     width: 100%;
     display: flex;
     justify-content: space-between;
     margin-bottom: 15px !important;
 }
-.b2bking_product_wrap_variation{
+.codematrix-b2b-product-wrap-variation{
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -4289,10 +4289,10 @@ img.b2bking_pro_upgrade_modal_img {
 .codematrix-b2b-tiered-pricing-element{
     width: 47% !important;
 }
-.b2bking_customrow_element {
+.codematrix-b2b-custom-row-element {
     width: 48% !important;
 }
-.b2bking_tiered_pricing_element_variation{
+.codematrix-b2b-tiered-pricing-element-variation{
     width: 48% !important;
 }
 .codematrix-b2b-tiered-pricing-variation{
@@ -5450,7 +5450,7 @@ a.codematrix-b2b-parent-account-link {
     .codematrix-b2b-group-visibility-container-content-checkbox-input, input.codematrix-b2b-registration-role-element-checkbox {
         transform: none; 
     }
-    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.codematrix-b2b-registration-field-top-column-status-checkbox-input, input.codematrix-b2b-registration-field-top-column-required-checkbox-input, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input, input.codematrix-b2b-add-to-billing-container-element_checkbox_input{
+    input.codematrix-b2b-vat-vies-validation-checkbox-input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.codematrix-b2b-registration-field-top-column-status-checkbox-input, input.codematrix-b2b-registration-field-top-column-required-checkbox-input, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input, input.codematrix-b2b-add-to-billing-container-element_checkbox_input{
         transform: none;
     }
     .codematrix-b2b-rules-field{
