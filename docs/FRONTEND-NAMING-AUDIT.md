@@ -1550,3 +1550,14 @@ Renamed only the plugin-owned Dashboard wrapper identifiers, coordinated across 
 - `b2bking_dashboard_page_wrapper` → `codematrix-b2b-dashboard-page-wrapper`
 
 Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/css/adminglobal.css`, and `admin/assets/dashboard/cssjs/dashboard.js`. WordPress-generated admin page classes, menu slugs, hooks/filters, and the localized data object `b2bking_dashboard` were deliberately preserved as compatibility contracts.
+
+
+## 41. Admin overlay and preloader DOM identifiers
+
+Renamed plugin-owned admin loading UI identifiers consistently across PHP markup, admin JavaScript, and admin CSS:
+
+- `b2bking_admin_overlay` → `codematrix-b2b-admin-overlay`
+- `b2bkingpreloader` → `codematrix-b2b-preloader`
+- `b2bking_loader_icon_button` → `codematrix-b2b-loader-icon-button`
+
+Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglobal.js`, and `admin/assets/css/adminglobal.css`. No AJAX actions, localized data objects, WordPress hooks, or option names were changed.
