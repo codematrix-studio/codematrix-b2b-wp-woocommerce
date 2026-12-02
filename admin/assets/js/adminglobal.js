@@ -1004,7 +1004,7 @@
 		}
 
 		// add target blank to b2bking upgrade
-		$('.b2bking-upgrade-to-premium').attr('target','_blank');
+		$('.codematrix-b2b-upgrade-to-premium').attr('target','_blank');
 
 		$('body').on('click', '.codematrix-b2b-upgrade-modal-trigger', function(){
 			trigger_update_modal();
