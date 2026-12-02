@@ -236,45 +236,45 @@ class B2bkingcore_Admin{
 	function b2bking_custom_role_settings_metabox_content(){
 		global $post;
 		?>
-		<div class="b2bking_custom_role_settings_metabox_container">
-			<div class="b2bking_custom_role_settings_metabox_container_element">
-				<div class="b2bking_custom_role_settings_metabox_container_element_title">
-					<svg class="b2bking_custom_role_settings_metabox_container_element_title_icon" xmlns="http://www.w3.org/2000/svg" width="33" height="35" fill="none" viewBox="0 0 33 35">
+		<div class="codematrix-b2b-registration-role-settings">
+			<div class="codematrix-b2b-registration-role-element">
+				<div class="codematrix-b2b-registration-role-element-title">
+					<svg class="codematrix-b2b-registration-role-element-title-icon" xmlns="http://www.w3.org/2000/svg" width="33" height="35" fill="none" viewBox="0 0 33 35">
 					  <path fill="#C4C4C4" fill-rule="evenodd" d="M22.211 3.395v5.07c3.495 1.914 5.729 5.664 5.729 9.88 0 6.16-5.115 11.157-11.423 11.157-6.303 0-11.417-4.994-11.417-11.156 0-4.354 2.202-8.092 5.867-9.93V3.39C4.575 5.495.314 11.36.314 18.346c0 8.745 7.256 15.831 16.201 15.831 8.948 0 16.206-7.086 16.206-15.831a15.804 15.804 0 00-10.51-14.95z" clip-rule="evenodd"/>
 					  <path fill="#C4C4C4" fill-rule="evenodd" d="M16.413 16.906c1.693 0 3.073-1.036 3.073-2.32V2.32c0-1.282-1.38-2.32-3.073-2.32-1.696 0-3.073 1.038-3.073 2.32v12.266c0 1.284 1.377 2.32 3.073 2.32z" clip-rule="evenodd"/>
 					</svg>
 					<?php esc_html_e('Status', 'b2bking'); ?>
 				</div>
-				<div class="b2bking_custom_role_settings_metabox_container_element_checkbox_container">
-					<div class="b2bking_custom_role_settings_metabox_container_element_checkbox_name">
+				<div class="codematrix-b2b-registration-role-element-checkbox-container">
+					<div class="codematrix-b2b-registration-role-element-checkbox-name">
 						<?php esc_html_e('Enabled','b2bking'); ?>
 					</div>
-					<input type="checkbox" value="1" class="b2bking_custom_role_settings_metabox_container_element_checkbox" name="b2bking_custom_role_settings_metabox_container_element_checkbox" <?php checked(1,intval(get_post_meta($post->ID,'b2bking_custom_role_status',true)),true); ?>>
+					<input type="checkbox" value="1" class="codematrix-b2b-registration-role-element-checkbox" name="b2bking_custom_role_settings_metabox_container_element_checkbox" <?php checked(1,intval(get_post_meta($post->ID,'b2bking_custom_role_status',true)),true); ?>>
 				</div>
 			</div>
-			<div class="b2bking_custom_role_settings_metabox_container_element">
-				<div class="b2bking_custom_role_settings_metabox_container_element_title">
-					<svg class="b2bking_custom_role_settings_metabox_container_element_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+			<div class="codematrix-b2b-registration-role-element">
+				<div class="codematrix-b2b-registration-role-element-title">
+					<svg class="codematrix-b2b-registration-role-element-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 					  <path fill="#C4C4C4" d="M36.82 19.735l-2.181-3.464 1.293-3.886a1.183 1.183 0 00-.524-1.39L31.88 8.945l-.649-4.047a1.181 1.181 0 00-.379-.692 1.167 1.167 0 00-.727-.295l-4.07-.16L23.61.47a1.164 1.164 0 00-1.434-.355L18.5 1.875 14.822.113a1.163 1.163 0 00-1.435.357l-2.442 3.281-4.07.16c-.269.011-.526.115-.727.295-.202.18-.335.424-.378.691l-.65 4.048-3.528 2.048a1.183 1.183 0 00-.525 1.39L2.36 16.27.18 19.735a1.183 1.183 0 00.18 1.477l2.939 2.837-.33 4.085c-.022.27.049.54.202.763.153.224.377.387.636.463l3.912 1.134 1.592 3.774c.105.25.293.456.531.582.239.127.513.166.777.11l3.992-.823 3.15 2.597c.213.175.476.266.739.266s.524-.091.74-.266l3.15-2.597 3.99.824a1.163 1.163 0 001.309-.693l1.592-3.774 3.912-1.134c.259-.076.484-.24.637-.463.152-.223.224-.493.202-.763l-.33-4.085 2.938-2.837a1.18 1.18 0 00.18-1.477zm-9.882-5.653l-8.171 12.323c-.309.46-.787.768-1.262.768-.474 0-1.003-.268-1.34-.609l-6-6.136a1.09 1.09 0 010-1.517l1.48-1.518a1.043 1.043 0 011.142-.23c.127.054.242.132.34.23l3.903 3.992 6.438-9.71a1.045 1.045 0 01.669-.449 1.033 1.033 0 01.786.166l1.736 1.2a1.09 1.09 0 01.279 1.49z"/>
 					</svg>
 					<?php esc_html_e('Approval required', 'b2bking'); ?>
 				</div>
-				<select class="b2bking_custom_role_settings_metabox_container_element_select" name="b2bking_custom_role_settings_metabox_container_element_select">
+				<select class="codematrix-b2b-registration-role-element-select" name="b2bking_custom_role_settings_metabox_container_element_select">
 					<option value="automatic" <?php selected('automatic', get_post_meta($post->ID,'b2bking_custom_role_approval',true), true); ?>><?php esc_html_e('No (automatic approval)', 'b2bking'); ?></option>
 					<option value="manual" <?php selected('manual', get_post_meta($post->ID,'b2bking_custom_role_approval',true), true); ?>><?php esc_html_e('Yes (manual approval)', 'b2bking'); ?></option>
 				</select>
 			</div>
 		</div>
-		<div class="b2bking_custom_role_approval_sort_container">
-			<div class="b2bking_custom_role_approval_sort_container_element">
-				<div class="b2bking_custom_role_approval_sort_container_element_select_container">
+		<div class="codematrix-b2b-registration-role-approval-sort">
+			<div class="codematrix-b2b-registration-role-approval-sort-element">
+				<div class="codematrix-b2b-registration-role-approval-sort-element-select-container">
 					<div class="b2bking_user_settings_container_column_title_role">
 						<svg class="b2bking_user_settings_container_column_title_icon_right" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
 						  <path fill="#C4C4C4" d="M15.5 6.792V.625H.083v27.75h30.834V6.792H15.5zm-9.25 18.5H3.167v-3.084H6.25v3.084zm0-6.167H3.167v-3.083H6.25v3.083zm0-6.167H3.167V9.875H6.25v3.083zm0-6.166H3.167V3.708H6.25v3.084zm6.167 18.5H9.333v-3.084h3.084v3.084zm0-6.167H9.333v-3.083h3.084v3.083zm0-6.167H9.333V9.875h3.084v3.083zm0-6.166H9.333V3.708h3.084v3.084zm15.416 18.5H15.5v-3.084h3.083v-3.083H15.5v-3.083h3.083v-3.084H15.5V9.875h12.333v15.417zM24.75 12.958h-3.083v3.084h3.083v-3.084zm0 6.167h-3.083v3.083h3.083v-3.083z"></path>
 						</svg>
 						<?php esc_html_e('Automatic Approval to Group','b2bking'); ?>	    				
 					</div>
-					<select class="b2bking_automatic_approval_customer_group_select" name="b2bking_automatic_approval_customer_group_select">
+					<select class="codematrix-b2b-registration-role-automatic-approval-group-select" name="b2bking_automatic_approval_customer_group_select">
 						<?php $selected = get_post_meta($post->ID,'b2bking_custom_role_automatic_approval_group',true); ?>
 						<option value="none" <?php selected('none', $selected, true); ?>><?php esc_html_e('None (B2C)', 'b2bking'); ?></option>
 						<?php
@@ -305,26 +305,26 @@ class B2bkingcore_Admin{
 					</select>
 				</div>
 			</div>
-			<div class="b2bking_custom_role_approval_sort_container_element">
+			<div class="codematrix-b2b-registration-role-approval-sort-element">
 				<div class="b2bking_custom_field_settings_metabox_top_column_sort_title">
 					<svg class="b2bking_custom_field_settings_metabox_top_column_sort_title_icon" xmlns="http://www.w3.org/2000/svg" width="30" height="28" fill="none" viewBox="0 0 30 28">
 					  <path fill="#C4C4C4" d="M6.167 27.75H0v-3.083h6.167v-1.542H3.083A3.083 3.083 0 010 20.042V18.5a3.092 3.092 0 013.083-3.083h3.084A3.083 3.083 0 019.25 18.5v6.167a3.073 3.073 0 01-3.083 3.083zm0-9.25H3.083v1.542h3.084V18.5zM3.083 0h3.084A3.083 3.083 0 019.25 3.083V9.25a3.073 3.073 0 01-3.083 3.083H3.083A3.083 3.083 0 010 9.25V3.083A3.092 3.092 0 013.083 0zm0 9.25h3.084V3.083H3.083V9.25zm10.792-6.167h15.417v3.084H13.875V3.083zm0 21.584v-3.084h15.417v3.084H13.875zm0-12.334h15.417v3.084H13.875v-3.084z"/>
 					</svg>
 					<?php esc_html_e('Non-Selectable','b2bking'); ?>
 				</div>
-				<div class="b2bking_custom_role_settings_metabox_container_element_checkbox_container b2bking_custom_role_settings_metabox_container_element_checkbox_nonselectable">
-					<div class="b2bking_custom_role_settings_metabox_container_element_checkbox_name">
+				<div class="codematrix-b2b-registration-role-element-checkbox-container codematrix-b2b-registration-role-element-checkbox-nonselectable">
+					<div class="codematrix-b2b-registration-role-element-checkbox-name">
 						<?php esc_html_e('This option is a "please select" placeholder','b2bking'); ?>
 					</div>
-					<input type="checkbox" value="1" class="b2bking_custom_role_settings_metabox_container_element_checkbox" name="b2bking_custom_role_settings_metabox_container_element_checkbox_nonselectable" <?php checked(1,intval(get_post_meta($post->ID,'b2bking_non_selectable',true)),true); ?>>
+					<input type="checkbox" value="1" class="codematrix-b2b-registration-role-element-checkbox" name="b2bking_custom_role_settings_metabox_container_element_checkbox_nonselectable" <?php checked(1,intval(get_post_meta($post->ID,'b2bking_non_selectable',true)),true); ?>>
 				</div>
 			</div>
 		</div>
 		<br />
 
 		<!-- Information panel -->
-		<div class="b2bking_custom_role_settings_metabox_information_box">
-			<svg class="b2bking_custom_role_settings_metabox_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+		<div class="codematrix-b2b-registration-role-information-box">
+			<svg class="codematrix-b2b-registration-role-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 			  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 			</svg>
 			<?php esc_html_e('In this panel, you can control registration role settings.','b2bking'); ?>

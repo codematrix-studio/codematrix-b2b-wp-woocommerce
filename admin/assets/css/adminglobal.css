@@ -432,7 +432,7 @@ div#b2bking_reports_quick_links {
 .b2bking-wp-7-plus .b2bking-customer-tier-add {
     min-height: 27px !important;
 }
-.b2bking-wp-7-plus input.b2bking_group_visibility_container_content_checkbox_input:checked::before, .b2bking-wp-7-plus #b2bking_product input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox:checked::before, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .b2bking_custom_role_settings_metabox_container_element_checkbox:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"]:checked:before{
+.b2bking-wp-7-plus input.b2bking_group_visibility_container_content_checkbox_input:checked::before, .b2bking-wp-7-plus #b2bking_product input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox:checked::before, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .codematrix-b2b-registration-role-element-checkbox:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"]:checked:before{
     content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%233582c4%27%2F%3E%3C%2Fsvg%3E")
 }
 .b2bking-wp-7-plus #b2bking_product input[type="checkbox"]{
@@ -440,7 +440,7 @@ div#b2bking_reports_quick_links {
     border: 1px solid #8c8f94 !important;
     border-radius: 4px !important;
 }
-.b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"], .b2bking-wp-7-plus .b2bking_custom_role_settings_metabox_container_element_checkbox, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"], .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]{
+.b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"], .b2bking-wp-7-plus .codematrix-b2b-registration-role-element-checkbox, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"], .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]{
     background: #c4c4c4 !important;
     border: none !important;
     border-radius: 4px !important;
@@ -1562,7 +1562,7 @@ td.b2bking_field_type.column-b2bking_field_type:hover .b2bking_edit_icon_hover_p
     position: relative;
     top: 7px;
 }
-.b2bking_custom_role_settings_metabox_container_element_checkbox_nonselectable {
+.codematrix-b2b-registration-role-element-checkbox-nonselectable {
     margin-right: 0px !important;
 }
 .b2bking_registration_shortcodes_title strong {
@@ -2851,17 +2851,17 @@ svg.b2bking_user_shipping_payment_methods_container_content_override_title_icon 
     font-size: 29px;
 }
 /* 10. Registration Roles */
-.b2bking_custom_role_settings_metabox_container, .b2bking_custom_role_approval_sort_container {
+.codematrix-b2b-registration-role-settings, .codematrix-b2b-registration-role-approval-sort {
     margin: 25px 10px 10px 10px;
     display: flex;
 }
-.b2bking_custom_role_settings_metabox_container_element, .b2bking_custom_role_approval_sort_container_element {
+.codematrix-b2b-registration-role-element, .codematrix-b2b-registration-role-approval-sort-element {
     width: 50%;
 }
-.b2bking_custom_role_approval_sort_container_element_select_container{
+.codematrix-b2b-registration-role-approval-sort-element-select-container{
     margin-right: 30px;
 }
-.b2bking_custom_role_settings_metabox_container_element_title {
+.codematrix-b2b-registration-role-element-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -2873,13 +2873,13 @@ svg.b2bking_user_shipping_payment_methods_container_content_override_title_icon 
     padding-left: 38px;
     color: #6B6B6B;
 }
-svg.b2bking_custom_role_settings_metabox_container_element_title_icon {
+svg.codematrix-b2b-registration-role-element-title-icon {
     position: absolute;
     width: 28px;
     left: 0px;
     top: -8px;
 }
-.b2bking_custom_role_settings_metabox_container_element_checkbox_container {
+.codematrix-b2b-registration-role-element-checkbox-container {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -2890,7 +2890,7 @@ svg.b2bking_custom_role_settings_metabox_container_element_title_icon {
     padding: 0px 15px;
     min-height: 40px;
 }
-.b2bking_custom_role_settings_metabox_container_element_checkbox_name {
+.codematrix-b2b-registration-role-element-checkbox-name {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -2898,7 +2898,7 @@ svg.b2bking_custom_role_settings_metabox_container_element_title_icon {
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_custom_role_settings_metabox_container_element_checkbox {
+input.codematrix-b2b-registration-role-element-checkbox {
     background: #C4C4C4;
     border-radius: 3px;
     border: none;
@@ -2907,10 +2907,10 @@ input.b2bking_custom_role_settings_metabox_container_element_checkbox {
     position: relative;
     transform: scale(1.3);
 }
-input.b2bking_custom_role_settings_metabox_container_element_checkbox:focus{
+input.codematrix-b2b-registration-role-element-checkbox:focus{
 	box-shadow: none;
 }
-select.b2bking_custom_role_settings_metabox_container_element_select {
+select.codematrix-b2b-registration-role-element-select {
     background-color: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -2929,7 +2929,7 @@ select.b2bking_custom_role_settings_metabox_container_element_select {
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_custom_role_settings_metabox_container_element_select:focus{
+select.codematrix-b2b-registration-role-element-select:focus{
 	outline: none;
 	box-shadow: none;
 	color: #252525;
@@ -2944,7 +2944,7 @@ select.b2bking_custom_role_settings_metabox_container_element_select:focus{
     margin-bottom: 20px;
 }
 /* Information Box */
-.b2bking_custom_role_settings_metabox_information_box{
+.codematrix-b2b-registration-role-information-box{
 	background: #E0F3FE;
     border-radius: 2px;
     min-height: 53px;
@@ -2963,7 +2963,7 @@ select.b2bking_custom_role_settings_metabox_container_element_select:focus{
     position: relative;
     margin-top: 10px;
 }
-.b2bking_custom_role_settings_metabox_information_box_icon{
+.codematrix-b2b-registration-role-information-box-icon{
 	position: absolute;
     top: 8px;
     width: 28px;
@@ -2973,7 +2973,7 @@ select.b2bking_custom_role_settings_metabox_container_element_select:focus{
 .b2bking_automatic_approval_customer_group_container {
     margin: 35px 10px;
 }
-select.b2bking_automatic_approval_customer_group_select {
+select.codematrix-b2b-registration-role-automatic-approval-group-select {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -2992,7 +2992,7 @@ select.b2bking_automatic_approval_customer_group_select {
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_automatic_approval_customer_group_select:focus{
+select.codematrix-b2b-registration-role-automatic-approval-group-select:focus{
     box-shadow: none;
     outline: none;
     color: #252525;
@@ -5448,7 +5448,7 @@ a.b2bking_parent_account_link {
 
 /* 17. Media Queries */
 @media screen and (max-width: 780px) { 
-    .b2bking_group_visibility_container_content_checkbox_input, input.b2bking_custom_role_settings_metabox_container_element_checkbox {
+    .b2bking_group_visibility_container_content_checkbox_input, input.codematrix-b2b-registration-role-element-checkbox {
         transform: none; 
     }
     input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_required_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input, input.b2bking_add_to_billing_container_element_checkbox_input{

@@ -2746,9 +2746,9 @@
 
 		// show hide Registration Role Automatic Approval - show only if automatic approval is selected
 		showHideAutomaticApprovalGroup();
-		$('.b2bking_custom_role_settings_metabox_container_element_select').change(showHideAutomaticApprovalGroup);
+		$('.codematrix-b2b-registration-role-element-select').change(showHideAutomaticApprovalGroup);
 		function showHideAutomaticApprovalGroup(){
-			let selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();
+			let selectedValue = $('.codematrix-b2b-registration-role-element-select').val();
 			if (selectedValue === 'automatic'){
 				$('.b2bking_automatic_approval_customer_group_container').css('display','block');
 			} else {

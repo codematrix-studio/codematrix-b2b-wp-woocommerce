@@ -387,3 +387,67 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 После переименования восьми CSS/DOM-классов пользователь проверил блок способов оплаты и доставки в редакторе группы. Компонент работает. ID метабокса, PHP callback, имена и ID полей хранения настроек, а также серверные контракты сохранены.
 
 Изменения кода: коммит `7bbcb124abbd67249351247f05054ff6a1da33f2`.
+
+
+## 15. Пятая frontend-связка: настройки роли регистрации
+
+**Статус:** изменения внесены в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы собственные CSS-классы метабокса настроек типа записи Registration Roles: статус роли, обязательность ручного подтверждения, группа автоматического назначения, признак «Non-Selectable» и информационная панель. CSS, PHP-разметка и JS-селектор поля Approval required обновлены согласованно.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_custom_role_settings_metabox_container_element_checkbox_container` | `codematrix-b2b-registration-role-element-checkbox-container` |
+| `b2bking_custom_role_settings_metabox_container_element_checkbox_nonselectable` | `codematrix-b2b-registration-role-element-checkbox-nonselectable` |
+| `b2bking_custom_role_settings_metabox_container_element_checkbox_name` | `codematrix-b2b-registration-role-element-checkbox-name` |
+| `b2bking_custom_role_settings_metabox_container_element_title_icon` | `codematrix-b2b-registration-role-element-title-icon` |
+| `b2bking_custom_role_settings_metabox_information_box_icon` | `codematrix-b2b-registration-role-information-box-icon` |
+| `b2bking_custom_role_approval_sort_container_element_select_container` | `codematrix-b2b-registration-role-approval-sort-element-select-container` |
+| `b2bking_custom_role_settings_metabox_container_element_checkbox` | `codematrix-b2b-registration-role-element-checkbox` |
+| `b2bking_custom_role_settings_metabox_container_element_select` | `codematrix-b2b-registration-role-element-select` |
+| `b2bking_custom_role_settings_metabox_container_element_title` | `codematrix-b2b-registration-role-element-title` |
+| `b2bking_custom_role_settings_metabox_information_box` | `codematrix-b2b-registration-role-information-box` |
+| `b2bking_custom_role_approval_sort_container_element` | `codematrix-b2b-registration-role-approval-sort-element` |
+| `b2bking_automatic_approval_customer_group_select` | `codematrix-b2b-registration-role-automatic-approval-group-select` |
+| `b2bking_custom_role_approval_sort_container` | `codematrix-b2b-registration-role-approval-sort` |
+| `b2bking_custom_role_settings_metabox_container_element` | `codematrix-b2b-registration-role-element` |
+| `b2bking_custom_role_settings_metabox_container` | `codematrix-b2b-registration-role-settings` |
+
+### Файлы
+
+| Файл | Изменения |
+|---|---|
+| `admin/class-codematrix-b2b-admin.php` | CSS-классы PHP-разметки метабокса |
+| `admin/assets/css/adminglobal.css` | Селекторы метабокса и адаптивные правила |
+| `admin/assets/js/adminglobal.js` | Селектор поля Approval required в обработчике изменения |
+
+### Что оставлено без изменений
+
+- CPT slug `b2bking_custom_role`, ID метабокса и PHP callback.
+- Имена полей формы и ключи post meta: `b2bking_custom_role_status`, `b2bking_custom_role_approval`, `b2bking_custom_role_automatic_approval_group`, `b2bking_non_selectable`.
+- Имена POST-полей, совпадающие с прежними CSS-классами: `b2bking_custom_role_settings_metabox_container_element_checkbox`, `b2bking_custom_role_settings_metabox_container_element_select`, `b2bking_custom_role_settings_metabox_container_element_checkbox_nonselectable`, `b2bking_automatic_approval_customer_group_select`.
+- PHP callbacks, WordPress hooks, nonce/сохранение данных и интеграционные идентификаторы.
+- Селектор `.b2bking_automatic_approval_customer_group_container` в JS оставлен без изменений: соответствующий класс отсутствует в PHP-разметке, поэтому он требует отдельного выяснения, а не слепого переименования.
+
+### Статические проверки
+
+- Все перечисленные новые CSS-классы присутствуют в PHP-разметке и CSS там, где применяются.
+- JS-селектор Approval required синхронизирован с новым классом.
+- Старые CSS-классы отсутствуют в CSS и в атрибутах `class` PHP-разметки.
+- Имена полей формы и ключи сохранения остались прежними.
+- Селектор без соответствующей разметки не изменён.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Registration Roles**.
+2. Открыть существующую роль на редактирование.
+3. Проверить отображение статуса, Approval required, Automatic Approval to Group, Non-Selectable и информационной панели.
+4. Изменить статус и настройки роли, сохранить запись.
+5. Обновить страницу и проверить, что значения сохранились.
+6. Проверить консоль браузера и PHP-журнал.
+
+Функциональная проверка пользователем ожидается.
