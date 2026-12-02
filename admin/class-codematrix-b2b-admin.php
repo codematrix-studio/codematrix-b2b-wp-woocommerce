@@ -266,7 +266,7 @@ class B2bkingcore_Admin{
 			</div>
 		</div>
 		<div class="codematrix-b2b-registration-role-approval-sort">
-			<div class="codematrix-b2b-registration-role-approval-sort-element">
+			<div class="codematrix-b2b-registration-role-approval-sort-element codematrix-b2b-registration-role-automatic-approval-group-container">
 				<div class="codematrix-b2b-registration-role-approval-sort-element-select-container">
 					<div class="codematrix-b2b-user-settings-container-column-title-role">
 						<svg class="codematrix-b2b-user-settings-container-column-title-icon-right" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
