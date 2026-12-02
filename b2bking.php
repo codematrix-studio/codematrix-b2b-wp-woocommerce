@@ -24,22 +24,22 @@ if ( ! defined( 'B2BKINGCORE_VERSION' ) ) {
 }
 
 
-function b2bkingcore_activate() {
+function codematrix_b2b_activate() {
 	require_once B2BKINGCORE_DIR . 'includes/class-codematrix-b2b-activator.php';
 	B2bkingcore_Activator::activate();
 }
-register_activation_hook( __FILE__, 'b2bkingcore_activate' );
+register_activation_hook( __FILE__, 'codematrix_b2b_activate' );
 
 require B2BKINGCORE_DIR . 'includes/class-codematrix-b2b.php';
 
 // Load plugin language
-add_action( 'init', 'b2bkingcore_load_language');
-function b2bkingcore_load_language() {
+add_action( 'init', 'codematrix_b2b_load_language');
+function codematrix_b2b_load_language() {
    load_plugin_textdomain( 'b2bking', FALSE, basename( dirname( __FILE__ ) ) . '/languages');
 }
 
 // Begins execution of the plugin.
-function b2bkingcore_run() {
+function codematrix_b2b_run() {
 
 	require_once ( B2BKINGCORE_DIR . 'includes/class-codematrix-b2b-global-helper.php' );
 
@@ -55,7 +55,7 @@ function b2bkingcore_run() {
 
 if (!defined('B2BKING_DIR') && get_option('b2bking_main_active', 'no') === 'no'){
 
-	b2bkingcore_run();
+	codematrix_b2b_run();
 
 } else {
 	add_action('plugins_loaded', function(){
@@ -64,7 +64,7 @@ if (!defined('B2BKING_DIR') && get_option('b2bking_main_active', 'no') === 'no')
 		if (class_exists('B2bking')){
 			update_option('b2bking_main_active', 'yes');
 
-			add_action( 'admin_notices', 'b2bking_activate_notification' );
+			add_action( 'admin_notices', 'codematrix_b2b_activate_notification' );
 
 		} else {
 			update_option('b2bking_main_active', 'no');
@@ -79,7 +79,7 @@ add_action( 'before_woocommerce_init', function() {
 } );
 
 
-function b2bking_activate_notification() {
+function codematrix_b2b_activate_notification() {
 
 	if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR') ) {
 		$license = get_option('b2bking_license_key_setting', '');
