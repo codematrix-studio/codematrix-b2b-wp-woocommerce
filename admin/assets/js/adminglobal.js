@@ -2732,9 +2732,9 @@
 
 			// Show VAT container only if selected billing connection is VAT
 			if (billingConnectionSelected === 'billing_vat'){
-				$('.b2bking_VAT_container').css('display', 'flex');
+				$('.codematrix-b2b-vat-container').css('display', 'flex');
 			} else {
-				$('.b2bking_VAT_container').css('display', 'none');
+				$('.codematrix-b2b-vat-container').css('display', 'none');
 			}
 
 			if (billingConnectionSelected === 'custom_mapping'){
@@ -3140,7 +3140,7 @@
 	 	function set_registration_fields_opacity(){
  		 	jQuery('tr.type-b2bking_custom_field, tr.type-b2bking_custom_role, tr.type-b2bking_offer, tr.type-b2bking_grule, tr.type-b2bking_rule, tr.type-b2bking_quote_field').each(function(){
  		 		let row = $(this);
- 				let checkbox = $(this).find('.b2bking_status .b2bking_switch_input');
+ 				let checkbox = $(this).find('.b2bking_status .codematrix-b2b-switch-input');
  				if (checkbox.is(':checked')){
  					row.css('opacity','1');
  				} else {
@@ -3149,7 +3149,7 @@
  			});
 	 	}
 	 	
-		jQuery('body').on('change', '.b2bking_switch_input', function(){
+		jQuery('body').on('change', '.codematrix-b2b-switch-input', function(){
 			set_registration_fields_opacity();
 
 			// call ajax
@@ -3647,7 +3647,7 @@
 			
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
-					let status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
+					let status = $(this).parent().parent().find('.b2bking_status .codematrix-b2b-switch-input');
 					if (!$(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
@@ -3665,7 +3665,7 @@
 		$('body').on('click','.b2bking_toolbar_disable', function(){
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
-					let status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
+					let status = $(this).parent().parent().find('.b2bking_status .codematrix-b2b-switch-input');
 					if ($(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
