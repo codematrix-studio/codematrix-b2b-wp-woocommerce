@@ -42,13 +42,13 @@
             var codeMatrixB2BDashboardCurrentDayOfMonth = codeMatrixB2BDashboardCurrentDate.getDate();
             var codeMatrixB2BDashboardLabels = [codeMatrixB2BDashboardCurrentDayOfMonth-6, codeMatrixB2BDashboardCurrentDayOfMonth-5, codeMatrixB2BDashboardCurrentDayOfMonth-4, codeMatrixB2BDashboardCurrentDayOfMonth-3, codeMatrixB2BDashboardCurrentDayOfMonth-2, codeMatrixB2BDashboardCurrentDayOfMonth-1, codeMatrixB2BDashboardCurrentDayOfMonth];
             codeMatrixB2BDashboardLabels.forEach(codeMatrixB2BNormalizeDashboardLabels);
-            function codeMatrixB2BNormalizeDashboardLabels(item, index) {
-              if (parseInt(item)<=0){
+            function codeMatrixB2BNormalizeDashboardLabels(codeMatrixB2BDashboardLabel, codeMatrixB2BDashboardLabelIndex) {
+              if (parseInt(codeMatrixB2BDashboardLabel)<=0){
                 let codeMatrixB2BPreviousMonthDate = new Date();
                 let codeMatrixB2BPreviousMonthIndex = codeMatrixB2BPreviousMonthDate.getMonth()-1;
                 let codeMatrixB2BPreviousMonthYear = codeMatrixB2BPreviousMonthDate.getFullYear();
-                let lastMonthDays = new Date(codeMatrixB2BPreviousMonthYear, codeMatrixB2BPreviousMonthIndex, 0).getDate();
-                codeMatrixB2BDashboardLabels[index] = lastMonthDays+item;
+                let codeMatrixB2BPreviousMonthDayCount = new Date(codeMatrixB2BPreviousMonthYear, codeMatrixB2BPreviousMonthIndex, 0).getDate();
+                codeMatrixB2BDashboardLabels[codeMatrixB2BDashboardLabelIndex] = codeMatrixB2BPreviousMonthDayCount+codeMatrixB2BDashboardLabel;
               }
             }
             // set series
@@ -61,13 +61,13 @@
         } else if (codeMatrixB2BDashboardPeriod === 2){
             // set label
             var codeMatrixB2BDashboardLabels = [];
-            let i = 0;
-            while (i<32){
-                let now = new Date();
-                let pastDate = new Date(now.setDate(now.getDate() - i));
-                let day = pastDate.getDate();
-                codeMatrixB2BDashboardLabels.unshift(day);
-                i++;
+            let codeMatrixB2BDashboardDayOffset = 0;
+            while (codeMatrixB2BDashboardDayOffset<32){
+                let codeMatrixB2BDashboardReferenceDate = new Date();
+                let codeMatrixB2BDashboardPastDate = new Date(codeMatrixB2BDashboardReferenceDate.setDate(codeMatrixB2BDashboardReferenceDate.getDate() - codeMatrixB2BDashboardDayOffset));
+                let codeMatrixB2BDashboardDayOfMonth = codeMatrixB2BDashboardPastDate.getDate();
+                codeMatrixB2BDashboardLabels.unshift(codeMatrixB2BDashboardDayOfMonth);
+                codeMatrixB2BDashboardDayOffset++;
             }
             // set series
             var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.days_sales_b2b.concat();
