@@ -1821,3 +1821,18 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 | `b2bking_rule_condition_container` | `codematrix-b2b-dynamic-rule-condition-container` |
 
 Источник разметки — строка HTML в `admin/assets/js/adminglobal.js`. Точное старое имя встречалось в JS один раз; в проверенных PHP- и CSS-файлах совпадений не было. Соседний динамический класс `b2bking_condition_identifier_*` намеренно сохранён: он содержит идентификатор условия, а не оформительский DOM-класс.
+
+## 19. Классы кнопок возврата из карточек админки
+
+Переименованы шесть собственных DOM-классов кнопок возврата. HTML-ссылки формируются в `admin/assets/js/adminglobal.js`; там же находятся делегированные обработчики кликов и повторная вставка кнопок после AJAX-переходов.
+
+| Было | Стало |
+|---|---|
+| `b2bking_go_edit_conversations` | `codematrix-b2b-go-edit-conversations` |
+| `b2bking_go_edit_fields` | `codematrix-b2b-go-edit-fields` |
+| `b2bking_go_edit_grules` | `codematrix-b2b-go-edit-grules` |
+| `b2bking_go_edit_offers` | `codematrix-b2b-go-edit-offers` |
+| `b2bking_go_edit_roles` | `codematrix-b2b-go-edit-roles` |
+| `b2bking_go_edit_rules` | `codematrix-b2b-go-edit-rules` |
+
+Каждый старый токен встречался в JS ровно четыре раза: в создаваемом HTML, аргументе функции вставки/очистки, делегированном селекторе и повторной вставке. Проверка PHP- и CSS-файлов совпадений не выявила. Классы навигации групп `b2bking_go_groups` и `b2bking_go_edit_groups` намеренно не менялись из-за ранее исправленного поведения кнопок.
