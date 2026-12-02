@@ -3569,7 +3569,7 @@ class B2bkingcore_Admin{
 				    $time = get_post_meta ($post->ID, 'b2bking_conversation_message_'.$i.'_time', true);
 				    // check if message author is self
 				    if (wp_get_current_user()->user_login === $author){
-				    	$self = ' b2bking_conversation_message_self';
+				    	$self = ' codematrix-b2b-conversation-message-self';
 				    } else {
 				    	$self = '';
 				    }
