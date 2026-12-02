@@ -705,9 +705,9 @@ class B2bkingcore_Admin{
 	// Billing Options Metabox
 	function b2bking_custom_field_billing_connection_metabox_content(){
 		?>
-		<div class="b2bking_custom_field_billing_connection_metabox_container">
-			<div class="b2bking_custom_field_billing_connection_metabox_title">
-				<svg class="b2bking_custom_field_billing_connection_metabox_title_icon" xmlns="http://www.w3.org/2000/svg" width="28" height="37" fill="none" viewBox="0 0 28 37">
+		<div class="codematrix-b2b-custom-field-billing-connection-metabox-container">
+			<div class="codematrix-b2b-custom-field-billing-connection-metabox-title">
+				<svg class="codematrix-b2b-custom-field-billing-connection-metabox-title-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="37" fill="none" viewBox="0 0 28 37">
 				  <g clip-path="url(#clip0)">
 				    <path fill="#C4C4C4" d="M27.384 7.588L20.273.506A1.747 1.747 0 0019.038 0h-.443v9.25h9.297v-.44c0-.456-.181-.897-.508-1.222zM16.27 9.828V0H1.743C.777 0 0 .773 0 1.734v33.532C0 36.226.777 37 1.743 37H26.15c.966 0 1.743-.773 1.743-1.734V11.563h-9.878c-.959 0-1.744-.781-1.744-1.735zM4.65 5.203c0-.32.26-.578.58-.578h5.812a.58.58 0 01.58.578V6.36a.58.58 0 01-.58.579H5.23a.58.58 0 01-.581-.579V5.203zm0 5.781V9.828c0-.32.26-.578.58-.578h5.812a.58.58 0 01.58.578v1.156a.58.58 0 01-.58.579H5.23a.58.58 0 01-.581-.579zm10.46 19.07v1.743a.58.58 0 01-.582.578h-1.162a.58.58 0 01-.581-.578V30.04a4.172 4.172 0 01-2.279-.82.577.577 0 01-.041-.877l.853-.81c.202-.19.5-.2.736-.053.281.175.6.269.931.269h2.042c.472 0 .857-.428.857-.953 0-.43-.262-.809-.637-.92l-3.268-.976c-1.35-.403-2.294-1.692-2.294-3.135 0-1.772 1.384-3.212 3.1-3.257v-1.743c0-.32.26-.578.58-.578h1.162a.58.58 0 01.582.578v1.755c.82.042 1.617.326 2.278.82a.577.577 0 01.042.877l-.854.81c-.201.191-.5.2-.736.053a1.749 1.749 0 00-.93-.268h-2.043c-.472 0-.857.427-.857.953 0 .43.262.808.637.92l3.269.975c1.35.403 2.294 1.693 2.294 3.136 0 1.773-1.384 3.211-3.1 3.257z"/>
 				  </g>
@@ -719,7 +719,7 @@ class B2bkingcore_Admin{
 				</svg>
 				<?php esc_html_e('WooCommerce Billing Field Connection', 'b2bking'); ?>
 			</div>
-			<select id="b2bking_custom_field_billing_connection_metabox_select" class="b2bking_custom_field_billing_connection_metabox_select" name="b2bking_custom_field_billing_connection_metabox_select">
+			<select id="codematrix-b2b-custom-field-billing-connection-metabox-select" class="codematrix-b2b-custom-field-billing-connection-metabox-select" name="codematrix-b2b-custom-field-billing-connection-metabox-select">
 				<?php 
 				global $post;
 				$selected_value = get_post_meta($post->ID, 'b2bking_custom_field_billing_connection', true);
@@ -740,48 +740,48 @@ class B2bkingcore_Admin{
 				<option value="custom_mapping" <?php selected('custom_mapping', $selected_value, true); ?>><?php esc_html_e('Custom User Meta Key Mapping', 'b2bking'); ?></option>
 			</select>
 
-			<div class="b2bking_add_to_billing_container">
-				<div class="b2bking_add_to_billing_container_element">
-					<div class="b2bking_add_to_billing_container_element_title">
-						<svg class="b2bking_add_to_billing_container_element_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+			<div class="codematrix-b2b-add-to-billing-container">
+				<div class="codematrix-b2b-add-to-billing-container-element">
+					<div class="codematrix-b2b-add-to-billing-container-element-title">
+						<svg class="codematrix-b2b-add-to-billing-container-element-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 						  <path fill="#C4C4C4" d="M20.346 25.902H9.248a1.85 1.85 0 000 3.7h11.098a1.85 1.85 0 000-3.7zm-7.399-11.098h3.7a1.85 1.85 0 000-3.699h-3.7a1.85 1.85 0 000 3.7zm22.196 3.7h-5.549V1.857A1.85 1.85 0 0026.82.247L21.27 3.43 15.723.248a1.85 1.85 0 00-1.85 0L8.323 3.429 2.774.248A1.85 1.85 0 000 1.857v29.594A5.549 5.549 0 005.549 37h25.895a5.549 5.549 0 005.549-5.549V20.353a1.85 1.85 0 00-1.85-1.85zM5.549 33.3a1.85 1.85 0 01-1.85-1.85V5.057l3.7 2.108a1.998 1.998 0 001.85 0l5.548-3.18 5.549 3.18a1.997 1.997 0 001.85 0l3.699-2.108V31.45a5.55 5.55 0 00.333 1.85H5.548zm27.744-1.85a1.85 1.85 0 01-3.699 0v-9.248h3.7v9.248zM20.346 18.504H9.248a1.85 1.85 0 100 3.699h11.098a1.85 1.85 0 100-3.7z"/>
 						</svg>
 						<?php esc_html_e('Add custom field to billing', 'b2bking'); ?>
 					</div>
-					<div class="b2bking_add_to_billing_container_element_checkbox_container">
-						<div class="b2bking_add_to_billing_container_element_checkbox_name">
+					<div class="codematrix-b2b-add-to-billing-container-element-checkbox-container">
+						<div class="codematrix-b2b-add-to-billing-container-element-checkbox-name">
 							<?php esc_html_e('Enabled','b2bking'); ?>
 						</div>
-						<input type="checkbox" value="1" class="b2bking_add_to_billing_container_element_checkbox_input" name="b2bking_custom_field_add_to_billing_checkbox" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_add_to_billing', true)), true); ?>>
+						<input type="checkbox" value="1" class="codematrix-b2b-add-to-billing-container-element_checkbox_input" name="b2bking_custom_field_add_to_billing_checkbox" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_add_to_billing', true)), true); ?>>
 					</div>
 				</div>
-				<div class="b2bking_add_to_billing_container_element">
-					<div class="b2bking_add_to_billing_container_element_title">
-						<svg class="b2bking_add_to_billing_container_element_title_icon" xmlns="http://www.w3.org/2000/svg" width="33" height="33" fill="none" viewBox="0 0 33 33">
+				<div class="codematrix-b2b-add-to-billing-container-element">
+					<div class="codematrix-b2b-add-to-billing-container-element-title">
+						<svg class="codematrix-b2b-add-to-billing-container-element-title-icon" xmlns="http://www.w3.org/2000/svg" width="33" height="33" fill="none" viewBox="0 0 33 33">
 						  <path fill="#C4C4C4" d="M16.188 0C7.248 0 0 7.248 0 16.188c0 8.939 7.248 16.187 16.188 16.187 8.939 0 16.187-7.248 16.187-16.188C32.375 7.248 25.127 0 16.187 0zM15.03 8.383c0-.16.13-.29.29-.29h1.734c.159 0 .289.13.289.29v9.828a.29.29 0 01-.29.289H15.32a.29.29 0 01-.289-.29V8.384zm1.156 15.898a1.734 1.734 0 010-3.468 1.735 1.735 0 010 3.468z"/>
 						</svg>
 						<?php esc_html_e('Make field required in billing', 'b2bking'); ?>
 					</div>
-					<div class="b2bking_add_to_billing_container_element_checkbox_container">
-						<div class="b2bking_add_to_billing_container_element_checkbox_name">
+					<div class="codematrix-b2b-add-to-billing-container-element-checkbox-container">
+						<div class="codematrix-b2b-add-to-billing-container-element-checkbox-name">
 							<?php esc_html_e('Required in Billing','b2bking'); ?>
 						</div>
-						<input type="checkbox" value="1" class="b2bking_add_to_billing_container_element_checkbox_input" name="b2bking_custom_field_required_billing_checkbox" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_required_billing', true)), true); ?>>
+						<input type="checkbox" value="1" class="codematrix-b2b-add-to-billing-container-element_checkbox_input" name="b2bking_custom_field_required_billing_checkbox" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_required_billing', true)), true); ?>>
 					</div>
 				</div>
-				<div class="b2bking_add_to_billing_container_element">
-					<div class="b2bking_add_to_billing_container_element_title">
-						<svg class="b2bking_add_to_billing_container_element_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+				<div class="codematrix-b2b-add-to-billing-container-element">
+					<div class="codematrix-b2b-add-to-billing-container-element-title">
+						<svg class="codematrix-b2b-add-to-billing-container-element-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 						  <path fill="#C4C4C4" d="M18.355 22.547a4.047 4.047 0 004.032-4.399l-4.384 4.383c.116.01.234.016.352.016zM31.752 5.982L30.207 4.44a.29.29 0 00-.409 0l-3.95 3.951c-2.179-1.114-4.628-1.67-7.348-1.67-6.945 0-12.126 3.617-15.544 10.85a2.18 2.18 0 000 1.861c1.365 2.877 3.01 5.183 4.934 6.918l-3.823 3.82a.29.29 0 000 .41l1.543 1.542a.289.289 0 00.408 0l25.733-25.73a.29.29 0 000-.41zM11.996 18.5a6.36 6.36 0 019.354-5.61l-1.757 1.756a4.05 4.05 0 00-5.091 5.092l-1.757 1.757a6.327 6.327 0 01-.749-2.995z"/>
 						  <path fill="#C4C4C4" d="M34.044 17.568c-1.271-2.679-2.785-4.863-4.541-6.553l-5.208 5.209a6.361 6.361 0 01-8.216 8.215l-4.418 4.418c2.05.948 4.33 1.422 6.839 1.422 6.945 0 12.126-3.616 15.544-10.85a2.178 2.178 0 000-1.861z"/>
 						</svg>
 						<?php esc_html_e('Don’t show this field in registration', 'b2bking'); ?>
 					</div>
-					<div class="b2bking_add_to_billing_container_element_checkbox_container">
-						<div class="b2bking_add_to_billing_container_element_checkbox_name">
+					<div class="codematrix-b2b-add-to-billing-container-element-checkbox-container">
+						<div class="codematrix-b2b-add-to-billing-container-element-checkbox-name">
 							<?php esc_html_e('Billing-exclusive Field','b2bking'); ?>
 						</div>
-						<input type="checkbox" value="1" class="b2bking_add_to_billing_container_element_checkbox_input" name="b2bking_custom_field_billing_exclusive_checkbox" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_billing_exclusive', true)), true); ?>>
+						<input type="checkbox" value="1" class="codematrix-b2b-add-to-billing-container-element_checkbox_input" name="b2bking_custom_field_billing_exclusive_checkbox" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_billing_exclusive', true)), true); ?>>
 					</div>
 				</div>
 			</div>
@@ -907,7 +907,7 @@ class B2bkingcore_Admin{
 			$field_label = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_field_label_input')); 
 			$placeholder_text = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_field_placeholder_input')); 
 			$user_choices = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_user_choices_input'));
-			$billing_connection = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_billing_connection_metabox_select'));
+			$billing_connection = sanitize_text_field(filter_input(INPUT_POST, 'codematrix-b2b-custom-field-billing-connection-metabox-select'));
 			$add_to_billing = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_add_to_billing_checkbox'));
 			$billing_required = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_required_billing_checkbox'));
 			$billing_exclusive = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_billing_exclusive_checkbox'));
