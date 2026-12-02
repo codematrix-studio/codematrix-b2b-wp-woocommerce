@@ -1886,3 +1886,14 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 - `b2bking-wp-7-plus` → `codematrix-b2b-wp-7-plus`
 
 Источник: `admin/class-codematrix-b2b-admin.php`. Селекторы синхронно обновлены в `admin/assets/css/adminglobal.css` (202 вхождения). Остальные собственные CSS-файлы проверены: совпадений старого токена нет. Проверка после коммитов: старое имя отсутствует во всех пяти проверенных файлах, новое имя осталось в PHP и в CSS.
+
+## 24. Классы пунктов меню обновления
+
+Переименованы два собственных CSS-класса пунктов подменю:
+
+- `b2bking-upgrade-to-premium` → `codematrix-b2b-upgrade-to-premium`
+- `b2bking-upgrade-menu` → `codematrix-b2b-upgrade-menu`
+
+Источник классов — присваивание полю класса пунктов подменю в `admin/class-codematrix-b2b-admin.php`. Селекторы обновлены в `admin/assets/css/adminglobal.css`; JS-селектор ссылки на Premium обновлён в `admin/assets/js/adminglobal.js`. Сами menu slug, capability, URL и идентификаторы меню не менялись.
+
+Проверка после коммитов: оба старых класса отсутствуют в трёх проверенных файлах; новые классы присутствуют в PHP, CSS и JS в соответствии с назначением.
