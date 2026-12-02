@@ -1160,11 +1160,11 @@ class B2bkingcore_Admin{
 	// Group Payment and Shipping Methods Metabox content
 	function b2bking_group_payment_shipping_metabox_content(){
 		?>
-		<div class="b2bking_group_payment_shipping_methods_container">
-			<div class="b2bking_group_payment_shipping_methods_container_element">
+		<div class="codematrix-b2b-group-payment-shipping-methods-container">
+			<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
 
-				<div class="b2bking_group_payment_shipping_methods_container_element_title">
-					<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
+				<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+					<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
 					  <path fill="#C4C4C4" d="M31.114 6.5h-4.205V3.25c0-1.788-1.514-3.25-3.363-3.25H3.364C1.514 0 0 1.462 0 3.25v14.625c0 1.788 1.514 3.25 3.364 3.25C3.364 23.823 5.617 26 8.409 26s5.045-2.177 5.045-4.875h10.091c0 2.698 2.254 4.875 5.046 4.875 2.792 0 5.045-2.177 5.045-4.875h1.682c.925 0 1.682-.731 1.682-1.625v-5.411c0-.699-.236-1.382-.673-1.95L32.46 7.15a1.726 1.726 0 00-1.345-.65zM8.409 22.75c-.925 0-1.682-.731-1.682-1.625S7.484 19.5 8.41 19.5c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625zM31.114 8.937L34.41 13h-7.5V8.937h4.204zM28.59 22.75c-.925 0-1.682-.731-1.682-1.625s.757-1.625 1.682-1.625c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625z"></path>
 					</svg>
 					<?php esc_html_e('Shipping Methods', 'b2bking'); ?>
@@ -1214,11 +1214,11 @@ class B2bkingcore_Admin{
 
 
         					?>
-        					<div class="b2bking_group_payment_shipping_methods_container_element_method">
-        						<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+        					<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+        						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
         							<?php echo esc_html($shipping_method->title).' ('.esc_html($zone_names[$zone]).')'; ?>
         						</div>
-        						<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id).esc_attr($shipping_method->instance_id); ?>" name="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id).esc_attr($shipping_method->instance_id); ?>" <?php checked(1, $checkedval, true); echo esc_attr($add_group_check); ?>>
+        						<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id).esc_attr($shipping_method->instance_id); ?>" name="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id).esc_attr($shipping_method->instance_id); ?>" <?php checked(1, $checkedval, true); echo esc_attr($add_group_check); ?>>
         					</div>
         					<?php
         				}
@@ -1233,11 +1233,11 @@ class B2bkingcore_Admin{
 
 		        	foreach ($shipping_methods as $shipping_method){
 		        		?>
-		        		<div class="b2bking_group_payment_shipping_methods_container_element_method">
-		        			<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+		        		<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+		        			<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 		        				<?php echo esc_html($shipping_method->method_title); ?>
 		        			</div>
-		        			<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_group_shipping_method_'.esc_attr($shipping_method->id), true)), true); echo esc_attr($add_group_check); ?>>
+		        			<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_group_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_group_shipping_method_'.esc_attr($shipping_method->id), true)), true); echo esc_attr($add_group_check); ?>>
 		        		</div>
 		        		<?php
 		        	
@@ -1248,9 +1248,9 @@ class B2bkingcore_Admin{
 				?>
 
 			</div>
-			<div class="b2bking_group_payment_shipping_methods_container_element">
-				<div class="b2bking_group_payment_shipping_methods_container_element_title">
-					<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
+			<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+				<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+					<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
 					  <path fill="#C4C4C4" d="M33.3 0H3.7A3.672 3.672 0 00.018 3.7L0 25.9c0 2.053 1.647 3.7 3.7 3.7h29.6c2.053 0 3.7-1.647 3.7-3.7V3.7C37 1.646 35.353 0 33.3 0zm0 25.9H3.7V14.8h29.6v11.1zm0-18.5H3.7V3.7h29.6v3.7z"/>
 					</svg>
 					<?php esc_html_e('Payment Methods', 'b2bking'); ?>
@@ -1270,11 +1270,11 @@ class B2bkingcore_Admin{
 						}
 
 						?>
-						<div class="b2bking_group_payment_shipping_methods_container_element_method">
-							<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+							<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 								<?php echo esc_html($payment_method->title); ?>
 							</div>
-							<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_group_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_group_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, $checkedval, true); echo esc_attr($add_group_check); ?>>
+							<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_group_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_group_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, $checkedval, true); echo esc_attr($add_group_check); ?>>
 						</div>
 						<?php
 					}
@@ -4122,9 +4122,9 @@ class B2bkingcore_Admin{
     	    			</select>
     	    		</div>
     	    		<div class="b2bking_user_payment_shipping_methods_container">
-    	    			<div class="b2bking_group_payment_shipping_methods_container_element">
-    	    				<div class="b2bking_group_payment_shipping_methods_container_element_title">
-    	    					<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
+    	    			<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+    	    				<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+    	    					<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
     	    					  <path fill="#C4C4C4" d="M31.114 6.5h-4.205V3.25c0-1.788-1.514-3.25-3.363-3.25H3.364C1.514 0 0 1.462 0 3.25v14.625c0 1.788 1.514 3.25 3.364 3.25C3.364 23.823 5.617 26 8.409 26s5.045-2.177 5.045-4.875h10.091c0 2.698 2.254 4.875 5.046 4.875 2.792 0 5.045-2.177 5.045-4.875h1.682c.925 0 1.682-.731 1.682-1.625v-5.411c0-.699-.236-1.382-.673-1.95L32.46 7.15a1.726 1.726 0 00-1.345-.65zM8.409 22.75c-.925 0-1.682-.731-1.682-1.625S7.484 19.5 8.41 19.5c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625zM31.114 8.937L34.41 13h-7.5V8.937h4.204zM28.59 22.75c-.925 0-1.682-.731-1.682-1.625s.757-1.625 1.682-1.625c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625z"></path>
     	    					</svg>
     	    					<?php esc_html_e('Shipping Methods', 'b2bking'); ?>
@@ -4172,11 +4172,11 @@ class B2bkingcore_Admin{
     		    						}
 
     			    					?>
-    			    					<div class="b2bking_group_payment_shipping_methods_container_element_method">
-    			    						<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+    			    					<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+    			    						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
     			    							<?php echo esc_html($shipping_method->title).' ('.esc_html($zone_names[$zone]).')'; ?>
     			    						</div>
-    			    						<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" name="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" <?php checked(1, $checkedval, true); echo esc_attr($add_group_check); ?>>
+    			    						<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" name="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" <?php checked(1, $checkedval, true); echo esc_attr($add_group_check); ?>>
     			    					</div>
     			    					<?php
     		    					}
@@ -4191,11 +4191,11 @@ class B2bkingcore_Admin{
 
     		    				foreach ($shipping_methods as $shipping_method){
     		    					?>
-    		    					<div class="b2bking_group_payment_shipping_methods_container_element_method">
-    		    						<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+    		    					<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+    		    						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
     		    							<?php echo esc_html($shipping_method->method_title); ?>
     		    						</div>
-    		    						<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, intval(get_user_meta($user->ID, 'b2bking_user_shipping_method_'.esc_attr($shipping_method->id), true)), true); echo esc_attr($add_group_check); ?>>
+    		    						<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_user_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, intval(get_user_meta($user->ID, 'b2bking_user_shipping_method_'.esc_attr($shipping_method->id), true)), true); echo esc_attr($add_group_check); ?>>
     		    					</div>
     		    					<?php
     		    				
@@ -4204,9 +4204,9 @@ class B2bkingcore_Admin{
     	    				?>
 
     	    			</div>
-    	    			<div class="b2bking_group_payment_shipping_methods_container_element">
-    	    				<div class="b2bking_group_payment_shipping_methods_container_element_title">
-    	    					<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
+    	    			<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+    	    				<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+    	    					<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
     	    					  <path fill="#C4C4C4" d="M33.3 0H3.7A3.672 3.672 0 00.018 3.7L0 25.9c0 2.053 1.647 3.7 3.7 3.7h29.6c2.053 0 3.7-1.647 3.7-3.7V3.7C37 1.646 35.353 0 33.3 0zm0 25.9H3.7V14.8h29.6v11.1zm0-18.5H3.7V3.7h29.6v3.7z"/>
     	    					</svg>
     	    					<?php esc_html_e('Payment Methods', 'b2bking'); ?>
@@ -4226,11 +4226,11 @@ class B2bkingcore_Admin{
     	    						}
 
     		    					?>
-    		    					<div class="b2bking_group_payment_shipping_methods_container_element_method">
-    		    						<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+    		    					<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+    		    						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
     		    							<?php echo esc_html($payment_method->title); ?>
     		    						</div>
-    		    						<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_user_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_user_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, intval(get_user_meta($user->ID, 'b2bking_user_payment_method_'.esc_attr($payment_method->id), true)), true); echo esc_attr($add_group_check); ?>>
+    		    						<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_user_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_user_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, intval(get_user_meta($user->ID, 'b2bking_user_payment_method_'.esc_attr($payment_method->id), true)), true); echo esc_attr($add_group_check); ?>>
     		    					</div>
     		    					<?php
     		    				}
@@ -6403,9 +6403,9 @@ class B2bkingcore_Admin{
 			</div>
 			<div class="b2bking_user_shipping_payment_methods_container_content">
 				<div class="b2bking_user_payment_shipping_methods_container">
-					<div class="b2bking_group_payment_shipping_methods_container_element">
-						<div class="b2bking_group_payment_shipping_methods_container_element_title">
-							<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
+					<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+							<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
 							  <path fill="#C4C4C4" d="M31.114 6.5h-4.205V3.25c0-1.788-1.514-3.25-3.363-3.25H3.364C1.514 0 0 1.462 0 3.25v14.625c0 1.788 1.514 3.25 3.364 3.25C3.364 23.823 5.617 26 8.409 26s5.045-2.177 5.045-4.875h10.091c0 2.698 2.254 4.875 5.046 4.875 2.792 0 5.045-2.177 5.045-4.875h1.682c.925 0 1.682-.731 1.682-1.625v-5.411c0-.699-.236-1.382-.673-1.95L32.46 7.15a1.726 1.726 0 00-1.345-.65zM8.409 22.75c-.925 0-1.682-.731-1.682-1.625S7.484 19.5 8.41 19.5c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625zM31.114 8.937L34.41 13h-7.5V8.937h4.204zM28.59 22.75c-.925 0-1.682-.731-1.682-1.625s.757-1.625 1.682-1.625c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625z"></path>
 							</svg>
 							<?php esc_html_e('Shipping Methods', 'b2bking'); ?>
@@ -6444,11 +6444,11 @@ class B2bkingcore_Admin{
 									    update_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, 1);
 									}
 									?>
-									<div class="b2bking_group_payment_shipping_methods_container_element_method">
-										<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+									<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+										<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 											<?php echo esc_html($shipping_method->title).' ('.esc_html($zone_names[$zone]).')'; ?>
 										</div>
-										<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" name="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" <?php checked(1, get_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id), true);  ?>>
+										<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" name="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" <?php checked(1, get_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id), true);  ?>>
 									</div>
 									<?php
 								}
@@ -6467,11 +6467,11 @@ class B2bkingcore_Admin{
 								    update_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id, 1);
 								}
 								?>
-								<div class="b2bking_group_payment_shipping_methods_container_element_method">
-									<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+								<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+									<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 										<?php echo esc_html($shipping_method->method_title); ?>
 									</div>
-									<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, get_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id), true);  ?>>
+									<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_b2c_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, get_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id), true);  ?>>
 								</div>
 								<?php
 							
@@ -6480,9 +6480,9 @@ class B2bkingcore_Admin{
 						?>
 
 					</div>
-					<div class="b2bking_group_payment_shipping_methods_container_element">
-						<div class="b2bking_group_payment_shipping_methods_container_element_title">
-							<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
+					<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+							<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
 							  <path fill="#C4C4C4" d="M33.3 0H3.7A3.672 3.672 0 00.018 3.7L0 25.9c0 2.053 1.647 3.7 3.7 3.7h29.6c2.053 0 3.7-1.647 3.7-3.7V3.7C37 1.646 35.353 0 33.3 0zm0 25.9H3.7V14.8h29.6v11.1zm0-18.5H3.7V3.7h29.6v3.7z"/>
 							</svg>
 							<?php esc_html_e('Payment Methods', 'b2bking'); ?>
@@ -6500,11 +6500,11 @@ class B2bkingcore_Admin{
 								    update_option('b2bking_b2c_users_payment_method_'.$payment_method->id, 1);
 								}
 								?>
-								<div class="b2bking_group_payment_shipping_methods_container_element_method">
-									<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+								<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+									<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 										<?php echo esc_html($payment_method->title); ?>
 									</div>
-									<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_b2c_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_b2c_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, get_option('b2bking_b2c_users_payment_method_'.$payment_method->id), true); ?>>
+									<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_b2c_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_b2c_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, get_option('b2bking_b2c_users_payment_method_'.$payment_method->id), true); ?>>
 								</div>
 								<?php
 							}
@@ -6557,9 +6557,9 @@ class B2bkingcore_Admin{
 			</div>
 			<div class="b2bking_user_shipping_payment_methods_container_content">
 				<div class="b2bking_user_payment_shipping_methods_container">
-					<div class="b2bking_group_payment_shipping_methods_container_element">
-						<div class="b2bking_group_payment_shipping_methods_container_element_title">
-							<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
+					<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+							<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
 							  <path fill="#C4C4C4" d="M31.114 6.5h-4.205V3.25c0-1.788-1.514-3.25-3.363-3.25H3.364C1.514 0 0 1.462 0 3.25v14.625c0 1.788 1.514 3.25 3.364 3.25C3.364 23.823 5.617 26 8.409 26s5.045-2.177 5.045-4.875h10.091c0 2.698 2.254 4.875 5.046 4.875 2.792 0 5.045-2.177 5.045-4.875h1.682c.925 0 1.682-.731 1.682-1.625v-5.411c0-.699-.236-1.382-.673-1.95L32.46 7.15a1.726 1.726 0 00-1.345-.65zM8.409 22.75c-.925 0-1.682-.731-1.682-1.625S7.484 19.5 8.41 19.5c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625zM31.114 8.937L34.41 13h-7.5V8.937h4.204zM28.59 22.75c-.925 0-1.682-.731-1.682-1.625s.757-1.625 1.682-1.625c.925 0 1.682.731 1.682 1.625s-.757 1.625-1.682 1.625z"></path>
 							</svg>
 							<?php esc_html_e('Shipping Methods', 'b2bking'); ?>
@@ -6599,11 +6599,11 @@ class B2bkingcore_Admin{
 									    update_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, 1);
 									}
 									?>
-									<div class="b2bking_group_payment_shipping_methods_container_element_method">
-										<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+									<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+										<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 											<?php echo esc_html($shipping_method->title).' ('.esc_html($zone_names[$zone]).')'; ?>
 										</div>
-										<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" name="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" <?php checked(1, get_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id), true);  ?>>
+										<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" name="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id.$shipping_method->instance_id); ?>" <?php checked(1, get_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id), true);  ?>>
 									</div>
 									<?php
 								}
@@ -6622,11 +6622,11 @@ class B2bkingcore_Admin{
 								    update_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id, 1);
 								}
 								?>
-								<div class="b2bking_group_payment_shipping_methods_container_element_method">
-									<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+								<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+									<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 										<?php echo esc_html($shipping_method->method_title); ?>
 									</div>
-									<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, get_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id), true);  ?>>
+									<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" name="b2bking_logged_out_users_shipping_method_<?php echo esc_attr($shipping_method->id); ?>" <?php checked(1, get_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id), true);  ?>>
 								</div>
 								<?php
 							
@@ -6635,9 +6635,9 @@ class B2bkingcore_Admin{
 						?>
 
 					</div>
-					<div class="b2bking_group_payment_shipping_methods_container_element">
-						<div class="b2bking_group_payment_shipping_methods_container_element_title">
-							<svg class="b2bking_group_payment_shipping_methods_container_element_title_icon_payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
+					<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
+						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
+							<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-payment" xmlns="http://www.w3.org/2000/svg" width="37" height="30" fill="none" viewBox="0 0 37 30">
 							  <path fill="#C4C4C4" d="M33.3 0H3.7A3.672 3.672 0 00.018 3.7L0 25.9c0 2.053 1.647 3.7 3.7 3.7h29.6c2.053 0 3.7-1.647 3.7-3.7V3.7C37 1.646 35.353 0 33.3 0zm0 25.9H3.7V14.8h29.6v11.1zm0-18.5H3.7V3.7h29.6v3.7z"/>
 							</svg>
 							<?php esc_html_e('Payment Methods', 'b2bking'); ?>
@@ -6655,11 +6655,11 @@ class B2bkingcore_Admin{
 								    update_option('b2bking_logged_out_users_payment_method_'.$payment_method->id, 1);
 								}
 								?>
-								<div class="b2bking_group_payment_shipping_methods_container_element_method">
-									<div class="b2bking_group_payment_shipping_methods_container_element_method_name">
+								<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method">
+									<div class="codematrix-b2b-group-payment-shipping-methods-container-element-method-name">
 										<?php echo esc_html($payment_method->title); ?>
 									</div>
-									<input type="checkbox" value="1" class="b2bking_group_payment_shipping_methods_container_element_method_checkbox" id="b2bking_logged_out_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_logged_out_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, get_option('b2bking_logged_out_users_payment_method_'.$payment_method->id), true); ?>>
+									<input type="checkbox" value="1" class="codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox" id="b2bking_logged_out_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" name="b2bking_logged_out_users_payment_method_<?php echo esc_attr($payment_method->id); ?>" <?php checked(1, get_option('b2bking_logged_out_users_payment_method_'.$payment_method->id), true); ?>>
 								</div>
 								<?php
 							}

@@ -320,3 +320,61 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 5. Проверить консоль браузера, сетевые запросы AJAX и PHP-журнал.
 
 Предупреждение об отсутствии WooCommerce проверяется только если оно появляется в обычном тестовом состоянии; специально отключать WooCommerce ради проверки не требуется. Остальные типы уведомлений остаются непроверенными.
+
+
+## 13. Четвёртая связка: способы оплаты и доставки в карточке группы
+
+**Статус:** изменения внесены в `main`; ожидается функциональная проверка пользователем на стенде.
+
+### Границы компонента
+
+Переименованы собственные CSS-классы блока **Shipping and Payment Methods** в редакторе группы. Связка включает PHP-разметку, стили и JavaScript-обработчик изменения чекбоксов.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_group_payment_shipping_methods_container` | `codematrix-b2b-group-payment-shipping-methods-container` |
+| `b2bking_group_payment_shipping_methods_container_element` | `codematrix-b2b-group-payment-shipping-methods-container-element` |
+| `b2bking_group_payment_shipping_methods_container_element_method` | `codematrix-b2b-group-payment-shipping-methods-container-element-method` |
+| `b2bking_group_payment_shipping_methods_container_element_method_checkbox` | `codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox` |
+| `b2bking_group_payment_shipping_methods_container_element_method_name` | `codematrix-b2b-group-payment-shipping-methods-container-element-method-name` |
+| `b2bking_group_payment_shipping_methods_container_element_title` | `codematrix-b2b-group-payment-shipping-methods-container-element-title` |
+| `b2bking_group_payment_shipping_methods_container_element_title_icon_payment` | `codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-payment` |
+| `b2bking_group_payment_shipping_methods_container_element_title_icon_shipping` | `codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping` |
+
+### Файлы
+
+| Файл | Изменения |
+|---|---|
+| `admin/class-codematrix-b2b-admin.php` | PHP-разметка блока и классы элементов |
+| `admin/assets/css/adminglobal.css` | CSS-селекторы, включая составные селекторы WordPress 7+ |
+| `admin/assets/js/adminglobal.js` | Делегированный обработчик изменения чекбоксов |
+
+### Что оставлено без изменений
+
+- ID метабокса `b2bking_group_payment_shipping_metabox` и callback `b2bking_group_payment_shipping_metabox_content`.
+- Имена PHP-методов и функций.
+- Атрибуты `name` и `id` чекбоксов `b2bking_group_shipping_method_*` и `b2bking_group_payment_method_*`: они связаны с сохранением настроек группы.
+- Серверные ключи/данные, WordPress hooks, AJAX actions и настройки WooCommerce.
+- Классы `b2bking_group_payment_shipping_information_box*`: в текущем коде они используются в другом интерфейсе (связь поля регистрации с Billing), поэтому не входят в эту связку.
+- Остальные классы групп, пользователей, способов доставки/оплаты и сторонние селекторы.
+
+### Статические проверки
+
+- Все восемь новых CSS-классов согласованно обновлены в PHP-разметке, CSS и JS там, где они используются.
+- Старые варианты восьми классов отсутствуют в трёх изменённых файлах.
+- ID/name чекбоксов, ID метабокса и PHP callback сохранены.
+- Обработчик JS по-прежнему отмечает форму как изменённую при переключении способа доставки/оплаты.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Groups**.
+2. Открыть существующую группу на редактирование.
+3. Найти метабокс **Shipping and Payment Methods**.
+4. Убедиться, что блок оплаты и доставки отображается корректно, включая подписи и чекбоксы.
+5. Переключить один способ доставки и один способ оплаты: кнопка сохранения должна показать, что есть несохранённые изменения.
+6. Сохранить группу, обновить страницу и проверить, что выбранные значения сохранились.
+7. Проверить консоль браузера и PHP-журнал.
+
+Функциональная проверка ещё не подтверждена пользователем.

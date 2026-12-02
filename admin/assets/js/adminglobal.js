@@ -293,7 +293,7 @@
 			jQuery('#codematrix-b2b-admin-submit').val('Click to Save Settings');
 		});
 
-		jQuery('body').on('change', '.b2bking_group_payment_shipping_methods_container_element_method_checkbox', function(){
+		jQuery('body').on('change', '.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox', function(){
 			jQuery('.b2bking_settings_button').addClass('active');
 			jQuery('.b2bking_settings_button').text('Click to Save Settings');
 		});

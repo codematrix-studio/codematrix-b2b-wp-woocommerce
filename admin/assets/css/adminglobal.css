@@ -432,7 +432,7 @@ div#b2bking_reports_quick_links {
 .b2bking-wp-7-plus .b2bking-customer-tier-add {
     min-height: 27px !important;
 }
-.b2bking-wp-7-plus input.b2bking_group_visibility_container_content_checkbox_input:checked::before, .b2bking-wp-7-plus #b2bking_product input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .b2bking_group_payment_shipping_methods_container_element_method_checkbox:checked::before, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .b2bking_custom_role_settings_metabox_container_element_checkbox:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"]:checked:before{
+.b2bking-wp-7-plus input.b2bking_group_visibility_container_content_checkbox_input:checked::before, .b2bking-wp-7-plus #b2bking_product input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox:checked::before, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"]:checked::before, .b2bking-wp-7-plus .b2bking_custom_role_settings_metabox_container_element_checkbox:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]:checked:before, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"]:checked:before{
     content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%233582c4%27%2F%3E%3C%2Fsvg%3E")
 }
 .b2bking-wp-7-plus #b2bking_product input[type="checkbox"]{
@@ -440,12 +440,12 @@ div#b2bking_reports_quick_links {
     border: 1px solid #8c8f94 !important;
     border-radius: 4px !important;
 }
-.b2bking-wp-7-plus .b2bking_group_payment_shipping_methods_container_element_method_checkbox, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"], .b2bking-wp-7-plus .b2bking_custom_role_settings_metabox_container_element_checkbox, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"], .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]{
+.b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, .b2bking-wp-7-plus #b2bking_offer_access_metabox input[type="checkbox"], .b2bking-wp-7-plus .b2bking_custom_role_settings_metabox_container_element_checkbox, .b2bking-wp-7-plus #b2bking_custom_field_settings_metabox input[type="checkbox"], .b2bking-wp-7-plus #b2bking_custom_field_billing_connection_metabox input[type="checkbox"]{
     background: #c4c4c4 !important;
     border: none !important;
     border-radius: 4px !important;
 }
-.b2bking-wp-7-plus #b2bking_product input[type="checkbox"]:focus, .b2bking-wp-7-plus .b2bking_group_payment_shipping_methods_container_element_method_checkbox:focus{
+.b2bking-wp-7-plus #b2bking_product input[type="checkbox"]:focus, .b2bking-wp-7-plus .codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox:focus{
     outline: none !important;
     box-shadow: none !important;
 }
@@ -2680,7 +2680,7 @@ select#b2bking_rule_select_countries {
 #b2bking_user_number.column-b2bking_user_number{
 	width: 75%;
 }
-.b2bking_group_payment_shipping_methods_container {
+.codematrix-b2b-group-payment-shipping-methods-container {
     margin: 20px 0px 10px 10px;
     display: flex;
 }
@@ -2688,10 +2688,10 @@ select#b2bking_rule_select_countries {
 	margin: 20px 0px 45px 10px;
     display: flex;
 }
-.b2bking_group_payment_shipping_methods_container_element {
+.codematrix-b2b-group-payment-shipping-methods-container-element {
     width: 50%;
 }
-.b2bking_group_payment_shipping_methods_container_element_title {
+.codematrix-b2b-group-payment-shipping-methods-container-element-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -2703,19 +2703,19 @@ select#b2bking_rule_select_countries {
     padding-left: 38px;
     color: #6B6B6B;
 }
-svg.b2bking_group_payment_shipping_methods_container_element_title_icon_shipping {
+svg.codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping {
     position: absolute;
     width: 28px;
     left: 0px;
     top: -2px;
 }
-svg.b2bking_group_payment_shipping_methods_container_element_title_icon_payment {
+svg.codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-payment {
     position: absolute;
     width: 27px;
     left: 0px;
     top: -4px;
 }
-.b2bking_group_payment_shipping_methods_container_element_method {
+.codematrix-b2b-group-payment-shipping-methods-container-element-method {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -2726,7 +2726,7 @@ svg.b2bking_group_payment_shipping_methods_container_element_title_icon_payment 
     padding: 0px 15px;
     min-height: 40px;
 }
-.b2bking_group_payment_shipping_methods_container_element_method_name {
+.codematrix-b2b-group-payment-shipping-methods-container-element-method-name {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -2734,7 +2734,7 @@ svg.b2bking_group_payment_shipping_methods_container_element_title_icon_payment 
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_group_payment_shipping_methods_container_element_method_checkbox {
+input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox {
     background: #C4C4C4;
     border-radius: 3px;
     border: none;
@@ -2742,7 +2742,7 @@ input.b2bking_group_payment_shipping_methods_container_element_method_checkbox {
     box-shadow: none;
     position: relative;
 }
-input.b2bking_group_payment_shipping_methods_container_element_method_checkbox:focus{
+input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox:focus{
 	box-shadow:none;
 }
 
@@ -5451,7 +5451,7 @@ a.b2bking_parent_account_link {
     .b2bking_group_visibility_container_content_checkbox_input, input.b2bking_custom_role_settings_metabox_container_element_checkbox {
         transform: none; 
     }
-    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.b2bking_group_payment_shipping_methods_container_element_method_checkbox, input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_required_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input, input.b2bking_add_to_billing_container_element_checkbox_input{
+    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_required_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input, input.b2bking_add_to_billing_container_element_checkbox_input{
         transform: none;
     }
     .b2bking_rule_select_container{
@@ -5492,7 +5492,7 @@ a.b2bking_parent_account_link {
     .b2bking_group_visibility_container_content_checkbox_input {
         transform: scale(1.3); 
     } 
-    input.b2bking_group_payment_shipping_methods_container_element_method_checkbox{
+    input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox{
         transform: scale(1.3);
     }
     div.b2bking_add_to_billing_container{
