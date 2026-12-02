@@ -1643,3 +1643,34 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 Файлы: `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`.
 
 Проверка после записи: все шесть старых имён отсутствуют в обоих файлах; новые имена присутствуют в JavaScript и/или CSS согласно назначению. Идентификаторы кнопок, AJAX actions, shortcode-строки и другие программные значения не изменялись. Функциональная проверка ожидается от пользователя.
+
+## Пакет: классы массовых действий, вариативных цен и полей регистрации
+
+Переименованы CSS/DOM-классы синхронно в PHP-разметке, JavaScript и CSS.
+
+| Старый класс | Новый класс |
+|---|---|
+| `b2bking_customrows_wrap` | `codematrix-b2b-custom-rows-wrap` |
+| `b2bking_customrow_element` | `codematrix-b2b-custom-row-element` |
+| `b2bking_product_wrap_variation` | `codematrix-b2b-product-wrap-variation` |
+| `b2bking_tiered_pricing_element_variation` | `codematrix-b2b-tiered-pricing-element-variation` |
+| `b2bking_active_page_number` | `codematrix-b2b-active-page-number` |
+| `b2bking_toolbar_select` | `codematrix-b2b-toolbar-select` |
+| `b2bking_unselect` | `codematrix-b2b-unselect` |
+| `b2bking_row_selected` | `codematrix-b2b-row-selected` |
+| `b2bking_toolbar_settings_button_active` | `codematrix-b2b-toolbar-settings-button-active` |
+| `b2bking_VAT_container_VIES_validation_checkbox_input` (только class) | `codematrix-b2b-vat-vies-validation-checkbox-input` |
+| `b2bking_custom_role_column_status_enabled` | `codematrix-b2b-custom-role-column-status-enabled` |
+| `b2bking_custom_role_column_status_disabled` | `codematrix-b2b-custom-role-column-status-disabled` |
+
+Изменены:
+- `admin/class-codematrix-b2b-admin.php`
+- `admin/assets/js/adminglobal.js`
+- `admin/assets/css/adminglobal.css`
+
+Статическая проверка:
+- старые классы удалены из PHP-разметки, JS и CSS;
+- новые селекторы совпадают между PHP, JS и CSS;
+- для VAT-поля сохранены исходные HTML `name` и POST-ключ `b2bking_VAT_container_VIES_validation_checkbox_input`;
+- программные идентификаторы и ключи сохранения не переименовывались;
+- локальная функциональная проверка не выполнялась.
