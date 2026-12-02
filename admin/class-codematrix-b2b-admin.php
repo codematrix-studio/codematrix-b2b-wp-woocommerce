@@ -803,7 +803,7 @@ class B2bkingcore_Admin{
 						<div class="codematrix-b2b-vat-vies-validation-checkbox-name">
 							<?php esc_html_e('Enabled','b2bking'); ?>
 						</div>
-						<input type="checkbox" value="1" class="codematrix-b2b-vat-vies-validation-checkbox-input" name="codematrix-b2b-vat-vies-validation-checkbox-input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_VAT_VIES_validation', true)), true); ?>>
+						<input type="checkbox" value="1" class="codematrix-b2b-vat-vies-validation-checkbox-input" name="b2bking_VAT_container_VIES_validation_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_VAT_VIES_validation', true)), true); ?>>
 					</div>
 				</div>
 				<div class="codematrix-b2b-vat-container-column">
@@ -911,7 +911,7 @@ class B2bkingcore_Admin{
 			$add_to_billing = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_add_to_billing_checkbox'));
 			$billing_required = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_required_billing_checkbox'));
 			$billing_exclusive = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_billing_exclusive_checkbox'));
-			$vat_vies_validation = sanitize_text_field(filter_input(INPUT_POST, 'codematrix-b2b-vat-vies-validation-checkbox-input'));
+			$vat_vies_validation = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_VAT_container_VIES_validation_checkbox_input'));
 			$custom_field_mapping = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_mapping'));
 			if ($custom_field_mapping !== NULL){
 				update_post_meta( $post_id, 'b2bking_custom_field_mapping', $custom_field_mapping);
