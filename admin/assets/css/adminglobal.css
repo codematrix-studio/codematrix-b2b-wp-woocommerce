@@ -4778,7 +4778,7 @@ svg.pending_icon {
   align-items: center;
 }
 
-.codematrix-b2b-customers-toolbar-btn {
+.codematrix-b2b-customers-toolbar-button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -4794,11 +4794,11 @@ svg.pending_icon {
   height: 28px;
 }
 
-.codematrix-b2b-customers-toolbar-btn--text {
+.codematrix-b2b-customers-toolbar-button-text {
   padding: 5px 12px;
 }
 
-.codematrix-b2b-customers-toolbar-btn:hover {
+.codematrix-b2b-customers-toolbar-button:hover {
   background: #4a4b4d;
   color: #e0e0e0;
 }

@@ -6867,13 +6867,13 @@ class B2bkingcore_Admin{
 			<h1 class="b2bking_page_title"><?php esc_html_e('B2B Customers','b2bking');?></h1>
 			<div class="codematrix-b2b-customers-toolbar">
 				<div class="codematrix-b2b-customers-toolbar-search">
-					<button id="codematrix-b2b-customers-search-toggle" class="codematrix-b2b-customers-toolbar-btn" title="<?php esc_attr_e('Search', 'b2bking'); ?>">
+					<button id="codematrix-b2b-customers-search-toggle" class="codematrix-b2b-customers-toolbar-button" title="<?php esc_attr_e('Search', 'b2bking'); ?>">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 					</button>
 					<input type="text" id="codematrix-b2b-customers-search-input" class="codematrix-b2b-customers-search-input codematrix-b2b-customers-search-collapsed" placeholder="<?php esc_attr_e('Search...', 'b2bking'); ?>">
 				</div>
 				<div class="codematrix-b2b-customers-toolbar-dropdown">
-					<button id="codematrix-b2b-customers-export-toggle" class="codematrix-b2b-customers-toolbar-btn codematrix-b2b-customers-toolbar-btn--text">
+					<button id="codematrix-b2b-customers-export-toggle" class="codematrix-b2b-customers-toolbar-button codematrix-b2b-customers-toolbar-button-text">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
 						<?php esc_html_e('Export', 'b2bking'); ?> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
 					</button>
@@ -6884,7 +6884,7 @@ class B2bkingcore_Admin{
 					</div>
 				</div>
 				<div class="codematrix-b2b-customers-toolbar-dropdown">
-					<button id="codematrix-b2b-customers-column-visibility-toggle" class="codematrix-b2b-customers-toolbar-btn codematrix-b2b-customers-toolbar-btn--text">
+					<button id="codematrix-b2b-customers-column-visibility-toggle" class="codematrix-b2b-customers-toolbar-button codematrix-b2b-customers-toolbar-button-text">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
 						<?php esc_html_e('Columns', 'b2bking'); ?> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
 					</button>
