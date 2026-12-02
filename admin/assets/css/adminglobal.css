@@ -414,7 +414,7 @@ div#codematrix-b2b-reports-quick-links {
 .b2bking-wp-7-plus .codematrix-b2b-crm-files-section button {
     border-radius: 3px !important;
 }
-.b2bking-wp-7-plus div#b2bking_admin_customers_table_container #b2bking_dt_length_select {
+.b2bking-wp-7-plus div#codematrix-b2b-customers-table_container #codematrix-b2b-customers-length-select {
     min-height: 31px !important;
     line-height: 2 !important;
     border-radius: 4px !important;
@@ -516,20 +516,20 @@ div#codematrix-b2b-reports-quick-links {
 .dt-button.buttons-columnVisibility.active{
     background: #f1f1f1;
 }
-div#b2bking_admin_customers_table_filter label {
+div#codematrix-b2b-customers-table_filter label {
     color: #2f2f2f;
 }
-div#b2bking_admin_customers_table_info {
+div#codematrix-b2b-customers-table_info {
     margin-top: 15px;
 }
-div#b2bking_admin_customers_table_paginate {
+div#codematrix-b2b-customers-table_paginate {
     margin-top: 15px;
 }
-div#b2bking_admin_customers_table_length {
+div#codematrix-b2b-customers-table_length {
     float: right;
     margin-left: 20px;
 }
-select[name="b2bking_admin_customers_table_length"] {
+select[name="codematrix-b2b-customers-table_length"] {
     border: 1px solid #d1d1d1;
     min-height: 31px;
 }
@@ -3880,19 +3880,19 @@ div#b2bking_admin_overlay {
 .b2bking_loader_icon_button{
     width: 200px;
 }
-div#b2bking_admin_customers_table_container {
+div#codematrix-b2b-customers-table_container {
     margin: 0px 50px 50px 50px;
     padding: 20px;
     font-size: 14px;
     border-radius: 5px;
 }
-div#b2bking_admin_customers_table_container td {
+div#codematrix-b2b-customers-table_container td {
     padding: 11px 13px;
 }
-div#b2bking_admin_customers_table_container th {
+div#codematrix-b2b-customers-table_container th {
     text-align: left;
 }
-table#b2bking_admin_customers_table {
+table#codematrix-b2b-customers-table {
     padding-top: 10px;
     border-top: ;
     width: 100%;
@@ -4304,14 +4304,14 @@ img.b2bking_pro_upgrade_modal_img {
 
 /* B2BKING NEW CUSTOMERS PANEL and CRM */
 
-table#b2bking_admin_customers_table thead svg {
+table#codematrix-b2b-customers-table thead svg {
     margin-right: 8px;
     width: 15px;
     position: relative;
     top: 5px;
 }
 
-#b2bking_admin_customers_table_container {
+#codematrix-b2b-customers-table_container {
   /* surfaces */
   --bk-bg-card:        #ffffff;
   --bk-bg-hover:       #f9fafb;
@@ -4361,7 +4361,7 @@ table#b2bking_admin_customers_table thead svg {
 }
 
 
-#b2bking_admin_customers_table_container {
+#codematrix-b2b-customers-table_container {
   border-radius: var(--bk-radius-xl);
   padding: 28px 28px 20px;
 }
@@ -4397,16 +4397,16 @@ svg.pending_icon {
 }
 
 
-#b2bking_admin_customers_table_container #b2bking_admin_customers_table_wrapper {
+#codematrix-b2b-customers-table_container #codematrix-b2b-customers-table_wrapper {
   color: var(--bk-text-primary);
 }
 
 /* ── Show N entries ── */
-#b2bking_admin_customers_table_container .dataTables_length {
+#codematrix-b2b-customers-table_container .dataTables_length {
   margin-bottom: 18px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_length label {
+#codematrix-b2b-customers-table_container .dataTables_length label {
   font-size: 13px;
   font-weight: 500;
   color: var(--bk-text-secondary);
@@ -4415,7 +4415,7 @@ svg.pending_icon {
   gap: 8px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_length select {
+#codematrix-b2b-customers-table_container .dataTables_length select {
   font-size: 13px;
   font-weight: 500;
   color: var(--bk-text-primary);
@@ -4432,21 +4432,21 @@ svg.pending_icon {
   transition: all var(--bk-dur) var(--bk-ease);
 }
 
-#b2bking_admin_customers_table_container .dataTables_length select:focus {
+#codematrix-b2b-customers-table_container .dataTables_length select:focus {
   outline: none;
   border-color: var(--bk-gold);
   box-shadow: var(--bk-gold-ring);
 }
 
 /* ── Export buttons ── */
-#b2bking_admin_customers_table_container .b2bking_customers_export_text {
+#codematrix-b2b-customers-table_container .b2bking_customers_export_text {
   font-size: 13px;
   font-weight: 500;
   color: var(--bk-text-tertiary);
 }
 
-#b2bking_admin_customers_table_container .dt-button,
-#b2bking_admin_customers_table_container .dt-button.b2bking-btn-gray {
+#codematrix-b2b-customers-table_container .dt-button,
+#codematrix-b2b-customers-table_container .dt-button.b2bking-btn-gray {
   font-size: 12.5px !important;
   font-weight: 500 !important;
   color: var(--bk-text-secondary) !important;
@@ -4459,19 +4459,19 @@ svg.pending_icon {
   box-shadow: none !important;
 }
 
-#b2bking_admin_customers_table_container .dt-button:hover,
-#b2bking_admin_customers_table_container .dt-button.b2bking-btn-gray:hover {
+#codematrix-b2b-customers-table_container .dt-button:hover,
+#codematrix-b2b-customers-table_container .dt-button.b2bking-btn-gray:hover {
   color: var(--bk-gold-dark) !important;
   background: var(--bk-gold-soft) !important;
   border-color: var(--bk-gold-border) !important;
 }
 
 /* ── Search ── */
-#b2bking_admin_customers_table_container .dataTables_filter {
+#codematrix-b2b-customers-table_container .dataTables_filter {
   margin-bottom: 16px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_filter label {
+#codematrix-b2b-customers-table_container .dataTables_filter label {
   font-size: 13px;
   font-weight: 500;
   color: var(--bk-text-secondary);
@@ -4480,7 +4480,7 @@ svg.pending_icon {
   gap: 10px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_filter input[type="search"] {
+#codematrix-b2b-customers-table_container .dataTables_filter input[type="search"] {
   font-size: 13.5px;
   font-weight: 400;
   color: var(--bk-text-primary);
@@ -4493,24 +4493,24 @@ svg.pending_icon {
   height: 40px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_filter input[type="search"]::placeholder {
+#codematrix-b2b-customers-table_container .dataTables_filter input[type="search"]::placeholder {
   color: var(--bk-text-tertiary);
 }
 
-#b2bking_admin_customers_table_container .dataTables_filter input[type="search"]:focus {
+#codematrix-b2b-customers-table_container .dataTables_filter input[type="search"]:focus {
   outline: none;
   background: var(--bk-bg-card);
   border-color: var(--bk-gold);
   box-shadow: var(--bk-gold-ring);
 }
-#b2bking_admin_customers_table_container div[role="menu"] .dt-button:not(.active) {
+#codematrix-b2b-customers-table_container div[role="menu"] .dt-button:not(.active) {
     background: #d1d4da !important;
     color: #545454 !important;
     border: 1px solid #c4c4c4 !important;
 }
 
 
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table {
   width: 99% !important;
   border-collapse: separate;
   border-spacing: 0;
@@ -4527,7 +4527,7 @@ svg.pending_icon {
 }
 
 /* ── Head ── */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th {
   font-size: 12.5px;
   font-weight: 400;
   letter-spacing: .045em;
@@ -4543,18 +4543,18 @@ svg.pending_icon {
   height: 27px;
 }
 
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th:hover {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th:hover {
   color: var(--bk-text-secondary);
 }
 
-#b2bking_admin_customers_table td.dataTables_empty {
+#codematrix-b2b-customers-table td.dataTables_empty {
     padding: 50px !important;
 }
 
 /* sorting indicators */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting::after,
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_asc::after,
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_desc::after {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th.sorting::after,
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th.sorting_asc::after,
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th.sorting_desc::after {
   position: absolute;
   right: 10px;
   opacity: .45;
@@ -4562,19 +4562,19 @@ svg.pending_icon {
   top: 16px;
 }
 
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting::after         { content: '\2195'; }
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_asc::after     { content: '\2191'; opacity: .8; color: #54524d; font-size: 13px; top: 13px; }
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_desc::after    { content: '\2193'; opacity: .8; color: #54524d; font-size: 13px; top: 13px; }
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th.sorting::after         { content: '\2195'; }
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th.sorting_asc::after     { content: '\2191'; opacity: .8; color: #54524d; font-size: 13px; top: 13px; }
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th.sorting_desc::after    { content: '\2193'; opacity: .8; color: #54524d; font-size: 13px; top: 13px; }
 
 /* remove default DT sort background-images */
-#b2bking_admin_customers_table_container table.dataTable thead .sorting,
-#b2bking_admin_customers_table_container table.dataTable thead .sorting_asc,
-#b2bking_admin_customers_table_container table.dataTable thead .sorting_desc {
+#codematrix-b2b-customers-table_container table.dataTable thead .sorting,
+#codematrix-b2b-customers-table_container table.dataTable thead .sorting_asc,
+#codematrix-b2b-customers-table_container table.dataTable thead .sorting_desc {
   background-image: none !important;
 }
 
 /* ── Body rows ── */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody td {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody td {
   color: var(--bk-text-primary);
   background: var(--bk-bg-card);
   padding: 13px 18px;
@@ -4583,25 +4583,25 @@ svg.pending_icon {
   max-width: 160px;
 }
 
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr:last-child td {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody tr:last-child td {
   border-bottom: none;
 }
 
 /* hover */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr:hover td {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody tr:hover td {
   background: var(--bk-bg-hover);
 }
 
 /* zebra – very subtle */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr.even td {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody tr.even td {
   background: #fcfcfd;
 }
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr.even:hover td {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody tr.even:hover td {
   background: var(--bk-bg-hover);
 }
 
 /* ── Footer ── */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tfoot th {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tfoot th {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11px;
   font-weight: 600;
@@ -4614,32 +4614,32 @@ svg.pending_icon {
 }
 
 /* ── Links inside cells ── */
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table a {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table a {
   color: #b8860b;
   text-decoration: none;
   font-weight: 500;
   transition: color var(--bk-dur) var(--bk-ease);
 }
 
-#b2bking_admin_customers_table_container table#b2bking_admin_customers_table a:hover {
+#codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table a:hover {
     color: #82600c !important;
     text-underline-offset: 2px;
 }
 
 /* ── Currency / price — gold highlight ── */
-#b2bking_admin_customers_table_container .woocommerce-Price-amount {
+#codematrix-b2b-customers-table_container .woocommerce-Price-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 
-#b2bking_admin_customers_table_container .woocommerce-Price-currencySymbol {
+#codematrix-b2b-customers-table_container .woocommerce-Price-currencySymbol {
   font-size: .88em;
   font-weight: 600;
   margin-left: 2px;
 }
 
 
-#b2bking_admin_customers_table_container .dataTables_paginate.paging_simple_numbers {
+#codematrix-b2b-customers-table_container .dataTables_paginate.paging_simple_numbers {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -4647,7 +4647,7 @@ svg.pending_icon {
   padding-top: 14px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button {
+#codematrix-b2b-customers-table_container .dataTables_paginate .paginate_button {
   font-size: 13px !important;
   font-weight: 400 !important;
   color: #787b85 !important;
@@ -4662,25 +4662,25 @@ svg.pending_icon {
   text-align: center;
 }
 
-#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button:hover {
+#codematrix-b2b-customers-table_container .dataTables_paginate .paginate_button:hover {
     color: #cbcbcb !important;
     background: #545454 !important;
     border-color: #606060 !important;
 }
 
 /* ── Active page – gold gradient ── */
-#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.current {
+#codematrix-b2b-customers-table_container .dataTables_paginate .paginate_button.current {
     color: #afafaf !important;
     background: #202224 !important;
     border-color: #545454 !important;
 }
 
-#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.current:hover {
+#codematrix-b2b-customers-table_container .dataTables_paginate .paginate_button.current:hover {
   filter: brightness(1.08);
 }
 
-#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.disabled,
-#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.disabled:hover {
+#codematrix-b2b-customers-table_container .dataTables_paginate .paginate_button.disabled,
+#codematrix-b2b-customers-table_container .dataTables_paginate .paginate_button.disabled:hover {
   color: #787b85 !important;
   background: transparent !important;
   border-color: transparent !important;
@@ -4689,13 +4689,13 @@ svg.pending_icon {
   filter: none;
 }
 
-#b2bking_admin_customers_table_container .dataTables_paginate .ellipsis {
+#codematrix-b2b-customers-table_container .dataTables_paginate .ellipsis {
   color: var(--bk-text-tertiary);
   padding: 6px 4px;
   font-size: 13px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_info {
+#codematrix-b2b-customers-table_container .dataTables_info {
   font-size: 12.5px;
   font-weight: 400;
   color: #787b85;
@@ -4704,7 +4704,7 @@ svg.pending_icon {
   margin-left: 2px;
 }
 
-#b2bking_admin_customers_table_container .dataTables_processing {
+#codematrix-b2b-customers-table_container .dataTables_processing {
   font-size: 13px;
   font-weight: 500;
   color: var(--bk-text-secondary);
@@ -4716,25 +4716,25 @@ svg.pending_icon {
   box-shadow: var(--bk-shadow-lg);
 }
 
-#b2bking_admin_customers_table_container ::-webkit-scrollbar {
+#codematrix-b2b-customers-table_container ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-#b2bking_admin_customers_table_container ::-webkit-scrollbar-track {
+#codematrix-b2b-customers-table_container ::-webkit-scrollbar-track {
   background: transparent;
 }
-#b2bking_admin_customers_table_container ::-webkit-scrollbar-thumb {
+#codematrix-b2b-customers-table_container ::-webkit-scrollbar-thumb {
   background: var(--bk-border);
   border-radius: var(--bk-radius-full);
 }
-#b2bking_admin_customers_table_container ::-webkit-scrollbar-thumb:hover {
+#codematrix-b2b-customers-table_container ::-webkit-scrollbar-thumb:hover {
   background: var(--bk-border-focus);
 }
 
 /* ── Customers table custom toolbar ──────────────────────────────────────── */
 
 /* Title + toolbar header row */
-.b2bking-customers-header {
+.codematrix-b2b-customers-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4742,24 +4742,24 @@ svg.pending_icon {
   max-width: 1600px;
 }
 
-.b2bking-customers-header .b2bking_page_title {
+.codematrix-b2b-customers-header .b2bking_page_title {
   margin: 0;
 }
 
 /* Hide all default DataTables controls — colvis is now fully custom */
-#b2bking_admin_customers_table_wrapper .dt-buttons,
-#b2bking_admin_customers_table_wrapper .dataTables_filter,
-#b2bking_admin_customers_table_wrapper .dataTables_length {
+#codematrix-b2b-customers-table_wrapper .dt-buttons,
+#codematrix-b2b-customers-table_wrapper .dataTables_filter,
+#codematrix-b2b-customers-table_wrapper .dataTables_length {
   display: none !important;
 }
 
 /* Bottom info bar — wrapper lives inside dataTables_info, re-injected on each draw */
-#b2bking_admin_customers_table_container .dataTables_info {
+#codematrix-b2b-customers-table_container .dataTables_info {
   display: flex;
   align-items: center;
 }
 
-.b2bking-dt-length-wrapper {
+.codematrix-b2b-customers-length-wrapper {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
@@ -4767,18 +4767,18 @@ svg.pending_icon {
   margin-right: 11px;
 }
 
-.b2bking-dt-length-label {
+.codematrix-b2b-customers-length-label {
   color: #787b85;
   font-size: 13px;
   white-space: nowrap;
 }
 
-.b2bking-dt-toolbar {
+.codematrix-b2b-customers-toolbar {
   display: flex;
   align-items: center;
 }
 
-.b2bking-dt-toolbar-btn {
+.codematrix-b2b-customers-toolbar-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -4794,16 +4794,16 @@ svg.pending_icon {
   height: 28px;
 }
 
-.b2bking-dt-toolbar-btn--text {
+.codematrix-b2b-customers-toolbar-btn--text {
   padding: 5px 12px;
 }
 
-.b2bking-dt-toolbar-btn:hover {
+.codematrix-b2b-customers-toolbar-btn:hover {
   background: #4a4b4d;
   color: #e0e0e0;
 }
 
-.b2bking-dt-toolbar-select {
+.codematrix-b2b-customers-toolbar-select {
   background: #3a3b3d !important;
   border: 0 !important;
   border-radius: 5px;
@@ -4815,8 +4815,8 @@ svg.pending_icon {
   transition: background 0.15s ease;
 }
 
-.b2bking-dt-toolbar-select:hover,
-.b2bking-dt-toolbar-select:focus {
+.codematrix-b2b-customers-toolbar-select:hover,
+.codematrix-b2b-customers-toolbar-select:focus {
   background: #4a4b4d !important;
   color: #e0e0e0 !important;
   box-shadow: none !important;
@@ -4824,13 +4824,13 @@ svg.pending_icon {
 }
 
 /* Search expand/collapse */
-.b2bking-dt-toolbar-search {
+.codematrix-b2b-customers-toolbar-search {
   display: flex;
   align-items: center;
   margin-right: 5px;
 }
 
-.b2bking-dt-search-input {
+.codematrix-b2b-customers-search-input {
   background: #3a3b3d !important;
   border: 0 !important;
   border-radius: 5px;
@@ -4847,16 +4847,16 @@ svg.pending_icon {
   min-height: 24px !important;
 }
 
-.b2bking-dt-search-input::placeholder {
+.codematrix-b2b-customers-search-input::placeholder {
   color: #a1a1a1;
 }
 
-.b2bking-dt-search-input:focus {
+.codematrix-b2b-customers-search-input:focus {
   background: #4a4b4d !important;
   box-shadow: none !important;
 }
 
-.b2bking-dt-search-collapsed {
+.codematrix-b2b-customers-search-collapsed {
   margin-left: 0 !important;
   opacity: 0;
   padding-left: 0 !important;
@@ -4866,12 +4866,12 @@ svg.pending_icon {
 }
 
 /* Export & Colvis dropdowns */
-.b2bking-dt-toolbar-dropdown {
+.codematrix-b2b-customers-toolbar-dropdown {
   position: relative;
   margin-right: 6px;
 }
 
-.b2bking-dt-dropdown-menu {
+.codematrix-b2b-customers-dropdown-menu {
   background: #2e2f31;
   border: 1px solid #4a4b4d;
   border-radius: 5px;
@@ -4882,11 +4882,11 @@ svg.pending_icon {
   top: calc(100% + 4px);
   z-index: 9999;
 }
-#b2bking_dt_export_menu.b2bking-dt-dropdown-menu{
+#codematrix-b2b-customers-export-menu.codematrix-b2b-customers-dropdown-menu{
     min-width: 120px;
 }
 
-.b2bking-dt-dropdown-item {
+.codematrix-b2b-customers-dropdown-item {
   background: none;
   border: none;
   color: #c0c0c0;
@@ -4899,30 +4899,30 @@ svg.pending_icon {
   width: 100%;
 }
 
-.b2bking-dt-dropdown-item:hover {
+.codematrix-b2b-customers-dropdown-item:hover {
   background: #3a3b3d;
   color: #e8e8e8;
 }
 
 /* Column visibility items — checkmark when visible */
-.b2bking-dt-colvis-item::before {
+.codematrix-b2b-customers-column-visibility-item::before {
   content: '\25CB\00a0';
   color: #666;
 }
 
-.b2bking-dt-colvis-item.b2bking-dt-colvis-active::before {
+.codematrix-b2b-customers-column-visibility-item.codematrix-b2b-customers-column-visibility-active::before {
   content: '\25CF\00a0';
   color: #9c7a35;
   margin-right: 2px;
 }
 
 
-#b2bking_admin_customers_table tbody td.dataTables_empty {
+#codematrix-b2b-customers-table tbody td.dataTables_empty {
   text-align: center;
   padding: 40px 0;
 }
 
-.b2bking-dt-noresults-img {
+.codematrix-b2b-customers-noresults-image {
   display: block;
   height: 80px;
   margin: 0 auto;
@@ -4930,7 +4930,7 @@ svg.pending_icon {
   width: auto;
 }
 
-.b2bking-dt-noresults-text {
+.codematrix-b2b-customers-noresults-text {
     color: #9f9f9f;
     display: block;
     font-size: 15px;
@@ -4939,7 +4939,7 @@ svg.pending_icon {
 }
 
 /* CRM Hub column */
-table#b2bking_admin_customers_table td.codematrix-b2b-crm-hub-cell {
+table#codematrix-b2b-customers-table td.codematrix-b2b-crm-hub-cell {
     text-align: center;
     vertical-align: middle;
 }

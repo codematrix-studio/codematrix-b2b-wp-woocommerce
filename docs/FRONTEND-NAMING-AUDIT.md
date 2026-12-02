@@ -666,3 +666,71 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 7. Проверить консоль браузера и PHP-журнал.
 
 Функциональная проверка пользователем ожидается.
+
+
+## 19. Девятая frontend-связка: таблица Customers
+
+**Статус:** переименование выполнено в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы собственные DOM ID и CSS-классы заголовка, панели инструментов и таблицы клиентов. Обновлены соответствующие CSS-селекторы, jQuery-селекторы и динамически создаваемые элементы управления DataTables.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_admin_customers_table` | `codematrix-b2b-customers-table` |
+| `b2bking-customers-header` | `codematrix-b2b-customers-header` |
+| `b2bking-dt-toolbar` | `codematrix-b2b-customers-toolbar` |
+| `b2bking-dt-toolbar-btn` | `codematrix-b2b-customers-toolbar-button` |
+| `b2bking-dt-toolbar-btn--text` | `codematrix-b2b-customers-toolbar-button-text` |
+| `b2bking-dt-toolbar-dropdown` | `codematrix-b2b-customers-toolbar-dropdown` |
+| `b2bking-dt-toolbar-search` | `codematrix-b2b-customers-toolbar-search` |
+| `b2bking-dt-toolbar-select` | `codematrix-b2b-customers-toolbar-select` |
+| `b2bking-dt-dropdown-menu` | `codematrix-b2b-customers-dropdown-menu` |
+| `b2bking-dt-dropdown-item` | `codematrix-b2b-customers-dropdown-item` |
+| `b2bking-dt-length-label` | `codematrix-b2b-customers-length-label` |
+| `b2bking-dt-length-wrapper` | `codematrix-b2b-customers-length-wrapper` |
+| `b2bking-dt-noresults-img` | `codematrix-b2b-customers-noresults-image` |
+| `b2bking-dt-noresults-text` | `codematrix-b2b-customers-noresults-text` |
+| `b2bking-dt-search-collapsed` | `codematrix-b2b-customers-search-collapsed` |
+| `b2bking-dt-search-input` | `codematrix-b2b-customers-search-input` |
+| `b2bking-dt-colvis-active` | `codematrix-b2b-customers-column-visibility-active` |
+| `b2bking-dt-colvis-item` | `codematrix-b2b-customers-column-visibility-item` |
+| `b2bking_dt_search_toggle` | `codematrix-b2b-customers-search-toggle` |
+| `b2bking_dt_search_input` | `codematrix-b2b-customers-search-input` |
+| `b2bking_dt_export_toggle` | `codematrix-b2b-customers-export-toggle` |
+| `b2bking_dt_export_menu` | `codematrix-b2b-customers-export-menu` |
+| `b2bking_dt_colvis_btn` | `codematrix-b2b-customers-column-visibility-toggle` |
+| `b2bking_dt_colvis_menu` | `codematrix-b2b-customers-column-visibility-menu` |
+| `b2bking_dt_length_select` | `codematrix-b2b-customers-length-select` |
+| `b2bking_dt_length_wrapper` | `codematrix-b2b-customers-length-wrapper` |
+
+### Что намеренно оставлено без изменений
+
+- CRM Hub-классы `codematrix-b2b-crm-*` и его AJAX-контракты.
+- DataTables API-классы и сгенерированные им служебные классы.
+- WordPress body class `b2bking_page_b2bking_customers`.
+- AJAX action `b2bking_admin_customers_ajax`, nonce, localized object `b2bking`, option `b2bking_customers_panel_ajax_setting`.
+- PHP callback `b2bking_customers_page_content`, filter/action hooks и имена колонок.
+- Классы/ID, относящиеся к профилю пользователя, данным, мета-ключам и внешним интеграциям.
+
+### Статические проверки
+
+- Старые имена интерфейса таблицы отсутствуют в PHP, CSS и JS.
+- Новые имена синхронизированы между разметкой, стилями и скриптами.
+- AJAX action, настройки DataTables, CRM Hub selectors и серверные контракты сохранены.
+- Функциональная проверка пользователем ожидается.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Customers**.
+2. Проверить отображение списка и колонок.
+3. Проверить поиск по клиентам.
+4. Проверить выбор количества строк и пагинацию.
+5. Открыть меню Export и проверить CSV/PDF/Print, если соответствующие расширения доступны.
+6. Открыть меню Columns и скрыть/показать одну колонку.
+7. Проверить переход по Pending иконке/ссылке и работу CRM Hub (CRM Hub ранее проверен, повторно проверять его не обязательно).
+8. Проверить консоль браузера.
+

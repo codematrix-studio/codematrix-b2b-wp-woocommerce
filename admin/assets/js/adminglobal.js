@@ -418,9 +418,9 @@
 
 			/* Customers */
 			//initialize admin customers table if function exists (we are in the Customers panel)
-			if (typeof $('#b2bking_admin_customers_table').DataTable === "function") { 
+			if (typeof $('#codematrix-b2b-customers-table').DataTable === "function") { 
 				if (parseInt(b2bking.b2bking_customers_panel_ajax_setting) !== 1){
-					$('#b2bking_admin_customers_table').DataTable({
+					$('#codematrix-b2b-customers-table').DataTable({
 						"retrieve": true,
 						"stateSave": true,
 						"stateSaveParams": function (settings, data) {
@@ -473,7 +473,7 @@
 
 			        
 				} else {
-		       		$('#b2bking_admin_customers_table').DataTable({
+		       		$('#codematrix-b2b-customers-table').DataTable({
 		       			"retrieve": true,
 		       			"language": {
 		       			    "url": b2bking.datatables_folder+b2bking.purchase_lists_language_option+'.json'
@@ -541,36 +541,36 @@
 				}
 
 				// Custom toolbar bindings for customers table
-				if ($('#b2bking_admin_customers_table').length) {
-					var customersTable = $('#b2bking_admin_customers_table').DataTable();
+				if ($('#codematrix-b2b-customers-table').length) {
+					var customersTable = $('#codematrix-b2b-customers-table').DataTable();
 
 					// Clear any saved search state on page load
 					customersTable.search('').draw();
-					$('#b2bking_dt_search_input').val('');
+					$('#codematrix-b2b-customers-search-input').val('');
 
 					// Replace empty-table message with image on each draw;
 					// also re-inject the length wrapper inside dataTables_info (DT overwrites it on draw)
-					var noProductsImg = $('#b2bking_admin_customers_table').data('noproducts-img');
+					var noProductsImg = $('#codematrix-b2b-customers-table').data('noproducts-img');
 					customersTable.on('draw', function() {
-						var $empty = $('#b2bking_admin_customers_table tbody td.dataTables_empty');
+						var $empty = $('#codematrix-b2b-customers-table tbody td.dataTables_empty');
 						if ($empty.length) {
-							$empty.html('<img src="' + noProductsImg + '" class="b2bking-dt-noresults-img" alt=""><span class="b2bking-dt-noresults-text">' + b2bking.no_customers_found + '</span>');
+							$empty.html('<img src="' + noProductsImg + '" class="codematrix-b2b-customers-noresults-image" alt=""><span class="codematrix-b2b-customers-noresults-text">' + b2bking.no_customers_found + '</span>');
 						}
 						// Re-prepend the length wrapper if DT wiped it
-						if (!$('#b2bking_dt_length_wrapper').parent().is('#b2bking_admin_customers_table_info')) {
-							$('#b2bking_admin_customers_table_info').prepend($lengthWrapper);
+						if (!$('#codematrix-b2b-customers-length-wrapper').parent().is('#codematrix-b2b-customers-table_info')) {
+							$('#codematrix-b2b-customers-table_info').prepend($lengthWrapper);
 						}
 					});
 
 					// Clicking a pending approval badge navigates to the registration data section
-					$(document).on('click', '#b2bking_admin_customers_table .approval_badge.pending', function(e) {
+					$(document).on('click', '#codematrix-b2b-customers-table .approval_badge.pending', function(e) {
 						if ($(e.target).closest('a').length) { return; } // let the inner <a> handle it naturally
 						var href = $(this).find('a').attr('href');
 						if (href) { window.location.href = href; }
 					});
 
 					// CRM Hub icons — open CRM panel modal via AJAX
-					$(document).on('click', '#b2bking_admin_customers_table .codematrix-b2b-crm-icon', function(e) {
+					$(document).on('click', '#codematrix-b2b-customers-table .codematrix-b2b-crm-icon', function(e) {
 						e.stopPropagation();
 						var tab = $(this).data('tab') || 'overview';
 						var userId = $(this).data('user-id');
@@ -595,72 +595,72 @@
 
 
 					// Search toggle
-					$('#b2bking_dt_search_toggle').on('click', function() {
-						$('#b2bking_dt_search_input').toggleClass('b2bking-dt-search-collapsed');
-						if (!$('#b2bking_dt_search_input').hasClass('b2bking-dt-search-collapsed')) {
-							$('#b2bking_dt_search_input').focus();
+					$('#codematrix-b2b-customers-search-toggle').on('click', function() {
+						$('#codematrix-b2b-customers-search-input').toggleClass('codematrix-b2b-customers-search-collapsed');
+						if (!$('#codematrix-b2b-customers-search-input').hasClass('codematrix-b2b-customers-search-collapsed')) {
+							$('#codematrix-b2b-customers-search-input').focus();
 						}
 					});
 
-					$('#b2bking_dt_search_input').on('keyup', function() {
+					$('#codematrix-b2b-customers-search-input').on('keyup', function() {
 						customersTable.search(this.value).draw();
 					});
 
 					// Length select — injected before the info text once DataTables signals fully ready
-					var $lengthSelect = $('<select id="b2bking_dt_length_select" class="b2bking-dt-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
+					var $lengthSelect = $('<select id="codematrix-b2b-customers-length-select" class="codematrix-b2b-customers-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
 					// Use delegation — direct binding gets wiped by jQuery cleanData when DT rewrites the info div
-					$(document).on('change', '#b2bking_dt_length_select', function() {
+					$(document).on('change', '#codematrix-b2b-customers-length-select', function() {
 						customersTable.page.len($(this).val()).draw();
 					});
-					var $lengthWrapper = $('<div id="b2bking_dt_length_wrapper" class="b2bking-dt-length-wrapper"></div>')
-						.append($('<span class="b2bking-dt-length-label">Rows:</span>'))
+					var $lengthWrapper = $('<div id="codematrix-b2b-customers-length-wrapper" class="codematrix-b2b-customers-length-wrapper"></div>')
+						.append($('<span class="codematrix-b2b-customers-length-label">Rows:</span>'))
 						.append($lengthSelect);
-					$('#b2bking_admin_customers_table').one('init.dt', function() {
+					$('#codematrix-b2b-customers-table').one('init.dt', function() {
 						$lengthSelect.val(customersTable.page.len());
-						$('#b2bking_admin_customers_table_info').prepend($lengthWrapper);
+						$('#codematrix-b2b-customers-table_info').prepend($lengthWrapper);
 					});
 					// Export dropdown
-					$('#b2bking_dt_export_toggle').on('click', function(e) {
+					$('#codematrix-b2b-customers-export-toggle').on('click', function(e) {
 						e.stopPropagation();
-						$('#b2bking_dt_export_menu').toggle();
+						$('#codematrix-b2b-customers-export-menu').toggle();
 					});
-					$('.b2bking-dt-dropdown-item').on('click', function() {
+					$('.codematrix-b2b-customers-dropdown-item').on('click', function() {
 						customersTable.button('.buttons-' + $(this).data('export')).trigger();
-						$('#b2bking_dt_export_menu').hide();
+						$('#codematrix-b2b-customers-export-menu').hide();
 					});
 					$(document).on('click.bk_export_close', function(e) {
-						if (!$(e.target).closest('#b2bking_dt_export_toggle, #b2bking_dt_export_menu').length) {
-							$('#b2bking_dt_export_menu').hide();
+						if (!$(e.target).closest('#codematrix-b2b-customers-export-toggle, #codematrix-b2b-customers-export-menu').length) {
+							$('#codematrix-b2b-customers-export-menu').hide();
 						}
 					});
 
 					// Column visibility — custom dropdown using DataTables column API
 					function bkBuildColvisMenu() {
-						var $menu = $('#b2bking_dt_colvis_menu').empty();
+						var $menu = $('#codematrix-b2b-customers-column-visibility-menu').empty();
 						customersTable.columns().every(function() {
 							var col = this;
 							var title = $(col.header()).text().trim();
-							$('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
-								.toggleClass('b2bking-dt-colvis-active', col.visible())
+							$('<button class="codematrix-b2b-customers-dropdown-item codematrix-b2b-customers-column-visibility-item">')
+								.toggleClass('codematrix-b2b-customers-column-visibility-active', col.visible())
 								.text(title)
 								.on('click', function(e) {
 									e.stopPropagation();
 									col.visible(!col.visible());
-									$(this).toggleClass('b2bking-dt-colvis-active', col.visible());
+									$(this).toggleClass('codematrix-b2b-customers-column-visibility-active', col.visible());
 								})
 								.appendTo($menu);
 						});
 					}
 
-					$('#b2bking_dt_colvis_btn').on('click', function(e) {
+					$('#codematrix-b2b-customers-column-visibility-toggle').on('click', function(e) {
 						e.stopPropagation();
 						bkBuildColvisMenu();
-						$('#b2bking_dt_colvis_menu').toggle();
+						$('#codematrix-b2b-customers-column-visibility-menu').toggle();
 					});
 
 					$(document).on('click.bk_colvis_close', function(e) {
-						if (!$(e.target).closest('#b2bking_dt_colvis_btn, #b2bking_dt_colvis_menu').length) {
-							$('#b2bking_dt_colvis_menu').hide();
+						if (!$(e.target).closest('#codematrix-b2b-customers-column-visibility-toggle, #codematrix-b2b-customers-column-visibility-menu').length) {
+							$('#codematrix-b2b-customers-column-visibility-menu').hide();
 						}
 					});
 				}

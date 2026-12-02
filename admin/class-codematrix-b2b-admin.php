@@ -6863,37 +6863,37 @@ class B2bkingcore_Admin{
 
 
 		?>
-		<div class="b2bking-customers-header">
+		<div class="codematrix-b2b-customers-header">
 			<h1 class="b2bking_page_title"><?php esc_html_e('B2B Customers','b2bking');?></h1>
-			<div class="b2bking-dt-toolbar">
-				<div class="b2bking-dt-toolbar-search">
-					<button id="b2bking_dt_search_toggle" class="b2bking-dt-toolbar-btn" title="<?php esc_attr_e('Search', 'b2bking'); ?>">
+			<div class="codematrix-b2b-customers-toolbar">
+				<div class="codematrix-b2b-customers-toolbar-search">
+					<button id="codematrix-b2b-customers-search-toggle" class="codematrix-b2b-customers-toolbar-btn" title="<?php esc_attr_e('Search', 'b2bking'); ?>">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 					</button>
-					<input type="text" id="b2bking_dt_search_input" class="b2bking-dt-search-input b2bking-dt-search-collapsed" placeholder="<?php esc_attr_e('Search...', 'b2bking'); ?>">
+					<input type="text" id="codematrix-b2b-customers-search-input" class="codematrix-b2b-customers-search-input codematrix-b2b-customers-search-collapsed" placeholder="<?php esc_attr_e('Search...', 'b2bking'); ?>">
 				</div>
-				<div class="b2bking-dt-toolbar-dropdown">
-					<button id="b2bking_dt_export_toggle" class="b2bking-dt-toolbar-btn b2bking-dt-toolbar-btn--text">
+				<div class="codematrix-b2b-customers-toolbar-dropdown">
+					<button id="codematrix-b2b-customers-export-toggle" class="codematrix-b2b-customers-toolbar-btn codematrix-b2b-customers-toolbar-btn--text">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
 						<?php esc_html_e('Export', 'b2bking'); ?> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
 					</button>
-					<div id="b2bking_dt_export_menu" class="b2bking-dt-dropdown-menu" style="display:none;">
-						<button class="b2bking-dt-dropdown-item" data-export="csv">CSV</button>
-						<button class="b2bking-dt-dropdown-item" data-export="pdf">PDF</button>
-						<button class="b2bking-dt-dropdown-item" data-export="print"><?php esc_html_e('Print', 'b2bking'); ?></button>
+					<div id="codematrix-b2b-customers-export-menu" class="codematrix-b2b-customers-dropdown-menu" style="display:none;">
+						<button class="codematrix-b2b-customers-dropdown-item" data-export="csv">CSV</button>
+						<button class="codematrix-b2b-customers-dropdown-item" data-export="pdf">PDF</button>
+						<button class="codematrix-b2b-customers-dropdown-item" data-export="print"><?php esc_html_e('Print', 'b2bking'); ?></button>
 					</div>
 				</div>
-				<div class="b2bking-dt-toolbar-dropdown">
-					<button id="b2bking_dt_colvis_btn" class="b2bking-dt-toolbar-btn b2bking-dt-toolbar-btn--text">
+				<div class="codematrix-b2b-customers-toolbar-dropdown">
+					<button id="codematrix-b2b-customers-column-visibility-toggle" class="codematrix-b2b-customers-toolbar-btn codematrix-b2b-customers-toolbar-btn--text">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
 						<?php esc_html_e('Columns', 'b2bking'); ?> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
 					</button>
-					<div id="b2bking_dt_colvis_menu" class="b2bking-dt-dropdown-menu" style="display:none;"></div>
+					<div id="codematrix-b2b-customers-column-visibility-menu" class="codematrix-b2b-customers-dropdown-menu" style="display:none;"></div>
 				</div>
 			</div>
 		</div>
-		<div id="b2bking_admin_customers_table_container">
-			<table id="b2bking_admin_customers_table" data-noproducts-img="<?php echo esc_url( plugins_url( '../includes/assets/images/no_products.svg', __FILE__ ) ); ?>">
+		<div id="codematrix-b2b-customers-table_container">
+			<table id="codematrix-b2b-customers-table" data-noproducts-img="<?php echo esc_url( plugins_url( '../includes/assets/images/no_products.svg', __FILE__ ) ); ?>">
 			        <thead>
 			            <tr>
 			                <th><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
