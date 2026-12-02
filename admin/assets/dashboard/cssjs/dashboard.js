@@ -41,8 +41,8 @@
             var date = new Date();
             var d = date.getDate();
             var codeMatrixB2BDashboardLabels = [d-6, d-5, d-4, d-3, d-2, d-1, d];
-            codeMatrixB2BDashboardLabels.forEach(myFunction);
-            function myFunction(item, index) {
+            codeMatrixB2BDashboardLabels.forEach(codeMatrixB2BNormalizeDashboardLabels);
+            function codeMatrixB2BNormalizeDashboardLabels(item, index) {
               if (parseInt(item)<=0){
                 let last = new Date();
                 let month = last.getMonth()-1;
