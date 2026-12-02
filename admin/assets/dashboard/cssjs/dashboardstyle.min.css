@@ -20,7 +20,7 @@
 #b2bking_dashboard_wrapper .card {
     max-width: none;
 }
-div#b2bking_refresh_data_container {
+div#codematrix-b2b-dashboard-refresh-data {
     font-size: 12.5px;
     color: #818181;
     display: flex;
@@ -31,18 +31,18 @@ div#b2bking_refresh_data_container {
     right: 56px;
     width: 103px;
 }
-span.b2bking_refresh_data_text {
+span.codematrix-b2b-dashboard-refresh-text {
     position: relative;
     top: 1px;
     font-weight: 300;
 }
-div#b2bking_refresh_data_container:hover{
+div#codematrix-b2b-dashboard-refresh-data:hover{
     cursor: pointer;
 }
-div#b2bking_refresh_data_container:hover .b2bking_refresh_data_text{
+div#codematrix-b2b-dashboard-refresh-data:hover .codematrix-b2b-dashboard-refresh-text{
     color: black;
 }
-div#b2bking_refresh_data_container:hover svg{
+div#codematrix-b2b-dashboard-refresh-data:hover svg{
     filter:brightness(0.5);
 }
 .fa-fw,
