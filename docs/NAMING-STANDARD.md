@@ -23,7 +23,7 @@
 | Тип | Правило | Пример |
 |---|---|---|
 | Функции | `codematrix_b2b_` + snake_case | `codematrix_b2b_load_textdomain()` |
-| Классы без namespace | `CodeMatrix_B2B_` + имя класса | `CodeMatrix_B2B_Activator` |
+| Классы без namespace | `CodeMatrixB2B_` + имя класса | `CodeMatrixB2B_Activator` |
 | Константы | `CODEMATRIX_B2B_` + UPPER_SNAKE_CASE | `CODEMATRIX_B2B_VERSION` |
 | Глобальные функции | Только с префиксом продукта | Не объявлять короткие общие имена |
 | Namespace | В перспективе `CodeMatrix\\B2B` | Вводить отдельным этапом, не смешивать с первичным переименованием |
