@@ -1520,4 +1520,4 @@ Restored concise, context-appropriate local names that did not benefit from the 
 - In `admin/assets/dashboard/cssjs/dashboard.js`: restored `selectValue`, `date`, `d`, `last`, `month`, `year`, `item`, `index`, `lastMonthDays`, `i`, `now`, `pastDate`, `day`, `chart`, `ctx`, `defs`, and `value`.
 - In `admin/assets/js/codematrix-b2b-admin.js`: restored `previous` and `current` for the settings-tab transition.
 
-No selectors, event names, external contracts, calculations, or rendering logic were changed. Earlier entries documenting these names as renamed are superseded by this rollback. Meaningful function names and the dashboard series/labels naming changes remain in place.
+No selectors, event names, external contracts, calculations, or rendering logic were changed. Earlier entries documenting these names as renamed are superseded by this rollback. The original `drawSalesChart` function name was also restored. The clearer dashboard series/labels naming changes and the descriptive replacement for the vague `myFunction` name remain in place.
