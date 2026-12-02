@@ -23,13 +23,13 @@
 	            current.hide();
 
 	            // hide the previous tab - once this is done, we can show the new one
-	            previous.find('.b2bking_attached_content_wrapper').css('opacity','0');
-	            current.find('.b2bking_attached_content_wrapper').css('opacity','0');
+	            previous.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
+	            current.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
 	            setTimeout(function(){
 	            	previous.hide();
 	            	current.show();
 	            	setTimeout(function(){
-		            	current.find('.b2bking_attached_content_wrapper').css('opacity','1');
+		            	current.find('.codematrix-b2b-attached-content-wrapper').css('opacity','1');
 		            	// remember the current tab for next change
 		            	previous = current;
 		            },10);
@@ -48,8 +48,8 @@
 		var settingsSavedNoticeKey = 'b2bking_settings_saved_notice';
 
 		// On Submit (Save Settings), Get Current Tab and Pass The Tab as a Setting. 
-		$('#b2bking_admin_form').on('submit', function() {
-			let tabInput = document.querySelector('#b2bking_current_tab_setting_input');
+		$('#codematrix-b2b-admin-form').on('submit', function() {
+			let tabInput = document.querySelector('#codematrix-b2b-current-tab-setting-input');
 		    tabInput.value = document.querySelector('.item.active').dataset.tab;
 		    sessionStorage.setItem(settingsSavedNoticeKey, '1');
 		    return true; 
@@ -65,7 +65,7 @@
 			  timer: 1000,
 			  timerProgressBar: false,
 			  customClass: {
-			    title: 'b2bking_settings_saved_swal_title'
+			    title: 'codematrix-b2b-settings-saved-swal-title'
 			  },
 			  didOpen: (toast) => {
 			    toast.addEventListener('mouseenter', Swal.stopTimer)

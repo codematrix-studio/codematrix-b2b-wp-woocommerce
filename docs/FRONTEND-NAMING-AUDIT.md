@@ -117,3 +117,86 @@ Handles внешних библиотек (например, `semantic`, `select
 Для первого небольшого практического этапа предлагается экран настроек: `adminstyle.css` + `admin.js` + соответствующая разметка в `admin/class-codematrix-b2b-admin.php`.
 
 Перед изменением нужно отдельно проследить, какие классы и ID экрана настроек реально используются в этих двух ресурсах и в PHP-разметке, а также исключить общие классы Semantic UI/WordPress. После этого можно утвердить узкую таблицу соответствий и сделать одну согласованную правку.
+
+
+## 10. Первая связка: экран настроек
+
+**Статус:** изменения внесены в Git; функциональная проверка пользователем ожидается.
+
+### Переименованные файлы и WordPress handles
+
+| Было | Стало |
+|---|---|
+| `admin/assets/css/adminstyle.css` | `admin/assets/css/codematrix-b2b-admin.css` |
+| `admin/assets/js/admin.js` | `admin/assets/js/codematrix-b2b-admin.js` |
+| Style handle `b2bking_admin_style` | `codematrix-b2b-admin-style` |
+| Script handle `b2bking_admin_script` | `codematrix-b2b-admin-script` |
+
+Обновлены PHP enqueue-пути и handles, а также селектор в `adminglobal.js`, который проверяет автоматически создаваемый WordPress DOM ID stylesheet handle.
+
+### Согласованно переименованные классы
+
+| Было | Стало |
+|---|---|
+| `b2bking_setting_description` | `codematrix-b2b-setting-description` |
+| `b2bking_menu_description` | `codematrix-b2b-menu-description` |
+| `b2bking_attached_content_wrapper` | `codematrix-b2b-attached-content-wrapper` |
+| `b2bking_plugin_status_container` | `codematrix-b2b-plugin-status-container` |
+| `b2bking_registrationsettings_tab` | `codematrix-b2b-registration-settings-tab` |
+| `b2bking_settings_saved_swal_title` | `codematrix-b2b-settings-saved-swal-title` |
+| `b2bking_upgrade_showcase` | `codematrix-b2b-upgrade-showcase` |
+| `b2bking_upgrade_hero` | `codematrix-b2b-upgrade-hero` |
+| `b2bking_upgrade_hero_copy` | `codematrix-b2b-upgrade-hero-copy` |
+| `b2bking_upgrade_hero_panel` | `codematrix-b2b-upgrade-hero-panel` |
+| `b2bking_upgrade_eyebrow` | `codematrix-b2b-upgrade-eyebrow` |
+| `b2bking_upgrade_title` | `codematrix-b2b-upgrade-title` |
+| `b2bking_upgrade_lead` | `codematrix-b2b-upgrade-lead` |
+| `b2bking_upgrade_badges` | `codematrix-b2b-upgrade-badges` |
+| `b2bking_upgrade_badge` | `codematrix-b2b-upgrade-badge` |
+| `b2bking_upgrade_cta_row` | `codematrix-b2b-upgrade-cta-row` |
+| `b2bking_upgrade_primary_button` | `codematrix-b2b-upgrade-primary-button` |
+| `b2bking_upgrade_secondary_link` | `codematrix-b2b-upgrade-secondary-link` |
+| `b2bking_upgrade_panel_label` | `codematrix-b2b-upgrade-panel-label` |
+| `b2bking_upgrade_panel_value` | `codematrix-b2b-upgrade-panel-value` |
+| `b2bking_upgrade_panel_subvalue` | `codematrix-b2b-upgrade-panel-subvalue` |
+| `b2bking_upgrade_panel_description` | `codematrix-b2b-upgrade-panel-description` |
+| `b2bking_upgrade_panel_list` | `codematrix-b2b-upgrade-panel-list` |
+| `b2bking_upgrade_section_header` | `codematrix-b2b-upgrade-section-header` |
+| `b2bking_upgrade_section_kicker` | `codematrix-b2b-upgrade-section-kicker` |
+| `b2bking_upgrade_grid` | `codematrix-b2b-upgrade-grid` |
+| `b2bking_upgrade_card` | `codematrix-b2b-upgrade-card` |
+| `b2bking_upgrade_card_icon` | `codematrix-b2b-upgrade-card-icon` |
+| `b2bking_upgrade_card_body` | `codematrix-b2b-upgrade-card-body` |
+| `b2bking_upgrade_footer` | `codematrix-b2b-upgrade-footer` |
+
+### Согласованно переименованные ID
+
+| Было | Стало |
+|---|---|
+| `b2bking_admin_form` | `codematrix-b2b-admin-form` |
+| `b2bking_admin_wrapper` | `codematrix-b2b-admin-wrapper` |
+| `b2bking_admin_menu` | `codematrix-b2b-admin-menu` |
+| `b2bking_menu_logo` | `codematrix-b2b-menu-logo` |
+| `b2bking_tabs_wrapper` | `codematrix-b2b-tabs-wrapper` |
+| `b2bking-admin-submit` | `codematrix-b2b-admin-submit` |
+| `b2bking_current_tab_setting_input` | `codematrix-b2b-current-tab-setting-input` |
+
+В той же связке обновлены 14 CSS custom properties с префиксом `--b2bking-` на `--codematrix-b2b-`.
+
+### Что сознательно оставлено без изменений
+
+- Семантические классы Semantic UI (`.ui`, `.menu`, `.item`, `.message` и др.).
+- Общие селекторы WordPress и WooCommerce.
+- Локализованный глобальный JS-объект `b2bking` и его свойства: это общий PHP→JS контракт, его нужно рассматривать отдельным этапом.
+- Селектор `.b2bking_purchase_lists_language_setting`: в просмотренной разметке его точный источник не найден, поэтому он не переименован до трассировки.
+- Остальные не подтверждённые селекторы в `adminstyle.css`, которые могут относиться к другим экранам.
+- Внешние CSS/JS-библиотеки и их handles.
+
+### Проверки после обновления
+
+1. Открыть страницу настроек плагина и убедиться, что меню, вкладки и контент отображаются без потери стилей.
+2. Переключить вкладки и проверить плавную смену содержимого.
+3. Изменить настройку и сохранить форму; проверить, что после сохранения остаётся активной нужная вкладка.
+4. Проверить уведомление об успешном сохранении.
+5. Открыть инструменты плагина, чтобы убедиться, что новое подключение CSS/JS не сломало этот экран.
+6. Проверить консоль браузера и PHP-журнал на ошибки и отсутствующие ресурсы.

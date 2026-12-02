@@ -8031,8 +8031,8 @@ class B2bkingcore_Admin{
 		if ($hook === 'b2bking_page_b2bking_tools'){
 			wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 			wp_enqueue_style( 'semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.css', __FILE__));
-			wp_enqueue_style ( 'b2bking_admin_style', plugins_url('assets/css/adminstyle.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-			wp_enqueue_script( 'b2bking_admin_script', plugins_url('assets/js/admin.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+			wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/codematrix-b2b-admin.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
+			wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/codematrix-b2b-admin.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
 		}
 
 		if (substr( $hook, 0, 7 ) === "b2bking" || substr( $hook, 0, 18 ) === "admin_page_b2bking" || substr($type, 0, 7) === 'b2bking' || substr($post_type, 0, 7) === 'b2bking' || $hook === 'toplevel_page_b2bkingcore'){
@@ -8065,8 +8065,8 @@ class B2bkingcore_Admin{
 		wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 		wp_enqueue_style( 'semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.css', __FILE__));
 
-		wp_enqueue_style ( 'b2bking_admin_style', plugins_url('assets/css/adminstyle.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-		wp_enqueue_script( 'b2bking_admin_script', plugins_url('assets/js/admin.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+		wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/codematrix-b2b-admin.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
+		wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/codematrix-b2b-admin.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
 
 		wp_enqueue_style( 'b2bking_style', plugins_url('../includes/assets/css/style.css', __FILE__)); 
 

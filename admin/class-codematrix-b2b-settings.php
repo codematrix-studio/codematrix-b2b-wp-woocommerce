@@ -38,7 +38,7 @@ class B2bkingcore_Settings {
 	// This function remembers the current tab as a hidden input setting. When the page loads, it goes to the saved tab
 	function b2bking_current_tab_setting_content(){
 		echo '
-		 <input type="hidden" id="b2bking_current_tab_setting_input" name="b2bking_current_tab_setting" value="'.esc_attr(get_option( 'b2bking_current_tab_setting', 'accessrestriction' )).'">
+		 <input type="hidden" id="codematrix-b2b-current-tab-setting-input" name="b2bking_current_tab_setting" value="'.esc_attr(get_option( 'b2bking_current_tab_setting', 'accessrestriction' )).'">
 		';
 	}
 
@@ -48,7 +48,7 @@ class B2bkingcore_Settings {
 		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
 
 		echo esc_html__('Enable Dropdown & Fields', 'b2bking').'&nbsp;'.wc_help_tip($tip, false);
-		echo '<p class="b2bking_setting_description">'.esc_html__('Show user type dropdown and custom fields on WooCommerce registration pages','b2bking').'</p>';
+		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Show user type dropdown and custom fields on WooCommerce registration pages','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
@@ -67,7 +67,7 @@ class B2bkingcore_Settings {
 		$tip = esc_html__('Approval can be controlled for each registration option in B2BKing -> Registration Roles. This setting is useful in cases where registration is done through external pages or plugins that do not show B2BKing registration options.','b2bking');
 
 		echo esc_html__('Manual Approval for All', 'b2bking').'&nbsp;'.wc_help_tip($tip, false);
-		echo '<p class="b2bking_setting_description">'.esc_html__('Require manual approval for all user registrations, including for B2C users.','b2bking').'</p>';
+		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Require manual approval for all user registrations, including for B2C users.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
@@ -82,7 +82,7 @@ class B2bkingcore_Settings {
 	function b2bking_registration_at_checkout_setting_description(){
 		ob_start();
 		echo esc_html__('Registration at Checkout', 'b2bking');
-		echo '<p class="b2bking_setting_description">'.esc_html__('Adds B2BKing registration options to checkout registration.','b2bking').'</p>';
+		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Adds B2BKing registration options to checkout registration.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
@@ -100,37 +100,37 @@ class B2bkingcore_Settings {
 		?>
 
 		<!-- Admin Menu Page Content -->
-		<form id="b2bking_admin_form" method="POST" action="options.php">
+		<form id="codematrix-b2b-admin-form" method="POST" action="options.php">
 			<?php settings_fields('b2bking'); ?>
 			<?php do_settings_fields( 'b2bking', 'b2bking_hiddensettings' ); ?>
 
-			<div id="b2bking_admin_wrapper" >
+			<div id="codematrix-b2b-admin-wrapper" >
 
 				<!-- Admin Menu Tabs --> 
-				<div id="b2bking_admin_menu" class="ui labeled stackable large vertical menu attached">
-					<img id="b2bking_menu_logo" src="<?php echo plugins_url('../includes/assets/images/logo.png', __FILE__); ?>">
+				<div id="codematrix-b2b-admin-menu" class="ui labeled stackable large vertical menu attached">
+					<img id="codematrix-b2b-menu-logo" src="<?php echo plugins_url('../includes/assets/images/logo.png', __FILE__); ?>">
 					<a class="green item <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 4H14C18.42 4 22 7.58 22 12C22 16.42 18.42 20 14 20H10C5.58 20 2 16.42 2 12C2 7.58 5.58 4 10 4Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M14 16C16.2091 16 18 14.2091 18 12C18 9.79086 16.2091 8 14 8C11.7909 8 10 9.79086 10 12C10 14.2091 11.7909 16 14 16Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Main Settings','b2bking'); ?></div>
-						<span class="b2bking_menu_description"><?php esc_html_e('Primary plugin settings','b2bking'); ?></span>
+						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Primary plugin settings','b2bking'); ?></span>
 					</a>
 					<a class="green item <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14 18L16 20L22 14M4 20V19C4 16.2386 6.23858 14 9 14H12.75M15 7C15 9.20914 13.2091 11 11 11C8.79086 11 7 9.20914 7 7C7 4.79086 8.79086 3 11 3C13.2091 3 15 4.79086 15 7Z" stroke="#f3f4f5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Registration','b2bking'); ?></div>
-						<span class="b2bking_menu_description"><?php esc_html_e('Registration settings','b2bking'); ?></span>
+						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Registration settings','b2bking'); ?></span>
 					</a>
 					<a class="green item <?php echo $this->b2bking_isactivetab('upgrade'); ?>" data-tab="upgrade">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g clip-path="url(#clip0_303_1103)"> <path d="M17 12C15.8757 13.1243 11.5 16.5 11.5 16.5M17 12C20 9 20 7 20 4C17 4 15 4 12 7M17 12L17.4752 14.376C17.8031 16.0153 17.29 17.71 16.1078 18.8922L14.9374 20.0626C14.4676 20.5324 13.6788 20.4219 13.3562 19.8411L11.5 16.5M12 7L7.5 12.5M12 7L9.62395 6.52479C7.98465 6.19693 6.28996 6.71004 5.10784 7.89216L3.93743 9.06257C3.46765 9.53235 3.57813 10.3212 4.1589 10.6438L7.5 12.5M7.5 12.5L11.5 16.5M15.5 8.50049L14.5 9.50049M3 21L6.39223 20.3216C7.32708 20.1346 8 19.3138 8 18.3604L8 18C8 16.8954 7.10457 16 6 16L5.63961 16C4.68625 16 3.86542 16.6729 3.67845 17.6078L3 21Z" stroke="#f3f4f5" stroke-width="0.984" stroke-linecap="round" stroke-linejoin="round"></path> </g> <defs> <clipPath id="clip0_303_1103"> <rect width="24" height="24" fill="white"></rect> </clipPath> </defs> </g></svg></i>
 						<div class="header"><?php esc_html_e('Upgrade to B2BKing','b2bking'); ?></div>
-						<span class="b2bking_menu_description"><?php esc_html_e('Get 137+ Premium Features','b2bking'); ?></span>
+						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Get 137+ Premium Features','b2bking'); ?></span>
 					</a>
 				
 				</div>
 			
 				<!-- Admin Menu Tabs Content--> 
-				<div id="b2bking_tabs_wrapper">
+				<div id="codematrix-b2b-tabs-wrapper">
 
 					<!-- Main Settings Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
-						<div class="b2bking_attached_content_wrapper">
+						<div class="codematrix-b2b-attached-content-wrapper">
 							<h2 class="ui block header" style="display: flex;">
 								<i class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="position: relative;bottom: 2px;width: 36px !important;
 								"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 4H14C18.42 4 22 7.58 22 12C22 16.42 18.42 20 14 20H10C5.58 20 2 16.42 2 12C2 7.58 5.58 4 10 4Z" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M14 16C16.2091 16 18 14.2091 18 12C18 9.79086 16.2091 8 14 8C11.7909 8 10 9.79086 10 12C10 14.2091 11.7909 16 14 16Z" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>
@@ -177,7 +177,7 @@ class B2bkingcore_Settings {
 									<?php
 								}
 								?>
-								<div class="ui large form b2bking_plugin_status_container">
+								<div class="ui large form codematrix-b2b-plugin-status-container">
 								  <div class="inline fields">
 								    <label><?php esc_html_e('Plugin Status','b2bking'); ?></label>&nbsp;&nbsp;
 								    <div class="field">
@@ -202,8 +202,8 @@ class B2bkingcore_Settings {
 
 
 					<!-- Registration Tab--> 
-					<div class="ui bottom attached tab segment b2bking_registrationsettings_tab <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
-						<div class="b2bking_attached_content_wrapper">
+					<div class="ui bottom attached tab segment codematrix-b2b-registration-settings-tab <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
+						<div class="codematrix-b2b-attached-content-wrapper">
 							<h2 class="ui block header">
 								<i class="users icon"></i>
 								<div class="content">
@@ -263,7 +263,7 @@ class B2bkingcore_Settings {
 
 						<!-- Upgrade Tab--> 
 						<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('upgrade'); ?>" data-tab="upgrade">
-							<div class="b2bking_attached_content_wrapper">
+							<div class="codematrix-b2b-attached-content-wrapper">
 								<?php
 								$upgrade_features = array(
 									array(
@@ -437,28 +437,28 @@ class B2bkingcore_Settings {
 									esc_html__( 'CSV ordering, company approvals, analytics and separate B2B inventory', 'b2bking' ),
 								);
 								?>
-								<div class="b2bking_upgrade_showcase">
-									<div class="b2bking_upgrade_hero">
-										<div class="b2bking_upgrade_hero_copy">
-											<span class="b2bking_upgrade_eyebrow"><?php esc_html_e( 'B2BKing Premium', 'b2bking' ); ?></span>
-											<h2 class="b2bking_upgrade_title"><?php esc_html_e( 'Upgrade Your Store Into a Complete B2B & Wholesale Portal', 'b2bking' ); ?></h2>
-												<p class="b2bking_upgrade_lead"><?php esc_html_e( 'Unlock the tools growing wholesale stores actually need: advanced registration, pricing and tiered rules, quote workflows, CSV ordering, approvals, analytics, inventory controls, and much more.', 'b2bking' ); ?></p>
-											<div class="b2bking_upgrade_badges">
+								<div class="codematrix-b2b-upgrade-showcase">
+									<div class="codematrix-b2b-upgrade-hero">
+										<div class="codematrix-b2b-upgrade-hero-copy">
+											<span class="codematrix-b2b-upgrade-eyebrow"><?php esc_html_e( 'B2BKing Premium', 'b2bking' ); ?></span>
+											<h2 class="codematrix-b2b-upgrade-title"><?php esc_html_e( 'Upgrade Your Store Into a Complete B2B & Wholesale Portal', 'b2bking' ); ?></h2>
+												<p class="codematrix-b2b-upgrade-lead"><?php esc_html_e( 'Unlock the tools growing wholesale stores actually need: advanced registration, pricing and tiered rules, quote workflows, CSV ordering, approvals, analytics, inventory controls, and much more.', 'b2bking' ); ?></p>
+											<div class="codematrix-b2b-upgrade-badges">
 												<?php foreach ( $upgrade_highlights as $upgrade_highlight ) { ?>
-													<span class="b2bking_upgrade_badge"><?php echo esc_html( $upgrade_highlight ); ?></span>
+													<span class="codematrix-b2b-upgrade-badge"><?php echo esc_html( $upgrade_highlight ); ?></span>
 												<?php } ?>
 											</div>
-											<div class="b2bking_upgrade_cta_row">
-												<a class="ui orange large button b2bking_upgrade_primary_button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Explore B2BKing Premium', 'b2bking' ); ?></a>
-												<a class="b2bking_upgrade_secondary_link" href="https://kingsplugins.com/woocommerce-wholesale/b2bking/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See the full product overview', 'b2bking' ); ?></a>
+											<div class="codematrix-b2b-upgrade-cta-row">
+												<a class="ui orange large button codematrix-b2b-upgrade-primary-button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Explore B2BKing Premium', 'b2bking' ); ?></a>
+												<a class="codematrix-b2b-upgrade-secondary-link" href="https://kingsplugins.com/woocommerce-wholesale/b2bking/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See the full product overview', 'b2bking' ); ?></a>
 											</div>
 										</div>
-										<div class="b2bking_upgrade_hero_panel">
-											<div class="b2bking_upgrade_panel_label"><?php esc_html_e( 'Built for serious B2B stores', 'b2bking' ); ?></div>
-											<div class="b2bking_upgrade_panel_value"><?php esc_html_e( '137+', 'b2bking' ); ?></div>
-											<div class="b2bking_upgrade_panel_subvalue"><?php esc_html_e( 'premium features', 'b2bking' ); ?></div>
-												<p class="b2bking_upgrade_panel_description"><?php esc_html_e( 'From first registration to repeat wholesale orders, premium gives you the modern B2B tools needed for a smoother business buying experience.', 'b2bking' ); ?></p>
-											<ul class="b2bking_upgrade_panel_list">
+										<div class="codematrix-b2b-upgrade-hero-panel">
+											<div class="codematrix-b2b-upgrade-panel-label"><?php esc_html_e( 'Built for serious B2B stores', 'b2bking' ); ?></div>
+											<div class="codematrix-b2b-upgrade-panel-value"><?php esc_html_e( '137+', 'b2bking' ); ?></div>
+											<div class="codematrix-b2b-upgrade-panel-subvalue"><?php esc_html_e( 'premium features', 'b2bking' ); ?></div>
+												<p class="codematrix-b2b-upgrade-panel-description"><?php esc_html_e( 'From first registration to repeat wholesale orders, premium gives you the modern B2B tools needed for a smoother business buying experience.', 'b2bking' ); ?></p>
+											<ul class="codematrix-b2b-upgrade-panel-list">
 												<?php foreach ( $upgrade_panel_points as $upgrade_panel_point ) { ?>
 													<li><?php echo esc_html( $upgrade_panel_point ); ?></li>
 												<?php } ?>
@@ -466,21 +466,21 @@ class B2bkingcore_Settings {
 										</div>
 									</div>
 
-									<div class="b2bking_upgrade_section_header">
+									<div class="codematrix-b2b-upgrade-section-header">
 										<div class="b2bking_upgrade_section_copy">
-											<span class="b2bking_upgrade_section_kicker"><?php esc_html_e( 'Premium feature highlights', 'b2bking' ); ?></span>
+											<span class="codematrix-b2b-upgrade-section-kicker"><?php esc_html_e( 'Premium feature highlights', 'b2bking' ); ?></span>
 											<h3><?php esc_html_e( 'Everything beyond the free core plugin', 'b2bking' ); ?></h3>
 										</div>
 											<p><?php esc_html_e( 'The free version covers the essentials. Premium expands it into a full wholesale workflow platform where pricing, quotes, approvals, tax handling, ordering tools, and business account controls work together.', 'b2bking' ); ?></p>
 									</div>
 
-									<div class="b2bking_upgrade_grid">
+									<div class="codematrix-b2b-upgrade-grid">
 											<?php foreach ( $upgrade_features as $upgrade_feature ) { ?>
-												<a class="b2bking_upgrade_card" href="<?php echo esc_url( $upgrade_feature['url'] ); ?>" target="_blank" rel="noopener noreferrer">
-													<div class="b2bking_upgrade_card_icon">
+												<a class="codematrix-b2b-upgrade-card" href="<?php echo esc_url( $upgrade_feature['url'] ); ?>" target="_blank" rel="noopener noreferrer">
+													<div class="codematrix-b2b-upgrade-card-icon">
 														<i class="<?php echo esc_attr( $upgrade_feature['icon'] ); ?> icon"></i>
 													</div>
-													<div class="b2bking_upgrade_card_body">
+													<div class="codematrix-b2b-upgrade-card-body">
 														<h4><?php echo esc_html( $upgrade_feature['title'] ); ?></h4>
 														<p><?php echo esc_html( $upgrade_feature['description'] ); ?></p>
 													</div>
@@ -488,9 +488,9 @@ class B2bkingcore_Settings {
 											<?php } ?>
 										</div>
 
-									<div class="b2bking_upgrade_footer">
+									<div class="codematrix-b2b-upgrade-footer">
 											<p><?php esc_html_e( 'If you need business registration, tiered pricing, quote workflows, CSV ordering, approvals, private catalogs, analytics, or advanced tax handling, B2BKing Premium brings it together in one place.', 'b2bking' ); ?></p>
-										<a class="ui orange large button b2bking_upgrade_primary_button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Get Started with B2BKing Premium', 'b2bking' ); ?></a>
+										<a class="ui orange large button codematrix-b2b-upgrade-primary-button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Get Started with B2BKing Premium', 'b2bking' ); ?></a>
 									</div>
 								</div>
 
@@ -502,7 +502,7 @@ class B2bkingcore_Settings {
 
 					<!-- Offers Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('offers'); ?>" data-tab="offers">
-						<div class="b2bking_attached_content_wrapper">
+						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="b2bking_upgrade_premium_settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
@@ -517,7 +517,7 @@ class B2bkingcore_Settings {
 
 					<!-- Language Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('language'); ?>" data-tab="language">
-						<div class="b2bking_attached_content_wrapper">
+						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="b2bking_upgrade_premium_settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
@@ -532,7 +532,7 @@ class B2bkingcore_Settings {
 
 					<!-- Performance Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('performance'); ?>" data-tab="performance">
-						<div class="b2bking_attached_content_wrapper">
+						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="b2bking_upgrade_premium_settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
@@ -547,7 +547,7 @@ class B2bkingcore_Settings {
 
 					<!-- Other settings tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('othersettings'); ?>" data-tab="othersettings">
-						<div class="b2bking_attached_content_wrapper">
+						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="b2bking_upgrade_premium_settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
@@ -564,7 +564,7 @@ class B2bkingcore_Settings {
 			</div>
 
 			<br>
-			<input type="submit" name="submit" id="b2bking-admin-submit" class="ui primary button" value="Save Settings">
+			<input type="submit" name="submit" id="codematrix-b2b-admin-submit" class="ui primary button" value="Save Settings">
 		</form>
 
 		<?php

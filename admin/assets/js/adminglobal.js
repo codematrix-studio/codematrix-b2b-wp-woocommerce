@@ -154,7 +154,7 @@
 					jQuery('body').removeClass(b2bking.whitelabelname+'_page_'+slugtemp);
 				}
 
-				jQuery('#b2bking_admin_style-css').prop('disabled', true);
+				jQuery('#codematrix-b2b-admin-style-css').prop('disabled', true);
 				jQuery('#b2bking_style-css').prop('disabled', true);
 				jQuery('#semantic-css').prop('disabled', true);
 
@@ -222,7 +222,7 @@
 
 				initialize_on_b2bkingcore_page_load();
 
-				$('#b2bking-admin-submit, #footer-thankyou, #footer-upgrade').remove();
+				$('#codematrix-b2b-admin-submit, #footer-thankyou, #footer-upgrade').remove();
 
 				// remove browser 'Leave Page?' warning
 				jQuery(window).off('beforeunload');
@@ -288,9 +288,9 @@
 		});
 
 		// settings have changed, you should save them
-		jQuery('.toplevel_page_b2bkingcore #b2bking_admin_wrapper input[type="checkbox"], .toplevel_page_b2bkingcore #b2bking_admin_wrapper input[type="radio"], .toplevel_page_b2bkingcore #b2bking_admin_wrapper input[type="color"], .toplevel_page_b2bkingcore #b2bking_admin_wrapper input[type="text"], .toplevel_page_b2bkingcore #b2bking_admin_wrapper select').on('change input', function(){
-			jQuery('#b2bking-admin-submit').addClass('active');
-			jQuery('#b2bking-admin-submit').val('Click to Save Settings');
+		jQuery('.toplevel_page_b2bkingcore #codematrix-b2b-admin-wrapper input[type="checkbox"], .toplevel_page_b2bkingcore #codematrix-b2b-admin-wrapper input[type="radio"], .toplevel_page_b2bkingcore #codematrix-b2b-admin-wrapper input[type="color"], .toplevel_page_b2bkingcore #codematrix-b2b-admin-wrapper input[type="text"], .toplevel_page_b2bkingcore #codematrix-b2b-admin-wrapper select').on('change input', function(){
+			jQuery('#codematrix-b2b-admin-submit').addClass('active');
+			jQuery('#codematrix-b2b-admin-submit').val('Click to Save Settings');
 		});
 
 		jQuery('body').on('change', '.b2bking_group_payment_shipping_methods_container_element_method_checkbox', function(){
@@ -868,7 +868,7 @@
 					jQuery('.tablenav-pages').css('display','none');
 				}
 			}
-			jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertAfter('.b2bking_registrationsettings_tab h2.block.header .content');
+			jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertAfter('.codematrix-b2b-registration-settings-tab h2.block.header .content');
 			jQuery('<button id="b2bking_bulkorder_form_shortcode_button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.bulkorder_form_shortcodes_text+'</button>').insertAfter('.b2bking_bulkordersettings_tab h2.block.header .content');
 			*/
 		}
@@ -1464,7 +1464,7 @@
 
 			$.post(ajaxurl, datavar, function(response){
 				if (response === 'success'){
-					$('#b2bking-admin-submit').click();
+					$('#codematrix-b2b-admin-submit').click();
 				} else {
 
 					Swal.fire(
