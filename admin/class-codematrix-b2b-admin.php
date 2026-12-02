@@ -2255,7 +2255,7 @@ class B2bkingcore_Admin{
 				<div class="codematrix-b2b-rules-discount-checkbox-label">
 					<?php esc_html_e('Apply Discount as Sale Price','b2bking'); ?>
 				</div>
-				<div class="b2bking-checkbox-switch-wrapper">
+				<div class="codematrix-b2b-checkbox-switch-wrapper">
 				  <input type="checkbox" class="switch" value="1" id="b2bking_dynamic_rule_discount_show_everywhere_checkbox_input" name="b2bking_dynamic_rule_discount_show_everywhere_checkbox_input" <?php 
 				  
 				     $meta_value = get_post_meta($post->ID, 'b2bking_rule_discount_show_everywhere', true);
@@ -5147,7 +5147,7 @@ class B2bkingcore_Admin{
 	// Product Visibility Metabox Content
 	function b2bking_product_visibility_metabox_content(){
 		?>
-		<div class="b2bking_upgrade_premium_settings_second">
+		<div class="codematrix-b2b-upgrade-premium-settings-second">
 				<i class="mdi mdi-rocket"></i>
 				<?php
 				esc_html_e('Get B2BKing Premium to Unlock Product Visibility','b2bking');
@@ -5302,7 +5302,7 @@ class B2bkingcore_Admin{
 		?>
 		<div id='b2bking_product' class='panel woocommerce_options_panel'>
 			<div class="options_group">
-				<div class="b2bking_upgrade_premium_settings">
+				<div class="codematrix-b2b-upgrade-premium-settings">
 					<i class="mdi mdi-rocket"></i>
 					<?php
 					esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -5379,8 +5379,8 @@ class B2bkingcore_Admin{
     	<p class="form-field b2bking_tiered_pricing">
     		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'b2bking' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
     		<span class="wrap b2bking_product_wrap">
-    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="b2bking_tiered_pricing_element b2bking_disabled_input" type="number" min="1" step="1" disabled />
-    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="b2bking_tiered_pricing_element short wc_input_price b2bking_disabled_input" type="text" disabled/>
+    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="b2bking_tiered_pricing_element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
+    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="b2bking_tiered_pricing_element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
     		</span>
 			<span class="wrap b2bking_product_wrap b2bking_upgrade_modal_trigger" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
@@ -5437,8 +5437,8 @@ class B2bkingcore_Admin{
 	    		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'b2bking' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
 	    		
 	    		<span class="wrap b2bking_product_wrap">
-	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="b2bking_tiered_pricing_element b2bking_disabled_input" type="number" min="1" step="1" disabled />
-	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="b2bking_tiered_pricing_element short wc_input_price b2bking_disabled_input" type="text" disabled/>
+	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="b2bking_tiered_pricing_element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
+	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="b2bking_tiered_pricing_element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
 	    		</span>
 				<span class="wrap b2bking_product_wrap b2bking_upgrade_modal_trigger" style="text-decoration: underline;">
 					<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
@@ -5792,7 +5792,7 @@ class B2bkingcore_Admin{
 
 	function b2bking_offers_page_content(){
 		?>
-		<div class="b2bking_upgrade_premium">
+		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
 			<?php
 			esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -5805,7 +5805,7 @@ class B2bkingcore_Admin{
 
 	function b2bking_fields_page_content(){
 		?>
-		<div class="b2bking_upgrade_premium">
+		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
 			<?php
 			esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -5818,7 +5818,7 @@ class B2bkingcore_Admin{
 
 	function b2bking_conversations_page_content(){
 		?>
-		<div class="b2bking_upgrade_premium">
+		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
 			<?php
 			esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -5831,7 +5831,7 @@ class B2bkingcore_Admin{
 
 	function b2bking_tools_page_content(){
 		?>
-		<div class="b2bking_upgrade_premium">
+		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
 			<?php
 			esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
