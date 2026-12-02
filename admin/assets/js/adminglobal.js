@@ -628,7 +628,7 @@
 						customersTable.button('.buttons-' + $(this).data('export')).trigger();
 						$('#codematrix-b2b-customers-export-menu').hide();
 					});
-					$(document).on('click.bk_export_close', function(e) {
+					$(document).on('click.codematrix_b2b_customers_export_close', function(e) {
 						if (!$(e.target).closest('#codematrix-b2b-customers-export-toggle, #codematrix-b2b-customers-export-menu').length) {
 							$('#codematrix-b2b-customers-export-menu').hide();
 						}
