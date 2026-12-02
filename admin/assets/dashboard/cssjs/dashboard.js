@@ -9,24 +9,24 @@
     // draw chart
     drawSalesChart();
 
-    $('#b2bking_dashboard_days_select').change(drawSalesChart);
+    $('#codematrix-b2b-dashboard-days-select').change(drawSalesChart);
 
     /*
     * Draw the Sales Chart
     */
     function drawSalesChart(){
-        var selectValue = parseInt($('#b2bking_dashboard_days_select').val());
-        $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
+        var selectValue = parseInt($('#codematrix-b2b-dashboard-days-select').val());
+        $('#codematrix-b2b-dashboard-period-button').text($('#codematrix-b2b-dashboard-days-select option:selected').text());
 
         if (selectValue === 0){
-            $('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').css('display', 'none');
-            $('.b2bking_total_b2b_sales_today, .b2bking_number_orders_today, .b2bking_number_customers_today, .b2bking_net_earnings_today').css('display', 'block');
+            $('.codematrix-b2b-dashboard-total-sales-seven-days,.codematrix-b2b-dashboard-total-sales-thirtyone-days, .codematrix-b2b-dashboard-orders-seven-days, .codematrix-b2b-dashboard-orders-thirtyone-days, .codematrix-b2b-dashboard-customers-seven-days, .codematrix-b2b-dashboard-customers-thirtyone-days, .codematrix-b2b-dashboard-net-earnings-seven-days, .codematrix-b2b-dashboard-net-earnings-thirtyone-days').css('display', 'none');
+            $('.codematrix-b2b-dashboard-total-sales-today, .codematrix-b2b-dashboard-orders-today, .codematrix-b2b-dashboard-customers-today, .codematrix-b2b-dashboard-net-earnings-today').css('display', 'block');
         } else if (selectValue === 1){
-            $('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_today, .b2bking_number_orders_thirtyone, .b2bking_number_customers_today, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_today, .b2bking_net_earnings_thirtyone').css('display', 'none');
-            $('.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_seven, .b2bking_number_customers_seven, .b2bking_net_earnings_seven').css('display', 'block');
+            $('.codematrix-b2b-dashboard-total-sales-today,.codematrix-b2b-dashboard-total-sales-thirtyone-days, .codematrix-b2b-dashboard-orders-today, .codematrix-b2b-dashboard-orders-thirtyone-days, .codematrix-b2b-dashboard-customers-today, .codematrix-b2b-dashboard-customers-thirtyone-days, .codematrix-b2b-dashboard-net-earnings-today, .codematrix-b2b-dashboard-net-earnings-thirtyone-days').css('display', 'none');
+            $('.codematrix-b2b-dashboard-total-sales-seven-days, .codematrix-b2b-dashboard-orders-seven-days, .codematrix-b2b-dashboard-customers-seven-days, .codematrix-b2b-dashboard-net-earnings-seven-days').css('display', 'block');
         } else if (selectValue === 2){
-            $('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_today, .b2bking_number_orders_seven, .b2bking_number_customers_today, .b2bking_number_customers_seven, .b2bking_net_earnings_today, .b2bking_net_earnings_seven').css('display', 'none');
-            $('.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_thirtyone, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_thirtyone').css('display', 'block');
+            $('.codematrix-b2b-dashboard-total-sales-today,.codematrix-b2b-dashboard-total-sales-seven-days, .codematrix-b2b-dashboard-orders-today, .codematrix-b2b-dashboard-orders-seven-days, .codematrix-b2b-dashboard-customers-today, .codematrix-b2b-dashboard-customers-seven-days, .codematrix-b2b-dashboard-net-earnings-today, .codematrix-b2b-dashboard-net-earnings-seven-days').css('display', 'none');
+            $('.codematrix-b2b-dashboard-total-sales-thirtyone-days, .codematrix-b2b-dashboard-orders-thirtyone-days, .codematrix-b2b-dashboard-customers-thirtyone-days, .codematrix-b2b-dashboard-net-earnings-thirtyone-days').css('display', 'block');
         }
 
         if (selectValue === 0){
