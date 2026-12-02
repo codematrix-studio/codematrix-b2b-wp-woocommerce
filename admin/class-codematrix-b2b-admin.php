@@ -7899,7 +7899,7 @@ class B2bkingcore_Admin{
 				<span class="codematrix-b2b-toolbar-selected-count-number">3</span>
 				<span class="codematrix-b2b-toolbar-selected-count-text"><?php esc_html_e('selected','b2bking');?></span>
 			</div>
-			<div id="b2bking_toolbar_settings_tab" class="codematrix-b2b-toolbar-settings-tab-inactive">
+			<div id="codematrix-b2b-toolbar-settings-tab" class="codematrix-b2b-toolbar-settings-tab-inactive">
 				<ul class="codematrix-b2b-toolbar-settings-list">
 					<li><span class="codematrix-b2b-show-per-page"><?php esc_html_e('SHOW','b2bking');?></span></li>
 					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 20){echo 'codematrix-b2b-active-page-number';}?>">20</li>
@@ -7925,7 +7925,7 @@ class B2bkingcore_Admin{
 				</svg>
 				<span class="codematrix-b2b-toolbar-select-text"><?php esc_html_e('Disable','b2bking');?></span>
 			</div>
-			<div id="b2bking_toolbar_settings">
+			<div id="codematrix-b2b-toolbar-settings">
 				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20" style="pointer-events: none">
 				  <g >
 				    <path stroke="#AEAEAE" stroke-linecap="square" stroke-linejoin="round" d="m7.925.667-.114.582-.439 2.131A7.36 7.36 0 0 0 5.46 4.477L3.316 3.76l-.576-.177-.299.513L.965 6.564l-.298.516.437.383 1.659 1.41c-.06.37-.138.734-.138 1.122 0 .388.078.753.138 1.122l-1.659 1.41-.437.382.298.515 1.476 2.467.299.516.576-.18 2.144-.716c.575.45 1.21.829 1.912 1.097l.439 2.13.114.583h4.148l.116-.582.438-2.131a7.368 7.368 0 0 0 1.912-1.097l2.144.716.576.18.3-.515 1.474-2.468.3-.515-.438-.382-1.659-1.411c.061-.37.137-.733.137-1.123 0-.386-.076-.752-.137-1.121l1.659-1.41.438-.383-.3-.515-1.474-2.467-.3-.514-.576.178-2.144.716a7.361 7.361 0 0 0-1.912-1.097l-.438-2.13-.116-.583H7.925Z" clip-rule="evenodd"/>
