@@ -7,14 +7,14 @@
     $(".b2bking_dashboard_page_wrapper").delay(20).show();
 
     // draw chart
-    codeMatrixB2BDrawSalesChart();
+    drawSalesChart();
 
-    $('#b2bking_dashboard_days_select').change(codeMatrixB2BDrawSalesChart);
+    $('#b2bking_dashboard_days_select').change(drawSalesChart);
 
     /*
     * Draw the Sales Chart
     */
-    function codeMatrixB2BDrawSalesChart(){
+    function drawSalesChart(){
         var selectValue = parseInt($('#b2bking_dashboard_days_select').val());
         $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
 
