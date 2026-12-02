@@ -4330,9 +4330,9 @@ class B2bkingcore_Admin{
 
 		    			// show header
 		    			?>
-		    			<div class="b2bking_user_registration_user_data_container">
-		    				<div class="b2bking_user_registration_user_data_container_title">
-		    					<svg class="b2bking_user_registration_user_data_container_title_icon" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 35 35">
+		    			<div class="codematrix-b2b-user-registration-user-data-container">
+		    				<div class="codematrix-b2b-user-registration-user-data-container-title">
+		    					<svg class="codematrix-b2b-user-registration-user-data-container-title-icon" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 35 35">
 		    					  <path fill="#C4C4C4" d="M29.531 0H3.281A3.29 3.29 0 000 3.281V31.72A3.29 3.29 0 003.281 35h26.25a3.29 3.29 0 003.282-3.281V3.28A3.29 3.29 0 0029.53 0zm-1.093 30.625H4.375V4.375h24.063v26.25zM8.75 15.312h15.313V17.5H8.75v-2.188zm0 4.376h15.313v2.187H8.75v-2.188zm0 4.375h15.313v2.187H8.75v-2.188zm0-13.125h15.313v2.187H8.75v-2.188z"/>
 		    					</svg>
 		    					<?php esc_html_e('Data Collected at Registration','b2bking'); ?>
@@ -4342,11 +4342,11 @@ class B2bkingcore_Admin{
 		    				if ($registration_role !== NULL && $registration_role !== '' && $registration_role !== false){
 		    					$role_name = get_the_title(explode('_',$registration_role)[1]);
 		    					?>
-		    					<div class="b2bking_user_registration_user_data_container_element">
-		    						<div class="b2bking_user_registration_user_data_container_element_label">
+		    					<div class="codematrix-b2b-user-registration-user-data-container-element">
+		    						<div class="codematrix-b2b-user-registration-user-data-container-element-label">
 		    							<?php esc_html_e('Registration role','b2bking'); ?>
 		    						</div>
-		    						<input type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php echo esc_attr($role_name); ?>" readonly>
+		    						<input type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php echo esc_attr($role_name); ?>" readonly>
 		    					</div>
 		    					<?php
 		    				}
@@ -4366,8 +4366,8 @@ class B2bkingcore_Admin{
 		    							if ($field_value !== '' && $field_value !== NULL && $field_type === 'checkbox'){
 
 		    								?>
-		    								<div class="b2bking_user_registration_user_data_container_element">
-		    									<div class="b2bking_user_registration_user_data_container_element_label">
+		    								<div class="codematrix-b2b-user-registration-user-data-container-element">
+		    									<div class="codematrix-b2b-user-registration-user-data-container-element-label">
 		    										<?php echo esc_html($field_label); ?>
 		    									</div>
 		    								<?php
@@ -4382,7 +4382,7 @@ class B2bkingcore_Admin{
 	    										if ($field_value_second !== NULL && $field_value_second !== ''){
 	    											// field is set, display it
 	    											?>
-	    											<input name="b2bking_custom_field_<?php echo esc_attr($field);?>" type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php echo esc_attr($field_value_second); ?>" >
+	    											<input name="b2bking_custom_field_<?php echo esc_attr($field);?>" type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php echo esc_attr($field_value_second); ?>" >
 	    											<?php
 	    										}
 	    										$i++;
@@ -4394,26 +4394,26 @@ class B2bkingcore_Admin{
 		    							// display other fields
 		    							if (($field_value !== '' && $field_value !== NULL && $field_type !== 'checkbox') || in_array($field, $editable_added)){
 		    								?>
-		    								<div class="b2bking_user_registration_user_data_container_element">
-		    									<div class="b2bking_user_registration_user_data_container_element_label">
+		    								<div class="codematrix-b2b-user-registration-user-data-container-element">
+		    									<div class="codematrix-b2b-user-registration-user-data-container-element-label">
 		    										<?php echo esc_html($field_label); ?>
 		    									</div>
 		    									<?php
 
 		    									if ($field_type !== 'textarea' && $field_type !== 'file'){
 		    										?>
-		    										<input name="b2bking_custom_field_<?php echo esc_attr($field);?>" type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php echo esc_attr($field_value); ?>" >
+		    										<input name="b2bking_custom_field_<?php echo esc_attr($field);?>" type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php echo esc_attr($field_value); ?>" >
 		    										<?php
 		    									} else if ($field_type === 'textarea'){
 		    										?>
-		    										<textarea name="b2bking_custom_field_<?php echo esc_attr($field);?>" class="b2bking_user_registration_user_data_container_element_textarea" ><?php echo esc_html($field_value); ?></textarea>
+		    										<textarea name="b2bking_custom_field_<?php echo esc_attr($field);?>" class="codematrix-b2b-user-registration-user-data-container-element-textarea" ><?php echo esc_html($field_value); ?></textarea>
 		    										<?php
 
 		    									} else if ($field_type === 'file'){
 		    										if (!is_wp_error($field_value)){
 		    										?>
-		    										<button class="b2bking_user_registration_user_data_container_element_download" value="<?php echo esc_attr($field_value); ?>" type="button">
-		    											<svg class="b2bking_user_registration_user_data_container_element_download_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+		    										<button class="codematrix-b2b-user-registration-user-data-container-element-download" value="<?php echo esc_attr($field_value); ?>" type="button">
+		    											<svg class="codematrix-b2b-user-registration-user-data-container-element-download-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 		    											  <path fill="#fff" d="M22.547 25.52h-2.678v-8.754a.29.29 0 00-.289-.29h-2.168a.29.29 0 00-.289.29v8.755h-2.67a.288.288 0 00-.227.466l4.046 5.12a.289.289 0 00.456 0l4.046-5.12a.288.288 0 00-.227-.466z"/>
 		    											  <path fill="#fff" d="M29.318 13.25c-1.655-4.365-5.871-7.469-10.81-7.469-4.94 0-9.157 3.1-10.812 7.465a7.23 7.23 0 00-5.383 6.988 7.224 7.224 0 007.222 7.227h1.45a.29.29 0 00.288-.29v-2.167a.29.29 0 00-.289-.29H9.535a4.454 4.454 0 01-3.215-1.361 4.478 4.478 0 01-1.261-3.274c.032-.954.357-1.85.946-2.605a4.528 4.528 0 012.389-1.58l1.37-.357.501-1.322a8.874 8.874 0 013.183-4.094 8.748 8.748 0 015.06-1.597c1.824 0 3.573.553 5.058 1.597a8.88 8.88 0 013.183 4.094l.499 1.319 1.366.36a4.5 4.5 0 013.327 4.34 4.455 4.455 0 01-1.311 3.17 4.446 4.446 0 01-3.165 1.31h-1.45a.29.29 0 00-.288.29v2.168c0 .159.13.289.289.289h1.449a7.224 7.224 0 007.223-7.227c0-3.35-2.28-6.168-5.37-6.984z"/>
 		    											</svg>
@@ -4423,7 +4423,7 @@ class B2bkingcore_Admin{
 		    										} else {
 		    											// error
 		    											?>
-		    											<input type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php esc_html_e('The file did not upload correctly','b2bking'); ?>" readonly>
+		    											<input type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php esc_html_e('The file did not upload correctly','b2bking'); ?>" readonly>
 		    											<?php
 		    										}
 		    									}
@@ -4437,11 +4437,11 @@ class B2bkingcore_Admin{
 		    									$state_value = get_user_meta($user->ID, 'billing_state', true);
 		    									if ($state_value !== NULL && $state_value !== ''){
 			    									?>
-			    									<div class="b2bking_user_registration_user_data_container_element">
-			    										<div class="b2bking_user_registration_user_data_container_element_label">
+			    									<div class="codematrix-b2b-user-registration-user-data-container-element">
+			    										<div class="codematrix-b2b-user-registration-user-data-container-element-label">
 			    											<?php echo esc_html($state_label); ?>
 			    										</div>
-			    										<input type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php echo esc_attr($state_value); ?>" >
+			    										<input type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php echo esc_attr($state_value); ?>" >
 			    									</div>
 			    									<?php
 		    									}
@@ -4455,12 +4455,12 @@ class B2bkingcore_Admin{
 
 							if ($account_approved === 'no'){
 								?>
-								<div class="b2bking_user_registration_user_data_container_element">
-									<div class="b2bking_user_registration_user_data_container_element_label">
+								<div class="codematrix-b2b-user-registration-user-data-container-element">
+									<div class="codematrix-b2b-user-registration-user-data-container-element-label">
 										<?php esc_html_e('Registration Approval','b2bking'); ?>
 									</div>
-									<div class="b2bking_user_registration_user_data_container_element_approval">
-										<select class="b2bking_user_registration_user_data_container_element_select_group">
+									<div class="codematrix-b2b-user-registration-user-data-container-element-approval">
+										<select class="codematrix-b2b-user-registration-user-data-container-element_select_group">
 											<?php
 											$groups = get_posts([
 											  'post_type' => 'b2bking_group',
@@ -4498,16 +4498,16 @@ class B2bkingcore_Admin{
 											}
 											?>
 										</select>
-										<div class="b2bking_user_registration_user_data_container_element_approval_buttons_container">
+										<div class="codematrix-b2b-user-registration-user-data-container-element-approval_buttons_container">
 											<input type="hidden" value="<?php echo esc_attr($user->ID); ?>" id="b2bking_user_registration_data_id">
-											<button type="button" class="b2bking_user_registration_user_data_container_element_approval_button_approve">
-												<svg class="b2bking_user_registration_user_data_container_element_approval_button_approve_icon" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 35 35">
+											<button type="button" class="codematrix-b2b-user-registration-user-data-container-element-approval_button_approve">
+												<svg class="codematrix-b2b-user-registration-user-data-container-element-approval_button_approve_icon" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 35 35">
 												  <path fill="#fff" d="M17.5 0C7.85 0 0 7.85 0 17.5S7.85 35 17.5 35 35 27.15 35 17.5 27.15 0 17.5 0zm9.108 11.635L15.3 25.096a1.346 1.346 0 01-1.01.48h-.022a1.345 1.345 0 01-1-.445L8.42 19.746a1.346 1.346 0 112-1.8l3.811 4.234L24.546 9.903a1.346 1.346 0 012.062 1.732z"/>
 												</svg>
 												<?php esc_html_e('Approve user','b2bking'); ?>
 											</button>
-											<button type="button" class="b2bking_user_registration_user_data_container_element_approval_button_reject">
-												<svg class="b2bking_user_registration_user_data_container_element_approval_button_reject_icon" xmlns="http://www.w3.org/2000/svg" width="29" height="29" fill="none" viewBox="0 0 29 29">
+											<button type="button" class="codematrix-b2b-user-registration-user-data-container-element-approval_button_reject">
+												<svg class="codematrix-b2b-user-registration-user-data-container-element-approval_button_reject_icon" xmlns="http://www.w3.org/2000/svg" width="29" height="29" fill="none" viewBox="0 0 29 29">
 												  <path fill="#fff" d="M9.008 2.648h-.29a.29.29 0 00.29-.289v.29h10.984v-.29c0 .16.13.29.29.29h-.29V5.25h2.602V2.36A2.315 2.315 0 0020.28.046H8.72a2.315 2.315 0 00-2.313 2.312V5.25h2.602V2.648zm18.21 2.602H1.782c-.64 0-1.156.517-1.156 1.156v1.157c0 .158.13.289.29.289h2.181l.893 18.897a2.314 2.314 0 002.309 2.204h16.404a2.31 2.31 0 002.309-2.204l.893-18.897h2.182a.29.29 0 00.289-.29V6.407c0-.64-.517-1.156-1.156-1.156zm-4.794 21.102H6.576l-.874-18.5h17.596l-.874 18.5z"/>
 												</svg>
 												<?php esc_html_e('Reject and delete user','b2bking'); ?>
@@ -4711,7 +4711,7 @@ class B2bkingcore_Admin{
 	    		</div>
 	    		<!-- Add B2C and Guest Users group -->
 	    		<hr>
-	    		<div class="b2bking_user_registration_user_data_container_element_label"><?php esc_html_e('B2C Groups', 'b2bking'); ?></div>
+	    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2C Groups', 'b2bking'); ?></div>
 	    		<div class="b2bking_group_visibility_container_content_checkbox">
 	    			<div class="b2bking_group_visibility_container_content_checkbox_name">
 	    				<?php esc_html_e('Guest Users (Logged Out)', 'b2bking'); ?>
@@ -4727,7 +4727,7 @@ class B2bkingcore_Admin{
 	    			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_b2c" id="b2bking_group_b2c" value="1" />
 	    		</div>
 	    		<br>
-	    		<div class="b2bking_user_registration_user_data_container_element_label"><?php esc_html_e('B2B Groups', 'b2bking'); ?></div>
+	    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2B Groups', 'b2bking'); ?></div>
             	<?php
 	            	$groups = get_posts([
 	            	  'post_type' => 'b2bking_group',
@@ -4792,7 +4792,7 @@ class B2bkingcore_Admin{
     		    		</div>
     		    		<!-- Add B2C and Guest Users group -->
     		    		<hr>
-    		    		<div class="b2bking_user_registration_user_data_container_element_label"><?php esc_html_e('B2C Groups', 'b2bking'); ?></div>
+    		    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2C Groups', 'b2bking'); ?></div>
     		    		<div class="b2bking_group_visibility_container_content_checkbox">
     		    			<div class="b2bking_group_visibility_container_content_checkbox_name">
     		    				<?php esc_html_e('Guest Users (Logged Out)', 'b2bking'); ?>
@@ -4810,7 +4810,7 @@ class B2bkingcore_Admin{
     		    			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_b2c" id="b2bking_group_b2c" value="1"  />
     		    		</div>
     		    		<br>
-    		    		<div class="b2bking_user_registration_user_data_container_element_label"><?php esc_html_e('B2B Groups', 'b2bking'); ?></div>
+    		    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2B Groups', 'b2bking'); ?></div>
     	            	<?php
     		            	$groups = get_posts([
     		            	  'post_type' => 'b2bking_group',
