@@ -99,17 +99,17 @@ function codematrix_b2b_activate_notification() {
 					if ( version_compare($version_b2bking_pro, '4.4.0') >= 0) { 
 						?>
 						<br>
-						<div class="b2bking_dismiss_review_notice notice notice-info is-dismissible b2bking_main_notice">
+						<div class="codematrix-b2b-dismiss-review-notice notice notice-info is-dismissible codematrix-b2b-main-notice">
 							<?php
 							$iconurl = plugins_url('includes/assets/images/b2bking-icon-gray2.svg', __FILE__);
 							?>
-							<div class="b2bking_notice_left_screen">
-								<img src="<?php echo esc_attr($iconurl);?>" class="b2bking_notice_icon">
+							<div class="codematrix-b2b-notice-left-screen">
+								<img src="<?php echo esc_attr($iconurl);?>" class="codematrix-b2b-notice-icon">
 							</div>
-							<div class="b2bking_notice_right_screen">
+							<div class="codematrix-b2b-notice-right-screen">
 								<h3><?php esc_html_e('Welcome to B2BKing Pro!','b2bking');?></h3>
 								<p><?php esc_html_e('Please activate your license to get important plugin updates and premium support.','b2bking');?></p>
-								<a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><button type="button" class="button-primary b2bking_notice_button"><?php esc_html_e('Activate License','b2bking');?></button></a>
+								<a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><button type="button" class="button-primary codematrix-b2b-notice-button"><?php esc_html_e('Activate License','b2bking');?></button></a>
 								<br><br>
 							</div>
 						</div>
@@ -118,17 +118,17 @@ function codematrix_b2b_activate_notification() {
 						// if under 4.4 please update plugin, very old and no activation yet
 						?>
 						<br>
-						<div class="b2bking_dismiss_review_notice notice notice-info is-dismissible b2bking_main_notice">
+						<div class="codematrix-b2b-dismiss-review-notice notice notice-info is-dismissible codematrix-b2b-main-notice">
 							<?php
 							$iconurl = plugins_url('includes/assets/images/b2bking-icon-gray2.svg', __FILE__);
 							?>
-							<div class="b2bking_notice_left_screen">
-								<img src="<?php echo esc_attr($iconurl);?>" class="b2bking_notice_icon">
+							<div class="codematrix-b2b-notice-left-screen">
+								<img src="<?php echo esc_attr($iconurl);?>" class="codematrix-b2b-notice-icon">
 							</div>
-							<div class="b2bking_notice_right_screen">
+							<div class="codematrix-b2b-notice-right-screen">
 								<h4><?php esc_html_e('B2BKing Pro update notice!','b2bking');?></h4>
 								<p><?php esc_html_e('You are running an old version of B2BKing Pro. Please update to get access to the latest features and improvements.','b2bking');?></p>
-								<a target="_blank" href="https://b2bkingplugin.com/docs/how-to-update-b2bking-to-the-latest-version/"><button type="button" class="button-primary b2bking_notice_button"><?php esc_html_e('How to Update','b2bking');?></button></a>
+								<a target="_blank" href="https://b2bkingplugin.com/docs/how-to-update-b2bking-to-the-latest-version/"><button type="button" class="button-primary codematrix-b2b-notice-button"><?php esc_html_e('How to Update','b2bking');?></button></a>
 								<br><br>
 							</div>
 						</div>
@@ -137,48 +137,48 @@ function codematrix_b2b_activate_notification() {
 
 					?>
 					<style type="text/css">
-						img.b2bking_notice_icon {
+						img.codematrix-b2b-notice-icon {
 						    width: 30px;
 						    background: #f6f6f6;
 						    padding: 9px 14px 14px 12px;
 						    border-radius: 23px;
 						    border: 1px solid #eaeaea;
 						}
-						.toplevel_page_b2bking img.b2bking_notice_icon, .b2bking_page_b2bking_tools img.b2bking_notice_icon, .b2bking_page_b2bking_dashboard img.b2bking_notice_icon, .b2bking_page_b2bking_reports img.b2bking_notice_icon {
+						.toplevel_page_b2bking img.codematrix-b2b-notice-icon, .b2bking_page_b2bking_tools img.codematrix-b2b-notice-icon, .b2bking_page_b2bking_dashboard img.codematrix-b2b-notice-icon, .b2bking_page_b2bking_reports img.codematrix-b2b-notice-icon {
 						    width: 56px !important;
 						}
-						.b2bking_dismiss_review_notice {
+						.codematrix-b2b-dismiss-review-notice {
 						    display: flex;
 						}
-						.b2bking_notice_left_screen {
+						.codematrix-b2b-notice-left-screen {
 						    display: flex;
 						    align-items: center;
 						    padding: 0px 21px 0px 5px;
 						}
-						.b2bking_notice_button {
+						.codematrix-b2b-notice-button {
 						    margin-top: 7px !important;
 						    margin-right: 10px !important;
 						}
-						.b2bking_main_notice {
+						.codematrix-b2b-main-notice {
 						    border-left-color: #e2ac4b;
 						}
-						button.button-secondary.b2bking_notice_button {
+						button.button-secondary.codematrix-b2b-notice-button {
 						    background: white !important;
 						    border: 1px solid #ccc;
 						    color: #333 !important;
 						}
-						button.button-secondary:hover.b2bking_notice_button {
+						button.button-secondary:hover.codematrix-b2b-notice-button {
 						    border: 1px solid #a3a3a3;
 						}
-						button.button-primary.b2bking_notice_button, button.button-primary:focus.b2bking_notice_button, button.button-primary:target.b2bking_notice_button {
+						button.button-primary.codematrix-b2b-notice-button, button.button-primary:focus.codematrix-b2b-notice-button, button.button-primary:target.codematrix-b2b-notice-button {
 						    background: #e2ac4b;
 						    border-color: #e2ac4b;
 						}
-						button.button-primary:hover.b2bking_notice_button {
+						button.button-primary:hover.codematrix-b2b-notice-button {
 						    background: #d18b0e;
 						    border-color: #d18b0e;
 						}
-						.b2bking_notice_right_screen h3, .b2bking_notice_right_screen h4{
+						.codematrix-b2b-notice-right-screen h3, .codematrix-b2b-notice-right-screen h4{
 							margin-top: 16px;
 						}
 					</style>
