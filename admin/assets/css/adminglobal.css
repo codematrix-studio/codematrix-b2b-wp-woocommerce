@@ -218,7 +218,7 @@ div#codematrix-b2b-reports-quick-links {
 }
 
 /* wp 7 */
-.b2bking-wp-7-plus div#codematrix-b2b-dashboard-wrapper .card {
+.b2bking-wp-7-plus div#b2bking_dashboard_wrapper .card {
     padding: .7em 2em 1em;
 }
 .b2bking-wp-7-plus.codematrix-b2b-customers-howto-notice .notice-dismiss, .b2bking-wp-7-plus .b2bking_dismiss_onboarding_notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice .notice-dismiss, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice .notice-dismiss {
@@ -1578,7 +1578,7 @@ div#b2bking_notification_holder {
 h2#swal2-title {
     line-height: 37px;
 }
-.codematrix-b2b-dashboard-page-wrapper h4.card-title, .b2bking_reports_page_wrapper h4.card-title {
+.b2bking_dashboard_page_wrapper h4.card-title, .b2bking_reports_page_wrapper h4.card-title {
     font-size: 23px;
 }
 .b2bking_reports_page_wrapper .col-12 .card {
@@ -1886,7 +1886,7 @@ button.button-secondary.b2bking_notice_button {
     border: 1px solid #ccc;
     color: #333 !important;
 }
-.codematrix-b2b-dashboard-page-wrapper .card {
+.b2bking_dashboard_page_wrapper .card {
     border-radius: 5px;
 }
 .b2bking_page_b2bking_dashboard .b2bking_main_notice {
@@ -3854,7 +3854,7 @@ span.codematrix-b2b-rules-discount-info-text {
 .notifyjs-bootstrap-hidden, #wpfooter .notifyjs-arrow{
     display: none !important;
 }
-div#codematrix-b2b-admin-overlay {
+div#b2bking_admin_overlay {
     justify-content: center;
     align-items: center;
     display: flex;
@@ -3868,7 +3868,7 @@ div#codematrix-b2b-admin-overlay {
     background-color: rgba(0,0,0,.5);
     z-index: 99900;
 }
-.codematrix-b2b-preloader{width:100%;height:100%;top:0;position:fixed; margin-left:-20px;z-index:99999;background:#202224;
+.b2bkingpreloader{width:100%;height:100%;top:0;position:fixed; margin-left:-20px;z-index:99999;background:#202224;
     justify-content: center;
     align-items: center;
     display: flex;
@@ -3877,7 +3877,7 @@ div#codematrix-b2b-admin-overlay {
     min-height: 360px;
     z-index: 99900;
 }
-.codematrix-b2b-loader-icon-button{
+.b2bking_loader_icon_button{
     width: 200px;
 }
 div#codematrix-b2b-customers-table_container {
