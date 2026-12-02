@@ -1451,3 +1451,13 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated its declaration and its use in the previous-month day-count calculation (2 occurrences total).
 - Date calculation behavior is unchanged.
 - Manual verification: pending.
+
+
+## 35. Dashboard: previous-month year variable
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local variable `year` to `codeMatrixB2BPreviousMonthYear`.
+- Updated its declaration and its use in the previous-month day-count calculation (2 occurrences total).
+- Date calculation behavior is unchanged.
+- Manual verification: pending.
