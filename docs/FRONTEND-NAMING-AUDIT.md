@@ -1674,3 +1674,28 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 - для VAT-поля сохранены исходные HTML `name` и POST-ключ `b2bking_VAT_container_VIES_validation_checkbox_input`;
 - программные идентификаторы и ключи сохранения не переименовывались;
 - локальная функциональная проверка не выполнялась.
+
+## Пакет: кнопки DataTables, динамические условия и настройки
+
+| Старый класс | Новый класс |
+|---|---|
+| `b2bking-btn-gray` | `codematrix-b2b-btn-gray` |
+| `b2bking_dynamic_rule_condition_name` | `codematrix-b2b-dynamic-rule-condition-name` |
+| `b2bking_dynamic_rule_condition_operator` | `codematrix-b2b-dynamic-rule-condition-operator` |
+| `b2bking_dynamic_rule_condition_number` | `codematrix-b2b-dynamic-rule-condition-number` |
+| `b2bking_dynamic_rule_condition_add_button` | `codematrix-b2b-dynamic-rule-condition-add-button` |
+| `b2bking_tooltip_img` | `codematrix-b2b-tooltip-img` |
+| `b2bking_upgrade_premium_settings` | `codematrix-b2b-upgrade-premium-settings` |
+
+Изменены:
+- `admin/assets/js/adminglobal.js`
+- `admin/assets/css/adminglobal.css`
+- `admin/class-codematrix-b2b-settings.php`
+
+Проверка по затронутым файлам:
+- прежние имена этих семи классов больше не встречаются;
+- класс кнопки совпадает в DataTables-конфигурации и CSS;
+- динамические классы условий задаются в JS-разметке;
+- классы элементов настроек обновлены в PHP;
+- программные идентификаторы, имена полей и POST-ключи не менялись;
+- функциональная проверка в WordPress не выполнялась.
