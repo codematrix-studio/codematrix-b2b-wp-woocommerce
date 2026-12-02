@@ -767,7 +767,7 @@ a#codematrix-b2b-reports-export-button:focus{
     max-width: 100%;
     padding: 5px 10px;
 }
-.b2bking_reports_page_wrapper .col-12 .card {
+.codematrix-b2b-reports-page-wrapper .col-12 .card {
     min-width: 1000px;
 }
 .codematrix-b2b-reports-chart-info {
@@ -1578,10 +1578,10 @@ div#b2bking_notification_holder {
 h2#swal2-title {
     line-height: 37px;
 }
-.b2bking_dashboard_page_wrapper h4.card-title, .b2bking_reports_page_wrapper h4.card-title {
+.b2bking_dashboard_page_wrapper h4.card-title, .codematrix-b2b-reports-page-wrapper h4.card-title {
     font-size: 23px;
 }
-.b2bking_reports_page_wrapper .col-12 .card {
+.codematrix-b2b-reports-page-wrapper .col-12 .card {
     min-width: 1000px;
 }
 .b2bking_registration_shortcodes_title {
