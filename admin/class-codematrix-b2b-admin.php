@@ -5911,7 +5911,7 @@ class B2bkingcore_Admin{
 					</div>
 					<div class="action-links">
 						<ul class="plugin-action-buttons"><li>
-							<div class="codematrix-b2b-checkbox-switch b2bkingproswitch codematrix-b2b-upgrade-modal-trigger">
+							<div class="codematrix-b2b-checkbox-switch codematrix-b2b-pro-switch codematrix-b2b-upgrade-modal-trigger">
 							   <input type="checkbox" value="1" name="status" class="codematrix-b2b-input-checkbox">
 							   
 							   <div class="codematrix-b2b-checkbox-animate codematrix-b2b-pro-checkbox">
@@ -5952,7 +5952,7 @@ class B2bkingcore_Admin{
 					<h1 class="wp-heading-inline"><strong><?php esc_html_e('Pro Features','b2bking');?></strong>
 						<span class="dashicons dashicons-lock codematrix-b2b-modules-lock"></span>
 					</h1>
-					<a href="#" class="b2bkingproswitch codematrix-b2b-upgrade-modal-trigger"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','b2bking');?></strong></a>
+					<a href="#" class="codematrix-b2b-pro-switch codematrix-b2b-upgrade-modal-trigger"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','b2bking');?></strong></a>
 				</div>
 			</div>
 			
