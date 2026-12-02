@@ -727,7 +727,7 @@
 			});
 
 			// CRM Files: remove file association
-			$(document).off('click.bk_crm_del').on('click.bk_crm_del', '.codematrix-b2b-crm-file-del', function() {
+			$(document).off('click.codematrix_b2b_crm_remove_file').on('click.codematrix_b2b_crm_remove_file', '.codematrix-b2b-crm-file-del', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
 				var $row = $(this).closest('.codematrix-b2b-crm-file-row');
