@@ -2970,7 +2970,7 @@ select.codematrix-b2b-registration-role-element-select:focus{
     left: 11px;
     background: #579DC300;
 }
-.b2bking_automatic_approval_customer_group_container {
+.codematrix-b2b-registration-role-automatic-approval-group-container {
     margin: 35px 10px;
 }
 select.codematrix-b2b-registration-role-automatic-approval-group-select {
