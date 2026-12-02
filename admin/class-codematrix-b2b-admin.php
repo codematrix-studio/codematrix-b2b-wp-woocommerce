@@ -1317,7 +1317,7 @@ class B2bkingcore_Admin{
 						$account_type = get_user_meta($user->ID, 'b2bking_account_type', true);
 						if ($account_type !== 'subaccount'){
 							echo '
-							<a href="'.esc_attr(get_edit_user_link($user->ID)).'" class="b2bking_metabox_product_categories_wrapper_content_category_user_link"><div class="b2bking_metabox_product_categories_wrapper_content_category_user">
+							<a href="'.esc_attr(get_edit_user_link($user->ID)).'" class="codematrix-b2b-groups-editor-user-link"><div class="codematrix-b2b-groups-editor-user">
 								'.esc_html($user->user_login).'
 							</div></a>
 							';

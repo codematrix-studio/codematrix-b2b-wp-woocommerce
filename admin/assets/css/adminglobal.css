@@ -1827,7 +1827,7 @@ a.b2bking_admin_header_right_element_button:hover button{
     border: none;
 }
 
-.b2bking_metabox_product_categories_wrapper_content_category_user {
+.codematrix-b2b-groups-editor-user {
     min-width: 100px;
     height: 25px;
     display: inline-flex;
@@ -1847,15 +1847,15 @@ a.b2bking_admin_header_right_element_button:hover button{
     color: #555555;
     text-decoration: none;
 }
-.b2bking_metabox_product_categories_wrapper_content_category_user:hover{
+.codematrix-b2b-groups-editor-user:hover{
     background: #dbdbdb;
 }
-.b2bking_metabox_product_categories_wrapper_content_category_user:focus{
+.codematrix-b2b-groups-editor-user:focus{
     box-shadow: none;
     outline: none;
     border: none;
 }
-.b2bking_metabox_product_categories_wrapper_content_category_user_link{
+.codematrix-b2b-groups-editor-user-link{
     text-decoration: none;
 }
 img.b2bking_notice_icon {
