@@ -268,8 +268,8 @@ class B2bkingcore_Admin{
 		<div class="codematrix-b2b-registration-role-approval-sort">
 			<div class="codematrix-b2b-registration-role-approval-sort-element">
 				<div class="codematrix-b2b-registration-role-approval-sort-element-select-container">
-					<div class="b2bking_user_settings_container_column_title_role">
-						<svg class="b2bking_user_settings_container_column_title_icon_right" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
+					<div class="codematrix-b2b-user-settings-container-column-title-role">
+						<svg class="codematrix-b2b-user-settings-container-column-title-icon-right" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
 						  <path fill="#C4C4C4" d="M15.5 6.792V.625H.083v27.75h30.834V6.792H15.5zm-9.25 18.5H3.167v-3.084H6.25v3.084zm0-6.167H3.167v-3.083H6.25v3.083zm0-6.167H3.167V9.875H6.25v3.083zm0-6.166H3.167V3.708H6.25v3.084zm6.167 18.5H9.333v-3.084h3.084v3.084zm0-6.167H9.333v-3.083h3.084v3.083zm0-6.167H9.333V9.875h3.084v3.083zm0-6.166H9.333V3.708h3.084v3.084zm15.416 18.5H15.5v-3.084h3.083v-3.083H15.5v-3.083h3.083v-3.084H15.5V9.875h12.333v15.417zM24.75 12.958h-3.083v3.084h3.083v-3.084zm0 6.167h-3.083v3.083h3.083v-3.083z"></path>
 						</svg>
 						<?php esc_html_e('Automatic Approval to Group','b2bking'); ?>	    				
@@ -4018,11 +4018,11 @@ class B2bkingcore_Admin{
 		    if (isset($user->ID)){
 		    	$account_type = get_user_meta($user->ID, 'b2bking_account_type', true);
 		    	if ($account_type === 'subaccount'){
-		    		echo '<div class="b2bking_parent_account_user">';
+		    		echo '<div class="codematrix-b2b-parent-account-user">';
 		    		esc_html_e('This account is a subaccount. Its parent account is: ', 'b2bking');
 		    		$parent_account = get_user_meta($user->ID, 'b2bking_account_parent', true);
 		    		$parent_user = get_user_by('id', $parent_account);
-		    		echo '<a class="b2bking_parent_account_link" href="'.get_edit_user_link($parent_account).'">'.esc_html($parent_user->user_login).'</a>';
+		    		echo '<a class="codematrix-b2b-parent-account-link" href="'.get_edit_user_link($parent_account).'">'.esc_html($parent_user->user_login).'</a>';
 		    		echo '</div><br>';
 		    	}
 
@@ -4037,21 +4037,21 @@ class B2bkingcore_Admin{
 		   
 		    if ($user_approved !== 'no' && $account_type !== 'subaccount'){
 		    	?>
-		    	<div class="b2bking_user_shipping_payment_methods_container">
-		    		<div class="b2bking_user_shipping_payment_methods_container_top">
-		    			<div class="b2bking_user_shipping_payment_methods_container_top_title">
+		    	<div class="codematrix-b2b-user-shipping-payment-methods-container">
+		    		<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
+		    			<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
 		    				<?php esc_html_e('User Settings','b2bking'); ?>
 		    			</div>		
 		    		</div>
-		    		<div class="b2bking_user_settings_container">
-		    			<div class="b2bking_user_settings_container_column">
-		    				<div class="b2bking_user_settings_container_column_title">
-		    					<svg class="b2bking_user_settings_container_column_title_icon_right" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
+		    		<div class="codematrix-b2b-user-settings-container">
+		    			<div class="codematrix-b2b-user-settings-container-column">
+		    				<div class="codematrix-b2b-user-settings-container-column-title">
+		    					<svg class="codematrix-b2b-user-settings-container-column-title-icon-right" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
 		    					  <path fill="#C4C4C4" d="M15.5 6.792V.625H.083v27.75h30.834V6.792H15.5zm-9.25 18.5H3.167v-3.084H6.25v3.084zm0-6.167H3.167v-3.083H6.25v3.083zm0-6.167H3.167V9.875H6.25v3.083zm0-6.166H3.167V3.708H6.25v3.084zm6.167 18.5H9.333v-3.084h3.084v3.084zm0-6.167H9.333v-3.083h3.084v3.083zm0-6.167H9.333V9.875h3.084v3.083zm0-6.166H9.333V3.708h3.084v3.084zm15.416 18.5H15.5v-3.084h3.083v-3.083H15.5v-3.083h3.083v-3.084H15.5V9.875h12.333v15.417zM24.75 12.958h-3.083v3.084h3.083v-3.084zm0 6.167h-3.083v3.083h3.083v-3.083z"/>
 		    					</svg>
 		    					<?php esc_html_e('Customer Group','b2bking'); ?>
 		    				</div>
-		    				<select name="b2bking_customergroup" id="b2bking_customergroup" class="b2bking_user_settings_select">
+		    				<select name="b2bking_customergroup" id="b2bking_customergroup" class="codematrix-b2b-user-settings-select">
 		    					<?php
 		    						$user_is_b2b = get_the_author_meta( 'b2bking_b2buser', $user->ID );
 		    						if ($user_is_b2b === 'yes'){
@@ -4087,7 +4087,7 @@ class B2bkingcore_Admin{
 		    		</div>
 
 		    		<!-- Information panel -->
-		    		<div class="b2bking_user_settings_information_box">
+		    		<div class="codematrix-b2b-user-settings-information-box">
 		    			<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 		    			  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 		    			</svg>
@@ -4102,26 +4102,26 @@ class B2bkingcore_Admin{
 			if ($user_approved !== 'no' && $account_type !== 'subaccount'){
 			?>
 		    <!-- User-specific shipping and payment methods -->
-    	    <div class="b2bking_user_shipping_payment_methods_container">
-    	    	<div class="b2bking_user_shipping_payment_methods_container_top">
-    	    		<div class="b2bking_user_shipping_payment_methods_container_top_title">
+    	    <div class="codematrix-b2b-user-shipping-payment-methods-container">
+    	    	<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
+    	    		<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
     	    			<?php esc_html_e('Shipping and Payment Methods','b2bking'); ?>
     	    		</div>		
     	    	</div>
-    	    	<div class="b2bking_user_shipping_payment_methods_container_content">
-    	    		<div class="b2bking_user_shipping_payment_methods_container_content_override">
-    	    			<div class="b2bking_user_shipping_payment_methods_container_content_override_title">
-    	    				<svg class="b2bking_user_shipping_payment_methods_container_content_override_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+    	    	<div class="codematrix-b2b-user-shipping-payment-methods-container-content">
+    	    		<div class="codematrix-b2b-user-shipping-payment-methods-container-content-override">
+    	    			<div class="codematrix-b2b-user-shipping-payment-methods-container-content-override-title">
+    	    				<svg class="codematrix-b2b-user-shipping-payment-methods-container-content-override-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
     	    				  <path fill="#C4C4C4" d="M24.667 13.875c9.25 0 9.25 6.167 9.25 6.167v3.083h-9.25v-3.083s0-2.606-1.773-4.934a8.125 8.125 0 00-.925-1.017c.801-.123 1.68-.216 2.698-.216zm-12.334 3.083c5.396 0 6.074 2.405 6.167 3.084H6.167c.092-.679.77-3.084 6.166-3.084zm0-3.083c-9.25 0-9.25 6.167-9.25 6.167v3.083h18.5v-3.083s0-6.167-9.25-6.167zm1.542 12.333v3.084h9.25v-3.084l4.625 4.625-4.625 4.625v-3.083h-9.25v3.083L9.25 30.833l4.625-4.625zM12.333 4.625c.848 0 1.542.694 1.542 1.542 0 .848-.694 1.541-1.542 1.541a1.546 1.546 0 01-1.541-1.541c0-.848.693-1.542 1.541-1.542zm0-3.083a4.619 4.619 0 00-4.625 4.625 4.619 4.619 0 004.625 4.625 4.619 4.619 0 004.625-4.625 4.619 4.619 0 00-4.625-4.625zm12.334 0a4.619 4.619 0 00-4.625 4.625 4.619 4.619 0 004.625 4.625 4.619 4.619 0 004.625-4.625 4.619 4.619 0 00-4.625-4.625z"/>
     	    				</svg>
     	    				<?php esc_html_e('Set Shipping and Payment Methods','b2bking'); ?>
     	    			</div>
-    	    			<select class="b2bking_user_shipping_payment_methods_container_content_override_select" name="b2bking_user_shipping_payment_methods_override" id="b2bking_user_shipping_payment_methods_override">
+    	    			<select class="codematrix-b2b-user-shipping-payment-methods-container-content-override-select" name="b2bking_user_shipping_payment_methods_override" id="b2bking_user_shipping_payment_methods_override">
     	    				<option value="default" <?php selected('default', get_user_meta($user->ID, 'b2bking_user_shipping_payment_methods_override', true), true); ?>> <?php esc_html_e('Use group rules (Default)','b2bking'); ?></option>
     	    				<option value="manual" <?php selected('manual', get_user_meta($user->ID, 'b2bking_user_shipping_payment_methods_override', true), true); ?>><?php esc_html_e('Set manually (Override group rules)','b2bking'); ?></option>
     	    			</select>
     	    		</div>
-    	    		<div class="b2bking_user_payment_shipping_methods_container">
+    	    		<div class="codematrix-b2b-user-payment-shipping-methods-container">
     	    			<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
     	    				<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
     	    					<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
@@ -4299,9 +4299,9 @@ class B2bkingcore_Admin{
 
 			    // CRM Hub metabox
 			    ?>
-			    <div id="codematrix-b2b-crm-hub-container" class="b2bking_user_shipping_payment_methods_container">
-			    	<div class="b2bking_user_shipping_payment_methods_container_top">
-			    		<div class="b2bking_user_shipping_payment_methods_container_top_title">
+			    <div id="codematrix-b2b-crm-hub-container" class="codematrix-b2b-user-shipping-payment-methods-container">
+			    	<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
+			    		<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
 			    			<?php esc_html_e('CRM Hub','b2bking'); ?>
 			    		</div>
 			    	</div>
@@ -4316,9 +4316,9 @@ class B2bkingcore_Admin{
 
 		    	?>
 		    	
-		    	<div id="b2bking_registration_data_container" class="b2bking_user_shipping_payment_methods_container">
-		    		<div class="b2bking_user_shipping_payment_methods_container_top">
-		    			<div class="b2bking_user_shipping_payment_methods_container_top_title">
+		    	<div id="b2bking_registration_data_container" class="codematrix-b2b-user-shipping-payment-methods-container">
+		    		<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
+		    			<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
 		    				<?php esc_html_e('User Registration Data','b2bking'); ?>
 		    			</div>		
 		    		</div>
@@ -6383,7 +6383,7 @@ class B2bkingcore_Admin{
 
 		?>
 		<!-- User-specific shipping and payment methods -->
-		<div class="b2bking_user_shipping_payment_methods_container b2bking_special_group_container">
+		<div class="codematrix-b2b-user-shipping-payment-methods-container codematrix-b2b-special-group-container">
 			<div class="b2bking_above_top_title_button">
 				<div class="b2bking_above_top_title_button_left">
 					<?php esc_html_e('B2C Users','b2bking'); ?>
@@ -6396,13 +6396,13 @@ class B2bkingcore_Admin{
 					</a>
 				</div>
 			</div>
-			<div class="b2bking_user_shipping_payment_methods_container_top">
-				<div class="b2bking_user_shipping_payment_methods_container_top_title">
+			<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
+				<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
 					<?php esc_html_e('B2C Users Shipping and Payment Methods','b2bking'); ?>
 				</div>		
 			</div>
-			<div class="b2bking_user_shipping_payment_methods_container_content">
-				<div class="b2bking_user_payment_shipping_methods_container">
+			<div class="codematrix-b2b-user-shipping-payment-methods-container-content">
+				<div class="codematrix-b2b-user-payment-shipping-methods-container">
 					<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
 						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
 							<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
@@ -6537,7 +6537,7 @@ class B2bkingcore_Admin{
 
 		?>
 		<!-- User-specific shipping and payment methods -->
-		<div class="b2bking_user_shipping_payment_methods_container b2bking_special_group_container">
+		<div class="codematrix-b2b-user-shipping-payment-methods-container codematrix-b2b-special-group-container">
 			<div class="b2bking_above_top_title_button">
 				<div class="b2bking_above_top_title_button_left">
 					<?php esc_html_e('Logged Out Users','b2bking'); ?>
@@ -6550,13 +6550,13 @@ class B2bkingcore_Admin{
 					</a>
 				</div>
 			</div>
-			<div class="b2bking_user_shipping_payment_methods_container_top">
-				<div class="b2bking_user_shipping_payment_methods_container_top_title">
+			<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
+				<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
 					<?php esc_html_e('Logged Out Users Shipping and Payment Methods','b2bking'); ?>
 				</div>		
 			</div>
-			<div class="b2bking_user_shipping_payment_methods_container_content">
-				<div class="b2bking_user_payment_shipping_methods_container">
+			<div class="codematrix-b2b-user-shipping-payment-methods-container-content">
+				<div class="codematrix-b2b-user-payment-shipping-methods-container">
 					<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
 						<div class="codematrix-b2b-group-payment-shipping-methods-container-element-title">
 							<svg class="codematrix-b2b-group-payment-shipping-methods-container-element-title-icon-shipping" xmlns="http://www.w3.org/2000/svg" width="37" height="26" fill="none" viewBox="0 0 37 26">
