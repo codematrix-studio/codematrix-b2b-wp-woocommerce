@@ -1499,7 +1499,7 @@ class B2bkingcore_Admin{
 			    	    	   </td>
 
 			    	    	   <td class="b2bking_what column-b2bking_what">
-			    	    	   		<span class="codematrix-b2b-rules-type-<?php echo esc_attr($rule_type);?>"><?php echo esc_html($rule_name); ?></span>
+			    	    	   		<span class="b2bking_dynamic_rule_column_text_<?php echo esc_attr($rule_type);?>"><?php echo esc_html($rule_name); ?></span>
 			    	    	   </td>
 			    	    	   <td class="b2bking_howmuch column-b2bking_howmuch"><?php echo esc_html($howmuch); ?></td>
 			    	    	   <td class="b2bking_conditions column-b2bking_conditions"><?php echo esc_html($conditions); ?></td>
@@ -3858,7 +3858,7 @@ class B2bkingcore_Admin{
 	        		$what = esc_html__('Payment Method Minimum Order','b2bking');
 	        		break;
 	        	}
-	            echo '<span class="codematrix-b2b-rules-type-'.esc_attr($class).'">'.esc_html($what).'</span>';
+	            echo '<span class="b2bking_dynamic_rule_column_text_'.esc_attr($class).'">'.esc_html($what).'</span>';
 	            break;
 
 	        case 'b2bking_howmuch':
@@ -5118,7 +5118,7 @@ class B2bkingcore_Admin{
 			    	    	   </td>
 
 			    	    	   <td class="b2bking_what column-b2bking_what">
-			    	    	   		<span class="codematrix-b2b-rules-type-<?php echo esc_attr($rule_type);?>"><?php echo esc_html($rule_name); ?></span>
+			    	    	   		<span class="b2bking_dynamic_rule_column_text_<?php echo esc_attr($rule_type);?>"><?php echo esc_html($rule_name); ?></span>
 			    	    	   </td>
 			    	    	   <td class="b2bking_howmuch column-b2bking_howmuch"><?php echo esc_html($howmuch); ?></td>
 			    	    	   <td class="b2bking_conditions column-b2bking_conditions"><?php echo esc_html($conditions); ?></td>
