@@ -996,9 +996,9 @@
 			  showCancelButton: false,
 			  showConfirmButton: false,
 			  customClass: {
-			    icon: 'b2bking_registration_shortcodes_icon',
-			    title: 'b2bking_upgrade_modal_title',
-			    container: 'b2bking_upgrade_modal',
+			    icon: 'codematrix-b2b-registration-shortcodes-icon',
+			    title: 'codematrix-b2b-upgrade-modal-title',
+			    container: 'codematrix-b2b-upgrade-modal',
 			  }
 			});
 		}
@@ -3317,9 +3317,9 @@
 			  showCancelButton: false,
 			  showConfirmButton: false,
 			  customClass: {
-			    icon: 'b2bking_registration_shortcodes_icon',
-			    title: 'b2bking_registration_shortcodes_title',
-			    container: 'b2bking_registration_shortcodes_container',
+			    icon: 'codematrix-b2b-registration-shortcodes-icon',
+			    title: 'codematrix-b2b-registration-shortcodes-title',
+			    container: 'codematrix-b2b-registration-shortcodes-container',
 			  }
 			});
 
@@ -3379,9 +3379,9 @@
 			  showCancelButton: false,
 			  showConfirmButton: false,
 			  customClass: {
-			    icon: 'b2bking_registration_shortcodes_icon',
-			    title: 'b2bking_registration_shortcodes_title',
-			    container: 'b2bking_registration_shortcodes_container b2bking_bulkorder_shortcodes_container',
+			    icon: 'codematrix-b2b-registration-shortcodes-icon',
+			    title: 'codematrix-b2b-registration-shortcodes-title',
+			    container: 'codematrix-b2b-registration-shortcodes-container codematrix-b2b-bulkorder-shortcodes-container',
 			  }
 			});
 
