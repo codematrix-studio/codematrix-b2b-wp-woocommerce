@@ -6204,7 +6204,7 @@ class B2bkingcore_Admin{
                         <div class="col-sm-6 col-lg-6" style="display:none">
                             <div class="card card-hover">
                                 <div class="card-body">
-    	                            <h4 class="card-title b2bking_reports_top_customers"><?php // esc_html_e('Top customers (selected period)','b2bking'); ?></h4>
+    	                            <h4 class="card-title codematrix-b2b-reports-top-list-title"><?php // esc_html_e('Top customers (selected period)','b2bking'); ?></h4>
     	                            <div class="table-responsive">
     	                                <table class="table v-middle">
     	                                    <thead>
@@ -6247,7 +6247,7 @@ class B2bkingcore_Admin{
                         <div class="col-sm-6 col-lg-6" style="display:none">
                             <div class="card card-hover">
                                 <div class="card-body">
-    	                            <h4 class="card-title b2bking_reports_top_customers"><?php // esc_html_e('Top products (selected period)','b2bking'); ?></h4>
+    	                            <h4 class="card-title codematrix-b2b-reports-top-list-title"><?php // esc_html_e('Top products (selected period)','b2bking'); ?></h4>
     	                            <div class="table-responsive">
     	                                <table class="table v-middle">
     	                                    <thead>
