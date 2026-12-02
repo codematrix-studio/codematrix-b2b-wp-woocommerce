@@ -1561,3 +1561,50 @@ Renamed plugin-owned admin loading UI identifiers consistently across PHP markup
 - `b2bking_loader_icon_button` → `codematrix-b2b-loader-icon-button`
 
 Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglobal.js`, and `admin/assets/css/adminglobal.css`. No AJAX actions, localized data objects, WordPress hooks, or option names were changed.
+
+
+## Контрольный пакет: таблица типов динамических правил
+
+**Статус:** изменения внесены в `main`; статическая сверка выполнена; ожидается проверка пользователем в административной таблице правил.
+
+### Переименованные DOM-классы (19)
+
+| Было | Стало |
+|---|---|
+| `b2bking_what` | `codematrix-b2b-what` |
+| `b2bking_howmuch` | `codematrix-b2b-howmuch` |
+| `b2bking_conditions` | `codematrix-b2b-conditions` |
+| `b2bking_applies` | `codematrix-b2b-applies` |
+| `b2bking_dynamic_rule_column_text_discount_amount` | `codematrix-b2b-dynamic-rule-column-text-discount-amount` |
+| `b2bking_dynamic_rule_column_text_discount_percentage` | `codematrix-b2b-dynamic-rule-column-text-discount-percentage` |
+| `b2bking_dynamic_rule_column_text_free_shipping` | `codematrix-b2b-dynamic-rule-column-text-free-shipping` |
+| `b2bking_dynamic_rule_column_text_fixed_price` | `codematrix-b2b-dynamic-rule-column-text-fixed-price` |
+| `b2bking_dynamic_rule_column_text_hidden_price` | `codematrix-b2b-dynamic-rule-column-text-hidden-price` |
+| `b2bking_dynamic_rule_column_text_minimum_order` | `codematrix-b2b-dynamic-rule-column-text-minimum-order` |
+| `b2bking_dynamic_rule_column_text_maximum_order` | `codematrix-b2b-dynamic-rule-column-text-maximum-order` |
+| `b2bking_dynamic_rule_column_text_required_multiple` | `codematrix-b2b-dynamic-rule-column-text-required-multiple` |
+| `b2bking_dynamic_rule_column_text_payment_method_minimum_order` | `codematrix-b2b-dynamic-rule-column-text-payment-method-minimum-order` |
+| `b2bking_dynamic_rule_column_text_tax_exemption_user` | `codematrix-b2b-dynamic-rule-column-text-tax-exemption-user` |
+| `b2bking_dynamic_rule_column_text_tax_exemption` | `codematrix-b2b-dynamic-rule-column-text-tax-exemption` |
+| `b2bking_dynamic_rule_column_text_add_tax_percentage` | `codematrix-b2b-dynamic-rule-column-text-add-tax-percentage` |
+| `b2bking_dynamic_rule_column_text_add_tax_amount` | `codematrix-b2b-dynamic-rule-column-text-add-tax-amount` |
+| `b2bking_dynamic_rule_column_text_replace_prices_quote` | `codematrix-b2b-dynamic-rule-column-text-replace-prices-quote` |
+| `b2bking_dynamic_rule_column_text_set_currency_symbol` | `codematrix-b2b-dynamic-rule-column-text-set-currency-symbol` |
+
+### Файлы
+
+- `admin/class-codematrix-b2b-admin.php`: PHP-разметка четырёх колонок и генерация динамического класса для типа правила.
+- `admin/assets/css/adminglobal.css`: CSS-селекторы 15 вариантов типа динамического правила.
+
+### Что сохранено
+
+- DOM ID колонок `b2bking_what`, `b2bking_howmuch`, `b2bking_conditions`, `b2bking_applies`.
+- Программные ключи/slug колонок WordPress `b2bking_what`, `b2bking_howmuch`, `b2bking_conditions`, `b2bking_applies` и классы `column-b2bking_*`, формируемые WordPress.
+- PHP-логика определения и вывода данных правила.
+
+### Статическая проверка
+
+- Старый динамический префикс класса удалён из PHP-разметки и генератора.
+- Старые CSS-селекторы динамических типов удалены; новые селекторы проверены по всем 15 вариантам.
+- DOM ID и программные ключи колонок сохранены.
+- Функциональная проверка в WordPress ещё не выполнена.
