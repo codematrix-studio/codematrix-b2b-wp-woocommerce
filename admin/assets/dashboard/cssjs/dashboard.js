@@ -3,20 +3,20 @@
     "use strict";
 
     // hide preloader and show page
-    $(".preloader").fadeOut();
+    $(".codematrix-b2b-preloader").fadeOut();
     $(".codematrix-b2b-dashboard-page-wrapper").delay(20).show();
 
     // draw chart
     drawSalesChart();
 
-    $('#b2bking_dashboard_days_select').change(drawSalesChart);
+    $('#codematrix-b2b-dashboard-days-select').change(drawSalesChart);
 
     /*
     * Draw the Sales Chart
     */
     function drawSalesChart(){
-        var selectValue = parseInt($('#b2bking_dashboard_days_select').val());
-        $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
+        var selectValue = parseInt($('#codematrix-b2b-dashboard-days-select').val());
+        $('#codematrix-b2b-dashboard-period-button').text($('#b2bking_dashboard_days_select option:selected').text());
 
         if (selectValue === 0){
             $('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').css('display', 'none');
