@@ -791,3 +791,74 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 5. Проверить консоль браузера.
 
 Функциональная проверка пользователем ожидается.
+
+
+## 21. Одиннадцатая frontend-связка: редактор Rules
+
+**Статус:** переименование выполнено в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы собственные CSS-классы редактора правил, контейнеров полей, подписей, динамических условий и блока скидки. Также переименованы wrapper ID полей и служебные ID динамических условий. PHP-разметка, CSS и JS обновлены согласованно.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_dynamic_rule_metabox_content_container` | `codematrix-b2b-rules-editor` |
+| `b2bking_rule_select_container` | `codematrix-b2b-rules-field` |
+| `b2bking_rule_label` | `codematrix-b2b-rules-label` |
+| `b2bking_rule_condition_container` | `codematrix-b2b-rules-condition` |
+| `b2bking_dynamic_rule_condition_name` | `codematrix-b2b-rules-condition-name` |
+| `b2bking_dynamic_rule_condition_operator` | `codematrix-b2b-rules-condition-operator` |
+| `b2bking_dynamic_rule_condition_number` | `codematrix-b2b-rules-condition-number` |
+| `b2bking_dynamic_rule_condition_add_button` | `codematrix-b2b-rules-condition-add` |
+| `b2bking_dynamic_rule_discount_show_everywhere_checkbox_container` | `codematrix-b2b-rules-discount-checkbox` |
+| `b2bking_dynamic_rule_discount_show_everywhere_checkbox_name` | `codematrix-b2b-rules-discount-checkbox-label` |
+| `b2bking_discount_options_information_box` | `codematrix-b2b-rules-discount-info` |
+| `b2bking_discount_box_text` | `codematrix-b2b-rules-discount-info-text` |
+| `b2bking_rule_label_discount` | `codematrix-b2b-rules-discount-label` |
+| `b2bking_dynamic_rule_discount_show_everywhere_checkbox_input` (только CSS-класс) | `codematrix-b2b-rules-discount-checkbox-input` |
+| `b2bking_rule_select_container_tags` | `codematrix-b2b-rules-tags-field` |
+| `b2bking_cart_total_optgroup` | `codematrix-b2b-rules-cart-total-optgroup` |
+| `b2bking_container_applies` | `codematrix-b2b-rules-container-applies` |
+| `b2bking_container_countries` | `codematrix-b2b-rules-container-countries` |
+| `b2bking_container_currency` | `codematrix-b2b-rules-container-currency` |
+| `b2bking_container_discountname` | `codematrix-b2b-rules-container-discount-name` |
+| `b2bking_container_howmuch` | `codematrix-b2b-rules-container-amount` |
+| `b2bking_container_paymentmethods` | `codematrix-b2b-rules-container-payment-methods` |
+| `b2bking_container_quantity_value` | `codematrix-b2b-rules-container-quantity-value` |
+| `b2bking_container_requires` | `codematrix-b2b-rules-container-requires` |
+| `b2bking_container_showtax` | `codematrix-b2b-rules-container-show-tax` |
+| `b2bking_container_tax_shipping` | `codematrix-b2b-rules-container-tax-shipping` |
+| `b2bking_container_tax_shipping_rate` | `codematrix-b2b-rules-container-tax-shipping-rate` |
+| `b2bking_container_taxname` | `codematrix-b2b-rules-container-tax-name` |
+| `b2bking_one_time` | `codematrix-b2b-rules-one-time-option` |
+| `b2bking_condition_number_` | `codematrix-b2b-rules-condition-number-` |
+| `b2bking_rule_select_conditions_container` | `codematrix-b2b-rules-conditions-container` |
+| `b2bking_rule_select_applies_replaced_container` | `codematrix-b2b-rules-applies-replaced-container` |
+
+### Что намеренно оставлено без изменений
+
+- CPT slug `b2bking_rule`, PHP callbacks и WordPress hooks.
+- Имена полей формы, POST-параметры, post meta и значения настроек.
+- ID полей формы, включая `b2bking_rule_select_*`, `b2bking_rule_currency`, `b2bking_rule_paymentmethod` и `b2bking_dynamic_rule_discount_show_everywhere_checkbox_input`.
+- Общие UI-классы, Select2, tooltip/info-box, Offers и WordPress.
+- AJAX actions, nonce, локализованные JS-объекты и серверные обработчики.
+
+### Статические проверки
+
+- Новые имена синхронизированы между PHP, CSS и JS.
+- Проверена сохранность CPT slug, POST-полей и ключей сохранения правил.
+- Старые имена выбранных собственных классов и wrapper ID отсутствуют в изменённых файлах.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Rules** и проверить список правил.
+2. Открыть существующее правило и проверить загрузку редактора.
+3. Проверить переключение типа правила, области применения и пользователя.
+4. Проверить блок динамических условий: добавление и удаление условия.
+5. Сохранить правило и повторно открыть его, убедившись, что значения сохранились.
+6. Проверить консоль браузера.
+
+Функциональная проверка пользователем ожидается.

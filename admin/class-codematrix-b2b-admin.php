@@ -1722,9 +1722,9 @@ class B2bkingcore_Admin{
 	function b2bking_rule_details_metabox_content(){
 		global $post;
 		?>
-		<div class="b2bking_dynamic_rule_metabox_content_container">
-			<div class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Rule type:','b2bking'); ?></div>
+		<div class="codematrix-b2b-rules-editor">
+			<div class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Rule type:','b2bking'); ?></div>
 				<select id="b2bking_rule_select_what" name="b2bking_rule_select_what">
 					<?php
 					// if page not "Add new", get selected
@@ -1765,8 +1765,8 @@ class B2bkingcore_Admin{
 					
 				</select>
 			</div>
-			<div class="b2bking_rule_select_container" id="b2bking_container_applies">
-				<div class="b2bking_rule_label"><?php esc_html_e('Applies to:','b2bking'); ?></div>
+			<div class="codematrix-b2b-rules-field" id="codematrix-b2b-rules-container-applies">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Applies to:','b2bking'); ?></div>
 				
 				<select id="b2bking_rule_select_applies" name="b2bking_rule_select_applies">
 					<?php
@@ -1780,7 +1780,7 @@ class B2bkingcore_Admin{
 			        	}
 			        }
 					?>
-					<optgroup label="<?php esc_attr_e('Cart', 'b2bking'); ?>" id="b2bking_cart_total_optgroup" >
+					<optgroup label="<?php esc_attr_e('Cart', 'b2bking'); ?>" id="codematrix-b2b-rules-cart-total-optgroup" >
 						<option value="cart_total" <?php selected('cart_total',$selected,true); ?>><?php esc_html_e('Cart Total ( / all products)','b2bking'); ?></option>
 							<option value="multiple_options" <?php selected('multiple_options',$selected,true); ?>><?php esc_html_e('Select multiple products & categories','b2bking'); ?></option>
 							<?php
@@ -1842,12 +1842,12 @@ class B2bkingcore_Admin{
 					</optgroup>
 					<?php }?>
 					<optgroup label="<?php esc_attr_e('Tax Options', 'b2bking'); ?>">
-						<option id="b2bking_one_time" value="one_time" <?php selected('one_time',$selected,true); ?>><?php esc_html_e('One Time Fee / Tax','b2bking'); ?></option>
+						<option id="codematrix-b2b-rules-one-time-option" value="one_time" <?php selected('one_time',$selected,true); ?>><?php esc_html_e('One Time Fee / Tax','b2bking'); ?></option>
 					</optgroup>
 				</select>
 			</div>
-			<div class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('For who:','b2bking'); ?></div>
+			<div class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('For who:','b2bking'); ?></div>
 				<select id="b2bking_rule_select_who" name="b2bking_rule_select_who">
 					<?php
 					// if page not "Add new", get selected
@@ -1902,8 +1902,8 @@ class B2bkingcore_Admin{
 					<?php } ?>
 				</select>
 			</div>
-			<div id="b2bking_container_countries" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Countries (multiple select):','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-countries" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Countries (multiple select):','b2bking'); ?></div>
 				<select id="b2bking_rule_select_countries" name="b2bking_rule_select_countries[]" multiple>
 					<?php
 					// if page not "Add new", get selected options
@@ -1950,8 +1950,8 @@ class B2bkingcore_Admin{
 					</optgroup>
 				</select>
 			</div>
-			<div id="b2bking_container_requires"  class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Requires:','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-requires"  class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Requires:','b2bking'); ?></div>
 				<select id="b2bking_rule_select_requires" name="b2bking_rule_select_requires" >
 					<?php
 					// if page not "Add new", get selected
@@ -1964,8 +1964,8 @@ class B2bkingcore_Admin{
 					<option value="validated_vat" <?php selected('validated_vat',$selected,true); ?>><?php esc_html_e('VIES-Validated VAT ID','b2bking'); ?></option>
 				</select>
 			</div>
-			<div id="b2bking_container_showtax"  class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Pay TAX in Cart:','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-show-tax"  class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Pay TAX in Cart:','b2bking'); ?></div>
 				<select id="b2bking_rule_select_showtax" name="b2bking_rule_select_showtax" >
 					<?php
 					// if page not "Add new", get selected
@@ -1979,8 +1979,8 @@ class B2bkingcore_Admin{
 					<option value="display_only" <?php selected('display_only',$selected,true); ?>><?php esc_html_e('Display Only (Withholding Tax)','b2bking'); ?></option>
 				</select>
 			</div>
-			<div id="b2bking_container_quantity_value" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Quantity/Value:','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-quantity-value" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Quantity/Value:','b2bking'); ?></div>
 				<select id="b2bking_rule_select_quantity_value" name="b2bking_rule_select_quantity_value">
 					<?php
 					// if page not "Add new", get selected
@@ -1993,8 +1993,8 @@ class B2bkingcore_Admin{
 					<option value="value" <?php selected('value',$selected,true); ?>><?php esc_html_e('Value','b2bking'); ?></option>
 				</select>
 			</div>
-			<div id="b2bking_container_paymentmethods" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Payment Method','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-payment-methods" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Payment Method','b2bking'); ?></div>
 				<select name="b2bking_rule_paymentmethod" id="b2bking_rule_paymentmethod">
 					<?php
 						$selected_method = get_post_meta($post->ID,'b2bking_rule_paymentmethod', true);
@@ -2006,12 +2006,12 @@ class B2bkingcore_Admin{
 					?>
 				</select>
 			</div>
-			<div id="b2bking_container_howmuch" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('How much:','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-amount" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('How much:','b2bking'); ?></div>
 				<input type="number" min="0.001" step="0.00001" name="b2bking_rule_select_howmuch" id="b2bking_rule_select_howmuch" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_howmuch', true)); ?>">
 			</div>
-			<div id="b2bking_container_currency" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Currency symbol','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-currency" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Currency symbol','b2bking'); ?></div>
 				<select name="b2bking_rule_currency" id="b2bking_rule_currency">
 					<?php
 					$symbols = get_woocommerce_currency_symbols();
@@ -2023,16 +2023,16 @@ class B2bkingcore_Admin{
 				</select>
 			</div>
 			
-			<div id="b2bking_container_discountname" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Disc. name (optional):','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-discount-name" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Disc. name (optional):','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_discountname" id="b2bking_rule_select_discountname" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_discountname', true)); ?>">
 			</div>
-			<div id="b2bking_container_taxname" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Tax/Fee name:','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-tax-name" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Tax/Fee name:','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_taxname" id="b2bking_rule_select_taxname" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_taxname', true)); ?>">
 			</div>
-			<div id="b2bking_container_tax_shipping" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Include shipping cost:','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-tax-shipping" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Include shipping cost:','b2bking'); ?></div>
 				<select id="b2bking_rule_select_tax_shipping" name="b2bking_rule_select_tax_shipping">
 					<?php
 					// if page not "Add new", get selected
@@ -2045,8 +2045,8 @@ class B2bkingcore_Admin{
 					<option value="yes" <?php selected('yes',$selected,true); ?>><?php esc_html_e('Yes','b2bking'); ?></option>
 				</select>
 			</div>
-			<div id="b2bking_container_tax_shipping_rate" class="b2bking_rule_select_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Shipping tax rate (%):','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-container-tax-shipping_rate" class="codematrix-b2b-rules-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Shipping tax rate (%):','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_tax_shipping_rate" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_tax_shipping_rate', true));?>">
 			</div>
 
@@ -2056,8 +2056,8 @@ class B2bkingcore_Admin{
 			<?php
 			if (intval(get_option( 'b2bking_replace_product_selector_setting', 0 )) === 1){
 				?>
-			<div id="b2bking_rule_select_applies_replaced_container" >
-				<div class="b2bking_rule_label"><?php esc_html_e('Product or Variation ID(s) (comma-separated):','b2bking'); ?></div>
+			<div id="codematrix-b2b-rules-applies-replaced-container" >
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Product or Variation ID(s) (comma-separated):','b2bking'); ?></div>
 				<?php
 				$replaced_content = get_post_meta($post->ID,'b2bking_rule_applies_multiple_options', true);
 				$replaced_content_array = explode(',', $replaced_content);
@@ -2250,9 +2250,9 @@ class B2bkingcore_Admin{
 			</div>
 
 		
-			<div class="b2bking_rule_label_discount"><?php esc_html_e('Additional options:','b2bking'); ?></div>
-			<div class="b2bking_dynamic_rule_discount_show_everywhere_checkbox_container">
-				<div class="b2bking_dynamic_rule_discount_show_everywhere_checkbox_name">
+			<div class="codematrix-b2b-rules-label_discount"><?php esc_html_e('Additional options:','b2bking'); ?></div>
+			<div class="codematrix-b2b-rules-discount-checkbox">
+				<div class="codematrix-b2b-rules-discount-checkbox-label">
 					<?php esc_html_e('Apply Discount as Sale Price','b2bking'); ?>
 				</div>
 				<div class="b2bking-checkbox-switch-wrapper">
@@ -2267,9 +2267,9 @@ class B2bkingcore_Admin{
 				?>>
 				</div>			</div>
 			<!-- Information panel -->
-			<div class="b2bking_discount_options_information_box">
+			<div class="codematrix-b2b-rules-discount-info">
 				<svg class="b2bking_info_box_icon" width="35px" height="35px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M18.3801 15.27V7.57999C18.3801 6.80999 17.7601 6.25 17.0001 6.31H16.9601C15.6201 6.42 13.5901 7.11001 12.4501 7.82001L12.3401 7.89002C12.1601 8.00002 11.8501 8.00002 11.6601 7.89002L11.5001 7.79001C10.3701 7.08001 8.34012 6.40999 7.00012 6.29999C6.24012 6.23999 5.62012 6.81001 5.62012 7.57001V15.27C5.62012 15.88 6.1201 16.46 6.7301 16.53L6.9101 16.56C8.2901 16.74 10.4301 17.45 11.6501 18.12L11.6801 18.13C11.8501 18.23 12.1301 18.23 12.2901 18.13C13.5101 17.45 15.6601 16.75 17.0501 16.56L17.2601 16.53C17.8801 16.46 18.3801 15.89 18.3801 15.27Z" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M12 8.1001V17.6601" stroke="#0e566c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-				<span class="b2bking_discount_box_text">
+				<span class="codematrix-b2b-rules-discount-info-text">
 				<?php 
 					echo esc_html__('If enabled, this applies the discount as a sale price. If disabled, it adds the discount to the cart totals.','b2bking');
 
@@ -2283,11 +2283,11 @@ class B2bkingcore_Admin{
 				</span>
 			</div>
 			<br />
-			<div class="b2bking_rule_select_container" id="b2bking_rule_select_conditions_container">
-				<div class="b2bking_rule_label"><?php esc_html_e('Conditions (all must apply)','b2bking'); ?></div>
+			<div class="codematrix-b2b-rules-field" id="codematrix-b2b-rules-conditions-container">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Conditions (all must apply)','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_conditions" id="b2bking_rule_select_conditions" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_conditions', true)); ?>">
-				<div id="b2bking_condition_number_1" class="b2bking_rule_condition_container">
-					<select class="b2bking_dynamic_rule_condition_name b2bking_condition_identifier_1">
+				<div id="codematrix-b2b-rules-condition-number-1" class="codematrix-b2b-rules-condition">
+					<select class="codematrix-b2b-rules-condition-name b2bking_condition_identifier_1">
 						<option value="cart_total_quantity"><?php esc_html_e('Cart Total Quantity','b2bking'); ?></option>
 						<option value="cart_total_value"><?php esc_html_e('Cart Total Value','b2bking'); ?></option>
 						<option value="category_product_quantity"><?php esc_html_e('Category Product Quantity','b2bking'); ?></option>
@@ -2295,13 +2295,13 @@ class B2bkingcore_Admin{
 						<option value="product_quantity"><?php esc_html_e('Product Quantity','b2bking'); ?></option>
 						<option value="product_value"><?php esc_html_e('Product Value','b2bking'); ?></option>
 					</select>
-					<select class="b2bking_dynamic_rule_condition_operator b2bking_condition_identifier_1">
+					<select class="codematrix-b2b-rules-condition-operator b2bking_condition_identifier_1">
 						<option value="greater"><?php esc_html_e('greater (>)','b2bking'); ?></option>
 						<option value="equal"><?php esc_html_e('equal (=)','b2bking'); ?></option>
 						<option value="smaller"><?php esc_html_e('smaller (<)','b2bking'); ?></option>
 					</select>
-					<input type="number" step="0.00001" class="b2bking_dynamic_rule_condition_number b2bking_condition_identifier_1" placeholder="<?php esc_attr_e('Enter the quantity/value','b2bking');?>">
-					<button type="button" class="b2bking_dynamic_rule_condition_add_button b2bking_condition_identifier_1"><?php esc_html_e('Add Condition', 'b2bking'); ?></button>
+					<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number b2bking_condition_identifier_1" placeholder="<?php esc_attr_e('Enter the quantity/value','b2bking');?>">
+					<button type="button" class="codematrix-b2b-rules-condition-add b2bking_condition_identifier_1"><?php esc_html_e('Add Condition', 'b2bking'); ?></button>
 				</div>
 			</div>
 			
@@ -2314,8 +2314,8 @@ class B2bkingcore_Admin{
 			if (intval(get_option('b2bking_enabletags_setting', 0)) === 1){
 				?>
 				<br />
-				<div class="b2bking_rule_select_container" id="b2bking_rule_select_container_tags">
-				<div class="b2bking_rule_label"><?php esc_html_e('Rule applies to these tags (comma-separated). If empty, field will be ignored.','b2bking'); ?></div>
+				<div class="codematrix-b2b-rules-field" id="codematrix-b2b-rules-tags-field">
+				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Rule applies to these tags (comma-separated). If empty, field will be ignored.','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_tags" id="b2bking_rule_select_tags" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_tags', true)); ?>">
 				<?php
 			}
