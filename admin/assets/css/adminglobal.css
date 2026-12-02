@@ -2547,31 +2547,31 @@ div#codematrix-b2b-rules-container-tax-shipping-rate {
     margin-top: 15px;
 }
 
-.b2bking_dynamic_rule_column_text_discount_amount, .b2bking_dynamic_rule_column_text_discount_percentage{
+.codematrix-b2b-rules-type-discount_amount, .codematrix-b2b-rules-type-discount_percentage{
 	font-weight: bold;
 	color:#ff2539;
 }
-.b2bking_dynamic_rule_column_text_free_shipping{
+.codematrix-b2b-rules-type-free_shipping{
 	font-weight: bold;
 	color:#0c7fff;
 }
-.b2bking_dynamic_rule_column_text_fixed_price{
+.codematrix-b2b-rules-type-fixed_price{
 	font-weight: bold;
 	color:#51db07;
 }
-.b2bking_dynamic_rule_column_text_hidden_price{
+.codematrix-b2b-rules-type-hidden_price{
 	font-weight: bold;
 	color:#3f3f3f;
 }
-.b2bking_dynamic_rule_column_text_minimum_order, .b2bking_dynamic_rule_column_text_maximum_order{
+.codematrix-b2b-rules-type-minimum_order, .codematrix-b2b-rules-type-maximum_order{
 	font-weight: bold;
 	color:#c50aff;
 }
-.b2bking_dynamic_rule_column_text_required_multiple{
+.codematrix-b2b-rules-type-required_multiple{
 	font-weight: bold;
 	color:#ffc47c;
 }
-.b2bking_dynamic_rule_column_text_payment_method_minimum_order, .b2bking_dynamic_rule_column_text_tax_exemption_user, .b2bking_dynamic_rule_column_text_tax_exemption, .b2bking_dynamic_rule_column_text_add_tax_percentage, .b2bking_dynamic_rule_column_text_add_tax_amount, .b2bking_dynamic_rule_column_text_replace_prices_quote, .b2bking_dynamic_rule_column_text_set_currency_symbol {
+.codematrix-b2b-rules-type-payment_method_minimum_order, .codematrix-b2b-rules-type-tax_exemption_user, .codematrix-b2b-rules-type-tax_exemption, .codematrix-b2b-rules-type-add_tax_percentage, .codematrix-b2b-rules-type-add_tax_amount, .codematrix-b2b-rules-type-replace_prices_quote, .codematrix-b2b-rules-type-set_currency_symbol {
     color: #0000cb;
     font-weight: bold;
 }
