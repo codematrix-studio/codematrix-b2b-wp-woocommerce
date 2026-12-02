@@ -5153,7 +5153,7 @@ class B2bkingcore_Admin{
 				esc_html_e('Get B2BKing Premium to Unlock Product Visibility','b2bking');
 				echo '<br />';
 				?>
-				<button type="button" class="b2bking_upgrade_modal_trigger b2bking_upgrade_button_global"><?php esc_html_e('Upgrade Now!','b2bking');?></button>
+				<button type="button" class="codematrix-b2b-upgrade-modal-trigger codematrix-b2b-upgrade-button-global"><?php esc_html_e('Upgrade Now!','b2bking');?></button>
 			</div>
        </div>
        <?php
@@ -5310,7 +5310,7 @@ class B2bkingcore_Admin{
 					esc_html_e('Tiered Pricing + Min / Max / Step + Info Table','b2bking');
 					?>
 					<br>
-					<button type="button" class="b2bking_upgrade_modal_trigger b2bking_upgrade_button_global"><?php esc_html_e('Upgrade Now!','b2bking');?></button>
+					<button type="button" class="codematrix-b2b-upgrade-modal-trigger codematrix-b2b-upgrade-button-global"><?php esc_html_e('Upgrade Now!','b2bking');?></button>
 
 				</div>
 	       </div>
@@ -5382,7 +5382,7 @@ class B2bkingcore_Admin{
     			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
     			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
     		</span>
-			<span class="wrap b2bking_product_wrap b2bking_upgrade_modal_trigger" style="text-decoration: underline;">
+			<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 	    	</span>
     	</p>
@@ -5440,7 +5440,7 @@ class B2bkingcore_Admin{
 	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
 	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
 	    		</span>
-				<span class="wrap b2bking_product_wrap b2bking_upgrade_modal_trigger" style="text-decoration: underline;">
+				<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 					<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 		    	</span>
 	    	</p>
@@ -5457,7 +5457,7 @@ class B2bkingcore_Admin{
 	    // Show Tiered Prices for B2C
 	    ?>
 	    <p class="form-field form-row codematrix-b2b-tiered-pricing-variation">
-			<span class="wrap b2bking_product_wrap b2bking_upgrade_modal_trigger" style="text-decoration: underline;">
+			<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 	    	</span>
 		</p>
@@ -5512,7 +5512,7 @@ class B2bkingcore_Admin{
 	    	  );
 	    		?>
 				<p class="form-field form-row codematrix-b2b-tiered-pricing-variation">
-					<span class="wrap b2bking_product_wrap b2bking_upgrade_modal_trigger" style="text-decoration: underline;">
+					<span class="wrap b2bking_product_wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 						<?php esc_html_e('Unlock Price Tiers','b2bking'); ?>
 			    	</span>
 	    		</p>
@@ -5911,7 +5911,7 @@ class B2bkingcore_Admin{
 					</div>
 					<div class="action-links">
 						<ul class="plugin-action-buttons"><li>
-							<div class="codematrix-b2b-checkbox-switch b2bkingproswitch b2bking_upgrade_modal_trigger">
+							<div class="codematrix-b2b-checkbox-switch b2bkingproswitch codematrix-b2b-upgrade-modal-trigger">
 							   <input type="checkbox" value="1" name="status" class="codematrix-b2b-input-checkbox">
 							   
 							   <div class="codematrix-b2b-checkbox-animate codematrix-b2b-pro-checkbox">
@@ -5952,7 +5952,7 @@ class B2bkingcore_Admin{
 					<h1 class="wp-heading-inline"><strong><?php esc_html_e('Pro Features','b2bking');?></strong>
 						<span class="dashicons dashicons-lock codematrix-b2b-modules-lock"></span>
 					</h1>
-					<a href="#" class="b2bkingproswitch b2bking_upgrade_modal_trigger"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','b2bking');?></strong></a>
+					<a href="#" class="b2bkingproswitch codematrix-b2b-upgrade-modal-trigger"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','b2bking');?></strong></a>
 				</div>
 			</div>
 			
@@ -6384,13 +6384,13 @@ class B2bkingcore_Admin{
 		?>
 		<!-- User-specific shipping and payment methods -->
 		<div class="codematrix-b2b-user-shipping-payment-methods-container codematrix-b2b-special-group-container">
-			<div class="b2bking_above_top_title_button">
-				<div class="b2bking_above_top_title_button_left">
+			<div class="codematrix-b2b-above-top-title-button">
+				<div class="codematrix-b2b-above-top-title-button-left">
 					<?php esc_html_e('B2C Users','b2bking'); ?>
 				</div>
-				<div class="b2bking_above_top_title_button_right">
+				<div class="codematrix-b2b-above-top-title-button-right">
 					<a href="<?php echo admin_url( 'admin.php?page=b2bking_groups'); ?>">
-						<button type="button" class="b2bking_above_top_title_button_right_button">
+						<button type="button" class="codematrix-b2b-above-top-title-button-right-button">
 							<?php esc_html_e('←  Go Back','b2bking'); ?>
 						</button>
 					</a>
@@ -6524,7 +6524,7 @@ class B2bkingcore_Admin{
 			</div>
 		</div>
 		
-		<button type="button" class="b2bking_b2c_special_group_container_save_settings_button b2bking_settings_button">
+		<button type="button" class="b2bking_b2c_special_group_container_save_settings_button codematrix-b2b-settings-button">
 			<?php esc_html_e('Save Settings', 'b2bking'); ?>
 		</button>
 
@@ -6538,13 +6538,13 @@ class B2bkingcore_Admin{
 		?>
 		<!-- User-specific shipping and payment methods -->
 		<div class="codematrix-b2b-user-shipping-payment-methods-container codematrix-b2b-special-group-container">
-			<div class="b2bking_above_top_title_button">
-				<div class="b2bking_above_top_title_button_left">
+			<div class="codematrix-b2b-above-top-title-button">
+				<div class="codematrix-b2b-above-top-title-button-left">
 					<?php esc_html_e('Logged Out Users','b2bking'); ?>
 				</div>
-				<div class="b2bking_above_top_title_button_right">
+				<div class="codematrix-b2b-above-top-title-button-right">
 					<a href="<?php echo admin_url( 'admin.php?page=b2bking_groups'); ?>">
-						<button type="button" class="b2bking_above_top_title_button_right_button">
+						<button type="button" class="codematrix-b2b-above-top-title-button-right-button">
 							<?php esc_html_e('←  Go Back','b2bking'); ?>
 						</button>
 					</a>
@@ -6678,7 +6678,7 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 		</div>
-		<button type="button" class="b2bking_logged_out_special_group_container_save_settings_button b2bking_settings_button">
+		<button type="button" class="b2bking_logged_out_special_group_container_save_settings_button codematrix-b2b-settings-button">
 			<?php esc_html_e('Save Settings', 'b2bking'); ?>
 		</button>
 
@@ -6699,9 +6699,9 @@ class B2bkingcore_Admin{
 				$supportlink = 'https://wordpress.org/support/plugin/b2bking-wholesale-for-woocommerce/';
 				$sitelink = 'https://b2bkingplugin.com';
 				?>
-				<a class="codematrix-b2b-admin-header-right-element" href="https://b2bkingplugin.com/docs" target="_blank"><span class="dashicons b2bking_header_icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M6.27103 2.11151C5.46135 2.21816 5.03258 2.41324 4.72718 2.71244C4.42179 3.01165 4.22268 3.43172 4.11382 4.225C4.00176 5.04159 4 6.12387 4 7.67568V16.2442C4.38867 15.9781 4.82674 15.7756 5.29899 15.6517C5.82716 15.513 6.44305 15.5132 7.34563 15.5135L20 15.5135V7.67568C20 6.12387 19.9982 5.04159 19.8862 4.22499C19.7773 3.43172 19.5782 3.01165 19.2728 2.71244C18.9674 2.41324 18.5387 2.21816 17.729 2.11151C16.8955 2.00172 15.7908 2 14.2069 2H9.7931C8.2092 2 7.10452 2.00172 6.27103 2.11151ZM6.75862 6.59459C6.75862 6.1468 7.12914 5.78378 7.58621 5.78378H16.4138C16.8709 5.78378 17.2414 6.1468 17.2414 6.59459C17.2414 7.04239 16.8709 7.40541 16.4138 7.40541H7.58621C7.12914 7.40541 6.75862 7.04239 6.75862 6.59459ZM7.58621 9.56757C7.12914 9.56757 6.75862 9.93058 6.75862 10.3784C6.75862 10.8262 7.12914 11.1892 7.58621 11.1892H13.1034C13.5605 11.1892 13.931 10.8262 13.931 10.3784C13.931 9.93058 13.5605 9.56757 13.1034 9.56757H7.58621Z" fill="#c9c8cf"></path> <path d="M8.68965 17.1351H7.47341C6.39395 17.1351 6.01657 17.1421 5.72738 17.218C4.93365 17.4264 4.30088 18.0044 4.02952 18.7558C4.0463 19.1382 4.07259 19.4746 4.11382 19.775C4.22268 20.5683 4.42179 20.9884 4.72718 21.2876C5.03258 21.5868 5.46135 21.7818 6.27103 21.8885C7.10452 21.9983 8.2092 22 9.7931 22H14.2069C15.7908 22 16.8955 21.9983 17.729 21.8885C18.5387 21.7818 18.9674 21.5868 19.2728 21.2876C19.5782 20.9884 19.7773 20.5683 19.8862 19.775C19.9776 19.1088 19.9956 18.2657 19.9991 17.1351H13.1034V20.1417C13.1034 20.4397 13.1034 20.5886 12.9988 20.6488C12.8941 20.709 12.751 20.6424 12.4647 20.5092L11.0939 19.8713C10.9971 19.8262 10.9486 19.8037 10.8966 19.8037C10.8445 19.8037 10.796 19.8262 10.6992 19.8713L9.32842 20.5092C9.04213 20.6424 8.89899 20.709 8.79432 20.6488C8.68965 20.5886 8.68965 20.4397 8.68965 20.1417V17.1351Z" fill="#c9c8cf"></path> </g></svg></span><?php esc_html_e('Documentation', 'b2bking');?></a>
-				<a class="codematrix-b2b-admin-header-right-element" href="<?php echo esc_attr($supportlink);?>" target="_blank"><span class="dashicons b2bking_header_icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M19.5816 18.5209C21.0889 16.7701 22 14.4915 22 12C22 9.50853 21.0889 7.22987 19.5816 5.47906L15.3089 9.75178C15.745 10.3925 16 11.1665 16 12C16 12.8335 15.745 13.6075 15.3089 14.2482L19.5816 18.5209Z" fill="#c9c8cf"></path> <path d="M18.5209 19.5816C16.7701 21.0889 14.4915 22 12 22C9.50853 22 7.22987 21.0889 5.47906 19.5816L9.75178 15.3089C10.3925 15.745 11.1665 16 12 16C12.8335 16 13.6075 15.745 14.2482 15.3089L18.5209 19.5816Z" fill="#c9c8cf"></path> <path d="M4.4184 18.5209L8.69112 14.2482C8.25495 13.6075 8 12.8335 8 12C8 11.1665 8.25495 10.3925 8.69112 9.75178L4.4184 5.47906C2.91114 7.22987 2 9.50853 2 12C2 14.4915 2.91114 16.7701 4.4184 18.5209Z" fill="#c9c8cf"></path> <path d="M12 8C11.1665 8 10.3925 8.25495 9.75178 8.69112L5.47906 4.4184C7.22987 2.91114 9.50853 2 12 2C14.4915 2 16.7701 2.91114 18.5209 4.4184L14.2482 8.69112C13.6075 8.25495 12.8335 8 12 8Z" fill="#c9c8cf"></path> </g></svg></span><?php esc_html_e('Support', 'b2bking');?></a>
-				<a class="codematrix-b2b-admin-header-right-element b2bking_upgrade_top_button" href="<?php echo esc_attr($sitelink);?>" target="_blank"><span class="dashicons b2bking_header_icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 14 14" style="position: relative;left: 1px;top: -2px;">
+				<a class="codematrix-b2b-admin-header-right-element" href="https://b2bkingplugin.com/docs" target="_blank"><span class="dashicons codematrix-b2b-header-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M6.27103 2.11151C5.46135 2.21816 5.03258 2.41324 4.72718 2.71244C4.42179 3.01165 4.22268 3.43172 4.11382 4.225C4.00176 5.04159 4 6.12387 4 7.67568V16.2442C4.38867 15.9781 4.82674 15.7756 5.29899 15.6517C5.82716 15.513 6.44305 15.5132 7.34563 15.5135L20 15.5135V7.67568C20 6.12387 19.9982 5.04159 19.8862 4.22499C19.7773 3.43172 19.5782 3.01165 19.2728 2.71244C18.9674 2.41324 18.5387 2.21816 17.729 2.11151C16.8955 2.00172 15.7908 2 14.2069 2H9.7931C8.2092 2 7.10452 2.00172 6.27103 2.11151ZM6.75862 6.59459C6.75862 6.1468 7.12914 5.78378 7.58621 5.78378H16.4138C16.8709 5.78378 17.2414 6.1468 17.2414 6.59459C17.2414 7.04239 16.8709 7.40541 16.4138 7.40541H7.58621C7.12914 7.40541 6.75862 7.04239 6.75862 6.59459ZM7.58621 9.56757C7.12914 9.56757 6.75862 9.93058 6.75862 10.3784C6.75862 10.8262 7.12914 11.1892 7.58621 11.1892H13.1034C13.5605 11.1892 13.931 10.8262 13.931 10.3784C13.931 9.93058 13.5605 9.56757 13.1034 9.56757H7.58621Z" fill="#c9c8cf"></path> <path d="M8.68965 17.1351H7.47341C6.39395 17.1351 6.01657 17.1421 5.72738 17.218C4.93365 17.4264 4.30088 18.0044 4.02952 18.7558C4.0463 19.1382 4.07259 19.4746 4.11382 19.775C4.22268 20.5683 4.42179 20.9884 4.72718 21.2876C5.03258 21.5868 5.46135 21.7818 6.27103 21.8885C7.10452 21.9983 8.2092 22 9.7931 22H14.2069C15.7908 22 16.8955 21.9983 17.729 21.8885C18.5387 21.7818 18.9674 21.5868 19.2728 21.2876C19.5782 20.9884 19.7773 20.5683 19.8862 19.775C19.9776 19.1088 19.9956 18.2657 19.9991 17.1351H13.1034V20.1417C13.1034 20.4397 13.1034 20.5886 12.9988 20.6488C12.8941 20.709 12.751 20.6424 12.4647 20.5092L11.0939 19.8713C10.9971 19.8262 10.9486 19.8037 10.8966 19.8037C10.8445 19.8037 10.796 19.8262 10.6992 19.8713L9.32842 20.5092C9.04213 20.6424 8.89899 20.709 8.79432 20.6488C8.68965 20.5886 8.68965 20.4397 8.68965 20.1417V17.1351Z" fill="#c9c8cf"></path> </g></svg></span><?php esc_html_e('Documentation', 'b2bking');?></a>
+				<a class="codematrix-b2b-admin-header-right-element" href="<?php echo esc_attr($supportlink);?>" target="_blank"><span class="dashicons codematrix-b2b-header-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M19.5816 18.5209C21.0889 16.7701 22 14.4915 22 12C22 9.50853 21.0889 7.22987 19.5816 5.47906L15.3089 9.75178C15.745 10.3925 16 11.1665 16 12C16 12.8335 15.745 13.6075 15.3089 14.2482L19.5816 18.5209Z" fill="#c9c8cf"></path> <path d="M18.5209 19.5816C16.7701 21.0889 14.4915 22 12 22C9.50853 22 7.22987 21.0889 5.47906 19.5816L9.75178 15.3089C10.3925 15.745 11.1665 16 12 16C12.8335 16 13.6075 15.745 14.2482 15.3089L18.5209 19.5816Z" fill="#c9c8cf"></path> <path d="M4.4184 18.5209L8.69112 14.2482C8.25495 13.6075 8 12.8335 8 12C8 11.1665 8.25495 10.3925 8.69112 9.75178L4.4184 5.47906C2.91114 7.22987 2 9.50853 2 12C2 14.4915 2.91114 16.7701 4.4184 18.5209Z" fill="#c9c8cf"></path> <path d="M12 8C11.1665 8 10.3925 8.25495 9.75178 8.69112L5.47906 4.4184C7.22987 2.91114 9.50853 2 12 2C14.4915 2 16.7701 2.91114 18.5209 4.4184L14.2482 8.69112C13.6075 8.25495 12.8335 8 12 8Z" fill="#c9c8cf"></path> </g></svg></span><?php esc_html_e('Support', 'b2bking');?></a>
+				<a class="codematrix-b2b-admin-header-right-element codematrix-b2b-upgrade-top-button" href="<?php echo esc_attr($sitelink);?>" target="_blank"><span class="dashicons codematrix-b2b-header-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 14 14" style="position: relative;left: 1px;top: -2px;">
 		  <g clip-path="url(#a)">
 		    <path fill="#fff" d="M9.634 4.593a.782.782 0 1 0 .001 1.564.782.782 0 0 0 0-1.564Z"/>
 		    <path fill="#fff" d="M13.988 1.467v-.003a.598.598 0 0 0-.444-.448c-.873-.213-2.246.014-3.768.623-1.534.615-2.972 1.524-3.943 2.497-.311.31-.6.64-.866.99-.654-.028-1.23.065-1.716.277-1.691.744-2.174 2.65-2.303 3.431a.732.732 0 0 0 .797.85h.003l1.885-.206.007.067c.024.23.126.444.29.607l.92.92a.998.998 0 0 0 .606.29l.063.007-.205 1.882v.004a.732.732 0 0 0 .843.797c.786-.126 2.69-.603 3.433-2.304.21-.482.303-1.056.277-1.71.352-.264.684-.553.994-.865.98-.974 1.891-2.4 2.5-3.912.606-1.504.834-2.888.627-3.794ZM10.85 6.59a1.722 1.722 0 1 1 0-2.434 1.708 1.708 0 0 1 0 2.434Z"/>
@@ -6759,15 +6759,15 @@ class B2bkingcore_Admin{
 		?>
 
 		<div id="b2bking_orderform_container">
-			<h1 class="b2bking_page_title_upgrade"><?php esc_html_e('Supercharge Your Wholesale Experience!','b2bking');?></h1>
-			<h3 class="b2bking_page_subtitle_upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
-			<div class="b2bking_upgrade_container_box"></div>
+			<h1 class="codematrix-b2b-page-title-upgrade"><?php esc_html_e('Supercharge Your Wholesale Experience!','b2bking');?></h1>
+			<h3 class="codematrix-b2b-page-subtitle-upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
+			<div class="codematrix-b2b-upgrade-container-box"></div>
 
-			<a href="https://demobk2.wpbay.co/wholesale-order-form/" target="_blank"><button class="b2bking_demo_feature_button"><span class="dashicons dashicons-paperclip"></span><?php esc_html_e('View Live Demo','b2bking');?></button></a>
-			<a href="https://b2bkingplugin.com/woocommerce-wholesale-order-form-bulk-order-plugin/" target="_blank"><button class="b2bking_demo_feature_button_white"><span class="dashicons dashicons-welcome-learn-more"></span><?php esc_html_e('Learn More','b2bking');?></button></a>
+			<a href="https://demobk2.wpbay.co/wholesale-order-form/" target="_blank"><button class="codematrix-b2b-demo-feature-button"><span class="dashicons dashicons-paperclip"></span><?php esc_html_e('View Live Demo','b2bking');?></button></a>
+			<a href="https://b2bkingplugin.com/woocommerce-wholesale-order-form-bulk-order-plugin/" target="_blank"><button class="codematrix-b2b-demo-feature-button-white"><span class="dashicons dashicons-welcome-learn-more"></span><?php esc_html_e('Learn More','b2bking');?></button></a>
 
-			<div class="b2bking_gifcontainer">
-				<img class="b2bking_gif" src="https://kingsplugins.com/wp-content/uploads/2023/06/orderformcrop.gif">
+			<div class="codematrix-b2b-gifcontainer">
+				<img class="codematrix-b2b-gif" src="https://kingsplugins.com/wp-content/uploads/2023/06/orderformcrop.gif">
 			</div>
 
 		</div>
@@ -6780,15 +6780,15 @@ class B2bkingcore_Admin{
 		?>
 
 		<div id="b2bking_orderform_container">
-			<h1 class="b2bking_page_title_upgrade"><?php esc_html_e('Supercharge Your Wholesale Pricing!','b2bking');?></h1>
-			<h3 class="b2bking_page_subtitle_upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
-			<div class="b2bking_upgrade_container_box"></div>
+			<h1 class="codematrix-b2b-page-title-upgrade"><?php esc_html_e('Supercharge Your Wholesale Pricing!','b2bking');?></h1>
+			<h3 class="codematrix-b2b-page-subtitle-upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
+			<div class="codematrix-b2b-upgrade-container-box"></div>
 
-			<a href="https://demobk2.wpbay.co/product/henry-backpack/" target="_blank"><button class="b2bking_demo_feature_button"><span class="dashicons dashicons-paperclip"></span><?php esc_html_e('View Live Demo','b2bking');?></button></a>
-			<a href="https://b2bkingplugin.com/docs/b2bking-tiered-pricing-setup-auto-generated-tiered-pricing-table/" target="_blank"><button class="b2bking_demo_feature_button_white"><span class="dashicons dashicons-welcome-learn-more"></span><?php esc_html_e('Learn More','b2bking');?></button></a>
+			<a href="https://demobk2.wpbay.co/product/henry-backpack/" target="_blank"><button class="codematrix-b2b-demo-feature-button"><span class="dashicons dashicons-paperclip"></span><?php esc_html_e('View Live Demo','b2bking');?></button></a>
+			<a href="https://b2bkingplugin.com/docs/b2bking-tiered-pricing-setup-auto-generated-tiered-pricing-table/" target="_blank"><button class="codematrix-b2b-demo-feature-button-white"><span class="dashicons dashicons-welcome-learn-more"></span><?php esc_html_e('Learn More','b2bking');?></button></a>
 
-			<div class="b2bking_gifcontainer">
-				<img class="b2bking_gif2" src="https://kingsplugins.com/wp-content/uploads/2023/06/tieredanimationcrop.gif">
+			<div class="codematrix-b2b-gifcontainer">
+				<img class="codematrix-b2b-gif2" src="https://kingsplugins.com/wp-content/uploads/2023/06/tieredanimationcrop.gif">
 			</div>
 		</div>
 		<?php
@@ -6800,15 +6800,15 @@ class B2bkingcore_Admin{
 		?>
 
 		<div id="b2bking_orderform_container">
-			<h1 class="b2bking_page_title_upgrade"><?php esc_html_e('Supercharge Business Customer Registration!','b2bking');?></h1>
-			<h3 class="b2bking_page_subtitle_upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
-			<div class="b2bking_upgrade_container_box"></div>
+			<h1 class="codematrix-b2b-page-title-upgrade"><?php esc_html_e('Supercharge Business Customer Registration!','b2bking');?></h1>
+			<h3 class="codematrix-b2b-page-subtitle-upgrade"><?php esc_html_e('Upgrade to B2BKing Premium to unlock a powerful order form, tiered pricing, quote requests, business registration, tax exemptions, invoice payments, and so much more.','b2bking');?></h3>
+			<div class="codematrix-b2b-upgrade-container-box"></div>
 
-			<a href="https://demobk2.wpbay.co/business-registration/" target="_blank"><button class="b2bking_demo_feature_button"><span class="dashicons dashicons-paperclip"></span><?php esc_html_e('View Live Demo','b2bking');?></button></a>
-			<a href="https://b2bkingplugin.com/docs/extended-registration-and-custom-fields/" target="_blank"><button class="b2bking_demo_feature_button_white"><span class="dashicons dashicons-welcome-learn-more"></span><?php esc_html_e('Learn More','b2bking');?></button></a>
+			<a href="https://demobk2.wpbay.co/business-registration/" target="_blank"><button class="codematrix-b2b-demo-feature-button"><span class="dashicons dashicons-paperclip"></span><?php esc_html_e('View Live Demo','b2bking');?></button></a>
+			<a href="https://b2bkingplugin.com/docs/extended-registration-and-custom-fields/" target="_blank"><button class="codematrix-b2b-demo-feature-button-white"><span class="dashicons dashicons-welcome-learn-more"></span><?php esc_html_e('Learn More','b2bking');?></button></a>
 
-			<div class="b2bking_gifcontainer">
-				<img class="b2bking_gif" src="https://kingsplugins.com/wp-content/uploads/2023/06/frame7.gif">
+			<div class="codematrix-b2b-gifcontainer">
+				<img class="codematrix-b2b-gif" src="https://kingsplugins.com/wp-content/uploads/2023/06/frame7.gif">
 			</div>
 		</div>
 		<?php
@@ -6864,7 +6864,7 @@ class B2bkingcore_Admin{
 
 		?>
 		<div class="codematrix-b2b-customers-header">
-			<h1 class="b2bking_page_title"><?php esc_html_e('B2B Customers','b2bking');?></h1>
+			<h1 class="codematrix-b2b-page-title"><?php esc_html_e('B2B Customers','b2bking');?></h1>
 			<div class="codematrix-b2b-customers-toolbar">
 				<div class="codematrix-b2b-customers-toolbar-search">
 					<button id="codematrix-b2b-customers-search-toggle" class="codematrix-b2b-customers-toolbar-button" title="<?php esc_attr_e('Search', 'b2bking'); ?>">
@@ -7600,7 +7600,7 @@ class B2bkingcore_Admin{
 		                    </div>
 		                </div>
 		                <div class="col-sm-12 col-lg-4">
-		                	<div class="card card-hover bg-info b2bking_upgrade_modal_trigger">
+		                	<div class="card card-hover bg-info codematrix-b2b-upgrade-modal-trigger">
 		                	    <div class="card-body">
 		                	        <h4 class="card-title text-white op-5"><?php esc_html_e('Upgrade to B2BKing Premium','b2bking');?></h4>
 		                	        <h3 class="text-white">
@@ -8126,7 +8126,7 @@ class B2bkingcore_Admin{
 			// if notice has not already been dismissed once by the current user
 			if ( 1 !== intval( get_user_meta( get_current_user_id(), 'b2bking_dismiss_onboarding_notice', true ) ) ) {
 				?>
-				<div class="b2bking_dismiss_onboarding_notice notice notice-info is-dismissible">
+				<div class="codematrix-b2b-dismiss-onboarding-notice notice notice-info is-dismissible">
 					<p><?php echo esc_html__( 'B2BKing is ready to go! ', 'b2bking' ) . esc_html__( 'Go to ', 'b2bking' ) . '<a id="b2bking_dismiss_onboarding_link" href="' . esc_attr( admin_url( 'admin.php?page=b2bking' ) ) . '">' . esc_html__( 'Settings', 'b2bking' ) . '</a>' . esc_html__( ' to configure the plugin. ','b2bking' ).' '.esc_html__( 'Here is the ','b2bking').'<a href="https://b2bkingplugin.com/docs/set-up-woocommerce-wholesale-store-step-by-step-guide/">'.esc_html__('Initial Configuration', 'b2bking').'</a> '.esc_html__('guide.', 'b2bking');?></p>
 				</div>
 				<?php
