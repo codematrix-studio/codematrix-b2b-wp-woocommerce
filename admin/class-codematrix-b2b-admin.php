@@ -6694,7 +6694,7 @@ class B2bkingcore_Admin{
 				<div id="b2bking_admin_header_version2"><?php echo B2BKINGCORE_VERSION; ?></div>
 			</div>
 
-			<div id="b2bking_admin_header_bar_right">
+			<div id="codematrix-b2b-admin-header-bar-right">
 				<?php
 				$supportlink = 'https://wordpress.org/support/plugin/b2bking-wholesale-for-woocommerce/';
 				$sitelink = 'https://b2bkingplugin.com';
