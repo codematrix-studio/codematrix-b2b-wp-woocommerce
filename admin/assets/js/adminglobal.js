@@ -677,7 +677,7 @@
 			});
 
 			// CRM Notes save
-			$(document).off('click.bk_crm_notes').on('click.bk_crm_notes', '.codematrix-b2b-crm-save-notes', function() {
+			$(document).off('click.codematrix_b2b_crm_notes').on('click.codematrix_b2b_crm_notes', '.codematrix-b2b-crm-save-notes', function() {
 				var $btn = $(this);
 				var userId = $btn.data('user-id');
 				var notes = $btn.closest('.codematrix-b2b-crm-notes-wrap').find('.codematrix-b2b-crm-notes-textarea').val();
