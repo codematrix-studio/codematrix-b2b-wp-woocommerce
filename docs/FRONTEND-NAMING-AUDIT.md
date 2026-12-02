@@ -2221,3 +2221,17 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 | `b2bking_dashboard_wrapper` | `codematrix-b2b-dashboard-wrapper` | `admin/assets/css/adminglobal.css` | 1 |
 
 После записи повторно загружены все три файла и проверены счётчики: старое имя — 0 во всех трёх файлах; новое имя — соответственно 2, 198 и 1. JS dashboard и проверенные основные JS админки не содержали ссылок на этот ID. Браузерная проверка не выполнялась.
+
+
+## 43. Переименование собственного dashboard header left ID
+
+Проверено, что `b2bking_admin_header_bar_left` — собственный ID левого блока шапки dashboard/reports, который Core выводит в `admin/class-codematrix-b2b-admin.php`. Он используется в CSS для изображения логотипа; ссылок на него в проверенных JS-файлах нет. Соседние `b2bking_admin_header_bar` и `b2bking_admin_header_bar_right` не затрагивались.
+
+Выполнено синхронное переименование:
+
+| Было | Стало | Файл | Замен |
+|---|---|---|---:|
+| `b2bking_admin_header_bar_left` | `codematrix-b2b-admin-header-bar-left` | `admin/class-codematrix-b2b-admin.php` | 1 |
+| `b2bking_admin_header_bar_left` | `codematrix-b2b-admin-header-bar-left` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | 2 |
+
+После записи оба файла повторно загружены: старое имя — 0 в обоих файлах; новое имя — 1 и 2 соответственно. В проверенных `dashboard.js`, `adminglobal.js`, `codematrix-b2b-admin.js`, `common.js` и `admin/assets/css/adminglobal.css` ссылок на старый ID не было. Браузерная проверка не выполнялась.
