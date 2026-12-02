@@ -1523,7 +1523,7 @@
 		}
 
 		/* Special Groups: B2C Users and Guests - Payment and Shipping Methods */
-		$('body').on('click', '.b2bking_b2c_special_group_container_save_settings_button', function(){
+		$('body').on('click', '.codematrix-b2b-b2c-special-group-container-save-settings-button', function(){
 			var datavar = {
 	            action: 'b2bking_b2c_special_group_save_settings',
 	            security: b2bking.security,
@@ -1822,7 +1822,7 @@
 			});
 		}
 	
-		$('body').on('click', '.b2bking_logged_out_special_group_container_save_settings_button', function(){
+		$('body').on('click', '.codematrix-b2b-logged-out-special-group-container-save-settings-button', function(){
 			var datavar = {
 	            action: 'b2bking_logged_out_special_group_save_settings',
 	            security: b2bking.security,
@@ -2002,7 +2002,7 @@
 		
 
 		// initialize multiple products / categories selector as Select2
-		$('.b2bking_select_multiple_product_categories_selector_select, .b2bking_select_multiple_users_selector_select').select2({'width':'100%', 'theme':'classic'});
+		$('.codematrix-b2b-select-multiple-product-categories-selector-select, .b2bking_select_multiple_users_selector_select').select2({'width':'100%', 'theme':'classic'});
 		// show hide multiple products categories selector
 		showHideMultipleProductsCategoriesSelector();
 		$('#b2bking_rule_select_what').change(showHideMultipleProductsCategoriesSelector);
@@ -2086,7 +2086,7 @@
 			}
 
 			// add delete button same condition
-			$('.codematrix-b2b-rules-condition-add.b2bking_condition_identifier_'+currentNumber).after('<button type="button" class="b2bking_dynamic_rule_condition_delete_button b2bking_condition_identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
+			$('.codematrix-b2b-rules-condition-add.b2bking_condition_identifier_'+currentNumber).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button b2bking_condition_identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
 			// add next condition
 			$('#codematrix-b2b-rules-condition-number-'+currentNumber).after('<div id="b2bking_condition_number_'+nextNumber+'" class="b2bking_rule_condition_container">'+
 				'<select class="b2bking_dynamic_rule_condition_name b2bking_condition_identifier_'+nextNumber+'">'+
@@ -2114,7 +2114,7 @@
 		}
 
 		// On clicking "delete condition" in Dynamic rule
-		$('body').on('click', '.b2bking_dynamic_rule_condition_delete_button', function () {
+		$('body').on('click', '.codematrix-b2b-dynamic-rule-condition-delete-button', function () {
 			// get its current number
 			let currentNumber;
 			let classList = $(this).attr('class').split(/\s+/);
@@ -2458,12 +2458,12 @@
 		$('body').on('click', '.codematrix-b2b-offer-add-item-button', addNewOfferItem);
 		
 		// initialize offer select2
-		$('.b2bking_offer_product_selector').select2();
+		$('.codematrix-b2b-offer-product-selector').select2();
 
 		function addNewOfferItem(){
 			// destroy select2
-			$('.b2bking_offer_product_selector').select2();
-			$('.b2bking_offer_product_selector').select2('destroy');
+			$('.codematrix-b2b-offer-product-selector').select2();
+			$('.codematrix-b2b-offer-product-selector').select2('destroy');
 
 			let currentItem = offerItemsCounter;
 			let nextItem = currentItem+1;
@@ -2471,19 +2471,19 @@
 			$('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem).insertBefore('#b2bking_addbefore_offer_spacer');
 			// clear values from clone
 			$('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-text-input').val('');
-			$('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector').val('').trigger('change');
+			$('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-product-selector').val('').trigger('change');
 
 			$('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-item-subtotal').text(b2bking.currency_symbol+'0');
 			// add delete button to new item
-			$('<button type="button" class="secondary-button button b2bking_offer_delete_item_button">'+b2bking.delete+'</button>').insertAfter('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-add-item-button');
+			$('<button type="button" class="secondary-button button codematrix-b2b-offer-delete-item-button">'+b2bking.delete+'</button>').insertAfter('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-add-item-button');
 			
 			//reinitialize select2
-			$('.b2bking_offer_product_selector').select2();
+			$('.codematrix-b2b-offer-product-selector').select2();
 		}
 
 		// on change item, set price per unit
 
-		jQuery('body').on('change', '.b2bking_offer_product_selector', function($ab){
+		jQuery('body').on('change', '.codematrix-b2b-offer-product-selector', function($ab){
 			let price = jQuery(this).find('option:selected').data('price');
 			if (price !== '' && price !== undefined){
 				$(this).parent().parent().find('.codematrix-b2b-offer-item-price').val(price);
@@ -2494,7 +2494,7 @@
 
 
 		// On click "delete"
-		$('body').on('click', '.b2bking_offer_delete_item_button', function(){
+		$('body').on('click', '.codematrix-b2b-offer-delete-item-button', function(){
 			$(this).parent().parent().remove();
 			offerCalculateTotals();
 			offerSetHiddenField();
@@ -2738,9 +2738,9 @@
 			}
 
 			if (billingConnectionSelected === 'custom_mapping'){
-				$('.b2bking_custom_mapping_container').css('display', 'flex');
+				$('.codematrix-b2b-custom-mapping-container').css('display', 'flex');
 			}  else {
-				$('.b2bking_custom_mapping_container').css('display', 'none');
+				$('.codematrix-b2b-custom-mapping-container').css('display', 'none');
 			}
 		}
 
@@ -2969,7 +2969,7 @@
         // on clicking "add tier" in the product page
         $('.b2bking_product_add_tier').on('click', function(){
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
-        	$('<span class="wrap b2bking_product_wrap"><input name="b2bking_group_'+groupid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="codematrix-b2b-tiered-pricing-element" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="codematrix-b2b-tiered-pricing-element short wc_input_price" type="text"  /></span>').insertBefore($(this).parent());
+        	$('<span class="wrap codematrix-b2b-product-wrap"><input name="b2bking_group_'+groupid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="codematrix-b2b-tiered-pricing-element" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="codematrix-b2b-tiered-pricing-element short wc_input_price" type="text"  /></span>').insertBefore($(this).parent());
         });
 
         // on clicking "add row" in the product page
@@ -3027,16 +3027,16 @@
  	
  		// on click Select all
  		$('.b2bking_select_all_products_backend').on('click', function(){
- 		    $('.b2bking_select_multiple_product_categories_selector_select').select2('destroy').find('optgroup:nth-child(2) option').prop('selected', 'selected').end().select2();
+ 		    $('.codematrix-b2b-select-multiple-product-categories-selector-select').select2('destroy').find('optgroup:nth-child(2) option').prop('selected', 'selected').end().select2();
  		});
  		$('.b2bking_select_all_variations_backend').on('click', function(){
- 		    $('.b2bking_select_multiple_product_categories_selector_select').select2('destroy').find('optgroup:nth-child(3) option').prop('selected', 'selected').end().select2();
+ 		    $('.codematrix-b2b-select-multiple-product-categories-selector-select').select2('destroy').find('optgroup:nth-child(3) option').prop('selected', 'selected').end().select2();
  		});
  		$('.b2bking_select_all_categories_backend').on('click', function(){
- 		    $('.b2bking_select_multiple_product_categories_selector_select').select2('destroy').find('optgroup:nth-child(1) option').prop('selected', 'selected').end().select2();
+ 		    $('.codematrix-b2b-select-multiple-product-categories-selector-select').select2('destroy').find('optgroup:nth-child(1) option').prop('selected', 'selected').end().select2();
  		});
  		$('.b2bking_unselect_all_products_backend').on('click', function(){
- 		    $(".b2bking_select_multiple_product_categories_selector_select").val(null).trigger("change");
+ 		    $(".codematrix-b2b-select-multiple-product-categories-selector-select").val(null).trigger("change");
  		});
 
  		// product and variation ID(s)
@@ -3263,9 +3263,9 @@
 	        };
 
 	        if (datavar.enabled){
-	        	$(this).parent().parent().find('.b2bking_preview .required').css('display','inline-block');
+	        	$(this).parent().parent().find('.codematrix-b2b-preview .required').css('display','inline-block');
 	        } else {
-	        	$(this).parent().parent().find('.b2bking_preview .required').css('display','none');
+	        	$(this).parent().parent().find('.codematrix-b2b-preview .required').css('display','none');
 	        }
 
 	        var checkbox = $(this);
