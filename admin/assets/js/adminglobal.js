@@ -1722,7 +1722,7 @@
 			console.log(bodyarray);
 
 
-			bodyarray.push(['','',{ text: b2bking.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery('#b2bking_offer_total_text_number').text(), margin: [7, 7, 7, 7], bold: true }]);
+			bodyarray.push(['','',{ text: b2bking.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery('#codematrix-b2b-offer-total-text-number').text(), margin: [7, 7, 7, 7], bold: true }]);
 
 			let imgobj = {
 						image: dataURL,
@@ -1947,11 +1947,11 @@
 		function updateProductVisibilityOptions(){
 			let selectedValue = $("#b2bking_product_visibility_override").children("option:selected").val();
 			if(selectedValue === "manual") {
-		      	$("#b2bking_metabox_product_categories_wrapper").css("display","none");
+		      	$("#codematrix-b2b-metabox-product-categories-wrapper").css("display","none");
 		      	$("#b2bking_product_visibility_override_options_wrapper").css("display","block");
 		   	} else if (selectedValue === "default"){
 				$("#b2bking_product_visibility_override_options_wrapper").css("display","none");
-				$("#b2bking_metabox_product_categories_wrapper").css("display","block");
+				$("#codematrix-b2b-metabox-product-categories-wrapper").css("display","block");
 			}
 		}
 
@@ -2537,7 +2537,7 @@
 			});
 
 			// finished, add up subtotals to get total
-			$('#b2bking_offer_total_text_number').text(currency_symbol_used+Number((total).toFixed(4)));
+			$('#codematrix-b2b-offer-total-text-number').text(currency_symbol_used+Number((total).toFixed(4)));
 		}
 
 		function offerSetHiddenField(){
