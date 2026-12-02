@@ -1010,7 +1010,7 @@ button.b2bking_bulkorder_form_container_bottom_delete_button:hover{
 select#b2bking_registration_roles_dropdown, .b2bking_custom_registration_field {
     width: 100%;
 }
-.b2bking_registration_roles_dropdown_section_hidden{
+.codematrix-b2b-registration-roles-dropdown-section-hidden{
     display: none !important;
 }
 .b2bking_checkbox_registration_field{

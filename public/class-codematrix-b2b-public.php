@@ -517,7 +517,7 @@ class B2bkingcore_Public{
 					    	]);
 
 					?>
-					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide b2bking_registration_roles_dropdown_section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'b2bking_registration_roles_dropdown_section_hidden'; } ?>">
+					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide codematrix-b2b-registration-roles-dropdown-section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'codematrix-b2b-registration-roles-dropdown-section-hidden'; } ?>">
 						<label for="b2bking_registration_roles_dropdown">
 							<?php esc_html_e('User Type','b2bking'); ?>&nbsp;<span class="required">*</span>
 						</label>
@@ -572,7 +572,7 @@ class B2bkingcore_Public{
 			    	]);
 
 			?>
-			<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide b2bking_registration_roles_dropdown_section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'b2bking_registration_roles_dropdown_section_hidden'; } ?>">
+			<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide codematrix-b2b-registration-roles-dropdown-section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'codematrix-b2b-registration-roles-dropdown-section-hidden'; } ?>">
 				<label for="b2bking_registration_roles_dropdown">
 					<?php esc_html_e('User Type','b2bking'); ?>&nbsp;<span class="required">*</span>
 				</label>
