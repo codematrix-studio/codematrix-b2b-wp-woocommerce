@@ -1782,3 +1782,14 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 - Не менять AJAX actions, shortcode strings, DOM IDs и другие программные значения.
 - Вернуться к этим классам после обнаружения фактического генератора HTML либо подтверждения, что соответствующий внешний компонент входит в поставку.
 - `b2bking_toolbar_settings_list`, `b2bking_select`, `b2bkingpreloader`, `b2bking_loader_icon_button` и системные WordPress identifiers также остаются вне текущего пакета.
+
+## 15. Список настроек панели инструментов
+
+Переименован один собственный DOM/CSS-класс списка настроек панели инструментов:
+
+| Было | Стало |
+|---|---|
+| `b2bking_toolbar_settings_list` | `codematrix-b2b-toolbar-settings-list` |
+
+Источник разметки — `admin/class-codematrix-b2b-admin.php`, элемент `<ul>`. Поиск по исходникам JS и CSS не выявил селекторов или обработчиков, зависящих от прежнего имени. Изменён только токен атрибута `class`; ID `b2bking_toolbar_settings_tab` и `b2bking_toolbar_settings` оставлены без изменений.
+
