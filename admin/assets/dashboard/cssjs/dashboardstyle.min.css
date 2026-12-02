@@ -10,7 +10,7 @@
 .codematrix-b2b-dashboard-page-wrapper {
     padding: 15px;
 }
-.b2bking_page_b2bking_dashboard #b2bking_admin_header_bar_left img, .b2bking_page_b2bking_reports #b2bking_admin_header_bar_left img {
+.b2bking_page_b2bking_dashboard #codematrix-b2b-admin-header-bar-left img, .b2bking_page_b2bking_reports #codematrix-b2b-admin-header-bar-left img {
     margin-left: 25px !important;
 }
 .codematrix-b2b-mail-icon {
