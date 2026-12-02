@@ -5985,7 +5985,7 @@ class B2bkingcore_Admin{
 
 		?>
 		<div id="b2bking_dashboard_wrapper">
-		    <div class="b2bking_dashboard_page_wrapper b2bking_reports_page_wrapper">
+		    <div class="codematrix-b2b-dashboard-page-wrapper b2bking_reports_page_wrapper">
 		        <div class="container-fluid">
 		            <div class="row">
 		                <div class="col-12">
@@ -7392,7 +7392,7 @@ class B2bkingcore_Admin{
 		?>
 
 		<div id="b2bking_dashboard_wrapper">
-		    <div class="b2bking_dashboard_page_wrapper">
+		    <div class="codematrix-b2b-dashboard-page-wrapper">
 		        <div class="container-fluid">
 		            <div class="row">
 		                <div class="col-12">
