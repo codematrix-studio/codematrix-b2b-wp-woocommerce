@@ -253,7 +253,7 @@
 			}
 		});
 
-		$('body').on('click','.b2bking_above_top_title_button_right_button, .b2bking_go_groups', function(e){
+		$('body').on('click','.codematrix-b2b-above-top-title-button-right-button, .b2bking_go_groups', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('groups');
@@ -294,8 +294,8 @@
 		});
 
 		jQuery('body').on('change', '.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox', function(){
-			jQuery('.b2bking_settings_button').addClass('active');
-			jQuery('.b2bking_settings_button').text('Click to Save Settings');
+			jQuery('.codematrix-b2b-settings-button').addClass('active');
+			jQuery('.codematrix-b2b-settings-button').text('Click to Save Settings');
 		});
 
 		// whitelabel
@@ -993,7 +993,7 @@
 		// add target blank to b2bking upgrade
 		$('.b2bking-upgrade-to-premium').attr('target','_blank');
 
-		$('body').on('click', '.b2bking_upgrade_modal_trigger', function(){
+		$('body').on('click', '.codematrix-b2b-upgrade-modal-trigger', function(){
 			trigger_update_modal();
 		});
 		
@@ -1555,8 +1555,8 @@
 			  title: b2bking.saving
 			});
 
-			jQuery('.b2bking_settings_button').removeClass('active');
-			jQuery('.b2bking_settings_button').text('Save Settings');
+			jQuery('.codematrix-b2b-settings-button').removeClass('active');
+			jQuery('.codematrix-b2b-settings-button').text('Save Settings');
 	        
 			$.post(ajaxurl, datavar, function(response){
 				const Toast = Swal.mixin({
@@ -1849,8 +1849,8 @@
              }
            })
 
-           jQuery('.b2bking_settings_button').removeClass('active');
-           jQuery('.b2bking_settings_button').text('Save Settings');
+           jQuery('.codematrix-b2b-settings-button').removeClass('active');
+           jQuery('.codematrix-b2b-settings-button').text('Save Settings');
 
            Toast.fire({
              icon: 'info',
