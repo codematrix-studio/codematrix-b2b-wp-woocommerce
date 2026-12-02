@@ -1736,3 +1736,49 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 | `b2bkingproswitch` | `codematrix-b2b-pro-switch` |
 
 Проверено: старый токен встречался ровно дважды в атрибутах `class` файла `admin/class-codematrix-b2b-admin.php`; совпадений в CSS и JS исходниках нет. Существующий `codematrix-b2b-upgrade-modal-trigger` оставлен без изменений.
+
+## 14. Расследование оставшихся классов редактора полей и HTML шорткодов
+
+**Статус: не переименовывать до обнаружения источника HTML-разметки.** В ходе дополнительного поиска проверены PHP-файлы админки и ядра, публичный класс, настройки, global helper, основной JS и CSS.
+
+### Редактор регистрационных полей
+
+В `admin/assets/js/adminglobal.js` найдены обработчики и обращения к следующим DOM-классам:
+
+- `b2bking_field_preview`
+- `b2bking_switch_input_required`
+- `b2bking_switch_label_required`
+- `b2bking_edit_icon_hover_placeholder`
+- `b2bking_edit_icon_hover_label`
+- `b2bking_edit_icon_hover_approval`
+- `b2bking_edit_placeholder_input`
+- `b2bking_edit_label_input`
+- `b2bking_edit_approval_input`
+- `b2bking_confirm_icon_hover`
+- `b2bking_text`
+- `b2bking_label_text_preview`
+
+Соответствующие CSS-селекторы находятся в `admin/assets/css/adminglobal.css`. В проверенных PHP-файлах буквальные имена этих классов не найдены, поэтому источник HTML пока не установлен. JS также содержит AJAX actions `b2bkingsavefieldplaceholder` и `b2bkingsavefieldlabel`; это программные идентификаторы, их нельзя переименовывать как CSS-классы.
+
+### HTML списка шорткодов
+
+JS открывает HTML из свойств `b2bking.registration_form_shortcodes_html` и `b2bking.bulkorder_form_shortcodes_html`, а затем инициализирует элементы с классами:
+
+- `b2bking_rinclude_login_form`
+- `b2bking_rshortcode_icon`
+- `b2bking_rshortcode_form`
+- `b2bking_rform_left`
+- `b2bking_rform_middle`
+- `b2bking_rform_right`
+- `b2bking_registration_shortcodes_html_content`
+- `b2bking_shortcode_info_link`
+- `b2bking_rform_rfor_title`
+
+В основном PHP-классе админки найден вызов `wp_localize_script(..., 'b2bking', $translation_array)`, но сами свойства HTML в проверенном исходнике не формируются. Значит, передаваемая разметка может поступать через другой компонент/фильтр или внешний код, которого нет среди проверенных файлов. До обнаружения генератора CSS/JS-классы не менять.
+
+### Решение
+
+- Не делать замену только в CSS/JS: это оставит несинхронные class-атрибуты в динамически создаваемой разметке.
+- Не менять AJAX actions, shortcode strings, DOM IDs и другие программные значения.
+- Вернуться к этим классам после обнаружения фактического генератора HTML либо подтверждения, что соответствующий внешний компонент входит в поставку.
+- `b2bking_toolbar_settings_list`, `b2bking_select`, `b2bkingpreloader`, `b2bking_loader_icon_button` и системные WordPress identifiers также остаются вне текущего пакета.
