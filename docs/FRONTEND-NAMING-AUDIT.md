@@ -1423,3 +1423,12 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated its declaration and the `.getDate()` call (2 occurrences total).
 - Date calculation behavior is unchanged.
 - Manual verification: pending.
+
+## 32. Dashboard: current day-of-month variable
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local variable `d` to `codeMatrixB2BDashboardCurrentDayOfMonth`.
+- Updated all 8 references in the seven-day label calculation.
+- Date arithmetic and chart labels are unchanged.
+- Manual verification: pending.
