@@ -490,17 +490,17 @@ div#codematrix-b2b-reports-quick-links {
     box-shadow: none;
 }
 
-.b2bking-btn-gray { color: #fff; background-color: #545a5f; border-color: #545a5f; border-radius:5px;border:0px; padding:6px 15px;}
+.codematrix-b2b-btn-gray { color: #fff; background-color: #545a5f; border-color: #545a5f; border-radius:5px;border:0px; padding:6px 15px;}
 
-.b2bking-btn-gray:hover { color: #fff; background-color: #2f3438; border-color: #2f3438; cursor:pointer;}
+.codematrix-b2b-btn-gray:hover { color: #fff; background-color: #2f3438; border-color: #2f3438; cursor:pointer;}
 
-.b2bking-btn-gray:focus, .b2bking-btn-gray.focus { color: #fff; background-color: #2f3438; border-color: #2f3438; box-shadow: 0 0 0 0.2rem rgba(147, 162, 180, 0.5); }
+.codematrix-b2b-btn-gray:focus, .codematrix-b2b-btn-gray.focus { color: #fff; background-color: #2f3438; border-color: #2f3438; box-shadow: 0 0 0 0.2rem rgba(147, 162, 180, 0.5); }
 
-.b2bking-btn-gray.disabled, .b2bking-btn-gray:disabled { color: #fff; background-color: #8091a7; border-color: #8091a7; }
+.codematrix-b2b-btn-gray.disabled, .codematrix-b2b-btn-gray:disabled { color: #fff; background-color: #8091a7; border-color: #8091a7; }
 
-.b2bking-btn-gray:not(:disabled):not(.disabled):active, .b2bking-btn-gray:not(:disabled):not(.disabled).active, .show > .b2bking-btn-gray.dropdown-toggle { color: #fff; background-color: #2f3438; border-color: #2f3438; }
+.codematrix-b2b-btn-gray:not(:disabled):not(.disabled):active, .codematrix-b2b-btn-gray:not(:disabled):not(.disabled).active, .show > .codematrix-b2b-btn-gray.dropdown-toggle { color: #fff; background-color: #2f3438; border-color: #2f3438; }
 
-.b2bking-btn-gray:not(:disabled):not(.disabled):active:focus, .b2bking-btn-gray:not(:disabled):not(.disabled).active:focus, .show > .b2bking-btn-gray.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(147, 162, 180, 0.5); }
+.codematrix-b2b-btn-gray:not(:disabled):not(.disabled):active:focus, .codematrix-b2b-btn-gray:not(:disabled):not(.disabled).active:focus, .show > .codematrix-b2b-btn-gray.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(147, 162, 180, 0.5); }
 
 .b2bking_page_b2bking_customers .dt-button.buttons-columnVisibility {
     margin-top: 40px !important;
@@ -4445,7 +4445,7 @@ svg.pending_icon {
 }
 
 #codematrix-b2b-customers-table_container .dt-button,
-#codematrix-b2b-customers-table_container .dt-button.b2bking-btn-gray {
+#codematrix-b2b-customers-table_container .dt-button.codematrix-b2b-btn-gray {
   font-size: 12.5px !important;
   font-weight: 500 !important;
   color: var(--bk-text-secondary) !important;
@@ -4459,7 +4459,7 @@ svg.pending_icon {
 }
 
 #codematrix-b2b-customers-table_container .dt-button:hover,
-#codematrix-b2b-customers-table_container .dt-button.b2bking-btn-gray:hover {
+#codematrix-b2b-customers-table_container .dt-button.codematrix-b2b-btn-gray:hover {
   color: var(--bk-gold-dark) !important;
   background: var(--bk-gold-soft) !important;
   border-color: var(--bk-gold-border) !important;
