@@ -737,7 +737,7 @@
 			});
 
 			// CRM Files: upload via WP Media Library
-			$(document).off('click.bk_crm_upload').on('click.bk_crm_upload', '.codematrix-b2b-crm-upload-btn', function(e) {
+			$(document).off('click.codematrix_b2b_crm_upload_file').on('click.codematrix_b2b_crm_upload_file', '.codematrix-b2b-crm-upload-btn', function(e) {
 				e.preventDefault();
 				var $btn = $(this);
 				var uid = $btn.data('user-id');
