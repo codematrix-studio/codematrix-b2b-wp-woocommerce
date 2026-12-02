@@ -2249,3 +2249,16 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 | `b2bking_admin_header_bar_right` | `codematrix-b2b-admin-header-bar-right` | `admin/assets/css/adminglobal.css` | 1 |
 
 После записи оба файла повторно загружены: старое имя — 0; новое имя — по 1 вхождению. Браузерная проверка не выполнялась.
+
+
+## 43. Admin header root wrapper ID
+
+The Core-generated admin header root wrapper is owned by `get_header_bar()` and is moved to the top of the admin page by `admin/assets/js/adminglobal.js`. Its ID was renamed in sync across PHP markup, the global admin stylesheet, and the JavaScript selector.
+
+| Before | After | File | Replacements |
+|---|---|---|---:|
+| `b2bking_admin_header_bar` | `codematrix-b2b-admin-header-bar` | `admin/class-codematrix-b2b-admin.php` | 1 |
+| `b2bking_admin_header_bar` | `codematrix-b2b-admin-header-bar` | `admin/assets/css/adminglobal.css` | 2 |
+| `b2bking_admin_header_bar` | `codematrix-b2b-admin-header-bar` | `admin/assets/js/adminglobal.js` | 1 |
+
+The old ID was absent from all three updated files after the change. The adjacent left/right header IDs were already migrated in earlier sections and were not modified here.
