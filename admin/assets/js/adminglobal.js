@@ -2720,14 +2720,14 @@
 		});
 		
 		updateAddToBilling();
-		$('#b2bking_custom_field_billing_connection_metabox_select').change(updateAddToBilling);
+		$('#codematrix-b2b-custom-field-billing-connection-metabox-select').change(updateAddToBilling);
 		// Billing field connection, show add to billing only if default connection is none
 		function updateAddToBilling(){
-			let billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();
+			let billingConnectionSelected = $('#codematrix-b2b-custom-field-billing-connection-metabox-select').val();
 			if (billingConnectionSelected === 'none' || billingConnectionSelected === 'billing_vat'){
-				$('.b2bking_add_to_billing_container').css('display', '');
+				$('.codematrix-b2b-add-to-billing-container').css('display', '');
 			} else {
-				$('.b2bking_add_to_billing_container').css('display', 'none');
+				$('.codematrix-b2b-add-to-billing-container').css('display', 'none');
 			}
 
 			// Show VAT container only if selected billing connection is VAT
