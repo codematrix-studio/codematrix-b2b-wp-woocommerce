@@ -22,7 +22,7 @@ class B2bkingcore_Admin{
 		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_notice_resource') ); 
 		add_filter( 'admin_body_class', function( $classes ) {
 			if ( version_compare( get_bloginfo( 'version' ), '7.0', '>=' ) ) {
-				$classes .= ' b2bking-wp-7-plus';
+				$classes .= ' codematrix-b2b-wp-7-plus';
 			}
 			return $classes;
 		} );
