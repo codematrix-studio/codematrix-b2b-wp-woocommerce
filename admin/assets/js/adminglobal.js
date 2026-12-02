@@ -1140,7 +1140,7 @@
 				$('.ct-charts, #codematrix-b2b-reports-metrics-row-primary, #codematrix-b2b-reports-metrics-row-secondary').css('opacity', 1);
 
 				// Second draw chart
-				if ($(".b2bking_reports_page_wrapper").val()!== undefined ){
+				if ($(".codematrix-b2b-reports-page-wrapper").val()!== undefined ){
 
 				    $('#codematrix-b2b-dashboard-period-button').text($('#codematrix-b2b-reports-customer-filter option:selected').text());
 
