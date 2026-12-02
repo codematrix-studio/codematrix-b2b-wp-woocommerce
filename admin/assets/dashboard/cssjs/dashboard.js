@@ -38,8 +38,8 @@
 
         } else if (codeMatrixB2BDashboardPeriod === 1){
             // set label
-            var date = new Date();
-            var d = date.getDate();
+            var codeMatrixB2BDashboardCurrentDate = new Date();
+            var d = codeMatrixB2BDashboardCurrentDate.getDate();
             var codeMatrixB2BDashboardLabels = [d-6, d-5, d-4, d-3, d-2, d-1, d];
             codeMatrixB2BDashboardLabels.forEach(codeMatrixB2BNormalizeDashboardLabels);
             function codeMatrixB2BNormalizeDashboardLabels(item, index) {
