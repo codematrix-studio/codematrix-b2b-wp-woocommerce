@@ -194,7 +194,7 @@ div#codematrix-b2b-reports-quick-links {
 .codematrix-b2b-rules-editor .wc-product-search{
     min-width: 240px;
 }
-.wc-product-search.b2bking_offer_item_name{
+.wc-product-search.codematrix-b2b-offer-item-name{
     min-width: 240px;
 }
 #b2bking_offer_details_metabox .select2-selection__rendered{
@@ -202,7 +202,7 @@ div#codematrix-b2b-reports-quick-links {
     margin-right:10px;
 }
 
-.b2bking-checkbox-switch {
+.codematrix-b2b-checkbox-switch {
     cursor: pointer;
     display: inline-block;
     overflow: hidden;
@@ -262,7 +262,7 @@ div#codematrix-b2b-reports-quick-links {
     position: relative;
     bottom: 3px;
 }
-.b2bking-wp-7-plus .b2bking_offer_add_item_button {
+.b2bking-wp-7-plus .codematrix-b2b-offer-add-item-button {
     background: #2271b1 !important;
     border-color: #2271b1 !important;
     line-height: 2.15384615 !important;
@@ -279,13 +279,13 @@ div#codematrix-b2b-reports-quick-links {
     border-radius: 3px !important;
     padding: 0 10px !important;
 }
-.b2bking-wp-7-plus .b2bking_offer_text_input {
+.b2bking-wp-7-plus .codematrix-b2b-offer-text-input {
     border-radius: 4px !important;
     padding: 0 8px !important;
     line-height: 2 !important;
     min-height: 30px !important;
 }
-.b2bking-wp-7-plus .b2bking_offer_input_container{
+.b2bking-wp-7-plus .codematrix-b2b-offer-input-container{
     max-width: 19% !important;
 }
 .b2bking-wp-7-plus div#b2bking_rule_details_metabox input[type="text"], .b2bking-wp-7-plus div#b2bking_rule_details_metabox input[type="number"], .b2bking-wp-7-plus div#b2bking_rule_details_metabox select {
@@ -309,7 +309,7 @@ div#codematrix-b2b-reports-quick-links {
 .b2bking-wp-7-plus.post-type-b2bking_offer #title, .b2bking-wp-7-plus.post-type-b2bking_rule #title, .b2bking-wp-7-plus.post-type-b2bking_grule #title, .b2bking-wp-7-plus.post-type-b2bking_conversation #title, .b2bking-wp-7-plus.post-type-b2bking_group #title{
     border-radius: 4px !important;
 }
-.b2bking-wp-7-plus .b2bking_offer_add_item_button:focus, .b2bking-wp-7-plus .b2bking_offer_delete_item_button:focus{
+.b2bking-wp-7-plus .codematrix-b2b-offer-add-item-button:focus, .b2bking-wp-7-plus .b2bking_offer_delete_item_button:focus{
     outline: none !important;
     box-shadow: none !important;
 }
@@ -460,7 +460,7 @@ div#codematrix-b2b-reports-quick-links {
     border-radius: 3px !important;
     background: #f1f1f1 !important;
 }
-.b2bking-wp-7-plus button#b2bking_category_add_user, .b2bking-wp-7-plus .b2bking_category_users_textarea_buttons_container .select2-container--default .select2-selection--single {
+.b2bking-wp-7-plus button#b2bking_category_add_user, .b2bking-wp-7-plus .codematrix-b2b-category-users-textarea-buttons-container .select2-container--default .select2-selection--single {
     border-radius: 3px;
 }
 .b2bking-wp-7-plus #b2bking_category_users_textarea{
@@ -542,7 +542,7 @@ select[name="codematrix-b2b-customers-table_length"] {
     min-height: 31px;
 }
 
-.b2bking-checkbox-switch input.b2bking-input-checkbox {
+.codematrix-b2b-checkbox-switch input.codematrix-b2b-input-checkbox {
     position: absolute;
     left: 0;
     top: 0;
@@ -555,7 +555,7 @@ select[name="codematrix-b2b-customers-table_length"] {
     cursor: pointer;
 }
 
-.b2bking-checkbox-switch .b2bking-checkbox-animate {
+.codematrix-b2b-checkbox-switch .codematrix-b2b-checkbox-animate {
     position: relative;
     width: 80px;
     height: 30px;
@@ -564,7 +564,7 @@ select[name="codematrix-b2b-customers-table_length"] {
     transition: background 0.25s ease-out 0s;
 }
 
-.b2bking-checkbox-switch .b2bking-checkbox-animate:before {
+.codematrix-b2b-checkbox-switch .codematrix-b2b-checkbox-animate:before {
     content: "";
     display: block;
     position: absolute;
@@ -581,14 +581,14 @@ select[name="codematrix-b2b-customers-table_length"] {
 
 
 
-.b2bking-checkbox-animate.b2bking-pro-checkbox{
+.codematrix-b2b-checkbox-animate.codematrix-b2b-pro-checkbox{
     background-color: #3c3f3e;
 }
-.b2bking-checkbox-switch .b2bking-checkbox-animate.b2bking-pro-checkbox:before {
+.codematrix-b2b-checkbox-switch .codematrix-b2b-checkbox-animate.codematrix-b2b-pro-checkbox:before {
     background-color:#1d1f1e;
 }
-.b2bking-checkbox-switch .b2bking-checkbox-off,
-.b2bking-checkbox-switch .b2bking-checkbox-on {
+.codematrix-b2b-checkbox-switch .b2bking-checkbox-off,
+.codematrix-b2b-checkbox-switch .b2bking-checkbox-on {
     float: left;
     color: #fff;
     font-weight: 700;
@@ -597,7 +597,7 @@ select[name="codematrix-b2b-customers-table_length"] {
     transition: all 0.3s ease-out 0s;
 }
 
-.b2bking-checkbox-switch .b2bking-checkbox-off {
+.codematrix-b2b-checkbox-switch .b2bking-checkbox-off {
     margin-left: 30px;
     opacity: 1;
 }
@@ -1616,7 +1616,7 @@ ul.b2bking_registration_shortcodes_html_content li {
 .b2bking_rinclude_login_form {
     margin-right: 7px !important;
 }
-#adminmenu .b2bking-menu-new {
+#adminmenu .codematrix-b2b-menu-new {
     color: #f18500;
     vertical-align: super;
     font-size: 9px;
@@ -2088,7 +2088,7 @@ input.codematrix-b2b-group-visibility-container-content-checkbox-input {
 input.codematrix-b2b-group-visibility-container-content-checkbox-input:focus{
     box-shadow: none;
 }
-.b2bking_user_visibility_container_content_title_icon{
+.codematrix-b2b-user-visibility-container-content-title-icon{
     position: absolute;
     width: 29px;
     left: 1px;
@@ -2123,7 +2123,7 @@ button#b2bking_category_add_user {
     border: none;
     margin-left: 3px;
 }
-.b2bking_category_users_textarea_buttons_container {
+.codematrix-b2b-category-users-textarea-buttons-container {
     display: flex;
 }
 
@@ -2281,7 +2281,7 @@ table.wp-list-table #b2bking_user, table.wp-list-table #b2bking_lastreplydate{
 	margin-left: auto;
     background: #e9f1f8;
 }
-.b2bking_conversation_message_time{
+.codematrix-b2b-conversation-message-time{
 	position: absolute;
     right: 10px;
     color: #888f92;
@@ -2330,7 +2330,7 @@ table.wp-list-table #b2bking_user, table.wp-list-table #b2bking_lastreplydate{
     min-height: 100px;
     display: none;
 }
-.b2bking_offer_input_container{
+.codematrix-b2b-offer-input-container{
     max-width: 20%;
     margin-right: 25px;
     display: inline-block;
@@ -2338,7 +2338,7 @@ table.wp-list-table #b2bking_user, table.wp-list-table #b2bking_lastreplydate{
     color: #666666;
     vertical-align: top;
 }
-input.b2bking_offer_text_input{
+input.codematrix-b2b-offer-text-input{
     background-color: #f4f4f4;
     border: none;
     box-shadow: 0 2px 0px rgba(0, 0, 0, 0.08);
@@ -2347,11 +2347,11 @@ input.b2bking_offer_text_input{
     margin-top: 1px;
     width: 100%;
 }
-.b2bking_offer_line_number{
+.codematrix-b2b-offer-line-number{
     display: flex;
     margin-bottom: 15px;
 }
-.b2bking_item_subtotal{
+.codematrix-b2b-item-subtotal{
     font-size: 22px;
 }
 #b2bking_offer_total_text{
@@ -2364,7 +2364,7 @@ input.b2bking_offer_text_input{
     font-weight: 700;
     font-size: 22px;
 }
-.b2bking_offer_input_container button.b2bking_offer_add_item_button{
+.codematrix-b2b-offer-input-container button.codematrix-b2b-offer-add-item-button{
     margin-right: 5px;
 }
 
@@ -2378,7 +2378,7 @@ input.b2bking_offer_text_input{
 
 
 
-.codematrix-b2b-rules-editor .selection .select2-selection, .b2bking_offer_line_number .selection .select2-selection{
+.codematrix-b2b-rules-editor .selection .select2-selection, .codematrix-b2b-offer-line-number .selection .select2-selection{
     background-color: #f4f4f4;
     border: none;
     box-shadow: inset 0px 1px 0px rgba(0, 0, 0, 0.1);
@@ -2394,20 +2394,20 @@ input.b2bking_offer_text_input{
 .codematrix-b2b-rules-editor .select2-search__field{
     background-color: #f4f4f4;
 }
-.codematrix-b2b-rules-editor .selection .select2-selection:hover .select2-search__field, .b2bking_offer_line_number .selection .select2-selection:hover .select2-search__field{
+.codematrix-b2b-rules-editor .selection .select2-selection:hover .select2-search__field, .codematrix-b2b-offer-line-number .selection .select2-selection:hover .select2-search__field{
     background-color: #eaeaea;
 }
-.codematrix-b2b-rules-editor .selection .select2-selection .select2-selection__arrow, .b2bking_offer_line_number .selection .select2-selection .select2-selection__arrow{
+.codematrix-b2b-rules-editor .selection .select2-selection .select2-selection__arrow, .codematrix-b2b-offer-line-number .selection .select2-selection .select2-selection__arrow{
     top:inherit;
 }
-.codematrix-b2b-rules-editor .selection .select2-selection:focus, .b2bking_offer_line_number .selection .select2-selection:focus{
+.codematrix-b2b-rules-editor .selection .select2-selection:focus, .codematrix-b2b-offer-line-number .selection .select2-selection:focus{
     border: none;
     background-color: #eaeaea;
     color: #3b3b3b;
     box-shadow: inset 0px 1px 0px rgba(0, 0, 0, 0.1);
     outline: none;
 }
-.codematrix-b2b-rules-editor .selection .select2-selection:hover, .b2bking_offer_line_number .selection .select2-selection:hover{
+.codematrix-b2b-rules-editor .selection .select2-selection:hover, .codematrix-b2b-offer-line-number .selection .select2-selection:hover{
     border: none;
     background-color: #eaeaea;
     color: #3b3b3b;
@@ -2480,10 +2480,10 @@ input.b2bking_offer_text_input{
     border-color: #e9ebec;
     box-shadow: 0 3px 6px rgba(0,0,0,.07);
 }
-.b2bking_offers_metabox_padding {
+.codematrix-b2b-offers-metabox-padding {
     padding: 5px;
 }
-svg.b2bking_offers_metabox_icon {
+svg.codematrix-b2b-offers-metabox-icon {
     position: absolute;
     width: 29px;
     left: 1px;
@@ -4286,7 +4286,7 @@ img.b2bking_pro_upgrade_modal_img {
     margin-top: 15px !important;
     margin-bottom: 15px !important;
 }
-.b2bking_tiered_pricing_element{
+.codematrix-b2b-tiered-pricing-element{
     width: 47% !important;
 }
 .b2bking_customrow_element {
@@ -4295,7 +4295,7 @@ img.b2bking_pro_upgrade_modal_img {
 .b2bking_tiered_pricing_element_variation{
     width: 48% !important;
 }
-.b2bking_tiered_pricing_variation{
+.codematrix-b2b-tiered-pricing-variation{
     display: inline-block;
     width:100%;
 }
