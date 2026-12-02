@@ -31,7 +31,7 @@
 
         if (selectValue === 0){
             // set label
-            var labelsdraw = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
+            var codeMatrixB2BDashboardLabels = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
             // set series
             var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.hours_sales_b2b.concat();
             var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.hours_sales_b2c.concat();
@@ -40,15 +40,15 @@
             // set label
             var date = new Date();
             var d = date.getDate();
-            var labelsdraw = [d-6, d-5, d-4, d-3, d-2, d-1, d];
-            labelsdraw.forEach(myFunction);
+            var codeMatrixB2BDashboardLabels = [d-6, d-5, d-4, d-3, d-2, d-1, d];
+            codeMatrixB2BDashboardLabels.forEach(myFunction);
             function myFunction(item, index) {
               if (parseInt(item)<=0){
                 let last = new Date();
                 let month = last.getMonth()-1;
                 let year = last.getFullYear();
                 let lastMonthDays = new Date(year, month, 0).getDate();
-                labelsdraw[index] = lastMonthDays+item;
+                codeMatrixB2BDashboardLabels[index] = lastMonthDays+item;
               }
             }
             // set series
@@ -60,13 +60,13 @@
             codeMatrixB2BDashboardB2CSeries.reverse();
         } else if (selectValue === 2){
             // set label
-            var labelsdraw = [];
+            var codeMatrixB2BDashboardLabels = [];
             let i = 0;
             while (i<32){
                 let now = new Date();
                 let pastDate = new Date(now.setDate(now.getDate() - i));
                 let day = pastDate.getDate();
-                labelsdraw.unshift(day);
+                codeMatrixB2BDashboardLabels.unshift(day);
                 i++;
             }
             // set series
@@ -77,7 +77,7 @@
         }
 
         var chart = new Chartist.Line('.campaign', {
-            labels: labelsdraw,
+            labels: codeMatrixB2BDashboardLabels,
             series: [
                 codeMatrixB2BDashboardB2BSeries,
                 codeMatrixB2BDashboardB2CSeries
