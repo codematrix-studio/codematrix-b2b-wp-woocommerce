@@ -427,7 +427,7 @@
 		function initialize_elements(){
 
 			// Move header to top of page
-			jQuery('#wpbody-content').prepend(jQuery('#b2bking_admin_header_bar').detach());
+			jQuery('#wpbody-content').prepend(jQuery('#codematrix-b2b-admin-header-bar').detach());
 
 			/* Customers */
 			//initialize admin customers table if function exists (we are in the Customers panel)
