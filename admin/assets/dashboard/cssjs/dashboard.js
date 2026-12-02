@@ -16,7 +16,7 @@
     */
     function drawSalesChart(){
         var selectValue = parseInt($('#codematrix-b2b-dashboard-days-select').val());
-        $('#codematrix-b2b-dashboard-period-button').text($('#b2bking_dashboard_days_select option:selected').text());
+        $('#codematrix-b2b-dashboard-period-button').text($('#codematrix-b2b-dashboard-days-select option:selected').text());
 
         if (selectValue === 0){
             $('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').css('display', 'none');
