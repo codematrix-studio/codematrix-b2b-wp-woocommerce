@@ -7900,7 +7900,7 @@ class B2bkingcore_Admin{
 				<span class="codematrix-b2b-toolbar-selected-count-text"><?php esc_html_e('selected','b2bking');?></span>
 			</div>
 			<div id="b2bking_toolbar_settings_tab" class="codematrix-b2b-toolbar-settings-tab-inactive">
-				<ul class="b2bking_toolbar_settings_list">
+				<ul class="codematrix-b2b-toolbar-settings-list">
 					<li><span class="codematrix-b2b-show-per-page"><?php esc_html_e('SHOW','b2bking');?></span></li>
 					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 20){echo 'codematrix-b2b-active-page-number';}?>">20</li>
 					<li class="codematrix-b2b-show-per-page-number <?php if ($active_number == 50){echo 'codematrix-b2b-active-page-number';}?>">50</li>
