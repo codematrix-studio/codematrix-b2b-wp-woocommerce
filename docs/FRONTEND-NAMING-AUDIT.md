@@ -1915,3 +1915,13 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 Проверены все собственные JS-файлы: `adminglobal.js`, `common.js`, `codematrix-b2b-admin.js`, `codematrix-b2b-admin-notices.js`, `dashboard.js`. Дополнительных подтверждённых самостоятельных DOM-классов для безопасного переименования не найдено. Оставшиеся генераторы/селекторы в `adminglobal.js` относятся к WordPress body/CPT-классам, системным селекторам таблиц, загрузчику, Select2, идентификаторам условий или динамической регистрации, для которой исходник HTML не установлен. Их не менять до нахождения источника разметки.
 
 Отдельно переименован подтверждённый класс WooCommerce product tab: `b2bking_tab` → `codematrix-b2b-product-tab` (PHP: `admin/class-codematrix-b2b-admin.php`; старое имя отсутствует, новое встречается один раз). Ключ вкладки `b2bking` и target/ID `b2bking_product` оставлены без изменений.
+
+## 27. Индексные классы динамических условий правил
+
+Переименован служебный DOM-класс, который добавляет номер строки условия и используется JS для адресного чтения/обновления полей:
+
+- `b2bking_condition_identifier_{n}` → `codematrix-b2b-condition-identifier_{n}`
+
+Синхронно обновлены PHP-разметка первого условия в `admin/class-codematrix-b2b-admin.php` и генерация/селекторы динамических условий в `admin/assets/js/adminglobal.js`. Это именно class token; CSS-зависимостей от старого токена нет. ID элементов `b2bking_condition_number_{n}`, поля сохранения условий, AJAX actions и другие API/данные не менялись.
+
+Проверка после коммитов: старый префикс отсутствует в обоих файлах; новый префикс найден в PHP и JS.
