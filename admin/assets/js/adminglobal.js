@@ -658,7 +658,7 @@
 						$('#codematrix-b2b-customers-column-visibility-menu').toggle();
 					});
 
-					$(document).on('click.bk_colvis_close', function(e) {
+					$(document).on('click.codematrix_b2b_customers_colvis_close', function(e) {
 						if (!$(e.target).closest('#codematrix-b2b-customers-column-visibility-toggle, #codematrix-b2b-customers-column-visibility-menu').length) {
 							$('#codematrix-b2b-customers-column-visibility-menu').hide();
 						}
