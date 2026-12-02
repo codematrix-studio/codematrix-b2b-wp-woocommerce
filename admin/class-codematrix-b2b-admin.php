@@ -5977,15 +5977,15 @@ class B2bkingcore_Admin{
 		// preloader if not in ajax - in ajax preloader is added via JS for smoother animations
 		if (!wp_doing_ajax()){
 			?>
-			<div class="codematrix-b2b-preloader">
-			    <img class="codematrix-b2b-loader-icon-button" src="<?php echo esc_attr(plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__));?>">
+			<div class="b2bkingpreloader">
+			    <img class="b2bking_loader_icon_button" src="<?php echo esc_attr(plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__));?>">
 			</div>
 			<?php
 		}
 
 		?>
-		<div id="codematrix-b2b-dashboard-wrapper">
-		    <div class="codematrix-b2b-dashboard-page-wrapper b2bking_reports_page_wrapper">
+		<div id="b2bking_dashboard_wrapper">
+		    <div class="b2bking_dashboard_page_wrapper b2bking_reports_page_wrapper">
 		        <div class="container-fluid">
 		            <div class="row">
 		                <div class="col-12">
@@ -7368,8 +7368,8 @@ class B2bkingcore_Admin{
 		// preloader if not in ajax - in ajax preloader is added via JS for smoother animations
 		if (!wp_doing_ajax()){
 			?>
-			<div class="codematrix-b2b-preloader">
-			    <img class="codematrix-b2b-loader-icon-button" src="<?php echo esc_attr(plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__));?>">
+			<div class="b2bkingpreloader">
+			    <img class="b2bking_loader_icon_button" src="<?php echo esc_attr(plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__));?>">
 			</div>
 			<?php
 		}
@@ -7391,8 +7391,8 @@ class B2bkingcore_Admin{
 
 		?>
 
-		<div id="codematrix-b2b-dashboard-wrapper">
-		    <div class="codematrix-b2b-dashboard-page-wrapper">
+		<div id="b2bking_dashboard_wrapper">
+		    <div class="b2bking_dashboard_page_wrapper">
 		        <div class="container-fluid">
 		            <div class="row">
 		                <div class="col-12">
