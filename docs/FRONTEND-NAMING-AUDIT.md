@@ -1432,3 +1432,12 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated all 8 references in the seven-day label calculation.
 - Date arithmetic and chart labels are unchanged.
 - Manual verification: pending.
+
+## 33. Dashboard: previous-month date variable
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local variable `last` to `codeMatrixB2BPreviousMonthDate`.
+- Updated its declaration and both property accesses (3 occurrences total).
+- Previous-month date calculation is unchanged.
+- Manual verification: pending.
