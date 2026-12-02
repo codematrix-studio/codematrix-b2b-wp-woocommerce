@@ -6323,49 +6323,49 @@ class B2bkingcore_Admin{
 			<div class="codematrix-b2b-groups-overview-title">
 				<?php esc_html_e('Groups', 'b2bking'); ?>
 			</div>
-			<div class="codematrix-b2b-groups-overview_main_row">
-				<div class="codematrix-b2b-groups-overview_main_row_left">
-					<div class="codematrix-b2b-groups-overview_main_row_title">
+			<div class="codematrix-b2b-groups-overview-row">
+				<div class="codematrix-b2b-groups-overview-business">
+					<div class="codematrix-b2b-groups-overview-section-title">
 						<?php esc_html_e('Business Groups','b2bking'); ?>
 					</div>
-					<div class="codematrix-b2b-groups-overview_main_row_subtitle">
+					<div class="codematrix-b2b-groups-overview-section-description">
 						<?php esc_html_e('Create Groups + Control Payment and Shipping Methods','b2bking'); ?>
 					</div>
 					<a href="<?php echo admin_url( 'edit.php?post_type=b2bking_group'); ?>" class="codematrix-b2b-groups-overview-card-link">
-						<div class="codematrix-b2b-groups-overview_main_row_left_box">
-							<svg class="codematrix-b2b-groups-overview_main_row_left_box_icon" xmlns="http://www.w3.org/2000/svg" width="73" height="66" fill="#CED8E2" viewBox="0 0 73 66">
+						<div class="codematrix-b2b-groups-overview-business-card">
+							<svg class="codematrix-b2b-groups-overview-business-icon" xmlns="http://www.w3.org/2000/svg" width="73" height="66" fill="#CED8E2" viewBox="0 0 73 66">
 							  <path d="M29.2 47.667V44H3.686L3.65 58.667c0 4.07 3.249 7.333 7.3 7.333h51.1c4.052 0 7.3-3.263 7.3-7.333V44H43.8v3.667H29.2zm36.5-33H51.063V7.333L43.764 0h-14.6l-7.3 7.333v7.334H7.3c-4.015 0-7.3 3.3-7.3 7.333v11c0 4.07 3.248 7.333 7.3 7.333h21.9V33h14.6v7.333h21.9c4.015 0 7.3-3.3 7.3-7.333V22c0-4.033-3.285-7.333-7.3-7.333zm-21.9 0H29.2V7.333h14.6v7.334z"/>
 							</svg>
-							<div class="codematrix-b2b-groups-overview_main_row_box_text">
+							<div class="codematrix-b2b-groups-overview-card-text">
 								<?php esc_html_e('Business (B2B) Groups','b2bking'); ?>
 							</div>
 						</div>
 					</a>
 				</div>
-				<div class="codematrix-b2b-groups-overview_main_row_right">
-					<div class="codematrix-b2b-groups-overview_main_row_title">
+				<div class="codematrix-b2b-groups-overview-row_right">
+					<div class="codematrix-b2b-groups-overview-section-title">
 						<?php esc_html_e('B2C Groups','b2bking'); ?>
 					</div>
-					<div class="codematrix-b2b-groups-overview_main_row_subtitle">
+					<div class="codematrix-b2b-groups-overview-section-description">
 						<?php esc_html_e('Control Payment and Shipping Methods','b2bking'); ?>
 					</div>
-					<div class="codematrix-b2b-groups-overview_main_row_right_boxes">
+					<div class="codematrix-b2b-groups-overview-consumer-cards">
 						<a href="<?php echo admin_url( 'admin.php?page=b2bking_b2c_users'); ?>" class="codematrix-b2b-groups-overview-card-link">
-							<div class="codematrix-b2b-groups-overview_main_row_right_box codematrix-b2b-groups-overview_main_row_right_box_first">
-								<svg class="codematrix-b2b-groups-overview_main_row_right_box_icon_first" xmlns="http://www.w3.org/2000/svg" width="49" height="61" fill="#62666A" viewBox="0 0 49 61">
+							<div class="codematrix-b2b-groups-overview-consumer-card codematrix-b2b-groups-overview-consumer-card-b2c">
+								<svg class="codematrix-b2b-groups-overview-consumer-icon-b2c" xmlns="http://www.w3.org/2000/svg" width="49" height="61" fill="#62666A" viewBox="0 0 49 61">
 								  <path d="M42.87 61a6.145 6.145 0 004.335-1.787A6.085 6.085 0 0049 54.9V6.1c0-1.618-.646-3.17-1.795-4.313A6.145 6.145 0 0042.87 0H6.13a6.145 6.145 0 00-4.335 1.787A6.085 6.085 0 000 6.1v48.8c0 1.618.646 3.17 1.795 4.313A6.145 6.145 0 006.13 61h36.74zM15.324 9.15h18.389v6.1H15.324v-6.1zm16.09 19.063a6.876 6.876 0 01-2.027 4.845 6.944 6.944 0 01-4.869 2.02c-3.785 0-6.895-3.096-6.895-6.866 0-3.77 3.11-6.862 6.895-6.862a6.94 6.94 0 014.868 2.018 6.873 6.873 0 012.028 4.845zm-20.687 21.16c0-5.075 6.215-10.293 13.791-10.293 7.577 0 13.792 5.218 13.792 10.293v1.718H10.727v-1.718z"/>
 								</svg>
-								<div class="codematrix-b2b-groups-overview_main_row_right_box_text codematrix-b2b-groups-overview_main_row_right_box_first_text">
+								<div class="codematrix-b2b-groups-overview-consumer-card-text codematrix-b2b-groups-overview-consumer-card-text-b2c">
 									<?php esc_html_e('B2C Users','b2bking'); ?>
 								</div>
 							</div>
 						</a>
 						<a href="<?php echo admin_url( 'admin.php?page=b2bking_logged_out_users'); ?>" class="codematrix-b2b-groups-overview-card-link">
-							<div class="codematrix-b2b-groups-overview_main_row_right_box codematrix-b2b-groups-overview_main_row_right_box_second">
-								<svg class="codematrix-b2b-groups-overview_main_row_right_box_icon_second" xmlns="http://www.w3.org/2000/svg" width="49" height="61" fill="#62666A" viewBox="0 0 49 65">
+							<div class="codematrix-b2b-groups-overview-consumer-card codematrix-b2b-groups-overview-consumer-card-guest">
+								<svg class="codematrix-b2b-groups-overview-consumer-icon-guest" xmlns="http://www.w3.org/2000/svg" width="49" height="61" fill="#62666A" viewBox="0 0 49 65">
 								  <path d="M44.153 44.37l-9.696-6.41 3.655-6.816a11.01 11.01 0 001.301-5.187v-10.79c0-4.023-1.571-7.88-4.368-10.725A14.788 14.788 0 0024.5 0a14.788 14.788 0 00-10.545 4.442 15.299 15.299 0 00-4.368 10.725v10.79a11.011 11.011 0 001.3 5.187l3.656 6.816-9.696 6.41a10.727 10.727 0 00-3.562 3.914A10.942 10.942 0 000 53.454V65h49V53.453a10.943 10.943 0 00-1.285-5.17 10.728 10.728 0 00-3.562-3.913zm.586 16.297H4.261v-7.214a6.565 6.565 0 01.771-3.102 6.437 6.437 0 012.137-2.348l13.004-8.596-5.545-10.338a6.609 6.609 0 01-.78-3.112v-10.79c0-2.873 1.122-5.629 3.12-7.66A10.563 10.563 0 0124.5 4.332c2.825 0 5.535 1.142 7.532 3.173a10.927 10.927 0 013.12 7.66v10.79c0 1.088-.269 2.158-.78 3.113l-5.545 10.338 13.004 8.596a6.437 6.437 0 012.137 2.349c.508.952.773 2.018.771 3.101v7.214z"/>
 								</svg>
-								<div class="codematrix-b2b-groups-overview_main_row_right_box_text codematrix-b2b-groups-overview_main_row_right_box_second_text">
+								<div class="codematrix-b2b-groups-overview-consumer-card-text codematrix-b2b-groups-overview-consumer-card-text-guest">
 									<?php esc_html_e('Logged Out Users','b2bking'); ?>
 								</div>
 							</div>
