@@ -113,7 +113,7 @@
 .b2bking_page_b2bking_conversations #wpcontent, .b2bking_page_b2bking_offers #wpcontent{
     padding-left:0px !important;
 }
-.b2bking_upgrade_premium {
+.codematrix-b2b-upgrade-premium {
     color: #ffffff;
     font-size: 40px;
     padding: 20px;
@@ -123,7 +123,7 @@
     margin-top: 120px;
     font-weight: 700;
 }
-.b2bking_upgrade_premium_settings {
+.codematrix-b2b-upgrade-premium-settings {
     color: #444444;
     line-height: 2em;
     font-size: 27px;
@@ -134,11 +134,11 @@
     margin-top: 56px;
     font-weight: 600;
 }
-.b2bking_disabled_input{
+.codematrix-b2b-disabled-input{
     background: #e5e5e5 !important;
     border: 1px solid #bdbdbd !important;
 }
-.b2bking_upgrade_premium_settings_second {
+.codematrix-b2b-upgrade-premium-settings-second {
     color: #666666;
     line-height: 2em;
     font-size: 20px;
@@ -645,7 +645,7 @@ a#codematrix-b2b-reports-export-button:focus{
 
 
 @supports (-webkit-appearance: none) or (-moz-appearance: none) {
-  .b2bking-checkbox-switch-wrapper input[type=checkbox] {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox] {
     --active: #2489c2;
     --active-inner: #fff;
     --focus: 2px rgba(39, 94, 254, .3);
@@ -667,7 +667,7 @@ a#codematrix-b2b-reports-export-button:focus{
     background: var(--b, var(--background));
     transition: background 0.3s, border-color 0.3s, box-shadow 0.2s;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:after {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:after {
     content: "";
     display: block;
     left: 0;
@@ -675,49 +675,49 @@ a#codematrix-b2b-reports-export-button:focus{
     position: absolute;
     transition: transform var(--d-t, 0.3s) var(--d-t-e, ease), opacity var(--d-o, 0.2s);
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:checked {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:checked {
     --b: var(--active);
     --bc: var(--active);
     --d-o: .3s;
     --d-t: .6s;
     --d-t-e: cubic-bezier(.2, .85, .32, 1.2);
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:disabled {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:disabled {
     --b: var(--disabled);
     cursor: not-allowed;
     opacity: 0.9;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:disabled:checked {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:disabled:checked {
     --b: var(--disabled-inner);
     --bc: var(--border);
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:disabled + label {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:disabled + label {
     cursor: not-allowed;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:hover:not(:checked):not(:disabled) {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:hover:not(:checked):not(:disabled) {
     --bc: var(--border-hover);
   }
   
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:not(.switch) {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:not(.switch) {
     width: 21px;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:not(.switch):after {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:not(.switch):after {
     opacity: var(--o, 0);
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:not(.switch):checked {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:not(.switch):checked {
     --o: 1;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox] + label {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox] + label {
     display: inline-block;
     vertical-align: middle;
     cursor: pointer;
     margin-left: 4px;
   }
 
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:not(.switch) {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:not(.switch) {
     border-radius: 7px;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:not(.switch):after {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:not(.switch):after {
     width: 5px;
     height: 9px;
     border: 2px solid var(--active-inner);
@@ -727,14 +727,14 @@ a#codematrix-b2b-reports-export-button:focus{
     top: 4px;
     transform: rotate(var(--r, 20deg));
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox]:not(.switch):checked {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox]:not(.switch):checked {
     --r: 43deg;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox].switch {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox].switch {
     width: 38px;
     border-radius: 11px;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox].switch:after {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox].switch:after {
     left: 2px;
     top: 2px;
     border-radius: 50%;
@@ -743,24 +743,24 @@ a#codematrix-b2b-reports-export-button:focus{
     background: var(--ab, var(--border));
     transform: translateX(var(--x, 0));
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox].switch:checked {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox].switch:checked {
     --ab: var(--active-inner);
     --x: 17px;
   }
-  .b2bking-checkbox-switch-wrapper input[type=checkbox].switch:disabled:not(:checked):after {
+  .codematrix-b2b-checkbox-switch-wrapper input[type=checkbox].switch:disabled:not(:checked):after {
     opacity: 0.6;
   }
 }
 
-.b2bking-checkbox-switch-wrapper * {
+.codematrix-b2b-checkbox-switch-wrapper * {
   box-sizing: inherit;
 }
-.b2bking-checkbox-switch-wrapper *:before,
-.b2bking-checkbox-switch-wrapper *:after {
+.codematrix-b2b-checkbox-switch-wrapper *:before,
+.codematrix-b2b-checkbox-switch-wrapper *:after {
   box-sizing: inherit;
 }
 
-.b2bking-checkbox-switch-wrapper input {
+.codematrix-b2b-checkbox-switch-wrapper input {
     transform: scale(1.05);
 }
 .b2bking_page_b2bking_reports .swal2-select {
