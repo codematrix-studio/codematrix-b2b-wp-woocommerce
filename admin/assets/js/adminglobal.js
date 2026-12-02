@@ -2606,7 +2606,7 @@
 		}
 
 		/* USER REGISTRATION DATA - APPROVE REJECT */
-		$('.b2bking_user_registration_user_data_container_element_approval_button_approve').on('click', function(){
+		$('.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve').on('click', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -2621,7 +2621,7 @@
 			  		var datavar = {
 				            action: 'b2bkingapproveuser',
 				            security: b2bking.security,
-				            chosen_group: $('.b2bking_user_registration_user_data_container_element_select_group').val(),
+				            chosen_group: $('.codematrix-b2b-user-registration-user-data-container-element_select_group').val(),
 				            credit: $('#b2bking_approval_credit_user').val(),
 				            salesagent: $('#salesking_assign_sales_agent').val(),
 				            user: $('#b2bking_user_registration_data_id').val(),
@@ -2634,7 +2634,7 @@
 			});
 		});
 
-		$('.b2bking_user_registration_user_data_container_element_approval_button_reject').on('click', function(){
+		$('.codematrix-b2b-user-registration-user-data-container-element-approval_button_reject').on('click', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -2660,7 +2660,7 @@
 
 		});
 
-		$('.b2bking_user_registration_user_data_container_element_approval_button_deactivate').on('click', function(){
+		$('.codematrix-b2b-user-registration-user-data-container-element-approval_button_deactivate').on('click', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -2687,7 +2687,7 @@
 		});
 
 		// Download registration files
-		$('.b2bking_user_registration_user_data_container_element_download').on('click', function(){
+		$('.codematrix-b2b-user-registration-user-data-container-element-download').on('click', function(){
 			let attachment = $(this).val();
 			if (parseInt(b2bking.download_go_to_file) === 1){
 				var datavar = {
