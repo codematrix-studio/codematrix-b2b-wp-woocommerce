@@ -5694,12 +5694,12 @@ class B2bkingcore_Admin{
 		  </defs>
 		</svg>', 'manage_options' , 'https://b2bkingplugin.com/pricing' ); 
 
-		$submenu['b2bkingcore']['upgradeb2bking'][4] = 'b2bking-upgrade-to-premium';
+		$submenu['b2bkingcore']['upgradeb2bking'][4] = 'codematrix-b2b-upgrade-to-premium';
 
-		$submenu['b2bkingcore'][7][4] = 'b2bking-upgrade-menu';
-		$submenu['b2bkingcore'][8][4] = 'b2bking-upgrade-menu';
-		$submenu['b2bkingcore'][9][4] = 'b2bking-upgrade-menu';
-		$submenu['b2bkingcore'][10][4] = 'b2bking-upgrade-menu';
+		$submenu['b2bkingcore'][7][4] = 'codematrix-b2b-upgrade-menu';
+		$submenu['b2bkingcore'][8][4] = 'codematrix-b2b-upgrade-menu';
+		$submenu['b2bkingcore'][9][4] = 'codematrix-b2b-upgrade-menu';
+		$submenu['b2bkingcore'][10][4] = 'codematrix-b2b-upgrade-menu';
 
 	}
 	
