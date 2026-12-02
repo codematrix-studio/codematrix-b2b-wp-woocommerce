@@ -2997,11 +2997,11 @@ select.codematrix-b2b-registration-role-automatic-approval-group-select:focus{
     outline: none;
     color: #252525;
 }
-span.codematrix-b2b-custom-role-column-approval-manual {
+span.codematrix-b2b-custom-role-column-approval_manual {
     font-weight: bold;
     color: #0f0f0f;
 }
-span.codematrix-b2b-custom-role-column-approval-automatic {
+span.codematrix-b2b-custom-role-column-approval_automatic {
     font-weight: bold;
     color:#009bdd;
 }
