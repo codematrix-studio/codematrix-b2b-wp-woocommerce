@@ -1495,3 +1495,17 @@ Renamed local identifiers in the Chartist chart-rendering callbacks and setup:
 - Updated declarations, callback parameters, and their local references only.
 - Chartist options, callback logic, SVG attributes, gradient values, and data sources are unchanged. The SVG element name `defs` remains the required literal; only the JavaScript variable holding that element was renamed.
 - Manual verification: pending.
+
+
+## 38. Settings JavaScript: tab transition state
+
+**File:** `admin/assets/js/codematrix-b2b-admin.js`
+
+Renamed the local jQuery references used to animate settings-tab transitions:
+
+- previous -> codeMatrixB2BPreviousSettingsTab: 7
+- current -> codeMatrixB2BCurrentSettingsTab: 9
+
+- Updated declarations, animation callbacks, and all references.
+- Tab selectors, Semantic UI initialization, timing, and transition behavior are unchanged.
+- Manual verification: pending.
