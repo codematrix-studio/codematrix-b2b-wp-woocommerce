@@ -1712,3 +1712,17 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 | `b2bking_business_icon` | `codematrix-b2b-business-icon` |
 
 Проверено: в исходнике helper каждое старое имя встречалось ровно один раз и находилось в атрибуте `class` SVG. PHP-ключи `lock`, `login`, `wholesale`, `business` сохранены. В собственных CSS/JS-файлах совпадений этих четырёх имён не найдено, поэтому дополнительных замен не требовалось.
+
+## 12. Поля tiered pricing и окно обновления до Pro
+
+**Статус:** переименованы только DOM class tokens в PHP-разметке и связанные CSS-селекторы.
+
+| Было | Стало |
+|---|---|
+| `b2bking_tiered_pricing` | `codematrix-b2b-tiered-pricing` |
+| `b2bkingcore_pro_upgrade_modal_img` | `codematrix-b2b-core-pro-upgrade-modal-img` |
+| `b2bkingcore_upgrade_header_description` | `codematrix-b2b-core-upgrade-header-description` |
+| `b2bkingcore_upgrade_header_small_description` | `codematrix-b2b-core-upgrade-header-small-description` |
+| `b2bkingcore_modal_bottom_half` | `codematrix-b2b-core-modal-bottom-half` |
+
+Для `b2bking_tiered_pricing` заменены только два значения атрибута `class`; значения `for="b2bking_tiered_pricing"` у label оставлены без изменений. В окне Pro синхронизированы PHP-классы и CSS-селекторы, включая вложенный селектор заголовка. JS-селекторы этих пяти классов не обнаружены.
