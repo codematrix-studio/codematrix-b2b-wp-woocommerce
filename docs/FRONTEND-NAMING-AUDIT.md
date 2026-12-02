@@ -1396,3 +1396,12 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated all 7 occurrences within the dashboard chart function.
 - No changes to selector IDs, option values, chart data, localized objects, or period-selection logic.
 - Manual verification: pending.
+
+## 29. Dashboard: chart drawing function
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local function `drawSalesChart` to `codeMatrixB2BDrawSalesChart`.
+- Updated its declaration and both call sites (3 occurrences total).
+- No changes to chart configuration, data sources, event binding, or rendering logic.
+- Manual verification: pending.
