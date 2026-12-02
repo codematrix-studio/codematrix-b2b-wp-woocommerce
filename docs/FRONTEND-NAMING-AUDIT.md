@@ -1405,3 +1405,12 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated its declaration and both call sites (3 occurrences total).
 - No changes to chart configuration, data sources, event binding, or rendering logic.
 - Manual verification: pending.
+
+## 30. Dashboard: date-label normalization callback
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local callback `myFunction` to `codeMatrixB2BNormalizeDashboardLabels`.
+- Updated the callback declaration and its `.forEach()` reference (2 occurrences total).
+- Date calculation and previous-month handling are unchanged.
+- Manual verification: pending.
