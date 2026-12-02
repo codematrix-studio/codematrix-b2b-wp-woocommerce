@@ -45,7 +45,7 @@ class B2bkingcore_Settings {
 	function b2bking_registration_roles_dropdown_setting_description(){
 		ob_start();
 
-		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
+		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','b2bking').'<br><img class="codematrix-b2b-tooltip-img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
 
 		echo esc_html__('Enable Dropdown & Fields', 'b2bking').'&nbsp;'.wc_help_tip($tip, false);
 		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Show user type dropdown and custom fields on WooCommerce registration pages','b2bking').'</p>';
@@ -503,7 +503,7 @@ class B2bkingcore_Settings {
 					<!-- Offers Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('offers'); ?>" data-tab="offers">
 						<div class="codematrix-b2b-attached-content-wrapper">
-							<div class="b2bking_upgrade_premium_settings">
+							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
 								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -518,7 +518,7 @@ class B2bkingcore_Settings {
 					<!-- Language Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('language'); ?>" data-tab="language">
 						<div class="codematrix-b2b-attached-content-wrapper">
-							<div class="b2bking_upgrade_premium_settings">
+							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
 								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -533,7 +533,7 @@ class B2bkingcore_Settings {
 					<!-- Performance Tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('performance'); ?>" data-tab="performance">
 						<div class="codematrix-b2b-attached-content-wrapper">
-							<div class="b2bking_upgrade_premium_settings">
+							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
 								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
@@ -548,7 +548,7 @@ class B2bkingcore_Settings {
 					<!-- Other settings tab--> 
 					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('othersettings'); ?>" data-tab="othersettings">
 						<div class="codematrix-b2b-attached-content-wrapper">
-							<div class="b2bking_upgrade_premium_settings">
+							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
 								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
