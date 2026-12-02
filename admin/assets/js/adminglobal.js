@@ -284,18 +284,18 @@
 		}, 650);
 
 		// GROUP RULES BACK BUTTON
-		var linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action b2bking_go_edit_grules">'+b2bking.goback_text+'</a>';
+		var linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action codematrix-b2b-go-edit-grules">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_grule .page-title-action', linkstext4, 'b2bking_go_edit_grules');
+				insertBackButton('.post-php.post-type-b2bking_grule .page-title-action', linkstext4, 'codematrix-b2b-go-edit-grules');
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_grules', function(e){
+		$('body').on('click','.codematrix-b2b-go-edit-grules', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_grule');
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_grule .page-title-action', linkstext4, 'b2bking_go_edit_grules');
+					insertBackButton('.post-php.post-type-b2bking_grule .page-title-action', linkstext4, 'codematrix-b2b-go-edit-grules');
 				}, 650);
 			}
 		});
@@ -324,86 +324,86 @@
 		
 
 		// CONVERSATION BACK BUTTON
-		var linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action b2bking_go_edit_conversations">'+b2bking.goback_text+'</a>';
+		var linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action codematrix-b2b-go-edit-conversations">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_conversation .page-title-action', linkstext5, 'b2bking_go_edit_conversations');
+				insertBackButton('.post-php.post-type-b2bking_conversation .page-title-action', linkstext5, 'codematrix-b2b-go-edit-conversations');
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_conversations', function(e){
+		$('body').on('click','.codematrix-b2b-go-edit-conversations', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_conversation');
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_conversation .page-title-action', linkstext5, 'b2bking_go_edit_conversations');
+					insertBackButton('.post-php.post-type-b2bking_conversation .page-title-action', linkstext5, 'codematrix-b2b-go-edit-conversations');
 				}, 650);
 			}
 		});
 
 		// OFFER BACK BUTTON
-		var linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action b2bking_go_edit_offers">'+b2bking.goback_text+'</a>';
+		var linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action codematrix-b2b-go-edit-offers">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_offer .page-title-action', linkstext6, 'b2bking_go_edit_offers');
+				insertBackButton('.post-php.post-type-b2bking_offer .page-title-action', linkstext6, 'codematrix-b2b-go-edit-offers');
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_offers', function(e){
+		$('body').on('click','.codematrix-b2b-go-edit-offers', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_offer');
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_offer .page-title-action', linkstext6, 'b2bking_go_edit_offers');
+					insertBackButton('.post-php.post-type-b2bking_offer .page-title-action', linkstext6, 'codematrix-b2b-go-edit-offers');
 				}, 650);
 			}
 		});
 
 		// DYNAMIC RULES BACK BUTTON
-		var linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action b2bking_go_edit_rules">'+b2bking.goback_text+'</a>';
+		var linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action codematrix-b2b-go-edit-rules">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_rule .page-title-action', linkstext7, 'b2bking_go_edit_rules');
+				insertBackButton('.post-php.post-type-b2bking_rule .page-title-action', linkstext7, 'codematrix-b2b-go-edit-rules');
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_rules', function(e){
+		$('body').on('click','.codematrix-b2b-go-edit-rules', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_rule');
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_rule .page-title-action', linkstext7, 'b2bking_go_edit_rules');
+					insertBackButton('.post-php.post-type-b2bking_rule .page-title-action', linkstext7, 'codematrix-b2b-go-edit-rules');
 				}, 650);
 			}
 		});
 
 		// REGISTRATION ROLES BACK BUTTON
-		var linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_roles">'+b2bking.goback_text+'</a>';
+		var linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action codematrix-b2b-go-edit-roles">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_custom_role .page-title-action', linkstext8, 'b2bking_go_edit_roles');
+				insertBackButton('.post-php.post-type-b2bking_custom_role .page-title-action', linkstext8, 'codematrix-b2b-go-edit-roles');
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_roles', function(e){
+		$('body').on('click','.codematrix-b2b-go-edit-roles', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_custom_role');
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_custom_role .page-title-action', linkstext8, 'b2bking_go_edit_roles');
+					insertBackButton('.post-php.post-type-b2bking_custom_role .page-title-action', linkstext8, 'codematrix-b2b-go-edit-roles');
 				}, 650);
 			}
 		});
 
 		// REGISTRATION FIELDS BACK BUTTON
-		var linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_fields">'+b2bking.goback_text+'</a>';
+		var linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action codematrix-b2b-go-edit-fields">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_custom_field .page-title-action', linkstext9, 'b2bking_go_edit_fields');
+				insertBackButton('.post-php.post-type-b2bking_custom_field .page-title-action', linkstext9, 'codematrix-b2b-go-edit-fields');
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_fields', function(e){
+		$('body').on('click','.codematrix-b2b-go-edit-fields', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_custom_field');
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_custom_field .page-title-action', linkstext9, 'b2bking_go_edit_fields');
+					insertBackButton('.post-php.post-type-b2bking_custom_field .page-title-action', linkstext9, 'codematrix-b2b-go-edit-fields');
 				}, 650);
 			}
 		});
