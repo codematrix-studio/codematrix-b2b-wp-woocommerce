@@ -774,7 +774,7 @@
 				setTimeout(function(){
 					// hide preloader and show page
 					$(".b2bkingpreloader").fadeOut();
-					$(".b2bking_dashboard_page_wrapper").show();
+					$(".codematrix-b2b-dashboard-page-wrapper").show();
 
 					if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
 						// reports
@@ -894,18 +894,18 @@
 		}
 
 		function dashboard_failsafe(){
-			if ($(".b2bking_dashboard_page_wrapper").css('display') !== 'block'){
+			if ($(".codematrix-b2b-dashboard-page-wrapper").css('display') !== 'block'){
 
 				if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
 					// reports
 					setTimeout(function(){
-						$(".b2bking_dashboard_page_wrapper").show();
+						$(".codematrix-b2b-dashboard-page-wrapper").show();
 
 					}, 50);	
 				} else {
 					// dashboard
 					setTimeout(function(){
-						$(".b2bking_dashboard_page_wrapper").show();
+						$(".codematrix-b2b-dashboard-page-wrapper").show();
 						drawDashboardSalesChart();
 					}, 50);	
 				}
