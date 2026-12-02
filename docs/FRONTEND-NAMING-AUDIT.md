@@ -2235,3 +2235,17 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 | `b2bking_admin_header_bar_left` | `codematrix-b2b-admin-header-bar-left` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | 2 |
 
 После записи оба файла повторно загружены: старое имя — 0 в обоих файлах; новое имя — 1 и 2 соответственно. В проверенных `dashboard.js`, `adminglobal.js`, `codematrix-b2b-admin.js`, `common.js` и `admin/assets/css/adminglobal.css` ссылок на старый ID не было. Браузерная проверка не выполнялась.
+
+
+## 44. Переименование собственного admin header right ID
+
+Проверено, что `b2bking_admin_header_bar_right` — ID правого контейнера собственной шапки админки, который Core выводит в `admin/class-codematrix-b2b-admin.php`. Он используется только как CSS-селектор в `admin/assets/css/adminglobal.css`; в проверенных JS-файлах обращений к нему нет.
+
+Выполнено синхронное переименование:
+
+| Было | Стало | Файл | Замен |
+|---|---|---|---:|
+| `b2bking_admin_header_bar_right` | `codematrix-b2b-admin-header-bar-right` | `admin/class-codematrix-b2b-admin.php` | 1 |
+| `b2bking_admin_header_bar_right` | `codematrix-b2b-admin-header-bar-right` | `admin/assets/css/adminglobal.css` | 1 |
+
+После записи оба файла повторно загружены: старое имя — 0; новое имя — по 1 вхождению. Браузерная проверка не выполнялась.
