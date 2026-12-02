@@ -1873,7 +1873,7 @@ img.b2bking_notice_icon {
     align-items: center;
     padding: 0px 21px 0px 5px;
 }
-.b2bking_notice_button {
+.codematrix-b2b-notice-button {
     margin-top: 7px !important;
     margin-right: 10px !important;
 }
@@ -1881,7 +1881,7 @@ img.b2bking_notice_icon {
     border-left-color: #e2ac4b;
     border-radius: 6px;
 }
-button.button-secondary.b2bking_notice_button {
+button.button-secondary.codematrix-b2b-notice-button {
     background: white !important;
     border: 1px solid #ccc;
     color: #333 !important;
@@ -1933,14 +1933,14 @@ button.button-secondary.b2bking_notice_button {
 .b2bking_page_b2bking_quote_field .top .tablenav-pages, .post-type-b2bking_quote_field.b2bking_page_initial .top .tablenav-pages{
     display: none;
 }
-button.button-secondary:hover.b2bking_notice_button {
+button.button-secondary:hover.codematrix-b2b-notice-button {
     border: 1px solid #a3a3a3;
 }
-button.button-primary.b2bking_notice_button, button.button-primary:focus.b2bking_notice_button, button.button-primary:target.b2bking_notice_button {
+button.button-primary.codematrix-b2b-notice-button, button.button-primary:focus.codematrix-b2b-notice-button, button.button-primary:target.codematrix-b2b-notice-button {
     background: #e2ac4b;
     border-color: #e2ac4b;
 }
-button.button-primary:hover.b2bking_notice_button {
+button.button-primary:hover.codematrix-b2b-notice-button {
     background: #d18b0e;
     border-color: #d18b0e;
 }
