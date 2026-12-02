@@ -2149,3 +2149,13 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 - не редактировать сторонние зеркала/копии исходников Pro.
 
 Этот раздел уточняет и дополняет выводы разделов 32–37: ранее не найденные PHP-источники существуют, но находятся в отдельном Pro-компоненте, а не в текущем Core-репозитории.
+
+## 39. Контейнер карточек Pro-модулей
+
+В `admin/class-codematrix-b2b-admin.php` найден собственный класс контейнера страницы Pro Features:
+- было: `b2bking_pro_plugin_cards`;
+- стало: `codematrix-b2b-pro-plugin-cards`.
+
+Источник — разметка `b2bking_profeatures_page_content()` (около строки 5961). Класс встречался в PHP один раз. Сверены основные локальные CSS/JS-файлы админки, включая `adminglobal.css`, `codematrix-b2b-admin.css`, `adminglobal.js`, `common.js`, `codematrix-b2b-admin.js`, `codematrix-b2b-admin-notices.js` и dashboard stylesheet: старых или новых ссылок на этот класс там нет.
+
+Поскольку это собственный дополнительный класс контейнера Core, а не WordPress ID/column key и не внешний Pro-контракт, переименование выполнено только в PHP-разметке. Проверка после изменения: в проверенных файлах старое имя отсутствует; новое присутствует один раз в PHP.
