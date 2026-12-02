@@ -3724,23 +3724,23 @@
 		});
 
 		// toolbar settings open tab
-		$('body').on('click', '#b2bking_toolbar_settings', function(){
+		$('body').on('click', '#codematrix-b2b-toolbar-settings', function(){
 			// show settings tab if hidden
-			if ($('#b2bking_toolbar_settings_tab').hasClass('codematrix-b2b-toolbar-settings-tab-inactive')){
-				$('#b2bking_toolbar_settings').addClass('codematrix-b2b-toolbar-settings-button-active');
-				$('#b2bking_toolbar_settings_tab').removeClass('codematrix-b2b-toolbar-settings-tab-inactive');
+			if ($('#codematrix-b2b-toolbar-settings-tab').hasClass('codematrix-b2b-toolbar-settings-tab-inactive')){
+				$('#codematrix-b2b-toolbar-settings').addClass('codematrix-b2b-toolbar-settings-button-active');
+				$('#codematrix-b2b-toolbar-settings-tab').removeClass('codematrix-b2b-toolbar-settings-tab-inactive');
 			} else {
 				// hide it if visible
-				$('#b2bking_toolbar_settings').removeClass('codematrix-b2b-toolbar-settings-button-active');
-				$('#b2bking_toolbar_settings_tab').addClass('codematrix-b2b-toolbar-settings-tab-inactive');
+				$('#codematrix-b2b-toolbar-settings').removeClass('codematrix-b2b-toolbar-settings-button-active');
+				$('#codematrix-b2b-toolbar-settings-tab').addClass('codematrix-b2b-toolbar-settings-tab-inactive');
 			}
 			
 		});
 		// hide toolbar settings on click outside
 		$(document).on('click', function(e) {
-			if( e.target.id != 'b2bking_toolbar_settings_tab' && e.target.id != 'b2bking_toolbar_settings') {
-				$("#b2bking_toolbar_settings_tab").addClass('codematrix-b2b-toolbar-settings-tab-inactive');
-				$('#b2bking_toolbar_settings').removeClass('codematrix-b2b-toolbar-settings-button-active');
+			if( e.target.id != 'codematrix-b2b-toolbar-settings-tab' && e.target.id != 'codematrix-b2b-toolbar-settings') {
+				$("#codematrix-b2b-toolbar-settings-tab").addClass('codematrix-b2b-toolbar-settings-tab-inactive');
+				$('#codematrix-b2b-toolbar-settings').removeClass('codematrix-b2b-toolbar-settings-button-active');
 			}
 		});
 		// on click on number of posts per page
