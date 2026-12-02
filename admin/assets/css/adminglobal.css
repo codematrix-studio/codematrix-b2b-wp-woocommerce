@@ -345,7 +345,7 @@ div#codematrix-b2b-reports-quick-links {
     line-height: 2.5;
     border-radius: 3px;
 }
-.b2bking-wp-7-plus button.b2bking_user_registration_user_data_container_element_approval_button_deactivate {
+.b2bking-wp-7-plus button.codematrix-b2b-user-registration-user-data-container-element-approval_button_deactivate {
     border-radius: 3px;
 }
 .b2bking-wp-7-plus .b2bking_product_wrap {
@@ -3501,10 +3501,10 @@ select.b2bking_VAT_container_countries_select:focus{
 }
 
 /* 12. Registration User Data  */
-.b2bking_user_registration_user_data_container {
+.codematrix-b2b-user-registration-user-data-container {
     margin: 25px 20px 1px 20px;
 }
-.b2bking_user_registration_user_data_container_title {
+.codematrix-b2b-user-registration-user-data-container-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3518,13 +3518,13 @@ select.b2bking_VAT_container_countries_select:focus{
     padding-bottom: 15px;
     border-bottom: 1px solid #dedede;
 }
-svg.b2bking_user_registration_user_data_container_title_icon {
+svg.codematrix-b2b-user-registration-user-data-container-title-icon {
     position: absolute;
     width: 27px;
     left: 0px;
     top: -8px;
 }
-.b2bking_user_registration_user_data_container_element_label {
+.codematrix-b2b-user-registration-user-data-container-element-label {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -3532,7 +3532,7 @@ svg.b2bking_user_registration_user_data_container_title_icon {
     line-height: 21px;
     color: #818181;
 }
-input.b2bking_user_registration_user_data_container_element_text {
+input.codematrix-b2b-user-registration-user-data-container-element-text {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 4px;
@@ -3548,11 +3548,11 @@ input.b2bking_user_registration_user_data_container_element_text {
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_user_registration_user_data_container_element_text:focus, textarea.b2bking_user_registration_user_data_container_element_textarea:focus{
+input.codematrix-b2b-user-registration-user-data-container-element-text:focus, textarea.codematrix-b2b-user-registration-user-data-container-element-textarea:focus{
 	box-shadow: none;
 	color:#252525;
 }
-textarea.b2bking_user_registration_user_data_container_element_textarea {
+textarea.codematrix-b2b-user-registration-user-data-container-element-textarea {
     background: #ECECEC;
     border-radius: 3px;
     justify-content: space-between;
@@ -3568,10 +3568,10 @@ textarea.b2bking_user_registration_user_data_container_element_textarea {
     line-height: 21px;
     color: #252525;
 }
-.b2bking_user_registration_user_data_container_element {
+.codematrix-b2b-user-registration-user-data-container-element {
     margin-bottom: 16px;
 }
-button.b2bking_user_registration_user_data_container_element_download {
+button.codematrix-b2b-user-registration-user-data-container-element-download {
     background: #6FB8E1;
     border-radius: 3px;
     width: 100%;
@@ -3589,20 +3589,20 @@ button.b2bking_user_registration_user_data_container_element_download {
     line-height: 21px;
     color: #FFFFFF;
 }
-button.b2bking_user_registration_user_data_container_element_download:hover{
+button.codematrix-b2b-user-registration-user-data-container-element-download:hover{
 	background: #358bbc;
 	cursor: pointer;
 }
-button.b2bking_user_registration_user_data_container_element_download:focus{
+button.codematrix-b2b-user-registration-user-data-container-element-download:focus{
 	box-shadow: none;
 	outline: none;
 }
-svg.b2bking_user_registration_user_data_container_element_download_icon {
+svg.codematrix-b2b-user-registration-user-data-container-element-download-icon {
     position: absolute;
     width: 30px;
     left: 15px;
 }
-.b2bking_user_registration_user_data_container_element_approval {
+.codematrix-b2b-user-registration-user-data-container-element-approval {
     background: #F6F6F6;
     border: 1px solid #F2F2F2;
     box-sizing: border-box;
@@ -3610,7 +3610,7 @@ svg.b2bking_user_registration_user_data_container_element_download_icon {
     padding: 10px;
     margin-top: 4px;
 }
-select.b2bking_user_registration_user_data_container_element_select_group {
+select.codematrix-b2b-user-registration-user-data-container-element_select_group {
     background-color: #E7e7e7;
     border-radius: 3px;
     display: inline-block;
@@ -3629,11 +3629,11 @@ select.b2bking_user_registration_user_data_container_element_select_group {
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_user_registration_user_data_container_element_select_group:focus{
+select.codematrix-b2b-user-registration-user-data-container-element_select_group:focus{
 	box-shadow: none;
 	color: #252525;
 }
-button.b2bking_user_registration_user_data_container_element_approval_button_approve {
+button.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve {
     background: #A5CD05;
     border-radius: 2px;
     width: 75%;
@@ -3650,7 +3650,7 @@ button.b2bking_user_registration_user_data_container_element_approval_button_app
     line-height: 23px;
     color: #FFFFFF;
 }
-svg.b2bking_user_registration_user_data_container_element_approval_button_approve_icon, svg.b2bking_user_registration_user_data_container_element_approval_button_reject_icon {
+svg.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve_icon, svg.codematrix-b2b-user-registration-user-data-container-element-approval_button_reject_icon {
     position: absolute;
     width: 22px;
     left: 15px;
@@ -3659,11 +3659,11 @@ svg.b2bking_user_registration_user_data_container_element_approval_button_approv
     margin-bottom: 2px;
     margin-left: 5px;
 }
-.b2bking_user_registration_user_data_container_element_approval_buttons_container {
+.codematrix-b2b-user-registration-user-data-container-element-approval_buttons_container {
     display: flex;
     justify-content: space-between;
 }
-button.b2bking_user_registration_user_data_container_element_approval_button_reject {
+button.codematrix-b2b-user-registration-user-data-container-element-approval_button_reject {
     background: #797979;
     border-radius: 2px;
     width: 24%;
@@ -3680,17 +3680,17 @@ button.b2bking_user_registration_user_data_container_element_approval_button_rej
     line-height: 23px;
     color: #FFFFFF;
 }
-.b2bking_user_registration_user_data_container_element_approval_button_approve, .b2bking_user_registration_user_data_container_element_approval_button_reject{
+.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve, .codematrix-b2b-user-registration-user-data-container-element-approval_button_reject{
 	cursor: pointer;
 }
-.b2bking_user_registration_user_data_container_element_approval_button_approve:hover{
+.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve:hover{
 	background: #90b400;
 }
-.b2bking_user_registration_user_data_container_element_approval_button_approve:focus, .b2bking_user_registration_user_data_container_element_approval_button_reject:focus{
+.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve:focus, .codematrix-b2b-user-registration-user-data-container-element-approval_button_reject:focus{
 	box-shadow: none;
 	outline: none;
 }
-.b2bking_user_registration_user_data_container_element_approval_button_reject:hover{
+.codematrix-b2b-user-registration-user-data-container-element-approval_button_reject:hover{
 	background: #414141;
 }
 
