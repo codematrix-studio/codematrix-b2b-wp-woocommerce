@@ -1699,3 +1699,16 @@ Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglo
 - классы элементов настроек обновлены в PHP;
 - программные идентификаторы, имена полей и POST-ключи не менялись;
 - функциональная проверка в WordPress не выполнялась.
+
+## 11. SVG-иконки глобального helper
+
+**Статус:** переименованы class-атрибуты четырёх SVG-иконок в `includes/class-codematrix-b2b-global-helper.php`. Другие атрибуты SVG и PHP-ключи массива не изменялись.
+
+| Было | Стало |
+|---|---|
+| `b2bking_lock_icon` | `codematrix-b2b-lock-icon` |
+| `b2bking_login_icon` | `codematrix-b2b-login-icon` |
+| `b2bking_wholesale_icon` | `codematrix-b2b-wholesale-icon` |
+| `b2bking_business_icon` | `codematrix-b2b-business-icon` |
+
+Проверено: в исходнике helper каждое старое имя встречалось ровно один раз и находилось в атрибуте `class` SVG. PHP-ключи `lock`, `login`, `wholesale`, `business` сохранены. В собственных CSS/JS-файлах совпадений этих четырёх имён не найдено, поэтому дополнительных замен не требовалось.
