@@ -5985,7 +5985,7 @@ class B2bkingcore_Admin{
 
 		?>
 		<div id="b2bking_dashboard_wrapper">
-		    <div class="b2bking_dashboard_page_wrapper b2bking_reports_page_wrapper">
+		    <div class="b2bking_dashboard_page_wrapper codematrix-b2b-reports-page-wrapper">
 		        <div class="container-fluid">
 		            <div class="row">
 		                <div class="col-12">
