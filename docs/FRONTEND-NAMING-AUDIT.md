@@ -1540,3 +1540,13 @@ No selectors, event names, external contracts, calculations, or rendering logic 
 **Не менялись:** имя файла главного плагина, constants `B2BKINGCORE_*`, публичная функция `b2bking()`, text domain `b2bking`, опции, хуки, CPT, AJAX actions и другие совместимые идентификаторы.
 
 **Статическая проверка:** старые имена отсутствуют; каждое новое имя встречается дважды. Функциональная проверка активации/загрузки на локальном WordPress ещё не выполнена.
+
+
+## 40. Dashboard DOM wrapper naming
+
+Renamed only the plugin-owned Dashboard wrapper identifiers, coordinated across PHP markup, admin CSS, and Dashboard JavaScript:
+
+- `b2bking_dashboard_wrapper` → `codematrix-b2b-dashboard-wrapper`
+- `b2bking_dashboard_page_wrapper` → `codematrix-b2b-dashboard-page-wrapper`
+
+Updated files: `admin/class-codematrix-b2b-admin.php`, `admin/assets/css/adminglobal.css`, and `admin/assets/dashboard/cssjs/dashboard.js`. WordPress-generated admin page classes, menu slugs, hooks/filters, and the localized data object `b2bking_dashboard` were deliberately preserved as compatibility contracts.
