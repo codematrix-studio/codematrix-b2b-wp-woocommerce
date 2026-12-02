@@ -2287,7 +2287,7 @@ class B2bkingcore_Admin{
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Conditions (all must apply)','b2bking'); ?></div>
 				<input type="text" name="b2bking_rule_select_conditions" id="b2bking_rule_select_conditions" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_conditions', true)); ?>">
 				<div id="codematrix-b2b-rules-condition-number-1" class="codematrix-b2b-rules-condition">
-					<select class="codematrix-b2b-rules-condition-name b2bking_condition_identifier_1">
+					<select class="codematrix-b2b-rules-condition-name codematrix-b2b-condition-identifier_1">
 						<option value="cart_total_quantity"><?php esc_html_e('Cart Total Quantity','b2bking'); ?></option>
 						<option value="cart_total_value"><?php esc_html_e('Cart Total Value','b2bking'); ?></option>
 						<option value="category_product_quantity"><?php esc_html_e('Category Product Quantity','b2bking'); ?></option>
@@ -2295,13 +2295,13 @@ class B2bkingcore_Admin{
 						<option value="product_quantity"><?php esc_html_e('Product Quantity','b2bking'); ?></option>
 						<option value="product_value"><?php esc_html_e('Product Value','b2bking'); ?></option>
 					</select>
-					<select class="codematrix-b2b-rules-condition-operator b2bking_condition_identifier_1">
+					<select class="codematrix-b2b-rules-condition-operator codematrix-b2b-condition-identifier_1">
 						<option value="greater"><?php esc_html_e('greater (>)','b2bking'); ?></option>
 						<option value="equal"><?php esc_html_e('equal (=)','b2bking'); ?></option>
 						<option value="smaller"><?php esc_html_e('smaller (<)','b2bking'); ?></option>
 					</select>
-					<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number b2bking_condition_identifier_1" placeholder="<?php esc_attr_e('Enter the quantity/value','b2bking');?>">
-					<button type="button" class="codematrix-b2b-rules-condition-add b2bking_condition_identifier_1"><?php esc_html_e('Add Condition', 'b2bking'); ?></button>
+					<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number codematrix-b2b-condition-identifier_1" placeholder="<?php esc_attr_e('Enter the quantity/value','b2bking');?>">
+					<button type="button" class="codematrix-b2b-rules-condition-add codematrix-b2b-condition-identifier_1"><?php esc_html_e('Add Condition', 'b2bking'); ?></button>
 				</div>
 			</div>
 			
