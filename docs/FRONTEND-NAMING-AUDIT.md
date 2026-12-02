@@ -1946,3 +1946,17 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 Класс находится на элементе `.codematrix-b2b-toolbar-select`; JS использует его как состояние кнопки и переключает при выборе/снятии выбора. Синхронно обновлены PHP-разметка и все три JS-ссылки (делегированный обработчик, `addClass`, `removeClass`). Селекторы и поля с ID/именами вида `b2bking_select_*` не менялись: это отдельные идентификаторы элементов и POST/API-ключи.
 
 Проверка: старый class token отсутствует в атрибуте разметки и JS-селекторах/переключателях; новый класс присутствует в PHP и JS.
+
+
+## 30. Повторная сверка оставшихся CSS/JS-селекторов
+
+После раздела 29 выполнена повторная сверка исходников PHP, JS и CSS на `b2bking`-совпадения. Проверены источники админской разметки (`admin/class-codematrix-b2b-admin.php`, `admin/class-codematrix-b2b-settings.php`), публичные классы, глобальные JS-файлы и три основных CSS-файла.
+
+В этой проверке не найдено новых собственных DOM-классов с `b2bking`, для которых одновременно подтверждены источник HTML и все зависимости. Оставшиеся группы пока не переименовывать:
+
+- Селекторы редактора полей регистрации (`b2bking_field_preview`, `b2bking_switch_label_required`, `b2bking_edit_*`, `b2bking_text`, `b2bking_label_text_preview`, `b2bking_confirm_icon_hover`, `b2bking_switch_input_required`) используются JS/CSS, но HTML передаётся через локализованные данные `b2bking.registration_form_shortcodes_html` и `b2bking.bulkorder_form_shortcodes_html`; источник HTML в доступных PHP-файлах не найден.
+- Информационные блоки правил (`b2bking_minimum_options_information_box`, `b2bking_rule_conditions_information_box`) и контейнер автоматического назначения группы (`b2bking_automatic_approval_customer_group_container`) имеют JS/CSS-ссылки, но подтверждённая разметка с этими классами в PHP не обнаружена.
+- `b2bking_notice_button`, `b2bking_conversation_status_resolved`, `b2bking_product_button_wrap` и классы в `codematrix-b2b-admin.css` (`b2bking_button_color_gold`, `b2bking_settings_explained`, `b2bking_setting_block`, `b2bking_access_restriction_label`, `b2bking_existing_users_apply_warning`) остаются CSS-only в проверенных источниках.
+- Классы/селекторы, формируемые WordPress из post type, custom-column keys и системных ID, не являются обычными собственными DOM-классами плагина и не входят в этот этап.
+
+Ничего из перечисленного не менялось. Это намеренная остановка на границе подтверждённого источника, а не пропуск массовой замены: переименование CSS/JS без исходной разметки может оставить реальный интерфейс без стилей или обработчиков. Для следующего безопасного шага потребуется найти фактический генератор HTML локализованных регистрационных шорткодов/внешних шаблонов либо подтвердить, что соответствующие CSS-селекторы устарели и больше не используются.
