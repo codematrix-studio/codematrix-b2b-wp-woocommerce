@@ -5392,17 +5392,17 @@ class B2bkingcore_Admin{
 
 	   	echo '</div><div class="options_group pricing show_if_simple show_if_external show_if_composite">';
 	    $groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
-	    echo '<div class="b2bking-groups-toolbar">'.count($groups).' '.__( 'price groups', 'b2bking' ).' (<a href="#" class="b2bking-expand-all">'.__( 'Expand', 'b2bking' ).'</a> / <a href="#" class="b2bking-collapse-all">'.__( 'Collapse', 'b2bking' ).'</a>)</div>';
+	    echo '<div class="codematrix-b2b-product-group-pricing-toolbar">'.count($groups).' '.__( 'price groups', 'b2bking' ).' (<a href="#" class="codematrix-b2b-product-group-pricing-expand-all">'.__( 'Expand', 'b2bking' ).'</a> / <a href="#" class="codematrix-b2b-product-group-pricing-collapse-all">'.__( 'Collapse', 'b2bking' ).'</a>)</div>';
 	    foreach ($groups as $group){
 	    	?>
-	    	<div class="b2bking-group-pricing-container" data-group-id="<?php echo esc_attr($group->ID); ?>">
-	    		<div class="b2bking-group-header">
-	    			<h4 class="b2bking-group-title"><?php echo esc_html($group->post_title); ?></h4>
-	    			<button type="button" class="b2bking-group-toggle" title="<?php esc_attr_e('Toggle Group', 'b2bking'); ?>">
-	    				<span class="b2bking-toggle-icon">▼</span>
+	    	<div class="codematrix-b2b-product-group-pricing-container" data-group-id="<?php echo esc_attr($group->ID); ?>">
+	    		<div class="codematrix-b2b-product-group-pricing-header">
+	    			<h4 class="codematrix-b2b-product-group-pricing-title"><?php echo esc_html($group->post_title); ?></h4>
+	    			<button type="button" class="codematrix-b2b-product-group-pricing-toggle" title="<?php esc_attr_e('Toggle Group', 'b2bking'); ?>">
+	    				<span class="codematrix-b2b-product-group-pricing-toggle-icon">▼</span>
 	    			</button>
 	    		</div>
-	    		<div class="b2bking-group-content">
+	    		<div class="codematrix-b2b-product-group-pricing-content">
 	    	<?php
 	    	woocommerce_wp_text_input(
 	    	    array(
@@ -5466,17 +5466,17 @@ class B2bkingcore_Admin{
 	    // End Show Tiered Prices for B2C
 
 	    $groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
-	    echo '<div class="b2bking-groups-toolbar b2bking-groups-toolbar-variation">'.count($groups).' '.__( 'price groups', 'b2bking' ).' (<a href="#" class="b2bking-expand-all">'.__( 'Expand', 'b2bking' ).'</a> / <a href="#" class="b2bking-collapse-all">'.__( 'Collapse', 'b2bking' ).'</a>)</div>';
+	    echo '<div class="codematrix-b2b-product-group-pricing-toolbar codematrix-b2b-product-group-pricing-toolbar-variation">'.count($groups).' '.__( 'price groups', 'b2bking' ).' (<a href="#" class="codematrix-b2b-product-group-pricing-expand-all">'.__( 'Expand', 'b2bking' ).'</a> / <a href="#" class="codematrix-b2b-product-group-pricing-collapse-all">'.__( 'Collapse', 'b2bking' ).'</a>)</div>';
 	    foreach ($groups as $group){
 	    	?>
-	    	<div class="b2bking-group-pricing-container" data-group-id="<?php echo esc_attr($group->ID); ?>">
-	    		<div class="b2bking-group-header">
-	    			<h4 class="b2bking-group-title"><?php echo esc_html($group->post_title); ?></h4>
-	    			<button type="button" class="b2bking-group-toggle" title="<?php esc_attr_e('Toggle Group', 'b2bking'); ?>">
-	    				<span class="b2bking-toggle-icon">▼</span>
+	    	<div class="codematrix-b2b-product-group-pricing-container" data-group-id="<?php echo esc_attr($group->ID); ?>">
+	    		<div class="codematrix-b2b-product-group-pricing-header">
+	    			<h4 class="codematrix-b2b-product-group-pricing-title"><?php echo esc_html($group->post_title); ?></h4>
+	    			<button type="button" class="codematrix-b2b-product-group-pricing-toggle" title="<?php esc_attr_e('Toggle Group', 'b2bking'); ?>">
+	    				<span class="codematrix-b2b-product-group-pricing-toggle-icon">▼</span>
 	    			</button>
 	    		</div>
-	    		<div class="b2bking-group-content">
+	    		<div class="codematrix-b2b-product-group-pricing-content">
 	    	<?php
 	    	woocommerce_wp_text_input(
 	    	    array(

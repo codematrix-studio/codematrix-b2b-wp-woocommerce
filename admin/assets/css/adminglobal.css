@@ -5354,7 +5354,7 @@ a.b2bking_parent_account_link {
 }
 
 /* Group pricing container toggle */
-.b2bking-group-header {
+.codematrix-b2b-product-group-pricing-header {
     background: #ffffff;
     border-bottom: 1px solid #f0f0f0;
     padding: 15px 13px;
@@ -5365,12 +5365,12 @@ a.b2bking_parent_account_link {
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
-.b2bking-group-content {
+.codematrix-b2b-product-group-pricing-content {
     padding: 0;
     transition: all 0.3s ease;
     overflow: hidden;
 }
-.b2bking-group-pricing-container {
+.codematrix-b2b-product-group-pricing-container {
     border: none;
     border-radius: 4px;
     margin: 0;
@@ -5378,21 +5378,21 @@ a.b2bking_parent_account_link {
     overflow: hidden;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
-.variable_pricing .b2bking-group-pricing-container {
+.variable_pricing .codematrix-b2b-product-group-pricing-container {
     box-shadow: none;
     background: initial;
 }
-.variable_pricing .b2bking-group-header {
+.variable_pricing .codematrix-b2b-product-group-pricing-header {
     background: initial;
     padding-left: 0px;
 }
-.b2bking-group-title {
+.codematrix-b2b-product-group-pricing-title {
     margin: 0;
     font-size: 14px;
     font-weight: 600;
     color: #333;
 }
-.b2bking-group-toggle {
+.codematrix-b2b-product-group-pricing-toggle {
     background: none;
     border: none;
     padding: 6px 10px;
@@ -5403,22 +5403,22 @@ a.b2bking_parent_account_link {
     align-items: center;
     justify-content: center;
 }
-.b2bking-toggle-icon {
+.codematrix-b2b-product-group-pricing-toggle-icon {
     font-size: 12px;
     color: #666;
     transition: transform 0.2s ease;
     display: inline-block;
 }
-.b2bking-group-pricing-container.collapsed .b2bking-toggle-icon {
+.codematrix-b2b-product-group-pricing-container.collapsed .codematrix-b2b-product-group-pricing-toggle-icon {
     transform: rotate(-90deg);
 }
-.b2bking-group-pricing-container.collapsed .b2bking-group-content {
+.codematrix-b2b-product-group-pricing-container.collapsed .codematrix-b2b-product-group-pricing-content {
     max-height: 0;
     padding: 0;
     opacity: 0;
 }
 
-.b2bking-groups-toolbar {
+.codematrix-b2b-product-group-pricing-toolbar {
     padding: 6px 13px 6px;
     font-size: 12px;
     color: #666;
@@ -5426,17 +5426,17 @@ a.b2bking_parent_account_link {
     border-bottom: 1px solid #f0f0f0;
     font-style: italic;
 }
-.b2bking-groups-toolbar-variation {
+.codematrix-b2b-product-group-pricing-toolbar-variation {
     padding: 4px 0 6px 0;
 }
-.b2bking-expand-all,
-.b2bking-collapse-all {
+.codematrix-b2b-product-group-pricing-expand-all,
+.codematrix-b2b-product-group-pricing-collapse-all {
     color: #2271b1;
     text-decoration: none;
     cursor: pointer;
 }
-.b2bking-expand-all:hover,
-.b2bking-collapse-all:hover {
+.codematrix-b2b-product-group-pricing-expand-all:hover,
+.codematrix-b2b-product-group-pricing-collapse-all:hover {
     color: #135e96;
     text-decoration: underline;
 }

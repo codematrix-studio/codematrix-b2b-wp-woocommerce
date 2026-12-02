@@ -866,6 +866,8 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 
 ## 22. Двенадцатая frontend-связка: пользователи в редакторе Groups
 
+**Статус:** переименование выполнено в `main`; пользователь подтвердил отображение списка и работу ссылок на редактирование пользователей.
+
 Переименованы два собственных CSS-класса элементов списка пользователей в метабоксе **Users in this group**:
 
 - `b2bking_metabox_product_categories_wrapper_content_category_user_link` → `codematrix-b2b-groups-editor-user-link`;
@@ -890,3 +892,49 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 5. Убедиться, что редактор группы и сохранение настроек работают как прежде.
 
 Функциональная проверка пользователем ожидается.
+
+
+## 23. Тринадцатая frontend-связка: групповые цены в редакторе товара
+
+**Статус:** переименование выполнено в `main`; функциональная проверка пользователем ожидается.
+
+### Границы компонента
+
+Переименованы собственные CSS-классы интерфейса групповых цен в панели данных товара WooCommerce: сворачиваемые блоки ценовых групп, заголовки, содержимое, переключатели и ссылки массового раскрытия/сворачивания. PHP-разметка, CSS и JS обновлены согласованно.
+
+### Таблица переименования
+
+- `b2bking-expand-all` → `codematrix-b2b-product-group-pricing-expand-all`
+- `b2bking-toggle-icon` → `codematrix-b2b-product-group-pricing-toggle-icon`
+- `b2bking-group-title` → `codematrix-b2b-product-group-pricing-title`
+- `b2bking-group-toggle` → `codematrix-b2b-product-group-pricing-toggle`
+- `b2bking-group-header` → `codematrix-b2b-product-group-pricing-header`
+- `b2bking-collapse-all` → `codematrix-b2b-product-group-pricing-collapse-all`
+- `b2bking-group-content` → `codematrix-b2b-product-group-pricing-content`
+- `b2bking-groups-toolbar` → `codematrix-b2b-product-group-pricing-toolbar`
+- `b2bking-group-pricing-container` → `codematrix-b2b-product-group-pricing-container`
+- `b2bking-groups-toolbar-variation` → `codematrix-b2b-product-group-pricing-toolbar-variation`
+
+### Что намеренно оставлено без изменений
+
+- WooCommerce-классы и структуру его панели товара, включая `.options_group`, `.variable_pricing` и контейнеры вариаций.
+- Имена полей и POST-параметры цен, включая `b2bking_regular_product_price_group_*` и `b2bking_sale_product_price_group_*`.
+- Ключи localStorage `b2bking_group_*`, чтобы не сбрасывать сохранённое пользователем состояние раскрытия групп.
+- PHP-обработчики сохранения, post meta, хуки и логику пересчёта кеша.
+- Premium-заглушки и отдельный интерфейс Price Tiers.
+
+### Статические проверки
+
+- Новые классы синхронизированы между PHP, CSS и JS.
+- Старые имена выбранных классов отсутствуют в трёх изменённых файлах.
+- Имена полей, ключи localStorage и серверная логика сохранены.
+
+### Проверка на стенде
+
+1. Открыть редактирование товара WooCommerce.
+2. В панели данных товара найти блоки групповых цен.
+3. Проверить раскрытие и сворачивание отдельной группы.
+4. Проверить ссылки **Expand** и **Collapse**.
+5. Проверить, что состояние раскрытия сохраняется после обновления страницы.
+6. Если товар вариативный — проверить раскрытие групповых цен внутри вариации.
+7. Проверить сохранение и повторную загрузку обычной и акционной цены для группы.

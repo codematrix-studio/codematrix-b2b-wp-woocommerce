@@ -3788,35 +3788,35 @@
 
 
     // Group pricing container toggle
-    $(document).on('click', '.b2bking-group-header, .b2bking-group-toggle', function(e) {
+    $(document).on('click', '.codematrix-b2b-product-group-pricing-header, .codematrix-b2b-product-group-pricing-toggle', function(e) {
         e.stopPropagation();
-        var $container = $(this).closest('.b2bking-group-pricing-container');
-        $container.toggleClass('collapsed').find('.b2bking-group-content').slideToggle(300);
+        var $container = $(this).closest('.codematrix-b2b-product-group-pricing-container');
+        $container.toggleClass('collapsed').find('.codematrix-b2b-product-group-pricing-content').slideToggle(300);
         localStorage.setItem('b2bking_group_' + $container.data('group-id'), $container.hasClass('collapsed') ? 'collapsed' : 'expanded');
     });
 
     // Expand / Collapse all groups within the nearest scope
     function b2bkingGetScope($el) {
-        return $el.closest('.b2bking-groups-toolbar-variation').length
+        return $el.closest('.codematrix-b2b-product-group-pricing-toolbar-variation').length
             ? $el.closest('.woocommerce_variation')
             : $el.closest('.options_group');
     }
-    $(document).on('click', '.b2bking-expand-all', function(e) {
+    $(document).on('click', '.codematrix-b2b-product-group-pricing-expand-all', function(e) {
         e.preventDefault();
-        var $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
-        $containers.removeClass('collapsed').find('.b2bking-group-content').show();
+        var $containers = b2bkingGetScope($(this)).find('.codematrix-b2b-product-group-pricing-container');
+        $containers.removeClass('collapsed').find('.codematrix-b2b-product-group-pricing-content').show();
     });
-    $(document).on('click', '.b2bking-collapse-all', function(e) {
+    $(document).on('click', '.codematrix-b2b-product-group-pricing-collapse-all', function(e) {
         e.preventDefault();
-        var $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
-        $containers.addClass('collapsed').find('.b2bking-group-content').hide();
+        var $containers = b2bkingGetScope($(this)).find('.codematrix-b2b-product-group-pricing-container');
+        $containers.addClass('collapsed').find('.codematrix-b2b-product-group-pricing-content').hide();
     });
 
     // Restore saved states on load AND after WooCommerce loads variation panels
     function b2bkingRestoreGroupStates() {
-        $('.b2bking-group-pricing-container').each(function() {
+        $('.codematrix-b2b-product-group-pricing-container').each(function() {
             if (localStorage.getItem('b2bking_group_' + $(this).data('group-id')) === 'collapsed') {
-                $(this).addClass('collapsed').find('.b2bking-group-content').hide();
+                $(this).addClass('collapsed').find('.codematrix-b2b-product-group-pricing-content').hide();
             }
         });
     }
