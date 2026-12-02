@@ -690,7 +690,7 @@
 			});
 
 			// CRM Files: download registration file
-			$(document).off('click.bk_crm_dl_reg').on('click.bk_crm_dl_reg', '.codematrix-b2b-crm-file-dl-reg', function() {
+			$(document).off('click.codematrix_b2b_crm_download_registration').on('click.codematrix_b2b_crm_download_registration', '.codematrix-b2b-crm-file-dl-reg', function() {
 				var att = $(this).data('attachment');
 				if (parseInt(b2bking.download_go_to_file) === 1) {
 					$.post(ajaxurl, { action: 'b2bkinghandledownloadrequest', security: b2bking.security, attachment: att }, function(url) {
