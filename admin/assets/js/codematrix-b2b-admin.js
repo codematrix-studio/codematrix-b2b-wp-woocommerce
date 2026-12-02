@@ -14,24 +14,24 @@
 		$('.ui.checkbox').checkbox();
 
 		// Tab transition effect
-		var previous = $('.ui.tab.segment.active');
+		var codeMatrixB2BPreviousSettingsTab = $('.ui.tab.segment.active');
 	    $(".menu .item").tab({
 	        onVisible: function (e) {
-	            var current = $('.ui.tab.segment.active');
-	            // hide the current and show the previous, so that we can animate them
-	            previous.show();
-	            current.hide();
+	            var codeMatrixB2BCurrentSettingsTab = $('.ui.tab.segment.active');
+	            // hide the codeMatrixB2BCurrentSettingsTab and show the codeMatrixB2BPreviousSettingsTab, so that we can animate them
+	            codeMatrixB2BPreviousSettingsTab.show();
+	            codeMatrixB2BCurrentSettingsTab.hide();
 
-	            // hide the previous tab - once this is done, we can show the new one
-	            previous.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
-	            current.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
+	            // hide the codeMatrixB2BPreviousSettingsTab tab - once this is done, we can show the new one
+	            codeMatrixB2BPreviousSettingsTab.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
+	            codeMatrixB2BCurrentSettingsTab.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
 	            setTimeout(function(){
-	            	previous.hide();
-	            	current.show();
+	            	codeMatrixB2BPreviousSettingsTab.hide();
+	            	codeMatrixB2BCurrentSettingsTab.show();
 	            	setTimeout(function(){
-		            	current.find('.codematrix-b2b-attached-content-wrapper').css('opacity','1');
-		            	// remember the current tab for next change
-		            	previous = current;
+		            	codeMatrixB2BCurrentSettingsTab.find('.codematrix-b2b-attached-content-wrapper').css('opacity','1');
+		            	// remember the codeMatrixB2BCurrentSettingsTab tab for next change
+		            	codeMatrixB2BPreviousSettingsTab = codeMatrixB2BCurrentSettingsTab;
 		            },10);
 	            },150);
 	            
@@ -49,7 +49,7 @@
 
 		// On Submit (Save Settings), Get Current Tab and Pass The Tab as a Setting. 
 		$('#codematrix-b2b-admin-form').on('submit', function() {
-			let tabInput = document.querySelector('#codematrix-b2b-current-tab-setting-input');
+			let tabInput = document.querySelector('#codematrix-b2b-codeMatrixB2BCurrentSettingsTab-tab-setting-input');
 		    tabInput.value = document.querySelector('.item.active').dataset.tab;
 		    sessionStorage.setItem(settingsSavedNoticeKey, '1');
 		    return true; 
