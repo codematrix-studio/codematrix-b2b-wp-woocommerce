@@ -1414,3 +1414,12 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated the callback declaration and its `.forEach()` reference (2 occurrences total).
 - Date calculation and previous-month handling are unchanged.
 - Manual verification: pending.
+
+## 31. Dashboard: current date variable
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local variable `date` to `codeMatrixB2BDashboardCurrentDate`.
+- Updated its declaration and the `.getDate()` call (2 occurrences total).
+- Date calculation behavior is unchanged.
+- Manual verification: pending.
