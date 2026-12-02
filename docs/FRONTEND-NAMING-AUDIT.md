@@ -451,3 +451,94 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 6. Проверить консоль браузера и PHP-журнал.
 
 Функциональная проверка пользователем ожидается.
+
+
+## 16. Шестая frontend-связка: редактор полей регистрации
+
+**Статус:** изменения внесены в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы 42 собственных CSS-класса интерфейса редактирования полей регистрации: верхняя панель настроек поля, статус, роль регистрации, обязательность, сортировка, редактируемость, нижняя панель типа поля, подписи/placeholder, варианты выбора, а также вспомогательные селекторы категорий и mapping input. CSS, PHP-разметка и JS-селекторы обновлены согласованно.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_custom_field_settings_metabox_top_column_registration_role_title_icon` | `codematrix-b2b-registration-field-top-column-registration-role-title-icon` |
+| `b2bking_custom_field_settings_metabox_top_column_editable_checkbox_container` | `codematrix-b2b-registration-field-top-column-editable-checkbox-container` |
+| `b2bking_custom_field_settings_metabox_bottom_label_and_placeholder_container` | `codematrix-b2b-registration-field-bottom-label-and-placeholder-container` |
+| `b2bking_custom_field_settings_metabox_top_column_status_checkbox_container` | `codematrix-b2b-registration-field-top-column-status-checkbox-container` |
+| `b2bking_custom_field_settings_metabox_top_column_registration_role_select` | `codematrix-b2b-registration-field-top-column-registration-role-select` |
+| `b2bking_custom_field_settings_metabox_bottom_field_placeholder_title_icon` | `codematrix-b2b-registration-field-bottom-field-placeholder-title-icon` |
+| `b2bking_custom_field_settings_metabox_top_column_registration_role_title` | `codematrix-b2b-registration-field-top-column-registration-role-title` |
+| `b2bking_custom_field_settings_metabox_top_column_required_checkbox_input` | `codematrix-b2b-registration-field-top-column-required-checkbox-input` |
+| `b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input` | `codematrix-b2b-registration-field-top-column-editable-checkbox-input` |
+| `b2bking_custom_field_settings_metabox_bottom_field_label_input_container` | `codematrix-b2b-registration-field-bottom-field-label-input-container` |
+| `b2bking_custom_field_settings_metabox_top_column_status_checkbox_input` | `codematrix-b2b-registration-field-top-column-status-checkbox-input` |
+| `b2bking_custom_field_settings_metabox_top_column_status_checkbox_name` | `codematrix-b2b-registration-field-top-column-status-checkbox-name` |
+| `b2bking_custom_field_settings_metabox_bottom_field_placeholder_title` | `codematrix-b2b-registration-field-bottom-field-placeholder-title` |
+| `b2bking_custom_field_settings_metabox_top_column_required_title_icon` | `codematrix-b2b-registration-field-top-column-required-title-icon` |
+| `b2bking_custom_field_settings_metabox_top_column_editable_title_icon` | `codematrix-b2b-registration-field-top-column-editable-title-icon` |
+| `b2bking_custom_field_settings_metabox_bottom_user_choices_title_icon` | `codematrix-b2b-registration-field-bottom-user-choices-title-icon` |
+| `b2bking_custom_field_settings_metabox_bottom_field_label_title_icon` | `codematrix-b2b-registration-field-bottom-field-label-title-icon` |
+| `b2bking_custom_field_settings_metabox_top_column_status_title_icon` | `codematrix-b2b-registration-field-top-column-status-title-icon` |
+| `b2bking_custom_field_settings_metabox_top_column_registration_role` | `codematrix-b2b-registration-field-top-column-registration-role` |
+| `b2bking_custom_field_settings_metabox_bottom_field_type_title_icon` | `codematrix-b2b-registration-field-bottom-field-type-title-icon` |
+| `b2bking_custom_field_settings_metabox_top_column_sort_title_icon` | `codematrix-b2b-registration-field-top-column-sort-title-icon` |
+| `b2bking_custom_field_settings_metabox_bottom_user_choices_title` | `codematrix-b2b-registration-field-bottom-user-choices-title` |
+| `b2bking_custom_field_settings_metabox_top_column_required_title` | `codematrix-b2b-registration-field-top-column-required-title` |
+| `b2bking_custom_field_settings_metabox_top_column_editable_title` | `codematrix-b2b-registration-field-top-column-editable-title` |
+| `b2bking_custom_field_settings_metabox_bottom_field_label_title` | `codematrix-b2b-registration-field-bottom-field-label-title` |
+| `b2bking_custom_field_settings_metabox_bottom_field_type_select` | `codematrix-b2b-registration-field-bottom-field-type-select` |
+| `b2bking_custom_field_settings_metabox_bottom_field_placeholder` | `codematrix-b2b-registration-field-bottom-field-placeholder` |
+| `b2bking_custom_field_settings_metabox_bottom_field_type_title` | `codematrix-b2b-registration-field-bottom-field-type-title` |
+| `b2bking_custom_field_settings_metabox_top_column_status_title` | `codematrix-b2b-registration-field-top-column-status-title` |
+| `b2bking_custom_field_settings_metabox_top_column_sort_title` | `codematrix-b2b-registration-field-top-column-sort-title` |
+| `b2bking_custom_field_settings_metabox_top_column_sort_text` | `codematrix-b2b-registration-field-top-column-sort-text` |
+| `b2bking_custom_field_settings_metabox_top_column_required` | `codematrix-b2b-registration-field-top-column-required` |
+| `b2bking_custom_field_settings_metabox_top_column_editable` | `codematrix-b2b-registration-field-top-column-editable` |
+| `b2bking_custom_field_settings_metabox_bottom_user_choices` | `codematrix-b2b-registration-field-bottom-user-choices` |
+| `b2bking_custom_field_settings_metabox_bottom_field_label` | `codematrix-b2b-registration-field-bottom-field-label` |
+| `b2bking_custom_field_settings_metabox_top_column_sort` | `codematrix-b2b-registration-field-top-column-sort` |
+| `b2bking_select_multiple_products_categories_title` | `codematrix-b2b-registration-field-select-multiple-products-categories-title` |
+| `b2bking_custom_field_settings_metabox_top_column` | `codematrix-b2b-registration-field-top-column` |
+| `b2bking_custom_field_settings_metabox_container` | `codematrix-b2b-registration-field-container` |
+| `b2bking_custom_field_settings_metabox_bottom` | `codematrix-b2b-registration-field-bottom` |
+| `b2bking_custom_field_settings_metabox_top` | `codematrix-b2b-registration-field-top` |
+| `b2bking_custom_field_mapping_input` | `codematrix-b2b-registration-field-mapping-input` |
+
+### Файлы
+
+| Файл | Изменения |
+|---|---|
+| `admin/class-codematrix-b2b-admin.php` | CSS-классы PHP-разметки редактора полей |
+| `admin/assets/css/adminglobal.css` | Селекторы 42 классов |
+| `admin/assets/js/adminglobal.js` | JS-селекторы классов, используемых логикой редактора |
+
+### Что оставлено без изменений
+
+- CPT slug `b2bking_custom_field`, ID метабоксов и PHP callbacks.
+- Имена полей формы, POST-ключи и post meta keys.
+- Значения, сохраняемые в базе, связи с ролями регистрации и типами полей.
+- WordPress/WooCommerce hooks, AJAX actions, nonce и интеграционные идентификаторы.
+- Стили и разметка соседних компонентов: billing connection, VAT, user registration data, rule settings и registration roles.
+
+### Статические проверки
+
+- Новые классы согласованы между CSS и PHP-разметкой.
+- JS-селекторы, относящиеся к редактору полей, синхронизированы.
+- Старые классы отсутствуют в CSS-селекторах, JS-селекторах и PHP class attributes.
+- Имена полей и ключи сохранения не переименовывались.
+
+### Проверка на стенде
+
+1. Открыть раздел **Registration Fields** в админке B2BKing (тип записей `b2bking_custom_field`).
+2. Открыть существующее поле регистрации на редактирование.
+3. Проверить верхние настройки: Status, Registration Role, Required, Sort, Editable.
+4. Проверить нижние настройки: Field Type, Label, Placeholder, User Choices.
+5. Изменить несколько параметров, сохранить запись и обновить страницу.
+6. Проверить, что значения сохранились, а динамические элементы (например, выбор вариантов) работают.
+7. Проверить консоль браузера и PHP-журнал.
+
+Функциональная проверка пользователем ожидается.

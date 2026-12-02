@@ -306,8 +306,8 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 			<div class="codematrix-b2b-registration-role-approval-sort-element">
-				<div class="b2bking_custom_field_settings_metabox_top_column_sort_title">
-					<svg class="b2bking_custom_field_settings_metabox_top_column_sort_title_icon" xmlns="http://www.w3.org/2000/svg" width="30" height="28" fill="none" viewBox="0 0 30 28">
+				<div class="codematrix-b2b-registration-field-top-column-sort-title">
+					<svg class="codematrix-b2b-registration-field-top-column-sort-title-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="28" fill="none" viewBox="0 0 30 28">
 					  <path fill="#C4C4C4" d="M6.167 27.75H0v-3.083h6.167v-1.542H3.083A3.083 3.083 0 010 20.042V18.5a3.092 3.092 0 013.083-3.083h3.084A3.083 3.083 0 019.25 18.5v6.167a3.073 3.073 0 01-3.083 3.083zm0-9.25H3.083v1.542h3.084V18.5zM3.083 0h3.084A3.083 3.083 0 019.25 3.083V9.25a3.073 3.073 0 01-3.083 3.083H3.083A3.083 3.083 0 010 9.25V3.083A3.092 3.092 0 013.083 0zm0 9.25h3.084V3.083H3.083V9.25zm10.792-6.167h15.417v3.084H13.875V3.083zm0 21.584v-3.084h15.417v3.084H13.875zm0-12.334h15.417v3.084H13.875v-3.084z"/>
 					</svg>
 					<?php esc_html_e('Non-Selectable','b2bking'); ?>
@@ -526,32 +526,32 @@ class B2bkingcore_Admin{
 	function b2bking_custom_field_settings_metabox_content(){
 		global $post;
 		?>
-		<div class="b2bking_custom_field_settings_metabox_container">
-			<div class="b2bking_custom_field_settings_metabox_top">
-				<div class="b2bking_custom_field_settings_metabox_top_column">
+		<div class="codematrix-b2b-registration-field-container">
+			<div class="codematrix-b2b-registration-field-top">
+				<div class="codematrix-b2b-registration-field-top-column">
 					<div class="b2bking_custom_field_settings_metabox_top_column_status">
-						<div class="b2bking_custom_field_settings_metabox_top_column_status_title">
-							<svg class="b2bking_custom_field_settings_metabox_top_column_status_title_icon" xmlns="http://www.w3.org/2000/svg" width="33" height="35" fill="none" viewBox="0 0 33 35">
+						<div class="codematrix-b2b-registration-field-top-column-status-title">
+							<svg class="codematrix-b2b-registration-field-top-column-status-title-icon" xmlns="http://www.w3.org/2000/svg" width="33" height="35" fill="none" viewBox="0 0 33 35">
 							  <path fill="#C4C4C4" fill-rule="evenodd" d="M22.211 3.395v5.07c3.495 1.914 5.729 5.664 5.729 9.88 0 6.16-5.115 11.157-11.423 11.157-6.303 0-11.417-4.994-11.417-11.156 0-4.354 2.202-8.092 5.867-9.93V3.39C4.575 5.495.314 11.36.314 18.346c0 8.745 7.256 15.831 16.201 15.831 8.948 0 16.206-7.086 16.206-15.831a15.804 15.804 0 00-10.51-14.95z" clip-rule="evenodd"/>
 							  <path fill="#C4C4C4" fill-rule="evenodd" d="M16.413 16.906c1.693 0 3.073-1.036 3.073-2.32V2.32c0-1.282-1.38-2.32-3.073-2.32-1.696 0-3.073 1.038-3.073 2.32v12.266c0 1.284 1.377 2.32 3.073 2.32z" clip-rule="evenodd"/>
 							</svg>
 							<?php esc_html_e('Status','b2bking'); ?>
 						</div>
-						<div class="b2bking_custom_field_settings_metabox_top_column_status_checkbox_container">
-							<div class="b2bking_custom_field_settings_metabox_top_column_status_checkbox_name">
+						<div class="codematrix-b2b-registration-field-top-column-status-checkbox-container">
+							<div class="codematrix-b2b-registration-field-top-column-status-checkbox-name">
 								<?php esc_html_e('Enabled','b2bking'); ?>
 							</div>
-							<input type="checkbox" value="1" class="b2bking_custom_field_settings_metabox_top_column_status_checkbox_input" name="b2bking_custom_field_settings_metabox_top_column_status_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_status', true)), true); ?>>
+							<input type="checkbox" value="1" class="codematrix-b2b-registration-field-top-column-status-checkbox-input" name="b2bking_custom_field_settings_metabox_top_column_status_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_status', true)), true); ?>>
 						</div>
 					</div>
-					<div class="b2bking_custom_field_settings_metabox_top_column_registration_role">
-						<div class="b2bking_custom_field_settings_metabox_top_column_registration_role_title">
-							<svg class="b2bking_custom_field_settings_metabox_top_column_registration_role_title_icon" xmlns="http://www.w3.org/2000/svg" width="28" height="31" fill="none" viewBox="0 0 28 31">
+					<div class="codematrix-b2b-registration-field-top-column-registration-role">
+						<div class="codematrix-b2b-registration-field-top-column-registration-role-title">
+							<svg class="codematrix-b2b-registration-field-top-column-registration-role-title-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="31" fill="none" viewBox="0 0 28 31">
 							  <path fill="#C4C4C4" d="M24.667 0H3.083A3.083 3.083 0 000 3.083v20.042a3.083 3.083 0 003.083 3.083H9.25l4.625 4.625 4.625-4.625h6.167a3.083 3.083 0 003.083-3.083V3.083A3.083 3.083 0 0024.667 0zM13.875 4.625c2.663 0 4.625 1.961 4.625 4.625 0 2.664-1.962 4.625-4.625 4.625-2.66 0-4.625-1.961-4.625-4.625 0-2.664 1.964-4.625 4.625-4.625zM6.44 21.583c.86-2.656 3.847-4.625 7.435-4.625 3.587 0 6.577 1.969 7.436 4.625H6.44z"/>
 							</svg>
 							<?php esc_html_e('Registration Role','b2bking'); ?>
 						</div>
-						<select class="b2bking_custom_field_settings_metabox_top_column_registration_role_select" name="b2bking_custom_field_settings_metabox_top_column_registration_role_select">
+						<select class="codematrix-b2b-registration-field-top-column-registration-role-select" name="b2bking_custom_field_settings_metabox_top_column_registration_role_select">
 							<option value="allroles" <?php selected('allroles', get_post_meta($post->ID, 'b2bking_custom_field_registration_role', true), true); ?>><?php esc_html_e('All Roles','b2bking'); ?></option>
 							<option value="multipleroles" <?php selected('multipleroles', get_post_meta($post->ID, 'b2bking_custom_field_registration_role', true), true); ?>><?php esc_html_e('Select Multiple Roles','b2bking'); ?></option>
 							<?php 
@@ -567,14 +567,14 @@ class B2bkingcore_Admin{
 						</select>
 
 					</div>
-					<div id="b2bking_select_multiple_roles_selector" class="b2bking_custom_field_settings_metabox_top_column_registration_role">
-						<div class="b2bking_custom_field_settings_metabox_top_column_registration_role_title">
-							<svg class="b2bking_custom_field_settings_metabox_top_column_registration_role_title_icon" xmlns="http://www.w3.org/2000/svg" width="28" height="31" fill="none" viewBox="0 0 28 31">
+					<div id="b2bking_select_multiple_roles_selector" class="codematrix-b2b-registration-field-top-column-registration-role">
+						<div class="codematrix-b2b-registration-field-top-column-registration-role-title">
+							<svg class="codematrix-b2b-registration-field-top-column-registration-role-title-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="31" fill="none" viewBox="0 0 28 31">
 							  <path fill="#C4C4C4" d="M24.667 0H3.083A3.083 3.083 0 000 3.083v20.042a3.083 3.083 0 003.083 3.083H9.25l4.625 4.625 4.625-4.625h6.167a3.083 3.083 0 003.083-3.083V3.083A3.083 3.083 0 0024.667 0zM13.875 4.625c2.663 0 4.625 1.961 4.625 4.625 0 2.664-1.962 4.625-4.625 4.625-2.66 0-4.625-1.961-4.625-4.625 0-2.664 1.964-4.625 4.625-4.625zM6.44 21.583c.86-2.656 3.847-4.625 7.435-4.625 3.587 0 6.577 1.969 7.436 4.625H6.44z"/>
 							</svg>
 							<?php esc_html_e('Select Multiple Roles','b2bking'); ?>
 						</div>
-						<select class="b2bking_custom_field_settings_metabox_top_column_registration_role_select" name="b2bking_custom_field_settings_metabox_top_column_registration_role_select_multiple_roles[]" multiple>
+						<select class="codematrix-b2b-registration-field-top-column-registration-role-select" name="b2bking_custom_field_settings_metabox_top_column_registration_role_select_multiple_roles[]" multiple>
 							<?php
 							// if page not "Add new", get selected options
 							$selected_options = array();
@@ -602,56 +602,56 @@ class B2bkingcore_Admin{
 
 					</div>
 				</div>
-				<div class="b2bking_custom_field_settings_metabox_top_column">
-					<div class="b2bking_custom_field_settings_metabox_top_column_required">
-						<div class="b2bking_custom_field_settings_metabox_top_column_required_title">
-							<svg class="b2bking_custom_field_settings_metabox_top_column_required_title_icon" xmlns="http://www.w3.org/2000/svg" width="33" height="33" fill="none" viewBox="0 0 33 33">
+				<div class="codematrix-b2b-registration-field-top-column">
+					<div class="codematrix-b2b-registration-field-top-column-required">
+						<div class="codematrix-b2b-registration-field-top-column-required-title">
+							<svg class="codematrix-b2b-registration-field-top-column-required-title-icon" xmlns="http://www.w3.org/2000/svg" width="33" height="33" fill="none" viewBox="0 0 33 33">
 							  <path fill="#C4C4C4" d="M16.188 0C7.248 0 0 7.248 0 16.188c0 8.939 7.248 16.187 16.188 16.187 8.939 0 16.187-7.248 16.187-16.188C32.375 7.248 25.127 0 16.187 0zM15.03 8.383c0-.16.13-.29.29-.29h1.734c.159 0 .289.13.289.29v9.828a.29.29 0 01-.29.289H15.32a.29.29 0 01-.289-.29V8.384zm1.156 15.898a1.734 1.734 0 010-3.468 1.735 1.735 0 010 3.468z"/>
 							</svg>
 							<?php esc_html_e('Required','b2bking'); ?>
 						</div>
-						<div class="b2bking_custom_field_settings_metabox_top_column_status_checkbox_container">
-							<div class="b2bking_custom_field_settings_metabox_top_column_status_checkbox_name">
+						<div class="codematrix-b2b-registration-field-top-column-status-checkbox-container">
+							<div class="codematrix-b2b-registration-field-top-column-status-checkbox-name">
 								<?php esc_html_e('Required','b2bking'); ?>
 							</div>
-							<input type="checkbox" value="1" class="b2bking_custom_field_settings_metabox_top_column_required_checkbox_input" name="b2bking_custom_field_settings_metabox_top_column_required_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_required', true)), true); ?>>
+							<input type="checkbox" value="1" class="codematrix-b2b-registration-field-top-column-required-checkbox-input" name="b2bking_custom_field_settings_metabox_top_column_required_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_required', true)), true); ?>>
 						</div>
 					</div>
-					<div class="b2bking_custom_field_settings_metabox_top_column_sort">
-						<div class="b2bking_custom_field_settings_metabox_top_column_sort_title">
-							<svg class="b2bking_custom_field_settings_metabox_top_column_sort_title_icon" xmlns="http://www.w3.org/2000/svg" width="30" height="28" fill="none" viewBox="0 0 30 28">
+					<div class="codematrix-b2b-registration-field-top-column-sort">
+						<div class="codematrix-b2b-registration-field-top-column-sort-title">
+							<svg class="codematrix-b2b-registration-field-top-column-sort-title-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="28" fill="none" viewBox="0 0 30 28">
 							  <path fill="#C4C4C4" d="M6.167 27.75H0v-3.083h6.167v-1.542H3.083A3.083 3.083 0 010 20.042V18.5a3.092 3.092 0 013.083-3.083h3.084A3.083 3.083 0 019.25 18.5v6.167a3.073 3.073 0 01-3.083 3.083zm0-9.25H3.083v1.542h3.084V18.5zM3.083 0h3.084A3.083 3.083 0 019.25 3.083V9.25a3.073 3.073 0 01-3.083 3.083H3.083A3.083 3.083 0 010 9.25V3.083A3.092 3.092 0 013.083 0zm0 9.25h3.084V3.083H3.083V9.25zm10.792-6.167h15.417v3.084H13.875V3.083zm0 21.584v-3.084h15.417v3.084H13.875zm0-12.334h15.417v3.084H13.875v-3.084z"/>
 							</svg>
 							<?php esc_html_e('Sort Order','b2bking'); ?>
 						</div>
-						<input type="number" min="1" max="1000" name="b2bking_custom_field_settings_metabox_top_column_sort_input" class="b2bking_custom_field_settings_metabox_top_column_sort_text" placeholder="<?php esc_html_e('Enter sort number here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_sort_number', true)); ?>">
+						<input type="number" min="1" max="1000" name="b2bking_custom_field_settings_metabox_top_column_sort_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter sort number here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_sort_number', true)); ?>">
 					</div>
-					<div class="b2bking_custom_field_settings_metabox_top_column_editable">
-						<div class="b2bking_custom_field_settings_metabox_top_column_editable_title">
-							<svg class="b2bking_custom_field_settings_metabox_top_column_editable_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+					<div class="codematrix-b2b-registration-field-top-column-editable">
+						<div class="codematrix-b2b-registration-field-top-column-editable-title">
+							<svg class="codematrix-b2b-registration-field-top-column-editable-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 							  <path fill="#C4C4C4" d="M29.273 3.102l4.625 4.625-3.526 3.527-4.625-4.625 3.526-3.527zM12.333 24.667h4.625l11.235-11.235-4.626-4.624-11.234 11.234v4.625z"/>
 							  <path fill="#C4C4C4" d="M29.292 29.292H12.577c-.04 0-.082.015-.122.015-.05 0-.102-.014-.154-.015H7.708V7.708h10.556l3.084-3.083H7.707a3.085 3.085 0 00-3.083 3.083v21.584a3.085 3.085 0 003.083 3.083h21.584a3.083 3.083 0 003.083-3.083V15.928l-3.083 3.084v10.28z"/>
 							</svg>
 							<?php esc_html_e('Editable Post-Registration','b2bking'); ?>
 						</div>
-						<div class="b2bking_custom_field_settings_metabox_top_column_editable_checkbox_container">
-							<div class="b2bking_custom_field_settings_metabox_top_column_status_checkbox_name">
+						<div class="codematrix-b2b-registration-field-top-column-editable-checkbox-container">
+							<div class="codematrix-b2b-registration-field-top-column-status-checkbox-name">
 								<?php esc_html_e('Users will be able to edit this field','b2bking'); ?>
 							</div>
-							<input type="checkbox" value="1" class="b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input" name="b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_editable', true)), true); ?>>
+							<input type="checkbox" value="1" class="codematrix-b2b-registration-field-top-column-editable-checkbox-input" name="b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_editable', true)), true); ?>>
 						</div>
 					</div>
 				</div>
 			</div>
-			<div class="b2bking_custom_field_settings_metabox_bottom">
+			<div class="codematrix-b2b-registration-field-bottom">
 				<div class="b2bking_custom_field_settings_metabox_bottom_field_type">
-					<div class="b2bking_custom_field_settings_metabox_bottom_field_type_title">
-						<svg class="b2bking_custom_field_settings_metabox_bottom_field_type_title_icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28">
+					<div class="codematrix-b2b-registration-field-bottom-field-type-title">
+						<svg class="codematrix-b2b-registration-field-bottom-field-type-title-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28">
 						  <path fill="#C4C4C4" d="M24.667 0H3.083A3.083 3.083 0 000 3.083v21.584a3.083 3.083 0 003.083 3.083h21.584a3.083 3.083 0 003.083-3.083V3.083A3.083 3.083 0 0024.667 0zM4.625 4.625h7.708v7.708H4.625V4.625zm6.938 20.042a3.854 3.854 0 110-7.709 3.854 3.854 0 010 7.709zm4.624-9.25l4.625-7.709 4.625 7.709h-9.25z"/>
 						</svg>
 						<?php esc_html_e('Field Type','b2bking'); ?>
 					</div>
-					<select class="b2bking_custom_field_settings_metabox_bottom_field_type_select" name="b2bking_custom_field_settings_metabox_bottom_field_type_select">
+					<select class="codematrix-b2b-registration-field-bottom-field-type-select" name="b2bking_custom_field_settings_metabox_bottom_field_type_select">
 						<?php $field_type_post_meta = get_post_meta($post->ID, 'b2bking_custom_field_field_type', true); ?>
 
 						<option value="text" <?php selected('text', $field_type_post_meta, true);?>><?php esc_html_e('Text','b2bking'); ?></option>
@@ -665,37 +665,37 @@ class B2bkingcore_Admin{
 						<option value="date" <?php selected('date', $field_type_post_meta, true);?>><?php esc_html_e('Date','b2bking'); ?></option>
 					</select>	
 				</div>
-				<div class="b2bking_custom_field_settings_metabox_bottom_label_and_placeholder_container">
-					<div class="b2bking_custom_field_settings_metabox_bottom_field_label">
-						<div class="b2bking_custom_field_settings_metabox_bottom_field_label_title">
-							<svg class="b2bking_custom_field_settings_metabox_bottom_field_label_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="30" fill="none" viewBox="0 0 31 30">
+				<div class="codematrix-b2b-registration-field-bottom-label-and-placeholder-container">
+					<div class="codematrix-b2b-registration-field-bottom-field-label">
+						<div class="codematrix-b2b-registration-field-bottom-field-label-title">
+							<svg class="codematrix-b2b-registration-field-bottom-field-label-title-icon" xmlns="http://www.w3.org/2000/svg" width="31" height="30" fill="none" viewBox="0 0 31 30">
 							  <path fill="#C4C4C4" d="M29.155 14.366c.61.61.915 1.327.915 2.148 0 .822-.305 1.514-.915 2.078L18.662 29.155a3.065 3.065 0 01-2.148.845c-.821 0-1.514-.282-2.077-.845L.915 15.634C.305 15.024 0 14.319 0 13.52V2.958C0 2.16.293 1.468.88.88 1.467.293 2.183 0 3.028 0h10.493c.845 0 1.55.282 2.113.845l13.52 13.521zM5.246 7.465a2.27 2.27 0 001.62-.634c.446-.423.67-.95.67-1.585 0-.633-.224-1.173-.67-1.62a2.206 2.206 0 00-1.62-.668c-.633 0-1.161.223-1.584.669a2.27 2.27 0 00-.634 1.62c0 .633.211 1.161.634 1.584.423.423.95.634 1.584.634z"/>
 							</svg>
 							<?php esc_html_e('Field Label','b2bking'); ?>
 						</div>
-						<div class="b2bking_custom_field_settings_metabox_bottom_field_label_input_container">
-							<input type="text" name="b2bking_custom_field_field_label_input" class="b2bking_custom_field_settings_metabox_top_column_sort_text" placeholder="<?php esc_html_e('Enter the field label here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_label', true)); ?>">
+						<div class="codematrix-b2b-registration-field-bottom-field-label-input-container">
+							<input type="text" name="b2bking_custom_field_field_label_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter the field label here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_label', true)); ?>">
 						</div>
 					</div>
-					<div class="b2bking_custom_field_settings_metabox_bottom_field_placeholder">
-						<div class="b2bking_custom_field_settings_metabox_bottom_field_placeholder_title">
-							<svg class="b2bking_custom_field_settings_metabox_bottom_field_placeholder_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+					<div class="codematrix-b2b-registration-field-bottom-field-placeholder">
+						<div class="codematrix-b2b-registration-field-bottom-field-placeholder-title">
+							<svg class="codematrix-b2b-registration-field-bottom-field-placeholder-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 							  <path fill="#C4C4C4" d="M30.833 31.833H6.167a3.084 3.084 0 01-3.084-3.083v-18.5a3.083 3.083 0 013.084-3.083h24.666a3.084 3.084 0 013.084 3.083v18.5a3.084 3.084 0 01-3.084 3.083zM6.167 10.25v18.5h24.666v-18.5H6.167zm3.083 4.625h18.5v3.083H9.25v-3.083zm0 6.167h15.417v3.083H9.25v-3.083z"/>
 							</svg>
 							<?php esc_html_e('Placeholder Text','b2bking'); ?>
 						</div>
-						<input type="text" name="b2bking_custom_field_field_placeholder_input" class="b2bking_custom_field_settings_metabox_top_column_sort_text" placeholder="<?php esc_html_e('Enter the placeholder text here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_placeholder', true)); ?>">
+						<input type="text" name="b2bking_custom_field_field_placeholder_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter the placeholder text here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_placeholder', true)); ?>">
 					</div>
 				</div>
-				<div class="b2bking_custom_field_settings_metabox_bottom_user_choices">
-					<div class="b2bking_custom_field_settings_metabox_bottom_user_choices_title">
-						<svg class="b2bking_custom_field_settings_metabox_bottom_user_choices_title_icon" xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="none" viewBox="0 0 34 34">
+				<div class="codematrix-b2b-registration-field-bottom-user-choices">
+					<div class="codematrix-b2b-registration-field-bottom-user-choices-title">
+						<svg class="codematrix-b2b-registration-field-bottom-user-choices-title-icon" xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="none" viewBox="0 0 34 34">
 						  <path fill="#C4C4C4" d="M10.625 7.438a3.189 3.189 0 11-6.377-.003 3.189 3.189 0 016.377.003z"/>
 						  <path fill="#C4C4C4" d="M7.438 0C3.4 0 0 3.4 0 7.438c0 4.037 3.4 7.437 7.438 7.437 4.037 0 7.437-3.4 7.437-7.438C14.875 3.4 11.475 0 7.437 0zm0 12.75c-2.975 0-5.313-2.338-5.313-5.313 0-2.974 2.338-5.312 5.313-5.312 2.974 0 5.312 2.338 5.312 5.313 0 2.974-2.338 5.312-5.313 5.312zM7.438 17C3.4 17 0 20.4 0 24.438c0 4.037 3.4 7.437 7.438 7.437 4.037 0 7.437-3.4 7.437-7.438 0-4.037-3.4-7.437-7.438-7.437zm0 12.75c-2.975 0-5.313-2.337-5.313-5.313 0-2.975 2.338-5.312 5.313-5.312 2.974 0 5.312 2.337 5.312 5.313 0 2.975-2.338 5.312-5.313 5.312zM17 4.25h17v6.375H17V4.25zM17 21.25h17v6.375H17V21.25z"/>
 						</svg>
 						<?php esc_html_e('User Choices (Options)','b2bking'); ?>
 					</div>
-					<input type="text" class="b2bking_custom_field_settings_metabox_top_column_sort_text" name="b2bking_custom_field_user_choices_input" placeholder="<?php esc_html_e('Please enter options separated by commas. Example: “Apples, Oranges, Pears”.', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_user_choices', true)); ?>">
+					<input type="text" class="codematrix-b2b-registration-field-top-column-sort-text" name="b2bking_custom_field_user_choices_input" placeholder="<?php esc_html_e('Please enter options separated by commas. Example: “Apples, Oranges, Pears”.', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_user_choices', true)); ?>">
 				</div>
 			</div>	
 		</div>
@@ -787,7 +787,7 @@ class B2bkingcore_Admin{
 			</div>
 
 			<div class="b2bking_custom_mapping_container">
-				<input class="b2bking_custom_field_mapping_input" type="text" name="b2bking_custom_field_mapping" placeholder="<?php esc_attr_e('Enter your custom user meta key here (e.g. "billing_cnpj", "vat_number", etc.)', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID,'b2bking_custom_field_mapping', true)); ?>">
+				<input class="codematrix-b2b-registration-field-mapping-input" type="text" name="b2bking_custom_field_mapping" placeholder="<?php esc_attr_e('Enter your custom user meta key here (e.g. "billing_cnpj", "vat_number", etc.)', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID,'b2bking_custom_field_mapping', true)); ?>">
 			</div>
 
 
@@ -2075,7 +2075,7 @@ class B2bkingcore_Admin{
 			?>
 			
 			<div id="b2bking_select_multiple_product_categories_selector" >
-				<div class="b2bking_select_multiple_products_categories_title">
+				<div class="codematrix-b2b-registration-field-select-multiple-products-categories-title">
 					<?php esc_html_e('Select multiple products and categories','b2bking'); ?>
 				</div>
 				<select class="b2bking_select_multiple_product_categories_selector_select" name="b2bking_select_multiple_product_categories_selector_select[]" multiple>
@@ -2160,7 +2160,7 @@ class B2bkingcore_Admin{
 		
 
 			<div id="b2bking_select_multiple_users_selector" >
-				<div class="b2bking_select_multiple_products_categories_title">
+				<div class="codematrix-b2b-registration-field-select-multiple-products-categories-title">
 					<?php esc_html_e('Select multiple options','b2bking'); ?>
 				</div>
 				<select class="b2bking_select_multiple_product_categories_selector_select" name="b2bking_select_multiple_users_selector_select[]" multiple>

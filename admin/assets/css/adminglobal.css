@@ -3019,7 +3019,7 @@ span.b2bking_custom_role_column_status_disabled{
 }
 
 /* 11. Registration fields */
-input.b2bking_custom_field_mapping_input {
+input.codematrix-b2b-registration-field-mapping-input {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3037,19 +3037,19 @@ input.b2bking_custom_field_mapping_input {
     line-height: 21px;
     color: #252525;
 }
-.b2bking_custom_field_settings_metabox_container {
+.codematrix-b2b-registration-field-container {
     margin: 25px 10px 10px 10px;
     margin-bottom: 35px;
 }
-.b2bking_custom_field_settings_metabox_top {
+.codematrix-b2b-registration-field-top {
     display: flex;
     padding-bottom: 35px;
     border-bottom: 1px solid #e5e5e5;
 }
-.b2bking_custom_field_settings_metabox_top_column {
+.codematrix-b2b-registration-field-top-column {
     width: 50%;
 }
-.b2bking_custom_field_settings_metabox_bottom_user_choices_title, .b2bking_custom_field_settings_metabox_bottom_field_label_title,.b2bking_custom_field_settings_metabox_bottom_field_placeholder_title, .b2bking_custom_field_settings_metabox_bottom_field_type_title, .b2bking_custom_field_settings_metabox_top_column_status_title, .b2bking_custom_field_settings_metabox_top_column_registration_role_title,.b2bking_custom_field_settings_metabox_top_column_required_title, .b2bking_custom_field_settings_metabox_top_column_sort_title, .b2bking_custom_field_settings_metabox_top_column_editable_title {
+.codematrix-b2b-registration-field-bottom-user-choices-title, .codematrix-b2b-registration-field-bottom-field-label-title,.codematrix-b2b-registration-field-bottom-field-placeholder-title, .codematrix-b2b-registration-field-bottom-field-type-title, .codematrix-b2b-registration-field-top-column-status-title, .codematrix-b2b-registration-field-top-column-registration-role-title,.codematrix-b2b-registration-field-top-column-required-title, .codematrix-b2b-registration-field-top-column-sort-title, .codematrix-b2b-registration-field-top-column-editable-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3061,7 +3061,7 @@ input.b2bking_custom_field_mapping_input {
     padding-left: 38px;
     color: #6B6B6B;
 }
-.b2bking_select_multiple_products_categories_title{
+.codematrix-b2b-registration-field-select-multiple-products-categories-title{
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3074,19 +3074,19 @@ input.b2bking_custom_field_mapping_input {
     font-weight: 500;
 }
 
-svg.b2bking_custom_field_settings_metabox_top_column_status_title_icon{
+svg.codematrix-b2b-registration-field-top-column-status-title-icon{
     position: absolute;
     width: 24px;
     left: 0px;
     top: -8px;
 }
-svg.b2bking_custom_field_settings_metabox_top_column_registration_role_title_icon {
+svg.codematrix-b2b-registration-field-top-column-registration-role-title-icon {
 	position: absolute;
     width: 24px;
     left: 1px;
     top: -5px;
 }
-.b2bking_custom_field_settings_metabox_top_column_status_checkbox_container {
+.codematrix-b2b-registration-field-top-column-status-checkbox-container {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3097,7 +3097,7 @@ svg.b2bking_custom_field_settings_metabox_top_column_registration_role_title_ico
     padding: 0px 15px;
     min-height: 40px;
 }
-.b2bking_custom_field_settings_metabox_top_column_status_checkbox_name {
+.codematrix-b2b-registration-field-top-column-status-checkbox-name {
 	font-family: "Roboto Medium", 'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -3105,7 +3105,7 @@ svg.b2bking_custom_field_settings_metabox_top_column_registration_role_title_ico
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_required_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input {
+input.codematrix-b2b-registration-field-top-column-status-checkbox-input, input.codematrix-b2b-registration-field-top-column-required-checkbox-input, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input {
     background: #C4C4C4;
     border-radius: 3px;
     border: none;
@@ -3114,10 +3114,10 @@ input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input, in
     position: relative;
     transform: scale(1.3);
 }
-input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input:focus, input.b2bking_custom_field_settings_metabox_top_column_required_checkbox_input:focus, input.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input:focus{
+input.codematrix-b2b-registration-field-top-column-status-checkbox-input:focus, input.codematrix-b2b-registration-field-top-column-required-checkbox-input:focus, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input:focus{
 	box-shadow: none;
 }
-select.b2bking_custom_field_settings_metabox_top_column_registration_role_select {
+select.codematrix-b2b-registration-field-top-column-registration-role-select {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3136,7 +3136,7 @@ select.b2bking_custom_field_settings_metabox_top_column_registration_role_select
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_custom_field_settings_metabox_top_column_registration_role_select:focus{
+select.codematrix-b2b-registration-field-top-column-registration-role-select:focus{
 	box-shadow: none;
 	color:#252525;
 }
@@ -3163,37 +3163,37 @@ select.b2bking_select_multiple_product_categories_selector_select:focus{
     box-shadow: none;
     color:#252525;
 }
-.b2bking_custom_field_settings_metabox_top_column_registration_role {
+.codematrix-b2b-registration-field-top-column-registration-role {
     margin-top: 35px;
     margin-right: 30px;
 }
-.b2bking_custom_field_settings_metabox_top_column_required, .b2bking_custom_field_settings_metabox_top_column_sort{
+.codematrix-b2b-registration-field-top-column-required, .codematrix-b2b-registration-field-top-column-sort{
 	display: inline-block;
     width: 49%;
 }
-.b2bking_custom_field_settings_metabox_top_column_editable{
+.codematrix-b2b-registration-field-top-column-editable{
 	width: 100%;
 	margin-top: 35px;
 }
-svg.b2bking_custom_field_settings_metabox_top_column_required_title_icon {
+svg.codematrix-b2b-registration-field-top-column-required-title-icon {
     position: absolute;
     width: 26px;
     left: 0px;
     top: -7px;
 }
-svg.b2bking_custom_field_settings_metabox_top_column_sort_title_icon {
+svg.codematrix-b2b-registration-field-top-column-sort-title-icon {
     position: absolute;
     width: 25px;
     left: 0px;
     top: -5px;
 }
-svg.b2bking_custom_field_settings_metabox_top_column_editable_title_icon {
+svg.codematrix-b2b-registration-field-top-column-editable-title-icon {
     position: absolute;
     width: 28px;
     left: 0px;
     top: -8px;
 }
-input.b2bking_custom_field_settings_metabox_top_column_sort_text {
+input.codematrix-b2b-registration-field-top-column-sort-text {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3212,18 +3212,18 @@ input.b2bking_custom_field_settings_metabox_top_column_sort_text {
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_custom_field_settings_metabox_top_column_sort_text::placeholder{
+input.codematrix-b2b-registration-field-top-column-sort-text::placeholder{
 	color: #A8A8A8;
 }
-input.b2bking_custom_field_settings_metabox_top_column_sort_text:focus{
+input.codematrix-b2b-registration-field-top-column-sort-text:focus{
 	box-shadow: none;
 	outline: none;
 }
-input.b2bking_custom_field_settings_metabox_top_column_sort_text::-webkit-outer-spin-button, input.b2bking_custom_field_settings_metabox_top_column_sort_text::-webkit-inner-spin-button { 
+input.codematrix-b2b-registration-field-top-column-sort-text::-webkit-outer-spin-button, input.codematrix-b2b-registration-field-top-column-sort-text::-webkit-inner-spin-button { 
   -webkit-appearance: none; 
   margin: 0; 
 }
-.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_container {
+.codematrix-b2b-registration-field-top-column-editable-checkbox-container {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3233,34 +3233,34 @@ input.b2bking_custom_field_settings_metabox_top_column_sort_text::-webkit-outer-
     padding: 0px 15px;
     min-height: 40px;
 }
-.b2bking_custom_field_settings_metabox_bottom {
+.codematrix-b2b-registration-field-bottom {
     margin-top: 35px;
 }
-svg.b2bking_custom_field_settings_metabox_bottom_field_type_title_icon{
+svg.codematrix-b2b-registration-field-bottom-field-type-title-icon{
 	position: absolute;
     width: 24px;
     left: 1px;
     top: -5px;
 }
-svg.b2bking_custom_field_settings_metabox_bottom_field_placeholder_title_icon {
+svg.codematrix-b2b-registration-field-bottom-field-placeholder-title-icon {
     position: absolute;
     width: 28px;
     left: 0px;
     top: -8px;
 }
-svg.b2bking_custom_field_settings_metabox_bottom_field_label_title_icon{
+svg.codematrix-b2b-registration-field-bottom-field-label-title-icon{
 	position: absolute;
     width: 24px;
     left: 1px;
     top: -5px;
 }
-svg.b2bking_custom_field_settings_metabox_bottom_user_choices_title_icon {
+svg.codematrix-b2b-registration-field-bottom-user-choices-title-icon {
     position: absolute;
     width: 26px;
     left: 1px;
     top: -6px;
 }
-select.b2bking_custom_field_settings_metabox_bottom_field_type_select {
+select.codematrix-b2b-registration-field-bottom-field-type-select {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3279,26 +3279,26 @@ select.b2bking_custom_field_settings_metabox_bottom_field_type_select {
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_custom_field_settings_metabox_bottom_field_type_select:focus{
+select.codematrix-b2b-registration-field-bottom-field-type-select:focus{
 	box-shadow: none;
 	color:#252525;
 }
-.b2bking_custom_field_settings_metabox_bottom_label_and_placeholder_container {
+.codematrix-b2b-registration-field-bottom-label-and-placeholder-container {
     display: flex;
 }
-.b2bking_custom_field_settings_metabox_bottom_field_label {
+.codematrix-b2b-registration-field-bottom-field-label {
     width: 50%;
     margin-top: 35px;
     margin-right: 10px;
 }
-.b2bking_custom_field_settings_metabox_bottom_field_placeholder {
+.codematrix-b2b-registration-field-bottom-field-placeholder {
     width: 50%;
     margin-top: 35px;
 }
-.b2bking_custom_field_settings_metabox_bottom_field_label_input_container {
+.codematrix-b2b-registration-field-bottom-field-label-input-container {
     margin-right: 20px;
 }
-.b2bking_custom_field_settings_metabox_bottom_user_choices {
+.codematrix-b2b-registration-field-bottom-user-choices {
     margin-top: 35px;
 }
 /* billing connection metabox */
@@ -5451,7 +5451,7 @@ a.b2bking_parent_account_link {
     .b2bking_group_visibility_container_content_checkbox_input, input.codematrix-b2b-registration-role-element-checkbox {
         transform: none; 
     }
-    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.b2bking_custom_field_settings_metabox_top_column_status_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_required_checkbox_input, input.b2bking_custom_field_settings_metabox_top_column_editable_checkbox_input, input.b2bking_add_to_billing_container_element_checkbox_input{
+    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.codematrix-b2b-registration-field-top-column-status-checkbox-input, input.codematrix-b2b-registration-field-top-column-required-checkbox-input, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input, input.b2bking_add_to_billing_container_element_checkbox_input{
         transform: none;
     }
     .b2bking_rule_select_container{
@@ -5477,14 +5477,14 @@ a.b2bking_parent_account_link {
     .b2bking_add_to_billing_container_element_checkbox_container{
         margin-bottom: 20px;
     }
-    div.b2bking_custom_field_settings_metabox_top_column {
+    div.codematrix-b2b-registration-field-top-column {
         width: 100%;
         margin-top: 30px;
     }
-    div.b2bking_custom_field_settings_metabox_top {
+    div.codematrix-b2b-registration-field-top {
         display: block;
     }
-    div.b2bking_custom_field_settings_metabox_top_column_status_checkbox_container, div.b2bking_custom_field_settings_metabox_top_column_registration_role{
+    div.codematrix-b2b-registration-field-top-column-status-checkbox-container, div.codematrix-b2b-registration-field-top-column-registration-role{
         margin-right: 0;
     }
 } 

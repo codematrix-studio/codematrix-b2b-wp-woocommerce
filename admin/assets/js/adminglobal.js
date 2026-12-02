@@ -2594,14 +2594,14 @@
 		// On load, show hide user choices 
 		showHideUserChoices();
 
-		$('.b2bking_custom_field_settings_metabox_bottom_field_type_select').change(showHideUserChoices);
+		$('.codematrix-b2b-registration-field-bottom-field-type-select').change(showHideUserChoices);
 
 		function showHideUserChoices(){
-			let selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();
+			let selectedValue = $('.codematrix-b2b-registration-field-bottom-field-type-select').val();
 			if (selectedValue === 'select' || selectedValue === 'checkbox' || selectedValue === 'radio'){
-				$('.b2bking_custom_field_settings_metabox_bottom_user_choices').css('display','block');
+				$('.codematrix-b2b-registration-field-bottom-user-choices').css('display','block');
 			} else {
-				$('.b2bking_custom_field_settings_metabox_bottom_user_choices').css('display','none');
+				$('.codematrix-b2b-registration-field-bottom-user-choices').css('display','none');
 			}
 		}
 
@@ -2758,9 +2758,9 @@
 
 		// show hide multiple roles selector
 		showHideMultipleRolesSelector();
-		$('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').change(showHideMultipleRolesSelector);
+		$('.codematrix-b2b-registration-field-top-column-registration-role-select').change(showHideMultipleRolesSelector);
 		function showHideMultipleRolesSelector(){
-			let selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();
+			let selectedValue = $('.codematrix-b2b-registration-field-top-column-registration-role-select').val();
 			if (selectedValue === 'multipleroles'){
 				$('#b2bking_select_multiple_roles_selector').css('display','block');
 			} else {
