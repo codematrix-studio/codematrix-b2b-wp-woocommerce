@@ -1745,7 +1745,7 @@ a.codematrix-b2b-admin-header-right-element_button:hover button{
     line-height: 21px;
     color: #FFFFFF;
 }
-#b2bking_metabox_product_categories_wrapper{
+#codematrix-b2b-metabox-product-categories-wrapper{
 	width: 100%;
 }
 #b2bking_metabox_product_categories_wrapper_top{
@@ -1784,7 +1784,7 @@ a.codematrix-b2b-admin-header-right-element_button:hover button{
 	font-weight: 500;
 	font-size: 10px;
 }
-#b2bking_metabox_product_categories_wrapper_content{
+#codematrix-b2b-metabox-product-categories-wrapper-content{
 	width: 100%;
 	padding: 5px 10px 10px 5px;
 }
@@ -2163,7 +2163,7 @@ div#b2bkingcore_pro_upgrade_modal {
 a#codematrix-b2b-reports-export-button i {
     font-size: 17px;
 }
-div#b2bkingcore_pro_upgrade_header {
+div#codematrix-b2b-core-pro-upgrade-header {
     font-size: 20.5px;
 }
 .codematrix-b2b-core-upgrade-header-description {
@@ -2224,7 +2224,7 @@ img.codematrix-b2b-core-pro-upgrade-modal-img {
 .codematrix-b2b-upgrade-modal .swal2-close:focus{
     box-shadow: none;
 }
-div#b2bkingcore_pro_upgrade_header h2 {
+div#codematrix-b2b-core-pro-upgrade-header h2 {
     color: #1d2327;
     font-size: 1.3em;
     margin-bottom:0.67em;
@@ -2354,12 +2354,12 @@ input.codematrix-b2b-offer-text-input{
 .codematrix-b2b-item-subtotal{
     font-size: 22px;
 }
-#b2bking_offer_total_text{
+#codematrix-b2b-offer-total-text{
     text-align: right;
     padding-right: 27%;
     font-size: 16px;
 }
-#b2bking_offer_total_text_number{
+#codematrix-b2b-offer-total-text-number{
     display: inline-block;
     font-weight: 700;
     font-size: 22px;
@@ -3917,7 +3917,7 @@ h3.codematrix-b2b-page-subtitle-upgrade {
     line-height: 1.5em;
     font-size: 15px;
 }
-div#b2bking_orderform_container {
+div#codematrix-b2b-orderform-container {
     margin: auto;
     width: 1000px;
     text-align: center;
