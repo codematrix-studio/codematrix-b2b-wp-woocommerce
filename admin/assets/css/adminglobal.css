@@ -221,15 +221,15 @@ div#codematrix-b2b-reports-quick-links {
 .b2bking-wp-7-plus div#b2bking_dashboard_wrapper .card {
     padding: .7em 2em 1em;
 }
-.b2bking-wp-7-plus.codematrix-b2b-customers-howto-notice .notice-dismiss, .b2bking-wp-7-plus .b2bking_dismiss_onboarding_notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice .notice-dismiss, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice .notice-dismiss {
+.b2bking-wp-7-plus.codematrix-b2b-customers-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-dismiss-onboarding-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice .notice-dismiss, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice .notice-dismiss, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice .notice-dismiss {
     top: 0px;
 }
-.b2bking-wp-7-plus.codematrix-b2b-customers-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .b2bking_dismiss_onboarding_notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice .notice-dismiss::before {
+.b2bking-wp-7-plus.codematrix-b2b-customers-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-dismiss-onboarding-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice .notice-dismiss::before, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice .notice-dismiss::before {
     content: "\f153" / '' !important;
     color: #787c82 !important;
     font-size: 16px !important;
 }
-.b2bking-wp-7-plus .codematrix-b2b-customers-howto-notice, .b2bking-wp-7-plus .b2bking_dismiss_onboarding_notice, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible {
+.b2bking-wp-7-plus .codematrix-b2b-customers-howto-notice, .b2bking-wp-7-plus .codematrix-b2b-dismiss-onboarding-notice, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible {
     background: #fff;
     border: 1px solid #c3c4c7;
     border-left-width: 4px;
@@ -469,7 +469,7 @@ div#codematrix-b2b-reports-quick-links {
 .b2bking-wp-7-plus.b2bking_page_b2bking_profeatures .plugin-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_profeatures .codematrix-b2b-pro-modules-container a{
     color: #2271b1 !important;
 }
-.b2bking-wp-7-plus .codematrix-b2b-customers-howto-notice a, .b2bking-wp-7-plus .b2bking_dismiss_onboarding_notice a, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible a {
+.b2bking-wp-7-plus .codematrix-b2b-customers-howto-notice a, .b2bking-wp-7-plus .codematrix-b2b-dismiss-onboarding-notice a, .b2bking-wp-7-plus .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible a, .b2bking-wp-7-plus .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible a {
     color: #2271b1 !important;
 }
 .b2bking-wp-7-plus.b2bking_page_b2bking_rule #posts-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_group #posts-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_grule #posts-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_offer #posts-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_custom_role #posts-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_custom_field #posts-filter a, .b2bking-wp-7-plus.b2bking_page_b2bking_conversation #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_custom_role #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_rule #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_group #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_grule #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_custom_role #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_conversation #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_offer #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_custom_field #posts-filter a, .b2bking-wp-7-plus.post-type-b2bking_quote_field #posts-filter a{
@@ -810,11 +810,11 @@ div#b2bking_admin_header_version2 {
     display: flex;
     justify-content: space-between;
 }
-.codematrix-b2b-admin-header-right-element.b2bking_upgrade_top_button{
+.codematrix-b2b-admin-header-right-element.codematrix-b2b-upgrade-top-button{
     background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #c4255c 0%, #e59a45 100%);
     color: #fbf7ef;
 }
-.codematrix-b2b-admin-header-right-element.b2bking_upgrade_top_button:hover{
+.codematrix-b2b-admin-header-right-element.codematrix-b2b-upgrade-top-button:hover{
     background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #a1053b 0%, #e59a45 100%);
     color: #fff;
 }
@@ -1325,14 +1325,14 @@ button#b2bking_registration_form_shortcode_button:hover, button#b2bking_bulkorde
 tr.type-b2bking_custom_field td, tr.type-b2bking_custom_field th {
     vertical-align: middle;
 }
-.codematrix-b2b-customers-howto-notice, .b2bking_dismiss_onboarding_notice, .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible, .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible, .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible {
+.codematrix-b2b-customers-howto-notice, .codematrix-b2b-dismiss-onboarding-notice, .codematrix-b2b-groups-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-quote-fields-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-rules-howto-notice.notice.notice-info.is-dismissible, .b2bking_groupsrules_howto_notice.notice.notice-info.is-dismissible, .codematrix-b2b-roles-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-conversations-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-fields-howto-notice.notice.notice-info.is-dismissible, .codematrix-b2b-offers-howto-notice.notice.notice-info.is-dismissible {
     border-radius: 6px;
     padding: 3px 12px;
     border-left-color: #b7b7b7;
     margin-top:6px;
 }
 
-.codematrix-b2b-customers-howto-notice .notice-dismiss, .b2bking_dismiss_onboarding_notice .notice-dismiss, .codematrix-b2b-quote-fields-howto-notice .notice-dismiss, .codematrix-b2b-groups-howto-notice .notice-dismiss, .b2bking_groupsrules_howto_notice .notice-dismiss, .codematrix-b2b-rules-howto-notice .notice-dismiss, .codematrix-b2b-roles-howto-notice .notice-dismiss, .codematrix-b2b-fields-howto-notice .notice-dismiss, .codematrix-b2b-conversations-howto-notice .notice-dismiss, .codematrix-b2b-offers-howto-notice .notice-dismiss {
+.codematrix-b2b-customers-howto-notice .notice-dismiss, .codematrix-b2b-dismiss-onboarding-notice .notice-dismiss, .codematrix-b2b-quote-fields-howto-notice .notice-dismiss, .codematrix-b2b-groups-howto-notice .notice-dismiss, .b2bking_groupsrules_howto_notice .notice-dismiss, .codematrix-b2b-rules-howto-notice .notice-dismiss, .codematrix-b2b-roles-howto-notice .notice-dismiss, .codematrix-b2b-fields-howto-notice .notice-dismiss, .codematrix-b2b-conversations-howto-notice .notice-dismiss, .codematrix-b2b-offers-howto-notice .notice-dismiss {
     height: 42px;
 }
 .b2bking_page_b2bking_customers .notice{
@@ -1716,11 +1716,11 @@ a.codematrix-b2b-admin-header-right-element_button:hover button{
     cursor: pointer;
     color:#ffffff;
 }
-.b2bking_header_icon {
+.codematrix-b2b-header-icon {
     margin-right: 7px;
     font-size:18px;
 }
-.b2bking_header_icon_button {
+.codematrix-b2b-header-icon-button {
     margin-right: 4px;
     font-size:18px;
     position: relative;
@@ -2157,7 +2157,7 @@ div#b2bkingcore_pro_upgrade_modal {
     background: rgb(0 0 0 / 64%);
     z-index: 99999;
 }
-.b2bking_upgrade_modal_trigger:hover{
+.codematrix-b2b-upgrade-modal-trigger:hover{
     cursor: pointer;
 }
 a#codematrix-b2b-reports-export-button i {
@@ -2187,7 +2187,7 @@ div#b2bkingcore_pro_upgrade_header {
     height: 100%;
     border-radius: 0px 0px 10px 10px;
 }
-span.wrap.b2bking_product_wrap.b2bking_upgrade_modal_trigger:hover, span.wrap.b2bking_product_wrap_variation.b2bking_upgrade_modal_trigger:hover  {
+span.wrap.b2bking_product_wrap.codematrix-b2b-upgrade-modal-trigger:hover, span.wrap.b2bking_product_wrap_variation.codematrix-b2b-upgrade-modal-trigger:hover  {
     color: black;
 }
 .b2bking_upgrade_modal_title{
@@ -2453,7 +2453,7 @@ input.codematrix-b2b-offer-text-input{
     color: #3b3b3b;
     box-shadow: inset 0px 1px 0px rgba(0, 0, 0, 0.1);
 }
-.b2bking_upgrade_button_global {
+.codematrix-b2b-upgrade-button-global {
     width: 212px;
     background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #e7b239 0%, #e76e39 100%);
     height: 40px;
@@ -2466,7 +2466,7 @@ input.codematrix-b2b-offer-text-input{
     user-select: none;
     margin-top: 29px;
 }
-.b2bking_upgrade_button_global:hover{
+.codematrix-b2b-upgrade-button-global:hover{
     background: #d17828;
 }
 #b2bking_rule_select_applies, #b2bking_rule_select_who{
@@ -2845,7 +2845,7 @@ svg.codematrix-b2b-user-shipping-payment-methods-container-content-override-titl
 .codematrix-b2b-user-shipping-payment-methods-container-content {
     padding: 0 12px;
 }
-.b2bking_page_title {
+.codematrix-b2b-page-title {
     color: #ffffff;
     margin: 50px 0px 28px 50px;
     font-size: 29px;
@@ -3896,19 +3896,19 @@ table#codematrix-b2b-customers-table {
     padding-top: 10px;
     width: 100%;
 }
-img.b2bking_gif {
+img.codematrix-b2b-gif {
     max-width: 665px !important;
     padding: 18px;
     background: white;
     border-radius: 15px;
 }
-img.b2bking_gif2 {
+img.codematrix-b2b-gif2 {
     max-width: 723px !important;
     padding: 10px 0px;
     background: white;
     border-radius: 15px;
 }
-h3.b2bking_page_subtitle_upgrade {
+h3.codematrix-b2b-page-subtitle-upgrade {
     color: #d6d6d6;
     max-width: 694px;
     margin: auto;
@@ -3922,7 +3922,7 @@ div#b2bking_orderform_container {
     width: 1000px;
     text-align: center;
 }
-button.b2bking_demo_feature_button {
+button.codematrix-b2b-demo-feature-button {
     background: #c49416;
     color: white;
     border: none;
@@ -3934,10 +3934,10 @@ button.b2bking_demo_feature_button {
     margin-top: 20px;
     cursor: pointer !important;
 }
-button.b2bking_demo_feature_button:hover{
+button.codematrix-b2b-demo-feature-button:hover{
     background: #b07708 !important;
 }
-button.b2bking_demo_feature_button_white {
+button.codematrix-b2b-demo-feature-button-white {
     background: none;
     color: #cccccc;
     border: 1.5px solid #ababab;
@@ -3954,16 +3954,16 @@ button.b2bking_demo_feature_button_white {
 input#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input::before, input#b2bking_dynamic_rule_minimum_all_checkbox_input::before{
     content: none !important;
 }
-button.b2bking_demo_feature_button_white:hover{
+button.codematrix-b2b-demo-feature-button-white:hover{
     background: #444444 !important;
 }
-button.b2bking_demo_feature_button span, button.b2bking_demo_feature_button_white span {
+button.codematrix-b2b-demo-feature-button span, button.codematrix-b2b-demo-feature-button-white span {
     margin-right: 7px;
 }
 .b2bking_page_b2bking_customers, .b2bking_page_b2bking_orderform, .b2bking_page_b2bking_businessregistration,  .b2bking_page_b2bking_tieredpricing{
     background-color:#202224;
 }
-.b2bking_page_title_upgrade {
+.codematrix-b2b-page-title-upgrade {
     color: #ffffff;
     margin: 50px 0px 28px 0px;
     font-size: 29px;
@@ -4086,7 +4086,7 @@ svg.codematrix-b2b-groups-overview-consumer-icon-guest {
     margin: 100px 75px 10px 75px;
     position: relative;
 }
-.b2bking_above_top_title_button {
+.codematrix-b2b-above-top-title-button {
     display: flex;
     justify-content: space-between;
     position: absolute;
@@ -4094,7 +4094,7 @@ svg.codematrix-b2b-groups-overview-consumer-icon-guest {
     top: -50px;
     align-items: center;
 }
-.b2bking_above_top_title_button_left {
+.codematrix-b2b-above-top-title-button-left {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -4102,7 +4102,7 @@ svg.codematrix-b2b-groups-overview-consumer-icon-guest {
     line-height: 45px;
     color: #ffffff;
 }
-button.b2bking_above_top_title_button_right_button {
+button.codematrix-b2b-above-top-title-button-right-button {
     line-height: 15px;
     width: 130px;
     background: #9E9E9E;
@@ -4121,7 +4121,7 @@ button.b2bking_above_top_title_button_right_button {
     text-transform: none;
     min-height: 0;
 }
-button.b2bking_above_top_title_button_right_button:hover{
+button.codematrix-b2b-above-top-title-button-right-button:hover{
     background-color: #6c6c6c;
     cursor: pointer;
 }
@@ -4129,7 +4129,7 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
     margin: 5px 75px;
 }
 
-.b2bking_settings_button {
+.codematrix-b2b-settings-button {
     background: #2185d0;
     font-size: 14px !important;
     box-shadow: none !important;
@@ -4147,7 +4147,7 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
     white-space: nowrap;
     box-sizing: border-box;
 }
-.b2bking_settings_button:hover{
+.codematrix-b2b-settings-button:hover{
     background: #1678c2;
     cursor: pointer;
 }
@@ -4163,7 +4163,7 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
         background-position: initial;
     }
 }
-.b2bking_settings_button.active {
+.codematrix-b2b-settings-button.active {
    animation: glow 1.5s infinite;
    background-image: linear-gradient(to right, #1e6396 0%, #268eda 51%, #1e6396 100%);
    transition: 0.5s;
@@ -4741,7 +4741,7 @@ svg.pending_icon {
   max-width: 1600px;
 }
 
-.codematrix-b2b-customers-header .b2bking_page_title {
+.codematrix-b2b-customers-header .codematrix-b2b-page-title {
   margin: 0;
 }
 
