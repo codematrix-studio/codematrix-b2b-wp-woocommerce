@@ -434,11 +434,11 @@ class B2bkingcore_Admin{
         		}
 
         	    ?>
-        	    <input type="checkbox" class="b2bking_switch_input" id="b2bking_switch_field_<?php echo esc_attr($post_id);?>" <?php
+        	    <input type="checkbox" class="codematrix-b2b-switch-input" id="b2bking_switch_field_<?php echo esc_attr($post_id);?>" <?php
         	    if ($status === 'enabled'){
         	    	echo 'checked';
         	    }
-        		?>/><label class="b2bking_switch_label" for="b2bking_switch_field_<?php echo esc_attr($post_id);?>">Toggle</label>
+        		?>/><label class="codematrix-b2b-switch-label" for="b2bking_switch_field_<?php echo esc_attr($post_id);?>">Toggle</label>
         	    <?php
 	            break;
 
@@ -791,29 +791,29 @@ class B2bkingcore_Admin{
 			</div>
 
 
-			<div class="b2bking_VAT_container">
-				<div class="b2bking_VAT_container_column">
-					<div class="b2bking_VAT_container_column_title">
-						<svg class="b2bking_VAT_container_column_title_icon" xmlns="http://www.w3.org/2000/svg" width="35" height="40" fill="none" viewBox="0 0 35 40">
+			<div class="codematrix-b2b-vat-container">
+				<div class="codematrix-b2b-vat-container-column">
+					<div class="codematrix-b2b-vat-container-column-title">
+						<svg class="codematrix-b2b-vat-container-column-title-icon" xmlns="http://www.w3.org/2000/svg" width="35" height="40" fill="none" viewBox="0 0 35 40">
 						  <path fill="#C4C4C4" fill-rule="evenodd" d="M29.074 9.895h-4.14V7.292h3.38c.865 0 1.563-.853 1.563-1.902V1.902C29.877.849 29.179 0 28.314 0h-9.229c-.865 0-1.56.851-1.56 1.902V5.39c0 1.051.695 1.902 1.56 1.902h3.446v2.603H5.85c-.925 0-1.675.74-1.675 1.648L0 32.835v6.633h35v-6.633l-4.248-21.292a1.642 1.642 0 00-.493-1.167 1.687 1.687 0 00-1.185-.481zM10.01 29.64H7.43v-2.583h2.578v2.583zm-2.58-4.934v-2.583h2.577v2.583H7.43zm7.58 4.97h-2.577v-2.619h2.578v2.62zm0-5.01h-2.617V22.16h2.618v2.507zm5.001 5.006h-2.618v-2.617h2.618v2.617zm-2.618-5.005v-2.544h2.618v2.544h-2.618zm2.618-4.934H7.431v-4.934h12.58v4.934zm7.461 0h-5.045v-2.516h5.045v2.516z" clip-rule="evenodd"/>
 						</svg>
 						<?php esc_html_e('Enable Automatic VIES Validation for VAT', 'b2bking'); ?>
 					</div>
-					<div class="b2bking_VAT_container_VIES_validation_checkbox_container">
-						<div class="b2bking_VAT_container_VIES_validation_checkbox_name">
+					<div class="codematrix-b2b-vat-vies-validation-checkbox-container">
+						<div class="codematrix-b2b-vat-vies-validation-checkbox-name">
 							<?php esc_html_e('Enabled','b2bking'); ?>
 						</div>
 						<input type="checkbox" value="1" class="b2bking_VAT_container_VIES_validation_checkbox_input" name="b2bking_VAT_container_VIES_validation_checkbox_input" <?php checked(1, intval(get_post_meta($post->ID, 'b2bking_custom_field_VAT_VIES_validation', true)), true); ?>>
 					</div>
 				</div>
-				<div class="b2bking_VAT_container_column">
-					<div class="b2bking_VAT_container_column_title">
-						<svg class="b2bking_VAT_container_column_title_icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
+				<div class="codematrix-b2b-vat-container-column">
+					<div class="codematrix-b2b-vat-container-column-title">
+						<svg class="codematrix-b2b-vat-container-column-title-icon" xmlns="http://www.w3.org/2000/svg" width="37" height="37" fill="none" viewBox="0 0 37 37">
 						  <path fill="#C4C4C4" d="M18.5 0C8.283 0 0 8.283 0 18.5S8.283 37 18.5 37 37 28.717 37 18.5 28.717 0 18.5 0zm-4.586 5.014c.673.363 1.47.706 2.39 1.03a8.21 8.21 0 002.74.486c.669-.001 1.337-.168 1.904-.584.55-.33 1.082-.592 1.788-.524.725.079 1.488.328 2.254.37a15.995 15.995 0 012.799 1.942c-.44.026-.908.072-1.4.137-.492.065-.971.161-1.438.29-.466.13-.894.3-1.282.507-.389.207-.674.466-.856.776-.285.467-.485.862-.602 1.186-.24.671-.183 1.743-.738 2.235a1.175 1.175 0 00-.291.272.584.584 0 00-.098.408c.013.168.098.408.253.719.078.181.142.402.194.66.492 0 1.002-.075 1.438-.388l2.566.233c.662-.746 1.434-.758 2.098 0 .207.207.427.519.66.934l-1.088.738c-.259-.078-.57-.233-.932-.467a6.565 6.565 0 01-.545-.35c-1.034-.502-3.059.083-4.197.156-.149.297-.268.588-.621.66-.061.193-.002.399-.079.584-.492.777-.66 1.593-.505 2.448.285 1.348.984 2.021 2.098 2.021h.428c.544 0 .927.026 1.147.078.22.051.33.09.33.117-.13.31-.174.556-.136.738.129.582.549 1.022.505 1.652-.04.8-.292 1.49-.018 2.293.311.779.703 1.625.99 2.429a.753.753 0 00.525.427c.467.078 1.05-.233 1.75-.932.518-.57.816-1.193.893-1.866.103-.597.523-1.126.661-1.75v-.504c.13-.26.24-.512.33-.758.13-.358.144-.814.175-1.224.407-.408.805-.771 1.088-1.283.182-.311.234-.582.156-.816-.025-.051-.09-.104-.194-.155l-.584-.233c.01-.326.61-.278.894-.234l1.399-.855a15.356 15.356 0 01-1.03 5.111 13.573 13.573 0 01-2.817 4.45 13.983 13.983 0 01-5.967 3.887c-2.319.777-4.709.932-7.17.466.424-.749.668-1.592 1.166-2.333 0-.388.058-.719.175-.99.495-1.145 1.302-1.443 2.235-2.332.942-.982.933-2.142.971-3.556-.012-.896-1.444-1.446-2.099-1.944-1.517-1.022-2.48-2.526-4.644-2.08-.773.08-.96.23-1.536-.251l-.233-.117.02-.078.098-.194c.232-.243-.098-.548-.41-.448-.064.013-.135.02-.213.02-.07-.347-.303-.67-.35-1.05.363.286.675.5.934.643.259.142.48.24.66.291.182.078.337.104.467.078.285-.052.446-.337.485-.856a9.538 9.538 0 00-.058-1.787.874.874 0 00.155-.312c.274-1.416 1-1.105 2.1-1.515.18-.103.219-.233.115-.389 0-.025-.005-.038-.018-.038-.013 0-.02-.014-.02-.04.598-.3.95-.915 1.321-1.476-.316-.501-.807-.92-1.36-1.205-.297-.366-1.461-.142-1.71-.739a1.508 1.508 0 01-.467-.117c-1.049-.68-1.492-1.869-2.623-2.35a6.621 6.621 0 00-1.34.019 13.822 13.822 0 014.314-2.371zm-9.445 10.96c.233.389.519.739.855 1.05 1.749 1.606 3.392 1.946 5.635 2.759.104.077.246.207.428.389.244.185.451.407.7.583 0 .13-.02.31-.058.544-.04.233-.046.608-.02 1.127.075 1.442 1.264 2.583 1.593 3.964-.292 1.79-.296 3.548-.505 5.324a13.939 13.939 0 01-4.644-3.109 14.199 14.199 0 01-3.09-4.702 14.826 14.826 0 01-.991-3.946 15.17 15.17 0 01.097-3.983z"/>
 						</svg>
 						<?php esc_html_e('What countries can see this field (multiple select)', 'b2bking'); ?>
 					</div>
-					<select class="b2bking_VAT_container_countries_select" name="b2bking_VAT_container_countries_select[]" multiple>
+					<select class="codematrix-b2b-vat-countries-select" name="b2bking_VAT_container_countries_select[]" multiple>
 						<?php
 						// if page not "Add new", get selected options
 						$selected_options = array();
@@ -862,8 +862,8 @@ class B2bkingcore_Admin{
 			</div>
 
 			<!-- Information panel -->
-			<div class="b2bking_billing_connection_information_box">
-				<svg class="b2bking_group_payment_shipping_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+			<div class="codematrix-b2b-billing-connection-information-box">
+				<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 				  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 				</svg>
 				<?php esc_html_e('Billing field connection means that this data will automatically show up in the user’s billing details in WooCommerce, after registration.','b2bking'); ?>
@@ -1287,8 +1287,8 @@ class B2bkingcore_Admin{
 		<br /><br />
 
 		<!-- Information panel -->
-		<div class="b2bking_group_payment_shipping_information_box">
-			<svg class="b2bking_group_payment_shipping_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+		<div class="codematrix-b2b-group-payment-shipping-information-box">
+			<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 			  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 			</svg>
 			<?php esc_html_e('In this panel, you can enable and disable shipping and payment methods for users in this customer group.','b2bking'); ?>
@@ -3279,7 +3279,7 @@ class B2bkingcore_Admin{
 		global $post;
 		?>
 		<div class="b2bking_offers_metabox_padding">
-			<div class="b2bking_group_visibility_container_content_title">
+			<div class="codematrix-b2b-group-visibility-container-content-title">
 				<svg class="b2bking_offers_metabox_icon" xmlns="http://www.w3.org/2000/svg" width="39" height="39" fill="none" viewBox="0 0 39 39">
 				  <path fill="#C4C4C4" fill-rule="evenodd" d="M29.25 2.438H9.75a4.875 4.875 0 00-4.875 4.874v24.375a4.875 4.875 0 004.875 4.875h19.5a4.875 4.875 0 004.875-4.874V7.313a4.875 4.875 0 00-4.875-4.875zM12.187 9.75a1.219 1.219 0 000 2.438h14.626a1.219 1.219 0 000-2.438H12.188zm-1.218 6.094a1.219 1.219 0 011.219-1.219h14.624a1.219 1.219 0 010 2.438H12.188a1.219 1.219 0 01-1.218-1.22zm1.219 3.656a1.219 1.219 0 000 2.438h14.624a1.219 1.219 0 000-2.438H12.188zm0 4.875a1.219 1.219 0 000 2.438H19.5a1.219 1.219 0 000-2.438h-7.313z" clip-rule="evenodd"/>
 				</svg>
@@ -3356,13 +3356,13 @@ class B2bkingcore_Admin{
 	function b2bking_offer_access_metabox_content(){
 		if ( ! current_user_can( 'manage_woocommerce' ) ) { return; }
 	    ?>
-	    <div class="b2bking_group_visibility_container">
-	    	<div class="b2bking_group_visibility_container_top">
+	    <div class="codematrix-b2b-group-visibility-container">
+	    	<div class="codematrix-b2b-group-visibility-container-top">
 	    		<?php esc_html_e( 'Group Visibility (B2BKing)', 'b2bking' ); ?>
 	    	</div>
-	    	<div class="b2bking_group_visibility_container_content">
-	    		<div class="b2bking_group_visibility_container_content_title">
-	    			<svg class="b2bking_group_visibility_container_content_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
+	    	<div class="codematrix-b2b-group-visibility-container-content">
+	    		<div class="codematrix-b2b-group-visibility-container-content-title">
+	    			<svg class="codematrix-b2b-group-visibility-container-content-title-icon" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
 					<path fill="#C4C4C4" d="M15.5 6.792V.625H.083v27.75h30.834V6.792H15.5zm-9.25 18.5H3.167v-3.084H6.25v3.084zm0-6.167H3.167v-3.083H6.25v3.083zm0-6.167H3.167V9.875H6.25v3.083zm0-6.166H3.167V3.708H6.25v3.084zm6.167 18.5H9.333v-3.084h3.084v3.084zm0-6.167H9.333v-3.083h3.084v3.083zm0-6.167H9.333V9.875h3.084v3.083zm0-6.166H9.333V3.708h3.084v3.084zm15.416 18.5H15.5v-3.084h3.083v-3.083H15.5v-3.083h3.083v-3.084H15.5V9.875h12.333v15.417zM24.75 12.958h-3.083v3.084h3.083v-3.084zm0 6.167h-3.083v3.083h3.083v-3.083z"></path>
 					</svg>
 					<?php esc_html_e( 'Groups who can see this offer', 'b2bking' ); ?>
@@ -3384,12 +3384,12 @@ class B2bkingcore_Admin{
 			            		}	
 			            	}  
 	            		?>
-	            		<div class="b2bking_group_visibility_container_content_checkbox">
-	            			<div class="b2bking_group_visibility_container_content_checkbox_name">
+	            		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+	            			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
 	            				<?php echo esc_html($group->post_title); ?>
 	            			</div>
 	            			<input type="hidden" name="b2bking_group_<?php echo esc_attr($group->ID);?>" value="0">
-	            			<input type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_<?php echo esc_attr($group->ID);?>" id="b2bking_group_<?php echo esc_attr($group->ID);?>" value="1" <?php echo $checked;?> />
+	            			<input type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_<?php echo esc_attr($group->ID);?>" id="b2bking_group_<?php echo esc_attr($group->ID);?>" value="1" <?php echo $checked;?> />
 	            		</div>
 	            		<?php
 	            	}
@@ -3397,12 +3397,12 @@ class B2bkingcore_Admin{
 	    	</div>
 	    </div>
 
-	    <div class="b2bking_group_visibility_container">
-	    	<div class="b2bking_group_visibility_container_top">
+	    <div class="codematrix-b2b-group-visibility-container">
+	    	<div class="codematrix-b2b-group-visibility-container-top">
 	    		<?php esc_html_e( 'User Visibility (B2BKing)', 'b2bking' ); ?>
 	    	</div>
-	    	<div class="b2bking_group_visibility_container_content">
-	    		<div class="b2bking_group_visibility_container_content_title">
+	    	<div class="codematrix-b2b-group-visibility-container-content">
+	    		<div class="codematrix-b2b-group-visibility-container-content-title">
 					<svg class="b2bking_user_visibility_container_content_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="23" fill="none" viewBox="0 0 31 23">
 					  <path fill="#C4C4C4" d="M9.333 11.58c3.076 0 5.396-2.32 5.396-5.396C14.73 3.11 12.41.79 9.333.79c-3.075 0-5.396 2.32-5.396 5.395 0 3.076 2.32 5.396 5.396 5.396zm1.542 1.462H7.792c-4.25 0-7.709 3.458-7.709 7.708v1.542h18.5V20.75c0-4.25-3.458-7.708-7.708-7.708zm17.412-7.258l-6.63 6.616-1.991-1.992-2.18 2.18 4.171 4.17 8.806-8.791-2.176-2.183z"/>
 					</svg>
@@ -3786,11 +3786,11 @@ class B2bkingcore_Admin{
     	       	}
 
     	           ?>
-    	           <input type="checkbox" class="b2bking_switch_input" id="b2bking_switch_field_<?php echo esc_attr($post_id);?>" <?php
+    	           <input type="checkbox" class="codematrix-b2b-switch-input" id="b2bking_switch_field_<?php echo esc_attr($post_id);?>" <?php
     	           if ($status === 'enabled'){
     	           	echo 'checked';
     	           }
-    	       	?>/><label class="b2bking_switch_label" for="b2bking_switch_field_<?php echo esc_attr($post_id);?>">Toggle</label>
+    	       	?>/><label class="codematrix-b2b-switch-label" for="b2bking_switch_field_<?php echo esc_attr($post_id);?>">Toggle</label>
 	           <?php
 	           break;
 
@@ -4088,7 +4088,7 @@ class B2bkingcore_Admin{
 
 		    		<!-- Information panel -->
 		    		<div class="b2bking_user_settings_information_box">
-		    			<svg class="b2bking_group_payment_shipping_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+		    			<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 		    			  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 		    			</svg>
 		    			<?php esc_html_e('Assign the user to a B2C or B2B group. This controls the pricing, methods, and rules they can see.','b2bking'); ?>
@@ -4241,8 +4241,8 @@ class B2bkingcore_Admin{
     	    		</div>
 
     	    		<!-- Information panel -->
-    	    		<div class="b2bking_group_payment_shipping_information_box">
-    	    			<svg class="b2bking_group_payment_shipping_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+    	    		<div class="codematrix-b2b-group-payment-shipping-information-box">
+    	    			<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
     	    			  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
     	    			</svg>
     	    			<?php esc_html_e('In this panel, you can enable and disable shipping and payment methods for this specific user.','b2bking'); ?>
@@ -4698,13 +4698,13 @@ class B2bkingcore_Admin{
 	function b2bking_enable_visibility_settings_add_category(){
 	    if ( ! current_user_can( 'manage_woocommerce' ) ) { return; }
 	    ?>
-	    <div class="b2bking_group_visibility_container">
-	    	<div class="b2bking_group_visibility_container_top">
+	    <div class="codematrix-b2b-group-visibility-container">
+	    	<div class="codematrix-b2b-group-visibility-container-top">
 	    		<?php esc_html_e( 'Group Visibility (B2BKing)', 'b2bking' ); ?>
 	    	</div>
-	    	<div class="b2bking_group_visibility_container_content">
-	    		<div class="b2bking_group_visibility_container_content_title">
-	    			<svg class="b2bking_group_visibility_container_content_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
+	    	<div class="codematrix-b2b-group-visibility-container-content">
+	    		<div class="codematrix-b2b-group-visibility-container-content-title">
+	    			<svg class="codematrix-b2b-group-visibility-container-content-title-icon" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
 					<path fill="#C4C4C4" d="M15.5 6.792V.625H.083v27.75h30.834V6.792H15.5zm-9.25 18.5H3.167v-3.084H6.25v3.084zm0-6.167H3.167v-3.083H6.25v3.083zm0-6.167H3.167V9.875H6.25v3.083zm0-6.166H3.167V3.708H6.25v3.084zm6.167 18.5H9.333v-3.084h3.084v3.084zm0-6.167H9.333v-3.083h3.084v3.083zm0-6.167H9.333V9.875h3.084v3.083zm0-6.166H9.333V3.708h3.084v3.084zm15.416 18.5H15.5v-3.084h3.083v-3.083H15.5v-3.083h3.083v-3.084H15.5V9.875h12.333v15.417zM24.75 12.958h-3.083v3.084h3.083v-3.084zm0 6.167h-3.083v3.083h3.083v-3.083z"></path>
 					</svg>
 					<?php esc_html_e( 'Groups who can see this category (PREMIUM)', 'b2bking' ); ?>
@@ -4712,19 +4712,19 @@ class B2bkingcore_Admin{
 	    		<!-- Add B2C and Guest Users group -->
 	    		<hr>
 	    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2C Groups', 'b2bking'); ?></div>
-	    		<div class="b2bking_group_visibility_container_content_checkbox">
-	    			<div class="b2bking_group_visibility_container_content_checkbox_name">
+	    		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+	    			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
 	    				<?php esc_html_e('Guest Users (Logged Out)', 'b2bking'); ?>
 	    			</div>
 	    			<input type="hidden" name="b2bking_group_0" value="0">
-	    			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_0" id="b2bking_group_0" value="1" />
+	    			<input disabled type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_0" id="b2bking_group_0" value="1" />
 	    		</div>
-	    		<div class="b2bking_group_visibility_container_content_checkbox">
-	    			<div class="b2bking_group_visibility_container_content_checkbox_name">
+	    		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+	    			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
 	    				<?php esc_html_e('B2C Users', 'b2bking'); ?>
 	    			</div>
 	    			<input type="hidden" name="b2bking_group_b2c" value="0">
-	    			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_b2c" id="b2bking_group_b2c" value="1" />
+	    			<input disabled type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_b2c" id="b2bking_group_b2c" value="1" />
 	    		</div>
 	    		<br>
 	    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2B Groups', 'b2bking'); ?></div>
@@ -4736,12 +4736,12 @@ class B2bkingcore_Admin{
 	            	]);
 	            	foreach ($groups as $group){
 	            		?>
-	            		<div class="b2bking_group_visibility_container_content_checkbox">
-	            			<div class="b2bking_group_visibility_container_content_checkbox_name">
+	            		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+	            			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
 	            				<?php echo esc_html($group->post_title); ?>
 	            			</div>
 	            			<input type="hidden" name="b2bking_group_<?php echo esc_attr($group->ID);?>" value="0">
-	            			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_<?php echo esc_attr($group->ID);?>" id="b2bking_group_<?php echo esc_attr($group->ID);?>" value="1" />
+	            			<input disabled type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_<?php echo esc_attr($group->ID);?>" id="b2bking_group_<?php echo esc_attr($group->ID);?>" value="1" />
 	            		</div>
 	            		<?php
 	            	}
@@ -4749,12 +4749,12 @@ class B2bkingcore_Admin{
 	    	</div>
 	    </div>
 
-	    <div class="b2bking_group_visibility_container">
-	    	<div class="b2bking_group_visibility_container_top">
+	    <div class="codematrix-b2b-group-visibility-container">
+	    	<div class="codematrix-b2b-group-visibility-container-top">
 	    		<?php esc_html_e( 'User Visibility (B2BKing)', 'b2bking' ); ?>
 	    	</div>
-	    	<div class="b2bking_group_visibility_container_content">
-	    		<div class="b2bking_group_visibility_container_content_title">
+	    	<div class="codematrix-b2b-group-visibility-container-content">
+	    		<div class="codematrix-b2b-group-visibility-container-content-title">
 					<svg class="b2bking_user_visibility_container_content_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="23" fill="none" viewBox="0 0 31 23">
 					  <path fill="#C4C4C4" d="M9.333 11.58c3.076 0 5.396-2.32 5.396-5.396C14.73 3.11 12.41.79 9.333.79c-3.075 0-5.396 2.32-5.396 5.395 0 3.076 2.32 5.396 5.396 5.396zm1.542 1.462H7.792c-4.25 0-7.709 3.458-7.709 7.708v1.542h18.5V20.75c0-4.25-3.458-7.708-7.708-7.708zm17.412-7.258l-6.63 6.616-1.991-1.992-2.18 2.18 4.171 4.17 8.806-8.791-2.176-2.183z"/>
 					</svg>
@@ -4779,13 +4779,13 @@ class B2bkingcore_Admin{
             	<label><?php esc_html_e( 'Group Visibility (B2BKing)', 'b2bking' ); ?></label>
             </th>
             <td>
-    		    <div class="b2bking_group_visibility_container">
-    		    	<div class="b2bking_group_visibility_container_top">
+    		    <div class="codematrix-b2b-group-visibility-container">
+    		    	<div class="codematrix-b2b-group-visibility-container-top">
     		    		<?php esc_html_e( 'Group Visibility (B2BKing)', 'b2bking' ); ?>
     		    	</div>
-    		    	<div class="b2bking_group_visibility_container_content">
-    		    		<div class="b2bking_group_visibility_container_content_title">
-    		    			<svg class="b2bking_group_visibility_container_content_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
+    		    	<div class="codematrix-b2b-group-visibility-container-content">
+    		    		<div class="codematrix-b2b-group-visibility-container-content-title">
+    		    			<svg class="codematrix-b2b-group-visibility-container-content-title-icon" xmlns="http://www.w3.org/2000/svg" width="31" height="29" fill="none" viewBox="0 0 31 29">
     						<path fill="#C4C4C4" d="M15.5 6.792V.625H.083v27.75h30.834V6.792H15.5zm-9.25 18.5H3.167v-3.084H6.25v3.084zm0-6.167H3.167v-3.083H6.25v3.083zm0-6.167H3.167V9.875H6.25v3.083zm0-6.166H3.167V3.708H6.25v3.084zm6.167 18.5H9.333v-3.084h3.084v3.084zm0-6.167H9.333v-3.083h3.084v3.083zm0-6.167H9.333V9.875h3.084v3.083zm0-6.166H9.333V3.708h3.084v3.084zm15.416 18.5H15.5v-3.084h3.083v-3.083H15.5v-3.083h3.083v-3.084H15.5V9.875h12.333v15.417zM24.75 12.958h-3.083v3.084h3.083v-3.084zm0 6.167h-3.083v3.083h3.083v-3.083z"></path>
     						</svg>
     						<?php esc_html_e( 'Groups who can see this category (PREMIUM)', 'b2bking' ); ?>
@@ -4793,21 +4793,21 @@ class B2bkingcore_Admin{
     		    		<!-- Add B2C and Guest Users group -->
     		    		<hr>
     		    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2C Groups', 'b2bking'); ?></div>
-    		    		<div class="b2bking_group_visibility_container_content_checkbox">
-    		    			<div class="b2bking_group_visibility_container_content_checkbox_name">
+    		    		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+    		    			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
     		    				<?php esc_html_e('Guest Users (Logged Out)', 'b2bking'); ?>
     		    			</div>
     		    			<input type="hidden" name="b2bking_group_0" value="0">
     		    			<?php $metaval = esc_html(get_term_meta($term_id, 'b2bking_group_0', true)); ?>
-    		    			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_0" id="b2bking_group_0" value="1" />
+    		    			<input disabled type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_0" id="b2bking_group_0" value="1" />
     		    		</div>
-    		    		<div class="b2bking_group_visibility_container_content_checkbox">
-    		    			<div class="b2bking_group_visibility_container_content_checkbox_name">
+    		    		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+    		    			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
     		    				<?php esc_html_e('B2C Users', 'b2bking'); ?>
     		    			</div>
     		    			<input type="hidden" name="b2bking_group_b2c" value="0">
     		    			<?php $metaval = esc_html(get_term_meta($term_id, 'b2bking_group_b2c', true)); ?>
-    		    			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_b2c" id="b2bking_group_b2c" value="1"  />
+    		    			<input disabled type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_b2c" id="b2bking_group_b2c" value="1"  />
     		    		</div>
     		    		<br>
     		    		<div class="codematrix-b2b-user-registration-user-data-container-element-label"><?php esc_html_e('B2B Groups', 'b2bking'); ?></div>
@@ -4822,12 +4822,12 @@ class B2bkingcore_Admin{
     		            		$metaval = esc_html(get_term_meta($term_id, 'b2bking_group_'.$group->ID, true));
 
     		            		?>
-    		            		<div class="b2bking_group_visibility_container_content_checkbox">
-    		            			<div class="b2bking_group_visibility_container_content_checkbox_name">
+    		            		<div class="codematrix-b2b-group-visibility-container-content-checkbox">
+    		            			<div class="codematrix-b2b-group-visibility-container-content-checkbox-name">
     		            				<?php echo esc_html($group->post_title); ?>
     		            			</div>
     		            			<input type="hidden" name="b2bking_group_<?php echo esc_attr($group->ID);?>" value="0">
-    		            			<input disabled type="checkbox" value="1" class="b2bking_group_visibility_container_content_checkbox_input" name="b2bking_group_<?php echo esc_attr($group->ID);?>" id="b2bking_group_<?php echo esc_attr($group->ID);?>" value="1"  />
+    		            			<input disabled type="checkbox" value="1" class="codematrix-b2b-group-visibility-container-content-checkbox-input" name="b2bking_group_<?php echo esc_attr($group->ID);?>" id="b2bking_group_<?php echo esc_attr($group->ID);?>" value="1"  />
     		            		</div>
     		            		<?php
     		            	}
@@ -4844,12 +4844,12 @@ class B2bkingcore_Admin{
             </th>
 
             <td>
-	            <div class="b2bking_group_visibility_container">
-			    	<div class="b2bking_group_visibility_container_top">
+	            <div class="codematrix-b2b-group-visibility-container">
+			    	<div class="codematrix-b2b-group-visibility-container-top">
 			    		<?php esc_html_e( 'User Visibility (B2BKing)', 'b2bking' ); ?>
 			    	</div>
-			    	<div class="b2bking_group_visibility_container_content">
-			    		<div class="b2bking_group_visibility_container_content_title">
+			    	<div class="codematrix-b2b-group-visibility-container-content">
+			    		<div class="codematrix-b2b-group-visibility-container-content-title">
 							<svg class="b2bking_user_visibility_container_content_title_icon" xmlns="http://www.w3.org/2000/svg" width="31" height="23" fill="none" viewBox="0 0 31 23">
 							  <path fill="#C4C4C4" d="M9.333 11.58c3.076 0 5.396-2.32 5.396-5.396C14.73 3.11 12.41.79 9.333.79c-3.075 0-5.396 2.32-5.396 5.395 0 3.076 2.32 5.396 5.396 5.396zm1.542 1.462H7.792c-4.25 0-7.709 3.458-7.709 7.708v1.542h18.5V20.75c0-4.25-3.458-7.708-7.708-7.708zm17.412-7.258l-6.63 6.616-1.991-1.992-2.18 2.18 4.171 4.17 8.806-8.791-2.176-2.183z"/>
 							</svg>
@@ -6515,8 +6515,8 @@ class B2bkingcore_Admin{
 				</div>
 
 				<!-- Information panel -->
-				<div class="b2bking_group_payment_shipping_information_box">
-					<svg class="b2bking_group_payment_shipping_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+				<div class="codematrix-b2b-group-payment-shipping-information-box">
+					<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 					  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 					</svg>
 					<?php esc_html_e('In this panel, you can enable and disable shipping and payment methods for B2C users.','b2bking'); ?>
@@ -6670,8 +6670,8 @@ class B2bkingcore_Admin{
 				</div>
 
 				<!-- Information panel -->
-				<div class="b2bking_group_payment_shipping_information_box">
-					<svg class="b2bking_group_payment_shipping_information_box_icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
+				<div class="codematrix-b2b-group-payment-shipping-information-box">
+					<svg class="codematrix-b2b-group-payment-shipping-information-box-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 36 36">
 					  <path fill="#358BBB" d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm0 28.446a1.607 1.607 0 110-3.213 1.607 1.607 0 010 3.213zm2.527-8.819a1.941 1.941 0 00-1.241 1.8v.912a.322.322 0 01-.322.322h-1.928a.322.322 0 01-.322-.322v-.864c0-.928.27-1.844.8-2.607a4.49 4.49 0 012.093-1.643c1.366-.527 2.25-1.672 2.25-2.921 0-1.772-1.732-3.215-3.857-3.215s-3.857 1.443-3.857 3.215v.305a.322.322 0 01-.322.321h-1.928a.322.322 0 01-.322-.321v-.305c0-1.58.691-3.054 1.945-4.15C14.721 9.095 16.312 8.517 18 8.517c1.688 0 3.279.582 4.484 1.635 1.253 1.097 1.945 2.572 1.945 4.15 0 2.323-1.531 4.412-3.902 5.324z"/>
 					</svg>
 					<?php esc_html_e('In this panel, you can enable and disable shipping and payment methods for Logged Out users.','b2bking'); ?>
