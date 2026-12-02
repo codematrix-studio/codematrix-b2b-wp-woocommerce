@@ -1811,3 +1811,13 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 Повторно проверены все PHP-файлы репозитория, включая основной класс, public-класс, global helper, dashboard stats, admin settings, email templates и welcome page. Генератор основной dashboard-разметки `B2bkingcore_Admin::b2bking_dashboard_page_content()` в доступном наборе исходников не обнаружен; публичные CSS-селекторы кабинета/корзины также не имеют соответствующих генераторов в проверенных PHP-файлах. Поэтому оставшиеся селекторы dashboard и frontend UI нельзя безопасно переименовывать только по CSS.
 
 Не изменялись программные идентификаторы, WordPress page/post-type identifiers, HTML IDs, AJAX actions, option/meta keys, PHP-классы и сторонние интеграционные значения. Кандидаты без найденного генератора разметки остаются в списке на расследование.
+
+## 18. Контейнер динамического условия правила
+
+Переименован один DOM-класс, который создаётся непосредственно в JavaScript при добавлении нового условия динамического правила:
+
+| Было | Стало |
+|---|---|
+| `b2bking_rule_condition_container` | `codematrix-b2b-dynamic-rule-condition-container` |
+
+Источник разметки — строка HTML в `admin/assets/js/adminglobal.js`. Точное старое имя встречалось в JS один раз; в проверенных PHP- и CSS-файлах совпадений не было. Соседний динамический класс `b2bking_condition_identifier_*` намеренно сохранён: он содержит идентификатор условия, а не оформительский DOM-класс.
