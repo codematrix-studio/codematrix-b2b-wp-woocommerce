@@ -31,7 +31,7 @@
 
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
+			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="codematrix-b2b-loader-icon" src="'+b2bking.loaderurl+'">');
 
 			// 2. Get page content
 			var datavar = {
@@ -129,11 +129,11 @@
 
 				// response is the HTML content of the page
 				// if page is dashboard, drop preloader first
-				let preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
+				let preloaderhtml = '<div class="codematrix-b2b-preloader"><img class="codematrix-b2b-loader-icon" src="'+b2bking.loaderurl+'"></div>';
 				if (switchto === 'dashboard' || switchto === 'reports'){
 					jQuery('#wpbody-content').html(preloaderhtml);
 					setTimeout(function(){
-						jQuery('.b2bkingpreloader').after(response);
+						jQuery('.codematrix-b2b-preloader').after(response);
 
 					}, 10);
 
@@ -777,7 +777,7 @@
 			});
 
 			// Dashboard
-			if ($(".b2bkingpreloader").val()!== undefined){
+			if ($(".codematrix-b2b-preloader").val()!== undefined){
 				if (jQuery('#b2bking_admin_dashboard-css').val() === undefined){
 					// add it to page
 					jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+b2bking.dashboardstyleurl+'" media="all">');
@@ -786,7 +786,7 @@
 
 				setTimeout(function(){
 					// hide preloader and show page
-					$(".b2bkingpreloader").fadeOut();
+					$(".codematrix-b2b-preloader").fadeOut();
 					$(".codematrix-b2b-dashboard-page-wrapper").show();
 
 					if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
@@ -1805,7 +1805,7 @@
 		function ajax_page_reload(){
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
+			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="codematrix-b2b-loader-icon" src="'+b2bking.loaderurl+'">');
 
 			// if pageslug contains user, remove it
 			let slugsplit = window.location.href.split('&user=');
