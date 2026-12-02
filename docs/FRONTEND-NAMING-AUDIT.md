@@ -1387,3 +1387,12 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 2. Переключить период на сегодня, 7 дней и 31 день.
 3. Проверить подписи горизонтальной оси и соответствие дат выбранному периоду.
 4. Убедиться, что график перестраивается без ошибок в консоли.
+
+## 28. Dashboard: period selector variable
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local variable `selectValue` to `codeMatrixB2BDashboardPeriod`.
+- Updated all 7 occurrences within the dashboard chart function.
+- No changes to selector IDs, option values, chart data, localized objects, or period-selection logic.
+- Manual verification: pending.
