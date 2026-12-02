@@ -1990,3 +1990,38 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 - регистрационные preview/edit-селекторы, включая `.b2bking_field_preview`.
 
 Подтверждены только ссылки на эти имена из JS/CSS; исходная HTML-разметка может поступать из внешнего/унаследованного кода или локализованных HTML-фрагментов, которых нет в текущих PHP-файлах репозитория. Поэтому имена не переименовывались: менять только JS/CSS без установленного источника разметки небезопасно и может нарушить работу интерфейса. Отдельно найденный ранее контейнер автоматического одобрения уже синхронизирован в разделе 31.
+
+
+## 33. Проверка источников оставшихся селекторов и локализованных HTML-фрагментов
+
+Продолжена трассировка селекторов из раздела 32 по текущему main.
+
+Проверены:
+- admin/class-codematrix-b2b-admin.php — в том числе участок load_global_admin_resources() с wp_localize_script() и формированием массива $translation_array;
+- admin/class-codematrix-b2b-settings.php;
+- includes/class-codematrix-b2b.php;
+- собственные JS-файлы adminglobal.js, common.js, codematrix-b2b-admin.js, codematrix-b2b-admin-notices.js;
+- admin/assets/css/adminglobal.css и admin/assets/css/codematrix-b2b-admin.css.
+
+### Редактор регистрационных полей
+
+adminglobal.js использует b2bking.registration_form_shortcodes_html и b2bking.bulkorder_form_shortcodes_html как HTML для preview-редакторов. В проверенном load_global_admin_resources() объект b2bking формируется через wp_localize_script(), но эти два ключа в $translation_array не присваиваются. В проверенных PHP-файлах также не найдено присваивания этих ключей или генератора соответствующих HTML-фрагментов.
+
+Классы .b2bking_field_preview, .b2bking_switch_label_required, .b2bking_switch_input_required, .b2bking_text, .b2bking_label_text_preview, .b2bking_edit_placeholder_input, .b2bking_edit_label_input и .b2bking_confirm_icon_hover остаются связанными с этим HTML-контрактом. Их не переименовывать, пока не будет найден фактический источник фрагментов или подтверждён способ расширения объекта b2bking.
+
+### CSS-only классы
+
+В проверенных собственных JS-файлах не обнаружены ссылки на:
+- .b2bking_notice_button;
+- .b2bking_conversation_status_resolved;
+- .b2bking_product_button_wrap.
+
+В текущих проверенных PHP-источниках также не найдено формирования этих классов. Это пока только CSS-определения; их нельзя автоматически считать устаревшими или безопасно переименовывать без проверки внешней/унаследованной разметки и фактического интерфейса.
+
+### Динамические блоки правил
+
+Селекторы .b2bking_minimum_options_information_box, .b2bking_rule_conditions_information_box, .b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_dynamic_rule_quotes_checkbox_container и .b2bking_quotes_options_information_box используются в adminglobal.js для управления видимостью блоков. В проверенных PHP-файлах их исходная разметка не обнаружена. JS-зависимость подтверждена, источник HTML — нет. Переименование только JS/CSS создало бы риск потери управления видимостью.
+
+### Итог
+
+На этом проходе код не изменялся. Новых безопасных для переименования DOM-классов с подтверждённым источником разметки не найдено. Следующий шаг — установить, откуда формируются HTML-фрагменты регистрации и динамических правил (включая возможные хуки/фильтры, сторонние или унаследованные шаблоны), а не менять имена вслепую.
