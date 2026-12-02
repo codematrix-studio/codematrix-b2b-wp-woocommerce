@@ -4175,7 +4175,7 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
  
 /* 16. Product Page */
 .b2bking_options.b2bking_tab a::before {
-    background-image: url('../../../includes/assets/images/b2bking-icon-gray2.svg') !important;
+    background-image: url('../../../includes/assets/images/codematrix-b2b-icon-gray.svg') !important;
     background-repeat: no-repeat;
     background-position: center;
     background-size: 15px 15px;

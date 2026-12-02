@@ -5532,7 +5532,7 @@ class B2bkingcore_Admin{
 		$slug = 'b2bkingcore';
 		$callback = array( $this, 'b2bking_settings_page_content' );
 
-		$iconurl = plugins_url('../includes/assets/images/b2bking-icon.svg', __FILE__);
+		$iconurl = plugins_url('../includes/assets/images/codematrix-b2b-icon.svg', __FILE__);
 		$position = 57;
 		add_menu_page($page_title, $menu_title, $capability, $slug, $callback, $iconurl, $position );
 
