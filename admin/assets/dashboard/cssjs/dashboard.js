@@ -6,7 +6,7 @@
     $(".preloader").fadeOut();
     $(".b2bking_dashboard_page_wrapper").delay(20).show();
 
-    // draw chart
+    // draw codeMatrixB2BDashboardSalesChart
     codeMatrixB2BDrawSalesChart();
 
     $('#b2bking_dashboard_days_select').change(codeMatrixB2BDrawSalesChart);
@@ -76,7 +76,7 @@
             codeMatrixB2BDashboardB2CSeries.reverse();
         }
 
-        var chart = new Chartist.Line('.campaign', {
+        var codeMatrixB2BDashboardSalesChart = new Chartist.Line('.campaign', {
             labels: codeMatrixB2BDashboardLabels,
             series: [
                 codeMatrixB2BDashboardB2BSeries,
@@ -95,8 +95,8 @@
                 onlyInteger: true,
                 scaleMinSpace: 40,
                 offset: 55,
-                labelInterpolationFnc: function(value) {
-                    return b2bking_dashboard.currency_symbol + (value / 1);
+                labelInterpolationFnc: function(codeMatrixB2BDashboardAxisValue) {
+                    return b2bking_dashboard.currency_symbol + (codeMatrixB2BDashboardAxisValue / 1);
                 }
             },
         });
@@ -104,18 +104,18 @@
         // Offset x1 a tiny amount so that the straight stroke gets a bounding box
         // Straight lines don't get a bounding box 
         // Last remark on -> http://www.w3.org/TR/SVG11/coords.html#ObjectBoundingBox
-        chart.on('draw', function(ctx) {
-            if (ctx.type === 'area') {
-                ctx.element.attr({
-                    x1: ctx.x1 + 0.001
+        codeMatrixB2BDashboardSalesChart.on('draw', function(codeMatrixB2BDashboardChartContext) {
+            if (codeMatrixB2BDashboardChartContext.type === 'area') {
+                codeMatrixB2BDashboardChartContext.element.attr({
+                    x1: codeMatrixB2BDashboardChartContext.x1 + 0.001
                 });
             }
         });
 
-        // Create the gradient definition on created event (always after chart re-render)
-        chart.on('created', function(ctx) {
-            var defs = ctx.svg.elem('defs');
-            defs.elem('linearGradient', {
+        // Create the gradient definition on created event (always after codeMatrixB2BDashboardSalesChart re-render)
+        codeMatrixB2BDashboardSalesChart.on('created', function(codeMatrixB2BDashboardChartContext) {
+            var codeMatrixB2BDashboardGradientDefinitions = codeMatrixB2BDashboardChartContext.svg.elem('codeMatrixB2BDashboardGradientDefinitions');
+            codeMatrixB2BDashboardGradientDefinitions.elem('linearGradient', {
                 id: 'gradient',
                 x1: 0,
                 y1: 1,
@@ -130,7 +130,7 @@
             });
         });
 
-        var chart = [chart];
+        var codeMatrixB2BDashboardSalesChart = [codeMatrixB2BDashboardSalesChart];
     }
     
 })(jQuery);
