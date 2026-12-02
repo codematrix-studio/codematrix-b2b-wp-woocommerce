@@ -570,7 +570,7 @@
 					});
 
 					// CRM Hub icons — open CRM panel modal via AJAX
-					$(document).on('click', '#b2bking_admin_customers_table .b2bking-crm-icon', function(e) {
+					$(document).on('click', '#b2bking_admin_customers_table .codematrix-b2b-crm-icon', function(e) {
 						e.stopPropagation();
 						var tab = $(this).data('tab') || 'overview';
 						var userId = $(this).data('user-id');
@@ -580,9 +580,9 @@
 							backdrop: 'rgba(15,17,23,0.25)',
 							showCloseButton: true,
 							showConfirmButton: false,
-							customClass: { popup: 'b2bking-crm-swal-popup', closeButton: 'b2bking-crm-close-btn' },
-							showClass: { popup: 'b2bking-crm-swal-enter', backdrop: 'swal2-backdrop-show' },
-							hideClass: { popup: 'b2bking-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
+							customClass: { popup: 'codematrix-b2b-crm-swal-popup', closeButton: 'codematrix-b2b-crm-close-btn' },
+							showClass: { popup: 'codematrix-b2b-crm-swal-enter', backdrop: 'swal2-backdrop-show' },
+							hideClass: { popup: 'codematrix-b2b-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
 							didOpen: function() {
 								Swal.showLoading();
 								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
@@ -667,21 +667,21 @@
 			}
 
 			// CRM Panel tab switching
-			$(document).off('click.bk_crm_tab').on('click.bk_crm_tab', '.b2bking-crm-tab-btn', function() {
+			$(document).off('click.bk_crm_tab').on('click.bk_crm_tab', '.codematrix-b2b-crm-tab-btn', function() {
 				var $btn = $(this);
-				var $panel = $(this).closest('.b2bking-crm-panel');
-				$panel.find('.b2bking-crm-tab-btn').removeClass('active');
+				var $panel = $(this).closest('.codematrix-b2b-crm-panel');
+				$panel.find('.codematrix-b2b-crm-tab-btn').removeClass('active');
 				$btn.addClass('active');
-				$panel.find('.b2bking-crm-tab-pane').removeClass('active');
-				$panel.find('.b2bking-crm-tab-pane[data-tab="'+$btn.data('tab')+'"]').addClass('active');
+				$panel.find('.codematrix-b2b-crm-tab-pane').removeClass('active');
+				$panel.find('.codematrix-b2b-crm-tab-pane[data-tab="'+$btn.data('tab')+'"]').addClass('active');
 			});
 
 			// CRM Notes save
-			$(document).off('click.bk_crm_notes').on('click.bk_crm_notes', '.b2bking-crm-save-notes', function() {
+			$(document).off('click.bk_crm_notes').on('click.bk_crm_notes', '.codematrix-b2b-crm-save-notes', function() {
 				var $btn = $(this);
 				var userId = $btn.data('user-id');
-				var notes = $btn.closest('.b2bking-crm-notes-wrap').find('.b2bking-crm-notes-textarea').val();
-				var $status = $btn.siblings('.b2bking-crm-notes-status');
+				var notes = $btn.closest('.codematrix-b2b-crm-notes-wrap').find('.codematrix-b2b-crm-notes-textarea').val();
+				var $status = $btn.siblings('.codematrix-b2b-crm-notes-status');
 				$btn.prop('disabled', true);
 				$.post(ajaxurl, { action: 'b2bking_crm_save_notes', security: b2bking.security, user_id: userId, notes: notes }, function(response) {
 					$btn.prop('disabled', false);
@@ -690,7 +690,7 @@
 			});
 
 			// CRM Files: download registration file
-			$(document).off('click.bk_crm_dl_reg').on('click.bk_crm_dl_reg', '.b2bking-crm-file-dl-reg', function() {
+			$(document).off('click.bk_crm_dl_reg').on('click.bk_crm_dl_reg', '.codematrix-b2b-crm-file-dl-reg', function() {
 				var att = $(this).data('attachment');
 				if (parseInt(b2bking.download_go_to_file) === 1) {
 					$.post(ajaxurl, { action: 'b2bkinghandledownloadrequest', security: b2bking.security, attachment: att }, function(url) {
@@ -704,7 +704,7 @@
 			});
 
 			// CRM Files: download uploaded CRM file
-			$(document).off('click.bk_crm_dl').on('click.bk_crm_dl', '.b2bking-crm-file-dl', function() {
+			$(document).off('click.bk_crm_dl').on('click.bk_crm_dl', '.codematrix-b2b-crm-file-dl', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
 				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
@@ -716,7 +716,7 @@
 
 
 			// CRM Files: view file in new tab (no forced download)
-			$(document).off('click.bk_crm_view').on('click.bk_crm_view', '.b2bking-crm-file-view', function() {
+			$(document).off('click.bk_crm_view').on('click.bk_crm_view', '.codematrix-b2b-crm-file-view', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
 				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
@@ -727,17 +727,17 @@
 			});
 
 			// CRM Files: remove file association
-			$(document).off('click.bk_crm_del').on('click.bk_crm_del', '.b2bking-crm-file-del', function() {
+			$(document).off('click.bk_crm_del').on('click.bk_crm_del', '.codematrix-b2b-crm-file-del', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
-				var $row = $(this).closest('.b2bking-crm-file-row');
+				var $row = $(this).closest('.codematrix-b2b-crm-file-row');
 				$.post(ajaxurl, { action: 'b2bking_crm_remove_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
 					if (response.success) { $row.fadeOut(150, function() { $row.remove(); }); }
 				});
 			});
 
 			// CRM Files: upload via WP Media Library
-			$(document).off('click.bk_crm_upload').on('click.bk_crm_upload', '.b2bking-crm-upload-btn', function(e) {
+			$(document).off('click.bk_crm_upload').on('click.bk_crm_upload', '.codematrix-b2b-crm-upload-btn', function(e) {
 				e.preventDefault();
 				var $btn = $(this);
 				var uid = $btn.data('user-id');

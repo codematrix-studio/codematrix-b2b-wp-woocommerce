@@ -368,7 +368,7 @@ div#b2bking_reports_quick_links {
     position: relative;
     bottom: 0.5px;
 }
-.b2bking-wp-7-plus button.b2bking-crm-save-notes{
+.b2bking-wp-7-plus button.codematrix-b2b-crm-save-notes{
     line-height: 2.15384615;
     min-height: 31px;
     padding: 0px 11px;
@@ -411,7 +411,7 @@ div#b2bking_reports_quick_links {
     min-height: 31px !important;
     font-size: 12px !important;
 }
-.b2bking-wp-7-plus .b2bking-crm-files-section button {
+.b2bking-wp-7-plus .codematrix-b2b-crm-files-section button {
     border-radius: 3px !important;
 }
 .b2bking-wp-7-plus div#b2bking_admin_customers_table_container #b2bking_dt_length_select {
@@ -4939,18 +4939,18 @@ svg.pending_icon {
 }
 
 /* CRM Hub column */
-table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
+table#b2bking_admin_customers_table td.codematrix-b2b-crm-hub-cell {
     text-align: center;
     vertical-align: middle;
 }
 
-.b2bking-crm-icons {
+.codematrix-b2b-crm-icons {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
 
-.b2bking-crm-icon {
+.codematrix-b2b-crm-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4962,12 +4962,12 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     line-height: 0;
 }
 
-.b2bking-crm-icon:hover {
+.codematrix-b2b-crm-icon:hover {
     color: #7a8699;
     background-color: #eef0f4;
 }
 
-.b2bking-crm-icon svg {
+.codematrix-b2b-crm-icon svg {
     display: block;
     flex-shrink: 0;
 }
@@ -4975,51 +4975,51 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
 /* CRM Panel (modal + profile page) */
 
 /* Swal popup shell */
-.b2bking-crm-swal-popup {
+.codematrix-b2b-crm-swal-popup {
     padding: 0 !important;
     border-radius: 14px !important;
     overflow: hidden !important;
     box-shadow: 0 12px 48px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06) !important;
     border: 1px solid #e4e7ed !important;
 }
-.b2bking-crm-swal-popup .swal2-actions.swal2-loading { margin: 50px !important; }
-.b2bking-crm-swal-popup .swal2-loader { border-color: #b8860b rgba(0,0,0,0) #b8860b rgba(0,0,0,0); }
-.b2bking-crm-swal-popup .swal2-html-container {
+.codematrix-b2b-crm-swal-popup .swal2-actions.swal2-loading { margin: 50px !important; }
+.codematrix-b2b-crm-swal-popup .swal2-loader { border-color: #b8860b rgba(0,0,0,0) #b8860b rgba(0,0,0,0); }
+.codematrix-b2b-crm-swal-popup .swal2-html-container {
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
     text-align: left !important;
 }
-.b2bking-crm-close-btn {
+.codematrix-b2b-crm-close-btn {
     top: 14px !important;
     right: 14px !important;
     color: #9ca3af !important;
     font-size: 22px !important;
     z-index: 10 !important;
 }
-.b2bking-crm-close-btn:hover { color: #374151 !important; }
+.codematrix-b2b-crm-close-btn:hover { color: #374151 !important; }
 
 /* Animation */
-@keyframes b2bkingCrmEnter {
+@keyframes codematrixB2BCrmEnter {
     from { opacity: 0; transform: translateY(12px) scale(0.98); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes b2bkingCrmExit {
+@keyframes codematrixB2BCrmExit {
     from { opacity: 1; transform: translateY(0) scale(1); }
     to   { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
-.b2bking-crm-swal-enter { animation: b2bkingCrmEnter 0.22s cubic-bezier(0.22,1,0.36,1) both; }
-.b2bking-crm-swal-exit  { animation: b2bkingCrmExit  0.16s ease-in both; }
+.codematrix-b2b-crm-swal-enter { animation: codematrixB2BCrmEnter 0.22s cubic-bezier(0.22,1,0.36,1) both; }
+.codematrix-b2b-crm-swal-exit  { animation: codematrixB2BCrmExit  0.16s ease-in both; }
 
 /* Panel layout */
-.b2bking-crm-panel {
+.codematrix-b2b-crm-panel {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #374151;
     font-size: 13px;
 }
 
 /* Header */
-.b2bking-crm-panel-head {
+.codematrix-b2b-crm-panel-head {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -5027,7 +5027,7 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     border-bottom: 1px solid #f0f1f4;
     background: #fafbfc;
 }
-.b2bking-crm-avatar {
+.codematrix-b2b-crm-avatar {
     width: 42px;
     height: 42px;
     border-radius: 50%;
@@ -5042,7 +5042,7 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     letter-spacing: 0.5px;
     position: relative;
 }
-.b2bking-crm-avatar-img {
+.codematrix-b2b-crm-avatar-img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -5050,30 +5050,30 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     border-radius: 50%;
     object-fit: cover;
 }
-.b2bking-crm-avatar-initials { line-height: 1; }
-.b2bking-crm-panel-head-info strong {
+.codematrix-b2b-crm-avatar-initials { line-height: 1; }
+.codematrix-b2b-crm-panel-head-info strong {
     display: block;
     font-size: 14px;
     font-weight: 600;
     color: #111827;
     line-height: 1.3;
 }
-.b2bking-crm-panel-head-info span {
+.codematrix-b2b-crm-panel-head-info span {
     font-size: 12px;
     color: #6b7280;
 }
-.b2bking-crm-panel-head-info a { color: inherit; text-decoration: none; }
-.b2bking-crm-panel-head-info a:hover { text-decoration: underline; }
+.codematrix-b2b-crm-panel-head-info a { color: inherit; text-decoration: none; }
+.codematrix-b2b-crm-panel-head-info a:hover { text-decoration: underline; }
 
 /* Tab nav */
-.b2bking-crm-tab-nav {
+.codematrix-b2b-crm-tab-nav {
     display: flex;
     border-bottom: 1px solid #e8eaef;
     padding: 0 20px;
     gap: 2px;
     background: #fff;
 }
-.b2bking-crm-tab-btn {
+.codematrix-b2b-crm-tab-btn {
     background: none;
     border: none;
     border-bottom: 2px solid transparent;
@@ -5089,25 +5089,25 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     align-items: center;
     gap: 5px;
 }
-.b2bking-crm-tab-btn svg { flex-shrink: 0; }
-.b2bking-crm-tab-btn:hover { color: #374151; }
-.b2bking-crm-tab-btn.active { color: #111827; border-bottom-color: #b08323; }
+.codematrix-b2b-crm-tab-btn svg { flex-shrink: 0; }
+.codematrix-b2b-crm-tab-btn:hover { color: #374151; }
+.codematrix-b2b-crm-tab-btn.active { color: #111827; border-bottom-color: #b08323; }
 
 /* Panes */
-.b2bking-crm-tab-pane { display: none; padding: 20px 24px; min-height: 220px; }
-.b2bking-crm-tab-pane.active { display: block; }
+.codematrix-b2b-crm-tab-pane { display: none; padding: 20px 24px; min-height: 220px; }
+.codematrix-b2b-crm-tab-pane.active { display: block; }
 
 /* Overview info grid */
-.b2bking-crm-info-grid { display: flex; flex-direction: column; gap: 0; }
-.b2bking-crm-info-row {
+.codematrix-b2b-crm-info-grid { display: flex; flex-direction: column; gap: 0; }
+.codematrix-b2b-crm-info-row {
     display: flex;
     align-items: baseline;
     padding: 7px 0;
     border-bottom: 1px solid #f3f4f6;
     gap: 12px;
 }
-.b2bking-crm-info-row:last-child { border-bottom: none; }
-.b2bking-crm-info-label {
+.codematrix-b2b-crm-info-row:last-child { border-bottom: none; }
+.codematrix-b2b-crm-info-label {
     flex: 0 0 130px;
     font-size: 12px;
     color: #9ca3af;
@@ -5115,24 +5115,24 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     text-transform: uppercase;
     letter-spacing: 0.4px;
 }
-.b2bking-crm-info-value { font-size: 13px; color: #111827; }
-.b2bking-crm-info-value a { color: #b8860b; text-decoration: none; }
-.b2bking-crm-info-value a:hover { text-decoration: underline; }
+.codematrix-b2b-crm-info-value { font-size: 13px; color: #111827; }
+.codematrix-b2b-crm-info-value a { color: #b8860b; text-decoration: none; }
+.codematrix-b2b-crm-info-value a:hover { text-decoration: underline; }
 
 /* Status badge */
-.b2bking-crm-status {
+.codematrix-b2b-crm-status {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 600;
 }
-.b2bking-crm-status--active  { background: #dcfce7; color: #166534; }
-.b2bking-crm-status--pending { background: #fef9c3; color: #854d0e; }
+.codematrix-b2b-crm-status--active  { background: #dcfce7; color: #166534; }
+.codematrix-b2b-crm-status--pending { background: #fef9c3; color: #854d0e; }
 
 /* Notes */
-.b2bking-crm-notes-wrap { display: flex; flex-direction: column; gap: 12px; }
-.b2bking-crm-notes-textarea {
+.codematrix-b2b-crm-notes-wrap { display: flex; flex-direction: column; gap: 12px; }
+.codematrix-b2b-crm-notes-textarea {
     width: 100%;
     min-height: 140px;
     padding: 10px 12px;
@@ -5146,10 +5146,10 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     transition: border-color 0.15s ease;
     outline: none;
 }
-.b2bking-crm-notes-textarea:focus { border-color: #b8860b; }
-.b2bking-crm-notes-footer { display: flex; align-items: center; gap: 12px; }
-.b2bking-crm-save-notes.button,
-.b2bking-crm-save-notes.button:visited {
+.codematrix-b2b-crm-notes-textarea:focus { border-color: #b8860b; }
+.codematrix-b2b-crm-notes-footer { display: flex; align-items: center; gap: 12px; }
+.codematrix-b2b-crm-save-notes.button,
+.codematrix-b2b-crm-save-notes.button:visited {
     background: #5f5f5f !important;
     border-color: #5f5f5f !important;
     color: #fff !important;
@@ -5157,17 +5157,17 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     text-shadow: none !important;
     outline: none !important;
 }
-.b2bking-crm-save-notes.button:hover,
-.b2bking-crm-save-notes.button:focus,
-.b2bking-crm-save-notes.button:focus:not(:active) {
+.codematrix-b2b-crm-save-notes.button:hover,
+.codematrix-b2b-crm-save-notes.button:focus,
+.codematrix-b2b-crm-save-notes.button:focus:not(:active) {
     background: #4a4a4a !important;
     border-color: #4a4a4a !important;
     color: #fff !important;
     box-shadow: none !important;
     outline: none !important;
 }
-.b2bking-crm-save-notes.button:active,
-.b2bking-crm-save-notes.button:focus:active {
+.codematrix-b2b-crm-save-notes.button:active,
+.codematrix-b2b-crm-save-notes.button:focus:active {
     background: #3a3a3a !important;
     border-color: #3a3a3a !important;
     color: #fff !important;
@@ -5175,8 +5175,8 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     outline: none !important;
     transform: translateY(1px);
 }
-.b2bking-crm-save-notes.button:disabled,
-.b2bking-crm-save-notes.button[disabled] {
+.codematrix-b2b-crm-save-notes.button:disabled,
+.codematrix-b2b-crm-save-notes.button[disabled] {
     background: #5f5f5f !important;
     border-color: #5f5f5f !important;
     color: #fff !important;
@@ -5184,12 +5184,12 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     opacity: 1 !important;
     cursor: wait !important;
 }
-.b2bking-crm-notes-status { font-size: 12px; color: #b8860b; display: none; }
+.codematrix-b2b-crm-notes-status { font-size: 12px; color: #b8860b; display: none; }
 
 /* Orders */
-.b2bking-crm-orders-wrap { display: flex; flex-direction: column; }
-.b2bking-crm-orders-header,
-.b2bking-crm-order-row {
+.codematrix-b2b-crm-orders-wrap { display: flex; flex-direction: column; }
+.codematrix-b2b-crm-orders-header,
+.codematrix-b2b-crm-order-row {
     display: grid;
     grid-template-columns: 80px 1fr 1fr 80px;
     gap: 8px;
@@ -5198,7 +5198,7 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     border-bottom: 1px solid #f3f4f6;
     font-size: 13px;
 }
-.b2bking-crm-orders-header {
+.codematrix-b2b-crm-orders-header {
     font-size: 11px;
     font-weight: 600;
     color: #9ca3af;
@@ -5206,10 +5206,10 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     letter-spacing: 0.4px;
     border-bottom-color: #e5e7eb;
 }
-.b2bking-crm-order-row:last-of-type { border-bottom: none; }
-.b2bking-crm-order-row a { color: #b8860b; text-decoration: none; font-weight: 500; }
-.b2bking-crm-order-row a:hover { text-decoration: underline; }
-.b2bking-crm-order-status {
+.codematrix-b2b-crm-order-row:last-of-type { border-bottom: none; }
+.codematrix-b2b-crm-order-row a { color: #b8860b; text-decoration: none; font-weight: 500; }
+.codematrix-b2b-crm-order-row a:hover { text-decoration: underline; }
+.codematrix-b2b-crm-order-status {
     display: inline-block;
     padding: 2px 7px;
     border-radius: 20px;
@@ -5218,34 +5218,34 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     background: #f3f4f6;
     color: #374151;
 }
-.b2bking-crm-order-status--completed  { background: #dcfce7; color: #166534; }
-.b2bking-crm-order-status--processing { background: #dbeafe; color: #1e40af; }
-.b2bking-crm-order-status--pending    { background: #fef9c3; color: #854d0e; }
-.b2bking-crm-order-status--cancelled  { background: #fee2e2; color: #991b1b; }
-.b2bking-crm-order-status--refunded   { background: #ede9fe; color: #5b21b6; }
-.b2bking-crm-order-status--on-hold    { background: #ffedd5; color: #9a3412; }
-.b2bking-crm-orders-footer { padding: 12px 0 0; }
-.b2bking-crm-view-all { font-size: 12.5px; color: #b8860b !important; text-decoration: none; font-weight: 500; }
-.b2bking-crm-view-all:hover { text-decoration: underline; }
+.codematrix-b2b-crm-order-status--completed  { background: #dcfce7; color: #166534; }
+.codematrix-b2b-crm-order-status--processing { background: #dbeafe; color: #1e40af; }
+.codematrix-b2b-crm-order-status--pending    { background: #fef9c3; color: #854d0e; }
+.codematrix-b2b-crm-order-status--cancelled  { background: #fee2e2; color: #991b1b; }
+.codematrix-b2b-crm-order-status--refunded   { background: #ede9fe; color: #5b21b6; }
+.codematrix-b2b-crm-order-status--on-hold    { background: #ffedd5; color: #9a3412; }
+.codematrix-b2b-crm-orders-footer { padding: 12px 0 0; }
+.codematrix-b2b-crm-view-all { font-size: 12.5px; color: #b8860b !important; text-decoration: none; font-weight: 500; }
+.codematrix-b2b-crm-view-all:hover { text-decoration: underline; }
 
 /* Subaccounts */
-.b2bking-crm-subaccounts-parent { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
-.b2bking-crm-subaccounts-parent-label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 4px; }
-.b2bking-crm-subaccounts-list { display: flex; flex-direction: column; gap: 0; }
-.b2bking-crm-subaccount-item {
+.codematrix-b2b-crm-subaccounts-parent { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
+.codematrix-b2b-crm-subaccounts-parent-label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 4px; }
+.codematrix-b2b-crm-subaccounts-list { display: flex; flex-direction: column; gap: 0; }
+.codematrix-b2b-crm-subaccount-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 9px 0;
     border-bottom: 1px solid #f3f4f6;
 }
-.b2bking-crm-subaccount-item:last-child { border-bottom: none; }
-.b2bking-crm-subaccount-name a { color: #b8860b !important; text-decoration: none; font-weight: 500; }
-.b2bking-crm-subaccount-name a:hover { text-decoration: underline; }
-.b2bking-crm-subaccount-email { font-size: 12px; color: #9ca3af; }
+.codematrix-b2b-crm-subaccount-item:last-child { border-bottom: none; }
+.codematrix-b2b-crm-subaccount-name a { color: #b8860b !important; text-decoration: none; font-weight: 500; }
+.codematrix-b2b-crm-subaccount-name a:hover { text-decoration: underline; }
+.codematrix-b2b-crm-subaccount-email { font-size: 12px; color: #9ca3af; }
 
 /* Empty state */
-.b2bking-crm-empty-state {
+.codematrix-b2b-crm-empty-state {
     color: #9ca3af;
     font-size: 13px;
     padding: 30px 0;
@@ -5253,9 +5253,9 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
 }
 
 /* Files tab */
-.b2bking-crm-files-wrap { padding: 4px 0; }
-.b2bking-crm-files-section { margin-bottom: 18px; }
-.b2bking-crm-files-section-label {
+.codematrix-b2b-crm-files-wrap { padding: 4px 0; }
+.codematrix-b2b-crm-files-section { margin-bottom: 18px; }
+.codematrix-b2b-crm-files-section-label {
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -5263,27 +5263,27 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     color: #9ca3af;
     margin-bottom: 8px;
 }
-.b2bking-crm-files-section-label--actions {
+.codematrix-b2b-crm-files-section-label--actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
-.b2bking-crm-files-divider {
+.codematrix-b2b-crm-files-divider {
     border: none;
     border-top: 1px solid #f0f1f3;
     margin: 16px 0;
 }
-.b2bking-crm-file-row {
+.codematrix-b2b-crm-file-row {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 7px 0;
     border-bottom: 1px solid #f3f4f6;
 }
-.b2bking-crm-file-row:last-child { border-bottom: none; }
-.b2bking-crm-file-icon { flex-shrink: 0; color: #c4c6cc; }
-.b2bking-crm-file-info { flex: 1; min-width: 0; }
-.b2bking-crm-file-name {
+.codematrix-b2b-crm-file-row:last-child { border-bottom: none; }
+.codematrix-b2b-crm-file-icon { flex-shrink: 0; color: #c4c6cc; }
+.codematrix-b2b-crm-file-info { flex: 1; min-width: 0; }
+.codematrix-b2b-crm-file-name {
     font-size: 13px;
     font-weight: 500;
     color: #374151;
@@ -5291,9 +5291,9 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.b2bking-crm-file-meta { font-size: 11px; color: #9ca3af; margin-top: 1px; }
-.b2bking-crm-file-dl,
-.b2bking-crm-file-dl-reg {
+.codematrix-b2b-crm-file-meta { font-size: 11px; color: #9ca3af; margin-top: 1px; }
+.codematrix-b2b-crm-file-dl,
+.codematrix-b2b-crm-file-dl-reg {
     flex-shrink: 0;
     background: #f3f4f6 !important;
     border: 1px solid #d1d5db !important;
@@ -5306,9 +5306,9 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     box-shadow: none !important;
     text-shadow: none !important;
 }
-.b2bking-crm-file-dl:hover,
-.b2bking-crm-file-dl-reg:hover { background: #e5e7eb !important; border-color: #b0b3bb !important; color: #3a3a3a !important; }
-.b2bking-crm-file-del {
+.codematrix-b2b-crm-file-dl:hover,
+.codematrix-b2b-crm-file-dl-reg:hover { background: #e5e7eb !important; border-color: #b0b3bb !important; color: #3a3a3a !important; }
+.codematrix-b2b-crm-file-del {
     flex-shrink: 0;
     background: none;
     border: none;
@@ -5318,8 +5318,8 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     transition: color 0.15s;
     line-height: 1;
 }
-.b2bking-crm-file-del:hover { color: #ef4444; }
-.b2bking-crm-upload-btn {
+.codematrix-b2b-crm-file-del:hover { color: #ef4444; }
+.codematrix-b2b-crm-upload-btn {
     background: #f3f4f6 !important;
     border: 1px solid #d1d5db !important;
     border-radius: 6px;
@@ -5332,7 +5332,7 @@ table#b2bking_admin_customers_table td.b2bking-crm-hub-cell {
     box-shadow: none !important;
     text-shadow: none !important;
 }
-.b2bking-crm-upload-btn:hover { background: #e5e7eb !important; border-color: #b0b3bb !important; color: #3a3a3a !important; }
+.codematrix-b2b-crm-upload-btn:hover { background: #e5e7eb !important; border-color: #b0b3bb !important; color: #3a3a3a !important; }
 
 
 
@@ -5531,8 +5531,8 @@ a.b2bking_parent_account_link {
     }
 } 
 
-.b2bking-crm-file-view,
-.b2bking-crm-file-row a.button.button-small {
+.codematrix-b2b-crm-file-view,
+.codematrix-b2b-crm-file-row a.button.button-small {
     flex-shrink: 0;
     background: #f3f4f6 !important;
     border: 1px solid #d1d5db !important;
@@ -5548,5 +5548,5 @@ a.b2bking_parent_account_link {
     display: inline-block;
     vertical-align: middle;
 }
-.b2bking-crm-file-view:hover,
-.b2bking-crm-file-row a.button.button-small:hover { background: #e5e7eb !important; border-color: #b0b3bb !important; color: #3a3a3a !important; }
+.codematrix-b2b-crm-file-view:hover,
+.codematrix-b2b-crm-file-row a.button.button-small:hover { background: #e5e7eb !important; border-color: #b0b3bb !important; color: #3a3a3a !important; }

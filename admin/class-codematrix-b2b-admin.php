@@ -4299,7 +4299,7 @@ class B2bkingcore_Admin{
 
 			    // CRM Hub metabox
 			    ?>
-			    <div id="b2bking_crm_hub_container" class="b2bking_user_shipping_payment_methods_container">
+			    <div id="codematrix-b2b-crm-hub-container" class="b2bking_user_shipping_payment_methods_container">
 			    	<div class="b2bking_user_shipping_payment_methods_container_top">
 			    		<div class="b2bking_user_shipping_payment_methods_container_top_title">
 			    			<?php esc_html_e('CRM Hub','b2bking'); ?>
@@ -7054,7 +7054,7 @@ class B2bkingcore_Admin{
 		        		}
 
 						// crm hub
-						$echostring .= '<td class="b2bking-crm-hub-cell"><div class="b2bking-crm-icons"><span class="b2bking-crm-icon" data-tab="overview" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Overview','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span class="b2bking-crm-icon" data-tab="notes" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Notes','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span><span class="b2bking-crm-icon" data-tab="files" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Files','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><polyline points="8 16 12 12 16 16"></polyline></svg></span><span class="b2bking-crm-icon" data-tab="orders" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Orders','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span></div></td>';
+						$echostring .= '<td class="codematrix-b2b-crm-hub-cell"><div class="codematrix-b2b-crm-icons"><span class="codematrix-b2b-crm-icon" data-tab="overview" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Overview','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span class="codematrix-b2b-crm-icon" data-tab="notes" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Notes','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span><span class="codematrix-b2b-crm-icon" data-tab="files" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Files','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><polyline points="8 16 12 12 16 16"></polyline></svg></span><span class="codematrix-b2b-crm-icon" data-tab="orders" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Orders','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span></div></td>';
 
 		        		echo '<tr>'.apply_filters('b2bking_b2bcustomers_row_content', $echostring, $user_id).'</tr>';
 
@@ -7165,10 +7165,10 @@ class B2bkingcore_Admin{
 
 		ob_start();
 		?>
-		<div class="b2bking-crm-panel" data-user-id="<?php echo esc_attr($user_id); ?>">
-			<div class="b2bking-crm-panel-head">
-				<div class="b2bking-crm-avatar">
-				<span class="b2bking-crm-avatar-initials"><?php echo esc_html($initials); ?></span>
+		<div class="codematrix-b2b-crm-panel" data-user-id="<?php echo esc_attr($user_id); ?>">
+			<div class="codematrix-b2b-crm-panel-head">
+				<div class="codematrix-b2b-crm-avatar">
+				<span class="codematrix-b2b-crm-avatar-initials"><?php echo esc_html($initials); ?></span>
 				<?php
 				$avatar_url = '';
 				try {
@@ -7176,24 +7176,24 @@ class B2bkingcore_Admin{
 				} catch (Throwable $e) {}
 				if ($avatar_url) :
 				?>
-				<img class="b2bking-crm-avatar-img" src="<?php echo esc_url($avatar_url); ?>" onerror="this.style.display='none'" alt="">
+				<img class="codematrix-b2b-crm-avatar-img" src="<?php echo esc_url($avatar_url); ?>" onerror="this.style.display='none'" alt="">
 				<?php endif; ?>
 			</div>
-				<div class="b2bking-crm-panel-head-info">
+				<div class="codematrix-b2b-crm-panel-head-info">
 					<strong><?php echo esc_html($display_name); ?></strong>
 					<span><a href="<?php echo esc_url(get_edit_user_link($user_id)); ?>"><?php echo esc_html($email); ?></a></span>
 				</div>
 			</div>
-			<div class="b2bking-crm-tab-nav">
-				<button type="button" class="b2bking-crm-tab-btn<?php echo $active_tab === 'overview' ? ' active' : ''; ?>" data-tab="overview"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> <?php esc_html_e('Overview','b2bking'); ?></button>
-				<button type="button" class="b2bking-crm-tab-btn<?php echo $active_tab === 'notes' ? ' active' : ''; ?>" data-tab="notes"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> <?php esc_html_e('Notes','b2bking'); ?></button>
-				<button type="button" class="b2bking-crm-tab-btn<?php echo $active_tab === 'files' ? ' active' : ''; ?>" data-tab="files"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><polyline points="8 16 12 12 16 16"></polyline></svg> <?php esc_html_e('Files','b2bking'); ?></button>
-				<button type="button" class="b2bking-crm-tab-btn<?php echo $active_tab === 'orders' ? ' active' : ''; ?>" data-tab="orders"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg> <?php esc_html_e('Orders','b2bking'); ?></button>
-				<button type="button" class="b2bking-crm-tab-btn<?php echo $active_tab === 'subaccounts' ? ' active' : ''; ?>" data-tab="subaccounts"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> <?php esc_html_e('Subaccounts','b2bking'); ?></button>
+			<div class="codematrix-b2b-crm-tab-nav">
+				<button type="button" class="codematrix-b2b-crm-tab-btn<?php echo $active_tab === 'overview' ? ' active' : ''; ?>" data-tab="overview"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> <?php esc_html_e('Overview','b2bking'); ?></button>
+				<button type="button" class="codematrix-b2b-crm-tab-btn<?php echo $active_tab === 'notes' ? ' active' : ''; ?>" data-tab="notes"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> <?php esc_html_e('Notes','b2bking'); ?></button>
+				<button type="button" class="codematrix-b2b-crm-tab-btn<?php echo $active_tab === 'files' ? ' active' : ''; ?>" data-tab="files"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><polyline points="8 16 12 12 16 16"></polyline></svg> <?php esc_html_e('Files','b2bking'); ?></button>
+				<button type="button" class="codematrix-b2b-crm-tab-btn<?php echo $active_tab === 'orders' ? ' active' : ''; ?>" data-tab="orders"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg> <?php esc_html_e('Orders','b2bking'); ?></button>
+				<button type="button" class="codematrix-b2b-crm-tab-btn<?php echo $active_tab === 'subaccounts' ? ' active' : ''; ?>" data-tab="subaccounts"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> <?php esc_html_e('Subaccounts','b2bking'); ?></button>
 			</div>
 
-			<div class="b2bking-crm-tab-pane<?php echo $active_tab === 'overview' ? ' active' : ''; ?>" data-tab="overview">
-				<div class="b2bking-crm-info-grid">
+			<div class="codematrix-b2b-crm-tab-pane<?php echo $active_tab === 'overview' ? ' active' : ''; ?>" data-tab="overview">
+				<div class="codematrix-b2b-crm-info-grid">
 					<?php
 					$rows = [
 						[esc_html__('Email','b2bking'),       '<a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a>'],
@@ -7202,7 +7202,7 @@ class B2bkingcore_Admin{
 						[esc_html__('VAT ID','b2bking'),      esc_html($vat)],
 						[esc_html__('Address','b2bking'),     esc_html($address)],
 						[esc_html__('Group','b2bking'),       esc_html($group_name)],
-						[esc_html__('Approval','b2bking'),      '<span class="b2bking-crm-status b2bking-crm-status--'.esc_attr($approval === 'no' ? 'pending' : 'active').'">'.esc_html($status).'</span>'],
+						[esc_html__('Approval','b2bking'),      '<span class="codematrix-b2b-crm-status codematrix-b2b-crm-status--'.esc_attr($approval === 'no' ? 'pending' : 'active').'">'.esc_html($status).'</span>'],
 						[esc_html__('Account Type','b2bking'), esc_html($acct_label)],
 						[esc_html__('Total Spent','b2bking'), $total_spent],
 						[esc_html__('Total Orders','b2bking'), esc_html($total_orders)],
@@ -7214,9 +7214,9 @@ class B2bkingcore_Admin{
 					}
 					foreach ($rows as $row) {
 						?>
-						<div class="b2bking-crm-info-row">
-							<span class="b2bking-crm-info-label"><?php echo $row[0]; ?></span>
-							<span class="b2bking-crm-info-value"><?php echo $row[1]; ?></span>
+						<div class="codematrix-b2b-crm-info-row">
+							<span class="codematrix-b2b-crm-info-label"><?php echo $row[0]; ?></span>
+							<span class="codematrix-b2b-crm-info-value"><?php echo $row[1]; ?></span>
 						</div>
 						<?php
 					}
@@ -7224,48 +7224,48 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 
-			<div class="b2bking-crm-tab-pane<?php echo $active_tab === 'notes' ? ' active' : ''; ?>" data-tab="notes">
-				<div class="b2bking-crm-notes-wrap">
-					<textarea class="b2bking-crm-notes-textarea" placeholder="<?php esc_attr_e('Add notes about this customer...', 'b2bking'); ?>"><?php echo esc_textarea($notes); ?></textarea>
-					<div class="b2bking-crm-notes-footer">
-						<button type="button" class="b2bking-crm-save-notes button button-primary" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Save Notes', 'b2bking'); ?></button>
-						<span class="b2bking-crm-notes-status"></span>
+			<div class="codematrix-b2b-crm-tab-pane<?php echo $active_tab === 'notes' ? ' active' : ''; ?>" data-tab="notes">
+				<div class="codematrix-b2b-crm-notes-wrap">
+					<textarea class="codematrix-b2b-crm-notes-textarea" placeholder="<?php esc_attr_e('Add notes about this customer...', 'b2bking'); ?>"><?php echo esc_textarea($notes); ?></textarea>
+					<div class="codematrix-b2b-crm-notes-footer">
+						<button type="button" class="codematrix-b2b-crm-save-notes button button-primary" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Save Notes', 'b2bking'); ?></button>
+						<span class="codematrix-b2b-crm-notes-status"></span>
 					</div>
 				</div>
 			</div>
 
-			<div class="b2bking-crm-tab-pane<?php echo $active_tab === 'files' ? ' active' : ''; ?>" data-tab="files">
-				<div class="b2bking-crm-files-wrap">
+			<div class="codematrix-b2b-crm-tab-pane<?php echo $active_tab === 'files' ? ' active' : ''; ?>" data-tab="files">
+				<div class="codematrix-b2b-crm-files-wrap">
 
 					<?php if (!empty($reg_files)) : ?>
-					<div class="b2bking-crm-files-section">
-						<div class="b2bking-crm-files-section-label"><?php esc_html_e('Registration Files', 'b2bking'); ?></div>
+					<div class="codematrix-b2b-crm-files-section">
+						<div class="codematrix-b2b-crm-files-section-label"><?php esc_html_e('Registration Files', 'b2bking'); ?></div>
 						<?php foreach ($reg_files as $rf) :
 							$rf_url  = wp_get_attachment_url($rf['id']);
 							$rf_name = $rf_url ? wp_basename($rf_url) : '-';
 						?>
-						<div class="b2bking-crm-file-row">
-							<span class="b2bking-crm-file-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
-							<span class="b2bking-crm-file-info">
-								<span class="b2bking-crm-file-name"><?php echo esc_html($rf_name); ?></span>
-								<span class="b2bking-crm-file-meta"><?php echo esc_html($rf['label']); ?></span>
+						<div class="codematrix-b2b-crm-file-row">
+							<span class="codematrix-b2b-crm-file-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
+							<span class="codematrix-b2b-crm-file-info">
+								<span class="codematrix-b2b-crm-file-name"><?php echo esc_html($rf_name); ?></span>
+								<span class="codematrix-b2b-crm-file-meta"><?php echo esc_html($rf['label']); ?></span>
 							</span>
 							<?php if ($rf_url) : ?>
-							<a href="<?php echo esc_url($rf_url); ?>" target="_blank" class="button button-small"><?php esc_html_e('View', 'b2bking'); ?></a> <button class="b2bking-crm-file-dl-reg button button-small" data-attachment="<?php echo esc_attr($rf['id']); ?>"><?php esc_html_e('Download', 'b2bking'); ?></button>
+							<a href="<?php echo esc_url($rf_url); ?>" target="_blank" class="button button-small"><?php esc_html_e('View', 'b2bking'); ?></a> <button class="codematrix-b2b-crm-file-dl-reg button button-small" data-attachment="<?php echo esc_attr($rf['id']); ?>"><?php esc_html_e('Download', 'b2bking'); ?></button>
 							<?php endif; ?>
 						</div>
 						<?php endforeach; ?>
 					</div>
-					<div class="b2bking-crm-files-divider"></div>
+					<div class="codematrix-b2b-crm-files-divider"></div>
 					<?php endif; ?>
 
-					<div class="b2bking-crm-files-section">
-						<div class="b2bking-crm-files-section-label b2bking-crm-files-section-label--actions">
+					<div class="codematrix-b2b-crm-files-section">
+						<div class="codematrix-b2b-crm-files-section-label codematrix-b2b-crm-files-section-label--actions">
 							<span><?php esc_html_e('Uploaded Files', 'b2bking'); ?></span>
-							<button type="button" class="b2bking-crm-upload-btn button button-small" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Upload File', 'b2bking'); ?></button>
+							<button type="button" class="codematrix-b2b-crm-upload-btn button button-small" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Upload File', 'b2bking'); ?></button>
 						</div>
 						<?php if (empty($crm_file_ids)) : ?>
-						<div class="b2bking-crm-empty-state"><?php esc_html_e('No files uploaded yet.', 'b2bking'); ?></div>
+						<div class="codematrix-b2b-crm-empty-state"><?php esc_html_e('No files uploaded yet.', 'b2bking'); ?></div>
 						<?php else : ?>
 						<?php foreach ($crm_file_ids as $cid) :
 							$cid        = intval($cid);
@@ -7274,14 +7274,14 @@ class B2bkingcore_Admin{
 							$cname      = $cpath ? basename($cpath) : wp_basename(wp_get_attachment_url($cid));
 							$csize      = ($cpath && file_exists($cpath)) ? size_format(filesize($cpath)) : '';
 						?>
-						<div class="b2bking-crm-file-row">
-							<span class="b2bking-crm-file-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
-							<span class="b2bking-crm-file-info">
-								<span class="b2bking-crm-file-name"><?php echo esc_html($cname); ?></span>
-								<?php if ($csize) : ?><span class="b2bking-crm-file-meta"><?php echo esc_html($csize); ?></span><?php endif; ?>
+						<div class="codematrix-b2b-crm-file-row">
+							<span class="codematrix-b2b-crm-file-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
+							<span class="codematrix-b2b-crm-file-info">
+								<span class="codematrix-b2b-crm-file-name"><?php echo esc_html($cname); ?></span>
+								<?php if ($csize) : ?><span class="codematrix-b2b-crm-file-meta"><?php echo esc_html($csize); ?></span><?php endif; ?>
 							</span>
-							<button type="button" class="b2bking-crm-file-view button button-small" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('View', 'b2bking'); ?></button> <button type="button" class="b2bking-crm-file-dl button button-small" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Download', 'b2bking'); ?></button>
-							<button type="button" class="b2bking-crm-file-del" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>" title="<?php esc_attr_e('Remove', 'b2bking'); ?>">&#10005;</button>
+							<button type="button" class="codematrix-b2b-crm-file-view button button-small" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('View', 'b2bking'); ?></button> <button type="button" class="codematrix-b2b-crm-file-dl button button-small" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Download', 'b2bking'); ?></button>
+							<button type="button" class="codematrix-b2b-crm-file-del" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>" title="<?php esc_attr_e('Remove', 'b2bking'); ?>">&#10005;</button>
 						</div>
 						<?php endforeach; ?>
 						<?php endif; ?>
@@ -7290,12 +7290,12 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 
-			<div class="b2bking-crm-tab-pane<?php echo $active_tab === 'orders' ? ' active' : ''; ?>" data-tab="orders">
+			<div class="codematrix-b2b-crm-tab-pane<?php echo $active_tab === 'orders' ? ' active' : ''; ?>" data-tab="orders">
 				<?php if (empty($recent_orders)) : ?>
-				<div class="b2bking-crm-empty-state"><?php esc_html_e('No orders found.', 'b2bking'); ?></div>
+				<div class="codematrix-b2b-crm-empty-state"><?php esc_html_e('No orders found.', 'b2bking'); ?></div>
 				<?php else : ?>
-				<div class="b2bking-crm-orders-wrap">
-					<div class="b2bking-crm-orders-header">
+				<div class="codematrix-b2b-crm-orders-wrap">
+					<div class="codematrix-b2b-crm-orders-header">
 						<span><?php esc_html_e('Order', 'b2bking'); ?></span>
 						<span><?php esc_html_e('Date', 'b2bking'); ?></span>
 						<span><?php esc_html_e('Status', 'b2bking'); ?></span>
@@ -7306,48 +7306,48 @@ class B2bkingcore_Admin{
 						$o_statuses = wc_get_order_statuses();
 						$o_label = isset($o_statuses['wc-' . $o_status]) ? $o_statuses['wc-' . $o_status] : ucfirst($o_status);
 					?>
-					<div class="b2bking-crm-order-row">
+					<div class="codematrix-b2b-crm-order-row">
 						<span><a href="<?php echo esc_url($order->get_edit_order_url()); ?>">#<?php echo esc_html($order->get_order_number()); ?></a></span>
 						<span><?php echo esc_html($order->get_date_created()->date_i18n(get_option('date_format'))); ?></span>
-						<span><span class="b2bking-crm-order-status b2bking-crm-order-status--<?php echo esc_attr($o_status); ?>"><?php echo esc_html($o_label); ?></span></span>
+						<span><span class="codematrix-b2b-crm-order-status codematrix-b2b-crm-order-status--<?php echo esc_attr($o_status); ?>"><?php echo esc_html($o_label); ?></span></span>
 						<span><?php echo wp_kses_post(wc_price($order->get_total(), ['currency' => $order->get_currency()])); ?></span>
 					</div>
 					<?php endforeach; ?>
 					<?php if ($total_orders > 10) : ?>
-					<div class="b2bking-crm-orders-footer">
-						<a href="<?php echo esc_url($all_orders_url); ?>" class="b2bking-crm-view-all"><?php printf(esc_html__('View all %d orders', 'b2bking'), $total_orders); ?> &rarr;</a>
+					<div class="codematrix-b2b-crm-orders-footer">
+						<a href="<?php echo esc_url($all_orders_url); ?>" class="codematrix-b2b-crm-view-all"><?php printf(esc_html__('View all %d orders', 'b2bking'), $total_orders); ?> &rarr;</a>
 					</div>
 					<?php endif; ?>
 				</div>
 				<?php endif; ?>
 			</div>
 
-			<div class="b2bking-crm-tab-pane<?php echo $active_tab === 'subaccounts' ? ' active' : ''; ?>" data-tab="subaccounts">
+			<div class="codematrix-b2b-crm-tab-pane<?php echo $active_tab === 'subaccounts' ? ' active' : ''; ?>" data-tab="subaccounts">
 				<?php
 				$parent_id = get_user_meta($user_id, 'b2bking_account_parent', true);
 				if ($parent_id) :
 					$parent_user = get_userdata($parent_id);
 					if ($parent_user) :
 				?>
-				<div class="b2bking-crm-subaccounts-parent">
-					<span class="b2bking-crm-subaccounts-parent-label"><?php esc_html_e('Parent account:', 'b2bking'); ?></span>
-					<div class="b2bking-crm-subaccount-item">
-						<div class="b2bking-crm-subaccount-name"><a href="<?php echo esc_url(get_edit_user_link($parent_id)); ?>"><?php echo esc_html($parent_user->display_name); ?></a></div>
-						<div class="b2bking-crm-subaccount-email"><?php echo esc_html($parent_user->user_email); ?></div>
+				<div class="codematrix-b2b-crm-subaccounts-parent">
+					<span class="codematrix-b2b-crm-subaccounts-parent-label"><?php esc_html_e('Parent account:', 'b2bking'); ?></span>
+					<div class="codematrix-b2b-crm-subaccount-item">
+						<div class="codematrix-b2b-crm-subaccount-name"><a href="<?php echo esc_url(get_edit_user_link($parent_id)); ?>"><?php echo esc_html($parent_user->display_name); ?></a></div>
+						<div class="codematrix-b2b-crm-subaccount-email"><?php echo esc_html($parent_user->user_email); ?></div>
 					</div>
 				</div>
 				<?php endif; endif; ?>
-				<?php if ($parent_id) : ?><span class="b2bking-crm-subaccounts-parent-label"><?php esc_html_e('Subaccounts:', 'b2bking'); ?></span><?php endif; ?>
+				<?php if ($parent_id) : ?><span class="codematrix-b2b-crm-subaccounts-parent-label"><?php esc_html_e('Subaccounts:', 'b2bking'); ?></span><?php endif; ?>
 				<?php if (empty($subaccounts)) : ?>
-				<div class="b2bking-crm-empty-state"><?php esc_html_e('No subaccounts found.', 'b2bking'); ?></div>
+				<div class="codematrix-b2b-crm-empty-state"><?php esc_html_e('No subaccounts found.', 'b2bking'); ?></div>
 				<?php else : ?>
-				<div class="b2bking-crm-subaccounts-list">
+				<div class="codematrix-b2b-crm-subaccounts-list">
 					<?php
 					foreach ($subaccounts as $sub) {
 						?>
-						<div class="b2bking-crm-subaccount-item">
-							<div class="b2bking-crm-subaccount-name"><a href="<?php echo esc_url(get_edit_user_link($sub->ID)); ?>"><?php echo esc_html($sub->display_name); ?></a></div>
-							<div class="b2bking-crm-subaccount-email"><?php echo esc_html($sub->user_email); ?></div>
+						<div class="codematrix-b2b-crm-subaccount-item">
+							<div class="codematrix-b2b-crm-subaccount-name"><a href="<?php echo esc_url(get_edit_user_link($sub->ID)); ?>"><?php echo esc_html($sub->display_name); ?></a></div>
+							<div class="codematrix-b2b-crm-subaccount-email"><?php echo esc_html($sub->user_email); ?></div>
 						</div>
 						<?php
 					}
