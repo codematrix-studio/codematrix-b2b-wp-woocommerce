@@ -1726,7 +1726,7 @@ a.codematrix-b2b-admin-header-right-element_button:hover button{
     position: relative;
     top:1px;
 }
-.b2bking-upgrade-to-premium{
+.codematrix-b2b-upgrade-to-premium{
     background: gray;
     /* background: radial-gradient(141.77% 141.08% at 100.26% 99.25%, #e7b239 0%, #e76e39 100%); */
 
@@ -2127,7 +2127,7 @@ button#b2bking_category_add_user {
     display: flex;
 }
 
-.b2bking-upgrade-menu {
+.codematrix-b2b-upgrade-menu {
     /*background: #40403f;*/
 }
 .codematrix-b2b-core-modules-header {
