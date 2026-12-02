@@ -2546,7 +2546,7 @@ class B2bking_Globalhelpercore{
 	}
 
 	public static function b2bking_clear_rules_caches(){
-		require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
+		require_once B2BKING_DIR . '/admin/class-codematrix-b2b-admin.php';
 		B2bking_Admin::b2bking_calculate_rule_numbers_database();
 	}
 

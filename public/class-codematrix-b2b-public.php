@@ -5,7 +5,7 @@ class B2bkingcore_Public{
 	function __construct() {
 		
 		// Include dynamic rules code
-		require_once ( B2BKINGCORE_DIR . 'public/class-b2bking-dynamic-rules.php' );
+		require_once ( B2BKINGCORE_DIR . 'public/class-codematrix-b2b-dynamic-rules.php' );
 
 		add_action('plugins_loaded', function(){
 

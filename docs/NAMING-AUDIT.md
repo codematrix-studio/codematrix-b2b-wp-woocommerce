@@ -100,3 +100,29 @@
 - Не переименовываем автоматически сторонние библиотеки, минифицированные vendor-файлы и их публичные API.
 - После каждого этапа выполняем проверку загрузки ресурсов, PHP/JS-консоли и визуальных сценариев на тестовом стенде.
 
+
+
+## 8. Первый проход переименования PHP-файлов
+
+**Статус:** выполнено изменение имён файлов и путей подключений в Git; проверка на тестовом стенде ещё не выполнена.
+
+| Было | Стало |
+|---|---|
+| `admin/class-b2bking-admin.php` | `admin/class-codematrix-b2b-admin.php` |
+| `admin/class-b2bking-settings.php` | `admin/class-codematrix-b2b-settings.php` |
+| `includes/class-b2bking-activator.php` | `includes/class-codematrix-b2b-activator.php` |
+| `includes/class-b2bking-dashboard-stats.php` | `includes/class-codematrix-b2b-dashboard-stats.php` |
+| `includes/class-b2bking-global-helper.php` | `includes/class-codematrix-b2b-global-helper.php` |
+| `includes/class-b2bking.php` | `includes/class-codematrix-b2b.php` |
+| `public/class-b2bking-dynamic-rules.php` | `public/class-codematrix-b2b-dynamic-rules.php` |
+| `public/class-b2bking-public.php` | `public/class-codematrix-b2b-public.php` |
+| `includes/emails/class-b2bking-new-customer-email.php` | `includes/emails/class-codematrix-b2b-new-customer-email.php` |
+| `includes/emails/class-b2bking-new-customer-requires-approval-email.php` | `includes/emails/class-codematrix-b2b-new-customer-requires-approval-email.php` |
+| `includes/emails/class-b2bking-new-message-email.php` | `includes/emails/class-codematrix-b2b-new-message-email.php` |
+| `includes/emails/class-b2bking-your-account-approved-email.php` | `includes/emails/class-codematrix-b2b-your-account-approved-email.php` |
+
+Вместе с переименованием обновлены все найденные в PHP-исходниках прямые ссылки на эти пути: главный файл плагина, административный класс, активатор, global helper, центральный класс и публичный класс.
+
+**Не менялись:** содержимое PHP-логики, имена PHP-классов и методов, главный файл `b2bking.php`, text domain, CSS/JS и сторонние библиотеки. Пути email-шаблонов также оставлены без изменений.
+
+Проверка на стенде обязательна: активация плагина, загрузка админки и публичной страницы, работа разделов с группами/правилами и отправка тестового email. До такой проверки этот этап считается изменённым в репозитории, но не подтверждённым функционально.

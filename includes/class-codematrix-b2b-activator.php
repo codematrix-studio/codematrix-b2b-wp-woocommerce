@@ -13,7 +13,7 @@ class B2bkingcore_Activator {
 			wp_cache_delete ( 'alloptions', 'options' );
 
 			// Register Core's post types before rebuilding their database rewrite rules.
-			require_once ( B2BKINGCORE_DIR . 'admin/class-b2bking-admin.php' );
+			require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-admin.php' );
 			$adminobj = new B2bkingcore_Admin;
 			$adminobj->b2bking_register_post_type_customer_groups();
 			$adminobj->b2bking_register_post_type_dynamic_rules();
