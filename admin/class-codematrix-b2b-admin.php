@@ -6691,7 +6691,7 @@ class B2bkingcore_Admin{
 		<div id="codematrix-b2b-admin-header-bar">
 			<div id="codematrix-b2b-admin-header-bar-left">
 				<img style="width:112px;margin-left:5px;position: relative;top: 1.5px;" src="<?php echo plugins_url('../includes/assets/images/logo.png', __FILE__); ?>">
-				<div id="b2bking_admin_header_version2"><?php echo B2BKINGCORE_VERSION; ?></div>
+				<div id="codematrix-b2b-admin-header-version"><?php echo B2BKINGCORE_VERSION; ?></div>
 			</div>
 
 			<div id="codematrix-b2b-admin-header-bar-right">
