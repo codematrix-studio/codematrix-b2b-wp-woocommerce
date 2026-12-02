@@ -1461,3 +1461,21 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated its declaration and its use in the previous-month day-count calculation (2 occurrences total).
 - Date calculation behavior is unchanged.
 - Manual verification: pending.
+
+
+## 36. Dashboard: date-calculation local identifiers
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+Renamed local variables and callback parameters in the seven-day and thirty-one-day date-label calculations:
+
+- item -> codeMatrixB2BDashboardLabel: 3
+- index -> codeMatrixB2BDashboardLabelIndex: 2
+- lastMonthDays -> codeMatrixB2BPreviousMonthDayCount: 2
+- i -> codeMatrixB2BDashboardDayOffset: 4
+- now -> codeMatrixB2BDashboardReferenceDate: 3
+- pastDate -> codeMatrixB2BDashboardPastDate: 2
+- day -> codeMatrixB2BDashboardDayOfMonth: 2
+
+- Changes are limited to local identifiers and their references; date arithmetic, array operations, and chart behavior are unchanged.
+- Manual verification: pending.
