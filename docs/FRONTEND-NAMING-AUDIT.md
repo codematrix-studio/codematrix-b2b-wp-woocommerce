@@ -1868,3 +1868,13 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 | `.b2bking_net_earnings_today` / `_seven` / `_thirtyone` | `.codematrix-b2b-dashboard-net-earnings-today` / `-seven-days` / `-thirtyone-days` |
 
 Также обновлены CSS-селекторы `b2bking_refresh_data_container` и `b2bking_refresh_data_text` на `codematrix-b2b-dashboard-refresh-data` и `codematrix-b2b-dashboard-refresh-text` соответственно. Системный ID `b2bking_dashboard_wrapper` и WordPress body class `b2bking_page_b2bking_dashboard` не менялись.
+
+## 22. Сообщения в переписке — признак собственного сообщения
+
+Переименован подтверждённый динамический CSS-класс:
+
+- `b2bking_conversation_message_self` → `codematrix-b2b-conversation-message-self`
+
+Источник разметки: `admin/class-codematrix-b2b-admin.php`. PHP добавляет класс к сообщению, автором которого является текущий пользователь. Селектор оформления находился в `admin/assets/css/adminglobal.css`. Обновлены оба места синхронно.
+
+Проверка после коммитов: старое имя отсутствует в обоих файлах; новое имя присутствует по одному разу в PHP и CSS.
