@@ -579,11 +579,11 @@ button.b2bking_myaccount_start_conversation_button:hover{
     width: fill-available;
     
 }
-#b2bking_conversation_messages_container{
+#codematrix-b2b-conversation-messages_container{
 	max-height: 500px;
 	overflow-y: scroll;
 }
-.b2bking_conversation_message{
+.codematrix-b2b-conversation-message{
     background: #eeeeee;
     margin: 10px;
     padding: 15px;
@@ -596,11 +596,11 @@ button.b2bking_myaccount_start_conversation_button:hover{
     font-size: 15px;
     font-weight: normal;
 }
-.b2bking_conversation_message_self{
+.codematrix-b2b-conversation-message_self{
 	margin-left: auto;
     background: #e9f1f8;
 }
-.b2bking_conversation_message_time{
+.codematrix-b2b-conversation-message_time{
 	position: absolute;
     right: 10px;
     color: #888f92;
