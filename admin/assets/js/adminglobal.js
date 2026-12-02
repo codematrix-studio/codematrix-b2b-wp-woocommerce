@@ -2101,7 +2101,7 @@
 			// add delete button same condition
 			$('.codematrix-b2b-rules-condition-add.b2bking_condition_identifier_'+currentNumber).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button b2bking_condition_identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
 			// add next condition
-			$('#codematrix-b2b-rules-condition-number-'+currentNumber).after('<div id="b2bking_condition_number_'+nextNumber+'" class="b2bking_rule_condition_container">'+
+			$('#codematrix-b2b-rules-condition-number-'+currentNumber).after('<div id="b2bking_condition_number_'+nextNumber+'" class="codematrix-b2b-dynamic-rule-condition-container">'+
 				'<select class="codematrix-b2b-dynamic-rule-condition-name b2bking_condition_identifier_'+nextNumber+'">'+
 					'<option value="cart_total_quantity" selected="selected">'+b2bking.cart_total_quantity+'</option>'+
 					'<option value="cart_total_value">'+b2bking.cart_total_value+'</option>'+
