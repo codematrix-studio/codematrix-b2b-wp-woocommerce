@@ -1793,3 +1793,21 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 
 Источник разметки — `admin/class-codematrix-b2b-admin.php`, элемент `<ul>`. Поиск по исходникам JS и CSS не выявил селекторов или обработчиков, зависящих от прежнего имени. Изменён только токен атрибута `class`; ID `b2bking_toolbar_settings_tab` и `b2bking_toolbar_settings` оставлены без изменений.
 
+
+## 16. Синхронизация ранее переименованных классов в дополнительных CSS-файлах
+
+При повторном полном проходе обнаружены три пропущенных CSS-селектора. Их PHP/JS-источники уже используют новые имена, поэтому исправлена только оставшаяся CSS-сторона:
+
+| Было в CSS | Стало в CSS | Файл |
+|---|---|---|
+| `b2bking_spacer_10` | `codematrix-b2b-spacer-10` | `admin/assets/css/codematrix-b2b-admin.css` |
+| `b2bking_mail_icon` | `codematrix-b2b-mail-icon` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
+| `b2bking_conversation_message` | `codematrix-b2b-conversation-message` | `includes/assets/css/codematrix-b2b-interface.css` |
+
+Изменения выполнены без массовых замен: каждый токен заменён только как точное имя селектора. После коммитов повторная проверка трёх CSS-файлов подтвердила отсутствие этих старых имён и наличие новых селекторов (1, 1 и 4 вхождения соответственно). PHP/JS-источники новых имён не менялись.
+
+## 17. Дополнительная проверка источников dashboard и frontend-разметки
+
+Повторно проверены все PHP-файлы репозитория, включая основной класс, public-класс, global helper, dashboard stats, admin settings, email templates и welcome page. Генератор основной dashboard-разметки `B2bkingcore_Admin::b2bking_dashboard_page_content()` в доступном наборе исходников не обнаружен; публичные CSS-селекторы кабинета/корзины также не имеют соответствующих генераторов в проверенных PHP-файлах. Поэтому оставшиеся селекторы dashboard и frontend UI нельзя безопасно переименовывать только по CSS.
+
+Не изменялись программные идентификаторы, WordPress page/post-type identifiers, HTML IDs, AJAX actions, option/meta keys, PHP-классы и сторонние интеграционные значения. Кандидаты без найденного генератора разметки остаются в списке на расследование.
