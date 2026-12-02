@@ -3302,7 +3302,7 @@ select.codematrix-b2b-registration-field-bottom-field-type-select:focus{
     margin-top: 35px;
 }
 /* billing connection metabox */
-.b2bking_custom_field_billing_connection_metabox_title {
+.codematrix-b2b-custom-field-billing-connection-metabox-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3314,16 +3314,16 @@ select.codematrix-b2b-registration-field-bottom-field-type-select:focus{
     padding-left: 38px;
     color: #6B6B6B;
 }
-svg.b2bking_custom_field_billing_connection_metabox_title_icon {
+svg.codematrix-b2b-custom-field-billing-connection-metabox-title-icon {
     position: absolute;
     width: 23px;
     left: 1px;
     top: -12px;
 }
-.b2bking_custom_field_billing_connection_metabox_container {
+.codematrix-b2b-custom-field-billing-connection-metabox-container {
     margin: 30px 10px 10px 10px;
 }
-select.b2bking_custom_field_billing_connection_metabox_select {
+select.codematrix-b2b-custom-field-billing-connection-metabox-select {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3342,7 +3342,7 @@ select.b2bking_custom_field_billing_connection_metabox_select {
     line-height: 21px;
     color: #252525;
 }
-select.b2bking_custom_field_billing_connection_metabox_select:focus{
+select.codematrix-b2b-custom-field-billing-connection-metabox-select:focus{
     box-shadow: none;
     color:#252525;
 }
@@ -3365,11 +3365,11 @@ select.b2bking_custom_field_billing_connection_metabox_select:focus{
     position: relative;
 }
 /* add to billing */
-.b2bking_add_to_billing_container_element {
+.codematrix-b2b-add-to-billing-container-element {
     display: inline-block;
     width: 31%;
 }
-.b2bking_add_to_billing_container_element_title {
+.codematrix-b2b-add-to-billing-container-element-title {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     position: relative;
     font-style: normal;
@@ -3381,17 +3381,17 @@ select.b2bking_custom_field_billing_connection_metabox_select:focus{
     padding-left: 38px;
     color: #6B6B6B;
 }
-svg.b2bking_add_to_billing_container_element_title_icon {
+svg.codematrix-b2b-add-to-billing-container-element-title-icon {
     position: absolute;
     width: 27px;
     left: 1px;
     top: -8px;
 }
-.b2bking_add_to_billing_container {
+.codematrix-b2b-add-to-billing-container {
     margin-top: 25px;
     justify-content: space-between;
 }
-.b2bking_add_to_billing_container_element_checkbox_container {
+.codematrix-b2b-add-to-billing-container-element-checkbox-container {
     background: #ECECEC;
     border-radius: 3px;
     margin-top: 12px;
@@ -3401,7 +3401,7 @@ svg.b2bking_add_to_billing_container_element_title_icon {
     padding: 0px 15px;
     min-height: 40px;
 }
-.b2bking_add_to_billing_container_element_checkbox_name {
+.codematrix-b2b-add-to-billing-container-element-checkbox-name {
     font-family: "Roboto Medium", 'B2BKing-Roboto';
     font-style: normal;
     font-weight: 500;
@@ -3409,7 +3409,7 @@ svg.b2bking_add_to_billing_container_element_title_icon {
     line-height: 21px;
     color: #252525;
 }
-input.b2bking_add_to_billing_container_element_checkbox_input {
+input.codematrix-b2b-add-to-billing-container-element_checkbox_input {
     background: #C4C4C4;
     border-radius: 3px;
     border: none;
@@ -3418,7 +3418,7 @@ input.b2bking_add_to_billing_container_element_checkbox_input {
     position: relative;
     transform: scale(1.3);
 }
-input.b2bking_add_to_billing_container_element_checkbox_input:focus{
+input.codematrix-b2b-add-to-billing-container-element_checkbox_input:focus{
     box-shadow: none;
     outline: none;
 }
@@ -5450,7 +5450,7 @@ a.b2bking_parent_account_link {
     .b2bking_group_visibility_container_content_checkbox_input, input.codematrix-b2b-registration-role-element-checkbox {
         transform: none; 
     }
-    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.codematrix-b2b-registration-field-top-column-status-checkbox-input, input.codematrix-b2b-registration-field-top-column-required-checkbox-input, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input, input.b2bking_add_to_billing_container_element_checkbox_input{
+    input.b2bking_VAT_container_VIES_validation_checkbox_input, input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox, input.codematrix-b2b-registration-field-top-column-status-checkbox-input, input.codematrix-b2b-registration-field-top-column-required-checkbox-input, input.codematrix-b2b-registration-field-top-column-editable-checkbox-input, input.codematrix-b2b-add-to-billing-container-element_checkbox_input{
         transform: none;
     }
     .codematrix-b2b-rules-field{
@@ -5467,13 +5467,13 @@ a.b2bking_parent_account_link {
     #codematrix-b2b-rules-conditions-container .codematrix-b2b-rules-condition .codematrix-b2b-rules-condition-name, #codematrix-b2b-rules-conditions-container .codematrix-b2b-rules-condition .codematrix-b2b-rules-condition-operator, #codematrix-b2b-rules-conditions-container .codematrix-b2b-rules-condition .codematrix-b2b-rules-condition-number{
         width: 100%;
     }
-    div.b2bking_add_to_billing_container{
+    div.codematrix-b2b-add-to-billing-container{
         display: block;
     }
-    .b2bking_add_to_billing_container_element{
+    .codematrix-b2b-add-to-billing-container-element{
         width: 100%;
     }
-    .b2bking_add_to_billing_container_element_checkbox_container{
+    .codematrix-b2b-add-to-billing-container-element-checkbox-container{
         margin-bottom: 20px;
     }
     div.codematrix-b2b-registration-field-top-column {
@@ -5494,7 +5494,7 @@ a.b2bking_parent_account_link {
     input.codematrix-b2b-group-payment-shipping-methods-container-element-method-checkbox{
         transform: scale(1.3);
     }
-    div.b2bking_add_to_billing_container{
+    div.codematrix-b2b-add-to-billing-container{
         display: flex;
     }
 } 
