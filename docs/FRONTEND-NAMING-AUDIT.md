@@ -1441,3 +1441,13 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 - Updated its declaration and both property accesses (3 occurrences total).
 - Previous-month date calculation is unchanged.
 - Manual verification: pending.
+
+
+## 34. Dashboard: previous-month index variable
+
+**File:** `admin/assets/dashboard/cssjs/dashboard.js`
+
+- Renamed the local variable `month` to `codeMatrixB2BPreviousMonthIndex`.
+- Updated its declaration and its use in the previous-month day-count calculation (2 occurrences total).
+- Date calculation behavior is unchanged.
+- Manual verification: pending.
