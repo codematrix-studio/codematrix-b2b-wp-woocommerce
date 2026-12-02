@@ -257,3 +257,62 @@ AJAX action names и ключи user meta намеренно не менялис
 ### Результат проверки
 
 Пользователь подтвердил успешную работу CRM-карточки после переименования CSS-классов, DOM ID и связанных селекторов в PHP-разметке и JavaScript. Компонент принят. Детальные результаты отдельных операций (заметки, загрузка/скачивание/удаление файлов, заказы и подучётные записи) отдельно не протоколировались.
+
+
+## 12. Третья связка: постоянное закрытие административных уведомлений
+
+**Статус:** изменения внесены в `main`; статические проверки пройдены; функциональная проверка пользователем ожидается.
+
+### Границы компонента
+
+Переименована связка уведомлений, для которых скрипт сохраняет закрытие через AJAX: предупреждение о WooCommerce и справочные уведомления на административных страницах плагина.
+
+### Файлы
+
+| Было | Стало | Что изменено |
+|---|---|---|
+| `admin/assets/js/adminnotice.js` | `admin/assets/js/codematrix-b2b-admin-notices.js` | Переименованы JS-селекторы девяти отслеживаемых типов уведомлений |
+| Style / script assets в `admin/assets/css/adminglobal.css` | Тот же файл | Переименованы соответствующие CSS-селекторы |
+| `admin/class-codematrix-b2b-admin.php` | Тот же файл | Обновлены enqueue path, script handle и PHP-разметка уведомлений |
+
+Script handle `b2bking_global_admin_notice_script` заменён на `codematrix-b2b-admin-notices`. Путь подключения обновлён на `assets/js/codematrix-b2b-admin-notices.js`.
+
+### Таблица переименованных классов
+
+| Было | Стало |
+|---|---|
+| `b2bking_activate_woocommerce_notice` | `codematrix-b2b-activate-woocommerce-notice` |
+| `b2bking_quotefields_howto_notice` | `codematrix-b2b-quote-fields-howto-notice` |
+| `b2bking_groups_howto_notice` | `codematrix-b2b-groups-howto-notice` |
+| `b2bking_conversations_howto_notice` | `codematrix-b2b-conversations-howto-notice` |
+| `b2bking_offers_howto_notice` | `codematrix-b2b-offers-howto-notice` |
+| `b2bking_rules_howto_notice` | `codematrix-b2b-rules-howto-notice` |
+| `b2bking_roles_howto_notice` | `codematrix-b2b-roles-howto-notice` |
+| `b2bking_fields_howto_notice` | `codematrix-b2b-fields-howto-notice` |
+| `b2bking_customers_howto_notice` | `codematrix-b2b-customers-howto-notice` |
+
+### Что сознательно оставлено без изменений
+
+- `b2bking_groupsrules_howto_notice` и `b2bking_review_notice_button_permanent` остаются в JS как legacy-селекторы: соответствующую PHP-разметку в текущем репозитории найти не удалось. Их нельзя переименовывать, пока не установлено, откуда эти элементы создаются.
+- `b2bking_dismiss_onboarding_notice` относится к отдельному потоку onboarding-уведомления и не входит в эту связку.
+- AJAX action names, PHP callbacks, user meta keys, nonce `b2bking_notice_security_nonce` и локализованный JS-объект `b2bking_notice` сохранены. Это серверный контракт, а не DOM-нейминг.
+- Общий body class `b2bking-wp-7-plus`, WordPress notice classes и общие селекторы WordPress не менялись.
+- Text domain и другие интеграционные идентификаторы не затрагивались.
+
+### Статические проверки после коммита
+
+- Все девять новых имён присутствуют в PHP-разметке/JavaScript/CSS там, где они используются.
+- Старые варианты этих девяти классов отсутствуют в изменённых PHP, JS и CSS.
+- Старый путь `adminnotice.js` и старый enqueue handle больше не используются.
+- Локализованный объект, nonce, AJAX actions и соответствующие user meta keys сохранены.
+- Проверка выполнена чтением файлов из GitHub после коммита; функциональная работа на WordPress стенде ещё не подтверждена.
+
+### Проверка на стенде
+
+1. Открыть административные разделы плагина, где отображаются доступные справочные уведомления (клиенты, правила, роли, поля, группы, предложения, беседы).
+2. Закрыть уведомление штатной кнопкой WordPress.
+3. Обновить страницу и убедиться, что закрытое уведомление не появляется снова.
+4. Проверить несколько разных типов уведомлений, чтобы убедиться, что AJAX сохранение работает для разных обработчиков.
+5. Проверить консоль браузера, сетевые запросы AJAX и PHP-журнал.
+
+Предупреждение об отсутствии WooCommerce проверяется только если оно появляется в обычном тестовом состоянии; специально отключать WooCommerce ради проверки не требуется.
