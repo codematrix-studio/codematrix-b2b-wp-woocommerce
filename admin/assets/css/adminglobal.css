@@ -1121,14 +1121,14 @@ span.codematrix-b2b-post-searchbar-clear-text {
     padding-right: 12px;
     border-right: 1px solid #EEEEEE;
 }
-#b2bking_toolbar_settings {
+#codematrix-b2b-toolbar-settings {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 100%;
     width: 39px;
 }
-#b2bking_toolbar_settings:hover {
+#codematrix-b2b-toolbar-settings:hover {
     background: whitesmoke;
     border-radius: 0px 5px 5px 0px;
     cursor: pointer;
@@ -1136,10 +1136,10 @@ span.codematrix-b2b-post-searchbar-clear-text {
 .codematrix-b2b-toolbar-settings-button-active{
     background: whitesmoke;
 }
-#b2bking_toolbar_settings_tab.codematrix-b2b-toolbar-settings-tab-inactive{
+#codematrix-b2b-toolbar-settings-tab.codematrix-b2b-toolbar-settings-tab-inactive{
     display: none;
 }
-#b2bking_toolbar_settings_tab {
+#codematrix-b2b-toolbar-settings-tab {
     position: absolute;
     right: 0px;
     top: 39px;
