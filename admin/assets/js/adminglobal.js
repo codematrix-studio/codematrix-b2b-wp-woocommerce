@@ -2763,9 +2763,9 @@
 		function showHideAutomaticApprovalGroup(){
 			let selectedValue = $('.codematrix-b2b-registration-role-element-select').val();
 			if (selectedValue === 'automatic'){
-				$('.b2bking_automatic_approval_customer_group_container').css('display','block');
+				$('.codematrix-b2b-registration-role-automatic-approval-group-container').css('display','block');
 			} else {
-				$('.b2bking_automatic_approval_customer_group_container').css('display','none');
+				$('.codematrix-b2b-registration-role-automatic-approval-group-container').css('display','none');
 			}
 		}
 
