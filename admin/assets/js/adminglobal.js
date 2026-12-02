@@ -2061,9 +2061,9 @@
 					let conditionDetails = item.split(';');
 					// if condition not empty
 					if (conditionDetails[0] !== ''){
-						$('.codematrix-b2b-rules-condition-name.b2bking_condition_identifier_'+i).val(conditionDetails[0]);
-						$('.codematrix-b2b-rules-condition-operator.b2bking_condition_identifier_'+i).val(conditionDetails[1]);
-						$('.codematrix-b2b-rules-condition-number.b2bking_condition_identifier_'+i).val(conditionDetails[2]);
+						$('.codematrix-b2b-rules-condition-name.codematrix-b2b-condition-identifier_'+i).val(conditionDetails[0]);
+						$('.codematrix-b2b-rules-condition-operator.codematrix-b2b-condition-identifier_'+i).val(conditionDetails[1]);
+						$('.codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_'+i).val(conditionDetails[2]);
 						addNewCondition(i, 'programatically');
 						i++;
 					}
@@ -2099,10 +2099,10 @@
 			}
 
 			// add delete button same condition
-			$('.codematrix-b2b-rules-condition-add.b2bking_condition_identifier_'+currentNumber).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button b2bking_condition_identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
+			$('.codematrix-b2b-rules-condition-add.codematrix-b2b-condition-identifier_'+currentNumber).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button codematrix-b2b-condition-identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
 			// add next condition
 			$('#codematrix-b2b-rules-condition-number-'+currentNumber).after('<div id="b2bking_condition_number_'+nextNumber+'" class="codematrix-b2b-dynamic-rule-condition-container">'+
-				'<select class="codematrix-b2b-dynamic-rule-condition-name b2bking_condition_identifier_'+nextNumber+'">'+
+				'<select class="codematrix-b2b-dynamic-rule-condition-name codematrix-b2b-condition-identifier_'+nextNumber+'">'+
 					'<option value="cart_total_quantity" selected="selected">'+b2bking.cart_total_quantity+'</option>'+
 					'<option value="cart_total_value">'+b2bking.cart_total_value+'</option>'+
 					'<option value="category_product_quantity">'+b2bking.category_product_quantity+'</option>'+
@@ -2110,17 +2110,17 @@
 					'<option value="product_quantity">'+b2bking.product_quantity+'</option>'+
 					'<option value="product_value">'+b2bking.product_value+'</option>'+
 				'</select>'+
-				'<select class="codematrix-b2b-dynamic-rule-condition-operator b2bking_condition_identifier_'+nextNumber+'">'+
+				'<select class="codematrix-b2b-dynamic-rule-condition-operator codematrix-b2b-condition-identifier_'+nextNumber+'">'+
 					'<option value="greater">'+b2bking.greater+'</option>'+
 					'<option value="equal">'+b2bking.equal+'</option>'+
 					'<option value="smaller">'+b2bking.smaller+'</option>'+
 				'</select>'+
-				'<input type="number" step="0.00001" class="codematrix-b2b-dynamic-rule-condition-number b2bking_condition_identifier_'+nextNumber+'" placeholder="'+b2bking.enter_quantity_value+'">'+
-				'<button type="button" class="codematrix-b2b-dynamic-rule-condition-add-button b2bking_condition_identifier_'+nextNumber+'">'+b2bking.add_condition+'</button>'+
+				'<input type="number" step="0.00001" class="codematrix-b2b-dynamic-rule-condition-number codematrix-b2b-condition-identifier_'+nextNumber+'" placeholder="'+b2bking.enter_quantity_value+'">'+
+				'<button type="button" class="codematrix-b2b-dynamic-rule-condition-add-button codematrix-b2b-condition-identifier_'+nextNumber+'">'+b2bking.add_condition+'</button>'+
 			'</div>');
 
 			// remove self 
-			$('.codematrix-b2b-rules-condition-add.b2bking_condition_identifier_'+currentNumber).remove();
+			$('.codematrix-b2b-rules-condition-add.codematrix-b2b-condition-identifier_'+currentNumber).remove();
 
 			// update available options
 			updateDynamicRulesOptionsConditions();
@@ -2442,15 +2442,15 @@
 				    }
 				});
 
-				let numberField = $(".codematrix-b2b-rules-condition-number.b2bking_condition_identifier_"+currentNumber).val();
+				let numberField = $(".codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_"+currentNumber).val();
 				if (numberField === undefined){
 					numberField = '';
 				}
 
 				if (numberField.trim() !== ''){
 					conditions+=$(this).val()+';';
-					conditions+=$(".codematrix-b2b-rules-condition-operator.b2bking_condition_identifier_"+currentNumber).val()+';';
-					conditions+=$(".codematrix-b2b-rules-condition-number.b2bking_condition_identifier_"+currentNumber).val()+'|';
+					conditions+=$(".codematrix-b2b-rules-condition-operator.codematrix-b2b-condition-identifier_"+currentNumber).val()+';';
+					conditions+=$(".codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_"+currentNumber).val()+'|';
 				}
 			});
 			// remove last character
