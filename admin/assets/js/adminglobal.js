@@ -2576,16 +2576,16 @@
 		// On load, update 
 		updateUserShippingPayment();
 		// On change, update
-		$('.b2bking_user_shipping_payment_methods_container_content_override_select').change(updateUserShippingPayment);
+		$('.codematrix-b2b-user-shipping-payment-methods-container-content-override-select').change(updateUserShippingPayment);
 
 		function updateUserShippingPayment(){
-			let selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();
+			let selectedValue = $('.codematrix-b2b-user-shipping-payment-methods-container-content-override-select').val();
 			if (selectedValue === 'default'){
 				// hide shipping and payment methods
-				$('.b2bking_user_payment_shipping_methods_container').css('display','none');
+				$('.codematrix-b2b-user-payment-shipping-methods-container').css('display','none');
 			} else if (selectedValue === 'manual'){
 				// show shipping and payment methods
-				$('.b2bking_user_payment_shipping_methods_container').css('display','flex');
+				$('.codematrix-b2b-user-payment-shipping-methods-container').css('display','flex');
 			}
 		}
 
