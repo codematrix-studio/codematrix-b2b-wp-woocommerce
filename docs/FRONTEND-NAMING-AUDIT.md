@@ -82,11 +82,13 @@ Handles внешних библиотек (например, `semantic`, `select
 | Отчёты и dashboard | `b2bking_dashboard_wrapper`, `b2bking_reports_page_wrapper` | Dashboard CSS/JS, `adminglobal.css`, admin PHP | Средний |
 | Настройки | `b2bking_admin_form`, `b2bking_attached_content_wrapper` | `adminstyle.css`, `admin.js`, admin PHP | Хороший кандидат для первого небольшого компонента |
 | Публичные предложения/беседы | `b2bking_myaccount_individual_offer_container`, `b2bking_myaccount_individual_conversation_container` | `style.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
-| Публичный bulk order | `b2bking_bulkorder_form_container` | `style.css`, места генерации разметки уточнить | Средний |
+| Публичный bulk order | `b2bking_bulkorder_form_container` и семейство `b2bking_bulkorder_*` | Селекторы обнаружены в `includes/assets/css/style.css`; точка генерации разметки и публичный JS-обработчик в проверенных основных PHP/JS-файлах не найдены. Пока не переименовывать | Отложен до обнаружения источника разметки |
 | Регистрация и subaccounts | `b2bking_custom_registration_field`, `b2bking_subaccounts_container` | `style.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
 | Welcome screen | `b2bking-welcome-preview`, `b2bking-welcome-preview__...` | `welcome-page.php` со встроенным CSS | Низкий; отдельный автономный блок |
 
 Группы с публичными CSS-селекторами пока отражают семейства стилей. Точные точки генерации всей соответствующей разметки ещё предстоит подтвердить, прежде чем менять их имена.
+
+**Уточнение по Bulk Order:** дополнительно проверены `public/class-codematrix-b2b-public.php`, `includes/class-codematrix-b2b.php`, `includes/class-codematrix-b2b-global-helper.php`, `public/class-codematrix-b2b-dynamic-rules.php`, `admin/class-codematrix-b2b-admin.php` и `admin/assets/js/adminglobal.js`. В них не обнаружена генерация публичной разметки с классами `b2bking_bulkorder_*`; в `adminglobal.js` есть только административная кнопка шорткодов Bulk Order. Поэтому CSS-семейство пока считается не прослеженным до источника и не меняется. Следующий безопасный шаг — найти фактический механизм вывода формы (возможно, подключаемый/динамический код) и только затем согласованно обновлять разметку, CSS и JS.
 
 ## 7. Количественные результаты первичного сканирования
 
