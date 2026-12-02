@@ -805,7 +805,7 @@ div#b2bking_admin_header_version2 {
     font-family: 'Lato','Helvetica Neue','Arial','Helvetica','sans-serif';
     letter-spacing: 0.8px;
 }
-#b2bking_admin_header_bar{
+#codematrix-b2b-admin-header-bar{
     padding: 11px; background: #191821; margin-left: -20px;box-shadow: 0 3px 6px rgb(0 0 0 / 7%);
     display: flex;
     justify-content: space-between;
@@ -823,7 +823,7 @@ div#codematrix-b2b-admin-header-bar-right {
     align-items: center;
 }
 
-#b2bking_admin_header_bar{
+#codematrix-b2b-admin-header-bar{
     padding: 11px; background: #191821; margin-left: -20px;box-shadow: 0 3px 6px rgb(0 0 0 / 7%);
     display: flex;
     justify-content: space-between;
