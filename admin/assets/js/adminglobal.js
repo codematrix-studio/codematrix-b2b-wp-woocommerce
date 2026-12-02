@@ -782,7 +782,7 @@
 						// dashboard
 						// draw chart
 						drawDashboardSalesChart();
-						$('#b2bking_dashboard_days_select').change(drawDashboardSalesChart);
+						$('#codematrix-b2b-dashboard-days-select').change(drawDashboardSalesChart);
 					}
 					
 					//failsafe in case the page did not show, try again in 50 ms
@@ -955,9 +955,9 @@
 					let shipping_charges = data[11];
 					
 
-					$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html(gross_sales_wc);
+					$('.b2bking_reports_gross_sales, .codematrix-b2b-dashboard-total-sales-today').html(gross_sales_wc);
 					$('.b2bking_reports_net_sales').html(net_total_wc);
-					$('.b2bking_reports_number_orders, .b2bking_number_orders_today').html(order_number);
+					$('.b2bking_reports_number_orders, .codematrix-b2b-dashboard-orders-today').html(order_number);
 					$('.b2bking_reports_items_purchased').html(items_purchased);
 
 					$('.b2bking_reports_average_order_value').html(average_order_value);
@@ -1142,7 +1142,7 @@
 				// Second draw chart
 				if ($(".b2bking_reports_page_wrapper").val()!== undefined ){
 
-				    $('#b2bking_dashboard_blue_button').text($('#b2bking_reports_days_select option:selected').text());
+				    $('#codematrix-b2b-dashboard-period-button').text($('#b2bking_reports_days_select option:selected').text());
 
 				    var chart = new Chartist.Line('.campaign', {
 				        labels: labelsdraw,
@@ -1233,18 +1233,18 @@
 		}
 
 		function drawDashboardSalesChart(){
-		    var selectValue = parseInt($('#b2bking_dashboard_days_select').val());
-		    $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
+		    var selectValue = parseInt($('#codematrix-b2b-dashboard-days-select').val());
+		    $('#codematrix-b2b-dashboard-period-button').text($('#codematrix-b2b-dashboard-days-select option:selected').text());
 
 		    if (selectValue === 0){
-		        $('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').css('display', 'none');
-		        $('.b2bking_total_b2b_sales_today, .b2bking_number_orders_today, .b2bking_number_customers_today, .b2bking_net_earnings_today').css('display', 'block');
+		        $('.codematrix-b2b-dashboard-total-sales-seven-days,.codematrix-b2b-dashboard-total-sales-thirtyone-days, .codematrix-b2b-dashboard-orders-seven-days, .codematrix-b2b-dashboard-orders-thirtyone-days, .codematrix-b2b-dashboard-customers-seven-days, .codematrix-b2b-dashboard-customers-thirtyone-days, .codematrix-b2b-dashboard-net-earnings-seven-days, .codematrix-b2b-dashboard-net-earnings-thirtyone-days').css('display', 'none');
+		        $('.codematrix-b2b-dashboard-total-sales-today, .codematrix-b2b-dashboard-orders-today, .codematrix-b2b-dashboard-customers-today, .codematrix-b2b-dashboard-net-earnings-today').css('display', 'block');
 		    } else if (selectValue === 1){
-		        $('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_today, .b2bking_number_orders_thirtyone, .b2bking_number_customers_today, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_today, .b2bking_net_earnings_thirtyone').css('display', 'none');
-		        $('.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_seven, .b2bking_number_customers_seven, .b2bking_net_earnings_seven').css('display', 'block');
+		        $('.codematrix-b2b-dashboard-total-sales-today,.codematrix-b2b-dashboard-total-sales-thirtyone-days, .codematrix-b2b-dashboard-orders-today, .codematrix-b2b-dashboard-orders-thirtyone-days, .codematrix-b2b-dashboard-customers-today, .codematrix-b2b-dashboard-customers-thirtyone-days, .codematrix-b2b-dashboard-net-earnings-today, .codematrix-b2b-dashboard-net-earnings-thirtyone-days').css('display', 'none');
+		        $('.codematrix-b2b-dashboard-total-sales-seven-days, .codematrix-b2b-dashboard-orders-seven-days, .codematrix-b2b-dashboard-customers-seven-days, .codematrix-b2b-dashboard-net-earnings-seven-days').css('display', 'block');
 		    } else if (selectValue === 2){
-		        $('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_today, .b2bking_number_orders_seven, .b2bking_number_customers_today, .b2bking_number_customers_seven, .b2bking_net_earnings_today, .b2bking_net_earnings_seven').css('display', 'none');
-		        $('.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_thirtyone, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_thirtyone').css('display', 'block');
+		        $('.codematrix-b2b-dashboard-total-sales-today,.codematrix-b2b-dashboard-total-sales-seven-days, .codematrix-b2b-dashboard-orders-today, .codematrix-b2b-dashboard-orders-seven-days, .codematrix-b2b-dashboard-customers-today, .codematrix-b2b-dashboard-customers-seven-days, .codematrix-b2b-dashboard-net-earnings-today, .codematrix-b2b-dashboard-net-earnings-seven-days').css('display', 'none');
+		        $('.codematrix-b2b-dashboard-total-sales-thirtyone-days, .codematrix-b2b-dashboard-orders-thirtyone-days, .codematrix-b2b-dashboard-customers-thirtyone-days, .codematrix-b2b-dashboard-net-earnings-thirtyone-days').css('display', 'block');
 		    }
 
 		    if (selectValue === 0){
@@ -3753,7 +3753,7 @@
 		});
 
 		// refresh dashboard data
-		$('body').on('click', '#b2bking_refresh_data_container', function(){
+		$('body').on('click', '#codematrix-b2b-dashboard-refresh-data', function(){
 			var datavar = {
 		        action: 'b2bking_refresh_dashboard_data',
 		        security: b2bking.security,

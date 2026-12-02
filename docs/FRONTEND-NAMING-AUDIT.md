@@ -542,3 +542,59 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 7. Проверить консоль браузера и PHP-журнал.
 
 Функциональная проверка пользователем ожидается.
+
+
+## 17. Седьмая frontend-связка: административная панель Dashboard
+
+**Статус:** переименование выполнено в `main`; ожидается функциональная проверка пользователем.
+
+### Границы компонента
+
+Переименованы 16 уникальных идентификаторов интерфейса Dashboard: выбор периода, кнопка периода, обновление данных и CSS-классы показателей продаж, заказов, клиентов и чистого дохода. Обновлены PHP-разметка, CSS и связанные JS-селекторы.
+
+### Таблица переименования
+
+| Было | Стало |
+|---|---|
+| `b2bking_dashboard_days_select` | `codematrix-b2b-dashboard-days-select` |
+| `b2bking_refresh_data_container` | `codematrix-b2b-dashboard-refresh-data` |
+| `b2bking_refresh_data_text` | `codematrix-b2b-dashboard-refresh-text` |
+| `b2bking_total_b2b_sales_today` | `codematrix-b2b-dashboard-total-sales-today` |
+| `b2bking_total_b2b_sales_seven_days` | `codematrix-b2b-dashboard-total-sales-seven-days` |
+| `b2bking_total_b2b_sales_thirtyone_days` | `codematrix-b2b-dashboard-total-sales-thirtyone-days` |
+| `b2bking_number_orders_today` | `codematrix-b2b-dashboard-orders-today` |
+| `b2bking_number_orders_seven` | `codematrix-b2b-dashboard-orders-seven-days` |
+| `b2bking_number_orders_thirtyone` | `codematrix-b2b-dashboard-orders-thirtyone-days` |
+| `b2bking_number_customers_today` | `codematrix-b2b-dashboard-customers-today` |
+| `b2bking_number_customers_seven` | `codematrix-b2b-dashboard-customers-seven-days` |
+| `b2bking_number_customers_thirtyone` | `codematrix-b2b-dashboard-customers-thirtyone-days` |
+| `b2bking_net_earnings_today` | `codematrix-b2b-dashboard-net-earnings-today` |
+| `b2bking_net_earnings_seven` | `codematrix-b2b-dashboard-net-earnings-seven-days` |
+| `b2bking_net_earnings_thirtyone` | `codematrix-b2b-dashboard-net-earnings-thirtyone-days` |
+| `b2bking_dashboard_blue_button` | `codematrix-b2b-dashboard-period-button` |
+
+### Что намеренно оставлено без изменений
+
+- Общие контейнеры `b2bking_dashboard_wrapper` и `b2bking_dashboard_page_wrapper`: последний также используется Reports.
+- Общие preloader/loader и элементы upgrade modal.
+- JS global `b2bking_dashboard`, WordPress script handle, PHP callbacks и методы.
+- AJAX action `b2bking_refresh_dashboard_data`, nonce/payload и фильтры dashboard.
+- Названия данных, передаваемых в JS и формируемых сервером.
+
+### Статические проверки
+
+- 16 dashboard-specific идентификаторов синхронизированы в PHP/CSS/JS.
+- Старые варианты удалены из атрибутов class/id Dashboard и frontend-селекторов.
+- Серверные AJAX/filter/localization contracts сохранены.
+- Общие с Reports контейнеры не затронуты.
+
+### Проверка на стенде
+
+1. Открыть **B2BKing → Dashboard**.
+2. Проверить загрузку панели и графика продаж.
+3. Переключить период: Today, Last 7 Days, Last 31 Days.
+4. Проверить обновление показателей продаж, заказов, клиентов и чистого дохода.
+5. Нажать Refresh Data и убедиться, что данные обновляются.
+6. Обновить страницу и проверить отсутствие ошибок в консоли и PHP-журнале.
+
+Функциональная проверка пользователем ожидается.

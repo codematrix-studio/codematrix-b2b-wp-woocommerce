@@ -6088,9 +6088,9 @@ class B2bkingcore_Admin{
 		                            <div class="row">
 		                                <!-- column -->
 		                                <div class="col-lg-3">
-		                                    <h1 class="b2bking_total_b2b_sales_today m-b-0 m-t-30"><?php echo 0 ?></h1>
+		                                    <h1 class="codematrix-b2b-dashboard-total-sales-today m-b-0 m-t-30"><?php echo 0 ?></h1>
 		                                    <h6 class="font-light text-muted"><?php esc_html_e('Sales','b2bking');?></h6>
-		                                    <h3 class="b2bking_number_orders_today m-t-30 m-b-0"><?php echo 0; ?></h3>
+		                                    <h3 class="codematrix-b2b-dashboard-orders-today m-t-30 m-b-0"><?php echo 0; ?></h3>
 		                                    <h6 class="font-light text-muted"><?php esc_html_e('Orders','b2bking');?></h6>
 		                                    <a id="b2bking_export_report_button" class="btn btn-info m-t-20 p-15 p-l-25 p-r-25 m-b-20" href="javascript:void(0)"><?php esc_html_e('Export Report File','b2bking');?>&nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-lock"></i></a>
 		                                </div>
@@ -7415,12 +7415,12 @@ class B2bkingcore_Admin{
 		                                        ?>
 		                                    </ul>
 		                                    <div class="dl">
-		                                        <select id="b2bking_dashboard_days_select" class="custom-select">
+		                                        <select id="codematrix-b2b-dashboard-days-select" class="custom-select">
 		                                            <option value="0" selected><?php esc_html_e('Today','b2bking');?></option>
 		                                            <option value="1"><?php esc_html_e('Last 7 Days','b2bking');?></option>
 		                                            <option value="2"><?php esc_html_e('Last 31 Days','b2bking');?></option>
 		                                        </select>
-		                                        <div id="b2bking_refresh_data_container">
+		                                        <div id="codematrix-b2b-dashboard-refresh-data">
 		                                        	<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
 		                                        	  <g clip-path="url(#a)">
 		                                        	    <path fill="#9E9E9E" d="M2.112 4.55C2.845 2.844 4.55 1.625 6.5 1.625c2.438 0 4.387 1.788 4.794 4.063h1.625C12.512 2.518 9.83 0 6.5 0 4.062 0 1.95 1.3.894 3.331L0 2.438v3.25h3.25L2.112 4.55ZM13 7.313H9.669l1.218 1.137a4.844 4.844 0 0 1-4.468 2.925c-2.356 0-4.388-1.787-4.794-4.063H0C.406 10.482 3.169 13 6.419 13c2.437 0 4.55-1.381 5.687-3.331l.894.893v-3.25Z"/>
@@ -7431,7 +7431,7 @@ class B2bkingcore_Admin{
 		                                        	    </clipPath>
 		                                        	  </defs>
 		                                        	</svg>
-		                                        	<span class="b2bking_refresh_data_text"><?php esc_html_e('Refresh Data','b2bking'); ?></span>
+		                                        	<span class="codematrix-b2b-dashboard-refresh-text"><?php esc_html_e('Refresh Data','b2bking'); ?></span>
 		                                        </div>
 		                                    </div>
 		                                </div>
@@ -7439,15 +7439,15 @@ class B2bkingcore_Admin{
 		                            <div class="row">
 		                                <!-- column -->
 		                                <div class="col-lg-3">
-		                                    <h1 class="b2bking_total_b2b_sales_today m-b-0 m-t-30"><?php echo apply_filters('b2bking_dashboard_total_sales_today',wc_price($data['total_b2b_sales_today'])); ?></h1>
-		                                    <h1 class="b2bking_total_b2b_sales_seven_days m-b-0 m-t-30"><?php echo wc_price($data['total_b2b_sales_seven_days']); ?></h1>
-		                                    <h1 class="b2bking_total_b2b_sales_thirtyone_days m-b-0 m-t-30"><?php echo wc_price($data['total_b2b_sales_thirtyone_days']); ?></h1>
+		                                    <h1 class="codematrix-b2b-dashboard-total-sales-today m-b-0 m-t-30"><?php echo apply_filters('b2bking_dashboard_total_sales_today',wc_price($data['total_b2b_sales_today'])); ?></h1>
+		                                    <h1 class="codematrix-b2b-dashboard-total-sales-seven-days m-b-0 m-t-30"><?php echo wc_price($data['total_b2b_sales_seven_days']); ?></h1>
+		                                    <h1 class="codematrix-b2b-dashboard-total-sales-thirtyone-days m-b-0 m-t-30"><?php echo wc_price($data['total_b2b_sales_thirtyone_days']); ?></h1>
 		                                    <h6 class="font-light text-muted"><?php esc_html_e('Gross Sales','b2bking');?></h6>
-		                                    <h3 class="b2bking_number_orders_today m-t-30 m-b-0"><?php echo apply_filters('b2bking_dashboard_gross_sales',esc_html($data['number_b2b_sales_today'])); ?></h3>
-		                                    <h3 class="b2bking_number_orders_seven m-t-30 m-b-0"><?php echo esc_html($data['number_b2b_sales_seven_days']); ?></h3>
-		                                    <h3 class="b2bking_number_orders_thirtyone m-t-30 m-b-0"><?php echo esc_html($data['number_b2b_sales_thirtyone_days']); ?></h3>
+		                                    <h3 class="codematrix-b2b-dashboard-orders-today m-t-30 m-b-0"><?php echo apply_filters('b2bking_dashboard_gross_sales',esc_html($data['number_b2b_sales_today'])); ?></h3>
+		                                    <h3 class="codematrix-b2b-dashboard-orders-seven-days m-t-30 m-b-0"><?php echo esc_html($data['number_b2b_sales_seven_days']); ?></h3>
+		                                    <h3 class="codematrix-b2b-dashboard-orders-thirtyone-days m-t-30 m-b-0"><?php echo esc_html($data['number_b2b_sales_thirtyone_days']); ?></h3>
 		                                    <h6 class="font-light text-muted"><?php esc_html_e('Orders','b2bking');?></h6>
-		                                    <a id="b2bking_dashboard_blue_button" class="btn btn-info m-t-20 p-15 p-l-25 p-r-25 m-b-20" href="javascript:void(0)"></a>
+		                                    <a id="codematrix-b2b-dashboard-period-button" class="btn btn-info m-t-20 p-15 p-l-25 p-r-25 m-b-20" href="javascript:void(0)"></a>
 		                                </div>
 		                                <!-- column -->
 		                                <div class="col-lg-9">
@@ -7466,13 +7466,13 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-orange display-5"><i class="mdi mdi-cart"></i></span></div>
 		                                        <div><span><?php esc_html_e('Total Sales','b2bking');?></span>
-		                                            <h3 class="b2bking_total_b2b_sales_today font-medium m-b-0">
+		                                            <h3 class="codematrix-b2b-dashboard-total-sales-today font-medium m-b-0">
 		                                            	<?php echo apply_filters('b2bking_dashboard_total_sales_today',wc_price($data['total_b2b_sales_today'])); ?>
 		                                           	</h3>
-		                                           	<h3 class="b2bking_total_b2b_sales_seven_days font-medium m-b-0">
+		                                           	<h3 class="codematrix-b2b-dashboard-total-sales-seven-days font-medium m-b-0">
 	                                           	 		<?php echo wc_price($data['total_b2b_sales_seven_days']); ?>
 	                                           		</h3>
-		                                           	<h3 class="b2bking_total_b2b_sales_thirtyone_days font-medium m-b-0">
+		                                           	<h3 class="codematrix-b2b-dashboard-total-sales-thirtyone-days font-medium m-b-0">
 	                                           	 		<?php echo wc_price($data['total_b2b_sales_thirtyone_days']); ?>
 	                                           		</h3>
 		                                        </div>
@@ -7484,9 +7484,9 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-cyan display-5"><i class="mdi mdi-package"></i></span></div>
 		                                        <div><span><?php esc_html_e('Orders Nr.','b2bking');?></span>
-		                                            <h3 class="b2bking_number_orders_today font-medium m-b-0"><?php echo apply_filters('b2bking_dashboard_gross_sales',esc_html($data['number_b2b_sales_today'])); ?></h3>
-		                                            <h3 class=" b2bking_number_orders_seven font-medium m-b-0"><?php echo esc_html($data['number_b2b_sales_seven_days']); ?></h3>
-		                                            <h3 class="b2bking_number_orders_thirtyone font-medium m-b-0"><?php echo esc_html($data['number_b2b_sales_thirtyone_days']); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-orders-today font-medium m-b-0"><?php echo apply_filters('b2bking_dashboard_gross_sales',esc_html($data['number_b2b_sales_today'])); ?></h3>
+		                                            <h3 class=" codematrix-b2b-dashboard-orders-seven-days font-medium m-b-0"><?php echo esc_html($data['number_b2b_sales_seven_days']); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-orders-thirtyone-days font-medium m-b-0"><?php echo esc_html($data['number_b2b_sales_thirtyone_days']); ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
@@ -7496,9 +7496,9 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-info display-5"><i class="mdi mdi-account-star"></i></span></div>
 		                                        <div><span><?php esc_html_e('Customers Nr.','b2bking');?></span>
-		                                            <h3 class="b2bking_number_customers_today font-medium m-b-0"><?php echo apply_filters('b2bking_dashboard_customer_nr',esc_html($data['customers_b2b_sales_today'])); ?></h3>
-		                                            <h3 class="b2bking_number_customers_seven font-medium m-b-0"><?php echo esc_html($data['customers_b2b_sales_seven_days']); ?></h3>
-		                                            <h3 class="b2bking_number_customers_thirtyone font-medium m-b-0"><?php echo esc_html($data['customers_b2b_sales_thirtyone_days']); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-customers-today font-medium m-b-0"><?php echo apply_filters('b2bking_dashboard_customer_nr',esc_html($data['customers_b2b_sales_today'])); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-customers-seven-days font-medium m-b-0"><?php echo esc_html($data['customers_b2b_sales_seven_days']); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-customers-thirtyone-days font-medium m-b-0"><?php echo esc_html($data['customers_b2b_sales_thirtyone_days']); ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
@@ -7508,9 +7508,9 @@ class B2bkingcore_Admin{
 		                                    <div class="d-flex align-items-center">
 		                                        <div class="m-r-10"><span class="text-primary display-5"><i class="mdi mdi-currency-usd"></i></span></div>
 		                                        <div><span><?php esc_html_e('Net Earnings','b2bking');?></span>
-		                                            <h3 class="b2bking_net_earnings_today font-medium m-b-0"><?php echo apply_filters('b2bking_dashboard_net_earnings', wc_price($data['total_b2b_sales_today']-$data['tax_b2b_sales_today'])); ?></h3>
-		                                            <h3 class="b2bking_net_earnings_seven font-medium m-b-0"><?php echo wc_price($data['total_b2b_sales_seven_days']-$data['tax_b2b_sales_seven_days']); ?></h3>
-		                                            <h3 class="b2bking_net_earnings_thirtyone font-medium m-b-0"><?php echo wc_price($data['total_b2b_sales_thirtyone_days']-$data['tax_b2b_sales_thirtyone_days']); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-net-earnings-today font-medium m-b-0"><?php echo apply_filters('b2bking_dashboard_net_earnings', wc_price($data['total_b2b_sales_today']-$data['tax_b2b_sales_today'])); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-net-earnings-seven-days font-medium m-b-0"><?php echo wc_price($data['total_b2b_sales_seven_days']-$data['tax_b2b_sales_seven_days']); ?></h3>
+		                                            <h3 class="codematrix-b2b-dashboard-net-earnings-thirtyone-days font-medium m-b-0"><?php echo wc_price($data['total_b2b_sales_thirtyone_days']-$data['tax_b2b_sales_thirtyone_days']); ?></h3>
 		                                        </div>
 		                                    </div>
 		                                </div>
