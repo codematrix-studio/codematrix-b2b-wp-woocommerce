@@ -4,7 +4,7 @@
 
     // hide preloader and show page
     $(".preloader").fadeOut();
-    $(".b2bking_dashboard_page_wrapper").delay(20).show();
+    $(".codematrix-b2b-dashboard-page-wrapper").delay(20).show();
 
     // draw chart
     drawSalesChart();
