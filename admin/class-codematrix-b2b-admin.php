@@ -529,7 +529,7 @@ class B2bkingcore_Admin{
 		<div class="codematrix-b2b-registration-field-container">
 			<div class="codematrix-b2b-registration-field-top">
 				<div class="codematrix-b2b-registration-field-top-column">
-					<div class="b2bking_custom_field_settings_metabox_top_column_status">
+					<div class="codematrix-b2b-registration-field-top-column-status">
 						<div class="codematrix-b2b-registration-field-top-column-status-title">
 							<svg class="codematrix-b2b-registration-field-top-column-status-title-icon" xmlns="http://www.w3.org/2000/svg" width="33" height="35" fill="none" viewBox="0 0 33 35">
 							  <path fill="#C4C4C4" fill-rule="evenodd" d="M22.211 3.395v5.07c3.495 1.914 5.729 5.664 5.729 9.88 0 6.16-5.115 11.157-11.423 11.157-6.303 0-11.417-4.994-11.417-11.156 0-4.354 2.202-8.092 5.867-9.93V3.39C4.575 5.495.314 11.36.314 18.346c0 8.745 7.256 15.831 16.201 15.831 8.948 0 16.206-7.086 16.206-15.831a15.804 15.804 0 00-10.51-14.95z" clip-rule="evenodd"/>
@@ -644,7 +644,7 @@ class B2bkingcore_Admin{
 				</div>
 			</div>
 			<div class="codematrix-b2b-registration-field-bottom">
-				<div class="b2bking_custom_field_settings_metabox_bottom_field_type">
+				<div class="codematrix-b2b-registration-field-bottom-field-type">
 					<div class="codematrix-b2b-registration-field-bottom-field-type-title">
 						<svg class="codematrix-b2b-registration-field-bottom-field-type-title-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28">
 						  <path fill="#C4C4C4" d="M24.667 0H3.083A3.083 3.083 0 000 3.083v21.584a3.083 3.083 0 003.083 3.083h21.584a3.083 3.083 0 003.083-3.083V3.083A3.083 3.083 0 0024.667 0zM4.625 4.625h7.708v7.708H4.625V4.625zm6.938 20.042a3.854 3.854 0 110-7.709 3.854 3.854 0 010 7.709zm4.624-9.25l4.625-7.709 4.625 7.709h-9.25z"/>
