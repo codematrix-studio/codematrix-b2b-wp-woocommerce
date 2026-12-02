@@ -5376,7 +5376,7 @@ class B2bkingcore_Admin{
 
 	    // Show Tiered Prices for B2C
 	    ?>
-    	<p class="form-field b2bking_tiered_pricing">
+    	<p class="form-field codematrix-b2b-tiered-pricing">
     		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'b2bking' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
     		<span class="wrap codematrix-b2b-product-wrap">
     			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
@@ -5433,7 +5433,7 @@ class B2bkingcore_Admin{
 
 	    	// add fields for Tiered Pricing
 	    	?>
-	    	<p class="form-field b2bking_tiered_pricing">
+	    	<p class="form-field codematrix-b2b-tiered-pricing">
 	    		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'b2bking' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
 	    		
 	    		<span class="wrap codematrix-b2b-product-wrap">
@@ -7953,20 +7953,20 @@ class B2bkingcore_Admin{
 		<div id="b2bkingcore_pro_upgrade_modal_container">
 			<div id="b2bkingcore_pro_upgrade_modal">
 				<div id="b2bkingcore_pro_upgrade_modal_image_container">
-					<img class="b2bkingcore_pro_upgrade_modal_img" src="<?php echo esc_attr(plugins_url('../includes/assets/images/upgrade-pro-optimized.png', __FILE__));?>">
+					<img class="codematrix-b2b-core-pro-upgrade-modal-img" src="<?php echo esc_attr(plugins_url('../includes/assets/images/upgrade-pro-optimized.png', __FILE__));?>">
 				</div>
 				<div id="b2bkingcore_pro_upgrade_header">
 					<h2>
 						<?php esc_html_e('Unlock 137+ Pro Features','b2bking');?>
 					</h2>
 				</div>
-				<div class="b2bkingcore_upgrade_header_description">
+				<div class="codematrix-b2b-core-upgrade-header-description">
 					<?php esc_html_e('with a ','b2bking');?><strong><?php esc_html_e('Premium License','b2bking');?></strong>
 				</div>
-				<div class="b2bkingcore_upgrade_header_small_description">
+				<div class="codematrix-b2b-core-upgrade-header-small-description">
 					<?php esc_html_e('Start growing your business with B2BKing’s powerful features for B2B buyers. Join 14,000+ active stores. 100% money back guarantee.','b2bking');?> 
 				</div>
-				<div class="b2bkingcore_modal_bottom_half">
+				<div class="codematrix-b2b-core-modal-bottom-half">
 					<a href="https://b2bkingplugin.com/pricing" target="_blank"><button type="button" id="b2bkingcore_modal_upgrade_now_button"><?php esc_html_e('UPGRADE NOW','b2bking');?></button></a>
 				</div>
 			</div>
