@@ -1925,3 +1925,14 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 Синхронно обновлены PHP-разметка первого условия в `admin/class-codematrix-b2b-admin.php` и генерация/селекторы динамических условий в `admin/assets/js/adminglobal.js`. Это именно class token; CSS-зависимостей от старого токена нет. ID элементов `b2bking_condition_number_{n}`, поля сохранения условий, AJAX actions и другие API/данные не менялись.
 
 Проверка после коммитов: старый префикс отсутствует в обоих файлах; новый префикс найден в PHP и JS.
+
+## 28. Индикатор загрузки админки
+
+Переименованы два собственных класса загрузчика:
+
+- `b2bkingpreloader` → `codematrix-b2b-preloader`
+- `b2bking_loader_icon_button` → `codematrix-b2b-loader-icon`
+
+Источник HTML подтверждён в `admin/class-codematrix-b2b-admin.php`; динамическая вставка и селекторы обновлены в `admin/assets/js/adminglobal.js`; стили — в `admin/assets/css/adminglobal.css`. ID оверлея `b2bking_admin_overlay`, механизм AJAX-переключения страниц и URL изображения загрузчика не менялись.
+
+Проверка: старые классы отсутствуют во всех трёх файлах; новые классы присутствуют в PHP, JS и CSS.
