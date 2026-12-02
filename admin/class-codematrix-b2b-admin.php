@@ -1498,12 +1498,12 @@ class B2bkingcore_Admin{
 				    	    	</strong>
 			    	    	   </td>
 
-			    	    	   <td class="b2bking_what column-b2bking_what">
+			    	    	   <td class="codematrix-b2b-what column-b2bking_what">
 			    	    	   		<span class="b2bking_dynamic_rule_column_text_<?php echo esc_attr($rule_type);?>"><?php echo esc_html($rule_name); ?></span>
 			    	    	   </td>
-			    	    	   <td class="b2bking_howmuch column-b2bking_howmuch"><?php echo esc_html($howmuch); ?></td>
-			    	    	   <td class="b2bking_conditions column-b2bking_conditions"><?php echo esc_html($conditions); ?></td>
-			    	    	   <td class="b2bking_applies column-b2bking_applies">
+			    	    	   <td class="codematrix-b2b-howmuch column-b2bking_howmuch"><?php echo esc_html($howmuch); ?></td>
+			    	    	   <td class="codematrix-b2b-conditions column-b2bking_conditions"><?php echo esc_html($conditions); ?></td>
+			    	    	   <td class="codematrix-b2b-applies column-b2bking_applies">
 			    	    	   <strong><?php echo esc_html($applies); ?></strong>
 			    	    	   </td>		
 			    	    	</tr>
@@ -5117,12 +5117,12 @@ class B2bkingcore_Admin{
 				    	    	</strong>
 			    	    	   </td>
 
-			    	    	   <td class="b2bking_what column-b2bking_what">
+			    	    	   <td class="codematrix-b2b-what column-b2bking_what">
 			    	    	   		<span class="b2bking_dynamic_rule_column_text_<?php echo esc_attr($rule_type);?>"><?php echo esc_html($rule_name); ?></span>
 			    	    	   </td>
-			    	    	   <td class="b2bking_howmuch column-b2bking_howmuch"><?php echo esc_html($howmuch); ?></td>
-			    	    	   <td class="b2bking_conditions column-b2bking_conditions"><?php echo esc_html($conditions); ?></td>
-			    	    	   <td class="b2bking_applies column-b2bking_who">
+			    	    	   <td class="codematrix-b2b-howmuch column-b2bking_howmuch"><?php echo esc_html($howmuch); ?></td>
+			    	    	   <td class="codematrix-b2b-conditions column-b2bking_conditions"><?php echo esc_html($conditions); ?></td>
+			    	    	   <td class="codematrix-b2b-applies column-b2bking_who">
 			    	    	   <strong><?php echo esc_html($who); ?></strong>
 			    	    	   </td>		
 			    	    	</tr>
