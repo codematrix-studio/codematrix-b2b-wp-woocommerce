@@ -5293,7 +5293,7 @@ class B2bkingcore_Admin{
 		$tabs['b2bking'] = array(
            'label'         => 'B2BKing', 
            'target'        => 'b2bking_product', 
-           'class'         => array( 'b2bking_tab', 'show_if_simple', 'show_if_variable' ), 
+           'class'         => array( 'codematrix-b2b-product-tab', 'show_if_simple', 'show_if_variable' ), 
            'priority'      => 15,
        );
        return $tabs;
