@@ -2086,3 +2086,26 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 В дополнительно проверенной копии исходного B2BKing (репозиторий `common-repository/b2bking-wholesale-for-woocommerce`) класс `b2bking_notice_button` также присутствует в PHP-разметке bootstrap-файла. Это подтверждает, что данный класс относится к уведомлению, а не к произвольному CSS.
 
 Для `b2bking_conversation_status_resolved` и `b2bking_product_button_wrap` поиск по доступным исходникам пока не выявил PHP-разметку. Preview-контракт и классы динамических правил также не получили подтверждённого локального HTML-источника. Их не переименовывать до обнаружения реального генератора.
+
+## 37. Повторная сверка разметки динамических правил с legacy-селекторами
+
+Проверен актуальный участок `admin/class-codematrix-b2b-admin.php`, формирующий metabox динамического правила (в районе строк 2170–2325), и соответствующий обработчик `updateDynamicRulesOptionsConditions()` в `admin/assets/js/adminglobal.js`.
+
+В текущей PHP-разметке подтверждены новые классы:
+- `codematrix-b2b-rules-discount-checkbox`;
+- `codematrix-b2b-rules-discount-info`;
+- `codematrix-b2b-rules-conditions-container`;
+- `codematrix-b2b-rules-condition` и связанные элементы условий.
+
+Тот же JS уже управляет новыми классами `codematrix-b2b-rules-discount-checkbox` и `codematrix-b2b-rules-discount-info`. Одновременно в обработчике остаются legacy-ссылки на `b2bking_minimum_options_information_box`, `b2bking_rule_conditions_information_box`, `b2bking_dynamic_rule_minimum_all_checkbox_container`, `b2bking_dynamic_rule_quotes_checkbox_container` и `b2bking_quotes_options_information_box`. В проверенной текущей PHP-разметке этих классов нет; их определения/использование остаются в JS/CSS.
+
+Это похоже на остатки прежней разметки после перехода динамического правила на `codematrix-b2b-*`, однако Core взаимодействует с отдельным B2BKing-компонентом через `B2BKING_DIR`. Поэтому удалять legacy-селекторы или переименовывать их только в JS/CSS пока нельзя: сначала требуется подтвердить, что внешний компонент не выводит такую разметку на тех же административных экранах.
+
+Класс `b2bking_rule_conditions_information_box_text` (ID) также оставлен без изменений: он используется JS как текстовый узел, но его источник не найден в локальной PHP-разметке.
+
+### Текущее решение
+
+- Новые PHP/JS-классы `codematrix-b2b-rules-*` не менялись.
+- Legacy-селекторы динамических правил не менялись.
+- Исправление класса уведомления из раздела 36 сохранено.
+- Для следующего прохода приоритет — проверить взаимодействие Core с Pro-компонентом и определить, какие из legacy-селекторов реально присутствуют в итоговом DOM, прежде чем делать пакетное удаление/переименование.
