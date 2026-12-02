@@ -1521,3 +1521,22 @@ Restored concise, context-appropriate local names that did not benefit from the 
 - In `admin/assets/js/codematrix-b2b-admin.js`: restored `previous` and `current` for the settings-tab transition.
 
 No selectors, event names, external contracts, calculations, or rendering logic were changed. Earlier entries documenting these names as renamed are superseded by this rollback. The original `drawSalesChart` function name was also restored. The clearer dashboard series/labels naming changes and the descriptive replacement for the vague `myFunction` name remain in place.
+
+
+## 40. Bootstrap: внутренние callbacks
+
+**Файл:** `b2bking.php`  
+**Статус:** переименование выполнено в `main`; проверка на локальном стенде ожидается.
+
+Переименованы четыре внутренние callback-функции bootstrap-файла:
+
+- `b2bkingcore_activate` → `codematrix_b2b_activate`;
+- `b2bkingcore_load_language` → `codematrix_b2b_load_language`;
+- `b2bkingcore_run` → `codematrix_b2b_run`;
+- `b2bking_activate_notification` → `codematrix_b2b_activate_notification`.
+
+Каждое имя встречалось ровно два раза: объявление и регистрация/вызов. Обновлены обе точки каждого callback.
+
+**Не менялись:** имя файла главного плагина, constants `B2BKINGCORE_*`, публичная функция `b2bking()`, text domain `b2bking`, опции, хуки, CPT, AJAX actions и другие совместимые идентификаторы.
+
+**Статическая проверка:** старые имена отсутствуют; каждое новое имя встречается дважды. Функциональная проверка активации/загрузки на локальном WordPress ещё не выполнена.
