@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 347 методов. Два private methods и семнадцать public callback methods переведены на имена без префикса; семнадцать старых public имён сохранены как deprecated wrappers; 157 других public legacy methods ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration и list-table callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 351 метод. Два private methods и двадцать один public callback method переведены на имена без префикса; двадцать один старый public method name сохранён как deprecated wrapper; 153 других public legacy methods ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table и user profile callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -28,7 +28,7 @@
 
 ### Незавершённые системные этапы
 
-1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и семнадцать public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 347 методов; оставшиеся 157 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
+1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и двадцать один public callback переведён на имя без префикса с сохранением deprecated wrappers. В текущем коде 351 метод; оставшиеся 153 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
 4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
@@ -1338,3 +1338,23 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 **Статистика после пакета:** 347 method declarations относительно исходного baseline 330; 17 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 157 других public legacy methods остаются на Premium/third-party compatibility review.
 
 **Коммиты:** Admin 0d36a560499170f674f72e01eec6c490dda73978; Activator b3285f7904241929327af9021d078fc02c029e8e.
+
+## Дополнение: User profile и Users table callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** четыре callback-метода переименованы; все регистрации WordPress hooks синхронизированы. Старые public names сохранены wrappers.
+
+| Слой | Было | Стало |
+|---|---|---|
+| user_new_form / show_user_profile / edit_user_profile | b2bking_show_user_meta_profile() | show_user_meta_profile() |
+| personal_options_update / edit_user_profile_update / user_register | b2bking_save_user_meta_customer_group() | save_user_meta_customer_group() |
+| manage_users_columns filter | b2bking_add_columns_user_table() | add_columns_user_table() |
+| manage_users_custom_column filter | b2bking_retrieve_group_column_contents_users_table() | retrieve_group_column_contents_users_table() |
+
+Все четыре старых public names сохранены как deprecated wrappers. Возвращаемые значения пробрасываются там, где метод реализует filter/return contract: save_user_meta_customer_group(), add_columns_user_table() и retrieve_group_column_contents_users_table(). Метод вывода user profile остаётся echo-based.
+
+**Не менялись:** WordPress hook names, Users table column keys b2bking_customergroup и b2bking_approval, user meta keys, POST names и логика сохранения пользовательских настроек.
+
+**Проверка ссылок:** все четыре исходных имени проверены по 23 собственным PHP-файлам; registrations и declarations находились только в admin/class-codematrix-b2b-admin.php. Других PHP consumers не найдено. Runtime-проверка не выполнялась.
+
+**Статистика после пакета:** 351 method declaration относительно исходного baseline 330; 21 public callback name переведён на внутреннее имя с сохранением deprecated wrapper; 153 других public legacy methods остаются на Premium/third-party compatibility review.
