@@ -1150,3 +1150,15 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 В обоих классах обновлены hook registrations и declarations; старые методы доступны как wrappers с исходными signatures и return behavior. WooCommerce hooks, priorities, accepted_args и price calculation logic не менялись.
 
 Поиск охватил все 23 собственных PHP-файла; references обнаружены только в Core и Public. Runtime WooCommerce pricing tests не выполнялись.
+
+## Обновление: Special group settings AJAX callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** два legacy public methods переведены на новые имена; прежние имена сохранены wrappers.
+
+- b2bking_b2c_special_group_save_settings() → save_b2c_special_group_settings().
+- b2bking_logged_out_special_group_save_settings() → save_logged_out_special_group_settings().
+- Callback registrations обновлены; legacy AJAX action names, nonce, POST fields, option keys и обработка данных не менялись.
+- Старые public methods доступны через wrappers.
+
+Поиск охватил все 23 собственных PHP-файла; declarations и registrations обнаружены только в Core. Runtime AJAX tests не выполнялись.
