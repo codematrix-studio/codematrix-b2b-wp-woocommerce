@@ -45,8 +45,10 @@
 | `b2bking_save_rules_metaboxes()` | public | 2910 | 2 | admin/class-codematrix-b2b-admin.php:76<br>admin/class-codematrix-b2b-admin.php:2910 |
 | `b2bking_register_post_type_offer()` | public | 3093 | 1 | admin/class-codematrix-b2b-admin.php:3093 |
 | `b2bking_offers_metaboxes()` | public | 3145 | 1 | admin/class-codematrix-b2b-admin.php:3145 |
-| `b2bking_offer_details_metabox_content()` | public | 3176 | 2 | admin/class-codematrix-b2b-admin.php:3159<br>admin/class-codematrix-b2b-admin.php:3176 |
-| `b2bking_offer_customtext_metabox_content()` | public | 3278 | 2 | admin/class-codematrix-b2b-admin.php:3167<br>admin/class-codematrix-b2b-admin.php:3278 |
+| `offer_details_metabox_content()` | public | 3185 | 3 | admin/class-codematrix-b2b-admin.php:3168<br>admin/class-codematrix-b2b-admin.php:3185<br>admin/class-codematrix-b2b-admin.php:3293 |
+| `b2bking_offer_details_metabox_content()` (deprecated wrapper) | public | 3292 | 1 | admin/class-codematrix-b2b-admin.php:3292 |
+| `offer_customtext_metabox_content()` | public | 3296 | 3 | admin/class-codematrix-b2b-admin.php:3176<br>admin/class-codematrix-b2b-admin.php:3296<br>admin/class-codematrix-b2b-admin.php:3322 |
+| `b2bking_offer_customtext_metabox_content()` (deprecated wrapper) | public | 3321 | 1 | admin/class-codematrix-b2b-admin.php:3321 |
 | `b2bking_save_offers_metaboxes()` | public | 3299 | 1 | admin/class-codematrix-b2b-admin.php:3299 |
 | `offer_access_metabox_content()` | public | 3365 | 3 | admin/class-codematrix-b2b-admin.php:3160<br>admin/class-codematrix-b2b-admin.php:3365<br>admin/class-codematrix-b2b-admin.php:3442 |
 | `b2bking_offer_access_metabox_content()` (deprecated wrapper) | public | 3441 | 1 | admin/class-codematrix-b2b-admin.php:3441 |
@@ -281,3 +283,8 @@
 ## Обновление: callback metabox Offer Access
 
 В `admin/class-codematrix-b2b-admin.php` регистрация metabox переведена на `offer_access_metabox_content()`. Реализация метода получила имя без legacy-префикса в соответствии с `NAMING-STANDARD.md`. Старое публичное имя `b2bking_offer_access_metabox_content()` сохранено как deprecated wrapper, вызывающий новый метод, чтобы не обрывать возможные внешние вызовы. WordPress metabox ID `b2bking_offer_access_metabox` не менялся: это отдельный экранный идентификатор.
+
+
+## Обновление: callbacks metabox Offer
+
+Три callback-метода Offer теперь используют имена без продуктового префикса: `offer_details_metabox_content()`, `offer_customtext_metabox_content()` и `offer_access_metabox_content()`. Все три `add_meta_box()` регистрации указывают на новые имена. Старые публичные имена сохранены как deprecated wrappers. Идентификаторы самих WordPress metabox (`b2bking_offer_details_metabox`, `b2bking_offer_customtext_metabox`, `b2bking_offer_access_metabox`) и POST/storage keys не менялись.
