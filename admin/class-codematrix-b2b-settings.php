@@ -6,7 +6,7 @@
 *
 */
 
-class B2bkingcore_Settings {
+class CodeMatrixB2B_Settings {
 
 	public function register_all_settings() {
 
@@ -583,4 +583,9 @@ class B2bkingcore_Settings {
 		} 
 	}
 
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bkingcore_Settings', false)) {
+	class_alias('CodeMatrixB2B_Settings', 'B2bkingcore_Settings');
 }
