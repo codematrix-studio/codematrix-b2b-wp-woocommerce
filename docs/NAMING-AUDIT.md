@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 395 методов. Два private methods и шестьдесят пять public callback methods переведены на имена без префикса; шестьдесят пять старых public method names сохранены как deprecated wrappers; 109 других public legacy methods ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings и admin integration callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 407 методов. Два private methods и семьдесят семь public callback methods переведены на имена без префикса; семьдесят семь старых public method names сохранены как deprecated wrappers; 97 других public legacy methods ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration и Core AJAX notice callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -28,7 +28,7 @@
 
 ### Незавершённые системные этапы
 
-1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и шестьдесят пять public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 395 методов; оставшиеся 109 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
+1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и семьдесят семь public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 407 методов; оставшиеся 97 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
 4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
@@ -1487,7 +1487,7 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 
 **Коммиты:** rename 83697ec1d7fd8593a1f55feee4e6bb9ab5cf3d6d; signature fix 5a480b1528b3ce133ca600b5d78751b466329821.
 
-## Дополнение: Settings и admin integration callbacks
+## Дополнение: Settings, admin integration и Core AJAX notice callbacks
 
 **Дата:** 3 декабря 2026 года.
 **Статус:** четыре callback-метода переименованы; registrations WordPress/WooCommerce обновлены. Старые public names сохранены wrappers.
@@ -1508,3 +1508,34 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 **Статистика после пакета:** 395 method declarations относительно исходного baseline 330; 65 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 109 других public legacy methods остаются на Premium/third-party compatibility review.
 
 **Коммит:** 6636078871619fd390803c32657024bc74c5f8bb.
+
+## Дополнение: Core AJAX admin notice dismissal callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** двенадцать существующих handler methods переименованы; обе группы AJAX registrations обновлены на новые method names. Старые public names сохранены wrappers.
+
+Переименованы handlers:
+- b2bking_dismiss_activate_woocommerce_admin_notice() → dismiss_activate_woocommerce_admin_notice()
+- b2bking_dismiss_groups_howto_admin_notice() → dismiss_groups_howto_admin_notice()
+- b2bking_dismiss_groupsrules_howto_admin_notice() → dismiss_groupsrules_howto_admin_notice()
+- b2bking_dismiss_quotefields_howto_admin_notice() → dismiss_quotefields_howto_admin_notice()
+- b2bking_dismiss_customers_howto_admin_notice() → dismiss_customers_howto_admin_notice()
+- b2bking_dismiss_conversations_howto_admin_notice() → dismiss_conversations_howto_admin_notice()
+- b2bking_dismiss_rules_howto_admin_notice() → dismiss_rules_howto_admin_notice()
+- b2bking_dismiss_roles_howto_admin_notice() → dismiss_roles_howto_admin_notice()
+- b2bking_dismiss_fields_howto_admin_notice() → dismiss_fields_howto_admin_notice()
+- b2bking_dismiss_offers_howto_admin_notice() → dismiss_offers_howto_admin_notice()
+- b2bking_dismiss_review_admin_notice() → dismiss_review_admin_notice()
+- b2bking_dismiss_review_admin_notice_temporary() → dismiss_review_admin_notice_temporary()
+
+Для каждого из этих методов старое public name сохранено wrapper. AJAX action strings не менялись: legacy wp_ajax_b2bking_dismiss_* и текущие wp_ajax_codematrix_b2b_dismiss_* продолжают ссылаться на новый callback. Для review_temporary сохранён его исходный legacy action.
+
+**Отдельное обнаружение, не исправлялось в рамках нейминга:** в Core зарегистрирован wp_ajax_b2bking_dismiss_onboarding_admin_notice с callback b2bking_dismiss_onboarding_admin_notice, но declaration этого метода не найдено ни в одном из 23 собственных PHP-файлов. Метод не переименовывался и не создавался автоматически; требуется отдельное решение по его фактическому поведению.
+
+**Не менялись:** AJAX action names, nonce action, user meta keys и поведение закрытия уведомлений.
+
+**Проверка ссылок:** 12 существующих handler names проверены по 23 собственным PHP-файлам; registrations и declarations найдены только в includes/class-codematrix-b2b.php. Runtime AJAX tests не выполнялись.
+
+**Статистика после пакета:** 407 method declarations относительно исходного baseline 330; 77 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 97 других public legacy methods остаются на Premium/third-party compatibility review.
+
+**Коммит:** f92162a7adf482f30c1909335ec2e90c0123c809.
