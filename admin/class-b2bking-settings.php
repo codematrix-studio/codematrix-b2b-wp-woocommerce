@@ -2146,24 +2146,11 @@ class B2bking_Settings {
 					<?php
 					do_action('b2bking_settings_panel_end_items');
 					?>
-					<a class="green item <?php
-						echo $this->b2bking_isactivetab('othersettings');
-						if (!apply_filters('b2bking_license_show', true)){ echo ' b2bking_othersettings_margin'; }
-					?>" data-tab="othersettings">
+					<a class="green item <?php echo $this->b2bking_isactivetab('othersettings'); ?>" data-tab="othersettings">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'cog');?> icon"><?php echo $icons['other'];?></i>
 						<div class="header"><?php esc_html_e('Other & Advanced','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Additional settings for specific workflows and advanced configurations.','b2bking'); ?></span>
 					</a>
-
-					
-						<a class="green item b2bking_license b2bking_othersettings_margin <?php  echo $this->b2bking_isactivetab('license'); ?>" data-tab="license">
-							<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'key');?> icon"><?php echo $icons['key'];?></i>
-							<div class="header"><?php  esc_html_e('License','b2bking'); ?></div>
-							<span class="b2bking_menu_description"><?php esc_html_e('Manage plugin license','b2bking'); ?></span>
-						</a>
-						<?php
-					}
-					?>
 
 				
 				</div>
