@@ -856,4 +856,4 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - `731063c6a179c2b897e6fd1fd13d59d6b149a3e8` — admin private method;
 - `78f44606d5f36102abb1a0657a799efa48e898c9` — activator private method.
 
-После этих изменений baseline из раздела 35 (176 legacy-prefixed method declarations) уменьшился на два: **174 legacy-prefixed methods остаются**.
+После этих изменений baseline из раздела 35 (176 legacy-prefixed method declarations) уменьшился на два: **174 legacy-prefixed methods остаются**. Текущий остаток по классам: Admin — 93, Settings — 8, GlobalHelper — 3, Core — 44, Dynamic Rules — 10, Public — 16, Activator — 0. Глобальная функция `b2bking_limit_groups_number_text()` и wrapper `b2bking()` учитываются отдельно и не входят в число методов.
