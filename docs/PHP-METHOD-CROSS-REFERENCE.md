@@ -370,3 +370,20 @@
 - User meta keys, POST names, Users table column keys и WordPress hook names не менялись.
 
 Поиск охватил все 23 собственных PHP-файла: четыре исходных имени и их registrations обнаружены только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Product и Category visibility callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** семь legacy public methods переведены на новые имена; прежние имена сохранены как deprecated wrappers.
+
+- b2bking_enable_visibility_settings_add_category() → enable_visibility_settings_add_category().
+- b2bking_enable_visibility_settings_edit_category() → enable_visibility_settings_edit_category().
+- b2bking_save_category_visibility_meta_settings() → save_category_visibility_meta_settings().
+- b2bking_product_visibility_metabox() → product_visibility_metabox(); внутренний add_meta_box callback также обновлён.
+- b2bking_product_visibility_metabox_content() → product_visibility_metabox_content().
+- b2bking_product_dynamic_rules_metabox_content() → product_dynamic_rules_metabox_content().
+- b2bking_product_visibility_meta_update() → product_visibility_meta_update().
+
+Metabox ID b2bking_product_visibility_metabox сохранён намеренно; это экранный identifier, а не callback method. CPT, hooks, storage keys и POST contracts не менялись.
+
+Поиск исходных имён охватил все 23 собственных PHP-файла; ссылки найдены только в административном классе. Runtime-проверка не выполнялась.
