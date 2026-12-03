@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными через deprecated wrappers (147 ранее созданных и 27 из последнего пакета). Все 174 соответствующие реализации используют CodeMatrix method names; всего в текущем Core 510 method declarations. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными через deprecated wrappers (147 ранее созданных и 27 из последнего пакета). Все 174 соответствующие реализации используют CodeMatrix method names; всего в текущем Core 510 method declarations. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены из method inventory и отдельно описаны в завершающем разделе.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 **Актуализация:** исходная таблица ниже зафиксировала 27 методов до последнего пакета. Их текущие CodeMatrix declarations и compatibility wrappers перечислены в завершающем дополнении этого документа; оно имеет приоритет над прежними line references для этих 27 имён.
@@ -838,3 +838,25 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 | `dynamic_rule_hidden_price_disable_purchasable()` | `b2bking_dynamic_rule_hidden_price_disable_purchasable()` | 345 | 5862 |
 
 **Статическая проверка:** в трёх изменённых файлах подтверждены 27 новых declarations и 27 старых wrappers. Внутренние ссылки на четыре переименованных metabox callbacks обновлены. Premium/third-party consumers не представлены в репозитории; compatibility wrappers поэтому сохранены. Runtime PHP/WordPress/WooCommerce tests не выполнялись.
+
+
+## Дополнение: глобальные PHP-функции
+
+### Ограничение заголовка Customer Groups
+
+Файл: `admin/class-codematrix-b2b-admin.php`.
+
+| Роль | Имя | Где используется |
+|---|---|---|
+| Новая реализация | `codematrix_b2b_limit_groups_number_text( $title )` | Callback фильтра `enter_title_here` |
+| Legacy wrapper | `b2bking_limit_groups_number_text( $title )` | Сохраняет прежнее глобальное имя и вызывает новую реализацию |
+
+Обе функции объявляются в существующем `plugins_loaded` callback при наличии WooCommerce и отсутствии класса `B2bking`. Legacy declaration защищена `function_exists()`.
+
+### Accessor экземпляра
+
+Файл: `codematrix-b2b.php`.
+
+- Новая внутренняя функция: `codematrix_b2b_get_instance()`.
+- Legacy global wrapper: `b2bking()`, вызывает новую функцию.
+- Внутренние обращения используют новый accessor; старое имя сохраняется для внешних интеграций.
