@@ -14,7 +14,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_review_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -30,7 +30,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_activate_woocommerce_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -43,7 +43,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_groupsrules_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -56,7 +56,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_quotefields_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -69,7 +69,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_groups_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -82,7 +82,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_conversations_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -95,7 +95,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_offers_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -108,7 +108,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_rules_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -121,7 +121,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_roles_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -134,7 +134,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_fields_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
@@ -147,7 +147,7 @@
 			// Run ajax function that permanently dismisses notice
 			var datavar = {
 	            action: 'b2bking_dismiss_customers_howto_admin_notice',
-	            security: b2bking_notice.security,
+	            security: codematrixB2BNotice.security,
 	        };
 
 			$.post(ajaxurl, datavar, function(response){
