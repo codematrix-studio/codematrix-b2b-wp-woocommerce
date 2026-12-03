@@ -4041,3 +4041,17 @@ DOM ID поля выбора группы пользователя изменё�
 
 
 **03.12.2026 — исправление:** в `adminglobal.js` восстановлены три прежних legacy-селектора рядом с актуальными селекторами: `.b2bking_select_multiple_users_selector_select`, `#b2bking_rule_select` и `#b2bking_rule_select_who_replaced_container`. С этого момента исторические утверждения выше об отсутствии этих селекторов не описывают текущее состояние. Не считать их доказанно устаревшими до проверки динамической разметки и внешних Premium/legacy consumers.
+
+
+## 409. Переход dashboard JS global на CodeMatrix-имя с сохранением legacy alias
+
+**Дата:** 2026-12-03  
+**Ветка:** `main`  
+**Статус:** выполнено статически; runtime-проверка не проводилась.
+
+- Внутренние обращения к данным dashboard в `admin/assets/js/adminglobal.js` и `admin/assets/dashboard/cssjs/dashboard.js` переведены с `b2bking_dashboard.*` на `codematrixB2BDashboard.*`.
+- В PHP оба сценария передачи данных — рендер dashboard и общая загрузка admin resources с безопасными нулевыми данными — теперь локализуют новый объект `codematrixB2BDashboard`.
+- Старый объект `b2bking_dashboard` сохранён как совместимый alias в обоих сценариях. При AJAX-рендере dashboard inline script присваивает оба объекта из одного JSON payload.
+- Строковый menu/page slug `b2bking_dashboard` не менялся. WordPress handles, hooks, storage keys, DOM IDs и физические имена файлов не затрагивались.
+- Имена файлов сохранены без переименований. В частности, `adminglobal.js`, `dashboard.js` и `class-codematrix-b2b-admin.php` остались с исходными именами.
+- Проверено статически: в двух JS-файлах больше нет обращений к свойствам через `b2bking_dashboard.`; старое имя остаётся только в PHP compatibility localization/inline assignment. Проверка PHP/JS lint и работа в браузере не выполнялись.
