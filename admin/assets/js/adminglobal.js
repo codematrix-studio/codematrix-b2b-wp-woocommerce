@@ -1176,7 +1176,7 @@
 				            scaleMinSpace: 40,
 				            offset: 55,
 				            labelInterpolationFnc: function(value) {
-				                return b2bking_dashboard.currency_symbol + (value / 1);
+				                return codematrixB2BDashboard.currency_symbol + (value / 1);
 				            }
 				        },
 				    });
@@ -1264,8 +1264,8 @@
 		        // set label
 		        var labelsdraw = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
 		        // set series
-		        var seriesdrawb2b = b2bking_dashboard.hours_sales_b2b.concat();
-		        var seriesdrawb2c = b2bking_dashboard.hours_sales_b2c.concat();
+		        var seriesdrawb2b = codematrixB2BDashboard.hours_sales_b2b.concat();
+		        var seriesdrawb2c = codematrixB2BDashboard.hours_sales_b2c.concat();
 
 		    } else if (selectValue === 1){
 		        // set label
@@ -1283,8 +1283,8 @@
 		          }
 		        }
 		        // set series
-		        var seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
-		        var seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
+		        var seriesdrawb2b = codematrixB2BDashboard.days_sales_b2b.concat();
+		        var seriesdrawb2c = codematrixB2BDashboard.days_sales_b2c.concat();
 		        seriesdrawb2b.splice(7,24);
 		        seriesdrawb2c.splice(7,24);
 		        seriesdrawb2b.reverse();
@@ -1301,13 +1301,13 @@
 		            i++;
 		        }
 		        // set series
-		        var seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
-		        var seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
+		        var seriesdrawb2b = codematrixB2BDashboard.days_sales_b2b.concat();
+		        var seriesdrawb2c = codematrixB2BDashboard.days_sales_b2c.concat();
 		        seriesdrawb2b.reverse();
 		        seriesdrawb2c.reverse();
 		    }
 
-		    if (parseInt(b2bking_dashboard.b2bking_demo) === 1){
+		    if (parseInt(codematrixB2BDashboard.b2bking_demo) === 1){
 		    	labelsdraw = [1, 2, 3, 4, 5, 6, 7, 8];
 		    	seriesdrawb2b = [0, 5, 6, 8, 25, 9, 8, 24];
 		    	seriesdrawb2c = [0, 3, 1, 2, 8, 1, 5, 1];
@@ -1333,7 +1333,7 @@
 		            scaleMinSpace: 40,
 		            offset: 55,
 		            labelInterpolationFnc: function(value) {
-		                return b2bking_dashboard.currency_symbol + (value / 1);
+		                return codematrixB2BDashboard.currency_symbol + (value / 1);
 		            }
 		        },
 		    });
