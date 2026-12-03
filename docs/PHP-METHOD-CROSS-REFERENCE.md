@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 76 исходных legacy declarations и 98 deprecated compatibility wrappers. Девяносто восемь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 66 исходных legacy declarations и 108 deprecated compatibility wrappers. Сто восемь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -6965,3 +6965,30 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public names сохранены wrappers с исходными signatures; WooCommerce hooks и return contracts не менялись.
 
 Поиск охватил все 23 собственных PHP-файла; declarations и registrations найдены только в Public. Runtime registration/checkout/login/shipping/payment tests не выполнялись.
+
+
+## Дополнение: Admin notice и welcome redirect callbacks
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** десять Admin callback methods переведены на имена без legacy-префикса; registrations обновлены. Все десять прежних public names сохранены как deprecated wrappers.
+
+| Было | Стало | Новая declaration | Legacy wrapper |
+|---|---|---:|---:|
+| `b2bking_maybe_redirect_to_welcome_page()` | `maybe_redirect_to_welcome_page()` | 5811 | 8548 |
+| `b2bking_plugin_dependencies()` | `plugin_dependencies()` | 8176 | 8557 |
+| `b2bking_quotefields_howto()` | `quotefields_howto()` | 8203 | 8566 |
+| `b2bking_groups_howto()` | `groups_howto()` | 8220 | 8575 |
+| `b2bking_conversations_howto()` | `conversations_howto()` | 8236 | 8584 |
+| `b2bking_offers_howto()` | `offers_howto()` | 8252 | 8593 |
+| `b2bking_rules_howto()` | `rules_howto()` | 8268 | 8602 |
+| `b2bking_roles_howto()` | `roles_howto()` | 8284 | 8611 |
+| `b2bking_fields_howto()` | `fields_howto()` | 8300 | 8620 |
+| `b2bking_customers_howto()` | `customers_howto()` | 8316 | 8629 |
+
+Обновлены `admin_init` registration для welcome redirect и девять `admin_notices` registrations. Старые wrappers делегируют новым методам с сохранением прежней public signature и return forwarding. WordPress hook names, notice conditions, user meta keys, CPT identifiers, page IDs и поведение уведомлений не менялись.
+
+**Проверка ссылок:** все десять новых имён проверены по `admin/class-codematrix-b2b-admin.php`: declaration и соответствующая registration присутствуют. Для каждого legacy имени найден ровно один deprecated wrapper. Других внутренних PHP consumers в этом классе не обнаружено. Runtime admin notice/welcome redirect tests не выполнялись.
+
+**Статистика после пакета:** 454 method declarations относительно исходного baseline 330; 124 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 50 других public legacy methods остаются на Premium/third-party compatibility review.
+
+**Коммит кода:** `0b9dd2d`.
