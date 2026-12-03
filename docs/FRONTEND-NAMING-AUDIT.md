@@ -2670,3 +2670,17 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - Сквозная сверка собственных исходных файлов выполнена как инвентаризационный проход.
 - Новые массовые замены кода в этом проходе не выполнялись: точные безопасные DOM-связки для следующего пакета ещё не подтверждены.
 - Следующий шаг — построчно сопоставить оставшиеся frontend CSS selectors с PHP/JS-генерацией и отдельно разобрать root entrypoint/text domain. Не выполнять глобальную замену `b2bking` по репозиторию.
+
+
+## 67. Сверка JS selector tokens с PHP-источниками
+
+Повторно сопоставлены 87 уникальных selector tokens с префиксом `b2bking` из `admin/assets/js/adminglobal.js` с текущими PHP-источниками и `admin/assets/css/adminglobal.css`.
+
+- 19 токенов имеют совпадения в PHP.
+- Проверенные совпадения относятся к settings/meta/POST-полям, полям форм, WordPress list-table column keys или metabox IDs.
+- Примеры контрактных совпадений: `b2bking_category_users_textarea`, `b2bking_product_visibility_override`, `b2bking_rule_select_who`, `b2bking_rule_select_applies`, `b2bking_rule_select_what`, `b2bking_rule_select_conditions`, `b2bking_admin_offer_textarea`, `b2bking_customergroup`, `b2bking_sort`, `b2bking_status`.
+- 68 токенов не имеют прямого совпадения в проверенных PHP-источниках. Их нельзя автоматически считать мёртвыми: часть может относиться к Premium/legacy-разметке или динамическим/внешним элементам.
+
+Ни один из 19 совпавших токенов не включён в следующий пакет переименования: совпадения не подтверждают, что это независимые DOM-классы. Переименование любого из них без отдельной миграции может нарушить сохранение настроек, отправку форм, таблицы WordPress или регистрацию metabox.
+
+Вывод: на этом этапе безопаснее не наращивать количество замен искусственно. Следующий пакет формировать только из найденных PHP-разметок, где старый класс/ID отделён от `name`, POST, meta, settings и WordPress-generated контрактов.
