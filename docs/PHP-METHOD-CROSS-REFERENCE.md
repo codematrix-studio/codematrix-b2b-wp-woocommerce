@@ -455,3 +455,15 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public names доступны через wrappers; menu slugs, capabilities, page IDs, AJAX page values и hierarchy не менялись.
 
 Поиск охватил все 23 собственных PHP-файла. Помимо Admin registrations, обнаружены десять Core direct calls; все они обновлены. Runtime-проверка не выполнялась.
+
+## Обновление: Customer Groups и Dynamic Rules CPT registrar callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** два legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- b2bking_register_post_type_customer_groups() → register_post_type_customer_groups(); init registration обновлена.
+- b2bking_register_post_type_dynamic_rules() → register_post_type_dynamic_rules(); init registration обновлена.
+- Activator direct calls переведены на новые имена.
+- Старые public names сохранены как wrappers; CPT slugs, registration arguments и hook init не менялись.
+
+Поиск охватил все 23 собственных PHP-файла. Кроме Admin registrations/declarations, найдены два Activator calls; оба обновлены. Runtime-проверка не выполнялась.
