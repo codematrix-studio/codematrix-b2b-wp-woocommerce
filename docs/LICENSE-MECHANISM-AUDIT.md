@@ -494,7 +494,7 @@ Git позволяет восстановить исходники, но не г
 **Рабочая ветка:** `main`  
 **Исходная контрольная точка:** `d5975f096358d3aba2fbd611964d1d286f81a736`  
 **Защитная ветка до изменений:** `recovery/pre-license-refactor` — `cb30577f0e64e33472efde4bd5f5bc2b8be771ba`  
-**Текущий HEAD после этапа:** `3c0ce658da5a2dcc4b04e23d197b81ae0384349e`
+**Последний commit с изменениями исходников:** `15408041a4d5dca29fa50e25420521dad55522a6`
 
 ### 16.1. Что удалено
 
@@ -523,7 +523,7 @@ Git позволяет восстановить исходники, но не г
 | `b2bking.php` | `0d57b183b59f46e1261c705aefaa1256894e5f6c` |
 | `includes/class-b2bking.php` | `9e16012ec4122f7251d989fb74bbb7ac0059fca6` |
 | `admin/class-b2bking-settings.php` | `5ca98729f065ef4da975aeae82c051fbb5e507e2`, `da6e4e52ea97c68d19cf9a690d3db93a7be65c80` |
-| `admin/class-b2bking-admin.php` | `e0e5c762a727dfa6c34ee8853a23dc6fa5d3eaf2`, `4e597f4f47ebe01e855aa6a6d24c800092d147ca` |
+| `admin/class-b2bking-admin.php` | `e0e5c762a727dfa6c34ee8853a23dc6fa5d3eaf2`, `4e597f4f47ebe01e855aa6a6d24c800092d147ca`, `15408041a4d5dca29fa50e25420521dad55522a6` |
 | `admin/assets/js/adminglobal.js` | `84a2cfc96b062b487b444f82c10cda8b019898e1` |
 | `admin/assets/js/admin.js` | `353c8ca7980864f729528e6f4ebebb022fe26e3c` |
 | `includes/class-b2bking-activator.php` | `a194aca01d3d03b803e2062f18db0fa224d7cd19` |
@@ -536,7 +536,7 @@ Git позволяет восстановить исходники, но не г
 
 ### 16.4. Статическая проверка и ограничения
 
-После изменений повторно прочитаны ключевые файлы. В них не обнаружены ссылки на лицензионные options, обработчики активации/деактивации, ProfitWell, старые licensing endpoint-ы, функцию `b2bking_get_license_activation()` или подключение PUC. В `includes/class-b2bking.php` осталось только общее упоминание company license в комментарии о скачивании регистрационных документов; это не механизм лицензирования плагина.
+После изменений повторно прочитаны ключевые файлы. В них не обнаружены ссылки на лицензионные options, обработчики активации/деактивации, ProfitWell, старые licensing endpoint-ы, функцию `b2bking_get_license_activation()` или подключение PUC. В `includes/class-b2bking.php` осталось только общее упоминание company license в комментарии о скачивании регистрационных документов; это не механизм лицензирования плагина. Удалены также неиспользуемые JS-строки локализации для лицензионной активации и деактивации.
 
 Не выполнялись установка, активация, запуск WordPress/WooCommerce, PHP lint, runtime-тесты и сетевые запросы. Поэтому синтаксическая и runtime-работоспособность после изменений пока не подтверждена.
 
