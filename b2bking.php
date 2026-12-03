@@ -91,7 +91,7 @@ add_action( 'before_woocommerce_init', function() {
 
 function codematrix_b2b_activate_notification() {
 
-	if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR') ) {
+	if ( defined( 'WC_PLUGIN_FILE' ) && defined('CODEMATRIX_B2B_DIR') ) {
 		$license = get_option('b2bking_license_key_setting', '');
 		if (empty($license)){
 
