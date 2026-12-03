@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 /*
 * Functions in this file, in order:
-* b2bking_dynamic_rule_hidden_price - Dynamic rule: Hidden Price
-b2bking_dynamic_rule_hidden_price_disable_purchasable - Dynamic rule: Hidden Price - Disables purchasable capability 
+* dynamic_rule_hidden_price - Dynamic rule: Hidden Price
+dynamic_rule_hidden_price_disable_purchasable - Dynamic rule: Hidden Price - Disables purchasable capability 
 * dynamic_rule_cart_discount - Dynamic rules: Discount Amount and Discount Percentage
 dynamic_rule_discount_regular_price
 dynamic_rule_discount_sale_price
@@ -18,7 +18,7 @@ dynamic_rule_discount_display_dynamic_sale_badge
 class CodeMatrixB2B_Dynamic_Rules {
 
         // Dynamic rule Hidden price
-        public static function b2bking_dynamic_rule_hidden_price($price, $product){
+        public static function dynamic_rule_hidden_price($price, $product){
             // Get current product
             $current_product_id = $product->get_id();
 
@@ -342,7 +342,7 @@ class CodeMatrixB2B_Dynamic_Rules {
         }
 
         // Dynamic rule hidden price disable purchasable ability on product
-        public static function b2bking_dynamic_rule_hidden_price_disable_purchasable($purchasable, $product){
+        public static function dynamic_rule_hidden_price_disable_purchasable($purchasable, $product){
 
             // Get current product
             $current_product_id = $product->get_id();
@@ -5843,6 +5843,25 @@ class CodeMatrixB2B_Dynamic_Rules {
 		return self::dynamic_rule_discount_display_dynamic_sale_badge($text, $post, $product);
 	}
 
+
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use dynamic_rule_hidden_price().
+	 */
+	public static function b2bking_dynamic_rule_hidden_price($price, $product) {
+		return self::dynamic_rule_hidden_price($price, $product);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use dynamic_rule_hidden_price_disable_purchasable().
+	 */
+	public static function b2bking_dynamic_rule_hidden_price_disable_purchasable($purchasable, $product) {
+		return self::dynamic_rule_hidden_price_disable_purchasable($purchasable, $product);
+	}
 
 }
 
