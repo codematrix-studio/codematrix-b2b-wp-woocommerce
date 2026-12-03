@@ -2071,76 +2071,83 @@
 			}
 		}
 
-		// On clicking "add condition" in Dynamic rule
-		$('body').on('click', '.codematrix-b2b-rules-condition-add', function(event) {
-		    addNewCondition(1,'user');
-		});
-
-		function addNewCondition(buttonNumber = 1, type = 'user'){
-			let currentNumber;
-			let nextNumber;
-
-			// If condition was added by user
-			if (type === 'user'){
-				// get its current number
-				let classList = $('.codematrix-b2b-rules-condition-add').attr('class').split(/\s+/);
-				$.each(classList, function(index, item) {
-				    if (item.includes('identifier')) {
-				    	var itemArray = item.split("_");
-				    	currentNumber = parseInt(itemArray[3]);
-				    }
-				});
-				// set next number
-				nextNumber = (currentNumber+1);
-			} else {
-				// If condition was added at page load automatically
-				currentNumber = buttonNumber;
-				nextNumber = currentNumber+1;
+		// Read the numeric suffix from a condition identifier class.
+		// Example: codematrix-b2b-condition-identifier_2 -> 2.
+		function getConditionNumber(element){
+			if (!element || !element.className) {
+				return null;
 			}
 
-			// add delete button same condition
-			$('.codematrix-b2b-rules-condition-add.codematrix-b2b-condition-identifier_'+currentNumber).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button codematrix-b2b-condition-identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
-			// add next condition
-			$('#codematrix-b2b-rules-condition-number-'+currentNumber).after('<div id="codematrix-b2b-rules-condition-number-'+nextNumber+'" class="codematrix-b2b-dynamic-rule-condition-container">'+
-				'<select class="codematrix-b2b-dynamic-rule-condition-name codematrix-b2b-condition-identifier_'+nextNumber+'">'+
-					'<option value="cart_total_quantity" selected="selected">'+b2bking.cart_total_quantity+'</option>'+
-					'<option value="cart_total_value">'+b2bking.cart_total_value+'</option>'+
-					'<option value="category_product_quantity">'+b2bking.category_product_quantity+'</option>'+
-					'<option value="category_product_value">'+b2bking.category_product_value+'</option>'+
-					'<option value="product_quantity">'+b2bking.product_quantity+'</option>'+
-					'<option value="product_value">'+b2bking.product_value+'</option>'+
-				'</select>'+
-				'<select class="codematrix-b2b-dynamic-rule-condition-operator codematrix-b2b-condition-identifier_'+nextNumber+'">'+
-					'<option value="greater">'+b2bking.greater+'</option>'+
-					'<option value="equal">'+b2bking.equal+'</option>'+
-					'<option value="smaller">'+b2bking.smaller+'</option>'+
-				'</select>'+
-				'<input type="number" step="0.00001" class="codematrix-b2b-dynamic-rule-condition-number codematrix-b2b-condition-identifier_'+nextNumber+'" placeholder="'+b2bking.enter_quantity_value+'">'+
-				'<button type="button" class="codematrix-b2b-dynamic-rule-condition-add-button codematrix-b2b-condition-identifier_'+nextNumber+'">'+b2bking.add_condition+'</button>'+
-			'</div>');
+			const classNames = element.className.toString().split(/\s+/);
+			const identifierClass = classNames.find(function(className) {
+				return /^codematrix-b2b-condition-identifier_\d+$/.test(className);
+			});
 
-			// remove self 
-			$('.codematrix-b2b-rules-condition-add.codematrix-b2b-condition-identifier_'+currentNumber).remove();
+			if (!identifierClass) {
+				return null;
+			}
 
-			// update available options
+			const match = identifierClass.match(/_(\d+)$/);
+			return match ? parseInt(match[1], 10) : null;
+		}
+
+		// On clicking "add condition" in Dynamic rule
+		$('body').on('click', '.codematrix-b2b-rules-condition-add', function(event) {
+			event.preventDefault();
+
+			const currentNumber = getConditionNumber(this);
+			if (currentNumber === null) {
+				return;
+			}
+
+			addNewCondition(currentNumber);
+		});
+
+		function addNewCondition(currentNumber = 1){
+			const nextNumber = currentNumber + 1;
+			const currentAddButton = '.codematrix-b2b-rules-condition-add.codematrix-b2b-condition-identifier_' + currentNumber;
+
+			// Add a delete button to the current condition.
+			$(currentAddButton).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button codematrix-b2b-condition-identifier_' + currentNumber + '">' + b2bking.delete + '</button>');
+
+			// Add the next condition using the same classes as the initial row.
+			$('#codematrix-b2b-rules-condition-number-' + currentNumber).after(
+				'<div id="codematrix-b2b-rules-condition-number-' + nextNumber + '" class="codematrix-b2b-rules-condition">' +
+					'<select class="codematrix-b2b-rules-condition-name codematrix-b2b-condition-identifier_' + nextNumber + '">' +
+						'<option value="cart_total_quantity" selected="selected">' + b2bking.cart_total_quantity + '</option>' +
+						'<option value="cart_total_value">' + b2bking.cart_total_value + '</option>' +
+						'<option value="category_product_quantity">' + b2bking.category_product_quantity + '</option>' +
+						'<option value="category_product_value">' + b2bking.category_product_value + '</option>' +
+						'<option value="product_quantity">' + b2bking.product_quantity + '</option>' +
+						'<option value="product_value">' + b2bking.product_value + '</option>' +
+					'</select>' +
+					'<select class="codematrix-b2b-rules-condition-operator codematrix-b2b-condition-identifier_' + nextNumber + '">' +
+						'<option value="greater">' + b2bking.greater + '</option>' +
+						'<option value="equal">' + b2bking.equal + '</option>' +
+						'<option value="smaller">' + b2bking.smaller + '</option>' +
+					'</select>' +
+					'<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number codematrix-b2b-condition-identifier_' + nextNumber + '" placeholder="' + b2bking.enter_quantity_value + '">' +
+					'<button type="button" class="codematrix-b2b-rules-condition-add codematrix-b2b-condition-identifier_' + nextNumber + '">' + b2bking.add_condition + '</button>' +
+				'</div>'
+			);
+
+			// Remove the previous add button: only the final row gets one.
+			$(currentAddButton).remove();
+
+			// Refresh available options and the serialized hidden field.
 			updateDynamicRulesOptionsConditions();
 		}
 
 		// On clicking "delete condition" in Dynamic rule
-		$('body').on('click', '.codematrix-b2b-dynamic-rule-condition-delete-button', function () {
-			// get its current number
-			let currentNumber;
-			let classList = $(this).attr('class').split(/\s+/);
-			$.each(classList, function(index, item) {
-			    if (item.includes('identifier')) {
-			    	var itemArray = item.split("_");
-			    	currentNumber = parseInt(itemArray[3]);
-			    }
-			});
-			// remove current element
-			$('#codematrix-b2b-rules-condition-number-'+currentNumber).remove();
+		$('body').on('click', '.codematrix-b2b-dynamic-rule-condition-delete-button', function(event) {
+			event.preventDefault();
 
-			// update conditions hidden field
+			const currentNumber = getConditionNumber(this);
+			if (currentNumber === null) {
+				return;
+			}
+
+			$('#codematrix-b2b-rules-condition-number-' + currentNumber).remove();
 			updateConditionsHiddenField();
 		});
 
@@ -2432,25 +2439,20 @@
 			let conditions = '';
 
 			$(".codematrix-b2b-rules-condition-name").each(function (i) {
-				// get its current number
-				let currentNumber;
-				let classList = $(this).attr('class').split(/\s+/);
-				$.each(classList, function(index, item) {
-				    if (item.includes('identifier')) {
-				    	var itemArray = item.split("_");
-				    	currentNumber = parseInt(itemArray[3]);
-				    }
-				});
+				const currentNumber = getConditionNumber(this);
+				if (currentNumber === null) {
+					return;
+				}
 
-				let numberField = $(".codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_"+currentNumber).val();
+				let numberField = $(".codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_" + currentNumber).val();
 				if (numberField === undefined){
 					numberField = '';
 				}
 
 				if (numberField.trim() !== ''){
 					conditions+=$(this).val()+';';
-					conditions+=$(".codematrix-b2b-rules-condition-operator.codematrix-b2b-condition-identifier_"+currentNumber).val()+';';
-					conditions+=$(".codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_"+currentNumber).val()+'|';
+					conditions+=$(".codematrix-b2b-rules-condition-operator.codematrix-b2b-condition-identifier_" + currentNumber).val()+';';
+					conditions+=$(".codematrix-b2b-rules-condition-number.codematrix-b2b-condition-identifier_" + currentNumber).val()+'|';
 				}
 			});
 			// remove last character
