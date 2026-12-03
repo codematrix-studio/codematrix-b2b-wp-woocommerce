@@ -39,25 +39,25 @@ class CodeMatrixB2B_Core {
 		
 				// Pricing and Discounts in the Product Page: Add to AJAX
 				/* Set Individual Product Pricing (via product tab) */
-				add_filter('woocommerce_product_get_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
-				add_filter('woocommerce_product_get_regular_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_get_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_get_regular_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
 				// Variations 
-				add_filter('woocommerce_product_variation_get_regular_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
-				add_filter('woocommerce_product_variation_get_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_regular_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_variation_get_regular_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_variation_get_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_regular_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
 				// Set sale price as well
-				add_filter( 'woocommerce_product_get_sale_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
-				add_filter( 'woocommerce_product_variation_get_sale_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_sale_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_product_get_sale_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_product_variation_get_sale_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_sale_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
 				// display html
 				// Displayed formatted regular price + sale price
-				add_filter( 'woocommerce_get_price_html', array($this, 'b2bking_individual_pricing_discount_display_dynamic_price'), 999, 2 );
+				add_filter( 'woocommerce_get_price_html', array($this, 'individual_pricing_discount_display_dynamic_price'), 999, 2 );
 				// Set sale price in Cart
-				add_action( 'woocommerce_before_calculate_totals', array($this, 'b2bking_individual_pricing_discount_display_dynamic_price_in_cart'), 999, 1 );
+				add_action( 'woocommerce_before_calculate_totals', array($this, 'individual_pricing_discount_display_dynamic_price_in_cart'), 999, 1 );
 				// Function to make this work for MiniCart as well
-				add_filter('woocommerce_cart_item_price',array($this, 'b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item'),999,3);
+				add_filter('woocommerce_cart_item_price',array($this, 'individual_pricing_discount_display_dynamic_price_in_cart_item'),999,3);
 
 				// enable dynamic rules IF: plugin is in B2B mode, OR hybrid mode + b2b user OR hybrid mode + option
 				if (get_option('b2bking_plugin_status_setting', 'b2b') === 'b2b' || (get_option('b2bking_plugin_status_setting', 'b2b') === 'hybrid' && (get_user_meta( get_current_user_id(), 'b2bking_b2buser', true ) === 'yes')) || (get_option('b2bking_plugin_status_setting', 'b2b') === 'hybrid' && (intval(get_option('b2bking_enable_rules_for_non_b2b_users_setting', 1)) === 1)) ){
@@ -1810,7 +1810,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 	// Individual product pricing functions for AJAX below
-	function b2bking_individual_pricing_fixed_price($price, $product){
+	function individual_pricing_fixed_price($price, $product){
 		
 			if (is_user_logged_in()){
 				$user_id = get_current_user_id();
@@ -2075,7 +2075,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_individual_pricing_discount_sale_price( $sale_price, $product ){
+	function individual_pricing_discount_sale_price( $sale_price, $product ){
 
 		if (is_user_logged_in()){
 			$user_id = get_current_user_id();
@@ -2115,7 +2115,7 @@ class CodeMatrixB2B_Core {
 		}
 	}
 
-	function b2bking_individual_pricing_discount_display_dynamic_price( $price_html, $product ) {
+	function individual_pricing_discount_display_dynamic_price( $price_html, $product ) {
 		if( $product->is_type('variable') && !class_exists('WOOCS')) { // add WOOCS compatibility
 			return $price_html;
 		}
@@ -2162,7 +2162,7 @@ class CodeMatrixB2B_Core {
 	    return $price_html;
 	}
 
-	function b2bking_individual_pricing_discount_display_dynamic_price_in_cart($cart){
+	function individual_pricing_discount_display_dynamic_price_in_cart($cart){
 		if ( is_admin() && ! defined( 'DOING_AJAX' ) ){
 		    return;
 		}
@@ -2203,7 +2203,7 @@ class CodeMatrixB2B_Core {
 
 	}
 
-	function b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
+	function individual_pricing_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
 
 		// Get current user
     	$user_id = get_current_user_id();
@@ -2342,6 +2342,51 @@ class CodeMatrixB2B_Core {
 	 */
 	public function b2bking_dismiss_review_admin_notice_temporary() {
 		return $this->dismiss_review_admin_notice_temporary();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use individual_pricing_fixed_price().
+	 */
+	public function b2bking_individual_pricing_fixed_price($price, $product) {
+		return $this->individual_pricing_fixed_price($price, $product);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use individual_pricing_discount_sale_price().
+	 */
+	public function b2bking_individual_pricing_discount_sale_price($sale_price, $product) {
+		return $this->individual_pricing_discount_sale_price($sale_price, $product);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use individual_pricing_discount_display_dynamic_price().
+	 */
+	public function b2bking_individual_pricing_discount_display_dynamic_price($price_html, $product) {
+		return $this->individual_pricing_discount_display_dynamic_price($price_html, $product);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use individual_pricing_discount_display_dynamic_price_in_cart().
+	 */
+	public function b2bking_individual_pricing_discount_display_dynamic_price_in_cart($cart) {
+		return $this->individual_pricing_discount_display_dynamic_price_in_cart($cart);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use individual_pricing_discount_display_dynamic_price_in_cart_item().
+	 */
+	public function b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key) {
+		return $this->individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key);
 	}
 
 }
