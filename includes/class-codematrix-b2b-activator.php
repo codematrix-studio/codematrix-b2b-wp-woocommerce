@@ -13,7 +13,7 @@ class CodeMatrixB2B_Activator {
 			wp_cache_delete ( 'alloptions', 'options' );
 
 			// Register Core's post types before rebuilding their database rewrite rules.
-			require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-admin.php' );
+			require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-admin.php' );
 			$adminobj = new CodeMatrixB2B_Admin;
 			$adminobj->b2bking_register_post_type_customer_groups();
 			$adminobj->b2bking_register_post_type_dynamic_rules();
