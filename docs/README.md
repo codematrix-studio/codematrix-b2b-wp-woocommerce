@@ -20,3 +20,4 @@
 ## Правило ведения
 
 Перед изменением необходимо сверить весь связанный код и зависимости, а не отдельный файл. Для CSS, PHP-разметки и JavaScript изменения выполняются согласованными связками. Каждый существенный этап сопровождается отдельным коммитом и записью о том, что именно проверено. Runtime-проверки не отмечаются как выполненные без теста на WordPress/WooCommerce стенде.
+- [WordPress API cross-reference](WORDPRESS-API-CROSS-REFERENCE.md) — hooks, CPT, admin page slugs and extension contracts.
