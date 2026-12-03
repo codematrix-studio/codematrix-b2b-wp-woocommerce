@@ -4060,7 +4060,7 @@ class CodeMatrixB2B_Admin{
 		    					</svg>
 		    					<?php esc_html_e('Customer Group','codematrix-b2b'); ?>
 		    				</div>
-		    				<select name="b2bking_customergroup" id="b2bking_customergroup" class="codematrix-b2b-user-settings-select">
+		    				<select name="b2bking_customergroup" id="codematrix-b2b-customer-group" class="codematrix-b2b-user-settings-select">
 		    					<?php
 		    						$user_is_b2b = get_the_author_meta( 'b2bking_b2buser', $user->ID );
 		    						if ($user_is_b2b === 'yes'){
