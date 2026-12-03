@@ -3175,3 +3175,57 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 ### Ограничения проверки
 
 Проверены статические исходники и количество gettext-аргументов. PHP lint, runtime-загрузка переводов, смена пользовательской locale и отправка WooCommerce email в WordPress окружении не запускались. Поскольку в репозитории нет `.mo`/`.po`, fallback на реальный legacy catalog также требует теста на сайте, где такой каталог установлен.
+
+## 80. Аудит оставшихся идентификаторов административных таблиц
+
+**Статус:** проверка PHP-генерации и callbacks завершена для текущих административных таблиц; код не менялся, поскольку оставшиеся совпадения относятся к WordPress List Table keys либо к неактивным в текущем Core методам.
+
+### 1. Таблица Registration Roles
+
+В `admin/class-codematrix-b2b-admin.php` ключи формируются в `b2bking_add_columns_custom_role_menu()`, а содержимое обрабатывается в `b2bking_columns_custom_role_data()`.
+
+| Ключ | Назначение | Решение |
+|---|---|---|
+| `b2bking_approval` | User Approval | Сохранить: ключ передаётся в callback WordPress List Table |
+| `b2bking_automatic_approval_group` | Automatic Approval Group | Сохранить как существующий ключ таблицы |
+| `codematrix-b2b-sort` | Sort Order | Уже переведён на согласованный префикс |
+| `codematrix-b2b-status` | Enabled | Уже переведён на согласованный префикс |
+
+Регистрация таблицы использует `manage_b2bking_custom_role_posts_columns` и `manage_b2bking_custom_role_posts_custom_column`. Поэтому `b2bking_approval` и `b2bking_automatic_approval_group` нельзя считать простыми CSS-классами: это значения, которые проходят через WordPress column filters/actions и могут быть точкой расширения.
+
+### 2. Таблица Users
+
+Класс добавляет ключи `b2bking_customergroup` и `b2bking_approval` через `manage_users_columns`; callback `manage_users_custom_column` обрабатывает те же значения.
+
+Оба ключа оставлены без изменений. В частности, `b2bking_approval` используется в двух разных таблицах (Registration Roles и Users), но с разными callback-контекстами. Переименование без compatibility-слоя может затронуть сторонние расширения.
+
+### 3. Таблица Custom Registration Fields
+
+В том же PHP-классе найдены методы `b2bking_add_columns_custom_field_menu()` и `b2bking_columns_custom_field_data()`, где используются:
+
+- `b2bking_registration_role`;
+- `b2bking_field_label`;
+- `b2bking_field_type`;
+- `b2bking_required`.
+
+Однако в проверенном текущем Core-коде не найдена регистрация этих callbacks через `manage_*_posts_columns` / `manage_*_posts_custom_column`; также эти методы не вызываются из проверенных Core-классов. Следовательно, нельзя утверждать, что эти четыре ключа сейчас участвуют в активной таблице. Они зафиксированы как legacy/orphan code и не переименовываются до выяснения причины отсутствующей регистрации.
+
+Важно: `b2bking_field_label` и `b2bking_field_type` — именно ключи массива колонок и ветки `switch`, а не CSS/DOM selectors. Одноимённые значения метаданных `b2bking_custom_field_field_label` и `b2bking_custom_field_field_type` — отдельные storage contracts, которые нельзя менять в рамках UI-аудита.
+
+### 4. Сверка связанных файлов
+
+Проверены:
+
+- `admin/class-codematrix-b2b-admin.php` — генераторы колонок, callbacks и регистрации WordPress hooks;
+- `admin/assets/js/adminglobal.js` и `admin/assets/css/adminglobal.css` — старые/новые sort и status selectors;
+- `admin/assets/js/codematrix-b2b-admin.js` и `admin/assets/css/codematrix-b2b-admin.css`;
+- `includes/class-codematrix-b2b.php`, `includes/class-codematrix-b2b-global-helper.php`, `admin/class-codematrix-b2b-settings.php`;
+- `public/class-codematrix-b2b-public.php`, `public/class-codematrix-b2b-dynamic-rules.php`, activator, dashboard stats, welcome page и uninstall.
+
+В проверенных JS/CSS-файлах точных селекторов `b2bking_approval`, `b2bking_field_label` и `b2bking_field_type` не обнаружено. В публичном PHP `b2bking_approval_required_all_users_setting` и связанные option/meta names относятся к настройкам и хранению данных, а не к колонкам.
+
+### Решение по пакету
+
+Новых безопасных DOM/CSS переименований из этих четырёх column identifiers не выявлено. `b2bking_sort` уже заменён на `codematrix-b2b-sort`; `b2bking_approval` и прочие активные column keys сохраняются как WordPress integration points; четыре ключа Custom Registration Fields остаются неактивными/неподтверждёнными до отдельной проверки регистрации CPT и callbacks.
+
+**Runtime-проверки:** не выполнялись. Изменений PHP/JS/CSS в этом разделе нет.
