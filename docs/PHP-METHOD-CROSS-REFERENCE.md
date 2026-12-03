@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 142 исходные legacy declarations и 32 deprecated compatibility wrappers. Тридцать два новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 132 исходные legacy declarations и 42 deprecated compatibility wrappers. Сорок два новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -113,7 +113,8 @@
 | `b2bking_action_links()` | public | 5767 | 2 | admin/class-codematrix-b2b-admin.php:5741<br>admin/class-codematrix-b2b-admin.php:5767 |
 | `b2bking_settings_init()` | public | 5786 | 2 | admin/class-codematrix-b2b-admin.php:158<br>admin/class-codematrix-b2b-admin.php:5786 |
 | `b2bking_settings_page_content()` | public | 5797 | 2 | admin/class-codematrix-b2b-admin.php:5594<br>admin/class-codematrix-b2b-admin.php:5797 |
-| `b2bking_maybe_redirect_to_welcome_page()` | public | 5811 | 2 | admin/class-codematrix-b2b-admin.php:17<br>admin/class-codematrix-b2b-admin.php:5811 |
+| `maybe_redirect_to_welcome_page()` | public | 5811 | 4 | admin/class-codematrix-b2b-admin.php:17<br>admin/class-codematrix-b2b-admin.php:5811<br>admin/class-codematrix-b2b-admin.php:8546<br>admin/class-codematrix-b2b-admin.php:8549 |
+| `b2bking_maybe_redirect_to_welcome_page()` (deprecated wrapper) | public | 8548 | 1 | admin/class-codematrix-b2b-admin.php:8548 |
 | `b2bking_welcome_page_content()` | public | 5850 | 2 | admin/class-codematrix-b2b-admin.php:5685<br>admin/class-codematrix-b2b-admin.php:5850 |
 | `b2bking_offers_page_content()` | public | 5854 | 1 | admin/class-codematrix-b2b-admin.php:5854 |
 | `b2bking_fields_page_content()` | public | 5867 | 1 | admin/class-codematrix-b2b-admin.php:5867 |
@@ -134,16 +135,25 @@
 | `b2bking_dashboard_page_content()` | public | 7425 | 3 | admin/class-codematrix-b2b-admin.php:5607<br>admin/class-codematrix-b2b-admin.php:7425<br>includes/class-codematrix-b2b.php:834 |
 | `b2bking_get_dashboard_data()` | public | 7698 | 3 | admin/class-codematrix-b2b-admin.php:7438<br>admin/class-codematrix-b2b-admin.php:7698<br>includes/class-codematrix-b2b.php:801 |
 | `b2bking_admin_order_meta_billing()` | public | 7703 | 2 | admin/class-codematrix-b2b-admin.php:126<br>admin/class-codematrix-b2b-admin.php:7703 |
-| `b2bking_plugin_dependencies()` | public | 8176 | 2 | admin/class-codematrix-b2b-admin.php:20<br>admin/class-codematrix-b2b-admin.php:8176 |
+| `plugin_dependencies()` | public | 8176 | 4 | admin/class-codematrix-b2b-admin.php:20<br>admin/class-codematrix-b2b-admin.php:8176<br>admin/class-codematrix-b2b-admin.php:8555<br>admin/class-codematrix-b2b-admin.php:8558 |
+| `b2bking_plugin_dependencies()` (deprecated wrapper) | public | 8557 | 1 | admin/class-codematrix-b2b-admin.php:8557 |
 | `b2bking_onboarding_notification()` | public | 8189 | 1 | admin/class-codematrix-b2b-admin.php:8189 |
-| `b2bking_quotefields_howto()` | public | 8203 | 2 | admin/class-codematrix-b2b-admin.php:9<br>admin/class-codematrix-b2b-admin.php:8203 |
-| `b2bking_groups_howto()` | public | 8220 | 2 | admin/class-codematrix-b2b-admin.php:8<br>admin/class-codematrix-b2b-admin.php:8220 |
-| `b2bking_conversations_howto()` | public | 8236 | 2 | admin/class-codematrix-b2b-admin.php:10<br>admin/class-codematrix-b2b-admin.php:8236 |
-| `b2bking_offers_howto()` | public | 8252 | 2 | admin/class-codematrix-b2b-admin.php:11<br>admin/class-codematrix-b2b-admin.php:8252 |
-| `b2bking_rules_howto()` | public | 8268 | 2 | admin/class-codematrix-b2b-admin.php:12<br>admin/class-codematrix-b2b-admin.php:8268 |
-| `b2bking_roles_howto()` | public | 8284 | 2 | admin/class-codematrix-b2b-admin.php:13<br>admin/class-codematrix-b2b-admin.php:8284 |
-| `b2bking_fields_howto()` | public | 8300 | 2 | admin/class-codematrix-b2b-admin.php:14<br>admin/class-codematrix-b2b-admin.php:8300 |
-| `b2bking_customers_howto()` | public | 8316 | 2 | admin/class-codematrix-b2b-admin.php:15<br>admin/class-codematrix-b2b-admin.php:8316 |
+| `quotefields_howto()` | public | 8203 | 4 | admin/class-codematrix-b2b-admin.php:9<br>admin/class-codematrix-b2b-admin.php:8203<br>admin/class-codematrix-b2b-admin.php:8564<br>admin/class-codematrix-b2b-admin.php:8567 |
+| `b2bking_quotefields_howto()` (deprecated wrapper) | public | 8566 | 1 | admin/class-codematrix-b2b-admin.php:8566 |
+| `groups_howto()` | public | 8220 | 4 | admin/class-codematrix-b2b-admin.php:8<br>admin/class-codematrix-b2b-admin.php:8220<br>admin/class-codematrix-b2b-admin.php:8573<br>admin/class-codematrix-b2b-admin.php:8576 |
+| `b2bking_groups_howto()` (deprecated wrapper) | public | 8575 | 1 | admin/class-codematrix-b2b-admin.php:8575 |
+| `conversations_howto()` | public | 8236 | 4 | admin/class-codematrix-b2b-admin.php:10<br>admin/class-codematrix-b2b-admin.php:8236<br>admin/class-codematrix-b2b-admin.php:8582<br>admin/class-codematrix-b2b-admin.php:8585 |
+| `b2bking_conversations_howto()` (deprecated wrapper) | public | 8584 | 1 | admin/class-codematrix-b2b-admin.php:8584 |
+| `offers_howto()` | public | 8252 | 4 | admin/class-codematrix-b2b-admin.php:11<br>admin/class-codematrix-b2b-admin.php:8252<br>admin/class-codematrix-b2b-admin.php:8591<br>admin/class-codematrix-b2b-admin.php:8594 |
+| `b2bking_offers_howto()` (deprecated wrapper) | public | 8593 | 1 | admin/class-codematrix-b2b-admin.php:8593 |
+| `rules_howto()` | public | 8268 | 4 | admin/class-codematrix-b2b-admin.php:12<br>admin/class-codematrix-b2b-admin.php:8268<br>admin/class-codematrix-b2b-admin.php:8600<br>admin/class-codematrix-b2b-admin.php:8603 |
+| `b2bking_rules_howto()` (deprecated wrapper) | public | 8602 | 1 | admin/class-codematrix-b2b-admin.php:8602 |
+| `roles_howto()` | public | 8284 | 4 | admin/class-codematrix-b2b-admin.php:13<br>admin/class-codematrix-b2b-admin.php:8284<br>admin/class-codematrix-b2b-admin.php:8609<br>admin/class-codematrix-b2b-admin.php:8612 |
+| `b2bking_roles_howto()` (deprecated wrapper) | public | 8611 | 1 | admin/class-codematrix-b2b-admin.php:8611 |
+| `fields_howto()` | public | 8300 | 4 | admin/class-codematrix-b2b-admin.php:14<br>admin/class-codematrix-b2b-admin.php:8300<br>admin/class-codematrix-b2b-admin.php:8618<br>admin/class-codematrix-b2b-admin.php:8621 |
+| `b2bking_fields_howto()` (deprecated wrapper) | public | 8620 | 1 | admin/class-codematrix-b2b-admin.php:8620 |
+| `customers_howto()` | public | 8316 | 4 | admin/class-codematrix-b2b-admin.php:15<br>admin/class-codematrix-b2b-admin.php:8316<br>admin/class-codematrix-b2b-admin.php:8627<br>admin/class-codematrix-b2b-admin.php:8630 |
+| `b2bking_customers_howto()` (deprecated wrapper) | public | 8629 | 1 | admin/class-codematrix-b2b-admin.php:8629 |
 
 ### CodeMatrixB2B_Settings
 
