@@ -24,27 +24,27 @@ class CodeMatrixB2B_Public{
 					if (intval(get_option('b2bking_disable_registration_setting', 0)) === 0){
 
 						// Custom user registration fields
-						add_action( 'woocommerce_register_form', array($this,'b2bking_custom_registration_fields') );
+						add_action( 'woocommerce_register_form', array($this,'render_registration_fields') );
 
 						// only show registration at checkout if user is not already logged in
 						if (!is_user_logged_in()){
 							if ( intval(get_option('b2bking_registration_at_checkout_setting', 0)) === 1 ){
-								add_action( 'woocommerce_after_checkout_billing_form', array($this,'b2bking_custom_registration_fields_checkout') );
+								add_action( 'woocommerce_after_checkout_billing_form', array($this,'render_checkout_registration_fields') );
 							}
 						}
 						// Save custom registration data
 						// use user_register hook as well, seems to fix issues in certain installations
-						add_action('user_register', array($this,'b2bking_save_custom_registration_fields') );
-						add_action('woocommerce_created_customer', array($this,'b2bking_save_custom_registration_fields') );
+						add_action('user_register', array($this,'save_registration_fields') );
+						add_action('woocommerce_created_customer', array($this,'save_registration_fields') );
 						// If user approval is manual, stop automatic login on registration
-						add_action('woocommerce_registration_redirect', array($this,'b2bking_check_user_approval_on_registration'), 2);
+						add_action('woocommerce_registration_redirect', array($this,'filter_registration_redirect_for_user_approval'), 2);
 						// Check for approval meta on login
-						add_filter('woocommerce_process_login_errors', array($this,'b2bking_check_user_approval_on_login'), 10, 3);
+						add_filter('woocommerce_process_login_errors', array($this,'filter_login_errors_for_user_approval'), 10, 3);
 						if ( intval(get_option('b2bking_registration_at_checkout_setting', 0)) === 1 ){
-							add_action( 'woocommerce_thankyou', array($this,'b2bking_check_user_approval_on_registration_checkout'));
+							add_action( 'woocommerce_thankyou', array($this,'handle_user_approval_after_checkout'));
 						}
 						// Modify new account email to include notice of manual account approval, if needed
-						add_action( 'woocommerce_email_footer', array($this,'b2bking_modify_new_account_email'), 10, 1 );
+						add_action( 'woocommerce_email_footer', array($this,'modify_new_account_email_footer'), 10, 1 );
 					}
 								
 					// enable dynamic rules IF: plugin is in B2B mode, OR hybrid mode + b2b user OR hybrid mode + option
@@ -84,7 +84,7 @@ class CodeMatrixB2B_Public{
 									// Change "Sale!" badge text
 									add_filter('woocommerce_sale_flash', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
 
-									add_filter('woocommerce_variable_price_html', array($this,'b2bking_variable_cache_bust'), 10, 2);
+									add_filter('woocommerce_variable_price_html', array($this,'bust_variable_price_cache'), 10, 2);
 
 								}
 							}
@@ -121,14 +121,14 @@ class CodeMatrixB2B_Public{
 
 						if (intval(get_option('b2bking_disable_shipping_control_setting', 0)) === 0){
 
-							add_action( 'woocommerce_package_rates', array($this, 'b2bking_disable_shipping_methods'), 1 );
+							add_action( 'woocommerce_package_rates', array($this, 'filter_shipping_rates'), 1 );
 
 						}
 
 						if (intval(get_option('b2bking_disable_payment_control_setting', 0)) === 0){
 
 							// Disable payment methods based on group rules
-							add_filter('woocommerce_available_payment_gateways', array($this,'b2bking_disable_payment_methods'),1);
+							add_filter('woocommerce_available_payment_gateways', array($this,'filter_available_payment_gateways'),1);
 
 						}
 					}
@@ -140,7 +140,7 @@ class CodeMatrixB2B_Public{
 		});
 	}
 
-	function b2bking_variable_cache_bust($price, $product){
+	function bust_variable_price_cache($price, $product){
 		$product_id = $product->get_id();
 		delete_transient( 'wc_var_prices_' . $product_id );
 
@@ -425,7 +425,7 @@ class CodeMatrixB2B_Public{
 		return $price;
 	}
 
-	function b2bking_check_user_approval_on_login ($errors, $username, $password) {
+	function filter_login_errors_for_user_approval ($errors, $username, $password) {
 
 		// First need to get the user object
 		if (!empty($username)){
@@ -448,7 +448,7 @@ class CodeMatrixB2B_Public{
 
 
 	// Modify new account email - Add approval needed notice
-	function b2bking_modify_new_account_email( $email ) { 
+	function modify_new_account_email_footer( $email ) { 
 
 		if ( $email->id === 'customer_new_account' ) {
 			$user = get_user_by('email', $email->user_email);
@@ -469,7 +469,7 @@ class CodeMatrixB2B_Public{
 	}
 
 	// Custom Registration Fields
-	function b2bking_custom_registration_fields(){
+	function render_registration_fields(){
 
 		if (get_option( 'marketking_vendor_registration_setting', 'myaccount' ) === 'separate'){
 			$page = get_option('marketking_vendor_registration_page_setting', 12345);
@@ -542,7 +542,7 @@ class CodeMatrixB2B_Public{
 		}
 	}
 
-	function b2bking_custom_registration_fields_checkout(){
+	function render_checkout_registration_fields(){
 		global $woocommerce;    
 		global $b2bking_is_b2b_registration;
 		global $b2bking_is_b2b_registration_shortcode_role_id;
@@ -589,7 +589,7 @@ class CodeMatrixB2B_Public{
 	}
 
 	// Save Custom Registration Fields
-	function b2bking_save_custom_registration_fields($user_id){
+	function save_registration_fields($user_id){
 		$user_role = '';
 		if (isset($_POST['b2bking_registration_roles_dropdown'])){
 			$user_role = is_string($_POST['b2bking_registration_roles_dropdown']) ? sanitize_text_field(wp_unslash($_POST['b2bking_registration_roles_dropdown'])) : '';
@@ -669,7 +669,7 @@ class CodeMatrixB2B_Public{
 	}
 
 	// If user approval is manual, stop automatic login on registration
-	function b2bking_check_user_approval_on_registration($redirection_url) {
+	function filter_registration_redirect_for_user_approval($redirection_url) {
 		$user_id = get_current_user_id();
 		$user_approval = get_user_meta($user_id, 'b2bking_account_approved', true);
 
@@ -686,7 +686,7 @@ class CodeMatrixB2B_Public{
 		return $redirection_url;
 	}
 
-	function b2bking_check_user_approval_on_registration_checkout($order_id) {
+	function handle_user_approval_after_checkout($order_id) {
 		$user_id = get_current_user_id();
 		$user_approval = get_user_meta($user_id, 'b2bking_account_approved', true);
 
@@ -739,7 +739,7 @@ class CodeMatrixB2B_Public{
 
 
 	// Disable shipping methods based on user settings (group)
-	function b2bking_disable_shipping_methods( $rates ){
+	function filter_shipping_rates( $rates ){
 
 	if (apply_filters('b2bking_use_zone_shipping_control', true)){
 		$user_id = get_current_user_id();
@@ -932,7 +932,7 @@ class CodeMatrixB2B_Public{
 
 	}
 	// Disable payment methods based on user settings (group)
-	function b2bking_disable_payment_methods($gateways){
+	function filter_available_payment_gateways($gateways){
 
 	    global $woocommerce;
 		$user_id = get_current_user_id();
@@ -1078,6 +1078,96 @@ class CodeMatrixB2B_Public{
 	 */
 	public function b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key) {
 		return $this->individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use render_registration_fields().
+	 */
+	public function b2bking_custom_registration_fields() {
+		return $this->render_registration_fields();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use render_checkout_registration_fields().
+	 */
+	public function b2bking_custom_registration_fields_checkout() {
+		return $this->render_checkout_registration_fields();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_registration_fields().
+	 */
+	public function b2bking_save_custom_registration_fields($user_id) {
+		return $this->save_registration_fields($user_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use filter_registration_redirect_for_user_approval().
+	 */
+	public function b2bking_check_user_approval_on_registration($redirection_url) {
+		return $this->filter_registration_redirect_for_user_approval($redirection_url);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use filter_login_errors_for_user_approval().
+	 */
+	public function b2bking_check_user_approval_on_login($errors, $username, $password) {
+		return $this->filter_login_errors_for_user_approval($errors, $username, $password);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use handle_user_approval_after_checkout().
+	 */
+	public function b2bking_check_user_approval_on_registration_checkout($order_id) {
+		return $this->handle_user_approval_after_checkout($order_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use modify_new_account_email_footer().
+	 */
+	public function b2bking_modify_new_account_email($email) {
+		return $this->modify_new_account_email_footer($email);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use bust_variable_price_cache().
+	 */
+	public function b2bking_variable_cache_bust($price, $product) {
+		return $this->bust_variable_price_cache($price, $product);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use filter_shipping_rates().
+	 */
+	public function b2bking_disable_shipping_methods($rates) {
+		return $this->filter_shipping_rates($rates);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use filter_available_payment_gateways().
+	 */
+	public function b2bking_disable_payment_methods($gateways) {
+		return $this->filter_available_payment_gateways($gateways);
 	}
 
 }
