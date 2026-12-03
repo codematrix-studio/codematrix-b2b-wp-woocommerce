@@ -576,7 +576,7 @@
 					});
 
 					// Clicking a pending approval badge navigates to the registration data section
-					$(document).on('click', '#codematrix-b2b-customers-table .approval_badge.pending', function(e) {
+					$(document).on('click', '#codematrix-b2b-customers-table .codematrix-b2b-approval-badge.codematrix-b2b-approval-badge--pending', function(e) {
 						if ($(e.target).closest('a').length) { return; } // let the inner <a> handle it naturally
 						var href = $(this).find('a').attr('href');
 						if (href) { window.location.href = href; }
