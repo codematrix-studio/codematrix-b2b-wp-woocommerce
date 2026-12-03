@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 119 исходных legacy declarations и 55 deprecated compatibility wrappers. Пятьдесят пять новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 117 исходных legacy declarations и 57 deprecated compatibility wrappers. Пятьдесят семь новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -38,7 +38,8 @@
 | `b2bking_save_custom_field_metaboxes()` | public | 876 | 1 | admin/class-codematrix-b2b-admin.php:876 |
 | `b2bking_add_columns_custom_field_menu()` | public | 991 | 1 | admin/class-codematrix-b2b-admin.php:991 |
 | `b2bking_columns_custom_field_data()` | public | 1012 | 1 | admin/class-codematrix-b2b-admin.php:1012 |
-| `b2bking_register_post_type_customer_groups()` | public | 1074 | 3 | admin/class-codematrix-b2b-admin.php:60<br>admin/class-codematrix-b2b-admin.php:1074<br>includes/class-codematrix-b2b-activator.php:18 |
+| `register_post_type_customer_groups()` | public | 1074 | 5 | admin/class-codematrix-b2b-admin.php:60<br>admin/class-codematrix-b2b-admin.php:1074<br>admin/class-codematrix-b2b-admin.php:8753<br>admin/class-codematrix-b2b-admin.php:8756<br>includes/class-codematrix-b2b-activator.php:18 |
+| `b2bking_register_post_type_customer_groups()` (deprecated wrapper) | public | 8755 | 1 | admin/class-codematrix-b2b-admin.php:8755 |
 | `groups_metaboxes()` | public | 1127 | 4 | admin/class-codematrix-b2b-admin.php:62<br>admin/class-codematrix-b2b-admin.php:1127<br>admin/class-codematrix-b2b-admin.php:1160<br>admin/class-codematrix-b2b-admin.php:1162 |
 | `b2bking_groups_metaboxes()` (deprecated wrapper) | public | 1161 | 1 | admin/class-codematrix-b2b-admin.php:1161 |
 | `group_payment_shipping_metabox_content()` | public | 1166 | 4 | admin/class-codematrix-b2b-admin.php:1133<br>admin/class-codematrix-b2b-admin.php:1166<br>admin/class-codematrix-b2b-admin.php:1305<br>admin/class-codematrix-b2b-admin.php:1307 |
@@ -49,7 +50,8 @@
 | `b2bking_group_rules_metabox_content()` (deprecated wrapper) | public | 1537 | 1 | admin/class-codematrix-b2b-admin.php:1537 |
 | `save_groups_metaboxes()` | public | 1542 | 4 | admin/class-codematrix-b2b-admin.php:64<br>admin/class-codematrix-b2b-admin.php:1542<br>admin/class-codematrix-b2b-admin.php:1673<br>admin/class-codematrix-b2b-admin.php:1675 |
 | `b2bking_save_groups_metaboxes()` (deprecated wrapper) | public | 1674 | 1 | admin/class-codematrix-b2b-admin.php:1674 |
-| `b2bking_register_post_type_dynamic_rules()` | public | 1679 | 3 | admin/class-codematrix-b2b-admin.php:72<br>admin/class-codematrix-b2b-admin.php:1679<br>includes/class-codematrix-b2b-activator.php:19 |
+| `register_post_type_dynamic_rules()` | public | 1679 | 5 | admin/class-codematrix-b2b-admin.php:72<br>admin/class-codematrix-b2b-admin.php:1679<br>admin/class-codematrix-b2b-admin.php:8762<br>admin/class-codematrix-b2b-admin.php:8765<br>includes/class-codematrix-b2b-activator.php:19 |
+| `b2bking_register_post_type_dynamic_rules()` (deprecated wrapper) | public | 8764 | 1 | admin/class-codematrix-b2b-admin.php:8764 |
 | `rules_metaboxes()` | public | 1732 | 4 | admin/class-codematrix-b2b-admin.php:74<br>admin/class-codematrix-b2b-admin.php:1732<br>admin/class-codematrix-b2b-admin.php:8366<br>admin/class-codematrix-b2b-admin.php:8369 |
 | `b2bking_rules_metaboxes()` (deprecated wrapper) | public | 8368 | 1 | admin/class-codematrix-b2b-admin.php:8368 |
 | `rule_details_metabox_content()` | public | 1756 | 4 | admin/class-codematrix-b2b-admin.php:1738<br>admin/class-codematrix-b2b-admin.php:1749<br>admin/class-codematrix-b2b-admin.php:1752<br>admin/class-codematrix-b2b-admin.php:1756 |
