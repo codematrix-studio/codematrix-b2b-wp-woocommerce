@@ -1183,6 +1183,7 @@ Uninstall всё равно удаляет все шесть типов. Три 
 **Global function:**
 - `b2bking()` → `codematrix_b2b_get_instance()`
 - `codematrix_b2b_get_instance()` is the current internal accessor.
+- `b2bking_limit_groups_number_text()` — separate global callback declared conditionally inside the Admin `plugins_loaded` callback and registered on the WordPress `enter_title_here` filter. It is not one of the 174 class methods; keep its legacy global name until external consumers are checked.
 
 **Class aliases found (12):**
 
