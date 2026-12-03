@@ -16,6 +16,7 @@
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
 | PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после последнего пакета — 510 declarations. 174 исходных public legacy methods переведены на имена без префикса с сохранением всех 174 старых имён как deprecated wrappers; два private methods также переименованы. Premium/third-party compatibility wrappers сохраняются до отдельного решения об их удалении. |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
+| PHP-функции | `b2bking_limit_groups_number_text()` переведена на `codematrix_b2b_limit_groups_number_text()`; старое имя сохранено как guarded wrapper. `b2bking()` остаётся compatibility accessor для `codematrix_b2b_get_instance()` |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
 | POT | `languages/codematrix-b2b.pot` и `X-Poedit-WPHeader` синхронизированы с `codematrix-b2b.php` |
@@ -1880,3 +1881,17 @@ Metabox renderer callbacks для conversation details/messages связаны �
 **Границы изменения:** WordPress hooks/actions, CPT slugs, options/meta keys, AJAX contracts, CSS/DOM identifiers и физические имена файлов не переименовывались. Никакие файлы не переименовывались.
 
 **Статическая проверка:** в трёх изменённых PHP-файлах найдены 27 новых declarations и 27 старых wrapper declarations. Для всех 27 старых имён сохранены wrappers. PHP lint и runtime-проверки WordPress/WooCommerce в этой среде не выполнялись.
+
+
+## Дополнение: глобальная PHP-функция ограничения групп
+
+**Дата:** 3 декабря 2026 года.  
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+- Внутренняя реализация переименована: `b2bking_limit_groups_number_text( $title )` → `codematrix_b2b_limit_groups_number_text( $title )`.
+- Фильтр `enter_title_here` теперь регистрирует новое имя функции.
+- Старое глобальное имя сохранено через `function_exists()`-guard и вызывает новую реализацию.
+- Условие объявления и сама логика ограничения количества групп сохранены: функция объявляется в существующем `plugins_loaded` callback при наличии WooCommerce и отсутствии класса `B2bking`.
+- CPT `b2bking_group`, данные и тексты функции не переименовывались.
+
+**Проверка:** статически подтверждены одна новая declaration, одна legacy wrapper declaration и регистрация `enter_title_here` на новом имени. PHP lint и runtime filter test не выполнялись.
