@@ -25,8 +25,6 @@ class B2bking_Admin{
 		add_action( 'admin_notices', array( $this, 'b2bking_onboarding_notification' ) );
 		// Review B2BKing
 		//add_action( 'admin_notices', array( $this, 'b2bking_review_notification' ) );
-		// Activate B2BKing Pro
-		add_action( 'admin_notices', array( $this, 'b2bking_activate_notification' ) );
 		// After activation, redirect first-time users to the welcome page.
 		add_action( 'admin_init', array( $this, 'b2bking_maybe_redirect_to_welcome_page' ) );
 
@@ -1072,50 +1070,12 @@ class B2bking_Admin{
 		}
 	}
 
-	public function b2bking_activate_notification() {
-		// The welcome page has its own license CTA, so don't stack this notice there.
-		if ( $this->b2bking_is_welcome_page() || $this->b2bking_is_license_activation_page() ) {
-			return;
-		}
-
-		if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR') ) {
-			$license = get_option('b2bking_license_key_setting', '');
-			if (empty($license)){
-				?>
-				<br>
-				<div class="b2bking_dismiss_review_notice notice notice-info is-dismissible b2bking_main_notice">
-					<?php
-					$iconurl = plugins_url('../includes/assets/images/b2bking-icon-gray2.svg', __FILE__);
-					?>
-					<div class="b2bking_notice_left_screen">
-						<img src="<?php echo esc_attr($iconurl);?>" class="b2bking_notice_icon">
-					</div>
-					<div class="b2bking_notice_right_screen">
-						<h3><?php esc_html_e('Welcome to B2BKing Pro!','b2bking');?></h3>
-						<p><?php esc_html_e('Please activate your license to get important plugin updates and premium support.','b2bking');?></p>
-						<a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><button type="button" class="button-primary b2bking_notice_button"><?php esc_html_e('Activate License','b2bking');?></button></a>
-						<br><br>
-					</div>
-				</div>
-				<?php
-			}
-		}
-	}
-
 	private function b2bking_is_welcome_page() {
 		if ( ! isset( $_GET['page'] ) ) {
 			return false;
 		}
 
 		return 'b2bking_welcome' === sanitize_key( wp_unslash( $_GET['page'] ) );
-	}
-
-	private function b2bking_is_license_activation_page() {
-		if ( ! isset( $_GET['page'] ) || ! isset( $_GET['tab'] ) ) {
-			return false;
-		}
-
-		return 'b2bking' === sanitize_key( wp_unslash( $_GET['page'] ) ) && 'activate' === sanitize_key( wp_unslash( $_GET['tab'] ) );
 	}
 
 	public function b2bking_maybe_redirect_to_welcome_page() {
@@ -12937,124 +12897,11 @@ class B2bking_Admin{
 		$relativepath = substr($absolutefilepath, $pluginsurllength);
 
 
-		// License Inactive Menu sidebar
-		$license = get_option('b2bking_license_key_setting', '');
-		$email = get_option('b2bking_license_email_setting', '');
-		$info = parse_url(get_site_url());
-		$host = $info['host'];
-		$host_names = explode(".", $host);
-
-		if (isset($host_names[count($host_names)-2])){ // e.g. if not on localhost, xampp etc
-			$bottom_host_name = $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-			if (strlen($host_names[count($host_names)-2]) <= 3){    // likely .com.au, .co.uk, .org.uk etc
-				if (isset($host_names[count($host_names)-3])){
-					$bottom_host_name_new = $host_names[count($host_names)-3] . "." . $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-					// new, overwrite legacy, just use new one
-					$bottom_host_name = $bottom_host_name_new;
-				}
-			    
-
-			}
-			$activation = b2bking_get_license_activation( $email, $license, $bottom_host_name );
-
-			if (apply_filters('b2bking_license_show', true)){
-
-				if ($activation == 'active'){
-					global $submenu;
-					$submenu['b2bking']['licenseinactive'] = array( esc_html__('License','b2bking').'<span class="b2bking-menu-new" style="color: #42b167;font-family:helvetica">&nbsp; ✓ '.esc_html__('ACTIVE','b2bking').'</span>', 'manage_options' , esc_attr(admin_url('admin.php?page=b2bking&tab=activate'))); 
-					$submenu['b2bking']['licenseinactive'][4] = 'b2bking-license-active-sidebar';
-				} else {
-					if (!empty($license)){
-						global $submenu;
-						$submenu['b2bking']['licenseinactive'] = array( '<b style="color:#fff">'.esc_html__('License Inactive','b2bking').'</b>', 'manage_options' , esc_attr(admin_url('admin.php?page=b2bking&tab=activate'))); 
-						$submenu['b2bking']['licenseinactive'][4] = 'b2bking-license-inactive-sidebar';
-					}
-				}
-			}
-		}
-		// license sidebar end
-
-
 		// Add the action links
 		add_filter('plugin_action_links_'.$relativepath.'/b2bking.php', array($this, 'b2bking_action_links') );
-
-		// plugin licensing message
-		add_action( 'after_plugin_row_'.$relativepath.'/b2bking.php', array($this, 'b2bking_licensing_message'), 10, 3 );
 	
 	}
 
-	function b2bking_licensing_message( $plugin_file, $plugin_data, $status){
-		$license = get_option('b2bking_license_key_setting', '');
-		$email = get_option('b2bking_license_email_setting', '');
-		$info = parse_url(get_site_url());
-		$host = $info['host'];
-		$host_names = explode(".", $host);
-
-		if (isset($host_names[count($host_names)-2])){ // e.g. if not on localhost, xampp etc
-
-			$bottom_host_name = $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-
-			if (strlen($host_names[count($host_names)-2]) <= 3){    // likely .com.au, .co.uk, .org.uk etc
-				if (isset($host_names[count($host_names)-3])){
-				    $bottom_host_name_new = $host_names[count($host_names)-3] . "." . $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-				    // new, overwrite legacy, just use new one
-				    $bottom_host_name = $bottom_host_name_new;
-				}
-
-			}
-
-
-			$activation = b2bking_get_license_activation( $email, $license, $bottom_host_name );
-
-			if ($activation == 'active'){
-				if (apply_filters('b2bking_license_show', true)){
-					?>
-				    <tr class="plugin-update-tr installer-plugin-update-tr active b2bking-container-status-active">
-				    	<td colspan="4" class="plugin-update colspanchange b2bking-container-active">
-				    		<div class="update-message notice inline notice-b2bking-active">
-				    			<p class="installer-q-icon"><?php 
-				    				esc_html_e('Your B2BKing Pro license is valid and active. You are receiving plugin updates.','b2bking');
-				    				?><a class="b2bking_manage_license" href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><?php esc_html_e('Manage license.','b2bking');?></a></p>
-				    		</div>
-				    	</td>
-				    </tr>
-				    <?php
-				}
-			} else {
-				if (empty($license)){
-					// ask to enter a license key
-					?>
-				    <tr class="plugin-update-tr installer-plugin-update-tr active b2bking-container-status-inactive">
-				    	<td colspan="4" class="plugin-update colspanchange b2bking-container-inactive">
-				    		<div class="update-message notice inline notice-b2bking-inactive">
-				    			<p class="installer-q-icon"><?php 
-				    				esc_html_e('You B2BKing license has not been activated. You are not receiving important plugin updates and features.','b2bking');
-				    				?><a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><?php esc_html_e('Activate license key','b2bking');?></a><?php echo ' '.esc_html__('or','b2bking');?><a class="b2bking_notice_purchase" target="_blank" href="https://kingsplugins.com/woocommerce-wholesale/b2bking/pricing"><?php esc_html_e('purchase a new license.','b2bking');?></a></p>
-				    		</div>
-				    	</td>
-				    </tr>
-				    <?php
-				} else {
-					?>
-				    <tr class="plugin-update-tr installer-plugin-update-tr active b2bking-container-status-inactive">
-				    	<td colspan="4" class="plugin-update colspanchange b2bking-container-inactive">
-				    		<div class="update-message notice inline notice-b2bking-inactive">
-				    			<p class="installer-q-icon"><?php 
-				    				esc_html_e('There appears to be an issue with your license key (it may be expired or inactive). You are not receiving important plugin updates and features!','b2bking');
-								?><a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><?php esc_html_e('Activate license key','b2bking');?></a><?php echo ' '.esc_html__('or','b2bking');?><a class="b2bking_notice_purchase" target="_blank" href="https://support.kingsplugins.com/submit/#100016894"><?php esc_html_e('contact support.','b2bking');?></a></p>
-				    		</div>
-				    	</td>
-				    </tr>
-				    <?php
-				}
-				
-			}
-		}
-		
-
-		
-	}
-	
 	function b2bking_action_links( $links ) {
 		// Build and escape the URL.
 		$url = esc_url( add_query_arg('page', 'b2bking', get_admin_url() . 'admin.php') );
