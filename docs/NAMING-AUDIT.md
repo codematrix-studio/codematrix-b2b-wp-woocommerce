@@ -479,3 +479,56 @@ CPT slugs не переименовывались. Даже для трёх ак
 ### Решение
 
 На текущем этапе собственные таблицы БД не обнаружены в пяти проверенных центральных файлах; это не заменяет окончательную проверку всех PHP-источников и runtime database schema. Перед релизом нужно подтвердить отсутствие дополнительных таблиц на тестовой установке и убедиться, что очистка transient options не затрагивает внешние компоненты.
+
+## 30. Углублённый аудит uninstall: фактическая область удаления
+
+**Дата:** 3 декабря 2026 года.  
+**Проверка:** uninstall.php и все 22 PHP-файла репозитория; дополнительно сверены регистрации всех шести CPT и официальный default для WordPress get_posts().
+
+### Условие запуска destructive cleanup
+
+- `b2bking_keepdata_setting` читается только в `uninstall.php`; поиска по всем остальным 22 PHP-файлам не выявили регистрации этой настройки, UI-поля или другого места управления.
+- Fallback при отсутствии option равен `1`, то есть по умолчанию данные сохраняются.
+- Фильтр `b2bking_keepdata_uninstall` также встречается только в `uninstall.php` и позволяет внешнему коду изменить решение о сохранении данных.
+- Следствие: в текущей CodeMatrix B2B admin UI отдельного переключателя очистки данных не обнаружено. Удаляющая ветка запускается, только если опция ранее была записана как false/0 либо внешний filter возвращает false.
+
+### Точная область destructive cleanup
+
+Если `$keep_data_setting` ложен, скрипт:
+
+1. Удаляет все записи `wp_options`, у которых `option_name LIKE '%b2bking%'`. Шаблон с wildcard с обеих сторон шире простого префикса `b2bking_` и может захватить ключи сторонних компонентов, если подстрока встречается в середине имени.
+2. Перечисляет шесть post types: `b2bking_custom_role`, `b2bking_custom_field`, `b2bking_group`, `b2bking_rule`, `b2bking_offer`, `b2bking_conversation`; затем выполняет `wp_delete_post($id, true)` для найденных записей.
+3. Удаляет все user meta с `meta_key LIKE '%b2bking%'`.
+4. Удаляет все post meta с `meta_key LIKE '%b2bking%'`.
+
+### Несоответствие списка CPT фактической регистрации Core
+
+В `admin/class-codematrix-b2b-admin.php` найдены определения регистрации всех шести CPT, но только три метода подключены к `init`:
+
+| CPT | Метод | Подключение к `init` |
+|---|---|---|
+| `b2bking_custom_role` | `b2bking_register_post_type_custom_role()` | Да |
+| `b2bking_group` | `b2bking_register_post_type_customer_groups()` | Да |
+| `b2bking_rule` | `b2bking_register_post_type_dynamic_rules()` | Да |
+| `b2bking_custom_field` | `b2bking_register_post_type_custom_field()` | Нет |
+| `b2bking_offer` | `b2bking_register_post_type_offer()` | Нет |
+| `b2bking_conversation` | `b2bking_register_post_type_conversation()` | Нет |
+
+Uninstall всё равно удаляет все шесть типов. Три последних метода существуют, но в проверенном Core-конструкторе не подключены к `init`; это требует выяснить их фактическое назначение в legacy/Pro-сценарии перед удалением соответствующих записей.
+
+### Дефект неполного удаления записей по статусам
+
+Вызов `get_posts()` в uninstall задаёт `post_type` и `numberposts => -1`, но не задаёт `post_status`. WordPress `get_posts()` при пустом `post_status` устанавливает `publish` по умолчанию ([Developer Reference](https://developer.wordpress.org/reference/functions/get_posts/)). Значит, draft/pending/private и другие неопубликованные записи не попадут в цикл `wp_delete_post()`. При этом следующий SQL-запрос удаляет совпадающие `postmeta` без фильтра по post ID, в том числе метаданные таких оставшихся записей. Это может оставить CPT posts без их данных.
+
+Дополнительно `numberposts => -1` загружает весь выбранный набор записей в память одним вызовом; на крупных базах это создаёт риск чрезмерного потребления памяти во время удаления.
+
+### Риски и решение
+
+- Широкие wildcard-запросы могут задеть Pro/legacy-компоненты и любые сторонние расширения, чьи option/meta keys содержат `b2bking`.
+- Без дополнительного подтверждения нельзя считать все шесть CPT Core-owned: три метода регистрации не подключены к `init`, а shared CPT могут содержать данные расширений.
+- Текущая реализация удаления неполна по post statuses, но при этом слишком широка по meta keys.
+- **В этом аудите `uninstall.php` не менялся.** Не заменять wildcard на неполный allowlist и не удалять CPT наугад: сначала требуется карта владения каждым storage family/CPT и решение, какие записи должны переживать удаление Core при наличии Pro/legacy.
+- Следующий безопасный шаг: составить allowlist Core-owned options, post meta, user meta и transient prefixes с отдельной отметкой shared/Pro/integration; после этого определить удаляемые CPT и алгоритм пакетного удаления по всем нужным статусам.
+- Перед выпуском проверять удаление на копии базы в четырёх сценариях: Core-only, Core + Pro/legacy, Core + внешние интеграции, а также записи CPT с `publish`, `draft`, `pending`, `private` и `trash` статусами.
+
+**Текущий безопасный режим:** если option отсутствует, uninstall сохраняет данные благодаря fallback `1`. Существующий legacy filter hook оставлен без изменений.
