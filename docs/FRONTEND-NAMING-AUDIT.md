@@ -3872,24 +3872,26 @@ JS также читает `data-price` у выбранной product variation 
 
 Следующая работа по общему неймингу продолжается с полной картой PHP methods/callbacks и оставшихся backend identifiers. Исследование Premium и механизма обновления остаётся на своём месте в согласованной последовательности — после завершения нейминга и проверки текущих изменений.
 
-## 97. Отмена необоснованной нормализации имён frontend assets
+## 97. Восстановление исходных имён frontend assets
 
 **Дата:** 3 декабря 2026 года.  
-**Статус:** ошибочное переименование четырёх нейтрально названных CSS/JS-файлов отменено; исходные имена и PHP enqueue paths восстановлены.
+**Статус:** все шесть нейтрально названных CSS/JS-файлов возвращены к исходным именам; PHP enqueue paths и документация синхронизированы.
 
-| Было | Стало |
+| Исходное имя | Ошибочное промежуточное имя → восстановленный путь |
 |---|---|
-| `admin/assets/css/adminglobal.css` | `admin/assets/css/codematrix-b2b-admin-global.css` → `admin/assets/css/adminglobal.css` |
-| `admin/assets/js/adminglobal.js` | `admin/assets/js/codematrix-b2b-admin-global.js` → `admin/assets/js/adminglobal.js` |
-| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.js` → `admin/assets/dashboard/cssjs/dashboard.js` |
-| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` → `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
+| `admin/assets/css/adminglobal.css` | `codematrix-b2b-admin-global.css` → `adminglobal.css` |
+| `admin/assets/js/adminglobal.js` | `codematrix-b2b-admin-global.js` → `adminglobal.js` |
+| `admin/assets/css/adminstyle.css` | `codematrix-b2b-admin.css` → `adminstyle.css` |
+| `admin/assets/js/admin.js` | `codematrix-b2b-admin.js` → `admin.js` |
+| `admin/assets/dashboard/cssjs/dashboard.js` | `codematrix-b2b-dashboard.js` → `dashboard.js` |
+| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `codematrix-b2b-dashboard.min.css` → `dashboardstyle.min.css` |
 
 ### Проверенные связи
 
 - При ошибочном переименовании PHP paths менялись, затем были восстановлены к исходным физическим именам. Текущие enqueue paths указывают на `adminglobal.css`, `adminglobal.js`, `dashboard.js` и `dashboardstyle.min.css`.
 - Полный поиск по остальным 11 class PHP files, четырём другим собственным JS/CSS assets и 11 PHP-файлам вне основных классов не выявил дополнительных ссылок на старые имена.
 - Файлы остались в тех же каталогах, поэтому относительные пути к шрифтам и изображениям внутри CSS не изменились.
-- WordPress handles, localized globals, dependencies, DOM IDs и AJAX actions не менялись в ходе отмены. Handles `b2bking_global_admin_style`, `b2bking_global_admin_script` и `b2bking_admin_dashboard` сохранены.
+- WordPress handles, localized globals, dependencies, DOM IDs и AJAX actions не откатывались вместе с физическими именами файлов. Handles `b2bking_global_admin_style`, `b2bking_global_admin_script` и `b2bking_admin_dashboard` сохранены; handles `codematrix-b2b-admin-style` и `codematrix-b2b-admin-script` также сохранены как отдельные переименованные identifiers.
 - Vendor libraries, WordPress Core common.js и файлы изображений не переименовывались.
 
 **Проверки:** точный поиск старых asset filenames по собственным PHP/JS/CSS-файлам и обновлённым документам; runtime-проверка загрузки ресурсов после переименования ещё требуется.
@@ -3898,18 +3900,3 @@ JS также читает `data-price` у выбранной product variation 
 
 03.12.2026: вернули исходное имя `admin/welcome/welcome-page.php`. Файл является внутренним PHP view, не содержит legacy B2BKing branding и не образует самостоятельный публичный компонентный/API identifier. Префикс `codematrix-b2b-` для этого файла не даёт практической пользы; include path и документация синхронизированы. Не считать отсутствие продуктового префикса в имени внутреннего view нарушением naming standard.
 
-
-## Коррекция имён физических assets (03.12.2026)
-
-Повторная проверка исходного критерия показала, что шесть файлов были переименованы ошибочно: в их исходных именах не было `b2bking`. Физические имена возвращены к исходным; содержимое файлов не откатывалось. Все PHP enqueue paths и ссылки в этом документе приведены к фактическим путям.
-
-| Возвращённое имя | Предыдущий ошибочный путь |
-|---|---|
-| `admin/assets/css/adminglobal.css` | `admin/assets/css/codematrix-b2b-admin-global.css` |
-| `admin/assets/js/adminglobal.js` | `admin/assets/js/codematrix-b2b-admin-global.js` |
-| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.js` |
-| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` |
-| `admin/assets/css/adminstyle.css` | `admin/assets/css/codematrix-b2b-admin.css` |
-| `admin/assets/js/admin.js` | `admin/assets/js/codematrix-b2b-admin.js` |
-
-WordPress style/script handles `codematrix-b2b-admin-style` и `codematrix-b2b-admin-script` оставлены без изменений: их исходные имена содержали `b2bking`, поэтому это отдельные идентификаторы, переименованные в рамках согласованной задачи. Автоматически формируемые DOM IDs и соответствующий селектор в `adminglobal.js` также сохранены согласованными с этими handles. Содержимое CSS/JS, селекторы и логика работы не откатывались.
