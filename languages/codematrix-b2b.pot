@@ -2535,28 +2535,6 @@ msgstr ""
 msgid "Disable"
 msgstr ""
 
-#: admin/class-codematrix-b2b-admin.php:8227
-msgid "Unlock 137+ Pro Features"
-msgstr ""
-
-#: admin/class-codematrix-b2b-admin.php:8231
-msgid "with a "
-msgstr ""
-
-#: admin/class-codematrix-b2b-admin.php:8231
-msgid "Premium License"
-msgstr ""
-
-#: admin/class-codematrix-b2b-admin.php:8234
-msgid ""
-"Start growing your business with B2BKing’s powerful features for B2B buyers. "
-"Join 14,000+ active stores. 100% money back guarantee."
-msgstr ""
-
-#: admin/class-codematrix-b2b-admin.php:8237
-msgid "UPGRADE NOW"
-msgstr ""
-
 #: admin/class-codematrix-b2b-admin.php:8254
 msgid "Search items..."
 msgstr ""
