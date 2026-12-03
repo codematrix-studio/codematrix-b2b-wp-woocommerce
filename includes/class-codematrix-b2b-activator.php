@@ -15,8 +15,8 @@ class CodeMatrixB2B_Activator {
 			// Register Core's post types before rebuilding their database rewrite rules.
 			require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-admin.php' );
 			$adminobj = new CodeMatrixB2B_Admin;
-			$adminobj->b2bking_register_post_type_customer_groups();
-			$adminobj->b2bking_register_post_type_dynamic_rules();
+			$adminobj->register_post_type_customer_groups();
+			$adminobj->register_post_type_dynamic_rules();
 			$adminobj->register_post_type_custom_role();
 			
 			// A soft flush leaves .htaccess unchanged, including on WPML-translated requests.
