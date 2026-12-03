@@ -1246,3 +1246,15 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 - `readme.txt` сохраняется под стандартным именем WordPress plugin readme.
 
 Иные внутренние PHP class files используют согласованный префикс `class-codematrix-b2b-`.
+
+## 54. Исправление структуры POT header
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** исправлена некорректная склейка двух заголовочных строк в `languages/codematrix-b2b.pot`.
+
+При повторной проверке обнаружено, что `X-Poedit-WPHeader` и `X-Domain` находились на одной физической строке с лишним литеральным `\n` между PO-строками. Заголовки разделены на две корректные строки:
+
+- `X-Poedit-WPHeader: codematrix-b2b.php`
+- `X-Domain: codematrix-b2b`
+
+Проверены все 3 730 строк POT-файла: других строк с несколькими неэкранированными парами кавычек не обнаружено. `msgid` и `msgstr` не изменялись; содержимое переводов не затрагивалось.
