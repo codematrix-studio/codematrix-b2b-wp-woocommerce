@@ -29,7 +29,7 @@
 
 ## Текущий этап работ
 
-Последний PHP-пакет: десять Admin notice/welcome redirect callbacks переведены на имена без `b2bking_`; старые public names сохранены deprecated wrappers. `admin_init` и `admin_notices` registrations синхронизированы. Сводка и cross-reference внесены в документацию. Статические ссылки проверены; runtime-проверка этих сценариев не выполнялась.
+Текущий PHP naming status: 147 deprecated compatibility wrappers сохраняют прежние public method names после переименования методов в Admin, Settings, Core, GlobalHelper, Public и Dynamic Rules; 27 исходных public legacy methods оставлены до Premium/third-party compatibility review. Внутренние calls и callback registrations синхронизированы; WordPress hooks, AJAX action strings, WooCommerce hooks и data contracts не переименовывались автоматически. `docs/PHP-METHOD-CROSS-REFERENCE.md` очищен от повторяющихся блоков и обновлён; все 23 PHP-файла проверены на дополнительные ссылки на legacy method names. Статическая проверка выполнена; PHP lint и runtime WordPress/WooCommerce tests не запускались.
 
 1. Завершить нейминг без массового переименования нейтральных файлов и без нарушения legacy/Premium-контрактов.
 2. Проверить, что изменения нейминга не нарушили работу плагина.
