@@ -15475,6 +15475,11 @@ class B2bking_Admin{
 				wp_enqueue_style( 'b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 			}
 
+					// CRM Hub file uploads also need the media library on user profile screens.
+		if ($hook === 'user-edit.php' || $hook === 'profile.php') {
+			wp_enqueue_media();
+		}
+
 			if (substr( $hook, 0, 7 ) === substr( strtolower(esc_html__('b2bking','b2bking')), 0, 7 ) || 
 				substr( $hook, 0, 18 ) === substr( 'admin_page_'.strtolower(esc_html__('b2bking','b2bking')), 0, 18 ) || 
 				substr( $hook, 0, 18 ) === substr( 'admin_page_b2bking', 0, 18 ) || 
@@ -15509,10 +15514,6 @@ class B2bking_Admin{
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 				wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
 				wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
-		if ($hook === 'user-edit.php' || $hook === 'profile.php'){
-			wp_enqueue_media(); //crm hub upload files
-		}
-
 			$do_not_load = false;
 
 			// do not load on backend order page to solve some conflicts
