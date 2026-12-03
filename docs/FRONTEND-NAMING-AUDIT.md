@@ -18,7 +18,7 @@ CSS, PHP-разметка и JavaScript тесно связаны через к�
 |---|---:|---|---|
 | `admin/assets/css/adminglobal.css` | около 175 KB | Основные стили административной части: меню, страницы плагина, metabox, отчёты, CRM и прочие интерфейсы | Собственный файл; участвует в переименовании вместе с PHP-разметкой и JS |
 | `admin/assets/css/adminstyle.css` | около 23 KB | Стили настроек, внутренних вкладок, форм и upgrade-страницы | Собственный файл; отдельная связка настроек |
-| `includes/assets/css/codematrix-b2b-interface.css` | около 44 KB | Публичные интерфейсы: предложения, беседы, bulk order, registration, subaccounts и другие функции | Собственный файл; переименовывать только вместе с фактической разметкой/селекторами |
+| `includes/assets/css/style.css` | около 44 KB | Публичные интерфейсы: предложения, беседы, bulk order, registration, subaccounts и другие функции | Собственный файл; переименовывать только вместе с фактической разметкой/селекторами |
 | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | около 470 KB | Смешанный собранный файл: стили dashboard и большой набор общих классов/иконок | Не выполнять массовую замену; сначала отделить собственные селекторы от встроенных библиотечных стилей |
 
 В CSS-файлах встречаются как имена с подчёркиваниями (`b2bking_...`), так и с дефисами (`b2bking-...`). В `codematrix-b2b-admin-global.css` присутствуют также CSS custom properties с коротким префиксом `--bk-`. Их назначение и происхождение надо проверить отдельно перед переименованием.
@@ -48,7 +48,7 @@ CSS, PHP-разметка и JavaScript тесно связаны через к�
 | Источник | Что найдено | Связь |
 |---|---|---|
 | `admin/class-codematrix-b2b-admin.php` | Основной объём административной HTML-разметки, динамические классы и ID metabox/экранов | `codematrix-b2b-admin-global.css`, `adminstyle.css`, `codematrix-b2b-admin-global.js`, `admin.js` |
-| `public/class-codematrix-b2b-public.php` | Регистрация публичных ресурсов и функции публичной части | `includes/assets/css/codematrix-b2b-interface.css` |
+| `public/class-codematrix-b2b-public.php` | Регистрация публичных ресурсов и функции публичной части | `includes/assets/css/style.css` |
 | `includes/class-codematrix-b2b.php` | Основная логика и отдельная HTML-разметка/иконки CRM | Административные и публичные интеграции |
 | `admin/welcome/codematrix-b2b-codematrix-b2b-welcome-page.php` | Отдельная welcome-страница с собственными классами `b2bking-welcome-preview...` и встроенными стилями | Самостоятельная связка welcome-страницы |
 
@@ -67,7 +67,7 @@ CSS, PHP-разметка и JavaScript тесно связаны через к�
 | JS настроек | `b2bking_admin_script` | `admin/assets/js/admin.js` |
 | Dashboard CSS | `b2bking_admin_dashboard` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
 | Dashboard JS | `b2bking_admin_dashboard` | `admin/assets/dashboard/cssjs/dashboard.js` |
-| Public CSS | `b2bking_main_style` | `includes/assets/css/codematrix-b2b-interface.css` |
+| Public CSS | `b2bking_main_style` | `includes/assets/css/style.css` |
 
 Handles внешних библиотек (например, `semantic`, `select2`, `dataTables`, `chartist`, `sweetalert2`) не следует автоматически переименовывать вместе с собственными handles: они могут совпадать с общепринятыми именами интеграций и зависимостей.
 
@@ -83,9 +83,9 @@ Handles внешних библиотек (например, `semantic`, `select
 | Беседы и CRM | `b2bking_conversation_messages_container`, `b2bking-crm-panel` | `codematrix-b2b-admin-global.css`, `codematrix-b2b-admin-global.js`, admin PHP | Высокий; есть динамическое добавление элементов |
 | Отчёты и dashboard | `b2bking_dashboard_wrapper`, `b2bking_reports_page_wrapper` | Dashboard CSS/JS, `codematrix-b2b-admin-global.css`, admin PHP | Средний |
 | Настройки | `b2bking_admin_form`, `b2bking_attached_content_wrapper` | `adminstyle.css`, `admin.js`, admin PHP | Хороший кандидат для первого небольшого компонента |
-| Публичные предложения/беседы | `b2bking_myaccount_individual_offer_container`, `b2bking_myaccount_individual_conversation_container` | `codematrix-b2b-interface.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
-| Bulk Order (Premium) | `b2bking_bulkorder_*` | В текущем исходнике публичная форма не реализована: admin callback `b2bking_orderform_page_content()` показывает только экран предложения Premium. В `codematrix-b2b-interface.css` остались CSS-правила этой Premium-функции без локального генератора разметки/JS | Не переименовывать CSS-остатки как активный интерфейс |
-| Регистрация и subaccounts | `b2bking_custom_registration_field`, `b2bking_subaccounts_container` | `codematrix-b2b-interface.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
+| Публичные предложения/беседы | `b2bking_myaccount_individual_offer_container`, `b2bking_myaccount_individual_conversation_container` | `style.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
+| Bulk Order (Premium) | `b2bking_bulkorder_*` | В текущем исходнике публичная форма не реализована: admin callback `b2bking_orderform_page_content()` показывает только экран предложения Premium. В `style.css` остались CSS-правила этой Premium-функции без локального генератора разметки/JS | Не переименовывать CSS-остатки как активный интерфейс |
+| Регистрация и subaccounts | `b2bking_custom_registration_field`, `b2bking_subaccounts_container` | `style.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
 | Welcome screen | `b2bking-welcome-preview`, `b2bking-welcome-preview__...` | `codematrix-b2b-welcome-page.php` со встроенным CSS | Низкий; отдельный автономный блок |
 
 Группы с публичными CSS-селекторами пока отражают семейства стилей. Точные точки генерации всей соответствующей разметки ещё предстоит подтвердить, прежде чем менять их имена.
@@ -1010,13 +1010,13 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 6. Проверить консоль браузера и PHP-лог.
 
 
-## 14a. Переименование общего stylesheet
+## 14a. Восстановление исходного имени общего stylesheet
 
-**Статус:** выполнено в `main`; требуется функциональная проверка на стенде.
+**Статус:** ошибочное переименование отменено в `main`; исходное имя `style.css` восстановлено, оба enqueue-пути синхронизированы.
 
-Файл `includes/assets/css/style.css` переименован в `includes/assets/css/codematrix-b2b-interface.css`. Он подключается как на публичной части WooCommerce, так и на основной странице админки, поэтому обновлены оба пути подключения: в `public/class-codematrix-b2b-public.php` и `admin/class-codematrix-b2b-admin.php`.
+Файл `includes/assets/css/style.css` изначально не содержал `b2bking` в имени. Его прежнее переименование в `codematrix-b2b-interface.css` было ошибочным и отменено. Оба подключения в `public/class-codematrix-b2b-public.php` и `admin/class-codematrix-b2b-admin.php` возвращены к исходному пути.
 
-Имена WordPress enqueue handles `b2bking_main_style` и `b2bking_style` намеренно сохранены для совместимости. Содержимое CSS и селекторы не менялись. Отдельные относительные ссылки внутри CSS остались в той же директории, поэтому их пути не требуют корректировки.
+Имена WordPress enqueue handles `b2bking_main_style` и `b2bking_style` сохранены без изменений. Содержимое CSS и селекторы не менялись; файл возвращён в прежнюю директорию и под прежним именем.
 
 **Проверка на стенде:** открыть страницу регистрации `/my-account/` и основную страницу CodeMatrix B2B в админке; убедиться, что стили загружаются без 404 и визуально ничего не изменилось.
 
@@ -1804,7 +1804,7 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 |---|---|---|
 | `b2bking_spacer_10` | `codematrix-b2b-spacer-10` | `admin/assets/css/adminstyle.css` |
 | `b2bking_mail_icon` | `codematrix-b2b-mail-icon` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
-| `b2bking_conversation_message` | `codematrix-b2b-conversation-message` | `includes/assets/css/codematrix-b2b-interface.css` |
+| `b2bking_conversation_message` | `codematrix-b2b-conversation-message` | `includes/assets/css/style.css` |
 
 Изменения выполнены без массовых замен: каждый токен заменён только как точное имя селектора. После коммитов повторная проверка трёх CSS-файлов подтвердила отсутствие этих старых имён и наличие новых селекторов (1, 1 и 4 вхождения соответственно). PHP/JS-источники новых имён не менялись.
 
@@ -2188,7 +2188,7 @@ codematrix-b2b-admin-global.js использует b2bking.registration_form_sh
 
 ## 41a. Dashboard и frontend CSS: внешние DOM-контракты и идентификаторы
 
-Проверены `admin/assets/dashboard/cssjs/dashboard.js`, `admin/assets/dashboard/cssjs/dashboardstyle.min.css`, `includes/assets/css/codematrix-b2b-interface.css`, `includes/class-codematrix-b2b-dashboard-stats.php` и соответствующие участки `public/class-codematrix-b2b-public.php`.
+Проверены `admin/assets/dashboard/cssjs/dashboard.js`, `admin/assets/dashboard/cssjs/dashboardstyle.min.css`, `includes/assets/css/style.css`, `includes/class-codematrix-b2b-dashboard-stats.php` и соответствующие участки `public/class-codematrix-b2b-public.php`.
 
 ### Dashboard
 
@@ -2199,7 +2199,7 @@ codematrix-b2b-admin-global.js использует b2bking.registration_form_sh
 
 ### Frontend interface stylesheet
 
-В `includes/assets/css/codematrix-b2b-interface.css` обнаружено 153 уникальных селектора с префиксом `b2bking`, охватывающих offers, conversations, bulk order, registration fields, subaccounts и purchase lists. Это стили для сложной frontend-разметки B2BKing; соответствующие интерфейсные компоненты относятся к интеграционному контракту Core/Pro. Одного наличия селектора в CSS недостаточно, чтобы объявить его собственным Core DOM-классом. Не переименовывать CSS в отрыве от генератора разметки и JS внешнего компонента.
+В `includes/assets/css/style.css` обнаружено 153 уникальных селектора с префиксом `b2bking`, охватывающих offers, conversations, bulk order, registration fields, subaccounts и purchase lists. Это стили для сложной frontend-разметки B2BKing; соответствующие интерфейсные компоненты относятся к интеграционному контракту Core/Pro. Одного наличия селектора в CSS недостаточно, чтобы объявить его собственным Core DOM-классом. Не переименовывать CSS в отрыве от генератора разметки и JS внешнего компонента.
 
 ### Отдельно: registration dropdown ID
 
@@ -2441,7 +2441,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 ### Результат сверки оставшихся селекторов
 
-- В публичном CSS `includes/assets/css/codematrix-b2b-interface.css` найдено 153 уникальных legacy-селектора с префиксом `b2bking`. Подтверждённый собственный Core ID `#b2bking_registration_roles_dropdown` переименован в `#codematrix-b2b-registration-roles-dropdown`; `label for` и два CSS-селектора синхронизированы. HTML `name="b2bking_registration_roles_dropdown"` и обработчик POST сохранены как серверный контракт. Остальные селекторы не имеют подтверждённой разметки в текущих Core-шаблонах; часть относится к Premium/унаследованным интерфейсам. Не переименовывать без соответствующих шаблонов и проверки внешних контрактов.
+- В публичном CSS `includes/assets/css/style.css` найдено 153 уникальных legacy-селектора с префиксом `b2bking`. Подтверждённый собственный Core ID `#b2bking_registration_roles_dropdown` переименован в `#codematrix-b2b-registration-roles-dropdown`; `label for` и два CSS-селектора синхронизированы. HTML `name="b2bking_registration_roles_dropdown"` и обработчик POST сохранены как серверный контракт. Остальные селекторы не имеют подтверждённой разметки в текущих Core-шаблонах; часть относится к Premium/унаследованным интерфейсам. Не переименовывать без соответствующих шаблонов и проверки внешних контрактов.
 - В административном CSS `admin/assets/css/adminstyle.css` найдено 33 legacy-селектора. Большинство не имеет соответствующей разметки в собственных PHP/JS-источниках. Четыре селектора имеют JS-обработчики, но их HTML-источник в PHP не обнаружен; это не основание менять их наугад.
 - В административной разметке найдено поле `b2bking_dynamic_rule_discount_show_everywhere_checkbox_input`, где `id` совпадает с `name` и именем POST-поля. Это контракт сохранения, а не изолированный DOM ID.
 - `b2bking_bulkorder_form_shortcode_button` находится в закомментированном Premium-коде; не включать в Core-пакеты.
@@ -2587,7 +2587,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `admin/assets/js/adminglobal.js`;
 - `admin/assets/css/adminglobal.css`;
 - `admin/assets/css/adminstyle.css`;
-- `includes/assets/css/codematrix-b2b-interface.css`;
+- `includes/assets/css/style.css`;
 - связанные admin JS и dashboard assets.
 
 Промежуточные выводы:
@@ -2693,7 +2693,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 **Изменение выполнено в `main` двумя последовательными коммитами:**
 
 - `7e4cbdd` — `public/class-codematrix-b2b-public.php`
-- `9cff7e0` — `includes/assets/css/codematrix-b2b-interface.css`
+- `9cff7e0` — `includes/assets/css/style.css`
 
 ### Согласованные изменения
 
@@ -3280,7 +3280,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 Это не независимые собственные CSS-классы. Их происхождение связано с menu/page slugs, post type или column keys. Переименование потребовало бы изменения WordPress registration/API identifiers и не входит в безопасный DOM-пакет. Все эти селекторы оставлены без изменений.
 
-### Frontend stylesheet `includes/assets/css/codematrix-b2b-interface.css`
+### Frontend stylesheet `includes/assets/css/style.css`
 
 Остались два CSS-класса без подтверждённого собственного HTML-источника в текущих 22 PHP-файлах:
 
@@ -3447,7 +3447,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 |---|---:|---|
 | Собственные PHP-файлы | 23 | Bootstrap, admin, includes, email templates, public, uninstall |
 | Собственные JS-файлы | 4 | `codematrix-b2b-admin-global.js`, `codematrix-b2b-admin.js`, `adminnotice.js`, `codematrix-b2b-dashboard.js` |
-| Собственные CSS-файлы | 3 | `codematrix-b2b-admin-global.css`, `codematrix-b2b-admin.css`, `codematrix-b2b-interface.css` |
+| Собственные CSS-файлы | 3 | `codematrix-b2b-admin-global.css`, `codematrix-b2b-admin.css`, `style.css` |
 | Копия WordPress Core | 1 | `admin/assets/js/common.js` |
 
 Файл `admin/assets/js/common.js` содержит заголовок `@output wp-admin/js/common.js` и реализацию общих глобальных объектов WordPress Admin. Он не является собственным frontend-кодом CodeMatrix и исключён из переименований. Минифицированные и неминифицированные vendor-библиотеки в `includes/assets/lib/` также не приводятся к продуктовому неймингу.
@@ -3498,7 +3498,7 @@ Handles WordPress, WooCommerce и подключённых библиотек (j
 
 ### 5. CSS custom properties
 
-В двух административных stylesheets найдены CSS custom properties с префиксом `--codematrix-b2b-`, соответствующие продуктовому стандарту. Также присутствуют короткие custom properties без продуктового префикса (например, `--single`, `--inline`, `--active`, `--border`); их владелец и связь с компонентами требуют отдельной проверки. Не переименовывать их массово без определения происхождения и потребителей. В `includes/assets/css/codematrix-b2b-interface.css` custom properties не обнаружены.
+В двух административных stylesheets найдены CSS custom properties с префиксом `--codematrix-b2b-`, соответствующие продуктовому стандарту. Также присутствуют короткие custom properties без продуктового префикса (например, `--single`, `--inline`, `--active`, `--border`); их владелец и связь с компонентами требуют отдельной проверки. Не переименовывать их массово без определения происхождения и потребителей. В `includes/assets/css/style.css` custom properties не обнаружены.
 
 ### 6. Итог и оставшаяся работа
 
@@ -3797,7 +3797,7 @@ JS также читает `data-price` у выбранной product variation 
 
 ### 1. Фактический объём legacy selectors
 
-В `includes/assets/css/codematrix-b2b-interface.css` обнаружено:
+В `includes/assets/css/style.css` обнаружено:
 
 - 152 уникальных selector tokens с префиксом `b2bking_`;
 - 281 употребление этих tokens в CSS;
@@ -4025,3 +4025,6 @@ DOM ID поля выбора группы пользователя изменё�
 ## Дополнение: удаление устаревших JS-селекторов
 
 Из `adminglobal.js` удалены три устаревшие ссылки на DOM-классы/ID, которых больше нет в PHP-разметке: `.b2bking_select_multiple_users_selector_select`, `#b2bking_rule_select` и `#b2bking_rule_select_who_replaced_container`. Для Select2 оставлен действующий класс `.codematrix-b2b-select-multiple-product-categories-selector-select`; для динамических условий — действующие ID `codematrix-b2b-rule-select-*` и `codematrix-b2b-rules-applies-replaced-container`. Атрибуты `name` и серверные POST-контракты не менялись.
+
+
+**03.12.2026 — исправление:** восстановлен `includes/assets/css/style.css`; оба PHP enqueue path возвращены на `style.css`. Содержимое CSS сохранено без изменений. Имя не подпадает под правило переименования файлов, содержащих `b2bking`.
