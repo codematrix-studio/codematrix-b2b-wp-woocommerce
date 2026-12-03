@@ -1718,15 +1718,16 @@ class CodeMatrixB2B_Admin{
 	       }
 	}
 	
-	// Rule Details Metabox Content
-		/**
+	/**
 	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
 	 * @deprecated Use rule_details_metabox_content().
 	 */
 	public function b2bking_rule_details_metabox_content(){
 		$this->rule_details_metabox_content();
 	}
 
+	// Rule Details Metabox Content
 	function rule_details_metabox_content(){
 		global $post;
 		?>
