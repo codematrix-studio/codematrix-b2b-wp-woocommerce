@@ -11,11 +11,11 @@ $user_login = get_user_by('id', $userid)->user_login;
 ?>
 
 <p>
-	<?php esc_html_e( 'You have a new message.', 'b2bking');	?>
+	<?php esc_html_e( 'You have a new message.', 'codematrix-b2b');	?>
 	<br /><br />
- 	<?php esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); ?>
+ 	<?php esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); ?>
  	<br />
- 	<?php esc_html_e( 'Message: ','b2bking'); echo wp_kses( $message, array( 'br' => true, 'b' => true ) ); ?>
+ 	<?php esc_html_e( 'Message: ','codematrix-b2b'); echo wp_kses( $message, array( 'br' => true, 'b' => true ) ); ?>
 </p>
 <?php
 
