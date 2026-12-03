@@ -2500,10 +2500,10 @@ textarea#codematrix-b2b-offer-customtext-textarea {
 div#codematrix-b2b-rules-applies-replaced-container {
     margin-bottom: 20px;
 }
-input#codematrix-b2b-rule-select-applies_replaced {
+input#codematrix-b2b-rule-select-applies-replaced {
     width: 100%;
 }
-#codematrix-b2b-rule-select-howmuch, input.codematrix-b2b-rules-condition-number, #codematrix-b2b-rule-select-tags, #codematrix-b2b-rule-select-applies_replaced, #codematrix-b2b-rules-container-tax-shipping-rate input{
+#codematrix-b2b-rule-select-howmuch, input.codematrix-b2b-rules-condition-number, #codematrix-b2b-rule-select-tags, #codematrix-b2b-rule-select-applies-replaced, #codematrix-b2b-rules-container-tax-shipping-rate input{
 	background-color: #f4f4f4;
     border: none;
     box-shadow: inset 0px 1px 0px rgba(0, 0, 0, 0.1);

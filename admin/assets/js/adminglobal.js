@@ -2150,7 +2150,7 @@
 		});
 
 		function updateDynamicRulesOptionsConditions(){
-			$('#codematrix-b2b-rules-applies-replaced-container, #codematrix-b2b-rule-select-who_replaced_container').css('display','none');
+			$('#codematrix-b2b-rules-applies-replaced-container, #b2bking_rule_select_who_replaced_container').css('display','none');
 			// Hide one-time fee
 			$('#codematrix-b2b-rules-one-time-option').css('display','none');
 			// Hide all condition options
@@ -2404,7 +2404,7 @@
 			}
 
 			if (selectedWho === 'replace_ids'){
-				$('#codematrix-b2b-rule-select-who_replaced_container').css('display','block');
+				$('#b2bking_rule_select_who_replaced_container').css('display','block');
 			}
 
 			// Check all conditions. If selected condition what is display none, change to Cart Total Quantity (available for all)
@@ -3054,13 +3054,13 @@
 
  		// product and variation ID(s)
  		$('.b2bking_select_all_products_variations_backend').on('click', function(){
- 		    $('#codematrix-b2b-rule-select-applies_replaced').val($('#b2bking_all_products_variations').val());
+ 		    $('#codematrix-b2b-rule-select-applies-replaced').val($('#b2bking_all_products_variations').val());
  		});
  		$('.b2bking_select_all_variations_variations_backend').on('click', function(){
- 		    $('#codematrix-b2b-rule-select-applies_replaced').val($('#b2bking_all_variations_variations').val());
+ 		    $('#codematrix-b2b-rule-select-applies-replaced').val($('#b2bking_all_variations_variations').val());
  		});
  		$('.codematrix-b2b-unselect_all_products_variations_backend').on('click', function(){
- 		    $("#codematrix-b2b-rule-select-applies_replaced").val(null).trigger("change");
+ 		    $("#codematrix-b2b-rule-select-applies-replaced").val(null).trigger("change");
  		});
 
  		/* sort drag drop backend */
