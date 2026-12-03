@@ -8,11 +8,11 @@ echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
 echo esc_html( wp_strip_all_tags( $email_heading ) );
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n\n";
 
-esc_html_e( 'You have a new message.', 'b2bking');	
+esc_html_e( 'You have a new message.', 'codematrix-b2b');	
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
-esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); 
+esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); 
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
-esc_html_e( 'Message: ','b2bking'); echo wp_kses( $message, array( 'br' => true, 'b' => true ) );
+esc_html_e( 'Message: ','codematrix-b2b'); echo wp_kses( $message, array( 'br' => true, 'b' => true ) );
 
 echo "\n\n----------------------------------------\n\n";
 
