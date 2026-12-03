@@ -3284,6 +3284,8 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 Остались два CSS-класса без подтверждённого собственного HTML-источника в текущих 22 PHP-файлах:
 
+**Уточнение по результатам повторного полного поиска:** первоначальная классификация frontend stylesheet в этом разделе была неполной. Её superseding-проверка приведена в разделе 95; прежний вывод о двух CSS-only selectors не использовать как полный перечень.
+
 - `.b2bking_custom_registration_field`;
 - `.b2bking_custom_registration_field_textarea`.
 
@@ -3362,6 +3364,8 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 3. **WooCommerce product-data tab.** `b2bking_product` одновременно используется как `target` в фильтре `woocommerce_product_data_tabs`, как ID panel в `woocommerce_product_data_panels` и в CSS/JS. Ключ вкладки `$tabs['b2bking']` и target оставлены для совместимости с расширениями, которые могут добавлять содержимое/стили в ту же вкладку, включая legacy/Pro.
 
 Оставшиеся legacy CSS selectors также сверены с исходниками. В admin они преимущественно связаны с WordPress-generated screen/CPT/list-table classes, WooCommerce product tab и метабоксами с legacy ID. Во frontend stylesheet два selector `.b2bking_custom_registration_field` и `.b2bking_custom_registration_field_textarea` по-прежнему не имеют подтверждённого Core HTML source; нельзя безопасно решить, что они не используются внешним/Pro-кодом.
+
+**Уточнение по результатам повторного полного поиска:** первоначальная классификация frontend stylesheet в этом разделе была неполной. Её superseding-проверка приведена в разделе 95; прежний вывод о двух CSS-only selectors не использовать как полный перечень.
 
 ### Решение
 
@@ -3784,3 +3788,55 @@ JS также читает `data-price` у выбранной product variation 
 - Data attributes сохраняются; при изменении связанных DOM-элементов проверять PHP markup, JS `.data()`/`dataset` consumers и внешние WooCommerce/DataTables contracts.
 
 **Проверки:** статический поиск event attributes по 23 собственным PHP-файлам; поиск data attributes по PHP и `.data()`/`dataset` readers по четырём собственным JS-файлам. Runtime-проверки не выполнялись.
+
+
+## 95. Полная повторная инвентаризация frontend stylesheet selectors — коррекция разделов 82 и 85
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** полный статический cross-check выполнен; выводы разделов 82 и 85 о двух CSS-only selectors были неполными и superseded этим разделом.
+
+### 1. Фактический объём legacy selectors
+
+В `includes/assets/css/codematrix-b2b-interface.css` обнаружено:
+
+- 152 уникальных selector tokens с префиксом `b2bking_`;
+- 281 употребление этих tokens в CSS;
+- проверены все 23 собственных PHP-файла и все четыре собственных JS-файла.
+
+Точный поиск по PHP не подтвердил ни один из 152 tokens как собственный HTML `class` или `id`. Единственное совпадение подстроки `b2bking_custom_registration_field` оказалось частью имени PHP-метода `b2bking_custom_registration_fields`, а не HTML class. Следовательно, прежнее утверждение, что без PHP-разметки остаются только два selector, неверно.
+
+### 2. Сопоставление с JavaScript
+
+Из 152 CSS tokens:
+
+- 28 встречаются в строковых selector references собственных JS-файлов;
+- для этих 28 tokens в JS не найдено соответствующего HTML markup generator (`class=`/создание элемента с таким классом);
+- 124 tokens не имеют точного selector reference в собственных JS-файлах.
+
+Это означает, что текущий Core source не подтверждает генерацию соответствующей frontend-разметки. Возможные источники — Premium/legacy markup, внешний шаблон/расширение или неиспользуемый остаток stylesheet. Статический поиск не позволяет надёжно различить эти варианты.
+
+### 3. Группы selectors по назначению
+
+| Группа по префиксу | Уникальных tokens |
+|---|---:|
+| `b2bking_bulkorder_*` | 28 |
+| `b2bking_myaccount_*` | 53 |
+| `b2bking_subaccounts_*` | 35 |
+| `b2bking_purchase_*` | 12 |
+| `b2bking_request_*` | 6 |
+| `b2bking_offer_*` | 3 |
+| `b2bking_vat_*` | 3 |
+| Остальные одиночные/служебные группы | 12 |
+| **Всего** | **152** |
+
+Названия групп указывают на области bulk order, My Account, subaccounts, purchase lists, request quote, offers и VAT. Однако наличие CSS-правил не доказывает, что эти функции или соответствующая разметка входят в текущий Core.
+
+### 4. Решение
+
+1. Не переименовывать и не удалять эти 152 CSS selectors на основании одного CSS-файла.
+2. Не объявлять их все мёртвыми: часть может обслуживать Premium/legacy markup или внешние темы.
+3. Сохранить исходные selectors до запланированного этапа исследования Premium/legacy.
+4. При исследовании Premium получить карту фактической разметки и определить для каждого набора: Core markup, Premium markup, external contract или dead CSS.
+5. Только после этого составить таблицу old → new / keep / remove и обновлять CSS вместе с HTML/JS consumers.
+
+**Проверки:** точный поиск 152 tokens по 23 собственным PHP-файлам; сверка четырёх собственных JS-файлов на selector references и HTML generation. Runtime DOM inspection и Premium source inspection не выполнялись.
