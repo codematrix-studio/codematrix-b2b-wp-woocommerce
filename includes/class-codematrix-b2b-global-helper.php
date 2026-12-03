@@ -1805,7 +1805,7 @@ class CodeMatrixB2B_GlobalHelper{
 				$tier_values = explode(':', $tier);
 				if (isset($tier_values[1])){
 					$tier_values[1] = codematrix_b2b_get_instance()->tofloat($tier_values[1]);
-					$tier_values[1] = codematrix_b2b_get_instance()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); 
+					$tier_values[1] = codematrix_b2b_get_instance()->wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); 
 				}
 
 				$converted_tiers[] = implode(':', $tier_values);
@@ -1908,7 +1908,7 @@ class CodeMatrixB2B_GlobalHelper{
 			}
 
 			// adjust price for tax
-			//$original_user_price = codematrix_b2b_get_instance()->b2bking_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
+			//$original_user_price = codematrix_b2b_get_instance()->wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
 
 
 			$price_tiers = array_filter(explode(';', $price_tiers_original));
@@ -2254,7 +2254,7 @@ class CodeMatrixB2B_GlobalHelper{
 		}
 	}
 
-	public static function b2bking_wc_get_price_to_display( $product, $args = array() ) {
+	public static function wc_get_price_to_display( $product, $args = array() ) {
 
 		if (is_a($product,'WC_Product_Variation') || is_a($product,'WC_Product')){
 
@@ -3708,6 +3708,15 @@ class CodeMatrixB2B_GlobalHelper{
 
 
 
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use wc_get_price_to_display().
+	 */
+	public static function b2bking_wc_get_price_to_display($product, $args = array()) {
+		return self::wc_get_price_to_display($product, $args);
 	}
 
 }
