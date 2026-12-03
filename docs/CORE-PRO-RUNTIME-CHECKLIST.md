@@ -31,7 +31,7 @@ This checklist verifies that PRO 5.7.00 now runs as one plugin without a separat
 - Open an existing group, rule, offer and conversation record.
 - Check browser Console and Network for JS errors and missing CSS/JS assets.
 - Confirm Chartist dashboard charts load.
-- Open WordPress user edit/profile screens and confirm media/file upload controls still work.
+- Open WordPress user edit (`user-edit.php`) and profile (`profile.php`) screens; confirm the media library is enqueued and CRM Hub media/file upload controls open and work.
 - Confirm the WooCommerce order screens do not receive conflicting B2BKing admin assets.
 
 ## 4. Frontend and account endpoints
