@@ -1,6 +1,6 @@
 <?php
 
-class B2bkingcore {
+class CodeMatrixB2B_Core {
 
 	function __construct() {
 
@@ -2225,4 +2225,9 @@ class B2bkingcore {
 		}
 		return $price;
 	}
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bkingcore', false)) {
+	class_alias('CodeMatrixB2B_Core', 'B2bkingcore');
 }
