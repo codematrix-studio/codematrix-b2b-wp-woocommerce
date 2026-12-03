@@ -681,11 +681,6 @@ class B2bking_Activator {
 		$show_welcome_page = true;
 		$welcome_shown_count = intval( get_user_meta( $user_id, 'b2bking_pro_welcome_page_shown_count', true ) );
 
-		// The welcome page is only available when Core is active.
-		if ( ! defined( 'B2BKINGCORE_DIR' ) ) {
-			$show_welcome_page = false;
-		}
-
 		if ( $welcome_shown_count >= 2 ) {
 			$show_welcome_page = false;
 		}

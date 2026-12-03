@@ -33,8 +33,7 @@ class B2bking_Admin{
 
 		// Require WooCommerce notification
 		add_action( 'admin_notices', array($this, 'b2bking_plugin_dependencies') );
-		// Require B2BKing Core with empty menu page
-		add_action( 'admin_menu', array( $this, 'b2bking_settings_page_core_requirement' ) ); 
+
 		// Load global admin styles
 		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_resources'), 100 );
 		add_filter( 'admin_body_class', function( $classes ) {
@@ -76,7 +75,7 @@ class B2bking_Admin{
 
 			add_action( 'plugins_loaded', function(){
 
-				if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR')) {
+				if ( defined( 'WC_PLUGIN_FILE' ) ) {
 
 					// first time plugin runs, update rules list
 					if (get_option('b2bking_first_time_rules_database', 'yes') === 'yes'){
@@ -1003,7 +1002,7 @@ class B2bking_Admin{
 
 
 		public function b2bking_onboarding_notification() {
-			if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR') ) {
+			if ( defined( 'WC_PLUGIN_FILE' ) ) {
 				$activation_time = intval(get_option('b2bking_first_activation_time', 0));
 				if (0 === $activation_time){
 					$activation_time = time();
@@ -1045,7 +1044,7 @@ class B2bking_Admin{
 	    	}
 	    }
 
-		if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR') ) {
+		if ( defined( 'WC_PLUGIN_FILE' ) ) {
 			// if notice has not already been dismissed once by the current user
 			if ( 1 !== intval( get_user_meta( get_current_user_id(), 'b2bking_dismiss_review_notice', true ) ) ) {
 				?>
@@ -1089,12 +1088,6 @@ class B2bking_Admin{
 
 		// Avoid showing the Pro welcome more than twice per user.
 		if ( $welcome_shown_count >= 2 ) {
-			delete_user_meta( $user_id, 'b2bking_redirect_to_welcome_page' );
-			return;
-		}
-
-		// The welcome page depends on Core being active.
-		if ( ! defined( 'B2BKINGCORE_DIR' ) ) {
 			delete_user_meta( $user_id, 'b2bking_redirect_to_welcome_page' );
 			return;
 		}
@@ -12668,109 +12661,6 @@ class B2bking_Admin{
 		$submenu['b2bking'] = $reordered;
 	}
 
-	function b2bking_settings_page_core_requirement() {
-
-		if (!defined('B2BKINGCORE_DIR')){
-
-			// Admin Menu Settings 
-			$page_title = esc_html__('B2BKing','b2bking');
-			$menu_title = esc_html__('B2BKing','b2bking');
-			$capability = apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce');
-			$slug = 'b2bking';
-			$callback = array( $this, 'b2bking_settings_page_content_core_requirement' );
-
-			$iconurl = plugins_url('../includes/assets/images/b2bking-icon.svg', __FILE__);
-			if (defined('B2BKINGLABEL_DIR')){
-				$iconurl = get_option('b2bking_whitelabel_icon_setting', B2BKINGLABEL_URL . 'includes/images/dollywhite.png');
-			}
-
-			$position = 57;
-			add_menu_page($page_title, $menu_title, $capability, $slug, $callback, $iconurl, $position );
-
-		}	
-	}
-
-	function b2bking_settings_page_content_core_requirement(){
-		// require B2BKING CORE
-		if (!defined('B2BKINGCORE_DIR')){
-			// if installed but not active
-			$core_plugin_file = 'b2bking-wholesale-for-woocommerce/b2bking.php';
-			if ( file_exists( WP_PLUGIN_DIR . '/' . $core_plugin_file ) && is_plugin_inactive( $core_plugin_file ) ){
-	    		?>
-
-	    	    <div class="b2bking_settings_install_core">
-	    	        <h2><?php esc_html_e( 'B2BKing is almost ready!', 'b2bking' ); ?></h2>
-	    	        <p><?php 
-	    	        esc_html_e( 'You just need to activate the ', 'b2bking' ); 
-	    	        echo '<strong>';
-	    	        esc_html_e( 'B2BKing Core', 'b2bking' ); 
-	    	        echo '</strong>';
-	    	        esc_html_e( ' plugin to make it functional!', 'b2bking' ); 
-
-	    	        ?></p>
-	    	        <p><a class="b2bking_activate_button button button-primary" href="<?php echo wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $core_plugin_file . '&amp;plugin_status=all&amp;paged=1&amp;s=', 'activate-plugin_' . $core_plugin_file ); ?>"  title="<?php esc_html_e( 'Activate this plugin', 'b2bking' ); ?>"><?php esc_html_e( 'Activate', 'b2bking' ); ?></a></p>
-	    	        <br>
-	    	    </div>
-
-		    	<?php
-
-			} else if ( ! file_exists( WP_PLUGIN_DIR . '/' . $core_plugin_file )){
-
-				// if not installed and not active
-				if ( ! defined( 'WC_PLUGIN_FILE' ) ) {
-		    		?>
-		    	    <div class="b2bking_activate_woocommerce_notice notice notice-warning is-dismissible">
-		    	        <p><?php esc_html_e( 'Warning: The B2BKing plugin requires WooCommerce to be installed and active.', 'b2bking' ); ?></p>
-		    	    </div>
-	    	    	<?php
-				} else {
-		    		?>
-		    	    <div class="b2bking_settings_install_core">
-		    	        <h2><?php esc_html_e( 'B2BKing is almost ready!', 'b2bking' ); ?></h2>
-		    	        <p><?php 
-		    	        esc_html_e( 'You just need to install the ', 'b2bking' ); 
-		    	        echo '<strong><a target="_blank" href="https://wordpress.org/plugins/b2bking-wholesale-for-woocommerce/">';
-		    	        esc_html_e( 'B2BKing Core', 'b2bking' ); 
-		    	        echo '</a></strong>';
-		    	        esc_html_e( ' plugin to make it functional!', 'b2bking' ); 
-		    	        echo ' <br><br>After clicking on "Install Now", please wait for the installation to finish - do not leave this page.<br>';
-		    	        ?></p>
-		    	        <p>
-		    	            <button class="b2bking-core-installer button button-primary"><?php esc_html_e( 'Install Now', 'b2bking' ); ?></button>
-		    	        </p><br>
-		    	    </div>
-
-		    	    <script type="text/javascript">
-		    	        ( function ( $ ) {
-		    	            $( '.b2bking-core-installer' ).click( function ( e ) {
-		    	                e.preventDefault();
-		    	                $( this ).addClass( 'install-now updating-message' );
-		    	                $( this ).text( '<?php echo esc_js( 'Installing...', 'b2bking' ); ?>' );
-
-		    	                var data = {
-		    	                    action: 'b2bking_core_install',
-		    	                    security: '<?php echo wp_create_nonce( 'b2bking-core-install-nonce' ); ?>'
-		    	                };
-
-		    	                $.post( ajaxurl, data, function ( response ) {
-		    	                    if ( response.success ) {
-		    	                        $( '.b2bking-core-installer' ).attr( 'disabled', 'disabled' );
-		    	                        $( '.b2bking-core-installer' ).removeClass( 'install-now updating-message' );
-		    	                        $( '.b2bking-core-installer' ).text( '<?php echo esc_js( 'Installed', 'b2bking' ); ?>' );
-		    	                        window.location.reload();
-		    	                    }
-		    	                } );
-		    	            } );
-		    	        } )( jQuery );
-		    	    </script>
-			    	<?php
-			    }
-			}
-			
-		}
-	}
-
-	
 	function b2bking_settings_page() {
 
 		// Admin Menu Settings 
@@ -15566,9 +15456,7 @@ class B2bking_Admin{
 
 		}
 
-		if (defined('B2BKINGCORE_DIR')){
-
-			wp_enqueue_script('jquery');
+		wp_enqueue_script('jquery');
 			wp_enqueue_script('jquery-ui-core');
 			wp_enqueue_script('jquery-ui-sortable');
 
@@ -15621,11 +15509,9 @@ class B2bking_Admin{
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 				wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
 				wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
-			} else {
-				if ($hook === 'user-edit.php' || $hook === 'profile.php'){
-					wp_enqueue_media(); //crm hub upload files
-				}
-			}
+		if ($hook === 'user-edit.php' || $hook === 'profile.php'){
+			wp_enqueue_media(); //crm hub upload files
+		}
 
 			$do_not_load = false;
 
@@ -16298,95 +16184,15 @@ class B2bking_Admin{
 	}
 
 	function b2bking_plugin_dependencies() {
-		
 		if ( ! defined( 'WC_PLUGIN_FILE' ) ) {
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_activate_woocommerce_notice', true)) !== 1){
-	    		?>
-	    	    <div class="b2bking_activate_woocommerce_notice notice notice-warning is-dismissible">
-	    	        <p><?php esc_html_e( 'Warning: The B2BKing plugin requires WooCommerce to be installed and active.', 'b2bking' ); ?></p>
-	    	    </div>
-    	    	<?php
-    	    }
-		}
-
-		// require B2BKING CORE
-		if (!defined('B2BKINGCORE_DIR')){
-			// if installed but not active
-			$core_plugin_file = 'b2bking-wholesale-for-woocommerce/b2bking.php';
-			if ( file_exists( WP_PLUGIN_DIR . '/' . $core_plugin_file ) && is_plugin_inactive( $core_plugin_file ) ){
-	    		?>
-
-	    	    <div class="b2bking_activate_core_notice notice is-dismissible">
-	    	        <h2><?php esc_html_e( 'B2BKing is almost ready!', 'b2bking' ); ?></h2>
-	    	        <p><?php 
-	    	        esc_html_e( 'You just need to activate the ', 'b2bking' ); 
-	    	        echo '<strong>';
-	    	        esc_html_e( 'B2BKing Core', 'b2bking' ); 
-	    	        echo '</strong>';
-	    	        esc_html_e( ' plugin to make it functional!', 'b2bking' ); 
-	    	        ?></p>
-	    	        <p><a class="b2bking_activate_button button button-primary" href="<?php echo wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $core_plugin_file . '&amp;plugin_status=all&amp;paged=1&amp;s=', 'activate-plugin_' . $core_plugin_file ); ?>"  title="<?php esc_html_e( 'Activate this plugin', 'b2bking' ); ?>"><?php esc_html_e( 'Activate', 'b2bking' ); ?></a></p>
-	    	        <br>
-	    	    </div>
-
-		    	<?php
-
-			} else if ( ! file_exists( WP_PLUGIN_DIR . '/' . $core_plugin_file )){
-
-				// if not installed and not active
-
-				// If Woo not installed, installation will not work, stop it.
-				if ( ! defined( 'WC_PLUGIN_FILE' ) ) {
-		    		?>
-		    	    <div class="b2bking_activate_woocommerce_notice notice notice-warning is-dismissible">
-		    	        <p><?php esc_html_e( 'Warning: The B2BKing plugin requires WooCommerce to be installed and active.', 'b2bking' ); ?></p>
-		    	    </div>
-	    	    	<?php
-				} else {
-		    		?>
-		    	    <div class="b2bking_activate_woocommerce_notice notice is-dismissible">
-		    	        <h2><?php esc_html_e( 'B2BKing is almost ready!', 'b2bking' ); ?></h2>
-		    	        <p><?php 
-		    	        esc_html_e( 'You just need to install the ', 'b2bking' ); 
-		    	        echo '<strong><a target="_blank" href="https://wordpress.org/plugins/b2bking-wholesale-for-woocommerce/">';
-		    	        esc_html_e( 'B2BKing Core', 'b2bking' ); 
-		    	        echo '</a></strong>';
-		    	        esc_html_e( ' plugin to make it functional!', 'b2bking' ); 
-		    	        echo ' <br><br>After clicking on "Install Now", please wait for the installation to finish - do not leave this page.<br>';
-		    	        ?></p>
-		    	        <p>
-		    	            <button class="b2bking-core-installer button"><?php esc_html_e( 'Install Now', 'b2bking' ); ?></button>
-		    	        </p><br>
-		    	    </div>
-
-		    	    <script type="text/javascript">
-		    	        ( function ( $ ) {
-		    	            $( '.b2bking-core-installer' ).click( function ( e ) {
-		    	                e.preventDefault();
-		    	                $( this ).addClass( 'install-now updating-message' );
-		    	                $( this ).text( '<?php echo esc_js( 'Installing...', 'b2bking' ); ?>' );
-
-		    	                var data = {
-		    	                    action: 'b2bking_core_install',
-		    	                    security: '<?php echo wp_create_nonce( 'b2bking-core-install-nonce' ); ?>'
-		    	                };
-
-		    	                $.post( ajaxurl, data, function ( response ) {
-		    	                    if ( response.success ) {
-		    	                        $( '.b2bking-core-installer' ).attr( 'disabled', 'disabled' );
-		    	                        $( '.b2bking-core-installer' ).removeClass( 'install-now updating-message' );
-		    	                        $( '.b2bking-core-installer' ).text( '<?php echo esc_js( 'Installed', 'b2bking' ); ?>' );
-		    	                        window.location.reload();
-		    	                    }
-		    	                } );
-		    	            } );
-		    	        } )( jQuery );
-		    	    </script>
-			    	<?php
-			    }
+				?>
+				<div class="b2bking_activate_woocommerce_notice notice notice-warning is-dismissible">
+					<p><?php esc_html_e( 'Warning: The B2BKing plugin requires WooCommerce to be installed and active.', 'b2bking' ); ?></p>
+				</div>
+				<?php
 			}
-			
 		}
 	}
 

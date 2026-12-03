@@ -1348,7 +1348,8 @@ class B2bking_Mcp {
 
 		return array(
 			'plugin_version'     => defined( 'B2BKING_VERSION' ) ? B2BKING_VERSION : '',
-			'core_plugin_active' => defined( 'B2BKINGCORE_DIR' ),
+			'core_plugin_active' => true, // Legacy compatibility: Core features are integrated into this plugin.
+			'core_integrated'    => true,
 			'mode'               => get_option( 'b2bking_plugin_status_setting', 'b2b' ),
 			'settings'           => $settings,
 			'read_only_settings' => array(
@@ -1440,9 +1441,6 @@ class B2bking_Mcp {
 		$groups = self::group_names();
 		$mode   = get_option( 'b2bking_plugin_status_setting', 'b2b' );
 
-		if ( ! defined( 'B2BKINGCORE_DIR' ) ) {
-			$checks[] = self::check( 'error', 'core_plugin_inactive', __( 'The free "B2BKing Core" plugin is not active; B2BKing Pro features depend on it. Ask the merchant to activate it.', 'b2bking' ) );
-		}
 		if ( 'disabled' === $mode ) {
 			$checks[] = self::check( 'warning', 'plugin_disabled', __( 'B2BKing is disabled (plugin status). Set mode to "hybrid" or "b2b" with update-store-configuration after confirming with the merchant.', 'b2bking' ) );
 		}

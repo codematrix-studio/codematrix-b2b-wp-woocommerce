@@ -15,7 +15,7 @@ class B2bking {
 
 		// Register account endpoints in both admin and frontend requests.
 		add_action('init', function(){
-			if (!defined('WC_PLUGIN_FILE') || !defined('B2BKINGCORE_DIR')){
+			if (!defined('WC_PLUGIN_FILE')){
 				return;
 			}
 			$endpoints = array();
@@ -784,8 +784,6 @@ class B2bking {
 	    		// Clear Caches Tool
 	    		add_action( 'wp_ajax_b2bkingclearcaches', array($this, 'b2bkingclearcaches') );
 
-	    		// Core installer
-	    		add_action( 'wp_ajax_b2bking_core_install', array( $this, 'install_b2bking_core' ) );
 
 	    		// Get page content function
 				add_action( 'wp_ajax_b2bking_get_page_content', array($this, 'b2bking_get_page_content') );
@@ -882,7 +880,7 @@ class B2bking {
 
 		// Add gateways
 		add_action('plugins_loaded', function(){
-			if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR')) {
+			if ( defined( 'WC_PLUGIN_FILE' ) ) {
 
 				// compatibility issue fix with easyship
 				$abort = false;
@@ -1001,10 +999,7 @@ class B2bking {
 		add_filter('pre_option_b2bking_early_access_dynamic_rules', $b2bking_force_off_when_master_disabled, 10, 1);
 
 		add_action('plugins_loaded', function() {
-			if (!defined('B2BKINGCORE_DIR')) {
-				return;
-			}
-			if (is_admin()){
+						if (is_admin()){
 				require_once B2BKING_DIR . '/modules/customer-pricing/class-customer-pricing.php';
 			}
 			if (intval(get_option('b2bking_enable_early_access', 1)) === 1){
@@ -5155,37 +5150,6 @@ class B2bking {
 		exit();
 	}
 
-
-	public function install_b2bking_core(){
-		// Check security nonce.
-		if ( ! check_ajax_referer( 'b2bking-core-install-nonce', 'security' ) ) {
-			wp_send_json_error( 'Invalid security token sent.' );
-			wp_die();
-		}
-
-		// Capability check
-		if (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){
-			wp_send_json_error( 'Failed capability check.' );
-			wp_die();
-		}
-
-		include_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-		include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-
-		$plugin = 'b2bking-wholesale-for-woocommerce';
-		$api    = plugins_api(
-		    'plugin_information', [
-		        'slug'   => $plugin,
-		        'fields' => [ 'sections' => false ],
-		    ]
-		);
-
-		$upgrader = new Plugin_Upgrader( new WP_Ajax_Upgrader_Skin() );
-		$result   = $upgrader->install( $api->download_link );
-		activate_plugin( 'b2bking-wholesale-for-woocommerce/b2bking.php' );
-
-		wp_send_json_success();
-	}
 
 	public function b2bking_clear_rules_caches(){
 		// Check security nonce. 

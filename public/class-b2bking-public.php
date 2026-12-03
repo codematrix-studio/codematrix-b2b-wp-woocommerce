@@ -24,7 +24,7 @@ class B2bking_Public{
 			add_action('plugins_loaded', function(){
 
 				// Only load if WooCommerce is activated
-				if ( defined( 'WC_PLUGIN_FILE' ) && defined('B2BKINGCORE_DIR')) {
+				if ( defined( 'WC_PLUGIN_FILE' ) ) {
 
 					// Add classes to body
 					add_filter('body_class', array( $this, 'b2bking_body_classes' ));
