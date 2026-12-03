@@ -2553,3 +2553,18 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | `codematrix-b2b-admin-header-bar-left` | PHP-разметка и dashboard CSS |
 
 В CSS остаются селекторы `.b2bking_page_b2bking_dashboard` и `.b2bking_page_b2bking_reports`: это WordPress-generated body classes, они не переименовывались. В проверенных связках dashboard дополнительных несогласованных старых DOM-селекторов не найдено; изменения кода не потребовались.
+
+
+## 63. JS-only селекторы массового выбора товаров и вариаций
+
+В повторной сверке ранних UI-переименований обнаружены обработчики в `admin/assets/js/adminglobal.js`, для которых источник кнопок/элементов не найден в текущих собственных PHP, JS и CSS-файлах:
+
+- `.b2bking_select_all_products_backend`;
+- `.b2bking_select_all_variations_backend`;
+- `.b2bking_select_all_categories_backend`;
+- `.b2bking_select_all_products_variations_backend`;
+- `.b2bking_select_all_variations_variations_backend`;
+- `.codematrix-b2b-unselect_all_products_backend`;
+- `.codematrix-b2b-unselect_all_products_variations_backend`.
+
+Эти имена присутствуют только в JS-обработчиках; совпадающей разметки и CSS-правил в проверенных файлах нет. Не переименовывать и не удалять без найденного источника разметки: это могут быть legacy/Premium hooks или элементы, создаваемые внешним кодом. Функциональность массового выбора не относится к подтверждённым Core DOM-связкам. Статус зафиксирован для дальнейшей сверки с источником, если он появится.
