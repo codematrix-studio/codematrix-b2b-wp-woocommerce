@@ -997,20 +997,20 @@ class CodeMatrixB2B_GlobalHelper{
 
 		if ($available_credit >= $cart_total){
 			?>
-			<p class="form-row"><?php echo esc_html__('Available credit: ','b2bking').wc_price($available_credit);?></p>
+			<p class="form-row"><?php echo esc_html__('Available credit: ','codematrix-b2b').wc_price($available_credit);?></p>
 			<?php
 		} else {
 			?>
-			<p class="form-row"><?php echo esc_html__('Insufficient credit - your available credit is: ','b2bking').wc_price($available_credit);?></p>
+			<p class="form-row"><?php echo esc_html__('Insufficient credit - your available credit is: ','codematrix-b2b').wc_price($available_credit);?></p>
 			<?php
 			if (intval(get_option( 'b2bking_allow_redeem_setting', 1 )) === 1){
 				// show can redeem credit
 				?>
 				<p class="form-row"><?php 
 
-				echo esc_html__('You can ','b2bking'); 
-				echo '<a target="_blank" href="'.trailingslashit(get_permalink( get_option('woocommerce_myaccount_page_id') ) ).get_option('b2bking_credit_endpoint_setting', 'company-credit').'">'.esc_html__('redeem credits','b2bking').'</a>';
-				echo esc_html__(' as a coupon.','b2bking');
+				echo esc_html__('You can ','codematrix-b2b'); 
+				echo '<a target="_blank" href="'.trailingslashit(get_permalink( get_option('woocommerce_myaccount_page_id') ) ).get_option('b2bking_credit_endpoint_setting', 'company-credit').'">'.esc_html__('redeem credits','codematrix-b2b').'</a>';
+				echo esc_html__(' as a coupon.','codematrix-b2b');
 
 				?></p>
 				<?php
