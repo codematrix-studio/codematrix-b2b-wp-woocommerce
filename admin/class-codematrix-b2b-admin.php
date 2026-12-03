@@ -6990,15 +6990,15 @@ class B2bkingcore_Admin{
 			        		$approval = get_user_meta($user_id, 'b2bking_account_approved', true);
 			        		if (empty($approval) or $approval === 'yes'){
 			        			$approval_text = esc_html__('Active','b2bking');
-			        			$approval_class = 'active';
+			        			$approval_class = 'codematrix-b2b-approval-badge--active';
 			        		} else if ($approval === 'no'){
-			        			$approval_text = esc_html__('Pending','b2bking').'<svg class="pending_icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			        			$approval_text = esc_html__('Pending','b2bking').'<svg class="codematrix-b2b-approval-badge-pending-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 								  <line x1="7" y1="17" x2="17" y2="7"></line>
 								  <polyline points="7 7 17 7 17 17"></polyline>
 								</svg>';
-			        			$approval_class = 'pending';
+			        			$approval_class = 'codematrix-b2b-approval-badge--pending';
 			        		}
-			        		if ($approval_class === 'pending'){
+			        		if ($approval_class === 'codematrix-b2b-approval-badge--pending'){
 			        		    $approval = '<a href="'.esc_attr(get_edit_user_link($user_id).'#codematrix-b2b-registration-data-container').'">'.$approval_text.'</a>';
 			        		} else {
 			        		    $approval = $approval_text;
@@ -7023,7 +7023,7 @@ class B2bkingcore_Admin{
 			        		    <td>'.esc_html( $company_name ).'</td>
 			        		    <td>'.esc_html( $group_name ).'</td>
 			        		    <td>'.esc_html( $account_type ).'</td>
-			        		    <td><div class="approval_badge '.$approval_class.'">'.$approval.'</div></td>
+			        		    <td><div class="codematrix-b2b-approval-badge '.$approval_class.'">'.$approval.'</div></td>
 			        		    <td data-order="'.$total_spent.'">'.wc_price( $total_spent ).'</td>';
 
         		 	// credit balance
