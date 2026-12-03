@@ -22,6 +22,13 @@ if (!$keep_data_setting) {
 	    delete_option( $option->option_name );
 	}
 
+	// Remove legacy license options that do not use the b2bking_ prefix.
+	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE 'pluginactivation_%'" );
+	delete_transient( 'b2bking_use_fallback_updates' );
+	if ( is_multisite() ) {
+		delete_site_option( 'b2bking_addon_updates' );
+	}
+
 	// clear all custom posts
 	$post_types = array('b2bking_custom_role', 'b2bking_custom_field', 'b2bking_group', 'b2bking_rule', 'b2bking_offer', 'b2bking_conversation');
 	foreach ($post_types as $type){
