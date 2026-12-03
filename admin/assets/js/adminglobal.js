@@ -253,7 +253,7 @@
 			}
 		});
 
-		$('body').on('click','.codematrix-b2b-above-top-title-button-right-button, .b2bking_go_groups', function(e){
+		$('body').on('click','.codematrix-b2b-above-top-title-button-right-button, .codematrix-b2b-go-groups', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('groups');
@@ -266,21 +266,21 @@
 				return;
 			}
 			if (targetSelector.indexOf('post-php.post-type-b2bking_group') !== -1) {
-				jQuery('a.b2bking_go_edit_groups, a.b2bking_go_groups').remove();
+				jQuery('a.codematrix-b2b-go-edit-groups, a.codematrix-b2b-go-groups').remove();
 			} else {
 				jQuery('a.' + className).remove();
 			}
 			target.after(linkHtml);
 		}
 
-		var linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
+		var linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action codematrix-b2b-go-groups">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.edit-php.post-type-b2bking_group .page-title-action', linkstext, 'b2bking_go_groups');
+				insertBackButton('.edit-php.post-type-b2bking_group .page-title-action', linkstext, 'codematrix-b2b-go-groups');
 		}, 650);
 
-		var linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action b2bking_go_edit_groups">'+b2bking.goback_text+'</a>';
+		var linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action codematrix-b2b-go-edit-groups">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				insertBackButton('.post-php.post-type-b2bking_group .page-title-action', linkstext3, 'b2bking_go_edit_groups');
+				insertBackButton('.post-php.post-type-b2bking_group .page-title-action', linkstext3, 'codematrix-b2b-go-edit-groups');
 		}, 650);
 
 		// GROUP RULES BACK BUTTON
@@ -408,14 +408,14 @@
 			}
 		});
 
-		$('body').on('click','.codematrix-b2b-groups-overview-business-card, .b2bking_go_edit_groups', function(e){
+		$('body').on('click','.codematrix-b2b-groups-overview-business-card, .codematrix-b2b-go-edit-groups', function(e){
 			if (b2bking.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				page_switch('edit_b2bking_group');
-				var linkstext2 = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
+				var linkstext2 = '<a href="'+b2bking.groupspage+'" class="page-title-action codematrix-b2b-go-groups">'+b2bking.goback_text+'</a>';
 
 				setTimeout(function(){
-					insertBackButton('.post-php.post-type-b2bking_group .page-title-action', linkstext2, 'b2bking_go_groups');
+					insertBackButton('.post-php.post-type-b2bking_group .page-title-action', linkstext2, 'codematrix-b2b-go-groups');
 				}, 650);
 			}
 		});
