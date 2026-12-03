@@ -966,3 +966,51 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - Следующий проход должен сопоставить каждый динамический prefix с местами формирования, чтения, записи и удаления; затем проверить uninstall cleanup.
 
 **Ограничение:** текущий результат — literal scan по storage API, а не доказательство полного покрытия всех runtime keys. Динамические аргументы и concatenation требуют дополнительного анализа.
+
+
+## 42. WordPress/WooCommerce hooks и custom extension points
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла.  
+**Статус:** статическая инвентаризация literal hook names выполнена; все legacy hook names сохранены. Код не менялся.
+
+### 1. Объём
+
+Вызовы и регистрации `add_action()`, `add_filter()`, `do_action()`, `apply_filters()`, а также related hook APIs проверены по всем собственным PHP-файлам.
+
+- Найдено 207 literal occurrences hook APIs с именами, содержащими `b2bking` или `codematrix`.
+- После объединения повторов — 117 уникальных hook identifiers.
+- Новых собственных hook identifiers с префиксом `codematrix` в этом поиске не обнаружено.
+
+В объём входят:
+
+- WordPress AJAX hooks `wp_ajax_b2bking_*` и legacy variants без подчёркиваний;
+- WordPress admin list-table hooks `manage_b2bking_*_posts_columns` и `manage_b2bking_*_posts_custom_column`;
+- WooCommerce actions/filters, зарегистрированные на B2BKing callbacks;
+- собственные extension hooks/filters `b2bking_*`;
+- hooks для интеграций с другими продуктами, включая SalesKing.
+
+### 2. Примеры custom extension hooks
+
+- `b2bking_new_message`;
+- `b2bking_account_approved_finish`;
+- `b2bking_after_register_salesking_agent`;
+- `b2bking_user_group_updated`;
+- `b2bking_dashboard_after_sales_summary`;
+- `b2bking_backend_capability_needed`;
+- `b2bking_backend_registration_data_allow`;
+- `b2bking_group_price_currency_symbol`;
+- `b2bking_product_has_quote`;
+- `b2bking_product_does_not_have_quote`;
+- `b2bking_use_wp_roles`;
+- `b2bking_keepdata_uninstall`.
+
+### 3. Решение
+
+- Hook names — отдельный public integration layer; не переименовывать их вместе с callback method names.
+- При переименовании PHP callback менять только callback reference, оставляя исходный WordPress/WooCommerce hook string.
+- Custom `do_action()` и `apply_filters()` names сохранять для обратной совместимости с темами, snippets, Premium и сторонними расширениями.
+- Любое будущее переименование custom hook потребует отдельного compatibility plan: временно emit old+new hooks без двойного выполнения бизнес-логики либо сохранить старый hook как основной.
+- Не создавать новые `codematrix_*` hooks без необходимости и отдельного решения о публичном API.
+
+**Ограничение:** поиск охватывает literal hook names; динамически собранные hook names требуют отдельной проверки, хотя dynamic method dispatch в PHP не обнаружен.
