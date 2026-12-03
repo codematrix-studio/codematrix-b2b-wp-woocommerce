@@ -5,7 +5,7 @@ class CodeMatrixB2B_Public{
 	function __construct() {
 		
 		// Include dynamic rules code
-		require_once ( B2BKINGCORE_DIR . 'public/class-codematrix-b2b-dynamic-rules.php' );
+		require_once ( CODEMATRIX_B2B_DIR . 'public/class-codematrix-b2b-dynamic-rules.php' );
 
 		add_action('plugins_loaded', function(){
 
@@ -1032,7 +1032,7 @@ class CodeMatrixB2B_Public{
 	function enqueue_public_resources(){
 		// scripts and styles already registered by default
 		wp_enqueue_script('jquery'); 
-		wp_enqueue_style('b2bking_main_style', plugins_url('../includes/assets/css/codematrix-b2b-interface.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
+		wp_enqueue_style('b2bking_main_style', plugins_url('../includes/assets/css/codematrix-b2b-interface.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
     }
     	
 }
