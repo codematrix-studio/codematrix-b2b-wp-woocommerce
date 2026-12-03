@@ -68,7 +68,7 @@ class CodeMatrixB2B_Core {
 							// check if the user's ID or group is part of the list.
 							$list = get_option('b2bking_have_discount_rules_list', 'yes');
 							if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
-								add_action('woocommerce_cart_calculate_fees' , array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
+								add_action('woocommerce_cart_calculate_fees' , array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
 							}
 						}
 						if (get_option('b2bking_have_discount_everywhere_rules', 'yes') === 'yes'){
@@ -76,24 +76,24 @@ class CodeMatrixB2B_Core {
 							$list = get_option('b2bking_have_discount_everywhere_rules_list', 'yes');
 							if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
-								add_filter( 'woocommerce_product_get_regular_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
-								add_filter( 'woocommerce_product_variation_get_regular_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
+								add_filter( 'woocommerce_product_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
+								add_filter( 'woocommerce_product_variation_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 								// Generate "sale price" dynamically
-								add_filter( 'woocommerce_product_get_sale_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_product_variation_get_sale_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_variation_prices_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_variation_prices_sale_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_get_variation_prices_hash', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
+								add_filter( 'woocommerce_product_get_sale_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_product_variation_get_sale_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_variation_prices_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_variation_prices_sale_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_get_variation_prices_hash', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 
 								// Displayed formatted regular price + sale price
-								add_filter( 'woocommerce_get_price_html', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
+								add_filter( 'woocommerce_get_price_html', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
 								// Set sale price in Cart
-								add_action( 'woocommerce_before_calculate_totals', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart'), 9999, 1 );
+								add_action( 'woocommerce_before_calculate_totals', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart'), 9999, 1 );
 								// Function to make this work for MiniCart as well
-								add_filter('woocommerce_cart_item_price',array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
+								add_filter('woocommerce_cart_item_price',array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
 								
 								// Change "Sale!" badge text
-								add_filter('woocommerce_sale_flash', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
+								add_filter('woocommerce_sale_flash', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
 
 							}
 						}
@@ -192,11 +192,11 @@ class CodeMatrixB2B_Core {
 		if ( is_admin() ) { 
 			global $b2bking_admin;
 			require_once B2BKINGCORE_DIR . '/admin/class-codematrix-b2b-admin.php';
-			$b2bking_admin = new B2bkingcore_Admin();
+			$b2bking_admin = new CodeMatrixB2B_Admin();
 		} else if ( !$this->b2bking_is_login_page() ) {
 			global $b2bking_public;
 			require_once B2BKINGCORE_DIR . '/public/class-codematrix-b2b-public.php';
-			$b2bking_public = new B2bkingcore_Public();
+			$b2bking_public = new CodeMatrixB2B_Public();
 		}
 	}
 
@@ -301,7 +301,7 @@ class CodeMatrixB2B_Core {
 		// regenerate calculations, clear caches etc.
 		b2bking()->clear_caches_transients();
 		require_once B2BKINGCORE_DIR . '/admin/class-codematrix-b2b-admin.php';
-		B2bkingcore_Admin::b2bking_calculate_rule_numbers_database();
+		CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
 
 		echo 'success';
 		exit();
@@ -798,7 +798,7 @@ class CodeMatrixB2B_Core {
 			wp_die();
 		}
 
-		B2bkingcore_Admin::b2bking_get_dashboard_data(true);
+		CodeMatrixB2B_Admin::b2bking_get_dashboard_data(true);
 
 		echo 'success';
 		exit();
@@ -825,27 +825,27 @@ class CodeMatrixB2B_Core {
 		ob_start();
 
 		if ($page === 'groups'){
-			B2bkingcore_Admin::b2bking_groups_page_content();
+			CodeMatrixB2B_Admin::b2bking_groups_page_content();
 		} else if ($page === 'b2c_users'){
-			B2bkingcore_Admin::b2bking_b2c_users_page_content();
+			CodeMatrixB2B_Admin::b2bking_b2c_users_page_content();
 		} else if ($page === 'logged_out_users'){
-			B2bkingcore_Admin::b2bking_logged_out_users_page_content();
+			CodeMatrixB2B_Admin::b2bking_logged_out_users_page_content();
 		} else if ($page === 'dashboard'){
-			B2bkingcore_Admin::b2bking_dashboard_page_content();
+			CodeMatrixB2B_Admin::b2bking_dashboard_page_content();
 		} else if ($page === 'customers'){
-			B2bkingcore_Admin::b2bking_customers_page_content();
+			CodeMatrixB2B_Admin::b2bking_customers_page_content();
 		} else if ($page === 'orderform'){
-			B2bkingcore_Admin::b2bking_orderform_page_content();
+			CodeMatrixB2B_Admin::b2bking_orderform_page_content();
 		} else if ($page === 'tieredpricing'){
-			B2bkingcore_Admin::b2bking_tieredpricing_page_content();
+			CodeMatrixB2B_Admin::b2bking_tieredpricing_page_content();
 		} else if ($page === 'businessregistration'){
-			B2bkingcore_Admin::b2bking_businessregistration_page_content();
+			CodeMatrixB2B_Admin::b2bking_businessregistration_page_content();
 		} else if ($page === 'tools'){
-			B2bkingcore_Admin::b2bking_tools_page_content();
+			CodeMatrixB2B_Admin::b2bking_tools_page_content();
 		} else if ($page === 'reports'){
-			B2bkingcore_Admin::b2bking_reports_page_content();
+			CodeMatrixB2B_Admin::b2bking_reports_page_content();
 		} else if ($page === 'profeatures'){
-			B2bkingcore_Admin::b2bking_profeatures_page_content();
+			CodeMatrixB2B_Admin::b2bking_profeatures_page_content();
 		} else {
 			// post type
 			$pageexplode = explode('_', $page, 2);
@@ -886,7 +886,7 @@ class CodeMatrixB2B_Core {
 
 	function b2bking_get_edit_post_type_page($post_type_input){
 
-		echo B2bkingcore_Admin::get_header_bar();
+		echo CodeMatrixB2B_Admin::get_header_bar();
 
 
 		/** WordPress Administration Bootstrap */
@@ -1990,7 +1990,7 @@ class CodeMatrixB2B_Core {
 			// regenerate calculations, clear caches etc.
 			b2bking()->clear_caches_transients();
 			require_once B2BKINGCORE_DIR . '/admin/class-codematrix-b2b-admin.php';
-			B2bkingcore_Admin::b2bking_calculate_rule_numbers_database();
+			CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
 
 		} else {
 			if ($enabled === 'true'){
