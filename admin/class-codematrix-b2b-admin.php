@@ -387,7 +387,7 @@ class B2bkingcore_Admin{
 			'title' => esc_html__( 'Registration role name', 'b2bking' ),
 			'b2bking_approval' => esc_html__( 'User Approval', 'b2bking' ),
 			'b2bking_automatic_approval_group' => esc_html__( 'Automatic Approval Group', 'b2bking' ),
-			'b2bking_sort' => esc_html__( 'Sort Order (Drag & Drop)', 'b2bking' ).' <span class="dashicons dashicons-editor-help sort_order_tip"></span>',
+			'codematrix-b2b-sort' => esc_html__( 'Sort Order (Drag & Drop)', 'b2bking' ).' <span class="dashicons dashicons-editor-help sort_order_tip"></span>',
 			'codematrix-b2b-status' => esc_html__( 'Enabled', 'b2bking' ),
 		);
 
@@ -418,7 +418,7 @@ class B2bkingcore_Admin{
 	            echo '<span class="codematrix-b2b-custom-role-column-approval_'.esc_attr($approval).'">'.esc_html(ucfirst($approval_group)).'</span>';;
 	            break;
 
-	        case 'b2bking_sort' :
+	        case 'codematrix-b2b-sort' :
 
 	            ?>
 	            <span class="dashicons dashicons-move"></span>
