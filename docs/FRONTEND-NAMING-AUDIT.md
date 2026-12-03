@@ -2496,3 +2496,13 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | `attr('id', 'b2bking_offer_number_'+nextItem)` | `attr('id', 'codematrix-b2b-offer-number-'+nextItem)` | `admin/assets/js/adminglobal.js` | 1 |
 
 Теперь ID каждой динамически добавленной строки формируется в том же формате, который используют селекторы очистки полей, расчёта subtotal, заполнения данных и удаления строки. После коммита JS повторно загружен: старый токен `b2bking_offer_number_` отсутствует; новое имя присутствует в селекторах и в динамическом присваивании. Браузерную проверку добавления/удаления строки должен подтвердить пользователь.
+
+
+## 59. Зафиксированные legacy-селекторы без подтверждённой Core-разметки
+
+При повторной проверке всех исторических имён в собственных PHP/JS/CSS найдены два остаточных семейства, которые не следует механически переименовывать.
+
+1. В `admin/assets/css/adminglobal.css` остаются дочерние селекторы `b2bking_metabox_product_categories_wrapper_top`, `b2bking_metabox_product_categories_wrapper_top_text`, `b2bking_metabox_product_categories_wrapper_top_category`, `b2bking_metabox_product_categories_wrapper_content_headline`, `b2bking_metabox_product_categories_wrapper_content_category` и `b2bking_metabox_product_categories_wrapper_content_line_start`. Корневые ID wrapper/content уже переименованы и совпадают с PHP, но эти дочерние селекторы не имеют подтверждённых источников в текущих Core PHP/JS-файлах. Стили оставлены до выяснения, не являются доказательством активной разметки.
+2. В `admin/assets/js/adminglobal.js` остаётся дополнительный Select2-селектор `.b2bking_select_multiple_users_selector_select`. Текущая Core-разметка обоих multiple-select использует общий класс `.codematrix-b2b-select-multiple-product-categories-selector-select`, который уже охватывает оба поля. Старый селектор не имеет соответствующего класса в текущем PHP и не нужен для Core-разметки; он оставлен как возможный legacy/Pro compatibility hook, поскольку его внешний источник не подтверждён.
+
+Эти остатки не менялись: без источника разметки нельзя достоверно определить, являются ли они неиспользуемыми стилями или совместимостью с внешним Pro-кодом. Они отделены от подтверждённых ошибок синхронизации, исправленных в разделах 56–58.
