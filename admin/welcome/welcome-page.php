@@ -708,19 +708,19 @@ $overview_url            = 'https://kingsplugins.com/woocommerce-wholesale/b2bki
 			</div>
 
 			<h1 class="codematrix-b2b-welcome-preview__title">
-				<?php esc_html_e( 'Thank you for choosing B2BKing.', 'b2bking' ); ?>
+				<?php esc_html_e( 'Thank you for choosing B2BKing.', 'codematrix-b2b' ); ?>
 			</h1>
 
 			<p class="codematrix-b2b-welcome-preview__copy">
-				<?php esc_html_e( 'Set up your wholesale store with groups, pricing rules, discounts, and payment or shipping controls for buyers.', 'b2bking' ); ?>
+				<?php esc_html_e( 'Set up your wholesale store with groups, pricing rules, discounts, and payment or shipping controls for buyers.', 'codematrix-b2b' ); ?>
 			</p>
 
 			<div class="codematrix-b2b-welcome-preview__actions">
 				<a class="codematrix-b2b-welcome-preview__button codematrix-b2b-welcome-preview__button--primary" href="<?php echo esc_url( $settings_url ); ?>" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e( 'Open Settings', 'b2bking' ); ?>
+					<?php esc_html_e( 'Open Settings', 'codematrix-b2b' ); ?>
 				</a>
 				<a class="codematrix-b2b-welcome-preview__button codematrix-b2b-welcome-preview__button--secondary" href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e( 'Open Documentation', 'b2bking' ); ?>
+					<?php esc_html_e( 'Open Documentation', 'codematrix-b2b' ); ?>
 				</a>
 			</div>
 
@@ -731,82 +731,82 @@ $overview_url            = 'https://kingsplugins.com/woocommerce-wholesale/b2bki
 
 		<div class="codematrix-b2b-welcome-preview__surface">
 			<section class="codematrix-b2b-welcome-preview__intro">
-				<div class="codematrix-b2b-welcome-preview__intro-label"><?php esc_html_e( 'Start Here', 'b2bking' ); ?></div>
-				<h2><?php esc_html_e( 'Two quick things to get started.', 'b2bking' ); ?></h2>
-				<p><?php esc_html_e( 'Choose your store type and create customer groups.', 'b2bking' ); ?></p>
+				<div class="codematrix-b2b-welcome-preview__intro-label"><?php esc_html_e( 'Start Here', 'codematrix-b2b' ); ?></div>
+				<h2><?php esc_html_e( 'Two quick things to get started.', 'codematrix-b2b' ); ?></h2>
+				<p><?php esc_html_e( 'Choose your store type and create customer groups.', 'codematrix-b2b' ); ?></p>
 			</section>
 
 			<section class="codematrix-b2b-welcome-preview__grid codematrix-b2b-welcome-preview__grid--primary">
 				<article class="codematrix-b2b-welcome-preview__card">
 					<div class="codematrix-b2b-welcome-preview__card-top">
 						<div class="codematrix-b2b-welcome-preview__card-step">01</div>
-						<div class="codematrix-b2b-welcome-preview__card-tag"><?php esc_html_e( 'Essential', 'b2bking' ); ?></div>
+						<div class="codematrix-b2b-welcome-preview__card-tag"><?php esc_html_e( 'Essential', 'codematrix-b2b' ); ?></div>
 					</div>
-					<h3><?php esc_html_e( 'Choose your store type', 'b2bking' ); ?></h3>
-					<p><?php esc_html_e( 'Choose between a dedicated B2B shop and a B2B & B2C hybrid store.', 'b2bking' ); ?></p>
-					<a class="codematrix-b2b-welcome-preview__link" href="<?php echo esc_url( $settings_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open settings', 'b2bking' ); ?></a>
+					<h3><?php esc_html_e( 'Choose your store type', 'codematrix-b2b' ); ?></h3>
+					<p><?php esc_html_e( 'Choose between a dedicated B2B shop and a B2B & B2C hybrid store.', 'codematrix-b2b' ); ?></p>
+					<a class="codematrix-b2b-welcome-preview__link" href="<?php echo esc_url( $settings_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open settings', 'codematrix-b2b' ); ?></a>
 				</article>
 
 				<article class="codematrix-b2b-welcome-preview__card">
 					<div class="codematrix-b2b-welcome-preview__card-top">
 						<div class="codematrix-b2b-welcome-preview__card-step">02</div>
-						<div class="codematrix-b2b-welcome-preview__card-tag"><?php esc_html_e( 'Foundation', 'b2bking' ); ?></div>
+						<div class="codematrix-b2b-welcome-preview__card-tag"><?php esc_html_e( 'Foundation', 'codematrix-b2b' ); ?></div>
 					</div>
-					<h3><?php esc_html_e( 'Create customer groups', 'b2bking' ); ?></h3>
-					<p><?php esc_html_e( 'Organize buyers into groups to control pricing, payment, and shipping methods.', 'b2bking' ); ?></p>
-					<a class="codematrix-b2b-welcome-preview__link" href="<?php echo esc_url( $groups_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Manage groups', 'b2bking' ); ?></a>
+					<h3><?php esc_html_e( 'Create customer groups', 'codematrix-b2b' ); ?></h3>
+					<p><?php esc_html_e( 'Organize buyers into groups to control pricing, payment, and shipping methods.', 'codematrix-b2b' ); ?></p>
+					<a class="codematrix-b2b-welcome-preview__link" href="<?php echo esc_url( $groups_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Manage groups', 'codematrix-b2b' ); ?></a>
 				</article>
 			</section>
 
 			<section class="codematrix-b2b-welcome-preview__dark-band">
-				<div class="codematrix-b2b-welcome-preview__dark-band-label"><?php esc_html_e( 'Next Steps', 'b2bking' ); ?></div>
-				<h3><?php esc_html_e( 'Start with these guides.', 'b2bking' ); ?></h3>
-				<p><?php esc_html_e( 'Helpful when you are ready for more configuration.', 'b2bking' ); ?></p>
+				<div class="codematrix-b2b-welcome-preview__dark-band-label"><?php esc_html_e( 'Next Steps', 'codematrix-b2b' ); ?></div>
+				<h3><?php esc_html_e( 'Start with these guides.', 'codematrix-b2b' ); ?></h3>
+				<p><?php esc_html_e( 'Helpful when you are ready for more configuration.', 'codematrix-b2b' ); ?></p>
 				<div class="codematrix-b2b-welcome-preview__dark-band-grid">
 					<a class="codematrix-b2b-welcome-preview__dark-band-item" href="<?php echo esc_url( $wholesale_prices_url ); ?>" target="_blank" rel="noopener noreferrer">
-						<strong><?php esc_html_e( 'Wholesale Prices', 'b2bking' ); ?></strong>
-						<span><?php esc_html_e( 'Set wholesale prices for simple and variable products.', 'b2bking' ); ?></span>
+						<strong><?php esc_html_e( 'Wholesale Prices', 'codematrix-b2b' ); ?></strong>
+						<span><?php esc_html_e( 'Set wholesale prices for simple and variable products.', 'codematrix-b2b' ); ?></span>
 					</a>
 					<a class="codematrix-b2b-welcome-preview__dark-band-item" href="<?php echo esc_url( $wholesale_discounts_url ); ?>" target="_blank" rel="noopener noreferrer">
-						<strong><?php esc_html_e( 'Wholesale Discounts', 'b2bking' ); ?></strong>
-						<span><?php esc_html_e( 'Apply a percentage discount on all products with a single dynamic rule.', 'b2bking' ); ?></span>
+						<strong><?php esc_html_e( 'Wholesale Discounts', 'codematrix-b2b' ); ?></strong>
+						<span><?php esc_html_e( 'Apply a percentage discount on all products with a single dynamic rule.', 'codematrix-b2b' ); ?></span>
 					</a>
 					<a class="codematrix-b2b-welcome-preview__dark-band-item" href="<?php echo esc_url( $payment_methods_doc_url ); ?>" target="_blank" rel="noopener noreferrer">
-						<strong><?php esc_html_e( 'Payment & Shipping Methods', 'b2bking' ); ?></strong>
-						<span><?php esc_html_e( 'Control payment and shipping methods by user or group.', 'b2bking' ); ?></span>
+						<strong><?php esc_html_e( 'Payment & Shipping Methods', 'codematrix-b2b' ); ?></strong>
+						<span><?php esc_html_e( 'Control payment and shipping methods by user or group.', 'codematrix-b2b' ); ?></span>
 					</a>
 				</div>
 			</section>
 
 			<section class="codematrix-b2b-welcome-preview__resources">
 				<div class="codematrix-b2b-welcome-preview__resources-copy">
-					<div class="codematrix-b2b-welcome-preview__resources-label"><?php esc_html_e( 'Need help while setting up?', 'b2bking' ); ?></div>
+					<div class="codematrix-b2b-welcome-preview__resources-label"><?php esc_html_e( 'Need help while setting up?', 'codematrix-b2b' ); ?></div>
 				</div>
 				<div class="codematrix-b2b-welcome-preview__resources-actions">
-					<a class="codematrix-b2b-welcome-preview__resource-link" href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'b2bking' ); ?></a>
-					<a class="codematrix-b2b-welcome-preview__resource-link" href="<?php echo esc_url( $support_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'b2bking' ); ?></a>
+					<a class="codematrix-b2b-welcome-preview__resource-link" href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'codematrix-b2b' ); ?></a>
+					<a class="codematrix-b2b-welcome-preview__resource-link" href="<?php echo esc_url( $support_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'codematrix-b2b' ); ?></a>
 				</div>
 			</section>
 
 			<section class="codematrix-b2b-welcome-preview__upgrade">
-				<div class="codematrix-b2b-welcome-preview__upgrade-label"><?php esc_html_e( 'B2BKing Pro', 'b2bking' ); ?></div>
-				<h3><?php esc_html_e( 'Go further with Pro.', 'b2bking' ); ?></h3>
-				<p><?php esc_html_e( 'With 137+ premium features, Pro takes you from first registration to repeat wholesale orders with smoother business workflows, stronger controls, and more buying flexibility.', 'b2bking' ); ?></p>
+				<div class="codematrix-b2b-welcome-preview__upgrade-label"><?php esc_html_e( 'B2BKing Pro', 'codematrix-b2b' ); ?></div>
+				<h3><?php esc_html_e( 'Go further with Pro.', 'codematrix-b2b' ); ?></h3>
+				<p><?php esc_html_e( 'With 137+ premium features, Pro takes you from first registration to repeat wholesale orders with smoother business workflows, stronger controls, and more buying flexibility.', 'codematrix-b2b' ); ?></p>
 				<div class="codematrix-b2b-welcome-preview__upgrade-grid">
 					<div class="codematrix-b2b-welcome-preview__upgrade-item">
-						<strong><?php esc_html_e( 'Wholesale buying tools', 'b2bking' ); ?></strong>
-						<span><?php esc_html_e( 'Add quote requests, negotiated offers, branded PDFs, wholesale order forms, tiered pricing, CSV ordering, and bulk variations.', 'b2bking' ); ?></span>
+						<strong><?php esc_html_e( 'Wholesale buying tools', 'codematrix-b2b' ); ?></strong>
+						<span><?php esc_html_e( 'Add quote requests, negotiated offers, branded PDFs, wholesale order forms, tiered pricing, CSV ordering, and bulk variations.', 'codematrix-b2b' ); ?></span>
 					</div>
 					<div class="codematrix-b2b-welcome-preview__upgrade-item">
-						<strong><?php esc_html_e( 'Advanced business workflows', 'b2bking' ); ?></strong>
-						<span><?php esc_html_e( 'Add business registration, subaccounts, company order approval, invoice and purchase order gateways, reports, and deeper B2B controls.', 'b2bking' ); ?></span>
+						<strong><?php esc_html_e( 'Advanced business workflows', 'codematrix-b2b' ); ?></strong>
+						<span><?php esc_html_e( 'Add business registration, subaccounts, company order approval, invoice and purchase order gateways, reports, and deeper B2B controls.', 'codematrix-b2b' ); ?></span>
 					</div>
 				</div>
 				<div class="codematrix-b2b-welcome-preview__upgrade-actions">
 					<a class="codematrix-b2b-welcome-preview__upgrade-button" href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Upgrade to B2BKing Pro', 'b2bking' ); ?>
+						<?php esc_html_e( 'Upgrade to B2BKing Pro', 'codematrix-b2b' ); ?>
 					</a>
-					<a class="codematrix-b2b-welcome-preview__upgrade-note" href="<?php echo esc_url( $overview_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Explore premium features, demos, and pricing.', 'b2bking' ); ?></a>
+					<a class="codematrix-b2b-welcome-preview__upgrade-note" href="<?php echo esc_url( $overview_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Explore premium features, demos, and pricing.', 'codematrix-b2b' ); ?></a>
 				</div>
 			</section>
 
