@@ -1549,12 +1549,28 @@ class CodeMatrixB2B_GlobalHelper{
 		$locale = get_user_locale($user);
 		switch_to_locale($locale);
 
-		// Filter on plugin_locale so load_plugin_textdomain loads the correct locale.
+		// Filter on plugin_locale so plugin translations use the recipient locale.
 		add_filter( 'plugin_locale', 'get_locale' );
 
-		unload_textdomain( 'b2bking', true ); //remove recent
-		load_textdomain( 'b2bking', WP_PLUGIN_DIR . '/' . B2BKING_LANG.'/b2bking-'.$locale.'.mo'); 
-		load_plugin_textdomain( 'b2bking', false, B2BKING_LANG );  
+		// Load the CodeMatrix catalog first, falling back to legacy b2bking-<locale>.mo files.
+		unload_textdomain( 'codematrix-b2b', true );
+		$codematrix_mofile = WP_PLUGIN_DIR . '/' . CODEMATRIX_B2B_LANG . '/codematrix-b2b-' . $locale . '.mo';
+		$codematrix_legacy_mofile = WP_PLUGIN_DIR . '/' . CODEMATRIX_B2B_LANG . '/b2bking-' . $locale . '.mo';
+		if ( file_exists( $codematrix_mofile ) ) {
+			load_textdomain( 'codematrix-b2b', $codematrix_mofile );
+		} elseif ( file_exists( $codematrix_legacy_mofile ) ) {
+			load_textdomain( 'codematrix-b2b', $codematrix_legacy_mofile );
+		}
+		load_plugin_textdomain( 'codematrix-b2b', false, CODEMATRIX_B2B_LANG );
+
+		// Preserve the legacy domain for any remaining B2BKing/Pro integration strings.
+		$legacy_language_path = defined( 'B2BKING_LANG' ) ? B2BKING_LANG : CODEMATRIX_B2B_LANG;
+		$legacy_mofile = WP_PLUGIN_DIR . '/' . $legacy_language_path . '/b2bking-' . $locale . '.mo';
+		unload_textdomain( 'b2bking', true );
+		if ( file_exists( $legacy_mofile ) ) {
+			load_textdomain( 'b2bking', $legacy_mofile );
+		}
+		load_plugin_textdomain( 'b2bking', false, $legacy_language_path );
 	}
 
 	public static function restore_locale(){
@@ -1563,11 +1579,26 @@ class CodeMatrixB2B_GlobalHelper{
 		// Remove filter.
 		remove_filter( 'plugin_locale', 'get_locale' );
 
-		// Init WC locale.
+		// Reload both domains for the restored site locale.
 		$locale = get_locale();
-		//unload_textdomain( 'b2bking' ); //remove recent
-		//load_textdomain( 'b2bking', B2BKING_LANG.'/b2bking-'.$locale.'.mo'); //remove recent
-		load_plugin_textdomain( 'b2bking', false, B2BKING_LANG );  
+
+		unload_textdomain( 'codematrix-b2b', true );
+		$codematrix_mofile = WP_PLUGIN_DIR . '/' . CODEMATRIX_B2B_LANG . '/codematrix-b2b-' . $locale . '.mo';
+		$codematrix_legacy_mofile = WP_PLUGIN_DIR . '/' . CODEMATRIX_B2B_LANG . '/b2bking-' . $locale . '.mo';
+		if ( file_exists( $codematrix_mofile ) ) {
+			load_textdomain( 'codematrix-b2b', $codematrix_mofile );
+		} elseif ( file_exists( $codematrix_legacy_mofile ) ) {
+			load_textdomain( 'codematrix-b2b', $codematrix_legacy_mofile );
+		}
+		load_plugin_textdomain( 'codematrix-b2b', false, CODEMATRIX_B2B_LANG );
+
+		$legacy_language_path = defined( 'B2BKING_LANG' ) ? B2BKING_LANG : CODEMATRIX_B2B_LANG;
+		$legacy_mofile = WP_PLUGIN_DIR . '/' . $legacy_language_path . '/b2bking-' . $locale . '.mo';
+		unload_textdomain( 'b2bking', true );
+		if ( file_exists( $legacy_mofile ) ) {
+			load_textdomain( 'b2bking', $legacy_mofile );
+		}
+		load_plugin_textdomain( 'b2bking', false, $legacy_language_path );
 	}
 
 	public static function wc_get_product_bk($product_id){
