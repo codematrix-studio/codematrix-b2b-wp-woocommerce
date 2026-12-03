@@ -733,7 +733,7 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 **Проверка:** новая declaration, старый wrapper и Core callsite статически сверены. Это одновременно устраняет несоответствие между static call и прежним non-static declaration. Runtime AJAX tools page test не выполнялся.
 
-**Статистика:** 475 method declarations относительно исходного baseline 330; 139 public legacy method names сохранены через deprecated wrappers; 35 исходных public legacy methods остаются до Premium/third-party compatibility review.
+**Статистика:** 464 method declarations относительно исходного baseline 330; 128 public legacy method names сохранены через deprecated wrappers; 46 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Admin `5894415e1c0ebce1d117816017ad5fb8c7fc357e`; Core `7b0d568b791f04991d1986852b721921c8756917`.
 
