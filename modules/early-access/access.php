@@ -36,7 +36,7 @@ class B2BKing_Early_Access_Module {
     private function init_hooks() {
         // Only load if we're in admin
         if (is_admin()) {
-            // Use a later priority to ensure main B2BKing menu and License menu are registered first
+            // Use a later priority so the main B2BKing menu is registered first
             add_action('admin_menu', array($this, 'add_early_access_menu'), 30);
             add_action('admin_enqueue_scripts', array($this, 'enqueue_early_access_scripts'));
             
