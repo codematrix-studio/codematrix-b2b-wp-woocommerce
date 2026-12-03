@@ -23,7 +23,7 @@
 - Статическая инвентаризация Core frontend завершена. Часть legacy/Premium/API identifiers намеренно сохранена до проверки реальных внешних consumers.
 - Шесть нейтрально названных CSS/JS-файлов восстановлены к исходным именам; отдельно восстановлен `includes/assets/css/style.css`. PHP enqueue paths и документы синхронизированы. Содержимое файлов не менялось.
 - В `admin/assets/js/adminglobal.js` восстановлены три legacy-селектора рядом с новыми; прежний глобальный JS-объект `b2bking` снова локализуется как compatibility alias к `codematrixB2B`. Эти изменения проверены статически; runtime-проверка ещё требуется.
-- В PHP-нейминге переведены на `snake_case` без префикса четырнадцать metabox callbacks (Groups, Offer, Rule Details, Custom Role и Dynamic Rules); старые публичные имена сохранены как deprecated wrappers. Регистрации `add_meta_boxes`, `save_post` и `add_meta_box` обновлены синхронно.
+- В PHP-нейминге переведены на `snake_case` без префикса семнадцать административных callbacks: metabox callbacks, Custom Role CPT registration и list-table callbacks. Старые публичные имена сохранены как deprecated wrappers; внутренний вызов Activator обновлён синхронно.
 - Внутренний view восстановлен к `admin/welcome/welcome-page.php`. SVG `crownmodified.svg` также сохраняет исходное имя, поскольку в его исходном имени не было `b2bking`.
 - Runtime-проверка всех админских экранов, регистрации, checkout, переводов и email ещё не завершена.
 
