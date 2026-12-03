@@ -5724,7 +5724,7 @@ class CodeMatrixB2B_Admin{
 	
 	function b2bking_settings_init(){
 		require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-settings.php' );
-		$settings = new B2bkingcore_Settings;
+		$settings = new CodeMatrixB2B_Settings;
 		$settings-> register_all_settings();
 
 		// Core has no configurable account endpoints; these settings do not require a rewrite flush.
@@ -5735,7 +5735,7 @@ class CodeMatrixB2B_Admin{
 
 	function b2bking_settings_page_content() {
 		require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-settings.php' );
-		$settings = new B2bkingcore_Settings;
+		$settings = new CodeMatrixB2B_Settings;
 		$settings-> render_settings_page_content();
 	}
 
@@ -7636,7 +7636,7 @@ class CodeMatrixB2B_Admin{
 
 	public static function b2bking_get_dashboard_data($force = false){
 		require_once B2BKINGCORE_DIR . '/includes/class-codematrix-b2b-dashboard-stats.php';
-		return B2bking_Dashboard_Stats::get_data($force);
+		return CodeMatrixB2B_Dashboard_Stats::get_data($force);
 	}
 
 	function b2bking_admin_order_meta_billing( $address, $raw_address, $order ){
