@@ -4055,3 +4055,24 @@ DOM ID поля выбора группы пользователя изменё�
 - Строковый menu/page slug `b2bking_dashboard` не менялся. WordPress handles, hooks, storage keys, DOM IDs и физические имена файлов не затрагивались.
 - Имена файлов сохранены без переименований. В частности, `adminglobal.js`, `dashboard.js` и `class-codematrix-b2b-admin.php` остались с исходными именами.
 - Проверено статически: в двух JS-файлах больше нет обращений к свойствам через `b2bking_dashboard.`; старое имя остаётся только в PHP compatibility localization/inline assignment. Проверка PHP/JS lint и работа в браузере не выполнялись.
+
+
+## 410. Повторная проверка WordPress admin asset handles
+
+**Дата:** 2026-12-03  
+**Ветка:** `main`  
+**Статус:** аудит выполнен; handles оставлены без переименования.
+
+Проверены текущие регистрации в `admin/class-codematrix-b2b-admin.php` и прямые JS-зависимости в `admin/assets/js/adminglobal.js`:
+
+| Handle | Текущая роль | Решение |
+|---|---|---|
+| `b2bking_global_admin_style` | Глобальный admin stylesheet `adminglobal.css` | Сохранить: WordPress dependency/integration handle; безопасные внешние потребители не исключены |
+| `b2bking_global_admin_script` | Глобальный admin script `adminglobal.js`; на нём локализуются несколько JS globals | Сохранить: критическая точка подключения и локализации; переименование затронет внешние зависимости |
+| `b2bking_admin_dashboard` | Отдельно регистрируется как style и script handle для dashboard | Сохранить: CSS handle формирует DOM ID `b2bking_admin_dashboard-css`, который напрямую проверяется, создаётся и переключается в `adminglobal.js`; style/script registry — разные пространства WordPress |
+| `b2bking_style` | Stylesheet handle для `includes/assets/css/style.css` | Сохранить: JS обращается к WordPress-generated ID `b2bking_style-css` |
+| `b2bking_main_style` | Регистрация в проверенном текущем PHP-файле не обнаружена | Не добавлять и не переименовывать: историческое упоминание в аудите само по себе не подтверждает действующую регистрацию |
+
+**Вывод:** текущий код не даёт оснований безопасно менять эти handles. Они являются WordPress integration identifiers, а не физическими именами файлов. Простое переименование PHP enqueue без синхронной миграции DOM IDs, dependencies и возможных Pro/third-party consumers создаст риск поломки. Изменения кода на этом этапе не требуются.
+
+Проверка выполнена по текущему основному PHP-классу и прямым JS-потребителям. Полная runtime-проверка WordPress enqueue registry и внешнего Premium-кода не проводилась.
