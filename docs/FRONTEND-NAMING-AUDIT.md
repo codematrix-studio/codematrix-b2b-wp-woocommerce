@@ -3508,3 +3508,51 @@ Frontend naming audit **не объявляется завершённым**. О
 4. После этой классификации составить единую таблицу frontend old → new / keep / remove, не смешивая DOM selectors, WordPress-generated classes, storage keys и API identifiers.
 
 **Проверки:** статический поиск по 23 PHP, 4 собственным JS и 3 собственным CSS-файлам; WordPress Core `common.js` и vendor libraries исключены. Runtime-проверки не выполнялись.
+
+
+## 89. Сверка frontend AJAX actions с PHP-регистрациями
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** статическая сверка выполнена по всем собственным JS и PHP исходникам; найденные несовпадения сохранены для Premium/legacy-проверки. Код не менялся.
+
+### 1. AJAX actions, вызываемые собственным JavaScript
+
+В `admin/assets/js/adminglobal.js` и `admin/assets/js/codematrix-b2b-admin-notices.js` обнаружено 43 уникальных значения `action`. Из них 32 имеют соответствующие буквальные регистрации `wp_ajax_*` в Core PHP.
+
+Остальные 11 значений не найдены ни в одном из 23 собственных PHP-файлов:
+
+| JS action | Результат поиска в Core PHP |
+|---|---|
+| `b2bkinghandledownloadrequest` | Регистрация не найдена |
+| `b2bkingactivatelicense` | Регистрация не найдена |
+| `b2bkingclearcaches` | Регистрация не найдена |
+| `b2bkingemailoffer` | Регистрация не найдена |
+| `b2bkingdeactivateuser` | Регистрация не найдена |
+| `b2bkingbulksetusers` | Регистрация не найдена |
+| `b2bkingbulksetcategory` | Регистрация не найдена |
+| `b2bkingbulksetsubaccounts` | Регистрация не найдена |
+| `b2bkingbulksetsubaccountsregular` | Регистрация не найдена |
+| `b2bkingbulksetvariationprices` | Регистрация не найдена |
+| `b2bkingsaveordercustomer` | Регистрация не найдена |
+
+Эти значения могут обслуживаться Premium/legacy-кодом или внешними компонентами; по одному отсутствию обработчика в Core нельзя заключить, что вызовы мёртвые. До исследования Premium их не переименовывать и не удалять.
+
+### 2. PHP AJAX hooks без прямого совпадения в проверенных JS
+
+В `includes/class-codematrix-b2b.php` найдено 35 буквальных регистраций `wp_ajax_*`. Три hook name не имеют точного значения `action` в четырёх собственных JS-файлах:
+
+- `b2bking_dismiss_onboarding_admin_notice`;
+- `b2bking_dismiss_review_admin_notice_temporary`;
+- `b2bking_update_sort_menu_order`.
+
+Они могут вызываться другим PHP/inline/Premium-кодом или оставаться legacy-регистрациями. Не удалять до отдельного поиска всех внешних и динамических consumers.
+
+### 3. Решение
+
+- Существующие AJAX action names считать интеграционными контрактами, а не локальными JS-идентификаторами.
+- Не менять их на `codematrix_b2b_*` в рамках переименования CSS/DOM.
+- Для каждого из 11 JS-only actions проверить наличие соответствующего обработчика в Premium/legacy source при переходе к исследованию Premium.
+- Для трёх PHP-only hooks установить фактических consumers; до этого сохранить регистрации.
+- При будущей миграции составлять совместимую таблицу старое → новое и обновлять регистрацию, JS-вызов и внешние consumers синхронно.
+
+**Проверки:** поиск всех `action: '...'` в собственных JS и всех `wp_ajax_*`/точных action strings по 23 собственным PHP-файлам. Runtime AJAX-проверки и исследование Premium не выполнялись.
