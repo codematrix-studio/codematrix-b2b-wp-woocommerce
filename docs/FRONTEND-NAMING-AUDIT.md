@@ -3556,3 +3556,37 @@ Frontend naming audit **не объявляется завершённым**. О
 - При будущей миграции составлять совместимую таблицу старое → новое и обновлять регистрацию, JS-вызов и внешние consumers синхронно.
 
 **Проверки:** поиск всех `action: '...'` в собственных JS и всех `wp_ajax_*`/точных action strings по 23 собственным PHP-файлам. Runtime AJAX-проверки и исследование Premium не выполнялись.
+
+
+## 90. Сверка legacy selector references в собственных JS
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** первичная статическая сверка выполнена; 70 selector-like tokens требуют дополнительной классификации. Код не менялся.
+
+### 1. Результат поиска
+
+В четырёх собственных JS-файлах проверены строковые CSS/DOM selector references с legacy-префиксом `b2bking_` или `b2bking-`.
+
+- Найдено 81 уникальное selector-like token.
+- 11 токенов встречаются также в собственных PHP-исходниках.
+- Для 70 токенов точное строковое совпадение в 23 PHP-файлах не найдено.
+
+Наличие токена в PHP само по себе ещё не доказывает, что он является HTML ID/class: некоторые значения могут использоваться как настройки, свойства или части других идентификаторов. Аналогично отсутствие точного совпадения не доказывает, что selector мёртвый: часть селекторов может относиться к WordPress-generated markup, динамически созданному DOM, Premium или legacy-разметке.
+
+### 2. Примеры уже распознаваемых групп
+
+- **WordPress-generated screen/CPT classes и style element IDs:** `post-type-b2bking_*`, `b2bking_page_b2bking_*`, `#b2bking_style-css`, `#b2bking_admin_dashboard-css`. Они зависят от page/CPT slugs и script/style handles; не переименовывать отдельно от соответствующих регистраций.
+- **Rules controls:** `#b2bking_rule_select_agents_who`, `#b2bking_select_multiple_agents_selector`, `#b2bking_container_tiered_price`, `#b2bking_container_rulepriority`, `#b2bking_rule_conditions_information_box` и другие. Часть полей/контейнеров может принадлежать Premium или генерироваться динамически; требуется сопоставление с реальной разметкой.
+- **Offers и license/settings UI:** `#b2bking-activate-license`, `#b2bking_clear_caches_button`, `.b2bking_email_offer_button`, `.b2bking_make_offer`, `.b2bking_download_offer_button`. Не считать Core DOM без обнаружения источника.
+- **Bulk operations и product pricing:** `#b2bking_set_users_in_group`, `#b2bking_set_category_in_bulk`, `#b2bking_set_accounts_as_subaccounts`, `.b2bking_product_add_tier`, `#b2bking_b2b_pricing_variations` и связанные selectors. Сверить с PHP/Premium markup до любого переименования.
+- **Registration form builder:** `.b2bking_rshortcode_form`, `.b2bking_rinclude_login_form`, `.b2bking_field_preview`, `.b2bking_edit_label_input` и связанные selectors. Их источник и актуальность требуют отдельной проверки.
+
+### 3. Решение
+
+1. Не выполнять пакетное переименование 70 токенов по одному лишь префиксу.
+2. Для WordPress-generated selectors сначала проверять исходный page/CPT/handle identifier и его внешнюю совместимость.
+3. Для Rules, Offers, Bulk, product pricing и Registration builder установить источник разметки: Core PHP, JS-generated markup или Premium/legacy.
+4. Сверить каждый подтверждённый selector с CSS consumers и событиями JS; менять ID/class только согласованно во всех трёх слоях.
+5. Selector без найденного источника не удалять: сначала подтвердить, что соответствующий функционал не поставляется Premium/внешним расширением.
+
+**Проверки:** поиск selector-like tokens по четырём собственным JS-файлам и точных совпадений по всем 23 собственным PHP-файлам. Runtime DOM inspection и Premium source inspection не выполнялись.
