@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 117 исходных legacy declarations и 57 deprecated compatibility wrappers. Пятьдесят семь новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 113 исходных legacy declarations и 61 deprecated compatibility wrapper. Шестьдесят один новый CodeMatrix method name отражён отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -76,10 +76,14 @@
 | `b2bking_add_columns_offer_menu()` | public | 3727 | 1 | admin/class-codematrix-b2b-admin.php:3727 |
 | `b2bking_columns_offer_data()` | public | 3745 | 1 | admin/class-codematrix-b2b-admin.php:3745 |
 | `b2bking_hide_offer_post()` | public | 3773 | 1 | admin/class-codematrix-b2b-admin.php:3773 |
-| `b2bking_add_columns_group_menu()` | public | 3780 | 2 | admin/class-codematrix-b2b-admin.php:66<br>admin/class-codematrix-b2b-admin.php:3780 |
-| `b2bking_columns_group_data()` | public | 3797 | 2 | admin/class-codematrix-b2b-admin.php:68<br>admin/class-codematrix-b2b-admin.php:3797 |
-| `b2bking_add_columns_rule_menu()` | public | 3815 | 2 | admin/class-codematrix-b2b-admin.php:78<br>admin/class-codematrix-b2b-admin.php:3815 |
-| `b2bking_columns_rule_data()` | public | 3838 | 2 | admin/class-codematrix-b2b-admin.php:80<br>admin/class-codematrix-b2b-admin.php:3838 |
+| `add_columns_group_menu()` | public | 3780 | 4 | admin/class-codematrix-b2b-admin.php:66<br>admin/class-codematrix-b2b-admin.php:3780<br>admin/class-codematrix-b2b-admin.php:8771<br>admin/class-codematrix-b2b-admin.php:8774 |
+| `b2bking_add_columns_group_menu()` (deprecated wrapper) | public | 8773 | 1 | admin/class-codematrix-b2b-admin.php:8773 |
+| `columns_group_data()` | public | 3797 | 4 | admin/class-codematrix-b2b-admin.php:68<br>admin/class-codematrix-b2b-admin.php:3797<br>admin/class-codematrix-b2b-admin.php:8780<br>admin/class-codematrix-b2b-admin.php:8783 |
+| `b2bking_columns_group_data()` (deprecated wrapper) | public | 8782 | 1 | admin/class-codematrix-b2b-admin.php:8782 |
+| `add_columns_rule_menu()` | public | 3815 | 4 | admin/class-codematrix-b2b-admin.php:78<br>admin/class-codematrix-b2b-admin.php:3815<br>admin/class-codematrix-b2b-admin.php:8789<br>admin/class-codematrix-b2b-admin.php:8792 |
+| `b2bking_add_columns_rule_menu()` (deprecated wrapper) | public | 8791 | 1 | admin/class-codematrix-b2b-admin.php:8791 |
+| `columns_rule_data()` | public | 3838 | 4 | admin/class-codematrix-b2b-admin.php:80<br>admin/class-codematrix-b2b-admin.php:3838<br>admin/class-codematrix-b2b-admin.php:8798<br>admin/class-codematrix-b2b-admin.php:8801 |
+| `b2bking_columns_rule_data()` (deprecated wrapper) | public | 8800 | 1 | admin/class-codematrix-b2b-admin.php:8800 |
 | `b2bking_add_columns_conversation_menu()` | public | 4046 | 1 | admin/class-codematrix-b2b-admin.php:4046 |
 | `show_user_meta_profile()` | public | 4068 | 6 | admin/class-codematrix-b2b-admin.php:97<br>admin/class-codematrix-b2b-admin.php:98<br>admin/class-codematrix-b2b-admin.php:99<br>admin/class-codematrix-b2b-admin.php:4068<br>admin/class-codematrix-b2b-admin.php:8411<br>admin/class-codematrix-b2b-admin.php:8414 |
 | `b2bking_show_user_meta_profile()` (deprecated wrapper) | public | 8413 | 1 | admin/class-codematrix-b2b-admin.php:8413 |
