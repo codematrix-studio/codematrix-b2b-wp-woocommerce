@@ -84,7 +84,7 @@
   min-height: 450px;
   margin-top: 30px;
 }
-#b2bking_download_products_button{
+#codematrix-b2b-download-products-button{
   min-height: 36px;
 }
 #codematrix-b2b-tabs-wrapper{
@@ -289,7 +289,7 @@ div#b2bking_tools_setcategoryvisibility{
   padding: 10px;
   margin-top: 20px;
 }
-div#b2bking_set_users_in_group, div#b2bking_set_category_in_bulk {
+div#codematrix-b2b-set-users-in-group, div#codematrix-b2b-set-category-in-bulk {
     margin-top: 15px;
 }
 #toplevel_page_b2bkingcore img{
