@@ -3264,3 +3264,36 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 `b2bking_what`, `b2bking_howmuch`, `b2bking_conditions` и `b2bking_applies` — не обычные поля DOM: в проверенных местах это заголовки и ключи WordPress list table, включая соответствующие `column-*` классы. Они остаются без изменений как таблица/интеграционные контракты.
 
 **Ограничение:** статическая синхронизация подтверждена по текущим PHP/CSS/JS. Функциональную проверку выбора нескольких стран в редакторе Rules необходимо выполнить на WordPress стенде.
+
+## 82. Повторная классификация оставшихся admin/frontend CSS selectors
+
+Выполнена дополнительная сверка текущих PHP-атрибутов `id`/`class` и legacy CSS/JS tokens по собственным исходникам. Для этого прохода повторно проверены все 22 PHP-файла плагина, а также административные JS/CSS и frontend stylesheet.
+
+### Admin stylesheet `admin/assets/css/adminglobal.css`
+
+Оставшиеся CSS-токены с `b2bking` относятся к следующим категориям:
+
+- WordPress-generated body/screen classes: `toplevel_page_b2bkingcore`, `b2bking_page_b2bking_*`, `admin_page_b2bking_*`;
+- WordPress-generated post type classes: `post-type-b2bking_*`, `type-b2bking_*`;
+- WordPress-generated list-table column classes: `column-b2bking_*`;
+- классы, производные от WooCommerce/WordPress tab и CPT identifiers.
+
+Это не независимые собственные CSS-классы. Их происхождение связано с menu/page slugs, post type или column keys. Переименование потребовало бы изменения WordPress registration/API identifiers и не входит в безопасный DOM-пакет. Все эти селекторы оставлены без изменений.
+
+### Frontend stylesheet `includes/assets/css/codematrix-b2b-interface.css`
+
+Остались два CSS-класса без подтверждённого собственного HTML-источника в текущих 22 PHP-файлах:
+
+- `.b2bking_custom_registration_field`;
+- `.b2bking_custom_registration_field_textarea`.
+
+В публичном PHP присутствуют callbacks регистрации и сохранения, но проверенная Core-разметка не выводит эти CSS-классы. Поэтому нельзя считать их активными Core DOM-классами или безопасно переименовывать в одностороннем порядке. Они остаются legacy/возможными Pro selectors до обнаружения фактического HTML-генератора.
+
+### Результат
+
+- Подтверждённый DOM ID поля стран Rules переименован в разделе 81.
+- Остальные найденные старые ID в административной разметке классифицированы как list-table column IDs, WordPress/WooCommerce integration identifiers или связанные с полями формы/POST.
+- Старые admin CSS tokens не дают нового набора независимых Core DOM-классов.
+- CSS-only frontend selectors без PHP-источника сохранены.
+
+**Изменений кода в этом разделе нет.** Следующий безопасный пакет нельзя формировать из оставшихся совпадений по одному лишь префиксу: для него нужен новый подтверждённый Core HTML-источник и полный набор связанных потребителей.
