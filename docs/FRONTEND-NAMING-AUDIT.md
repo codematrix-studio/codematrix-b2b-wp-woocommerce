@@ -4022,9 +4022,9 @@ DOM ID поля описания предложения изменён с `b2bki
 DOM ID поля выбора группы пользователя изменён с `b2bking_customergroup` на `codematrix-b2b-customer-group`; синхронно обновлены PHP-разметка и JS-селектор. Атрибут `name="b2bking_customergroup"`, POST-обработка, user meta key и ключ колонки таблицы пользователей оставлены без изменений как контракты хранения и WordPress list table.
 
 
-## Дополнение: удаление устаревших JS-селекторов
+## Дополнение: сохранение legacy JS-селекторов для совместимости
 
-Из `adminglobal.js` удалены три устаревшие ссылки на DOM-классы/ID, которых больше нет в PHP-разметке: `.b2bking_select_multiple_users_selector_select`, `#b2bking_rule_select` и `#b2bking_rule_select_who_replaced_container`. Для Select2 оставлен действующий класс `.codematrix-b2b-select-multiple-product-categories-selector-select`; для динамических условий — действующие ID `codematrix-b2b-rule-select-*` и `codematrix-b2b-rules-applies-replaced-container`. Атрибуты `name` и серверные POST-контракты не менялись.
+Первоначальное удаление трёх legacy-селекторов отменено: отсутствие статической PHP-разметки в проверенных местах не доказывает отсутствие динамической разметки или внешнего Premium/legacy-потребителя. В `adminglobal.js` восстановлены совместные селекторы для `.b2bking_select_multiple_users_selector_select`, `#b2bking_rule_select` и `#b2bking_rule_select_who_replaced_container` наряду с актуальными `codematrix-b2b-*` селекторами. Это сохраняет обработку как текущей разметки, так и старого markup. Атрибуты `name` и серверные POST-контракты не менялись. Runtime-проверка обеих разновидностей разметки ещё не выполнялась.
 
 
 **03.12.2026 — исправление:** восстановлен `includes/assets/css/style.css`; оба PHP enqueue path возвращены на `style.css`. Содержимое CSS сохранено без изменений. Имя не подпадает под правило переименования файлов, содержащих `b2bking`.
@@ -4038,3 +4038,6 @@ DOM ID поля выбора группы пользователя изменё�
 В `admin/class-codematrix-b2b-admin.php` объект `codematrixB2B` инициализируется для актуальных потребителей (`admin/assets/js/admin.js` и `admin/assets/js/adminglobal.js`). Одновременно тот же `$translation_array` теперь локализуется под прежним именем `b2bking`. Это возвращает прежний глобальный объект для legacy/Premium и сторонних административных скриптов, не меняя текущих потребителей.
 
 `b2bking_dashboard`, `b2bking_params` и `b2bking_notice` — отдельные объекты; их формирование этим изменением не затрагивалось. Runtime-проверка наличия обоих объектов в браузере и тестирование внешних расширений ещё не выполнялись.
+
+
+**03.12.2026 — исправление:** в `adminglobal.js` восстановлены три прежних legacy-селектора рядом с актуальными селекторами. Не считать их доказанно устаревшими до проверки динамической разметки и внешних Premium/legacy consumers.
