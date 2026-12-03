@@ -434,11 +434,11 @@ class B2bkingcore_Admin{
         		}
 
         	    ?>
-        	    <input type="checkbox" class="codematrix-b2b-switch-input" id="b2bking_switch_field_<?php echo esc_attr($post_id);?>" <?php
+        	    <input type="checkbox" class="codematrix-b2b-switch-input" id="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>" <?php
         	    if ($status === 'enabled'){
         	    	echo 'checked';
         	    }
-        		?>/><label class="codematrix-b2b-switch-label" for="b2bking_switch_field_<?php echo esc_attr($post_id);?>">Toggle</label>
+        		?>/><label class="codematrix-b2b-switch-label" for="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>">Toggle</label>
         	    <?php
 	            break;
 
@@ -3786,11 +3786,11 @@ class B2bkingcore_Admin{
     	       	}
 
     	           ?>
-    	           <input type="checkbox" class="codematrix-b2b-switch-input" id="b2bking_switch_field_<?php echo esc_attr($post_id);?>" <?php
+    	           <input type="checkbox" class="codematrix-b2b-switch-input" id="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>" <?php
     	           if ($status === 'enabled'){
     	           	echo 'checked';
     	           }
-    	       	?>/><label class="codematrix-b2b-switch-label" for="b2bking_switch_field_<?php echo esc_attr($post_id);?>">Toggle</label>
+    	       	?>/><label class="codematrix-b2b-switch-label" for="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>">Toggle</label>
 	           <?php
 	           break;
 
@@ -4007,7 +4007,7 @@ class B2bkingcore_Admin{
 	function b2bking_show_user_meta_profile($user){
 		if (isset($user->ID)){
 		?>
-			<input type="hidden" id="b2bking_admin_user_id" value="<?php echo esc_attr($user->ID);?>">
+			<input type="hidden" id="codematrix-b2b-admin-user-id" value="<?php echo esc_attr($user->ID);?>">
 		    <h3><?php esc_html_e("B2B User Settings (B2BKing)", "b2bking"); ?></h3>
 		    
 		    <?php
@@ -4289,7 +4289,7 @@ class B2bkingcore_Admin{
     		}
 
 		    ?>
-		    <input type="hidden" id="b2bking_admin_user_fields_string" value="<?php echo esc_attr($custom_fields);?>">
+		    <input type="hidden" id="codematrix-b2b-admin-user-fields-string" value="<?php echo esc_attr($custom_fields);?>">
 		    <?php
 
 		    // if this is not the add new user panel
@@ -4499,7 +4499,7 @@ class B2bkingcore_Admin{
 											?>
 										</select>
 										<div class="codematrix-b2b-user-registration-user-data-container-element-approval_buttons_container">
-											<input type="hidden" value="<?php echo esc_attr($user->ID); ?>" id="b2bking_user_registration_data_id">
+											<input type="hidden" value="<?php echo esc_attr($user->ID); ?>" id="codematrix-b2b-user-registration-data-id">
 											<button type="button" class="codematrix-b2b-user-registration-user-data-container-element-approval_button_approve">
 												<svg class="codematrix-b2b-user-registration-user-data-container-element-approval_button_approve_icon" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 35 35">
 												  <path fill="#fff" d="M17.5 0C7.85 0 0 7.85 0 17.5S7.85 35 17.5 35 35 27.15 35 17.5 27.15 0 17.5 0zm9.108 11.635L15.3 25.096a1.346 1.346 0 01-1.01.48h-.022a1.345 1.345 0 01-1-.445L8.42 19.746a1.346 1.346 0 112-1.8l3.811 4.234L24.546 9.903a1.346 1.346 0 012.062 1.732z"/>
