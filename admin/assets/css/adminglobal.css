@@ -2101,7 +2101,7 @@ textarea#b2bking_category_users_textarea {
     resize: vertical;
     margin-bottom: 15px;
 }
-select#b2bking_all_users_dropdown {
+select#codematrix-b2b-all-users-dropdown {
     background-color: #ececec;
     border: none;
     font-family: "Roboto Medium", 'B2BKing-Roboto';
@@ -2193,7 +2193,7 @@ span.wrap.codematrix-b2b-product-wrap.codematrix-b2b-upgrade-modal-trigger:hover
 .codematrix-b2b-upgrade-modal-title{
     display: none !important;
 }
-button#b2bkingcore_modal_upgrade_now_button {
+button#codematrix-b2b-core-modal-upgrade-now-button {
     width: 221px;
     background: #e78539;
     height: 42px;
@@ -2204,7 +2204,7 @@ button#b2bkingcore_modal_upgrade_now_button {
     font-weight: 500;
     user-select: none;
 }
-button#b2bkingcore_modal_upgrade_now_button:hover {
+button#codematrix-b2b-core-modal-upgrade-now-button:hover {
     background: #da7a2f;
     cursor: pointer;
 }
