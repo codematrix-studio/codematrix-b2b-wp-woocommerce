@@ -1074,3 +1074,33 @@ Uninstall всё равно удаляет все шесть типов. Три 
 | `CodeMatrixB2B_Your_Account_Approved_Email` | `B2bkingcore_Your_Account_Approved_Email` |
 
 Все 12 aliases объявляются условно, чтобы не перезаписывать уже существующие class names. Legacy aliases делают public methods соответствующих классов потенциально доступными старым integrations. Поэтому class method rename должен отдельно учитывать старый alias, а не только новый CodeMatrix class name.
+
+
+## 45. Остальные WordPress registration identifiers
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла.  
+**Статус:** static API inventory выполнена; custom role slugs сохранены.
+
+Проверены вызовы:
+
+- `add_shortcode()` / `remove_shortcode()`;
+- `register_rest_route()`;
+- `add_rewrite_endpoint()` / `add_rewrite_rule()`;
+- `wp_schedule_event()`, `wp_schedule_single_event()`, `wp_next_scheduled()`;
+- `register_post_status()`, `register_meta()`;
+- `add_role()`, `remove_role()`, `add_cap()`, `remove_cap()`;
+- activation/deactivation hooks.
+
+В собственном Core не найдено shortcode registrations, REST routes, rewrite endpoints/rules, custom cron schedules или custom post statuses. Это означает, что отдельной миграции таких identifiers на текущем source не требуется.
+
+### Custom WordPress roles
+
+Найдены регистрации/удаления следующих role slugs:
+
+- `b2bking_role_b2cuser`;
+- динамический prefix `b2bking_role_` + role identifier.
+
+Эти значения являются WordPress role keys, сохранёнными в базе и назначенными пользователям. Их нельзя переименовывать как обычные PHP identifiers; возможное изменение потребует отдельной role migration и обратной совместимости.
+
+**Решение:** role slugs и любые capabilities, передаваемые при `add_role()`, сохранять. Отсутствующие shortcode/REST/rewrite/cron registrations не добавлять ради формального нейминга.
