@@ -1708,7 +1708,7 @@ class CodeMatrixB2B_Admin{
 	    $post_types = array('b2bking_rule');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
-	               'b2bking_rule_details_metabox'
+	               'codematrix-b2b-rule-details-metabox'
 	               ,esc_html__( 'Rule Details', 'codematrix-b2b' )
 	               ,array( $this, 'b2bking_rule_details_metabox_content' )
 	               ,$post_type
@@ -1719,7 +1719,15 @@ class CodeMatrixB2B_Admin{
 	}
 	
 	// Rule Details Metabox Content
-	function b2bking_rule_details_metabox_content(){
+		/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 * @deprecated Use rule_details_metabox_content().
+	 */
+	public function b2bking_rule_details_metabox_content(){
+		$this->rule_details_metabox_content();
+	}
+
+	function rule_details_metabox_content(){
 		global $post;
 		?>
 		<div class="codematrix-b2b-rules-editor">
