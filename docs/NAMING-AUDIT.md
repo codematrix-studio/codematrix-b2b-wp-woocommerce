@@ -1143,3 +1143,15 @@ Uninstall всё равно удаляет все шесть типов. Три 
 Дополнительно проверены остальные собственные PHP-файлы репозитория: email templates не содержат вызовов legacy class methods; в `admin/welcome/welcome-page.php` и `uninstall.php` есть legacy identifiers, но не найдено method-call syntax к этим 174 методам.
 
 **Ограничение:** реестр — навигационная карта literal references, а не готовое решение о переименовании. Число вхождений не равно числу вызовов: callback registrations, hook contracts, прямые вызовы и внешние consumers должны классифицироваться по контексту. Premium/third-party исходники в репозитории отсутствуют; их использование остаётся неизвестным. До завершения этой проверки 174 public methods сохраняются без переименования.
+
+
+## 48. Первичная read/write/delete cross-reference storage keys
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** создан отдельный реестр `docs/STORAGE-KEY-CROSS-REFERENCE.md` по всем 23 собственным PHP-файлам.
+
+В этом проходе разобрано 1 284 вызова WordPress storage APIs. Выделено 270 динамических аргументов ключей: 269 в 12 основных class files и один дополнительный `$option->option_name` в uninstall. Это число call sites, а не уникальных ключей; методика и отличие от прежней оценки 263 expressions описаны в отдельном реестре.
+
+Карта показывает общие семейства ключей, которые читаются/записываются/удаляются в нескольких классах: shipping/payment methods, group/product pricing, custom fields, discount/hidden-price transients. Найденный `wc_var_prices_` относится к WooCommerce и сохраняется без изменений.
+
+**Остаток:** трассировка переменных `$meta_key`/`$key` и подобных до конкретных prefix values; сверка полного read/write/delete lifecycle и uninstall cleanup. Database keys не изменялись.
