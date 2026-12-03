@@ -70,13 +70,13 @@
 
 | Каталог | Семейство/ресурс | Статус |
 |---|---|---|
-| `includes/assets/fonts/Roboto/` | Roboto, 7 WOFF2-файлов | Используется в `includes/assets/css/style.css` и `admin/assets/css/adminglobal.css`; пути должны остаться согласованными |
+| `includes/assets/fonts/Roboto/` | Roboto, 7 WOFF2-файлов | Используется в `includes/assets/css/style.css` и `admin/assets/css/codematrix-b2b-admin-global.css`; пути должны остаться согласованными |
 | `includes/assets/lib/semantic/themes/default/assets/fonts/` | Semantic UI: `icons`, `outline-icons`, `brand-icons` в нескольких форматах | Сторонняя библиотека; не переименовывать |
 | `admin/assets/dashboard/cssjs/icons/material-design-iconic-font/fonts/` | Material Design Iconic Font и Material Design Icons | Библиотечные шрифты; выяснить реальное использование и лицензионные/пакетные условия, не переименовывать вслепую |
 
 ### Обнаруженная проблема путей в dashboard CSS
 
-В `admin/assets/dashboard/cssjs/dashboardstyle.min.css` объявлены @font-face для Font Awesome 5 и Simple Line Icons с относительными путями вида `icons/font-awesome/webfonts/...` и `icons/simple-line-icons/fonts/...`.
+В `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` объявлены @font-face для Font Awesome 5 и Simple Line Icons с относительными путями вида `icons/font-awesome/webfonts/...` и `icons/simple-line-icons/fonts/...`.
 
 В текущем дереве GitHub под `admin/assets/dashboard/cssjs/icons/` присутствует только каталог `material-design-iconic-font/`; каталогов `font-awesome/` и `simple-line-icons/` в этом месте нет. Следовательно, эти объявления ссылаются на отсутствующие в репозитории файлы по указанным путям. Пока не доказано, что соответствующие иконки реально отображаются или что эти декларации используются, исправление не выполняется: это отдельная проверка dashboard, а не переименование.
 
@@ -101,9 +101,9 @@
 | `includes/assets/images/logo.png` | `admin/class-codematrix-b2b-settings.php`, около строки 111; также `admin/class-codematrix-b2b-admin.php`, около строки 6693 |
 | `includes/assets/images/loaderpagegold5.svg` | `admin/class-codematrix-b2b-admin.php`, около строк 5981, 6098 и 7372 |
 | `includes/assets/images/no_products.svg` | `admin/class-codematrix-b2b-admin.php`, около строки 6896, атрибут `data-noproducts-img` |
-| Roboto WOFF2 | `includes/assets/css/style.css`, `admin/assets/css/adminglobal.css` |
+| Roboto WOFF2 | `includes/assets/css/style.css`, `admin/assets/css/codematrix-b2b-admin-global.css` |
 | Semantic UI icon fonts | `includes/assets/lib/semantic/themes/default/assets/fonts/` и CSS Semantic UI |
-| Dashboard icon fonts | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
+| Dashboard icon fonts | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` |
 
 Наличие файла в репозитории не доказывает, что он используется. Для оставшихся изображений нужно отдельно найти все ссылки в PHP, CSS, JS, HTML, шаблонах и конфигурациях.
 
@@ -129,7 +129,7 @@
 |---|---|---|---|
 | logo.png | Белая надпись B2B с золотой короной и золотой полосой | Подключён в admin/class-codematrix-b2b-settings.php, admin/class-codematrix-b2b-admin.php и admin/welcome/welcome-page.php | Обязательно заменить на CodeMatrix B2B; обновить все три подключения |
 | b2bking-icon.svg | Фирменный знак B2BKing: буква B и золотая корона | Подключается в admin/class-codematrix-b2b-admin.php для иконки плагина | Обязательно заменить на CodeMatrix B2B mark |
-| b2bking-icon-gray2.svg | Тот же знак B2BKing в тёмном цвете с золотой короной | Используется в admin/assets/css/adminglobal.css для иконки вкладки Product Page | Заменить на нейтральную иконку CodeMatrix или стандартную иконку интерфейса |
+| b2bking-icon-gray2.svg | Тот же знак B2BKing в тёмном цвете с золотой короной | Используется в admin/assets/css/codematrix-b2b-admin-global.css для иконки вкладки Product Page | Заменить на нейтральную иконку CodeMatrix или стандартную иконку интерфейса |
 | b2bking-icon-blue.svg | Вариант того же знака с синим цветом буквы B | Ссылки не найдены в просмотренных PHP/CSS/JS источниках | Кандидат на удаление после финального полного поиска |
 | b2bking-icon-gray.svg | Растровый знак, встроенный внутрь SVG как data URI; есть метаданные Adobe | Ссылки не найдены в просмотренных PHP/CSS/JS источниках | Кандидат на удаление после финального полного поиска |
 | crownmodified.svg | Отдельная корона на синем круглом фоне | Ссылки не найдены в просмотренных PHP/CSS/JS источниках | Кандидат на удаление после финального полного поиска |
@@ -183,4 +183,17 @@ admin/assets/images/upgrade-pro-optimized.png — иллюстрация рак�
 | `b2bking-icon-gray.svg` | `codematrix-b2b-icon-gray-alt.svg` |
 | `crownmodified.svg` | `codematrix-b2b-crown.svg` |
 
-Обновлены ссылки на используемые файлы в `admin/class-codematrix-b2b-admin.php` и `admin/assets/css/adminglobal.css`. Файлы без ссылок также переименованы, но не удалялись. Остальные изображения, включая `logo.png` и `module-*.png`, оставлены без изменений.
+Обновлены ссылки на используемые файлы в `admin/class-codematrix-b2b-admin.php` и `admin/assets/css/codematrix-b2b-admin-global.css`. Файлы без ссылок также переименованы, но не удалялись. Остальные изображения, включая `logo.png` и `module-*.png`, оставлены без изменений.
+
+## Нормализация имён CSS/JS assets (03.12.2026)
+
+Четыре собственных frontend-файла переименованы в соответствии с docs/NAMING-STANDARD.md; содержимое CSS/JS не изменялось:
+
+| Старый путь | Новый путь |
+|---|---|
+| `admin/assets/css/adminglobal.css` | `admin/assets/css/codematrix-b2b-admin-global.css` |
+| `admin/assets/js/adminglobal.js` | `admin/assets/js/codematrix-b2b-admin-global.js` |
+| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.js` |
+| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` |
+
+PHP enqueue paths и URL для динамической загрузки dashboard stylesheet обновлены синхронно. Legacy WordPress handles намеренно сохранены; они являются отдельным compatibility layer и не совпадают с физическими именами файлов.
