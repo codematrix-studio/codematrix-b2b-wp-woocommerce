@@ -279,7 +279,7 @@ AJAX action names и ключи user meta намеренно не менялис
 | Style / script assets в `admin/assets/css/adminglobal.css` | Тот же файл | Переименованы соответствующие CSS-селекторы |
 | `admin/class-codematrix-b2b-admin.php` | Тот же файл | Обновлены enqueue path, script handle и PHP-разметка уведомлений |
 
-Script handle `b2bking_global_admin_notice_script` заменён на `codematrix-b2b-admin-notices`. Путь подключения обновлён на `assets/js/codematrix-b2b-admin-notices.js`.
+Script handle `b2bking_global_admin_notice_script` заменён на `codematrix-b2b-admin-notices`. Путь подключения остаётся `assets/js/adminnotice.js`; физическое имя сохранено согласно стандарту.
 
 ### Таблица переименованных классов
 
@@ -1914,7 +1914,7 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 
 Повторно проверены все PHP-файлы репозитория, включая классы публичной части, dashboard stats, activation, email-классы и все HTML/plain email templates. В PHP-шаблонах писем дополнительных HTML-классов с `b2bking` не обнаружено. В публичном PHP-файле единственное совпадение в проверке оказалось частью PHP-переменной, а не DOM-классом.
 
-Проверены все собственные JS-файлы: `codematrix-b2b-admin-global.js`, `common.js`, `codematrix-b2b-admin.js`, `codematrix-b2b-admin-notices.js`, `codematrix-b2b-dashboard.js`. Дополнительных подтверждённых самостоятельных DOM-классов для безопасного переименования не найдено. Оставшиеся генераторы/селекторы в `codematrix-b2b-admin-global.js` относятся к WordPress body/CPT-классам, системным селекторам таблиц, загрузчику, Select2, идентификаторам условий или динамической регистрации, для которой исходник HTML не установлен. Их не менять до нахождения источника разметки.
+Проверены все собственные JS-файлы: `codematrix-b2b-admin-global.js`, `common.js`, `codematrix-b2b-admin.js`, `adminnotice.js`, `codematrix-b2b-dashboard.js`. Дополнительных подтверждённых самостоятельных DOM-классов для безопасного переименования не найдено. Оставшиеся генераторы/селекторы в `codematrix-b2b-admin-global.js` относятся к WordPress body/CPT-классам, системным селекторам таблиц, загрузчику, Select2, идентификаторам условий или динамической регистрации, для которой исходник HTML не установлен. Их не менять до нахождения источника разметки.
 
 Отдельно переименован подтверждённый класс WooCommerce product tab: `b2bking_tab` → `codematrix-b2b-product-tab` (PHP: `admin/class-codematrix-b2b-admin.php`; старое имя отсутствует, новое встречается один раз). Ключ вкладки `b2bking` и target/ID `b2bking_product` оставлены без изменений.
 
@@ -2002,7 +2002,7 @@ JS открывает HTML из свойств `b2bking.registration_form_shortc
 - admin/class-codematrix-b2b-admin.php — в том числе участок load_global_admin_resources() с wp_localize_script() и формированием массива $translation_array;
 - admin/class-codematrix-b2b-settings.php;
 - includes/class-codematrix-b2b.php;
-- собственные JS-файлы codematrix-b2b-admin-global.js, common.js, codematrix-b2b-admin.js, codematrix-b2b-admin-notices.js;
+- собственные JS-файлы codematrix-b2b-admin-global.js, common.js, codematrix-b2b-admin.js, adminnotice.js;
 - admin/assets/css/adminglobal.css и admin/assets/css/adminstyle.css.
 
 ### Редактор регистрационных полей
@@ -2158,7 +2158,7 @@ codematrix-b2b-admin-global.js использует b2bking.registration_form_sh
 - было: `b2bking_pro_plugin_cards`;
 - стало: `codematrix-b2b-pro-plugin-cards`.
 
-Источник — разметка `b2bking_profeatures_page_content()` (около строки 5961). Класс встречался в PHP один раз. Сверены основные локальные CSS/JS-файлы админки, включая `codematrix-b2b-admin-global.css`, `codematrix-b2b-admin.css`, `codematrix-b2b-admin-global.js`, `common.js`, `codematrix-b2b-admin.js`, `codematrix-b2b-admin-notices.js` и dashboard stylesheet: старых или новых ссылок на этот класс там нет.
+Источник — разметка `b2bking_profeatures_page_content()` (около строки 5961). Класс встречался в PHP один раз. Сверены основные локальные CSS/JS-файлы админки, включая `codematrix-b2b-admin-global.css`, `codematrix-b2b-admin.css`, `codematrix-b2b-admin-global.js`, `common.js`, `codematrix-b2b-admin.js`, `adminnotice.js` и dashboard stylesheet: старых или новых ссылок на этот класс там нет.
 
 Поскольку это собственный дополнительный класс контейнера Core, а не WordPress ID/column key и не внешний Pro-контракт, переименование выполнено только в PHP-разметке. Проверка после изменения: в проверенных файлах старое имя отсутствует; новое присутствует один раз в PHP.
 
@@ -3446,7 +3446,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | Категория | Количество | Область |
 |---|---:|---|
 | Собственные PHP-файлы | 23 | Bootstrap, admin, includes, email templates, public, uninstall |
-| Собственные JS-файлы | 4 | `codematrix-b2b-admin-global.js`, `codematrix-b2b-admin.js`, `codematrix-b2b-admin-notices.js`, `codematrix-b2b-dashboard.js` |
+| Собственные JS-файлы | 4 | `codematrix-b2b-admin-global.js`, `codematrix-b2b-admin.js`, `adminnotice.js`, `codematrix-b2b-dashboard.js` |
 | Собственные CSS-файлы | 3 | `codematrix-b2b-admin-global.css`, `codematrix-b2b-admin.css`, `codematrix-b2b-interface.css` |
 | Копия WordPress Core | 1 | `admin/assets/js/common.js` |
 
