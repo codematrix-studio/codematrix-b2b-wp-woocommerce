@@ -3285,7 +3285,7 @@ class B2bkingcore_Admin{
 				</svg>
 				<?php esc_html_e('Additional custom text to display for this offer','b2bking');?>
 			</div>
-			<textarea name="b2bking_offer_customtext" id="b2bking_offer_customtext_textarea"><?php 
+			<textarea name="b2bking_offer_customtext" id="codematrix-b2b-offer-customtext-textarea"><?php 
 					if (get_current_screen()->action !== 'add'){
 			            echo get_post_meta($post->ID, 'b2bking_offer_customtext_textarea', true);
 			        } 
