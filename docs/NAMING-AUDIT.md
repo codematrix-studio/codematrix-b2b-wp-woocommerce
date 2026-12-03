@@ -18,7 +18,7 @@
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
 | POT | Используется `languages/codematrix-b2b.pot`; главный заголовок POT пока ссылается на `b2bking.php` |
-| CSS / DOM / JS | Выполнены отдельные связанные component-пакеты; последние изменения и их статические проверки — разделы 80–82 в `FRONTEND-NAMING-AUDIT.md` |
+| CSS / DOM / JS | Выполнены связанные component-пакеты; полная инвентаризация и незакрытые frontend naming задачи зафиксированы в разделах 88–91 `FRONTEND-NAMING-AUDIT.md`; аудит ещё продолжается |
 | WordPress column keys | Существующие list-table keys рассматриваются как integration points; решения по конкретным ключам описаны в frontend-аудите |
 | Runtime-проверки | Не все изменения проверены на WordPress/WooCommerce стенде; ограничения фиксируются в соответствующих разделах |
 
