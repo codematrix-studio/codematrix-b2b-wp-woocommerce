@@ -836,27 +836,27 @@ class CodeMatrixB2B_Core {
 		ob_start();
 
 		if ($page === 'groups'){
-			CodeMatrixB2B_Admin::b2bking_groups_page_content();
+			CodeMatrixB2B_Admin::groups_page_content();
 		} else if ($page === 'b2c_users'){
-			CodeMatrixB2B_Admin::b2bking_b2c_users_page_content();
+			CodeMatrixB2B_Admin::b2c_users_page_content();
 		} else if ($page === 'logged_out_users'){
-			CodeMatrixB2B_Admin::b2bking_logged_out_users_page_content();
+			CodeMatrixB2B_Admin::logged_out_users_page_content();
 		} else if ($page === 'dashboard'){
-			CodeMatrixB2B_Admin::b2bking_dashboard_page_content();
+			CodeMatrixB2B_Admin::dashboard_page_content();
 		} else if ($page === 'customers'){
-			CodeMatrixB2B_Admin::b2bking_customers_page_content();
+			CodeMatrixB2B_Admin::customers_page_content();
 		} else if ($page === 'orderform'){
-			CodeMatrixB2B_Admin::b2bking_orderform_page_content();
+			CodeMatrixB2B_Admin::orderform_page_content();
 		} else if ($page === 'tieredpricing'){
-			CodeMatrixB2B_Admin::b2bking_tieredpricing_page_content();
+			CodeMatrixB2B_Admin::tieredpricing_page_content();
 		} else if ($page === 'businessregistration'){
-			CodeMatrixB2B_Admin::b2bking_businessregistration_page_content();
+			CodeMatrixB2B_Admin::businessregistration_page_content();
 		} else if ($page === 'tools'){
 			CodeMatrixB2B_Admin::b2bking_tools_page_content();
 		} else if ($page === 'reports'){
-			CodeMatrixB2B_Admin::b2bking_reports_page_content();
+			CodeMatrixB2B_Admin::reports_page_content();
 		} else if ($page === 'profeatures'){
-			CodeMatrixB2B_Admin::b2bking_profeatures_page_content();
+			CodeMatrixB2B_Admin::profeatures_page_content();
 		} else {
 			// post type
 			$pageexplode = explode('_', $page, 2);
