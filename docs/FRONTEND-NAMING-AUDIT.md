@@ -4235,3 +4235,28 @@ JavaScript в `admin/assets/js/adminglobal.js` также обращается �
 - PHP/JS lint и визуальная runtime-проверка в WordPress не выполнялись.
 
 **Итог:** найденный рассинхрон CSS/DOM исправлен минимально. Никакие файлы не переименовывались; изменены только три селектора в одном CSS-файле и эта документация.
+
+
+## 415. Групповое закрытие внутренней frontend naming migration
+
+**Дата:** 2026-12-03. **Ветка:** `main`.
+
+По итогам разделов 401–414 оставшиеся frontend-совпадения `b2bking` сгруппированы по характеру, а не рассматриваются как список обязательных переименований:
+
+| Группа | Решение |
+|---|---|
+| Подтверждённые локальные PHP/JS/CSS/DOM-связки | Переведены на CodeMatrix-имена; найденный conversation CSS mismatch исправлен в разделе 414 |
+| WordPress-generated screen classes, metabox IDs, CPT/page-derived identifiers | Сохранить как WordPress integration contracts |
+| POST field names, storage-related IDs и динамические идентификаторы | Сохранить до отдельной миграции данных/контрактов |
+| Script/style handles и generated style element IDs | Сохранить из-за WordPress dependency registry и JS consumers |
+| Notice selectors без локального Core markup generator | Сохранить как возможные Premium/third-party contracts |
+| CSS-only selectors без локального Core PHP/JS generator | Сохранить; не считать автоматически мёртвым кодом и не переименовывать без источника разметки |
+| Vendor assets | Не редактировать и не переименовывать |
+
+### Итоговое решение
+
+В пределах доступного Core source безопасные подтверждённые frontend naming migrations выполнены. Оставшиеся `b2bking` selectors/handles/IDs относятся к WordPress-generated identifiers, данным/формам, совместимости либо неустановленным Premium/внешним потребителям. Массовая замена или удаление создавали бы риск регрессии без подтверждённого источника и тестового контура.
+
+Дальнейшие изменения допускаются только пакетами с установленной связью producer → consumer и одновременным обновлением всех сторон. Сам факт наличия legacy-префикса не является основанием для изменения. Физические имена файлов в этом этапе не менялись.
+
+**Статус frontend naming:** внутренний Core scope закрыт; оставшиеся identifiers перенесены в compatibility/external inventory. Это не означает, что runtime-проверки админки и frontend выполнены.
