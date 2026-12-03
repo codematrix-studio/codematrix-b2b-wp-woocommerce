@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 46 исходных legacy declarations и 128 deprecated compatibility wrappers. Сто двадцать восемь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 35 исходных legacy declarations и 139 deprecated compatibility wrappers. Сто тридцать девять новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -216,8 +216,10 @@
 |---|---|---:|---:|---|
 | `save_posts_per_page()` | public | 222 | 4 | includes/class-codematrix-b2b.php:179<br>includes/class-codematrix-b2b.php:222<br>includes/class-codematrix-b2b.php:2512<br>includes/class-codematrix-b2b.php:2515 |
 | `b2bking_save_posts_per_page()` (deprecated wrapper) | public | 2514 | 1 | includes/class-codematrix-b2b.php:2514 |
-| `b2bkingsavefieldlabel()` | public | 251 | 2 | includes/class-codematrix-b2b.php:177<br>includes/class-codematrix-b2b.php:251 |
-| `b2bkingsavefieldplaceholder()` | public | 276 | 2 | includes/class-codematrix-b2b.php:175<br>includes/class-codematrix-b2b.php:276 |
+| `save_field_label_ajax()` | public | 251 | 4 | includes/class-codematrix-b2b.php:177<br>includes/class-codematrix-b2b.php:251<br>includes/class-codematrix-b2b.php:2575<br>includes/class-codematrix-b2b.php:2578 |
+| `b2bkingsavefieldlabel()` (deprecated wrapper) | public | 2577 | 2 | includes/class-codematrix-b2b.php:177<br>includes/class-codematrix-b2b.php:2577 |
+| `save_field_placeholder_ajax()` | public | 276 | 4 | includes/class-codematrix-b2b.php:175<br>includes/class-codematrix-b2b.php:276<br>includes/class-codematrix-b2b.php:2584<br>includes/class-codematrix-b2b.php:2587 |
+| `b2bkingsavefieldplaceholder()` (deprecated wrapper) | public | 2586 | 2 | includes/class-codematrix-b2b.php:175<br>includes/class-codematrix-b2b.php:2586 |
 | `clear_rules_caches()` | public | 299 | 4 | includes/class-codematrix-b2b.php:171<br>includes/class-codematrix-b2b.php:299<br>includes/class-codematrix-b2b.php:2503<br>includes/class-codematrix-b2b.php:2506 |
 | `b2bking_clear_rules_caches()` (deprecated wrapper) | public | 2505 | 1 | includes/class-codematrix-b2b.php:2505 |
 | `update_sort_menu_order()` | public | 321 | 4 | includes/class-codematrix-b2b.php:181<br>includes/class-codematrix-b2b.php:321<br>includes/class-codematrix-b2b.php:2521<br>includes/class-codematrix-b2b.php:2524 |
@@ -230,13 +232,16 @@
 | `b2bking_get_page_content()` (deprecated wrapper) | public | 2469 | 1 | includes/class-codematrix-b2b.php:2469 |
 | `disable_ajax_loading()` | public | 878 | 4 | includes/class-codematrix-b2b.php:160<br>includes/class-codematrix-b2b.php:878<br>includes/class-codematrix-b2b.php:2476<br>includes/class-codematrix-b2b.php:2479 |
 | `b2bking_disable_ajax_loading()` (deprecated wrapper) | public | 2478 | 1 | includes/class-codematrix-b2b.php:2478 |
-| `b2bking_get_edit_post_type_page()` | public | 898 | 2 | includes/class-codematrix-b2b.php:865<br>includes/class-codematrix-b2b.php:898 |
-| `b2bking_user_is_in_list()` | public | 1126 | 3 | includes/class-codematrix-b2b.php:70<br>includes/class-codematrix-b2b.php:77<br>includes/class-codematrix-b2b.php:1126 |
+| `get_edit_post_type_page()` | public | 898 | 5 | includes/class-codematrix-b2b.php:865<br>includes/class-codematrix-b2b.php:898<br>includes/class-codematrix-b2b.php:2548<br>includes/class-codematrix-b2b.php:2550<br>includes/class-codematrix-b2b.php:2551 |
+| `b2bking_get_edit_post_type_page()` (deprecated wrapper) | public | 2550 | 1 | includes/class-codematrix-b2b.php:2550 |
+| `user_is_in_list()` | public | 1126 | 6 | includes/class-codematrix-b2b.php:70<br>includes/class-codematrix-b2b.php:77<br>includes/class-codematrix-b2b.php:1126<br>includes/class-codematrix-b2b.php:2557<br>includes/class-codematrix-b2b.php:2559<br>includes/class-codematrix-b2b.php:2560 |
+| `b2bking_user_is_in_list()` (deprecated wrapper) | public | 2559 | 1 | includes/class-codematrix-b2b.php:2559 |
 | `add_email_classes()` | public | 1172 | 4 | includes/class-codematrix-b2b.php:186<br>includes/class-codematrix-b2b.php:1172<br>includes/class-codematrix-b2b.php:2530<br>includes/class-codematrix-b2b.php:2533 |
 | `b2bking_add_email_classes()` (deprecated wrapper) | public | 2532 | 1 | includes/class-codematrix-b2b.php:2532 |
 | `add_email_actions()` | public | 1186 | 4 | includes/class-codematrix-b2b.php:188<br>includes/class-codematrix-b2b.php:1186<br>includes/class-codematrix-b2b.php:2539<br>includes/class-codematrix-b2b.php:2542 |
 | `b2bking_add_email_actions()` (deprecated wrapper) | public | 2541 | 1 | includes/class-codematrix-b2b.php:2541 |
-| `b2bking_is_login_page()` | public | 1193 | 2 | includes/class-codematrix-b2b.php:207<br>includes/class-codematrix-b2b.php:1193 |
+| `is_login_page()` | public | 1193 | 5 | includes/class-codematrix-b2b.php:207<br>includes/class-codematrix-b2b.php:1193<br>includes/class-codematrix-b2b.php:2566<br>includes/class-codematrix-b2b.php:2568<br>includes/class-codematrix-b2b.php:2569 |
+| `b2bking_is_login_page()` (deprecated wrapper) | public | 2568 | 1 | includes/class-codematrix-b2b.php:2568 |
 | `handle_admin_customers_ajax()` | public | 1199 | 4 | includes/class-codematrix-b2b.php:146<br>includes/class-codematrix-b2b.php:1199<br>includes/class-codematrix-b2b.php:2413<br>includes/class-codematrix-b2b.php:2416 |
 | `b2bking_admin_customers_ajax()` (deprecated wrapper) | public | 2415 | 1 | includes/class-codematrix-b2b.php:2415 |
 | `handle_crm_panel_ajax()` | public | 1444 | 4 | includes/class-codematrix-b2b.php:147<br>includes/class-codematrix-b2b.php:1444<br>includes/class-codematrix-b2b.php:2422<br>includes/class-codematrix-b2b.php:2425 |
@@ -249,9 +254,12 @@
 | `b2bking_crm_remove_file_ajax()` (deprecated wrapper) | public | 2460 | 1 | includes/class-codematrix-b2b.php:2460 |
 | `save_crm_notes_ajax()` | public | 1507 | 4 | includes/class-codematrix-b2b.php:148<br>includes/class-codematrix-b2b.php:1507<br>includes/class-codematrix-b2b.php:2431<br>includes/class-codematrix-b2b.php:2434 |
 | `b2bking_crm_save_notes_ajax()` (deprecated wrapper) | public | 2433 | 1 | includes/class-codematrix-b2b.php:2433 |
-| `b2bkingapproveuser()` | public | 1522 | 2 | includes/class-codematrix-b2b.php:106<br>includes/class-codematrix-b2b.php:1522 |
-| `b2bkingrejectuser()` | public | 1592 | 2 | includes/class-codematrix-b2b.php:107<br>includes/class-codematrix-b2b.php:1592 |
-| `b2bkingupdateuserdata()` | public | 1641 | 2 | includes/class-codematrix-b2b.php:154<br>includes/class-codematrix-b2b.php:1641 |
+| `approve_user_ajax()` | public | 1522 | 4 | includes/class-codematrix-b2b.php:106<br>includes/class-codematrix-b2b.php:1522<br>includes/class-codematrix-b2b.php:2593<br>includes/class-codematrix-b2b.php:2596 |
+| `b2bkingapproveuser()` (deprecated wrapper) | public | 2595 | 2 | includes/class-codematrix-b2b.php:106<br>includes/class-codematrix-b2b.php:2595 |
+| `reject_user_ajax()` | public | 1592 | 4 | includes/class-codematrix-b2b.php:107<br>includes/class-codematrix-b2b.php:1592<br>includes/class-codematrix-b2b.php:2602<br>includes/class-codematrix-b2b.php:2605 |
+| `b2bkingrejectuser()` (deprecated wrapper) | public | 2604 | 2 | includes/class-codematrix-b2b.php:107<br>includes/class-codematrix-b2b.php:2604 |
+| `update_user_data_ajax()` | public | 1641 | 4 | includes/class-codematrix-b2b.php:154<br>includes/class-codematrix-b2b.php:1641<br>includes/class-codematrix-b2b.php:2611<br>includes/class-codematrix-b2b.php:2614 |
+| `b2bkingupdateuserdata()` (deprecated wrapper) | public | 2613 | 2 | includes/class-codematrix-b2b.php:154<br>includes/class-codematrix-b2b.php:2613 |
 | `dismiss_activate_woocommerce_admin_notice()` | public | 1668 | 5 | includes/class-codematrix-b2b.php:110<br>includes/class-codematrix-b2b.php:111<br>includes/class-codematrix-b2b.php:1668<br>includes/class-codematrix-b2b.php:2242<br>includes/class-codematrix-b2b.php:2245 |
 | `b2bking_dismiss_activate_woocommerce_admin_notice()` (deprecated wrapper) | public | 2244 | 1 | includes/class-codematrix-b2b.php:2244 |
 | `save_b2c_special_group_settings()` | public | 1681 | 4 | includes/class-codematrix-b2b.php:142<br>includes/class-codematrix-b2b.php:1681<br>includes/class-codematrix-b2b.php:2395<br>includes/class-codematrix-b2b.php:2398 |
@@ -278,8 +286,10 @@
 | `b2bking_dismiss_fields_howto_admin_notice()` (deprecated wrapper) | public | 2316 | 1 | includes/class-codematrix-b2b.php:2316 |
 | `dismiss_offers_howto_admin_notice()` | public | 1962 | 5 | includes/class-codematrix-b2b.php:133<br>includes/class-codematrix-b2b.php:134<br>includes/class-codematrix-b2b.php:1962<br>includes/class-codematrix-b2b.php:2323<br>includes/class-codematrix-b2b.php:2326 |
 | `b2bking_dismiss_offers_howto_admin_notice()` (deprecated wrapper) | public | 2325 | 1 | includes/class-codematrix-b2b.php:2325 |
-| `b2bkingchangefield()` | public | 1975 | 2 | includes/class-codematrix-b2b.php:169<br>includes/class-codematrix-b2b.php:1975 |
-| `b2bkingchangefieldrequired()` | public | 2022 | 2 | includes/class-codematrix-b2b.php:173<br>includes/class-codematrix-b2b.php:2022 |
+| `change_field_ajax()` | public | 1975 | 4 | includes/class-codematrix-b2b.php:169<br>includes/class-codematrix-b2b.php:1975<br>includes/class-codematrix-b2b.php:2620<br>includes/class-codematrix-b2b.php:2623 |
+| `b2bkingchangefield()` (deprecated wrapper) | public | 2622 | 2 | includes/class-codematrix-b2b.php:169<br>includes/class-codematrix-b2b.php:2622 |
+| `change_field_required_ajax()` | public | 2022 | 4 | includes/class-codematrix-b2b.php:173<br>includes/class-codematrix-b2b.php:2022<br>includes/class-codematrix-b2b.php:2629<br>includes/class-codematrix-b2b.php:2632 |
+| `b2bkingchangefieldrequired()` (deprecated wrapper) | public | 2631 | 2 | includes/class-codematrix-b2b.php:173<br>includes/class-codematrix-b2b.php:2631 |
 | `dismiss_review_admin_notice()` | public | 2048 | 5 | includes/class-codematrix-b2b.php:137<br>includes/class-codematrix-b2b.php:138<br>includes/class-codematrix-b2b.php:2048<br>includes/class-codematrix-b2b.php:2332<br>includes/class-codematrix-b2b.php:2335 |
 | `b2bking_dismiss_review_admin_notice()` (deprecated wrapper) | public | 2334 | 1 | includes/class-codematrix-b2b.php:2334 |
 | `dismiss_review_admin_notice_temporary()` | public | 2064 | 4 | includes/class-codematrix-b2b.php:139<br>includes/class-codematrix-b2b.php:2064<br>includes/class-codematrix-b2b.php:2341<br>includes/class-codematrix-b2b.php:2344 |
@@ -338,7 +348,8 @@
 | `b2bking_check_user_approval_on_registration()` (deprecated wrapper) | public | 1115 | 1 | public/class-codematrix-b2b-public.php:1115 |
 | `handle_user_approval_after_checkout()` | public | 689 | 4 | public/class-codematrix-b2b-public.php:44<br>public/class-codematrix-b2b-public.php:689<br>public/class-codematrix-b2b-public.php:1131<br>public/class-codematrix-b2b-public.php:1134 |
 | `b2bking_check_user_approval_on_registration_checkout()` (deprecated wrapper) | public | 1133 | 1 | public/class-codematrix-b2b-public.php:1133 |
-| `b2bking_user_is_in_list()` | public | 705 | 3 | public/class-codematrix-b2b-public.php:58<br>public/class-codematrix-b2b-public.php:66<br>public/class-codematrix-b2b-public.php:705 |
+| `user_is_in_list()` | public | 705 | 6 | public/class-codematrix-b2b-public.php:58<br>public/class-codematrix-b2b-public.php:66<br>public/class-codematrix-b2b-public.php:705<br>public/class-codematrix-b2b-public.php:1176<br>public/class-codematrix-b2b-public.php:1178<br>public/class-codematrix-b2b-public.php:1179 |
+| `b2bking_user_is_in_list()` (deprecated wrapper) | public | 1178 | 1 | public/class-codematrix-b2b-public.php:1178 |
 | `filter_shipping_rates()` | public | 742 | 4 | public/class-codematrix-b2b-public.php:124<br>public/class-codematrix-b2b-public.php:742<br>public/class-codematrix-b2b-public.php:1158<br>public/class-codematrix-b2b-public.php:1161 |
 | `b2bking_disable_shipping_methods()` (deprecated wrapper) | public | 1160 | 1 | public/class-codematrix-b2b-public.php:1160 |
 | `filter_available_payment_gateways()` | public | 935 | 4 | public/class-codematrix-b2b-public.php:131<br>public/class-codematrix-b2b-public.php:935<br>public/class-codematrix-b2b-public.php:1167<br>public/class-codematrix-b2b-public.php:1170 |
@@ -373,19 +384,19 @@
 
 Отсутствие внутренних ссылок не является основанием для удаления или переименования. Методы остаются public, а legacy class aliases позволяют внешнему коду обращаться к исходным классам. Для каждого требуется проверка Premium/third-party consumers либо отдельное решение о сохранении API.
 
-### Слитные legacy method names в Core
+### Слитные legacy method names в Core — выполнено
 
-В `CodeMatrixB2B_Core` дополнительно подтверждены семь публичных методов без разделителя после `b2bking`:
+Семь public AJAX callback methods без разделителя после `b2bking` переименованы в Core; прежние method names сохранены deprecated wrappers:
 
-- `b2bkingsavefieldlabel()`
-- `b2bkingsavefieldplaceholder()`
-- `b2bkingapproveuser()`
-- `b2bkingrejectuser()`
-- `b2bkingupdateuserdata()`
-- `b2bkingchangefield()`
-- `b2bkingchangefieldrequired()`
+- `b2bkingsavefieldlabel()` → `save_field_label_ajax()`.
+- `b2bkingsavefieldplaceholder()` → `save_field_placeholder_ajax()`.
+- `b2bkingapproveuser()` → `approve_user_ajax()`.
+- `b2bkingrejectuser()` → `reject_user_ajax()`.
+- `b2bkingupdateuserdata()` → `update_user_data_ajax()`.
+- `b2bkingchangefield()` → `change_field_ajax()`.
+- `b2bkingchangefieldrequired()` → `change_field_required_ajax()`.
 
-Все семь имеют соответствующие внутренние `wp_ajax_*` callback registrations в том же Core-классе. Имена AJAX actions — отдельные WordPress hook contracts; их нельзя менять вместе с именами методов автоматически. Если метод будет переименовываться после внешней проверки, его callback registration и все остальные подтверждённые consumers должны обновляться синхронно.
+Все семь `wp_ajax_*` registrations используют новые callback method names. Сами AJAX action strings, nonce, payload fields и обработчики не переименовывались. Старые public methods доступны через wrappers.
 
 ### Граница результата
 
@@ -722,6 +733,24 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 **Проверка:** новая declaration, старый wrapper и Core callsite статически сверены. Это одновременно устраняет несоответствие между static call и прежним non-static declaration. Runtime AJAX tools page test не выполнялся.
 
-**Статистика:** 464 method declarations относительно исходного baseline 330; 128 public legacy method names сохранены через deprecated wrappers; 46 исходных public legacy methods остаются до Premium/third-party compatibility review.
+**Статистика:** 475 method declarations относительно исходного baseline 330; 139 public legacy method names сохранены через deprecated wrappers; 35 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Admin `5894415e1c0ebce1d117816017ad5fb8c7fc357e`; Core `7b0d568b791f04991d1986852b721921c8756917`.
+
+
+## Дополнение: Core helpers и AJAX callback methods
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** одиннадцать public methods переименованы; старые имена сохранены deprecated wrappers.
+
+- `b2bking_get_edit_post_type_page()` → `get_edit_post_type_page()`.
+- `b2bking_user_is_in_list()` → `user_is_in_list()` в Core и Public; сигнатуры wrappers сохранены отдельно для каждого класса.
+- `b2bking_is_login_page()` → `is_login_page()`.
+- Семь слитных AJAX callback methods переименованы в `save_field_label_ajax()`, `save_field_placeholder_ajax()`, `approve_user_ajax()`, `reject_user_ajax()`, `update_user_data_ajax()`, `change_field_ajax()` и `change_field_required_ajax()`.
+- Все внутренние calls и callback registrations обновлены. Legacy AJAX action strings `wp_ajax_*`, nonce, request fields и payload contracts не менялись.
+
+**Проверка:** статически сверены declarations, legacy wrappers и внутренние references в Core/Public. Runtime AJAX tests не выполнялись.
+
+**Статистика:** 475 method declarations относительно исходного baseline 330; 139 public legacy method names сохранены через deprecated wrappers; 35 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Core `945bc37306262edd241c7715dd30db156f3b6c5d`; Public `6b840c472310e052074e0d9d7b3dbb61dede1713`.
