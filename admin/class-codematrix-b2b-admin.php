@@ -5787,7 +5787,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	function b2bking_welcome_page_content() {
-		require_once CODEMATRIX_B2B_DIR . 'admin/welcome/welcome-page.php';
+		require_once CODEMATRIX_B2B_DIR . 'admin/welcome/codematrix-b2b-welcome-page.php';
 	}
 
 	function b2bking_offers_page_content(){

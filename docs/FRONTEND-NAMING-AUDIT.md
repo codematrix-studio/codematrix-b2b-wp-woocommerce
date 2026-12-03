@@ -50,7 +50,7 @@ CSS, PHP-разметка и JavaScript тесно связаны через к�
 | `admin/class-codematrix-b2b-admin.php` | Основной объём административной HTML-разметки, динамические классы и ID metabox/экранов | `codematrix-b2b-admin-global.css`, `adminstyle.css`, `codematrix-b2b-admin-global.js`, `admin.js` |
 | `public/class-codematrix-b2b-public.php` | Регистрация публичных ресурсов и функции публичной части | `includes/assets/css/codematrix-b2b-interface.css` |
 | `includes/class-codematrix-b2b.php` | Основная логика и отдельная HTML-разметка/иконки CRM | Административные и публичные интеграции |
-| `admin/welcome/welcome-page.php` | Отдельная welcome-страница с собственными классами `b2bking-welcome-preview...` и встроенными стилями | Самостоятельная связка welcome-страницы |
+| `admin/welcome/codematrix-b2b-codematrix-b2b-welcome-page.php` | Отдельная welcome-страница с собственными классами `b2bking-welcome-preview...` и встроенными стилями | Самостоятельная связка welcome-страницы |
 
 Отдельные интерфейсы могут формироваться динамически или через WordPress/WooCommerce hooks. Поэтому поиск только по статическим атрибутам `class=` и `id=` не является полным доказательством отсутствия разметки в остальных местах.
 
@@ -86,7 +86,7 @@ Handles внешних библиотек (например, `semantic`, `select
 | Публичные предложения/беседы | `b2bking_myaccount_individual_offer_container`, `b2bking_myaccount_individual_conversation_container` | `codematrix-b2b-interface.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
 | Bulk Order (Premium) | `b2bking_bulkorder_*` | В текущем исходнике публичная форма не реализована: admin callback `b2bking_orderform_page_content()` показывает только экран предложения Premium. В `codematrix-b2b-interface.css` остались CSS-правила этой Premium-функции без локального генератора разметки/JS | Не переименовывать CSS-остатки как активный интерфейс |
 | Регистрация и subaccounts | `b2bking_custom_registration_field`, `b2bking_subaccounts_container` | `codematrix-b2b-interface.css`, публичные hooks/templates — точные места ещё нужно проследить | Средний |
-| Welcome screen | `b2bking-welcome-preview`, `b2bking-welcome-preview__...` | `welcome-page.php` со встроенным CSS | Низкий; отдельный автономный блок |
+| Welcome screen | `b2bking-welcome-preview`, `b2bking-welcome-preview__...` | `codematrix-b2b-welcome-page.php` со встроенным CSS | Низкий; отдельный автономный блок |
 
 Группы с публичными CSS-селекторами пока отражают семейства стилей. Точные точки генерации всей соответствующей разметки ещё предстоит подтвердить, прежде чем менять их имена.
 
@@ -949,7 +949,7 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 
 ### Границы компонента
 
-Изменена только автономная welcome-страница в `admin/welcome/welcome-page.php`. PHP-разметка и встроенный CSS используют собственные имена классов и CSS custom properties; JavaScript-связей у компонента нет.
+Изменена только автономная welcome-страница в `admin/welcome/codematrix-b2b-codematrix-b2b-welcome-page.php`. PHP-разметка и встроенный CSS используют собственные имена классов и CSS custom properties; JavaScript-связей у компонента нет.
 
 ### Переименования
 
@@ -3134,7 +3134,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | `b2bking.php` | 6 |
 | `admin/class-codematrix-b2b-admin.php` | 859 |
 | `admin/class-codematrix-b2b-settings.php` | 108 |
-| `admin/welcome/welcome-page.php` | 37 |
+| `admin/welcome/codematrix-b2b-codematrix-b2b-welcome-page.php` | 37 |
 | `includes/class-codematrix-b2b-activator.php` | 5 |
 | `includes/class-codematrix-b2b-global-helper.php` | 5 |
 | `includes/class-codematrix-b2b.php` | 9 |

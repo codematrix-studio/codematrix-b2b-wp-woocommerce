@@ -127,7 +127,7 @@
 
 | Файл | Что содержит | Подтверждённое использование | Решение |
 |---|---|---|---|
-| logo.png | Белая надпись B2B с золотой короной и золотой полосой | Подключён в admin/class-codematrix-b2b-settings.php, admin/class-codematrix-b2b-admin.php и admin/welcome/welcome-page.php | Обязательно заменить на CodeMatrix B2B; обновить все три подключения |
+| logo.png | Белая надпись B2B с золотой короной и золотой полосой | Подключён в admin/class-codematrix-b2b-settings.php, admin/class-codematrix-b2b-admin.php и admin/welcome/codematrix-b2b-codematrix-b2b-welcome-page.php | Обязательно заменить на CodeMatrix B2B; обновить все три подключения |
 | b2bking-icon.svg | Фирменный знак B2BKing: буква B и золотая корона | Подключается в admin/class-codematrix-b2b-admin.php для иконки плагина | Обязательно заменить на CodeMatrix B2B mark |
 | b2bking-icon-gray2.svg | Тот же знак B2BKing в тёмном цвете с золотой короной | Используется в admin/assets/css/codematrix-b2b-admin-global.css для иконки вкладки Product Page | Заменить на нейтральную иконку CodeMatrix или стандартную иконку интерфейса |
 | b2bking-icon-blue.svg | Вариант того же знака с синим цветом буквы B | Ссылки не найдены в просмотренных PHP/CSS/JS источниках | Кандидат на удаление после финального полного поиска |
