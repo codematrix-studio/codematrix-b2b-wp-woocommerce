@@ -3729,3 +3729,35 @@ msgstr ""
 #. Author URI of the plugin/theme
 msgid "webwizards.dev"
 msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5612 5613
+msgid "Dashboard"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5634 5635
+msgid "Customers"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5701 5702
+msgid "Order Form"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5712 5713
+msgid "Tiered Pricing"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5724 5725
+msgid "Custom Fields"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5735 5736
+msgid "PRO Features"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5754
+msgid "Upgrade Now"
+msgstr ""
+
+#: admin/class-codematrix-b2b-admin.php:5657
+msgid "NEW!"
+msgstr ""
