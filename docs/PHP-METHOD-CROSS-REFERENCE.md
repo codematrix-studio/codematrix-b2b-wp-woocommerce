@@ -301,3 +301,16 @@
 ## Обновление: callbacks metabox Groups
 
 Пять callbacks группы переведены на имена без legacy-префикса: `groups_metaboxes()`, `group_payment_shipping_metabox_content()`, `group_users_metabox_content()`, `group_rules_metabox_content()` и `save_groups_metaboxes()`. Обновлены `add_action()` registrations (`add_meta_boxes`, `save_post`) и все `add_meta_box()` callback references. Старые публичные имена сохранены как deprecated wrappers. CPT `b2bking_group`, metabox IDs, POST/meta keys и WordPress hook names не менялись.
+
+## Обновление: Custom Role metabox callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** Core references синхронизированы; три старых публичных имени сохранены как deprecated wrappers.
+
+- b2bking_custom_role_metaboxes() → custom_role_metaboxes(); add_meta_boxes registration обновлена.
+- b2bking_custom_role_settings_metabox_content() → custom_role_settings_metabox_content(); callback внутри add_meta_box() обновлён.
+- b2bking_save_custom_role_metaboxes() → save_custom_role_metaboxes(); save_post registration обновлена.
+- Старые методы доступны как public wrappers и вызывают новые реализации.
+- CPT, metabox ID, POST/meta keys и WordPress hook names не менялись.
+
+Поиск до изменения охватил все 23 собственных PHP-файла: три исходных имени встречались только в административном классе. Runtime-проверка ещё не выполнялась. Текущие номера строк и occurrences для новых методов и wrappers отражены в таблице выше.
