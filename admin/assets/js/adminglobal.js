@@ -3153,7 +3153,7 @@
 	 	function set_registration_fields_opacity(){
  		 	jQuery('tr.type-b2bking_custom_field, tr.type-b2bking_custom_role, tr.type-b2bking_offer, tr.type-b2bking_grule, tr.type-b2bking_rule, tr.type-b2bking_quote_field').each(function(){
  		 		let row = $(this);
- 				let checkbox = $(this).find('.b2bking_status .codematrix-b2b-switch-input');
+ 				let checkbox = $(this).find('.codematrix-b2b-status .codematrix-b2b-switch-input');
  				if (checkbox.is(':checked')){
  					row.css('opacity','1');
  				} else {
@@ -3660,7 +3660,7 @@
 			
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
-					let status = $(this).parent().parent().find('.b2bking_status .codematrix-b2b-switch-input');
+					let status = $(this).parent().parent().find('.codematrix-b2b-status .codematrix-b2b-switch-input');
 					if (!$(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
@@ -3678,7 +3678,7 @@
 		$('body').on('click','.codematrix-b2b-toolbar-disable', function(){
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
-					let status = $(this).parent().parent().find('.b2bking_status .codematrix-b2b-switch-input');
+					let status = $(this).parent().parent().find('.codematrix-b2b-status .codematrix-b2b-switch-input');
 					if ($(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
