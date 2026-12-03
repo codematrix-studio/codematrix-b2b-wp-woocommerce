@@ -3664,3 +3664,50 @@ Frontend naming audit **не объявляется завершённым**. О
 Все перечисленные функции и переменные находятся в собственном `adminglobal.js`; файл обёрнут в IIFE, а основная часть кода — в `$(document).ready()`. Повторный поиск всех 17 имён функций по 23 собственным PHP-файлам не обнаружил PHP/inline consumers. Это локальные имена, а не WordPress hooks или публичные JS globals. Их можно переименовать согласованным пакетом после завершения общей frontend mapping-таблицы; после изменения проверить все references в файле и отсутствие старых declarations/calls.
 
 **Проверки:** статический анализ declarations в четырёх собственных JS-файлах. Runtime-проверки не выполнялись.
+
+
+## 92. Нормализация локальных JS-функций и Toast alias
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** внедрено в `main`; статическая проверка имён выполнена. Runtime-проверка на WordPress стенде не выполнялась.
+
+В `admin/assets/js/adminglobal.js` переименованы 17 локальных функций из `snake_case` в `camelCase` согласно разделу 91:
+
+| Было | Стало |
+|---|---|
+| `page_switch` | `pageSwitch` |
+| `initialize_elements` | `initializeElements` |
+| `initialize_on_b2bkingcore_page_load` | `initializeOnB2BKingCorePageLoad` |
+| `dashboard_failsafe` | `dashboardFailsafe` |
+| `reports_set_chart` | `reportsSetChart` |
+| `trigger_update_modal` | `triggerUpdateModal` |
+| `create_download_report` | `createDownloadReport` |
+| `show_reports_preloader` | `showReportsPreloader` |
+| `ajax_page_reload` | `ajaxPageReload` |
+| `enable_sortable_type` | `enableSortableType` |
+| `set_registration_fields_opacity` | `setRegistrationFieldsOpacity` |
+| `save_placeholder_text` | `savePlaceholderText` |
+| `save_label_text` | `saveLabelText` |
+| `clear_all_checkboxes` | `clearAllCheckboxes` |
+| `get_selected_count` | `getSelectedCount` |
+| `set_button_unselect` | `setButtonUnselect` |
+| `set_button_select` | `setButtonSelect` |
+
+Дополнительно 12 локальных объявлений `const Toast` и их 12 обращений переименованы в `toast`, чтобы локальные переменные соответствовали camelCase.
+
+### Границы изменения
+
+- Изменён только `admin/assets/js/adminglobal.js`.
+- Все 17 функций находятся внутри IIFE; поиск их имён по 23 собственным PHP-файлам не обнаружил PHP/inline consumers.
+- Не менялись AJAX action strings, WordPress hooks, localized globals, DOM IDs, CSS selectors, PHP callbacks или внешние API.
+- Локальные переменные из раздела 91 пока не переименовывались; их отдельная таблица и проверка object keys/API payloads остаются следующим пакетом.
+
+### Статическая проверка
+
+- Выполнено 88 замен идентификаторов: 64 вхождения 17 имён функций и 24 вхождения `Toast`.
+- Повторный поиск старых имён в обновлённом файле: 0 совпадений.
+- Новые объявления всех 17 функций и `toast` присутствуют.
+- Изменение ограничено заменой идентификаторов; структура выражений и блоков не менялась.
+
+**Коммит:** `309177818184610ad958937bf23074bdd0e77dbb`.  
+**Ограничение:** функциональное выполнение JS и интерфейсные сценарии должны быть проверены на пользовательском WordPress/WooCommerce стенде.
