@@ -5890,7 +5890,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	function b2bking_tools_page_content(){
+	public static function tools_page_content(){
 		?>
 		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
@@ -8871,6 +8871,15 @@ class CodeMatrixB2B_Admin{
 	 */
 	public static function b2bking_calculate_rule_numbers_database() {
 		return self::calculate_rule_numbers_database();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use tools_page_content().
+	 */
+	public static function b2bking_tools_page_content() {
+		return self::tools_page_content();
 	}
 
 }
