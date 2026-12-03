@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 343 метода. Два private methods и тринадцать public callback methods переведены на имена без префикса; тринадцать старых public имён сохранены как deprecated wrappers; 161 другой public legacy method ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role и Dynamic Rules callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 344 метода. Два private methods и четырнадцать public callback methods переведены на имена без префикса; четырнадцать старых public имён сохранены как deprecated wrappers; 160 других public legacy methods ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role и Dynamic Rules callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -28,7 +28,7 @@
 
 ### Незавершённые системные этапы
 
-1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и тринадцать public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 343 метода; оставшиеся 161 исходный public legacy method не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
+1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и четырнадцать public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 344 метода; оставшиеся 160 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
 4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
@@ -1292,7 +1292,7 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 
 **Проверка ссылок:** до изменения все три старых имени проверены по 23 собственным PHP-файлам; ссылки обнаружены только в admin/class-codematrix-b2b-admin.php. После изменения в этом файле подтверждены новые declarations, три внутренние callback-связки и три legacy wrappers. Другие PHP-файлы не содержали этих имён. CSS/JS consumers для этих PHP callback names не обнаружены в рамках проверки.
 
-**Статистика:** в проекте 341 method declaration относительно исходного baseline 330; одиннадцать прежних public callback names теперь представлены deprecated wrappers. Из 174 исходных legacy-prefixed public method names 11 мигрированы на новые внутренние имена с wrappers; 163 других метода остаются на отдельном Premium/third-party compatibility review.
+**Статистика:** в проекте 342 method declarations относительно исходного baseline 330; двенадцать прежних public callback names теперь представлены deprecated wrappers. Из 174 исходных legacy-prefixed public method names 12 мигрированы на новые внутренние имена с wrappers; 162 других метода остаются на отдельном Premium/third-party compatibility review.
 
 **Коммит:** a39b4d6167a9f95bd30c2cb12ce8232dd3109a6f.
 **Runtime:** не выполнялся. Проверить создание/редактирование Registration Role, отображение metabox, сохранение статуса, approval mode, automatic approval group и selectable flag.
@@ -1313,6 +1313,6 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 
 **Проверка ссылок:** оба исходных имени проверены по всем 23 собственным PHP-файлам; до изменения каждое встречалось только в admin/class-codematrix-b2b-admin.php (registration + declaration). После изменения подтверждены новые declarations, registrations и legacy wrappers. Runtime-проверка не выполнялась.
 
-**Статистика после пакета:** 343 method declarations относительно исходного baseline 330; 13 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 161 другой public legacy method остаётся на Premium/third-party compatibility review.
+**Статистика после пакета:** 344 method declarations относительно исходного baseline 330; 14 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 160 других public legacy methods остаётся на Premium/third-party compatibility review.
 
 **Коммит:** fc515fb83f59a09c78f9ec86205125587e140ee5.
