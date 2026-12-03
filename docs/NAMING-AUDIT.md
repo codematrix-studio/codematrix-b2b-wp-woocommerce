@@ -1699,3 +1699,39 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 **Статистика:** 454 method declarations от исходного baseline 330; 124 переименованных public callback methods с deprecated wrappers; 50 исходных public legacy methods оставлены до Premium/third-party compatibility review.
 
 **Коммит кода:** `0b9dd2d`.
+
+
+## Дополнение: Offers и Conversations — неактивные Core admin callbacks
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** повторная проверка `CodeMatrixB2B_Admin`, constructor registrations и собственных PHP consumers.
+
+### Offers
+
+Следующие legacy methods присутствуют в Admin class, но не имеют активных Core registrations/call sites:
+
+- `b2bking_register_post_type_offer()` — нет `init` registration.
+- `b2bking_offers_metaboxes()` — нет `add_meta_boxes` registration.
+- `b2bking_save_offers_metaboxes()` — нет `save_post` registration.
+- `b2bking_add_columns_offer_menu()` — нет `manage_b2bking_offer_posts_columns` filter registration.
+- `b2bking_columns_offer_data()` — нет `manage_b2bking_offer_posts_custom_column` action registration.
+- `b2bking_hide_offer_post()` — нет найденного callback registration или direct call.
+- `b2bking_offers_page_content()` — нет найденной регистрации как menu-page callback; реализация выводит Premium upsell message.
+
+Внутренние metabox renderer callbacks, переданные из `b2bking_offers_metaboxes()`, относятся к тому же неактивному callback graph. Их внутренние имена и legacy wrappers не следует менять изолированно.
+
+### Conversations
+
+- `b2bking_register_post_type_conversation()` — нет `init` registration.
+- `b2bking_conversations_metaboxes()` — нет `add_meta_boxes` registration.
+- `b2bking_save_conversations_metaboxes()` — нет `save_post` registration.
+- `b2bking_add_columns_conversation_menu()` — нет найденной list-table filter registration.
+- `b2bking_conversations_page_content()` — нет найденной регистрации как menu-page callback; реализация выводит Premium upsell message.
+
+Metabox renderer callbacks для conversation details/messages связаны с `b2bking_conversations_metaboxes()`, но сам parent callback в Core не подключён.
+
+### Решение
+
+Эти методы относятся к Premium/legacy candidates, а не к безопасному внутреннему rename batch. В Core они не образуют активный WordPress callback graph. Наличие реализаций и внутренних callback references само по себе не доказывает, что их можно переименовать: публичные методы доступны через legacy class alias и accessor, а Premium source отсутствует.
+
+**Код не менялся.** Не добавлять WordPress registrations, не активировать эти CPT и не менять их slugs, hooks, post meta или menu identifiers в рамках naming pass. Сохранить исходные public names до проверки Premium/third-party consumers.
