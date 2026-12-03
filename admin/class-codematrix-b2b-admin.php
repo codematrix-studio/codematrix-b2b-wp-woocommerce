@@ -8770,8 +8770,8 @@ class CodeMatrixB2B_Admin{
 	 *
 	 * @deprecated Use add_columns_group_menu().
 	 */
-	public function b2bking_add_columns_group_menu(...$args) {
-		return $this->add_columns_group_menu(...$args);
+	public function b2bking_add_columns_group_menu($columns) {
+		return $this->add_columns_group_menu($columns);
 	}
 
 	/**
@@ -8779,8 +8779,8 @@ class CodeMatrixB2B_Admin{
 	 *
 	 * @deprecated Use columns_group_data().
 	 */
-	public function b2bking_columns_group_data(...$args) {
-		return $this->columns_group_data(...$args);
+	public function b2bking_columns_group_data($column, $post_id) {
+		return $this->columns_group_data($column, $post_id);
 	}
 
 	/**
@@ -8788,8 +8788,8 @@ class CodeMatrixB2B_Admin{
 	 *
 	 * @deprecated Use add_columns_rule_menu().
 	 */
-	public function b2bking_add_columns_rule_menu(...$args) {
-		return $this->add_columns_rule_menu(...$args);
+	public function b2bking_add_columns_rule_menu($columns) {
+		return $this->add_columns_rule_menu($columns);
 	}
 
 	/**
@@ -8797,8 +8797,8 @@ class CodeMatrixB2B_Admin{
 	 *
 	 * @deprecated Use columns_rule_data().
 	 */
-	public function b2bking_columns_rule_data(...$args) {
-		return $this->columns_rule_data(...$args);
+	public function b2bking_columns_rule_data($column, $post_id) {
+		return $this->columns_rule_data($column, $post_id);
 	}
 
 }
