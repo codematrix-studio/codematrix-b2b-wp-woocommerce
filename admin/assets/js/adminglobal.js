@@ -1673,7 +1673,7 @@
 		  	var namenr=0;
 
 		  	thumbnr = 0;
-			var customtext = jQuery('#b2bking_offer_customtext_textarea').val();
+			var customtext = jQuery('#codematrix-b2b-offer-customtext-textarea').val();
 			var customtexttitle = b2bking.offer_custom_text;
 			if (customtext.length === 0){
 				customtexttitle = '';
