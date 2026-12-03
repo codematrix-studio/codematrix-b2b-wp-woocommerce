@@ -321,9 +321,7 @@
 		}
 
 		const myParam = urlParams.get('tab');
-		if (myParam === 'activate'){
-			$('.b2bking_license').click();
-		} else if (myParam === 'main'){
+		if (myParam === 'main'){
 			$('#b2bking_admin_menu .item[data-tab="mainsettings"]').click();
 		}
 
