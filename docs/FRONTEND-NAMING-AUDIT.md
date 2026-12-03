@@ -3428,3 +3428,83 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 Не переименовывать и не удалять два JS-обращения на основании отсутствующей Core-разметки. Сохранить их до исследования Premium/legacy и подтверждения фактического источника HTML. При исследовании Premium проверить сценарий `selectedWho === 'replace_ids'` и наличие контейнера в платной части.
 
 **Проверка:** полный поиск точного ID по 31 собственному PHP/JS/CSS-файлу; найдено 2 совпадения только в `admin/assets/js/adminglobal.js`. Runtime-проверка и исследование исходников Premium не выполнялись. Код не изменялся.
+
+
+## 88. Полная инвентаризация frontend source и точек подключения
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** инвентаризация исходников и связанных PHP-точек подключения выполнена; frontend naming audit в целом ещё не закрыт. Код не менялся.
+
+### 1. Фактический состав исходников
+
+По полному recursive tree ветки `main` проверены все исходные файлы с расширениями PHP, JS и CSS, без минифицированных библиотек и каталогов стороннего кода.
+
+| Категория | Количество | Область |
+|---|---:|---|
+| Собственные PHP-файлы | 23 | Bootstrap, admin, includes, email templates, public, uninstall |
+| Собственные JS-файлы | 4 | `adminglobal.js`, `codematrix-b2b-admin.js`, `codematrix-b2b-admin-notices.js`, `dashboard.js` |
+| Собственные CSS-файлы | 3 | `adminglobal.css`, `codematrix-b2b-admin.css`, `codematrix-b2b-interface.css` |
+| Копия WordPress Core | 1 | `admin/assets/js/common.js` |
+
+Файл `admin/assets/js/common.js` содержит заголовок `@output wp-admin/js/common.js` и реализацию общих глобальных объектов WordPress Admin. Он не является собственным frontend-кодом CodeMatrix и исключён из переименований. Минифицированные и неминифицированные vendor-библиотеки в `includes/assets/lib/` также не приводятся к продуктовому неймингу.
+
+### 2. PHP → JS: локализация и inline scripts
+
+Повторно проверены PHP-точки `wp_localize_script()`, `wp_add_inline_script()`, enqueue/register script/style и inline `<script>` по собственным PHP-исходникам.
+
+Подтверждены объекты, уже описанные в разделе 86:
+
+- `b2bking` — основной административный объект;
+- `b2bking_dashboard` — объект dashboard; передаётся через `wp_localize_script()` и повторно присваивается через inline `window.b2bking_dashboard` для AJAX-загружаемой страницы;
+- `b2bking_notice` — объект nonce для admin notices;
+- `b2bking_params` — локализованные параметры, прямых потребителей в собственных проверенных JS-файлах не найдено.
+
+Отдельный inline script с присваиванием `window.b2bking_dashboard` находится в PHP-рендеринге dashboard. В остальных проверенных собственных PHP-файлах вызовы `wp_add_inline_script()` и inline script tags не обнаружены. Это не отменяет необходимости проверять динамические обращения и внешний Premium/legacy-код.
+
+### 3. Script/style handles — отдельный интеграционный слой
+
+В PHP найдены следующие legacy handles:
+
+| Handle | Источник | Решение |
+|---|---|---|
+| `b2bking_global_admin_script` | `admin/class-codematrix-b2b-admin.php` | Сохранить до совместного перехода JS и PHP localization |
+| `b2bking_global_admin_style` | `admin/class-codematrix-b2b-admin.php` | Сохранить до проверки внешних enqueue/dependency consumers |
+| `b2bking_admin_dashboard` | `admin/class-codematrix-b2b-admin.php` | Сохранить; проверить зависимости dashboard |
+| `b2bking_style` | `admin/class-codematrix-b2b-admin.php` | Сохранить до проверки связанных enqueue и внешних потребителей |
+| `b2bking_main_style` | `public/class-codematrix-b2b-public.php` | Сохранить до проверки frontend extensions |
+
+Уже используемые новые handles `codematrix-b2b-admin-notices`, `codematrix-b2b-admin-style` и `codematrix-b2b-admin-script` соответствуют продуктовому стандарту.
+
+Handles WordPress, WooCommerce и подключённых библиотек (jQuery, Select2, DataTables, Chartist, SweetAlert, Popper, Semantic UI и другие) не являются собственными продуктовыми именами и не переименовываются. Нельзя менять handle отдельно от всех `wp_enqueue_*`, `wp_register_*`, dependency arrays и возможных внешних consumers.
+
+### 4. Дополнительный legacy CSS scope в admin settings
+
+В `admin/assets/css/codematrix-b2b-admin.css` обнаружено 52 употребления 25 уникальных CSS-классов с префиксом `b2bking_`, включая:
+
+- `.b2bking_button_color_gold` и `.b2bking_button_color_gold_main`;
+- `.b2bking_othersettings_margin`;
+- `.b2bking_settings_explained`;
+- `.b2bking_access_restriction_label`;
+- `.b2bking_upgrade_icon`, `.b2bking_upgrade_list`;
+- `.b2bking_languagesettings_tab`, `.b2bking_othersettings_tab`;
+- `.b2bking_setting_block`, `.b2bking_setting_block_noborder`;
+- `.b2bking_visibility_settings` и связанные visibility selectors.
+
+В текущих `admin/class-codematrix-b2b-admin.php`, `admin/class-codematrix-b2b-settings.php`, `adminglobal.js` и `codematrix-b2b-admin.js` точных совпадений для этих 25 классов не найдено. Следовательно, их нельзя объявить активными Core selectors. Возможные причины — остатки старой разметки, разметка Premium/legacy или внешний markup. До проверки этих вариантов CSS не удалять и не переименовывать.
+
+### 5. CSS custom properties
+
+В двух административных stylesheets собственные CSS custom properties уже используют префикс `--codematrix-b2b-`. Остальные найденные custom properties относятся к локальным компонентным состояниям/сторонним стилям и не должны массово переименовываться без определения владельца и потребителей. В `includes/assets/css/codematrix-b2b-interface.css` custom properties не обнаружены.
+
+### 6. Итог и оставшаяся работа
+
+Закрыта инвентаризация состава собственных frontend-исходников и первичная карта PHP enqueue/localization. Новых безопасных массовых переименований из одного лишь поиска по префиксу не следует.
+
+Frontend naming audit **не объявляется завершённым**. Остаются отдельные задачи:
+
+1. Сопоставить все оставшиеся CSS selectors из `codematrix-b2b-admin.css` с исторической/Premium-разметкой и определить, являются ли они мёртвым Core CSS или внешним контрактом.
+2. Сверить все legacy handles и их dependency arrays с полными точками регистрации/использования, включая возможные Premium consumers.
+3. Завершить классификацию frontend AJAX actions, DOM events, data attributes и динамически формируемых селекторов по связям PHP ↔ JS.
+4. После этой классификации составить единую таблицу frontend old → new / keep / remove, не смешивая DOM selectors, WordPress-generated classes, storage keys и API identifiers.
+
+**Проверки:** статический поиск по 23 PHP, 4 собственным JS и 3 собственным CSS-файлам; WordPress Core `common.js` и vendor libraries исключены. Runtime-проверки не выполнялись.
