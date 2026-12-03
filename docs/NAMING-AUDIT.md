@@ -1050,3 +1050,27 @@ Uninstall всё равно удаляет все шесть типов. Три 
 Других собственных глобальных named functions в проверенных PHP-файлах не обнаружено; остальные declarations относятся к методам классов или anonymous closures.
 
 **Решение:** `b2bking()` оставить совместимым wrapper; `b2bking_limit_groups_number_text()` сохранить до отдельного compatibility decision. Глобальные function names не смешивать с PHP class method naming.
+
+
+## 44. Полная карта legacy class_alias
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 12 собственных class files.  
+**Статус:** alias declarations сверены; aliases сохраняются как compatibility layer. Код не менялся.
+
+| Новый class | Legacy alias |
+|---|---|
+| `CodeMatrixB2B_Admin` | `B2bkingcore_Admin` |
+| `CodeMatrixB2B_Settings` | `B2bkingcore_Settings` |
+| `CodeMatrixB2B_Activator` | `B2bkingcore_Activator` |
+| `CodeMatrixB2B_Dashboard_Stats` | `B2bking_Dashboard_Stats` |
+| `CodeMatrixB2B_GlobalHelper` | `B2bking_Globalhelpercore` |
+| `CodeMatrixB2B_Core` | `B2bkingcore` |
+| `CodeMatrixB2B_Dynamic_Rules` | `B2bkingcore_Dynamic_Rules` |
+| `CodeMatrixB2B_Public` | `B2bkingcore_Public` |
+| `CodeMatrixB2B_New_Customer_Email` | `B2bkingcore_New_Customer_Email` |
+| `CodeMatrixB2B_New_Customer_Requires_Approval_Email` | `B2bkingcore_New_Customer_Requires_Approval_Email` |
+| `CodeMatrixB2B_New_Message_Email` | `B2bkingcore_New_Message_Email` |
+| `CodeMatrixB2B_Your_Account_Approved_Email` | `B2bkingcore_Your_Account_Approved_Email` |
+
+Все 12 aliases объявляются условно, чтобы не перезаписывать уже существующие class names. Legacy aliases делают public methods соответствующих классов потенциально доступными старым integrations. Поэтому class method rename должен отдельно учитывать старый alias, а не только новый CodeMatrix class name.
