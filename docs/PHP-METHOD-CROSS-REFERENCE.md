@@ -414,3 +414,15 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые методы остаются доступными через public wrappers; filter result пробрасывается.
 
 Поиск исходных имён охватил все 23 собственных PHP-файла; declarations и registrations найдены только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Admin notices и welcome redirect callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** десять legacy public methods переведены на новые имена; прежние имена сохранены как deprecated wrappers.
+
+- b2bking_maybe_redirect_to_welcome_page() → maybe_redirect_to_welcome_page(); admin_init callback обновлён.
+- b2bking_plugin_dependencies() → plugin_dependencies(); admin_notices callback обновлён.
+- b2bking_quotefields_howto(), b2bking_groups_howto(), b2bking_conversations_howto(), b2bking_offers_howto(), b2bking_rules_howto(), b2bking_roles_howto(), b2bking_fields_howto() и b2bking_customers_howto() переведены на *_howto() без префикса; все admin_notices callbacks обновлены.
+- Старые public names сохранены как wrappers; WordPress hooks и логика уведомлений не менялись.
+
+Поиск исходных имён охватил все 23 собственных PHP-файла; declarations и registrations найдены только в административном классе. Runtime-проверка не выполнялась.
