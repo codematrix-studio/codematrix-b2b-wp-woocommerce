@@ -19,7 +19,7 @@
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
 | POT | `languages/codematrix-b2b.pot` и `X-Poedit-WPHeader` синхронизированы с `codematrix-b2b.php` |
-| CSS / DOM / JS | Статическая инвентаризация Core frontend завершена; переименованы 17 локальных JS-функций и 25 локальных переменных; legacy/Premium contracts намеренно сохранены. Сводка и границы — разделы 88–96 `FRONTEND-NAMING-AUDIT.md` |
+| CSS / DOM / JS | Статическая инвентаризация Core frontend завершена; переименованы 17 локальных JS-функций и 25 локальных переменных; legacy/Premium contracts намеренно сохранены. Нейтральные имена физических assets восстановлены и сохранены. Сводка и границы — разделы 88–97 `FRONTEND-NAMING-AUDIT.md` |
 | WordPress column keys | Существующие list-table keys рассматриваются как integration points; решения по конкретным ключам описаны в frontend-аудите |
 | Options/meta/transients | По 23 PHP-файлам найдено более 1 100 literal storage API occurrences и 263 динамических key expressions; полная read/write/delete map ещё требует анализа (раздел 41) |
 | WordPress/WooCommerce hooks | 117 уникальных literal hook identifiers инвентаризированы; имена сохранены как public integration contracts (раздел 42) |
@@ -1262,3 +1262,15 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 ## 55. Возврат имени внутреннего welcome view
 
 По результатам пересмотра решения файл `admin/welcome/codematrix-b2b-welcome-page.php` возвращён к исходному имени `admin/welcome/welcome-page.php`. Это внутреннее представление, а не публичный компонент или внешний integration identifier; обязательный продуктовый префикс здесь не нужен. Единственный `require_once` и все ссылки в документации обновлены синхронно.
+
+
+## 56. Уточнение критерия переименования физических файлов
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** правило синхронизировано со стандартом нейминга и текущим деревом `main`.
+
+В рамках устранения legacy B2BKing branding переименовываются только физические файлы, в исходном имени которых присутствует `b2bking`, при условии что файл не является vendor-owned и его путь не представляет внешний контракт. Нейтральные имена не нормализуются ради префикса CodeMatrix.
+
+Восстановлены исходные имена шести CSS/JS-файлов, внутреннего view `admin/welcome/welcome-page.php` и SVG `includes/assets/images/crownmodified.svg`. PHP include/enqueue/URL связи и документация синхронизированы. Содержимое CSS/JS и SVG при возврате имён не изменялось. Текущие пути перечислены в разделах 97 `FRONTEND-NAMING-AUDIT.md` и восстановления ресурсов `ASSET-AUDIT.md`.
+
+Не смешивать физическое имя файла с WordPress handle, DOM ID, CSS selector, JS global или storage/API identifier: эти сущности проверяются и меняются отдельно по своим правилам совместимости.

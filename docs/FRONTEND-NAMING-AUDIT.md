@@ -3888,9 +3888,9 @@ JS также читает `data-price` у выбранной product variation 
 
 ### Проверенные связи
 
-- При ошибочном переименовании PHP paths менялись, затем были восстановлены к исходным физическим именам. Текущие enqueue paths указывают на `adminglobal.css`, `adminglobal.js`, `dashboard.js` и `dashboardstyle.min.css`.
+- При ошибочном переименовании PHP paths менялись, затем были восстановлены к исходным физическим именам. Текущие enqueue paths указывают на `adminglobal.css`, `adminglobal.js`, `adminstyle.css`, `admin.js`, `dashboard.js` и `dashboardstyle.min.css`; dashboard stylesheet также передаётся через `dashboardstyleurl`.
 - Полный поиск по остальным 11 class PHP files, четырём другим собственным JS/CSS assets и 11 PHP-файлам вне основных классов не выявил дополнительных ссылок на старые имена.
-- Файлы остались в тех же каталогах, поэтому относительные пути к шрифтам и изображениям внутри CSS не изменились.
+- Файлы остались в тех же каталогах, поэтому относительные пути к шрифтам и изображениям внутри CSS не изменились. Сверка Git blob SHA подтвердила, что содержимое всех шести файлов не менялось при возврате имён.
 - WordPress handles, localized globals, dependencies, DOM IDs и AJAX actions не откатывались вместе с физическими именами файлов. Handles `b2bking_global_admin_style`, `b2bking_global_admin_script` и `b2bking_admin_dashboard` сохранены; handles `codematrix-b2b-admin-style` и `codematrix-b2b-admin-script` также сохранены как отдельные переименованные identifiers.
 - Vendor libraries, WordPress Core common.js и файлы изображений не переименовывались.
 
