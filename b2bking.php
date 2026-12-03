@@ -26,7 +26,7 @@ if ( ! defined( 'B2BKINGCORE_VERSION' ) ) {
 
 function codematrix_b2b_activate() {
 	require_once B2BKINGCORE_DIR . 'includes/class-codematrix-b2b-activator.php';
-	B2bkingcore_Activator::activate();
+	CodeMatrixB2B_Activator::activate();
 }
 register_activation_hook( __FILE__, 'codematrix_b2b_activate' );
 
@@ -45,12 +45,12 @@ function codematrix_b2b_run() {
 
 	if (!function_exists('b2bking')){
 		function b2bking() {
-		    return B2bking_Globalhelpercore::init();
+		    return CodeMatrixB2B_GlobalHelper::init();
 		}
 	}
 
 	
-	$plugin = new B2bkingcore();
+	$plugin = new CodeMatrixB2B_Core();
 }
 
 if (!defined('B2BKING_DIR') && get_option('b2bking_main_active', 'no') === 'no'){
