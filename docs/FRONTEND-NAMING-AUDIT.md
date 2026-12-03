@@ -3490,7 +3490,7 @@ Handles WordPress, WooCommerce и подключённых библиотек (j
 - `.b2bking_setting_block`, `.b2bking_setting_block_noborder`;
 - `.b2bking_visibility_settings` и связанные visibility selectors.
 
-В текущих `admin/class-codematrix-b2b-admin.php`, `admin/class-codematrix-b2b-settings.php`, `adminglobal.js` и `codematrix-b2b-admin.js` точных совпадений для этих 25 классов не найдено. Следовательно, их нельзя объявить активными Core selectors. Возможные причины — остатки старой разметки, разметка Premium/legacy или внешний markup. До проверки этих вариантов CSS не удалять и не переименовывать.
+Повторный точный поиск всех 25 классов выполнен по всем 23 собственным PHP-файлам и четырём собственным JS-файлам; совпадений не найдено. Следовательно, эти классы не имеют подтверждённого HTML/JS-источника в текущем Core и их нельзя объявить активными Core selectors. Возможные причины — остатки старой разметки, разметка Premium/legacy или внешний markup. До проверки этих вариантов CSS не удалять и не переименовывать.
 
 ### 5. CSS custom properties
 
