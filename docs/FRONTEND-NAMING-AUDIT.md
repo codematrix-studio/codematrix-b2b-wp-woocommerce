@@ -3741,3 +3741,45 @@ Frontend naming audit **не объявляется завершённым**. О
 
 **Коммит:** `208f0947ae6c96f916975ef87aa7692af8b783a1`.  
 **Ограничение:** функциональное выполнение JS и интерфейсные сценарии должны быть проверены на пользовательском WordPress/WooCommerce стенде.
+
+
+## 94. Inline event attributes и data-* contracts
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** статический поиск по всем собственным PHP/JS-файлам выполнен; переименований не требуется.
+
+### 1. Inline event attributes
+
+По 23 собственным PHP-файлам проверены HTML event attributes `onclick`, `onchange`, `onsubmit`, `onload`, `onerror` и другие распространённые события.
+
+Найдено одно использование:
+
+- `admin/class-codematrix-b2b-admin.php`: `onerror="this.style.display='none'"` на CRM avatar image.
+
+Оно не вызывает собственную JS-функцию и не содержит legacy function name; переименование не требуется. Inline script tags и PHP localization points описаны в разделе 88.
+
+### 2. Data attributes
+
+В PHP-разметке обнаружены следующие собственные/используемые data attributes:
+
+| Attribute | JS consumer / назначение |
+|---|---|
+| `data-group-id` | Сворачивание/разворачивание product group pricing; сохранение состояния в localStorage |
+| `data-export` | Выбор DataTables export button |
+| `data-noproducts-img` | Пустое состояние таблицы Customers |
+| `data-order` | Атрибут сортировки таблицы/элементов |
+| `data-tab` | Переключение вкладок settings и CRM |
+| `data-user-id` | CRM user context и операции с файлами |
+| `data-attachment` | CRM file download/remove |
+
+JS также читает `data-price` у выбранной product variation option; соответствующая разметка не найдена среди собственных PHP-атрибутов и может предоставляться WooCommerce. Не менять этот ключ без проверки WooCommerce markup.
+
+Все найденные data attribute names используют допустимую HTML-форму lower-case/kebab-case либо однословное lower-case имя. Переименование не требуется. Существующие значения остаются контрактом между PHP, JS, WordPress/WooCommerce и DataTables.
+
+### 3. Итог
+
+- Собственных inline event-handler functions, требующих переименования, не обнаружено.
+- Новые data attributes с legacy-префиксом `b2bking` не обнаружены.
+- Data attributes сохраняются; при изменении связанных DOM-элементов проверять PHP markup, JS `.data()`/`dataset` consumers и внешние WooCommerce/DataTables contracts.
+
+**Проверки:** статический поиск event attributes по 23 собственным PHP-файлам; поиск data attributes по PHP и `.data()`/`dataset` readers по четырём собственным JS-файлам. Runtime-проверки не выполнялись.
