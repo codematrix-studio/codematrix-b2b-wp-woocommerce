@@ -799,29 +799,29 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 | Новая реализация | Legacy wrapper | Declaration | Wrapper |
 |---|---|---:|---:|
-| `register_post_type_custom_field()` | `b2bking_register_post_type_custom_field()` | 451 | 8891 |
-| `custom_field_metaboxes()` | `b2bking_custom_field_metaboxes()` | 504 | 8900 |
-| `custom_field_settings_metabox_content()` | `b2bking_custom_field_settings_metabox_content()` | 526 | 8909 |
-| `custom_field_billing_connection_metabox_content()` | `b2bking_custom_field_billing_connection_metabox_content()` | 706 | 8918 |
-| `save_custom_field_metaboxes()` | `b2bking_save_custom_field_metaboxes()` | 876 | 8927 |
-| `add_columns_custom_field_menu()` | `b2bking_add_columns_custom_field_menu()` | 991 | 8936 |
-| `columns_custom_field_data()` | `b2bking_columns_custom_field_data()` | 1012 | 8945 |
-| `register_post_type_offer()` | `b2bking_register_post_type_offer()` | 3127 | 8954 |
-| `offers_metaboxes()` | `b2bking_offers_metaboxes()` | 3179 | 8963 |
-| `save_offers_metaboxes()` | `b2bking_save_offers_metaboxes()` | 3351 | 8972 |
-| `register_post_type_conversation()` | `b2bking_register_post_type_conversation()` | 3489 | 8981 |
-| `conversations_metaboxes()` | `b2bking_conversations_metaboxes()` | 3541 | 8990 |
-| `conversation_details_metabox_content()` | `b2bking_conversation_details_metabox_content()` | 3564 | 8999 |
-| `conversation_messaging_metabox_content()` | `b2bking_conversation_messaging_metabox_content()` | 3609 | 9008 |
-| `save_conversations_metaboxes()` | `b2bking_save_conversations_metaboxes()` | 3670 | 9017 |
-| `add_columns_offer_menu()` | `b2bking_add_columns_offer_menu()` | 3727 | 9026 |
-| `columns_offer_data()` | `b2bking_columns_offer_data()` | 3745 | 9035 |
-| `hide_offer_post()` | `b2bking_hide_offer_post()` | 3773 | 9044 |
-| `add_columns_conversation_menu()` | `b2bking_add_columns_conversation_menu()` | 4046 | 9053 |
-| `offers_page_content()` | `b2bking_offers_page_content()` | 5854 | 9062 |
-| `fields_page_content()` | `b2bking_fields_page_content()` | 5867 | 9071 |
-| `conversations_page_content()` | `b2bking_conversations_page_content()` | 5880 | 9080 |
-| `onboarding_notification()` | `b2bking_onboarding_notification()` | 8189 | 9089 |
+| `register_post_type_custom_field()` | `b2bking_register_post_type_custom_field()` | 460 | 8900 |
+| `custom_field_metaboxes()` | `b2bking_custom_field_metaboxes()` | 513 | 8909 |
+| `custom_field_settings_metabox_content()` | `b2bking_custom_field_settings_metabox_content()` | 535 | 8918 |
+| `custom_field_billing_connection_metabox_content()` | `b2bking_custom_field_billing_connection_metabox_content()` | 715 | 8927 |
+| `save_custom_field_metaboxes()` | `b2bking_save_custom_field_metaboxes()` | 885 | 8936 |
+| `add_columns_custom_field_menu()` | `b2bking_add_columns_custom_field_menu()` | 1000 | 8945 |
+| `columns_custom_field_data()` | `b2bking_columns_custom_field_data()` | 1021 | 8954 |
+| `register_post_type_offer()` | `b2bking_register_post_type_offer()` | 3136 | 8963 |
+| `offers_metaboxes()` | `b2bking_offers_metaboxes()` | 3188 | 8972 |
+| `save_offers_metaboxes()` | `b2bking_save_offers_metaboxes()` | 3360 | 8981 |
+| `register_post_type_conversation()` | `b2bking_register_post_type_conversation()` | 3498 | 8990 |
+| `conversations_metaboxes()` | `b2bking_conversations_metaboxes()` | 3550 | 8999 |
+| `conversation_details_metabox_content()` | `b2bking_conversation_details_metabox_content()` | 3573 | 9008 |
+| `conversation_messaging_metabox_content()` | `b2bking_conversation_messaging_metabox_content()` | 3618 | 9017 |
+| `save_conversations_metaboxes()` | `b2bking_save_conversations_metaboxes()` | 3679 | 9026 |
+| `add_columns_offer_menu()` | `b2bking_add_columns_offer_menu()` | 3736 | 9035 |
+| `columns_offer_data()` | `b2bking_columns_offer_data()` | 3754 | 9044 |
+| `hide_offer_post()` | `b2bking_hide_offer_post()` | 3782 | 9053 |
+| `add_columns_conversation_menu()` | `b2bking_add_columns_conversation_menu()` | 4055 | 9062 |
+| `offers_page_content()` | `b2bking_offers_page_content()` | 5863 | 9071 |
+| `fields_page_content()` | `b2bking_fields_page_content()` | 5876 | 9080 |
+| `conversations_page_content()` | `b2bking_conversations_page_content()` | 5889 | 9089 |
+| `onboarding_notification()` | `b2bking_onboarding_notification()` | 8198 | 9098 |
 
 ### Global Helper — `includes/class-codematrix-b2b-global-helper.php`
 
