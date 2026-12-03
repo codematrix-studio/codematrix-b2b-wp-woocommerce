@@ -8131,7 +8131,7 @@ class CodeMatrixB2B_Admin{
 		wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/adminstyle.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
 		wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/admin.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 
-		wp_enqueue_style( 'b2bking_style', plugins_url('../includes/assets/css/codematrix-b2b-interface.css', __FILE__)); 
+		wp_enqueue_style( 'b2bking_style', plugins_url('../includes/assets/css/style.css', __FILE__)); 
 
 	}
 
