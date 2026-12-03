@@ -2,7 +2,7 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Статус:** сравнительный аудит начат. Зафиксированы исходные версии, структура файлов и первичные зависимости. Код в `main` на этом этапе не изменялся.
+**Статус:** сравнительный аудит завершён; первый этап устранения внешней зависимости Core выполнен в `main` (см. раздел 15). Runtime-проверка после изменений ещё не выполнялась.
 
 ## 1. Контрольные источники
 
@@ -315,7 +315,7 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 
 ### 12.4. Что не найдено
 
-В просмотренных runtime PHP-файлах не обнаружены рабочие зависимости от `B2BKINGCORE_VERSION`, классов `B2bkingcore*`, префикса функций `b2bkingcore_*` или option `b2bking_main_active`. Это указывает, что основная техническая зависимость PRO в текущем `main` завязана на Core marker `B2BKINGCORE_DIR`, а не на вызовы Core-классов. Перед окончательным удалением маркера остаётся проверить все оставшиеся PHP assets/entrypoints.
+В просмотренных runtime PHP-файлах не обнаружены рабочие зависимости от `B2BKINGCORE_VERSION`, классов `B2bkingcore*`, префикса функций `b2bkingcore_*` или option `b2bking_main_active`. Это указывает, что основная техническая зависимость PRO в текущем `main` завязана на Core marker `B2BKINGCORE_DIR`, а не на вызовы Core-классов. После implementation pass выполнен повторный поиск по всем 62 first-party PHP-файлам продукта (без vendor PUC и generated language catalogs): ссылок на Core marker, Core version constant, Core classes/prefixes и installer action не осталось.
 
 ## 13. Архитектурный вывод
 
@@ -329,7 +329,7 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 6. Сохранить storage keys, CPT, WordPress/WooCommerce hooks, AJAX contracts, nonce, внешние callbacks и vendor assets до отдельного compatibility decision.
 7. Не возвращать старый PRO licensing/updater; сохранить библиотеку Plugin Update Checker в текущем состоянии.
 
-**Текущий статус:** сравнительный аудит методов, Core-only файлов, прежней CodeMatrix работы и основных Core gates выполнен. Код `main` не изменялся. Следующий практический этап — по каждому gate проверить окружающий call graph и подготовить небольшой согласованный patch set для превращения PRO в самостоятельный плагин.
+**Текущий статус:** сравнительный аудит методов, Core-only файлов и прежней CodeMatrix работы выполнен. Первый этап устранения внешней зависимости Core уже внесён в `main` коммитом `93352d0e0b949b69b6549639b671de681d5b5e54`. Статическая проверка подтверждена; runtime-проверки не выполнялись.
 
 
 ## 14. Порядок первого implementation pass
@@ -366,4 +366,54 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 
 Затем вручную проверить, что каждый снятый gate не скрывал отдельную функциональность, а только блокировал уже присутствующий код PRO. Runtime-проверки выполняются отдельным согласованным этапом на тестовом WordPress/WooCommerce сайте.
 
-**Важно:** Pass A и Pass B изменяют рабочий код `main`; до их выполнения текущий аудит не вносит изменений в PHP/CSS/JS. Отдельно сохраняются все правила из `docs/NAMING-STANDARD.md` и `docs/LICENSE-MECHANISM-AUDIT.md`.
+**Важно:** Pass A и Pass B выполнены в первом implementation pass. Все правила из `docs/NAMING-STANDARD.md` и `docs/LICENSE-MECHANISM-AUDIT.md` сохранены.
+
+
+## 15. Первый implementation pass — Core dependency removal
+
+**Ветка:** `main`  
+**Commit:** `93352d0e0b949b69b6549639b671de681d5b5e54`  
+**Сообщение:** `refactor: remove standalone Core dependency`
+
+Изменены пять first-party PHP-файлов:
+
+1. `includes/class-b2bking.php`
+   - удалена регистрация AJAX action `b2bking_core_install`;
+   - удалён метод `install_b2bking_core()`, который скачивал и активировал отдельный Core;
+   - снята Core-проверка с account endpoints и payment gateways, WooCommerce checks сохранены;
+   - снят Core gate перед загрузкой customer pricing, early access, dynamic rules и group rules.
+
+2. `admin/class-b2bking-admin.php`
+   - удалена регистрация и реализация Core requirement menu page;
+   - удалён экран установки/активации отдельного Core и его inline installer JS;
+   - удалён Core installer notice из `b2bking_plugin_dependencies()`, предупреждение об отсутствии WooCommerce сохранено;
+   - onboarding/review notices и welcome redirect больше не требуют `B2BKINGCORE_DIR`;
+   - глобальные Admin resources больше не блокируются наличием отдельного Core;
+   - сохранена отдельная загрузка media на `user-edit.php` и `profile.php`.
+
+3. `public/class-b2bking-public.php`
+   - frontend bootstrap теперь зависит от WooCommerce, а не от отдельного Core.
+
+4. `includes/class-b2bking-activator.php`
+   - welcome redirect state больше не отключается при отсутствии Core;
+   - ограничение показа welcome page и user meta сохранены.
+
+5. `includes/components/class-b2bking-mcp.php`
+   - MCP status сохраняет legacy поле `core_plugin_active` как compatibility alias со значением `true`;
+   - добавлено поле `core_integrated: true`;
+   - ложная ошибка `core_plugin_inactive` удалена из setup checks.
+
+### Статическая проверка после commit
+
+- Во всех пяти изменённых файлах нет `B2BKINGCORE_DIR`, `B2BKINGCORE_VERSION`, installer action/method, Core requirement screen references и `core_plugin_inactive`.
+- Повторный поиск по всем 62 first-party PHP-файлам продукта не выявил оставшихся ссылок на отдельный Core.
+- WooCommerce dependency checks сохранены.
+- Старый licensing/updater механизм не восстанавливался.
+- PUC library не изменялась и остаётся в репозитории.
+- Reference branches не изменялись.
+
+**Не выполнялось:** PHP lint и runtime-проверка WordPress/WooCommerce. Поэтому этот commit подтверждает статическое удаление внешней зависимости, но ещё не подтверждает runtime-работу всех включённых модулей и frontend/admin сценариев.
+
+### Следующий этап
+
+Проверить функциональные участки, которые теперь запускаются без Core: account endpoints, payment gateways, customer pricing, early access, dynamic/group rules, Admin assets, welcome flow и MCP status. Затем повторно применить CodeMatrix naming/compatibility migration к расширенному PRO 5.7.00, сверяя каждый новый метод и consumer с `docs/NAMING-STANDARD.md`.
