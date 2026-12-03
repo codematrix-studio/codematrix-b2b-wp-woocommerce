@@ -1207,7 +1207,7 @@ All 12 aliases are conditional `class_alias()` registrations. They are compatibi
 ### Text domain and localized JavaScript globals
 
 - Current text domain: `codematrix-b2b`.
-- Legacy text domain `b2bking` is still loaded for integrations.
+- Legacy text domain `b2bking` is still loaded for integrations. По всем 23 PHP-файлам проверены gettext calls: активных вызовов со старым доменом не найдено; 13 совпадений в Admin находятся только в закомментированном коде. POT использует `X-Domain: codematrix-b2b` и `X-Poedit-WPHeader: codematrix-b2b.php` отдельными корректными строками.
 - `load_textdomain_mofile` fallback maps missing current-domain catalog requests to the legacy catalog where available.
 - Admin localized globals include `b2bking`, `b2bking_params`, `b2bking_dashboard`, and `b2bking_notice`.
 - Their corresponding JS consumers must be migrated in a single PHP+JS package; these are not safe PHP-only renames.
