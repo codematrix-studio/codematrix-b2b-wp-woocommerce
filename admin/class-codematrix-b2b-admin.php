@@ -4366,7 +4366,7 @@ class CodeMatrixB2B_Admin{
 			    			<?php esc_html_e('CRM Hub','codematrix-b2b'); ?>
 			    		</div>
 			    	</div>
-			    	<?php echo self::b2bking_render_crm_panel($user->ID); ?>
+			    	<?php echo self::render_crm_panel($user->ID); ?>
 			    </div>
 			    <?php
 
@@ -5903,7 +5903,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_display_modules_cards($type){
+	public static function display_modules_cards($type){
 		// title, description, documentation link, image
 		$integration_modules = array(
 			array('title' => 'Wholesale & B2B - B2BKing Integration', 'description' => 'Adds wholesale prices, B2B, minimums, quote requests, etc. Plugin integration with B2BKing.', 'documentation_url'=> 'https://marketkingplugin.com/docs/wholesale-b2b-b2bking-integration/', 'image' => plugins_url('../includes/assets/images/module-b2bking.png', __FILE__), 'slug' => 'b2bkingintegration', 'cardbottom' => 'Requires the B2BKing Pro plugin installed.'),
@@ -6021,7 +6021,7 @@ class CodeMatrixB2B_Admin{
 				<div class="wp-list-table widefat plugin-install plugin-install-php">
 					<div id="the-list" class="codematrix-b2b-pro-plugin-cards">
 						<?php 
-						self::b2bking_display_modules_cards('pro');
+						self::display_modules_cards('pro');
 						?>
 					</div>
 				</div>			
@@ -7130,7 +7130,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	static function b2bking_render_crm_panel($user_id = 0, $active_tab = 'overview'){
+	static function render_crm_panel($user_id = 0, $active_tab = 'overview'){
 		$user = get_userdata($user_id);
 		if (!$user) {
 			return '';
@@ -7435,7 +7435,7 @@ class CodeMatrixB2B_Admin{
 			<?php
 		}
 
-		$data = self::b2bking_get_dashboard_data();	
+		$data = self::get_dashboard_data();	
 
 		// Send data to JS. The inline assignment also updates AJAX-loaded dashboard pages.
 		$translation_array = array(
@@ -7695,7 +7695,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_get_dashboard_data($force = false){
+	public static function get_dashboard_data($force = false){
 		require_once CODEMATRIX_B2B_DIR . '/includes/class-codematrix-b2b-dashboard-stats.php';
 		return CodeMatrixB2B_Dashboard_Stats::get_data($force);
 	}
@@ -8835,6 +8835,33 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_action_links($links) {
 		return $this->add_plugin_action_links($links);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use display_modules_cards().
+	 */
+	public static function b2bking_display_modules_cards($type) {
+		return self::display_modules_cards($type);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use render_crm_panel().
+	 */
+	public static function b2bking_render_crm_panel($user_id = 0, $active_tab = 'overview') {
+		return self::render_crm_panel($user_id, $active_tab);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use get_dashboard_data().
+	 */
+	public static function b2bking_get_dashboard_data($force = false) {
+		return self::get_dashboard_data($force);
 	}
 
 }
