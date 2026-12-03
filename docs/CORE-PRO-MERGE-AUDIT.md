@@ -189,3 +189,144 @@
 - Все изменения в `main` выполнять небольшими проверяемыми этапами, сверяясь с действующей документацией.
 
 **Текущий результат:** подтверждено, что PRO уже содержит почти весь функциональный PHP-код Core, а отдельный Core в первую очередь обеспечивает bootstrap-маркер, административный сценарий установки и несколько условий включения функциональности. Следующий этап — полный аудит этих условий и проверка оставшихся различий, а не механическое копирование файлов Core.
+
+
+## 9. Сверка методов Core и PRO между файлами
+
+Для семи основных PHP-классов проведён дополнительный поиск объявлений методов по всему набору этих классов, а не только внутри одноимённых файлов.
+
+| Показатель | Core 5.2.80 | PRO 5.7.00 |
+|---|---:|---:|
+| Уникальные имена методов в семи классах | 285 | 929 |
+| Методы Core, для которых имя не найдено ни в одном из семи классов PRO | 10 | — |
+
+**Результат:** все остальные методы Core имеют одноимённую реализацию где-либо в этих классах PRO. Это подтверждает, что переносить Core-классы целиком не требуется. Однако совпадение имени не доказывает совпадение поведения: реализации многих методов в PRO изменены и должны оцениваться по назначению и call chain.
+
+### 9.1. Два подтверждённых перемещения методов
+
+| Метод | Расположение в Core | Расположение в PRO | Решение |
+|---|---|---|---|
+| `b2bking_individual_pricing_fixed_price()` | `includes/class-b2bking.php` и `public/class-b2bking-public.php` | `public/class-b2bking-public.php` | Использовать PRO public implementation |
+| `b2bking_disable_payment_methods()` | `public/class-b2bking-public.php` | `includes/class-b2bking.php` | Использовать PRO central implementation |
+
+### 9.2. Десять Core-методов, которые не нужно переносить
+
+| Метод | Что делает в Core | Решение для единого плагина |
+|---|---|---|
+| `b2bking_limit_groups_number_text()` | Ограничивает Core двумя группами | Не переносить: это ограничение бесплатной версии, которого нет в PRO |
+| `b2bking_offers_page_content()` | Показывает заглушку с предложением купить Premium | Не переносить |
+| `b2bking_fields_page_content()` | Показывает Premium-заглушку | Не переносить |
+| `b2bking_conversations_page_content()` | Показывает Premium-заглушку | Не переносить |
+| `b2bking_display_modules_cards()` | Рендерит карточки платных модулей | Не переносить как Core upsell UI |
+| `b2bking_profeatures_page_content()` | Страница рекламных Premium-функций | Не переносить |
+| `b2bking_orderform_page_content()` | Рекламная страница Premium order form | Не переносить |
+| `b2bking_tieredpricing_page_content()` | Рекламная страница Premium tiered pricing | Не переносить |
+| `b2bking_businessregistration_page_content()` | Рекламная страница Premium business registration | Не переносить |
+| `load_dashboard_resources()` | Core-specific загрузчик ресурсов dashboard | Не переносить: PRO использует `load_global_admin_resources()`, а построение графиков находится в `admin/assets/js/adminglobal.js` |
+
+**Уточнение по onboarding:** `b2bking_onboarding_notification()` существует и в PRO. Она не относится к Core-only методам. В текущем `main` её содержимое сохранено, но запуск ограничен проверкой `B2BKINGCORE_DIR`; после объединения нужно снять именно это ограничение, сохранив сам сценарий уведомления.
+
+### 9.3. Dashboard statistics
+
+Core-файл `includes/class-b2bking-dashboard-stats.php` отсутствует в PRO по прежнему пути. В PRO он находится в `admin/class-b2bking-dashboard-stats.php`. Blob SHA обоих файлов совпадает: `c919c5c2927362d32f8c3ecb7a5bb1c55244a81b`.
+
+Это перенос файла по структуре, а не отсутствующая функциональность. Использовать PRO-путь.
+
+## 10. Core-only файлы и ресурсы
+
+Сравнение деревьев выявило 44 файла Core, для которых нет такого же пути в PRO. Важные группы:
+
+- `.distignore` и `readme.txt` — пакетирование и документация WordPress.org Core;
+- `admin/assets/dashboard/cssjs/dashboard.js` — отдельный Core dashboard script; в PRO соответствующие функции отрисовки графиков находятся в `admin/assets/js/adminglobal.js`;
+- `includes/assets/lib/notify/notify.min.js` — библиотека, отсутствующая в PRO; переносить только при обнаружении реального consumer;
+- `includes/class-b2bking-dashboard-stats.php` — класс статистики, перенесённый в PRO в каталог `admin/` и имеющий идентичное содержимое;
+- `upgrade-pro-optimized.png` и изображения `module-*.png` — материалы Core upsell/Pro Features UI, который не является частью функциональной основы PRO.
+
+**Вывод:** среди Core-only путей не обнаружен отдельный функциональный PHP-компонент, который нужно просто скопировать в PRO. Ресурсы оцениваются по их реальным consumers; одинаковые по назначению файлы PRO остаются приоритетным источником.
+
+## 11. Предыдущие наработки CodeMatrix из reference-codematrixb2b
+
+Эта ветка содержит предыдущую переработку Core 5.2.80, а не готовую версию PRO. Её нельзя целиком копировать в `main`: PRO 5.7.00 содержит значительно больше методов, классов и пользовательских сценариев.
+
+Сопоставление файлов по соответствующим путям (с учётом переименования `class-codematrix-b2b` → `class-b2bking`) дало 199 пар файлов: 169 имеют одинаковые blob SHA, 30 отличаются. Отличающиеся файлы включают не только PHP-классы, но и CSS/JS, переводы, email-классы и шаблоны. Поэтому прежнюю работу нужно переносить по конкретным решениям, а не по принципу «заменить файл».
+
+### 11.1. Что обязательно сохранить как подход и совместимость
+
+В предыдущем CodeMatrix Core были выполнены:
+
+- переименование собственных PHP-классов и внутренних имён с сохранением старых class aliases;
+- переименование внутренних реализаций 174 public methods с сохранением прежних public names через deprecated wrappers;
+- переименование двух private methods;
+- переход внутренних вызовов accessor на `codematrix_b2b_get_instance()` при сохранении `b2bking()` как legacy wrapper;
+- перевод внутренних обращений на CodeMatrix-константы с сохранением legacy aliases;
+- перевод 1 116 gettext-вызовов на text domain `codematrix-b2b` с сохранением legacy domain/catalog fallback;
+- синхронная работа PHP, CSS, DOM и JavaScript при переименовании локальных идентификаторов;
+- сохранение публичных WordPress/WooCommerce hooks, AJAX action names, nonce, CPT, roles, storage keys, asset handles и других внешних контрактов.
+
+Для PRO нужно повторно применить согласованный naming standard к расширенному коду. Старую карту методов использовать как базу соответствий, но заново проверить каждый метод и consumer на PRO 5.7.00. Новые методы PRO в старой карте отсутствуют.
+
+### 11.2. Предыдущие функциональные и интерфейсные изменения
+
+| Предыдущая работа CodeMatrix | Что установлено для PRO | Решение |
+|---|---|---|
+| Снятие UI-блокировок с подтверждённых Dynamic Rule типов | В PRO варианты `raise_price`, `bogo_discount`, `fixed_price`, `hidden_price`, `tiered_price`, `free_shipping`, `minimum_order`, `maximum_order`, `required_multiple`, `tax_exemption_user`, `tax_exemption`, `add_tax_percentage`, `add_tax_amount` доступны без атрибута `disabled`; реализации PRO присутствуют | Отдельный перенос не нужен |
+| Удаление PRO purchase modal из Core | В PRO и текущем `main` проверенные PHP/JS/CSS/POT-файлы уже не содержат удалённый modal flow | Повторно не удалять; решение уже соблюдено |
+| Исправление CSS-селекторов сообщений Conversations после CodeMatrix DOM rename | В PRO исходная разметка использует B2BKing selectors; прежний фикс с CodeMatrix hyphenated selectors нельзя переносить буквально | Повторить проверку после применения нового naming layer к PRO |
+| Перевод admin menu labels в gettext | PRO использует собственные menu registration и text domain `b2bking`; проверить все строки меню и перевести при CodeMatrix i18n-этапе | Перепроверить на PRO, не копировать старый Core patch вслепую |
+| Аудит Premium-функций Core | В Core часть экранов и функций была закрыта заглушками/атрибутом `disabled`; PRO содержит расширенную реализацию | Не переносить Core заглушки и не считать наличие Core callback доказательством готовности функции |
+
+Отдельные документы старой ветки — `PHP-METHOD-CROSS-REFERENCE.md`, `STORAGE-KEY-CROSS-REFERENCE.md`, `WORDPRESS-API-CROSS-REFERENCE.md`, `FRONTEND-NAMING-AUDIT.md`, `ASSET-AUDIT.md` и `PREMIUM-FEATURE-AUDIT.md` — сохраняются как аналитическая база. Их line references и выводы относятся к Core 5.2.80 и должны быть обновлены после сопоставления с PRO.
+
+## 12. Полная карта найденных Core-зависимостей в main
+
+Дополнительно просмотрены основные runtime PHP-файлы PRO-derived `main`, включая bootstrap, центральный класс, Admin, Public, Activator, MCP, gateway/block classes, email classes и основные модули.
+
+### 12.1. Условия, блокирующие функциональность
+
+| Файл и строки | Текущая роль Core-проверки | Что должно произойти после объединения |
+|---|---|---|
+| `includes/class-b2bking.php:18` | Не регистрирует account endpoints без WooCommerce и Core | Сохранить WooCommerce guard, убрать Core guard |
+| `includes/class-b2bking.php:885` | Не подключает payment gateways без WooCommerce и Core | Сохранить WooCommerce guard, убрать Core guard |
+| `includes/class-b2bking.php:1004` | Прекращает загрузку customer pricing, early access, dynamic rules и group rules | Загрузку определять настройками и контекстом, а не наличием второго плагина |
+| `public/class-b2bking-public.php:27` | Блокирует практически всю регистрацию frontend hooks при отсутствии Core | Сохранить проверку WooCommerce, убрать проверку Core |
+| `admin/class-b2bking-admin.php:79` | Ограничивает часть Admin/order logic | Разделить реальную WooCommerce dependency и искусственную Core dependency |
+| `admin/class-b2bking-admin.php:1006` | Ограничивает onboarding notification | Сохранить уведомление при активном едином плагине и WooCommerce |
+| `admin/class-b2bking-admin.php:1048` | Ограничивает review notification | Сохранить только необходимые продуктовые условия, без Core |
+| `admin/class-b2bking-admin.php:1097` | Блокирует welcome redirect без Core | Welcome flow должен принадлежать единому плагину |
+| `admin/class-b2bking-admin.php:15569` | Ограничивает глобальные Admin resources | Загружать ресурсы на соответствующих экранах CodeMatrix B2B без Core |
+| `includes/class-b2bking-activator.php:685` | Отключает welcome redirect state без Core | Убрать Core gate, сохранив лимит показов и user state |
+| `includes/components/class-b2bking-mcp.php:1443–1444` | MCP сообщает ошибку `core_plugin_inactive` | Удалить ложную ошибку внешней зависимости; заменить проверкой готовности единого плагина |
+
+### 12.2. Установщик и административные заглушки
+
+| Файл и строки | Что удалить после проверки call graph |
+|---|---|
+| `includes/class-b2bking.php:788` | AJAX registration `b2bking_core_install` |
+| `includes/class-b2bking.php:5159–5188` | `install_b2bking_core()` и скачивание/активацию отдельного Core |
+| `admin/class-b2bking-admin.php:37` | Регистрацию Core requirement page |
+| `admin/class-b2bking-admin.php:12671–127xx` | Core requirement page, install/activate UI и JS |
+| `admin/class-b2bking-admin.php:16313–163xx` | Admin notice об установке/активации Core и второй JS installer call |
+
+### 12.3. MCP compatibility contract
+
+MCP status сейчас возвращает поле `core_plugin_active`, основанное на `defined('B2BKINGCORE_DIR')`. После объединения оно перестанет отражать реальное состояние продукта.
+
+Нельзя без отдельного решения просто удалить поле из MCP response: у него могут быть внешние consumers. Перед реализацией нужно зафиксировать совместимый ответ. Предпочтительный вариант для переходного периода — сохранить legacy field как compatibility alias, отражающий встроенную доступность Core-функций, и добавить ясный новый статус интеграции; setup check `core_plugin_inactive` при этом убрать.
+
+### 12.4. Что не найдено
+
+В просмотренных runtime PHP-файлах не обнаружены рабочие зависимости от `B2BKINGCORE_VERSION`, классов `B2bkingcore*`, префикса функций `b2bkingcore_*` или option `b2bking_main_active`. Это указывает, что основная техническая зависимость PRO в текущем `main` завязана на Core marker `B2BKINGCORE_DIR`, а не на вызовы Core-классов. Перед окончательным удалением маркера остаётся проверить все оставшиеся PHP assets/entrypoints.
+
+## 13. Архитектурный вывод
+
+Для единого CodeMatrix B2B не требуется физически объединять два одинаковых набора классов:
+
+1. Оставить PRO 5.7.00 функциональной основой.
+2. Не копировать Core PHP-классы, методы и dashboard stats: их реализация уже присутствует в PRO, иногда в другом файле.
+3. Убрать внешнюю зависимость на Core: installer, Core requirement UI, искусственные gates и Core-specific MCP health check.
+4. Перенести CodeMatrix naming/compatibility work на расширенный PRO-код по актуальному `docs/NAMING-STANDARD.md`.
+5. Повторно применить только те интерфейсные и функциональные исправления из reference-codematrixb2b, которые подтверждены на PRO и не дублируются его текущей реализацией.
+6. Сохранить storage keys, CPT, WordPress/WooCommerce hooks, AJAX contracts, nonce, внешние callbacks и vendor assets до отдельного compatibility decision.
+7. Не возвращать старый PRO licensing/updater; сохранить библиотеку Plugin Update Checker в текущем состоянии.
+
+**Текущий статус:** сравнительный аудит методов, Core-only файлов, прежней CodeMatrix работы и основных Core gates выполнен. Код `main` не изменялся. Следующий практический этап — по каждому gate проверить окружающий call graph и подготовить небольшой согласованный patch set для превращения PRO в самостоятельный плагин.
