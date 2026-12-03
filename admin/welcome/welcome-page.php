@@ -698,7 +698,7 @@ $overview_url            = 'https://kingsplugins.com/woocommerce-wholesale/b2bki
 	<div class="codematrix-b2b-welcome-preview__shell">
 		<section class="codematrix-b2b-welcome-preview__hero">
 			<?php if ( ! empty( $custom_logo ) ) : ?>
-				<img class="codematrix-b2b-welcome-preview__logo" src="<?php echo esc_url( $custom_logo ); ?>" alt="<?php esc_attr_e( 'B2BKing', 'b2bking' ); ?>">
+				<img class="codematrix-b2b-welcome-preview__logo" src="<?php echo esc_url( $custom_logo ); ?>" alt="<?php esc_attr_e( 'B2BKing', 'codematrix-b2b' ); ?>">
 			<?php endif; ?>
 
 			<div class="codematrix-b2b-welcome-preview__signature-wrap" aria-hidden="true">
