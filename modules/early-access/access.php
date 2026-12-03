@@ -571,10 +571,6 @@ class B2BKing_Early_Access_Module {
             }
         }
         
-        // Get license information
-        $license = get_option('b2bking_license_key_setting', '');
-        $license_email = get_option('b2bking_license_email_setting', '');
-        
         // Prepare email content
         $subject = sprintf(esc_html__('B2BKing Early Access Feedback: %s', 'b2bking'), ucfirst($feedback_type));
         
@@ -588,8 +584,6 @@ class B2BKing_Early_Access_Module {
             esc_html__("B2BKing Version: %s\n", 'b2bking') .
             esc_html__("User Email: %s\n", 'b2bking') .
             esc_html__("User Role: %s\n", 'b2bking') .
-            esc_html__("License Key: %s\n", 'b2bking') .
-            esc_html__("License Email: %s\n", 'b2bking') .
             esc_html__("Submitted: %s\n", 'b2bking'),
             ucfirst($feedback_type),
             $message,
@@ -598,8 +592,6 @@ class B2BKing_Early_Access_Module {
             defined('B2BKING_VERSION') ? B2BKING_VERSION : 'Unknown',
             !empty($email) ? $email : esc_html__('Not provided', 'b2bking'),
             wp_get_current_user()->roles[0] ?? esc_html__('Unknown', 'b2bking'),
-            !empty($license) ? $license : esc_html__('Not set', 'b2bking'),
-            !empty($license_email) ? $license_email : esc_html__('Not set', 'b2bking'),
             current_time('mysql')
         );
         
