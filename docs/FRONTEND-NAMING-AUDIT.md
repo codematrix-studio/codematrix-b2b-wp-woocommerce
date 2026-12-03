@@ -4010,3 +4010,8 @@ JS также читает `data-price` у выбранной product variation 
 ## Дополнение: textarea описания предложения
 
 DOM ID поля описания предложения изменён с `b2bking_admin_offer_textarea` на `codematrix-b2b-admin-offer-textarea` синхронно в PHP-разметке, `adminglobal.js` и `adminglobal.css`. Атрибут `name="b2bking_admin_offer_textarea"` и POST-параметр намеренно сохранены: они участвуют в сохранении данных предложения и не являются DOM ID.
+
+
+## Дополнение: DOM IDs полей администрирования
+
+Переименованы DOM ID поля списка пользователей с доступом к предложению (`b2bking_category_users_textarea` → `codematrix-b2b-category-users-textarea`) и переключателя показа скидки везде (`b2bking_dynamic_rule_discount_show_everywhere_checkbox_input` → `codematrix-b2b-dynamic-rule-discount-show-everywhere`). Изменения синхронизированы в PHP-разметке, `adminglobal.js` и `adminglobal.css`. Атрибуты `name`, POST-параметры и ключи метаданных оставлены без изменений.
