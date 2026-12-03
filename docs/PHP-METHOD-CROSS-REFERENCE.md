@@ -33,11 +33,16 @@
 | `b2bking_add_columns_custom_field_menu()` | public | 991 | 1 | admin/class-codematrix-b2b-admin.php:991 |
 | `b2bking_columns_custom_field_data()` | public | 1012 | 1 | admin/class-codematrix-b2b-admin.php:1012 |
 | `b2bking_register_post_type_customer_groups()` | public | 1074 | 3 | admin/class-codematrix-b2b-admin.php:60<br>admin/class-codematrix-b2b-admin.php:1074<br>includes/class-codematrix-b2b-activator.php:18 |
-| `b2bking_groups_metaboxes()` | public | 1127 | 2 | admin/class-codematrix-b2b-admin.php:62<br>admin/class-codematrix-b2b-admin.php:1127 |
-| `b2bking_group_payment_shipping_metabox_content()` | public | 1161 | 2 | admin/class-codematrix-b2b-admin.php:1133<br>admin/class-codematrix-b2b-admin.php:1161 |
-| `b2bking_group_users_metabox_content()` | public | 1301 | 2 | admin/class-codematrix-b2b-admin.php:1143<br>admin/class-codematrix-b2b-admin.php:1301 |
-| `b2bking_group_rules_metabox_content()` | public | 1339 | 2 | admin/class-codematrix-b2b-admin.php:1151<br>admin/class-codematrix-b2b-admin.php:1339 |
-| `b2bking_save_groups_metaboxes()` | public | 1522 | 2 | admin/class-codematrix-b2b-admin.php:64<br>admin/class-codematrix-b2b-admin.php:1522 |
+| `groups_metaboxes()` | public | 1127 | 3 | admin/class-codematrix-b2b-admin.php:62<br>admin/class-codematrix-b2b-admin.php:1127<br>admin/class-codematrix-b2b-admin.php:1162 |
+| `b2bking_groups_metaboxes()` (deprecated wrapper) | public | 1161 | 1 | admin/class-codematrix-b2b-admin.php:1161 |
+| `group_payment_shipping_metabox_content()` | public | 1166 | 3 | admin/class-codematrix-b2b-admin.php:1133<br>admin/class-codematrix-b2b-admin.php:1166<br>admin/class-codematrix-b2b-admin.php:1307 |
+| `b2bking_group_payment_shipping_metabox_content()` (deprecated wrapper) | public | 1306 | 1 | admin/class-codematrix-b2b-admin.php:1306 |
+| `group_users_metabox_content()` | public | 1311 | 3 | admin/class-codematrix-b2b-admin.php:1143<br>admin/class-codematrix-b2b-admin.php:1311<br>admin/class-codematrix-b2b-admin.php:1350 |
+| `b2bking_group_users_metabox_content()` (deprecated wrapper) | public | 1349 | 1 | admin/class-codematrix-b2b-admin.php:1349 |
+| `group_rules_metabox_content()` | public | 1354 | 3 | admin/class-codematrix-b2b-admin.php:1151<br>admin/class-codematrix-b2b-admin.php:1354<br>admin/class-codematrix-b2b-admin.php:1538 |
+| `b2bking_group_rules_metabox_content()` (deprecated wrapper) | public | 1537 | 1 | admin/class-codematrix-b2b-admin.php:1537 |
+| `save_groups_metaboxes()` | public | 1542 | 3 | admin/class-codematrix-b2b-admin.php:64<br>admin/class-codematrix-b2b-admin.php:1542<br>admin/class-codematrix-b2b-admin.php:1675 |
+| `b2bking_save_groups_metaboxes()` (deprecated wrapper) | public | 1674 | 1 | admin/class-codematrix-b2b-admin.php:1674 |
 | `b2bking_register_post_type_dynamic_rules()` | public | 1654 | 3 | admin/class-codematrix-b2b-admin.php:72<br>admin/class-codematrix-b2b-admin.php:1654<br>includes/class-codematrix-b2b-activator.php:19 |
 | `b2bking_rules_metaboxes()` | public | 1707 | 2 | admin/class-codematrix-b2b-admin.php:74<br>admin/class-codematrix-b2b-admin.php:1707 |
 | `b2bking_rule_details_metabox_content()` | public | 1722 | 2 | admin/class-codematrix-b2b-admin.php:1713<br>admin/class-codematrix-b2b-admin.php:1722 |
@@ -288,3 +293,8 @@
 ## Обновление: callbacks metabox Offer
 
 Три callback-метода Offer теперь используют имена без продуктового префикса: `offer_details_metabox_content()`, `offer_customtext_metabox_content()` и `offer_access_metabox_content()`. Все три `add_meta_box()` регистрации указывают на новые имена. Старые публичные имена сохранены как deprecated wrappers. Идентификаторы самих WordPress metabox (`b2bking_offer_details_metabox`, `b2bking_offer_customtext_metabox`, `b2bking_offer_access_metabox`) и POST/storage keys не менялись.
+
+
+## Обновление: callbacks metabox Groups
+
+Пять callbacks группы переведены на имена без legacy-префикса: `groups_metaboxes()`, `group_payment_shipping_metabox_content()`, `group_users_metabox_content()`, `group_rules_metabox_content()` и `save_groups_metaboxes()`. Обновлены `add_action()` registrations (`add_meta_boxes`, `save_post`) и все `add_meta_box()` callback references. Старые публичные имена сохранены как deprecated wrappers. CPT `b2bking_group`, metabox IDs, POST/meta keys и WordPress hook names не менялись.
