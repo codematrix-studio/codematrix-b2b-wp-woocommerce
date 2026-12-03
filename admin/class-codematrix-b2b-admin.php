@@ -7733,7 +7733,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	function load_global_admin_notice_resource(){
-		wp_enqueue_script( 'codematrix-b2b-admin-notices', plugins_url('assets/js/codematrix-b2b-admin-notices.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
+		wp_enqueue_script( 'codematrix-b2b-admin-notices', plugins_url('assets/js/adminnotice.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 
 		// Send data to JS
 		$data_js = array(
