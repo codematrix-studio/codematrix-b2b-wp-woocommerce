@@ -288,7 +288,7 @@ div#codematrix-b2b-reports-quick-links {
 .codematrix-b2b-wp-7-plus .codematrix-b2b-offer-input-container{
     max-width: 19% !important;
 }
-.codematrix-b2b-wp-7-plus div#b2bking_rule_details_metabox input[type="text"], .codematrix-b2b-wp-7-plus div#b2bking_rule_details_metabox input[type="number"], .codematrix-b2b-wp-7-plus div#b2bking_rule_details_metabox select {
+.codematrix-b2b-wp-7-plus div#codematrix-b2b-rule-details-metabox input[type="text"], .codematrix-b2b-wp-7-plus div#codematrix-b2b-rule-details-metabox input[type="number"], .codematrix-b2b-wp-7-plus div#codematrix-b2b-rule-details-metabox select {
     border-radius: 4px !important;
     min-height: 30px;
 }
@@ -299,7 +299,7 @@ div#codematrix-b2b-reports-quick-links {
 .codematrix-b2b-wp-7-plus .codematrix-b2b-rules-editor .select2-container .select2-search--inline .select2-search__field{
     min-height: 28px !important;
 }
-.codematrix-b2b-wp-7-plus div#b2bking_rule_details_metabox input.switch:focus{
+.codematrix-b2b-wp-7-plus div#codematrix-b2b-rule-details-metabox input.switch:focus{
     outline: none;
     box-shadow: none;
 }
@@ -2475,7 +2475,7 @@ input.codematrix-b2b-offer-text-input{
 .codematrix-b2b-rules-field select option, .codematrix-b2b-rules-field select optgroup{
 	background-color:#FFFFFF;
 }
-#b2bking_product_visibility_metabox, #b2bking_product_dynamic_rules_metabox, #b2bking_custom_field_billing_connection_metabox, #b2bking_rule_details_metabox, #b2bking_custom_field_settings_metabox, #b2bking_custom_role_settings_metabox, #b2bking_offer_details_metabox, #b2bking_offer_customtext_metabox, #b2bking_offer_access_metabox, #b2bking_conversation_messaging_metabox, #b2bking_conversation_details_metabox, #b2bking_group_users_metabox, #b2bking_group_rules_metabox, #b2bking_group_offers_metabox, #b2bking_group_payment_shipping_metabox{
+#b2bking_product_visibility_metabox, #b2bking_product_dynamic_rules_metabox, #b2bking_custom_field_billing_connection_metabox, #codematrix-b2b-rule-details-metabox, #b2bking_custom_field_settings_metabox, #b2bking_custom_role_settings_metabox, #b2bking_offer_details_metabox, #b2bking_offer_customtext_metabox, #b2bking_offer_access_metabox, #b2bking_conversation_messaging_metabox, #b2bking_conversation_details_metabox, #b2bking_group_users_metabox, #b2bking_group_rules_metabox, #b2bking_group_offers_metabox, #b2bking_group_payment_shipping_metabox{
 	border-radius: 5px;
     border-color: #e9ebec;
     box-shadow: 0 3px 6px rgba(0,0,0,.07);
@@ -3813,7 +3813,7 @@ span.codematrix-b2b-rules-discount-info-text {
     max-width: 500px !important;
     width: fit-content;
 }
-#b2bking_rule_details_metabox .woocommerce-help-tip::after {
+#codematrix-b2b-rule-details-metabox .woocommerce-help-tip::after {
     font-size: 0.7em !important;
     top: initial !important;
     position: relative;
