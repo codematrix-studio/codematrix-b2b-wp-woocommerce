@@ -199,3 +199,56 @@
 | `tax_exemption` | Отдельный runtime-flow типа не подтверждён | Проверить налоговые фильтры WooCommerce и метаданные товара |
 
 Не считать отсутствие найденной регистрации в одном конструкторе окончательным доказательством отсутствия реализации: перед изменениями нужно проследить все call sites, косвенные вызовы и callbacks в полном PHP-коде. До этого не добавлять новые UI-разблокировки и не менять storage keys.
+
+### 2.5. Уточнение callback-графа и runtime-потребителей (2026-12-03)
+
+Проверены активный конструктор `CodeMatrixB2B_Admin`, все PHP-файлы репозитория и call sites ключевых методов/метаполей. Это статический поиск по текущему `main`; поведение WordPress/WooCommerce runtime не запускалось.
+
+#### Product Visibility
+
+- В конструкторе Admin зарегистрированы category add/edit callbacks и сохранение `save_category_visibility_meta_settings()` на `product_cat_add_form_fields`, `product_cat_edit_form_fields`, `edited_product_cat` и `create_product_cat` (Admin, строки 118–131).
+- Зарегистрированы `product_visibility_metabox()` и `product_visibility_meta_update()` на `add_meta_boxes` и `save_post`.
+- Сам metabox выводит только Premium-заглушку и кнопку Upgrade; активного редактора видимости товара там нет (Admin, строки 5217–5229).
+- Категорийные checkbox/textarea действительно генерируются с HTML `disabled` (Admin, строки 4768–4937). Их save callback продолжает читать POST и сохранять переданные значения.
+- В Global Helper существует `group_has_product()`, которая читает category visibility meta и `b2bking_product_visibility_override` (строки 1621–1770). Однако поиск по всем PHP-файлам репозитория не обнаружил ни одного вызова этого метода.
+- Поиск по всем PHP-файлам также не обнаружил других потребителей `b2bking_product_visibility_override` или `b2bking_category_users_textarea`, кроме Admin save/render и тела `group_has_product()`.
+
+**Вывод:** административные category callbacks и сохранение существуют, но связанный helper не подключён к найденному runtime call graph. В текущем Core-коде применение Product Visibility к витрине не подтверждено. Не разблокировать интерфейс до восстановления/подтверждения frontend enforcement. При этом нельзя считать, что простое снятие disabled включает скрытие товаров.
+
+#### Product pricing и Tiered Pricing
+
+- Group regular/sale price поля выводятся отдельно и без Premium disabled; сохранение зарегистрировано на `woocommerce_process_product_meta` и `woocommerce_save_product_variation` (Admin, строки 5295–5360; constructor, строки 130–145).
+- Public регистрирует WooCommerce price filters для `individual_pricing_fixed_price()` и связанные фильтры regular/sale price и cart display (Public, строки 95–115). Это подтверждает отдельный действующий механизм индивидуальных групповых цен.
+- B2C tier inputs `b2bking_group_b2c_pricetiers_quantity[]` и `b2bking_group_b2c_pricetiers_price[]` выводятся с `disabled` (Admin, строки 5452–5453 и 5510–5511). В Admin не найден отдельный save callback для этих полей.
+- Global Helper содержит `has_tiered_price_table()` и `convert_price_tiers()`; обе функции читают/обрабатывают tier data и Dynamic Rule `tiered_price`. Поиск по всем PHP-файлам не обнаружил вызовов этих методов, кроме их объявлений.
+- Product data tab целиком заменён Premium-заглушкой `additional_panel_in_product_page_content()` (Admin, строки 5375–5388), поэтому сохранение custom info table через `additional_panel_product_save()` не имеет доступного штатного UI на этой вкладке.
+
+**Вывод:** индивидуальные цены B2B по группам имеют активные save/runtime цепочки. B2C tier pricing и таблица уровней не имеют подтверждённого полного штатного UI/save/runtime flow в текущем Core. Наличие helper-функций само по себе не доказывает, что tier pricing работает. Dynamic Rule `tiered_price` также пока не имеет подтверждённого call site для `convert_price_tiers()`.
+
+#### Custom Registration Fields
+
+- В Admin существуют регистрация CPT `b2bking_custom_field`, metabox renderer и `save_custom_field_metaboxes()` (Admin, строки 460–509, 513–885).
+- В активном конструкторе Admin нет регистрации `register_post_type_custom_field()`, `custom_field_metaboxes()`, `save_custom_field_metaboxes()` и связанных list-table callbacks.
+- Public-класс не содержит использования `b2bking_custom_field` и не содержит renderer registration fields.
+- В Core есть отдельные обработчики сохранения user meta и AJAX для существующих custom field IDs, но это не активирует CPT/editor или frontend registration form.
+
+**Вывод:** сохранённый код редактора и часть user-meta/AJAX логики присутствуют, но штатная регистрация CPT, metabox/save hooks и frontend registration flow в текущем callback graph не подтверждены. Не включать одной регистрацией CPT без проверки всего процесса регистрации пользователя.
+
+#### Offers и Conversations
+
+- В Admin существуют методы регистрации CPT `b2bking_offer` и `b2bking_conversation`, metabox renderers и save callbacks.
+- В активном конструкторе Admin не обнаружена регистрация этих CPT, metabox callbacks, save callbacks или list-table callbacks.
+- Страницы Offers и Conversations выводят Premium-заглушки.
+- В Core присутствуют отдельные offer-related участки и AJAX/notice handlers для Conversations, но это не подтверждает доступный пользовательский workflow, регистрацию CPT или полный обмен сообщениями.
+
+**Вывод:** методы не равны активным функциям. Offers и Conversations остаются частично сохранёнными, но не подключёнными в штатный Admin callback graph. Перед восстановлением требуется отдельная трассировка frontend/AJAX/email flows, прав доступа и сохранения.
+
+#### Принцип дальнейшей разблокировки
+
+Не снимать Premium-заглушки и не удалять `disabled` на основании наличия методов или метаполей. Сначала должны быть подтверждены:
+1. активная регистрация UI и callback-ов;
+2. корректное сохранение и обратное чтение данных;
+3. frontend/backend потребители данных;
+4. проверки доступа и валидация;
+5. полный call chain до фактического поведения WooCommerce.
+
