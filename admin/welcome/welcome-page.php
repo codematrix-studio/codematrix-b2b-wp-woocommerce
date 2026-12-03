@@ -18,8 +18,6 @@ if ( empty( $custom_logo ) && function_exists( 'plugins_url' ) ) {
 }
 
 $settings_url    = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=b2bking&tab=main' ) : '#';
-$license_url     = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=b2bking&tab=activate' ) : '#';
-$licensing_faq_url = 'https://kingsplugins.com/licensing-faq/';
 $groups_url      = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=b2bking_groups' ) : '#';
 $docs_url        = 'https://b2bkingplugin.com/docs';
 $setup_guide_url = 'https://b2bkingplugin.com/docs/set-up-woocommerce-wholesale-store-step-by-step-guide/';
@@ -575,8 +573,8 @@ $payment_methods_doc_url = 'https://b2bkingplugin.com/docs/how-to-enable-disable
 			</p>
 
 			<div class="b2bking-welcome-preview__actions">
-				<a class="b2bking-welcome-preview__button b2bking-welcome-preview__button--primary" href="<?php echo esc_url( $license_url ); ?>" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e( 'Activate License', 'b2bking' ); ?>
+				<a class="b2bking-welcome-preview__button b2bking-welcome-preview__button--primary" href="<?php echo esc_url( $settings_url ); ?>">
+					<?php esc_html_e( 'Open Settings', 'b2bking' ); ?>
 				</a>
 				<a class="b2bking-welcome-preview__button b2bking-welcome-preview__button--secondary" href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer">
 					<?php esc_html_e( 'Open Documentation', 'b2bking' ); ?>
@@ -592,23 +590,13 @@ $payment_methods_doc_url = 'https://b2bkingplugin.com/docs/how-to-enable-disable
 			<section class="b2bking-welcome-preview__intro">
 				<div class="b2bking-welcome-preview__intro-label"><?php esc_html_e( 'Start Here', 'b2bking' ); ?></div>
 				<h2><?php esc_html_e( 'Two quick things to get started.', 'b2bking' ); ?></h2>
-				<p><?php esc_html_e( 'Activate your license and choose your store type.', 'b2bking' ); ?></p>
+				<p><?php esc_html_e( 'Choose your store type and configure your B2B store.', 'b2bking' ); ?></p>
 			</section>
 
 			<section class="b2bking-welcome-preview__grid b2bking-welcome-preview__grid--primary">
 				<article class="b2bking-welcome-preview__card">
 					<div class="b2bking-welcome-preview__card-top">
 						<div class="b2bking-welcome-preview__card-step">01</div>
-						<div class="b2bking-welcome-preview__card-tag"><?php esc_html_e( 'Essential', 'b2bking' ); ?></div>
-					</div>
-					<h3><?php esc_html_e( 'Activate your license', 'b2bking' ); ?></h3>
-					<p><?php printf( wp_kses_post( __( 'Enable updates and premium support before you move deeper into configuration. Need help finding your license key? See the <a href="%s" target="_blank" rel="noopener noreferrer">licensing FAQ</a>.', 'b2bking' ) ), esc_url( $licensing_faq_url ) ); ?></p>
-					<a class="b2bking-welcome-preview__link" href="<?php echo esc_url( $license_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Go to license activation', 'b2bking' ); ?></a>
-				</article>
-
-				<article class="b2bking-welcome-preview__card">
-					<div class="b2bking-welcome-preview__card-top">
-						<div class="b2bking-welcome-preview__card-step">02</div>
 						<div class="b2bking-welcome-preview__card-tag"><?php esc_html_e( 'Foundation', 'b2bking' ); ?></div>
 					</div>
 					<h3><?php esc_html_e( 'Choose your store type', 'b2bking' ); ?></h3>
