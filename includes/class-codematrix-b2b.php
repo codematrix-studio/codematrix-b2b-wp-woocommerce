@@ -1351,7 +1351,7 @@ class B2bkingcore {
 	            $approval_class = 'pending';
 	        }
 	        if ($approval_class === 'pending'){
-	            $approval_inner = '<a href="' . esc_attr(get_edit_user_link($user_id) . '#b2bking_registration_data_container') . '">' . $approval_text . '</a>';
+	            $approval_inner = '<a href="' . esc_attr(get_edit_user_link($user_id) . '#codematrix-b2b-registration-data-container') . '">' . $approval_text . '</a>';
 	        } else {
 	            $approval_inner = $approval_text;
 	        }
