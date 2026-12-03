@@ -2545,7 +2545,7 @@
 		function offerSetHiddenField(){
 			let field = '';
 			// clear textarea
-			$('#b2bking_admin_offer_textarea').val('');
+			$('#codematrix-b2b-admin-offer-textarea').val('');
 			// go through all items and list them IF they have PRICE AND QUANTITY
 			$('.codematrix-b2b-offer-item-quantity').each(function(){
 				let quantity = $(this).val();
@@ -2562,12 +2562,12 @@
 
 			// at the end, remove last character
 			field = field.substring(0, field.length - 1);
-			$('#b2bking_admin_offer_textarea').val(field);
+			$('#codematrix-b2b-admin-offer-textarea').val(field);
 		}
 
 		function offerRetrieveHiddenField(){
 			// get field;
-			let field = $('#b2bking_admin_offer_textarea').val();
+			let field = $('#codematrix-b2b-admin-offer-textarea').val();
 			let itemsArray = field.split('|');
 			// foreach condition, add condition, add new item
 			itemsArray.forEach(function(item){
