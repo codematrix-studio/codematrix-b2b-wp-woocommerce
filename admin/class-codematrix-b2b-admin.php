@@ -5,19 +5,19 @@ class CodeMatrixB2B_Admin{
 	function __construct() {
 
 		// How to use notices
-		add_action( 'admin_notices', array($this, 'b2bking_groups_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_quotefields_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_conversations_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_offers_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_rules_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_roles_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_fields_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_customers_howto') );
+		add_action( 'admin_notices', array($this, 'groups_howto') );
+		add_action( 'admin_notices', array($this, 'quotefields_howto') );
+		add_action( 'admin_notices', array($this, 'conversations_howto') );
+		add_action( 'admin_notices', array($this, 'offers_howto') );
+		add_action( 'admin_notices', array($this, 'rules_howto') );
+		add_action( 'admin_notices', array($this, 'roles_howto') );
+		add_action( 'admin_notices', array($this, 'fields_howto') );
+		add_action( 'admin_notices', array($this, 'customers_howto') );
 		// After activation, redirect first-time users to the welcome page.
-		add_action( 'admin_init', array( $this, 'b2bking_maybe_redirect_to_welcome_page' ) );
+		add_action( 'admin_init', array( $this, 'maybe_redirect_to_welcome_page' ) );
 
 		// Require WooCommerce notification
-		add_action( 'admin_notices', array($this, 'b2bking_plugin_dependencies') );
+		add_action( 'admin_notices', array($this, 'plugin_dependencies') );
 		// Load admin notice resources (enables notification dismissal)
 		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_notice_resource') ); 
 		add_filter( 'admin_body_class', function( $classes ) {
@@ -5808,7 +5808,7 @@ class CodeMatrixB2B_Admin{
 		return 'b2bking_welcome' === sanitize_key( wp_unslash( $_GET['page'] ) );
 	}
 
-	public function b2bking_maybe_redirect_to_welcome_page() {
+	public function maybe_redirect_to_welcome_page() {
 		$user_id = get_current_user_id();
 		$pro_active = defined( 'B2BKING_DIR' );
 		$pro_welcome_shown_count = intval( get_user_meta( $user_id, 'b2bking_pro_welcome_page_shown_count', true ) );
@@ -8173,7 +8173,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 
-	function b2bking_plugin_dependencies() {
+	function plugin_dependencies() {
 		if ( ! class_exists( 'woocommerce' ) ) {
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_activate_woocommerce_notice', true)) !== 1){
@@ -8200,7 +8200,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 
-		function b2bking_quotefields_howto() {
+		function quotefields_howto() {
 			global $current_screen;
 		    if( 'b2bking_quote_field' != $current_screen->post_type ){
 			    return;
@@ -8217,7 +8217,7 @@ class CodeMatrixB2B_Admin{
 			
 		}
 
-		function b2bking_groups_howto() {
+		function groups_howto() {
 			global $current_screen;
 		    if( 'b2bking_group' != $current_screen->post_type ){
 			    return;
@@ -8233,7 +8233,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 
-		function b2bking_conversations_howto() {
+		function conversations_howto() {
 			global $current_screen;
 		    if( 'b2bking_conversation' != $current_screen->post_type ){
 			    return;
@@ -8249,7 +8249,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 
-		function b2bking_offers_howto() {
+		function offers_howto() {
 			global $current_screen;
 		    if( 'b2bking_offer' != $current_screen->post_type ){
 			    return;
@@ -8265,7 +8265,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 
-		function b2bking_rules_howto() {
+		function rules_howto() {
 			global $current_screen;
 		    if( 'b2bking_rule' != $current_screen->post_type ){
 			    return;
@@ -8281,7 +8281,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 
-		function b2bking_roles_howto() {
+		function roles_howto() {
 			global $current_screen;
 		    if( 'b2bking_custom_role' != $current_screen->post_type ){
 			    return;
@@ -8297,7 +8297,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 
-		function b2bking_fields_howto() {
+		function fields_howto() {
 			global $current_screen;
 		    if( 'b2bking_custom_field' != $current_screen->post_type ){
 			    return;
@@ -8313,7 +8313,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 
-		function b2bking_customers_howto() {
+		function customers_howto() {
 			global $current_screen;
 		    if( 'b2bking_page_b2bking_customers' != $current_screen->id ){
 			    return;
@@ -8538,6 +8538,96 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_additional_panel_product_save($post_id) {
 		return $this->additional_panel_product_save($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use maybe_redirect_to_welcome_page().
+	 */
+	public function b2bking_maybe_redirect_to_welcome_page() {
+		return $this->maybe_redirect_to_welcome_page();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use plugin_dependencies().
+	 */
+	public function b2bking_plugin_dependencies() {
+		return $this->plugin_dependencies();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use quotefields_howto().
+	 */
+	public function b2bking_quotefields_howto() {
+		return $this->quotefields_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use groups_howto().
+	 */
+	public function b2bking_groups_howto() {
+		return $this->groups_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use conversations_howto().
+	 */
+	public function b2bking_conversations_howto() {
+		return $this->conversations_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use offers_howto().
+	 */
+	public function b2bking_offers_howto() {
+		return $this->offers_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use rules_howto().
+	 */
+	public function b2bking_rules_howto() {
+		return $this->rules_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use roles_howto().
+	 */
+	public function b2bking_roles_howto() {
+		return $this->roles_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use fields_howto().
+	 */
+	public function b2bking_fields_howto() {
+		return $this->fields_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use customers_howto().
+	 */
+	public function b2bking_customers_howto() {
+		return $this->customers_howto();
 	}
 
 }
