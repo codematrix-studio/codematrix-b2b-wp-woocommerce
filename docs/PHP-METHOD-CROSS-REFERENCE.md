@@ -1972,3 +1972,18 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public methods доступны через wrappers.
 
 Поиск охватил все 23 собственных PHP-файла; declarations и registrations обнаружены только в Core. Runtime AJAX tests не выполнялись.
+
+## Обновление: Admin Customers и CRM AJAX handlers
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** шесть legacy public methods переведены на новые имена; прежние имена сохранены wrappers.
+
+- b2bking_admin_customers_ajax() → handle_admin_customers_ajax().
+- b2bking_crm_panel_ajax() → handle_crm_panel_ajax().
+- b2bking_crm_save_notes_ajax() → save_crm_notes_ajax().
+- b2bking_crm_download_file_ajax() → download_crm_file_ajax().
+- b2bking_crm_upload_file_ajax() → upload_crm_file_ajax().
+- b2bking_crm_remove_file_ajax() → remove_crm_file_ajax().
+- Старые public names сохранены wrappers; AJAX action names, nonce, CRM payloads и upload/download contracts не менялись.
+
+Поиск охватил все 23 собственных PHP-файла; declarations и registrations найдены только в Core. Runtime AJAX/CRM tests не выполнялись.
