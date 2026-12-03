@@ -434,11 +434,11 @@ class B2bkingcore_Admin{
         		}
 
         	    ?>
-        	    <input type="checkbox" class="codematrix-b2b-switch-input" id="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>" <?php
+        	    <input type="checkbox" class="codematrix-b2b-switch-input" id="codematrix-b2b-switch-field_<?php echo esc_attr($post_id);?>" <?php
         	    if ($status === 'enabled'){
         	    	echo 'checked';
         	    }
-        		?>/><label class="codematrix-b2b-switch-label" for="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>">Toggle</label>
+        		?>/><label class="codematrix-b2b-switch-label" for="codematrix-b2b-switch-field_<?php echo esc_attr($post_id);?>">Toggle</label>
         	    <?php
 	            break;
 
@@ -3786,11 +3786,11 @@ class B2bkingcore_Admin{
     	       	}
 
     	           ?>
-    	           <input type="checkbox" class="codematrix-b2b-switch-input" id="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>" <?php
+    	           <input type="checkbox" class="codematrix-b2b-switch-input" id="codematrix-b2b-switch-field_<?php echo esc_attr($post_id);?>" <?php
     	           if ($status === 'enabled'){
     	           	echo 'checked';
     	           }
-    	       	?>/><label class="codematrix-b2b-switch-label" for="codematrix-b2b-switch-field-<?php echo esc_attr($post_id);?>">Toggle</label>
+    	       	?>/><label class="codematrix-b2b-switch-label" for="codematrix-b2b-switch-field_<?php echo esc_attr($post_id);?>">Toggle</label>
 	           <?php
 	           break;
 
