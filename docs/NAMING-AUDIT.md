@@ -809,3 +809,28 @@ Uninstall всё равно удаляет все шесть типов. Три 
 5. Следующим проходом построить полную таблицу method → declaration/visibility → callbacks/hooks → direct/dynamic calls → cross-file consumers → compatibility decision.
 
 **Ограничение:** поиск покрывает собственные Core PHP-файлы. Исходники Premium и сторонних расширений не входят в репозиторий; их consumers пока неизвестны.
+
+
+## 37. Проверка dynamic callable и method dispatch
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла.  
+**Статус:** статический поиск выполнен; динамический method dispatch в Core не обнаружен.
+
+Проверены следующие формы:
+
+- `$this->{$method}` и `$this->$method`;
+- вызовы `call_user_func()` и `call_user_func_array()`;
+- `forward_static_call()` и `forward_static_call_array()`;
+- `is_callable()`;
+- магические `__call()` и `__callStatic()`.
+
+Совпадений в собственных PHP-файлах не найдено. Следовательно, на текущем Core source нет обнаруженных динамических method call sites, которые скрывали бы references к 176 legacy method names.
+
+Это не исключает внешние вызовы через Premium/third-party code. В частности:
+
+- `b2bking()` остаётся legacy wrapper-функцией, возвращающей экземпляр `CodeMatrixB2B_Core`;
+- старые class names сохранены через conditional `class_alias`;
+- поэтому public methods классов потенциально доступны внешним consumers, даже если их нет в Core cross-reference map.
+
+**Решение:** текущая статическая карта callback/direct calls достаточна для следующего прохода по каждому классу, но не даёт основания массово переименовывать public methods без Premium compatibility review. Dynamic dispatch как отдельный источник скрытых Core references на текущем этапе исключён.
