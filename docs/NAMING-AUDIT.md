@@ -1853,3 +1853,15 @@ Metabox renderer callbacks для conversation details/messages связаны �
 **Статистика:** 483 method declarations относительно исходного baseline 330; 147 public legacy method names сохранены через deprecated wrappers; 27 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Core `3a35e98c7daacdec9ee657f89512e7f7777f0a15`; Public `2821792b2f92a96e752d520e2eb5923001c17e9a`; Dynamic Rules `f5b78f70db49ae35f19c3d44c513947252e67b53`.
+
+
+## Дополнение: полный PHP file scan
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 PHP-файла репозитория на `main`.
+
+Проведён поиск 141 уникального legacy method name из cross-reference по 11 PHP-файлам вне 12 class files: plugin bootstrap, welcome page, email templates и uninstall. Неожиданных ссылок на legacy method names не обнаружено.
+
+В 12 собственных class files method declarations, wrappers и внутренние consumers отражены в `PHP-METHOD-CROSS-REFERENCE.md`. После последнего пакета 147 legacy public method declarations доступны через deprecated wrappers; 27 исходных public legacy declarations оставлены без переименования до Premium/third-party compatibility review.
+
+**Результат:** в 11 non-class PHP files нет дополнительных внутренних consumers, требующих синхронизации. Это статическая проверка; PHP runtime, WordPress hooks и WooCommerce behavior требуют отдельного запуска в рабочей среде.
