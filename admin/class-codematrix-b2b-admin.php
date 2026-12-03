@@ -57,7 +57,7 @@ class CodeMatrixB2B_Admin{
 
 				/* Customer Groups */
 				// Register new post type, Customer Groups: b2bking_group
-				add_action( 'init', array($this, 'b2bking_register_post_type_customer_groups'), 0 );
+				add_action( 'init', array($this, 'register_post_type_customer_groups'), 0 );
 				// Add metaboxes to groups
 				add_action( 'add_meta_boxes', array($this, 'groups_metaboxes') );
 				// Save groups
@@ -69,7 +69,7 @@ class CodeMatrixB2B_Admin{
 
 				/* Dynamic Rules */
 				// Register new post type, Dynamic Rule: b2bking_rule
-				add_action( 'init', array($this, 'b2bking_register_post_type_dynamic_rules'), 0 );
+				add_action( 'init', array($this, 'register_post_type_dynamic_rules'), 0 );
 				// Add metaboxes to dynamic rules
 				add_action( 'add_meta_boxes', array($this, 'rules_metaboxes') );
 				// Save metaboxes
@@ -1071,7 +1071,7 @@ class CodeMatrixB2B_Admin{
 
 
 	// Register new post type: Customer Groups (b2bking_group)
-	function b2bking_register_post_type_customer_groups() {
+	function register_post_type_customer_groups() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'B2B Groups', 'codematrix-b2b' ),
@@ -1676,7 +1676,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Register new post type: Dynamic Rules (b2bking_rule)
-	function b2bking_register_post_type_dynamic_rules() {
+	function register_post_type_dynamic_rules() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Dynamic Rules', 'codematrix-b2b' ),
@@ -8745,6 +8745,24 @@ class CodeMatrixB2B_Admin{
 	 */
 	public static function b2bking_profeatures_page_content() {
 		return self::profeatures_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use register_post_type_customer_groups().
+	 */
+	public function b2bking_register_post_type_customer_groups() {
+		return $this->register_post_type_customer_groups();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use register_post_type_dynamic_rules().
+	 */
+	public function b2bking_register_post_type_dynamic_rules() {
+		return $this->register_post_type_dynamic_rules();
 	}
 
 }
