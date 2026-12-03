@@ -463,7 +463,7 @@ div#codematrix-b2b-reports-quick-links {
 .codematrix-b2b-wp-7-plus button#codematrix-b2b-category-add-user, .codematrix-b2b-wp-7-plus .codematrix-b2b-category-users-textarea-buttons-container .select2-container--default .select2-selection--single {
     border-radius: 3px;
 }
-.codematrix-b2b-wp-7-plus #b2bking_category_users_textarea{
+.codematrix-b2b-wp-7-plus #codematrix-b2b-category-users-textarea{
     border-radius: 3px;
 }
 .codematrix-b2b-wp-7-plus.b2bking_page_b2bking_profeatures .plugin-filter a, .codematrix-b2b-wp-7-plus.b2bking_page_b2bking_profeatures .codematrix-b2b-pro-modules-container a{
@@ -2094,7 +2094,7 @@ input.codematrix-b2b-group-visibility-container-content-checkbox-input:focus{
     left: 1px;
     top: -4px;
 }
-textarea#b2bking_category_users_textarea {
+textarea#codematrix-b2b-category-users-textarea {
     width: 100%;
     background: #ececec;
     border: none;
@@ -3951,7 +3951,7 @@ button.codematrix-b2b-demo-feature-button-white {
 
     cursor: pointer !important;
 }
-input#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input::before, input#b2bking_dynamic_rule_minimum_all_checkbox_input::before{
+input#codematrix-b2b-dynamic-rule-discount-show-everywhere::before, input#b2bking_dynamic_rule_minimum_all_checkbox_input::before{
     content: none !important;
 }
 button.codematrix-b2b-demo-feature-button-white:hover{
