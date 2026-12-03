@@ -59,9 +59,9 @@ class CodeMatrixB2B_Admin{
 				// Register new post type, Customer Groups: b2bking_group
 				add_action( 'init', array($this, 'b2bking_register_post_type_customer_groups'), 0 );
 				// Add metaboxes to groups
-				add_action( 'add_meta_boxes', array($this, 'b2bking_groups_metaboxes') );
+				add_action( 'add_meta_boxes', array($this, 'groups_metaboxes') );
 				// Save groups
-				add_action('save_post', array($this, 'b2bking_save_groups_metaboxes'), 10, 1);
+				add_action('save_post', array($this, 'save_groups_metaboxes'), 10, 1);
 				// Add custom columns to groups admin menu
 				add_filter( 'manage_b2bking_group_posts_columns', array($this, 'b2bking_add_columns_group_menu') );
 				// Add groups custom columns data
@@ -1124,13 +1124,13 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add Groups Metaboxes
-	function b2bking_groups_metaboxes($post_type) {
+	public function groups_metaboxes($post_type) {
 	    $post_types = array('b2bking_group');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_group_payment_shipping_metabox'
        		    ,esc_html__( 'Shipping and Payment Methods', 'codematrix-b2b' )
-       		    ,array( $this, 'b2bking_group_payment_shipping_metabox_content' )
+       		    ,array( $this, 'group_payment_shipping_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -1140,7 +1140,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'b2bking_group_users_metabox'
 	               ,esc_html__( 'Users in this group', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_group_users_metabox_content' )
+	               ,array( $this, 'group_users_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'low'
@@ -1148,7 +1148,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'b2bking_group_rules_metabox'
 	               ,esc_html__( 'Dynamic rules applied to this group', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_group_rules_metabox_content' )
+	               ,array( $this, 'group_rules_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'low'
@@ -1157,8 +1157,13 @@ class CodeMatrixB2B_Admin{
 	    }
 	}
 
+	/** @deprecated Use groups_metaboxes(). */
+	public function b2bking_groups_metaboxes($post_type) {
+		return $this->groups_metaboxes($post_type);
+	}
+
 	// Group Payment and Shipping Methods Metabox content
-	function b2bking_group_payment_shipping_metabox_content(){
+	public function group_payment_shipping_metabox_content(){
 		?>
 		<div class="codematrix-b2b-group-payment-shipping-methods-container">
 			<div class="codematrix-b2b-group-payment-shipping-methods-container-element">
@@ -1297,8 +1302,13 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
+	/** @deprecated Use group_payment_shipping_metabox_content(). */
+	public function b2bking_group_payment_shipping_metabox_content() {
+		return $this->group_payment_shipping_metabox_content();
+	}
+
 	// Group Users Metabox Content
-	function b2bking_group_users_metabox_content(){
+	public function group_users_metabox_content(){
 		?>
 		<div id="codematrix-b2b-metabox-product-categories-wrapper">
 			<div id="codematrix-b2b-metabox-product-categories-wrapper-content">
@@ -1335,8 +1345,13 @@ class CodeMatrixB2B_Admin{
 	}
 
 	
+	/** @deprecated Use group_users_metabox_content(). */
+	public function b2bking_group_users_metabox_content() {
+		return $this->group_users_metabox_content();
+	}
+
 	// Group Rules Metabox Content
-	function b2bking_group_rules_metabox_content(){
+	public function group_rules_metabox_content(){
 		global $post;
 
 		// Get all Dynamic Rules applicable to the group
@@ -1518,8 +1533,13 @@ class CodeMatrixB2B_Admin{
 		}
 	}
 
+	/** @deprecated Use group_rules_metabox_content(). */
+	public function b2bking_group_rules_metabox_content() {
+		return $this->group_rules_metabox_content();
+	}
+
 	// Save Groups Metabox Content
-	function b2bking_save_groups_metaboxes($post_id){
+	public function save_groups_metaboxes($post_id){
 		if (get_post_type($post_id) !== 'b2bking_group'){
 			return;
 		}
@@ -1649,6 +1669,11 @@ class CodeMatrixB2B_Admin{
 
 	}
 
+
+	/** @deprecated Use save_groups_metaboxes(). */
+	public function b2bking_save_groups_metaboxes($post_id) {
+		return $this->save_groups_metaboxes($post_id);
+	}
 
 	// Register new post type: Dynamic Rules (b2bking_rule)
 	function b2bking_register_post_type_dynamic_rules() {
