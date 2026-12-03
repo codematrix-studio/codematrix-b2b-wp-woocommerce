@@ -1167,3 +1167,69 @@ Uninstall всё равно удаляет все шесть типов. Три 
 **Обнаружено отдельное замечание по uninstall:** runtime использует termmeta `b2bking_group_{group_id}`, но `uninstall.php` явно очищает только options, posts, usermeta и postmeta. Удаление termmeta не реализовано/не подтверждено. Зафиксировано как отдельный потенциальный cleanup defect; код не менялся, поскольку текущий этап — аудит нейминга, а не изменение поведения.
 
 Полная сверка storage lifecycle и внешних consumers остаётся открытой. Database keys не менялись.
+
+
+## 50. Legacy/Premium integration contract inventory
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** собственные PHP entrypoints и классы проверены на явные compatibility aliases, legacy global accessor/constants, text domains, localized JS objects и script/style handles. Premium source code в репозитории отсутствует; фактические внешние consumers не подтверждены.
+
+### Compatibility aliases found
+
+**Global constants** in `codematrix-b2b.php`:
+- `B2BKINGCORE_DIR` → `CODEMATRIX_B2B_DIR`
+- `B2BKINGCORE_VERSION` → `CODEMATRIX_B2B_VERSION`
+
+**Global function:**
+- `b2bking()` → `codematrix_b2b_get_instance()`
+- `codematrix_b2b_get_instance()` is the current internal accessor.
+
+**Class aliases found (12):**
+
+| Current class | Legacy alias |
+|---|---|
+| `CodeMatrixB2B_Admin` | `B2bkingcore_Admin` |
+| `CodeMatrixB2B_Settings` | `B2bkingcore_Settings` |
+| `CodeMatrixB2B_Activator` | `B2bkingcore_Activator` |
+| `CodeMatrixB2B_Dashboard_Stats` | `B2bking_Dashboard_Stats` |
+| `CodeMatrixB2B_GlobalHelper` | `B2bking_Globalhelpercore` |
+| `CodeMatrixB2B_Core` | `B2bkingcore` |
+| `CodeMatrixB2B_New_Customer_Email` | `B2bkingcore_New_Customer_Email` |
+| `CodeMatrixB2B_New_Customer_Requires_Approval_Email` | `B2bkingcore_New_Customer_Requires_Approval_Email` |
+| `CodeMatrixB2B_New_Message_Email` | `B2bkingcore_New_Message_Email` |
+| `CodeMatrixB2B_Your_Account_Approved_Email` | `B2bkingcore_Your_Account_Approved_Email` |
+| `CodeMatrixB2B_Dynamic_Rules` | `B2bkingcore_Dynamic_Rules` |
+| `CodeMatrixB2B_Public` | `B2bkingcore_Public` |
+
+All 12 aliases are conditional `class_alias()` registrations. They are compatibility surfaces, not unfinished internal naming. Do not remove or rename them during the internal-method pass.
+
+### Text domain and localized JavaScript globals
+
+- Current text domain: `codematrix-b2b`.
+- Legacy text domain `b2bking` is still loaded for integrations.
+- `load_textdomain_mofile` fallback maps missing current-domain catalog requests to the legacy catalog where available.
+- Admin localized globals include `b2bking`, `b2bking_params`, `b2bking_dashboard`, and `b2bking_notice`.
+- Their corresponding JS consumers must be migrated in a single PHP+JS package; these are not safe PHP-only renames.
+
+### Script/style handles still using legacy identifiers
+
+The Admin class registers or enqueues legacy handles including:
+- `b2bking_global_admin_script`
+- `b2bking_global_admin_style`
+- `b2bking_admin_dashboard`
+- `b2bking_style`
+
+These handles also appear as dependencies, localized-script targets, or generated WordPress style element IDs. They must be cross-referenced with every enqueue/dequeue/deregister/dependency and JS consumer before any rename. Third-party code may enqueue against these handles.
+
+### Other API surfaces to preserve pending external audit
+
+- AJAX action names `wp_ajax_b2bking_*` are platform hook contracts, not method identifiers.
+- CPT names, taxonomy names, admin page slugs and WordPress-generated screen IDs are data/platform identifiers; changing them requires migration and compatibility strategy.
+- List-table column keys and their matching render/sort callbacks are extension points.
+- Filter `b2bking_group_key_name` controls the user-group meta key; it remains a public compatibility contract.
+- The uninstall filter `b2bking_keepdata_uninstall` is read directly by `uninstall.php`; its name must be preserved.
+- Main entrypoint filename is now `codematrix-b2b.php`; activation/deactivation were successfully tested by the user on a real WordPress/WooCommerce installation.
+
+### Scope limitation and decision
+
+This inventory proves which compatibility surfaces are explicitly preserved in Core. It does **not** prove which of them are consumed by B2BKing Premium or third-party extensions. The Premium source is not present in this repository and cannot be inferred from Core-only references. Until Premium/legacy consumers are inspected, keep all listed aliases, global names, hook names, localized globals, handles and storage contracts unchanged.
