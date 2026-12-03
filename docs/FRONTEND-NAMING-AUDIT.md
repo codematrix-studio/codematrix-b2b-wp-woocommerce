@@ -2925,3 +2925,67 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 Не выполнять замену 33 legacy selectors автоматически и не удалять их только на основании отсутствия текущего локального PHP. Они могут быть остатками прежнего интерфейса, частью динамического/Pro-кода или внешней точкой оформления. До появления подтверждённого генератора HTML оставить как legacy inventory. Отдельное переименование возможно только вместе с источником разметки и проверкой интеграций.
 
 Файл `admin/assets/css/codematrix-b2b-admin.css` уже соответствует правилу имени CSS-файла; его путь и enqueue не менялись. Код в этом проходе не менялся.
+
+
+## 75. Системное переименование собственных PHP-классов
+
+Внедрено правило раздела 2 согласованного `NAMING-STANDARD.md`: все собственные глобальные PHP-классы Core без namespace должны начинаться с `CodeMatrixB2B_`.
+
+### Таблица соответствий
+
+| Legacy class | Новое имя |
+|---|---|
+| `B2bkingcore` | `CodeMatrixB2B_Core` |
+| `B2bkingcore_Admin` | `CodeMatrixB2B_Admin` |
+| `B2bkingcore_Settings` | `CodeMatrixB2B_Settings` |
+| `B2bkingcore_Activator` | `CodeMatrixB2B_Activator` |
+| `B2bkingcore_Public` | `CodeMatrixB2B_Public` |
+| `B2bkingcore_Dynamic_Rules` | `CodeMatrixB2B_Dynamic_Rules` |
+| `B2bking_Globalhelpercore` | `CodeMatrixB2B_GlobalHelper` |
+| `B2bking_Dashboard_Stats` | `CodeMatrixB2B_Dashboard_Stats` |
+| `B2bkingcore_New_Customer_Email` | `CodeMatrixB2B_New_Customer_Email` |
+| `B2bkingcore_New_Customer_Requires_Approval_Email` | `CodeMatrixB2B_New_Customer_Requires_Approval_Email` |
+| `B2bkingcore_New_Message_Email` | `CodeMatrixB2B_New_Message_Email` |
+| `B2bkingcore_Your_Account_Approved_Email` | `CodeMatrixB2B_Your_Account_Approved_Email` |
+
+### Согласованные изменения
+
+- Обновлены объявления всех 12 классов в их существующих PHP-файлах.
+- Внутренние `new`, static calls и WooCommerce callback class strings переведены на новые имена.
+- В bootstrap обновлены создание Core, вызовы Activator и Global Helper.
+- В activation-коде обновлено создание Admin.
+- В Core обновлены создание Admin/Public, статические обращения к Admin и callback references Dynamic Rules.
+- В административном классе обновлены обращения к Settings и Dashboard Stats.
+- В каждом классовом файле добавлен условный `class_alias` со старого имени на новое.
+
+### Что намеренно сохранено
+
+- Ключи массива регистрации WooCommerce email остаются прежними: `B2bkingcore_New_Customer_Email`, `B2bkingcore_New_Customer_Requires_Approval_Email`, `B2bkingcore_New_Message_Email`, `B2bkingcore_Your_Account_Approved_Email`. Это существующие идентификаторы регистрации/совместимости; изменены PHP-классы и возвращаемые объекты, а не ключи регистрации.
+- Внешний класс `B2bking`, проверки `class_exists('B2bking')`, константы и пути отдельного B2BKing plugin не переименовывались.
+- Namespace `CodeMatrix\\B2B` не вводился: по стандарту это отдельный архитектурный этап.
+
+### Проверки
+
+- Во всех 12 файлах подтверждены новые объявления классов и aliases старых имен.
+- Проверены все найденные внутренние ссылки на старые классы. Оставшиеся упоминания старых имён относятся к alias blocks и четырём legacy email array keys.
+- Поиск методов старого PHP 4-style constructor `function OldClassName()` ничего не обнаружил.
+- Сохранены имена файлов классов `class-codematrix-b2b-<name>.php`, уже соответствующие стандарту.
+
+**Ограничение:** это статическая проверка GitHub-исходников. PHP lint, активация/деактивация плагина, отправка WooCommerce email и работа админских экранов в WordPress runtime в этом проходе не запускались.
+
+### Коммиты внедрения
+
+- `7696d5d` — Admin class.
+- `514b592` — Settings class.
+- `9595e76` — Activator class.
+- `4153033` — Dashboard Stats class.
+- `34c445b` — Global Helper class.
+- `0d4ace2` — Core class.
+- `331475c` — Public class.
+- `12d58d7` — Dynamic Rules class.
+- `69f051f`, `63cf211`, `bae986a`, `3fcd82a` — четыре WooCommerce email classes.
+- `408eba2` — bootstrap references.
+- `05a04ea` — Admin references to Settings/Dashboard Stats.
+- `6a7eb6d` — Activator reference.
+- `f6275bd` — Core references to Admin/Public/Dynamic Rules.
+- `c8700ef` — политика совместимых PHP class aliases в NAMING-STANDARD.
