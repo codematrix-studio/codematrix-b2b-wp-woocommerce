@@ -3,9 +3,9 @@
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 
-if (!class_exists('B2bkingcore_Your_Account_Approved_Email')){
+if (!class_exists('CodeMatrixB2B_Your_Account_Approved_Email')){
 
-    class B2bkingcore_Your_Account_Approved_Email extends WC_Email {
+    class CodeMatrixB2B_Your_Account_Approved_Email extends WC_Email {
 
         public function __construct() {
 
@@ -118,4 +118,7 @@ if (!class_exists('B2bkingcore_Your_Account_Approved_Email')){
 
     }
 }
-return new B2bkingcore_Your_Account_Approved_Email();
+if (!class_exists('B2bkingcore_Your_Account_Approved_Email', false)) {
+	class_alias('CodeMatrixB2B_Your_Account_Approved_Email', 'B2bkingcore_Your_Account_Approved_Email');
+}
+return new CodeMatrixB2B_Your_Account_Approved_Email();
