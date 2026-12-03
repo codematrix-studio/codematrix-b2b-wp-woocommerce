@@ -31,23 +31,32 @@ class CodeMatrixB2B_Admin{
 		add_action( 'plugins_loaded', function(){
 			if ( class_exists( 'woocommerce' ) && !class_exists('B2bking')) {
 
-				function b2bking_limit_groups_number_text( $title ){
-					global $post;
-					if (get_post_type($post) === 'b2bking_group'){
-						// get number of groups
-						$groups = get_posts(array( 
-							'post_type' => 'b2bking_group',
-							'post_status'=>'publish',
-							'numberposts' => -1,
-							'fields' => 'ids',
-						));
-						if (count($groups) > 1){
-							$title = esc_html__('GROUP CANNOT BE CREATED. Core version is limited to 2 groups.','codematrix-b2b');
+				if ( ! function_exists( 'codematrix_b2b_limit_groups_number_text' ) ) {
+					function codematrix_b2b_limit_groups_number_text( $title ) {
+						global $post;
+						if ( get_post_type( $post ) === 'b2bking_group' ) {
+							// get number of groups
+							$groups = get_posts( array(
+								'post_type' => 'b2bking_group',
+								'post_status' => 'publish',
+								'numberposts' => -1,
+								'fields' => 'ids',
+							) );
+							if ( count( $groups ) > 1 ) {
+								$title = esc_html__( 'GROUP CANNOT BE CREATED. Core version is limited to 2 groups.', 'codematrix-b2b' );
+							}
 						}
+						return $title;
 					}
-				    return $title;
 				}
-				add_filter( 'enter_title_here', 'b2bking_limit_groups_number_text' );
+
+				// Keep the previous global function name for external integrations.
+				if ( ! function_exists( 'b2bking_limit_groups_number_text' ) ) {
+					function b2bking_limit_groups_number_text( $title ) {
+						return codematrix_b2b_limit_groups_number_text( $title );
+					}
+				}
+				add_filter( 'enter_title_here', 'codematrix_b2b_limit_groups_number_text' );
 
 				// first time plugin runs, update rules list
 				if (get_option('b2bking_first_time_rules_database', 'yes') === 'yes'){
