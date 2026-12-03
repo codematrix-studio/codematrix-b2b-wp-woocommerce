@@ -857,3 +857,29 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - `78f44606d5f36102abb1a0657a799efa48e898c9` — activator private method.
 
 После этих изменений baseline из раздела 35 (176 legacy-prefixed method declarations) уменьшился на два: **174 legacy-prefixed methods остаются**. Текущий остаток по классам: Admin — 93, Settings — 8, GlobalHelper — 3, Core — 44, Dynamic Rules — 10, Public — 16, Activator — 0. Глобальная функция `b2bking_limit_groups_number_text()` и wrapper `b2bking()` учитываются отдельно и не входят в число методов.
+
+
+## 39. Решение по оставшимся public legacy methods
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** зафиксирована compatibility boundary; код не менялся.
+
+После переименования двух private methods все **174 оставшихся legacy-prefixed methods имеют public visibility**. Они распределены между Admin, Settings, GlobalHelper, Core, Dynamic Rules и Public.
+
+В проекте сохранены:
+
+- conditional class aliases для исходных B2BKing class names;
+- глобальная функция `b2bking()`, возвращающая экземпляр `CodeMatrixB2B_Core`;
+- WordPress/WooCommerce callback registrations, которые обращаются к этим public methods.
+
+Это означает, что отсутствие внешнего вызова внутри 23 собственных PHP-файлов не доказывает, что метод не используется Premium или сторонними расширениями. В особенности методы Core доступны через legacy accessor, а public static methods — через legacy class aliases.
+
+**Текущее решение:**
+
+1. Не переименовывать оставшиеся 174 public methods массово.
+2. Не удалять методы без внутренних Core references: они могут быть частью Premium/legacy contract.
+3. Не создавать compatibility wrappers автоматически для всех 174 методов до понимания реальных внешних consumers.
+4. Сначала завершить карту hooks/CPT/storage identifiers, затем на этапе Premium compatibility review установить реальные внешние вызовы и определить, где нужны adapters.
+5. После Premium review подготовить конкретную таблицу: rename internally + legacy wrapper / keep as public API / remove only when proven unused.
+
+Это не отказ от согласованного стандарта методов. Это временная фиксация внешней совместимости, чтобы не сломать Premium и сторонние интеграции ради формального переименования.
