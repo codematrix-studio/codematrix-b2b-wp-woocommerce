@@ -2596,3 +2596,46 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 5. Существующие 153 legacy selectors в frontend CSS и около 33 в admin CSS — это инвентарные остатки, а не готовое количество безопасных замен.
 
 Это промежуточный реестр: никаких массовых замен по одному только совпадению строки не выполнять. Следующий этап — точное сопоставление каждого оставшегося Core selector с PHP/JS-разметкой и проверка CSS-покрытия, после чего формировать крупные синхронные пакеты.
+
+## 65. Переименование собственных кнопок навигации и shortcodes — пакет 1
+
+В текущей Core-разметке и JavaScript найдены подтверждённые DOM-имена, которые не являются WordPress/WooCommerce API, POST-полями или ключами хранения.
+
+Переименованы:
+
+| Было | Стало | Где |
+|---|---|---|
+| `b2bking_go_groups` | `codematrix-b2b-go-groups` | `admin/assets/js/adminglobal.js` |
+| `b2bking_go_edit_groups` | `codematrix-b2b-go-edit-groups` | `admin/assets/js/adminglobal.js` |
+| `b2bking_registration_form_shortcode_button` | `codematrix-b2b-registration-form-shortcode-button` | `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css` |
+
+Синхронно обновлены:
+- динамически создаваемые ссылки возврата к списку групп;
+- делегированные click handlers и удаление старых кнопок;
+- динамически создаваемая кнопка списка shortcode регистрации;
+- JS click handler этой кнопки;
+- все CSS-селекторы оформления кнопки регистрации.
+
+Количество замен:
+- 10 в JS для двух классов групп;
+- 6 в JS для ID кнопки shortcode;
+- 5 в CSS для того же ID;
+- всего 21 текстовое вхождение в трёх файлах.
+
+Проверка после коммитов:
+- старые `b2bking_go_groups` и `b2bking_go_edit_groups` в JS: 0;
+- новые имена: 6 и 4 вхождения соответственно;
+- старый `b2bking_registration_form_shortcode_button` в JS и CSS: 0;
+- новое имя: 6 в JS и 5 в CSS.
+
+Не менялись:
+- `b2bking_bulkorder_form_shortcode_button` — Premium/закомментированный или недоступный Core UI;
+- WordPress body classes, CPT slugs, list-table column keys;
+- локализованные JS-объекты, AJAX actions, POST-поля, settings и meta keys.
+
+Коммиты:
+- `25821d3c6d24a421b534f79d8d8f8295e1d0a57c` — классы навигации групп;
+- `d569afac2dd87a7cbc2ad9c57944d797557ec4ec` — JS ID кнопки shortcode;
+- `3b3f3af142f657fb5fd00662806cb20a8a0cc06f` — CSS ID кнопки shortcode.
+
+Это первый пакет текущей инвентаризации. Дальнейшие замены выполнять только после подтверждения собственного Core DOM-источника.
