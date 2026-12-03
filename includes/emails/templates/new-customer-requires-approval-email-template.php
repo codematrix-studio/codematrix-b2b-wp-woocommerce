@@ -6,19 +6,42 @@ defined( 'ABSPATH' ) || exit;
  * @hooked WC_Emails::email_header() Output the email header
  */
 do_action( 'woocommerce_email_header', $email_heading, $email );
-$user = get_user_by('login', $user_login);
-$user_email = $user->user_email;
+
+if (isset($user_login) && !empty($user_login)){
+	$user = get_user_by('login', $user_login);
+	$user_email = $user->user_email;
+} else {
+	// dummy data
+	$users = get_users(array(
+	    'number' => 1,
+	));
+	$user = $users[0];
+	$user_email = $user->user_email;
+}
+
 
  ?>
 
 <p>
-	<?php esc_html_e( 'You have a new customer registration that requires approval.', 'codematrix-b2b');	?>
+	<?php 
+
+	if (b2bking()->has_b2b_application_pending($user->ID)){
+		esc_html_e( 'An existing B2C customer has submitted the B2B registration / account upgrade form.', 'b2bking');	
+	} else {
+		if (b2bking()->get_user_application_type($user->ID) === 'agent'){
+		    esc_html_e( 'You have a new sales agent registration that requires approval.', 'b2bking');	
+		} else {
+			esc_html_e( 'You have a new customer registration that requires approval.', 'b2bking');	
+		}
+	}
+
+	?>
 	<br /><br />
- 	<?php esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); ?>
+ 	<?php esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); ?>
  	<br />
- 	<?php esc_html_e( 'Email: ','codematrix-b2b'); echo esc_html($user_email); ?>
+ 	<?php esc_html_e( 'Email: ','b2bking'); echo esc_html($user_email); ?>
  	<br /><br />
- 	<a href="<?php echo esc_attr(admin_url('/user-edit.php?user_id='.$user->ID)); ?> "><?php esc_html_e( 'Click to Review User', 'codematrix-b2b' ); ?> </a>
+ 	<a href="<?php echo esc_attr(admin_url('/user-edit.php?user_id='.$user->ID.'#b2bking_registration_data_container')); ?> "><?php esc_html_e( 'Click to Review User', 'b2bking' ); ?> </a>
 </p>
 <?php
 

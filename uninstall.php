@@ -36,5 +36,16 @@ if (!$keep_data_setting) {
 
 	// clear product metadata
 	$wpdb->query("DELETE FROM $wpdb->postmeta WHERE meta_key LIKE '%b2bking%'");
+
+	// clear high-performance customer price storage for the current site
+	$table = $wpdb->prefix.'b2bking_customer_prices';
+	$wpdb->query("DROP TABLE IF EXISTS {$table}");
+	if (is_multisite()) {
+		$site_id = get_current_blog_id();
+		$sites = array_map('absint', (array) get_network_option(null, 'b2bking_price_storage_active_sites', array()));
+		if (in_array($site_id, $sites, true)) {
+			update_network_option(null, 'b2bking_price_storage_active_sites', array_values(array_diff($sites, array($site_id))));
+		}
+	}
 	  
 }

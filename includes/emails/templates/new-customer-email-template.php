@@ -6,17 +6,27 @@ defined( 'ABSPATH' ) || exit;
  * @hooked WC_Emails::email_header() Output the email header
  */
 do_action( 'woocommerce_email_header', $email_heading, $email );
-$user = get_user_by('login', $user_login);
-$user_email = $user->user_email;
+
+if (isset($user_login) && !empty($user_login)){
+    $user = get_user_by('login', $user_login);
+    $user_email = $user->user_email;
+} else {
+    // dummy data
+    $users = get_users(array(
+        'number' => 1,
+    ));
+    $user = $users[0];
+    $user_email = $user->user_email;
+}
 
  ?>
 
 <p>
-	<?php esc_html_e( 'You have a new customer registration.', 'codematrix-b2b');	?>
+	<?php esc_html_e( 'You have a new customer registration.', 'b2bking');	?>
 	<br /><br />
- 	<?php esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); ?>
+ 	<?php esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); ?>
  	<br />
- 	<?php esc_html_e( 'Email: ','codematrix-b2b'); echo esc_html($user_email); ?>
+ 	<?php esc_html_e( 'Email: ','b2bking'); echo esc_html($user_email); ?>
 </p>
 <?php
 

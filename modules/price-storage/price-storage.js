@@ -1,0 +1,377 @@
+(function ($) {
+	'use strict';
+
+	var cfg = window.b2bkingPriceStorage || {};
+	var current = cfg.status || {};
+	var pollTimer = null;
+	var browserRunner = false;
+	var previousState = current.state || 'standard';
+	var totalLabel = cfg.countLabel || '';
+	var totalBounded = !!cfg.countBounded;
+
+	function el(id) {
+		return document.getElementById(id);
+	}
+
+	function request(action, data) {
+		return $.post(cfg.ajaxUrl, $.extend({
+			action: 'b2bking_price_storage_' + action,
+			nonce: cfg.nonce
+		}, data || {})).then(function (response) {
+			if (!response || !response.success) {
+				return $.Deferred().reject((response && response.data && response.data.message) || cfg.failedMessage).promise();
+			}
+			return response.data;
+		}, function (xhr) {
+			var message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
+			return $.Deferred().reject(message || cfg.failedMessage).promise();
+		});
+	}
+
+	function showStep(name) {
+		var modal = el('b2bps-modal');
+		if (!modal) {
+			return;
+		}
+		Array.prototype.forEach.call(modal.querySelectorAll('.b2bps-step'), function (step) {
+			step.hidden = step.getAttribute('data-step') !== name;
+		});
+	}
+
+	function openModal(step) {
+		var modal = el('b2bps-modal');
+		if (!modal) {
+			return;
+		}
+		showStep(step);
+		modal.hidden = false;
+	}
+
+	function closeModal() {
+		var modal = el('b2bps-modal');
+		if (modal) {
+			modal.hidden = true;
+		}
+	}
+
+	function isRunning(status) {
+		var state = (status || current).state;
+		return state === 'optimizing' || state === 'moving-back';
+	}
+
+	function processed(job) {
+		return Number(job.moved || 0) + Number(job.kept_key || 0) + Number(job.kept_value || 0) + Number(job.kept_duplicate || 0);
+	}
+
+	function number(value) {
+		return Number(value || 0).toLocaleString('en-US');
+	}
+
+	function renderCard() {
+		var section = el('b2bps-section');
+		if (!section) {
+			return;
+		}
+
+		var state = current.state || 'standard';
+		var running = isRunning(current);
+		var failed = running && current.job && current.job.status === 'error';
+		var relevant = !!cfg.canRun && (running || state === 'high-performance' || !!cfg.recommended);
+		section.hidden = !relevant;
+		if (!relevant) {
+			return;
+		}
+
+		var learnMore = ' <a href="' + cfg.docsUrl + '" target="_blank">Learn more</a>';
+		el('b2bps-intro').innerHTML = state === 'high-performance' && !running
+			? 'Customer prices are stored in a dedicated table, so product pages load faster.' + learnMore
+			: 'Your store has a large number of customer prices. Optimizing moves them to a dedicated table, so product pages load faster.' + learnMore;
+
+		if (running) {
+			var label = state === 'optimizing' ? 'Optimizing' : 'Switching back';
+			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-run">' + label + '&hellip; ' + Math.floor(Number(current.progress || 0)) + '%</span>';
+		} else if (state === 'high-performance') {
+			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-ok">&#10003; Optimized</span>';
+		} else {
+			el('b2bps-status').innerHTML = '<span class="b2bps-pill">Standard</span>';
+		}
+		el('b2bps-optimize').hidden = state === 'high-performance' || state === 'moving-back' || (running && !failed);
+		el('b2bps-view').hidden = !running;
+		el('b2bps-back').hidden = state === 'moving-back' ? !failed : (running || state !== 'high-performance');
+	}
+
+	function renderProgress() {
+		if (!el('b2bps-bar')) {
+			return;
+		}
+		var state = current.state || 'standard';
+		var job = current.job || {};
+		var progress = Math.max(0, Math.min(100, Number(current.progress || 0)));
+		el('b2bps-progress-title').innerHTML = state === 'moving-back' ? 'Switching back&hellip;' : 'Optimizing&hellip;';
+		el('b2bps-bar').style.width = progress.toFixed(1) + '%';
+		el('b2bps-pct').textContent = Math.floor(progress) + '%';
+
+		var done = state === 'moving-back' ? Math.min(Number(job.target || 0), Number(job.moved || 0)) : processed(job);
+		var total = state === 'moving-back' ? number(job.target || 0) : (totalBounded ? '' : totalLabel);
+		el('b2bps-eta').textContent = total ? '· ' + number(done) + ' of ' + total + ' prices' : '';
+	}
+
+	function showError(message) {
+		if (el('b2bps-error')) {
+			el('b2bps-error').textContent = message || cfg.failedMessage;
+		}
+		openModal('error');
+	}
+
+	function showDone(direction) {
+		if (!el('b2bps-modal')) {
+			return;
+		}
+		if (direction === 'reverse') {
+			el('b2bps-done-title').textContent = 'Switched back';
+			el('b2bps-done-text').textContent = 'Customer prices are back in product meta.';
+		} else {
+			el('b2bps-done-title').textContent = 'Done';
+			el('b2bps-done-text').textContent = 'Customer prices now use the optimized storage. You can resume ERP sync and price imports.';
+		}
+		showStep('done');
+	}
+
+	function refreshNotice() {
+		var notice = el('b2bps-notice');
+		var wrapper = el('b2bking_admin_wrapper') || el('b2bking_admin_wrapper_import');
+		if (!notice || !wrapper) {
+			return;
+		}
+		if (notice.nextElementSibling !== wrapper) {
+			wrapper.parentNode.insertBefore(notice, wrapper);
+		}
+		var show = !!cfg.canRun && !!cfg.recommended && (current.state || 'standard') === 'standard' && !cfg.dismissed;
+		notice.hidden = !show;
+		if (!show) {
+			return;
+		}
+		notice.style.marginLeft = '0px';
+		var box = wrapper.getBoundingClientRect();
+		notice.style.maxWidth = Math.min(box.width, 1300) + 'px';
+		notice.style.marginLeft = (box.left - notice.getBoundingClientRect().left) + 'px';
+	}
+
+	function applyStatus(status) {
+		var oldState = previousState;
+		current = status || current;
+		previousState = current.state || 'standard';
+		renderCard();
+		renderProgress();
+		refreshNotice();
+
+		if (current.job && current.job.status === 'error') {
+			browserRunner = false;
+			stopPolling();
+			if (el('b2bps-modal') && !el('b2bps-modal').hidden) {
+				showError(current.job.last_error);
+			}
+			return;
+		}
+
+		if ((oldState === 'optimizing' && previousState === 'high-performance') || (oldState === 'moving-back' && previousState === 'standard')) {
+			if (el('b2bps-modal') && !el('b2bps-modal').hidden) {
+				showDone(oldState === 'moving-back' ? 'reverse' : 'forward');
+			}
+		}
+
+		if (isRunning(current)) {
+			startPolling();
+			if (shouldUseBrowserRunner(current)) {
+				startBrowserRunner();
+			}
+		} else {
+			stopPolling();
+			browserRunner = false;
+		}
+	}
+
+	function refresh() {
+		request('status').done(applyStatus);
+	}
+
+	function startPolling() {
+		if (!pollTimer) {
+			pollTimer = window.setInterval(refresh, 4000);
+		}
+	}
+
+	function stopPolling() {
+		if (pollTimer) {
+			window.clearInterval(pollTimer);
+			pollTimer = null;
+		}
+	}
+
+	function startBrowserRunner() {
+		if (browserRunner) {
+			return;
+		}
+		browserRunner = true;
+		runBrowserStep();
+	}
+
+	function shouldUseBrowserRunner(status) {
+		var job = status && status.job ? status.job : {};
+		var now = Math.floor(Date.now() / 1000);
+		if (!cfg.canRun || ['running', 'waiting', 'finalizing'].indexOf(job.status) === -1 || (Number(job.next_attempt || 0) > now)) {
+			return false;
+		}
+		return status.background === false || job.status === 'waiting';
+	}
+
+	function runBrowserStep() {
+		if (!browserRunner || !isRunning(current)) {
+			browserRunner = false;
+			return;
+		}
+		request('run_step').done(function (status) {
+			applyStatus(status);
+			if (status.lock && status.lock.locked) {
+				browserRunner = false;
+			} else if (status.job && Number(status.job.next_attempt || 0) > Math.floor(Date.now() / 1000)) {
+				browserRunner = false;
+			} else if (browserRunner && isRunning(status) && status.job && ['running', 'waiting', 'finalizing'].indexOf(status.job.status) !== -1) {
+				window.setTimeout(runBrowserStep, 400);
+			} else {
+				browserRunner = false;
+			}
+		}).fail(function () {
+			browserRunner = false;
+		});
+	}
+
+	function setupNotice() {
+		var notice = el('b2bps-notice');
+		var wrapper = el('b2bking_admin_wrapper') || el('b2bking_admin_wrapper_import');
+		if (!notice || !wrapper) {
+			return;
+		}
+		refreshNotice();
+		window.addEventListener('resize', function () {
+			if (!notice.hidden) {
+				refreshNotice();
+			}
+		});
+
+		notice.querySelector('.b2bps-sn-dismiss').addEventListener('click', function () {
+			cfg.dismissed = true;
+			notice.hidden = true;
+			request('dismiss');
+		});
+
+		notice.querySelector('.b2bps-sn-button').addEventListener('click', function (event) {
+			var item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
+			if (!item) {
+				return;
+			}
+			event.preventDefault();
+			item.click();
+			window.setTimeout(function () {
+				var section = el('b2bps-section');
+				if (section) {
+					section.scrollIntoView({behavior: 'smooth', block: 'center'});
+				}
+			}, 400);
+		});
+	}
+
+	$(function () {
+		setupNotice();
+
+		var root = el('b2bps');
+		var modal = el('b2bps-modal');
+		if (!root || !modal) {
+			return;
+		}
+		document.body.appendChild(modal);
+
+		el('b2bps-optimize').addEventListener('click', function () {
+			if (current.state === 'optimizing' && current.job && current.job.status === 'error') {
+				request('resume').done(function (status) {
+					applyStatus(status);
+					openModal('progress');
+				}).fail(showError);
+				return;
+			}
+			openModal('checking');
+			request('analyze').done(function (analysis) {
+				var compatible = analysis.scan_ok !== false && analysis.collation_ok && analysis.innodb_ok && analysis.postmeta_supported;
+				if (!compatible) {
+					showError(analysis.scan_error || 'The database does not meet the storage pre-flight requirements.');
+					return;
+				}
+				totalLabel = analysis.count_label || number(analysis.count);
+				totalBounded = !!analysis.bounded;
+				cfg.recommended = !!analysis.recommended;
+				el('b2bps-count').textContent = totalLabel;
+				showStep('confirm');
+			}).fail(showError);
+		});
+
+		el('b2bps-view').addEventListener('click', function () {
+			if (current.job && current.job.status === 'error') {
+				showError(current.job.last_error);
+			} else {
+				renderProgress();
+				openModal('progress');
+			}
+		});
+
+		el('b2bps-back').addEventListener('click', function () {
+			openModal('restore');
+		});
+
+		modal.addEventListener('click', function (event) {
+			var go = event.target.closest('[data-go]');
+			if (go) {
+				go.disabled = true;
+				if (go.getAttribute('data-go') === 'restore') {
+					request('move_back', {confirmed: 1}).done(function (status) {
+						go.disabled = false;
+						applyStatus(status);
+						openModal('progress');
+					}).fail(function (message) {
+						go.disabled = false;
+						showError(message);
+					});
+				} else {
+					request('optimize', {backup: 1, paused: 1, downgrade: 1}).done(function (status) {
+						go.disabled = false;
+						applyStatus(status);
+						openModal('progress');
+					}).fail(function (message) {
+						go.disabled = false;
+						showError(message);
+					});
+				}
+				return;
+			}
+			if (event.target === modal || event.target.closest('[data-close]')) {
+				closeModal();
+			}
+		});
+
+		document.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape' && !modal.hidden) {
+				closeModal();
+			}
+		});
+
+		window.addEventListener('load', function () {
+			if (new URLSearchParams(window.location.search).get('tab') === 'caches') {
+				var item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
+				if (item) {
+					item.click();
+				}
+			}
+		});
+
+		applyStatus(current);
+	});
+})(jQuery);
