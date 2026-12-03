@@ -15475,10 +15475,10 @@ class B2bking_Admin{
 				wp_enqueue_style( 'b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 			}
 
-					// CRM Hub file uploads also need the media library on user profile screens.
-		if ($hook === 'user-edit.php' || $hook === 'profile.php') {
-			wp_enqueue_media();
-		}
+			// CRM Hub file uploads also need the media library on user profile screens.
+			if ($hook === 'user-edit.php' || $hook === 'profile.php') {
+				wp_enqueue_media();
+			}
 
 			if (substr( $hook, 0, 7 ) === substr( strtolower(esc_html__('b2bking','b2bking')), 0, 7 ) || 
 				substr( $hook, 0, 18 ) === substr( 'admin_page_'.strtolower(esc_html__('b2bking','b2bking')), 0, 18 ) || 
