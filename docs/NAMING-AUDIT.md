@@ -23,6 +23,7 @@
 | WordPress column keys | Существующие list-table keys рассматриваются как integration points; решения по конкретным ключам описаны в frontend-аудите |
 | Options/meta/transients | По 23 PHP-файлам найдено более 1 100 literal storage API occurrences и 263 динамических key expressions; полная read/write/delete map ещё требует анализа (раздел 41) |
 | WordPress/WooCommerce hooks | 117 уникальных literal hook identifiers инвентаризированы; имена сохранены как public integration contracts (раздел 42) |
+| CPT / roles / routes | Три активных CPT slugs и WordPress role prefixes сохранены; shortcode/REST/rewrite/cron registrations не обнаружены (разделы 40, 45) |
 | Runtime-проверки | Не все изменения проверены на WordPress/WooCommerce стенде; ограничения фиксируются в соответствующих разделах |
 
 ### Незавершённые системные этапы
