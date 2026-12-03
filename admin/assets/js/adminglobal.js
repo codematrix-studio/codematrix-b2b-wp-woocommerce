@@ -2015,7 +2015,7 @@
 		
 
 		// initialize multiple products / categories selector as Select2
-		$('.codematrix-b2b-select-multiple-product-categories-selector-select, .b2bking_select_multiple_users_selector_select').select2({'width':'100%', 'theme':'classic'});
+		$('.codematrix-b2b-select-multiple-product-categories-selector-select').select2({'width':'100%', 'theme':'classic'});
 		// show hide multiple products categories selector
 		showHideMultipleProductsCategoriesSelector();
 		$('#codematrix-b2b-rule-select-what').change(showHideMultipleProductsCategoriesSelector);
@@ -2152,12 +2152,12 @@
 		});
 
 		// On Rule selector change, update dynamic rule conditions
-		$('#codematrix-b2b-rule-select-what, #codematrix-b2b-rule-select-who, #codematrix-b2b-rule-select-applies, #b2bking_rule_select, #codematrix-b2b-rule-select-showtax, #codematrix-b2b-rules-container-tax-shipping').change(function() {
+		$('#codematrix-b2b-rule-select-what, #codematrix-b2b-rule-select-who, #codematrix-b2b-rule-select-applies, #codematrix-b2b-rule-select-showtax, #codematrix-b2b-rules-container-tax-shipping').change(function() {
 			updateDynamicRulesOptionsConditions();
 		});
 
 		function updateDynamicRulesOptionsConditions(){
-			$('#codematrix-b2b-rules-applies-replaced-container, #b2bking_rule_select_who_replaced_container').css('display','none');
+			$('#codematrix-b2b-rules-applies-replaced-container').css('display','none');
 			// Hide one-time fee
 			$('#codematrix-b2b-rules-one-time-option').css('display','none');
 			// Hide all condition options
@@ -2411,7 +2411,7 @@
 			}
 
 			if (selectedWho === 'replace_ids'){
-				$('#b2bking_rule_select_who_replaced_container').css('display','block');
+				$('#codematrix-b2b-rules-applies-replaced-container').css('display','block');
 			}
 
 			// Check all conditions. If selected condition what is display none, change to Cart Total Quantity (available for all)
