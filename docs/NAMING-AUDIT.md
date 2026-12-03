@@ -1015,3 +1015,38 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - Не создавать новые `codematrix_*` hooks без необходимости и отдельного решения о публичном API.
 
 **Ограничение:** поиск охватывает literal hook names; динамически собранные hook names требуют отдельной проверки, хотя dynamic method dispatch в PHP не обнаружен.
+
+
+## 43. Глобальные PHP-функции
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла.  
+**Статус:** глобальные declarations классифицированы; compatibility-sensitive functions сохранены. Код не менялся.
+
+### 1. Entrypoint `b2bking.php`
+
+В главном файле объявлено семь глобальных функций:
+
+- `codematrix_b2b_activate()`;
+- `codematrix_b2b_legacy_translation_catalog()`;
+- `codematrix_b2b_load_language()`;
+- `codematrix_b2b_run()`;
+- `codematrix_b2b_get_instance()`;
+- `codematrix_b2b_activate_notification()`;
+- `b2bking()`.
+
+Первые шесть соответствуют стандарту `codematrix_b2b_*`. `b2bking()` намеренно сохранена как legacy wrapper к `codematrix_b2b_get_instance()`; её удаление или переименование сломает внешний доступ к Core instance.
+
+### 2. Условная функция в Admin
+
+В `admin/class-codematrix-b2b-admin.php` внутри callback `plugins_loaded` условно объявляется глобальная функция:
+
+- `b2bking_limit_groups_number_text()`.
+
+Она регистрируется как callback фильтра `enter_title_here`. По стандарту целевое внутреннее имя — `codematrix_b2b_limit_groups_number_text()`, но старое имя может использоваться сторонним кодом для remove_filter/direct calls. До проверки внешних consumers функцию не переименовывать и не переобъявлять без проверки collision.
+
+### 3. Итог
+
+Других собственных глобальных named functions в проверенных PHP-файлах не обнаружено; остальные declarations относятся к методам классов или anonymous closures.
+
+**Решение:** `b2bking()` оставить совместимым wrapper; `b2bking_limit_groups_number_text()` сохранить до отдельного compatibility decision. Глобальные function names не смешивать с PHP class method naming.
