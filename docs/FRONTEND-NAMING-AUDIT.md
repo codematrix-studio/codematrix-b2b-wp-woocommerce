@@ -265,7 +265,7 @@ AJAX action names и ключи user meta намеренно не менялис
 
 ## 12. Третья связка: постоянное закрытие административных уведомлений
 
-**Статус:** изменения внесены в `main`; статические проверки пройдены; пользователь подтвердил отображение уведомления и сохранение его закрытия после обновления страницы. Проверен один тип уведомления.
+**Статус:** связка уведомлений обновлена в `main`; физическое имя `adminnotice.js` сохранено согласно стандарту. Статические связи проверены; пользователь подтвердил отображение уведомления и сохранение его закрытия после обновления страницы. Проверен один тип уведомления.
 
 ### Границы компонента
 
@@ -275,7 +275,7 @@ AJAX action names и ключи user meta намеренно не менялис
 
 | Было | Стало | Что изменено |
 |---|---|---|
-| `admin/assets/js/adminnotice.js` | `admin/assets/js/codematrix-b2b-admin-notices.js` | Переименованы JS-селекторы девяти отслеживаемых типов уведомлений |
+| `admin/assets/js/adminnotice.js` | `admin/assets/js/adminnotice.js` (физическое имя сохранено по стандарту) | Переименованы JS-селекторы девяти отслеживаемых типов уведомлений |
 | Style / script assets в `admin/assets/css/adminglobal.css` | Тот же файл | Переименованы соответствующие CSS-селекторы |
 | `admin/class-codematrix-b2b-admin.php` | Тот же файл | Обновлены enqueue path, script handle и PHP-разметка уведомлений |
 
@@ -297,9 +297,9 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 
 ### Что сознательно оставлено без изменений
 
-- `b2bking_groupsrules_howto_notice` и `b2bking_review_notice_button_permanent` остаются в JS как legacy-селекторы: соответствующую PHP-разметку в текущем репозитории найти не удалось. Их нельзя переименовывать, пока не установлено, откуда эти элементы создаются.
+- `b2bking_groupsrules_howto_notice` и `b2bking_review_notice_button_permanent` остаются в JS как legacy-селекторы. До отдельной трассировки источника разметки их не переименовывать.
 - `b2bking_dismiss_onboarding_notice` относится к отдельному потоку onboarding-уведомления и не входит в эту связку.
-- AJAX action names, PHP callbacks, user meta keys, nonce `b2bking_notice_security_nonce` и локализованный JS-объект `b2bking_notice` сохранены. Это серверный контракт, а не DOM-нейминг.
+- AJAX actions `codematrix_b2b_dismiss_*` зарегистрированы в Core PHP; прежние `b2bking_dismiss_*` registrations сохранены для совместимости. PHP callbacks, user meta keys и nonce action `b2bking_notice_security_nonce` не переименовывались. JS использует `codematrixB2BNotice`; старый localized object `b2bking_notice` оставлен в PHP как compatibility alias.
 - Общий body class `b2bking-wp-7-plus`, WordPress notice classes и общие селекторы WordPress не менялись.
 - Text domain и другие интеграционные идентификаторы не затрагивались.
 
@@ -311,7 +311,7 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 
 - Все девять новых имён присутствуют в PHP-разметке/JavaScript/CSS там, где они используются.
 - Старые варианты этих девяти классов отсутствуют в изменённых PHP, JS и CSS.
-- Старый путь `adminnotice.js` и старый enqueue handle больше не используются.
+- Физический путь `admin/assets/js/adminnotice.js` используется; enqueue handle — `codematrix-b2b-admin-notices`. Старый handle `b2bking_global_admin_notice_script` не используется.
 - Локализованный объект, nonce, AJAX actions и соответствующие user meta keys сохранены.
 - Проверка выполнена чтением файлов из GitHub после коммита; функциональная проверка одного уведомления подтверждена пользователем.
 
@@ -2876,15 +2876,15 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 ## 73. Проверка legacy-селекторов в admin settings и notices
 
-Проверены собственные файлы `admin/assets/js/admin.js`, `admin/assets/js/codematrix-b2b-admin-notices.js`, `admin/assets/css/adminglobal.css`, `admin/class-codematrix-b2b-admin.php` и `includes/class-codematrix-b2b.php`.
+Проверены собственные файлы `admin/assets/js/admin.js`, `admin/assets/js/adminnotice.js`, `admin/assets/css/adminglobal.css`, `admin/class-codematrix-b2b-admin.php` и `includes/class-codematrix-b2b.php`.
 
 ### Селекторы, которые пока нельзя переименовать
 
 | Legacy selector | Где используется | Что подтверждено | Решение |
 |---|---|---|---|
 | `.b2bking_purchase_lists_language_setting` | `admin/assets/js/admin.js` | В PHP локализуется значение из option `b2bking_purchase_lists_language_setting`, но собственный HTML-источник класса в проверенных файлах не найден | Не менять class/selector и option key до нахождения генератора поля |
-| `.b2bking_review_notice_button_permanent` | `admin/assets/js/codematrix-b2b-admin-notices.js` | Внутренней PHP-разметки и CSS-правил с таким классом в проверенных Core-файлах нет | Оставить как возможную внешнюю/унаследованную точку уведомления |
-| `.b2bking_groupsrules_howto_notice` | `admin/assets/js/codematrix-b2b-admin-notices.js`, `admin/assets/css/adminglobal.css` | В локальном Core есть AJAX callback, который сохраняет user meta `b2bking_dismiss_groupsrules_howto_notice`; источник HTML-класса в проверенной Core-разметке не найден | Сохранить как Core ↔ внешний компонент/legacy notice contract до обнаружения HTML-генератора |
+| `.b2bking_review_notice_button_permanent` | `admin/assets/js/adminnotice.js` | Внутренней PHP-разметки и CSS-правил с таким классом в проверенных Core-файлах нет | Оставить как возможную внешнюю/унаследованную точку уведомления |
+| `.b2bking_groupsrules_howto_notice` | `admin/assets/js/adminnotice.js`, `admin/assets/css/adminglobal.css` | В локальном Core есть AJAX callback, который сохраняет user meta `b2bking_dismiss_groupsrules_howto_notice`; источник HTML-класса в проверенной Core-разметке не найден | Сохранить как Core ↔ внешний компонент/legacy notice contract до обнаружения HTML-генератора |
 
 ### Количественная статическая проверка
 
@@ -3390,14 +3390,14 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 |---|---|---|---|
 | b2bking | admin/class-codematrix-b2b-admin.php, wp_localize_script() для b2bking_global_admin_script | admin/assets/js/adminglobal.js — 240 прямых обращений b2bking.*; admin/assets/js/admin.js — 2 | Центральный контракт административного интерфейса; не переименовывать изолированно |
 | b2bking_dashboard | b2bking_dashboard_page_content(): wp_localize_script() и отдельное присваивание window.b2bking_dashboard; повторная локализация с безопасными нулевыми данными для остальных страниц плагина | admin/assets/js/adminglobal.js — 10 обращений; admin/assets/dashboard/cssjs/dashboard.js — 7 | Два PHP-способа передачи данных нужны для обычной и AJAX-загрузки dashboard; сохранять синхронность |
-| b2bking_notice | load_global_admin_notice_resource() в admin/class-codematrix-b2b-admin.php | admin/assets/js/codematrix-b2b-admin-notices.js — 11 обращений к b2bking_notice.security | Отдельный контракт административных уведомлений и nonce |
+| b2bking_notice | load_global_admin_notice_resource() в admin/class-codematrix-b2b-admin.php | admin/assets/js/adminnotice.js — 11 обращений к b2bking_notice.security | Отдельный контракт административных уведомлений и nonce |
 | b2bking_params | load_global_admin_resources() в admin/class-codematrix-b2b-admin.php | В четырёх проверенных собственных административных JS-файлах прямых обращений не найдено | Не удалять и не переименовывать до проверки inline-кода, vendor/Pro-потребителей и возможного внешнего расширения |
 
 ### Проверенные JS-файлы
 
 - admin/assets/js/adminglobal.js;
 - admin/assets/js/admin.js;
-- admin/assets/js/codematrix-b2b-admin-notices.js;
+- admin/assets/js/adminnotice.js;
 - admin/assets/dashboard/cssjs/dashboard.js.
 
 ### Решение
@@ -3521,7 +3521,7 @@ Frontend naming audit **не объявляется завершённым**. О
 
 ### 1. AJAX actions, вызываемые собственным JavaScript
 
-В `admin/assets/js/adminglobal.js` и `admin/assets/js/codematrix-b2b-admin-notices.js` обнаружено 43 уникальных значения `action`. Из них 32 имеют соответствующие буквальные регистрации `wp_ajax_*` в Core PHP.
+В `admin/assets/js/adminglobal.js` и `admin/assets/js/adminnotice.js` обнаружено 43 уникальных значения `action`. Из них 32 имеют соответствующие буквальные регистрации `wp_ajax_*` в Core PHP.
 
 Остальные 11 значений не найдены ни в одном из 23 собственных PHP-файлов:
 
@@ -3607,7 +3607,7 @@ Frontend naming audit **не объявляется завершённым**. О
 В четырёх собственных JS-файлах:
 
 - `admin/assets/js/adminglobal.js`: 25 уникальных локальных переменных в `snake_case` и 17 функций в `snake_case`;
-- `admin/assets/js/admin.js`, `admin/assets/js/codematrix-b2b-admin-notices.js`, `admin/assets/dashboard/cssjs/dashboard.js`: таких переменных и функций не найдено;
+- `admin/assets/js/admin.js`, `admin/assets/js/adminnotice.js`, `admin/assets/dashboard/cssjs/dashboard.js`: таких переменных и функций не найдено;
 - в `codematrix-b2b-admin-global.js` также найдено 12 локальных объявлений `const Toast`; по правилу camelCase целевое локальное имя — `toast`.
 
 ### 2. Таблица переменных
@@ -3938,7 +3938,7 @@ JS также читает `data-price` у выбранной product variation 
 ## 99. Точная трассировка AJAX actions административных уведомлений
 
 **Дата:** 3 декабря 2026 года.  
-**Статус:** все 11 actions из `admin/assets/js/codematrix-b2b-admin-notices.js` сопоставлены с Core PHP callbacks. Код не менялся.
+**Статус:** все 11 actions из `admin/assets/js/adminnotice.js` сопоставлены с Core PHP callbacks. Код не менялся.
 
 В предыдущем точечном проходе были перечислены 11 action strings, вызываемых скриптом уведомлений. Повторная проверка подтвердила, что все они зарегистрированы в `includes/class-codematrix-b2b.php` и имеют соответствующие методы:
 
@@ -3978,7 +3978,7 @@ JS также читает `data-price` у выбранной product variation 
 Изменены только два связанных файла:
 
 - `admin/class-codematrix-b2b-admin.php`: тот же массив `$data_js` локализуется под новым объектом и повторно под старым именем для совместимости.
-- `admin/assets/js/codematrix-b2b-admin-notices.js`: все 11 JS consumers используют новый объект.
+- `admin/assets/js/adminnotice.js`: все 11 JS consumers используют новый объект.
 
 ### Статическая проверка
 
@@ -3994,7 +3994,7 @@ JS также читает `data-price` у выбранной product variation 
 
 ## Дополнение: AJAX actions административных уведомлений
 
-В `admin/assets/js/codematrix-b2b-admin-notices.js` запросы закрытия уведомлений отправляются на новые actions `wp_ajax_codematrix_b2b_dismiss_*`. В `includes/class-codematrix-b2b.php` зарегистрированы новые actions с теми же обработчиками, что и legacy `wp_ajax_b2bking_dismiss_*`. Старые actions оставлены для совместимости с ранее загруженными административными скриптами и внешними расширениями. Nonce `b2bking_notice_security_nonce`, user meta keys и имена PHP-обработчиков не переименовывались: это отдельные контракты хранения/совместимости, которые нельзя менять простой заменой AJAX action.
+В `admin/assets/js/adminnotice.js` запросы закрытия уведомлений отправляются на новые actions `wp_ajax_codematrix_b2b_dismiss_*`. В `includes/class-codematrix-b2b.php` зарегистрированы новые actions с теми же обработчиками, что и legacy `wp_ajax_b2bking_dismiss_*`. Старые actions оставлены для совместимости с ранее загруженными административными скриптами и внешними расширениями. Nonce `b2bking_notice_security_nonce`, user meta keys и имена PHP-обработчиков не переименовывались: это отдельные контракты хранения/совместимости, которые нельзя менять простой заменой AJAX action.
 
 
 ## Дополнение: локализованный административный JS-объект
