@@ -731,3 +731,18 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 **Неустранённая находка:** wp_ajax_b2bking_dismiss_onboarding_admin_notice зарегистрирован с callback b2bking_dismiss_onboarding_admin_notice, но method declaration не обнаружена среди 23 собственных PHP-файлов. Не добавлять реализацию по аналогии без отдельного выяснения ожидаемого поведения.
 
 Поиск всех 12 существующих handler names охватил 23 собственных PHP-файла; declarations и registrations найдены только в Core. Runtime AJAX tests не выполнялись.
+
+## Обновление: Individual pricing callbacks в Core и Public
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** пять callback methods переименованы синхронно в Core и Public; прежние public names сохранены wrappers в обоих классах.
+
+- b2bking_individual_pricing_fixed_price() → individual_pricing_fixed_price().
+- b2bking_individual_pricing_discount_sale_price() → individual_pricing_discount_sale_price().
+- b2bking_individual_pricing_discount_display_dynamic_price() → individual_pricing_discount_display_dynamic_price().
+- b2bking_individual_pricing_discount_display_dynamic_price_in_cart() → individual_pricing_discount_display_dynamic_price_in_cart().
+- b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item() → individual_pricing_discount_display_dynamic_price_in_cart_item().
+
+В обоих классах обновлены hook registrations и declarations; старые методы доступны как wrappers с исходными signatures и return behavior. WooCommerce hooks, priorities, accepted_args и price calculation logic не менялись.
+
+Поиск охватил все 23 собственных PHP-файла; references обнаружены только в Core и Public. Runtime WooCommerce pricing tests не выполнялись.
