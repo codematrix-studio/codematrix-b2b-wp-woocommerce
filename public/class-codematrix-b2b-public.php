@@ -1032,7 +1032,7 @@ class CodeMatrixB2B_Public{
 	function enqueue_public_resources(){
 		// scripts and styles already registered by default
 		wp_enqueue_script('jquery'); 
-		wp_enqueue_style('b2bking_main_style', plugins_url('../includes/assets/css/style.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+		wp_enqueue_style('b2bking_main_style', plugins_url('../includes/assets/css/codematrix-b2b-interface.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
     }
     	
 	/**
