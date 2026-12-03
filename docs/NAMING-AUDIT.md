@@ -911,3 +911,57 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - Три активных CPT slugs являются WordPress database/query identifiers. Не переименовывать их в рамках method naming: это затронет существующие записи, запросы, capabilities, admin screens, rewrite rules и внешние интеграции.
 - Три CPT, чьи методы-регистраторы не вызываются из Core, не объявлять активными и не удалять: они могут использоваться Premium/legacy code.
 - Имена методов-регистраторов и сами CPT slugs рассматривать как разные категории: callback method можно менять только после compatibility map, CPT slug — только через отдельную миграцию данных и rewrite compatibility.
+
+
+## 41. Первичный аудит WordPress storage identifiers
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла.  
+**Статус:** literal storage keys инвентаризированы; динамические ключи и полная карта чтения/записи требуют отдельного прохода. Код не менялся.
+
+### 1. Проверенные API
+
+Проверены literal arguments следующих WordPress API:
+
+- Options: `get_option()`, `update_option()`, `add_option()`, `delete_option()`, `register_setting()`;
+- Post/User/Term meta: `get_*_meta()`, `update_*_meta()`, `add_*_meta()`, `delete_*_meta()`;
+- Transients: `get_transient()`, `set_transient()`, `delete_transient()`.
+
+В собственных PHP-файлах обнаружено более 1 100 literal occurrences storage API calls с ключами `b2bking*`/ `codematrix*`. Этот показатель включает повторные чтения/записи и не является числом уникальных ключей; динамически собранные ключи в него не входят.
+
+### 2. Основные группы ключей
+
+| Группа | Примеры |
+|---|---|
+| Plugin settings/options | `b2bking_plugin_status_setting`, `b2bking_registration_roles_dropdown_setting`, `b2bking_approval_required_all_users_setting`, `b2bking_registration_at_checkout_setting` |
+| Rule meta/options | `b2bking_rule_what`, `b2bking_rule_howmuch`, `b2bking_rule_applies`, `b2bking_rule_who`, `b2bking_rule_conditions`, `b2bking_rule_discountname` |
+| User meta | `b2bking_b2buser`, `b2bking_customergroup`, `b2bking_account_type`, `b2bking_account_parent`, `b2bking_account_approved`, `b2bking_user_credit_limit` |
+| Group/product pricing | `b2bking_regular_product_price_group_`, `b2bking_sale_product_price_group_`, `b2bking_product_pricetiers_group_`, `b2bking_quantity_product_min_`, `b2bking_quantity_product_max_`, `b2bking_quantity_product_step_` |
+| Custom fields/roles | `b2bking_custom_field_*`, `b2bking_custom_role_*`, `b2bking_registration_role` |
+| CRM/conversations/offers | `b2bking_crm_notes`, `b2bking_crm_files`, `b2bking_conversation_*`, `b2bking_offer_*` |
+| Rule caches/transients | `b2bking_hidden_price_*`, `b2bking_discount_everywhere_*`, `b2bking_category_discount_rules_*`, `b2bking_product_discount_rules_*`, `b2bking_multiselect_discount_rules_*` |
+| Plugin lifecycle/cache | `b2bking_first_time_rules_database`, `b2bking_dynamic_rules_have_changed`, `b2bking_main_active`, `b2bking_account_endpoints_flushed` |
+
+### 3. Dynamic key prefixes
+
+Обнаружены literal prefixes, которые дополняются идентификаторами пользователя, группы, продукта, вариации или правила, например:
+
+- `b2bking_regular_product_price_group_`;
+- `b2bking_sale_product_price_group_`;
+- `b2bking_product_pricetiers_group_`;
+- `b2bking_quantity_product_min_`, `b2bking_quantity_product_max_`, `b2bking_quantity_product_step_`;
+- `b2bking_hidden_price_`, `b2bking_hidden_price_parent_`;
+- `b2bking_discount_everywhere_`, `b2bking_discount_everywhere_parent_`;
+- `b2bking_user_`, `b2bking_group_`.
+
+Эти prefixes являются частью фактических database keys. Поиск только полного literal значения пропускает их runtime-комбинации.
+
+### 4. Решение
+
+- Не переименовывать option/meta/transient keys в рамках обычного code naming.
+- Считать существующие ключи database compatibility contracts.
+- Не менять ключи, используемые WooCommerce, сторонними интеграциями или импортированными данными.
+- Если в будущем потребуется миграция, отдельно подготовить migration map old key → new key, dual-read/dual-write period, one-time migration, rollback и проверку существующих записей.
+- Следующий проход должен сопоставить каждый динамический prefix с местами формирования, чтения, записи и удаления; затем проверить uninstall cleanup.
+
+**Ограничение:** текущий результат — literal scan по storage API, а не доказательство полного покрытия всех runtime keys. Динамические аргументы и concatenation требуют дополнительного анализа.
