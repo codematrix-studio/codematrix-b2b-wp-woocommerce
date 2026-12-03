@@ -131,8 +131,8 @@ Handles внешних библиотек (например, `semantic`, `select
 
 | Было | Стало |
 |---|---|
-| `admin/assets/css/adminstyle.css` | `admin/assets/css/adminstyle.css` |
-| `admin/assets/js/admin.js` | `admin/assets/js/admin.js` |
+| Файл стилей настроек: `admin/assets/css/adminstyle.css` | Имя файла сохранено; ошибочное промежуточное переименование отменено |
+| Скрипт настроек: `admin/assets/js/admin.js` | Имя файла сохранено; ошибочное промежуточное переименование отменено |
 | Style handle `b2bking_admin_style` | `codematrix-b2b-admin-style` |
 | Script handle `b2bking_admin_script` | `codematrix-b2b-admin-script` |
 
@@ -3872,24 +3872,24 @@ JS также читает `data-price` у выбранной product variation 
 
 Следующая работа по общему неймингу продолжается с полной картой PHP methods/callbacks и оставшихся backend identifiers. Исследование Premium и механизма обновления остаётся на своём месте в согласованной последовательности — после завершения нейминга и проверки текущих изменений.
 
-## 97. Нормализация имён собственных frontend assets
+## 97. Отмена необоснованной нормализации имён frontend assets
 
 **Дата:** 3 декабря 2026 года.  
-**Статус:** имена четырёх собственных CSS/JS-файлов приведены к стандарту; PHP enqueue paths и документация обновлены синхронно.
+**Статус:** ошибочное переименование четырёх нейтрально названных CSS/JS-файлов отменено; исходные имена и PHP enqueue paths восстановлены.
 
 | Было | Стало |
 |---|---|
-| `admin/assets/css/adminglobal.css` | `admin/assets/css/adminglobal.css` |
-| `admin/assets/js/adminglobal.js` | `admin/assets/js/adminglobal.js` |
-| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/dashboard.js` |
-| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
+| `admin/assets/css/adminglobal.css` | `admin/assets/css/codematrix-b2b-admin-global.css` → `admin/assets/css/adminglobal.css` |
+| `admin/assets/js/adminglobal.js` | `admin/assets/js/codematrix-b2b-admin-global.js` → `admin/assets/js/adminglobal.js` |
+| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.js` → `admin/assets/dashboard/cssjs/dashboard.js` |
+| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` → `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
 
 ### Проверенные связи
 
-- В PHP обновлены все шесть подключений/URL: глобальные admin CSS/JS, dashboard CSS (обычное подключение и dashboardstyleurl) и dashboard JS.
+- При ошибочном переименовании PHP paths менялись, затем были восстановлены к исходным физическим именам. Текущие enqueue paths указывают на `adminglobal.css`, `adminglobal.js`, `dashboard.js` и `dashboardstyle.min.css`.
 - Полный поиск по остальным 11 class PHP files, четырём другим собственным JS/CSS assets и 11 PHP-файлам вне основных классов не выявил дополнительных ссылок на старые имена.
 - Файлы остались в тех же каталогах, поэтому относительные пути к шрифтам и изображениям внутри CSS не изменились.
-- WordPress handles, localized globals, dependencies, DOM IDs и AJAX actions не менялись. Legacy handles сохранены как отдельные compatibility contracts.
+- WordPress handles, localized globals, dependencies, DOM IDs и AJAX actions не менялись в ходе отмены. Handles `b2bking_global_admin_style`, `b2bking_global_admin_script` и `b2bking_admin_dashboard` сохранены.
 - Vendor libraries, WordPress Core common.js и файлы изображений не переименовывались.
 
 **Проверки:** точный поиск старых asset filenames по собственным PHP/JS/CSS-файлам и обновлённым документам; runtime-проверка загрузки ресурсов после переименования ещё требуется.

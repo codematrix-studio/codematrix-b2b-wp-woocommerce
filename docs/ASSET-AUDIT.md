@@ -185,16 +185,16 @@ admin/assets/images/upgrade-pro-optimized.png — иллюстрация рак�
 
 Обновлены ссылки на используемые файлы в `admin/class-codematrix-b2b-admin.php` и `admin/assets/css/adminglobal.css`. Файлы без ссылок также переименованы, но не удалялись. Остальные изображения, включая `logo.png` и `module-*.png`, оставлены без изменений.
 
-## Нормализация имён CSS/JS assets (03.12.2026)
+## Отмена необоснованного переименования CSS/JS assets (03.12.2026)
 
-Четыре собственных frontend-файла переименованы в соответствии с docs/NAMING-STANDARD.md; содержимое CSS/JS не изменялось:
+Четыре собственных frontend-файла были ошибочно переименованы без наличия `b2bking` в исходных именах. Переименование отменено, исходные имена и PHP пути восстановлены; содержимое CSS/JS не изменялось:
 
 | Старый путь | Новый путь |
 |---|---|
-| `admin/assets/css/adminglobal.css` | `admin/assets/css/adminglobal.css` |
-| `admin/assets/js/adminglobal.js` | `admin/assets/js/adminglobal.js` |
-| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/dashboard.js` |
-| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
+| `admin/assets/css/adminglobal.css` | `admin/assets/css/codematrix-b2b-admin-global.css` → `admin/assets/css/adminglobal.css` |
+| `admin/assets/js/adminglobal.js` | `admin/assets/js/codematrix-b2b-admin-global.js` → `admin/assets/js/adminglobal.js` |
+| `admin/assets/dashboard/cssjs/dashboard.js` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.js` → `admin/assets/dashboard/cssjs/dashboard.js` |
+| `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` → `admin/assets/dashboard/cssjs/dashboardstyle.min.css` |
 
 PHP enqueue paths и URL для динамической загрузки dashboard stylesheet обновлены синхронно. Legacy WordPress handles намеренно сохранены; они являются отдельным compatibility layer и не совпадают с физическими именами файлов.
 
@@ -213,3 +213,6 @@ PHP enqueue paths и URL для динамической загрузки dashbo
 ## Коррекция имён собственных CSS/JS assets (03.12.2026)
 
 Шесть физических файлов, ошибочно переименованных без наличия `b2bking` в исходном имени, возвращены к исходным путям. PHP подключения и ссылки в документации синхронизированы. Содержимое CSS/JS не изменялось; handles, DOM IDs и селекторы не откатывались, поскольку это отдельные идентификаторы, исходно содержащие `b2bking`.
+
+
+Дополнительно возвращены исходные имена `admin/assets/css/adminstyle.css` и `admin/assets/js/admin.js`; их промежуточные пути `codematrix-b2b-admin.css` и `codematrix-b2b-admin.js` отменены. Handles `codematrix-b2b-admin-style` и `codematrix-b2b-admin-script` оставлены, поскольку исходные handles содержали `b2bking` и были переименованы отдельно.
