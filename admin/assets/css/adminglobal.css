@@ -2324,7 +2324,7 @@ table.wp-list-table #b2bking_user, table.wp-list-table #b2bking_lastreplydate{
 }
 
 /* 6. Offers */
-#b2bking_admin_offer_textarea{
+#codematrix-b2b-admin-offer-textarea{
 	width: 100%;
     resize: vertical;
     min-height: 100px;
