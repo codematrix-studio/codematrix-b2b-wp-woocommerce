@@ -3229,3 +3229,38 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 Новых безопасных DOM/CSS переименований из этих четырёх column identifiers не выявлено. `b2bking_sort` уже заменён на `codematrix-b2b-sort`; `b2bking_approval` и прочие активные column keys сохраняются как WordPress integration points; четыре ключа Custom Registration Fields остаются неактивными/неподтверждёнными до отдельной проверки регистрации CPT и callbacks.
 
 **Runtime-проверки:** не выполнялись. Изменений PHP/JS/CSS в этом разделе нет.
+
+## 81. Переименование DOM ID поля стран в редакторе Rules
+
+**Изменение выполнено в одном атомарном коммите:** `786afe4`.
+
+| Файл | Было | Стало |
+|---|---|---|
+| `admin/class-codematrix-b2b-admin.php` | `id="b2bking_rule_select_countries"` | `id="codematrix-b2b-rule-select-countries"` |
+| `admin/assets/css/adminglobal.css` | `select#b2bking_rule_select_countries` | `select#codematrix-b2b-rule-select-countries` |
+
+### Почему это безопасное DOM-переименование
+
+- В текущем Core найден один HTML ID и один соответствующий CSS selector.
+- В `admin/assets/js/adminglobal.js` ссылок на старый ID не найдено.
+- Атрибут `name="b2bking_rule_select_countries[]"` сохранён.
+- Обработка `$_POST['b2bking_rule_select_countries']` и сохранение выбранных стран не менялись.
+- Изменён только DOM ID и его CSS selector; settings, meta, POST, AJAX и другие серверные контракты не затронуты.
+
+### Статическая проверка после коммита
+
+| Проверка | Результат |
+|---|---:|
+| Новый HTML ID в PHP | 1 |
+| Старый HTML ID в PHP | 0 |
+| Новый CSS selector | 1 |
+| Старый CSS selector | 0 |
+| Старый ID в admin JS | 0 |
+| Исходный HTML name | 1 |
+| Обращения к исходному POST key | 2 |
+
+### Отдельно сохранены
+
+`b2bking_what`, `b2bking_howmuch`, `b2bking_conditions` и `b2bking_applies` — не обычные поля DOM: в проверенных местах это заголовки и ключи WordPress list table, включая соответствующие `column-*` классы. Они остаются без изменений как таблица/интеграционные контракты.
+
+**Ограничение:** статическая синхронизация подтверждена по текущим PHP/CSS/JS. Функциональную проверку выбора нескольких стран в редакторе Rules необходимо выполнить на WordPress стенде.
