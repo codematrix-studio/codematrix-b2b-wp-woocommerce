@@ -3406,3 +3406,25 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 6. Имена script handles b2bking_global_admin_script и b2bking_admin_dashboard не менять автоматически вместе с именами localized objects: это отдельные WordPress integration identifiers.
 
 **Ограничения проверки:** статический анализ перечисленных файлов и найденных PHP localization calls; полный поиск inline scripts, динамических обращений и исходников Premium/legacy не завершён. Runtime-проверки не выполнялись. Код не изменялся.
+
+
+## 87. Повторная проверка legacy selector заменяемого пользователя в Rules
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** проверка завершена по всем собственным PHP/JS/CSS-файлам Core; selector оставлен без изменений.
+
+В разделе 83 были отмечены два использования `#b2bking_rule_select_who_replaced_container` в `admin/assets/js/adminglobal.js`, для которых не была найдена соответствующая HTML-разметка. Выполнена повторная проверка по полному дереву `main`: 31 собственный исходный файл с расширениями PHP, JS и CSS (без минифицированных vendor-библиотек и сторонних библиотек).
+
+### Результат
+
+- В Core найдено ровно два использования `#b2bking_rule_select_who_replaced_container` — оба в `admin/assets/js/adminglobal.js`: скрытие контейнера при обновлении условий и показ при `selectedWho === 'replace_ids'`.
+- В PHP-разметке Core точного ID и отдельного контейнера нет.
+- В остальных собственных PHP/JS/CSS-файлах точного ID также нет.
+- Поле выбора пользователя присутствует в `admin/class-codematrix-b2b-admin.php` как `id="codematrix-b2b-rule-select-who"` с сохранённым `name="b2bking_rule_select_who"`; это другое поле и другой контракт.
+- Обнаруженный JS selector может относиться к разметке Premium/legacy-компонента, который не входит в текущий Core source.
+
+### Решение
+
+Не переименовывать и не удалять два JS-обращения на основании отсутствующей Core-разметки. Сохранить их до исследования Premium/legacy и подтверждения фактического источника HTML. При исследовании Premium проверить сценарий `selectedWho === 'replace_ids'` и наличие контейнера в платной части.
+
+**Проверка:** полный поиск точного ID по 31 собственному PHP/JS/CSS-файлу; найдено 2 совпадения только в `admin/assets/js/adminglobal.js`. Runtime-проверка и исследование исходников Premium не выполнялись. Код не изменялся.
