@@ -121,3 +121,13 @@
 ## Статус storage-аудита после контекстной трассировки
 
 Контекстно объяснены переменные, связанные с plugin-owned keys, generic helpers и WordPress core option. Однако полная сверка всех ключевых семейств по всем веткам создания/чтения/удаления, включая termmeta cleanup и внешние consumers, ещё не завершена. Database keys оставлены без изменений.
+## Uninstall cleanup review (03.12.2026)
+
+Проверены текущие `uninstall.php` и `includes/class-codematrix-b2b-activator.php`.
+
+- При отключённой настройке сохранения данных `uninstall.php` удаляет option rows по шаблону `%b2bking%`, включая совпадающие option/transient rows; удаляет записи шести CPT (`b2bking_custom_role`, `b2bking_custom_field`, `b2bking_group`, `b2bking_rule`, `b2bking_offer`, `b2bking_conversation`); удаляет usermeta и postmeta по шаблону `%b2bking%`.
+- Activator создаёт WordPress roles с префиксом `b2bking_role_` при включённом фильтре `b2bking_use_wp_roles`. В `uninstall.php` явного `remove_role()` для этих ролей нет. Это подтверждённый пробел uninstall cleanup; не исправлять в рамках нейминга без отдельного решения о поведении удаления.
+- Отдельные cleanup-вызовы для term meta и custom database tables в `uninstall.php` не обнаружены. Перед закрытием lifecycle review требуется подтвердить, создаёт ли текущий Core такие данные и должны ли они удаляться.
+- Удаление по широкому шаблону `%b2bking%` сохраняет текущие legacy storage identifiers; переименовывать их или менять cleanup на новый префикс нельзя без отдельной миграции и решения о совместимости.
+
+**Статус:** lifecycle/uninstall parity review остаётся открытым. Код не менялся.
