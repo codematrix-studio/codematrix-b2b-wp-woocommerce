@@ -33,15 +33,15 @@
 | `b2bking_add_columns_custom_field_menu()` | public | 991 | 1 | admin/class-codematrix-b2b-admin.php:991 |
 | `b2bking_columns_custom_field_data()` | public | 1012 | 1 | admin/class-codematrix-b2b-admin.php:1012 |
 | `b2bking_register_post_type_customer_groups()` | public | 1074 | 3 | admin/class-codematrix-b2b-admin.php:60<br>admin/class-codematrix-b2b-admin.php:1074<br>includes/class-codematrix-b2b-activator.php:18 |
-| `groups_metaboxes()` | public | 1127 | 3 | admin/class-codematrix-b2b-admin.php:62<br>admin/class-codematrix-b2b-admin.php:1127<br>admin/class-codematrix-b2b-admin.php:1162 |
+| `groups_metaboxes()` | public | 1127 | 4 | admin/class-codematrix-b2b-admin.php:62<br>admin/class-codematrix-b2b-admin.php:1127<br>admin/class-codematrix-b2b-admin.php:1162 |
 | `b2bking_groups_metaboxes()` (deprecated wrapper) | public | 1161 | 1 | admin/class-codematrix-b2b-admin.php:1161 |
-| `group_payment_shipping_metabox_content()` | public | 1166 | 3 | admin/class-codematrix-b2b-admin.php:1133<br>admin/class-codematrix-b2b-admin.php:1166<br>admin/class-codematrix-b2b-admin.php:1307 |
+| `group_payment_shipping_metabox_content()` | public | 1166 | 4 | admin/class-codematrix-b2b-admin.php:1133<br>admin/class-codematrix-b2b-admin.php:1166<br>admin/class-codematrix-b2b-admin.php:1307 |
 | `b2bking_group_payment_shipping_metabox_content()` (deprecated wrapper) | public | 1306 | 1 | admin/class-codematrix-b2b-admin.php:1306 |
-| `group_users_metabox_content()` | public | 1311 | 3 | admin/class-codematrix-b2b-admin.php:1143<br>admin/class-codematrix-b2b-admin.php:1311<br>admin/class-codematrix-b2b-admin.php:1350 |
+| `group_users_metabox_content()` | public | 1311 | 4 | admin/class-codematrix-b2b-admin.php:1143<br>admin/class-codematrix-b2b-admin.php:1311<br>admin/class-codematrix-b2b-admin.php:1350 |
 | `b2bking_group_users_metabox_content()` (deprecated wrapper) | public | 1349 | 1 | admin/class-codematrix-b2b-admin.php:1349 |
-| `group_rules_metabox_content()` | public | 1354 | 3 | admin/class-codematrix-b2b-admin.php:1151<br>admin/class-codematrix-b2b-admin.php:1354<br>admin/class-codematrix-b2b-admin.php:1538 |
+| `group_rules_metabox_content()` | public | 1354 | 4 | admin/class-codematrix-b2b-admin.php:1151<br>admin/class-codematrix-b2b-admin.php:1354<br>admin/class-codematrix-b2b-admin.php:1538 |
 | `b2bking_group_rules_metabox_content()` (deprecated wrapper) | public | 1537 | 1 | admin/class-codematrix-b2b-admin.php:1537 |
-| `save_groups_metaboxes()` | public | 1542 | 3 | admin/class-codematrix-b2b-admin.php:64<br>admin/class-codematrix-b2b-admin.php:1542<br>admin/class-codematrix-b2b-admin.php:1675 |
+| `save_groups_metaboxes()` | public | 1542 | 4 | admin/class-codematrix-b2b-admin.php:64<br>admin/class-codematrix-b2b-admin.php:1542<br>admin/class-codematrix-b2b-admin.php:1675 |
 | `b2bking_save_groups_metaboxes()` (deprecated wrapper) | public | 1674 | 1 | admin/class-codematrix-b2b-admin.php:1674 |
 | `b2bking_register_post_type_dynamic_rules()` | public | 1654 | 3 | admin/class-codematrix-b2b-admin.php:72<br>admin/class-codematrix-b2b-admin.php:1654<br>includes/class-codematrix-b2b-activator.php:19 |
 | `b2bking_rules_metaboxes()` | public | 1707 | 2 | admin/class-codematrix-b2b-admin.php:74<br>admin/class-codematrix-b2b-admin.php:1707 |
@@ -50,12 +50,12 @@
 | `b2bking_save_rules_metaboxes()` | public | 2910 | 2 | admin/class-codematrix-b2b-admin.php:76<br>admin/class-codematrix-b2b-admin.php:2910 |
 | `b2bking_register_post_type_offer()` | public | 3093 | 1 | admin/class-codematrix-b2b-admin.php:3093 |
 | `b2bking_offers_metaboxes()` | public | 3145 | 1 | admin/class-codematrix-b2b-admin.php:3145 |
-| `offer_details_metabox_content()` | public | 3185 | 3 | admin/class-codematrix-b2b-admin.php:3168<br>admin/class-codematrix-b2b-admin.php:3185<br>admin/class-codematrix-b2b-admin.php:3293 |
+| `offer_details_metabox_content()` | public | 3185 | 4 | admin/class-codematrix-b2b-admin.php:3168<br>admin/class-codematrix-b2b-admin.php:3185<br>admin/class-codematrix-b2b-admin.php:3293 |
 | `b2bking_offer_details_metabox_content()` (deprecated wrapper) | public | 3292 | 1 | admin/class-codematrix-b2b-admin.php:3292 |
-| `offer_customtext_metabox_content()` | public | 3296 | 3 | admin/class-codematrix-b2b-admin.php:3176<br>admin/class-codematrix-b2b-admin.php:3296<br>admin/class-codematrix-b2b-admin.php:3322 |
+| `offer_customtext_metabox_content()` | public | 3296 | 4 | admin/class-codematrix-b2b-admin.php:3176<br>admin/class-codematrix-b2b-admin.php:3296<br>admin/class-codematrix-b2b-admin.php:3322 |
 | `b2bking_offer_customtext_metabox_content()` (deprecated wrapper) | public | 3321 | 1 | admin/class-codematrix-b2b-admin.php:3321 |
 | `b2bking_save_offers_metaboxes()` | public | 3299 | 1 | admin/class-codematrix-b2b-admin.php:3299 |
-| `offer_access_metabox_content()` | public | 3365 | 3 | admin/class-codematrix-b2b-admin.php:3160<br>admin/class-codematrix-b2b-admin.php:3365<br>admin/class-codematrix-b2b-admin.php:3442 |
+| `offer_access_metabox_content()` | public | 3365 | 4 | admin/class-codematrix-b2b-admin.php:3160<br>admin/class-codematrix-b2b-admin.php:3365<br>admin/class-codematrix-b2b-admin.php:3442 |
 | `b2bking_offer_access_metabox_content()` (deprecated wrapper) | public | 3441 | 1 | admin/class-codematrix-b2b-admin.php:3441 |
 | `b2bking_register_post_type_conversation()` | public | 3428 | 1 | admin/class-codematrix-b2b-admin.php:3428 |
 | `b2bking_conversations_metaboxes()` | public | 3480 | 1 | admin/class-codematrix-b2b-admin.php:3480 |
