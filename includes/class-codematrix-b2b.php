@@ -809,7 +809,7 @@ class CodeMatrixB2B_Core {
 			wp_die();
 		}
 
-		CodeMatrixB2B_Admin::b2bking_get_dashboard_data(true);
+		CodeMatrixB2B_Admin::get_dashboard_data(true);
 
 		echo 'success';
 		exit();
@@ -1452,7 +1452,7 @@ class CodeMatrixB2B_Core {
 		}
 		$user_id   = intval($_POST['user_id']);
 		$active_tab = sanitize_key($_POST['tab'] ?? 'overview');
-		echo B2BKingcore_Admin::b2bking_render_crm_panel($user_id, $active_tab);
+		echo CodeMatrixB2B_Admin::render_crm_panel($user_id, $active_tab);
 		wp_die();
 	}
 
