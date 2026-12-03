@@ -3900,3 +3900,36 @@ JS также читает `data-price` у выбранной product variation 
 
 03.12.2026: вернули исходное имя `admin/welcome/welcome-page.php`. Файл является внутренним PHP view, не содержит legacy B2BKing branding и не образует самостоятельный публичный компонентный/API identifier. Префикс `codematrix-b2b-` для этого файла не даёт практической пользы; include path и документация синхронизированы. Не считать отсутствие продуктового префикса в имени внутреннего view нарушением naming standard.
 
+
+
+## 98. Переименование Rule Details metabox
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** изменения внесены в `main`; статическая сверка связки выполнена. Runtime-проверка экрана Rules после изменения ещё не выполнялась.
+
+### Связанные изменения
+
+| Слой | Было | Стало |
+|---|---|---|
+| WordPress metabox ID | `b2bking_rule_details_metabox` | `codematrix-b2b-rule-details-metabox` |
+| PHP callback | `b2bking_rule_details_metabox_content()` | `rule_details_metabox_content()` |
+| CSS ID selector | `#b2bking_rule_details_metabox` | `#codematrix-b2b-rule-details-metabox` |
+
+Изменения выполнены согласованно в двух файлах:
+
+- `admin/class-codematrix-b2b-admin.php`: metabox registration и callback переведены на новые имена.
+- `admin/assets/css/adminglobal.css`: все шесть selector occurrences обновлены, включая input styles, focus state, общий metabox selector list и help-tip pseudo-element.
+
+Старое имя PHP callback сохранено как явный deprecated wrapper, вызывающий новый метод. Это оставляет возможность старому интеграционному коду вызвать прежнее имя; регистрация самого metabox уже использует новый callback. Старый metabox ID больше не используется в собственном CSS/PHP.
+
+### Статическая проверка
+
+- В PHP старое точное metabox ID: 0; новый ID: 1.
+- В CSS старый ID selector: 0; новый ID selector: 6.
+- Callback registration указывает на `rule_details_metabox_content`; новое объявление присутствует.
+- Старое имя метода осталось только в deprecated wrapper и не используется при регистрации metabox.
+- CPT `b2bking_rule`, storage keys, AJAX actions и другие Rules identifiers не менялись.
+
+**Коммиты:** PHP `f43bc5d93b7de57a677de45506beb54b1da65267`; CSS `91a34a293187cb4ccdba0dcf6e34378abb86b07c`.
+
+**Проверить на стенде:** открыть существующее правило и экран добавления/редактирования Rules; убедиться, что поля metabox отображаются и стили применяются. Активация/деактивация плагина не заменяет эту проверку.
