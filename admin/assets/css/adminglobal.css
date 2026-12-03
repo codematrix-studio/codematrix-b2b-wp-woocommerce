@@ -3854,7 +3854,7 @@ span.codematrix-b2b-rules-discount-info-text {
 .notifyjs-bootstrap-hidden, #wpfooter .notifyjs-arrow{
     display: none !important;
 }
-div#b2bking_admin_overlay {
+div#codematrix-b2b-admin-overlay {
     justify-content: center;
     align-items: center;
     display: flex;
