@@ -1,0 +1,170 @@
+# Аудит Premium-ограничений и скрытых функций
+
+**Ветка:** `main`  
+**Дата проверки:** 2026-12-03  
+**Статус:** статический аудит исходного кода; runtime-проверка новых включений не выполнялась.  
+**Назначение:** отделить реально отсутствующую функциональность от готового кода, который скрыт или заблокирован интерфейсом.
+
+## Ключевой вывод
+
+В проекте нет единого обнаруженного механизма, который по лицензии отключает все Premium-функции на уровне выполнения. Ограничения реализованы несколькими способами:
+
+1. HTML-атрибутами `disabled` в административной разметке.
+2. Подменой рабочих экранов Premium-заглушками.
+3. Отсутствием регистрации некоторых CPT и callback-графов, хотя методы реализации сохранены.
+4. Обычными runtime-настройками `b2bking_disable_*` и режимом B2B/Hybrid/Disabled.
+5. Отдельной проверкой наличия B2BKing Pro, которая не даёт CodeMatrix B2B загрузить собственные обработчики при одновременной установке Pro.
+
+Эти механизмы нельзя снимать одной массовой заменой.
+
+## 1. Подтверждённые интерфейсные блокировки с существующей реализацией
+
+### 1.1. Dynamic Rules
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`  
+**UI:** `rule_details_metabox_content()`, строки 1782–1806.  
+**Сохранение:** `save_rules_metaboxes()`, строки 2945–3070.
+
+Типы правил помечены HTML-атрибутом `disabled`. В обработчике сохранения нет Premium/license whitelist: значение `b2bking_rule_select_what` санитизируется и сохраняется в `b2bking_rule_what`.
+
+В административном классе также присутствуют ветви обработки/отображения типов правил: `fixed_price`, `hidden_price`, `free_shipping`, `minimum_order`, `maximum_order`, `required_multiple`, `tax_exemption_user`, `tax_exemption`, `add_tax_percentage`, `add_tax_amount`. В Core/Public находятся связанные runtime-обработчики Dynamic Rules.
+
+**Статус:** интерфейсная блокировка подтверждена; пользователь отдельно подтвердил работоспособность проверенных обработчиков. Для проверенных пользователем типов ограничение выбора — искусственное, а не отсутствие реализации.
+
+**Важно:** не менять обработчики и формат хранения правил. Отдельно определить окончательный список типов, которые должны быть доступны в CodeMatrix Core.
+
+### 1.2. Product Visibility
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+- `product_visibility_metabox_content()`, строки 5218–5229, вместо настроек выводит Premium-заглушку.
+- `enable_visibility_settings_add_category()` и `enable_visibility_settings_edit_category()`, строки 4768–4939, выводят настройки видимости категорий, но checkbox/textarea для Premium-полей заблокированы атрибутом `disabled`.
+- `save_category_visibility_meta_settings()`, строки 4940–4978, продолжает принимать и сохранять значения групп и пользователей.
+- `product_visibility_meta_update()`, строки 5233–5290, продолжает сохранять product visibility meta.
+- Регистрации hooks для экранов категорий, product metabox и save callbacks присутствуют в конструкторе Admin, строки 118–131.
+
+**Статус:** сохранение и административные callback-и существуют, но часть полей заблокирована, а product metabox полностью заменён заглушкой. Это кандидат на восстановление интерфейса, но перед включением нужно отдельно проверить frontend enforcement видимости товаров и категорий.
+
+**Риск:** на экранах категорий используются hidden inputs со значением `0` рядом с disabled checkbox. При сохранении callback может записать эти нули поверх ранее сохранённых значений. Перед снятием блокировки проверить поведение сохранения, чтобы не потерять существующие настройки.
+
+### 1.3. Product pricing / Tiered Pricing
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+- Вкладка продукта добавляется через `additional_panel_in_product_page()`.
+- Её содержимое `additional_panel_in_product_page_content()`, строки 5354–5370, заменено Premium-заглушкой «Tiered Pricing + Min / Max / Step + Info Table».
+- Обычные B2B group regular/sale price поля рендерятся в `additional_product_pricing_option_fields()` и сохраняются через `individual_product_pricing_data_save()`.
+- Аналогичные regular/sale поля для вариаций сохраняются через `save_variation_settings_fields()`.
+- Отдельные B2C tier inputs в `additional_product_pricing_option_fields()` и tier inputs вариаций заблокированы атрибутом `disabled`.
+- Runtime individual pricing hooks регистрируются в Core/Public.
+- В Global Helper присутствуют функции, связанные с tier pricing: `get_tiered_raise_price_val()`, `has_tiered_price_table()`, `apply_tax_to_tiers()`.
+
+**Статус:** индивидуальные цены по группам реализованы; часть tiered pricing UI закрыта. Нельзя смешивать это с Dynamic Rule `tiered_price`, который является отдельным механизмом и проверялся пользователем.
+
+### 1.4. Настройки
+
+**Файл:** `admin/class-codematrix-b2b-settings.php`.
+
+Вкладки `offers`, `language`, `performance`, `othersettings` содержат Premium-заглушки вместо рабочих настроек (строки 506–565). Вкладки и навигация существуют, но сами настройки в этих блоках не представлены.
+
+**Статус:** по одному наличию вкладки нельзя заключить, что все соответствующие настройки и обработчики готовы. Для каждой вкладки нужна отдельная проверка сохранения и потребителей.
+
+## 2. Существующие реализации с неактивной регистрацией или закрытой страницей
+
+### 2.1. Custom Registration Fields
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+- Есть реализация CPT `register_post_type_custom_field()`.
+- Есть metabox renderer-ы, сохранение `save_custom_field_metaboxes()`, колонки и обработчики.
+- Public содержит рендеринг и сохранение registration fields.
+- Однако в активном конструкторе Admin не обнаружена регистрация `register_post_type_custom_field()`, `custom_field_metaboxes()` и `save_custom_field_metaboxes()`.
+- `fields_page_content()`, строки 5876–5887, вместо страницы показывает Premium-заглушку.
+
+**Статус:** код редактора полей присутствует, но активный callback-граф CPT не подтверждён. Одного удаления заглушки недостаточно: сначала нужно восстановить и проверить регистрацию CPT/metabox/save callbacks и связать её с Public registration flow.
+
+### 2.2. Offers
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+Есть реализации регистрации CPT `register_post_type_offer()`, metaboxes, сохранения, колонок и вспомогательных методов. Есть связанные функции в Global Helper.
+
+Но по текущему активному конструктору Admin отсутствует регистрация CPT `b2bking_offer`, metabox/save callbacks и list-table callbacks. Это также зафиксировано в `docs/NAMING-AUDIT.md`, раздел «Offers и Conversations — неактивные Core admin callbacks».
+
+`offers_page_content()`, строки 5863–5874, выводит Premium-заглушку.
+
+**Статус:** реализация частично присутствует, но рабочий admin callback-граф не подключён. Нельзя считать Offers готовой функцией только по наличию методов.
+
+### 2.3. Conversations
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+Есть реализация CPT `register_post_type_conversation()`, metaboxes, сообщения и сохранение. Но регистрация CPT/metabox/save/list-table callbacks отсутствует в активном конструкторе Admin. Это также зафиксировано в `docs/NAMING-AUDIT.md`.
+
+`conversations_page_content()`, строки 5889–5900, выводит Premium-заглушку.
+
+**Статус:** часть реализации сохранена, но callback-граф неактивен. Нужна отдельная проверка отправки/получения сообщений, прав доступа и уведомлений до подключения.
+
+### 2.4. Tools
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+`tools_page_content()`, строки 5902–5913, выводит только Premium-заглушку. По текущей проверке конкретный набор локальных инструментов, который можно безопасно включить этой страницей, не установлен.
+
+**Статус:** пока не подтверждена готовая самостоятельная функция для разблокировки.
+
+## 3. Страницы, которые являются рекламными заглушками
+
+**Файл:** `admin/class-codematrix-b2b-admin.php`.
+
+- `orderform_page_content()`, около строки 6820 — рекламный экран Order Form.
+- `tieredpricing_page_content()`, около строки 6847 — рекламный экран Tiered Pricing.
+- `businessregistration_page_content()`, около строки 6867 — рекламный экран Business Registration.
+- `profeatures_page_content()`, около строки 6022 — каталог Pro-карточек; переключатели визуальные и ведут к upgrade modal.
+- `display_modules_cards()`, около строки 5984 — карточки не включают модули; переключатели имеют класс `codematrix-b2b-upgrade-modal-trigger`.
+- В Customer Dashboard карточка Messages также открывает upgrade modal.
+
+**Статус:** эти экраны сами по себе не доказывают наличие готовой функциональности. Для каждой функции нужно найти и проверить полный backend/frontend flow.
+
+## 4. Runtime-переключатели — не Premium-заглушки
+
+В Core/Public/Global Helper найдены настоящие runtime-условия:
+
+| Option | Назначение |
+|---|---|
+| `b2bking_plugin_status_setting` | Режим B2B / Hybrid / Disabled |
+| `b2bking_disable_registration_setting` | Отключение registration flow |
+| `b2bking_disable_dynamic_rule_discount_setting` | Отключение dynamic discount hooks |
+| `b2bking_disable_shipping_payment_control_setting` | Отключение контроля доставки и оплаты |
+| `b2bking_disable_shipping_control_setting` | Отключение контроля доставки |
+| `b2bking_disable_payment_control_setting` | Отключение контроля оплаты |
+| `b2bking_disable_product_level_minmaxstep_setting` | Отключение product-level min/max/step |
+
+Эти параметры нельзя удалять или принудительно переключать в рамках снятия Premium UI locks. Их поведение зависит от сохранённых настроек магазина.
+
+## 5. Отдельная блокировка совместимости с B2BKing Pro
+
+**Файл:** `codematrix-b2b.php`, строки 97–115; дополнительные проверки в Admin/Public.
+
+Если обнаружен `B2BKING_DIR` или класс `B2bking`, bootstrap не запускает CodeMatrix B2B. Это блокирует собственные обработчики CodeMatrix B2B целиком при одновременной установке B2BKing Pro.
+
+**Статус:** это не индивидуальная Premium-проверка. Не удалять без отдельного решения о совместимости и миграции с B2BKing Pro.
+
+## 6. Приоритет восстановления
+
+| Приоритет | Функция | Что нужно сделать перед включением |
+|---|---|---|
+| 1 | Dynamic Rules | Снять только UI disabled у подтверждённых типов; сохранить значения, обработчики и storage keys без изменений |
+| 2 | Product Visibility | Проверить frontend enforcement и исправить риск перезаписи disabled полей; восстановить UI только после проверки |
+| 3 | Individual product pricing / tiered | Разделить group pricing, product-level min/max/step, B2C tiers и Dynamic Rule tiered_price; проверять каждый flow отдельно |
+| 4 | Custom Registration Fields | Восстановить и проверить CPT/metabox/save callback registrations, затем проверить Public registration flow |
+| 5 | Offers | Проверить и восстановить полный CPT/admin/frontend workflow, не просто удалить заглушку |
+| 6 | Conversations | Проверить и восстановить полный workflow сообщений, права и уведомления |
+| 7 | Settings tabs / Tools / Order Form pages | Сначала определить конкретную функцию и подтвердить реализацию; пустые рекламные страницы не разблокировать |
+
+## 7. Ограничения этого аудита
+
+- Это статическая проверка кода в `main`; она не заменяет тестирование в WordPress/WooCommerce.
+- Пользователь подтвердил runtime-работоспособность уже проверенных Dynamic Rules. Это не распространяется автоматически на остальные Premium-кандидаты.
+- Не вносились изменения в PHP, JS, CSS, storage keys, hooks, CPT slugs или runtime options.
+- При дальнейшей работе соблюдать `docs/NAMING-STANDARD.md`: не переименовывать нейтральные файлы и не менять интеграционные/storage contracts без отдельного плана.
