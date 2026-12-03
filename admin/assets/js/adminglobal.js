@@ -2481,7 +2481,7 @@
 			let currentItem = offerItemsCounter;
 			let nextItem = currentItem+1;
 			offerItemsCounter++;
-			$('#codematrix-b2b-offer-number-1').clone().attr('id', 'b2bking_offer_number_'+nextItem).insertBefore('#b2bking_addbefore_offer_spacer');
+			$('#codematrix-b2b-offer-number-1').clone().attr('id', 'codematrix-b2b-offer-number-'+nextItem).insertBefore('#b2bking_addbefore_offer_spacer');
 			// clear values from clone
 			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-text-input').val('');
 			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-product-selector').val('').trigger('change');
