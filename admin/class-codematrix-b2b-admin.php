@@ -5596,8 +5596,8 @@ class CodeMatrixB2B_Admin{
 	
 	function settings_page() {
 		// Admin Menu Settings 
-		$page_title = 'B2BKing Core';
-		$menu_title = 'B2BKing';
+		$page_title = esc_html__( 'B2BKing Core', 'codematrix-b2b' );
+		$menu_title = esc_html__( 'B2BKing', 'codematrix-b2b' );
 		$capability = 'manage_woocommerce';
 		$slug = 'b2bkingcore';
 		$callback = array( $this, 'settings_page_content' );
@@ -5609,8 +5609,8 @@ class CodeMatrixB2B_Admin{
 		// Add "Dashboard" submenu page
 		add_submenu_page(
 	        'b2bkingcore',
-	        'Dashboard', //page title
-	        'Dashboard', //menu title
+	        esc_html__( 'Dashboard', 'codematrix-b2b' ), // page title
+	        esc_html__( 'Dashboard', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_dashboard',//menu slug
 	        array( $this, 'dashboard_page_content' ), //callback function
@@ -5620,8 +5620,8 @@ class CodeMatrixB2B_Admin{
 		// Add "Settings" submenu page
 		add_submenu_page(
 	        'b2bkingcore',
-	        'Settings', //page title
-	        'Settings', //menu title
+	        esc_html__( 'Settings', 'codematrix-b2b' ), // page title
+	        esc_html__( 'Settings', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bkingcore',//menu slug
 	        '', //callback function
@@ -5631,8 +5631,8 @@ class CodeMatrixB2B_Admin{
 	    // Add "Customers" submenu page
 		add_submenu_page(
 	        'b2bkingcore',
-	        'Customers', //page title
-	        'Customers', //menu title
+	        esc_html__( 'Customers', 'codematrix-b2b' ), // page title
+	        esc_html__( 'Customers', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_customers',//menu slug
 	        array( $this, 'customers_page_content' ), //callback function
@@ -5642,8 +5642,8 @@ class CodeMatrixB2B_Admin{
 	    // Add "Groups" submenu page
 		add_submenu_page(
 	        'b2bkingcore',
-	        'Groups', //page title
-	        'Groups', //menu title
+	        esc_html__( 'Groups', 'codematrix-b2b' ), // page title
+	        esc_html__( 'Groups', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_groups', //menu slug
 	        array( $this, 'groups_page_content' ), //callback function
@@ -5654,7 +5654,7 @@ class CodeMatrixB2B_Admin{
     	add_submenu_page(
             'b2bkingcore',
             esc_html__('Reports','codematrix-b2b'), //page title
-            esc_html__('Reports','codematrix-b2b').'<span class="codematrix-b2b-menu-new">&nbsp;NEW!</span>', //menu title
+            esc_html__( 'Reports', 'codematrix-b2b' ) . '<span class="codematrix-b2b-menu-new">&nbsp;' . esc_html__( 'NEW!', 'codematrix-b2b' ) . '</span>', //menu title
             apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
             'b2bking_reports',//menu slug
             array( $this, 'reports_page_content' ), //callback function
@@ -5665,8 +5665,8 @@ class CodeMatrixB2B_Admin{
 	    // Add "B2C Users Group" submenu page
 		add_submenu_page(
 	        '',
-	        'B2C Users', //page title
-	        'B2C Users', //menu title
+	        esc_html__( 'B2C Users', 'codematrix-b2b' ), // page title
+	        esc_html__( 'B2C Users', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_b2c_users', //menu slug
 	        array( $this, 'b2c_users_page_content' ), //callback function
@@ -5676,8 +5676,8 @@ class CodeMatrixB2B_Admin{
 	    // Add "B2C Users Group" submenu page
 		add_submenu_page(
 	        '',
-	        'Logged Out Users', //page title
-	        'Logged Out Users', //menu title
+	        esc_html__( 'Logged Out Users', 'codematrix-b2b' ), // page title
+	        esc_html__( 'Logged Out Users', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_logged_out_users', //menu slug
 	        array( $this, 'logged_out_users_page_content' ), //callback function
@@ -5698,8 +5698,8 @@ class CodeMatrixB2B_Admin{
 		
 		add_submenu_page(
 	        'b2bkingcore',
-	        'Order Form', //page title
-	        'Order Form', //menu title
+	        esc_html__( 'Order Form', 'codematrix-b2b' ), // page title
+	        esc_html__( 'Order Form', 'codematrix-b2b' ), // menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_orderform',//menu slug
 	        array( $this, 'orderform_page_content' ), //callback function
@@ -5709,8 +5709,8 @@ class CodeMatrixB2B_Admin{
 
     	add_submenu_page(
             'b2bkingcore',
-            'Tiered Pricing', //page title
-            'Tiered Pricing', //menu title
+            esc_html__( 'Tiered Pricing', 'codematrix-b2b' ), // page title
+            esc_html__( 'Tiered Pricing', 'codematrix-b2b' ), // menu title
             'manage_woocommerce', //capability,
             'b2bking_tieredpricing',//menu slug
             array( $this, 'tieredpricing_page_content' ), //callback function
@@ -5721,8 +5721,8 @@ class CodeMatrixB2B_Admin{
 
     	add_submenu_page(
             'b2bkingcore',
-            'Custom Fields', //page title
-            'Custom Fields', //menu title
+            esc_html__( 'Custom Fields', 'codematrix-b2b' ), // page title
+            esc_html__( 'Custom Fields', 'codematrix-b2b' ), // menu title
             'manage_woocommerce', //capability,
             'b2bking_businessregistration',//menu slug
             array( $this, 'businessregistration_page_content' ), //callback function
@@ -5732,8 +5732,8 @@ class CodeMatrixB2B_Admin{
     	
     	add_submenu_page(
             'b2bkingcore',
-            'PRO Features', //page title
-            'PRO Features', //menu title
+            esc_html__( 'PRO Features', 'codematrix-b2b' ), // page title
+            esc_html__( 'PRO Features', 'codematrix-b2b' ), // menu title
             'manage_woocommerce', //capability,
             'b2bking_profeatures',//menu slug
             array( $this, 'profeatures_page_content' ), //callback function
@@ -5751,7 +5751,7 @@ class CodeMatrixB2B_Admin{
 
 		global $submenu;
 
-		$submenu['b2bkingcore']['upgradeb2bking'] = array( '<b style="color:#fff">Upgrade Now</b><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 14 14" style="position: relative;left: 6px;top: 1px;">
+		$submenu['b2bkingcore']['upgradeb2bking'] = array( '<b style="color:#fff">' . esc_html__( 'Upgrade Now', 'codematrix-b2b' ) . '</b><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 14 14" style="position: relative;left: 6px;top: 1px;">
 		  <g clip-path="url(#a)">
 		    <path fill="#fff" d="M9.634 4.593a.782.782 0 1 0 .001 1.564.782.782 0 0 0 0-1.564Z"/>
 		    <path fill="#fff" d="M13.988 1.467v-.003a.598.598 0 0 0-.444-.448c-.873-.213-2.246.014-3.768.623-1.534.615-2.972 1.524-3.943 2.497-.311.31-.6.64-.866.99-.654-.028-1.23.065-1.716.277-1.691.744-2.174 2.65-2.303 3.431a.732.732 0 0 0 .797.85h.003l1.885-.206.007.067c.024.23.126.444.29.607l.92.92a.998.998 0 0 0 .606.29l.063.007-.205 1.882v.004a.732.732 0 0 0 .843.797c.786-.126 2.69-.603 3.433-2.304.21-.482.303-1.056.277-1.71.352-.264.684-.553.994-.865.98-.974 1.891-2.4 2.5-3.912.606-1.504.834-2.888.627-3.794ZM10.85 6.59a1.722 1.722 0 1 1 0-2.434 1.708 1.708 0 0 1 0 2.434Z"/>
