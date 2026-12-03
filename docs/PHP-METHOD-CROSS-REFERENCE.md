@@ -716,3 +716,17 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Hook names, capability checks, Settings page slug, plugin file path и storage keys не менялись.
 
 Поиск охватил все 23 собственных PHP-файла; declarations и registrations найдены только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Core AJAX admin notice dismissal callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** двенадцать существующих legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- Десять handlers уведомлений активации/how-to (activate, groups, groupsrules, quotefields, customers, conversations, rules, roles, fields, offers) переименованы в dismiss_*_admin_notice().
+- b2bking_dismiss_review_admin_notice() → dismiss_review_admin_notice().
+- b2bking_dismiss_review_admin_notice_temporary() → dismiss_review_admin_notice_temporary().
+- Старые public names сохранены wrappers. Legacy wp_ajax_b2bking_dismiss_* и новые wp_ajax_codematrix_b2b_dismiss_* action strings не менялись; registrations используют новые callback method names.
+
+**Неустранённая находка:** wp_ajax_b2bking_dismiss_onboarding_admin_notice зарегистрирован с callback b2bking_dismiss_onboarding_admin_notice, но method declaration не обнаружена среди 23 собственных PHP-файлов. Не добавлять реализацию по аналогии без отдельного выяснения ожидаемого поведения.
+
+Поиск всех 12 существующих handler names охватил 23 собственных PHP-файла; declarations и registrations найдены только в Core. Runtime AJAX tests не выполнялись.
