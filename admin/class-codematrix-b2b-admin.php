@@ -5739,7 +5739,7 @@ class CodeMatrixB2B_Admin{
 		$settings-> render_settings_page_content();
 	}
 
-	private function b2bking_is_welcome_page() {
+	private function is_welcome_page() {
 		if ( ! isset( $_GET['page'] ) ) {
 			return false;
 		}
@@ -5764,7 +5764,7 @@ class CodeMatrixB2B_Admin{
 		}
 
 		// Mark onboarding as completed once the welcome page is actually opened.
-		if ( $this->b2bking_is_welcome_page() ) {
+		if ( $this->is_welcome_page() ) {
 			update_user_meta( $user_id, 'b2bking_redirect_to_welcome_page', 2 );
 			return;
 		}
