@@ -7950,9 +7950,9 @@ class B2bkingcore_Admin{
 		ob_start();
 
 		?>
-		<div id="b2bkingcore_pro_upgrade_modal_container">
-			<div id="b2bkingcore_pro_upgrade_modal">
-				<div id="b2bkingcore_pro_upgrade_modal_image_container">
+		<div id="codematrix-b2b-core-pro-upgrade-modal-container">
+			<div id="codematrix-b2b-core-pro-upgrade-modal">
+				<div id="codematrix-b2b-core-pro-upgrade-modal-image-container">
 					<img class="codematrix-b2b-core-pro-upgrade-modal-img" src="<?php echo esc_attr(plugins_url('../includes/assets/images/upgrade-pro-optimized.png', __FILE__));?>">
 				</div>
 				<div id="codematrix-b2b-core-pro-upgrade-header">
