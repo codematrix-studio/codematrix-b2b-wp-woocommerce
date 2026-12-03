@@ -3185,7 +3185,7 @@ class CodeMatrixB2B_Admin{
 	function b2bking_offer_details_metabox_content(){
 		global $post;
 		?>
-		<textarea id="b2bking_admin_offer_textarea" name="b2bking_admin_offer_textarea"><?php 
+		<textarea id="codematrix-b2b-admin-offer-textarea" name="b2bking_admin_offer_textarea"><?php 
 				// If current page is not Add New, retrieve textarea content
 		        if( get_current_screen()->action !== 'add'){
 		        	echo esc_html(get_post_meta($post->ID, 'b2bking_offer_details', true));
