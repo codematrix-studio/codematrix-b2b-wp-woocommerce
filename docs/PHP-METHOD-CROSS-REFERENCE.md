@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 146 исходных legacy declarations и 28 deprecated compatibility wrappers. Двадцать восемь новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 142 исходные legacy declarations и 32 deprecated compatibility wrappers. Тридцать два новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -101,10 +101,14 @@
 | `b2bking_product_visibility_metabox_content()` (deprecated wrapper) | public | 8494 | 1 | admin/class-codematrix-b2b-admin.php:8494 |
 | `product_visibility_meta_update()` | public | 5224 | 4 | admin/class-codematrix-b2b-admin.php:122<br>admin/class-codematrix-b2b-admin.php:5224<br>admin/class-codematrix-b2b-admin.php:8501<br>admin/class-codematrix-b2b-admin.php:8504 |
 | `b2bking_product_visibility_meta_update()` (deprecated wrapper) | public | 8503 | 1 | admin/class-codematrix-b2b-admin.php:8503 |
-| `b2bking_individual_product_pricing_data_save()` | public | 5290 | 2 | admin/class-codematrix-b2b-admin.php:137<br>admin/class-codematrix-b2b-admin.php:5290 |
-| `b2bking_additional_panel_in_product_page()` | public | 5353 | 2 | admin/class-codematrix-b2b-admin.php:129<br>admin/class-codematrix-b2b-admin.php:5353 |
-| `b2bking_additional_panel_in_product_page_content()` | public | 5362 | 2 | admin/class-codematrix-b2b-admin.php:130<br>admin/class-codematrix-b2b-admin.php:5362 |
-| `b2bking_additional_panel_product_save()` | public | 5382 | 2 | admin/class-codematrix-b2b-admin.php:132<br>admin/class-codematrix-b2b-admin.php:5382 |
+| `individual_product_pricing_data_save()` | public | 5290 | 4 | admin/class-codematrix-b2b-admin.php:137<br>admin/class-codematrix-b2b-admin.php:5290<br>admin/class-codematrix-b2b-admin.php:8510<br>admin/class-codematrix-b2b-admin.php:8513 |
+| `b2bking_individual_product_pricing_data_save()` (deprecated wrapper) | public | 8512 | 1 | admin/class-codematrix-b2b-admin.php:8512 |
+| `additional_panel_in_product_page()` | public | 5353 | 4 | admin/class-codematrix-b2b-admin.php:129<br>admin/class-codematrix-b2b-admin.php:5353<br>admin/class-codematrix-b2b-admin.php:8519<br>admin/class-codematrix-b2b-admin.php:8522 |
+| `b2bking_additional_panel_in_product_page()` (deprecated wrapper) | public | 8521 | 1 | admin/class-codematrix-b2b-admin.php:8521 |
+| `additional_panel_in_product_page_content()` | public | 5362 | 4 | admin/class-codematrix-b2b-admin.php:130<br>admin/class-codematrix-b2b-admin.php:5362<br>admin/class-codematrix-b2b-admin.php:8528<br>admin/class-codematrix-b2b-admin.php:8531 |
+| `b2bking_additional_panel_in_product_page_content()` (deprecated wrapper) | public | 8530 | 1 | admin/class-codematrix-b2b-admin.php:8530 |
+| `additional_panel_product_save()` | public | 5382 | 4 | admin/class-codematrix-b2b-admin.php:132<br>admin/class-codematrix-b2b-admin.php:5382<br>admin/class-codematrix-b2b-admin.php:8537<br>admin/class-codematrix-b2b-admin.php:8540 |
+| `b2bking_additional_panel_product_save()` (deprecated wrapper) | public | 8539 | 1 | admin/class-codematrix-b2b-admin.php:8539 |
 | `b2bking_settings_page()` | public | 5588 | 2 | admin/class-codematrix-b2b-admin.php:160<br>admin/class-codematrix-b2b-admin.php:5588 |
 | `b2bking_action_links()` | public | 5767 | 2 | admin/class-codematrix-b2b-admin.php:5741<br>admin/class-codematrix-b2b-admin.php:5767 |
 | `b2bking_settings_init()` | public | 5786 | 2 | admin/class-codematrix-b2b-admin.php:158<br>admin/class-codematrix-b2b-admin.php:5786 |
