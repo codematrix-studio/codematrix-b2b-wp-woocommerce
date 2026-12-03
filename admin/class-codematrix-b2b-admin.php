@@ -94,17 +94,17 @@ class CodeMatrixB2B_Admin{
 
 				/* Custom User Meta */
 				// Show the new user meta in New User, User Profile and Edit
-				add_action( 'user_new_form', array($this, 'b2bking_show_user_meta_profile') );
-				add_action( 'show_user_profile', array($this, 'b2bking_show_user_meta_profile') );
-				add_action( 'edit_user_profile', array($this, 'b2bking_show_user_meta_profile') );
+				add_action( 'user_new_form', array($this, 'show_user_meta_profile') );
+				add_action( 'show_user_profile', array($this, 'show_user_meta_profile') );
+				add_action( 'edit_user_profile', array($this, 'show_user_meta_profile') );
 				// Save the new user meta (Update or Create)
-				add_action( 'personal_options_update', array($this, 'b2bking_save_user_meta_customer_group') );
-				add_action( 'edit_user_profile_update', array($this, 'b2bking_save_user_meta_customer_group') );
-				add_action( 'user_register', array($this, 'b2bking_save_user_meta_customer_group') );
+				add_action( 'personal_options_update', array($this, 'save_user_meta_customer_group') );
+				add_action( 'edit_user_profile_update', array($this, 'save_user_meta_customer_group') );
+				add_action( 'user_register', array($this, 'save_user_meta_customer_group') );
 				// Add columns to Users Table
-				add_filter( 'manage_users_columns',  array($this, 'b2bking_add_columns_user_table') );
+				add_filter( 'manage_users_columns',  array($this, 'add_columns_user_table') );
 				// Retrieve group column content (user meta) in the Users Table
-				add_filter( 'manage_users_custom_column', array($this, 'b2bking_retrieve_group_column_contents_users_table'), 10, 3 );
+				add_filter( 'manage_users_custom_column', array($this, 'retrieve_group_column_contents_users_table'), 10, 3 );
 
 				/* Custom Category Meta (Category visibility: groups and users)	*/
 				// Enable visibility settings in Add Category
@@ -4065,7 +4065,7 @@ class CodeMatrixB2B_Admin{
 	/*
 	* Functions dealing with custom user meta data START
 	*/
-	function b2bking_show_user_meta_profile($user){
+	function show_user_meta_profile($user){
 		if (isset($user->ID)){
 		?>
 			<input type="hidden" id="codematrix-b2b-admin-user-id" value="<?php echo esc_attr($user->ID);?>">
@@ -4600,7 +4600,7 @@ class CodeMatrixB2B_Admin{
 
 	}
 
-	function b2bking_save_user_meta_customer_group($user_id ){
+	function save_user_meta_customer_group($user_id ){
 		if ( (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) && !current_user_can( 'edit_users' )) || !current_user_can( 'edit_user', $user_id ) ) { 
 		    return false; 
 		}
@@ -4701,12 +4701,12 @@ class CodeMatrixB2B_Admin{
 		}
 
 	}
-	function b2bking_add_columns_user_table ($columns){
+	function add_columns_user_table ($columns){
 	    $columns['b2bking_customergroup'] = esc_html__('Customer Group','codematrix-b2b');
 	    $columns['b2bking_approval'] = esc_html__('Pending Approval','codematrix-b2b');
 		return $columns;
 	}
-	function b2bking_retrieve_group_column_contents_users_table( $val, $column_name, $user_id ) {
+	function retrieve_group_column_contents_users_table( $val, $column_name, $user_id ) {
 	    switch ($column_name) {
 	        case 'b2bking_customergroup' :
 
@@ -8403,6 +8403,42 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_columns_custom_role_data($column, $post_id) {
 		$this->columns_custom_role_data($column, $post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use show_user_meta_profile().
+	 */
+	public function b2bking_show_user_meta_profile($user) {
+		$this->show_user_meta_profile($user);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_user_meta_customer_group().
+	 */
+	public function b2bking_save_user_meta_customer_group($user_id) {
+		return $this->save_user_meta_customer_group($user_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use add_columns_user_table().
+	 */
+	public function b2bking_add_columns_user_table($columns) {
+		return $this->add_columns_user_table($columns);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use retrieve_group_column_contents_users_table().
+	 */
+	public function b2bking_retrieve_group_column_contents_users_table($val, $column_name, $user_id) {
+		return $this->retrieve_group_column_contents_users_table($val, $column_name, $user_id);
 	}
 
 }
