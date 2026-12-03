@@ -178,7 +178,7 @@ class CodeMatrixB2B_GlobalHelper{
 	    if (is_shop() || is_product_category()) {
 	        global $wp_query;
 	        if ($wp_query->post_count === 0) {
-				b2bking()->force_purge_caches();
+				codematrix_b2b_get_instance()->force_purge_caches();
 				
 	            $cache_product_ids = false;
 	        }
@@ -275,13 +275,13 @@ class CodeMatrixB2B_GlobalHelper{
 	// returns float price
 	public static function get_tiered_raise_price_val($price, $product_id){
 
-		$raise_percentage = b2bking()->get_raise_price_percentage($product_id);
+		$raise_percentage = codematrix_b2b_get_instance()->get_raise_price_percentage($product_id);
 		if ($raise_percentage > 0){
 			$price = $price*(100+$raise_percentage)/100;
 			$price = apply_filters('b2bking_raise_price_final', $price, $product_id);
 		}
 
-		$disc_percentage = b2bking()->get_discount_everywhere_percentage($product_id);
+		$disc_percentage = codematrix_b2b_get_instance()->get_discount_everywhere_percentage($product_id);
 		if ($disc_percentage > 0){
 			$price = $price*(100-$disc_percentage)/100;
 		}
@@ -337,7 +337,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 		if ( ! apply_filters('b2bking_vies_use_curl', false)){
 			// SoapClient validation (normal)
-			$client = b2bking()->get_soap_client();
+			$client = codematrix_b2b_get_instance()->get_soap_client();
 
 			$validation = $client->checkVat(array(
 			  'countryCode' => $country_code,
@@ -581,8 +581,8 @@ class CodeMatrixB2B_GlobalHelper{
 			// check if any of the variations have tiers set for the regular group or the current user's group
 			$product = wc_get_product($product_id);
 			$user_id = get_current_user_id();
-			$user_id = b2bking()->get_top_parent_account($user_id);
-			$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', b2bking()->get_user_group($user_id), $user_id, $product_id);
+			$user_id = codematrix_b2b_get_instance()->get_top_parent_account($user_id);
+			$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', codematrix_b2b_get_instance()->get_user_group($user_id), $user_id, $product_id);
 
 			foreach ($product->get_children() as $variation_id){
 				$price_tiers_b2c = get_post_meta($variation_id, 'b2bking_product_pricetiers_group_b2c', true);
@@ -654,7 +654,7 @@ class CodeMatrixB2B_GlobalHelper{
 	public static function get_raise_price_percentage($product_id){
 		$percentage = 0;
 
-		$raiseprice_rules = b2bking()->get_applicable_rules('discount_everywhere', $product_id);
+		$raiseprice_rules = codematrix_b2b_get_instance()->get_applicable_rules('discount_everywhere', $product_id);
 		// abort early
 		if ($raiseprice_rules !== 'norules'){
 			$raiseprice_rules = $raiseprice_rules[0];
@@ -680,7 +680,7 @@ class CodeMatrixB2B_GlobalHelper{
 	public static function get_discount_everywhere_percentage($product_id){
 		$percentage = 0;
 
-		$raiseprice_rules = b2bking()->get_applicable_rules('discount_everywhere', $product_id);
+		$raiseprice_rules = codematrix_b2b_get_instance()->get_applicable_rules('discount_everywhere', $product_id);
 		// abort early
 		if ($raiseprice_rules !== 'norules'){
 			$raiseprice_rules = $raiseprice_rules[0];
@@ -716,7 +716,7 @@ class CodeMatrixB2B_GlobalHelper{
 	public static function get_discount_everywhere_amount($product_id){
 		$percentage = 0;
 
-		$raiseprice_rules = b2bking()->get_applicable_rules('discount_everywhere', $product_id);
+		$raiseprice_rules = codematrix_b2b_get_instance()->get_applicable_rules('discount_everywhere', $product_id);
 		// abort early
 		if ($raiseprice_rules !== 'norules'){
 			$raiseprice_rules = $raiseprice_rules[0];
@@ -750,9 +750,9 @@ class CodeMatrixB2B_GlobalHelper{
 	}
 
 	public static function filter_check_rules_apply_countries_requires($rules){
-		$user_id = b2bking()->get_top_parent_account(get_current_user_id());
+		$user_id = codematrix_b2b_get_instance()->get_top_parent_account(get_current_user_id());
 
-		$currentusergroupidnr = b2bking()->get_user_group($user_id);
+		$currentusergroupidnr = codematrix_b2b_get_instance()->get_user_group($user_id);
 		if (!$currentusergroupidnr || empty($currentusergroupidnr)){
 			$currentusergroupidnr = 'invalid';
 		}
@@ -853,9 +853,9 @@ class CodeMatrixB2B_GlobalHelper{
 	
 	public static function filter_check_rules_apply_current_user($rules){
 
-		$user_id = b2bking()->get_top_parent_account(get_current_user_id());
+		$user_id = codematrix_b2b_get_instance()->get_top_parent_account(get_current_user_id());
 
-		$currentusergroupidnr = b2bking()->get_user_group($user_id);
+		$currentusergroupidnr = codematrix_b2b_get_instance()->get_user_group($user_id);
 		if (!$currentusergroupidnr || empty($currentusergroupidnr)){
 			$currentusergroupidnr = 'invalid';
 		}
@@ -1076,7 +1076,7 @@ class CodeMatrixB2B_GlobalHelper{
 	    // Insert new post.
 	    $new_post_id = wp_insert_post($new_post);
 
-	    b2bking()->update_sort_order($old_post->menu_order, $new_post_id);
+	    codematrix_b2b_get_instance()->update_sort_order($old_post->menu_order, $new_post_id);
 
 
 	    // Copy post meta.
@@ -1156,7 +1156,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 
-		$offer_products_integrations = b2bking()->get_all_offer_products_integrations();
+		$offer_products_integrations = codematrix_b2b_get_instance()->get_all_offer_products_integrations();
 		
 		if (is_object( WC()->cart )){
 
@@ -1206,7 +1206,7 @@ class CodeMatrixB2B_GlobalHelper{
     	}
 
     	// apply pricing for customer in backend order search
-    	if (b2bking()->is_manual_backend_order_price()){
+    	if (codematrix_b2b_get_instance()->is_manual_backend_order_price()){
     		$customer_id = get_user_meta(get_current_user_id(), 'b2bking_backend_customer_order_search', true);
     		if (!empty($customer_id)){
     			$user_id = $customer_id;
@@ -1218,7 +1218,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 	public static function get_substitute_user_id($user_id){
 		// apply pricing for customer in backend order search
-		if (b2bking()->is_manual_backend_order_price()){
+		if (codematrix_b2b_get_instance()->is_manual_backend_order_price()){
 			$customer_id = get_user_meta(get_current_user_id(), 'b2bking_backend_customer_order_search', true);
 			if (!empty($customer_id)){
 				$user_id = $customer_id;
@@ -1342,11 +1342,11 @@ class CodeMatrixB2B_GlobalHelper{
 	function price_difference_may_be_rounding_error($wholesale_price, $retail_price){
 
 		if (!is_numeric($wholesale_price)){
-			$wholesale_price = b2bking()->reverse_wc_price($wholesale_price);
+			$wholesale_price = codematrix_b2b_get_instance()->reverse_wc_price($wholesale_price);
 		}
 
 		if (!is_numeric($retail_price)){
-			$retail_price = b2bking()->reverse_wc_price($retail_price);
+			$retail_price = codematrix_b2b_get_instance()->reverse_wc_price($retail_price);
 		}
 
 		if (is_numeric($wholesale_price) && is_numeric($retail_price)){
@@ -1773,8 +1773,8 @@ class CodeMatrixB2B_GlobalHelper{
 			if (!empty($tier)){
 				$tier_values = explode(':', $tier);
 				if (isset($tier_values[1])){
-					$tier_values[1] = b2bking()->tofloat($tier_values[1]);
-					$tier_values[1] = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); 
+					$tier_values[1] = codematrix_b2b_get_instance()->tofloat($tier_values[1]);
+					$tier_values[1] = codematrix_b2b_get_instance()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); 
 				}
 
 				$converted_tiers[] = implode(':', $tier_values);
@@ -1805,7 +1805,7 @@ class CodeMatrixB2B_GlobalHelper{
 		// if no product price tiers, proceed with tiered pricing rules
 		if (empty($price_tiers_original) || apply_filters('b2bking_rules_override_product_price_tiers', false, $product)){
 			// check for dynamic rules here and replace price with dynamic rules
-			$rules_tiered = b2bking()->get_applicable_rules('tiered_price', $product->get_id());
+			$rules_tiered = codematrix_b2b_get_instance()->get_applicable_rules('tiered_price', $product->get_id());
 			if (isset($rules_tiered[0])){
 				$rules_tiered = $rules_tiered[0];
 
@@ -1848,9 +1848,9 @@ class CodeMatrixB2B_GlobalHelper{
 		if (intval(get_option( 'b2bking_enter_percentage_tiered_setting', 0 )) === 1){
 
 			$user_id = get_current_user_id();
-	    	$user_id = b2bking()->get_top_parent_account($user_id);
+	    	$user_id = codematrix_b2b_get_instance()->get_top_parent_account($user_id);
 
-			$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', b2bking()->get_user_group($user_id), $user_id, $product->get_id());
+			$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', codematrix_b2b_get_instance()->get_user_group($user_id), $user_id, $product->get_id());
 			$is_b2b_user = get_user_meta( $user_id, 'b2bking_b2buser', true );
 
 			$original_user_price_sale = get_post_meta($product->get_id(),'_sale_price',true);
@@ -1864,8 +1864,8 @@ class CodeMatrixB2B_GlobalHelper{
 
 			if ($is_b2b_user === 'yes'){
 				// Search if there is a specific price set for the user's group
-				$b2b_price_sale = b2bking()->tofloat(get_post_meta($product->get_id(), 'b2bking_sale_product_price_group_'.$currentusergroupidnr, true ));
-				$b2b_price_reg = b2bking()->tofloat(get_post_meta($product->get_id(), 'b2bking_regular_product_price_group_'.$currentusergroupidnr, true ));
+				$b2b_price_sale = codematrix_b2b_get_instance()->tofloat(get_post_meta($product->get_id(), 'b2bking_sale_product_price_group_'.$currentusergroupidnr, true ));
+				$b2b_price_reg = codematrix_b2b_get_instance()->tofloat(get_post_meta($product->get_id(), 'b2bking_regular_product_price_group_'.$currentusergroupidnr, true ));
 									
 				if (!empty($b2b_price_sale)){
 					$original_user_price = $b2b_price_sale;
@@ -1877,7 +1877,7 @@ class CodeMatrixB2B_GlobalHelper{
 			}
 
 			// adjust price for tax
-			//$original_user_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
+			//$original_user_price = codematrix_b2b_get_instance()->b2bking_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
 
 
 			$price_tiers = array_filter(explode(';', $price_tiers_original));
@@ -1886,7 +1886,7 @@ class CodeMatrixB2B_GlobalHelper{
 			foreach($price_tiers as $tier){
 				$tier_values = explode(':', $tier);
 				if (isset($tier_values[1])){
-					$tier_values[1] = b2bking()->tofloat($tier_values[1]);
+					$tier_values[1] = codematrix_b2b_get_instance()->tofloat($tier_values[1]);
 
 					// this is a discount percentage, and we must convert it to 'final price'
 					if (apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product)){
@@ -2581,7 +2581,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 		// extra clear for object caches
 		$currentuserid = get_current_user_id();
-    	$currentuserid = b2bking()->get_top_parent_account($currentuserid);
+    	$currentuserid = codematrix_b2b_get_instance()->get_top_parent_account($currentuserid);
 		if (!defined('ICL_LANGUAGE_NAME_EN')){
 			delete_transient('b2bking_user_'.$currentuserid.'_ajax_visibility');
 		} else {
@@ -2607,9 +2607,9 @@ class CodeMatrixB2B_GlobalHelper{
 			$user_id = get_current_user_id();
 		}
 
-		$user_id = b2bking()->get_top_parent_account($user_id);
+		$user_id = codematrix_b2b_get_instance()->get_top_parent_account($user_id);
 
-		$currentusergroupidnr = b2bking()->get_user_group($user_id);
+		$currentusergroupidnr = codematrix_b2b_get_instance()->get_user_group($user_id);
 		if (!$currentusergroupidnr || empty($currentusergroupidnr)){
 			$currentusergroupidnr = 'invalid';
 		}
@@ -2787,7 +2787,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 		// if global not set, get it first
 		if (empty($b2bking_data)){
-			$b2bking_data = b2bking()->get_global_data();
+			$b2bking_data = codematrix_b2b_get_instance()->get_global_data();
 		}
 
 		if (!$product_id && ($user_id === false)){
@@ -2871,7 +2871,7 @@ class CodeMatrixB2B_GlobalHelper{
 		if (is_a($product_id,'WC_Product_Variation') || is_a($product_id,'WC_Product')){
 			$product_id = $product_id->get_id();
 		}
-		$response = b2bking()->get_applicable_rules('quotes_products', $product_id);
+		$response = codematrix_b2b_get_instance()->get_applicable_rules('quotes_products', $product_id);
 		$haverules = 'no';
 		if ($response !== 'norules'){
 			$rules = $response[0];
@@ -2890,7 +2890,7 @@ class CodeMatrixB2B_GlobalHelper{
 	    global $b2bking_offer_child_products;
 	    
 	    if (!is_array($b2bking_offer_child_products)) {
-	        b2bking()->populate_offer_child_products();
+	        codematrix_b2b_get_instance()->populate_offer_child_products();
 	    }
 	    
 	    return isset($b2bking_offer_child_products[$product_id]) ? $b2bking_offer_child_products[$product_id] : false;
@@ -2958,7 +2958,7 @@ class CodeMatrixB2B_GlobalHelper{
 					}
 				}
 
-				$response = b2bking()->get_applicable_rules('quotes_products', $current_product_id);
+				$response = codematrix_b2b_get_instance()->get_applicable_rules('quotes_products', $current_product_id);
 				$haverules = 'no';
 				if ($response !== 'norules'){
 					$rules = $response[0];
@@ -3009,9 +3009,9 @@ class CodeMatrixB2B_GlobalHelper{
 	public static function get_applicable_rules($rule_type, $current_product_id = 0){
 
 		$user_id = get_current_user_id();
-		$user_id = b2bking()->get_top_parent_account($user_id);
+		$user_id = codematrix_b2b_get_instance()->get_top_parent_account($user_id);
 
-		$currentusergroupidnr = b2bking()->get_user_group($user_id);
+		$currentusergroupidnr = codematrix_b2b_get_instance()->get_user_group($user_id);
 		if (!$currentusergroupidnr || empty($currentusergroupidnr)){
 			$currentusergroupidnr = 'invalid';
 		}
@@ -3029,7 +3029,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 		// 1. Get list of all fixed price rules applicable to the user
 		// $user_applicable_rules = get_transient('b2bking_'.$rule_type.'_user_applicable_rules_'.$user_id);
-		$user_applicable_rules = b2bking()->get_global_data('b2bking_'.$rule_type.'_user_applicable_rules',false,$user_id);
+		$user_applicable_rules = codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type.'_user_applicable_rules',false,$user_id);
 
 		if (!$user_applicable_rules){
 			$rules_ids_elements = get_option('b2bking_have_'.$rule_type.'_rules_list_ids_elements', array());
@@ -3066,7 +3066,7 @@ class CodeMatrixB2B_GlobalHelper{
 			}
 
 		//	set_transient('b2bking_'.$rule_type.'_user_applicable_rules_'.$user_id,$user_applicable_rules);
-			b2bking()->set_global_data('b2bking_'.$rule_type.'_user_applicable_rules',$user_applicable_rules, false, $user_id);
+			codematrix_b2b_get_instance()->set_global_data('b2bking_'.$rule_type.'_user_applicable_rules',$user_applicable_rules, false, $user_id);
 		}
 
 		// if no applicable user rules, skip
@@ -3089,7 +3089,7 @@ class CodeMatrixB2B_GlobalHelper{
 
 		// 2. If not a small number of user rules, get all fixed price product rules
 		//	$rules_that_apply_to_product = get_transient('b2bking_'.$rule_type.'_rules_apply_'.$current_product_id);
-		$rules_that_apply_to_product = b2bking()->get_global_data('b2bking_'.$rule_type.'_rules_apply', $current_product_id);
+		$rules_that_apply_to_product = codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type.'_rules_apply', $current_product_id);
 
 		if (!$rules_that_apply_to_product){
 
@@ -3114,10 +3114,10 @@ class CodeMatrixB2B_GlobalHelper{
 							array_push($rules_that_apply, $rule_id);
 						} else {
 
-							$taxonomies = b2bking()->get_taxonomies();
+							$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 							foreach ($taxonomies as $tax_nickname => $tax_name){
 								// try categories
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
 								$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
 
 								foreach ($current_product_belongsto_array as $item_category){
@@ -3133,14 +3133,14 @@ class CodeMatrixB2B_GlobalHelper{
 						
 					} else if (explode('_', $applies)[0] === 'category'){
 						// check category
-						$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
+						$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
 						$current_product_belongsto_array = array_map(function($value) { return 'category_'.$value; }, $current_product_categories);
 						if (in_array($applies, $current_product_belongsto_array)){
 							array_push($rules_that_apply, $rule_id);
 						}
 					} else if (explode('_', $applies)[0] === 'tag'){
 						// check category
-						$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+						$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 						$current_product_belongsto_array = array_map(function($value) { return 'tag_'.$value; }, $current_product_categories);
 						if (in_array($applies, $current_product_belongsto_array)){
 							array_push($rules_that_apply, $rule_id);
@@ -3157,11 +3157,11 @@ class CodeMatrixB2B_GlobalHelper{
 							$product_is_excluded = 'yes';
 						} else {
 							// try categories
-							$taxonomies = b2bking()->get_taxonomies();
+							$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 							foreach ($taxonomies as $tax_nickname => $tax_name){
 
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
-								$parent_product_categories = b2bking()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+								$parent_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
 								$current_product_categories = array_merge($current_product_categories, $parent_product_categories);
 
 								$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3194,7 +3194,7 @@ class CodeMatrixB2B_GlobalHelper{
 				}
 
 				// set_transient('b2bking_'.$rule_type.'_rules_apply_'.$current_product_id,$rules_that_apply);
-				b2bking()->set_global_data('b2bking_'.$rule_type.'_rules_apply', $rules_that_apply, $current_product_id);
+				codematrix_b2b_get_instance()->set_global_data('b2bking_'.$rule_type.'_rules_apply', $rules_that_apply, $current_product_id);
 
 				$rules_that_apply_to_product = $rules_that_apply;
 			}
@@ -3204,7 +3204,7 @@ class CodeMatrixB2B_GlobalHelper{
 		and checking each rule for the product */
 		
 		//if (!get_transient('b2bking_'.$rule_type.'_'.$current_product_id.'_'.get_current_user_id())){
-		if (!b2bking()->get_global_data('b2bking_'.$rule_type, $current_product_id, get_current_user_id())){
+		if (!codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type, $current_product_id, get_current_user_id())){
 			// if we have the info about which rules apply to the product, use it, else calculate
 			if ($rules_that_apply_to_product){
 				// we have the info, simply intersect product rules with user rules
@@ -3225,15 +3225,15 @@ class CodeMatrixB2B_GlobalHelper{
 							array_push($final_rules, $rule_id);
 						} else {
 							// try categories
-							$taxonomies = b2bking()->get_taxonomies();
+							$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 							foreach ($taxonomies as $tax_nickname => $tax_name){
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
 								if (empty($current_product_categories)){
 									// if no categories, this may be a variation, check parent categories
 									$possible_parent_id = wp_get_post_parent_id($current_product_id);
 									if ($possible_parent_id !== 0){
 										// if product has parent
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, $tax_name );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, $tax_name );
 									}
 								}
 								$current_product_belongsto_array = array_map(function($value) use ($tax_nickname){ return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3249,13 +3249,13 @@ class CodeMatrixB2B_GlobalHelper{
 						
 					} else if (explode('_', $applies)[0] === 'category'){
 						// check category
-						$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
+						$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
 						if (empty($current_product_categories)){
 							// if no categories, this may be a variation, check parent categories
 							$possible_parent_id = wp_get_post_parent_id($current_product_id);
 							if ($possible_parent_id !== 0){
 								// if product has parent
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
 							}
 						}
 						$current_product_belongsto_array = array_map(function($value) { return 'category_'.$value; }, $current_product_categories);
@@ -3264,13 +3264,13 @@ class CodeMatrixB2B_GlobalHelper{
 						}
 					} else if (explode('_', $applies)[0] === 'tag'){
 						// check category
-						$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+						$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 						if (empty($current_product_categories)){
 							// if no categories, this may be a variation, check parent categories
 							$possible_parent_id = wp_get_post_parent_id($current_product_id);
 							if ($possible_parent_id !== 0){
 								// if product has parent
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 							}
 						}
 						$current_product_belongsto_array = array_map(function($value) { return 'tag_'.$value; }, $current_product_categories);
@@ -3290,10 +3290,10 @@ class CodeMatrixB2B_GlobalHelper{
 							$product_is_excluded = 'yes';
 						} else {
 							// try categories
-							$taxonomies = b2bking()->get_taxonomies();
+							$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 							foreach ($taxonomies as $tax_nickname => $tax_name){
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
-								$parent_product_categories = b2bking()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+								$parent_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
 								$current_product_categories = array_merge($current_product_categories, $parent_product_categories);
 
 								$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3326,7 +3326,7 @@ class CodeMatrixB2B_GlobalHelper{
 			}
 
 			//set_transient('b2bking_'.$rule_type.'_'.$current_product_id.'_'.get_current_user_id(), $final_rules);
-			b2bking()->set_global_data('b2bking_'.$rule_type, $final_rules, $current_product_id, get_current_user_id());
+			codematrix_b2b_get_instance()->set_global_data('b2bking_'.$rule_type, $final_rules, $current_product_id, get_current_user_id());
 		}
 
 
@@ -3334,7 +3334,7 @@ class CodeMatrixB2B_GlobalHelper{
 		// there are any parent rules
 
 		// if (!get_transient('b2bking_'.$rule_type.'_'.$current_product_id.'_'.get_current_user_id())){
-		if (!b2bking()->get_global_data('b2bking_'.$rule_type, $current_product_id, get_current_user_id())){
+		if (!codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type, $current_product_id, get_current_user_id())){
 			$post_parent_id = wp_get_post_parent_id($current_product_id);
 			if ($post_parent_id !== 0){
 				// check if there are parent rules
@@ -3343,7 +3343,7 @@ class CodeMatrixB2B_GlobalHelper{
 				// based on code above
 				// 1) Get all rules and check if any rules apply to the product
 				// $rules_that_apply_to_product = get_transient('b2bking_'.$rule_type.'_parent_rules_apply_'.$current_product_id);
-				$rules_that_apply_to_product = b2bking()->get_global_data('b2bking_'.$rule_type.'_parent_rules_apply',$current_product_id);
+				$rules_that_apply_to_product = codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type.'_parent_rules_apply',$current_product_id);
 
 				if (!$rules_that_apply_to_product){
 
@@ -3368,15 +3368,15 @@ class CodeMatrixB2B_GlobalHelper{
 									array_push($rules_that_apply, $rule_id);
 								} else {
 									// try categories
-									$taxonomies = b2bking()->get_taxonomies();
+									$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 									foreach ($taxonomies as $tax_nickname => $tax_name){
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
 										if (empty($current_product_categories)){
 											// if no categories, this may be a variation, check parent categories
 											$possible_parent_id = wp_get_post_parent_id($current_product_id);
 											if ($possible_parent_id !== 0){
 												// if product has parent
-												$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, $tax_name );
+												$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, $tax_name );
 											}
 										}
 										$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3392,13 +3392,13 @@ class CodeMatrixB2B_GlobalHelper{
 								
 							} else if (explode('_', $applies)[0] === 'category'){
 								// check category
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
 								if (empty($current_product_categories)){
 									// if no categories, this may be a variation, check parent categories
 									$possible_parent_id = wp_get_post_parent_id($current_product_id);
 									if ($possible_parent_id !== 0){
 										// if product has parent
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
 									}
 								}
 								$current_product_belongsto_array = array_map(function($value) { return 'category_'.$value; }, $current_product_categories);
@@ -3407,13 +3407,13 @@ class CodeMatrixB2B_GlobalHelper{
 								}
 							} else if (explode('_', $applies)[0] === 'tag'){
 								// check category
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 								if (empty($current_product_categories)){
 									// if no categories, this may be a variation, check parent categories
 									$possible_parent_id = wp_get_post_parent_id($current_product_id);
 									if ($possible_parent_id !== 0){
 										// if product has parent
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 									}
 								}
 								$current_product_belongsto_array = array_map(function($value) { return 'tag_'.$value; }, $current_product_categories);
@@ -3432,10 +3432,10 @@ class CodeMatrixB2B_GlobalHelper{
 									$product_is_excluded = 'yes';
 								} else {
 									// try categories
-									$taxonomies = b2bking()->get_taxonomies();
+									$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 									foreach ($taxonomies as $tax_nickname => $tax_name){
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
-										$parent_product_categories = b2bking()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+										$parent_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
 										$current_product_categories = array_merge($current_product_categories, $parent_product_categories);
 
 										$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3466,14 +3466,14 @@ class CodeMatrixB2B_GlobalHelper{
 						}
 
 						//set_transient('b2bking_'.$rule_type.'_parent_rules_apply_'.$current_product_id,$rules_that_apply);
-						b2bking()->set_global_data('b2bking_'.$rule_type.'_parent_rules_apply',$rules_that_apply, $current_product_id);
+						codematrix_b2b_get_instance()->set_global_data('b2bking_'.$rule_type.'_parent_rules_apply',$rules_that_apply, $current_product_id);
 						$rules_that_apply_to_product = $rules_that_apply;
 					}
 				}
 
 				// if transient does not already exist
 				//if (!get_transient('b2bking_'.$rule_type.'_parent_'.$current_product_id.'_'.get_current_user_id())){
-				if (!b2bking()->get_global_data('b2bking_'.$rule_type.'_parent', $current_product_id, get_current_user_id())){
+				if (!codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type.'_parent', $current_product_id, get_current_user_id())){
 					// if we have the info about which rules apply to the product, use it, else calculate
 					if ($rules_that_apply_to_product){
 						// we have the info, simply intersect product rules with user rules
@@ -3492,15 +3492,15 @@ class CodeMatrixB2B_GlobalHelper{
 									array_push($final_rules, $rule_id);
 								} else {
 									// try categories
-									$taxonomies = b2bking()->get_taxonomies();
+									$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 									foreach ($taxonomies as $tax_nickname => $tax_name){
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
 										if (empty($current_product_categories)){
 											// if no categories, this may be a variation, check parent categories
 											$possible_parent_id = wp_get_post_parent_id($current_product_id);
 											if ($possible_parent_id !== 0){
 												// if product has parent
-												$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, $tax_name );
+												$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, $tax_name );
 											}
 										}
 										$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3517,13 +3517,13 @@ class CodeMatrixB2B_GlobalHelper{
 								
 							} else if (explode('_', $applies)[0] === 'category'){
 								// check category
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
 								if (empty($current_product_categories)){
 									// if no categories, this may be a variation, check parent categories
 									$possible_parent_id = wp_get_post_parent_id($current_product_id);
 									if ($possible_parent_id !== 0){
 										// if product has parent
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
 									}
 								}
 								$current_product_belongsto_array = array_map(function($value) { return 'category_'.$value; }, $current_product_categories);
@@ -3532,13 +3532,13 @@ class CodeMatrixB2B_GlobalHelper{
 								}
 							} else if (explode('_', $applies)[0] === 'tag'){
 								// check category
-								$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+								$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 								if (empty($current_product_categories)){
 									// if no categories, this may be a variation, check parent categories
 									$possible_parent_id = wp_get_post_parent_id($current_product_id);
 									if ($possible_parent_id !== 0){
 										// if product has parent
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 									}
 								}
 								$current_product_belongsto_array = array_map(function($value) { return 'tag_'.$value; }, $current_product_categories);
@@ -3557,10 +3557,10 @@ class CodeMatrixB2B_GlobalHelper{
 									$product_is_excluded = 'yes';
 								} else {
 									// try categories
-									$taxonomies = b2bking()->get_taxonomies();
+									$taxonomies = codematrix_b2b_get_instance()->get_taxonomies();
 									foreach ($taxonomies as $tax_nickname => $tax_name){
-										$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
-										$parent_product_categories = b2bking()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
+										$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, $tax_name );
+										$parent_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $variation_parent_id, $tax_name );
 										$current_product_categories = array_merge($current_product_categories, $parent_product_categories);
 
 										$current_product_belongsto_array = array_map(function($value) use ($tax_nickname) { return $tax_nickname.'_'.$value; }, $current_product_categories);
@@ -3592,27 +3592,27 @@ class CodeMatrixB2B_GlobalHelper{
 						}
 					}
 				//	set_transient('b2bking_'.$rule_type.'_parent_'.$current_product_id.'_'.get_current_user_id(), $final_rules);
-					b2bking()->set_global_data('b2bking_'.$rule_type.'_parent',$final_rules, $current_product_id, get_current_user_id());
+					codematrix_b2b_get_instance()->set_global_data('b2bking_'.$rule_type.'_parent',$final_rules, $current_product_id, get_current_user_id());
 				}
 
 			}	
 		}
 		
 		//$ruletype_rules = get_transient('b2bking_'.$rule_type.'_'.$current_product_id.'_'.get_current_user_id());
-		$ruletype_rules = b2bking()->get_global_data('b2bking_'.$rule_type, $current_product_id, get_current_user_id());
+		$ruletype_rules = codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type, $current_product_id, get_current_user_id());
 		//$ruletype_parent_rules = get_transient('b2bking_'.$rule_type.'_parent_'.$current_product_id.'_'.get_current_user_id());
-		$ruletype_parent_rules = b2bking()->get_global_data('b2bking_'.$rule_type.'_parent', $current_product_id, get_current_user_id());
+		$ruletype_parent_rules = codematrix_b2b_get_instance()->get_global_data('b2bking_'.$rule_type.'_parent', $current_product_id, get_current_user_id());
 
 		if (empty($ruletype_rules)){
 
 			$ruletype_rules = $ruletype_parent_rules;
-			$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $post_parent_id, 'product_cat' );
+			$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $post_parent_id, 'product_cat' );
 			if (empty($current_product_categories)){
 				// if no categories, this may be a variation, check parent categories
 				$possible_parent_id = wp_get_post_parent_id($current_product_id);
 				if ($possible_parent_id !== 0){
 					// if product has parent
-					$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
+					$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
 				}
 			}
 			$current_product_belongsto_array = array_map(function($value) { return 'category_'.$value; }, $current_product_categories);
@@ -3622,13 +3622,13 @@ class CodeMatrixB2B_GlobalHelper{
 			// new: add tags support
 			if (apply_filters('b2bking_dynamic_rules_show_tags', true)){
 				$ruletype_rules = $ruletype_parent_rules;
-				$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $post_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+				$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $post_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 				if (empty($current_product_categories)){
 					// if no categories, this may be a variation, check parent categories
 					$possible_parent_id = wp_get_post_parent_id($current_product_id);
 					if ($possible_parent_id !== 0){
 						// if product has parent
-						$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+						$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 					}
 				}
 				$current_product_belongsto_array_tags = array_map(function($value) { return 'tag_'.$value; }, $current_product_categories);
@@ -3638,13 +3638,13 @@ class CodeMatrixB2B_GlobalHelper{
 
 		} else {
 			$ruletype_rules = $ruletype_rules;
-			$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
+			$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, 'product_cat' );
 			if (empty($current_product_categories)){
 				// if no categories, this may be a variation, check parent categories
 				$possible_parent_id = wp_get_post_parent_id($current_product_id);
 				if ($possible_parent_id !== 0){
 					// if product has parent
-					$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
+					$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, 'product_cat' );
 				}
 			}
 			$current_product_belongsto_array = array_map(function($value) { return 'category_'.$value; }, $current_product_categories);
@@ -3654,13 +3654,13 @@ class CodeMatrixB2B_GlobalHelper{
 			// new: add tags support
 			if (apply_filters('b2bking_dynamic_rules_show_tags', true)){
 				$ruletype_rules = $ruletype_rules;
-				$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+				$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $current_product_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 				if (empty($current_product_categories)){
 					// if no categories, this may be a variation, check parent categories
 					$possible_parent_id = wp_get_post_parent_id($current_product_id);
 					if ($possible_parent_id !== 0){
 						// if product has parent
-						$current_product_categories = b2bking()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
+						$current_product_categories = codematrix_b2b_get_instance()->get_all_product_categories_taxonomies( $possible_parent_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag') );
 					}
 				}
 				$current_product_belongsto_array_tags = array_map(function($value) { return 'tag_'.$value; }, $current_product_categories);
