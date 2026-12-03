@@ -5677,7 +5677,7 @@ class CodeMatrixB2B_Admin{
 		$relativepath = substr($absolutefilepath, $pluginsurllength);
 
 		// Add the action links
-		add_filter('plugin_action_links_'.$relativepath.'/b2bking.php', array($this, 'b2bking_action_links') );
+		add_filter('plugin_action_links_'.$relativepath.'/codematrix-b2b.php', array($this, 'b2bking_action_links') );
 
 		global $submenu;
 

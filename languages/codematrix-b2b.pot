@@ -13,7 +13,7 @@ msgstr ""
 "X-Generator: Poedit 3.4.4\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
-"X-Poedit-WPHeader: b2bking.php\n"\n"X-Domain: codematrix-b2b\n"
+"X-Poedit-WPHeader: codematrix-b2b.php\n"\n"X-Domain: codematrix-b2b\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
 "esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
@@ -3299,31 +3299,31 @@ msgstr ""
 msgid "Explore premium features, demos, and pricing."
 msgstr ""
 
-#: b2bking.php:110
+#: codematrix-b2b.php:110
 msgid "Welcome to B2BKing Pro!"
 msgstr ""
 
-#: b2bking.php:111
+#: codematrix-b2b.php:111
 msgid ""
 "Please activate your license to get important plugin updates and premium "
 "support."
 msgstr ""
 
-#: b2bking.php:112
+#: codematrix-b2b.php:112
 msgid "Activate License"
 msgstr ""
 
-#: b2bking.php:129
+#: codematrix-b2b.php:129
 msgid "B2BKing Pro update notice!"
 msgstr ""
 
-#: b2bking.php:130
+#: codematrix-b2b.php:130
 msgid ""
 "You are running an old version of B2BKing Pro. Please update to get access "
 "to the latest features and improvements."
 msgstr ""
 
-#: b2bking.php:131
+#: codematrix-b2b.php:131
 msgid "How to Update"
 msgstr ""
 

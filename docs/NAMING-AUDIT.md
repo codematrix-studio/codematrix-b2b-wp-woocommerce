@@ -12,13 +12,13 @@
 | Область | Текущее состояние |
 |---|---|
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
-| Внутренние PHP-файлы | Первый этап переименования 12 файлов завершён; главный entrypoint пока остаётся `b2bking.php` |
+| Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
 | PHP-методы | По 23 собственным PHP-файлам инвентаризировано 330 методов; два private methods переименованы; 174 public legacy methods сохранены до Premium compatibility review (разделы 35–39) |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
-| POT | Используется `languages/codematrix-b2b.pot`; главный заголовок POT пока ссылается на `b2bking.php` |
+| POT | `languages/codematrix-b2b.pot` и `X-Poedit-WPHeader` синхронизированы с `codematrix-b2b.php` |
 | CSS / DOM / JS | Статическая инвентаризация Core frontend завершена; переименованы 17 локальных JS-функций и 25 локальных переменных; legacy/Premium contracts намеренно сохранены. Сводка и границы — разделы 88–96 `FRONTEND-NAMING-AUDIT.md` |
 | WordPress column keys | Существующие list-table keys рассматриваются как integration points; решения по конкретным ключам описаны в frontend-аудите |
 | Options/meta/transients | По 23 PHP-файлам найдено более 1 100 literal storage API occurrences и 263 динамических key expressions; полная read/write/delete map ещё требует анализа (раздел 41) |
@@ -28,11 +28,10 @@
 
 ### Незавершённые системные этапы
 
-1. **Главный entrypoint:** переименовать `b2bking.php` в `codematrix-b2b.php` только после полного поиска ссылок по репозиторию и проверки WordPress plugin basename, activation/deactivation/uninstall, путей загрузки, POT metadata и release packaging. Само содержимое entrypoint уже использует новые внутренние константы и функции; legacy constants/accessor остаются compatibility layer.
-2. **PHP methods:** инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods переименованы. Оставшиеся 174 public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39).
-3. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
-4. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
-5. **Runtime-проверки:** после завершения безопасных синхронных rename packages проверить активацию, админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
+1. **PHP methods:** инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods переименованы. Оставшиеся 174 public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39).
+2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
+3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
+4. **Runtime-проверки:** после завершения безопасных синхронных rename packages проверить активацию, админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
 
 **Важно:** текстовый поиск по префиксу `b2bking` не является критерием для замены. Legacy-имена, являющиеся API, storage, WordPress-generated или vendor identifiers, сохраняются до отдельного решения.
 
@@ -1106,3 +1105,27 @@ Uninstall всё равно удаляет все шесть типов. Три 
 Эти значения являются WordPress role keys, сохранёнными в базе и назначенными пользователям. Их нельзя переименовывать как обычные PHP identifiers; возможное изменение потребует отдельной role migration и обратной совместимости.
 
 **Решение:** role slugs и любые capabilities, передаваемые при `add_role()`, сохранять. Отсутствующие shortcode/REST/rewrite/cron registrations не добавлять ради формального нейминга.
+
+
+## 46. Синхронное переименование главного entrypoint
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** выполнено одним Git-коммитом в `main`; все связанные текстовые ссылки обновлены в том же commit tree.
+
+| Элемент | Было | Стало |
+|---|---|---|
+| Главный файл плагина | `b2bking.php` | `codematrix-b2b.php` |
+| WordPress plugin action links filter | `plugin_action_links_{$relativepath}/b2bking.php` | `plugin_action_links_{$relativepath}/codematrix-b2b.php` |
+| POT WordPress header | `X-Poedit-WPHeader: b2bking.php` | `X-Poedit-WPHeader: codematrix-b2b.php` |
+| POT source references | `b2bking.php:<line>` | `codematrix-b2b.php:<line>` |
+| Project README and docs index | Старое имя entrypoint | Новое имя entrypoint и завершённый статус |
+
+### Проверенная область ссылок
+
+- Проверены все 23 собственных PHP-файла по дереву `main`; найдено одно прямое runtime-упоминание имени файла — WordPress plugin action links filter в Admin. Оно обновлено синхронно с переименованием.
+- Проверены `README.md`, `docs/README.md`, `docs/NAMING-AUDIT.md` и `languages/codematrix-b2b.pot`; все актуальные ссылки на entrypoint и POT source references обновлены.
+- В `.distignore` исключения для имени главного файла нет; release archive не зависит от явного списка entrypoint.
+- В самом entrypoint нет прямых ссылок на собственное имя; загрузка классов использует `CODEMATRIX_B2B_DIR` и относительные пути.
+- Activation hook продолжает регистрироваться через `__FILE__`, поэтому после rename WordPress получает новый корректный plugin file path. Отдельных deactivation/uninstall hook registrations в Core не обнаружено; `uninstall.php` остаётся на прежнем системном имени WordPress.
+
+**Граница проверки:** GitHub code-search endpoint вернул пустой неполный индекс и не использовался как доказательство отсутствия ссылок. Проверка опирается на полный recursive Git tree, ручную проверку всех собственных PHP-файлов и точечных файлов документации/локализации. Runtime activation и обновление существующей установки ещё требуют проверки на WordPress стенде.
