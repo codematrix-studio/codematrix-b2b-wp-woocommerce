@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 475 методов. Два private methods и сто тридцать девять public callback methods переведены на имена без префикса; сто тридцать девять старых public method names сохранены как deprecated wrappers; 35 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 483 метода. Два private methods и сто сорок семь public callback methods переведены на имена без префикса; сто сорок семь старых public method names сохранены как deprecated wrappers; 27 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -28,7 +28,7 @@
 
 ### Незавершённые системные этапы
 
-1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и сто тридцать девять public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 475 методов; оставшиеся 35 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
+1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и сто сорок семь public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 483 метода; оставшиеся 27 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
 4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
@@ -820,7 +820,7 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 **CodeMatrixB2B_Dynamic_Rules**
 
-Восемь из десяти public static methods используются в Core/Public hooks. `b2bking_dynamic_rule_hidden_price()` и `b2bking_dynamic_rule_hidden_price_disable_purchasable()` не имеют найденных Core PHP references; возможная связь с Premium/legacy остаётся неизвестной.
+Восемь активных public static Dynamic Rules methods переименованы; Core/Public hook registrations используют новые имена, а старые public names сохранены deprecated wrappers. `b2bking_dynamic_rule_hidden_price()` и `b2bking_dynamic_rule_hidden_price_disable_purchasable()` остаются без изменений: у них нет найденных Core/Public references, возможная связь с Premium/legacy остаётся неизвестной.
 
 **CodeMatrixB2B_GlobalHelper**
 
@@ -1837,3 +1837,19 @@ Metabox renderer callbacks для conversation details/messages связаны �
 **Статистика:** 475 method declarations относительно исходного baseline 330; 139 public legacy method names сохранены через deprecated wrappers; 35 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Core `945bc37306262edd241c7715dd30db156f3b6c5d`; Public `6b840c472310e052074e0d9d7b3dbb61dede1713`.
+
+
+## Дополнение: Dynamic Rules callbacks
+
+**Дата:** 3 декабря 2026 года.  
+**Файлы:** Core, Public и Dynamic Rules.
+
+Восемь активных public static methods в `CodeMatrixB2B_Dynamic_Rules` переведены на имена без legacy-префикса. Все регистрации в Core/Public синхронизированы; прежние public method names сохранены static deprecated wrappers.
+
+Список соответствий и точные file/line references приведены в `PHP-METHOD-CROSS-REFERENCE.md`. WooCommerce hook names, priorities, accepted_args, cart/price logic и return contracts не менялись. Два неиспользуемых hidden-price methods не переименовывались до Premium/third-party compatibility review.
+
+**Проверка:** статически проверены все восемь declarations, wrappers и Core/Public registrations. Runtime WooCommerce price/cart tests не выполнялись.
+
+**Статистика:** 483 method declarations относительно исходного baseline 330; 147 public legacy method names сохранены через deprecated wrappers; 27 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Core `3a35e98c7daacdec9ee657f89512e7f7777f0a15`; Public `2821792b2f92a96e752d520e2eb5923001c17e9a`; Dynamic Rules `f5b78f70db49ae35f19c3d44c513947252e67b53`.
