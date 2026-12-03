@@ -2896,3 +2896,31 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 В этих трёх случаях отсутствие статического PHP HTML не является достаточным доказательством неиспользуемости: селекторы могут приходить из другого компонента, legacy hook или динамического HTML. Не переименовывать CSS/JS отдельно. При обнаружении источника разметки повторно проследить связку и только затем принять решение о совместимом переименовании.
 
 В рамках этого прохода код не менялся; подтверждённых самостоятельных DOM-источников для безопасной односторонней замены не найдено.
+
+
+## 74. Повторная сверка legacy selectors в stylesheet административных настроек
+
+В `admin/assets/css/codematrix-b2b-admin.css` повторно извлечены уникальные selector tokens. В файле обнаружено 33 legacy-токена с префиксом `b2bking` и отдельно 1 WordPress-generated selector `.toplevel_page_b2bkingcore`.
+
+### 33 legacy-токена в stylesheet
+
+| Группа | Имена |
+|---|---|
+| Настройки/описания/вкладки | `b2bking_access_restriction_force_redirect`, `b2bking_access_restriction_label`, `b2bking_block_description`, `b2bking_documentation_link`, `b2bking_languagesettings_tab`, `b2bking_othersettings_margin`, `b2bking_othersettings_tab`, `b2bking_setting_block`, `b2bking_setting_block_noborder`, `b2bking_settings_explained`, `b2bking_settings_segment` |
+| Кнопки/инструменты | `b2bking_download_products_button`, `b2bking_set_category_in_bulk`, `b2bking_set_users_in_group`, `b2bking_tools_setcategoryvisibility`, `b2bking_tools_setusergroup` |
+| Оформление/иконки | `b2bking_button_color_gold`, `b2bking_button_color_gold_main`, `b2bking_centered_column`, `b2bking_grid_min`, `b2bking_grid_two_columns`, `b2bking_icon_svg_setting`, `b2bking_orange`, `b2bking_setting_cog_visible`, `b2bking_setting_eye_visible`, `b2bking_upgrade_icon`, `b2bking_upgrade_list`, `b2bking_visibility_instructions_message`, `b2bking_visibility_settings` |
+| Premium/legacy и условные элементы | `b2bking_bulkorder_form_shortcode_button`, `b2bking_bulkorder_section_settings`, `b2bking_existing_users_apply_warning`, `b2bking_existing_users_apply_warning_row` |
+
+### Проверка потребителей
+
+- В собственных PHP-файлах, проверенных в этом проходе (10 основных bootstrap/admin/settings/public/helper/activator/dashboard-statistics файлов), точных совпадений этих 33 имён не найдено.
+- В собственных JS-файлах четыре имени используются как обработчики/селекторы: `b2bking_bulkorder_form_shortcode_button`, `b2bking_download_products_button`, `b2bking_set_category_in_bulk`, `b2bking_set_users_in_group`. Их текущий Core HTML-источник не обнаружен.
+- Остальные 29 имён встречаются только в stylesheet среди проверенных собственных исходников.
+- В сторонней исторической копии B2BKing встречаются совпадения для ряда этих имён, но это не подтверждает наличие соответствующей разметки в текущей сборке CodeMatrix и не доказывает, что классы принадлежат активному Core UI.
+- `.toplevel_page_b2bkingcore` — WordPress-generated body class, образованный из текущего menu slug; это не самостоятельный CSS-класс для одностороннего переименования.
+
+### Решение
+
+Не выполнять замену 33 legacy selectors автоматически и не удалять их только на основании отсутствия текущего локального PHP. Они могут быть остатками прежнего интерфейса, частью динамического/Pro-кода или внешней точкой оформления. До появления подтверждённого генератора HTML оставить как legacy inventory. Отдельное переименование возможно только вместе с источником разметки и проверкой интеграций.
+
+Файл `admin/assets/css/codematrix-b2b-admin.css` уже соответствует правилу имени CSS-файла; его путь и enqueue не менялись. Код в этом проходе не менялся.
