@@ -1274,3 +1274,25 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 Восстановлены исходные имена шести CSS/JS-файлов, внутреннего view `admin/welcome/welcome-page.php` и SVG `includes/assets/images/crownmodified.svg`. PHP include/enqueue/URL связи и документация синхронизированы. Содержимое CSS/JS и SVG при возврате имён не изменялось. Текущие пути перечислены в разделах 97 `FRONTEND-NAMING-AUDIT.md` и восстановления ресурсов `ASSET-AUDIT.md`.
 
 Не смешивать физическое имя файла с WordPress handle, DOM ID, CSS selector, JS global или storage/API identifier: эти сущности проверяются и меняются отдельно по своим правилам совместимости.
+
+## Дополнение: переименование Custom Role metabox callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** три метода переименованы; Core PHP references и callback registrations синхронизированы статически. Runtime-проверка экрана регистрации ролей и сохранения метаданных ещё требуется.
+
+| Слой | Было | Стало |
+|---|---|---|
+| add_action( 'add_meta_boxes', ... ) | b2bking_custom_role_metaboxes() | custom_role_metaboxes() |
+| add_meta_box() callback | b2bking_custom_role_settings_metabox_content() | custom_role_settings_metabox_content() |
+| add_action( 'save_post', ... ) | b2bking_save_custom_role_metaboxes() | save_custom_role_metaboxes() |
+
+В CodeMatrixB2B_Admin добавлены три deprecated public wrappers под исходными именами. Они делегируют новым методам и сохраняют возможность прямого вызова старых имён через legacy class alias и внешние расширения. Новые callback registrations используют только имена без продуктового префикса.
+
+**Не менялись:** CPT slug b2bking_custom_role, metabox ID b2bking_custom_role_settings_metabox, POST field names, post meta keys, WordPress hooks add_meta_boxes и save_post, а также содержимое разметки и бизнес-логика сохранения.
+
+**Проверка ссылок:** до изменения все три старых имени проверены по 23 собственным PHP-файлам; ссылки обнаружены только в admin/class-codematrix-b2b-admin.php. После изменения в этом файле подтверждены новые declarations, три внутренние callback-связки и три legacy wrappers. Другие PHP-файлы не содержали этих имён. CSS/JS consumers для этих PHP callback names не обнаружены в рамках проверки.
+
+**Статистика:** в проекте 341 method declaration относительно исходного baseline 330; одиннадцать прежних public callback names теперь представлены deprecated wrappers. Из 174 исходных legacy-prefixed public method names 11 мигрированы на новые внутренние имена с wrappers; 163 других метода остаются на отдельном Premium/third-party compatibility review.
+
+**Коммит:** a39b4d6167a9f95bd30c2cb12ce8232dd3109a6f.
+**Runtime:** не выполнялся. Проверить создание/редактирование Registration Role, отображение metabox, сохранение статуса, approval mode, automatic approval group и selectable flag.
