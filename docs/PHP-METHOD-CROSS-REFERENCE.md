@@ -2,8 +2,10 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 27 исходных legacy declarations и 147 deprecated compatibility wrappers. Сто сорок семь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными через deprecated wrappers (147 ранее созданных и 27 из последнего пакета). Все 174 соответствующие реализации используют CodeMatrix method names; всего в текущем Core 510 method declarations. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
+
+**Актуализация:** исходная таблица ниже зафиксировала 27 методов до последнего пакета. Их текущие CodeMatrix declarations и compatibility wrappers перечислены в завершающем дополнении этого документа; оно имеет приоритет над прежними line references для этих 27 имён.
 
 ## Как читать карту
 
@@ -785,3 +787,54 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 **Статистика:** 483 method declarations относительно исходного baseline 330; 147 public legacy method names сохранены через deprecated wrappers; 27 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Core `3a35e98c7daacdec9ee657f89512e7f7777f0a15`; Public `2821792b2f92a96e752d520e2eb5923001c17e9a`; Dynamic Rules `f5b78f70db49ae35f19c3d44c513947252e67b53`.
+
+
+## Дополнение: актуальная карта последних 27 переименованных методов
+
+**Дата:** 3 декабря 2026 года.  
+**Ветка:** `main`.  
+**Правило:** новая declaration — внутренняя реализация; legacy wrapper сохраняет прежний public method name для возможных Premium/third-party consumers. Нумерация строк относится к текущим файлам на `main`.
+
+### Admin — `admin/class-codematrix-b2b-admin.php`
+
+| Новая реализация | Legacy wrapper | Declaration | Wrapper |
+|---|---|---:|---:|
+| `register_post_type_custom_field()` | `b2bking_register_post_type_custom_field()` | 451 | 8891 |
+| `custom_field_metaboxes()` | `b2bking_custom_field_metaboxes()` | 504 | 8900 |
+| `custom_field_settings_metabox_content()` | `b2bking_custom_field_settings_metabox_content()` | 526 | 8909 |
+| `custom_field_billing_connection_metabox_content()` | `b2bking_custom_field_billing_connection_metabox_content()` | 706 | 8918 |
+| `save_custom_field_metaboxes()` | `b2bking_save_custom_field_metaboxes()` | 876 | 8927 |
+| `add_columns_custom_field_menu()` | `b2bking_add_columns_custom_field_menu()` | 991 | 8936 |
+| `columns_custom_field_data()` | `b2bking_columns_custom_field_data()` | 1012 | 8945 |
+| `register_post_type_offer()` | `b2bking_register_post_type_offer()` | 3127 | 8954 |
+| `offers_metaboxes()` | `b2bking_offers_metaboxes()` | 3179 | 8963 |
+| `save_offers_metaboxes()` | `b2bking_save_offers_metaboxes()` | 3351 | 8972 |
+| `register_post_type_conversation()` | `b2bking_register_post_type_conversation()` | 3489 | 8981 |
+| `conversations_metaboxes()` | `b2bking_conversations_metaboxes()` | 3541 | 8990 |
+| `conversation_details_metabox_content()` | `b2bking_conversation_details_metabox_content()` | 3564 | 8999 |
+| `conversation_messaging_metabox_content()` | `b2bking_conversation_messaging_metabox_content()` | 3609 | 9008 |
+| `save_conversations_metaboxes()` | `b2bking_save_conversations_metaboxes()` | 3670 | 9017 |
+| `add_columns_offer_menu()` | `b2bking_add_columns_offer_menu()` | 3727 | 9026 |
+| `columns_offer_data()` | `b2bking_columns_offer_data()` | 3745 | 9035 |
+| `hide_offer_post()` | `b2bking_hide_offer_post()` | 3773 | 9044 |
+| `add_columns_conversation_menu()` | `b2bking_add_columns_conversation_menu()` | 4046 | 9053 |
+| `offers_page_content()` | `b2bking_offers_page_content()` | 5854 | 9062 |
+| `fields_page_content()` | `b2bking_fields_page_content()` | 5867 | 9071 |
+| `conversations_page_content()` | `b2bking_conversations_page_content()` | 5880 | 9080 |
+| `onboarding_notification()` | `b2bking_onboarding_notification()` | 8189 | 9089 |
+
+### Global Helper — `includes/class-codematrix-b2b-global-helper.php`
+
+| Новая реализация | Legacy wrapper | Declaration | Wrapper |
+|---|---|---:|---:|
+| `has_taxonomy()` | `b2bking_has_taxonomy()` | 2522 | 3728 |
+| `clear_rules_caches()` | `b2bking_clear_rules_caches()` | 2579 | 3737 |
+
+### Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php`
+
+| Новая реализация | Legacy wrapper | Declaration | Wrapper |
+|---|---|---:|---:|
+| `dynamic_rule_hidden_price()` | `b2bking_dynamic_rule_hidden_price()` | 21 | 5853 |
+| `dynamic_rule_hidden_price_disable_purchasable()` | `b2bking_dynamic_rule_hidden_price_disable_purchasable()` | 345 | 5862 |
+
+**Статическая проверка:** в трёх изменённых файлах подтверждены 27 новых declarations и 27 старых wrappers. Внутренние ссылки на четыре переименованных metabox callbacks обновлены. Premium/third-party consumers не представлены в репозитории; compatibility wrappers поэтому сохранены. Runtime PHP/WordPress/WooCommerce tests не выполнялись.
