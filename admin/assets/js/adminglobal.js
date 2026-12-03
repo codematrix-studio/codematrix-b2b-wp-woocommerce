@@ -2811,7 +2811,7 @@
 		  			var datavar = {
 		  	            action: 'b2bkingbulksetusers',
 		  	            security: codematrixB2B.security,
-		  	            chosen_group: $('#b2bking_customergroup').val(),
+		  	            chosen_group: $('#codematrix-b2b-customer-group').val(),
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
