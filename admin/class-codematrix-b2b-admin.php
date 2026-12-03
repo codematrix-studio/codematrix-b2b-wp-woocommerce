@@ -5223,7 +5223,7 @@ class CodeMatrixB2B_Admin{
 				esc_html_e('Get B2BKing Premium to Unlock Product Visibility','codematrix-b2b');
 				echo '<br />';
 				?>
-				<button type="button" class="codematrix-b2b-upgrade-modal-trigger codematrix-b2b-upgrade-button-global"><?php esc_html_e('Upgrade Now!','codematrix-b2b');?></button>
+				<button type="button" class=" codematrix-b2b-upgrade-button-global"><?php esc_html_e('Upgrade Now!','codematrix-b2b');?></button>
 			</div>
        </div>
        <?php
@@ -5380,7 +5380,7 @@ class CodeMatrixB2B_Admin{
 					esc_html_e('Tiered Pricing + Min / Max / Step + Info Table','codematrix-b2b');
 					?>
 					<br>
-					<button type="button" class="codematrix-b2b-upgrade-modal-trigger codematrix-b2b-upgrade-button-global"><?php esc_html_e('Upgrade Now!','codematrix-b2b');?></button>
+					<button type="button" class=" codematrix-b2b-upgrade-button-global"><?php esc_html_e('Upgrade Now!','codematrix-b2b');?></button>
 
 				</div>
 	       </div>
@@ -5452,7 +5452,7 @@ class CodeMatrixB2B_Admin{
     			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'codematrix-b2b' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
     			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'codematrix-b2b')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
     		</span>
-			<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+			<span class="wrap codematrix-b2b-product-wrap" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','codematrix-b2b'); ?>
 	    	</span>
     	</p>
@@ -5510,7 +5510,7 @@ class CodeMatrixB2B_Admin{
 	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'codematrix-b2b' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
 	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'codematrix-b2b')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
 	    		</span>
-				<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+				<span class="wrap codematrix-b2b-product-wrap" style="text-decoration: underline;">
 					<?php esc_html_e('Unlock Price Tiers','codematrix-b2b'); ?>
 		    	</span>
 	    	</p>
@@ -5527,7 +5527,7 @@ class CodeMatrixB2B_Admin{
 	    // Show Tiered Prices for B2C
 	    ?>
 	    <p class="form-field form-row codematrix-b2b-tiered-pricing-variation">
-			<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+			<span class="wrap codematrix-b2b-product-wrap" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','codematrix-b2b'); ?>
 	    	</span>
 		</p>
@@ -5582,7 +5582,7 @@ class CodeMatrixB2B_Admin{
 	    	  );
 	    		?>
 				<p class="form-field form-row codematrix-b2b-tiered-pricing-variation">
-					<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
+					<span class="wrap codematrix-b2b-product-wrap" style="text-decoration: underline;">
 						<?php esc_html_e('Unlock Price Tiers','codematrix-b2b'); ?>
 			    	</span>
 	    		</p>
@@ -5981,7 +5981,7 @@ class CodeMatrixB2B_Admin{
 					</div>
 					<div class="action-links">
 						<ul class="plugin-action-buttons"><li>
-							<div class="codematrix-b2b-checkbox-switch codematrix-b2b-pro-switch codematrix-b2b-upgrade-modal-trigger">
+							<div class="codematrix-b2b-checkbox-switch codematrix-b2b-pro-switch">
 							   <input type="checkbox" value="1" name="status" class="codematrix-b2b-input-checkbox">
 							   
 							   <div class="codematrix-b2b-checkbox-animate codematrix-b2b-pro-checkbox">
@@ -6022,7 +6022,7 @@ class CodeMatrixB2B_Admin{
 					<h1 class="wp-heading-inline"><strong><?php esc_html_e('Pro Features','codematrix-b2b');?></strong>
 						<span class="dashicons dashicons-lock codematrix-b2b-modules-lock"></span>
 					</h1>
-					<a href="#" class="codematrix-b2b-pro-switch codematrix-b2b-upgrade-modal-trigger"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','codematrix-b2b');?></strong></a>
+					<a href="#" class="codematrix-b2b-pro-switch"><strong><?php esc_html_e('(Unlock all with a Premium License! - 35% OFF TODAY)','codematrix-b2b');?></strong></a>
 				</div>
 			</div>
 			
@@ -7673,7 +7673,7 @@ class CodeMatrixB2B_Admin{
 		                    </div>
 		                </div>
 		                <div class="col-sm-12 col-lg-4">
-		                	<div class="card card-hover bg-info codematrix-b2b-upgrade-modal-trigger">
+		                	<div class="card card-hover bg-info">
 		                	    <div class="card-body">
 		                	        <h4 class="card-title text-white op-5"><?php esc_html_e('Upgrade to B2BKing Premium','codematrix-b2b');?></h4>
 		                	        <h3 class="text-white">
@@ -8020,39 +8020,6 @@ class CodeMatrixB2B_Admin{
 		$toolbar = ob_get_clean();
 		$translation_array['toolbarhtml'] = $toolbar;
 		// end HTML for toolbar
-
-		// generate HTML for upgrade modal
-		ob_start();
-
-		?>
-		<div id="codematrix-b2b-core-pro-upgrade-modal-container">
-			<div id="codematrix-b2b-core-pro-upgrade-modal">
-				<div id="codematrix-b2b-core-pro-upgrade-modal-image-container">
-					<img class="codematrix-b2b-core-pro-upgrade-modal-img" src="<?php echo esc_attr(plugins_url('../includes/assets/images/upgrade-pro-optimized.png', __FILE__));?>">
-				</div>
-				<div id="codematrix-b2b-core-pro-upgrade-header">
-					<h2>
-						<?php esc_html_e('Unlock 137+ Pro Features','codematrix-b2b');?>
-					</h2>
-				</div>
-				<div class="codematrix-b2b-core-upgrade-header-description">
-					<?php esc_html_e('with a ','codematrix-b2b');?><strong><?php esc_html_e('Premium License','codematrix-b2b');?></strong>
-				</div>
-				<div class="codematrix-b2b-core-upgrade-header-small-description">
-					<?php esc_html_e('Start growing your business with B2BKing’s powerful features for B2B buyers. Join 14,000+ active stores. 100% money back guarantee.','codematrix-b2b');?> 
-				</div>
-				<div class="codematrix-b2b-core-modal-bottom-half">
-					<a href="https://b2bkingplugin.com/pricing" target="_blank"><button type="button" id="codematrix-b2b-core-modal-upgrade-now-button"><?php esc_html_e('UPGRADE NOW','codematrix-b2b');?></button></a>
-				</div>
-			</div>
-		</div>
-		<?php
-
-
-		$upgrade = ob_get_clean();
-		$translation_array['upgradehtml'] = $upgrade;
-
-		// upgrade html end
 
 		// generate HTML for searchbar
 		ob_start();
