@@ -448,7 +448,7 @@ class CodeMatrixB2B_Admin{
 
 
 	// Register new post type: Custom Registration Field (b2bking_custom_field)
-	function b2bking_register_post_type_custom_field() {
+	function register_post_type_custom_field() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Custom Registration Field', 'codematrix-b2b' ),
@@ -501,13 +501,13 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add Registration Custom Field Metaboxes
-	function b2bking_custom_field_metaboxes($post_type) {
+	function custom_field_metaboxes($post_type) {
 	    $post_types = array('b2bking_custom_field');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_custom_field_settings_metabox'
        		    ,esc_html__( 'Registration Field Settings', 'codematrix-b2b' )
-       		    ,array( $this, 'b2bking_custom_field_settings_metabox_content' )
+       		    ,array( $this, 'custom_field_settings_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -515,7 +515,7 @@ class CodeMatrixB2B_Admin{
        		add_meta_box(
        		    'b2bking_custom_field_billing_connection_metabox'
        		    ,esc_html__( 'Billing Options', 'codematrix-b2b' )
-       		    ,array( $this, 'b2bking_custom_field_billing_connection_metabox_content' )
+       		    ,array( $this, 'custom_field_billing_connection_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'low'
@@ -523,7 +523,7 @@ class CodeMatrixB2B_Admin{
 	    }
 	}
 
-	function b2bking_custom_field_settings_metabox_content(){
+	function custom_field_settings_metabox_content(){
 		global $post;
 		?>
 		<div class="codematrix-b2b-registration-field-container">
@@ -703,7 +703,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Billing Options Metabox
-	function b2bking_custom_field_billing_connection_metabox_content(){
+	function custom_field_billing_connection_metabox_content(){
 		?>
 		<div class="codematrix-b2b-custom-field-billing-connection-metabox-container">
 			<div class="codematrix-b2b-custom-field-billing-connection-metabox-title">
@@ -873,7 +873,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Save Custom Registration Field Metabox 
-	function b2bking_save_custom_field_metaboxes($post_id){
+	function save_custom_field_metaboxes($post_id){
 			if (isset($_POST['_inline_edit'])){
 				return;
 			}
@@ -988,7 +988,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add custom columns to custom field menu
-	function b2bking_add_columns_custom_field_menu($columns) {
+	function add_columns_custom_field_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -1009,7 +1009,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add custom field custom columns data
-	function b2bking_columns_custom_field_data( $column, $post_id ) {
+	function columns_custom_field_data( $column, $post_id ) {
 		
 	    switch ( $column ) {
 
@@ -3124,7 +3124,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Register new post type: Offers (b2bking_offer)
-	function b2bking_register_post_type_offer() {
+	function register_post_type_offer() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Offers', 'codematrix-b2b' ),
@@ -3176,7 +3176,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add Offer Details Metabox to Offers
-	function b2bking_offers_metaboxes($post_type) {
+	function offers_metaboxes($post_type) {
 	    $post_types = array('b2bking_offer');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
@@ -3348,7 +3348,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Save Offers Metabox Content
-	function b2bking_save_offers_metaboxes($post_id){
+	function save_offers_metaboxes($post_id){
 		if (isset($_POST['_inline_edit'])){
 			if (wp_verify_nonce($_POST['_inline_edit'], 'inlineeditnonce')){
 			    return;
@@ -3486,7 +3486,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Register new post type: User Inquiries (b2bking_conversation)
-	function b2bking_register_post_type_conversation() {
+	function register_post_type_conversation() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Conversations', 'codematrix-b2b' ),
@@ -3538,13 +3538,13 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add Conversation Details Metabox to Conversations
-	function b2bking_conversations_metaboxes($post_type) {
+	function conversations_metaboxes($post_type) {
 	    $post_types = array('b2bking_conversation');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
 	               'b2bking_conversation_details_metabox'
 	               ,esc_html__( 'Conversation Details', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_conversation_details_metabox_content' )
+	               ,array( $this, 'conversation_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -3552,7 +3552,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'b2bking_conversation_messaging_metabox'
 	               ,esc_html__( 'Messages', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_conversation_messaging_metabox_content' )
+	               ,array( $this, 'conversation_messaging_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -3561,7 +3561,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Conversation Details Metabox Content
-	function b2bking_conversation_details_metabox_content(){
+	function conversation_details_metabox_content(){
 
 		// If current page is ADD New Conversation
 		if(get_current_screen()->action === 'add'){
@@ -3606,7 +3606,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Conversation Details Metabox Content
-	function b2bking_conversation_messaging_metabox_content(){
+	function conversation_messaging_metabox_content(){
 
 		// If current page is ADD New Conversation
 		if(get_current_screen()->action === 'add'){
@@ -3667,7 +3667,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Save User Metabox Content
-	function b2bking_save_conversations_metaboxes($post_id){
+	function save_conversations_metaboxes($post_id){
 		if (isset($_POST['_inline_edit'])){
 			if (wp_verify_nonce($_POST['_inline_edit'], 'inlineeditnonce')){
 			    return;
@@ -3724,7 +3724,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add custom columns to offer menu
-	function b2bking_add_columns_offer_menu($columns) {
+	function add_columns_offer_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -3742,7 +3742,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add offer custom columns data
-	function b2bking_columns_offer_data( $column, $post_id ) {
+	function columns_offer_data( $column, $post_id ) {
 		// Get offer
 		$offer_details = get_post_meta($post_id,'b2bking_offer_details',true);
 		$offer_elements = explode('|',$offer_details);
@@ -3770,7 +3770,7 @@ class CodeMatrixB2B_Admin{
 	    }
 	}
 
-	function b2bking_hide_offer_post($query) {
+	function hide_offer_post($query) {
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
         $query->query_vars['post__not_in'] = array($offer_id, 3225464); //3225464 is deprecated
 	}		
@@ -4043,7 +4043,7 @@ class CodeMatrixB2B_Admin{
 
 
 	// Add custom columns to Conversations menu
-	function b2bking_add_columns_conversation_menu($columns) {
+	function add_columns_conversation_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -5851,7 +5851,7 @@ class CodeMatrixB2B_Admin{
 		require_once CODEMATRIX_B2B_DIR . 'admin/welcome/welcome-page.php';
 	}
 
-	function b2bking_offers_page_content(){
+	function offers_page_content(){
 		?>
 		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
@@ -5864,7 +5864,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	function b2bking_fields_page_content(){
+	function fields_page_content(){
 		?>
 		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
@@ -5877,7 +5877,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	function b2bking_conversations_page_content(){
+	function conversations_page_content(){
 		?>
 		<div class="codematrix-b2b-upgrade-premium">
 			<i class="mdi mdi-rocket"></i>
@@ -8186,7 +8186,7 @@ class CodeMatrixB2B_Admin{
 		}
 	}
 
-	public function b2bking_onboarding_notification() {
+	public function onboarding_notification() {
 		if ( class_exists( 'woocommerce' ) && defined('CODEMATRIX_B2B_DIR') ) {
 			// if notice has not already been dismissed once by the current user
 			if ( 1 !== intval( get_user_meta( get_current_user_id(), 'b2bking_dismiss_onboarding_notice', true ) ) ) {
@@ -8880,6 +8880,214 @@ class CodeMatrixB2B_Admin{
 	 */
 	public static function b2bking_tools_page_content() {
 		return self::tools_page_content();
+	}
+
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use register_post_type_custom_field().
+	 */
+	public function b2bking_register_post_type_custom_field() {
+		return $this->register_post_type_custom_field();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use custom_field_metaboxes().
+	 */
+	public function b2bking_custom_field_metaboxes($post_type) {
+		return $this->custom_field_metaboxes($post_type);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use custom_field_settings_metabox_content().
+	 */
+	public function b2bking_custom_field_settings_metabox_content() {
+		return $this->custom_field_settings_metabox_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use custom_field_billing_connection_metabox_content().
+	 */
+	public function b2bking_custom_field_billing_connection_metabox_content() {
+		return $this->custom_field_billing_connection_metabox_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use save_custom_field_metaboxes().
+	 */
+	public function b2bking_save_custom_field_metaboxes($post_id) {
+		return $this->save_custom_field_metaboxes($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use add_columns_custom_field_menu().
+	 */
+	public function b2bking_add_columns_custom_field_menu($columns) {
+		return $this->add_columns_custom_field_menu($columns);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use columns_custom_field_data().
+	 */
+	public function b2bking_columns_custom_field_data( $column, $post_id ) {
+		return $this->columns_custom_field_data($column, $post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use register_post_type_offer().
+	 */
+	public function b2bking_register_post_type_offer() {
+		return $this->register_post_type_offer();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use offers_metaboxes().
+	 */
+	public function b2bking_offers_metaboxes($post_type) {
+		return $this->offers_metaboxes($post_type);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use save_offers_metaboxes().
+	 */
+	public function b2bking_save_offers_metaboxes($post_id) {
+		return $this->save_offers_metaboxes($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use register_post_type_conversation().
+	 */
+	public function b2bking_register_post_type_conversation() {
+		return $this->register_post_type_conversation();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use conversations_metaboxes().
+	 */
+	public function b2bking_conversations_metaboxes($post_type) {
+		return $this->conversations_metaboxes($post_type);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use conversation_details_metabox_content().
+	 */
+	public function b2bking_conversation_details_metabox_content() {
+		return $this->conversation_details_metabox_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use conversation_messaging_metabox_content().
+	 */
+	public function b2bking_conversation_messaging_metabox_content() {
+		return $this->conversation_messaging_metabox_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use save_conversations_metaboxes().
+	 */
+	public function b2bking_save_conversations_metaboxes($post_id) {
+		return $this->save_conversations_metaboxes($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use add_columns_offer_menu().
+	 */
+	public function b2bking_add_columns_offer_menu($columns) {
+		return $this->add_columns_offer_menu($columns);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use columns_offer_data().
+	 */
+	public function b2bking_columns_offer_data( $column, $post_id ) {
+		return $this->columns_offer_data($column, $post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use hide_offer_post().
+	 */
+	public function b2bking_hide_offer_post($query) {
+		return $this->hide_offer_post($query);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use add_columns_conversation_menu().
+	 */
+	public function b2bking_add_columns_conversation_menu($columns) {
+		return $this->add_columns_conversation_menu($columns);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use offers_page_content().
+	 */
+	public function b2bking_offers_page_content() {
+		return $this->offers_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use fields_page_content().
+	 */
+	public function b2bking_fields_page_content() {
+		return $this->fields_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use conversations_page_content().
+	 */
+	public function b2bking_conversations_page_content() {
+		return $this->conversations_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use onboarding_notification().
+	 */
+	public function b2bking_onboarding_notification() {
+		return $this->onboarding_notification();
 	}
 
 }
