@@ -415,7 +415,7 @@ class CodeMatrixB2B_Public{
 
 			if (!empty($b2b_price)){
 
-				$discount_price = codematrix_b2b_get_instance()->b2bking_wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+				$discount_price = codematrix_b2b_get_instance()->wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
 				
 				if ($discount_price !== NULL && $discount_price !== ''){
 					$price = wc_price($discount_price, 4); 
