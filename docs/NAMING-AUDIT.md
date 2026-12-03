@@ -28,10 +28,11 @@
 
 ### Незавершённые системные этапы
 
-1. Отдельное переименование главного файла `b2bking.php` в `codematrix-b2b.php` с проверкой всех путей загрузки и упаковки.
-2. Инвентаризация объявлений PHP-методов по всем 23 собственным PHP-файлам завершена (330 методов; после двух private renames осталось 174 legacy names); остаётся полная cross-reference/API map, затем аудит hooks, CPT, динамических storage keys и план миграции данных.
-3. Совместимость со сторонними расширениями и B2BKing Pro, включая legacy handles, localization objects и WordPress list-table keys.
-4. Runtime-проверки активации, админских таблиц, регистрации, checkout, переводов и email на тестовом стенде.
+1. **Главный entrypoint:** переименовать `b2bking.php` в `codematrix-b2b.php` только после полного поиска ссылок по репозиторию и проверки WordPress plugin basename, activation/deactivation/uninstall, путей загрузки, POT metadata и release packaging. Само содержимое entrypoint уже использует новые внутренние константы и функции; legacy constants/accessor остаются compatibility layer.
+2. **PHP methods:** инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods переименованы. Оставшиеся 174 public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39).
+3. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
+4. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
+5. **Runtime-проверки:** после завершения безопасных синхронных rename packages проверить активацию, админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
 
 **Важно:** текстовый поиск по префиксу `b2bking` не является критерием для замены. Legacy-имена, являющиеся API, storage, WordPress-generated или vendor identifiers, сохраняются до отдельного решения.
 
