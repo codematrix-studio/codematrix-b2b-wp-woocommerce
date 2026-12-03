@@ -2425,7 +2425,7 @@ input.codematrix-b2b-offer-text-input{
     width: 100%;
     max-width: 100%;
 }
-#b2bking_rule_select_tags{
+#codematrix-b2b-rule-select-tags{
     width: 100%;
 }
 
@@ -2469,7 +2469,7 @@ input.codematrix-b2b-offer-text-input{
 .codematrix-b2b-upgrade-button-global:hover{
     background: #d17828;
 }
-#b2bking_rule_select_applies, #b2bking_rule_select_who{
+#codematrix-b2b-rule-select-applies, #codematrix-b2b-rule-select-who{
 	font-weight: 500;
 }
 .codematrix-b2b-rules-field select option, .codematrix-b2b-rules-field select optgroup{
@@ -2500,10 +2500,10 @@ textarea#codematrix-b2b-offer-customtext-textarea {
 div#codematrix-b2b-rules-applies-replaced-container {
     margin-bottom: 20px;
 }
-input#b2bking_rule_select_applies_replaced {
+input#codematrix-b2b-rule-select-applies_replaced {
     width: 100%;
 }
-#b2bking_rule_select_howmuch, input.codematrix-b2b-rules-condition-number, #b2bking_rule_select_tags, #b2bking_rule_select_applies_replaced, #codematrix-b2b-rules-container-tax-shipping-rate input{
+#codematrix-b2b-rule-select-howmuch, input.codematrix-b2b-rules-condition-number, #codematrix-b2b-rule-select-tags, #codematrix-b2b-rule-select-applies_replaced, #codematrix-b2b-rules-container-tax-shipping-rate input{
 	background-color: #f4f4f4;
     border: none;
     box-shadow: inset 0px 1px 0px rgba(0, 0, 0, 0.1);
@@ -2513,24 +2513,24 @@ input#b2bking_rule_select_applies_replaced {
     margin-top: 1px;
 
 }
-#b2bking_rule_select_howmuch, #b2bking_rule_select_quantity_value{
+#codematrix-b2b-rule-select-howmuch, #codematrix-b2b-rule-select-quantity-value{
 	width: 150px;
 }
-#b2bking_rule_select_conditions{
+#codematrix-b2b-rule-select-conditions{
 	display: none;
 }
 #codematrix-b2b-rules-conditions-container{
 	width: 100%;
 	max-width: 100%;
 }
-#b2bking_rule_select_conditions{
+#codematrix-b2b-rule-select-conditions{
 	width: 100%;
 	height: 50px;
 }
 #codematrix-b2b-rules-container-tax-name, #codematrix-b2b-rules-container-discount-name, #codematrix-b2b-rules-container-currency{
     display: none;
 }
-input#b2bking_rule_select_taxname, input#b2bking_rule_select_discountname {
+input#codematrix-b2b-rule-select-taxname, input#codematrix-b2b-rule-select-discountname {
     width: 140px;
     background-color: #f4f4f4;
     border: none;
@@ -2649,7 +2649,7 @@ div#codematrix-b2b-rules-container-tax-shipping-rate {
     display:none;
 }
 /* dynamic rule tax exemption*/
-select#b2bking_rule_select_requires, select#b2bking_rule_select_showtax {
+select#codematrix-b2b-rule-select-requires, select#codematrix-b2b-rule-select-showtax {
     width: 100px;
 }
 select#codematrix-b2b-rule-select-countries {
@@ -5460,7 +5460,7 @@ a.codematrix-b2b-parent-account-link {
     .codematrix-b2b-rules-editor .selection .select2-selection{
         margin-bottom: 10px;
     }
-    .codematrix-b2b-rules-field select, #b2bking_rule_select_howmuch, #b2bking_rule_select_quantity_value, input#b2bking_rule_select_taxname, input#b2bking_rule_select_discountname, select#b2bking_rule_select_requires, select#b2bking_rule_select_showtax {
+    .codematrix-b2b-rules-field select, #codematrix-b2b-rule-select-howmuch, #codematrix-b2b-rule-select-quantity-value, input#codematrix-b2b-rule-select-taxname, input#codematrix-b2b-rule-select-discountname, select#codematrix-b2b-rule-select-requires, select#codematrix-b2b-rule-select-showtax {
         width: 100%;
         margin-bottom: 10px;
     }

@@ -1725,7 +1725,7 @@ class CodeMatrixB2B_Admin{
 		<div class="codematrix-b2b-rules-editor">
 			<div class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Rule type:','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_what" name="b2bking_rule_select_what">
+				<select id="codematrix-b2b-rule-select-what" name="b2bking_rule_select_what">
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -1768,7 +1768,7 @@ class CodeMatrixB2B_Admin{
 			<div class="codematrix-b2b-rules-field" id="codematrix-b2b-rules-container-applies">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Applies to:','codematrix-b2b'); ?></div>
 				
-				<select id="b2bking_rule_select_applies" name="b2bking_rule_select_applies">
+				<select id="codematrix-b2b-rule-select-applies" name="b2bking_rule_select_applies">
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -1848,7 +1848,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('For who:','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_who" name="b2bking_rule_select_who">
+				<select id="codematrix-b2b-rule-select-who" name="b2bking_rule_select_who">
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -1952,7 +1952,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div id="codematrix-b2b-rules-container-requires"  class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Requires:','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_requires" name="b2bking_rule_select_requires" >
+				<select id="codematrix-b2b-rule-select-requires" name="b2bking_rule_select_requires" >
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -1966,7 +1966,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div id="codematrix-b2b-rules-container-show-tax"  class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Pay TAX in Cart:','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_showtax" name="b2bking_rule_select_showtax" >
+				<select id="codematrix-b2b-rule-select-showtax" name="b2bking_rule_select_showtax" >
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -1981,7 +1981,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div id="codematrix-b2b-rules-container-quantity-value" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Quantity/Value:','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_quantity_value" name="b2bking_rule_select_quantity_value">
+				<select id="codematrix-b2b-rule-select-quantity-value" name="b2bking_rule_select_quantity_value">
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -1995,7 +1995,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div id="codematrix-b2b-rules-container-payment-methods" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Payment Method','codematrix-b2b'); ?></div>
-				<select name="b2bking_rule_paymentmethod" id="b2bking_rule_paymentmethod">
+				<select name="b2bking_rule_paymentmethod" id="codematrix-b2b-rule-paymentmethod">
 					<?php
 						$selected_method = get_post_meta($post->ID,'b2bking_rule_paymentmethod', true);
 						// list all payment methods
@@ -2008,11 +2008,11 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div id="codematrix-b2b-rules-container-amount" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('How much:','codematrix-b2b'); ?></div>
-				<input type="number" min="0.001" step="0.00001" name="b2bking_rule_select_howmuch" id="b2bking_rule_select_howmuch" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_howmuch', true)); ?>">
+				<input type="number" min="0.001" step="0.00001" name="b2bking_rule_select_howmuch" id="codematrix-b2b-rule-select-howmuch" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_howmuch', true)); ?>">
 			</div>
 			<div id="codematrix-b2b-rules-container-currency" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Currency symbol','codematrix-b2b'); ?></div>
-				<select name="b2bking_rule_currency" id="b2bking_rule_currency">
+				<select name="b2bking_rule_currency" id="codematrix-b2b-rule-currency">
 					<?php
 					$symbols = get_woocommerce_currency_symbols();
 					$selected_symbol = get_post_meta($post->ID,'b2bking_rule_currency', true);
@@ -2025,15 +2025,15 @@ class CodeMatrixB2B_Admin{
 			
 			<div id="codematrix-b2b-rules-container-discount-name" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Disc. name (optional):','codematrix-b2b'); ?></div>
-				<input type="text" name="b2bking_rule_select_discountname" id="b2bking_rule_select_discountname" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_discountname', true)); ?>">
+				<input type="text" name="b2bking_rule_select_discountname" id="codematrix-b2b-rule-select-discountname" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_discountname', true)); ?>">
 			</div>
 			<div id="codematrix-b2b-rules-container-tax-name" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Tax/Fee name:','codematrix-b2b'); ?></div>
-				<input type="text" name="b2bking_rule_select_taxname" id="b2bking_rule_select_taxname" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_taxname', true)); ?>">
+				<input type="text" name="b2bking_rule_select_taxname" id="codematrix-b2b-rule-select-taxname" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_taxname', true)); ?>">
 			</div>
 			<div id="codematrix-b2b-rules-container-tax-shipping" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Include shipping cost:','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_tax_shipping" name="b2bking_rule_select_tax_shipping">
+				<select id="codematrix-b2b-rule-select-tax-shipping" name="b2bking_rule_select_tax_shipping">
 					<?php
 					// if page not "Add new", get selected
 					$selected = '';
@@ -2068,7 +2068,7 @@ class CodeMatrixB2B_Admin{
 				// remove last comma
 				$replaced_content_string = substr($replaced_content_string, 0, -1);
 				?>
-				<input type="text" id="b2bking_rule_select_applies_replaced" name="b2bking_rule_select_applies_replaced" value="<?php echo esc_attr($replaced_content_string);?>">
+				<input type="text" id="codematrix-b2b-rule-select-applies-replaced" name="b2bking_rule_select_applies_replaced" value="<?php echo esc_attr($replaced_content_string);?>">
 			</div>
 				<?php
 			}
@@ -2285,7 +2285,7 @@ class CodeMatrixB2B_Admin{
 			<br />
 			<div class="codematrix-b2b-rules-field" id="codematrix-b2b-rules-conditions-container">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Conditions (all must apply)','codematrix-b2b'); ?></div>
-				<input type="text" name="b2bking_rule_select_conditions" id="b2bking_rule_select_conditions" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_conditions', true)); ?>">
+				<input type="text" name="b2bking_rule_select_conditions" id="codematrix-b2b-rule-select-conditions" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_conditions', true)); ?>">
 				<div id="codematrix-b2b-rules-condition-number-1" class="codematrix-b2b-rules-condition">
 					<select class="codematrix-b2b-rules-condition-name codematrix-b2b-condition-identifier_1">
 						<option value="cart_total_quantity"><?php esc_html_e('Cart Total Quantity','codematrix-b2b'); ?></option>
@@ -2316,7 +2316,7 @@ class CodeMatrixB2B_Admin{
 				<br />
 				<div class="codematrix-b2b-rules-field" id="codematrix-b2b-rules-tags-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Rule applies to these tags (comma-separated). If empty, field will be ignored.','codematrix-b2b'); ?></div>
-				<input type="text" name="b2bking_rule_select_tags" id="b2bking_rule_select_tags" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_tags', true)); ?>">
+				<input type="text" name="b2bking_rule_select_tags" id="codematrix-b2b-rule-select-tags" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_rule_tags', true)); ?>">
 				<?php
 			}
 			?>

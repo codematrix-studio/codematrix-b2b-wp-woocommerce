@@ -3297,3 +3297,32 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - CSS-only frontend selectors без PHP-источника сохранены.
 
 **Изменений кода в этом разделе нет.** Следующий безопасный пакет нельзя формировать из оставшихся совпадений по одному лишь префиксу: для него нужен новый подтверждённый Core HTML-источник и полный набор связанных потребителей.
+
+## 83. Переименование DOM ID полей редактора Rules
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** внедрено в исходниках; проверка функциональности на стенде остаётся за пользователем.
+
+В административной разметке переименованы 15 DOM ID полей редактора динамических правил. Все найденные jQuery/CSS-селекторы в связанных административных ресурсах синхронизированы.
+
+| Было (`id`) | Стало (`id`) |
+|---|---|
+| `b2bking_rule_currency` | `codematrix-b2b-rule-currency` |
+| `b2bking_rule_paymentmethod` | `codematrix-b2b-rule-paymentmethod` |
+| `b2bking_rule_select_what` | `codematrix-b2b-rule-select-what` |
+| `b2bking_rule_select_applies` | `codematrix-b2b-rule-select-applies` |
+| `b2bking_rule_select_who` | `codematrix-b2b-rule-select-who` |
+| `b2bking_rule_select_requires` | `codematrix-b2b-rule-select-requires` |
+| `b2bking_rule_select_showtax` | `codematrix-b2b-rule-select-showtax` |
+| `b2bking_rule_select_quantity_value` | `codematrix-b2b-rule-select-quantity-value` |
+| `b2bking_rule_select_howmuch` | `codematrix-b2b-rule-select-howmuch` |
+| `b2bking_rule_select_discountname` | `codematrix-b2b-rule-select-discountname` |
+| `b2bking_rule_select_taxname` | `codematrix-b2b-rule-select-taxname` |
+| `b2bking_rule_select_tax_shipping` | `codematrix-b2b-rule-select-tax-shipping` |
+| `b2bking_rule_select_applies_replaced` | `codematrix-b2b-rule-select-applies-replaced` |
+| `b2bking_rule_select_conditions` | `codematrix-b2b-rule-select-conditions` |
+| `b2bking_rule_select_tags` | `codematrix-b2b-rule-select-tags` |
+
+Изменялись только HTML-атрибуты `id` и селекторы `#...`. Значения `name`, обработка `$_POST`, ключи `post_meta`/`update_post_meta`, а также WordPress CPT/page slugs и body classes оставлены без изменений. Это сохраняет серверный контракт формы и не затрагивает внешние интеграционные идентификаторы.
+
+**Файлы:** `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`. Этот раздел фиксирует только данный пакет; он не является утверждением о завершении полного переименования legacy-идентификаторов репозитория.

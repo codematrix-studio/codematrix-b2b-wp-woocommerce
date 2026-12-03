@@ -1963,8 +1963,8 @@
 		updateDynamicRulesOptionsConditions();
 
 		// Initialize Select2s
-		$('.post-type-b2bking_rule #b2bking_rule_select_who').select2();
-		$('.post-type-b2bking_rule #b2bking_rule_select_applies').select2();
+		$('.post-type-b2bking_rule #codematrix-b2b-rule-select-who').select2();
+		$('.post-type-b2bking_rule #codematrix-b2b-rule-select-applies').select2();
 
 		showHideMultipleAgentsSelector();
 		$('#b2bking_rule_select_agents_who').change(showHideMultipleAgentsSelector);
@@ -2018,12 +2018,12 @@
 		$('.codematrix-b2b-select-multiple-product-categories-selector-select, .b2bking_select_multiple_users_selector_select').select2({'width':'100%', 'theme':'classic'});
 		// show hide multiple products categories selector
 		showHideMultipleProductsCategoriesSelector();
-		$('#b2bking_rule_select_what').change(showHideMultipleProductsCategoriesSelector);
-		$('#b2bking_rule_select_applies').change(showHideMultipleProductsCategoriesSelector);
+		$('#codematrix-b2b-rule-select-what').change(showHideMultipleProductsCategoriesSelector);
+		$('#codematrix-b2b-rule-select-applies').change(showHideMultipleProductsCategoriesSelector);
 		function showHideMultipleProductsCategoriesSelector(){
-			let selectedValue = $('#b2bking_rule_select_applies').val();
+			let selectedValue = $('#codematrix-b2b-rule-select-applies').val();
 			let hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];
-			let selectedWhat = $('#b2bking_rule_select_what').val();
+			let selectedWhat = $('#codematrix-b2b-rule-select-what').val();
 			if ( (selectedValue === 'multiple_options' && selectedWhat !== 'tax_exemption_user') || (selectedValue === 'excluding_multiple_options' && selectedWhat !== 'tax_exemption_user')){
 				$('#codematrix-b2b-select-multiple-product-categories-selector').css('display','block');
 			} else {
@@ -2036,9 +2036,9 @@
 		}
 
 		showHideMultipleUsersSelector();
-		$('#b2bking_rule_select_who').change(showHideMultipleUsersSelector);
+		$('#codematrix-b2b-rule-select-who').change(showHideMultipleUsersSelector);
 		function showHideMultipleUsersSelector(){
-			let selectedValue = $('#b2bking_rule_select_who').val();
+			let selectedValue = $('#codematrix-b2b-rule-select-who').val();
 			if (selectedValue === 'multiple_options'){
 				$('#codematrix-b2b-select-multiple-users-selector').css('display','block');
 			} else {
@@ -2048,7 +2048,7 @@
 
 		function setUpConditionsFromHidden(){
 			// get all conditions
-			let conditions = $('#b2bking_rule_select_conditions').val();
+			let conditions = $('#codematrix-b2b-rule-select-conditions').val();
 			if (conditions === undefined) {
 				conditions = '';
 			}
@@ -2145,12 +2145,12 @@
 		});
 
 		// On Rule selector change, update dynamic rule conditions
-		$('#b2bking_rule_select_what, #b2bking_rule_select_who, #b2bking_rule_select_applies, #b2bking_rule_select, #b2bking_rule_select_showtax, #codematrix-b2b-rules-container-tax-shipping').change(function() {
+		$('#codematrix-b2b-rule-select-what, #codematrix-b2b-rule-select-who, #codematrix-b2b-rule-select-applies, #b2bking_rule_select, #codematrix-b2b-rule-select-showtax, #codematrix-b2b-rules-container-tax-shipping').change(function() {
 			updateDynamicRulesOptionsConditions();
 		});
 
 		function updateDynamicRulesOptionsConditions(){
-			$('#codematrix-b2b-rules-applies-replaced-container, #b2bking_rule_select_who_replaced_container').css('display','none');
+			$('#codematrix-b2b-rules-applies-replaced-container, #codematrix-b2b-rule-select-who_replaced_container').css('display','none');
 			// Hide one-time fee
 			$('#codematrix-b2b-rules-one-time-option').css('display','none');
 			// Hide all condition options
@@ -2180,9 +2180,9 @@
 			$('#codematrix-b2b-rules-conditions-container').css('display','inline-block');
 			$('.b2bking_rule_conditions_information_box').css('display','flex');
 
-			let selectedWhat = $("#b2bking_rule_select_what").val();
-			let selectedWho = $("#b2bking_rule_select_who").val();
-			let selectedApplies = $("#b2bking_rule_select_applies").val();
+			let selectedWhat = $("#codematrix-b2b-rule-select-what").val();
+			let selectedWho = $("#codematrix-b2b-rule-select-who").val();
+			let selectedApplies = $("#codematrix-b2b-rule-select-applies").val();
 			// Select Discount Amount or Percentage
 			if (selectedWhat === 'discount_amount' || selectedWhat === 'discount_percentage'){
 				// if select Cart: cart_total_quantity and cart_total_value
@@ -2320,9 +2320,9 @@
 				$('#codematrix-b2b-rules-container-applies').css('display','none');
 				// show countries and requires
 				$('#codematrix-b2b-rules-container-countries, #codematrix-b2b-rules-container-requires, #codematrix-b2b-rules-container-show-tax').css('display','inline-block');
-				if ($('#b2bking_rule_select_showtax').val() === 'display_only'){
+				if ($('#codematrix-b2b-rule-select-showtax').val() === 'display_only'){
 					$('#codematrix-b2b-rules-container-tax-shipping').css('display','inline-block');
-					if ($('#b2bking_rule_select_tax_shipping').val() === 'yes'){
+					if ($('#codematrix-b2b-rule-select-tax-shipping').val() === 'yes'){
 						$('#codematrix-b2b-rules-container-tax-shipping-rate').css('display', 'inline-block');
 					}
 				}
@@ -2404,7 +2404,7 @@
 			}
 
 			if (selectedWho === 'replace_ids'){
-				$('#b2bking_rule_select_who_replaced_container').css('display','block');
+				$('#codematrix-b2b-rule-select-who_replaced_container').css('display','block');
 			}
 
 			// Check all conditions. If selected condition what is display none, change to Cart Total Quantity (available for all)
@@ -2427,7 +2427,7 @@
 
 		function updateConditionsHiddenField(){
 			// Clear condtions field
-			$('#b2bking_rule_select_conditions').val('');
+			$('#codematrix-b2b-rule-select-conditions').val('');
 			// For each condition, if not empty, add to field
 			let conditions = '';
 
@@ -2455,7 +2455,7 @@
 			});
 			// remove last character
 			conditions = conditions.substring(0, conditions.length - 1);
-			$('#b2bking_rule_select_conditions').val(conditions);
+			$('#codematrix-b2b-rule-select-conditions').val(conditions);
 		}
 
 		/* Offers */
@@ -3054,13 +3054,13 @@
 
  		// product and variation ID(s)
  		$('.b2bking_select_all_products_variations_backend').on('click', function(){
- 		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_products_variations').val());
+ 		    $('#codematrix-b2b-rule-select-applies_replaced').val($('#b2bking_all_products_variations').val());
  		});
  		$('.b2bking_select_all_variations_variations_backend').on('click', function(){
- 		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_variations_variations').val());
+ 		    $('#codematrix-b2b-rule-select-applies_replaced').val($('#b2bking_all_variations_variations').val());
  		});
  		$('.codematrix-b2b-unselect_all_products_variations_backend').on('click', function(){
- 		    $("#b2bking_rule_select_applies_replaced").val(null).trigger("change");
+ 		    $("#codematrix-b2b-rule-select-applies_replaced").val(null).trigger("change");
  		});
 
  		/* sort drag drop backend */
