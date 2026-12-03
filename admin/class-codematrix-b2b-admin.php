@@ -71,9 +71,9 @@ class CodeMatrixB2B_Admin{
 				// Register new post type, Dynamic Rule: b2bking_rule
 				add_action( 'init', array($this, 'b2bking_register_post_type_dynamic_rules'), 0 );
 				// Add metaboxes to dynamic rules
-				add_action( 'add_meta_boxes', array($this, 'b2bking_rules_metaboxes') );
+				add_action( 'add_meta_boxes', array($this, 'rules_metaboxes') );
 				// Save metaboxes
-				add_action('save_post', array($this, 'b2bking_save_rules_metaboxes'), 10, 1);
+				add_action('save_post', array($this, 'save_rules_metaboxes'), 10, 1);
 				// Add custom columns to dynamic rules in admin menu
 				add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'b2bking_add_columns_rule_menu') );
 				// Add dynamic rules custom columns data
@@ -1729,7 +1729,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add Rule Details Metabox to Rules
-	function b2bking_rules_metaboxes($post_type) {
+	function rules_metaboxes($post_type) {
 	    $post_types = array('b2bking_rule');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
@@ -2941,7 +2941,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Save Rules Metabox Content
-	function b2bking_save_rules_metaboxes($post_id){
+	function save_rules_metaboxes($post_id){
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -8358,6 +8358,24 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_save_custom_role_metaboxes($post_id) {
 		$this->save_custom_role_metaboxes($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use rules_metaboxes().
+	 */
+	public function b2bking_rules_metaboxes($post_type) {
+		$this->rules_metaboxes($post_type);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_rules_metaboxes().
+	 */
+	public function b2bking_save_rules_metaboxes($post_id) {
+		$this->save_rules_metaboxes($post_id);
 	}
 
 }
