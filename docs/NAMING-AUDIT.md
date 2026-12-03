@@ -1230,6 +1230,7 @@ These handles also appear as dependencies, localized-script targets, or generate
 - Filter `b2bking_group_key_name` controls the user-group meta key; it remains a public compatibility contract.
 - The uninstall filter `b2bking_keepdata_uninstall` is read directly by `uninstall.php`; its name must be preserved.
 - Main entrypoint filename is now `codematrix-b2b.php`; activation/deactivation were successfully tested by the user on a real WordPress/WooCommerce installation.
+- Полная статическая карта hooks, AJAX registrations, CPT и admin page slugs вынесена в `docs/WORDPRESS-API-CROSS-REFERENCE.md`.
 
 ### Scope limitation and decision
 
