@@ -999,7 +999,7 @@ div#codematrix-b2b-admin-header-bar-right {
 .b2bking_page_b2bking_custom_field tr.ui-sortable-helper td.b2bking_registration_role, .post-type-b2bking_custom_field.b2bking_page_initial tr.ui-sortable-helper td.b2bking_registration_role{
     width: 13%;
 }
-.b2bking_page_b2bking_custom_field tr.ui-sortable-helper td.b2bking_status, .post-type-b2bking_custom_field.b2bking_page_initial tr.ui-sortable-helper td.b2bking_status{
+.b2bking_page_b2bking_custom_field tr.ui-sortable-helper td.codematrix-b2b-status, .post-type-b2bking_custom_field.b2bking_page_initial tr.ui-sortable-helper td.codematrix-b2b-status{
     width: 11.92%;
 }
 
@@ -1016,7 +1016,7 @@ div#codematrix-b2b-admin-header-bar-right {
 .b2bking_page_b2bking_custom_role tr.ui-sortable-helper td.b2bking_sort, .post-type-b2bking_custom_role.b2bking_page_initial tr.ui-sortable-helper td.b2bking_sort{
     width: 18%;
 }
-.b2bking_page_b2bking_custom_role tr.ui-sortable-helper td.b2bking_status, .post-type-b2bking_custom_role.b2bking_page_initial tr.ui-sortable-helper td.b2bking_status{
+.b2bking_page_b2bking_custom_role tr.ui-sortable-helper td.codematrix-b2b-status, .post-type-b2bking_custom_role.b2bking_page_initial tr.ui-sortable-helper td.codematrix-b2b-status{
     width: 14%;
 }
 
@@ -1361,7 +1361,7 @@ th#b2bking_field_label {
 th#b2bking_registration_role {
     width: 14%;
 }
-th#b2bking_status {
+th#codematrix-b2b-status {
     width: 12%;
 }
 
@@ -1377,7 +1377,7 @@ th.manage-column.column-b2bking_preview {
     background-color: #fbfbfb;
 }
 
-th#b2bking_status, td.b2bking_status.column-b2bking_status, .column-b2bking_status, .column-b2bking_sort {
+th#codematrix-b2b-status, td.codematrix-b2b-status.column-codematrix-b2b-status, .column-codematrix-b2b-status, .column-b2bking_sort {
     text-align: center !important;
 }
 th#b2bking_required, td.b2bking_required.column-b2bking_required, th.column-b2bking_required {
