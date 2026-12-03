@@ -4000,3 +4000,8 @@ JS также читает `data-price` у выбранной product variation 
 ## Дополнение: локализованный административный JS-объект
 
 Общий объект данных, передаваемый из PHP через `wp_localize_script`, переименован с `b2bking` на `codematrixB2B`. Одновременно обновлены все обращения к нему в `admin/assets/js/admin.js` и `admin/assets/js/adminglobal.js`. Отдельные объекты `b2bking_dashboard`, `b2bking_params`, WordPress/CPT/page slugs, AJAX actions и ключи хранения этим изменением не затрагиваются.
+
+
+## Дополнение: DOM IDs административных инструментов
+
+Синхронно переименованы три DOM ID, используемые обработчиками `admin/assets/js/adminglobal.js` и стилями `admin/assets/css/adminstyle.css`: `b2bking_download_products_button` → `codematrix-b2b-download-products-button`, `b2bking_set_users_in_group` → `codematrix-b2b-set-users-in-group`, `b2bking_set_category_in_bulk` → `codematrix-b2b-set-category-in-bulk`. WordPress menu slug и сгенерированный им screen hook `toplevel_page_b2bkingcore` не менялись: это отдельная интеграционная точка, используемая при загрузке ресурсов и регистрации экранов.
