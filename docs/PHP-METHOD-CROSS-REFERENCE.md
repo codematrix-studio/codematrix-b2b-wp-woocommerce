@@ -6989,6 +6989,6 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 **Проверка ссылок:** все десять новых имён проверены по `admin/class-codematrix-b2b-admin.php`: declaration и соответствующая registration присутствуют. Для каждого legacy имени найден ровно один deprecated wrapper. Других внутренних PHP consumers в этом классе не обнаружено. Runtime admin notice/welcome redirect tests не выполнялись.
 
-**Статистика после пакета:** 454 method declarations относительно исходного baseline 330; 124 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 50 других public legacy methods остаются на Premium/third-party compatibility review.
+**Статистика после пакета:** 454 method declarations относительно исходного baseline 330; 118 public legacy method names сохранены через deprecated wrappers после переименования; 56 исходных public legacy methods остаются на Premium/third-party compatibility review.
 
 **Коммит кода:** `0b9dd2d`.
