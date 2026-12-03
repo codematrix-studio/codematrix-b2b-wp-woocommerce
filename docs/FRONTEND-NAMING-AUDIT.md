@@ -275,7 +275,7 @@ AJAX action names и ключи user meta намеренно не менялис
 
 | Было | Стало | Что изменено |
 |---|---|---|
-| `admin/assets/js/adminnotice.js` | `admin/assets/js/adminnotice.js` (физическое имя сохранено по стандарту) | Переименованы JS-селекторы девяти отслеживаемых типов уведомлений |
+| `admin/assets/js/codematrix-b2b-admin-notices.js` | `admin/assets/js/adminnotice.js` (исходное имя восстановлено) | Физическое имя возвращено; JS-селекторы девяти типов уведомлений не затрагивались этим возвратом |
 | Style / script assets в `admin/assets/css/adminglobal.css` | Тот же файл | Переименованы соответствующие CSS-селекторы |
 | `admin/class-codematrix-b2b-admin.php` | Тот же файл | Обновлены enqueue path, script handle и PHP-разметка уведомлений |
 
