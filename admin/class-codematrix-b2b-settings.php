@@ -183,7 +183,7 @@ class CodeMatrixB2B_Settings {
 								    <div class="field">
 								      <div class="ui checkbox">
 								        <input type="radio" tabindex="0" class="hidden" name="b2bking_plugin_status_setting" value="hybrid" <?php checked('hybrid',get_option( 'b2bking_plugin_status_setting', 'b2b' ), true); ?>">
-								        <label><i class="shopping basket icon"></i>&nbsp;<?php esc_html_e('B2B & B2C Hybrid Shop','b2bking'); ?>&nbsp;&nbsp;</label>
+								        <label><i class="shopping basket icon"></i>&nbsp;<?php esc_html_e('B2B & B2C Hybrid Shop','codematrix-b2b'); ?>&nbsp;&nbsp;</label>
 								      </div>
 								    </div>
 								    <div class="field">
