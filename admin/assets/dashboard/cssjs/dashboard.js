@@ -33,8 +33,8 @@
             // set label
             var codeMatrixB2BDashboardLabels = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
             // set series
-            var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.hours_sales_b2b.concat();
-            var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.hours_sales_b2c.concat();
+            var codeMatrixB2BDashboardB2BSeries = codematrixB2BDashboard.hours_sales_b2b.concat();
+            var codeMatrixB2BDashboardB2CSeries = codematrixB2BDashboard.hours_sales_b2c.concat();
 
         } else if (selectValue === 1){
             // set label
@@ -52,8 +52,8 @@
               }
             }
             // set series
-            var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.days_sales_b2b.concat();
-            var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.days_sales_b2c.concat();
+            var codeMatrixB2BDashboardB2BSeries = codematrixB2BDashboard.days_sales_b2b.concat();
+            var codeMatrixB2BDashboardB2CSeries = codematrixB2BDashboard.days_sales_b2c.concat();
             codeMatrixB2BDashboardB2BSeries.splice(7,24);
             codeMatrixB2BDashboardB2CSeries.splice(7,24);
             codeMatrixB2BDashboardB2BSeries.reverse();
@@ -70,8 +70,8 @@
                 i++;
             }
             // set series
-            var codeMatrixB2BDashboardB2BSeries = b2bking_dashboard.days_sales_b2b.concat();
-            var codeMatrixB2BDashboardB2CSeries = b2bking_dashboard.days_sales_b2c.concat();
+            var codeMatrixB2BDashboardB2BSeries = codematrixB2BDashboard.days_sales_b2b.concat();
+            var codeMatrixB2BDashboardB2CSeries = codematrixB2BDashboard.days_sales_b2c.concat();
             codeMatrixB2BDashboardB2BSeries.reverse();
             codeMatrixB2BDashboardB2CSeries.reverse();
         }
@@ -96,7 +96,7 @@
                 scaleMinSpace: 40,
                 offset: 55,
                 labelInterpolationFnc: function(value) {
-                    return b2bking_dashboard.currency_symbol + (value / 1);
+                    return codematrixB2BDashboard.currency_symbol + (value / 1);
                 }
             },
         });
