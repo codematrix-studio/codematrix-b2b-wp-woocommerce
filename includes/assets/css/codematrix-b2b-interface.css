@@ -1007,7 +1007,7 @@ button.b2bking_bulkorder_form_container_bottom_delete_button:hover{
 	cursor: pointer;
 }
 /* 5. Custom registration fields */
-select#b2bking_registration_roles_dropdown, .b2bking_custom_registration_field {
+select#codematrix-b2b-registration-roles-dropdown, .b2bking_custom_registration_field {
     width: 100%;
 }
 .codematrix-b2b-registration-roles-dropdown-section-hidden{
@@ -1016,7 +1016,7 @@ select#b2bking_registration_roles_dropdown, .b2bking_custom_registration_field {
 .b2bking_checkbox_registration_field{
     width: auto;
 }
-select#b2bking_registration_roles_dropdown{
+select#codematrix-b2b-registration-roles-dropdown{
     display: inline-block;
 }
 .b2bking_custom_registration_field_textarea{
