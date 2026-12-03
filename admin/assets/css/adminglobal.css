@@ -2140,7 +2140,7 @@ button#codematrix-b2b-category-add-user {
     position: relative;
     left: -4px;
 }
-div#b2bkingcore_pro_upgrade_modal {
+div#codematrix-b2b-core-pro-upgrade-modal {
     height: 562px;
     width: 100%;
     background: #ffffff;
