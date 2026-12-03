@@ -1779,21 +1779,21 @@ class CodeMatrixB2B_Admin{
 					<optgroup label="<?php esc_attr_e('Discounts & Pricing', 'codematrix-b2b'); ?>"> 
 						<option value="discount_amount" <?php selected('discount_amount',$selected,true); ?>><?php esc_html_e('Discount Amount','codematrix-b2b'); ?></option>
 						<option value="discount_percentage" <?php selected('discount_percentage',$selected,true); ?>><?php esc_html_e('Discount Percentage','codematrix-b2b'); ?></option>
-						<option disabled value="raise_price" <?php selected('raise_price',$selected,true); ?>><?php esc_html_e('Raise Price (Percentage) (Premium)','codematrix-b2b'); ?></option>
+						<option value="raise_price" <?php selected('raise_price',$selected,true); ?>><?php esc_html_e('Raise Price (Percentage)','codematrix-b2b'); ?></option>
 						<option disabled value="bogo_discount" <?php selected('bogo_discount',$selected,true); ?>><?php esc_html_e('Buy X Get 1 Free (Premium)','codematrix-b2b'); ?></option>
-						<option disabled value="fixed_price" <?php selected('fixed_price',$selected,true); ?>><?php esc_html_e('Fixed Price (Premium)','codematrix-b2b'); ?></option>
+						<option value="fixed_price" <?php selected('fixed_price',$selected,true); ?>><?php esc_html_e('Fixed Price','codematrix-b2b'); ?></option>
 						<option disabled value="hidden_price" <?php selected('hidden_price',$selected,true); ?>><?php esc_html_e('Hidden Price (Premium)','codematrix-b2b'); ?></option>
-						<option disabled value="tiered_price" <?php selected('tiered_price',$selected,true); ?>><?php esc_html_e('Tiered Price (Premium)','codematrix-b2b'); ?></option>
+						<option value="tiered_price" <?php selected('tiered_price',$selected,true); ?>><?php esc_html_e('Tiered Price','codematrix-b2b'); ?></option>
 					</optgroup>
 					<optgroup label="<?php esc_attr_e('Order Rules', 'codematrix-b2b'); ?>"> 
-						<option disabled value="free_shipping" <?php selected('free_shipping',$selected,true); ?>><?php esc_html_e('Free Shipping (Premium)','codematrix-b2b'); ?></option>
-						<option disabled value="minimum_order" <?php selected('minimum_order',$selected,true); ?>><?php esc_html_e('Minimum Order (Premium)','codematrix-b2b'); ?></option>
-						<option disabled value="maximum_order" <?php selected('maximum_order',$selected,true); ?>><?php esc_html_e('Maximum Order (Premium)','codematrix-b2b'); ?></option>
-						<option disabled value="required_multiple" <?php selected('required_multiple',$selected,true); ?>><?php esc_html_e('Required Multiple (Quantity Step) (Premium)','codematrix-b2b'); ?></option>
+						<option value="free_shipping" <?php selected('free_shipping',$selected,true); ?>><?php esc_html_e('Free Shipping','codematrix-b2b'); ?></option>
+						<option value="minimum_order" <?php selected('minimum_order',$selected,true); ?>><?php esc_html_e('Minimum Order','codematrix-b2b'); ?></option>
+						<option value="maximum_order" <?php selected('maximum_order',$selected,true); ?>><?php esc_html_e('Maximum Order','codematrix-b2b'); ?></option>
+						<option value="required_multiple" <?php selected('required_multiple',$selected,true); ?>><?php esc_html_e('Required Multiple (Quantity Step)','codematrix-b2b'); ?></option>
 						<option disabled value="unpurchasable" <?php selected('unpurchasable',$selected,true); ?>><?php esc_html_e('Non-Purchasable (Premium)','codematrix-b2b'); ?></option>
 					<optgroup label="<?php esc_attr_e('Taxes', 'codematrix-b2b'); ?>"> 
-						<option disabled value="tax_exemption_user" <?php selected('tax_exemption_user',$selected,true); ?>><?php esc_html_e('Tax Exemption (Premium)','codematrix-b2b'); ?></option>
-						<option disabled value="tax_exemption" <?php selected('tax_exemption',$selected,true); ?>><?php esc_html_e('Zero Tax Product (Premium)','codematrix-b2b'); ?></option>
+						<option value="tax_exemption_user" <?php selected('tax_exemption_user',$selected,true); ?>><?php esc_html_e('Tax Exemption','codematrix-b2b'); ?></option>
+						<option value="tax_exemption" <?php selected('tax_exemption',$selected,true); ?>><?php esc_html_e('Zero Tax Product','codematrix-b2b'); ?></option>
 						<option disabled value="add_tax_percentage" <?php selected('add_tax_percentage',$selected,true); ?>><?php esc_html_e('Add Tax / Fee (Percentage) (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="add_tax_amount" <?php selected('add_tax_amount',$selected,true); ?>><?php esc_html_e('Add Tax / Fee (Amount) (Premium)','codematrix-b2b'); ?></option>
 					</optgroup>
