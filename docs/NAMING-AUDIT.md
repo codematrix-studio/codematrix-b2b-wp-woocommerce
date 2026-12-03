@@ -1129,3 +1129,17 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - Activation hook продолжает регистрироваться через `__FILE__`, поэтому после rename WordPress получает новый корректный plugin file path. Отдельных deactivation/uninstall hook registrations в Core не обнаружено; `uninstall.php` остаётся на прежнем системном имени WordPress.
 
 **Граница проверки:** GitHub code-search endpoint вернул пустой неполный индекс и не использовался как доказательство отсутствия ссылок. Проверка опирается на полный recursive Git tree, ручную проверку всех собственных PHP-файлов и точечных файлов документации/локализации. Runtime-проверка выполнена пользователем: актуальная версия с `codematrix-b2b.php` успешно обнаружена WordPress, активирована и деактивирована без ошибок. Проверка обновления уже существующей установки, админских таблиц, регистрации, checkout, переводов и email остаётся отдельной задачей.
+
+
+## 47. Повторная cross-reference инвентаризация PHP methods
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** создан отдельный навигационный реестр всех 174 оставшихся public legacy methods по текущему `main`.
+
+Реестр: [`PHP-METHOD-CROSS-REFERENCE.md`](PHP-METHOD-CROSS-REFERENCE.md).
+
+Проверены declarations в 12 собственных class files. Подтверждено распределение: Admin — 93, Settings — 8, GlobalHelper — 3, Core — 44, Dynamic Rules — 10, Public — 16. Для каждого метода записаны visibility, строка объявления, все точные вхождения и файлы/строки, где они встречаются. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` в эти 174 метода не включены.
+
+Дополнительно проверены остальные собственные PHP-файлы репозитория: email templates не содержат вызовов legacy class methods; в `admin/welcome/welcome-page.php` и `uninstall.php` есть legacy identifiers, но не найдено method-call syntax к этим 174 методам.
+
+**Ограничение:** реестр — навигационная карта literal references, а не готовое решение о переименовании. Число вхождений не равно числу вызовов: callback registrations, hook contracts, прямые вызовы и внешние consumers должны классифицироваться по контексту. Premium/third-party исходники в репозитории отсутствуют; их использование остаётся неизвестным. До завершения этой проверки 174 public methods сохраняются без переименования.
