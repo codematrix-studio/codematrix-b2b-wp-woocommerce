@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 163 исходных legacy declarations и 11 deprecated compatibility wrappers. Три новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 161 исходная legacy declaration и 13 deprecated compatibility wrappers. Три новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -317,3 +317,16 @@
 - CPT, metabox ID, POST/meta keys и WordPress hook names не менялись.
 
 Поиск до изменения охватил все 23 собственных PHP-файла: три исходных имени встречались только в административном классе. Runtime-проверка ещё не выполнялась. Текущие номера строк и occurrences для новых методов и wrappers отражены в таблице выше.
+
+## Обновление: Dynamic Rules metabox callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** Core references синхронизированы; оба старых публичных имени сохранены как deprecated wrappers.
+
+- b2bking_rules_metaboxes() → rules_metaboxes(); add_meta_boxes registration обновлена.
+- b2bking_save_rules_metaboxes() → save_rules_metaboxes(); save_post registration обновлена.
+- Старые методы доступны как public wrappers и вызывают новые реализации.
+- Вложенный callback rule_details_metabox_content() и его legacy wrapper не менялись в этом пакете.
+- CPT slug, metabox ID, POST/meta/storage keys и WordPress hook names не менялись.
+
+Поиск исходных имён охватил все 23 собственных PHP-файла: обе исходные пары registration/declaration находились только в административном классе. Runtime-проверка не выполнялась.
