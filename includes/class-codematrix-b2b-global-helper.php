@@ -1,6 +1,6 @@
 <?php
 
-class B2bking_Globalhelpercore{
+class CodeMatrixB2B_GlobalHelper{
 
 	private static $instance = null;
 
@@ -3679,4 +3679,9 @@ class B2bking_Globalhelpercore{
 
 	}
 
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bking_Globalhelpercore', false)) {
+	class_alias('CodeMatrixB2B_GlobalHelper', 'B2bking_Globalhelpercore');
 }
