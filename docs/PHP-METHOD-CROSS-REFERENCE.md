@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 160 исходных legacy declarations и 14 deprecated compatibility wrappers. Четырнадцать новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 157 исходных legacy declarations и 17 deprecated compatibility wrappers. Семнадцать новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -19,15 +19,18 @@
 
 | Метод | Видимость | Объявление | Вхождения | Файлы и строки |
 |---|---|---:|---:|---|
-| `b2bking_register_post_type_custom_role()` | public | 168 | 3 | admin/class-codematrix-b2b-admin.php:84<br>admin/class-codematrix-b2b-admin.php:168<br>includes/class-codematrix-b2b-activator.php:20 |
+| `register_post_type_custom_role()` | public | 168 | 5 | admin/class-codematrix-b2b-admin.php:84<br>admin/class-codematrix-b2b-admin.php:168<br>admin/class-codematrix-b2b-admin.php:8384<br>admin/class-codematrix-b2b-admin.php:8387<br>includes/class-codematrix-b2b-activator.php:20 |
+| `b2bking_register_post_type_custom_role()` (deprecated wrapper) | public | 8386 | 1 | admin/class-codematrix-b2b-admin.php:8386 |
 | `custom_role_metaboxes()` | public | 221 | 4 | admin/class-codematrix-b2b-admin.php:86<br>admin/class-codematrix-b2b-admin.php:221<br>admin/class-codematrix-b2b-admin.php:8339<br>admin/class-codematrix-b2b-admin.php:8342 |
 | `b2bking_custom_role_metaboxes()` (deprecated wrapper) | public | 8341 | 1 | admin/class-codematrix-b2b-admin.php:8341 |
 | `custom_role_settings_metabox_content()` | public | 236 | 4 | admin/class-codematrix-b2b-admin.php:227<br>admin/class-codematrix-b2b-admin.php:236<br>admin/class-codematrix-b2b-admin.php:8348<br>admin/class-codematrix-b2b-admin.php:8351 |
 | `b2bking_custom_role_settings_metabox_content()` (deprecated wrapper) | public | 8350 | 1 | admin/class-codematrix-b2b-admin.php:8350 |
 | `save_custom_role_metaboxes()` | public | 337 | 4 | admin/class-codematrix-b2b-admin.php:88<br>admin/class-codematrix-b2b-admin.php:337<br>admin/class-codematrix-b2b-admin.php:8357<br>admin/class-codematrix-b2b-admin.php:8360 |
 | `b2bking_save_custom_role_metaboxes()` (deprecated wrapper) | public | 8359 | 1 | admin/class-codematrix-b2b-admin.php:8359 |
-| `b2bking_add_columns_custom_role_menu()` | public | 381 | 2 | admin/class-codematrix-b2b-admin.php:90<br>admin/class-codematrix-b2b-admin.php:381 |
-| `b2bking_columns_custom_role_data()` | public | 401 | 2 | admin/class-codematrix-b2b-admin.php:92<br>admin/class-codematrix-b2b-admin.php:401 |
+| `add_columns_custom_role_menu()` | public | 381 | 4 | admin/class-codematrix-b2b-admin.php:90<br>admin/class-codematrix-b2b-admin.php:381<br>admin/class-codematrix-b2b-admin.php:8393<br>admin/class-codematrix-b2b-admin.php:8396 |
+| `b2bking_add_columns_custom_role_menu()` (deprecated wrapper) | public | 8395 | 1 | admin/class-codematrix-b2b-admin.php:8395 |
+| `columns_custom_role_data()` | public | 401 | 4 | admin/class-codematrix-b2b-admin.php:92<br>admin/class-codematrix-b2b-admin.php:401<br>admin/class-codematrix-b2b-admin.php:8402<br>admin/class-codematrix-b2b-admin.php:8405 |
+| `b2bking_columns_custom_role_data()` (deprecated wrapper) | public | 8404 | 1 | admin/class-codematrix-b2b-admin.php:8404 |
 | `b2bking_register_post_type_custom_field()` | public | 451 | 1 | admin/class-codematrix-b2b-admin.php:451 |
 | `b2bking_custom_field_metaboxes()` | public | 504 | 1 | admin/class-codematrix-b2b-admin.php:504 |
 | `b2bking_custom_field_settings_metabox_content()` | public | 526 | 2 | admin/class-codematrix-b2b-admin.php:510<br>admin/class-codematrix-b2b-admin.php:526 |
