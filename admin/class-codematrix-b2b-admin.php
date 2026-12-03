@@ -108,18 +108,18 @@ class CodeMatrixB2B_Admin{
 
 				/* Custom Category Meta (Category visibility: groups and users)	*/
 				// Enable visibility settings in Add Category
-				add_action( 'product_cat_add_form_fields', array($this, 'b2bking_enable_visibility_settings_add_category'), 10, 2 );
+				add_action( 'product_cat_add_form_fields', array($this, 'enable_visibility_settings_add_category'), 10, 2 );
 				// Enable visibility settings in Edit Category
-				add_action('product_cat_edit_form_fields', array($this, 'b2bking_enable_visibility_settings_edit_category'), 10, 1);
+				add_action('product_cat_edit_form_fields', array($this, 'enable_visibility_settings_edit_category'), 10, 1);
 				// Save category visibility meta settings
-				add_action('edited_product_cat', array($this, 'b2bking_save_category_visibility_meta_settings'), 10, 1);
-				add_action('create_product_cat', array($this, 'b2bking_save_category_visibility_meta_settings'), 10, 1);
+				add_action('edited_product_cat', array($this, 'save_category_visibility_meta_settings'), 10, 1);
+				add_action('create_product_cat', array($this, 'save_category_visibility_meta_settings'), 10, 1);
 
 				/* Custom Product Meta	*/
 				// Add Visibility Metabox to Products
-				add_action( 'add_meta_boxes', array($this, 'b2bking_product_visibility_metabox') );
+				add_action( 'add_meta_boxes', array($this, 'product_visibility_metabox') );
 				// Save Visibility Product Meta
-				add_action('save_post', array($this, 'b2bking_product_visibility_meta_update'), 10, 1);
+				add_action('save_post', array($this, 'product_visibility_meta_update'), 10, 1);
 
 				/* Order Meta Custom Fields */
 				// Add custom registration fields to billing order
@@ -4756,7 +4756,7 @@ class CodeMatrixB2B_Admin{
 	* Functions dealing with custom category meta data START
 	*/
 	// Enable visibility settings in Add Category
-	function b2bking_enable_visibility_settings_add_category(){
+	function enable_visibility_settings_add_category(){
 	    if ( ! current_user_can( 'manage_woocommerce' ) ) { return; }
 	    ?>
 	    <div class="codematrix-b2b-group-visibility-container">
@@ -4830,7 +4830,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Enable visibility settings in Edit Category
-	function b2bking_enable_visibility_settings_edit_category($term) {
+	function enable_visibility_settings_edit_category($term) {
 	
 	    //getting term ID
 	    $term_id = $term->term_id;
@@ -4928,7 +4928,7 @@ class CodeMatrixB2B_Admin{
     }
 
 	// Save category visibility meta settings
-	function b2bking_save_category_visibility_meta_settings ($term_id) {
+	function save_category_visibility_meta_settings ($term_id) {
 
 		// Save b2c group visibility
 		$meta_input = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_group_b2c'));
@@ -4983,13 +4983,13 @@ class CodeMatrixB2B_Admin{
 	* Functions dealing with custom product meta data START
 	*/
 	// Add Product Visibility Metabox
-	function b2bking_product_visibility_metabox($post_type) {
+	function product_visibility_metabox($post_type) {
 	    $post_types = array('product');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
 	               'b2bking_product_visibility_metabox'
 	               ,esc_html__( 'Product Visibility (B2BKing)', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_product_visibility_metabox_content' )
+	               ,array( $this, 'product_visibility_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -4998,7 +4998,7 @@ class CodeMatrixB2B_Admin{
 		           add_meta_box(
 		               'b2bking_product_dynamic_rules_metabox'
 		               ,esc_html__( 'Dynamic Rules (B2BKing)', 'codematrix-b2b' )
-		               ,array( $this, 'b2bking_product_dynamic_rules_metabox_content' )
+		               ,array( $this, 'product_dynamic_rules_metabox_content' )
 		               ,$post_type
 		               ,'advanced'
 		               ,'high'
@@ -5007,7 +5007,7 @@ class CodeMatrixB2B_Admin{
 	       }
 	}
 	// Product Dynamic Rules Metabox Content
-	function b2bking_product_dynamic_rules_metabox_content(){
+	function product_dynamic_rules_metabox_content(){
 		global $post;
 
 		// Get all Dynamic Rules applicable to the product
@@ -5206,7 +5206,7 @@ class CodeMatrixB2B_Admin{
 
 	}
 	// Product Visibility Metabox Content
-	function b2bking_product_visibility_metabox_content(){
+	function product_visibility_metabox_content(){
 		?>
 		<div class="codematrix-b2b-upgrade-premium-settings-second">
 				<i class="mdi mdi-rocket"></i>
@@ -5221,7 +5221,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Update product visibility meta data
-	function b2bking_product_visibility_meta_update($post_id){
+	function product_visibility_meta_update($post_id){
 		if (isset($_POST['_inline_edit'])){
 			if (wp_verify_nonce($_POST['_inline_edit'], 'inlineeditnonce')){
 			    return;
@@ -8439,6 +8439,69 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_retrieve_group_column_contents_users_table($val, $column_name, $user_id) {
 		return $this->retrieve_group_column_contents_users_table($val, $column_name, $user_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use enable_visibility_settings_add_category().
+	 */
+	public function b2bking_enable_visibility_settings_add_category() {
+		return $this->enable_visibility_settings_add_category();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use enable_visibility_settings_edit_category().
+	 */
+	public function b2bking_enable_visibility_settings_edit_category($term) {
+		return $this->enable_visibility_settings_edit_category($term);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_category_visibility_meta_settings().
+	 */
+	public function b2bking_save_category_visibility_meta_settings($term_id) {
+		return $this->save_category_visibility_meta_settings($term_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use product_visibility_metabox().
+	 */
+	public function b2bking_product_visibility_metabox($post_type) {
+		return $this->product_visibility_metabox($post_type);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use product_dynamic_rules_metabox_content().
+	 */
+	public function b2bking_product_dynamic_rules_metabox_content() {
+		return $this->product_dynamic_rules_metabox_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use product_visibility_metabox_content().
+	 */
+	public function b2bking_product_visibility_metabox_content() {
+		return $this->product_visibility_metabox_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use product_visibility_meta_update().
+	 */
+	public function b2bking_product_visibility_meta_update($post_id) {
+		return $this->product_visibility_meta_update($post_id);
 	}
 
 }
