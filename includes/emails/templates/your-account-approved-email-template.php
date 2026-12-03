@@ -10,7 +10,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
  ?>
 
 <p>
-	<?php esc_html_e( 'Congratulations! Your account has been approved.', 'codematrix-b2b');	?>
+	<?php esc_html_e( 'Congratulations! Your account has been approved.', 'b2bking');	?>
 	<br />
 </p>
 <?php

@@ -579,11 +579,11 @@ button.b2bking_myaccount_start_conversation_button:hover{
     width: fill-available;
     
 }
-#codematrix-b2b-conversation-messages-container{
+#b2bking_conversation_messages_container{
 	max-height: 500px;
 	overflow-y: scroll;
 }
-.codematrix-b2b-conversation-message{
+.b2bking_conversation_message{
     background: #eeeeee;
     margin: 10px;
     padding: 15px;
@@ -596,11 +596,11 @@ button.b2bking_myaccount_start_conversation_button:hover{
     font-size: 15px;
     font-weight: normal;
 }
-.codematrix-b2b-conversation-message-self{
+.b2bking_conversation_message_self{
 	margin-left: auto;
     background: #e9f1f8;
 }
-.codematrix-b2b-conversation-message-time{
+.b2bking_conversation_message_time{
 	position: absolute;
     right: 10px;
     color: #888f92;
@@ -1007,16 +1007,16 @@ button.b2bking_bulkorder_form_container_bottom_delete_button:hover{
 	cursor: pointer;
 }
 /* 5. Custom registration fields */
-select#codematrix-b2b-registration-roles-dropdown, .b2bking_custom_registration_field {
+select#b2bking_registration_roles_dropdown, .b2bking_custom_registration_field {
     width: 100%;
 }
-.codematrix-b2b-registration-roles-dropdown-section-hidden{
+.b2bking_registration_roles_dropdown_section_hidden{
     display: none !important;
 }
 .b2bking_checkbox_registration_field{
     width: auto;
 }
-select#codematrix-b2b-registration-roles-dropdown{
+select#b2bking_registration_roles_dropdown{
     display: inline-block;
 }
 .b2bking_custom_registration_field_textarea{

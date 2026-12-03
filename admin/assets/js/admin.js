@@ -23,13 +23,13 @@
 	            current.hide();
 
 	            // hide the previous tab - once this is done, we can show the new one
-	            previous.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
-	            current.find('.codematrix-b2b-attached-content-wrapper').css('opacity','0');
+	            previous.find('.b2bking_attached_content_wrapper').css('opacity','0');
+	            current.find('.b2bking_attached_content_wrapper').css('opacity','0');
 	            setTimeout(function(){
 	            	previous.hide();
 	            	current.show();
 	            	setTimeout(function(){
-		            	current.find('.codematrix-b2b-attached-content-wrapper').css('opacity','1');
+		            	current.find('.b2bking_attached_content_wrapper').css('opacity','1');
 		            	// remember the current tab for next change
 		            	previous = current;
 		            },10);
@@ -39,17 +39,17 @@
 	    });
 	    
 		$('.ui.dropdown').dropdown();
-		$('.b2bking_purchase_lists_language_setting').dropdown('set selected', codematrixB2B.purchase_lists_language_option);
+		$('.b2bking_purchase_lists_language_setting').dropdown('set selected', b2bking.purchase_lists_language_option);
 	
 		$('.message .close').on('click', function() {
 		    $(this).closest('.message').transition('fade');
 		});
 
-		var settingsSavedNoticeKey = 'codematrix_b2b_settings_saved_notice';
+		var settingsSavedNoticeKey = 'b2bking_settings_saved_notice';
 
 		// On Submit (Save Settings), Get Current Tab and Pass The Tab as a Setting. 
-		$('#codematrix-b2b-admin-form').on('submit', function() {
-			let tabInput = document.querySelector('#codematrix-b2b-current-tab-setting-input');
+		$('#b2bking_admin_form').on('submit', function() {
+			let tabInput = document.querySelector('#b2bking_current_tab_setting_input');
 		    tabInput.value = document.querySelector('.item.active').dataset.tab;
 		    sessionStorage.setItem(settingsSavedNoticeKey, '1');
 		    return true; 
@@ -65,7 +65,7 @@
 			  timer: 1000,
 			  timerProgressBar: false,
 			  customClass: {
-			    title: 'codematrix-b2b-settings-saved-swal-title'
+			    title: 'b2bking_settings_saved_swal_title'
 			  },
 			  didOpen: (toast) => {
 			    toast.addEventListener('mouseenter', Swal.stopTimer)
@@ -75,7 +75,7 @@
 
 			Toast.fire({
 			  icon: 'success',
-			  title: codematrixB2B.settings_saved_successfully
+			  title: b2bking.settings_saved_successfully
 			});
 		}
 

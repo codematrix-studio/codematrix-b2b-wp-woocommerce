@@ -28,10 +28,10 @@
 .form-table th{
 	padding: 20px 10px 20px 10px;
 }
-#codematrix-b2b-admin-form .checkbox input{
+#b2bking_admin_form .checkbox input{
 	margin:0;
 }
-.codematrix-b2b-settings-saved-swal-title {
+.b2bking_settings_saved_swal_title {
     font-size: 16px !important;
 }
 .b2bking_button_color_gold.b2bking_button_color_gold_main button{
@@ -53,45 +53,45 @@
 .ui.menu .item.green:hover{
 	color: #eeedf2;
 }
-#codematrix-b2b-admin-menu .active .icon{
+#b2bking_admin_menu .active .icon{
     color: #dea320;
 }
-#codematrix-b2b-admin-menu .item{
+#b2bking_admin_menu .item{
 	transition: 0.2s all;
 }
-#codematrix-b2b-admin-menu .item::before{
+#b2bking_admin_menu .item::before{
 	background: rgba(119, 122, 125, 0.1);
 }
-.item .codematrix-b2b-menu-description{
+.item .b2bking_menu_description{
 	color: #686573;
 	font-size: 12px;
 }
-.item.active .codematrix-b2b-menu-description{
+.item.active .b2bking_menu_description{
 	color:#b8b6c3;
 }
-#codematrix-b2b-menu-logo{
+#b2bking_menu_logo{
 	width: 170px;
 	margin: 30px auto;
 	display: block;
 }
-#codematrix-b2b-admin-wrapper{
+#b2bking_admin_wrapper{
 	display:flex;
 	min-height: 610px;
   margin-top: 30px;
 }
-#codematrix-b2b-admin-wrapper_import{
+#b2bking_admin_wrapper_import{
   display:flex;
   min-height: 450px;
   margin-top: 30px;
 }
-#codematrix-b2b-download-products-button{
+#b2bking_download_products_button{
   min-height: 36px;
 }
-#codematrix-b2b-tabs-wrapper{
+#b2bking_tabs_wrapper{
 	display: inline-block;
     width: 100%;
 }
-#codematrix-b2b-admin-menu{
+#b2bking_admin_menu{
 	display:inline-block;
 	vertical-align: top;
 	height:auto;
@@ -102,7 +102,7 @@
 	box-shadow: 0 3px 6px rgba(0, 0, 0, 0.17);
 	background: linear-gradient(172deg, #15141b, #201e2e, #15141b)
 }
-#codematrix-b2b-admin-menu .active{
+#b2bking_admin_menu .active{
 	/* !important needed to override Semantic UI Library */
 	border-color: #d4d4d5 !important; 
 	box-shadow: 0 3px 6px rgba(0,0,0,.07);
@@ -121,19 +121,19 @@
 	top: 5px;
 	transition: 0.3s all;
 }
-#codematrix-b2b-admin-menu .item:hover .icon{
+#b2bking_admin_menu .item:hover .icon{
 
 	animation: swing 1s ease;
 	animation-iteration-count: 1;
 }
-#codematrix-b2b-admin-menu .item.active:hover .icon{
+#b2bking_admin_menu .item.active:hover .icon{
 	animation: none;
 	animation-iteration-count: 1;
 }
-#codematrix-b2b-admin-menu.ui.menu .item:hover{
+#b2bking_admin_menu.ui.menu .item:hover{
 	background: rgba(108, 102, 125, 0.18);
 }
-#codematrix-b2b-admin-menu.ui.menu .item.active:hover{
+#b2bking_admin_menu.ui.menu .item.active:hover{
 	background: #6c667d;
 }
 a.item:after {
@@ -176,11 +176,11 @@ a.item.active:after {
         background-position: initial;
     }
 }
-#codematrix-b2b-admin-submit{
+#b2bking-admin-submit{
     padding: 14px 26px;
     margin-top: 8px;
 }
-#codematrix-b2b-admin-submit.active {
+#b2bking-admin-submit.active {
    animation: glow 1.5s infinite;
    background-image: linear-gradient(to right, #1e6396 0%, #268eda 51%, #1e6396 100%);
    transition: 0.5s;
@@ -189,7 +189,7 @@ a.item.active:after {
    box-shadow: inset 0 2px 5px -3px #0a4b78, 0 0 0 1px #3582c4;
  }
 
- #codematrix-b2b-tabs-wrapper > .segment {
+ #b2bking_tabs_wrapper > .segment {
      max-width: 1050px;
  }
 
@@ -200,10 +200,10 @@ a.item.active:after {
 	border-radius: 0 5px 5px 0;
 	height:100%;
 }
-.codematrix-b2b-attached-content-wrapper{
+.b2bking_attached_content_wrapper{
 	transition: all .15s ease;
 }
-.codematrix-b2b-plugin-status-container{
+.b2bking_plugin_status_container{
   padding: 10px;
 }
 .b2bking_settings_explained{
@@ -289,14 +289,14 @@ div#b2bking_tools_setcategoryvisibility{
   padding: 10px;
   margin-top: 20px;
 }
-div#codematrix-b2b-set-users-in-group, div#codematrix-b2b-set-category-in-bulk {
+div#b2bking_set_users_in_group, div#b2bking_set_category_in_bulk {
     margin-top: 15px;
 }
 #toplevel_page_b2bkingcore img{
   position: relative;
   bottom: 2px;
 }
-.codematrix-b2b-spacer-10{
+.b2bking_spacer_10{
     width: 10px;
     display: inline-block;
 }
@@ -324,18 +324,18 @@ ul.b2bking_upgrade_list {
     list-style: square;
     margin-left: 25px;
 }
-.codematrix-b2b-upgrade-showcase{
-  --codematrix-b2b-upgrade-ink: #17324a;
-  --codematrix-b2b-upgrade-ink-soft: #52667a;
-  --codematrix-b2b-upgrade-line: #d8e1ea;
-  --codematrix-b2b-upgrade-surface: #ffffff;
-  --codematrix-b2b-upgrade-surface-soft: #f6f9fc;
-  --codematrix-b2b-upgrade-gold: #d98a11;
-  --codematrix-b2b-upgrade-gold-deep: #b96e00;
-  --codematrix-b2b-upgrade-blue: #1c5f86;
-  color: var(--codematrix-b2b-upgrade-ink);
+.b2bking_upgrade_showcase{
+  --b2bking-upgrade-ink: #17324a;
+  --b2bking-upgrade-ink-soft: #52667a;
+  --b2bking-upgrade-line: #d8e1ea;
+  --b2bking-upgrade-surface: #ffffff;
+  --b2bking-upgrade-surface-soft: #f6f9fc;
+  --b2bking-upgrade-gold: #d98a11;
+  --b2bking-upgrade-gold-deep: #b96e00;
+  --b2bking-upgrade-blue: #1c5f86;
+  color: var(--b2bking-upgrade-ink);
 }
-.codematrix-b2b-upgrade-hero{
+.b2bking_upgrade_hero{
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
@@ -349,7 +349,7 @@ ul.b2bking_upgrade_list {
     linear-gradient(130deg, #151515 0%, #2e2e2e 65%, #f5efe4 52%, #fffaf1 100%);
   box-shadow: 0 18px 44px rgba(12, 11, 18, 0.34);
 }
-.codematrix-b2b-upgrade-hero:before{
+.b2bking_upgrade_hero:before{
   content: "";
   position: absolute;
   inset: auto auto -90px -60px;
@@ -358,7 +358,7 @@ ul.b2bking_upgrade_list {
   border-radius: 999px;
   background: rgb(255 255 255 / 8%);
 }
-.codematrix-b2b-upgrade-hero:after{
+.b2bking_upgrade_hero:after{
   content: "";
   position: absolute;
   inset: 0 0 auto auto;
@@ -367,12 +367,12 @@ ul.b2bking_upgrade_list {
   background: radial-gradient(circle, rgba(222,163,32,0.16) 0%, rgba(222,163,32,0) 70%);
   transform: translate(28%, -28%);
 }
-.codematrix-b2b-upgrade-hero-copy,
-.codematrix-b2b-upgrade-hero-panel{
+.b2bking_upgrade_hero_copy,
+.b2bking_upgrade_hero_panel{
   position: relative;
   z-index: 1;
 }
-.codematrix-b2b-upgrade-eyebrow{
+.b2bking_upgrade_eyebrow{
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -386,27 +386,27 @@ ul.b2bking_upgrade_list {
   color: #fef3d5;
   background: rgba(255,255,255,0.12);
 }
-.codematrix-b2b-upgrade-title{
+.b2bking_upgrade_title{
   margin: 0 0 14px;
   max-width: 700px;
   color: #fff;
   font-size: 34px;
   line-height: 1.15;
 }
-.codematrix-b2b-upgrade-lead{
+.b2bking_upgrade_lead{
   max-width: 680px;
   margin: 0;
   color: rgba(255,255,255,0.86);
   font-size: 16px;
   line-height: 1.65;
 }
-.codematrix-b2b-upgrade-badges{
+.b2bking_upgrade_badges{
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin: 22px 0 24px;
 }
-.codematrix-b2b-upgrade-badge{
+.b2bking_upgrade_badge{
   display: inline-flex;
   align-items: center;
   min-height: 34px;
@@ -419,13 +419,13 @@ ul.b2bking_upgrade_list {
   font-size: 13px;
   font-weight: 600;
 }
-.codematrix-b2b-upgrade-cta-row{
+.b2bking_upgrade_cta_row{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
-.codematrix-b2b-upgrade-primary-button.ui.button{
+.b2bking_upgrade_primary_button.ui.button{
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -433,26 +433,26 @@ ul.b2bking_upgrade_list {
   padding: 14px 22px;
   border-radius: 999px;
   border: 0;
-  background: linear-gradient(135deg, var(--codematrix-b2b-upgrade-gold) 0%, var(--codematrix-b2b-upgrade-gold-deep) 100%) !important;
+  background: linear-gradient(135deg, var(--b2bking-upgrade-gold) 0%, var(--b2bking-upgrade-gold-deep) 100%) !important;
   color: #fff !important;
   font-weight: 700;
 }
-.codematrix-b2b-upgrade-primary-button.ui.button:hover,
-.codematrix-b2b-upgrade-primary-button.ui.button:focus{
+.b2bking_upgrade_primary_button.ui.button:hover,
+.b2bking_upgrade_primary_button.ui.button:focus{
   transform: translateY(-1px);
   background: linear-gradient(135deg, #e4961c 0%, #be7100 100%) !important;
 }
-.codematrix-b2b-upgrade-secondary-link{
+.b2bking_upgrade_secondary_link{
   color: #fff;
   text-decoration: none;
   font-weight: 600;
 }
-.codematrix-b2b-upgrade-secondary-link:hover,
-.codematrix-b2b-upgrade-secondary-link:focus{
+.b2bking_upgrade_secondary_link:hover,
+.b2bking_upgrade_secondary_link:focus{
   color: #fff;
   text-decoration: underline;
 }
-.codematrix-b2b-upgrade-hero-panel{
+.b2bking_upgrade_hero_panel{
   align-self: stretch;
   padding: 24px;
   border: 1px solid rgba(22, 50, 75, 0.08);
@@ -461,47 +461,47 @@ ul.b2bking_upgrade_list {
   backdrop-filter: blur(10px);
   box-shadow: 0 12px 28px rgba(28, 50, 77, 0.12);
 }
-.codematrix-b2b-upgrade-panel-label{
+.b2bking_upgrade_panel_label{
   margin-bottom: 10px;
-  color: var(--codematrix-b2b-upgrade-blue);
+  color: var(--b2bking-upgrade-blue);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.codematrix-b2b-upgrade-panel-value{
+.b2bking_upgrade_panel_value{
   font-size: 46px;
   line-height: 1;
   font-weight: 800;
-  color: var(--codematrix-b2b-upgrade-ink);
+  color: var(--b2bking-upgrade-ink);
 }
-.codematrix-b2b-upgrade-panel-subvalue{
+.b2bking_upgrade_panel_subvalue{
   margin-top: 6px;
-  color: var(--codematrix-b2b-upgrade-gold-deep);
+  color: var(--b2bking-upgrade-gold-deep);
   font-size: 15px;
   font-weight: 700;
 }
-.codematrix-b2b-upgrade-panel-description{
+.b2bking_upgrade_panel_description{
   margin: 16px 0 0;
-  color: var(--codematrix-b2b-upgrade-ink-soft);
+  color: var(--b2bking-upgrade-ink-soft);
   line-height: 1.65;
 }
-.codematrix-b2b-upgrade-panel-list{
+.b2bking_upgrade_panel_list{
   margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
-.codematrix-b2b-upgrade-panel-list li{
+.b2bking_upgrade_panel_list li{
   position: relative;
   padding-left: 24px;
   margin-bottom: 12px;
-  color: var(--codematrix-b2b-upgrade-ink);
+  color: var(--b2bking-upgrade-ink);
   font-weight: 600;
 }
-.codematrix-b2b-upgrade-panel-list li:last-child{
+.b2bking_upgrade_panel_list li:last-child{
   margin-bottom: 0;
 }
-.codematrix-b2b-upgrade-panel-list li:before{
+.b2bking_upgrade_panel_list li:before{
   content: "";
   position: absolute;
   left: 0;
@@ -509,67 +509,67 @@ ul.b2bking_upgrade_list {
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--codematrix-b2b-upgrade-gold) 0%, #efbc62 100%);
+  background: linear-gradient(135deg, var(--b2bking-upgrade-gold) 0%, #efbc62 100%);
   box-shadow: 0 0 0 5px rgba(217, 138, 17, 0.11);
 }
-.codematrix-b2b-upgrade-section-header{
+.b2bking_upgrade_section_header{
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
   gap: 18px 24px;
   align-items: end;
   margin-bottom: 20px;
 }
-.codematrix-b2b-upgrade-section-kicker{
+.b2bking_upgrade_section_kicker{
   display: inline-block;
   margin-bottom: 8px;
-  color: var(--codematrix-b2b-upgrade-blue);
+  color: var(--b2bking-upgrade-blue);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.codematrix-b2b-upgrade-section-header h3{
+.b2bking_upgrade_section_header h3{
   margin: 0;
   font-size: 26px;
   line-height: 1.2;
-  color: var(--codematrix-b2b-upgrade-ink);
+  color: var(--b2bking-upgrade-ink);
 }
-.codematrix-b2b-upgrade-section-header p{
+.b2bking_upgrade_section_header p{
   margin: 0;
-  color: var(--codematrix-b2b-upgrade-ink-soft);
+  color: var(--b2bking-upgrade-ink-soft);
   font-size: 14px;
   line-height: 1.65;
 }
-.codematrix-b2b-upgrade-grid{
+.b2bking_upgrade_grid{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
-.codematrix-b2b-upgrade-card{
+.b2bking_upgrade_card{
   display: flex;
   gap: 16px;
   align-items: flex-start;
   padding: 22px 20px;
-  border: 1px solid var(--codematrix-b2b-upgrade-line);
+  border: 1px solid var(--b2bking-upgrade-line);
   border-radius: 20px;
-  background: linear-gradient(180deg, var(--codematrix-b2b-upgrade-surface) 0%, var(--codematrix-b2b-upgrade-surface-soft) 100%);
+  background: linear-gradient(180deg, var(--b2bking-upgrade-surface) 0%, var(--b2bking-upgrade-surface-soft) 100%);
   box-shadow: 0 12px 28px rgba(16, 42, 67, 0.07);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   text-decoration: none;
   color: inherit;
 }
-.codematrix-b2b-upgrade-card:hover,
-.codematrix-b2b-upgrade-card:focus{
+.b2bking_upgrade_card:hover,
+.b2bking_upgrade_card:focus{
   transform: translateY(-3px);
   border-color: #bfd1e0;
   box-shadow: 0 18px 34px rgba(16, 42, 67, 0.12);
   text-decoration: none;
 }
-.codematrix-b2b-upgrade-card:focus-visible{
+.b2bking_upgrade_card:focus-visible{
   outline: 2px solid rgba(28,95,134,0.24);
   outline-offset: 3px;
 }
-.codematrix-b2b-upgrade-card-icon{
+.b2bking_upgrade_card_icon{
   flex: 0 0 52px;
   width: 52px;
   height: 52px;
@@ -578,29 +578,29 @@ ul.b2bking_upgrade_list {
   justify-content: center;
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(28,95,134,0.14) 0%, rgba(217,138,17,0.22) 100%);
-  color: var(--codematrix-b2b-upgrade-blue);
+  color: var(--b2bking-upgrade-blue);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
 }
-.codematrix-b2b-upgrade-card-icon i.icon{
+.b2bking_upgrade_card_icon i.icon{
   margin: 0;
   font-size: 21px;
 }
-.codematrix-b2b-upgrade-card-body{
+.b2bking_upgrade_card_body{
   min-width: 0;
 }
-.codematrix-b2b-upgrade-card-body h4{
+.b2bking_upgrade_card_body h4{
   margin: 0 0 8px;
-  color: var(--codematrix-b2b-upgrade-ink);
+  color: var(--b2bking-upgrade-ink);
   font-size: 17px;
   line-height: 1.35;
 }
-.codematrix-b2b-upgrade-card-body p{
+.b2bking_upgrade_card_body p{
   margin: 0;
-  color: var(--codematrix-b2b-upgrade-ink-soft);
+  color: var(--b2bking-upgrade-ink-soft);
   font-size: 14px;
   line-height: 1.65;
 }
-.codematrix-b2b-upgrade-footer{
+.b2bking_upgrade_footer{
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -608,68 +608,68 @@ ul.b2bking_upgrade_list {
   padding: 28px 22px 6px;
   text-align: center;
 }
-.codematrix-b2b-upgrade-footer p{
+.b2bking_upgrade_footer p{
   max-width: 760px;
   margin: 0;
-  color: var(--codematrix-b2b-upgrade-ink-soft);
+  color: var(--b2bking-upgrade-ink-soft);
   font-size: 15px;
   line-height: 1.7;
 }
-.codematrix-b2b-upgrade-footer .codematrix-b2b-upgrade-primary-button.ui.button{
+.b2bking_upgrade_footer .b2bking_upgrade_primary_button.ui.button{
   box-shadow: 0 12px 26px rgba(217, 138, 17, 0.24);
 }
 
 @media screen and (max-width: 1100px) {
-  .codematrix-b2b-upgrade-hero{
+  .b2bking_upgrade_hero{
     grid-template-columns: 1fr;
   }
-  .codematrix-b2b-upgrade-section-header{
+  .b2bking_upgrade_section_header{
     grid-template-columns: 1fr;
     align-items: start;
   }
 }
 
 @media screen and (max-width: 782px) {
-  .codematrix-b2b-upgrade-hero{
+  .b2bking_upgrade_hero{
     padding: 24px 20px;
     border-radius: 20px;
     background:
       linear-gradient(160deg, #16324b 0%, #1f5b7f 48%, #f5efe4 48%, #fffaf1 100%);
   }
-  .codematrix-b2b-upgrade-title{
+  .b2bking_upgrade_title{
     font-size: 28px;
   }
-  .codematrix-b2b-upgrade-cta-row{
+  .b2bking_upgrade_cta_row{
     flex-direction: column;
     align-items: stretch;
   }
-  .codematrix-b2b-upgrade-primary-button.ui.button{
+  .b2bking_upgrade_primary_button.ui.button{
     justify-content: center;
     width: 100%;
   }
-  .codematrix-b2b-upgrade-secondary-link{
+  .b2bking_upgrade_secondary_link{
     text-align: center;
   }
-  .codematrix-b2b-upgrade-grid{
+  .b2bking_upgrade_grid{
     grid-template-columns: 1fr;
   }
 }
 
 @media screen and (max-width: 520px) {
-  .codematrix-b2b-upgrade-card{
+  .b2bking_upgrade_card{
     flex-direction: column;
   }
-  .codematrix-b2b-upgrade-card-icon{
+  .b2bking_upgrade_card_icon{
     flex-basis: auto;
   }
 }
 
 /* 5. Media Queries */
 @media screen and (max-width: 767px) { 
-  div#codematrix-b2b-admin-wrapper{
+  div#b2bking_admin_wrapper{
     display: block;
   }
-  div#codematrix-b2b-admin-menu{
+  div#b2bking_admin_menu{
     width: 100%;
   }
 }
@@ -678,16 +678,16 @@ ul.b2bking_upgrade_list {
 
 /* New Styling */
 
-#codematrix-b2b-menu-logo {
+#b2bking_menu_logo {
     width: 150px;
     margin: 18px auto 32px auto;
     display: block;
 }
-#codematrix-b2b-admin-menu .item {
+#b2bking_admin_menu .item {
     transition: 0.2s all;
     display: flex;
 }
-#codematrix-b2b-admin-menu .active {
+#b2bking_admin_menu .active {
     border-color: #d4d4d5 !important;
     box-shadow: 0 3px 6px rgba(0,0,0,.07);
     border-top-width: 0px;
@@ -718,10 +718,10 @@ ul.b2bking_upgrade_list {
     position: relative;
     transition: 0.3s all;
 }
-#codematrix-b2b-admin-menu .item::before {
+#b2bking_admin_menu .item::before {
     background: rgb(119 122 125 / 5%);
 }
-span.codematrix-b2b-menu-description {
+span.b2bking_menu_description {
     display: none;
 }
 .ui.menu .item {
@@ -733,24 +733,24 @@ span.codematrix-b2b-menu-description {
 a.item.active:after{
   height: 2px;
 }
-#codematrix-b2b-admin-menu.ui.menu .item.active:hover {
+#b2bking_admin_menu.ui.menu .item.active:hover {
     background: #6c667dad;
 }
-#codematrix-b2b-admin-menu {
+#b2bking_admin_menu {
     width: 20%;
 }
 a.green.item.active .icon, a.green.item.active path {
     filter: brightness(1) !important;
     stroke: #ffbd2a;
 }
-#codematrix-b2b-admin-menu.ui.menu .item:hover .icon{
+#b2bking_admin_menu.ui.menu .item:hover .icon{
     filter: brightness(1) !important;
 }
 
-#codematrix-b2b-tabs-wrapper > .segment {
+#b2bking_tabs_wrapper > .segment {
     max-width: 1050px;
 }
-.tieredpricing td, .bulkorder td, .b2bking_languagesettings_tab td, .b2bking_othersettings_tab td, .quotesoffers td, .accessrestriction td, .codematrix-b2b-registration-settings-tab td{
+.tieredpricing td, .bulkorder td, .b2bking_languagesettings_tab td, .b2bking_othersettings_tab td, .quotesoffers td, .accessrestriction td, .b2bking_registrationsettings_tab td{
     padding: 15px 34px;
 }
 .b2bking_languagesettings_tab tr{
@@ -787,12 +787,12 @@ a.green.item.active .icon, a.green.item.active path {
     font-weight: bold;
     color: #295b6b;
 }
-.codematrix-b2b-registration-settings-tab th{
+.b2bking_registrationsettings_tab th{
     width: 550px;
     font-size: 14.5px;
     vertical-align: middle;
 }
-.codematrix-b2b-setting-description{
+.b2bking_setting_description{
     font-weight: 100;
     color: #6f6f6f;
     margin-top: 6px !important;
@@ -803,7 +803,7 @@ a.green.item.active .icon, a.green.item.active path {
     margin-left:1px !important;
     padding-left: 37px !important;
 }
-#codematrix-b2b-admin-wrapper .woocommerce-help-tip::after {
+#b2bking_admin_wrapper .woocommerce-help-tip::after {
     font-size: 0.7em !important;
     top: initial !important;
     position: relative;
@@ -934,52 +934,52 @@ td#b2bking_existing_users_apply_warning_row {
 }
 
 /* B2BKing admin toggle refresh - isolated block for easy rollback */
-#codematrix-b2b-admin-form .ui.toggle.checkbox{
-    --codematrix-b2b-toggle-width: 45px;
-    --codematrix-b2b-toggle-height: 24px;
-    --codematrix-b2b-toggle-diameter: 17px;
-    --codematrix-b2b-toggle-offset: calc((var(--codematrix-b2b-toggle-height) - var(--codematrix-b2b-toggle-diameter)) / 2);
-    --codematrix-b2b-toggle-off: #dddddd;
-    --codematrix-b2b-toggle-on: #1f78bb;
+#b2bking_admin_form .ui.toggle.checkbox{
+    --b2bking-toggle-width: 45px;
+    --b2bking-toggle-height: 24px;
+    --b2bking-toggle-diameter: 17px;
+    --b2bking-toggle-offset: calc((var(--b2bking-toggle-height) - var(--b2bking-toggle-diameter)) / 2);
+    --b2bking-toggle-off: #dddddd;
+    --b2bking-toggle-on: #1f78bb;
 }
-#codematrix-b2b-admin-form .ui.toggle.checkbox label{
-    min-height: var(--codematrix-b2b-toggle-height);
+#b2bking_admin_form .ui.toggle.checkbox label{
+    min-height: var(--b2bking-toggle-height);
     padding-left: 3.45rem;
 }
-#codematrix-b2b-admin-form .ui.toggle.checkbox label:before{
-    width: var(--codematrix-b2b-toggle-width);
-    height: var(--codematrix-b2b-toggle-height);
+#b2bking_admin_form .ui.toggle.checkbox label:before{
+    width: var(--b2bking-toggle-width);
+    height: var(--b2bking-toggle-height);
     top: 50%;
     left: 0;
-    margin-top: calc(var(--codematrix-b2b-toggle-height) / -2);
+    margin-top: calc(var(--b2bking-toggle-height) / -2);
     border-radius: 999px;
-    background: var(--codematrix-b2b-toggle-off) !important;
+    background: var(--b2bking-toggle-off) !important;
     box-shadow: none;
     background-repeat: no-repeat !important;
     background-position: 9px center;
     background-size: 5px 5px;
     transition: background-color .28s ease;
 }
-#codematrix-b2b-admin-form .ui.toggle.checkbox label:after{
+#b2bking_admin_form .ui.toggle.checkbox label:after{
     content: "" !important;
-    width: var(--codematrix-b2b-toggle-diameter);
-    height: var(--codematrix-b2b-toggle-diameter);
+    width: var(--b2bking-toggle-diameter);
+    height: var(--b2bking-toggle-diameter);
     top: 50%;
     left: 0;
-    margin-top: calc(var(--codematrix-b2b-toggle-diameter) / -2);
+    margin-top: calc(var(--b2bking-toggle-diameter) / -2);
     margin-left: 0;
     border-radius: 999px;
     background: #fff !important;
     box-shadow: none !important;
-    transform: translateX(var(--codematrix-b2b-toggle-offset));
+    transform: translateX(var(--b2bking-toggle-offset));
     will-change: transform;
     transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#codematrix-b2b-admin-form .ui.toggle.checkbox input:checked~label:before{
-    background: var(--codematrix-b2b-toggle-on) !important;
+#b2bking_admin_form .ui.toggle.checkbox input:checked~label:before{
+    background: var(--b2bking-toggle-on) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cg transform='translate(256 256) scale(0.5)'%3E%3Cpath fill='%23ffffff' d='M406.656 706.944 195.84 496.256a32 32 0 1 0-45.248 45.248l256 256 512-512a32 32 0 0 0-45.248-45.248L406.592 706.944z'/%3E%3C/g%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
 }
-#codematrix-b2b-admin-form .ui.toggle.checkbox input:checked~label:after{
-    transform: translateX(calc(var(--codematrix-b2b-toggle-width) - var(--codematrix-b2b-toggle-diameter) - var(--codematrix-b2b-toggle-offset)));
+#b2bking_admin_form .ui.toggle.checkbox input:checked~label:after{
+    transform: translateX(calc(var(--b2bking-toggle-width) - var(--b2bking-toggle-diameter) - var(--b2bking-toggle-offset)));
 }

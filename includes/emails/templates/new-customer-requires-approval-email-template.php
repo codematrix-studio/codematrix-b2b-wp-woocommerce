@@ -12,13 +12,13 @@ $user_email = $user->user_email;
  ?>
 
 <p>
-	<?php esc_html_e( 'You have a new customer registration that requires approval.', 'codematrix-b2b');	?>
+	<?php esc_html_e( 'You have a new customer registration that requires approval.', 'b2bking');	?>
 	<br /><br />
- 	<?php esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); ?>
+ 	<?php esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); ?>
  	<br />
- 	<?php esc_html_e( 'Email: ','codematrix-b2b'); echo esc_html($user_email); ?>
+ 	<?php esc_html_e( 'Email: ','b2bking'); echo esc_html($user_email); ?>
  	<br /><br />
- 	<a href="<?php echo esc_attr(admin_url('/user-edit.php?user_id='.$user->ID)); ?> "><?php esc_html_e( 'Click to Review User', 'codematrix-b2b' ); ?> </a>
+ 	<a href="<?php echo esc_attr(admin_url('/user-edit.php?user_id='.$user->ID)); ?> "><?php esc_html_e( 'Click to Review User', 'b2bking' ); ?> </a>
 </p>
 <?php
 

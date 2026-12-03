@@ -1,11 +1,11 @@
 <?php
 
-class CodeMatrixB2B_Core {
+class B2bkingcore {
 
 	function __construct() {
 
 		// Include dynamic rules code
-		require_once ( CODEMATRIX_B2B_DIR . 'public/class-codematrix-b2b-dynamic-rules.php' );
+		require_once ( B2BKINGCORE_DIR . 'public/class-b2bking-dynamic-rules.php' );
 
 		add_action('plugins_loaded', function(){
 
@@ -39,25 +39,25 @@ class CodeMatrixB2B_Core {
 		
 				// Pricing and Discounts in the Product Page: Add to AJAX
 				/* Set Individual Product Pricing (via product tab) */
-				add_filter('woocommerce_product_get_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
-				add_filter('woocommerce_product_get_regular_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_get_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_get_regular_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
 				// Variations 
-				add_filter('woocommerce_product_variation_get_regular_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
-				add_filter('woocommerce_product_variation_get_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_regular_price', array($this, 'individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_variation_get_regular_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
+				add_filter('woocommerce_product_variation_get_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_regular_price', array($this, 'b2bking_individual_pricing_fixed_price'), 999, 2 );
 				// Set sale price as well
-				add_filter( 'woocommerce_product_get_sale_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
-				add_filter( 'woocommerce_product_variation_get_sale_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
-				add_filter( 'woocommerce_variation_prices_sale_price', array($this, 'individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_product_get_sale_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_product_variation_get_sale_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
+				add_filter( 'woocommerce_variation_prices_sale_price', array($this, 'b2bking_individual_pricing_discount_sale_price'), 999, 2 );
 				// display html
 				// Displayed formatted regular price + sale price
-				add_filter( 'woocommerce_get_price_html', array($this, 'individual_pricing_discount_display_dynamic_price'), 999, 2 );
+				add_filter( 'woocommerce_get_price_html', array($this, 'b2bking_individual_pricing_discount_display_dynamic_price'), 999, 2 );
 				// Set sale price in Cart
-				add_action( 'woocommerce_before_calculate_totals', array($this, 'individual_pricing_discount_display_dynamic_price_in_cart'), 999, 1 );
+				add_action( 'woocommerce_before_calculate_totals', array($this, 'b2bking_individual_pricing_discount_display_dynamic_price_in_cart'), 999, 1 );
 				// Function to make this work for MiniCart as well
-				add_filter('woocommerce_cart_item_price',array($this, 'individual_pricing_discount_display_dynamic_price_in_cart_item'),999,3);
+				add_filter('woocommerce_cart_item_price',array($this, 'b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item'),999,3);
 
 				// enable dynamic rules IF: plugin is in B2B mode, OR hybrid mode + b2b user OR hybrid mode + option
 				if (get_option('b2bking_plugin_status_setting', 'b2b') === 'b2b' || (get_option('b2bking_plugin_status_setting', 'b2b') === 'hybrid' && (get_user_meta( get_current_user_id(), 'b2bking_b2buser', true ) === 'yes')) || (get_option('b2bking_plugin_status_setting', 'b2b') === 'hybrid' && (intval(get_option('b2bking_enable_rules_for_non_b2b_users_setting', 1)) === 1)) ){
@@ -67,33 +67,33 @@ class CodeMatrixB2B_Core {
 						if (get_option('b2bking_have_discount_rules', 'yes') === 'yes'){
 							// check if the user's ID or group is part of the list.
 							$list = get_option('b2bking_have_discount_rules_list', 'yes');
-							if ($this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
-								add_action('woocommerce_cart_calculate_fees' , array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_cart_discount'));
+							if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+								add_action('woocommerce_cart_calculate_fees' , array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
 							}
 						}
 						if (get_option('b2bking_have_discount_everywhere_rules', 'yes') === 'yes'){
 							// check if the user's ID or group is part of the list.
 							$list = get_option('b2bking_have_discount_everywhere_rules_list', 'yes');
-							if ($this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+							if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
-								add_filter( 'woocommerce_product_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_regular_price'), 9999, 2 );
-								add_filter( 'woocommerce_product_variation_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_regular_price'), 9999, 2 );
+								add_filter( 'woocommerce_product_get_regular_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
+								add_filter( 'woocommerce_product_variation_get_regular_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 								// Generate "sale price" dynamically
-								add_filter( 'woocommerce_product_get_sale_price', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_product_variation_get_sale_price', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_variation_prices_price', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_variation_prices_sale_price', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_sale_price'), 9999, 2 );
-								add_filter( 'woocommerce_get_variation_prices_hash', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
+								add_filter( 'woocommerce_product_get_sale_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_product_variation_get_sale_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_variation_prices_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_variation_prices_sale_price', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 9999, 2 );
+								add_filter( 'woocommerce_get_variation_prices_hash', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 
 								// Displayed formatted regular price + sale price
-								add_filter( 'woocommerce_get_price_html', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
+								add_filter( 'woocommerce_get_price_html', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
 								// Set sale price in Cart
-								add_action( 'woocommerce_before_calculate_totals', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_display_dynamic_price_in_cart'), 9999, 1 );
+								add_action( 'woocommerce_before_calculate_totals', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart'), 9999, 1 );
 								// Function to make this work for MiniCart as well
-								add_filter('woocommerce_cart_item_price',array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
+								add_filter('woocommerce_cart_item_price',array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
 								
 								// Change "Sale!" badge text
-								add_filter('woocommerce_sale_flash', array('CodeMatrixB2B_Dynamic_Rules', 'dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
+								add_filter('woocommerce_sale_flash', array('B2bkingcore_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
 
 							}
 						}
@@ -103,95 +103,84 @@ class CodeMatrixB2B_Core {
 			});
 
 	   		// Approve and Reject users
-	   		add_action( 'wp_ajax_b2bkingapproveuser', array($this, 'approve_user_ajax') );
-	   		add_action( 'wp_ajax_b2bkingrejectuser', array($this, 'reject_user_ajax') );
+	   		add_action( 'wp_ajax_b2bkingapproveuser', array($this, 'b2bkingapproveuser') );
+	   		add_action( 'wp_ajax_b2bkingrejectuser', array($this, 'b2bkingrejectuser') );
     	
     		// Dismiss "activate woocommerce" admin notice permanently
-    		add_action( 'wp_ajax_b2bking_dismiss_activate_woocommerce_admin_notice', array($this, 'dismiss_activate_woocommerce_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_activate_woocommerce_admin_notice', array($this, 'dismiss_activate_woocommerce_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_activate_woocommerce_admin_notice', array($this, 'b2bking_dismiss_activate_woocommerce_admin_notice') );
 
     		// Backend notifications
-    		add_action( 'wp_ajax_b2bking_dismiss_groups_howto_admin_notice', array($this, 'dismiss_groups_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_groups_howto_admin_notice', array($this, 'dismiss_groups_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_groupsrules_howto_admin_notice', array($this, 'dismiss_groupsrules_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_groupsrules_howto_admin_notice', array($this, 'dismiss_groupsrules_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_groups_howto_admin_notice', array($this, 'b2bking_dismiss_groups_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_groupsrules_howto_admin_notice', array($this, 'b2bking_dismiss_groupsrules_howto_admin_notice') );
 
-    		add_action( 'wp_ajax_b2bking_dismiss_quotefields_howto_admin_notice', array($this, 'dismiss_quotefields_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_quotefields_howto_admin_notice', array($this, 'dismiss_quotefields_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_quotefields_howto_admin_notice', array($this, 'b2bking_dismiss_quotefields_howto_admin_notice') );
 
 
-    		add_action( 'wp_ajax_b2bking_dismiss_customers_howto_admin_notice', array($this, 'dismiss_customers_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_customers_howto_admin_notice', array($this, 'dismiss_customers_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_conversations_howto_admin_notice', array($this, 'dismiss_conversations_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_conversations_howto_admin_notice', array($this, 'dismiss_conversations_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_rules_howto_admin_notice', array($this, 'dismiss_rules_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_rules_howto_admin_notice', array($this, 'dismiss_rules_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_roles_howto_admin_notice', array($this, 'dismiss_roles_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_roles_howto_admin_notice', array($this, 'dismiss_roles_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_fields_howto_admin_notice', array($this, 'dismiss_fields_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_fields_howto_admin_notice', array($this, 'dismiss_fields_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_offers_howto_admin_notice', array($this, 'dismiss_offers_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_offers_howto_admin_notice', array($this, 'dismiss_offers_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_customers_howto_admin_notice', array($this, 'b2bking_dismiss_customers_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_conversations_howto_admin_notice', array($this, 'b2bking_dismiss_conversations_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_rules_howto_admin_notice', array($this, 'b2bking_dismiss_rules_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_roles_howto_admin_notice', array($this, 'b2bking_dismiss_roles_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_fields_howto_admin_notice', array($this, 'b2bking_dismiss_fields_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_offers_howto_admin_notice', array($this, 'b2bking_dismiss_offers_howto_admin_notice') );
     		// Dismiss onboarding admin notice permanently
     		add_action( 'wp_ajax_b2bking_dismiss_onboarding_admin_notice', array( $this, 'b2bking_dismiss_onboarding_admin_notice' ) );
-    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice', array( $this, 'dismiss_review_admin_notice' ) );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_review_admin_notice', array( $this, 'dismiss_review_admin_notice' ) );
-    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'dismiss_review_admin_notice_temporary' ) );
+    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice', array( $this, 'b2bking_dismiss_review_admin_notice' ) );
+    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'b2bking_dismiss_review_admin_notice_temporary' ) );
 
 	   		// Save Special group settings (b2c and guests) in groups
-	   		add_action( 'wp_ajax_b2bking_b2c_special_group_save_settings', array($this, 'save_b2c_special_group_settings') );
-	   		add_action( 'wp_ajax_b2bking_logged_out_special_group_save_settings', array($this, 'save_logged_out_special_group_settings') );
+	   		add_action( 'wp_ajax_b2bking_b2c_special_group_save_settings', array($this, 'b2bking_b2c_special_group_save_settings') );
+	   		add_action( 'wp_ajax_b2bking_logged_out_special_group_save_settings', array($this, 'b2bking_logged_out_special_group_save_settings') );
 	    		
 	   		// Backend Customers Panel
-	   		add_action( 'wp_ajax_b2bking_admin_customers_ajax', array($this, 'handle_admin_customers_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_panel', array($this, 'handle_crm_panel_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_save_notes', array($this, 'save_crm_notes_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_download_file', array($this, 'download_crm_file_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_upload_file', array($this, 'upload_crm_file_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_remove_file', array($this, 'remove_crm_file_ajax') );
+	   		add_action( 'wp_ajax_b2bking_admin_customers_ajax', array($this, 'b2bking_admin_customers_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_panel', array($this, 'b2bking_crm_panel_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_save_notes', array($this, 'b2bking_crm_save_notes_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_download_file', array($this, 'b2bking_crm_download_file_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_upload_file', array($this, 'b2bking_crm_upload_file_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_remove_file', array($this, 'b2bking_crm_remove_file_ajax') );
 
 	   		// Backend Update User Data
-	   		add_action( 'wp_ajax_b2bkingupdateuserdata', array($this, 'update_user_data_ajax') );
+	   		add_action( 'wp_ajax_b2bkingupdateuserdata', array($this, 'b2bkingupdateuserdata') );
 
 	   		// Get page content function
-			add_action( 'wp_ajax_b2bking_get_page_content', array($this, 'get_page_content') );
+			add_action( 'wp_ajax_b2bking_get_page_content', array($this, 'b2bking_get_page_content') );
 
 	    	// Disable AJAX loading function
-	    	add_action( 'wp_ajax_b2bking_disable_ajax_loading', array($this, 'disable_ajax_loading') );
+	    	add_action( 'wp_ajax_b2bking_disable_ajax_loading', array($this, 'b2bking_disable_ajax_loading') );
 
 	   		// refresh dashboard data
-	   		add_action( 'wp_ajax_b2bking_refresh_dashboard_data', array($this, 'refresh_dashboard_data') );
+	   		add_action( 'wp_ajax_b2bking_refresh_dashboard_data', array($this, 'b2bking_refresh_dashboard_data') );
 
 	   		// Reports get data
-	   		add_action( 'wp_ajax_b2bking_reports_get_data', array($this, 'get_reports_data') );
+	   		add_action( 'wp_ajax_b2bking_reports_get_data', array($this, 'b2bking_reports_get_data') );
 
 
-	   		add_action( 'wp_ajax_b2bkingchangefield', array($this, 'change_field_ajax') );
+	   		add_action( 'wp_ajax_b2bkingchangefield', array($this, 'b2bkingchangefield') );
 
-	   		add_action( 'wp_ajax_b2bking_clear_rules_caches', array($this, 'clear_rules_caches') );
+	   		add_action( 'wp_ajax_b2bking_clear_rules_caches', array($this, 'b2bking_clear_rules_caches') );
 	   		// required
-	   		add_action( 'wp_ajax_b2bkingchangefieldrequired', array($this, 'change_field_required_ajax') );
+	   		add_action( 'wp_ajax_b2bkingchangefieldrequired', array($this, 'b2bkingchangefieldrequired') );
 	   		//placeholder
-	   		add_action( 'wp_ajax_b2bkingsavefieldplaceholder', array($this, 'save_field_placeholder_ajax') );
+	   		add_action( 'wp_ajax_b2bkingsavefieldplaceholder', array($this, 'b2bkingsavefieldplaceholder') );
 
-	   		add_action( 'wp_ajax_b2bkingsavefieldlabel', array($this, 'save_field_label_ajax') );
+	   		add_action( 'wp_ajax_b2bkingsavefieldlabel', array($this, 'b2bkingsavefieldlabel') );
 
-	   		add_action( 'wp_ajax_b2bking_save_posts_per_page', array($this, 'save_posts_per_page') );
+	   		add_action( 'wp_ajax_b2bking_save_posts_per_page', array($this, 'b2bking_save_posts_per_page') );
 
-    		add_action( 'wp_ajax_b2bking_update_sort_menu_order', array($this, 'update_sort_menu_order') );
+    		add_action( 'wp_ajax_b2bking_update_sort_menu_order', array($this, 'b2bking_update_sort_menu_order') );
 
 		}
 
 		// Add email classes
-		add_filter( 'woocommerce_email_classes', array($this, 'add_email_classes') );
+		add_filter( 'woocommerce_email_classes', array($this, 'b2bking_add_email_classes') );
 		// Add extra email actions (account approved finish)
-		add_filter( 'woocommerce_email_actions', array($this, 'add_email_actions'));
+		add_filter( 'woocommerce_email_actions', array($this, 'b2bking_add_email_actions'));
 
 		// Dynamic Rules Draft = Disabled Post states table
 		add_filter('display_post_states', function($states, $post){
 			if ( 'draft' === $post->post_status ) {
 				if (get_post_type($post) === 'b2bking_rule'){
-					$states['draft'] = esc_html__('Disabled','codematrix-b2b');
+					$states['draft'] = esc_html__('Disabled','b2bking');
 				}
 			}
 			return $states;
@@ -202,12 +191,12 @@ class CodeMatrixB2B_Core {
 		// Run Admin/Public code 
 		if ( is_admin() ) { 
 			global $b2bking_admin;
-			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
-			$b2bking_admin = new CodeMatrixB2B_Admin();
-		} else if ( !$this->is_login_page() ) {
+			require_once B2BKINGCORE_DIR . '/admin/class-b2bking-admin.php';
+			$b2bking_admin = new B2bkingcore_Admin();
+		} else if ( !$this->b2bking_is_login_page() ) {
 			global $b2bking_public;
-			require_once CODEMATRIX_B2B_DIR . '/public/class-codematrix-b2b-public.php';
-			$b2bking_public = new CodeMatrixB2B_Public();
+			require_once B2BKINGCORE_DIR . '/public/class-b2bking-public.php';
+			$b2bking_public = new B2bkingcore_Public();
 		}
 	}
 
@@ -219,7 +208,7 @@ class CodeMatrixB2B_Core {
 	      return $screen;
 	}
 
-	public function save_posts_per_page(){
+	public function b2bking_save_posts_per_page(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -248,7 +237,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function save_field_label_ajax(){
+	public function b2bkingsavefieldlabel(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -266,14 +255,14 @@ class CodeMatrixB2B_Core {
 
 		update_post_meta( $fieldid, 'b2bking_custom_field_field_label', $text);
 
-		codematrix_b2b_get_instance()->update_title($text, $fieldid);
+		b2bking()->update_title($text, $fieldid);
 
 
 		echo 'success';
 		exit();
 	}
 
-	public function save_field_placeholder_ajax(){
+	public function b2bkingsavefieldplaceholder(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -296,7 +285,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function clear_rules_caches(){
+	public function b2bking_clear_rules_caches(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -310,15 +299,15 @@ class CodeMatrixB2B_Core {
 		}
 
 		// regenerate calculations, clear caches etc.
-		codematrix_b2b_get_instance()->clear_caches_transients();
-		require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
-		CodeMatrixB2B_Admin::calculate_rule_numbers_database();
+		b2bking()->clear_caches_transients();
+		require_once B2BKINGCORE_DIR . '/admin/class-b2bking-admin.php';
+		B2bkingcore_Admin::b2bking_calculate_rule_numbers_database();
 
 		echo 'success';
 		exit();
 	}
 
-	function update_sort_menu_order(){
+	function b2bking_update_sort_menu_order(){
 
 		// Capability check
 		if (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){
@@ -383,7 +372,7 @@ class CodeMatrixB2B_Core {
 
 	}
 
-	function get_reports_data(){
+	function b2bking_reports_get_data(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -796,7 +785,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 	
-	public function refresh_dashboard_data(){
+	public function b2bking_refresh_dashboard_data(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -809,13 +798,13 @@ class CodeMatrixB2B_Core {
 			wp_die();
 		}
 
-		CodeMatrixB2B_Admin::get_dashboard_data(true);
+		B2bkingcore_Admin::b2bking_get_dashboard_data(true);
 
 		echo 'success';
 		exit();
 	}
 
-	function get_page_content(){
+	function b2bking_get_page_content(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -836,33 +825,33 @@ class CodeMatrixB2B_Core {
 		ob_start();
 
 		if ($page === 'groups'){
-			CodeMatrixB2B_Admin::groups_page_content();
+			B2bkingcore_Admin::b2bking_groups_page_content();
 		} else if ($page === 'b2c_users'){
-			CodeMatrixB2B_Admin::b2c_users_page_content();
+			B2bkingcore_Admin::b2bking_b2c_users_page_content();
 		} else if ($page === 'logged_out_users'){
-			CodeMatrixB2B_Admin::logged_out_users_page_content();
+			B2bkingcore_Admin::b2bking_logged_out_users_page_content();
 		} else if ($page === 'dashboard'){
-			CodeMatrixB2B_Admin::dashboard_page_content();
+			B2bkingcore_Admin::b2bking_dashboard_page_content();
 		} else if ($page === 'customers'){
-			CodeMatrixB2B_Admin::customers_page_content();
+			B2bkingcore_Admin::b2bking_customers_page_content();
 		} else if ($page === 'orderform'){
-			CodeMatrixB2B_Admin::orderform_page_content();
+			B2bkingcore_Admin::b2bking_orderform_page_content();
 		} else if ($page === 'tieredpricing'){
-			CodeMatrixB2B_Admin::tieredpricing_page_content();
+			B2bkingcore_Admin::b2bking_tieredpricing_page_content();
 		} else if ($page === 'businessregistration'){
-			CodeMatrixB2B_Admin::businessregistration_page_content();
+			B2bkingcore_Admin::b2bking_businessregistration_page_content();
 		} else if ($page === 'tools'){
-			CodeMatrixB2B_Admin::tools_page_content();
+			B2bkingcore_Admin::b2bking_tools_page_content();
 		} else if ($page === 'reports'){
-			CodeMatrixB2B_Admin::reports_page_content();
+			B2bkingcore_Admin::b2bking_reports_page_content();
 		} else if ($page === 'profeatures'){
-			CodeMatrixB2B_Admin::profeatures_page_content();
+			B2bkingcore_Admin::b2bking_profeatures_page_content();
 		} else {
 			// post type
 			$pageexplode = explode('_', $page, 2);
 			if ($pageexplode[0] === 'edit'){
 				$page = $pageexplode[1];
-				$this->get_edit_post_type_page($page);
+				$this->b2bking_get_edit_post_type_page($page);
 			}
 		}
 
@@ -875,7 +864,7 @@ class CodeMatrixB2B_Core {
 
 	}
 
-	function disable_ajax_loading(){
+	function b2bking_disable_ajax_loading(){
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -895,9 +884,9 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function get_edit_post_type_page($post_type_input){
+	function b2bking_get_edit_post_type_page($post_type_input){
 
-		echo CodeMatrixB2B_Admin::get_header_bar();
+		echo B2bkingcore_Admin::get_header_bar();
 
 
 		/** WordPress Administration Bootstrap */
@@ -1123,7 +1112,7 @@ class CodeMatrixB2B_Core {
 		
 	}
 
-	function user_is_in_list($list){
+	function b2bking_user_is_in_list($list){
 		// get user data
 		$user_data_current_user_id = get_current_user_id();
 		if (intval($user_data_current_user_id) === 0){
@@ -1169,34 +1158,34 @@ class CodeMatrixB2B_Core {
 	}
 
 	// Add email classes to the list of email classes that WooCommerce loads
-	function add_email_classes( $email_classes ) {
+	function b2bking_add_email_classes( $email_classes ) {
 
-	    $email_classes['B2bkingcore_New_Customer_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-new-customer-email.php';
+	    $email_classes['B2bkingcore_New_Customer_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-b2bking-new-customer-email.php';
 
-	    $email_classes['B2bkingcore_New_Message_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-new-message-email.php';
+	    $email_classes['B2bkingcore_New_Message_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-b2bking-new-message-email.php';
 
-	    $email_classes['B2bkingcore_New_Customer_Requires_Approval_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-new-customer-requires-approval-email.php';
+	    $email_classes['B2bkingcore_New_Customer_Requires_Approval_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-b2bking-new-customer-requires-approval-email.php';
 
-	    $email_classes['B2bkingcore_Your_Account_Approved_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-your-account-approved-email.php';
+	    $email_classes['B2bkingcore_Your_Account_Approved_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-b2bking-your-account-approved-email.php';
 
 	    return $email_classes;
 	}
 
 	// Add email actions
-	function add_email_actions( $actions ) {
+	function b2bking_add_email_actions( $actions ) {
 	    $actions[] = 'b2bking_account_approved_finish';
 	    $actions[] = 'b2bking_new_message';
 	    return $actions;
 	}
 
 	// Helps prevent public code from running on login / register pages, where is_admin() returns false
-	function is_login_page() {
+	function b2bking_is_login_page() {
 		if(isset($GLOBALS['pagenow'])){
 	    	return in_array( $GLOBALS['pagenow'],array( 'wp-login.php', 'wp-register.php', 'admin.php' ),  true  );
 	    }
 	}
 
-	function handle_admin_customers_ajax(){
+	function b2bking_admin_customers_ajax(){
 	    // Check security nonce.
 	    if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 	        wp_send_json_error( 'Invalid security token sent.' );
@@ -1327,9 +1316,9 @@ class CodeMatrixB2B_Core {
 	        if ($account_type === 'subaccount'){
 	            // get parent
 	            $parent_account_id = get_user_meta($user_id, 'b2bking_account_parent', true);
-	            $account_type = esc_html__('Subaccount','codematrix-b2b');
+	            $account_type = esc_html__('Subaccount','b2bking');
 	        } else {
-	            $account_type = esc_html__('Main account','codematrix-b2b');
+	            $account_type = esc_html__('Main account','b2bking');
 	        }
 
 	        $company_name = get_user_meta($user_id, 'billing_company', true);
@@ -1345,7 +1334,7 @@ class CodeMatrixB2B_Core {
 	            $account_type = '-';
 	        }
 
-	        $group_name = get_the_title(codematrix_b2b_get_instance()->get_user_group($user_id));
+	        $group_name = get_the_title(b2bking()->get_user_group($user_id));
 	        if (empty($group_name)){
 	            $group_name = '-';
 	            if ($b2b_enabled !== 'yes'){
@@ -1355,33 +1344,33 @@ class CodeMatrixB2B_Core {
 
 	        $approval_raw = get_user_meta($user_id, 'b2bking_account_approved', true);
 	        if (empty($approval_raw) || $approval_raw === 'yes'){
-	            $approval_text  = esc_html__('Active', 'codematrix-b2b');
-	            $approval_class = 'codematrix-b2b-approval-badge--active';
+	            $approval_text  = esc_html__('Active', 'b2bking');
+	            $approval_class = 'active';
 	        } else {
-	            $approval_text  = esc_html__('Pending', 'codematrix-b2b') . '<svg class="codematrix-b2b-approval-badge-pending-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>';
-	            $approval_class = 'codematrix-b2b-approval-badge--pending';
+	            $approval_text  = esc_html__('Pending', 'b2bking') . '<svg class="pending_icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>';
+	            $approval_class = 'pending';
 	        }
-	        if ($approval_class === 'codematrix-b2b-approval-badge--pending'){
-	            $approval_inner = '<a href="' . esc_attr(get_edit_user_link($user_id) . '#codematrix-b2b-registration-data-container') . '">' . $approval_text . '</a>';
+	        if ($approval_class === 'pending'){
+	            $approval_inner = '<a href="' . esc_attr(get_edit_user_link($user_id) . '#b2bking_registration_data_container') . '">' . $approval_text . '</a>';
 	        } else {
 	            $approval_inner = $approval_text;
 	        }
-	        $approval = '<div class="codematrix-b2b-approval-badge ' . $approval_class . '">' . $approval_inner . '</div>';
+	        $approval = '<div class="approval_badge ' . $approval_class . '">' . $approval_inner . '</div>';
 
 	        if (apply_filters('b2bking_group_rules_total_spent_incl_tax', true)){
 	            $customer = new WC_Customer($user_id);
 	            $total_spent = $customer->get_total_spent();
 	        } else {
-	            $total_spent = codematrix_b2b_get_instance()->get_customer_total_spent_without_tax($user_id);
+	            $total_spent = b2bking()->get_customer_total_spent_without_tax($user_id);
 	        }
 
 	        $name_link = '<a href="'.esc_attr(get_edit_user_link($original_user_id)).'">'.esc_html($username).'</a>';
 
 	        // CRM hub cell
-	        $crm_hub_cell = '<div class="codematrix-b2b-crm-icons">'
-	            . '<span class="codematrix-b2b-crm-icon" data-tab="overview" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Overview','codematrix-b2b').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span class="codematrix-b2b-crm-icon" data-tab="notes" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Notes','codematrix-b2b').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>'
-	            . '<span class="codematrix-b2b-crm-icon" data-tab="files" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Files','codematrix-b2b').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><polyline points="8 16 12 12 16 16"></polyline></svg></span>'
-	            . '<span class="codematrix-b2b-crm-icon" data-tab="orders" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Orders','codematrix-b2b').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span>'
+	        $crm_hub_cell = '<div class="b2bking-crm-icons">'
+	            . '<span class="b2bking-crm-icon" data-tab="overview" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Overview','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span class="b2bking-crm-icon" data-tab="notes" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Notes','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>'
+	            . '<span class="b2bking-crm-icon" data-tab="files" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Files','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><polyline points="8 16 12 12 16 16"></polyline></svg></span>'
+	            . '<span class="b2bking-crm-icon" data-tab="orders" data-user-id="'.esc_attr($original_user_id).'" title="'.esc_attr__('Orders','b2bking').'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span>'
 	            . '</div>';
 
 	        $row_array = array($name_link, $company_name, $group_name, $account_type, $approval, wc_price($total_spent), $crm_hub_cell);
@@ -1441,7 +1430,7 @@ class CodeMatrixB2B_Core {
 	    exit();
 	}
 
-	function handle_crm_panel_ajax(){
+	function b2bking_crm_panel_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) {
 			wp_send_json_error('Invalid security token.');
 			wp_die();
@@ -1452,12 +1441,12 @@ class CodeMatrixB2B_Core {
 		}
 		$user_id   = intval($_POST['user_id']);
 		$active_tab = sanitize_key($_POST['tab'] ?? 'overview');
-		echo CodeMatrixB2B_Admin::render_crm_panel($user_id, $active_tab);
+		echo B2BKingcore_Admin::b2bking_render_crm_panel($user_id, $active_tab);
 		wp_die();
 	}
 
 	// CRM file download — returns the attachment URL after verifying the file belongs to this user's CRM list
-	function download_crm_file_ajax(){
+	function b2bking_crm_download_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
 		$attachment_id = intval($_POST['attachment_id']);
@@ -1474,7 +1463,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	// CRM file upload — saves a WP attachment ID to the user's b2bking_crm_files list
-	function upload_crm_file_ajax(){
+	function b2bking_crm_upload_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
 		$attachment_id = intval($_POST['attachment_id']);
@@ -1491,7 +1480,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	// CRM file remove — removes an attachment ID from b2bking_crm_files (does NOT delete the media file)
-	function remove_crm_file_ajax(){
+	function b2bking_crm_remove_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
 		$attachment_id = intval($_POST['attachment_id']);
@@ -1504,7 +1493,7 @@ class CodeMatrixB2B_Core {
 		wp_send_json_success();
 	}
 
-	function save_crm_notes_ajax(){
+	function b2bking_crm_save_notes_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) {
 			wp_send_json_error();
 			wp_die();
@@ -1519,7 +1508,7 @@ class CodeMatrixB2B_Core {
 		wp_send_json_success();
 	}
 
- 	function approve_user_ajax(){
+ 	function b2bkingapproveuser(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1589,7 +1578,7 @@ class CodeMatrixB2B_Core {
 		exit();	
 	}
 
-	function reject_user_ajax(){
+	function b2bkingrejectuser(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1638,7 +1627,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	
-	function update_user_data_ajax(){
+	function b2bkingupdateuserdata(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1665,7 +1654,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_activate_woocommerce_admin_notice(){
+	function b2bking_dismiss_activate_woocommerce_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1678,7 +1667,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function save_b2c_special_group_settings(){
+	function b2bking_b2c_special_group_save_settings(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1745,7 +1734,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function save_logged_out_special_group_settings(){
+	function b2bking_logged_out_special_group_save_settings(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1810,7 +1799,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 	// Individual product pricing functions for AJAX below
-	function individual_pricing_fixed_price($price, $product){
+	function b2bking_individual_pricing_fixed_price($price, $product){
 		
 			if (is_user_logged_in()){
 				$user_id = get_current_user_id();
@@ -1855,7 +1844,7 @@ class CodeMatrixB2B_Core {
 			}
 	}
 
-	function dismiss_groups_howto_admin_notice(){
+	function b2bking_dismiss_groups_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1868,7 +1857,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_groupsrules_howto_admin_notice(){
+	function b2bking_dismiss_groupsrules_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1881,7 +1870,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_quotefields_howto_admin_notice(){
+	function b2bking_dismiss_quotefields_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1894,7 +1883,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_customers_howto_admin_notice(){
+	function b2bking_dismiss_customers_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1907,7 +1896,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_conversations_howto_admin_notice(){
+	function b2bking_dismiss_conversations_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1920,7 +1909,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_rules_howto_admin_notice(){
+	function b2bking_dismiss_rules_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1933,7 +1922,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_roles_howto_admin_notice(){
+	function b2bking_dismiss_roles_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1946,7 +1935,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_fields_howto_admin_notice(){
+	function b2bking_dismiss_fields_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1959,7 +1948,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function dismiss_offers_howto_admin_notice(){
+	function b2bking_dismiss_offers_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1972,7 +1961,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function change_field_ajax(){
+	public function b2bkingchangefield(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1993,15 +1982,15 @@ class CodeMatrixB2B_Core {
 		if ($post_type === 'b2bking_rule'){
 			// set status to draft / publish
 			if ($enabled === 'true'){
-				codematrix_b2b_get_instance()->update_status('publish', $fieldid);
+				b2bking()->update_status('publish', $fieldid);
 			} else {
-				codematrix_b2b_get_instance()->update_status('draft', $fieldid);
+				b2bking()->update_status('draft', $fieldid);
 			}
 
 			// regenerate calculations, clear caches etc.
-			codematrix_b2b_get_instance()->clear_caches_transients();
-			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
-			CodeMatrixB2B_Admin::calculate_rule_numbers_database();
+			b2bking()->clear_caches_transients();
+			require_once B2BKINGCORE_DIR . '/admin/class-b2bking-admin.php';
+			B2bkingcore_Admin::b2bking_calculate_rule_numbers_database();
 
 		} else {
 			if ($enabled === 'true'){
@@ -2019,7 +2008,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function change_field_required_ajax(){
+	public function b2bkingchangefieldrequired(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -2045,7 +2034,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function dismiss_review_admin_notice() {
+	public function b2bking_dismiss_review_admin_notice() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
@@ -2061,7 +2050,7 @@ class CodeMatrixB2B_Core {
 	}
 
 
-	public function dismiss_review_admin_notice_temporary() {
+	public function b2bking_dismiss_review_admin_notice_temporary() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
@@ -2075,7 +2064,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function individual_pricing_discount_sale_price( $sale_price, $product ){
+	function b2bking_individual_pricing_discount_sale_price( $sale_price, $product ){
 
 		if (is_user_logged_in()){
 			$user_id = get_current_user_id();
@@ -2115,7 +2104,7 @@ class CodeMatrixB2B_Core {
 		}
 	}
 
-	function individual_pricing_discount_display_dynamic_price( $price_html, $product ) {
+	function b2bking_individual_pricing_discount_display_dynamic_price( $price_html, $product ) {
 		if( $product->is_type('variable') && !class_exists('WOOCS')) { // add WOOCS compatibility
 			return $price_html;
 		}
@@ -2162,7 +2151,7 @@ class CodeMatrixB2B_Core {
 	    return $price_html;
 	}
 
-	function individual_pricing_discount_display_dynamic_price_in_cart($cart){
+	function b2bking_individual_pricing_discount_display_dynamic_price_in_cart($cart){
 		if ( is_admin() && ! defined( 'DOING_AJAX' ) ){
 		    return;
 		}
@@ -2203,7 +2192,7 @@ class CodeMatrixB2B_Core {
 
 	}
 
-	function individual_pricing_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
+	function b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
 
 		// Get current user
     	$user_id = get_current_user_id();
@@ -2227,7 +2216,7 @@ class CodeMatrixB2B_Core {
 
 			if (!empty($b2b_price)){
 				
-				$discount_price = codematrix_b2b_get_instance()->wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+				$discount_price = b2bking()->b2bking_wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
 				
 				if ($discount_price !== NULL && $discount_price !== ''){
 					$price = wc_price($discount_price, 4); 
@@ -2236,405 +2225,4 @@ class CodeMatrixB2B_Core {
 		}
 		return $price;
 	}
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_activate_woocommerce_admin_notice().
-	 */
-	public function b2bking_dismiss_activate_woocommerce_admin_notice() {
-		return $this->dismiss_activate_woocommerce_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_groups_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_groups_howto_admin_notice() {
-		return $this->dismiss_groups_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_groupsrules_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_groupsrules_howto_admin_notice() {
-		return $this->dismiss_groupsrules_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_quotefields_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_quotefields_howto_admin_notice() {
-		return $this->dismiss_quotefields_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_customers_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_customers_howto_admin_notice() {
-		return $this->dismiss_customers_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_conversations_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_conversations_howto_admin_notice() {
-		return $this->dismiss_conversations_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_rules_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_rules_howto_admin_notice() {
-		return $this->dismiss_rules_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_roles_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_roles_howto_admin_notice() {
-		return $this->dismiss_roles_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_fields_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_fields_howto_admin_notice() {
-		return $this->dismiss_fields_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_offers_howto_admin_notice().
-	 */
-	public function b2bking_dismiss_offers_howto_admin_notice() {
-		return $this->dismiss_offers_howto_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_review_admin_notice().
-	 */
-	public function b2bking_dismiss_review_admin_notice() {
-		return $this->dismiss_review_admin_notice();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use dismiss_review_admin_notice_temporary().
-	 */
-	public function b2bking_dismiss_review_admin_notice_temporary() {
-		return $this->dismiss_review_admin_notice_temporary();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use individual_pricing_fixed_price().
-	 */
-	public function b2bking_individual_pricing_fixed_price($price, $product) {
-		return $this->individual_pricing_fixed_price($price, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use individual_pricing_discount_sale_price().
-	 */
-	public function b2bking_individual_pricing_discount_sale_price($sale_price, $product) {
-		return $this->individual_pricing_discount_sale_price($sale_price, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use individual_pricing_discount_display_dynamic_price().
-	 */
-	public function b2bking_individual_pricing_discount_display_dynamic_price($price_html, $product) {
-		return $this->individual_pricing_discount_display_dynamic_price($price_html, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use individual_pricing_discount_display_dynamic_price_in_cart().
-	 */
-	public function b2bking_individual_pricing_discount_display_dynamic_price_in_cart($cart) {
-		return $this->individual_pricing_discount_display_dynamic_price_in_cart($cart);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use individual_pricing_discount_display_dynamic_price_in_cart_item().
-	 */
-	public function b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key) {
-		return $this->individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use save_b2c_special_group_settings().
-	 */
-	public function b2bking_b2c_special_group_save_settings() {
-		return $this->save_b2c_special_group_settings();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use save_logged_out_special_group_settings().
-	 */
-	public function b2bking_logged_out_special_group_save_settings() {
-		return $this->save_logged_out_special_group_settings();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use handle_admin_customers_ajax().
-	 */
-	public function b2bking_admin_customers_ajax() {
-		return $this->handle_admin_customers_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use handle_crm_panel_ajax().
-	 */
-	public function b2bking_crm_panel_ajax() {
-		return $this->handle_crm_panel_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use save_crm_notes_ajax().
-	 */
-	public function b2bking_crm_save_notes_ajax() {
-		return $this->save_crm_notes_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use download_crm_file_ajax().
-	 */
-	public function b2bking_crm_download_file_ajax() {
-		return $this->download_crm_file_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use upload_crm_file_ajax().
-	 */
-	public function b2bking_crm_upload_file_ajax() {
-		return $this->upload_crm_file_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use remove_crm_file_ajax().
-	 */
-	public function b2bking_crm_remove_file_ajax() {
-		return $this->remove_crm_file_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use get_page_content().
-	 */
-	public function b2bking_get_page_content() {
-		return $this->get_page_content();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use disable_ajax_loading().
-	 */
-	public function b2bking_disable_ajax_loading() {
-		return $this->disable_ajax_loading();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use refresh_dashboard_data().
-	 */
-	public function b2bking_refresh_dashboard_data() {
-		return $this->refresh_dashboard_data();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use get_reports_data().
-	 */
-	public function b2bking_reports_get_data() {
-		return $this->get_reports_data();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use clear_rules_caches().
-	 */
-	public function b2bking_clear_rules_caches() {
-		return $this->clear_rules_caches();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use save_posts_per_page().
-	 */
-	public function b2bking_save_posts_per_page() {
-		return $this->save_posts_per_page();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use update_sort_menu_order().
-	 */
-	public function b2bking_update_sort_menu_order() {
-		return $this->update_sort_menu_order();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use add_email_classes().
-	 */
-	public function b2bking_add_email_classes($email_classes) {
-		return $this->add_email_classes($email_classes);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy callback name.
-	 *
-	 * @deprecated Use add_email_actions().
-	 */
-	public function b2bking_add_email_actions($actions) {
-		return $this->add_email_actions($actions);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use get_edit_post_type_page().
-	 */
-	public function b2bking_get_edit_post_type_page($post_type_input) {
-		return $this->get_edit_post_type_page($post_type_input);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use user_is_in_list().
-	 */
-	public function b2bking_user_is_in_list($list) {
-		return $this->user_is_in_list($list);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use is_login_page().
-	 */
-	public function b2bking_is_login_page() {
-		return $this->is_login_page();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use save_field_label_ajax().
-	 */
-	public function b2bkingsavefieldlabel() {
-		return $this->save_field_label_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use save_field_placeholder_ajax().
-	 */
-	public function b2bkingsavefieldplaceholder() {
-		return $this->save_field_placeholder_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use approve_user_ajax().
-	 */
-	public function b2bkingapproveuser() {
-		return $this->approve_user_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use reject_user_ajax().
-	 */
-	public function b2bkingrejectuser() {
-		return $this->reject_user_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use update_user_data_ajax().
-	 */
-	public function b2bkingupdateuserdata() {
-		return $this->update_user_data_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use change_field_ajax().
-	 */
-	public function b2bkingchangefield() {
-		return $this->change_field_ajax();
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use change_field_required_ajax().
-	 */
-	public function b2bkingchangefieldrequired() {
-		return $this->change_field_required_ajax();
-	}
-
-}
-
-// Backward-compatible alias for integrations using the original B2BKing class name.
-if (!class_exists('B2bkingcore', false)) {
-	class_alias('CodeMatrixB2B_Core', 'B2bkingcore');
 }

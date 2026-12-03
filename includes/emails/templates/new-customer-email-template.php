@@ -12,11 +12,11 @@ $user_email = $user->user_email;
  ?>
 
 <p>
-	<?php esc_html_e( 'You have a new customer registration.', 'codematrix-b2b');	?>
+	<?php esc_html_e( 'You have a new customer registration.', 'b2bking');	?>
 	<br /><br />
- 	<?php esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); ?>
+ 	<?php esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); ?>
  	<br />
- 	<?php esc_html_e( 'Email: ','codematrix-b2b'); echo esc_html($user_email); ?>
+ 	<?php esc_html_e( 'Email: ','b2bking'); echo esc_html($user_email); ?>
 </p>
 <?php
 

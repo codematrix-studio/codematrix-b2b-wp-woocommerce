@@ -1,11 +1,11 @@
 <?php
 
 
-class CodeMatrixB2B_Activator {
+class B2bkingcore_Activator {
 
 	public static function activate() {
 
-		self::set_welcome_redirect_state();
+		self::b2bking_set_welcome_redirect_state();
 
 		if (!defined('B2BKING_DIR')){
 
@@ -13,11 +13,11 @@ class CodeMatrixB2B_Activator {
 			wp_cache_delete ( 'alloptions', 'options' );
 
 			// Register Core's post types before rebuilding their database rewrite rules.
-			require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-admin.php' );
-			$adminobj = new CodeMatrixB2B_Admin;
-			$adminobj->register_post_type_customer_groups();
-			$adminobj->register_post_type_dynamic_rules();
-			$adminobj->register_post_type_custom_role();
+			require_once ( B2BKINGCORE_DIR . 'admin/class-b2bking-admin.php' );
+			$adminobj = new B2bkingcore_Admin;
+			$adminobj->b2bking_register_post_type_customer_groups();
+			$adminobj->b2bking_register_post_type_dynamic_rules();
+			$adminobj->b2bking_register_post_type_custom_role();
 			
 			// A soft flush leaves .htaccess unchanged, including on WPML-translated requests.
 			if (apply_filters('b2bking_flush_permalinks', true)){
@@ -45,7 +45,7 @@ class CodeMatrixB2B_Activator {
 		    	foreach ($custom_fields as $field_id){
 		    		$field_order = get_post_meta($field_id, 'b2bking_custom_field_sort_number', true);
 		    		if (function_exists('b2bking')){
-		    			codematrix_b2b_get_instance()->update_sort_order($field_order, $field_id);
+		    			b2bking()->update_sort_order($field_order, $field_id);
 		    		}
 		    	}
 
@@ -58,7 +58,7 @@ class CodeMatrixB2B_Activator {
 		    	foreach ($custom_roles as $field_id){
 		    		$field_order = get_post_meta($field_id, 'b2bking_custom_role_sort_number', true);
 		    		if (function_exists('b2bking')){
-			    		codematrix_b2b_get_instance()->update_sort_order($field_order, $field_id);
+			    		b2bking()->update_sort_order($field_order, $field_id);
 			    	}
 		    	}
 
@@ -76,7 +76,7 @@ class CodeMatrixB2B_Activator {
 			if (intval($individual_role_id === 0)){
 				if (intval($please_select_role_id === 0)){
 					$role = array(
-					    'post_title' => sanitize_text_field(esc_html__('– – – Select User Role – – –','codematrix-b2b')),
+					    'post_title' => sanitize_text_field(esc_html__('– – – Select User Role – – –','b2bking')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_custom_role',
 					    'post_author' => 1,
@@ -89,7 +89,7 @@ class CodeMatrixB2B_Activator {
 					update_post_meta( $role_id, 'b2bking_custom_role_approval', 'automatic');
 
 					if (function_exists('b2bking')){
-						codematrix_b2b_get_instance()->update_sort_order(0, $role_id);
+						b2bking()->update_sort_order(0, $role_id);
 					}
 
 
@@ -110,7 +110,7 @@ class CodeMatrixB2B_Activator {
 				// if role does not exist, = 0
 				if (intval($individual_role_id === 0)){
 					$role = array(
-					    'post_title' => sanitize_text_field(esc_html__('Individual Customer','codematrix-b2b')),
+					    'post_title' => sanitize_text_field(esc_html__('Individual Customer','b2bking')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_custom_role',
 					    'post_author' => 1,
@@ -122,7 +122,7 @@ class CodeMatrixB2B_Activator {
 					update_post_meta( $role_id, 'b2bking_custom_role_approval', 'automatic');
 
 					if (function_exists('b2bking')){
-						codematrix_b2b_get_instance()->update_sort_order(1, $role_id);
+						b2bking()->update_sort_order(1, $role_id);
 					}
 
 					// set option 
@@ -135,7 +135,7 @@ class CodeMatrixB2B_Activator {
 				// if role does not exist, = 0
 				if (intval($b2b_role_id === 0)){
 					$role = array(
-					    'post_title' => sanitize_text_field(esc_html__('B2B (requires approval)','codematrix-b2b')),
+					    'post_title' => sanitize_text_field(esc_html__('B2B (requires approval)','b2bking')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_custom_role',
 					    'post_author' => 1,
@@ -147,7 +147,7 @@ class CodeMatrixB2B_Activator {
 					update_post_meta($role_id, 'b2bking_custom_role_approval', 'manual');
 
 					if (function_exists('b2bking')){
-						codematrix_b2b_get_instance()->update_sort_order(2, $role_id);
+						b2bking()->update_sort_order(2, $role_id);
 					}
 
 					// set option 
@@ -169,7 +169,7 @@ class CodeMatrixB2B_Activator {
 				// if role does not exist, = 0
 				if (intval($b2b_group_id === 0)){
 					$groupp = array(
-					    'post_title' => sanitize_text_field(esc_html__('B2B Users','codematrix-b2b')),
+					    'post_title' => sanitize_text_field(esc_html__('B2B Users','b2bking')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_group',
 					    'post_author' => 1,
@@ -221,7 +221,7 @@ class CodeMatrixB2B_Activator {
 			
 			if (apply_filters('b2bking_use_wp_roles', false)){
 				// add b2c user WP Role
-				add_role('b2bking_role_b2cuser', esc_html__('B2BKing B2C User','codematrix-b2b'), array( 'read' => true));
+				add_role('b2bking_role_b2cuser', esc_html__('B2BKing B2C User','b2bking'), array( 'read' => true));
 				// for an existing user, create all groups as roles
 				
 				foreach ($groups as $group){
@@ -232,7 +232,7 @@ class CodeMatrixB2B_Activator {
 
 	}
 
-	private static function set_welcome_redirect_state() {
+	private static function b2bking_set_welcome_redirect_state() {
 		$user_id = get_current_user_id();
 
 		if ( empty( $user_id ) ) {
@@ -270,9 +270,4 @@ class CodeMatrixB2B_Activator {
 		}
 	}
 
-}
-
-// Backward-compatible alias for integrations using the original B2BKing class name.
-if (!class_exists('B2bkingcore_Activator', false)) {
-	class_alias('CodeMatrixB2B_Activator', 'B2bkingcore_Activator');
 }

@@ -4,21 +4,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 /*
 * Functions in this file, in order:
-* dynamic_rule_hidden_price - Dynamic rule: Hidden Price
-dynamic_rule_hidden_price_disable_purchasable - Dynamic rule: Hidden Price - Disables purchasable capability 
-* dynamic_rule_cart_discount - Dynamic rules: Discount Amount and Discount Percentage
-dynamic_rule_discount_regular_price
-dynamic_rule_discount_sale_price
-dynamic_rule_discount_display_dynamic_price
-dynamic_rule_discount_display_dynamic_price_in_cart
-dynamic_rule_discount_display_dynamic_price_in_cart_item
-dynamic_rule_discount_display_dynamic_sale_badge
+* b2bking_dynamic_rule_hidden_price - Dynamic rule: Hidden Price
+b2bking_dynamic_rule_hidden_price_disable_purchasable - Dynamic rule: Hidden Price - Disables purchasable capability 
+* b2bking_dynamic_rule_cart_discount - Dynamic rules: Discount Amount and Discount Percentage
+b2bking_dynamic_rule_discount_regular_price
+b2bking_dynamic_rule_discount_sale_price
+b2bking_dynamic_rule_discount_display_dynamic_price
+b2bking_dynamic_rule_discount_display_dynamic_price_in_cart
+b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item
+b2bking_dynamic_rule_discount_display_dynamic_sale_badge
 */
         
-class CodeMatrixB2B_Dynamic_Rules {
+class B2bkingcore_Dynamic_Rules {
 
         // Dynamic rule Hidden price
-        public static function dynamic_rule_hidden_price($price, $product){
+        public static function b2bking_dynamic_rule_hidden_price($price, $product){
             // Get current product
             $current_product_id = $product->get_id();
 
@@ -336,13 +336,13 @@ class CodeMatrixB2B_Dynamic_Rules {
             if (empty($hidden_price_rules) && empty($hidden_price_parent_rules)){
                 return $price;
             } else {
-                return get_option('b2bking_hidden_price_dynamic_rule_text_setting', esc_html__('Price is unavailable','codematrix-b2b'));
+                return get_option('b2bking_hidden_price_dynamic_rule_text_setting', esc_html__('Price is unavailable','b2bking'));
             }
 
         }
 
         // Dynamic rule hidden price disable purchasable ability on product
-        public static function dynamic_rule_hidden_price_disable_purchasable($purchasable, $product){
+        public static function b2bking_dynamic_rule_hidden_price_disable_purchasable($purchasable, $product){
 
             // Get current product
             $current_product_id = $product->get_id();
@@ -666,7 +666,7 @@ class CodeMatrixB2B_Dynamic_Rules {
         }
 
         // Dynamic rule cart discount
-        public static function dynamic_rule_cart_discount( WC_Cart $cart ){
+        public static function b2bking_dynamic_rule_cart_discount( WC_Cart $cart ){
 
             $cart_subtotal = apply_filters('b2bking_cart_subtotal', $cart->subtotal);
 
@@ -909,7 +909,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                                     if($discount_name !== NULL && $discount_name !== ''){
                                         $cart->add_fee( get_the_title($current_product_id).' '.$discount_name, - $howmuch);
                                     } else {
-                                        $cart->add_fee( get_the_title($current_product_id).esc_html__(' Discount','codematrix-b2b'), - $howmuch);
+                                        $cart->add_fee( get_the_title($current_product_id).esc_html__(' Discount','b2bking'), - $howmuch);
                                     }
                                 }
                             }
@@ -1145,7 +1145,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
             // Apply the biggest total cart discount, if any
             if($current_total_cart_discount > 0){
-                $discount_display_name = esc_html__('Total Cart Discount','codematrix-b2b');
+                $discount_display_name = esc_html__('Total Cart Discount','b2bking');
                 if ($current_total_cart_discount_name !== '' && $current_total_cart_discount_name !== NULL){
                     $discount_display_name = $current_total_cart_discount_name;
                 }
@@ -1347,7 +1347,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                     if ($howmuch > 0){
                         if (!isset($categorydiscounts[$category_id])){
-                            $categorydiscounts[$category_id] = array($category_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
+                            $categorydiscounts[$category_id] = array($category_title.esc_html__(' Discount','b2bking'), $howmuch);
                             // if the user gave the discount a name, use that
                             if ($discount_name !== NULL && $discount_name !== ''){
                                 $categorydiscounts[$category_id][0] = $discount_name;
@@ -1355,7 +1355,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                         } else {
                             if ($howmuch > $categorydiscounts[$category_id][1]){
                                 $categorydiscounts[$category_id][1] = $howmuch;
-                                $categorydiscounts[$category_id][0] = $category_title.esc_html__(' Discount','codematrix-b2b');
+                                $categorydiscounts[$category_id][0] = $category_title.esc_html__(' Discount','b2bking');
                                 // if the user gave the discount a name, use that
                                 if ($discount_name !== NULL && $discount_name !== ''){
                                     $categorydiscounts[$category_id][0] = $discount_name;
@@ -1565,7 +1565,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                     if ($howmuch > 0){
                         if (!isset($productdiscounts[$product_id])){
-                            $productdiscounts[$product_id] = array($product_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
+                            $productdiscounts[$product_id] = array($product_title.esc_html__(' Discount','b2bking'), $howmuch);
                             // if user gave discount a name, use that
                             if($discount_name !== NULL && $discount_name !== ''){
                                 $productdiscounts[$product_id][0] = $discount_name;
@@ -1573,7 +1573,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                         } else {
                             if ($howmuch > $productdiscounts[$product_id][1]){
                                 $productdiscounts[$product_id][1] = $howmuch;
-                                $productdiscounts[$product_id][0] = $product_title.esc_html__(' Discount','codematrix-b2b');
+                                $productdiscounts[$product_id][0] = $product_title.esc_html__(' Discount','b2bking');
                                 // if user gave discount a name, use that
                                 if($discount_name !== NULL && $discount_name !== ''){
                                     $productdiscounts[$product_id][0] = $discount_name;
@@ -1789,7 +1789,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                             if ($howmuch > 0){
                                 if (!isset($categorydiscountsmulti[$category_id])){
-                                    $categorydiscountsmulti[$category_id] = array($category_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
+                                    $categorydiscountsmulti[$category_id] = array($category_title.esc_html__(' Discount','b2bking'), $howmuch);
                                     // if the user gave the discount a name, use that
                                     if ($discount_name !== NULL && $discount_name !== ''){
                                         $categorydiscountsmulti[$category_id][0] = $discount_name.' '.$category_title;
@@ -1797,7 +1797,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                                 } else {
                                     if ($howmuch > $categorydiscounts[$category_id][1]){
                                         $categorydiscountsmulti[$category_id][1] = $howmuch;
-                                        $categorydiscountsmulti[$category_id][0] = $category_title.esc_html__(' Discount','codematrix-b2b');
+                                        $categorydiscountsmulti[$category_id][0] = $category_title.esc_html__(' Discount','b2bking');
                                         // if the user gave the discount a name, use that
                                         if ($discount_name !== NULL && $discount_name !== ''){
                                             $categorydiscountsmulti[$category_id][0] = $discount_name.' '.$category_title;
@@ -1947,7 +1947,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                             if ($howmuch > 0){
                                 if (!isset($productdiscountsmulti[$product_id])){
-                                    $productdiscountsmulti[$product_id] = array($product_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
+                                    $productdiscountsmulti[$product_id] = array($product_title.esc_html__(' Discount','b2bking'), $howmuch);
                                     // if user gave discount a name, use that
                                     if($discount_name !== NULL && $discount_name !== ''){
                                         $productdiscountsmulti[$product_id][0] = $discount_name.' '.$product_title;
@@ -1955,7 +1955,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                                 } else {
                                     if ($howmuch > $productdiscountsmulti[$product_id][1]){
                                         $productdiscountsmulti[$product_id][1] = $howmuch;
-                                        $productdiscountsmulti[$product_id][0] = $product_title.esc_html__(' Discount','codematrix-b2b');
+                                        $productdiscountsmulti[$product_id][0] = $product_title.esc_html__(' Discount','b2bking');
                                         // if user gave discount a name, use that
                                         if($discount_name !== NULL && $discount_name !== ''){
                                             $productdiscountsmulti[$product_id][0] = $discount_name.' '.$product_title;
@@ -1979,7 +1979,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             }
         }
 
-        public static function dynamic_rule_discount_regular_price( $regular_price, $product ){
+        public static function b2bking_dynamic_rule_discount_regular_price( $regular_price, $product ){
 
             // Get current product
             $current_product_id = $product->get_id();
@@ -1997,7 +1997,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             }
         }
 
-        public static function dynamic_rule_discount_sale_price( $sale_price, $product ){
+        public static function b2bking_dynamic_rule_discount_sale_price( $sale_price, $product ){
 
             // Get current product
             $current_product_id = $product->get_id();
@@ -2729,7 +2729,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             }
         }
 
-        public static function dynamic_rule_discount_sale_price_variation_hash( $hash ) {
+        public static function b2bking_dynamic_rule_discount_sale_price_variation_hash( $hash ) {
             // if dynamic rules have changed, clear pricing cache
             $rules_have_changed = get_option('b2bking_dynamic_rules_have_changed', 'no');
             if ($rules_have_changed === 'yes'){
@@ -2742,7 +2742,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             return $hash;
         }
 
-        public static function dynamic_rule_discount_display_dynamic_price( $price_html, $product ) {
+        public static function b2bking_dynamic_rule_discount_display_dynamic_price( $price_html, $product ) {
 
             // Get current product
             $current_product_id = $product->get_id();
@@ -3485,7 +3485,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             return $price_html;
         }
 
-        public static function dynamic_rule_discount_display_dynamic_price_in_cart( $cart ) {
+        public static function b2bking_dynamic_rule_discount_display_dynamic_price_in_cart( $cart ) {
             if ( is_admin() && ! defined( 'DOING_AJAX' ) ){
                 return;
             }
@@ -4268,7 +4268,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             }
         }
 
-        public static function dynamic_rule_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
+        public static function b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
 
             if (isset($_POST['_inline_edit'])){
                 return $price;
@@ -5020,7 +5020,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                 if (!defined('B2BKING_DIR') && get_option('b2bking_main_active', 'no') === 'no'){
                     
-                    $discount_price = codematrix_b2b_get_instance()->wc_get_price_to_display( $product, array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+                    $discount_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
                     
                     if ($discount_price !== NULL && $discount_price !== ''){
                         $price = wc_price(round($discount_price,2)); 
@@ -5035,7 +5035,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             return $price;
         }
 
-        public static function dynamic_rule_discount_display_dynamic_sale_badge($text, $post, $product){
+        public static function b2bking_dynamic_rule_discount_display_dynamic_sale_badge($text, $post, $product){
             // Check product and get discount text, if any
             // Get current product
             $current_product_id = $product->get_id();
@@ -5771,101 +5771,4 @@ class CodeMatrixB2B_Dynamic_Rules {
         
 
     
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_cart_discount().
-	 */
-	public static function b2bking_dynamic_rule_cart_discount(WC_Cart $cart) {
-		return self::dynamic_rule_cart_discount($cart);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_regular_price().
-	 */
-	public static function b2bking_dynamic_rule_discount_regular_price($regular_price, $product) {
-		return self::dynamic_rule_discount_regular_price($regular_price, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_sale_price().
-	 */
-	public static function b2bking_dynamic_rule_discount_sale_price($sale_price, $product) {
-		return self::dynamic_rule_discount_sale_price($sale_price, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_sale_price_variation_hash().
-	 */
-	public static function b2bking_dynamic_rule_discount_sale_price_variation_hash($hash) {
-		return self::dynamic_rule_discount_sale_price_variation_hash($hash);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_display_dynamic_price().
-	 */
-	public static function b2bking_dynamic_rule_discount_display_dynamic_price($price_html, $product) {
-		return self::dynamic_rule_discount_display_dynamic_price($price_html, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_display_dynamic_price_in_cart().
-	 */
-	public static function b2bking_dynamic_rule_discount_display_dynamic_price_in_cart($cart) {
-		return self::dynamic_rule_discount_display_dynamic_price_in_cart($cart);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_display_dynamic_price_in_cart_item().
-	 */
-	public static function b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key) {
-		return self::dynamic_rule_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_discount_display_dynamic_sale_badge().
-	 */
-	public static function b2bking_dynamic_rule_discount_display_dynamic_sale_badge($text, $post, $product) {
-		return self::dynamic_rule_discount_display_dynamic_sale_badge($text, $post, $product);
-	}
-
-
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_hidden_price().
-	 */
-	public static function b2bking_dynamic_rule_hidden_price($price, $product) {
-		return self::dynamic_rule_hidden_price($price, $product);
-	}
-
-	/**
-	 * Backward-compatible wrapper for integrations using the legacy method name.
-	 *
-	 * @deprecated Use dynamic_rule_hidden_price_disable_purchasable().
-	 */
-	public static function b2bking_dynamic_rule_hidden_price_disable_purchasable($purchasable, $product) {
-		return self::dynamic_rule_hidden_price_disable_purchasable($purchasable, $product);
-	}
-
-}
-
-// Backward-compatible alias for integrations using the original B2BKing class name.
-if (!class_exists('B2bkingcore_Dynamic_Rules', false)) {
-	class_alias('CodeMatrixB2B_Dynamic_Rules', 'B2bkingcore_Dynamic_Rules');
 }

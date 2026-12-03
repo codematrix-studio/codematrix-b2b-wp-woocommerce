@@ -3,9 +3,9 @@
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 
-if (!class_exists('CodeMatrixB2B_Your_Account_Approved_Email')){
+if (!class_exists('B2bkingcore_Your_Account_Approved_Email')){
 
-    class CodeMatrixB2B_Your_Account_Approved_Email extends WC_Email {
+    class B2bkingcore_Your_Account_Approved_Email extends WC_Email {
 
         public function __construct() {
 
@@ -13,18 +13,18 @@ if (!class_exists('CodeMatrixB2B_Your_Account_Approved_Email')){
             $this->id = 'b2bking_your_account_approved_email';
 
             // this is the title in WooCommerce Email settings
-            $this->title = esc_html__('Account approved', 'codematrix-b2b');
+            $this->title = esc_html__('Account approved', 'b2bking');
 
             $this->customer_email = true;
 
             // this is the description in WooCommerce email settings
-            $this->description = esc_html__('This email notifies the customer when their account has been manually approved', 'codematrix-b2b');
+            $this->description = esc_html__('This email notifies the customer when their account has been manually approved', 'b2bking');
 
             // these are the default heading and subject lines that can be overridden using the settings
-            $this->heading = esc_html__('Your account has been approved', 'codematrix-b2b');
-            $this->subject = esc_html__('Your account has been approved', 'codematrix-b2b');
+            $this->heading = esc_html__('Your account has been approved', 'b2bking');
+            $this->subject = esc_html__('Your account has been approved', 'b2bking');
 
-            $this->template_base  = CODEMATRIX_B2B_DIR . 'includes/emails/templates/';
+            $this->template_base  = B2BKINGCORE_DIR . 'includes/emails/templates/';
             $this->template_html  = 'your-account-approved-email-template.php';
             $this->template_plain =  'plain-your-account-approved-email-template.php';
             
@@ -82,29 +82,29 @@ if (!class_exists('CodeMatrixB2B_Your_Account_Approved_Email')){
 
             $this->form_fields = array(
                 'enabled'    => array(
-                    'title'   => esc_html__( 'Enable/Disable', 'codematrix-b2b' ),
+                    'title'   => esc_html__( 'Enable/Disable', 'b2bking' ),
                     'type'    => 'checkbox',
-                    'label'   => esc_html__( 'Enable this email notification', 'codematrix-b2b' ),
+                    'label'   => esc_html__( 'Enable this email notification', 'b2bking' ),
                     'default' => 'yes',
                 ),
                 'subject'    => array(
                     'title'       => 'Subject',
                     'type'        => 'text',
-                    'description' => esc_html__('This controls the email subject line. Leave blank to use the default subject: ','codematrix-b2b').sprintf( '<code>%s</code>.', $this->subject ),
+                    'description' => esc_html__('This controls the email subject line. Leave blank to use the default subject: ','b2bking').sprintf( '<code>%s</code>.', $this->subject ),
                     'placeholder' => '',
                     'default'     => ''
                 ),
                 'heading'    => array(
-                    'title'       => esc_html__('Email Heading','codematrix-b2b'),
+                    'title'       => esc_html__('Email Heading','b2bking'),
                     'type'        => 'text',
-                    'description' => esc_html__('This controls the main heading contained within the email notification. Leave blank to use the default heading: ','codematrix-b2b').sprintf( '<code>%s</code>.', $this->heading ),
+                    'description' => esc_html__('This controls the main heading contained within the email notification. Leave blank to use the default heading: ','b2bking').sprintf( '<code>%s</code>.', $this->heading ),
                     'placeholder' => '',
                     'default'     => ''
                 ),
                 'email_type' => array(
-                    'title'       => esc_html__('Email type','codematrix-b2b'),
+                    'title'       => esc_html__('Email type','b2bking'),
                     'type'        => 'select',
-                    'description' => esc_html__('Choose which format of email to send.','codematrix-b2b'),
+                    'description' => esc_html__('Choose which format of email to send.','b2bking'),
                     'default'     => 'html',
                     'class'       => 'email_type',
                     'options'     => array(
@@ -118,7 +118,4 @@ if (!class_exists('CodeMatrixB2B_Your_Account_Approved_Email')){
 
     }
 }
-if (!class_exists('B2bkingcore_Your_Account_Approved_Email', false)) {
-	class_alias('CodeMatrixB2B_Your_Account_Approved_Email', 'B2bkingcore_Your_Account_Approved_Email');
-}
-return new CodeMatrixB2B_Your_Account_Approved_Email();
+return new B2bkingcore_Your_Account_Approved_Email();
