@@ -784,6 +784,27 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 `b2bking_register_post_type_custom_field`, `b2bking_custom_field_metaboxes`, `b2bking_save_custom_field_metaboxes`, `b2bking_add_columns_custom_field_menu`, `b2bking_columns_custom_field_data`, `b2bking_register_post_type_offer`, `b2bking_offers_metaboxes`, `b2bking_save_offers_metaboxes`, `b2bking_register_post_type_conversation`, `b2bking_conversations_metaboxes`, `b2bking_save_conversations_metaboxes`, `b2bking_add_columns_offer_menu`, `b2bking_columns_offer_data`, `b2bking_hide_offer_post`, `b2bking_add_columns_conversation_menu`, `b2bking_offers_page_content`, `b2bking_fields_page_content`, `b2bking_conversations_page_content`, `b2bking_onboarding_notification`.
 
+#### Уточнение: Custom Registration Field methods
+
+**Проверка:** повторно просмотрены весь конструктор `CodeMatrixB2B_Admin`, определения семи методов и все 23 собственных PHP-файла.
+
+| Метод | Найденная связь в Core | Статус |
+|---|---|---|
+| `b2bking_register_post_type_custom_field()` | Только declaration; нет вызова и регистрации на `init` | Неактивный в Core registrar |
+| `b2bking_custom_field_metaboxes()` | Только declaration; нет регистрации на `add_meta_boxes` | Неактивный в Core registrar |
+| `b2bking_custom_field_settings_metabox_content()` | Передаётся callback в `add_meta_box()` внутри `b2bking_custom_field_metaboxes()` | Связан с неактивным registrar |
+| `b2bking_custom_field_billing_connection_metabox_content()` | Передаётся callback в `add_meta_box()` внутри `b2bking_custom_field_metaboxes()` | Связан с неактивным registrar |
+| `b2bking_save_custom_field_metaboxes()` | Только declaration; нет регистрации на `save_post` | Неактивный в Core handler |
+| `b2bking_add_columns_custom_field_menu()` | Только declaration; нет регистрации на `manage_b2bking_custom_field_posts_columns` | Неактивный в Core filter |
+| `b2bking_columns_custom_field_data()` | Только declaration; нет регистрации на `manage_b2bking_custom_field_posts_custom_column` | Неактивный в Core handler |
+
+Это не означает, что Custom Registration Fields отсутствуют в продукте. В `CodeMatrixB2B_Public` присутствуют активные WooCommerce registration/checkout hooks и обработчики сохранения пользовательских полей; код читает записи CPT `b2bking_custom_field`. В `CodeMatrixB2B_Core` также есть обработчики AJAX для изменения label/placeholder и сохранения значений пользовательских полей. Следовательно, Core содержит consumers этой модели данных, но не подключает перечисленные Admin CPT/metabox/list-table callbacks.
+
+Два renderer methods имеют references только из `b2bking_custom_field_metaboxes()`; сам metabox registrar не подключён. Остальные пять методов не имеют найденных внутренних вызовов или callback registrations. Внешний Premium-код может предоставлять CPT и Admin UI; его исходников в репозитории нет, поэтому это нельзя подтвердить только по Core.
+
+**Решение по неймингу:** все семь методов оставить без изменений до Premium/third-party compatibility review. Не добавлять регистрации и не включать CPT самостоятельно в рамках naming pass: это уже изменение функциональности и распределения ответственности Core/Pro. Не менять CPT slug, post meta keys, user meta keys, AJAX action names и registration field contracts. Для двух renderer methods учитывать внутреннюю callback-связь при любом будущем переименовании.
+
+
 **CodeMatrixB2B_Core**
 
 - Найдено 50 hook registrations для 41 legacy callback method.
