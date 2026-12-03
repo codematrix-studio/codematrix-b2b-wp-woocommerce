@@ -12,14 +12,14 @@ if (!class_exists('CodeMatrixB2B_New_Message_Email')){
             $this->id = 'b2bking_new_message_email';
 
             // this is the title in WooCommerce Email settings
-            $this->title = esc_html__('New message (B2BKing Premium)', 'b2bking');
+            $this->title = esc_html__('New message (B2BKing Premium)', 'codematrix-b2b');
 
             // this is the description in WooCommerce email settings
-            $this->description = esc_html__('This email is sent when a new message (quote request, or user inquiry, or user conversation) is sent', 'b2bking');
+            $this->description = esc_html__('This email is sent when a new message (quote request, or user inquiry, or user conversation) is sent', 'codematrix-b2b');
 
             // these are the default heading and subject lines that can be overridden using the settings
-            $this->heading = esc_html__('New message (conversations)', 'b2bking');
-            $this->subject = esc_html__('New message (conversations)', 'b2bking');
+            $this->heading = esc_html__('New message (conversations)', 'codematrix-b2b');
+            $this->subject = esc_html__('New message (conversations)', 'codematrix-b2b');
 
             $this->template_base  = CODEMATRIX_B2B_DIR . 'includes/emails/templates/';
             $this->template_html  = 'new-message-email-template.php';
@@ -88,29 +88,29 @@ if (!class_exists('CodeMatrixB2B_New_Message_Email')){
 
             $this->form_fields = array(
                 'enabled'    => array(
-                    'title'   => esc_html__( 'Enable/Disable', 'b2bking' ),
+                    'title'   => esc_html__( 'Enable/Disable', 'codematrix-b2b' ),
                     'type'    => 'checkbox',
-                    'label'   => esc_html__( 'Enable this email notification', 'b2bking' ),
+                    'label'   => esc_html__( 'Enable this email notification', 'codematrix-b2b' ),
                     'default' => 'yes',
                 ),
                 'subject'    => array(
                     'title'       => 'Subject',
                     'type'        => 'text',
-                    'description' => esc_html__('This controls the email subject line. Leave blank to use the default subject: ','b2bking').sprintf( '<code>%s</code>.', $this->subject ),
+                    'description' => esc_html__('This controls the email subject line. Leave blank to use the default subject: ','codematrix-b2b').sprintf( '<code>%s</code>.', $this->subject ),
                     'placeholder' => '',
                     'default'     => ''
                 ),
                 'heading'    => array(
-                    'title'       => esc_html__('Email Heading','b2bking'),
+                    'title'       => esc_html__('Email Heading','codematrix-b2b'),
                     'type'        => 'text',
-                    'description' => esc_html__('This controls the main heading contained within the email notification. Leave blank to use the default heading: ','b2bking').sprintf( '<code>%s</code>.', $this->heading ),
+                    'description' => esc_html__('This controls the main heading contained within the email notification. Leave blank to use the default heading: ','codematrix-b2b').sprintf( '<code>%s</code>.', $this->heading ),
                     'placeholder' => '',
                     'default'     => ''
                 ),
                 'email_type' => array(
-                    'title'       => esc_html__('Email type','b2bking'),
+                    'title'       => esc_html__('Email type','codematrix-b2b'),
                     'type'        => 'select',
-                    'description' => esc_html__('Choose which format of email to send.','b2bking'),
+                    'description' => esc_html__('Choose which format of email to send.','codematrix-b2b'),
                     'default'     => 'html',
                     'class'       => 'email_type',
                     'options'     => array(
