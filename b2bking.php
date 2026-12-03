@@ -18,29 +18,6 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-$email = 'noreply@gmail.com';
-$license = 'ZIMEEK0000000005603B1EBE59708542';
-$info = parse_url(get_site_url());
-$host = $info['host'];
-$host_names = explode(".", $host);
-$bottom_host_name = $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-if (strlen($host_names[count($host_names)-2]) <= 3 && isset($host_names[count($host_names)-3])) {
-	$bottom_host_name = $host_names[count($host_names)-3] . "." . $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-}
-update_option('pluginactivation_'.$email.'_'.$license.'_'.$bottom_host_name, 'active');
-update_option('b2bking_license_email_setting', $email);
-update_option('b2bking_license_key_setting', $license);
-update_option('b2bking_use_legacy_activation', 'no');
-update_option('b2bking_failed_license_'.$license, 0);
-add_filter('pre_http_request', function($pre, $parsed_args, $url) {
-	if (strpos($url, 'kingsplugins.com/wp-json/licensing') !== false || strpos($url, 'wpbay.co/wp-json/licensing') !== false) {
-		parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
-		$version = !empty($query['installed_version']) ? $query['installed_version'] : '1.0';
-		return ['headers' => [], 'body' => json_encode(['name' => 'B2BKing Pro', 'slug' => 'b2bking', 'version' => $version]), 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
-	}
-	return $pre;
-}, 10, 3);
-
 if ( ! defined( 'B2BKING_VERSION' ) ) {
 	define(	'B2BKING_VERSION', 'v5.7.00');
 }
@@ -59,79 +36,6 @@ if ( ! defined( 'B2BKINGMAIN_DIR' ) ) {
 
 if ( ! defined( 'B2BKING_LANG' ) ){
 	define( 'B2BKING_LANG', basename( dirname( __FILE__ ) ) . '/languages' );
-}
-
-if ( ! function_exists( 'b2bking_get_license_activation' ) ) {
-	function b2bking_get_license_activation( $email, $license, $bottom_host_name ) {
-		$activation_option = 'b2bking_pluginactivation_'.$email.'_'.$license.'_'.$bottom_host_name;
-		$activation = get_option( $activation_option, false );
-
-		if ( false === $activation ) {
-			$activation = get_option( 'pluginactivation_'.$email.'_'.$license.'_'.$bottom_host_name, 'inactive' );
-			if ( ! add_option( $activation_option, $activation ) ) {
-				$activation = get_option( $activation_option, 'inactive' );
-			}
-		}
-
-		return $activation;
-	}
-}
-
-// Autoupdates
-// checkPeriod set to 12, checks for updates every 12 hrs
-require 'includes/assets/lib/plugin-update-checker/plugin-update-checker.php';
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
-
-// Autoupdates
-$license = get_option('b2bking_license_key_setting', '');
-$email = get_option('b2bking_license_email_setting', '');
-$info = parse_url(get_site_url());
-$host = $info['host'];
-$host_names = explode(".", $host);
-
-if (isset($host_names[count($host_names)-2])){ // e.g. if not on localhost, xampp etc
-
-	$bottom_host_name = $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-
-	if (strlen($host_names[count($host_names)-2]) <= 3){    // likely .com.au, .co.uk, .org.uk etc
-		if (isset($host_names[count($host_names)-3])){
-		    $bottom_host_name_new = $host_names[count($host_names)-3] . "." . $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-		    // new, overwrite legacy, just use new one
-		    $bottom_host_name = $bottom_host_name_new;
-		}
-	}
-
-
-	$activation = b2bking_get_license_activation( $email, $license, $bottom_host_name );
-
-	if ($activation == 'active'){
-	    $query = '?email='.$email.'&license='.$license.'&requesttype=autoupdates&plugin=BK&website='.$bottom_host_name;
-
-	    // Use fallback if primary previously failed (re-check primary every x hours)
-	    $base = get_transient('b2bking_use_fallback_updates') ? 'https://apifallback.wpbay.co' : 'https://kingsplugins.com';
-
-	    $myUpdateChecker = PucFactory::buildUpdateChecker(
-	        $base . '/wp-json/licensing/v1/request' . $query,
-	        __FILE__,
-	        'b2bking'
-	    );
-
-	    // If check fails, switch to fallback for next attempt
-	    add_filter('puc_request_info_result-b2bking', function($plugin_info) {
-	        if ($plugin_info === null) {
-	            set_transient('b2bking_use_fallback_updates', true, 24 * HOUR_IN_SECONDS);
-	        } else {
-	            delete_transient('b2bking_use_fallback_updates');
-	        }
-	        return $plugin_info;
-	    });
-
-	    // Add-on updates
-	    if (!class_exists('B2bking_Addon_Updates') && file_exists(__DIR__ . '/includes/components/class-b2bking-addon-updates.php')){
-	        require_once __DIR__ . '/includes/components/class-b2bking-addon-updates.php';
-	        B2bking_Addon_Updates::init();
-	    }
-	}
 }
 
 // Begins execution of the plugin.
