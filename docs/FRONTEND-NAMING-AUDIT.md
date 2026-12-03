@@ -3371,3 +3371,38 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - Пользователь подтвердил работу блока Conditions после исправления из раздела 84: добавление, удаление и редактирование работают. Раздел 84 считается закрытым по функциональной проверке на его стенде.
 
 **Изменений кода в разделе 85 нет:** результат этого прохода — закрытие безопасного DOM scope, а не отказ от дальнейшего аудита проекта.
+
+
+## 86. Инвентаризация PHP-localized JavaScript globals
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** статическая карта собственных административных скриптов; переименования не выполнялись.
+
+Перед переименованием глобального объекта необходимо учитывать не только соответствие стандарту codematrixB2B, но и все PHP-точки передачи данных, inline scripts, собственные JS-потребители и возможные внешние зависимости B2BKing Pro/legacy.
+
+### Найденные PHP-localized objects
+
+| Объект | PHP-источник | Собственные JS-потребители | Результат |
+|---|---|---|---|
+| b2bking | admin/class-codematrix-b2b-admin.php, wp_localize_script() для b2bking_global_admin_script | admin/assets/js/adminglobal.js — 240 прямых обращений b2bking.*; admin/assets/js/codematrix-b2b-admin.js — 2 | Центральный контракт административного интерфейса; не переименовывать изолированно |
+| b2bking_dashboard | b2bking_dashboard_page_content(): wp_localize_script() и отдельное присваивание window.b2bking_dashboard; повторная локализация с безопасными нулевыми данными для остальных страниц плагина | admin/assets/js/adminglobal.js — 10 обращений; admin/assets/dashboard/cssjs/dashboard.js — 7 | Два PHP-способа передачи данных нужны для обычной и AJAX-загрузки dashboard; сохранять синхронность |
+| b2bking_notice | load_global_admin_notice_resource() в admin/class-codematrix-b2b-admin.php | admin/assets/js/codematrix-b2b-admin-notices.js — 11 обращений к b2bking_notice.security | Отдельный контракт административных уведомлений и nonce |
+| b2bking_params | load_global_admin_resources() в admin/class-codematrix-b2b-admin.php | В четырёх проверенных собственных административных JS-файлах прямых обращений не найдено | Не удалять и не переименовывать до проверки inline-кода, vendor/Pro-потребителей и возможного внешнего расширения |
+
+### Проверенные JS-файлы
+
+- admin/assets/js/adminglobal.js;
+- admin/assets/js/codematrix-b2b-admin.js;
+- admin/assets/js/codematrix-b2b-admin-notices.js;
+- admin/assets/dashboard/cssjs/dashboard.js.
+
+### Решение
+
+1. Глобальный объект b2bking пока сохраняется: он имеет большое количество прямых потребителей и может использоваться Premium/legacy-компонентами.
+2. b2bking_dashboard сохраняется до отдельного согласованного переименования с одновременным обновлением PHP localization, inline assignment, AJAX page loading и обоих JS-потребителей.
+3. b2bking_notice сохраняется до отдельного переименования PHP localization и dedicated notices script.
+4. b2bking_params отмечен как объект без найденных потребителей в проверенных собственных JS-файлах; это ещё не доказывает отсутствие внешнего использования.
+5. Целевой стандарт codematrixB2B не отменяется. Перед переходом нужно составить compatibility adapter/alias plan и проверить Premium/legacy, чтобы не сломать внешние потребители.
+6. Имена script handles b2bking_global_admin_script и b2bking_admin_dashboard не менять автоматически вместе с именами localized objects: это отдельные WordPress integration identifiers.
+
+**Ограничения проверки:** статический анализ перечисленных файлов и найденных PHP localization calls; полный поиск inline scripts, динамических обращений и исходников Premium/legacy не завершён. Runtime-проверки не выполнялись. Код не изменялся.
