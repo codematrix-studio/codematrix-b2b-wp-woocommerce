@@ -336,7 +336,7 @@ class CodeMatrixB2B_Dynamic_Rules {
             if (empty($hidden_price_rules) && empty($hidden_price_parent_rules)){
                 return $price;
             } else {
-                return get_option('b2bking_hidden_price_dynamic_rule_text_setting', esc_html__('Price is unavailable','b2bking'));
+                return get_option('b2bking_hidden_price_dynamic_rule_text_setting', esc_html__('Price is unavailable','codematrix-b2b'));
             }
 
         }
@@ -909,7 +909,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                                     if($discount_name !== NULL && $discount_name !== ''){
                                         $cart->add_fee( get_the_title($current_product_id).' '.$discount_name, - $howmuch);
                                     } else {
-                                        $cart->add_fee( get_the_title($current_product_id).esc_html__(' Discount','b2bking'), - $howmuch);
+                                        $cart->add_fee( get_the_title($current_product_id).esc_html__(' Discount','codematrix-b2b'), - $howmuch);
                                     }
                                 }
                             }
@@ -1145,7 +1145,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
             // Apply the biggest total cart discount, if any
             if($current_total_cart_discount > 0){
-                $discount_display_name = esc_html__('Total Cart Discount','b2bking');
+                $discount_display_name = esc_html__('Total Cart Discount','codematrix-b2b');
                 if ($current_total_cart_discount_name !== '' && $current_total_cart_discount_name !== NULL){
                     $discount_display_name = $current_total_cart_discount_name;
                 }
@@ -1347,7 +1347,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                     if ($howmuch > 0){
                         if (!isset($categorydiscounts[$category_id])){
-                            $categorydiscounts[$category_id] = array($category_title.esc_html__(' Discount','b2bking'), $howmuch);
+                            $categorydiscounts[$category_id] = array($category_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
                             // if the user gave the discount a name, use that
                             if ($discount_name !== NULL && $discount_name !== ''){
                                 $categorydiscounts[$category_id][0] = $discount_name;
@@ -1355,7 +1355,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                         } else {
                             if ($howmuch > $categorydiscounts[$category_id][1]){
                                 $categorydiscounts[$category_id][1] = $howmuch;
-                                $categorydiscounts[$category_id][0] = $category_title.esc_html__(' Discount','b2bking');
+                                $categorydiscounts[$category_id][0] = $category_title.esc_html__(' Discount','codematrix-b2b');
                                 // if the user gave the discount a name, use that
                                 if ($discount_name !== NULL && $discount_name !== ''){
                                     $categorydiscounts[$category_id][0] = $discount_name;
@@ -1565,7 +1565,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                     if ($howmuch > 0){
                         if (!isset($productdiscounts[$product_id])){
-                            $productdiscounts[$product_id] = array($product_title.esc_html__(' Discount','b2bking'), $howmuch);
+                            $productdiscounts[$product_id] = array($product_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
                             // if user gave discount a name, use that
                             if($discount_name !== NULL && $discount_name !== ''){
                                 $productdiscounts[$product_id][0] = $discount_name;
@@ -1573,7 +1573,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                         } else {
                             if ($howmuch > $productdiscounts[$product_id][1]){
                                 $productdiscounts[$product_id][1] = $howmuch;
-                                $productdiscounts[$product_id][0] = $product_title.esc_html__(' Discount','b2bking');
+                                $productdiscounts[$product_id][0] = $product_title.esc_html__(' Discount','codematrix-b2b');
                                 // if user gave discount a name, use that
                                 if($discount_name !== NULL && $discount_name !== ''){
                                     $productdiscounts[$product_id][0] = $discount_name;
@@ -1789,7 +1789,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                             if ($howmuch > 0){
                                 if (!isset($categorydiscountsmulti[$category_id])){
-                                    $categorydiscountsmulti[$category_id] = array($category_title.esc_html__(' Discount','b2bking'), $howmuch);
+                                    $categorydiscountsmulti[$category_id] = array($category_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
                                     // if the user gave the discount a name, use that
                                     if ($discount_name !== NULL && $discount_name !== ''){
                                         $categorydiscountsmulti[$category_id][0] = $discount_name.' '.$category_title;
@@ -1797,7 +1797,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                                 } else {
                                     if ($howmuch > $categorydiscounts[$category_id][1]){
                                         $categorydiscountsmulti[$category_id][1] = $howmuch;
-                                        $categorydiscountsmulti[$category_id][0] = $category_title.esc_html__(' Discount','b2bking');
+                                        $categorydiscountsmulti[$category_id][0] = $category_title.esc_html__(' Discount','codematrix-b2b');
                                         // if the user gave the discount a name, use that
                                         if ($discount_name !== NULL && $discount_name !== ''){
                                             $categorydiscountsmulti[$category_id][0] = $discount_name.' '.$category_title;
@@ -1947,7 +1947,7 @@ class CodeMatrixB2B_Dynamic_Rules {
 
                             if ($howmuch > 0){
                                 if (!isset($productdiscountsmulti[$product_id])){
-                                    $productdiscountsmulti[$product_id] = array($product_title.esc_html__(' Discount','b2bking'), $howmuch);
+                                    $productdiscountsmulti[$product_id] = array($product_title.esc_html__(' Discount','codematrix-b2b'), $howmuch);
                                     // if user gave discount a name, use that
                                     if($discount_name !== NULL && $discount_name !== ''){
                                         $productdiscountsmulti[$product_id][0] = $discount_name.' '.$product_title;
@@ -1955,7 +1955,7 @@ class CodeMatrixB2B_Dynamic_Rules {
                                 } else {
                                     if ($howmuch > $productdiscountsmulti[$product_id][1]){
                                         $productdiscountsmulti[$product_id][1] = $howmuch;
-                                        $productdiscountsmulti[$product_id][0] = $product_title.esc_html__(' Discount','b2bking');
+                                        $productdiscountsmulti[$product_id][0] = $product_title.esc_html__(' Discount','codematrix-b2b');
                                         // if user gave discount a name, use that
                                         if($discount_name !== NULL && $discount_name !== ''){
                                             $productdiscountsmulti[$product_id][0] = $discount_name.' '.$product_title;
