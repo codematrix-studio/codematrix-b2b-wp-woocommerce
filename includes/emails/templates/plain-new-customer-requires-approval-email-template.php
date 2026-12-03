@@ -9,11 +9,11 @@ echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
 echo esc_html( wp_strip_all_tags( $email_heading ) );
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n\n";
 
-esc_html_e( 'You have a new customer registration that requires approval.', 'b2bking');	
+esc_html_e( 'You have a new customer registration that requires approval.', 'codematrix-b2b');	
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
-esc_html_e( 'Username: ','b2bking'); echo esc_html($user_login); 
+esc_html_e( 'Username: ','codematrix-b2b'); echo esc_html($user_login); 
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n";
-esc_html_e( 'Email: ','b2bking'); echo esc_html($user_email);
+esc_html_e( 'Email: ','codematrix-b2b'); echo esc_html($user_email);
 
 echo "\n\n----------------------------------------\n\n";
 
