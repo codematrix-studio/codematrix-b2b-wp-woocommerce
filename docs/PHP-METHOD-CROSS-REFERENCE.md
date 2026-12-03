@@ -6946,3 +6946,22 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public names сохранены wrappers; AJAX actions и WooCommerce email filters не менялись.
 
 Одноимённый static method b2bking_clear_rules_caches() в CodeMatrixB2B_GlobalHelper — отдельный метод и не входит в это переименование. Runtime tests не выполнялись.
+
+## Обновление: Public registration, account и checkout callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** десять legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- b2bking_custom_registration_fields() → render_registration_fields().
+- b2bking_custom_registration_fields_checkout() → render_checkout_registration_fields().
+- b2bking_save_custom_registration_fields() → save_registration_fields().
+- b2bking_check_user_approval_on_registration() → filter_registration_redirect_for_user_approval().
+- b2bking_check_user_approval_on_login() → filter_login_errors_for_user_approval().
+- b2bking_check_user_approval_on_registration_checkout() → handle_user_approval_after_checkout().
+- b2bking_modify_new_account_email() → modify_new_account_email_footer().
+- b2bking_variable_cache_bust() → bust_variable_price_cache().
+- b2bking_disable_shipping_methods() → filter_shipping_rates().
+- b2bking_disable_payment_methods() → filter_available_payment_gateways().
+- Старые public names сохранены wrappers с исходными signatures; WooCommerce hooks и return contracts не менялись.
+
+Поиск охватил все 23 собственных PHP-файла; declarations и registrations найдены только в Public. Runtime registration/checkout/login/shipping/payment tests не выполнялись.
