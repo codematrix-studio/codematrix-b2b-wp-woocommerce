@@ -14,7 +14,7 @@ class CodeMatrixB2B_Activator {
 
 			// Register Core's post types before rebuilding their database rewrite rules.
 			require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-admin.php' );
-			$adminobj = new B2bkingcore_Admin;
+			$adminobj = new CodeMatrixB2B_Admin;
 			$adminobj->b2bking_register_post_type_customer_groups();
 			$adminobj->b2bking_register_post_type_dynamic_rules();
 			$adminobj->b2bking_register_post_type_custom_role();
