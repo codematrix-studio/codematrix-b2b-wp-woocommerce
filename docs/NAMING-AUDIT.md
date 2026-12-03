@@ -682,3 +682,68 @@ Uninstall всё равно удаляет все шесть типов. Три 
 4. Следующий этап — полная карта объявлений и ссылок по всем собственным PHP-файлам: visibility, static/non-static, интерфейсы/traits/наследование, hooks/callbacks, динамические вызовы и внешние потребители. После этого формируется таблица old → new; код переименовывается согласованными пакетами.
 
 **Ограничения:** это согласование правила и документации. Оно не означает, что все 168 методов уже классифицированы или что кодовые изменения выполнены. Runtime-проверки не проводились.
+
+
+## 35. Полная инвентаризация PHP method declarations по Core
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла текущего `main`; vendor-код исключён.  
+**Статус:** карта объявлений завершена; cross-reference/API classification и переименование ещё не выполнялись.
+
+### 1. Состав PHP-классов
+
+В собственном Core найдено 12 объявлений классов:
+
+- `CodeMatrixB2B_Admin`;
+- `CodeMatrixB2B_Settings`;
+- `CodeMatrixB2B_Activator`;
+- `CodeMatrixB2B_Dashboard_Stats`;
+- `CodeMatrixB2B_GlobalHelper`;
+- `CodeMatrixB2B_Core`;
+- четыре класса email, наследующие `WC_Email`;
+- `CodeMatrixB2B_Dynamic_Rules`;
+- `CodeMatrixB2B_Public`.
+
+Объявлений собственных interfaces, traits и enums в проверенных PHP-файлах не найдено.
+
+### 2. Сводка методов
+
+| Класс | Всего методов | С legacy-префиксом `b2bking` |
+|---|---:|---:|
+| `CodeMatrixB2B_Admin` | 104 | 94 |
+| `CodeMatrixB2B_Settings` | 10 | 8 |
+| `CodeMatrixB2B_Activator` | 2 | 1 |
+| `CodeMatrixB2B_Dashboard_Stats` | 19 | 0 |
+| `CodeMatrixB2B_GlobalHelper` | 101 | 3 |
+| `CodeMatrixB2B_Core` | 46 | 44 |
+| Четыре email-класса | 20 | 0 |
+| `CodeMatrixB2B_Dynamic_Rules` | 10 | 10 |
+| `CodeMatrixB2B_Public` | 18 | 16 |
+| **Всего** | **330** | **176** |
+
+Из 330 методов 310 имеют public visibility (включая методы без явного модификатора, для которых PHP использует public), 20 — private, protected-методов не найдено. Обнаружено 143 static methods и 7 magic methods; magic methods не переименовывать.
+
+Из 176 методов с legacy-префиксом 174 имеют public visibility и два являются private:
+
+- `CodeMatrixB2B_Admin::b2bking_is_welcome_page()`;
+- `CodeMatrixB2B_Activator::b2bking_set_welcome_redirect_state()`.
+
+Эти два private methods — кандидаты на внутреннее переименование после проверки всех call sites. Остальные 174 нельзя считать безопасными только по факту нахождения в собственном классе: среди них callbacks, static integrations и потенциальные внешние contracts.
+
+### 3. Отдельные глобальные функции
+
+В `b2bking.php` найдено семь глобальных функций: шесть уже соответствуют префиксу `codematrix_b2b_*`, а `b2bking()` является сохранённой legacy wrapper-функцией.
+
+В `admin/class-codematrix-b2b-admin.php` дополнительно объявляется условная глобальная функция `b2bking_limit_groups_number_text()` внутри callback на `plugins_loaded`. Это не метод класса и не входит в 330 методов. Её целевое имя — `codematrix_b2b_limit_groups_number_text()`; перед миграцией требуется проверка collision и совместимости с Premium/legacy.
+
+### 4. Что эта инвентаризация не утверждает
+
+- 176 legacy method names не равны 176 безопасным переименованиям.
+- Public methods требуют проверки WordPress/WooCommerce hooks, string callbacks, прямых вызовов, внешних consumers, Premium/legacy и динамических callable.
+- Methods, реализующие interface/parent/trait contracts, должны переименовываться только согласованно; в текущем Core собственных interfaces/traits не обнаружено, но email-классы наследуют `WC_Email`.
+- Имена самих WordPress/WooCommerce hooks/actions/filters не менять вместе с callback method names.
+- Magic methods и vendor methods не переименовывать.
+
+### 5. Следующий шаг
+
+Построить полную cross-reference map для 176 legacy methods: объявления, видимость/static, прямые вызовы, callbacks, hooks, динамические вызовы, наследование и внешние/Pro references. После этого сформировать old → new / keep / compatibility adapter таблицу. До завершения карты код методов не менять.
