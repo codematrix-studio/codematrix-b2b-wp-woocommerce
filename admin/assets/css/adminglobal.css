@@ -316,7 +316,7 @@ div#codematrix-b2b-reports-quick-links {
 .codematrix-b2b-wp-7-plus hr.wp-header-end {
     height: 10px !important;
 }
-.codematrix-b2b-wp-7-plus div#b2bking_tabs_wrapper select{
+.codematrix-b2b-wp-7-plus div#codematrix-b2b-tabs-wrapper select{
     border-radius: 5px;
     line-height: 2 !important;
     min-height: 38px !important;
@@ -1858,7 +1858,7 @@ a.codematrix-b2b-admin-header-right-element_button:hover button{
 .codematrix-b2b-groups-editor-user-link{
     text-decoration: none;
 }
-img.b2bking_notice_icon {
+img.codematrix-b2b-notice-icon {
     width: 30px;
     background: #f6f6f6;
     padding: 9px 14px 14px 12px;
@@ -1868,7 +1868,7 @@ img.b2bking_notice_icon {
 .b2bking_dismiss_getstarted_notice {
     display: flex;
 }
-.b2bking_notice_left_screen {
+.codematrix-b2b-notice-left-screen {
     display: flex;
     align-items: center;
     padding: 0px 21px 0px 5px;
@@ -1877,7 +1877,7 @@ img.b2bking_notice_icon {
     margin-top: 7px !important;
     margin-right: 10px !important;
 }
-.b2bking_main_notice {
+.codematrix-b2b-main-notice {
     border-left-color: #e2ac4b;
     border-radius: 6px;
 }
@@ -1889,7 +1889,7 @@ button.button-secondary.codematrix-b2b-notice-button {
 .codematrix-b2b-dashboard-page-wrapper .card {
     border-radius: 5px;
 }
-.b2bking_page_b2bking_dashboard .b2bking_main_notice {
+.b2bking_page_b2bking_dashboard .codematrix-b2b-main-notice {
     margin: 0px 35px;
 }
 
@@ -1944,10 +1944,10 @@ button.button-primary:hover.codematrix-b2b-notice-button {
     background: #d18b0e;
     border-color: #d18b0e;
 }
-.toplevel_page_b2bkingcore img.b2bking_notice_icon, .b2bking_page_b2bking_tools img.b2bking_notice_icon, .b2bking_page_b2bking_dashboard img.b2bking_notice_icon {
+.toplevel_page_b2bkingcore img.codematrix-b2b-notice-icon, .b2bking_page_b2bking_tools img.codematrix-b2b-notice-icon, .b2bking_page_b2bking_dashboard img.codematrix-b2b-notice-icon {
     width: 56px !important;
 }
-.toplevel_page_b2bkingcore .b2bking_notice_right_screen h3, .b2bking_page_b2bking_tools .b2bking_notice_right_screen h3, .b2bking_page_b2bking_dashboard .b2bking_notice_right_screen h3 {
+.toplevel_page_b2bkingcore .codematrix-b2b-notice-right-screen h3, .b2bking_page_b2bking_tools .codematrix-b2b-notice-right-screen h3, .b2bking_page_b2bking_dashboard .codematrix-b2b-notice-right-screen h3 {
     margin-top: 16px;
 }
 a.b2bking_howto_link {
@@ -1972,7 +1972,7 @@ button#b2bking_upgrade_premium_bar_button {
 button#b2bking_upgrade_premium_bar_button:hover{
     background: #ba8a0e !important;
 }
-.b2bking_page_b2bking_dashboard .b2bking_notice_right_screen h3{
+.b2bking_page_b2bking_dashboard .codematrix-b2b-notice-right-screen h3{
     font-size: 18px !important;
 }
 .b2bking_metabox_product_categories_wrapper_content_line_start{
