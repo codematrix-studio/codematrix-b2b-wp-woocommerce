@@ -2807,3 +2807,67 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - Имена хранения и серверные поля registration dropdown сохранены.
 - Единственный выявленный конкретный долг по этим изменениям — compatibility strategy для старых list-table column keys `b2bking_status` и `b2bking_sort`.
 - Это статическая проверка GitHub-исходников; WordPress runtime-тесты не выполнялись.
+
+
+## 72. Повторная сверка с согласованным стандартом: CSS tokens, Customers approval badge и остаточные этапы
+
+### Исправления, выполненные в рамках сверки
+
+**1. CSS custom properties Customers CRM**
+
+В собственном файле `admin/assets/css/adminglobal.css` обнаружены 31 объявление и 65 использований внутренних CSS-переменных с коротким префиксом `--bk-`. По согласованному стандарту все CSS custom properties CodeMatrix должны использовать `--codematrix-b2b-`.
+
+| Было | Стало | Количество |
+|---|---|---:|
+| `--bk-*` — определения переменных | `--codematrix-b2b-*` | 31 |
+| `var(--bk-*)` — ссылки на переменные | `var(--codematrix-b2b-*)` | 65 |
+| **Всего** | | **96** |
+
+Проверены остальные собственные CSS/JS/PHP из выбранного набора: обращений к `--bk-*` за пределами `adminglobal.css` не обнаружено. После изменения в CSS старый префикс — 0, новых определений — 31, новых ссылок — 65.
+
+**2. Customers CRM — approval badge**
+
+В таблице Customers обнаружен собственный класс без продуктового префикса. Он формировался в PHP, оформлялся в CSS и использовался обработчиком клика в JS. Связка переименована совместно:
+
+| Было | Стало |
+|---|---|
+| `approval_badge` | `codematrix-b2b-approval-badge` |
+| Состояние `active` внутри badge | `codematrix-b2b-approval-badge--active` |
+| Состояние `pending` внутри badge | `codematrix-b2b-approval-badge--pending` |
+| `pending_icon` | `codematrix-b2b-approval-badge-pending-icon` |
+
+Файлы: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`. PHP формирует новые имена состояний, JS ищет новый pending-маркер, CSS оформляет те же новые классы. Старые имена `approval_badge` и `pending_icon` в этих трёх файлах после коммитов отсутствуют.
+
+### Дополнительные замечания по ранее выполненным пакетам
+
+- DOM ID `codematrix-b2b-switch-field_` сохранён в выбранном ранее формате: общий префикс соответствует стандарту, подчёркивание отделяет динамический суффикс ID. Это не основание для обратной замены.
+- jQuery event namespaces `codematrix_b2b_crm_*` — внутренние пространства имён событий, а не CSS-классы/DOM ID или глобальные JS-переменные; их не смешивать с правилами CSS и JS-global.
+- Классы/селекторы DataTables, WordPress и WooCommerce, а также подтверждённые Core ↔ Pro hooks и legacy-контракты не переименовывались только ради совпадения с новым префиксом.
+
+### Общая совместимость проекта со стандартом: ещё не завершена
+
+Локальные DOM/CSS переименования не означают, что весь плагин уже приведён к стандарту. По актуальным исходникам остаются отдельные системные этапы:
+
+| Область | Текущее состояние | Следующий безопасный шаг |
+|---|---|---|
+| Bootstrap | Главный файл остаётся `b2bking.php`; заголовок — `B2BKing Core`; Text Domain — `b2bking` | Отдельная миграция entrypoint, заголовка и загрузки переводов |
+| Переводы | Каталог/PO-POT ещё используют legacy text domain и имя `b2bking` | Согласованно обновить Text Domain, POT и вызовы переводов |
+| PHP-классы | Объявления включают `B2bkingcore_Admin`, `B2bkingcore_Settings`, `B2bkingcore_Public`, `B2bkingcore` и другие legacy-классы | Отдельная таблица соответствий классов, обновление instantiation/require/callbacks; namespace — только отдельным следующим этапом |
+| Собственные asset handles | Остались `b2bking_global_admin_style`, `b2bking_global_admin_script`, `b2bking_admin_dashboard`, `b2bking_style`, `b2bking_main_style` | Переименовывать согласованно с enqueue/dependency/localization и проверкой внешних потребителей |
+| Собственные asset filenames | Остались `adminglobal.css`, `adminglobal.js`, `dashboard.js`, `dashboardstyle.min.css` | Переименовать файлы вместе со всеми путями подключения; dashboard stylesheet предварительно проверить на смешанные/vendor-слои |
+| JS localization/global | Сохраняются объекты `b2bking`, `b2bking_params`, `b2bking_dashboard`, `b2bking_notice` | Вводить `codematrixB2B` с совместимым переходным слоем; не менять потребителей Pro без проверки |
+| Data/API contracts | CPT/menu slugs, hooks, AJAX, options, meta, POST и часть внешних имен остаются legacy | Сохранять до отдельного compatibility/migration plan, как требует стандарт |
+
+Это список незавершённого внедрения, а не указание выполнить глобальный поиск/замену. Ни один из перечисленных системных контрактов в рамках текущего исправления не менялся.
+
+### Документация
+
+Повторяющиеся номера исторических записей в этом документе устранены буквенными суффиксами (например, `12a`, `12b`, `40a`, `40b`). Первые записи сохранили прежние номера, чтобы снизить риск нарушения существующих текстовых ссылок. Всего проверено 117 заголовков верхнего уровня; номера теперь уникальны.
+
+### Коммиты этого прохода
+
+- `9304d7a` — устранена неоднозначность нумерации исторических записей.
+- `5239036` — CSS custom properties Customers переведены на `--codematrix-b2b-`.
+- `7880bfc` — PHP: approval badge и состояния.
+- `6e33bff` — JS: обработчик pending badge.
+- `0015777` — CSS: стили approval badge.
