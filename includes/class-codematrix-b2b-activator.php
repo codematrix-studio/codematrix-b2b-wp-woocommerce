@@ -1,7 +1,7 @@
 <?php
 
 
-class B2bkingcore_Activator {
+class CodeMatrixB2B_Activator {
 
 	public static function activate() {
 
@@ -270,4 +270,9 @@ class B2bkingcore_Activator {
 		}
 	}
 
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bkingcore_Activator', false)) {
+	class_alias('CodeMatrixB2B_Activator', 'B2bkingcore_Activator');
 }
