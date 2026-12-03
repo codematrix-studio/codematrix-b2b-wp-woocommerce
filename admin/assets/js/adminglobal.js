@@ -1902,7 +1902,7 @@
 		// On clicking the "Add user button in the Product Category User Visibility table"
 		$("#codematrix-b2b-category-add-user").on("click",function(){
 			// Get username
-			let username = $("#b2bking_all_users_dropdown").children("option:selected").text();
+			let username = $("#codematrix-b2b-all-users-dropdown").children("option:selected").text();
 			// Get content and check if username already exists
 			let content = $("#b2bking_category_users_textarea").val();
 			let usersarray = content.split(',');
