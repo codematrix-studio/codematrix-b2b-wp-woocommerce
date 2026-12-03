@@ -2459,3 +2459,18 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | `b2bking_condition_number_{n}` | `codematrix-b2b-rules-condition-number-{n}` |
 
 Изменён только динамический DOM ID. Имена полей, значения условий, AJAX actions, option/meta keys и серверная логика сохранения не затронуты. После записи проверено: старый префикс отсутствует в генераторе, новый совпадает с PHP ID и обоими JS-селекторами.
+
+
+## 56. Восстановление CSS-связей настроек и системных уведомлений
+
+При сверке истории переименований с актуальными исходниками обнаружены 12 оставшихся старых CSS-селекторов в `admin/assets/css/adminglobal.css`. PHP-разметка уже использовала новые имена, поэтому старые правила не применялись к соответствующим элементам. Обновлены только точные DOM class/ID tokens; WordPress page/body classes и системные идентификаторы не затрагивались.
+
+| Было | Стало | Замен |
+|---|---|---:|
+| `b2bking_tabs_wrapper` | `codematrix-b2b-tabs-wrapper` | 1 |
+| `b2bking_main_notice` | `codematrix-b2b-main-notice` | 2 |
+| `b2bking_notice_left_screen` | `codematrix-b2b-notice-left-screen` | 1 |
+| `b2bking_notice_icon` | `codematrix-b2b-notice-icon` | 4 |
+| `b2bking_notice_right_screen` | `codematrix-b2b-notice-right-screen` | 4 |
+
+Итого: 12 CSS-селекторов в одном файле. Проверено повторной загрузкой после коммита: все пять старых токенов отсутствуют в CSS; новые присутствуют в ожидаемых количествах. ID `codematrix-b2b-tabs-wrapper` подтверждён в PHP-разметке настроек, классы уведомлений — в `b2bking.php`. AJAX, option/meta keys, WordPress screen/body classes и тексты не менялись. Браузерная проверка ожидает подтверждения пользователя.
