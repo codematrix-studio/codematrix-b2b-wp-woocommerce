@@ -55,7 +55,7 @@ class CodeMatrixB2B_Public{
 							if (get_option('b2bking_have_discount_rules', 'yes') === 'yes'){
 								// check if the user's ID or group is part of the list.
 								$list = get_option('b2bking_have_discount_rules_list', 'yes');
-								if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+								if ($this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 									add_action('woocommerce_cart_calculate_fees' , array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
 								}
 							}
@@ -63,7 +63,7 @@ class CodeMatrixB2B_Public{
 							if (get_option('b2bking_have_discount_everywhere_rules', 'yes') === 'yes'){
 								// check if the user's ID or group is part of the list.
 								$list = get_option('b2bking_have_discount_everywhere_rules_list', 'yes');
-								if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+								if ($this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
 									add_filter( 'woocommerce_product_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 									add_filter( 'woocommerce_product_variation_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
@@ -702,7 +702,7 @@ class CodeMatrixB2B_Public{
 		}
 	}
 
-	function b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list){
+	function user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list){
 		// checks based on user id, b2b status and group, if it's part of an applicable rules list
 		$is_in_list = 'no';
 		$list_array = explode(',',$list);
@@ -1168,6 +1168,15 @@ class CodeMatrixB2B_Public{
 	 */
 	public function b2bking_disable_payment_methods($gateways) {
 		return $this->filter_available_payment_gateways($gateways);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use user_is_in_list().
+	 */
+	public function b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) {
+		return $this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list);
 	}
 
 }
