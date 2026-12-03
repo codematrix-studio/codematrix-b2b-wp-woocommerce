@@ -883,3 +883,31 @@ Uninstall всё равно удаляет все шесть типов. Три 
 5. После Premium review подготовить конкретную таблицу: rename internally + legacy wrapper / keep as public API / remove only when proven unused.
 
 Это не отказ от согласованного стандарта методов. Это временная фиксация внешней совместимости, чтобы не сломать Premium и сторонние интеграции ради формального переименования.
+
+
+## 40. WordPress CPT и taxonomy identifiers
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 23 собственных PHP-файла.  
+**Статус:** регистрационные точки найдены; slug compatibility классифицирована предварительно. Код не менялся.
+
+### 1. Найденные register_post_type declarations
+
+В `admin/class-codematrix-b2b-admin.php` найдены шесть вызовов `register_post_type()`:
+
+| CPT slug | Метод-регистратор | Вызов метода из Core | Текущая классификация |
+|---|---|---|---|
+| `b2bking_custom_role` | `b2bking_register_post_type_custom_role()` | Да, callback на `init` | Активный Core CPT |
+| `b2bking_group` | `b2bking_register_post_type_customer_groups()` | Да, callback на `init` | Активный Core CPT |
+| `b2bking_rule` | `b2bking_register_post_type_dynamic_rules()` | Да, callback на `init` | Активный Core CPT |
+| `b2bking_custom_field` | `b2bking_register_post_type_custom_field()` | Нет, Core reference не найден | Premium/legacy candidate |
+| `b2bking_offer` | `b2bking_register_post_type_offer()` | Нет, Core reference не найден | Premium/legacy candidate |
+| `b2bking_conversation` | `b2bking_register_post_type_conversation()` | Нет, Core reference не найден | Premium/legacy candidate |
+
+В остальных 22 собственных PHP-файлах дополнительных вызовов `register_post_type()` не найдено. Вызовов `register_taxonomy()` по всем 23 PHP-файлам не найдено.
+
+### 2. Решение
+
+- Три активных CPT slugs являются WordPress database/query identifiers. Не переименовывать их в рамках method naming: это затронет существующие записи, запросы, capabilities, admin screens, rewrite rules и внешние интеграции.
+- Три CPT, чьи методы-регистраторы не вызываются из Core, не объявлять активными и не удалять: они могут использоваться Premium/legacy code.
+- Имена методов-регистраторов и сами CPT slugs рассматривать как разные категории: callback method можно менять только после compatibility map, CPT slug — только через отдельную миграцию данных и rewrite compatibility.
