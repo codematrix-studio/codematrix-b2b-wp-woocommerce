@@ -18,19 +18,29 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'B2BKINGCORE_DIR', plugin_dir_path( __FILE__ ) );
+if ( ! defined( 'CODEMATRIX_B2B_DIR' ) ) {
+	define( 'CODEMATRIX_B2B_DIR', plugin_dir_path( __FILE__ ) );
+}
+if ( ! defined( 'CODEMATRIX_B2B_VERSION' ) ) {
+	define( 'CODEMATRIX_B2B_VERSION', 'v5.2.80' );
+}
+
+// Legacy aliases retained for external integrations using the original constants.
+if ( ! defined( 'B2BKINGCORE_DIR' ) ) {
+	define( 'B2BKINGCORE_DIR', CODEMATRIX_B2B_DIR );
+}
 if ( ! defined( 'B2BKINGCORE_VERSION' ) ) {
-	define(	'B2BKINGCORE_VERSION', 'v5.2.80');
+	define( 'B2BKINGCORE_VERSION', CODEMATRIX_B2B_VERSION );
 }
 
 
 function codematrix_b2b_activate() {
-	require_once B2BKINGCORE_DIR . 'includes/class-codematrix-b2b-activator.php';
+	require_once CODEMATRIX_B2B_DIR . 'includes/class-codematrix-b2b-activator.php';
 	CodeMatrixB2B_Activator::activate();
 }
 register_activation_hook( __FILE__, 'codematrix_b2b_activate' );
 
-require B2BKINGCORE_DIR . 'includes/class-codematrix-b2b.php';
+require CODEMATRIX_B2B_DIR . 'includes/class-codematrix-b2b.php';
 
 // Load plugin language
 add_action( 'init', 'codematrix_b2b_load_language');
@@ -41,7 +51,7 @@ function codematrix_b2b_load_language() {
 // Begins execution of the plugin.
 function codematrix_b2b_run() {
 
-	require_once ( B2BKINGCORE_DIR . 'includes/class-codematrix-b2b-global-helper.php' );
+	require_once ( CODEMATRIX_B2B_DIR . 'includes/class-codematrix-b2b-global-helper.php' );
 
 	if (!function_exists('b2bking')){
 		function b2bking() {
