@@ -17,7 +17,7 @@ class CodeMatrixB2B_Activator {
 			$adminobj = new CodeMatrixB2B_Admin;
 			$adminobj->b2bking_register_post_type_customer_groups();
 			$adminobj->b2bking_register_post_type_dynamic_rules();
-			$adminobj->b2bking_register_post_type_custom_role();
+			$adminobj->register_post_type_custom_role();
 			
 			// A soft flush leaves .htaccess unchanged, including on WPML-translated requests.
 			if (apply_filters('b2bking_flush_permalinks', true)){
