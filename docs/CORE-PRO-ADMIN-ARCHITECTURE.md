@@ -221,3 +221,61 @@ CPT PRO привязаны к меню `b2bking`, а не `b2bkingcore`. Нап�
 - Сначала закончить статическую проверку callbacks, ресурсов и оставшихся Core-only различий; затем выполнить runtime-проверку в WordPress + WooCommerce.
 
 **Итог:** PRO имеет собственный административный интерфейс и собственную систему меню. Core содержит параллельную реализацию и исторически служил дополнительным условием доступности некоторых возможностей PRO. Архитектура CodeMatrix B2B должна опираться на собственную PRO-админку, не на активный экземпляр Core.
+
+## 12. Статический аудит callbacks и ресурсов (2026-12-03)
+
+Проверка выполнена на текущем `main` после удаления отдельной зависимости Core и сопоставлена с `reference-pro`.
+
+### 12.1. Callbacks
+
+| Файл | Объявлено методов | Уникальных callbacks через `$this` | Не найдено |
+|---|---:|---:|---:|
+| `admin/class-b2bking-admin.php` | 173 | 138 | 0 |
+| `admin/class-b2bking-settings.php` | 162 | 101 | 0 |
+
+Все проверенные callbacks Admin и Settings разрешаются в методы соответствующих классов.
+
+Центральный класс в административном запросе:
+1. подключает `B2BKING_DIR . '/admin/class-b2bking-admin.php'`;
+2. создаёт экземпляр `B2bking_Admin`;
+3. регистрирует Admin hooks через конструктор.
+
+Settings class подключается собственным Admin callback при регистрации настроек и при отрисовке содержимого страницы. В этих двух классах не обнаружены Core-константы, Core-классы или вызовы функций с префиксом `b2bkingcore_`.
+
+### 12.2. Enqueue hooks и ресурсы
+
+В конструкторе Admin зарегистрированы собственные обработчики:
+- `load_global_admin_resources` на `admin_enqueue_scripts` с приоритетом 100;
+- `load_global_admin_notice_resource` на `admin_enqueue_scripts`;
+- `load_admin_resources` на `admin_enqueue_scripts` с приоритетом 100;
+- `load_customers_resources` на `admin_enqueue_scripts`.
+
+Проверено 27 уникальных путей JS/CSS, формируемых в Admin-классе: все соответствующие файлы присутствуют в дереве `main`. Файлы `adminglobal.js`, `adminnotice.js`, `admin.js`, `common.js`, основные CSS и dashboard assets находятся в каталоге самого плагина. Отдельная загрузка dashboard stats также использует собственный файл `admin/class-b2bking-dashboard-stats.php`.
+
+### 12.3. Исправленная регрессия медиабиблиотеки
+
+При сравнении `load_global_admin_resources()` в `main` и `reference-pro` обнаружено отличие: в `main` вызов `wp_enqueue_media()` для `user-edit.php` и `profile.php` оказался вложен в условие экранов B2BKing. Поэтому условие не выполнялось на стандартных страницах профиля пользователя.
+
+Исправление внесено в `main` коммитом `e6313ed5ae3b270b946c8df25bdb2b3cd227643a`:
+- проверка `user-edit.php` / `profile.php` вынесена отдельно от B2BKing screen condition;
+- вызов `wp_enqueue_media()` сохранён для CRM Hub;
+- остальные ограничения загрузки ресурсов не менялись.
+
+### 12.4. Различия Admin относительно исходного PRO
+
+В Admin-классе обнаружены ожидаемые изменения:
+- удалены Core requirement page и её callback;
+- удалены старые license activation/sidebar callbacks и licensing notice;
+- удалён Core installer notice;
+- сняты Core gates с onboarding, welcome flow и глобальных Admin resources;
+- собственные меню, settings callbacks и resource callbacks сохранены.
+
+Эти удаления не требуют переноса Core-интерфейса обратно.
+
+### 12.5. Отдельное замечание вне Admin-аудита
+
+При расширенной проверке callback registrations центрального класса обнаружена ссылка на `$this->b2bking_clear_tax_cache_checkout`, для которой не найдено объявления метода. Та же ссылка присутствует в исходном `reference-pro`; это не регрессия удаления Core и не относится к Admin callbacks. Её следует отдельно проверить в ходе аудита checkout / tax exemption до соответствующего runtime-сценария.
+
+### 12.6. Граница подтверждения
+
+Это статическая проверка исходников и наличия файлов. PHP lint, запуск WordPress, фактическая загрузка браузерных ресурсов и runtime-проверка административных экранов ещё не выполнялись. Они остаются обязательной частью стендового этапа.
