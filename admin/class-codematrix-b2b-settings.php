@@ -15,7 +15,7 @@ class CodeMatrixB2B_Settings {
 
 		// Current Tab Setting - Misc setting, hidden, only saves the last opened menu tab
 		register_setting( 'b2bking', 'b2bking_current_tab_setting');
-		add_settings_field('b2bking_current_tab_setting', '', array($this, 'b2bking_current_tab_setting_content'), 'b2bking', 'b2bking_hiddensettings');
+		add_settings_field('b2bking_current_tab_setting', '', array($this, 'render_current_tab_setting_content'), 'b2bking', 'b2bking_hiddensettings');
 
 		/* Registration Settings */
 		add_settings_section('b2bking_registration_settings_section', '',	'',	'b2bking');
@@ -23,20 +23,20 @@ class CodeMatrixB2B_Settings {
 
 		// Registration Role Dropdown enable (enabled by default)
 		register_setting('b2bking', 'b2bking_registration_roles_dropdown_setting');
-		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->b2bking_registration_roles_dropdown_setting_description(), array($this,'b2bking_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
+		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->b2bking_registration_roles_dropdown_setting_description(), array($this,'render_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
 		
 		// Require approval for all users' registration
 		register_setting('b2bking', 'b2bking_approval_required_all_users_setting');
-		add_settings_field('b2bking_approval_required_all_users_setting', $this->b2bking_approval_required_all_users_setting_description(), array($this,'b2bking_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_approval_required_all_users_setting', $this->b2bking_approval_required_all_users_setting_description(), array($this,'render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 
 		// Enable custom registration in checkout 
 		register_setting('b2bking', 'b2bking_registration_at_checkout_setting');
-		add_settings_field('b2bking_registration_at_checkout_setting', $this->b2bking_registration_at_checkout_setting_description(), array($this,'b2bking_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_registration_at_checkout_setting', $this->b2bking_registration_at_checkout_setting_description(), array($this,'render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 		
 	}
 
 	// This function remembers the current tab as a hidden input setting. When the page loads, it goes to the saved tab
-	function b2bking_current_tab_setting_content(){
+	function render_current_tab_setting_content(){
 		echo '
 		 <input type="hidden" id="codematrix-b2b-current-tab-setting-input" name="b2bking_current_tab_setting" value="'.esc_attr(get_option( 'b2bking_current_tab_setting', 'accessrestriction' )).'">
 		';
@@ -53,7 +53,7 @@ class CodeMatrixB2B_Settings {
 	}
 
 
-	function b2bking_registration_roles_dropdown_setting_content(){
+	function render_registration_roles_dropdown_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_registration_roles_dropdown_setting" value="1" '.checked(1,get_option( 'b2bking_registration_roles_dropdown_setting', 1 ), false).'">
@@ -71,7 +71,7 @@ class CodeMatrixB2B_Settings {
 		return ob_get_clean();
 	}
 
-	function b2bking_approval_required_all_users_setting_content(){
+	function render_approval_required_all_users_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_approval_required_all_users_setting" value="1" '.checked(1,get_option( 'b2bking_approval_required_all_users_setting', 0 ), false).'">
@@ -86,7 +86,7 @@ class CodeMatrixB2B_Settings {
 		return ob_get_clean();
 	}
 
-	function b2bking_registration_at_checkout_setting_content(){
+	function render_registration_at_checkout_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_registration_at_checkout_setting" value="1" '.checked(1,get_option( 'b2bking_registration_at_checkout_setting', 0 ), false).'">
@@ -581,6 +581,42 @@ class CodeMatrixB2B_Settings {
 		if ($tab === $gototab){
 			return 'active';
 		} 
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use render_current_tab_setting_content().
+	 */
+	public function b2bking_current_tab_setting_content() {
+		return $this->render_current_tab_setting_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use render_registration_roles_dropdown_setting_content().
+	 */
+	public function b2bking_registration_roles_dropdown_setting_content() {
+		return $this->render_registration_roles_dropdown_setting_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use render_approval_required_all_users_setting_content().
+	 */
+	public function b2bking_approval_required_all_users_setting_content() {
+		return $this->render_approval_required_all_users_setting_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use render_registration_at_checkout_setting_content().
+	 */
+	public function b2bking_registration_at_checkout_setting_content() {
+		return $this->render_registration_at_checkout_setting_content();
 	}
 
 }
