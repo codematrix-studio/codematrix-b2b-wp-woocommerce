@@ -350,3 +350,16 @@
 - CPT slug, list-table hooks, column keys и storage identifiers не менялись.
 
 Полный поиск охватил 23 собственных PHP-файла. Внутренний вызов Activator был единственным cross-file consumer регистратора и переведён на новое имя. Runtime-проверка не выполнялась.
+
+## Обновление: User profile и Users table callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** четыре legacy public methods переведены на новые имена; прежние имена сохранены как deprecated wrappers.
+
+- b2bking_show_user_meta_profile() → show_user_meta_profile(); обновлены три user profile hooks.
+- b2bking_save_user_meta_customer_group() → save_user_meta_customer_group(); обновлены три save/register hooks; wrapper пробрасывает return value.
+- b2bking_add_columns_user_table() → add_columns_user_table(); manage_users_columns filter обновлён; wrapper возвращает массив колонок.
+- b2bking_retrieve_group_column_contents_users_table() → retrieve_group_column_contents_users_table(); manage_users_custom_column filter обновлён; wrapper пробрасывает результат.
+- User meta keys, POST names, Users table column keys и WordPress hook names не менялись.
+
+Поиск охватил все 23 собственных PHP-файла: четыре исходных имени и их registrations обнаружены только в административном классе. Runtime-проверка не выполнялась.
