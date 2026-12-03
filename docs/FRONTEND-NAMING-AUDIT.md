@@ -2506,3 +2506,23 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 2. В `admin/assets/js/adminglobal.js` остаётся дополнительный Select2-селектор `.b2bking_select_multiple_users_selector_select`. Текущая Core-разметка обоих multiple-select использует общий класс `.codematrix-b2b-select-multiple-product-categories-selector-select`, который уже охватывает оба поля. Старый селектор не имеет соответствующего класса в текущем PHP и не нужен для Core-разметки; он оставлен как возможный legacy/Pro compatibility hook, поскольку его внешний источник не подтверждён.
 
 Эти остатки не менялись: без источника разметки нельзя достоверно определить, являются ли они неиспользуемыми стилями или совместимостью с внешним Pro-кодом. Они отделены от подтверждённых ошибок синхронизации, исправленных в разделах 56–58.
+
+
+## 60. Историческая сверка metabox, offer, onboarding и пакета 47
+
+Повторно сопоставлены исходные изменения коммитов `26f29a4`, `d44f5f8`, `8591348` и `f161f30` с текущими PHP, CSS и JS на `main`.
+
+### Результат
+
+- ID metabox группы: `codematrix-b2b-metabox-product-categories-wrapper` и `codematrix-b2b-metabox-product-categories-wrapper-content` присутствуют в PHP, CSS и JS; ID дочернего блока `codematrix-b2b-metabox-product-categories-wrapper-content-line` согласован в PHP/CSS.
+- Offer total: `codematrix-b2b-offer-total-text` и `codematrix-b2b-offer-total-text-number` совпадают между PHP, CSS и JS. Динамическая генерация ID строк offer дополнительно исправлена в разделе 58.
+- Order form: `codematrix-b2b-orderform-container` присутствует в трёх PHP-разметках и соответствующем CSS.
+- Onboarding/Pro: `codematrix-b2b-dismiss-onboarding-link` и `codematrix-b2b-core-pro-upgrade-header` присутствуют в PHP; для Pro-заголовка есть CSS. Ключ user meta `b2bking_dismiss_onboarding_notice` оставлен без изменений, поскольку это ключ хранения состояния, а не DOM-идентификатор.
+- Пакет 47: новые ID multiple-select, category-add-user и conversation containers подтверждены в PHP и соответствующих CSS/JS-селекторах. Conversation UI относится к Premium/унаследованным возможностям и не требует проверки в текущем бесплатном интерфейсе.
+- Классы списка пользователей в Groups editor (`codematrix-b2b-groups-editor-user` и `codematrix-b2b-groups-editor-user-link`) синхронизированы между PHP и CSS.
+
+### Оставленные legacy-имена
+
+В CSS остаются старые дочерние селекторы metabox категорий, для которых текущая Core-разметка не найдена; они не совпадают с новыми классами списка пользователей и уже отдельно описаны в разделе 59. Также не переименовывались старые имена полей `name`/POST и user meta: они являются контрактами сохранения. Никаких дополнительных изменений кода в этой сверке не потребовалось.
+
+Проверка выполнена по повторно загруженным текущим файлам: `admin/class-codematrix-b2b-admin.php`, `admin/assets/css/adminglobal.css`, `admin/assets/js/adminglobal.js`. Это статическая проверка согласованности исходников; браузерную функциональную проверку она не заменяет.
