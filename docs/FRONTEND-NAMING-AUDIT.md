@@ -2989,3 +2989,45 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `6a7eb6d` — Activator reference.
 - `f6275bd` — Core references to Admin/Public/Dynamic Rules.
 - `c8700ef` — политика совместимых PHP class aliases в NAMING-STANDARD.
+
+## 76. Системное переименование внутренних PHP-констант
+
+Внутренние константы каталога и версии плагина переведены на согласованный префикс `CODEMATRIX_B2B_`.
+
+| Было | Стало | Количество внутренних использований |
+|---|---|---:|
+| `B2BKINGCORE_DIR` | `CODEMATRIX_B2B_DIR` | 25 |
+| `B2BKINGCORE_VERSION` | `CODEMATRIX_B2B_VERSION` | 18 |
+
+### Совместимость
+
+В `b2bking.php` новые константы определяются первыми. Старые имена условно определяются как aliases на новые значения:
+
+- `B2BKINGCORE_DIR` → `CODEMATRIX_B2B_DIR`;
+- `B2BKINGCORE_VERSION` → `CODEMATRIX_B2B_VERSION`.
+
+Внутренние PHP-файлы больше не читают legacy-константы. Старые определения сохранены только для внешних интеграций. Основная проверка наличия текущего плагина в bootstrap также переведена на `defined('CODEMATRIX_B2B_DIR')`.
+
+### Не затрагивались
+
+- `B2BKING_DIR`, `B2BKING_VERSION`, `B2BKING_LANG`, `B2BKINGLABEL_DIR` и другие константы отдельного B2BKing plugin/внешних компонентов.
+- Пути файлов, plugin slug, Text Domain, настройки, метаполя, AJAX actions и хуки.
+
+### Проверка
+
+- Bootstrap задаёт обе новые константы до загрузки классов.
+- Старые имена определяются только при отсутствии уже существующего определения.
+- Все найденные внутренние использования заменены: 25 для каталога и 18 для версии.
+- В проверенных внутренних PHP-файлах старые константы больше не используются; единственные legacy-упоминания остаются в alias-блоке bootstrap.
+- Статическая проверка исходников выполнена; PHP lint, runtime-загрузка и активация плагина не запускались.
+
+### Коммиты
+
+- `b1f7060` — новые constants и legacy aliases в bootstrap.
+- `2c6c6ad` — admin constants.
+- `61bfdf0` — activator.
+- `7faf8b9` — core.
+- `3cd01d9`, `4b945c9`, `1515469`, `1f43f69` — четыре email class files.
+- `5892053` — public class.
+- `fd2fe45` — внутренняя проверка bootstrap переведена на новую константу.
+- `d3567f8` — политика совместимых aliases для PHP-констант в NAMING-STANDARD.
