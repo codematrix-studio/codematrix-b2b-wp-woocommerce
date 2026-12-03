@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public methods с legacy-префиксом. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 163 исходных legacy declarations и 11 deprecated compatibility wrappers. Три новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -20,9 +20,12 @@
 | Метод | Видимость | Объявление | Вхождения | Файлы и строки |
 |---|---|---:|---:|---|
 | `b2bking_register_post_type_custom_role()` | public | 168 | 3 | admin/class-codematrix-b2b-admin.php:84<br>admin/class-codematrix-b2b-admin.php:168<br>includes/class-codematrix-b2b-activator.php:20 |
-| `b2bking_custom_role_metaboxes()` | public | 221 | 2 | admin/class-codematrix-b2b-admin.php:86<br>admin/class-codematrix-b2b-admin.php:221 |
-| `b2bking_custom_role_settings_metabox_content()` | public | 236 | 2 | admin/class-codematrix-b2b-admin.php:227<br>admin/class-codematrix-b2b-admin.php:236 |
-| `b2bking_save_custom_role_metaboxes()` | public | 337 | 2 | admin/class-codematrix-b2b-admin.php:88<br>admin/class-codematrix-b2b-admin.php:337 |
+| `custom_role_metaboxes()` | public | 221 | 4 | admin/class-codematrix-b2b-admin.php:86<br>admin/class-codematrix-b2b-admin.php:221<br>admin/class-codematrix-b2b-admin.php:8339<br>admin/class-codematrix-b2b-admin.php:8342 |
+| `b2bking_custom_role_metaboxes()` (deprecated wrapper) | public | 8341 | 1 | admin/class-codematrix-b2b-admin.php:8341 |
+| `custom_role_settings_metabox_content()` | public | 236 | 4 | admin/class-codematrix-b2b-admin.php:227<br>admin/class-codematrix-b2b-admin.php:236<br>admin/class-codematrix-b2b-admin.php:8348<br>admin/class-codematrix-b2b-admin.php:8351 |
+| `b2bking_custom_role_settings_metabox_content()` (deprecated wrapper) | public | 8350 | 1 | admin/class-codematrix-b2b-admin.php:8350 |
+| `save_custom_role_metaboxes()` | public | 337 | 4 | admin/class-codematrix-b2b-admin.php:88<br>admin/class-codematrix-b2b-admin.php:337<br>admin/class-codematrix-b2b-admin.php:8357<br>admin/class-codematrix-b2b-admin.php:8360 |
+| `b2bking_save_custom_role_metaboxes()` (deprecated wrapper) | public | 8359 | 1 | admin/class-codematrix-b2b-admin.php:8359 |
 | `b2bking_add_columns_custom_role_menu()` | public | 381 | 2 | admin/class-codematrix-b2b-admin.php:90<br>admin/class-codematrix-b2b-admin.php:381 |
 | `b2bking_columns_custom_role_data()` | public | 401 | 2 | admin/class-codematrix-b2b-admin.php:92<br>admin/class-codematrix-b2b-admin.php:401 |
 | `b2bking_register_post_type_custom_field()` | public | 451 | 1 | admin/class-codematrix-b2b-admin.php:451 |
