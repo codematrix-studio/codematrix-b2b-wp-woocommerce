@@ -6982,7 +6982,7 @@ class CodeMatrixB2B_Admin{
 			        			$company_name = '-';
 			        		}
 
-			        		$group_name = get_the_title(b2bking()->get_user_group($user_id));
+			        		$group_name = get_the_title(codematrix_b2b_get_instance()->get_user_group($user_id));
 			        		if (empty($group_name)){
 			        			$group_name = '-';
 			        		}
@@ -7008,7 +7008,7 @@ class CodeMatrixB2B_Admin{
 			        			$customer = new WC_Customer($user_id);
 			        			$total_spent = $customer->get_total_spent();
 			        		} else {
-			        			$total_spent = b2bking()->get_customer_total_spent_without_tax($user_id);
+			        			$total_spent = codematrix_b2b_get_instance()->get_customer_total_spent_without_tax($user_id);
 			        		}
 
 			        		if (defined('b2bkingcredit_DIR')){
@@ -7095,7 +7095,7 @@ class CodeMatrixB2B_Admin{
 		$address = $addr_parts ? implode(', ', $addr_parts) : '-';
 
 		// B2BKing data
-		$group_id   = b2bking()->get_user_group($user_id);
+		$group_id   = codematrix_b2b_get_instance()->get_user_group($user_id);
 		$group_name = $group_id ? get_the_title($group_id) : '-';
 		$approval   = get_user_meta($user_id, 'b2bking_account_approved', true);
 		$status     = (empty($approval) || $approval === 'yes') ? esc_html__('Active', 'b2bking') : esc_html__('Pending', 'b2bking');
