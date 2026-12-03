@@ -3590,3 +3590,77 @@ Frontend naming audit **не объявляется завершённым**. О
 5. Selector без найденного источника не удалять: сначала подтвердить, что соответствующий функционал не поставляется Premium/внешним расширением.
 
 **Проверки:** поиск selector-like tokens по четырём собственным JS-файлам и точных совпадений по всем 23 собственным PHP-файлам. Runtime DOM inspection и Premium source inspection не выполнялись.
+
+
+## 91. Локальные JavaScript identifiers: соответствие camelCase
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** инвентаризация собственных JS declarations выполнена; переименование отложено до общей таблицы frontend mappings. Код не менялся.
+
+### 1. Найденные несоответствия
+
+В четырёх собственных JS-файлах:
+
+- `admin/assets/js/adminglobal.js`: 25 уникальных локальных переменных в `snake_case` и 17 функций в `snake_case`;
+- `admin/assets/js/codematrix-b2b-admin.js`, `admin/assets/js/codematrix-b2b-admin-notices.js`, `admin/assets/dashboard/cssjs/dashboard.js`: таких переменных и функций не найдено;
+- в `adminglobal.js` также найдено 12 локальных объявлений `const Toast`; по правилу camelCase целевое локальное имя — `toast`.
+
+### 2. Таблица переменных
+
+| Текущее имя | Целевое имя |
+|---|---|
+| `last_reports_loading_time` | `lastReportsLoadingTime` |
+| `latest_reports_data` | `latestReportsData` |
+| `rules_in_queue` | `rulesInQueue` |
+| `last_toast_success_fired_time` | `lastToastSuccessFiredTime` |
+| `page_slug` | `pageSlug` |
+| `old_page_slug` | `oldPageSlug` |
+| `new_page_slug` | `newPageSlug` |
+| `gross_sales_wc` | `grossSalesWc` |
+| `net_total_wc` | `netTotalWc` |
+| `order_number` | `orderNumber` |
+| `items_purchased` | `itemsPurchased` |
+| `average_order_value` | `averageOrderValue` |
+| `refund_amount` | `refundAmount` |
+| `coupons_amount` | `couponsAmount` |
+| `shipping_charges` | `shippingCharges` |
+| `custom_content_center_1` | `customContentCenter1` |
+| `custom_content_center_2` | `customContentCenter2` |
+| `custom_content_left_1` | `customContentLeft1` |
+| `custom_content_left_2` | `customContentLeft2` |
+| `custom_content` | `customContent` |
+| `have_value_conditions` | `haveValueConditions` |
+| `currency_symbol_used` | `currencySymbolUsed` |
+| `do_variation_action` | `doVariationAction` |
+| `post_type` | `postType` |
+| `current_time` | `currentTime` |
+
+### 3. Таблица функций
+
+| Текущее имя | Целевое имя |
+|---|---|
+| `page_switch()` | `pageSwitch()` |
+| `initialize_elements()` | `initializeElements()` |
+| `initialize_on_b2bkingcore_page_load()` | `initializeOnB2BKingCorePageLoad()` |
+| `dashboard_failsafe()` | `dashboardFailsafe()` |
+| `reports_set_chart()` | `reportsSetChart()` |
+| `trigger_update_modal()` | `triggerUpdateModal()` |
+| `create_download_report()` | `createDownloadReport()` |
+| `show_reports_preloader()` | `showReportsPreloader()` |
+| `ajax_page_reload()` | `ajaxPageReload()` |
+| `enable_sortable_type()` | `enableSortableType()` |
+| `set_registration_fields_opacity()` | `setRegistrationFieldsOpacity()` |
+| `save_placeholder_text()` | `savePlaceholderText()` |
+| `save_label_text()` | `saveLabelText()` |
+| `clear_all_checkboxes()` | `clearAllCheckboxes()` |
+| `get_selected_count()` | `getSelectedCount()` |
+| `set_button_unselect()` | `setButtonUnselect()` |
+| `set_button_select()` | `setButtonSelect()` |
+
+Отдельно: 12 локальных объявлений `Toast` должны стать `toast`; каждая область видимости и соответствующие вызовы `.fire()` проверяются в одном пакете.
+
+### 4. Решение
+
+Все перечисленные функции и переменные находятся в собственном `adminglobal.js`; файл обёрнут в IIFE, а основная часть кода — в `$(document).ready()`. Это локальные имена, а не WordPress hooks или публичные JS globals. Перед переименованием нужно завершить поиск всех references по файлу и сверить возможные PHP/inline consumers. Само переименование допустимо выполнять согласованными группами с проверкой отсутствия старых имён после изменения.
+
+**Проверки:** статический анализ declarations в четырёх собственных JS-файлах. Runtime-проверки не выполнялись.
