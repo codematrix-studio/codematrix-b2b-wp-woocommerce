@@ -197,3 +197,9 @@ admin/assets/images/upgrade-pro-optimized.png — иллюстрация рак�
 | `admin/assets/dashboard/cssjs/dashboardstyle.min.css` | `admin/assets/dashboard/cssjs/codematrix-b2b-dashboard.min.css` |
 
 PHP enqueue paths и URL для динамической загрузки dashboard stylesheet обновлены синхронно. Legacy WordPress handles намеренно сохранены; они являются отдельным compatibility layer и не совпадают с физическими именами файлов.
+
+## Повторная проверка ссылок на переименованные иконки (03.12.2026)
+
+Полный поиск старых имён пяти переименованных SVG по 23 собственным PHP-файлам и собственным CSS/JS assets выявил два пропущенных пути в bootstrap `codematrix-b2b.php` (ветки уведомления для установленного B2BKing Pro). Оба пути обновлены с `b2bking-icon-gray2.svg` на существующий `codematrix-b2b-icon-gray.svg`.
+
+Повторный поиск по тем же файлам не должен находить старые имена; сами изображения и их содержимое не изменялись.

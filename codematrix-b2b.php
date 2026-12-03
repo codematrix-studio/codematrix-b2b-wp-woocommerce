@@ -142,7 +142,7 @@ function codematrix_b2b_activate_notification() {
 						<br>
 						<div class="codematrix-b2b-dismiss-review-notice notice notice-info is-dismissible codematrix-b2b-main-notice">
 							<?php
-							$iconurl = plugins_url('includes/assets/images/b2bking-icon-gray2.svg', __FILE__);
+							$iconurl = plugins_url('includes/assets/images/codematrix-b2b-icon-gray.svg', __FILE__);
 							?>
 							<div class="codematrix-b2b-notice-left-screen">
 								<img src="<?php echo esc_attr($iconurl);?>" class="codematrix-b2b-notice-icon">
@@ -161,7 +161,7 @@ function codematrix_b2b_activate_notification() {
 						<br>
 						<div class="codematrix-b2b-dismiss-review-notice notice notice-info is-dismissible codematrix-b2b-main-notice">
 							<?php
-							$iconurl = plugins_url('includes/assets/images/b2bking-icon-gray2.svg', __FILE__);
+							$iconurl = plugins_url('includes/assets/images/codematrix-b2b-icon-gray.svg', __FILE__);
 							?>
 							<div class="codematrix-b2b-notice-left-screen">
 								<img src="<?php echo esc_attr($iconurl);?>" class="codematrix-b2b-notice-icon">
