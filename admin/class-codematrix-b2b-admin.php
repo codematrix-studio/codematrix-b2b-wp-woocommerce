@@ -7687,6 +7687,8 @@ class CodeMatrixB2B_Admin{
 		$data_js = array(
 			'security'  => wp_create_nonce( 'b2bking_notice_security_nonce' ),
 		);
+		wp_localize_script( 'codematrix-b2b-admin-notices', 'codematrixB2BNotice', $data_js );
+		// Keep the legacy object available for existing admin integrations.
 		wp_localize_script( 'codematrix-b2b-admin-notices', 'b2bking_notice', $data_js );
 		
 	}
