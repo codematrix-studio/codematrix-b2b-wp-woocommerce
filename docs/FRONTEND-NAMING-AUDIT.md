@@ -2836,7 +2836,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | Состояние `pending` внутри badge | `codematrix-b2b-approval-badge--pending` |
 | `pending_icon` | `codematrix-b2b-approval-badge-pending-icon` |
 
-Файлы: `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`. PHP формирует новые имена состояний, JS ищет новый pending-маркер, CSS оформляет те же новые классы. Старые имена `approval_badge` и `pending_icon` в этих трёх файлах после коммитов отсутствуют.
+Файлы: `admin/class-codematrix-b2b-admin.php`, `includes/class-codematrix-b2b.php`, `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`. При повторной полной сверке обнаружен второй генератор строки Customers CRM в `includes/class-codematrix-b2b.php`; он также обновлён, поскольку оба PHP-источника выводят один и тот же badge-компонент. PHP в обоих местах формирует новые имена состояний, JS ищет новый pending-маркер, CSS оформляет те же новые классы. Старые имена `approval_badge` и `pending_icon` отсутствуют во всех четырёх проверенных файлах.
 
 ### Дополнительные замечания по ранее выполненным пакетам
 
@@ -2871,6 +2871,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `7880bfc` — PHP: approval badge и состояния.
 - `6e33bff` — JS: обработчик pending badge.
 - `0015777` — CSS: стили approval badge.
+- `d3b743d` — второй PHP-генератор Customers CRM синхронизирован с теми же классами.
 
 
 ## 73. Проверка legacy-селекторов в admin settings и notices
