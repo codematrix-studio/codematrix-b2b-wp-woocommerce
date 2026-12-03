@@ -4076,3 +4076,37 @@ DOM ID поля выбора группы пользователя изменё�
 **Вывод:** текущий код не даёт оснований безопасно менять эти handles. Они являются WordPress integration identifiers, а не физическими именами файлов. Простое переименование PHP enqueue без синхронной миграции DOM IDs, dependencies и возможных Pro/third-party consumers создаст риск поломки. Изменения кода на этом этапе не требуются.
 
 Проверка выполнена по текущему основному PHP-классу и прямым JS-потребителям. Полная runtime-проверка WordPress enqueue registry и внешнего Premium-кода не проводилась.
+
+
+## 411. Классификация оставшихся legacy CSS-селекторов и DOM ID
+
+**Дата:** 2026-12-03  
+**Ветка:** `main`  
+**Статус:** аудит связей выполнен; переименования не выполнялись.
+
+### Объём проверки
+
+Сопоставлены текущие версии:
+- `admin/class-codematrix-b2b-admin.php`;
+- `admin/assets/js/adminglobal.js`;
+- `admin/assets/css/adminglobal.css`;
+- `admin/assets/dashboard/cssjs/dashboardstyle.min.css`.
+
+В двух проверенных CSS-файлах найдено 127 уникальных селекторов, начинающихся с `.b2bking` или `#b2bking`. Для 43 селекторов найдены текстовые совпадения в основном PHP-классе админки. Совпадение строки само по себе не считалось доказательством HTML-разметки: отдельно проверены генераторы метабоксов и конкретные HTML-атрибуты.
+
+### Классы и ID, которые нельзя менять изолированно
+
+1. **WordPress screen body classes** — `.b2bking_page_b2bking_*`. Это классы, которые WordPress формирует из page hook/screen ID. Они не являются обычными CSS-классами, которые Core выводит самостоятельно. Изменение menu/page slugs повлияет на hooks, проверки экранов и внешние расширения; селекторы оставлены.
+2. **WordPress metabox IDs** — например, `b2bking_custom_role_settings_metabox`, `b2bking_custom_field_settings_metabox`, `b2bking_offer_details_metabox`, `b2bking_conversation_messaging_metabox`, `b2bking_group_users_metabox`, `b2bking_group_rules_metabox`, `b2bking_group_payment_shipping_metabox`, `b2bking_product_visibility_metabox`, `b2bking_product_dynamic_rules_metabox`. Подтверждено, что эти строки передаются первым аргументом в `add_meta_box()`; WordPress использует их для ID обёрток метабоксов. Переименование затронет WordPress DOM и потенциальные сторонние ссылки на metabox IDs. Пока сохраняются.
+3. **Поля/панели с legacy ID и POST/storage именами** — `#b2bking_conversation_user_input`, `#b2bking_conversation_status_select`, `#b2bking_conversation_start_message`, `#b2bking_conversation_admin_new_message`, `#b2bking_product`, `#b2bking_user_shipping_payment_methods_override` и динамические ID методов доставки/оплаты. Они связаны с именами полей, обработчиками POST, WooCommerce product panel или сохранением user/post meta. Односторонняя замена ID может нарушить сохранение данных или интеграции. Оставлены.
+4. **WordPress/WooCommerce-generated и потенциально внешние selectors** — например, `#b2bking_user`, а также оставшиеся селекторы, для которых в проверенном PHP нет явного генератора. Отсутствие совпадения в одном PHP-файле не доказывает, что элемент не создаётся динамически, другим компонентом или Premium-расширением. Не переименовывать до обнаружения фактического источника.
+
+### Решение по этому этапу
+
+- Не выполнялись массовые замены по префиксу `b2bking`.
+- Не менялись WordPress page/CPT slugs, metabox IDs, поля POST, ключи meta/options, динамические IDs и возможные Premium hooks.
+- Селекторы без подтверждённого локального генератора оставлены до трассировки источника.
+- Ранее переведённые на CodeMatrix DOM-контейнеры и селекторы остаются без изменений.
+- Физические имена файлов не менялись.
+
+**Итог:** в пределах проверенных CSS/PHP/JS связей не найдено безопасного набора оставшихся legacy-селекторов, который можно переименовать без риска изменить WordPress/WooCommerce DOM API или внешний контракт. На этом подэтапе исправления кода не требуются. Следующий шаг — проверить оставшиеся JS- и CSS-файлы репозитория на дополнительные legacy selectors и проверить связи динамических компонентов, не ограничиваясь двумя административными таблицами стилей.
