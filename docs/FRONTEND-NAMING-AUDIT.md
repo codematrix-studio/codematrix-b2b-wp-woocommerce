@@ -3494,7 +3494,7 @@ Handles WordPress, WooCommerce и подключённых библиотек (j
 
 ### 5. CSS custom properties
 
-В двух административных stylesheets собственные CSS custom properties уже используют префикс `--codematrix-b2b-`. Остальные найденные custom properties относятся к локальным компонентным состояниям/сторонним стилям и не должны массово переименовываться без определения владельца и потребителей. В `includes/assets/css/codematrix-b2b-interface.css` custom properties не обнаружены.
+В двух административных stylesheets найдены CSS custom properties с префиксом `--codematrix-b2b-`, соответствующие продуктовому стандарту. Также присутствуют короткие custom properties без продуктового префикса (например, `--single`, `--inline`, `--active`, `--border`); их владелец и связь с компонентами требуют отдельной проверки. Не переименовывать их массово без определения происхождения и потребителей. В `includes/assets/css/codematrix-b2b-interface.css` custom properties не обнаружены.
 
 ### 6. Итог и оставшаяся работа
 
