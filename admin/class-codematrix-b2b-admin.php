@@ -1710,7 +1710,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'codematrix-b2b-rule-details-metabox'
 	               ,esc_html__( 'Rule Details', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_rule_details_metabox_content' )
+	               ,array( $this, 'rule_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
