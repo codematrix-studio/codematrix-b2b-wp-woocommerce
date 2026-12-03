@@ -15,7 +15,7 @@ b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item
 b2bking_dynamic_rule_discount_display_dynamic_sale_badge
 */
         
-class B2bkingcore_Dynamic_Rules {
+class CodeMatrixB2B_Dynamic_Rules {
 
         // Dynamic rule Hidden price
         public static function b2bking_dynamic_rule_hidden_price($price, $product){
@@ -5771,4 +5771,9 @@ class B2bkingcore_Dynamic_Rules {
         
 
     
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bkingcore_Dynamic_Rules', false)) {
+	class_alias('CodeMatrixB2B_Dynamic_Rules', 'B2bkingcore_Dynamic_Rules');
 }
