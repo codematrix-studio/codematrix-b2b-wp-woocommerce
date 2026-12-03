@@ -2871,3 +2871,28 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `7880bfc` — PHP: approval badge и состояния.
 - `6e33bff` — JS: обработчик pending badge.
 - `0015777` — CSS: стили approval badge.
+
+
+## 73. Проверка legacy-селекторов в admin settings и notices
+
+Проверены собственные файлы `admin/assets/js/codematrix-b2b-admin.js`, `admin/assets/js/codematrix-b2b-admin-notices.js`, `admin/assets/css/adminglobal.css`, `admin/class-codematrix-b2b-admin.php` и `includes/class-codematrix-b2b.php`.
+
+### Селекторы, которые пока нельзя переименовать
+
+| Legacy selector | Где используется | Что подтверждено | Решение |
+|---|---|---|---|
+| `.b2bking_purchase_lists_language_setting` | `admin/assets/js/codematrix-b2b-admin.js` | В PHP локализуется значение из option `b2bking_purchase_lists_language_setting`, но собственный HTML-источник класса в проверенных файлах не найден | Не менять class/selector и option key до нахождения генератора поля |
+| `.b2bking_review_notice_button_permanent` | `admin/assets/js/codematrix-b2b-admin-notices.js` | Внутренней PHP-разметки и CSS-правил с таким классом в проверенных Core-файлах нет | Оставить как возможную внешнюю/унаследованную точку уведомления |
+| `.b2bking_groupsrules_howto_notice` | `admin/assets/js/codematrix-b2b-admin-notices.js`, `admin/assets/css/adminglobal.css` | В локальном Core есть AJAX callback, который сохраняет user meta `b2bking_dismiss_groupsrules_howto_notice`; источник HTML-класса в проверенной Core-разметке не найден | Сохранить как Core ↔ внешний компонент/legacy notice contract до обнаружения HTML-генератора |
+
+### Количественная статическая проверка
+
+- `b2bking_purchase_lists_language_setting`: 1 вхождение в собственном settings JS; локальный PHP содержит чтение одноимённого option key в localized data.
+- `b2bking_review_notice_button_permanent`: 1 обработчик в admin notices JS; локальная PHP-разметка и CSS не найдены.
+- `b2bking_groupsrules_howto_notice`: 1 обработчик в admin notices JS, 6 CSS-вхождений и 1 PHP meta-write в callback; локальная HTML-разметка не найдена.
+
+### Решение
+
+В этих трёх случаях отсутствие статического PHP HTML не является достаточным доказательством неиспользуемости: селекторы могут приходить из другого компонента, legacy hook или динамического HTML. Не переименовывать CSS/JS отдельно. При обнаружении источника разметки повторно проследить связку и только затем принять решение о совместимом переименовании.
+
+В рамках этого прохода код не менялся; подтверждённых самостоятельных DOM-источников для безопасной односторонней замены не найдено.
