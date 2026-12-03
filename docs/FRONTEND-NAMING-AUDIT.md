@@ -4005,3 +4005,8 @@ JS также читает `data-price` у выбранной product variation 
 ## Дополнение: DOM IDs административных инструментов
 
 Синхронно переименованы три DOM ID, используемые обработчиками `admin/assets/js/adminglobal.js` и стилями `admin/assets/css/adminstyle.css`: `b2bking_download_products_button` → `codematrix-b2b-download-products-button`, `b2bking_set_users_in_group` → `codematrix-b2b-set-users-in-group`, `b2bking_set_category_in_bulk` → `codematrix-b2b-set-category-in-bulk`. WordPress menu slug и сгенерированный им screen hook `toplevel_page_b2bkingcore` не менялись: это отдельная интеграционная точка, используемая при загрузке ресурсов и регистрации экранов.
+
+
+## Дополнение: textarea описания предложения
+
+DOM ID поля описания предложения изменён с `b2bking_admin_offer_textarea` на `codematrix-b2b-admin-offer-textarea` синхронно в PHP-разметке, `adminglobal.js` и `adminglobal.css`. Атрибут `name="b2bking_admin_offer_textarea"` и POST-параметр намеренно сохранены: они участвуют в сохранении данных предложения и не являются DOM ID.
