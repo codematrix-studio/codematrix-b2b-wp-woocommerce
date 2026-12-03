@@ -25,13 +25,15 @@
 **UI:** `rule_details_metabox_content()`, строки 1782–1806.  
 **Сохранение:** `save_rules_metaboxes()`, строки 2945–3070.
 
-Типы правил помечены HTML-атрибутом `disabled`. В обработчике сохранения нет Premium/license whitelist: значение `b2bking_rule_select_what` санитизируется и сохраняется в `b2bking_rule_what`.
+Изначально типы правил были помечены HTML-атрибутом `disabled`. В обработчике сохранения нет Premium/license whitelist: значение `b2bking_rule_select_what` санитизируется и сохраняется в `b2bking_rule_what`.
+
+В коммите `9cba31f` снят `disabled` и убрана пометка `(Premium)` только у девяти подтверждённых типов: `raise_price`, `fixed_price`, `tiered_price`, `free_shipping`, `minimum_order`, `maximum_order`, `required_multiple`, `tax_exemption_user`, `tax_exemption`. Их значения, HTML-структура остальных вариантов, JS-логика, обработчики, storage keys и остальные Premium-варианты не менялись.
 
 В административном классе также присутствуют ветви обработки/отображения типов правил: `fixed_price`, `hidden_price`, `free_shipping`, `minimum_order`, `maximum_order`, `required_multiple`, `tax_exemption_user`, `tax_exemption`, `add_tax_percentage`, `add_tax_amount`. В Core/Public находятся связанные runtime-обработчики Dynamic Rules.
 
-**Статус:** интерфейсная блокировка подтверждена; пользователь отдельно подтвердил работоспособность проверенных обработчиков. Для проверенных пользователем типов ограничение выбора — искусственное, а не отсутствие реализации.
+**Статус:** девять подтверждённых типов разблокированы в интерфейсе. Остальные типы Dynamic Rules оставлены без изменений. Пользовательская runtime-проверка после снятия `disabled` ещё не выполнена.
 
-**Важно:** не менять обработчики и формат хранения правил. Отдельно определить окончательный список типов, которые должны быть доступны в CodeMatrix Core.
+**Важно:** обработчики и формат хранения правил не менялись.
 
 ### 1.2. Product Visibility
 
@@ -154,7 +156,7 @@
 
 | Приоритет | Функция | Что нужно сделать перед включением |
 |---|---|---|
-| 1 | Dynamic Rules | Снять только UI disabled у подтверждённых типов; сохранить значения, обработчики и storage keys без изменений |
+| 1 | Dynamic Rules | Выполнено: снят UI disabled у девяти подтверждённых типов; значения, обработчики и storage keys сохранены |
 | 2 | Product Visibility | Проверить frontend enforcement и исправить риск перезаписи disabled полей; восстановить UI только после проверки |
 | 3 | Individual product pricing / tiered | Разделить group pricing, product-level min/max/step, B2C tiers и Dynamic Rule tiered_price; проверять каждый flow отдельно |
 | 4 | Custom Registration Fields | Восстановить и проверить CPT/metabox/save callback registrations, затем проверить Public registration flow |
@@ -166,5 +168,7 @@
 
 - Это статическая проверка кода в `main`; она не заменяет тестирование в WordPress/WooCommerce.
 - Пользователь подтвердил runtime-работоспособность уже проверенных Dynamic Rules. Это не распространяется автоматически на остальные Premium-кандидаты.
-- Не вносились изменения в PHP, JS, CSS, storage keys, hooks, CPT slugs или runtime options.
+- Для Dynamic Rules изменён только HTML административного списка типов правил в PHP: сняты `disabled` и пометки `(Premium)` у девяти подтверждённых значений.
+- JS, storage keys, hooks, CPT slugs и runtime options не менялись.
+- Runtime-проверка после изменения не выполнялась.
 - При дальнейшей работе соблюдать `docs/NAMING-STANDARD.md`: не переименовывать нейтральные файлы и не менять интеграционные/storage contracts без отдельного плана.
