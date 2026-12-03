@@ -2568,3 +2568,31 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `.codematrix-b2b-unselect_all_products_variations_backend`.
 
 Эти имена присутствуют только в JS-обработчиках; совпадающей разметки и CSS-правил в проверенных файлах нет. Не переименовывать и не удалять без найденного источника разметки: это могут быть legacy/Premium hooks или элементы, создаваемые внешним кодом. Функциональность массового выбора не относится к подтверждённым Core DOM-связкам. Статус зафиксирован для дальнейшей сверки с источником, если он появится.
+
+## 64. Полная инвентаризация текущих DOM-остатков — первый проход
+
+Вместо дальнейшего аудита только по истории коммитов начата инвентаризация текущего дерева `main`.
+
+Объём репозитория по recursive tree:
+- 210 файлов всего;
+- 52 файла с исходными расширениями PHP/JS/CSS/SCSS/HTML/Twig;
+- среди них отдельно исключаются сторонние минифицированные библиотеки из `includes/assets/lib/` и Chartist/DataTables/vendor assets — их код не переименовывается.
+
+Проверены текущие исходники:
+- `admin/class-codematrix-b2b-admin.php`;
+- `admin/class-codematrix-b2b-settings.php`;
+- `public/class-codematrix-b2b-public.php`;
+- `admin/assets/js/adminglobal.js`;
+- `admin/assets/css/adminglobal.css`;
+- `admin/assets/css/codematrix-b2b-admin.css`;
+- `includes/assets/css/codematrix-b2b-interface.css`;
+- связанные admin JS и dashboard assets.
+
+Промежуточные выводы:
+1. В статических PHP HTML-атрибутах не обнаружено подтверждённых старых Core CSS-классов вида `class="b2bking..."`. Найденные старые `column-b2bking_*` — классы WordPress list table, автоматически связанные с ключами колонок; их не переименовывать.
+2. Большинство старых `id="b2bking..."` одновременно являются `name`, POST/settings/meta/API контрактами. Их нельзя переименовывать как DOM ID без отдельной миграции контракта.
+3. В `admin/assets/js/adminglobal.js` обнаружены 88 уникальных старых DOM selector tokens. Значительная часть относится к Premium/legacy UI или к разметке, которой нет в Core PHP. Такие селекторы пока не переименовывать.
+4. `b2bking_page_*`, `post-type-b2bking_*`, `toplevel_page_b2bkingcore` и аналогичные селекторы WordPress body/admin classes не считать собственными DOM-классами плагина.
+5. Существующие 153 legacy selectors в frontend CSS и около 33 в admin CSS — это инвентарные остатки, а не готовое количество безопасных замен.
+
+Это промежуточный реестр: никаких массовых замен по одному только совпадению строки не выполнять. Следующий этап — точное сопоставление каждого оставшегося Core selector с PHP/JS-разметкой и проверка CSS-покрытия, после чего формировать крупные синхронные пакеты.
