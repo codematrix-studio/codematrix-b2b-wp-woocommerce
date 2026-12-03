@@ -3182,7 +3182,7 @@ class B2bkingcore_Admin{
 		        	echo esc_html(get_post_meta($post->ID, 'b2bking_offer_details', true));
 		        }
 		?></textarea>
-		<div id="b2bking_offer_number_1" class="codematrix-b2b-offer-line-number">
+		<div id="codematrix-b2b-offer-number-1" class="codematrix-b2b-offer-line-number">
 			<div class="codematrix-b2b-offer-input-container">
 				<?php esc_html_e('Item name:','b2bking'); ?>
 				<br />
@@ -4316,7 +4316,7 @@ class B2bkingcore_Admin{
 
 		    	?>
 		    	
-		    	<div id="b2bking_registration_data_container" class="codematrix-b2b-user-shipping-payment-methods-container">
+		    	<div id="codematrix-b2b-registration-data-container" class="codematrix-b2b-user-shipping-payment-methods-container">
 		    		<div class="codematrix-b2b-user-shipping-payment-methods-container-top">
 		    			<div class="codematrix-b2b-user-shipping-payment-methods-container-top-title">
 		    				<?php esc_html_e('User Registration Data','b2bking'); ?>
@@ -6228,10 +6228,10 @@ class B2bkingcore_Admin{
 	                                    		    <td>14 January</td>
 	                                    		    <td class="font-medium">
 	                                    		    	<div class="product-action ml-auto m-b-5 align-self-end">
-	                                    		    		<a href="#b2bking_registration_data_container">
+	                                    		    		<a href="#codematrix-b2b-registration-data-container">
 	                                    		    	    	<button class="btn btn-secondary"><?php // esc_html_e('Profile','b2bking'); ?></button>
 	                                    		    	    </a>
-                                    		    	    	<a href="#b2bking_registration_data_container">
+                                    		    	    	<a href="#codematrix-b2b-registration-data-container">
                                     		    	        	<button class="btn btn-success"><?php // esc_html_e('Orders','b2bking'); ?></button>
                                     		    	        </a>
 	                                    		    	</div>
@@ -6271,10 +6271,10 @@ class B2bkingcore_Admin{
 	                                    		    <td>14 January</td>
 	                                    		    <td class="font-medium">
 	                                    		    	<div class="product-action ml-auto m-b-5 align-self-end">
-	                                    		    		<a href="#b2bking_registration_data_container">
+	                                    		    		<a href="#codematrix-b2b-registration-data-container">
 	                                    		    	    	<button class="btn btn-secondary"><?php // esc_html_e('Profile','b2bking'); ?></button>
 	                                    		    	    </a>
-                                    		    	    	<a href="#b2bking_registration_data_container">
+                                    		    	    	<a href="#codematrix-b2b-registration-data-container">
                                     		    	        	<button class="btn btn-success"><?php // esc_html_e('Orders','b2bking'); ?></button>
                                     		    	        </a>
 	                                    		    	</div>
@@ -6999,7 +6999,7 @@ class B2bkingcore_Admin{
 			        			$approval_class = 'pending';
 			        		}
 			        		if ($approval_class === 'pending'){
-			        		    $approval = '<a href="'.esc_attr(get_edit_user_link($user_id).'#b2bking_registration_data_container').'">'.$approval_text.'</a>';
+			        		    $approval = '<a href="'.esc_attr(get_edit_user_link($user_id).'#codematrix-b2b-registration-data-container').'">'.$approval_text.'</a>';
 			        		} else {
 			        		    $approval = $approval_text;
 			        		}
@@ -7576,7 +7576,7 @@ class B2bkingcore_Admin{
 			                                    		    <td><?php echo esc_html(date( "d/m/Y", strtotime( $user->user_registered ) ));?></td>
 			                                    		    <td class="font-medium">
 			                                    		    	<div class="product-action ml-auto m-b-5 align-self-end">
-			                                    		    		<a href="<?php echo esc_attr(get_edit_user_link($user->ID).'#b2bking_registration_data_container'); ?>">
+			                                    		    		<a href="<?php echo esc_attr(get_edit_user_link($user->ID).'#codematrix-b2b-registration-data-container'); ?>">
 			                                    		    	    <button class="btn btn-success"><?php esc_html_e('Review','b2bking'); ?></button></a>
 			                                    		    	   
 			                                    		    	</div>
