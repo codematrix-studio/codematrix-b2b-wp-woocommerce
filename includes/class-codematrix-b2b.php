@@ -107,36 +107,36 @@ class CodeMatrixB2B_Core {
 	   		add_action( 'wp_ajax_b2bkingrejectuser', array($this, 'b2bkingrejectuser') );
     	
     		// Dismiss "activate woocommerce" admin notice permanently
-    		add_action( 'wp_ajax_b2bking_dismiss_activate_woocommerce_admin_notice', array($this, 'b2bking_dismiss_activate_woocommerce_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_activate_woocommerce_admin_notice', array($this, 'b2bking_dismiss_activate_woocommerce_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_activate_woocommerce_admin_notice', array($this, 'dismiss_activate_woocommerce_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_activate_woocommerce_admin_notice', array($this, 'dismiss_activate_woocommerce_admin_notice') );
 
     		// Backend notifications
-    		add_action( 'wp_ajax_b2bking_dismiss_groups_howto_admin_notice', array($this, 'b2bking_dismiss_groups_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_groups_howto_admin_notice', array($this, 'b2bking_dismiss_groups_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_groupsrules_howto_admin_notice', array($this, 'b2bking_dismiss_groupsrules_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_groupsrules_howto_admin_notice', array($this, 'b2bking_dismiss_groupsrules_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_groups_howto_admin_notice', array($this, 'dismiss_groups_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_groups_howto_admin_notice', array($this, 'dismiss_groups_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_groupsrules_howto_admin_notice', array($this, 'dismiss_groupsrules_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_groupsrules_howto_admin_notice', array($this, 'dismiss_groupsrules_howto_admin_notice') );
 
-    		add_action( 'wp_ajax_b2bking_dismiss_quotefields_howto_admin_notice', array($this, 'b2bking_dismiss_quotefields_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_quotefields_howto_admin_notice', array($this, 'b2bking_dismiss_quotefields_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_quotefields_howto_admin_notice', array($this, 'dismiss_quotefields_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_quotefields_howto_admin_notice', array($this, 'dismiss_quotefields_howto_admin_notice') );
 
 
-    		add_action( 'wp_ajax_b2bking_dismiss_customers_howto_admin_notice', array($this, 'b2bking_dismiss_customers_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_customers_howto_admin_notice', array($this, 'b2bking_dismiss_customers_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_conversations_howto_admin_notice', array($this, 'b2bking_dismiss_conversations_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_conversations_howto_admin_notice', array($this, 'b2bking_dismiss_conversations_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_rules_howto_admin_notice', array($this, 'b2bking_dismiss_rules_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_rules_howto_admin_notice', array($this, 'b2bking_dismiss_rules_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_roles_howto_admin_notice', array($this, 'b2bking_dismiss_roles_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_roles_howto_admin_notice', array($this, 'b2bking_dismiss_roles_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_fields_howto_admin_notice', array($this, 'b2bking_dismiss_fields_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_fields_howto_admin_notice', array($this, 'b2bking_dismiss_fields_howto_admin_notice') );
-    		add_action( 'wp_ajax_b2bking_dismiss_offers_howto_admin_notice', array($this, 'b2bking_dismiss_offers_howto_admin_notice') );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_offers_howto_admin_notice', array($this, 'b2bking_dismiss_offers_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_customers_howto_admin_notice', array($this, 'dismiss_customers_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_customers_howto_admin_notice', array($this, 'dismiss_customers_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_conversations_howto_admin_notice', array($this, 'dismiss_conversations_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_conversations_howto_admin_notice', array($this, 'dismiss_conversations_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_rules_howto_admin_notice', array($this, 'dismiss_rules_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_rules_howto_admin_notice', array($this, 'dismiss_rules_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_roles_howto_admin_notice', array($this, 'dismiss_roles_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_roles_howto_admin_notice', array($this, 'dismiss_roles_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_fields_howto_admin_notice', array($this, 'dismiss_fields_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_fields_howto_admin_notice', array($this, 'dismiss_fields_howto_admin_notice') );
+    		add_action( 'wp_ajax_b2bking_dismiss_offers_howto_admin_notice', array($this, 'dismiss_offers_howto_admin_notice') );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_offers_howto_admin_notice', array($this, 'dismiss_offers_howto_admin_notice') );
     		// Dismiss onboarding admin notice permanently
     		add_action( 'wp_ajax_b2bking_dismiss_onboarding_admin_notice', array( $this, 'b2bking_dismiss_onboarding_admin_notice' ) );
-    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice', array( $this, 'b2bking_dismiss_review_admin_notice' ) );
-    		add_action( 'wp_ajax_codematrix_b2b_dismiss_review_admin_notice', array( $this, 'b2bking_dismiss_review_admin_notice' ) );
-    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'b2bking_dismiss_review_admin_notice_temporary' ) );
+    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice', array( $this, 'dismiss_review_admin_notice' ) );
+    		add_action( 'wp_ajax_codematrix_b2b_dismiss_review_admin_notice', array( $this, 'dismiss_review_admin_notice' ) );
+    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'dismiss_review_admin_notice_temporary' ) );
 
 	   		// Save Special group settings (b2c and guests) in groups
 	   		add_action( 'wp_ajax_b2bking_b2c_special_group_save_settings', array($this, 'b2bking_b2c_special_group_save_settings') );
@@ -1665,7 +1665,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_activate_woocommerce_admin_notice(){
+	function dismiss_activate_woocommerce_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1855,7 +1855,7 @@ class CodeMatrixB2B_Core {
 			}
 	}
 
-	function b2bking_dismiss_groups_howto_admin_notice(){
+	function dismiss_groups_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1868,7 +1868,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_groupsrules_howto_admin_notice(){
+	function dismiss_groupsrules_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1881,7 +1881,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_quotefields_howto_admin_notice(){
+	function dismiss_quotefields_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1894,7 +1894,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_customers_howto_admin_notice(){
+	function dismiss_customers_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1907,7 +1907,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_conversations_howto_admin_notice(){
+	function dismiss_conversations_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1920,7 +1920,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_rules_howto_admin_notice(){
+	function dismiss_rules_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1933,7 +1933,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_roles_howto_admin_notice(){
+	function dismiss_roles_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1946,7 +1946,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_fields_howto_admin_notice(){
+	function dismiss_fields_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1959,7 +1959,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_dismiss_offers_howto_admin_notice(){
+	function dismiss_offers_howto_admin_notice(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -2045,7 +2045,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function b2bking_dismiss_review_admin_notice() {
+	public function dismiss_review_admin_notice() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
@@ -2061,7 +2061,7 @@ class CodeMatrixB2B_Core {
 	}
 
 
-	public function b2bking_dismiss_review_admin_notice_temporary() {
+	public function dismiss_review_admin_notice_temporary() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
@@ -2236,6 +2236,114 @@ class CodeMatrixB2B_Core {
 		}
 		return $price;
 	}
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_activate_woocommerce_admin_notice().
+	 */
+	public function b2bking_dismiss_activate_woocommerce_admin_notice() {
+		return $this->dismiss_activate_woocommerce_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_groups_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_groups_howto_admin_notice() {
+		return $this->dismiss_groups_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_groupsrules_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_groupsrules_howto_admin_notice() {
+		return $this->dismiss_groupsrules_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_quotefields_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_quotefields_howto_admin_notice() {
+		return $this->dismiss_quotefields_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_customers_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_customers_howto_admin_notice() {
+		return $this->dismiss_customers_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_conversations_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_conversations_howto_admin_notice() {
+		return $this->dismiss_conversations_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_rules_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_rules_howto_admin_notice() {
+		return $this->dismiss_rules_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_roles_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_roles_howto_admin_notice() {
+		return $this->dismiss_roles_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_fields_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_fields_howto_admin_notice() {
+		return $this->dismiss_fields_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_offers_howto_admin_notice().
+	 */
+	public function b2bking_dismiss_offers_howto_admin_notice() {
+		return $this->dismiss_offers_howto_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_review_admin_notice().
+	 */
+	public function b2bking_dismiss_review_admin_notice() {
+		return $this->dismiss_review_admin_notice();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dismiss_review_admin_notice_temporary().
+	 */
+	public function b2bking_dismiss_review_admin_notice_temporary() {
+		return $this->dismiss_review_admin_notice_temporary();
+	}
+
 }
 
 // Backward-compatible alias for integrations using the original B2BKing class name.
