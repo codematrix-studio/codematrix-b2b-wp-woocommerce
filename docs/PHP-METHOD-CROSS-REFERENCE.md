@@ -333,3 +333,16 @@
 - CPT slug, metabox ID, POST/meta/storage keys и WordPress hook names не менялись.
 
 Поиск исходных имён охватил все 23 собственных PHP-файла: обе исходные пары registration/declaration находились только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Custom Role registrar и list-table callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** три legacy public methods переведены на новые имена; old names сохранены wrappers.
+
+- b2bking_register_post_type_custom_role() → register_post_type_custom_role(); обновлены init registration и прямой вызов из Activator.
+- b2bking_add_columns_custom_role_menu() → add_columns_custom_role_menu(); обновлён filter callback.
+- b2bking_columns_custom_role_data() → columns_custom_role_data(); обновлён action callback.
+- Wrapper старого filter callback возвращает результат нового метода; остальные wrappers делегируют вызов.
+- CPT slug, list-table hooks, column keys и storage identifiers не менялись.
+
+Полный поиск охватил 23 собственных PHP-файла. Внутренний вызов Activator был единственным cross-file consumer регистратора и переведён на новое имя. Runtime-проверка не выполнялась.
