@@ -14,6 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | Первый этап переименования 12 файлов завершён; главный entrypoint пока остаётся `b2bking.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
+| PHP-методы | По 23 собственным PHP-файлам инвентаризировано 330 методов; 176 имеют legacy-префикс `b2bking`; cross-reference/API map ещё строится (раздел 35) |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -25,7 +26,7 @@
 ### Незавершённые системные этапы
 
 1. Отдельное переименование главного файла `b2bking.php` в `codematrix-b2b.php` с проверкой всех путей загрузки и упаковки.
-2. Инвентаризация PHP-методов, hooks, CPT и статических option/meta/transient keys выполнена на первичном уровне; остаётся полная карта внешних потребителей/callbacks, динамических ключей и план миграции данных.
+2. Инвентаризация объявлений PHP-методов по всем 23 собственным PHP-файлам завершена (330 методов, 176 legacy names); остаётся полная cross-reference/API map, затем аудит hooks, CPT, динамических storage keys и план миграции данных.
 3. Совместимость со сторонними расширениями и B2BKing Pro, включая legacy handles, localization objects и WordPress list-table keys.
 4. Runtime-проверки активации, админских таблиц, регистрации, checkout, переводов и email на тестовом стенде.
 
