@@ -3990,3 +3990,8 @@ JS также читает `data-price` у выбранной product variation 
 **Коммиты:** PHP `0371fab938b895b2ca248f08d2f3baa62820227d`; JS `67ef3247765d858d68ef88167332af6e6d4c4f6e`.
 
 **Проверить на стенде:** закрытие каждого типа уведомления, сохранение состояния после обновления страницы, nonce/AJAX ответы и отсутствие JS errors. Старый global остаётся доступен для сторонних admin integrations.
+
+
+## Дополнение: AJAX actions административных уведомлений
+
+В `admin/assets/js/codematrix-b2b-admin-notices.js` запросы закрытия уведомлений отправляются на новые actions `wp_ajax_codematrix_b2b_dismiss_*`. В `includes/class-codematrix-b2b.php` зарегистрированы новые actions с теми же обработчиками, что и legacy `wp_ajax_b2bking_dismiss_*`. Старые actions оставлены для совместимости с ранее загруженными административными скриптами и внешними расширениями. Nonce `b2bking_notice_security_nonce`, user meta keys и имена PHP-обработчиков не переименовывались: это отдельные контракты хранения/совместимости, которые нельзя менять простой заменой AJAX action.
