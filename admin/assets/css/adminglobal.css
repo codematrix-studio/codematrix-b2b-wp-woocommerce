@@ -4364,7 +4364,7 @@ table#codematrix-b2b-customers-table thead svg {
   border-radius: var(--codematrix-b2b-radius-xl);
   padding: 28px 28px 20px;
 }
-.approval_badge{
+.codematrix-b2b-approval-badge{
     cursor: default;
     padding: 4px 12px !important;
     border-radius: 20px !important;
@@ -4375,19 +4375,19 @@ table#codematrix-b2b-customers-table thead svg {
     text-align: center;
     min-width: 65px;
 }
-.approval_badge.active{
+.codematrix-b2b-approval-badge.codematrix-b2b-approval-badge--active{
     background: #f4f6f5 !important;
     border: 1px solid #e5e9e7 !important;
     color: #5d7466 !important;
 }
-.approval_badge.pending{
+.codematrix-b2b-approval-badge.codematrix-b2b-approval-badge--pending{
     background: #fff8e5 !important;
     border: 1px solid #f2dfad !important;
     color: #9a6a00 !important;
     cursor: pointer;
     position: relative;
 }
-svg.pending_icon {
+svg.codematrix-b2b-approval-badge-pending-icon {
     width: 13px !important;
     position: absolute;
     right: 1px;
