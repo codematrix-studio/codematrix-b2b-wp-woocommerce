@@ -143,12 +143,12 @@ class CodeMatrixB2B_Core {
 	   		add_action( 'wp_ajax_b2bking_logged_out_special_group_save_settings', array($this, 'save_logged_out_special_group_settings') );
 	    		
 	   		// Backend Customers Panel
-	   		add_action( 'wp_ajax_b2bking_admin_customers_ajax', array($this, 'b2bking_admin_customers_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_panel', array($this, 'b2bking_crm_panel_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_save_notes', array($this, 'b2bking_crm_save_notes_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_download_file', array($this, 'b2bking_crm_download_file_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_upload_file', array($this, 'b2bking_crm_upload_file_ajax') );
-	   		add_action( 'wp_ajax_b2bking_crm_remove_file', array($this, 'b2bking_crm_remove_file_ajax') );
+	   		add_action( 'wp_ajax_b2bking_admin_customers_ajax', array($this, 'handle_admin_customers_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_panel', array($this, 'handle_crm_panel_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_save_notes', array($this, 'save_crm_notes_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_download_file', array($this, 'download_crm_file_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_upload_file', array($this, 'upload_crm_file_ajax') );
+	   		add_action( 'wp_ajax_b2bking_crm_remove_file', array($this, 'remove_crm_file_ajax') );
 
 	   		// Backend Update User Data
 	   		add_action( 'wp_ajax_b2bkingupdateuserdata', array($this, 'b2bkingupdateuserdata') );
@@ -1196,7 +1196,7 @@ class CodeMatrixB2B_Core {
 	    }
 	}
 
-	function b2bking_admin_customers_ajax(){
+	function handle_admin_customers_ajax(){
 	    // Check security nonce.
 	    if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 	        wp_send_json_error( 'Invalid security token sent.' );
@@ -1441,7 +1441,7 @@ class CodeMatrixB2B_Core {
 	    exit();
 	}
 
-	function b2bking_crm_panel_ajax(){
+	function handle_crm_panel_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) {
 			wp_send_json_error('Invalid security token.');
 			wp_die();
@@ -1457,7 +1457,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	// CRM file download — returns the attachment URL after verifying the file belongs to this user's CRM list
-	function b2bking_crm_download_file_ajax(){
+	function download_crm_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
 		$attachment_id = intval($_POST['attachment_id']);
@@ -1474,7 +1474,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	// CRM file upload — saves a WP attachment ID to the user's b2bking_crm_files list
-	function b2bking_crm_upload_file_ajax(){
+	function upload_crm_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
 		$attachment_id = intval($_POST['attachment_id']);
@@ -1491,7 +1491,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	// CRM file remove — removes an attachment ID from b2bking_crm_files (does NOT delete the media file)
-	function b2bking_crm_remove_file_ajax(){
+	function remove_crm_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
 		$attachment_id = intval($_POST['attachment_id']);
@@ -1504,7 +1504,7 @@ class CodeMatrixB2B_Core {
 		wp_send_json_success();
 	}
 
-	function b2bking_crm_save_notes_ajax(){
+	function save_crm_notes_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) {
 			wp_send_json_error();
 			wp_die();
@@ -2405,6 +2405,60 @@ class CodeMatrixB2B_Core {
 	 */
 	public function b2bking_logged_out_special_group_save_settings() {
 		return $this->save_logged_out_special_group_settings();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use handle_admin_customers_ajax().
+	 */
+	public function b2bking_admin_customers_ajax() {
+		return $this->handle_admin_customers_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use handle_crm_panel_ajax().
+	 */
+	public function b2bking_crm_panel_ajax() {
+		return $this->handle_crm_panel_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_crm_notes_ajax().
+	 */
+	public function b2bking_crm_save_notes_ajax() {
+		return $this->save_crm_notes_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use download_crm_file_ajax().
+	 */
+	public function b2bking_crm_download_file_ajax() {
+		return $this->download_crm_file_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use upload_crm_file_ajax().
+	 */
+	public function b2bking_crm_upload_file_ajax() {
+		return $this->upload_crm_file_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use remove_crm_file_ajax().
+	 */
+	public function b2bking_crm_remove_file_ajax() {
+		return $this->remove_crm_file_ajax();
 	}
 
 }
