@@ -567,7 +567,7 @@ class B2bkingcore_Admin{
 						</select>
 
 					</div>
-					<div id="b2bking_select_multiple_roles_selector" class="codematrix-b2b-registration-field-top-column-registration-role">
+					<div id="codematrix-b2b-select-multiple-roles-selector" class="codematrix-b2b-registration-field-top-column-registration-role">
 						<div class="codematrix-b2b-registration-field-top-column-registration-role-title">
 							<svg class="codematrix-b2b-registration-field-top-column-registration-role-title-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="31" fill="none" viewBox="0 0 28 31">
 							  <path fill="#C4C4C4" d="M24.667 0H3.083A3.083 3.083 0 000 3.083v20.042a3.083 3.083 0 003.083 3.083H9.25l4.625 4.625 4.625-4.625h6.167a3.083 3.083 0 003.083-3.083V3.083A3.083 3.083 0 0024.667 0zM13.875 4.625c2.663 0 4.625 1.961 4.625 4.625 0 2.664-1.962 4.625-4.625 4.625-2.66 0-4.625-1.961-4.625-4.625 0-2.664 1.964-4.625 4.625-4.625zM6.44 21.583c.86-2.656 3.847-4.625 7.435-4.625 3.587 0 6.577 1.969 7.436 4.625H6.44z"/>
@@ -2074,7 +2074,7 @@ class B2bkingcore_Admin{
 			}
 			?>
 			
-			<div id="b2bking_select_multiple_product_categories_selector" >
+			<div id="codematrix-b2b-select-multiple-product-categories-selector" >
 				<div class="codematrix-b2b-registration-field-select-multiple-products-categories-title">
 					<?php esc_html_e('Select multiple products and categories','b2bking'); ?>
 				</div>
@@ -2159,7 +2159,7 @@ class B2bkingcore_Admin{
 			</div>
 		
 
-			<div id="b2bking_select_multiple_users_selector" >
+			<div id="codematrix-b2b-select-multiple-users-selector" >
 				<div class="codematrix-b2b-registration-field-select-multiple-products-categories-title">
 					<?php esc_html_e('Select multiple options','b2bking'); ?>
 				</div>
@@ -3416,7 +3416,7 @@ class B2bkingcore_Admin{
 			            	}  
 	            			?></textarea>
             	<div class="codematrix-b2b-category-users-textarea-buttons-container">
-            		<?php wp_dropdown_users($args = array('id' => 'b2bking_all_users_dropdown', 'show' => 'user_login')); ?><button type="button" class="button" id="b2bking_category_add_user"><?php esc_html_e('Add user','b2bking'); ?></button>
+            		<?php wp_dropdown_users($args = array('id' => 'b2bking_all_users_dropdown', 'show' => 'user_login')); ?><button type="button" class="button" id="codematrix-b2b-category-add-user"><?php esc_html_e('Add user','b2bking'); ?></button>
             	</div>
 
 	    	</div>
@@ -3505,12 +3505,12 @@ class B2bkingcore_Admin{
 		// If current page is ADD New Conversation
 		if(get_current_screen()->action === 'add'){
 			?>
-			<div id="b2bking_conversation_details_wrapper">
-				<div id="b2bking_conversation_user_container">
+			<div id="codematrix-b2b-conversation-details-wrapper">
+				<div id="codematrix-b2b-conversation-user-container">
 					<?php esc_html_e('User: ','b2bking'); ?>
 					<?php wp_dropdown_users(array('id'=>'b2bking_conversation_user_input', 'name'=>'b2bking_conversation_user_input', 'show' => 'user_login' )); ?>
 				</div>
-				<div id="b2bking_conversation_user_status_container">
+				<div id="codematrix-b2b-conversation-user-status-container">
 					<?php esc_html_e('Status: ','b2bking'); ?>
 					<select id="b2bking_conversation_status_select" name="b2bking_conversation_status_select">
 						<option value="new" selected><?php esc_html_e('New', 'b2bking');?></option>
@@ -3525,13 +3525,13 @@ class B2bkingcore_Admin{
 			global $post;
 			$user = get_post_meta( $post->ID, 'b2bking_conversation_user', true );
 			echo '
-			<div id="b2bking_conversation_details_wrapper">
-			<div id="b2bking_conversation_user_container">'.esc_html__('User: ', 'b2bking').'&nbsp;<strong>'.esc_html($user).'</strong></div>';
+			<div id="codematrix-b2b-conversation-details-wrapper">
+			<div id="codematrix-b2b-conversation-user-container">'.esc_html__('User: ', 'b2bking').'&nbsp;<strong>'.esc_html($user).'</strong></div>';
 
 			// display status after check
 			$status = get_post_meta( $post->ID, 'b2bking_conversation_status', true );
 			?>
-				<div id="b2bking_conversation_user_status_container">
+				<div id="codematrix-b2b-conversation-user-status-container">
 					<?php esc_html_e('Status: ','b2bking'); ?>
 					<select id="b2bking_conversation_status_select" name="b2bking_conversation_status_select">
 						<option value="new" <?php selected('new', $status, true); ?>><?php esc_html_e('New', 'b2bking');?></option>
@@ -3559,7 +3559,7 @@ class B2bkingcore_Admin{
 			$nr_messages = get_post_meta ($post->ID, 'b2bking_conversation_messages_number', true);
 			
 			?>
-			<div id="b2bking_conversation_messages_container">
+			<div id="codematrix-b2b-conversation-messages-container">
 				<?php	
 				// loop through and display messages
 				for ($i = 1; $i <= $nr_messages; $i++) {
