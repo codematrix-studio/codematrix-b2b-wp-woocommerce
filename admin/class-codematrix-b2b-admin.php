@@ -3165,7 +3165,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'b2bking_offer_details_metabox'
 	               ,esc_html__( 'Offer Details', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_offer_details_metabox_content' )
+	               ,array( $this, 'offer_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -3173,7 +3173,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'b2bking_offer_customtext_metabox'
 	               ,esc_html__( 'Offer Custom Text (optional)', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_offer_customtext_metabox_content' )
+	               ,array( $this, 'offer_customtext_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -3182,7 +3182,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Offer Details Metabox Content
-	function b2bking_offer_details_metabox_content(){
+	public function offer_details_metabox_content(){
 		global $post;
 		?>
 		<textarea id="codematrix-b2b-admin-offer-textarea" name="b2bking_admin_offer_textarea"><?php 
@@ -3284,7 +3284,16 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	function b2bking_offer_customtext_metabox_content(){
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use offer_details_metabox_content().
+	 */
+	public function b2bking_offer_details_metabox_content(){
+		return $this->offer_details_metabox_content();
+	}
+
+	public function offer_customtext_metabox_content(){
 		global $post;
 		?>
 		<div class="codematrix-b2b-offers-metabox-padding">
@@ -3302,6 +3311,15 @@ class CodeMatrixB2B_Admin{
 		</div>
 		<?php
 
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use offer_customtext_metabox_content().
+	 */
+	public function b2bking_offer_customtext_metabox_content(){
+		return $this->offer_customtext_metabox_content();
 	}
 
 	// Save Offers Metabox Content
