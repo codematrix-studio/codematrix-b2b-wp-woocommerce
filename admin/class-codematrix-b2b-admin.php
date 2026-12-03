@@ -1904,7 +1904,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 			<div id="codematrix-b2b-rules-container-countries" class="codematrix-b2b-rules-field">
 				<div class="codematrix-b2b-rules-label"><?php esc_html_e('Countries (multiple select):','codematrix-b2b'); ?></div>
-				<select id="b2bking_rule_select_countries" name="b2bking_rule_select_countries[]" multiple>
+				<select id="codematrix-b2b-rule-select-countries" name="b2bking_rule_select_countries[]" multiple>
 					<?php
 					// if page not "Add new", get selected options
 					$selected_options = array();

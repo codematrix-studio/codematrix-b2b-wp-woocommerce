@@ -2652,7 +2652,7 @@ div#codematrix-b2b-rules-container-tax-shipping-rate {
 select#b2bking_rule_select_requires, select#b2bking_rule_select_showtax {
     width: 100px;
 }
-select#b2bking_rule_select_countries {
+select#codematrix-b2b-rule-select-countries {
     height: 200px;
 }
 /* dynamic rule discount checkbox */
