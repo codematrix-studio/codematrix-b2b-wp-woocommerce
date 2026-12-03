@@ -67,14 +67,14 @@ class CodeMatrixB2B_Core {
 						if (get_option('b2bking_have_discount_rules', 'yes') === 'yes'){
 							// check if the user's ID or group is part of the list.
 							$list = get_option('b2bking_have_discount_rules_list', 'yes');
-							if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+							if ($this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 								add_action('woocommerce_cart_calculate_fees' , array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
 							}
 						}
 						if (get_option('b2bking_have_discount_everywhere_rules', 'yes') === 'yes'){
 							// check if the user's ID or group is part of the list.
 							$list = get_option('b2bking_have_discount_everywhere_rules_list', 'yes');
-							if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+							if ($this->user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
 								add_filter( 'woocommerce_product_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 								add_filter( 'woocommerce_product_variation_get_regular_price', array('CodeMatrixB2B_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
@@ -103,8 +103,8 @@ class CodeMatrixB2B_Core {
 			});
 
 	   		// Approve and Reject users
-	   		add_action( 'wp_ajax_b2bkingapproveuser', array($this, 'b2bkingapproveuser') );
-	   		add_action( 'wp_ajax_b2bkingrejectuser', array($this, 'b2bkingrejectuser') );
+	   		add_action( 'wp_ajax_b2bkingapproveuser', array($this, 'approve_user_ajax') );
+	   		add_action( 'wp_ajax_b2bkingrejectuser', array($this, 'reject_user_ajax') );
     	
     		// Dismiss "activate woocommerce" admin notice permanently
     		add_action( 'wp_ajax_b2bking_dismiss_activate_woocommerce_admin_notice', array($this, 'dismiss_activate_woocommerce_admin_notice') );
@@ -151,7 +151,7 @@ class CodeMatrixB2B_Core {
 	   		add_action( 'wp_ajax_b2bking_crm_remove_file', array($this, 'remove_crm_file_ajax') );
 
 	   		// Backend Update User Data
-	   		add_action( 'wp_ajax_b2bkingupdateuserdata', array($this, 'b2bkingupdateuserdata') );
+	   		add_action( 'wp_ajax_b2bkingupdateuserdata', array($this, 'update_user_data_ajax') );
 
 	   		// Get page content function
 			add_action( 'wp_ajax_b2bking_get_page_content', array($this, 'get_page_content') );
@@ -166,15 +166,15 @@ class CodeMatrixB2B_Core {
 	   		add_action( 'wp_ajax_b2bking_reports_get_data', array($this, 'get_reports_data') );
 
 
-	   		add_action( 'wp_ajax_b2bkingchangefield', array($this, 'b2bkingchangefield') );
+	   		add_action( 'wp_ajax_b2bkingchangefield', array($this, 'change_field_ajax') );
 
 	   		add_action( 'wp_ajax_b2bking_clear_rules_caches', array($this, 'clear_rules_caches') );
 	   		// required
-	   		add_action( 'wp_ajax_b2bkingchangefieldrequired', array($this, 'b2bkingchangefieldrequired') );
+	   		add_action( 'wp_ajax_b2bkingchangefieldrequired', array($this, 'change_field_required_ajax') );
 	   		//placeholder
-	   		add_action( 'wp_ajax_b2bkingsavefieldplaceholder', array($this, 'b2bkingsavefieldplaceholder') );
+	   		add_action( 'wp_ajax_b2bkingsavefieldplaceholder', array($this, 'save_field_placeholder_ajax') );
 
-	   		add_action( 'wp_ajax_b2bkingsavefieldlabel', array($this, 'b2bkingsavefieldlabel') );
+	   		add_action( 'wp_ajax_b2bkingsavefieldlabel', array($this, 'save_field_label_ajax') );
 
 	   		add_action( 'wp_ajax_b2bking_save_posts_per_page', array($this, 'save_posts_per_page') );
 
@@ -204,7 +204,7 @@ class CodeMatrixB2B_Core {
 			global $b2bking_admin;
 			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
 			$b2bking_admin = new CodeMatrixB2B_Admin();
-		} else if ( !$this->b2bking_is_login_page() ) {
+		} else if ( !$this->is_login_page() ) {
 			global $b2bking_public;
 			require_once CODEMATRIX_B2B_DIR . '/public/class-codematrix-b2b-public.php';
 			$b2bking_public = new CodeMatrixB2B_Public();
@@ -248,7 +248,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function b2bkingsavefieldlabel(){
+	public function save_field_label_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -273,7 +273,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function b2bkingsavefieldplaceholder(){
+	public function save_field_placeholder_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -862,7 +862,7 @@ class CodeMatrixB2B_Core {
 			$pageexplode = explode('_', $page, 2);
 			if ($pageexplode[0] === 'edit'){
 				$page = $pageexplode[1];
-				$this->b2bking_get_edit_post_type_page($page);
+				$this->get_edit_post_type_page($page);
 			}
 		}
 
@@ -895,7 +895,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_get_edit_post_type_page($post_type_input){
+	function get_edit_post_type_page($post_type_input){
 
 		echo CodeMatrixB2B_Admin::get_header_bar();
 
@@ -1123,7 +1123,7 @@ class CodeMatrixB2B_Core {
 		
 	}
 
-	function b2bking_user_is_in_list($list){
+	function user_is_in_list($list){
 		// get user data
 		$user_data_current_user_id = get_current_user_id();
 		if (intval($user_data_current_user_id) === 0){
@@ -1190,7 +1190,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	// Helps prevent public code from running on login / register pages, where is_admin() returns false
-	function b2bking_is_login_page() {
+	function is_login_page() {
 		if(isset($GLOBALS['pagenow'])){
 	    	return in_array( $GLOBALS['pagenow'],array( 'wp-login.php', 'wp-register.php', 'admin.php' ),  true  );
 	    }
@@ -1519,7 +1519,7 @@ class CodeMatrixB2B_Core {
 		wp_send_json_success();
 	}
 
- 	function b2bkingapproveuser(){
+ 	function approve_user_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1589,7 +1589,7 @@ class CodeMatrixB2B_Core {
 		exit();	
 	}
 
-	function b2bkingrejectuser(){
+	function reject_user_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1638,7 +1638,7 @@ class CodeMatrixB2B_Core {
 	}
 
 	
-	function b2bkingupdateuserdata(){
+	function update_user_data_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1972,7 +1972,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function b2bkingchangefield(){
+	public function change_field_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -2019,7 +2019,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	public function b2bkingchangefieldrequired(){
+	public function change_field_required_ajax(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -2540,6 +2540,96 @@ class CodeMatrixB2B_Core {
 	 */
 	public function b2bking_add_email_actions($actions) {
 		return $this->add_email_actions($actions);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use get_edit_post_type_page().
+	 */
+	public function b2bking_get_edit_post_type_page($post_type_input) {
+		return $this->get_edit_post_type_page($post_type_input);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use user_is_in_list().
+	 */
+	public function b2bking_user_is_in_list($list) {
+		return $this->user_is_in_list($list);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use is_login_page().
+	 */
+	public function b2bking_is_login_page() {
+		return $this->is_login_page();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use save_field_label_ajax().
+	 */
+	public function b2bkingsavefieldlabel() {
+		return $this->save_field_label_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use save_field_placeholder_ajax().
+	 */
+	public function b2bkingsavefieldplaceholder() {
+		return $this->save_field_placeholder_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use approve_user_ajax().
+	 */
+	public function b2bkingapproveuser() {
+		return $this->approve_user_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use reject_user_ajax().
+	 */
+	public function b2bkingrejectuser() {
+		return $this->reject_user_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use update_user_data_ajax().
+	 */
+	public function b2bkingupdateuserdata() {
+		return $this->update_user_data_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use change_field_ajax().
+	 */
+	public function b2bkingchangefield() {
+		return $this->change_field_ajax();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use change_field_required_ajax().
+	 */
+	public function b2bkingchangefieldrequired() {
+		return $this->change_field_required_ajax();
 	}
 
 }
