@@ -5,7 +5,7 @@ class CodeMatrixB2B_Activator {
 
 	public static function activate() {
 
-		self::b2bking_set_welcome_redirect_state();
+		self::set_welcome_redirect_state();
 
 		if (!defined('B2BKING_DIR')){
 
@@ -232,7 +232,7 @@ class CodeMatrixB2B_Activator {
 
 	}
 
-	private static function b2bking_set_welcome_redirect_state() {
+	private static function set_welcome_redirect_state() {
 		$user_id = get_current_user_id();
 
 		if ( empty( $user_id ) ) {
