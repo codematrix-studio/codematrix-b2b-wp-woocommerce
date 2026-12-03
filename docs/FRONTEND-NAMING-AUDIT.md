@@ -3071,3 +3071,44 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 Следующий технический шаг для этого слоя — отдельный compatibility design и проверка на реальном Core + Pro комплекте. Пока сохраняются текущие handles и localization object names; их не следует считать приведёнными к стандарту.
 
 Функциональные/браузерные тесты здесь не выполнялись. Изменений кода в этом разделе нет.
+## 78. Переименование внутреннего PHP accessor `b2bking()`
+
+По согласованному стандарту основной глобальный helper CodeMatrix должен иметь префикс `codematrix_b2b_`. Ранее собственный код использовал глобальную функцию `b2bking()` для получения singleton Global Helper.
+
+### Новая схема
+
+- Основной внутренний accessor: `codematrix_b2b_get_instance()`.
+- Legacy public accessor: `b2bking()` остаётся условной wrapper-функцией и возвращает результат `codematrix_b2b_get_instance()`.
+- Если внешний компонент уже объявил `b2bking()`, CodeMatrix не переопределяет его: wrapper регистрируется только при отсутствии существующей функции.
+
+### Обновлённые вызовы
+
+| Файл | Было | Стало |
+|---|---:|---:|
+| `admin/class-codematrix-b2b-admin.php` | `b2bking()` × 3 | `codematrix_b2b_get_instance()` × 3 |
+| `includes/class-codematrix-b2b-activator.php` | × 5 | × 5 |
+| `includes/class-codematrix-b2b-global-helper.php` | × 95 | × 95 |
+| `includes/class-codematrix-b2b.php` | × 8 | × 8 |
+| `public/class-codematrix-b2b-dynamic-rules.php` | × 1 | × 1 |
+| `public/class-codematrix-b2b-public.php` | × 1 | × 1 |
+| **Всего внутренних вызовов** | **113** | **113** |
+
+### Проверка
+
+- Во всех внутренних PHP-файлах старые вызовы `b2bking()` отсутствуют.
+- В `b2bking.php` остались только объявление legacy wrapper и её вызов нового accessor.
+- Новая функция объявляется с guard `function_exists('codematrix_b2b_get_instance')`.
+- Legacy `b2bking()` объявляется с guard `function_exists('b2bking')`, поэтому существующая внешняя функция не переопределяется.
+- Сохранены методы Global Helper, hooks, meta/options, POST/AJAX parameters и данные.
+- Это статическая сверка исходников; PHP lint и runtime проверки не запускались.
+
+### Коммиты
+
+- `205a3b3` — добавлен новый accessor и legacy wrapper в bootstrap.
+- `538e50d` — admin accessor calls.
+- `94970ce` — activator calls.
+- `fc704c2` — Global Helper internal calls.
+- `e64a730` — Core internal calls.
+- `a3994d2` — Dynamic Rules calls.
+- `c6b6ba9` — Public calls.
+- `9a8a8b6` — политика совместимых PHP wrapper functions в NAMING-STANDARD.
