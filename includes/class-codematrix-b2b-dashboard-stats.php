@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class B2bking_Dashboard_Stats {
+class CodeMatrixB2B_Dashboard_Stats {
 
 	const OPTION_NAME = 'b2bking_dashboard_stats_v1';
 	const CACHE_TIME = 1800;
@@ -491,4 +491,9 @@ class B2bking_Dashboard_Stats {
 
 		return $amount;
 	}
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bking_Dashboard_Stats', false)) {
+	class_alias('CodeMatrixB2B_Dashboard_Stats', 'B2bking_Dashboard_Stats');
 }
