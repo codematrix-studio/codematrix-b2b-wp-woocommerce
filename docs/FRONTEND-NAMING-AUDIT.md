@@ -3840,3 +3840,34 @@ JS также читает `data-price` у выбранной product variation 
 5. Только после этого составить таблицу old → new / keep / remove и обновлять CSS вместе с HTML/JS consumers.
 
 **Проверки:** точный поиск 152 tokens по 23 собственным PHP-файлам; сверка четырёх собственных JS-файлов на selector references и HTML generation. Runtime DOM inspection и Premium source inspection не выполнялись.
+
+
+## 96. Сводный статус Core frontend naming
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** инвентаризация собственного Core frontend завершена на статическом уровне; compatibility-sensitive legacy identifiers сохранены до исследования Premium/legacy.
+
+### Выполнено
+
+- Проверены 23 собственных PHP, 4 собственных JS и 3 собственных CSS-файла; WordPress Core `common.js` и vendor libraries исключены из собственного нейминга.
+- Проверены PHP localization, inline scripts, script/style handles, AJAX actions, JS selector references, CSS selectors, data attributes и inline event attributes.
+- В `adminglobal.js` приведены к camelCase 17 локальных функций и 25 локальных переменных; локальный alias `Toast` переименован в `toast`. Статические результаты — разделы 92–93.
+- Подтверждённые собственные DOM/component packages из предыдущих разделов сохранены в общей карте; пользователь ранее проверял отдельные функциональные пакеты на своём стенде.
+
+### Оставлено без переименования намеренно
+
+| Область | Что сохраняется | Причина |
+|---|---|---|
+| PHP-localized globals | `b2bking`, `b2bking_dashboard`, `b2bking_notice`, `b2bking_params` | Legacy/Premium consumers не исключены |
+| Script/style handles | Пять legacy handles из раздела 88 | WordPress enqueue/dependency integration |
+| AJAX | 11 JS actions без Core PHP handlers; 3 PHP hooks без прямого JS consumer | Возможные Premium/legacy handlers |
+| Admin settings CSS | 25 legacy classes без Core PHP/JS source | Возможный Premium markup или остаточный CSS |
+| Frontend CSS | 152 legacy selector tokens без подтверждённого Core HTML source | Возможная Premium/legacy markup или старый stylesheet |
+| JS selectors | Legacy selectors без подтверждённого Core markup | WordPress-generated, динамический или Premium/legacy DOM |
+| Storage/API names | Имена, совпадающие с POST/meta/options/columns и WooCommerce contracts | Не относятся к локальному CSS/JS rename |
+
+### Граница текущего этапа
+
+Собственный Core frontend теперь инвентаризирован настолько, чтобы не выполнять дальнейшие замены вслепую. Но это не означает, что все legacy tokens уже переименованы: перечисленные выше имена заморожены до проверки Premium/legacy consumers. Удалять их или переименовывать без соответствующего источника нельзя.
+
+Следующая работа по общему неймингу продолжается с полной картой PHP methods/callbacks и оставшихся backend identifiers. Исследование Premium и механизма обновления остаётся на своём месте в согласованной последовательности — после завершения нейминга и проверки текущих изменений.
