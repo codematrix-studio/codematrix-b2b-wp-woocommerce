@@ -834,3 +834,26 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - поэтому public methods классов потенциально доступны внешним consumers, даже если их нет в Core cross-reference map.
 
 **Решение:** текущая статическая карта callback/direct calls достаточна для следующего прохода по каждому классу, но не даёт основания массово переименовывать public methods без Premium compatibility review. Dynamic dispatch как отдельный источник скрытых Core references на текущем этапе исключён.
+
+
+## 38. Переименование двух private PHP methods
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** выполнено в `main`; статическая проверка ссылок выполнена.
+
+Переименованы два private methods, для которых проверены все собственные Core call sites:
+
+| Класс | Было | Стало |
+|---|---|---|
+| `CodeMatrixB2B_Admin` | `b2bking_is_welcome_page()` | `is_welcome_page()` |
+| `CodeMatrixB2B_Activator` | `b2bking_set_welcome_redirect_state()` | `set_welcome_redirect_state()` |
+
+Для каждого метода найдено ровно два вхождения: declaration и внутренний вызов. Private visibility исключает обычные внешние вызовы; dynamic method dispatch в Core не найден (раздел 37).
+
+**Статическая проверка:** старые имена отсутствуют в соответствующих файлах; новые declarations/calls присутствуют. Runtime-проверка не выполнялась.
+
+**Коммиты:**
+- `731063c6a179c2b897e6fd1fd13d59d6b149a3e8` — admin private method;
+- `78f44606d5f36102abb1a0657a799efa48e898c9` — activator private method.
+
+После этих изменений baseline из раздела 35 (176 legacy-prefixed method declarations) уменьшился на два: **174 legacy-prefixed methods остаются**.
