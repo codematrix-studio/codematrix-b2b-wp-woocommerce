@@ -4020,3 +4020,8 @@ DOM ID поля описания предложения изменён с `b2bki
 ## Дополнение: поле группы пользователя
 
 DOM ID поля выбора группы пользователя изменён с `b2bking_customergroup` на `codematrix-b2b-customer-group`; синхронно обновлены PHP-разметка и JS-селектор. Атрибут `name="b2bking_customergroup"`, POST-обработка, user meta key и ключ колонки таблицы пользователей оставлены без изменений как контракты хранения и WordPress list table.
+
+
+## Дополнение: удаление устаревших JS-селекторов
+
+Из `adminglobal.js` удалены три устаревшие ссылки на DOM-классы/ID, которых больше нет в PHP-разметке: `.b2bking_select_multiple_users_selector_select`, `#b2bking_rule_select` и `#b2bking_rule_select_who_replaced_container`. Для Select2 оставлен действующий класс `.codematrix-b2b-select-multiple-product-categories-selector-select`; для динамических условий — действующие ID `codematrix-b2b-rule-select-*` и `codematrix-b2b-rules-applies-replaced-container`. Атрибуты `name` и серверные POST-контракты не менялись.
