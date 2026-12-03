@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 56 исходных legacy declarations и 118 deprecated compatibility wrappers. Сто восемнадцать новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 52 исходных legacy declarations и 122 deprecated compatibility wrappers. Сто двадцать два новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -182,10 +182,14 @@
 
 | Метод | Видимость | Объявление | Вхождения | Файлы и строки |
 |---|---|---:|---:|---|
-| `b2bking_registration_roles_dropdown_setting_description()` | public | 45 | 2 | admin/class-codematrix-b2b-settings.php:26<br>admin/class-codematrix-b2b-settings.php:45 |
-| `b2bking_approval_required_all_users_setting_description()` | public | 64 | 2 | admin/class-codematrix-b2b-settings.php:30<br>admin/class-codematrix-b2b-settings.php:64 |
-| `b2bking_registration_at_checkout_setting_description()` | public | 82 | 2 | admin/class-codematrix-b2b-settings.php:34<br>admin/class-codematrix-b2b-settings.php:82 |
-| `b2bking_isactivetab()` | public | 573 | 11 | admin/class-codematrix-b2b-settings.php:112<br>admin/class-codematrix-b2b-settings.php:116<br>admin/class-codematrix-b2b-settings.php:120<br>admin/class-codematrix-b2b-settings.php:132<br>admin/class-codematrix-b2b-settings.php:205<br>admin/class-codematrix-b2b-settings.php:265<br>admin/class-codematrix-b2b-settings.php:504<br>admin/class-codematrix-b2b-settings.php:519<br>admin/class-codematrix-b2b-settings.php:534<br>admin/class-codematrix-b2b-settings.php:549<br>admin/class-codematrix-b2b-settings.php:573 |
+| `registration_roles_dropdown_setting_description()` | public | 45 | 5 | admin/class-codematrix-b2b-settings.php:26<br>admin/class-codematrix-b2b-settings.php:45<br>admin/class-codematrix-b2b-settings.php:625<br>admin/class-codematrix-b2b-settings.php:627<br>admin/class-codematrix-b2b-settings.php:628 |
+| `b2bking_registration_roles_dropdown_setting_description()` (deprecated wrapper) | public | 627 | 1 | admin/class-codematrix-b2b-settings.php:627 |
+| `approval_required_all_users_setting_description()` | public | 64 | 5 | admin/class-codematrix-b2b-settings.php:30<br>admin/class-codematrix-b2b-settings.php:64<br>admin/class-codematrix-b2b-settings.php:634<br>admin/class-codematrix-b2b-settings.php:636<br>admin/class-codematrix-b2b-settings.php:637 |
+| `b2bking_approval_required_all_users_setting_description()` (deprecated wrapper) | public | 636 | 1 | admin/class-codematrix-b2b-settings.php:636 |
+| `registration_at_checkout_setting_description()` | public | 82 | 5 | admin/class-codematrix-b2b-settings.php:34<br>admin/class-codematrix-b2b-settings.php:82<br>admin/class-codematrix-b2b-settings.php:643<br>admin/class-codematrix-b2b-settings.php:645<br>admin/class-codematrix-b2b-settings.php:646 |
+| `b2bking_registration_at_checkout_setting_description()` (deprecated wrapper) | public | 645 | 1 | admin/class-codematrix-b2b-settings.php:645 |
+| `is_active_tab()` | public | 573 | 13 | admin/class-codematrix-b2b-settings.php:112<br>admin/class-codematrix-b2b-settings.php:116<br>admin/class-codematrix-b2b-settings.php:120<br>admin/class-codematrix-b2b-settings.php:132<br>admin/class-codematrix-b2b-settings.php:205<br>admin/class-codematrix-b2b-settings.php:265<br>admin/class-codematrix-b2b-settings.php:504<br>admin/class-codematrix-b2b-settings.php:519<br>admin/class-codematrix-b2b-settings.php:534<br>admin/class-codematrix-b2b-settings.php:549<br>admin/class-codematrix-b2b-settings.php:573<br>admin/class-codematrix-b2b-settings.php:652<br>admin/class-codematrix-b2b-settings.php:655 |
+| `b2bking_isactivetab()` (deprecated wrapper) | public | 654 | 1 | admin/class-codematrix-b2b-settings.php:654 |
 | `b2bking_current_tab_setting_content()` (deprecated wrapper) | public | 591 | 1 | admin/class-codematrix-b2b-settings.php:591 |
 | `b2bking_registration_roles_dropdown_setting_content()` (deprecated wrapper) | public | 600 | 1 | admin/class-codematrix-b2b-settings.php:600 |
 | `b2bking_approval_required_all_users_setting_content()` (deprecated wrapper) | public | 609 | 1 | admin/class-codematrix-b2b-settings.php:609 |
@@ -6989,6 +6993,6 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 **Проверка ссылок:** все десять новых имён проверены по `admin/class-codematrix-b2b-admin.php`: declaration и соответствующая registration присутствуют. Для каждого legacy имени найден ровно один deprecated wrapper. Других внутренних PHP consumers в этом классе не обнаружено. Runtime admin notice/welcome redirect tests не выполнялись.
 
-**Статистика после пакета:** 454 method declarations относительно исходного baseline 330; 118 public legacy method names сохранены через deprecated wrappers после переименования; 56 исходных public legacy methods остаются на Premium/third-party compatibility review.
+**Статистика после пакета:** 458 method declarations относительно исходного baseline 330; 122 public legacy method names сохранены через deprecated wrappers после переименования; 52 исходных public legacy methods остаются на Premium/third-party compatibility review.
 
 **Коммит кода:** `0b9dd2d`.
