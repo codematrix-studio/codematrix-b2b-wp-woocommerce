@@ -1140,7 +1140,7 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 Проверены declarations в 12 собственных class files. Подтверждено распределение: Admin — 93, Settings — 8, GlobalHelper — 3, Core — 44, Dynamic Rules — 10, Public — 16. Для каждого метода записаны visibility, строка объявления, все точные вхождения и файлы/строки, где они встречаются. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` в эти 174 метода не включены.
 
-Дополнительно проверены остальные собственные PHP-файлы репозитория: email templates не содержат вызовов legacy class methods; в `admin/welcome/codematrix-b2b-codematrix-b2b-welcome-page.php` и `uninstall.php` есть legacy identifiers, но не найдено method-call syntax к этим 174 методам.
+Дополнительно проверены остальные собственные PHP-файлы репозитория: email templates не содержат вызовов legacy class methods; в `admin/welcome/welcome-page.php` и `uninstall.php` есть legacy identifiers, но не найдено method-call syntax к этим 174 методам.
 
 **Ограничение:** реестр — навигационная карта literal references, а не готовое решение о переименовании. Число вхождений не равно числу вызовов: callback registrations, hook contracts, прямые вызовы и внешние consumers должны классифицироваться по контексту. Premium/third-party исходники в репозитории отсутствуют; их использование остаётся неизвестным. До завершения этой проверки 174 public methods сохраняются без переименования.
 
@@ -1240,7 +1240,7 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 
 Проверены оставшиеся PHP-файлы вне class naming pattern:
 
-- Внутренняя welcome view `admin/welcome/welcome-page.php` использовалась только через `require_once` из Admin class. Файл переименован в `admin/welcome/welcome-page.php`; include и документация обновлены.
+- Внутренняя welcome view `admin/welcome/welcome-page.php` используется только через `require_once` из Admin class. Исходное нейтральное имя файла сохранено; include path и документация сверены.
 - Файлы в `includes/emails/templates/` намеренно сохранены: их имена передаются через `$this->template_html` / `$this->template_plain` в `wc_get_template()`. Это имена, участвующие в WooCommerce template resolution и фильтре `woocommerce_locate_template`; их изменение требует отдельной проверки theme overrides и внешних consumers.
 - `uninstall.php` сохраняется под обязательным для WordPress именем.
 - `readme.txt` сохраняется под стандартным именем WordPress plugin readme.
