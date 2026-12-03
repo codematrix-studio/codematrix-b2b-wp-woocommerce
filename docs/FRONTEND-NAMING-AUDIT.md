@@ -3995,3 +3995,8 @@ JS также читает `data-price` у выбранной product variation 
 ## Дополнение: AJAX actions административных уведомлений
 
 В `admin/assets/js/codematrix-b2b-admin-notices.js` запросы закрытия уведомлений отправляются на новые actions `wp_ajax_codematrix_b2b_dismiss_*`. В `includes/class-codematrix-b2b.php` зарегистрированы новые actions с теми же обработчиками, что и legacy `wp_ajax_b2bking_dismiss_*`. Старые actions оставлены для совместимости с ранее загруженными административными скриптами и внешними расширениями. Nonce `b2bking_notice_security_nonce`, user meta keys и имена PHP-обработчиков не переименовывались: это отдельные контракты хранения/совместимости, которые нельзя менять простой заменой AJAX action.
+
+
+## Дополнение: локализованный административный JS-объект
+
+Общий объект данных, передаваемый из PHP через `wp_localize_script`, переименован с `b2bking` на `codematrixB2B`. Одновременно обновлены все обращения к нему в `admin/assets/js/admin.js` и `admin/assets/js/adminglobal.js`. Отдельные объекты `b2bking_dashboard`, `b2bking_params`, WordPress/CPT/page slugs, AJAX actions и ключи хранения этим изменением не затрагиваются.
