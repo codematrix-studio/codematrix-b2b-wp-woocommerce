@@ -388,7 +388,7 @@ class B2bkingcore_Admin{
 			'b2bking_approval' => esc_html__( 'User Approval', 'b2bking' ),
 			'b2bking_automatic_approval_group' => esc_html__( 'Automatic Approval Group', 'b2bking' ),
 			'b2bking_sort' => esc_html__( 'Sort Order (Drag & Drop)', 'b2bking' ).' <span class="dashicons dashicons-editor-help sort_order_tip"></span>',
-			'b2bking_status' => esc_html__( 'Enabled', 'b2bking' ),
+			'codematrix-b2b-status' => esc_html__( 'Enabled', 'b2bking' ),
 		);
 
 		$columns = array_slice($columns_initial, 0, 1, true) + $columns;
@@ -425,7 +425,7 @@ class B2bkingcore_Admin{
 	            <?php
 	            break;
 
-	         case 'b2bking_status' :
+	         case 'codematrix-b2b-status' :
         		$status = get_post_meta($post_id,'b2bking_custom_role_status', true);
         		if (intval($status) === 1){
         			$status = 'enabled';
@@ -999,7 +999,7 @@ class B2bkingcore_Admin{
 			'b2bking_field_label' => esc_html__( 'Field Label', 'b2bking' ),
 			'b2bking_field_type' => esc_html__( 'Field Type', 'b2bking' ),
 			'b2bking_required' => esc_html__( 'Required', 'b2bking' ),
-			'b2bking_status' => esc_html__( 'Status', 'b2bking' ),
+			'codematrix-b2b-status' => esc_html__( 'Status', 'b2bking' ),
 		);
 
 		$columns = array_slice($columns_initial, 0, 1, true) + $columns;
@@ -1054,7 +1054,7 @@ class B2bkingcore_Admin{
 	            echo esc_html($required);
 	            break;
 
-	        case 'b2bking_status' :
+	        case 'codematrix-b2b-status' :
 	        	$status = get_post_meta($post_id,'b2bking_custom_field_status', true);
 	        	if (intval($status) === 1){
 	        		$status = 'enabled';
@@ -3763,7 +3763,7 @@ class B2bkingcore_Admin{
 		//	'b2bking_conditions' => esc_html__( 'Conditions apply', 'b2bking' ),
 			'b2bking_applies' => esc_html__( 'Applies to', 'b2bking' ),
 			'b2bking_who' => esc_html__( 'For who', 'b2bking' ),
-			'b2bking_status' => esc_html__( 'Enabled', 'b2bking' ),
+			'codematrix-b2b-status' => esc_html__( 'Enabled', 'b2bking' ),
 
 		);
 
@@ -3777,7 +3777,7 @@ class B2bkingcore_Admin{
 	function b2bking_columns_rule_data( $column, $post_id ) {
 	    switch ( $column ) {
 
-	       case 'b2bking_status' :
+	       case 'codematrix-b2b-status' :
 	       		$status = get_post_status($post_id);
     	       	if ($status === 'publish'){
     	       		$status = 'enabled';
@@ -3991,7 +3991,7 @@ class B2bkingcore_Admin{
 			'b2bking_user' => esc_html__( 'User', 'b2bking' ),
 			'title' => esc_html__( 'Conversation', 'b2bking' ),
 			'b2bking_type' => esc_html__( 'Type', 'b2bking' ),
-			'b2bking_status' => esc_html__( 'Status', 'b2bking' ),
+			'codematrix-b2b-status' => esc_html__( 'Status', 'b2bking' ),
 			'b2bking_lastreplydate' => esc_html__( 'Date of last reply', 'b2bking' ),
 		);
 
