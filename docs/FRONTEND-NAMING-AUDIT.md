@@ -3933,3 +3933,31 @@ JS также читает `data-price` у выбранной product variation 
 **Коммиты:** PHP `f43bc5d93b7de57a677de45506beb54b1da65267`; CSS `91a34a293187cb4ccdba0dcf6e34378abb86b07c`.
 
 **Проверить на стенде:** открыть существующее правило и экран добавления/редактирования Rules; убедиться, что поля metabox отображаются и стили применяются. Активация/деактивация плагина не заменяет эту проверку.
+
+
+## 99. Точная трассировка AJAX actions административных уведомлений
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** все 11 actions из `admin/assets/js/codematrix-b2b-admin-notices.js` сопоставлены с Core PHP callbacks. Код не менялся.
+
+В предыдущем точечном проходе были перечислены 11 action strings, вызываемых скриптом уведомлений. Повторная проверка подтвердила, что все они зарегистрированы в `includes/class-codematrix-b2b.php` и имеют соответствующие методы:
+
+| JS action suffix | PHP callback method | Регистрация / метод |
+|---|---|---|
+| `dismiss_review_admin_notice` | `b2bking_dismiss_review_admin_notice()` | строки 127 / 2037 |
+| `dismiss_activate_woocommerce_admin_notice` | `b2bking_dismiss_activate_woocommerce_admin_notice()` | строки 110 / 1657 |
+| `dismiss_groupsrules_howto_admin_notice` | `b2bking_dismiss_groupsrules_howto_admin_notice()` | строки 114 / 1860 |
+| `dismiss_quotefields_howto_admin_notice` | `b2bking_dismiss_quotefields_howto_admin_notice()` | строки 116 / 1873 |
+| `dismiss_groups_howto_admin_notice` | `b2bking_dismiss_groups_howto_admin_notice()` | строки 113 / 1847 |
+| `dismiss_conversations_howto_admin_notice` | `b2bking_dismiss_conversations_howto_admin_notice()` | строки 120 / 1899 |
+| `dismiss_offers_howto_admin_notice` | `b2bking_dismiss_offers_howto_admin_notice()` | строки 124 / 1951 |
+| `dismiss_rules_howto_admin_notice` | `b2bking_dismiss_rules_howto_admin_notice()` | строки 121 / 1912 |
+| `dismiss_roles_howto_admin_notice` | `b2bking_dismiss_roles_howto_admin_notice()` | строки 122 / 1925 |
+| `dismiss_fields_howto_admin_notice` | `b2bking_dismiss_fields_howto_admin_notice()` | строки 123 / 1938 |
+| `dismiss_customers_howto_admin_notice` | `b2bking_dismiss_customers_howto_admin_notice()` | строки 119 / 1886 |
+
+Это 11 из 32 JS actions, для которых в разделе 89 уже были найдены Core registrations. Они **не входят** в отдельный список 11 actions, для которых Core PHP handlers не обнаружены. Следовательно, разделы 89 и 96 не противоречат друг другу; эта запись добавлена, чтобы исключить неоднозначность.
+
+Общий localized object `b2bking_notice`, nonce action `b2bking_notice_security_nonce` и AJAX action names не переименовывались: это отдельные PHP↔JS и WordPress hook contracts. Для дальнейшего нейминга их нужно рассматривать отдельными связками, а не заменять по совпадению префикса.
+
+**Проверки:** точный поиск каждого из 11 action suffix в JS и в `includes/class-codematrix-b2b.php`; подтверждены registration callbacks и declarations. Runtime AJAX tests не выполнялись.
