@@ -2481,14 +2481,14 @@
 			let currentItem = offerItemsCounter;
 			let nextItem = currentItem+1;
 			offerItemsCounter++;
-			$('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem).insertBefore('#b2bking_addbefore_offer_spacer');
+			$('#codematrix-b2b-offer-number-1').clone().attr('id', 'b2bking_offer_number_'+nextItem).insertBefore('#b2bking_addbefore_offer_spacer');
 			// clear values from clone
-			$('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-text-input').val('');
-			$('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-product-selector').val('').trigger('change');
+			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-text-input').val('');
+			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-product-selector').val('').trigger('change');
 
-			$('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-item-subtotal').text(b2bking.currency_symbol+'0');
+			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-item-subtotal').text(b2bking.currency_symbol+'0');
 			// add delete button to new item
-			$('<button type="button" class="secondary-button button codematrix-b2b-offer-delete-item-button">'+b2bking.delete+'</button>').insertAfter('#b2bking_offer_number_'+nextItem+' .codematrix-b2b-offer-add-item-button');
+			$('<button type="button" class="secondary-button button codematrix-b2b-offer-delete-item-button">'+b2bking.delete+'</button>').insertAfter('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-add-item-button');
 			
 			//reinitialize select2
 			$('.codematrix-b2b-offer-product-selector').select2();
@@ -2571,15 +2571,15 @@
 			itemsArray.forEach(function(item){
 				let itemDetails = item.split(';');
 				if (itemDetails[0] !== undefined && itemDetails[0] !== ''){
-					$('#b2bking_offer_number_'+offerItemsCounter+' .codematrix-b2b-offer-item-name').val(itemDetails[0]);
-					$('#b2bking_offer_number_'+offerItemsCounter+' .codematrix-b2b-offer-item-quantity').val(itemDetails[1]);
-					$('#b2bking_offer_number_'+offerItemsCounter+' .codematrix-b2b-offer-item-price').val(itemDetails[2]);
+					$('#codematrix-b2b-offer-number-'+offerItemsCounter+' .codematrix-b2b-offer-item-name').val(itemDetails[0]);
+					$('#codematrix-b2b-offer-number-'+offerItemsCounter+' .codematrix-b2b-offer-item-quantity').val(itemDetails[1]);
+					$('#codematrix-b2b-offer-number-'+offerItemsCounter+' .codematrix-b2b-offer-item-price').val(itemDetails[2]);
 					addNewOfferItem();
 				}
 			});
 			// at the end, remove the last Item added
 			if (offerItemsCounter > 1){
-				$('#b2bking_offer_number_'+offerItemsCounter).remove();
+				$('#codematrix-b2b-offer-number-'+offerItemsCounter).remove();
 			}
 
 		}
@@ -3027,7 +3027,7 @@
 
         // print user registration data
         $('#b2bking_print_user_data').on('click', function(){
-        	var printContents = document.getElementById('b2bking_registration_data_container').innerHTML;
+        	var printContents = document.getElementById('codematrix-b2b-registration-data-container').innerHTML;
 			var originalContents = document.body.innerHTML;
 
 			document.body.innerHTML = printContents;
