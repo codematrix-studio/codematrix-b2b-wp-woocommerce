@@ -3031,3 +3031,43 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `5892053` — public class.
 - `fd2fe45` — внутренняя проверка bootstrap переведена на новую константу.
 - `d3567f8` — политика совместимых aliases для PHP-констант в NAMING-STANDARD.
+
+## 77. Аудит legacy WordPress asset handles и localized JS objects
+
+Проверены текущие enqueue/localize точки в `admin/class-codematrix-b2b-admin.php`, `public/class-codematrix-b2b-public.php` и динамические stylesheet selectors в `admin/assets/js/adminglobal.js`.
+
+### Собственные handles, которые остаются legacy
+
+| Handle | Где регистрируется | Связанные ресурсы/потребители | Статус |
+|---|---|---|---|
+| `b2bking_global_admin_style` | `admin/class-codematrix-b2b-admin.php` | `admin/assets/css/adminglobal.css` | Потенциальная общая Core/Pro точка подключения |
+| `b2bking_global_admin_script` | `admin/class-codematrix-b2b-admin.php` | `admin/assets/js/adminglobal.js`; на нём локализуются `b2bking`, `b2bking_params`, `b2bking_dashboard` | Критичный JS integration handle; требуется bridge для всех localized objects |
+| `b2bking_admin_dashboard` | `admin/class-codematrix-b2b-admin.php` | `dashboardstyle.min.css` и `dashboard.js` (отдельные style/script registries) | Селектор `#b2bking_admin_dashboard-css` динамически используется в `adminglobal.js` |
+| `b2bking_style` | `admin/class-codematrix-b2b-admin.php` | Публичный interface stylesheet в admin-контексте | Селектор `#b2bking_style-css` используется в `adminglobal.js` |
+| `b2bking_main_style` | `public/class-codematrix-b2b-public.php` | Публичный interface stylesheet WooCommerce | Публичный enqueue handle; внешние темы/расширения могут зависеть от него |
+| `b2bking_global_admin_notice_script` | В исторической реализации/внешнем компоненте; в текущем Core уже используется `codematrix-b2b-admin-notices` | Admin notice JS и localized object `b2bking_notice` | Совместимость старого handle с внешним компонентом не подтверждена |
+
+### Связанные JS localization contracts
+
+- `b2bking` — большой объект переводов, nonce, URL и серверных данных; на него ссылается собственный `adminglobal.js` и `codematrix-b2b-admin.js`.
+- `b2bking_params` — параметры интерфейса/таблиц.
+- `b2bking_dashboard` — данные Dashboard и графиков; локализуется на глобальный admin script.
+- `b2bking_notice` — nonce для уведомлений; локализуется на notices script.
+
+### Дополнительная внешняя проверка
+
+В доступной исторической копии B2BKing (репозиторий `blueworldgit/jasonwpclone`, commit `9fd88ef1956256e9ba4fe93ed1deabb653637871`, файл `wp-content/plugins/b2bking/admin/class-b2bking-admin.php`) найдены совпадающие handles `b2bking_global_admin_style`, `b2bking_global_admin_script`, `b2bking_admin_dashboard`, `b2bking_admin_style`, `b2bking_admin_script`, `b2bking_style` и соответствующие вызовы `wp_localize_script`. Это подтверждает историческую роль этих строк как WordPress integration handles, но не гарантирует совпадение с версией B2BKing Pro, которую может использовать сайт.
+
+### Решение
+
+В текущем проходе handles не менялись. Простая замена строки нарушит зависимости внешнего кода, а aliases должны учитывать:
+
+1. старые и новые script/style handles и правильный порядок dependencies;
+2. все `wp_localize_script` calls и время вывода inline data;
+3. динамические CSS DOM IDs в `adminglobal.js` (`#b2bking_admin_dashboard-css`, `#b2bking_style-css`, `#b2bking_admin_style-css`);
+4. случай, когда одновременно подключаются CodeMatrix Core и внешний Pro-компонент, который регистрирует тот же legacy handle;
+5. возможную двойную загрузку одного JS-файла.
+
+Следующий технический шаг для этого слоя — отдельный compatibility design и проверка на реальном Core + Pro комплекте. Пока сохраняются текущие handles и localization object names; их не следует считать приведёнными к стандарту.
+
+Функциональные/браузерные тесты здесь не выполнялись. Изменений кода в этом разделе нет.
