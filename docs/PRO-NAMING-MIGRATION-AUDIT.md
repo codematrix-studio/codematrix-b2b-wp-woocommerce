@@ -1,0 +1,117 @@
+# Аудит переноса CodeMatrix naming на PRO 5.7.00
+
+**Ветка:** `main`  
+**Основа:** PRO 5.7.00 после удаления внешней зависимости Core 5.2.80  
+**Статус:** область работ инвентаризирована; переименование исходников не начиналось.
+
+## 1. Почему старую миграцию нельзя просто скопировать
+
+Ветка `reference-codematrixb2b` содержит уже переименованный и частично переработанный Core 5.2.80. В ней завершена значительная часть внутренней naming migration:
+
+- 12 собственных class files были переименованы;
+- старые имена классов сохранены через compatibility aliases;
+- 174 public legacy method names сохранены через deprecated wrappers, а внутренние реализации переведены на CodeMatrix names;
+- два private methods переименованы;
+- внутренние обращения к accessor переведены на `codematrix_b2b_get_instance()`, старый `b2bking()` сохранён как wrapper;
+- внутренние обращения к константам переведены на CodeMatrix aliases;
+- 1 116 gettext-вызовов переведены на `codematrix-b2b`, legacy text domain/catalog fallback сохранён;
+- выполнена статическая синхронизация PHP, CSS, DOM и JS для проверенных Core screens.
+
+Это работа над Core 5.2.80, а не над PRO 5.7.00. PRO содержит дополнительные классы, методы, блоки WooCommerce, gateway integrations, MCP, Shopify REST, price storage, customer pricing, early access и group rules. Поэтому готовые файлы CodeMatrix Core нельзя заменять поверх PRO.
+
+## 2. Объём текущего PRO-кода
+
+В текущем `main` инвентаризированы 62 first-party PHP-файла (без vendor PUC и generated language catalogs). Среди них:
+
+- 37 собственных классов;
+- 7 основных классов, общих по назначению с Core;
+- 30 дополнительных классов/компонентов и интеграционных областей, отсутствующих в прежнем Core-only naming map;
+- email classes и templates;
+- WooCommerce Blocks payment integrations;
+- payment gateway classes;
+- MCP и Shopify REST;
+- customer pricing, early access, dynamic rules, group rules;
+- price storage и registration files.
+
+### 2.1. Основные классы PRO
+
+| Область | Текущие классы |
+|---|---|
+| Core runtime | `B2bking`, `B2bking_Globalhelper`, `B2bking_Activator`, `B2bking_Dashboard_Stats` |
+| Admin/Public | `B2bking_Admin`, `B2bking_Settings`, `B2bking_Public`, `B2bking_Dynamic_Rules` |
+| Conditions/integrations | `B2bking_Dynamic_Rule_Conditions`, `B2bking_Email_Controls`, `B2bking_Mcp`, `B2bking_Shopify_Rest` |
+| WooCommerce gateways | `B2BKing_Approval_Gateway`, `B2BKing_Invoice_Gateway`, `B2BKing_Purchase_Order_Gateway` |
+| WooCommerce Blocks | `B2BKing_Approval_Gateway_Blocks`, `B2BKing_Credit_Gateway_Blocks`, `B2BKing_Invoice_Gateway_Blocks`, `B2BKing_Purchase_Order_Gateway_Blocks` |
+| Modules | `B2BKing_Customer_Pricing_Module`, `B2BKing_Dynamic_Rules_Pro`, `B2BKing_Early_Access_Module`, `B2BKing_Group_Rules_Pro`, `B2BKing_Group_Rules_Log`, `B2bking_Registration_Files` |
+| Price storage | `B2bking_Price_Storage`, `B2bking_Price_Storage_Admin`, `B2bking_Price_Storage_CLI`, `B2bking_Price_Storage_Job`, `B2bking_Price_Storage_MyISAM` |
+| Emails | семь собственных WooCommerce email classes для customer approval, messages, offers и quotes |
+
+Этот список — инвентаризация областей, а не разрешение на механическое переименование. Некоторые классы реализуют публичные WooCommerce contracts и должны сохранить совместимые старые имена/aliases.
+
+## 3. Как переносим прежние CodeMatrix решения
+
+### 3.1. PHP classes
+
+- Использовать текущий `docs/NAMING-STANDARD.md` как обязательный стандарт.
+- Старые class names сохранять через guarded `class_alias` там, где класс может вызываться внешним кодом или legacy callbacks.
+- Для новых PRO-only classes составить отдельные пары CodeMatrix class name / legacy class alias.
+- Отдельно проверить gateway classes, Blocks integrations, WooCommerce email classes и MCP: не менять публичные class references без compatibility layer.
+
+### 3.2. PHP methods
+
+- Использовать прежний `PHP-METHOD-CROSS-REFERENCE.md` как карту уже согласованных Core method renames.
+- Для каждого legacy method проверить, присутствует ли он в PRO, не перемещён ли он в другой class/file и не изменена ли его signature.
+- Сохранять legacy public names через wrappers там, где они нужны для callbacks, сторонних integrations или прежнего API.
+- Не переименовывать WooCommerce interface/abstract method overrides только потому, что они находятся в собственном файле.
+- Все новые PRO-only methods классифицировать отдельно: internal implementation, WordPress/WooCommerce callback, external integration contract, vendor/API override.
+
+### 3.3. Global functions, constants и accessor
+
+- `codematrix_b2b_get_instance()` — внутренний accessor.
+- `b2bking()` — legacy wrapper, не удалять без отдельного решения о breaking compatibility.
+- Внутренние CodeMatrix constants использовать согласно текущему standard; старые aliases сохранять, если их используют внешние consumers.
+- Не менять публичные WordPress/WooCommerce hooks, AJAX action names, nonce, CPT slugs, REST routes и storage identifiers.
+
+### 3.4. Text domain и translations
+
+- Основной домен — `codematrix-b2b`.
+- Legacy domain/catalog fallback `b2bking` сохранять там, где он нужен для совместимости.
+- Перевести все собственные PHP gettext calls, admin menu labels, JS-localized strings, email labels и шаблоны.
+- Сгенерировать/обновить POT только после полного source inventory.
+- Не менять переводы vendor PUC и других сторонних библиотек.
+
+### 3.5. CSS, DOM и JavaScript
+
+- Прежний Core frontend audit использовать как методику и карту старых связей.
+- На PRO повторно проследить реальные PHP markup → DOM selectors → CSS → JS consumers.
+- Сохранять legacy globals/aliases и WordPress asset handles, пока не подтверждено отсутствие внешних consumers.
+- Conversation selector fix из Core branch повторно проверить на PRO markup; не переносить его строковые замены буквально.
+- Удалённый Core purchase modal в PRO не обнаружен; не выполнять повторное удаление.
+
+## 4. Что уже сделано в этом направлении
+
+- Сохранены ветка `reference-codematrixb2b` и её прежние naming/audit документы.
+- Сверено, что PRO содержит почти все функциональные методы Core; Core классы не копируются.
+- В первом implementation pass удалена внешняя Core dependency; это отдельная функциональная работа, не naming migration.
+- Текущий `main` всё ещё содержит исходные B2BKing filenames/classes/text domain. CodeMatrix rename pass не начинался.
+
+## 5. Обязательная контрольная точка перед переименованием
+
+Согласно `docs/NAMING-STANDARD.md`, перед переименованием нужно зафиксировать baseline текущего `main` на тестовом WordPress + WooCommerce:
+
+1. Установить и активировать текущую сборку из `main`.
+2. Проверить основные Admin screens, регистрацию, account endpoints, checkout, payment gateways, email и основные модули.
+3. Зафиксировать версии WordPress, WooCommerce и PHP, commit и результаты.
+4. Отдельно записать исходные ошибки, чтобы не смешать их с последствиями naming migration.
+
+Эта контрольная точка пока не пройдена. Runtime-проверки после удаления Core dependency также ещё не выполнялись. До фиксации baseline или отдельного явного решения продолжить без него массовое переименование PHP/CSS/JS не начинать.
+
+## 6. Следующий порядок
+
+1. Завершить статическую проверку всех функциональных участков, открытых после удаления Core gates.
+2. Провести baseline runtime check на тестовом сайте.
+3. Обновить полный PHP class/method cross-reference уже для PRO 5.7.00.
+4. Сопоставить старые 174 CodeMatrix method mappings с фактическим PRO source.
+5. Подготовить отдельную карту новых PRO-only classes/methods.
+6. Начать переименование по слоям и небольшими коммитами, сверяясь с `docs/NAMING-STANDARD.md`.
+7. После каждого слоя обновлять этот документ и профильные audit maps.
