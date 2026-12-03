@@ -1164,7 +1164,7 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 Подтверждено: `$regular_key`/`$sale_key` формируют plugin-owned user price meta; `$meta_key` в методах групп использует публичный filter `b2bking_group_key_name` и default `b2bking_customergroup`; `$prefix . 'user_roles'` относится к WordPress core; `$key` при копировании записи — произвольный meta key; `$option->option_name` — фактическое имя найденной option row.
 
-**Обнаружено отдельное замечание по uninstall:** runtime использует termmeta `b2bking_group_{group_id}`, но `uninstall.php` явно очищает только options, posts, usermeta и postmeta. Удаление termmeta не реализовано/не подтверждено. Зафиксировано как отдельный потенциальный cleanup defect; код не менялся, поскольку текущий этап — аудит нейминга, а не изменение поведения.
+**Обнаружено отдельное замечание по uninstall:** runtime использует две семьи termmeta — `b2bking_group_{group_id}` и `b2bking_category_users_textarea` (по всем 23 собственным PHP-файлам: 12 чтений и 4 записи, удалений не найдено), но `uninstall.php` явно очищает только options, posts, usermeta и postmeta. Удаление termmeta не реализовано/не подтверждено. Зафиксировано как отдельный потенциальный cleanup defect; код не менялся, поскольку текущий этап — аудит нейминга, а не изменение поведения.
 
 Полная сверка storage lifecycle и внешних consumers остаётся открытой. Database keys не менялись.
 

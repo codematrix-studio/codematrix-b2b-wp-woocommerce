@@ -114,7 +114,7 @@
 - удаляет usermeta и postmeta по `meta_key LIKE '%b2bking%'`;
 - **не содержит явного удаления строк из termmeta**.
 
-В проверенных runtime paths `admin/class-codematrix-b2b-admin.php` и `includes/class-codematrix-b2b-global-helper.php` используются две семьи term meta: `b2bking_group_{group_id}` (включая специальные суффиксы `0` и `b2c`) и `b2bking_category_users_textarea`. Найдены 12 чтений через `get_term_meta()` и 4 записи через `update_term_meta()`; отдельного вызова `delete_term_meta()` в этих файлах нет. `uninstall.php` также не содержит удаления из `$wpdb->termmeta` или вызова `delete_term_meta()`. Значит, при uninstall с отключённым Keep Data обе семьи plugin-owned termmeta могут остаться в базе. Это отдельное поведенческое замечание, не нейминг-изменение. Код не исправлялся в рамках аудита.
+По всем 23 собственным PHP-файлам найдено 16 обращений к term meta: 12 чтений через `get_term_meta()` и 4 записи через `update_term_meta()`. Используются две семьи ключей: `b2bking_group_{group_id}` (включая специальные суффиксы `0` и `b2c`) и `b2bking_category_users_textarea`. В этих 23 файлах не найдено ни одного `delete_term_meta()` или отдельного SQL-удаления из termmeta. `uninstall.php` также не содержит удаления из `$wpdb->termmeta`. Значит, при uninstall с отключённым Keep Data обе семьи plugin-owned termmeta могут остаться в базе. Это отдельное поведенческое замечание, не нейминг-изменение. Код не исправлялся в рамках аудита.
 
 Дополнительно админские обработчики удаляют option rows, выбранные по `option_name LIKE '%transient_b2bking%'`, через `delete_option()`. SQL выборка охватывает transient и timeout option names; текущая реализация не менялась.
 
