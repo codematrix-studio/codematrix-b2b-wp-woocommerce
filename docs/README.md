@@ -9,6 +9,9 @@
 - [Аудит frontend-нейминга](FRONTEND-NAMING-AUDIT.md) — CSS/DOM/JavaScript, enqueue handles, локализованные объекты, component связки и статические проверки.
 - [Аудит графических ресурсов](ASSET-AUDIT.md) — изображения, SVG, шрифты, их происхождение, ссылки и решения по именам.
 
+
+- [Runtime test checklist](RUNTIME-TEST-CHECKLIST.md) — пошаговая проверка административной части, frontend WooCommerce, переводов, email и повторной активации после миграции нейминга.
+
 ## Cross-reference документы
 
 - [PHP methods cross-reference](PHP-METHOD-CROSS-REFERENCE.md) — декларации методов, вызовы, visibility и точки совместимости.
