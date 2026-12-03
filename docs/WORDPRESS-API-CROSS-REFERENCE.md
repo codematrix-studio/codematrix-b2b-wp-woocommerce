@@ -163,6 +163,8 @@
 | `manage_b2bking_group_posts_columns` | `admin/class-codematrix-b2b-admin.php:66` |
 | `manage_b2bking_rule_posts_columns` | `admin/class-codematrix-b2b-admin.php:78` |
 
+Дополнительно Admin регистрирует динамический WordPress filter `plugin_action_links_{$relativepath}/codematrix-b2b.php`. Имя формируется с относительным путём плагина, поэтому не попадает в literal inventory выше. Текущий entrypoint и filter name уже синхронизированы; сохранять WordPress filter contract.
+
 ## 5. Custom Post Types
 
 В Core зарегистрированы шесть CPT:
