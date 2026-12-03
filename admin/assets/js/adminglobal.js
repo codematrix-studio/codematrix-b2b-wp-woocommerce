@@ -15,7 +15,7 @@
 		var reportstable;
 		var rulesInQueue = 0;
 		var lastToastSuccessFiredTime = Date.now();
-		var pageSlug = b2bking.pageslug;
+		var pageSlug = codematrixB2B.pageslug;
 		var oldPageSlug = 'none';
 		var availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'orderform', 'tieredpricing', 'businessregistration' ,'profeatures'];
 		var availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports', 'b2bking_orderform', 'b2bking_tieredpricing', 'b2bking_businessregistration', 'b2bking_profeatures'];
@@ -31,12 +31,12 @@
 
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="codematrix-b2b-admin-overlay"><img class="codematrix-b2b-loader-icon" src="'+b2bking.loaderurl+'">');
+			jQuery('#wpbody-content').prepend('<div id="codematrix-b2b-admin-overlay"><img class="codematrix-b2b-loader-icon" src="'+codematrixB2B.loaderurl+'">');
 
 			// 2. Get page content
 			var datavar = {
 		        action: 'b2bking_get_page_content',
-		        security: b2bking.security,
+		        security: codematrixB2B.security,
 		        page: switchto,
 		        userid: userid
 		    };
@@ -111,7 +111,7 @@
 						jQuery(this).text('Disabling...').prop('disabled', true);
 						jQuery.post(ajaxurl, {
 							action: 'b2bking_disable_ajax_loading',
-							security: b2bking.security
+							security: codematrixB2B.security
 						}, function(){
 							location.reload();
 						});
@@ -129,7 +129,7 @@
 
 				// response is the HTML content of the page
 				// if page is dashboard, drop preloader first
-				let preloaderhtml = '<div class="codematrix-b2b-preloader"><img class="codematrix-b2b-loader-icon" src="'+b2bking.loaderurl+'"></div>';
+				let preloaderhtml = '<div class="codematrix-b2b-preloader"><img class="codematrix-b2b-loader-icon" src="'+codematrixB2B.loaderurl+'"></div>';
 				if (switchto === 'dashboard' || switchto === 'reports'){
 					jQuery('#wpbody-content').html(preloaderhtml);
 					setTimeout(function(){
@@ -150,8 +150,8 @@
 				jQuery('body').removeClass('b2bking_page_'+slugtemp);
 				jQuery('body').removeClass('toplevel_page_b2bkingcore');
 
-				if (b2bking.whitelabelname !== 'b2bking'){
-					jQuery('body').removeClass(b2bking.whitelabelname+'_page_'+slugtemp);
+				if (codematrixB2B.whitelabelname !== 'b2bking'){
+					jQuery('body').removeClass(codematrixB2B.whitelabelname+'_page_'+slugtemp);
 				}
 
 				jQuery('#codematrix-b2b-admin-style-css').prop('disabled', true);
@@ -208,8 +208,8 @@
 				jQuery('body').removeClass('b2bking_page_initial');
 				jQuery('body').addClass('b2bking_page_not_initial');
 
-				if (b2bking.whitelabelname !== 'b2bking'){
-					jQuery('body').addClass(b2bking.whitelabelname+'_page_'+slugtemp);
+				if (codematrixB2B.whitelabelname !== 'b2bking'){
+					jQuery('body').addClass(codematrixB2B.whitelabelname+'_page_'+slugtemp);
 				}
 
 				// expand b2bking menu if not already open (expanded)
@@ -240,21 +240,21 @@
 		initializeElements();
 
 		$('body').on('click','.codematrix-b2b-groups-overview-consumer-card-b2c', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('b2c_users');
 			}
 		});
 
 		$('body').on('click','.codematrix-b2b-groups-overview-consumer-card-guest', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('logged_out_users');
 			}
 		});
 
 		$('body').on('click','.codematrix-b2b-above-top-title-button-right-button, .codematrix-b2b-go-groups', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('groups');
 			}
@@ -273,24 +273,24 @@
 			target.after(linkHtml);
 		}
 
-		var linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action codematrix-b2b-go-groups">'+b2bking.goback_text+'</a>';
+		var linkstext = '<a href="'+codematrixB2B.groupspage+'" class="page-title-action codematrix-b2b-go-groups">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.edit-php.post-type-b2bking_group .page-title-action', linkstext, 'codematrix-b2b-go-groups');
 		}, 650);
 
-		var linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action codematrix-b2b-go-edit-groups">'+b2bking.goback_text+'</a>';
+		var linkstext3 = '<a href="'+codematrixB2B.b2bgroups_link+'" class="page-title-action codematrix-b2b-go-edit-groups">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_group .page-title-action', linkstext3, 'codematrix-b2b-go-edit-groups');
 		}, 650);
 
 		// GROUP RULES BACK BUTTON
-		var linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action codematrix-b2b-go-edit-grules">'+b2bking.goback_text+'</a>';
+		var linkstext4 = '<a href="'+codematrixB2B.group_rules_link+'" class="page-title-action codematrix-b2b-go-edit-grules">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_grule .page-title-action', linkstext4, 'codematrix-b2b-go-edit-grules');
 		}, 650);
 
 		$('body').on('click','.codematrix-b2b-go-edit-grules', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_grule');
 
@@ -324,13 +324,13 @@
 		
 
 		// CONVERSATION BACK BUTTON
-		var linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action codematrix-b2b-go-edit-conversations">'+b2bking.goback_text+'</a>';
+		var linkstext5 = '<a href="'+codematrixB2B.conversations_link+'" class="page-title-action codematrix-b2b-go-edit-conversations">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_conversation .page-title-action', linkstext5, 'codematrix-b2b-go-edit-conversations');
 		}, 650);
 
 		$('body').on('click','.codematrix-b2b-go-edit-conversations', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_conversation');
 
@@ -341,13 +341,13 @@
 		});
 
 		// OFFER BACK BUTTON
-		var linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action codematrix-b2b-go-edit-offers">'+b2bking.goback_text+'</a>';
+		var linkstext6 = '<a href="'+codematrixB2B.offers_link+'" class="page-title-action codematrix-b2b-go-edit-offers">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_offer .page-title-action', linkstext6, 'codematrix-b2b-go-edit-offers');
 		}, 650);
 
 		$('body').on('click','.codematrix-b2b-go-edit-offers', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_offer');
 
@@ -358,13 +358,13 @@
 		});
 
 		// DYNAMIC RULES BACK BUTTON
-		var linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action codematrix-b2b-go-edit-rules">'+b2bking.goback_text+'</a>';
+		var linkstext7 = '<a href="'+codematrixB2B.dynamic_rules_link+'" class="page-title-action codematrix-b2b-go-edit-rules">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_rule .page-title-action', linkstext7, 'codematrix-b2b-go-edit-rules');
 		}, 650);
 
 		$('body').on('click','.codematrix-b2b-go-edit-rules', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_rule');
 
@@ -375,13 +375,13 @@
 		});
 
 		// REGISTRATION ROLES BACK BUTTON
-		var linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action codematrix-b2b-go-edit-roles">'+b2bking.goback_text+'</a>';
+		var linkstext8 = '<a href="'+codematrixB2B.roles_link+'" class="page-title-action codematrix-b2b-go-edit-roles">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_custom_role .page-title-action', linkstext8, 'codematrix-b2b-go-edit-roles');
 		}, 650);
 
 		$('body').on('click','.codematrix-b2b-go-edit-roles', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_custom_role');
 
@@ -392,13 +392,13 @@
 		});
 
 		// REGISTRATION FIELDS BACK BUTTON
-		var linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action codematrix-b2b-go-edit-fields">'+b2bking.goback_text+'</a>';
+		var linkstext9 = '<a href="'+codematrixB2B.roles_link+'" class="page-title-action codematrix-b2b-go-edit-fields">'+codematrixB2B.goback_text+'</a>';
 		setTimeout(function(){
 				insertBackButton('.post-php.post-type-b2bking_custom_field .page-title-action', linkstext9, 'codematrix-b2b-go-edit-fields');
 		}, 650);
 
 		$('body').on('click','.codematrix-b2b-go-edit-fields', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_custom_field');
 
@@ -409,10 +409,10 @@
 		});
 
 		$('body').on('click','.codematrix-b2b-groups-overview-business-card, .codematrix-b2b-go-edit-groups', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				e.preventDefault();
 				pageSwitch('edit_b2bking_group');
-				var linkstext2 = '<a href="'+b2bking.groupspage+'" class="page-title-action codematrix-b2b-go-groups">'+b2bking.goback_text+'</a>';
+				var linkstext2 = '<a href="'+codematrixB2B.groupspage+'" class="page-title-action codematrix-b2b-go-groups">'+codematrixB2B.goback_text+'</a>';
 
 				setTimeout(function(){
 					insertBackButton('.post-php.post-type-b2bking_group .page-title-action', linkstext2, 'codematrix-b2b-go-groups');
@@ -432,7 +432,7 @@
 			/* Customers */
 			//initialize admin customers table if function exists (we are in the Customers panel)
 			if (typeof $('#codematrix-b2b-customers-table').DataTable === "function") { 
-				if (parseInt(b2bking.b2bking_customers_panel_ajax_setting) !== 1){
+				if (parseInt(codematrixB2B.b2bking_customers_panel_ajax_setting) !== 1){
 					$('#codematrix-b2b-customers-table').DataTable({
 						"retrieve": true,
 						"stateSave": true,
@@ -451,7 +451,7 @@
 							return data;
 						},
 			            "language": {
-			                "url": b2bking.datatables_folder+b2bking.purchase_lists_language_option+'.json'
+			                "url": codematrixB2B.datatables_folder+codematrixB2B.purchase_lists_language_option+'.json'
 			            },
 			            dom: 'Brtip',
 			            buttons: {
@@ -463,13 +463,13 @@
 	                                text: '↓ PDF',
 	                                exportOptions: { columns: ":visible" },
 	                                customize: function(doc) {
-	                                    if(b2bking.pdf_download_font !== 'standard'){
+	                                    if(codematrixB2B.pdf_download_font !== 'standard'){
 	                                        pdfMake.fonts = {
 	                                            Customfont: {
-	                                                normal: b2bking.pdf_download_font,
-	                                                bold: b2bking.pdf_download_font,
-	                                                italics: b2bking.pdf_download_font,
-	                                                bolditalics: b2bking.pdf_download_font
+	                                                normal: codematrixB2B.pdf_download_font,
+	                                                bold: codematrixB2B.pdf_download_font,
+	                                                italics: codematrixB2B.pdf_download_font,
+	                                                bolditalics: codematrixB2B.pdf_download_font
 	                                            }
 	                                        };
 	                                        doc.defaultStyle = {
@@ -478,8 +478,8 @@
 	                                    }
 	                                }
 	                            },
-	                            { extend: 'print', className: buttonclass, text: b2bking.print, exportOptions: { columns: ":visible" } },
-			                    { extend: 'colvis', className: buttonclass, text: b2bking.edit_columns },
+	                            { extend: 'print', className: buttonclass, text: codematrixB2B.print, exportOptions: { columns: ":visible" } },
+			                    { extend: 'colvis', className: buttonclass, text: codematrixB2B.edit_columns },
 			                ]
 			            },
 			        });
@@ -489,7 +489,7 @@
 		       		$('#codematrix-b2b-customers-table').DataTable({
 		       			"retrieve": true,
 		       			"language": {
-		       			    "url": b2bking.datatables_folder+b2bking.purchase_lists_language_option+'.json'
+		       			    "url": codematrixB2B.datatables_folder+codematrixB2B.purchase_lists_language_option+'.json'
 		       			},
 		       			"processing": true,
 		       			"serverSide": true,
@@ -500,7 +500,7 @@
 		       		   		"type": "POST",
 		       		   		"data":{
 		       		   			action: 'b2bking_admin_customers_ajax',
-		       		   			security: b2bking.security,
+		       		   			security: codematrixB2B.security,
 		       		   		}
 		       		   	},
 		       		    "stateSave": true,
@@ -530,13 +530,13 @@
                                     text: '↓ PDF',
                                     exportOptions: { columns: ":visible" },
                                     customize: function(doc) {
-                                        if(b2bking.pdf_download_font !== 'standard'){
+                                        if(codematrixB2B.pdf_download_font !== 'standard'){
                                             pdfMake.fonts = {
                                                 Customfont: {
-                                                    normal: b2bking.pdf_download_font,
-                                                    bold: b2bking.pdf_download_font,
-                                                    italics: b2bking.pdf_download_font,
-                                                    bolditalics: b2bking.pdf_download_font
+                                                    normal: codematrixB2B.pdf_download_font,
+                                                    bold: codematrixB2B.pdf_download_font,
+                                                    italics: codematrixB2B.pdf_download_font,
+                                                    bolditalics: codematrixB2B.pdf_download_font
                                                 }
                                             };
                                             doc.defaultStyle = {
@@ -545,8 +545,8 @@
                                         }
                                     }
                                 },
-                                { extend: 'print', className: buttonclass, text: b2bking.print, exportOptions: { columns: ":visible" } },
-			                    { extend: 'colvis', className: buttonclass, text: b2bking.edit_columns },
+                                { extend: 'print', className: buttonclass, text: codematrixB2B.print, exportOptions: { columns: ":visible" } },
+			                    { extend: 'colvis', className: buttonclass, text: codematrixB2B.edit_columns },
 			                ]
 			            },
 
@@ -567,7 +567,7 @@
 					customersTable.on('draw', function() {
 						var $empty = $('#codematrix-b2b-customers-table tbody td.dataTables_empty');
 						if ($empty.length) {
-							$empty.html('<img src="' + noProductsImg + '" class="codematrix-b2b-customers-noresults-image" alt=""><span class="codematrix-b2b-customers-noresults-text">' + b2bking.no_customers_found + '</span>');
+							$empty.html('<img src="' + noProductsImg + '" class="codematrix-b2b-customers-noresults-image" alt=""><span class="codematrix-b2b-customers-noresults-text">' + codematrixB2B.no_customers_found + '</span>');
 						}
 						// Re-prepend the length wrapper if DT wiped it
 						if (!$('#codematrix-b2b-customers-length-wrapper').parent().is('#codematrix-b2b-customers-table_info')) {
@@ -598,7 +598,7 @@
 							hideClass: { popup: 'codematrix-b2b-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
 							didOpen: function() {
 								Swal.showLoading();
-								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
+								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: codematrixB2B.security, user_id: userId, tab: tab }, function(response) {
 									Swal.update({ html: response, showCloseButton: true, showConfirmButton: false });
 									Swal.hideLoading();
 								});
@@ -696,23 +696,23 @@
 				var notes = $btn.closest('.codematrix-b2b-crm-notes-wrap').find('.codematrix-b2b-crm-notes-textarea').val();
 				var $status = $btn.siblings('.codematrix-b2b-crm-notes-status');
 				$btn.prop('disabled', true);
-				$.post(ajaxurl, { action: 'b2bking_crm_save_notes', security: b2bking.security, user_id: userId, notes: notes }, function(response) {
+				$.post(ajaxurl, { action: 'b2bking_crm_save_notes', security: codematrixB2B.security, user_id: userId, notes: notes }, function(response) {
 					$btn.prop('disabled', false);
-					$status.text(response.success ? b2bking.saved : b2bking.error).fadeIn().delay(2000).fadeOut();
+					$status.text(response.success ? codematrixB2B.saved : codematrixB2B.error).fadeIn().delay(2000).fadeOut();
 				});
 			});
 
 			// CRM Files: download registration file
 			$(document).off('click.codematrix_b2b_crm_download_registration').on('click.codematrix_b2b_crm_download_registration', '.codematrix-b2b-crm-file-dl-reg', function() {
 				var att = $(this).data('attachment');
-				if (parseInt(b2bking.download_go_to_file) === 1) {
-					$.post(ajaxurl, { action: 'b2bkinghandledownloadrequest', security: b2bking.security, attachment: att }, function(url) {
+				if (parseInt(codematrixB2B.download_go_to_file) === 1) {
+					$.post(ajaxurl, { action: 'b2bkinghandledownloadrequest', security: codematrixB2B.security, attachment: att }, function(url) {
 						var a = document.createElement('a'); a.href = url; a.download = url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
 					});
-				} else if (parseInt(b2bking.download_go_to_file) === 2) {
-					window.open(b2bking.adminurl + 'upload.php?item=' + att, '_blank');
+				} else if (parseInt(codematrixB2B.download_go_to_file) === 2) {
+					window.open(codematrixB2B.adminurl + 'upload.php?item=' + att, '_blank');
 				} else {
-					var a = document.createElement('a'); a.href = b2bking.ajaxurl + '?action=b2bkinghandledownloadrequest&security=' + b2bking.security + '&attachment=' + att; a.download = ''; document.body.appendChild(a); a.click(); a.remove();
+					var a = document.createElement('a'); a.href = codematrixB2B.ajaxurl + '?action=b2bkinghandledownloadrequest&security=' + codematrixB2B.security + '&attachment=' + att; a.download = ''; document.body.appendChild(a); a.click(); a.remove();
 				}
 			});
 
@@ -720,7 +720,7 @@
 			$(document).off('click.codematrix_b2b_crm_download_file').on('click.codematrix_b2b_crm_download_file', '.codematrix-b2b-crm-file-dl', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
-				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
+				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: codematrixB2B.security, attachment_id: att, user_id: uid }, function(response) {
 					if (response.success && response.data.url) {
 						var a = document.createElement('a'); a.href = response.data.url; a.download = response.data.url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
 					}
@@ -732,7 +732,7 @@
 			$(document).off('click.codematrix_b2b_crm_view_file').on('click.codematrix_b2b_crm_view_file', '.codematrix-b2b-crm-file-view', function() {
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
-				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
+				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: codematrixB2B.security, attachment_id: att, user_id: uid }, function(response) {
 					if (response.success && response.data.url) {
 						window.open(response.data.url, '_blank');
 					}
@@ -744,7 +744,7 @@
 				var att = $(this).data('attachment');
 				var uid = $(this).data('user-id');
 				var $row = $(this).closest('.codematrix-b2b-crm-file-row');
-				$.post(ajaxurl, { action: 'b2bking_crm_remove_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
+				$.post(ajaxurl, { action: 'b2bking_crm_remove_file', security: codematrixB2B.security, attachment_id: att, user_id: uid }, function(response) {
 					if (response.success) { $row.fadeOut(150, function() { $row.remove(); }); }
 				});
 			});
@@ -755,14 +755,14 @@
 				var $btn = $(this);
 				var uid = $btn.data('user-id');
 				if (typeof wp === 'undefined' || !wp.media) { return; }
-				var frame = wp.media({ title: b2bking.select_file, button: { text: b2bking.use_file }, multiple: false });
+				var frame = wp.media({ title: codematrixB2B.select_file, button: { text: codematrixB2B.use_file }, multiple: false });
 				frame.on('select', function() {
 					var att = frame.state().get('selection').first().toJSON();
-					$.post(ajaxurl, { action: 'b2bking_crm_upload_file', security: b2bking.security, attachment_id: att.id, user_id: uid }, function(response) {
+					$.post(ajaxurl, { action: 'b2bking_crm_upload_file', security: codematrixB2B.security, attachment_id: att.id, user_id: uid }, function(response) {
 						if (response.success) {
 							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
 								Swal.showLoading();
-								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: uid, tab: 'files' }, function(html) {
+								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: codematrixB2B.security, user_id: uid, tab: 'files' }, function(html) {
 									Swal.update({ html: html, showCloseButton: true, showConfirmButton: false });
 									Swal.hideLoading();
 								});
@@ -780,7 +780,7 @@
 			if ($(".codematrix-b2b-preloader").val()!== undefined){
 				if (jQuery('#b2bking_admin_dashboard-css').val() === undefined){
 					// add it to page
-					jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+b2bking.dashboardstyleurl+'" media="all">');
+					jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+codematrixB2B.dashboardstyleurl+'" media="all">');
 				}
 				jQuery('#b2bking_admin_dashboard-css').prop('disabled', false);
 
@@ -827,7 +827,7 @@
 			setRegistrationFieldsOpacity();
 
 			// toolbar
-			let toolbarhtml = b2bking.toolbarhtml;
+			let toolbarhtml = codematrixB2B.toolbarhtml;
 			if ( ($('body').hasClass('post-type-b2bking_rule') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_rule') ){
 				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
 			}
@@ -851,7 +851,7 @@
 			*/
 
 			// searchbar
-			let searchbarhtml = b2bking.searchbarhtml;
+			let searchbarhtml = codematrixB2B.searchbarhtml;
 			if ( ($('body').hasClass('post-type-b2bking_offer') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_offer') ){
 				jQuery(searchbarhtml).insertBefore('.tablenav.top .tablenav-pages');
 			}
@@ -864,32 +864,32 @@
 			/*
 			// add registration form shortcodes button
 			if ($('body').hasClass('post-type-b2bking_custom_field') && $('body').hasClass('b2bking_page_initial')){
-				jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
+				jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+codematrixB2B.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
 				jQuery('.tablenav-pages').css('display','none');
 			} else {
 				if ($('body').hasClass('b2bking_page_b2bking_custom_field') && $('body').hasClass('b2bking_page_not_initial')){
-					jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
+					jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span> &nbsp;&nbsp;'+codematrixB2B.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
 					jQuery('.tablenav-pages').css('display','none');
 				}
 			}
 			if ($('body').hasClass('post-type-b2bking_custom_role') && $('body').hasClass('b2bking_page_initial')){
-				jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
+				jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+codematrixB2B.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
 				jQuery('.tablenav-pages').css('display','none');
 			} else {
 				if ($('body').hasClass('b2bking_page_b2bking_custom_role') && $('body').hasClass('b2bking_page_not_initial')){
-					jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
+					jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span> &nbsp;&nbsp;'+codematrixB2B.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
 					jQuery('.tablenav-pages').css('display','none');
 				}
 			}
-			jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertAfter('.codematrix-b2b-registration-settings-tab h2.block.header .content');
-			jQuery('<button id="b2bking_bulkorder_form_shortcode_button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+b2bking.bulkorder_form_shortcodes_text+'</button>').insertAfter('.b2bking_bulkordersettings_tab h2.block.header .content');
+			jQuery('<button id="codematrix-b2b-registration-form-shortcode-button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+codematrixB2B.registration_form_shortcodes_text+'</button>').insertAfter('.codematrix-b2b-registration-settings-tab h2.block.header .content');
+			jQuery('<button id="b2bking_bulkorder_form_shortcode_button" type="button"><span class="dashicons dashicons-id-alt"></span></span> &nbsp;&nbsp;'+codematrixB2B.bulkorder_form_shortcodes_text+'</button>').insertAfter('.b2bking_bulkordersettings_tab h2.block.header .content');
 			*/
 		}
 
 		function initializeOnB2BKingCorePageLoad(){
 			// run default WP ADMIN JS FILES
-			$.ajax({ url: b2bking.inlineeditpostjsurl, dataType: "script", });
-			$.ajax({ url: b2bking.commonjsurl, dataType: "script", });
+			$.ajax({ url: codematrixB2B.inlineeditpostjsurl, dataType: "script", });
+			$.ajax({ url: codematrixB2B.commonjsurl, dataType: "script", });
 
 			/* sort drag drop backend */
 	 		if (parseInt(jQuery('.post-type-b2bking_custom_field').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_custom_field').length) !== 0){
@@ -943,7 +943,7 @@
 				// get data
 				var datavar = {
 		            action: 'b2bking_reports_get_data',
-		            security: b2bking.security,
+		            security: codematrixB2B.security,
 		            customers: customers,
 		            firstday: firstday,
 		            lastday: lastday,
@@ -991,7 +991,7 @@
 			Swal.fire({
 			  title: '<strong>-</strong>',
 			  width: 534,
-			  html: b2bking.upgradehtml,			    
+			  html: codematrixB2B.upgradehtml,			    
 			  showCloseButton: true,
 			  showCancelButton: false,
 			  showConfirmButton: false,
@@ -1374,13 +1374,13 @@
 			// check list of pages with ajax switch. If page is in list, prevent default and load via ajax
 			// make sure current page is a b2bking page but not settings
 
-			if (b2bking.ajax_pages_load === 'enabled'){
+			if (codematrixB2B.ajax_pages_load === 'enabled'){
 				let location = $(this).prop('href');
 				let page = location.split('page=b2bking_');
 				let switchto = page[1];
 
 
-				if (availablepages.includes(switchto) && (pageSlug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') )){
+				if (availablepages.includes(switchto) && (pageSlug.startsWith('b2bking') || codematrixB2B.current_post_type.startsWith('b2bking') )){
 					// prevent link click
 					e.preventDefault();
 					pageSwitch(switchto);
@@ -1398,7 +1398,7 @@
 				page = location.split('post_type=');
 				switchto = page[1];
 
-				if (availableposts.includes(switchto) && (pageSlug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') ) ){
+				if (availableposts.includes(switchto) && (pageSlug.startsWith('b2bking') || codematrixB2B.current_post_type.startsWith('b2bking') ) ){
 					// prevent link click
 					e.preventDefault();
 					pageSwitch('edit_'+switchto);
@@ -1456,7 +1456,7 @@
 	            action: 'b2bkingactivatelicense',
 	            email: $('input[name="b2bking_license_email_setting"]').val(),
 	            key: $('input[name="b2bking_license_key_setting"]').val(),
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	        };
 	        
 	        const toast = Swal.mixin({
@@ -1472,7 +1472,7 @@
 
 	        toast.fire({
 	          icon: 'info',
-	          title: b2bking.sending_request
+	          title: codematrixB2B.sending_request
 	        });
 
 			$.post(ajaxurl, datavar, function(response){
@@ -1481,7 +1481,7 @@
 				} else {
 
 					Swal.fire(
-	    	            b2bking.issue_occurred, 
+	    	            codematrixB2B.issue_occurred, 
 	    	            response, 
 	    	            "warning"
 	    	        );
@@ -1493,7 +1493,7 @@
 		$('#b2bking_clear_caches_button').on('click', function(){
 			var datavar = {
 	            action: 'b2bkingclearcaches',
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	        };
 
 			const toast = Swal.mixin({
@@ -1510,12 +1510,12 @@
 
 			toast.fire({
 			  icon: 'info',
-			  title: b2bking.caches_are_clearing
+			  title: codematrixB2B.caches_are_clearing
 			});
 			      
 			$.post(ajaxurl, datavar, function(response){
 				Swal.fire(
-    	            b2bking.caches_have_cleared, 
+    	            codematrixB2B.caches_have_cleared, 
     	            "", 
     	            "success"
     	        );
@@ -1524,7 +1524,7 @@
 		});
 
 		// Quote fields
-		$("body.post-type-b2bking_quote_field .wrap a.page-title-action").after('&nbsp;<a href="'+b2bking.quote_fields_link+'" class="page-title-action">'+b2bking.view_quote_fields+'</a>');
+		$("body.post-type-b2bking_quote_field .wrap a.page-title-action").after('&nbsp;<a href="'+codematrixB2B.quote_fields_link+'" class="page-title-action">'+codematrixB2B.view_quote_fields+'</a>');
 
 		// In admin emails, modify email path for theme folder.
 		if (($('#woocommerce_b2bking_new_customer_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_your_account_approved_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_customer_requires_approval_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_message_email_enabled').val() !== undefined)){
@@ -1539,7 +1539,7 @@
 		$('body').on('click', '.codematrix-b2b-b2c-special-group-container-save-settings-button', function(){
 			var datavar = {
 	            action: 'b2bking_b2c_special_group_save_settings',
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	        };
 
     		$("input:checkbox").each(function(){
@@ -1565,7 +1565,7 @@
 
 			toast.fire({
 			  icon: 'info',
-			  title: b2bking.saving
+			  title: codematrixB2B.saving
 			});
 
 			jQuery('.codematrix-b2b-settings-button').removeClass('active');
@@ -1586,7 +1586,7 @@
 
 				toast.fire({
 				  icon: 'success',
-				  title: b2bking.settings_saved
+				  title: codematrixB2B.settings_saved
 				});
 			});
 
@@ -1595,26 +1595,26 @@
 		$('.b2bking_email_offer_button').on('click', function(){
 
 			Swal.fire({
-			  title: b2bking.are_you_sure,
-			  text: b2bking.email_offer_confirm,
+			  title: codematrixB2B.are_you_sure,
+			  text: codematrixB2B.email_offer_confirm,
 			  icon: 'warning',
 			  showCancelButton: true,
 			  confirmButtonColor: '#20d580',
 			  cancelButtonColor: '#e85347',
-			  confirmButtonText: b2bking.yes_confirm
+			  confirmButtonText: codematrixB2B.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
 			  		// show alert
 	    			var datavar = {
 	    	            action: 'b2bkingemailoffer',
-	    	            security: b2bking.security,
+	    	            security: codematrixB2B.security,
 	    	            offerid: $('#post_ID').val(),
-	    	            offerlink: b2bking.offers_endpoint_link,
+	    	            offerlink: codematrixB2B.offers_endpoint_link,
 	    	        };
 
 	    			$.post(ajaxurl, datavar, function(response){
 	    				Swal.fire(
-	        	            b2bking.email_has_been_sent, 
+	        	            codematrixB2B.email_has_been_sent, 
 	        	            "", 
 	        	            "success"
 	        	        );
@@ -1626,7 +1626,7 @@
 
 		$('.b2bking_make_offer').on('click', function(){
 			
-			window.location = b2bking.new_offer_link+'&quote='+$('#post_ID').val();
+			window.location = codematrixB2B.new_offer_link+'&quote='+$('#post_ID').val();
 
 		});
 		
@@ -1634,7 +1634,7 @@
 		// download offer
 		$('.b2bking_download_offer_button').on('click', function(){
 
-			var logoimg = b2bking.offers_logo;
+			var logoimg = codematrixB2B.offers_logo;
 
 			var imgToExport = document.getElementById('b2bking_img_logo');
 			var canvas = document.createElement('canvas');
@@ -1646,7 +1646,7 @@
 	  		// get all thumbnails 
 	  		var thumbnails = [];
 	  		var thumbnr = 0;
-	  		if (parseInt(b2bking.offers_images_setting) === 1){
+	  		if (parseInt(codematrixB2B.offers_images_setting) === 1){
 		  		// get field;
 		  		let field = $('#b2bking_offers_thumbnails_str').val();
 		  		let itemsArray = field.split('|');
@@ -1674,13 +1674,13 @@
 
 		  	thumbnr = 0;
 			var customtext = jQuery('#codematrix-b2b-offer-customtext-textarea').val();
-			var customtexttitle = b2bking.offer_custom_text;
+			var customtexttitle = codematrixB2B.offer_custom_text;
 			if (customtext.length === 0){
 				customtexttitle = '';
 			}
 
 			var bodyarray = [];
-			bodyarray.push([{ text: b2bking.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
+			bodyarray.push([{ text: codematrixB2B.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: codematrixB2B.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: codematrixB2B.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: codematrixB2B.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
 
 			// get values
 			jQuery('.codematrix-b2b-offer-line-number').each(function(i){
@@ -1690,7 +1690,7 @@
 				let namevalue = namesArray[namenr];
 				namenr++;
 
-				if (parseInt(b2bking.offers_images_setting) === 1){
+				if (parseInt(codematrixB2B.offers_images_setting) === 1){
 					if (thumbnails[thumbnr] !== 'no'){
 						// add name + images
 						tempvalues.push([{ text: namevalue, margin: [7, 7, 7, 7] },{
@@ -1722,7 +1722,7 @@
 			console.log(bodyarray);
 
 
-			bodyarray.push(['','',{ text: b2bking.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery('#codematrix-b2b-offer-total-text-number').text(), margin: [7, 7, 7, 7], bold: true }]);
+			bodyarray.push(['','',{ text: codematrixB2B.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery('#codematrix-b2b-offer-total-text-number').text(), margin: [7, 7, 7, 7], bold: true }]);
 
 			let imgobj = {
 						image: dataURL,
@@ -1732,7 +1732,7 @@
 
 
 			var contentarray =[
-					{ text: b2bking.offer_details, fontSize: 14, bold: true, margin: [0, 20, 0, 20] },
+					{ text: codematrixB2B.offer_details, fontSize: 14, bold: true, margin: [0, 20, 0, 20] },
 					{
 						style: 'tableExample',
 						table: {
@@ -1742,7 +1742,7 @@
 						},
 						layout: 'lightHorizontalLines'
 					},
-					{ text: b2bking.offer_go_to, link: b2bking.offers_endpoint_link, decoration: 'underline', fontSize: 13, bold: true, margin: [0, 20, 40, 8], alignment:'right' },
+					{ text: codematrixB2B.offer_go_to, link: codematrixB2B.offers_endpoint_link, decoration: 'underline', fontSize: 13, bold: true, margin: [0, 20, 40, 8], alignment:'right' },
 					{ text: customtexttitle, fontSize: 14, bold: true, margin: [0, 50, 0, 8] },
 					{ text: customtext, fontSize: 12, bold: false, margin: [0, 8, 0, 8] },
 
@@ -1753,10 +1753,10 @@
 				contentarray.unshift(imgobj);
 			}
 
-			var customContentCenter1 = b2bking.custom_content_center_1;
-			var customContentCenter2 = b2bking.custom_content_center_2;
-			var customContentLeft1 = b2bking.custom_content_left_1;
-			var customContentLeft2 = b2bking.custom_content_left_2;
+			var customContentCenter1 = codematrixB2B.custom_content_center_1;
+			var customContentCenter2 = codematrixB2B.custom_content_center_2;
+			var customContentLeft1 = codematrixB2B.custom_content_left_1;
+			var customContentLeft2 = codematrixB2B.custom_content_left_2;
 			if (customContentCenter1.length !== 0){
 				let customContent = { text: customContentCenter1, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
 				contentarray.unshift(customContent);
@@ -1778,7 +1778,7 @@
 				content: contentarray
 			};
 
-			if(b2bking.pdf_download_lang === 'thai'){
+			if(codematrixB2B.pdf_download_lang === 'thai'){
 
 				pdfMake.fonts = {
 				  THSarabunNew: {
@@ -1805,7 +1805,7 @@
 		function ajaxPageReload(){
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="codematrix-b2b-admin-overlay"><img class="codematrix-b2b-loader-icon" src="'+b2bking.loaderurl+'">');
+			jQuery('#wpbody-content').prepend('<div id="codematrix-b2b-admin-overlay"><img class="codematrix-b2b-loader-icon" src="'+codematrixB2B.loaderurl+'">');
 
 			// if pageslug contains user, remove it
 			let slugsplit = window.location.href.split('&user=');
@@ -1818,7 +1818,7 @@
 			// 2. Get page content
 			var datavar = {
 	            action: 'b2bking_get_page_content',
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	            page: switchto,
 	            userid: userid
 	        };
@@ -1838,7 +1838,7 @@
 		$('body').on('click', '.codematrix-b2b-logged-out-special-group-container-save-settings-button', function(){
 			var datavar = {
 	            action: 'b2bking_logged_out_special_group_save_settings',
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	        };
 
     		$("input:checkbox").each(function(){
@@ -1867,7 +1867,7 @@
 
            toast.fire({
              icon: 'info',
-             title: b2bking.saving
+             title: codematrixB2B.saving
            });
                  
            $.post(ajaxurl, datavar, function(response){
@@ -1885,7 +1885,7 @@
 
 	           	toast.fire({
 	           	  icon: 'success',
-	           	  title: b2bking.settings_saved
+	           	  title: codematrixB2B.settings_saved
 	           	});
            });
 
@@ -1916,9 +1916,9 @@
 
 			if (exists === 1){
 				// Show "Username already in the list" for 3 seconds
-				$("#codematrix-b2b-category-add-user").text(b2bking.username_already_list);
+				$("#codematrix-b2b-category-add-user").text(codematrixB2B.username_already_list);
 				setTimeout(function(){
-					$("#codematrix-b2b-category-add-user").text(b2bking.add_user);
+					$("#codematrix-b2b-category-add-user").text(codematrixB2B.add_user);
 				}, 2000);
 
 			} else {
@@ -2004,8 +2004,8 @@
 					e.preventDefault();
 
 	    				Swal.fire(
-	        	            b2bking.issue_occurred, 
-	        	            b2bking.value_conditions_error, 
+	        	            codematrixB2B.issue_occurred, 
+	        	            codematrixB2B.value_conditions_error, 
 	        	            "warning"
 	        	        );
 				}
@@ -2108,26 +2108,26 @@
 			const currentAddButton = '.codematrix-b2b-rules-condition-add.codematrix-b2b-condition-identifier_' + currentNumber;
 
 			// Add a delete button to the current condition.
-			$(currentAddButton).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button codematrix-b2b-condition-identifier_' + currentNumber + '">' + b2bking.delete + '</button>');
+			$(currentAddButton).after('<button type="button" class="codematrix-b2b-dynamic-rule-condition-delete-button codematrix-b2b-condition-identifier_' + currentNumber + '">' + codematrixB2B.delete + '</button>');
 
 			// Add the next condition using the same classes as the initial row.
 			$('#codematrix-b2b-rules-condition-number-' + currentNumber).after(
 				'<div id="codematrix-b2b-rules-condition-number-' + nextNumber + '" class="codematrix-b2b-rules-condition">' +
 					'<select class="codematrix-b2b-rules-condition-name codematrix-b2b-condition-identifier_' + nextNumber + '">' +
-						'<option value="cart_total_quantity" selected="selected">' + b2bking.cart_total_quantity + '</option>' +
-						'<option value="cart_total_value">' + b2bking.cart_total_value + '</option>' +
-						'<option value="category_product_quantity">' + b2bking.category_product_quantity + '</option>' +
-						'<option value="category_product_value">' + b2bking.category_product_value + '</option>' +
-						'<option value="product_quantity">' + b2bking.product_quantity + '</option>' +
-						'<option value="product_value">' + b2bking.product_value + '</option>' +
+						'<option value="cart_total_quantity" selected="selected">' + codematrixB2B.cart_total_quantity + '</option>' +
+						'<option value="cart_total_value">' + codematrixB2B.cart_total_value + '</option>' +
+						'<option value="category_product_quantity">' + codematrixB2B.category_product_quantity + '</option>' +
+						'<option value="category_product_value">' + codematrixB2B.category_product_value + '</option>' +
+						'<option value="product_quantity">' + codematrixB2B.product_quantity + '</option>' +
+						'<option value="product_value">' + codematrixB2B.product_value + '</option>' +
 					'</select>' +
 					'<select class="codematrix-b2b-rules-condition-operator codematrix-b2b-condition-identifier_' + nextNumber + '">' +
-						'<option value="greater">' + b2bking.greater + '</option>' +
-						'<option value="equal">' + b2bking.equal + '</option>' +
-						'<option value="smaller">' + b2bking.smaller + '</option>' +
+						'<option value="greater">' + codematrixB2B.greater + '</option>' +
+						'<option value="equal">' + codematrixB2B.equal + '</option>' +
+						'<option value="smaller">' + codematrixB2B.smaller + '</option>' +
 					'</select>' +
-					'<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number codematrix-b2b-condition-identifier_' + nextNumber + '" placeholder="' + b2bking.enter_quantity_value + '">' +
-					'<button type="button" class="codematrix-b2b-rules-condition-add codematrix-b2b-condition-identifier_' + nextNumber + '">' + b2bking.add_condition + '</button>' +
+					'<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number codematrix-b2b-condition-identifier_' + nextNumber + '" placeholder="' + codematrixB2B.enter_quantity_value + '">' +
+					'<button type="button" class="codematrix-b2b-rules-condition-add codematrix-b2b-condition-identifier_' + nextNumber + '">' + codematrixB2B.add_condition + '</button>' +
 				'</div>'
 			);
 
@@ -2178,7 +2178,7 @@
 			$('.codematrix-b2b-rules-discount-label, .codematrix-b2b-rules-label_minimum, .codematrix-b2b-rules-label_quotes').css('display','none');
 
 			// conditions box text
-			$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_apply_cumulatively);
+			$('#b2bking_rule_conditions_information_box_text').text(codematrixB2B.conditions_apply_cumulatively);
 
 			// Show all options
 			$("#codematrix-b2b-rules-container-amount").css('display','inline-block');
@@ -2204,7 +2204,7 @@
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'excluding_multiple_options' || selectedApplies === 'replace_ids'){
 					$('.codematrix-b2b-rules-condition-name option').css('display','block');
 					// conditions box text
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					$('#b2bking_rule_conditions_information_box_text').text(codematrixB2B.conditions_multiselect);
 				}
 				// Show discount everywhere checkbox
 				$('.codematrix-b2b-rules-discount-checkbox, .codematrix-b2b-rules-discount-info').css('display','flex');
@@ -2222,7 +2222,7 @@
 					$('.codematrix-b2b-rules-condition-name option[value=cart_total_quantity], .codematrix-b2b-rules-condition-name option[value=product_quantity]').css('display','block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
 					$('.codematrix-b2b-rules-condition-name option[value=cart_total_quantity], .codematrix-b2b-rules-condition-name option[value=category_product_quantity], .codematrix-b2b-rules-condition-name option[value=product_quantity]').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					$('#b2bking_rule_conditions_information_box_text').text(codematrixB2B.conditions_multiselect);
 				}
 
 				$('#b2bking_container_rulepriority').css('display','block');
@@ -2241,7 +2241,7 @@
 					$('.codematrix-b2b-rules-condition-name option[value=cart_total_quantity], .codematrix-b2b-rules-condition-name option[value=cart_total_value], .codematrix-b2b-rules-condition-name option[value=product_quantity], .codematrix-b2b-rules-condition-name option[value=product_value]').css('display','block'); 
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
 					$('.codematrix-b2b-rules-condition-name option').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					$('#b2bking_rule_conditions_information_box_text').text(codematrixB2B.conditions_multiselect);
 				}
 			} else if (selectedWhat === 'tiered_price'){
 				// How much does not apply - hide
@@ -2293,7 +2293,7 @@
 					$('.codematrix-b2b-rules-condition-name option[value=cart_total_quantity], .codematrix-b2b-rules-condition-name option[value=cart_total_value], .codematrix-b2b-rules-condition-name option[value=product_quantity], .codematrix-b2b-rules-condition-name option[value=product_value]').css('display','block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
 					$('.codematrix-b2b-rules-condition-name option').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					$('#b2bking_rule_conditions_information_box_text').text(codematrixB2B.conditions_multiselect);
 				}
 
 				$('#b2bking_container_rulepriority').css('display','block');
@@ -2357,7 +2357,7 @@
 					$('.codematrix-b2b-rules-condition-name option[value=cart_total_quantity], .codematrix-b2b-rules-condition-name option[value=cart_total_value], .codematrix-b2b-rules-condition-name option[value=product_quantity], .codematrix-b2b-rules-condition-name option[value=product_value]').css('display','block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
 					$('.codematrix-b2b-rules-condition-name option').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					$('#b2bking_rule_conditions_information_box_text').text(codematrixB2B.conditions_multiselect);
 				}
 
 				$('#b2bking_container_rulepriority').css('display','block');
@@ -2462,7 +2462,7 @@
 
 		/* Offers */
 
-		if (b2bking.current_post_type === 'b2bking_offer' || $('#b2bking_offer_access_metabox').length){
+		if (codematrixB2B.current_post_type === 'b2bking_offer' || $('#b2bking_offer_access_metabox').length){
 			// On load, retrieve offers
 			var offerItemsCounter = 1;
 			offerRetrieveHiddenField();
@@ -2488,9 +2488,9 @@
 			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-text-input').val('');
 			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-product-selector').val('').trigger('change');
 
-			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-item-subtotal').text(b2bking.currency_symbol+'0');
+			$('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-item-subtotal').text(codematrixB2B.currency_symbol+'0');
 			// add delete button to new item
-			$('<button type="button" class="secondary-button button codematrix-b2b-offer-delete-item-button">'+b2bking.delete+'</button>').insertAfter('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-add-item-button');
+			$('<button type="button" class="secondary-button button codematrix-b2b-offer-delete-item-button">'+codematrixB2B.delete+'</button>').insertAfter('#codematrix-b2b-offer-number-'+nextItem+' .codematrix-b2b-offer-add-item-button');
 			
 			//reinitialize select2
 			$('.codematrix-b2b-offer-product-selector').select2();
@@ -2522,9 +2522,9 @@
 		});
 		
 		function offerCalculateTotals(){
-			var currencySymbolUsed = b2bking.currency_symbol;
+			var currencySymbolUsed = codematrixB2B.currency_symbol;
 			if (currencySymbolUsed === 'ر.س'){
-				currencySymbolUsed = b2bking.modified_currency_symbol;
+				currencySymbolUsed = codematrixB2B.modified_currency_symbol;
 			}
 			let total = 0;
 			// foreach item calculate subtotal
@@ -2624,18 +2624,18 @@
 		$('.codematrix-b2b-user-registration-user-data-container-element-approval_button_approve').on('click', function(){
 
 			Swal.fire({
-			  title: b2bking.are_you_sure,
-			  text: b2bking.are_you_sure_approve,
+			  title: codematrixB2B.are_you_sure,
+			  text: codematrixB2B.are_you_sure_approve,
 			  icon: 'warning',
 			  showCancelButton: true,
 			  confirmButtonColor: '#20d580',
 			  cancelButtonColor: '#e85347',
-			  confirmButtonText: b2bking.yes_confirm
+			  confirmButtonText: codematrixB2B.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
 			  		var datavar = {
 				            action: 'b2bkingapproveuser',
-				            security: b2bking.security,
+				            security: codematrixB2B.security,
 				            chosen_group: $('.codematrix-b2b-user-registration-user-data-container-element_select_group').val(),
 				            credit: $('#b2bking_approval_credit_user').val(),
 				            salesagent: $('#salesking_assign_sales_agent').val(),
@@ -2652,23 +2652,23 @@
 		$('.codematrix-b2b-user-registration-user-data-container-element-approval_button_reject').on('click', function(){
 
 			Swal.fire({
-			  title: b2bking.are_you_sure,
-			  text: b2bking.are_you_sure_reject,
+			  title: codematrixB2B.are_you_sure,
+			  text: codematrixB2B.are_you_sure_reject,
 			  icon: 'warning',
 			  showCancelButton: true,
 			  confirmButtonColor: '#3085d6',
 			  cancelButtonColor: '#e85347',
-			  confirmButtonText: b2bking.yes_confirm
+			  confirmButtonText: codematrixB2B.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
 	  				var datavar = {
 	  		            action: 'b2bkingrejectuser',
-	  		            security: b2bking.security,
+	  		            security: codematrixB2B.security,
 	  		            user: $('#codematrix-b2b-user-registration-data-id').val(),
 	  		        };
 
 	  				$.post(ajaxurl, datavar, function(response){
-	  					window.location = b2bking.admin_url+'/users.php';
+	  					window.location = codematrixB2B.admin_url+'/users.php';
 	  				});
 			  }
 			});
@@ -2678,18 +2678,18 @@
 		$('.codematrix-b2b-user-registration-user-data-container-element-approval_button_deactivate').on('click', function(){
 
 			Swal.fire({
-			  title: b2bking.are_you_sure,
-			  text: b2bking.are_you_sure_deactivate,
+			  title: codematrixB2B.are_you_sure,
+			  text: codematrixB2B.are_you_sure_deactivate,
 			  icon: 'warning',
 			  showCancelButton: true,
 			  confirmButtonColor: '#3085d6',
 			  cancelButtonColor: '#e85347',
-			  confirmButtonText: b2bking.yes_confirm
+			  confirmButtonText: codematrixB2B.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
 					var datavar = {
 			            action: 'b2bkingdeactivateuser',
-			            security: b2bking.security,
+			            security: codematrixB2B.security,
 			            user: $('#codematrix-b2b-user-registration-data-id').val(),
 			        };
 
@@ -2704,10 +2704,10 @@
 		// Download registration files
 		$('.codematrix-b2b-user-registration-user-data-container-element-download').on('click', function(){
 			let attachment = $(this).val();
-			if (parseInt(b2bking.download_go_to_file) === 1){
+			if (parseInt(codematrixB2B.download_go_to_file) === 1){
 				var datavar = {
 		            action: 'b2bkinghandledownloadrequest',
-		            security: b2bking.security,
+		            security: codematrixB2B.security,
 		            attachment: attachment,
 		        };
 
@@ -2724,10 +2724,10 @@
 					a.remove();
 
 				});
-			} else if (parseInt(b2bking.download_go_to_file) === 2){
-				window.location = b2bking.adminurl+'upload.php?item='+attachment;
+			} else if (parseInt(codematrixB2B.download_go_to_file) === 2){
+				window.location = codematrixB2B.adminurl+'upload.php?item='+attachment;
 			} else {
-				window.location = ajaxurl + '?action=b2bkinghandledownloadrequest&attachment='+attachment+'&security=' + b2bking.security;
+				window.location = ajaxurl + '?action=b2bkinghandledownloadrequest&attachment='+attachment+'&security=' + codematrixB2B.security;
 			}
 
 
@@ -2786,37 +2786,37 @@
 		// Tools
 		// On clicking download price list
 		$('#b2bking_download_products_button').on('click', function() {
-		    window.location = ajaxurl + '?action=b2bkingdownloadpricelist&security=' + b2bking.security;
+		    window.location = ajaxurl + '?action=b2bkingdownloadpricelist&security=' + codematrixB2B.security;
 	    });
 
 	    // Download troubleshooting file
 	    $('#b2bking_download_troubleshooting_button').on('click', function() {
-		    window.location = ajaxurl + '?action=b2bkingdownloadtroubleshooting&security=' + b2bking.security;
+		    window.location = ajaxurl + '?action=b2bkingdownloadtroubleshooting&security=' + codematrixB2B.security;
 	    });
 
 	    // On clicking set all users to group
 	    $('#b2bking_set_users_in_group').on('click', function(){
 
 			Swal.fire({
-			  title: b2bking.are_you_sure,
-			  text: b2bking.are_you_sure_set_users,
+			  title: codematrixB2B.are_you_sure,
+			  text: codematrixB2B.are_you_sure_set_users,
 			  icon: 'warning',
 			  showCancelButton: true,
 			  confirmButtonColor: '#20d580',
 			  cancelButtonColor: '#e85347',
-			  confirmButtonText: b2bking.yes_confirm
+			  confirmButtonText: codematrixB2B.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
 
 		  			var datavar = {
 		  	            action: 'b2bkingbulksetusers',
-		  	            security: b2bking.security,
+		  	            security: codematrixB2B.security,
 		  	            chosen_group: $('#b2bking_customergroup').val(),
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
 						Swal.fire(
-		    	            b2bking.users_have_been_moved, 
+		    	            codematrixB2B.users_have_been_moved, 
 		    	            "", 
 		    	            "success"
 		    	        );
@@ -2830,26 +2830,26 @@
         $('#b2bking_set_category_in_bulk').on('click', function(){
         
     		Swal.fire({
-    		  title: b2bking.are_you_sure,
-    		  text: b2bking.are_you_sure_set_categories,
+    		  title: codematrixB2B.are_you_sure,
+    		  text: codematrixB2B.are_you_sure_set_categories,
     		  icon: 'warning',
     		  showCancelButton: true,
     		  confirmButtonColor: '#20d580',
     		  cancelButtonColor: '#e85347',
-    		  confirmButtonText: b2bking.yes_confirm
+    		  confirmButtonText: codematrixB2B.yes_confirm
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
   	    			var datavar = {
   	    	            action: 'b2bkingbulksetcategory',
-  	    	            security: b2bking.security,
+  	    	            security: codematrixB2B.security,
   	    	            chosen_option: $('#b2bking_categorybulk').val(),
   	    	        };
 
   	    			$.post(ajaxurl, datavar, function(response){
 
 						Swal.fire(
-		    	            b2bking.categories_have_been_set, 
+		    	            codematrixB2B.categories_have_been_set, 
 		    	            "", 
 		    	            "success"
 		    	        );
@@ -2862,26 +2862,26 @@
         $('#b2bking_set_accounts_as_subaccounts').on('click', function(){
 
     		Swal.fire({
-    		  title: b2bking.are_you_sure,
-    		  text: b2bking.are_you_sure_set_subaccounts,
+    		  title: codematrixB2B.are_you_sure,
+    		  text: codematrixB2B.are_you_sure_set_subaccounts,
     		  icon: 'warning',
     		  showCancelButton: true,
     		  confirmButtonColor: '#20d580',
     		  cancelButtonColor: '#e85347',
-    		  confirmButtonText: b2bking.yes_confirm
+    		  confirmButtonText: codematrixB2B.yes_confirm
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
 		  			var datavar = {
 		  	            action: 'b2bkingbulksetsubaccounts',
-		  	            security: b2bking.security,
+		  	            security: codematrixB2B.security,
 		  	            option_first: $('#b2bking_set_user_subaccounts_first').val(),
 		  	            option_second: $('#b2bking_set_user_subaccounts_second').val(),
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
 						Swal.fire(
-		    	            b2bking.subaccounts_have_been_set, 
+		    	            codematrixB2B.subaccounts_have_been_set, 
 		    	            "", 
 		    	            "success"
 		    	        );
@@ -2895,25 +2895,25 @@
 
 
     		Swal.fire({
-    		  title: b2bking.are_you_sure,
-    		  text: b2bking.are_you_sure_set_subaccounts_regular,
+    		  title: codematrixB2B.are_you_sure,
+    		  text: codematrixB2B.are_you_sure_set_subaccounts_regular,
     		  icon: 'warning',
     		  showCancelButton: true,
     		  confirmButtonColor: '#20d580',
     		  cancelButtonColor: '#e85347',
-    		  confirmButtonText: b2bking.yes_confirm
+    		  confirmButtonText: codematrixB2B.yes_confirm
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
 		  			var datavar = {
 		  	            action: 'b2bkingbulksetsubaccountsregular',
-		  	            security: b2bking.security,
+		  	            security: codematrixB2B.security,
 		  	            option_first: $('#b2bking_set_subaccounts_regular_input').val(),
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
 							Swal.fire(
-			    	            b2bking.subaccounts_have_been_set, 
+			    	            codematrixB2B.subaccounts_have_been_set, 
 			    	            "", 
 			    	            "success"
 			    	        );
@@ -2926,13 +2926,13 @@
         $('#b2bking_update_registration_data_button').on('click', function(){
 
 			Swal.fire({
-			  title: b2bking.are_you_sure,
-			  text: b2bking.are_you_sure_update_user,
+			  title: codematrixB2B.are_you_sure,
+			  text: codematrixB2B.are_you_sure_update_user,
 			  icon: 'warning',
 			  showCancelButton: true,
 			  confirmButtonColor: '#20d580',
 			  cancelButtonColor: '#e85347',
-			  confirmButtonText: b2bking.yes_confirm
+			  confirmButtonText: codematrixB2B.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
 			  		var fields = $('#codematrix-b2b-admin-user-fields-string').val();
@@ -2940,7 +2940,7 @@
 
 					var datavar = {
 			            action: 'b2bkingupdateuserdata',
-			            security: b2bking.security,
+			            security: codematrixB2B.security,
 			            userid: $('#codematrix-b2b-admin-user-id').val(),
 			            field_strings: fields,
 			        };
@@ -2961,16 +2961,16 @@
 						if (response.startsWith('vatfailed')){
 
 							Swal.fire(
-			    	            b2bking.issue_occurred, 
-			    	            b2bking.user_has_been_updated_vat_failed, 
+			    	            codematrixB2B.issue_occurred, 
+			    	            codematrixB2B.user_has_been_updated_vat_failed, 
 			    	            "warning"
 			    	        );
 
 						} else {
 
 							Swal.fire(
-			    	            b2bking.success, 
-			    	            b2bking.user_has_been_updated, 
+			    	            codematrixB2B.success, 
+			    	            codematrixB2B.user_has_been_updated, 
 			    	            "success"
 			    	        );
 						}
@@ -2984,20 +2984,20 @@
         // on clicking "add tier" in the product page
         $('.b2bking_product_add_tier').on('click', function(){
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
-        	$('<span class="wrap codematrix-b2b-product-wrap"><input name="b2bking_group_'+groupid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="codematrix-b2b-tiered-pricing-element" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="codematrix-b2b-tiered-pricing-element short wc_input_price" type="text"  /></span>').insertBefore($(this).parent());
+        	$('<span class="wrap codematrix-b2b-product-wrap"><input name="b2bking_group_'+groupid+'_pricetiers_quantity[]" placeholder="'+codematrixB2B.min_quantity_text+'" class="codematrix-b2b-tiered-pricing-element" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_pricetiers_price[]" placeholder="'+codematrixB2B.final_price_text+'" class="codematrix-b2b-tiered-pricing-element short wc_input_price" type="text"  /></span>').insertBefore($(this).parent());
         });
 
         // on clicking "add row" in the product page
         $('.b2bking_product_add_row').on('click', function(){
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
-        	$('<span class="wrap codematrix-b2b-custom-rows-wrap"><input name="b2bking_group_'+groupid+'_customrows_label[]" placeholder="'+b2bking.label_text+'" class="codematrix-b2b-custom-row-element" type="text" /><input name="b2bking_group_'+groupid+'_customrows_text[]" placeholder="'+b2bking.text_text+'" class="codematrix-b2b-custom-row-element" type="text" /></span>').insertBefore($(this).parent());
+        	$('<span class="wrap codematrix-b2b-custom-rows-wrap"><input name="b2bking_group_'+groupid+'_customrows_label[]" placeholder="'+codematrixB2B.label_text+'" class="codematrix-b2b-custom-row-element" type="text" /><input name="b2bking_group_'+groupid+'_customrows_text[]" placeholder="'+codematrixB2B.text_text+'" class="codematrix-b2b-custom-row-element" type="text" /></span>').insertBefore($(this).parent());
         });
 
         // on clicking "add tier" in the product variation page
         $('body').on('click', '.b2bking_product_add_tier_variation', function(event) {
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
         	var variationid = $(this).parent().find('.b2bking_variationid').val();
-            $('<span class="wrap codematrix-b2b-product-wrap-variation"><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="codematrix-b2b-tiered-pricing-element-variation" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="codematrix-b2b-tiered-pricing-element-variation short wc_input_price" type="text" /></span>').insertBefore($(this).parent());
+            $('<span class="wrap codematrix-b2b-product-wrap-variation"><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_quantity[]" placeholder="'+codematrixB2B.min_quantity_text+'" class="codematrix-b2b-tiered-pricing-element-variation" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_price[]" placeholder="'+codematrixB2B.final_price_text+'" class="codematrix-b2b-tiered-pricing-element-variation short wc_input_price" type="text" /></span>').insertBefore($(this).parent());
         });
 
         $('#b2bking_b2b_pricing_variations').detach().insertAfter('option[value=delete_all]');
@@ -3014,7 +3014,7 @@
 
 				var datavar = {
 		            action: 'b2bkingbulksetvariationprices',
-		            security: b2bking.security,
+		            security: codematrixB2B.security,
 		            price: value,
 		            regular_sale: regularsale,
 		            product_id: productid,
@@ -3108,7 +3108,7 @@
 		        		});
  						toast.fire({
 	        			  icon: 'success',
-	        			  title: b2bking.settings_saved
+	        			  title: codematrixB2B.settings_saved
 	        			});
  			          },
  			          error: function(html){
@@ -3121,14 +3121,14 @@
  			tippy('.sort_order_tip', {
 		       animation: 'shift-away',
 		       theme: 'material',
-		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+b2bking.sort_order_help_tip+'</span>',
+		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+codematrixB2B.sort_order_help_tip+'</span>',
 		       allowHTML: true,
 		    });
 
  			tippy('.form_preview_help_tip', {
 		       animation: 'shift-away',
 		       theme: 'material',
-		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+b2bking.form_preview_help_tip+'</span>',
+		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+codematrixB2B.form_preview_help_tip+'</span>',
 		       allowHTML: true,
 		    });
 		    
@@ -3136,7 +3136,7 @@
  			tippy('.b2bking_edit_icon_hover_placeholder, .b2bking_edit_icon_hover_label', {
 		       animation: 'shift-away',
 		       theme: 'material',
-		       content: '<span style="text-align:center;line-height:15px;padding:0px;display:block;font-size:11px">'+b2bking.quick_edit+'</span>',
+		       content: '<span style="text-align:center;line-height:15px;padding:0px;display:block;font-size:11px">'+codematrixB2B.quick_edit+'</span>',
 		       allowHTML: true,
 		    });
 
@@ -3171,7 +3171,7 @@
 			var datavar = {
 	            action: 'b2bkingchangefield',
 	            enabled: $(this).is(':checked'),
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	            fieldid: $(this).attr('id').split('_')[3]
 	        };
 
@@ -3180,9 +3180,9 @@
 	        // for dynamic rules, show/hide "disabled / draft" status.
 	        let poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');
 	        if (datavar.enabled){
-	        	$(poststate).text(b2bking.enabled);
+	        	$(poststate).text(codematrixB2B.enabled);
 	        } else {
-	        	$(poststate).text(b2bking.disabled);
+	        	$(poststate).text(codematrixB2B.disabled);
 	        }
 
 	        	        
@@ -3201,7 +3201,7 @@
 							// call ajax
 							var datavar = {
 					            action: 'b2bking_clear_rules_caches',
-					            security: b2bking.security,
+					            security: codematrixB2B.security,
 					        };
 
 					        $.post(ajaxurl, datavar, function(response){
@@ -3226,7 +3226,7 @@
 					        		if ((currentTime - lastToastSuccessFiredTime) > 250) {
 					        			toast.fire({
 					        			  icon: 'success',
-					        			  title: b2bking.settings_saved
+					        			  title: codematrixB2B.settings_saved
 					        			});
 					        			lastToastSuccessFiredTime = Date.now();
 					        		}
@@ -3254,7 +3254,7 @@
 						if ((currentTime - lastToastSuccessFiredTime) > 250) {
 							toast.fire({
 							  icon: 'success',
-							  title: b2bking.settings_saved
+							  title: codematrixB2B.settings_saved
 							});
 							lastToastSuccessFiredTime = Date.now();
 						}
@@ -3273,7 +3273,7 @@
 			var datavar = {
 	            action: 'b2bkingchangefieldrequired',
 	            enabled: $(this).is(':checked'),
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	            fieldid: $(this).attr('id').split('_')[4]
 	        };
 
@@ -3302,7 +3302,7 @@
 
 					toast.fire({
 					  icon: 'success',
-					  title: b2bking.settings_saved
+					  title: codematrixB2B.settings_saved
 					});
 				}
 			});
@@ -3314,7 +3314,7 @@
 			  title: '<strong>Registration Form Shortcodes List</strong>',
 			  width: 1000,
 			  icon: 'question',
-			  html: b2bking.registration_form_shortcodes_html,			    
+			  html: codematrixB2B.registration_form_shortcodes_html,			    
 			  showCloseButton: true,
 			  showCancelButton: false,
 			  showConfirmButton: false,
@@ -3328,13 +3328,13 @@
  			tippy('.b2bking_rshortcode_icon', {
 		       animation: 'shift-away',
 		       theme: 'material',
-		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+b2bking.click_to_copy+'</span>',
+		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+codematrixB2B.click_to_copy+'</span>',
 		       allowHTML: true,
 		    });
 		    tippy('#b2bking_copied_rform', {
 		      // default
 		      trigger: 'click',
-		      content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+b2bking.copied+'</span>',
+		      content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+codematrixB2B.copied+'</span>',
 		      allowHTML: true,
 		      arrow: false,
 		      placement:'right',
@@ -3376,7 +3376,7 @@
 			  title: '<strong>Order Form Shortcodes List</strong>',
 			  width: 1000,
 			  icon: 'question',
-			  html: b2bking.bulkorder_form_shortcodes_html,			    
+			  html: codematrixB2B.bulkorder_form_shortcodes_html,			    
 			  showCloseButton: true,
 			  showCancelButton: false,
 			  showConfirmButton: false,
@@ -3390,13 +3390,13 @@
  			tippy('.b2bking_rshortcode_icon', {
 		       animation: 'shift-away',
 		       theme: 'material',
-		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+b2bking.click_to_copy+'</span>',
+		       content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+codematrixB2B.click_to_copy+'</span>',
 		       allowHTML: true,
 		    });
 		    tippy('#b2bking_copied_rform', {
 		      // default
 		      trigger: 'click',
-		      content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+b2bking.copied+'</span>',
+		      content: '<span style="text-align:center;line-height:25px;padding:5px;display:block">'+codematrixB2B.copied+'</span>',
 		      allowHTML: true,
 		      arrow: false,
 		      placement:'right',
@@ -3481,7 +3481,7 @@
 			// save and show "saved successfully"
 			var datavar = {
 	            action: 'b2bkingsavefieldplaceholder',
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	            fieldid: $(element).parent().parent().attr('id').split('-')[1],
 	            text: editedtext,
 	        };
@@ -3503,7 +3503,7 @@
 
 					toast.fire({
 					  icon: 'success',
-					  title: b2bking.settings_saved
+					  title: codematrixB2B.settings_saved
 					});
 				}
 			});
@@ -3571,7 +3571,7 @@
 			// save and show "saved successfully"
 			var datavar = {
 		        action: 'b2bkingsavefieldlabel',
-		        security: b2bking.security,
+		        security: codematrixB2B.security,
 		        fieldid: $(element).parent().parent().attr('id').split('-')[1],
 		        text: editedtext,
 		    };
@@ -3593,7 +3593,7 @@
 
 					toast.fire({
 					  icon: 'success',
-					  title: b2bking.settings_saved
+					  title: codematrixB2B.settings_saved
 					});
 				}
 			});
@@ -3711,11 +3711,11 @@
 			return selected;
 		}
 		function setButtonUnselect(){
-			$('.codematrix-b2b-toolbar-select .codematrix-b2b-toolbar-select-text').text(b2bking.unselect);
+			$('.codematrix-b2b-toolbar-select .codematrix-b2b-toolbar-select-text').text(codematrixB2B.unselect);
 			$('.codematrix-b2b-toolbar-select').removeClass('codematrix-b2b-toolbar-select-active').addClass('codematrix-b2b-unselect');
 		}
 		function setButtonSelect(){
-			$('.codematrix-b2b-toolbar-select .codematrix-b2b-toolbar-select-text').text(b2bking.select_all);
+			$('.codematrix-b2b-toolbar-select .codematrix-b2b-toolbar-select-text').text(codematrixB2B.select_all);
 			$('.codematrix-b2b-toolbar-select').addClass('codematrix-b2b-toolbar-select-active').removeClass('codematrix-b2b-unselect');
 		}
 
@@ -3751,7 +3751,7 @@
 			// save and show "saved successfully"
 			var datavar = {
 		        action: 'b2bking_save_posts_per_page',
-		        security: b2bking.security,
+		        security: codematrixB2B.security,
 		        value: value,
 		    };
 		   	
@@ -3771,7 +3771,7 @@
 		$('body').on('click', '#codematrix-b2b-dashboard-refresh-data', function(){
 			var datavar = {
 		        action: 'b2bking_refresh_dashboard_data',
-		        security: b2bking.security,
+		        security: codematrixB2B.security,
 		    };
 		   	
 			$.post(ajaxurl, datavar, function(response){
@@ -3786,7 +3786,7 @@
 			let customer = $(this).val();
 			var datavar = {
 	            action: 'b2bkingsaveordercustomer',
-	            security: b2bking.security,
+	            security: codematrixB2B.security,
 	            customer: customer
 	        };
 			$.post(ajaxurl, datavar, function(response){
