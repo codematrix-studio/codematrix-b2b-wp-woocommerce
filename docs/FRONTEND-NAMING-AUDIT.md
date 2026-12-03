@@ -987,7 +987,7 @@ Script handle `b2bking_global_admin_notice_script` заменён на `codematr
 
 ### Что намеренно оставлено без изменений
 
-- ID и name поля `b2bking_registration_roles_dropdown` — это контракт формы и серверной обработки.
+- HTML ID переименован в `codematrix-b2b-registration-roles-dropdown`; `label for` и CSS-селекторы синхронизированы. `name="b2bking_registration_roles_dropdown"` оставлен без изменений как контракт формы и серверной обработки.
 - Значения option/meta, CPT `b2bking_custom_role`, POST-обработка и логика назначения группы/одобрения пользователя.
 - Стандартные классы WooCommerce формы регистрации и checkout.
 - Остальные классы полей регистрации, включая потенциально Premium-зависимые элементы, не входящие в эту точечную связку.
@@ -2201,7 +2201,7 @@ adminglobal.js использует b2bking.registration_form_shortcodes_html и
 
 ### Отдельно: registration dropdown ID
 
-В `public/class-codematrix-b2b-public.php` Core действительно формирует `id="b2bking_registration_roles_dropdown"` и связанный `name="b2bking_registration_roles_dropdown"` в разметке регистрации. Это HTML ID и имя отправляемого поля, а не CSS-класс. Значение `name` используется PHP при обработке регистрации и сохранении роли; его нельзя менять в рамках аудита CSS-классов. Сам ID также связан с `label for` и CSS-селекторами, поэтому оставлен без изменений до отдельного согласованного аудита HTML ID.
+В `public/class-codematrix-b2b-public.php` Core формирует HTML ID `codematrix-b2b-registration-roles-dropdown` в двух формах регистрации. Связанные `label for` и оба CSS-селектора обновлены синхронно. Значение `name="b2bking_registration_roles_dropdown"` намеренно сохранено: PHP использует его при обработке POST и сохранении роли. Это разделение DOM ID и серверного контракта позволяет обновить собственный HTML ID без миграции данных или изменения POST API.
 
 ### Итог
 
@@ -2439,7 +2439,7 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 ### Результат сверки оставшихся селекторов
 
-- В публичном CSS `includes/assets/css/codematrix-b2b-interface.css` найдено 153 уникальных legacy-селектора с префиксом `b2bking`. Из них только `#b2bking_registration_roles_dropdown` имеет подтверждённую разметку в Core PHP; это одновременно HTML `id` и `name`, а также ключ, читаемый обработчиком регистрации и настройками. Его нельзя переименовывать как обычный DOM ID. Остальные селекторы не имеют подтверждённой разметки в текущих Core-шаблонах; часть относится к Premium/унаследованным интерфейсам. Не переименовывать без соответствующих шаблонов и проверки внешних контрактов.
+- В публичном CSS `includes/assets/css/codematrix-b2b-interface.css` найдено 153 уникальных legacy-селектора с префиксом `b2bking`. Подтверждённый собственный Core ID `#b2bking_registration_roles_dropdown` переименован в `#codematrix-b2b-registration-roles-dropdown`; `label for` и два CSS-селектора синхронизированы. HTML `name="b2bking_registration_roles_dropdown"` и обработчик POST сохранены как серверный контракт. Остальные селекторы не имеют подтверждённой разметки в текущих Core-шаблонах; часть относится к Premium/унаследованным интерфейсам. Не переименовывать без соответствующих шаблонов и проверки внешних контрактов.
 - В административном CSS `admin/assets/css/codematrix-b2b-admin.css` найдено 33 legacy-селектора. Большинство не имеет соответствующей разметки в собственных PHP/JS-источниках. Четыре селектора имеют JS-обработчики, но их HTML-источник в PHP не обнаружен; это не основание менять их наугад.
 - В административной разметке найдено поле `b2bking_dynamic_rule_discount_show_everywhere_checkbox_input`, где `id` совпадает с `name` и именем POST-поля. Это контракт сохранения, а не изолированный DOM ID.
 - `b2bking_bulkorder_form_shortcode_button` находится в закомментированном Premium-коде; не включать в Core-пакеты.
@@ -2684,3 +2684,34 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 Ни один из 19 совпавших токенов не включён в следующий пакет переименования: совпадения не подтверждают, что это независимые DOM-классы. Переименование любого из них без отдельной миграции может нарушить сохранение настроек, отправку форм, таблицы WordPress или регистрацию metabox.
 
 Вывод: на этом этапе безопаснее не наращивать количество замен искусственно. Следующий пакет формировать только из найденных PHP-разметок, где старый класс/ID отделён от `name`, POST, meta, settings и WordPress-generated контрактов.
+
+
+## 68. Переименование registration dropdown HTML ID
+
+**Изменение выполнено в `main` двумя последовательными коммитами:**
+
+- `7e4cbdd` — `public/class-codematrix-b2b-public.php`
+- `9cff7e0` — `includes/assets/css/codematrix-b2b-interface.css`
+
+### Согласованные изменения
+
+| Было | Стало | Количество |
+|---|---|---:|
+| `id="b2bking_registration_roles_dropdown"` | `id="codematrix-b2b-registration-roles-dropdown"` | 2 |
+| `for="b2bking_registration_roles_dropdown"` | `for="codematrix-b2b-registration-roles-dropdown"` | 2 |
+| `select#b2bking_registration_roles_dropdown` | `select#codematrix-b2b-registration-roles-dropdown` | 2 |
+
+### Сохранённые контракты
+
+- HTML `name="b2bking_registration_roles_dropdown"` не изменён.
+- Все `$_POST['b2bking_registration_roles_dropdown']` и серверная обработка сохранены.
+- Option `b2bking_registration_roles_dropdown_setting` не изменён.
+- Новые CSS-классы секции `codematrix-b2b-registration-roles-dropdown-section*` не затронуты.
+
+### Проверка
+
+- В актуальном PHP найдены ровно два новых `id` и два соответствующих `label for`.
+- В актуальном CSS найдены ровно два новых селектора.
+- Старый DOM ID отсутствует в проверенных PHP/CSS-разметке и стилях; старое имя остаётся только в ожидаемых настройках и POST-контракте.
+- Полный функциональный тест регистрации и checkout должен быть выполнен в WordPress окружении пользователя.
+
