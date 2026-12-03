@@ -290,7 +290,7 @@ class CodeMatrixB2B_Admin{
 							$groups = get_posts( array( 'post_type' => 'salesking_group','post_status'=>'publish','numberposts' => -1) );
 							if (!empty($groups)){
 								?>
-								<optgroup label="<?php esc_html_e('Sales Agent Groups', 'b2bking'); ?>">
+								<optgroup label="<?php esc_html_e('Sales Agent Groups', 'codematrix-b2b'); ?>">
 									<?php
 									foreach ($groups as $group){
 										echo '<option value="saleskinggroup_'.esc_attr($group->ID).'" '.selected('saleskinggroup_'.$group->ID,$selected,false).'>'.esc_html($group->post_title).'</option>';
@@ -624,7 +624,7 @@ class CodeMatrixB2B_Admin{
 							</svg>
 							<?php esc_html_e('Sort Order','codematrix-b2b'); ?>
 						</div>
-						<input type="number" min="1" max="1000" name="b2bking_custom_field_settings_metabox_top_column_sort_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter sort number here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_sort_number', true)); ?>">
+						<input type="number" min="1" max="1000" name="b2bking_custom_field_settings_metabox_top_column_sort_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter sort number here...', 'codematrix-b2b'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_sort_number', true)); ?>">
 					</div>
 					<div class="codematrix-b2b-registration-field-top-column-editable">
 						<div class="codematrix-b2b-registration-field-top-column-editable-title">
@@ -674,7 +674,7 @@ class CodeMatrixB2B_Admin{
 							<?php esc_html_e('Field Label','codematrix-b2b'); ?>
 						</div>
 						<div class="codematrix-b2b-registration-field-bottom-field-label-input-container">
-							<input type="text" name="b2bking_custom_field_field_label_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter the field label here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_label', true)); ?>">
+							<input type="text" name="b2bking_custom_field_field_label_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter the field label here...', 'codematrix-b2b'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_label', true)); ?>">
 						</div>
 					</div>
 					<div class="codematrix-b2b-registration-field-bottom-field-placeholder">
@@ -684,7 +684,7 @@ class CodeMatrixB2B_Admin{
 							</svg>
 							<?php esc_html_e('Placeholder Text','codematrix-b2b'); ?>
 						</div>
-						<input type="text" name="b2bking_custom_field_field_placeholder_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter the placeholder text here...', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_placeholder', true)); ?>">
+						<input type="text" name="b2bking_custom_field_field_placeholder_input" class="codematrix-b2b-registration-field-top-column-sort-text" placeholder="<?php esc_html_e('Enter the placeholder text here...', 'codematrix-b2b'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_field_placeholder', true)); ?>">
 					</div>
 				</div>
 				<div class="codematrix-b2b-registration-field-bottom-user-choices">
@@ -695,7 +695,7 @@ class CodeMatrixB2B_Admin{
 						</svg>
 						<?php esc_html_e('User Choices (Options)','codematrix-b2b'); ?>
 					</div>
-					<input type="text" class="codematrix-b2b-registration-field-top-column-sort-text" name="b2bking_custom_field_user_choices_input" placeholder="<?php esc_html_e('Please enter options separated by commas. Example: “Apples, Oranges, Pears”.', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_user_choices', true)); ?>">
+					<input type="text" class="codematrix-b2b-registration-field-top-column-sort-text" name="b2bking_custom_field_user_choices_input" placeholder="<?php esc_html_e('Please enter options separated by commas. Example: “Apples, Oranges, Pears”.', 'codematrix-b2b'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID, 'b2bking_custom_field_user_choices', true)); ?>">
 				</div>
 			</div>	
 		</div>
@@ -787,7 +787,7 @@ class CodeMatrixB2B_Admin{
 			</div>
 
 			<div class="codematrix-b2b-custom-mapping-container">
-				<input class="codematrix-b2b-registration-field-mapping-input" type="text" name="b2bking_custom_field_mapping" placeholder="<?php esc_attr_e('Enter your custom user meta key here (e.g. "billing_cnpj", "vat_number", etc.)', 'b2bking'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID,'b2bking_custom_field_mapping', true)); ?>">
+				<input class="codematrix-b2b-registration-field-mapping-input" type="text" name="b2bking_custom_field_mapping" placeholder="<?php esc_attr_e('Enter your custom user meta key here (e.g. "billing_cnpj", "vat_number", etc.)', 'codematrix-b2b'); ?>" value="<?php echo esc_attr(get_post_meta($post->ID,'b2bking_custom_field_mapping', true)); ?>">
 			</div>
 
 
@@ -826,7 +826,7 @@ class CodeMatrixB2B_Admin{
 				        $countries_list = $countries_object -> get_countries();
 				        $countries_list_eu = array('AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE');
 						?>
-						<optgroup label="<?php esc_html_e('EU Countries', 'b2bking'); ?>">
+						<optgroup label="<?php esc_html_e('EU Countries', 'codematrix-b2b'); ?>">
 							<?php
 							foreach($countries_list_eu as $eu_country){
 								$country_is_selected = 'no';
@@ -842,7 +842,7 @@ class CodeMatrixB2B_Admin{
 							}
 							?>
 						</optgroup>
-						<optgroup label="<?php esc_html_e('All Other Countries', 'b2bking'); ?>">
+						<optgroup label="<?php esc_html_e('All Other Countries', 'codematrix-b2b'); ?>">
 							<?php
 							foreach($countries_list as $index => $country){
 								$country_is_selected = 'no';
@@ -1733,7 +1733,7 @@ class CodeMatrixB2B_Admin{
 			        	$selected = esc_html(get_post_meta($post->ID, 'b2bking_rule_what', true));
 			        }
 					?>
-					<optgroup label="<?php esc_attr_e('Discounts & Pricing', 'b2bking'); ?>"> 
+					<optgroup label="<?php esc_attr_e('Discounts & Pricing', 'codematrix-b2b'); ?>"> 
 						<option value="discount_amount" <?php selected('discount_amount',$selected,true); ?>><?php esc_html_e('Discount Amount','codematrix-b2b'); ?></option>
 						<option value="discount_percentage" <?php selected('discount_percentage',$selected,true); ?>><?php esc_html_e('Discount Percentage','codematrix-b2b'); ?></option>
 						<option disabled value="raise_price" <?php selected('raise_price',$selected,true); ?>><?php esc_html_e('Raise Price (Percentage) (Premium)','codematrix-b2b'); ?></option>
@@ -1742,19 +1742,19 @@ class CodeMatrixB2B_Admin{
 						<option disabled value="hidden_price" <?php selected('hidden_price',$selected,true); ?>><?php esc_html_e('Hidden Price (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="tiered_price" <?php selected('tiered_price',$selected,true); ?>><?php esc_html_e('Tiered Price (Premium)','codematrix-b2b'); ?></option>
 					</optgroup>
-					<optgroup label="<?php esc_attr_e('Order Rules', 'b2bking'); ?>"> 
+					<optgroup label="<?php esc_attr_e('Order Rules', 'codematrix-b2b'); ?>"> 
 						<option disabled value="free_shipping" <?php selected('free_shipping',$selected,true); ?>><?php esc_html_e('Free Shipping (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="minimum_order" <?php selected('minimum_order',$selected,true); ?>><?php esc_html_e('Minimum Order (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="maximum_order" <?php selected('maximum_order',$selected,true); ?>><?php esc_html_e('Maximum Order (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="required_multiple" <?php selected('required_multiple',$selected,true); ?>><?php esc_html_e('Required Multiple (Quantity Step) (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="unpurchasable" <?php selected('unpurchasable',$selected,true); ?>><?php esc_html_e('Non-Purchasable (Premium)','codematrix-b2b'); ?></option>
-					<optgroup label="<?php esc_attr_e('Taxes', 'b2bking'); ?>"> 
+					<optgroup label="<?php esc_attr_e('Taxes', 'codematrix-b2b'); ?>"> 
 						<option disabled value="tax_exemption_user" <?php selected('tax_exemption_user',$selected,true); ?>><?php esc_html_e('Tax Exemption (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="tax_exemption" <?php selected('tax_exemption',$selected,true); ?>><?php esc_html_e('Zero Tax Product (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="add_tax_percentage" <?php selected('add_tax_percentage',$selected,true); ?>><?php esc_html_e('Add Tax / Fee (Percentage) (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="add_tax_amount" <?php selected('add_tax_amount',$selected,true); ?>><?php esc_html_e('Add Tax / Fee (Amount) (Premium)','codematrix-b2b'); ?></option>
 					</optgroup>
-					<optgroup label="<?php esc_attr_e('Advanced Rules', 'b2bking'); ?>"> 
+					<optgroup label="<?php esc_attr_e('Advanced Rules', 'codematrix-b2b'); ?>"> 
 						<option disabled value="replace_prices_quote" <?php selected('replace_prices_quote',$selected,true); ?>><?php esc_html_e('Replace Cart with Quote System (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="replace_prices_quote" <?php selected('replace_prices_quote',$selected,true); ?>><?php esc_html_e('Quotes on Specific Products (Premium)','codematrix-b2b'); ?></option>
 						<option disabled value="set_currency_symbol" <?php selected('set_currency_symbol',$selected,true); ?>><?php esc_html_e('Set Currency (Premium)','codematrix-b2b'); ?></option>
@@ -1780,7 +1780,7 @@ class CodeMatrixB2B_Admin{
 			        	}
 			        }
 					?>
-					<optgroup label="<?php esc_attr_e('Cart', 'b2bking'); ?>" id="codematrix-b2b-rules-cart-total-optgroup" >
+					<optgroup label="<?php esc_attr_e('Cart', 'codematrix-b2b'); ?>" id="codematrix-b2b-rules-cart-total-optgroup" >
 						<option value="cart_total" <?php selected('cart_total',$selected,true); ?>><?php esc_html_e('Cart Total ( / all products)','codematrix-b2b'); ?></option>
 							<option value="multiple_options" <?php selected('multiple_options',$selected,true); ?>><?php esc_html_e('Select multiple products & categories','codematrix-b2b'); ?></option>
 							<?php
@@ -1791,7 +1791,7 @@ class CodeMatrixB2B_Admin{
 							}
 							?>
 					</optgroup>
-					<optgroup label="<?php esc_attr_e('Product Categories', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Product Categories', 'codematrix-b2b'); ?>">
 						<?php
 						// Get all categories
 						$categories = get_terms( array( 'taxonomy' => 'product_cat',	) );
@@ -1803,7 +1803,7 @@ class CodeMatrixB2B_Admin{
 					<?php 
 					if (intval(get_option( 'b2bking_replace_product_selector_setting', 0 )) === 0){
 					?>
-					<optgroup label="<?php esc_attr_e('Products (individual)', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Products (individual)', 'codematrix-b2b'); ?>">
 						<?php
 						// Get all products
 						$products = get_posts(array( 
@@ -1823,7 +1823,7 @@ class CodeMatrixB2B_Admin{
 						}
 						?>
 					</optgroup>
-					<optgroup label="<?php esc_attr_e('Products (Individual Variations)', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Products (Individual Variations)', 'codematrix-b2b'); ?>">
 						<?php
 						// Get all products
 						$products = get_posts(array( 
@@ -1841,7 +1841,7 @@ class CodeMatrixB2B_Admin{
 						?>
 					</optgroup>
 					<?php }?>
-					<optgroup label="<?php esc_attr_e('Tax Options', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Tax Options', 'codematrix-b2b'); ?>">
 						<option id="codematrix-b2b-rules-one-time-option" value="one_time" <?php selected('one_time',$selected,true); ?>><?php esc_html_e('One Time Fee / Tax','codematrix-b2b'); ?></option>
 					</optgroup>
 				</select>
@@ -1856,7 +1856,7 @@ class CodeMatrixB2B_Admin{
 			        	$selected = esc_html(get_post_meta($post->ID, 'b2bking_rule_who', true));
 			        }
 					?>
-					<optgroup label="<?php esc_attr_e('Everyone', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Everyone', 'codematrix-b2b'); ?>">
 						<option value="everyone_registered" <?php selected('everyone_registered',$selected,true); ?>><?php esc_html_e('All registered users','codematrix-b2b'); ?></option>
 						<option value="everyone_registered_b2b" <?php selected('everyone_registered_b2b',$selected,true); ?>><?php esc_html_e('All registered B2B users','codematrix-b2b'); ?></option>
 						<option value="everyone_registered_b2c" <?php selected('everyone_registered_b2c',$selected,true); ?>><?php esc_html_e('All registered B2C users','codematrix-b2b'); ?></option>
@@ -1864,7 +1864,7 @@ class CodeMatrixB2B_Admin{
 						<option value="multiple_options" <?php selected('multiple_options',$selected,true); ?>><?php esc_html_e('Select multiple options','codematrix-b2b'); ?></option>
 
 					</optgroup>
-					<optgroup label="<?php esc_attr_e('B2B Groups', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('B2B Groups', 'codematrix-b2b'); ?>">
 						<?php
 						// Get all groups
 						$groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
@@ -1874,7 +1874,7 @@ class CodeMatrixB2B_Admin{
 						?>
 					</optgroup>
 					<?php if (intval(get_option( 'b2bking_hide_users_dynamic_rules_setting', 0 )) === 0){ ?>
-					<optgroup label="<?php esc_attr_e('Users (individual)', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Users (individual)', 'codematrix-b2b'); ?>">
 						<?php 
 							// if B2B/B2C Hybrid, show only B2B users
 							if(get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid'){
@@ -1917,7 +1917,7 @@ class CodeMatrixB2B_Admin{
 			        $countries_list = $countries_object -> get_countries();
 			        $countries_list_eu = array('AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE');
 					?>
-					<optgroup label="<?php esc_html_e('EU Countries', 'b2bking'); ?>">
+					<optgroup label="<?php esc_html_e('EU Countries', 'codematrix-b2b'); ?>">
 						<?php
 						foreach($countries_list_eu as $eu_country){
 							$country_is_selected = 'no';
@@ -1933,7 +1933,7 @@ class CodeMatrixB2B_Admin{
 						}
 						?>
 					</optgroup>
-					<optgroup label="<?php esc_html_e('All Other Countries', 'b2bking'); ?>">
+					<optgroup label="<?php esc_html_e('All Other Countries', 'codematrix-b2b'); ?>">
 						<?php
 						foreach($countries_list as $index => $country){
 							$country_is_selected = 'no';
@@ -2087,7 +2087,7 @@ class CodeMatrixB2B_Admin{
 			        	$selected_options = explode(',', $selected_options_string);
 			        }
 			        ?>
-			        <optgroup label="<?php esc_attr_e('Product Categories', 'b2bking'); ?>">
+			        <optgroup label="<?php esc_attr_e('Product Categories', 'codematrix-b2b'); ?>">
 			        	<?php
 			        	// Get all categories
 			        	$categories = get_terms( array( 'taxonomy' => 'product_cat',	) );
@@ -2105,7 +2105,7 @@ class CodeMatrixB2B_Admin{
 			        <?php 
 			        if (intval(get_option( 'b2bking_replace_product_selector_setting', 0 )) === 0){
 			        ?>
-			        <optgroup label="<?php esc_attr_e('Products (individual)', 'b2bking'); ?>">
+			        <optgroup label="<?php esc_attr_e('Products (individual)', 'codematrix-b2b'); ?>">
 			        	<?php
 			        	// Get all products
 			        	$products = get_posts( array(
@@ -2131,7 +2131,7 @@ class CodeMatrixB2B_Admin{
 			        	}
 			        	?>
 			        </optgroup>
-			        <optgroup label="<?php esc_attr_e('Products (individual variations)', 'b2bking'); ?>">
+			        <optgroup label="<?php esc_attr_e('Products (individual variations)', 'codematrix-b2b'); ?>">
 			        	<?php
 			        	// Get all products
 			        	$products = get_posts( array( 
@@ -2172,7 +2172,7 @@ class CodeMatrixB2B_Admin{
 			        	$selected_options = explode(',', $selected_options_string);
 			        }
 					?>
-					<optgroup label="<?php esc_attr_e('Everyone', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Everyone', 'codematrix-b2b'); ?>">
 						<?php
 		            	$is_selected_everyone_registered = 'no';
 		            	$is_selected_everyone_registered_b2b = 'no';
@@ -2199,7 +2199,7 @@ class CodeMatrixB2B_Admin{
 						<option value="user_0" <?php selected('yes',$is_selected_guests,true); ?>><?php esc_html_e('All guest users (logged out)','codematrix-b2b'); ?></option>
 
 					</optgroup>
-					<optgroup label="<?php esc_attr_e('B2B Groups', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('B2B Groups', 'codematrix-b2b'); ?>">
 						<?php
 						// Get all groups
 						$groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
@@ -2215,7 +2215,7 @@ class CodeMatrixB2B_Admin{
 						?>
 					</optgroup>
 					<?php if (intval(get_option( 'b2bking_hide_users_dynamic_rules_setting', 0 )) === 0){ ?>
-					<optgroup label="<?php esc_attr_e('Users (individual)', 'b2bking'); ?>">
+					<optgroup label="<?php esc_attr_e('Users (individual)', 'codematrix-b2b'); ?>">
 						<?php 
 							// if B2B/B2C Hybrid, show only B2B users
 							if(get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid'){
@@ -2300,7 +2300,7 @@ class CodeMatrixB2B_Admin{
 						<option value="equal"><?php esc_html_e('equal (=)','codematrix-b2b'); ?></option>
 						<option value="smaller"><?php esc_html_e('smaller (<)','codematrix-b2b'); ?></option>
 					</select>
-					<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number codematrix-b2b-condition-identifier_1" placeholder="<?php esc_attr_e('Enter the quantity/value','b2bking');?>">
+					<input type="number" step="0.00001" class="codematrix-b2b-rules-condition-number codematrix-b2b-condition-identifier_1" placeholder="<?php esc_attr_e('Enter the quantity/value','codematrix-b2b');?>">
 					<button type="button" class="codematrix-b2b-rules-condition-add codematrix-b2b-condition-identifier_1"><?php esc_html_e('Add Condition', 'codematrix-b2b'); ?></button>
 				</div>
 			</div>
@@ -3197,7 +3197,7 @@ class CodeMatrixB2B_Admin{
 				        	$selected = esc_html(get_post_meta($post->ID, 'b2bking_rule_applies', true));
 				        }
 						?>
-						<optgroup label="<?php esc_attr_e('Products (individual)', 'b2bking'); ?>">
+						<optgroup label="<?php esc_attr_e('Products (individual)', 'codematrix-b2b'); ?>">
 							<?php
 							// Get all products
 							$products = get_posts( array(
@@ -3217,7 +3217,7 @@ class CodeMatrixB2B_Admin{
 							}
 							?>
 						</optgroup>
-						<optgroup label="<?php esc_attr_e('Products (Individual Variations)', 'b2bking'); ?>">
+						<optgroup label="<?php esc_attr_e('Products (Individual Variations)', 'codematrix-b2b'); ?>">
 							<?php
 							// Get all products
 							$products = get_posts(array(
@@ -3235,18 +3235,18 @@ class CodeMatrixB2B_Admin{
 						</optgroup>
 					</select>
 				<?php } else { ?>
-				<input type="text" class="codematrix-b2b-offer-text-input codematrix-b2b-offer-item-name" placeholder="<?php esc_attr_e('Enter the item name','b2bking'); ?>">
+				<input type="text" class="codematrix-b2b-offer-text-input codematrix-b2b-offer-item-name" placeholder="<?php esc_attr_e('Enter the item name','codematrix-b2b'); ?>">
 			<?php } ?>
 			</div>
 			<div class="codematrix-b2b-offer-input-container">
 				<?php esc_html_e('Item quantity:','codematrix-b2b'); ?>
 				<br />
-				<input type="number" min="0" class="codematrix-b2b-offer-text-input codematrix-b2b-offer-item-quantity" placeholder="<?php esc_attr_e('Enter the quantity','b2bking'); ?>">
+				<input type="number" min="0" class="codematrix-b2b-offer-text-input codematrix-b2b-offer-item-quantity" placeholder="<?php esc_attr_e('Enter the quantity','codematrix-b2b'); ?>">
 			</div>
 			<div class="codematrix-b2b-offer-input-container">
 				<?php esc_html_e('Unit price:','codematrix-b2b'); ?>
 				<br />
-				<input type="number" step="0.0001" min="0" class="codematrix-b2b-offer-text-input codematrix-b2b-offer-item-price" placeholder="<?php esc_attr_e('Enter the unit price','b2bking'); ?>"> 
+				<input type="number" step="0.0001" min="0" class="codematrix-b2b-offer-text-input codematrix-b2b-offer-item-price" placeholder="<?php esc_attr_e('Enter the unit price','codematrix-b2b'); ?>"> 
 			</div>
 			<div class="codematrix-b2b-offer-input-container">
 				<?php esc_html_e('Item subtotal:','codematrix-b2b'); ?>
@@ -4061,10 +4061,10 @@ class CodeMatrixB2B_Admin{
 		    						}
 
 		    					?>
-		    					<optgroup label="<?php esc_html_e('B2C Group', 'b2bking'); ?>">
+		    					<optgroup label="<?php esc_html_e('B2C Group', 'codematrix-b2b'); ?>">
 		    						<?php echo '<option value="b2cuser" '.selected('no', $user_is_b2b, false).'>'.esc_html__('B2C Users', 'codematrix-b2b').'</option>'; ?>
 		    					</optgroup>
-		    					<optgroup label="<?php esc_html_e('B2B Groups', 'b2bking'); ?>">
+		    					<optgroup label="<?php esc_html_e('B2B Groups', 'codematrix-b2b'); ?>">
 				    				<?php 
 				    					$posts = get_posts([
 				    					  'post_type' => 'b2bking_group',
@@ -4423,7 +4423,7 @@ class CodeMatrixB2B_Admin{
 		    										} else {
 		    											// error
 		    											?>
-		    											<input type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php esc_html_e('The file did not upload correctly','b2bking'); ?>" readonly>
+		    											<input type="text" class="codematrix-b2b-user-registration-user-data-container-element-text" value="<?php esc_html_e('The file did not upload correctly','codematrix-b2b'); ?>" readonly>
 		    											<?php
 		    										}
 		    									}
@@ -4486,7 +4486,7 @@ class CodeMatrixB2B_Admin{
 												$groups = get_posts( array( 'post_type' => 'salesking_group','post_status'=>'publish','numberposts' => -1) );
 												if (!empty($groups)){
 													?>
-													<optgroup label="<?php esc_html_e('Sales Agent Groups', 'b2bking'); ?>">
+													<optgroup label="<?php esc_html_e('Sales Agent Groups', 'codematrix-b2b'); ?>">
 														<?php
 														foreach ($groups as $group){
 															echo '<option value="saleskinggroup_'.esc_attr($group->ID).'" '.selected('saleskinggroup_'.$group->ID,$automatic_approval_default,false).'>'.esc_html($group->post_title).'</option>';
@@ -5379,8 +5379,8 @@ class CodeMatrixB2B_Admin{
     	<p class="form-field codematrix-b2b-tiered-pricing">
     		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'codematrix-b2b' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
     		<span class="wrap codematrix-b2b-product-wrap">
-    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
-    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
+    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'codematrix-b2b' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
+    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'codematrix-b2b')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
     		</span>
 			<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 				<?php esc_html_e('Unlock Price Tiers','codematrix-b2b'); ?>
@@ -5398,7 +5398,7 @@ class CodeMatrixB2B_Admin{
 	    	<div class="codematrix-b2b-product-group-pricing-container" data-group-id="<?php echo esc_attr($group->ID); ?>">
 	    		<div class="codematrix-b2b-product-group-pricing-header">
 	    			<h4 class="codematrix-b2b-product-group-pricing-title"><?php echo esc_html($group->post_title); ?></h4>
-	    			<button type="button" class="codematrix-b2b-product-group-pricing-toggle" title="<?php esc_attr_e('Toggle Group', 'b2bking'); ?>">
+	    			<button type="button" class="codematrix-b2b-product-group-pricing-toggle" title="<?php esc_attr_e('Toggle Group', 'codematrix-b2b'); ?>">
 	    				<span class="codematrix-b2b-product-group-pricing-toggle-icon">▼</span>
 	    			</button>
 	    		</div>
@@ -5437,8 +5437,8 @@ class CodeMatrixB2B_Admin{
 	    		<label for="b2bking_tiered_pricing"><?php echo esc_html__( 'Price Tiers', 'codematrix-b2b' ); echo get_option('b2bking_enter_percentage_tiered_setting') === '1' ? ' (%)' : apply_filters('b2bking_group_price_currency_symbol', ' ('.get_woocommerce_currency_symbol().')'); ?></label>
 	    		
 	    		<span class="wrap codematrix-b2b-product-wrap">
-	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'b2bking' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
-	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'b2bking')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
+	    			<input name="b2bking_group_b2c_pricetiers_quantity[]" placeholder="<?php esc_attr_e( 'Min. Quantity', 'codematrix-b2b' ); ?>" class="codematrix-b2b-tiered-pricing-element codematrix-b2b-disabled-input" type="number" min="1" step="1" disabled />
+	    			<input name="b2bking_group_b2c_pricetiers_price[]" placeholder="<?php echo apply_filters('b2bking_final_price_text', esc_attr__('Final Price', 'codematrix-b2b')); ?>" class="codematrix-b2b-tiered-pricing-element short wc_input_price codematrix-b2b-disabled-input" type="text" disabled/>
 	    		</span>
 				<span class="wrap codematrix-b2b-product-wrap codematrix-b2b-upgrade-modal-trigger" style="text-decoration: underline;">
 					<?php esc_html_e('Unlock Price Tiers','codematrix-b2b'); ?>
@@ -5472,7 +5472,7 @@ class CodeMatrixB2B_Admin{
 	    	<div class="codematrix-b2b-product-group-pricing-container" data-group-id="<?php echo esc_attr($group->ID); ?>">
 	    		<div class="codematrix-b2b-product-group-pricing-header">
 	    			<h4 class="codematrix-b2b-product-group-pricing-title"><?php echo esc_html($group->post_title); ?></h4>
-	    			<button type="button" class="codematrix-b2b-product-group-pricing-toggle" title="<?php esc_attr_e('Toggle Group', 'b2bking'); ?>">
+	    			<button type="button" class="codematrix-b2b-product-group-pricing-toggle" title="<?php esc_attr_e('Toggle Group', 'codematrix-b2b'); ?>">
 	    				<span class="codematrix-b2b-product-group-pricing-toggle-icon">▼</span>
 	    			</button>
 	    		</div>
@@ -6034,7 +6034,7 @@ class CodeMatrixB2B_Admin{
 			                                            }
 			                                            ?>
 			                                            
-			                                            <optgroup label="<?php esc_html_e('Groups', 'b2bking'); ?>">
+			                                            <optgroup label="<?php esc_html_e('Groups', 'codematrix-b2b'); ?>">
 			                                            	<?php
 			                                            	$groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
 			                                            	foreach ($groups as $group){
@@ -6045,7 +6045,7 @@ class CodeMatrixB2B_Admin{
 			                                            	?>
 			                                            </optgroup>
 			                                            
-			                                            <optgroup label="<?php esc_html_e('Individual Customers (B2B)', 'b2bking'); ?>">
+			                                            <optgroup label="<?php esc_html_e('Individual Customers (B2B)', 'codematrix-b2b'); ?>">
 
 				                                            <?php
 
@@ -6867,10 +6867,10 @@ class CodeMatrixB2B_Admin{
 			<h1 class="codematrix-b2b-page-title"><?php esc_html_e('B2B Customers','codematrix-b2b');?></h1>
 			<div class="codematrix-b2b-customers-toolbar">
 				<div class="codematrix-b2b-customers-toolbar-search">
-					<button id="codematrix-b2b-customers-search-toggle" class="codematrix-b2b-customers-toolbar-button" title="<?php esc_attr_e('Search', 'b2bking'); ?>">
+					<button id="codematrix-b2b-customers-search-toggle" class="codematrix-b2b-customers-toolbar-button" title="<?php esc_attr_e('Search', 'codematrix-b2b'); ?>">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 					</button>
-					<input type="text" id="codematrix-b2b-customers-search-input" class="codematrix-b2b-customers-search-input codematrix-b2b-customers-search-collapsed" placeholder="<?php esc_attr_e('Search...', 'b2bking'); ?>">
+					<input type="text" id="codematrix-b2b-customers-search-input" class="codematrix-b2b-customers-search-input codematrix-b2b-customers-search-collapsed" placeholder="<?php esc_attr_e('Search...', 'codematrix-b2b'); ?>">
 				</div>
 				<div class="codematrix-b2b-customers-toolbar-dropdown">
 					<button id="codematrix-b2b-customers-export-toggle" class="codematrix-b2b-customers-toolbar-button codematrix-b2b-customers-toolbar-button-text">
@@ -7226,7 +7226,7 @@ class CodeMatrixB2B_Admin{
 
 			<div class="codematrix-b2b-crm-tab-pane<?php echo $active_tab === 'notes' ? ' active' : ''; ?>" data-tab="notes">
 				<div class="codematrix-b2b-crm-notes-wrap">
-					<textarea class="codematrix-b2b-crm-notes-textarea" placeholder="<?php esc_attr_e('Add notes about this customer...', 'b2bking'); ?>"><?php echo esc_textarea($notes); ?></textarea>
+					<textarea class="codematrix-b2b-crm-notes-textarea" placeholder="<?php esc_attr_e('Add notes about this customer...', 'codematrix-b2b'); ?>"><?php echo esc_textarea($notes); ?></textarea>
 					<div class="codematrix-b2b-crm-notes-footer">
 						<button type="button" class="codematrix-b2b-crm-save-notes button button-primary" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Save Notes', 'codematrix-b2b'); ?></button>
 						<span class="codematrix-b2b-crm-notes-status"></span>
@@ -7281,7 +7281,7 @@ class CodeMatrixB2B_Admin{
 								<?php if ($csize) : ?><span class="codematrix-b2b-crm-file-meta"><?php echo esc_html($csize); ?></span><?php endif; ?>
 							</span>
 							<button type="button" class="codematrix-b2b-crm-file-view button button-small" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('View', 'codematrix-b2b'); ?></button> <button type="button" class="codematrix-b2b-crm-file-dl button button-small" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>"><?php esc_html_e('Download', 'codematrix-b2b'); ?></button>
-							<button type="button" class="codematrix-b2b-crm-file-del" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>" title="<?php esc_attr_e('Remove', 'b2bking'); ?>">&#10005;</button>
+							<button type="button" class="codematrix-b2b-crm-file-del" data-attachment="<?php echo esc_attr($cid); ?>" data-user-id="<?php echo esc_attr($user_id); ?>" title="<?php esc_attr_e('Remove', 'codematrix-b2b'); ?>">&#10005;</button>
 						</div>
 						<?php endforeach; ?>
 						<?php endif; ?>
@@ -7984,7 +7984,7 @@ class CodeMatrixB2B_Admin{
 
 		?>
 		<div class="codematrix-b2b-post-searchbar">
-			<input type="text" class="codematrix-b2b-searchbar-input" placeholder="<?php esc_html_e('Search items...','b2bking');?>" value="<?php 
+			<input type="text" class="codematrix-b2b-searchbar-input" placeholder="<?php esc_html_e('Search items...','codematrix-b2b');?>" value="<?php 
 			if (isset($_GET['s'])){
 				echo esc_html($_GET['s']);
 			}
