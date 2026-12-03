@@ -3078,7 +3078,7 @@
  			    },
 
  			    'items': 'tr',
- 			    'handle': ".b2bking_sort",
+ 			    'handle': ".codematrix-b2b-sort",
  			    'axis': 'y',
  			    'update' : function(e, ui) {
  			       
