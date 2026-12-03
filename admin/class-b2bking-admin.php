@@ -15848,7 +15848,6 @@ class B2bking_Admin{
 			    'offerlogotopmargin' => apply_filters('b2bking_offer_logo_top_margin', 0),
 			    'icons_text_message' => esc_html__('To add icons to the text below, you can add the shortcodes: [lock] , [login] , [wholesale] , [business] .','b2bking'),
 			    'offer_file_name' => apply_filters('b2bking_offer_file_name', 'offer'),
-			    'sure_deactivate_license' => esc_html__('This action will remove your license from this website.', 'b2bking'),
 			    'deactivating' => esc_html__('Deactivating...', 'b2bking'),
 			    'offers_disable_ajax' => intval(get_option( 'b2bking_offers_product_selector_setting', 0 )),
 			    'search_for_products' => esc_html__('Search for products...','b2bking'),
