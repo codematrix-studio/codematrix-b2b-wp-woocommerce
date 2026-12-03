@@ -8636,7 +8636,7 @@ class CodeMatrixB2B_Admin{
 	 * @deprecated Use settings_page().
 	 */
 	public function b2bking_settings_page() {
-		return $this::settings_page();
+		return $this->settings_page();
 	}
 
 	/**
@@ -8645,7 +8645,7 @@ class CodeMatrixB2B_Admin{
 	 * @deprecated Use settings_page_content().
 	 */
 	public function b2bking_settings_page_content() {
-		return $this::settings_page_content();
+		return $this->settings_page_content();
 	}
 
 	/**
@@ -8708,7 +8708,7 @@ class CodeMatrixB2B_Admin{
 	 * @deprecated Use welcome_page_content().
 	 */
 	public function b2bking_welcome_page_content() {
-		return $this::welcome_page_content();
+		return $this->welcome_page_content();
 	}
 
 	/**
