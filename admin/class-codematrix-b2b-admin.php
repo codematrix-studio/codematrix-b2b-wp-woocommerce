@@ -1,6 +1,6 @@
 <?php
 
-class B2bkingcore_Admin{
+class CodeMatrixB2B_Admin{
 
 	function __construct() {
 
@@ -8267,4 +8267,9 @@ class B2bkingcore_Admin{
 		}	
 
 
+}
+
+// Backward-compatible alias for integrations using the original B2BKing class name.
+if (!class_exists('B2bkingcore_Admin', false)) {
+	class_alias('CodeMatrixB2B_Admin', 'B2bkingcore_Admin');
 }
