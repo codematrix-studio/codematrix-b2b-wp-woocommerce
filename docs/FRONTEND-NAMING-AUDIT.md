@@ -4015,3 +4015,8 @@ DOM ID поля описания предложения изменён с `b2bki
 ## Дополнение: DOM IDs полей администрирования
 
 Переименованы DOM ID поля списка пользователей с доступом к предложению (`b2bking_category_users_textarea` → `codematrix-b2b-category-users-textarea`) и переключателя показа скидки везде (`b2bking_dynamic_rule_discount_show_everywhere_checkbox_input` → `codematrix-b2b-dynamic-rule-discount-show-everywhere`). Изменения синхронизированы в PHP-разметке, `adminglobal.js` и `adminglobal.css`. Атрибуты `name`, POST-параметры и ключи метаданных оставлены без изменений.
+
+
+## Дополнение: поле группы пользователя
+
+DOM ID поля выбора группы пользователя изменён с `b2bking_customergroup` на `codematrix-b2b-customer-group`; синхронно обновлены PHP-разметка и JS-селектор. Атрибут `name="b2bking_customergroup"`, POST-обработка, user meta key и ключ колонки таблицы пользователей оставлены без изменений как контракты хранения и WordPress list table.
