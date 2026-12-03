@@ -1,0 +1,45 @@
+#b2bps-notice{display:flex;align-items:center;gap:14px;box-sizing:border-box;max-width:1300px;margin:22px 0 -10px;padding:12px 14px 12px 16px;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px;line-height:1.45;color:#3c434a}
+#b2bps-notice[hidden]{display:none}
+#b2bps-notice .b2bps-sn-icon{flex:none;width:34px;height:34px;border-radius:8px;background:#f8f2e4;color:#906a1d;display:flex;align-items:center;justify-content:center}
+#b2bps-notice .b2bps-sn-text{flex:1;min-width:0}
+#b2bps-notice .b2bps-sn-text strong{color:#1d2327;font-weight:600}
+#b2bps-notice .b2bps-sn-button{flex:none;background:#906a1d;color:#fff;text-decoration:none;font-weight:600;font-size:13px;padding:8px 14px;border-radius:7px;white-space:nowrap}
+#b2bps-notice .b2bps-sn-button:hover,#b2bps-notice .b2bps-sn-button:focus,#b2bps-notice .b2bps-sn-button:active{background:#7d5c18;color:#fff;box-shadow:none;outline:none}
+#b2bps-notice .b2bps-sn-dismiss{flex:none;border:0;background:none;cursor:pointer;color:#a7aaad;font-size:22px;line-height:1;padding:0 2px}
+#b2bps-notice .b2bps-sn-dismiss:hover{color:#1d2327}
+@media (max-width:782px){#b2bps-notice{flex-wrap:wrap}#b2bps-notice .b2bps-sn-text{flex-basis:calc(100% - 90px)}}
+
+#b2bps-section{margin-top:28px;margin-bottom:15px;padding-top:22px;border-top:1px solid #e6e6e6}
+#b2bps [hidden],#b2bps-modal[hidden],#b2bps-modal [hidden]{display:none!important}
+.b2bps-row{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:14px}
+.b2bps-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.2;padding:9px 13px;border-radius:7px;background:#f0f0f1;color:#50575e}
+.b2bps-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0;border:1px solid transparent;border-radius:7px;padding:8px 16px;background:#906a1d;color:#fff;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none;transition:background .15s}
+.b2bps-btn:hover,.b2bps-btn:focus,.b2bps-btn:active{background:#7d5c18;color:#fff;box-shadow:none;outline:none}
+.b2bps-btn:focus-visible{outline:2px solid #b8860b;outline-offset:2px}
+.b2bps-btn-ghost{background:#fff;color:#3c434a;border-color:#dcdcde}
+.b2bps-btn-ghost:hover,.b2bps-btn-ghost:focus{background:#f6f7f7;color:#1d2327}
+.b2bps-pill.is-ok{background:#e7f6ec;color:#1a7f37}
+.b2bps-pill.is-run{background:#f8f2e4;color:#906a1d}
+.b2bps-link{background:none;border:0;padding:0;color:#2271b1;text-decoration:underline;cursor:pointer;font-size:13px}
+.b2bps-link:hover{color:#135e96}
+
+#b2bps-modal{position:fixed;inset:0;z-index:100000;background:rgba(20,20,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.b2bps-box{position:relative;width:100%;max-width:440px;background:#fff;border-radius:12px;padding:30px 28px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#3c434a;font-size:14px;line-height:1.5}
+.b2bps-box h2{font-size:18px;line-height:1.35;margin:0 0 8px;color:#1d2327}
+.b2bps-box p{margin:0 0 10px}
+.b2bps-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;line-height:1;color:#a7aaad;cursor:pointer}
+.b2bps-x:hover{color:#1d2327}
+.b2bps-actions{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.b2bps-actions .ui.button{margin:0}
+.b2bps-muted{color:#8c8f94;font-size:13px}
+.b2bps-note{background:#fcf6e5;border-radius:8px;padding:10px 12px;font-size:13px;color:#6b5300}
+.b2bps-spinner{width:40px;height:40px;margin:6px auto 18px;border-radius:50%;border:3px solid #f8f2e4;border-top-color:#906a1d;animation:b2bps-spin .8s linear infinite}
+@keyframes b2bps-spin{to{transform:rotate(360deg)}}
+.b2bps-bar{height:8px;background:#f0f0f1;border-radius:999px;overflow:hidden;margin:18px 0 10px}
+.b2bps-bar div{height:100%;width:0;background:#906a1d;border-radius:999px;transition:width .12s linear}
+.b2bps-progress-text{font-variant-numeric:tabular-nums}
+.b2bps-progress-text span{color:#8c8f94}
+.b2bps-icon{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+.b2bps-icon-ok{background:#e7f6ec;color:#1a7f37}
+.b2bps-icon-err{background:#fcebea;color:#b32d2e}
+.b2bps-box code{display:block;margin-top:6px;padding:8px 10px;background:#f6f7f7;border-radius:6px;font-size:12px;text-align:left;white-space:pre-wrap;word-break:break-word}

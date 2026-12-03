@@ -1,0 +1,367 @@
+.b2bking-customer-pricing-top {
+	align-items: center;
+	display: grid;
+	gap: 12px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	margin: 0 0 20px;
+}
+.b2bking-customer-pricing-description {
+	color: #6b7280;
+	font-size: 12px;
+	margin: 0;
+}
+.b2bking-customer-pricing-import-export-toggle {
+	align-items: center;
+	display: inline-flex !important;
+	justify-self: end;
+}
+.b2bking-customer-pricing-import-export-panel {
+	background: #fafafa;
+	border: 1px solid #eceff3;
+	border-radius: 6px;
+	color: #5f5f5f;
+	margin: 0 0 12px;
+	padding: 11px 12px;
+}
+.b2bking-customer-pricing-import-export-panel p {
+	font-size: 12px;
+	margin: 0 0 9px;
+}
+.b2bking-customer-pricing-import-export-panel a {
+	font-size: 12px;
+}
+.b2bking-customer-pricing-import-export-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+.b2bking-customer-pricing-import-export-actions .button {
+	align-items: center;
+	display: inline-flex !important;
+	gap: 5px;
+	padding-left: 9px !important;
+	padding-right: 10px !important;
+}
+.b2bking-customer-pricing-import-export-actions .dashicons {
+	font-size: 15px;
+	height: 15px;
+	line-height: 15px;
+	width: 15px;
+}
+.b2bking-customer-pricing-import.button {
+	border-color: #b7aa8b !important;
+	color: #473404 !important;
+}
+.b2bking-customer-pricing-editor {
+	background: #fafafa;
+	border: 1px solid #eceff3;
+	border-radius: 6px;
+	padding: 12px;
+}
+.b2bking-customer-pricing-toolbar {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+.b2bking-customer-pricing-search {
+	flex: 1;
+	border: 1px solid #e5e7eb !important;
+	border-radius: 8px;
+	box-shadow: none !important;
+	font-size: 13px;
+	outline: none !important;
+}
+.b2bking-customer-pricing-search:focus {
+	border-color: #b8860b !important;
+	box-shadow: none !important;
+}
+.b2bking-customer-pricing-table {
+	overflow-x: visible;
+}
+.b2bking-customer-pricing-row {
+	display: grid;
+	grid-template-columns: minmax(155px, 1fr) 130px 130px 150px;
+	gap: 8px;
+	align-items: center;
+	padding: 7px 0;
+	border-bottom: 1px solid #f3f4f6;
+	font-size: 13px;
+}
+.b2bking-customer-pricing-head {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: #9ca3af;
+	letter-spacing: 0.4px;
+	border-bottom-color: #e5e7eb;
+}
+.b2bking-customer-pricing-head > span:nth-child(2),
+.b2bking-customer-pricing-head > span:nth-child(3),
+.b2bking-customer-pricing-row > span:nth-child(2),
+.b2bking-customer-pricing-row > span:nth-child(3) {
+	justify-self: center;
+	text-align: center;
+}
+.b2bking-customer-pricing-head > span:last-child,
+.b2bking-customer-pricing-actions {
+	justify-self: end;
+	text-align: right;
+}
+.b2bking-customer-pricing-actions {
+	align-items: center;
+	display: flex;
+	gap: 6px;
+	justify-content: flex-end;
+}
+.b2bking-customer-pricing-product a {
+	color: #b8860b;
+	font-weight: 500;
+	text-decoration: none;
+}
+.b2bking-customer-pricing-product a:hover {
+	text-decoration: underline;
+}
+.b2bking-customer-pricing-tip {
+	align-items: center;
+	background: #e5e7eb;
+	border-radius: 50%;
+	color: #6b7280;
+	cursor: help;
+	display: inline-flex;
+	font-size: 10px;
+	font-weight: 700;
+	height: 15px;
+	justify-content: center;
+	line-height: 15px;
+	margin-left: 6px;
+	width: 15px;
+	position: relative;
+	bottom: 1px;
+}
+.b2bking-customer-pricing-row input,
+.b2bking-product-pricing-row input {
+	width: 85%;
+}
+.b2bking-customer-price-status {
+	display: none;
+	margin-left: 6px;
+	color: #b8860b;
+	font-size: 12px;
+	white-space: nowrap;
+}
+.b2bking-customer-pricing-pager {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: flex-end;
+	padding-top: 12px;
+}
+.b2bking-customer-pricing-page.button:not(:disabled) {
+	background: #fff !important;
+	border-color: #b7aa8b !important;
+	color: #473404 !important;
+}
+.b2bking-customer-pricing-footer {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	justify-content: flex-end;
+	padding-top: 14px;
+}
+.b2bking-customer-pricing-save-all-status {
+	display: none;
+	color: #b8860b;
+	font-size: 12px;
+}
+.b2bking-customer-pricing-search-btn.button,
+.b2bking-customer-price-save.button,
+.b2bking-customer-pricing-tiers-toggle.button,
+.b2bking-customer-price-clear.button,
+.b2bking-customer-tier-add.button,
+.b2bking-customer-tier-remove.button,
+.b2bking-customer-pricing-save-all.button,
+.b2bking-customer-pricing-import-export-toggle.button,
+.b2bking-customer-pricing-export.button,
+.b2bking-product-customer-prices-save-all.button {
+	background: #fff !important;
+	border: 1px solid #d1d5db !important;
+	border-radius: 6px;
+	box-shadow: none !important;
+	color: #5f5f5f !important;
+	font-size: 12px;
+	text-shadow: none !important;
+	transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.b2bking-customer-pricing-import-export-toggle.button {
+	font-size: 11px !important;
+	line-height: 24px !important;
+	min-height: 24px !important;
+	padding: 0 8px !important;
+}
+.b2bking-customer-price-save,
+.b2bking-customer-pricing-tiers-toggle {
+	min-height: 30px !important;
+}
+.b2bking-customer-price-clear.button {
+	min-height: 30px !important;
+	min-width: 28px;
+	padding-left: 8px !important;
+	padding-right: 8px !important;
+}
+.b2bking-customer-pricing-search-btn.button:hover,
+.b2bking-customer-price-save.button:hover,
+.b2bking-customer-pricing-tiers-toggle.button:hover,
+.b2bking-customer-price-clear.button:hover,
+.b2bking-customer-tier-add.button:hover,
+.b2bking-customer-tier-remove.button:hover,
+.b2bking-customer-pricing-save-all.button:hover,
+.b2bking-customer-pricing-import-export-toggle.button:hover,
+.b2bking-customer-pricing-export.button:hover,
+.b2bking-product-customer-prices-save-all.button:hover {
+	background: #f7f7f7 !important;
+	border-color: #b0b3bb !important;
+	color: #3a3a3a !important;
+}
+.b2bking-product-pricing-modal {
+	padding: 22px 24px;
+	text-align: left;
+}
+.b2bking-product-pricing-add {
+	margin-bottom: 14px;
+}
+.b2bking-product-pricing-add .select2-container .select2-selection--single {
+	font-size: 12px;
+}
+.b2bking-product-pricing-modal .select2-container .select2-selection__placeholder,
+.b2bking-product-pricing-modal .select2-container .select2-selection__rendered,
+.b2bking-product-pricing-modal .select2-search__field,
+.b2bking-product-pricing-modal .select2-results__option {
+	font-size: 13px;
+	line-height: 1.35;
+}
+.b2bking-crm-swal-popup .select2-container li {
+	font-size: 13px !important;
+}
+.b2bking-product-pricing-row {
+	display: grid;
+	grid-template-columns: minmax(155px, 1fr) 130px 130px 150px;
+	gap: 12px;
+	align-items: center;
+	padding: 9px 0;
+	border-bottom: 1px solid #f0f0f0;
+	font-size: 12px;
+}
+.b2bking-product-pricing-row > span:first-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.b2bking-product-pricing-head {
+	color: #6b7280;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+.b2bking-product-pricing-head > span:first-child {
+	white-space: nowrap;
+}
+.b2bking-product-pricing-head > span:nth-child(2),
+.b2bking-product-pricing-head > span:nth-child(3),
+.b2bking-product-pricing-row > input {
+	justify-self: center;
+}
+.b2bking-product-pricing-head > span:last-child,
+.b2bking-product-pricing-row .b2bking-customer-pricing-actions {
+	justify-self: end;
+	text-align: right;
+}
+.b2bking-product-pricing-rows .b2bking-crm-empty-state {
+	font-size: 13px;
+}
+.b2bking-product-pricing-footer {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	justify-content: flex-end;
+	padding-top: 14px;
+}
+.b2bking-customer-pricing-tiers-row {
+	border-bottom: 1px solid #f3f4f6;
+	padding: 8px 0 10px;
+}
+.b2bking-customer-pricing-tiers {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 6px;
+	padding: 10px;
+}
+.b2bking-customer-pricing-tier-head,
+.b2bking-customer-pricing-tier {
+	display: grid;
+	grid-template-columns: 120px 120px 32px;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 7px;
+}
+.b2bking-customer-pricing-tier-head {
+	color: #9ca3af;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+}
+.b2bking-customer-pricing-tier input {
+	width: 100%;
+}
+.b2bking-product-customer-prices-save-all-status {
+	display: none;
+	color: #b8860b;
+	font-size: 12px;
+}
+.b2bking-product-customer-pricing {
+	border-top: 1px solid #f0f0f0;
+	border-bottom: 1px solid #f0f0f0;
+	margin-top: 0 !important;
+}
+.b2bking-product-customer-pricing-control {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 5px;
+}
+.b2bking-product-customer-pricing-field > label {
+	color: #2c3338;
+	font-size: 13px;
+	font-weight: 600;
+	margin-top: 4px !important;
+	display: flex;
+	align-items: center;
+	position: relative;
+	bottom: 2px;
+}
+.b2bking-product-customer-pricing-count {
+	color: #374151;
+	font-size: 12px;
+	font-weight: 600;
+}
+.b2bking-product-customer-pricing-variation {
+	clear: both;
+	margin: 10px 0 !important;
+}
+.b2bking-product-customer-pricing-variation p.b2bking-product-customer-pricing-field {
+	padding-left: 0 !important;
+}
+.b2bking-product-customer-pricing-variation .b2bking-product-customer-pricing-field {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr);
+	align-items: start;
+	gap: 12px;
+	margin: 0 !important;
+	padding: 12px 13px !important;
+}
+.b2bking-product-customer-pricing-variation .b2bking-product-customer-pricing-field > label {
+	float: none !important;
+	margin: 4px 0 0 !important;
+	padding: 0 !important;
+	width: auto !important;
+}
