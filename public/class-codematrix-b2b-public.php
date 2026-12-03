@@ -440,7 +440,7 @@ class CodeMatrixB2B_Public{
 		if (isset($user->ID)){
 			$user_status = get_user_meta($user->ID, 'b2bking_account_approved', true);
 			if($user_status === 'no'){
-				$errors->add('access', esc_html__('Your account is waiting for approval. Until approved, you cannot login.','b2bking'));
+				$errors->add('access', esc_html__('Your account is waiting for approval. Until approved, you cannot login.','codematrix-b2b'));
 			}
 		}
 	    return $errors;
@@ -458,9 +458,9 @@ class CodeMatrixB2B_Public{
 				<p>
 					<?php
 					echo '<strong>';
-					esc_html_e('Attention! Your account requires manual approval. ', 'b2bking' );
+					esc_html_e('Attention! Your account requires manual approval. ', 'codematrix-b2b' );
 					echo '</strong>';
-					esc_html_e('Our team will review it as soon as possible. Thank you for understanding.', 'b2bking' );
+					esc_html_e('Our team will review it as soon as possible. Thank you for understanding.', 'codematrix-b2b' );
 					?>
 				</p>
 				<?php
@@ -519,7 +519,7 @@ class CodeMatrixB2B_Public{
 					?>
 					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide codematrix-b2b-registration-roles-dropdown-section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'codematrix-b2b-registration-roles-dropdown-section-hidden'; } ?>">
 						<label for="codematrix-b2b-registration-roles-dropdown">
-							<?php esc_html_e('User Type','b2bking'); ?>&nbsp;<span class="required">*</span>
+							<?php esc_html_e('User Type','codematrix-b2b'); ?>&nbsp;<span class="required">*</span>
 						</label>
 						<select id="codematrix-b2b-registration-roles-dropdown" name="b2bking_registration_roles_dropdown" required>
 							<?php
@@ -574,7 +574,7 @@ class CodeMatrixB2B_Public{
 			?>
 			<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide codematrix-b2b-registration-roles-dropdown-section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'codematrix-b2b-registration-roles-dropdown-section-hidden'; } ?>">
 				<label for="codematrix-b2b-registration-roles-dropdown">
-					<?php esc_html_e('User Type','b2bking'); ?>&nbsp;<span class="required">*</span>
+					<?php esc_html_e('User Type','codematrix-b2b'); ?>&nbsp;<span class="required">*</span>
 				</label>
 				<select id="codematrix-b2b-registration-roles-dropdown" name="b2bking_registration_roles_dropdown" required>
 					<?php
@@ -678,7 +678,7 @@ class CodeMatrixB2B_Public{
 
 			do_action( 'woocommerce_set_cart_cookies',  true );
 
-			wc_add_notice( esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'b2bking'), 'success' );			
+			wc_add_notice( esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'codematrix-b2b'), 'success' );			
 		}
 
 		$redirection_url = get_permalink( wc_get_page_id( 'myaccount' ) );
@@ -695,7 +695,7 @@ class CodeMatrixB2B_Public{
 
 			do_action( 'woocommerce_set_cart_cookies',  true );
 
-			wc_add_notice( esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'b2bking'), 'success' );		
+			wc_add_notice( esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'codematrix-b2b'), 'success' );		
 
 			// removed exit
 
