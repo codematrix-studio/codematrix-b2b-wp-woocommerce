@@ -24,7 +24,7 @@ if (!class_exists('CodeMatrixB2B_Your_Account_Approved_Email')){
             $this->heading = esc_html__('Your account has been approved', 'b2bking');
             $this->subject = esc_html__('Your account has been approved', 'b2bking');
 
-            $this->template_base  = B2BKINGCORE_DIR . 'includes/emails/templates/';
+            $this->template_base  = CODEMATRIX_B2B_DIR . 'includes/emails/templates/';
             $this->template_html  = 'your-account-approved-email-template.php';
             $this->template_plain =  'plain-your-account-approved-email-template.php';
             
