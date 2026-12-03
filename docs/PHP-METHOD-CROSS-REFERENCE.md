@@ -275,3 +275,8 @@
 
 Проверка использовала точные имена из этого реестра и literal search по 12 основным PHP class files. Она не обнаруживает динамические вызовы, вызовы из PHP-файлов вне этого набора, Premium и сторонних расширений. Поэтому 20 методов отмечены как **без Core references**, а не как мёртвый код. Ни один из 174 public methods в этом проходе не переименовывался.
 
+
+
+## Обновление: callback metabox Offer Access
+
+В `admin/class-codematrix-b2b-admin.php` регистрация metabox переведена на `offer_access_metabox_content()`. Реализация метода получила имя без legacy-префикса в соответствии с `NAMING-STANDARD.md`. Старое публичное имя `b2bking_offer_access_metabox_content()` сохранено как deprecated wrapper, вызывающий новый метод, чтобы не обрывать возможные внешние вызовы. WordPress metabox ID `b2bking_offer_access_metabox` не менялся: это отдельный экранный идентификатор.
