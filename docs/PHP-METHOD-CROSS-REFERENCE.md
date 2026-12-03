@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 153 исходных legacy declarations и 21 deprecated compatibility wrapper. Двадцать один новый CodeMatrix method name отражён отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 146 исходных legacy declarations и 28 deprecated compatibility wrappers. Двадцать восемь новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -87,13 +87,20 @@
 | `b2bking_add_columns_user_table()` (deprecated wrapper) | public | 8431 | 1 | admin/class-codematrix-b2b-admin.php:8431 |
 | `retrieve_group_column_contents_users_table()` | public | 4709 | 4 | admin/class-codematrix-b2b-admin.php:107<br>admin/class-codematrix-b2b-admin.php:4709<br>admin/class-codematrix-b2b-admin.php:8438<br>admin/class-codematrix-b2b-admin.php:8441 |
 | `b2bking_retrieve_group_column_contents_users_table()` (deprecated wrapper) | public | 8440 | 1 | admin/class-codematrix-b2b-admin.php:8440 |
-| `b2bking_enable_visibility_settings_add_category()` | public | 4759 | 2 | admin/class-codematrix-b2b-admin.php:111<br>admin/class-codematrix-b2b-admin.php:4759 |
-| `b2bking_enable_visibility_settings_edit_category()` | public | 4833 | 2 | admin/class-codematrix-b2b-admin.php:113<br>admin/class-codematrix-b2b-admin.php:4833 |
-| `b2bking_save_category_visibility_meta_settings()` | public | 4931 | 3 | admin/class-codematrix-b2b-admin.php:115<br>admin/class-codematrix-b2b-admin.php:116<br>admin/class-codematrix-b2b-admin.php:4931 |
-| `b2bking_product_visibility_metabox()` | public | 4986 | 3 | admin/class-codematrix-b2b-admin.php:120<br>admin/class-codematrix-b2b-admin.php:4986<br>admin/class-codematrix-b2b-admin.php:4990 |
-| `b2bking_product_dynamic_rules_metabox_content()` | public | 5010 | 2 | admin/class-codematrix-b2b-admin.php:5001<br>admin/class-codematrix-b2b-admin.php:5010 |
-| `b2bking_product_visibility_metabox_content()` | public | 5209 | 2 | admin/class-codematrix-b2b-admin.php:4992<br>admin/class-codematrix-b2b-admin.php:5209 |
-| `b2bking_product_visibility_meta_update()` | public | 5224 | 2 | admin/class-codematrix-b2b-admin.php:122<br>admin/class-codematrix-b2b-admin.php:5224 |
+| `enable_visibility_settings_add_category()` | public | 4759 | 4 | admin/class-codematrix-b2b-admin.php:111<br>admin/class-codematrix-b2b-admin.php:4759<br>admin/class-codematrix-b2b-admin.php:8447<br>admin/class-codematrix-b2b-admin.php:8450 |
+| `b2bking_enable_visibility_settings_add_category()` (deprecated wrapper) | public | 8449 | 1 | admin/class-codematrix-b2b-admin.php:8449 |
+| `enable_visibility_settings_edit_category()` | public | 4833 | 4 | admin/class-codematrix-b2b-admin.php:113<br>admin/class-codematrix-b2b-admin.php:4833<br>admin/class-codematrix-b2b-admin.php:8456<br>admin/class-codematrix-b2b-admin.php:8459 |
+| `b2bking_enable_visibility_settings_edit_category()` (deprecated wrapper) | public | 8458 | 1 | admin/class-codematrix-b2b-admin.php:8458 |
+| `save_category_visibility_meta_settings()` | public | 4931 | 5 | admin/class-codematrix-b2b-admin.php:115<br>admin/class-codematrix-b2b-admin.php:116<br>admin/class-codematrix-b2b-admin.php:4931<br>admin/class-codematrix-b2b-admin.php:8465<br>admin/class-codematrix-b2b-admin.php:8468 |
+| `b2bking_save_category_visibility_meta_settings()` (deprecated wrapper) | public | 8467 | 1 | admin/class-codematrix-b2b-admin.php:8467 |
+| `product_visibility_metabox()` | public | 4986 | 4 | admin/class-codematrix-b2b-admin.php:120<br>admin/class-codematrix-b2b-admin.php:4986<br>admin/class-codematrix-b2b-admin.php:8474<br>admin/class-codematrix-b2b-admin.php:8477 |
+| `b2bking_product_visibility_metabox()` (deprecated wrapper) | public | 8476 | 2 | admin/class-codematrix-b2b-admin.php:4990<br>admin/class-codematrix-b2b-admin.php:8476 |
+| `product_dynamic_rules_metabox_content()` | public | 5010 | 4 | admin/class-codematrix-b2b-admin.php:5001<br>admin/class-codematrix-b2b-admin.php:5010<br>admin/class-codematrix-b2b-admin.php:8483<br>admin/class-codematrix-b2b-admin.php:8486 |
+| `b2bking_product_dynamic_rules_metabox_content()` (deprecated wrapper) | public | 8485 | 1 | admin/class-codematrix-b2b-admin.php:8485 |
+| `product_visibility_metabox_content()` | public | 5209 | 4 | admin/class-codematrix-b2b-admin.php:4992<br>admin/class-codematrix-b2b-admin.php:5209<br>admin/class-codematrix-b2b-admin.php:8492<br>admin/class-codematrix-b2b-admin.php:8495 |
+| `b2bking_product_visibility_metabox_content()` (deprecated wrapper) | public | 8494 | 1 | admin/class-codematrix-b2b-admin.php:8494 |
+| `product_visibility_meta_update()` | public | 5224 | 4 | admin/class-codematrix-b2b-admin.php:122<br>admin/class-codematrix-b2b-admin.php:5224<br>admin/class-codematrix-b2b-admin.php:8501<br>admin/class-codematrix-b2b-admin.php:8504 |
+| `b2bking_product_visibility_meta_update()` (deprecated wrapper) | public | 8503 | 1 | admin/class-codematrix-b2b-admin.php:8503 |
 | `b2bking_individual_product_pricing_data_save()` | public | 5290 | 2 | admin/class-codematrix-b2b-admin.php:137<br>admin/class-codematrix-b2b-admin.php:5290 |
 | `b2bking_additional_panel_in_product_page()` | public | 5353 | 2 | admin/class-codematrix-b2b-admin.php:129<br>admin/class-codematrix-b2b-admin.php:5353 |
 | `b2bking_additional_panel_in_product_page_content()` | public | 5362 | 2 | admin/class-codematrix-b2b-admin.php:130<br>admin/class-codematrix-b2b-admin.php:5362 |
