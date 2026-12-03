@@ -2715,3 +2715,40 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - Старый DOM ID отсутствует в проверенных PHP/CSS-разметке и стилях; старое имя остаётся только в ожидаемых настройках и POST-контракте.
 - Полный функциональный тест регистрации и checkout должен быть выполнен в WordPress окружении пользователя.
 
+
+
+## 69. Синхронное переименование admin status column key / DOM classes
+
+**Изменение выполнено в `main`:**
+
+- PHP: `admin/class-codematrix-b2b-admin.php` — 7 ключей/веток обработки.
+- JS: `admin/assets/js/adminglobal.js` — 3 селектора.
+- CSS: `admin/assets/css/adminglobal.css` — все 9 вхождений старого токена в четырёх правилах.
+
+### Таблица
+
+| Было | Стало |
+|---|---|
+| `b2bking_status` как ключ WordPress list-table column | `codematrix-b2b-status` |
+| `.b2bking_status` | `.codematrix-b2b-status` |
+| `#b2bking_status` | `#codematrix-b2b-status` |
+| `.column-b2bking_status` | `.column-codematrix-b2b-status` |
+
+### Контракты, которые не менялись
+
+- Meta keys `b2bking_custom_role_status` и `b2bking_custom_field_status`.
+- Статусы WordPress posts и их значения.
+- AJAX action names и POST-поля.
+- Классы CPT/body/screen, не относящиеся к list-table column.
+- Класс переключателя `codematrix-b2b-switch-input`.
+
+### Проверка связности
+
+- PHP: 7 старых ключей заменены; старый точный ключ в проверенном файле отсутствует.
+- JS: все 3 селектора обновлены; старый точный селектор отсутствует.
+- CSS: все 4 правила обновлены; старый токен отсутствует.
+- Дополнительно проверены остальные собственные JS/CSS: `codematrix-b2b-admin.js`, `common.js`, `codematrix-b2b-admin.css`, dashboard JS/CSS и frontend CSS — совпадений старого ключа не найдено.
+
+**Риск/ограничение:** ключ WordPress list-table column является UI/API-точкой расширения. Внутренний PHP/JS/CSS контракт проекта синхронизирован, но сторонние расширения, которые напрямую привязывались к старому ключу `b2bking_status`, потребуют адаптации. Данные пользователей и настройки не мигрируются, поскольку их ключи не затронуты.
+
+Функциональная проверка admin list tables и переключателей статуса остаётся обязательной в WordPress окружении.
