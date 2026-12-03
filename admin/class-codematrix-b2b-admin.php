@@ -8037,7 +8037,7 @@ class CodeMatrixB2B_Admin{
 		$translation_array['select_file'] = esc_html__('Select File', 'codematrix-b2b');
 		$translation_array['use_file'] = esc_html__('Use this file', 'codematrix-b2b');
 
-		wp_localize_script( 'b2bking_global_admin_script', 'b2bking', $translation_array );
+		wp_localize_script( 'b2bking_global_admin_script', 'codematrixB2B', $translation_array );
 
 		if ($hook === 'b2bking_page_b2bking_tools'){
 			wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
