@@ -222,3 +222,56 @@
 ## Ограничения и решение
 
 Все 174 declarations имеют `public` visibility. В текущем Core сохранены legacy class aliases и глобальный wrapper `b2bking()`, поэтому нельзя переименовывать методы по одному только отсутствию внутренних ссылок. Следующий этап для каждого семейства — классификация callback registrations, прямых вызовов, WordPress/WooCommerce hook contracts и реальных Premium consumers. Переименование допускается только после этой проверки и синхронного обновления всех подтверждённых связей.
+
+## Повторная классификация внутренних ссылок Core
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** выполнена повторная проверка всех 174 имён из реестра по 12 основным PHP class files; код не изменялся.
+
+### Методы без буквальных внутренних ссылок
+
+У 20 методов не найдено ни одного дополнительного буквального упоминания в проверенных PHP class files, кроме собственного объявления:
+
+| Класс | Метод |
+|---|---|
+| `CodeMatrixB2B_Admin` | `b2bking_register_post_type_custom_field()` |
+| `CodeMatrixB2B_Admin` | `b2bking_custom_field_metaboxes()` |
+| `CodeMatrixB2B_Admin` | `b2bking_save_custom_field_metaboxes()` |
+| `CodeMatrixB2B_Admin` | `b2bking_add_columns_custom_field_menu()` |
+| `CodeMatrixB2B_Admin` | `b2bking_columns_custom_field_data()` |
+| `CodeMatrixB2B_Admin` | `b2bking_register_post_type_offer()` |
+| `CodeMatrixB2B_Admin` | `b2bking_offers_metaboxes()` |
+| `CodeMatrixB2B_Admin` | `b2bking_save_offers_metaboxes()` |
+| `CodeMatrixB2B_Admin` | `b2bking_register_post_type_conversation()` |
+| `CodeMatrixB2B_Admin` | `b2bking_conversations_metaboxes()` |
+| `CodeMatrixB2B_Admin` | `b2bking_save_conversations_metaboxes()` |
+| `CodeMatrixB2B_Admin` | `b2bking_add_columns_offer_menu()` |
+| `CodeMatrixB2B_Admin` | `b2bking_columns_offer_data()` |
+| `CodeMatrixB2B_Admin` | `b2bking_hide_offer_post()` |
+| `CodeMatrixB2B_Admin` | `b2bking_add_columns_conversation_menu()` |
+| `CodeMatrixB2B_Admin` | `b2bking_offers_page_content()` |
+| `CodeMatrixB2B_Admin` | `b2bking_fields_page_content()` |
+| `CodeMatrixB2B_Admin` | `b2bking_conversations_page_content()` |
+| `CodeMatrixB2B_Admin` | `b2bking_onboarding_notification()` |
+| `CodeMatrixB2B_GlobalHelper` | `b2bking_has_taxonomy()` |
+
+Отсутствие внутренних ссылок не является основанием для удаления или переименования. Методы остаются public, а legacy class aliases позволяют внешнему коду обращаться к исходным классам. Для каждого требуется проверка Premium/third-party consumers либо отдельное решение о сохранении API.
+
+### Слитные legacy method names в Core
+
+В `CodeMatrixB2B_Core` дополнительно подтверждены семь публичных методов без разделителя после `b2bking`:
+
+- `b2bkingsavefieldlabel()`
+- `b2bkingsavefieldplaceholder()`
+- `b2bkingapproveuser()`
+- `b2bkingrejectuser()`
+- `b2bkingupdateuserdata()`
+- `b2bkingchangefield()`
+- `b2bkingchangefieldrequired()`
+
+Все семь имеют соответствующие внутренние `wp_ajax_*` callback registrations в том же Core-классе. Имена AJAX actions — отдельные WordPress hook contracts; их нельзя менять вместе с именами методов автоматически. Если метод будет переименовываться после внешней проверки, его callback registration и все остальные подтверждённые consumers должны обновляться синхронно.
+
+### Граница результата
+
+Проверка использовала точные имена из этого реестра и literal search по 12 основным PHP class files. Она не обнаруживает динамические вызовы, вызовы из PHP-файлов вне этого набора, Premium и сторонних расширений. Поэтому 20 методов отмечены как **без Core references**, а не как мёртвый код. Ни один из 174 public methods в этом проходе не переименовывался.
+
