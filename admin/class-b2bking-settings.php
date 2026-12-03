@@ -192,38 +192,6 @@ class B2bking_Settings {
 		add_settings_field('b2bking_hide_prices_quote_only_setting', $this->b2bking_hide_prices_quote_only_setting_description(), array($this,'b2bking_hide_prices_quote_only_setting_content'), 'b2bking', 'b2bking_quotes_settings_section');
 
 
-		/* License Settings */
-		add_settings_section('b2bking_license_settings_section', '',	'',	'b2bking');
-		// Hide prices to guests text
-
-		// only show details if license is not active
-		$license = get_option('b2bking_license_key_setting', '');
-		$email = get_option('b2bking_license_email_setting', '');
-		$info = parse_url(get_site_url());
-		$host = $info['host'];
-		$host_names = explode(".", $host);
-
-		if (isset($host_names[count($host_names)-2])){ // e.g. if not on localhost, xampp etc
-		    $bottom_host_name = $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-
-		    if (strlen($host_names[count($host_names)-2]) <= 3){    // likely .com.au, .co.uk, .org.uk etc
-		        if (isset($host_names[count($host_names)-3])){
-		            $bottom_host_name_new = $host_names[count($host_names)-3] . "." . $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-		            $bottom_host_name = $bottom_host_name_new;
-		        }
-		    }
-
-		    $activation = b2bking_get_license_activation( $email, $license, $bottom_host_name );
-
-		    if ($activation !== 'active'){
-				register_setting('b2bking', 'b2bking_license_email_setting');
-				add_settings_field('b2bking_license_email_setting', esc_html__('License Email', 'b2bking'), array($this,'b2bking_license_email_setting_content'), 'b2bking', 'b2bking_license_settings_section');
-
-				register_setting('b2bking', 'b2bking_license_key_setting');
-				add_settings_field('b2bking_license_key_setting', esc_html__('License Key', 'b2bking'), array($this,'b2bking_license_key_setting_content'), 'b2bking', 'b2bking_license_settings_section');
-			}
-		}
-
 		/* Language Settings */
 
 		add_settings_section('b2bking_languagesettings_text_hide_section', '',	'',	'b2bking');
@@ -1911,28 +1879,6 @@ class B2bking_Settings {
 	}
 
 
-	function b2bking_license_email_setting_content(){
-		echo '
-		<div class="ui form">
-			<div class="field">
-				<input type="text" class="b2bking_license_field" name="b2bking_license_email_setting" value="'.esc_attr(get_option('b2bking_license_email_setting', '')).'">
-			</div>
-		</div>
-		';
-	}
-
-
-	function b2bking_license_key_setting_content(){
-		echo '
-		<div class="ui form">
-			<div class="field">
-				<input type="text" class="b2bking_license_field" name="b2bking_license_key_setting" value="'.esc_attr(get_option('b2bking_license_key_setting', '')).'">
-			</div>
-		</div>
-		';
-	}
-
-	
 	public static function b2bking_approval_pending_frontend_default(){
 		return esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'b2bking');
 	}
@@ -2209,9 +2155,7 @@ class B2bking_Settings {
 						<span class="b2bking_menu_description"><?php esc_html_e('Additional settings for specific workflows and advanced configurations.','b2bking'); ?></span>
 					</a>
 
-					<?php
-					if (apply_filters('b2bking_license_show', true)){
-						?>
+					
 						<a class="green item b2bking_license b2bking_othersettings_margin <?php  echo $this->b2bking_isactivetab('license'); ?>" data-tab="license">
 							<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'key');?> icon"><?php echo $icons['key'];?></i>
 							<div class="header"><?php  esc_html_e('License','b2bking'); ?></div>
@@ -2881,148 +2825,6 @@ class B2bking_Settings {
 					}
 					?>
 
-					<!-- License Tab--> 
-					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('license'); ?>" data-tab="license">
-						<div class="b2bking_attached_content_wrapper">
-							<h2 class="ui block header">
-								<i class="key icon"></i>
-								<div class="content">
-									<?php esc_html_e('License management','b2bking'); ?>
-									<div class="sub header">
-										<?php esc_html_e('Activate the plugin to get automatic updates','b2bking'); ?>
-									</div>
-								</div>
-							</h2>
-							<table class="form-table">
-								<?php do_settings_fields( 'b2bking', 'b2bking_license_settings_section' ); ?>
-							</table>
-							<!-- License Status -->
-							<?php
-							$license = get_option('b2bking_license_key_setting', '');
-							$email = get_option('b2bking_license_email_setting', '');
-							$info = parse_url(get_site_url());
-							$host = $info['host'];
-							$host_names = explode(".", $host);
-
-							if (isset($host_names[count($host_names)-2])){
-								$bottom_host_name = $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-
-								if (strlen($host_names[count($host_names)-2]) <= 3){    // likely .com.au, .co.uk, .org.uk etc
-									if (isset($host_names[count($host_names)-3])){
-									    $bottom_host_name_new = $host_names[count($host_names)-3] . "." . $host_names[count($host_names)-2] . "." . $host_names[count($host_names)-1];
-									    $bottom_host_name = $bottom_host_name_new;
-									}
-
-								}
-
-								
-								$activation = b2bking_get_license_activation( $email, $license, $bottom_host_name );
-
-								if ($activation == 'active'){
-									
-									$license_email_display = $this->mask_email(get_option('b2bking_license_email_setting', ''));
-									$license_key_display = $this->mask_license_key(get_option('b2bking_license_key_setting', ''));
-
-									// show blurred license details
-									?>
-									<table class="form-table">
-										<tbody><tr><th scope="row"><?php esc_html_e('License Email','b2bking');?></th><td>
-											<div class="ui form">
-												<div class="field">
-													<input type="text" class="b2bking_license_field" value="<?php echo esc_attr($license_email_display);?>" disabled="disabled">
-												</div>
-											</div>
-											</td></tr><tr><th scope="row"><?php esc_html_e('License Key','b2bking');?></th><td>
-											<div class="ui form">
-												<div class="field">
-													<input type="text" class="b2bking_license_field" value="<?php echo esc_attr($license_key_display);?>" disabled="disabled">
-												</div>
-											</div>
-											</td></tr>							
-										</tbody>
-									</table>
-
-									<div class="ui success message b2bking_license_active">
-									  <div class="header">
-									    <?php esc_html_e('Your license is valid and active','b2bking'); ?>
-									  </div>
-									  <p><?php esc_html_e('The plugin is registered to ','b2bking'); echo esc_html($this->mask_email($email)); ?> </p>
-									</div>
-									<div id="b2bking_deactivate_license" class="mini ui grey basic button">
-										<i class="cut icon"></i> 
-										<?php esc_html_e('Deactivate license','b2bking');?>
-									</div>
-									<?php		
-								} else {
-									?>
-									<button type="button" name="b2bking-activate-license" id="b2bking-activate-license" class="ui teal button">
-										<i class="key icon"></i>
-										<?php esc_html_e('Activate License', 'b2bking'); ?>
-									</button>
-
-									<br><br>
-									<div class="ui warning message b2bking_license_active">
-									  <div class="header">
-									    <?php esc_html_e('Your license is not active. Activate now to receive vital plugin updates and features!','b2bking'); ?>
-									  </div>
-									  <p>These include critical security updates, compatibility with the latest WooCommerce versions, and much more.<p>
-									  <p><?php echo esc_html__('Click to learn more about','b2bking').' <a target="_blank" href="https://kingsplugins.com/licensing-faq/">'.esc_html__('how to activate the plugin license','b2bking').'</a>'.' or '.'<a href="https://support.kingsplugins.com/submit/#100016894" target="_blank">'.esc_html__('contact support','b2bking').'.</a>';;?></p>
-									</div>
-									<?php
-									if (!empty($email) && isset($_GET['tab'])){
-										if ($_GET['tab'] === 'activate'){											
-											add_action('admin_footer', function(){
-											  ?>
-											  <script id="profitwell-js" data-pw-auth="f178eb0b265d7a7472355c0732569f8b">
-											      (function(i,s,o,g,r,a,m){i[o]=i[o]||function(){(i[o].q=i[o].q||[]).push(arguments)};
-											      a=s.createElement(g);m=s.getElementsByTagName(g)[0];a.async=1;a.src=r+'?auth='+
-											      s.getElementById(o+'-js').getAttribute('data-pw-auth');m.parentNode.insertBefore(a,m);
-											      })(window,document,'profitwell','script','https://public.profitwell.com/js/profitwell.js');
-											      
-											      profitwell('start', { 'user_email': '<?php 
-
-											      $email = get_option('b2bking_license_email_setting', '');
-
-											      echo $email; ?>' });
-											  </script>
-											  <?php
-											});
-										}
-									}
-								}
-							} else {
-								// local, no activation
-								esc_html_e('The current site appears to be a local site without a domain name, therefore the license cannot be activated. Please activate after moving the site to your domain.','b2bking');
-							}
-							
-							?>
-
-							<br><br>
-
-							<?php
-							if (!defined('B2BKINGLABEL_DIR')){
-								?>
-								<div class="ui info message">
-								  <div class="header"> <i class="question circle icon"></i>
-								  	<?php esc_html_e('Information','b2bking'); ?>
-								  </div>
-								  <ul class="list">
-								    <li><a href="https://kingsplugins.com/licensing-faq/" target="_blank"><?php esc_html_e('Licensing and Activation FAQ & Guide','b2bking'); ?></a></li>
-								    <li><a href="https://kingsplugins.com/licensing-faq#headline-66-565" target="_blank"><?php esc_html_e('How to activate if you purchased on Envato Market','b2bking'); ?></a></li>
-								    <li><a href="https://kingsplugins.com/woocommerce-wholesale/b2bking/pricing/" target="_blank"><?php esc_html_e('Purchase a new license','b2bking'); ?></a></li>
-								    <li><a href="https://b2bkingplugin.com/docs/how-to-upgrade-your-b2bking-license/" target="_blank"><?php esc_html_e('Upgrade your license','b2bking'); ?></a></li>
-
-								  </ul>
-
-								</div>
-								<?php
-							}
-							?>
-							
-						</div>
-					</div>
-
-
 					<?php
 
 						do_action('b2bking_settings_panel_end_items_tabs');
@@ -3419,13 +3221,6 @@ class B2bking_Settings {
 	    }
 	    
 	    return $masked_local_part . '@' . $domain_part;
-	}
-
-	// Function to mask part of the license key
-	function mask_license_key($license_key) {
-	    if (strlen($license_key) <= 8) return str_repeat('*', strlen($license_key));
-	    // Show first 4 and last 4 characters, mask the middle part
-	    return substr($license_key, 0, 4) . str_repeat('*', strlen($license_key) - 8) . substr($license_key, -4);
 	}
 
 	function b2bking_captcha_provider_setting_content(){
