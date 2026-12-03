@@ -45,10 +45,10 @@ class CodeMatrixB2B_Settings {
 	function b2bking_registration_roles_dropdown_setting_description(){
 		ob_start();
 
-		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','b2bking').'<br><img class="codematrix-b2b-tooltip-img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
+		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','codematrix-b2b').'<br><img class="codematrix-b2b-tooltip-img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
 
-		echo esc_html__('Enable Dropdown & Fields', 'b2bking').'&nbsp;'.wc_help_tip($tip, false);
-		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Show user type dropdown and custom fields on WooCommerce registration pages','b2bking').'</p>';
+		echo esc_html__('Enable Dropdown & Fields', 'codematrix-b2b').'&nbsp;'.wc_help_tip($tip, false);
+		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Show user type dropdown and custom fields on WooCommerce registration pages','codematrix-b2b').'</p>';
 		return ob_get_clean();
 	}
 
@@ -64,10 +64,10 @@ class CodeMatrixB2B_Settings {
 	function b2bking_approval_required_all_users_setting_description(){
 		ob_start();
 
-		$tip = esc_html__('Approval can be controlled for each registration option in B2BKing -> Registration Roles. This setting is useful in cases where registration is done through external pages or plugins that do not show B2BKing registration options.','b2bking');
+		$tip = esc_html__('Approval can be controlled for each registration option in B2BKing -> Registration Roles. This setting is useful in cases where registration is done through external pages or plugins that do not show B2BKing registration options.','codematrix-b2b');
 
-		echo esc_html__('Manual Approval for All', 'b2bking').'&nbsp;'.wc_help_tip($tip, false);
-		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Require manual approval for all user registrations, including for B2C users.','b2bking').'</p>';
+		echo esc_html__('Manual Approval for All', 'codematrix-b2b').'&nbsp;'.wc_help_tip($tip, false);
+		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Require manual approval for all user registrations, including for B2C users.','codematrix-b2b').'</p>';
 		return ob_get_clean();
 	}
 
@@ -81,8 +81,8 @@ class CodeMatrixB2B_Settings {
 
 	function b2bking_registration_at_checkout_setting_description(){
 		ob_start();
-		echo esc_html__('Registration at Checkout', 'b2bking');
-		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Adds B2BKing registration options to checkout registration.','b2bking').'</p>';
+		echo esc_html__('Registration at Checkout', 'codematrix-b2b');
+		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Adds B2BKing registration options to checkout registration.','codematrix-b2b').'</p>';
 		return ob_get_clean();
 	}
 
@@ -110,17 +110,17 @@ class CodeMatrixB2B_Settings {
 				<div id="codematrix-b2b-admin-menu" class="ui labeled stackable large vertical menu attached">
 					<img id="codematrix-b2b-menu-logo" src="<?php echo plugins_url('../includes/assets/images/logo.png', __FILE__); ?>">
 					<a class="green item <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
-						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 4H14C18.42 4 22 7.58 22 12C22 16.42 18.42 20 14 20H10C5.58 20 2 16.42 2 12C2 7.58 5.58 4 10 4Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M14 16C16.2091 16 18 14.2091 18 12C18 9.79086 16.2091 8 14 8C11.7909 8 10 9.79086 10 12C10 14.2091 11.7909 16 14 16Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Main Settings','b2bking'); ?></div>
-						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Primary plugin settings','b2bking'); ?></span>
+						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 4H14C18.42 4 22 7.58 22 12C22 16.42 18.42 20 14 20H10C5.58 20 2 16.42 2 12C2 7.58 5.58 4 10 4Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M14 16C16.2091 16 18 14.2091 18 12C18 9.79086 16.2091 8 14 8C11.7909 8 10 9.79086 10 12C10 14.2091 11.7909 16 14 16Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Main Settings','codematrix-b2b'); ?></div>
+						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Primary plugin settings','codematrix-b2b'); ?></span>
 					</a>
 					<a class="green item <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
-						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14 18L16 20L22 14M4 20V19C4 16.2386 6.23858 14 9 14H12.75M15 7C15 9.20914 13.2091 11 11 11C8.79086 11 7 9.20914 7 7C7 4.79086 8.79086 3 11 3C13.2091 3 15 4.79086 15 7Z" stroke="#f3f4f5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Registration','b2bking'); ?></div>
-						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Registration settings','b2bking'); ?></span>
+						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14 18L16 20L22 14M4 20V19C4 16.2386 6.23858 14 9 14H12.75M15 7C15 9.20914 13.2091 11 11 11C8.79086 11 7 9.20914 7 7C7 4.79086 8.79086 3 11 3C13.2091 3 15 4.79086 15 7Z" stroke="#f3f4f5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Registration','codematrix-b2b'); ?></div>
+						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Registration settings','codematrix-b2b'); ?></span>
 					</a>
 					<a class="green item <?php echo $this->b2bking_isactivetab('upgrade'); ?>" data-tab="upgrade">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g clip-path="url(#clip0_303_1103)"> <path d="M17 12C15.8757 13.1243 11.5 16.5 11.5 16.5M17 12C20 9 20 7 20 4C17 4 15 4 12 7M17 12L17.4752 14.376C17.8031 16.0153 17.29 17.71 16.1078 18.8922L14.9374 20.0626C14.4676 20.5324 13.6788 20.4219 13.3562 19.8411L11.5 16.5M12 7L7.5 12.5M12 7L9.62395 6.52479C7.98465 6.19693 6.28996 6.71004 5.10784 7.89216L3.93743 9.06257C3.46765 9.53235 3.57813 10.3212 4.1589 10.6438L7.5 12.5M7.5 12.5L11.5 16.5M15.5 8.50049L14.5 9.50049M3 21L6.39223 20.3216C7.32708 20.1346 8 19.3138 8 18.3604L8 18C8 16.8954 7.10457 16 6 16L5.63961 16C4.68625 16 3.86542 16.6729 3.67845 17.6078L3 21Z" stroke="#f3f4f5" stroke-width="0.984" stroke-linecap="round" stroke-linejoin="round"></path> </g> <defs> <clipPath id="clip0_303_1103"> <rect width="24" height="24" fill="white"></rect> </clipPath> </defs> </g></svg></i>
-						<div class="header"><?php esc_html_e('Upgrade to B2BKing','b2bking'); ?></div>
-						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Get 137+ Premium Features','b2bking'); ?></span>
+						<div class="header"><?php esc_html_e('Upgrade to B2BKing','codematrix-b2b'); ?></div>
+						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Get 137+ Premium Features','codematrix-b2b'); ?></span>
 					</a>
 				
 				</div>
@@ -135,7 +135,7 @@ class CodeMatrixB2B_Settings {
 								<i class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="position: relative;bottom: 2px;width: 36px !important;
 								"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 4H14C18.42 4 22 7.58 22 12C22 16.42 18.42 20 14 20H10C5.58 20 2 16.42 2 12C2 7.58 5.58 4 10 4Z" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M14 16C16.2091 16 18 14.2091 18 12C18 9.79086 16.2091 8 14 8C11.7909 8 10 9.79086 10 12C10 14.2091 11.7909 16 14 16Z" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>
 								<div class="content">
-									<?php esc_html_e('Main Settings','b2bking'); ?>
+									<?php esc_html_e('Main Settings','codematrix-b2b'); ?>
 								</div>
 							</h2>
 							<table class="form-table">
@@ -144,15 +144,15 @@ class CodeMatrixB2B_Settings {
 									?>
 									<div class="ui ignored info icon message">
 								      <div class="content">
-								        <h3 class="header">	<?php esc_html_e('Documentation','b2bking'); ?></h3>
+								        <h3 class="header">	<?php esc_html_e('Documentation','codematrix-b2b'); ?></h3>
 								        <p>
 								            <?php
 								            $learn_more_link = '<a href="https://b2bkingplugin.com/docs/plugin-status/" target="_blank" style="color: #295b6b"><span style="color: #295b6b">&nbsp;<strong style="text-decoration: underline;">%s</strong></span></a>';
 
 								            $translated_text = sprintf(
 								                /* translators: %s: Linked text for 'Learn more' */
-								                esc_html__('In B2B shop mode, plugin features are visible to all users. In B2B & B2C hybrid mode, features are available only to designated B2B users. %s', 'b2bking'),
-								                sprintf($learn_more_link, esc_html__('Learn more', 'b2bking'))
+								                esc_html__('In B2B shop mode, plugin features are visible to all users. In B2B & B2C hybrid mode, features are available only to designated B2B users. %s', 'codematrix-b2b'),
+								                sprintf($learn_more_link, esc_html__('Learn more', 'codematrix-b2b'))
 								            );
 
 								            echo wp_kses($translated_text, array(
@@ -179,7 +179,7 @@ class CodeMatrixB2B_Settings {
 								?>
 								<div class="ui large form codematrix-b2b-plugin-status-container">
 								  <div class="inline fields">
-								    <label><?php esc_html_e('Plugin Status','b2bking'); ?></label>&nbsp;&nbsp;
+								    <label><?php esc_html_e('Plugin Status','codematrix-b2b'); ?></label>&nbsp;&nbsp;
 								    <div class="field">
 								      <div class="ui checkbox">
 								        <input type="radio" tabindex="0" class="hidden" name="b2bking_plugin_status_setting" value="hybrid" <?php checked('hybrid',get_option( 'b2bking_plugin_status_setting', 'b2b' ), true); ?>">
@@ -189,7 +189,7 @@ class CodeMatrixB2B_Settings {
 								    <div class="field">
 								      <div class="ui checkbox">
 								        <input type="radio" tabindex="0" class="hidden" name="b2bking_plugin_status_setting" value="b2b" <?php checked('b2b',get_option( 'b2bking_plugin_status_setting', 'b2b' ), true); ?>">
-								        <label><i class="dolly icon"></i>&nbsp;<?php esc_html_e('B2B Shop','b2bking'); ?>&nbsp;&nbsp;</label>
+								        <label><i class="dolly icon"></i>&nbsp;<?php esc_html_e('B2B Shop','codematrix-b2b'); ?>&nbsp;&nbsp;</label>
 								      </div>
 								    </div>
 								    
@@ -207,24 +207,24 @@ class CodeMatrixB2B_Settings {
 							<h2 class="ui block header">
 								<i class="users icon"></i>
 								<div class="content">
-									<?php esc_html_e('Registration','b2bking'); ?>
+									<?php esc_html_e('Registration','codematrix-b2b'); ?>
 									<div class="sub header">
-										<?php esc_html_e('User registration settings','b2bking'); ?>
+										<?php esc_html_e('User registration settings','codematrix-b2b'); ?>
 									</div>
 								</div>
 							</h2>
 							<table class="form-table">
 								<div class="ui ignored info icon message" style="position: relative; top: 3px;">
 							      <div class="content">
-							        <h3 class="header">	<?php esc_html_e('Documentation','b2bking'); ?></h3>
+							        <h3 class="header">	<?php esc_html_e('Documentation','codematrix-b2b'); ?></h3>
 								    <p>
 								        <?php								        
 								        $extended_registration_link = '<a href="https://b2bkingplugin.com/docs/extended-registration-and-custom-fields/" target="_blank" style="color: #295b6b"><span style="color: #295b6b"><strong style="text-decoration: underline;">%s</strong></span></a>';
 
 								        $translated_text = sprintf(
 								            /* translators: %1$s: Linked text for 'completely separate B2B and B2C registration', %2$s: Linked text for 'extended registration and custom fields' */
-								            esc_html__('Learn about the %1$s and custom fields functionalities.', 'b2bking'),
-								            sprintf($extended_registration_link, esc_html__('extended registration', 'b2bking'))
+								            esc_html__('Learn about the %1$s and custom fields functionalities.', 'codematrix-b2b'),
+								            sprintf($extended_registration_link, esc_html__('extended registration', 'codematrix-b2b'))
 								        );
 
 								        echo wp_kses($translated_text, array(
@@ -253,7 +253,7 @@ class CodeMatrixB2B_Settings {
 							<table class="form-table">
 								<h3 class="ui block header">
 									<i class="wrench icon"></i>
-									<?php esc_html_e('Advanced Registration Settings','b2bking'); ?>
+									<?php esc_html_e('Advanced Registration Settings','codematrix-b2b'); ?>
 								</h3>
 								<?php do_settings_fields( 'b2bking', 'b2bking_registration_settings_section_advanced' ); ?>
 							</table>
@@ -268,196 +268,196 @@ class CodeMatrixB2B_Settings {
 								$upgrade_features = array(
 									array(
 										'icon' => 'wpforms',
-										'title' => esc_html__( 'Business Registration & Approval', 'b2bking' ),
-										'description' => esc_html__( 'Build polished B2B signup flows with separate B2B/B2C registration, multiple roles, manual or automatic approval, VAT support, and VIES validation.', 'b2bking' ),
+										'title' => esc_html__( 'Business Registration & Approval', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Build polished B2B signup flows with separate B2B/B2C registration, multiple roles, manual or automatic approval, VAT support, and VIES validation.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/extended-registration-and-custom-fields/',
 									),
 									array(
 										'icon' => 'clipboard',
-										'title' => esc_html__( 'Wholesale Order Form', 'b2bking' ),
-										'description' => esc_html__( 'Speed up repeat purchases with a wholesale order form, AJAX search, SKU lookup, variation support, and multiple display styles.', 'b2bking' ),
+										'title' => esc_html__( 'Wholesale Order Form', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Speed up repeat purchases with a wholesale order form, AJAX search, SKU lookup, variation support, and multiple display styles.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/woocommerce-wholesale-order-form-bulk-order-plugin/',
 									),
 									array(
 										'icon' => 'privacy',
-										'title' => esc_html__( 'Hide Prices for Guests & Hide Shop', 'b2bking' ),
-										'description' => esc_html__( 'Hide prices, replace them with quote requests, or lock down the entire website and shop for guest users.', 'b2bking' ),
+										'title' => esc_html__( 'Hide Prices for Guests & Hide Shop', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Hide prices, replace them with quote requests, or lock down the entire website and shop for guest users.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/guest-access-restriction-hide-prices-hide-the-website-replace-prices-with-quote-request/',
 									),
 									array(
 										'icon' => 'percent',
-										'title' => esc_html__( 'Wholesale Prices & Tiered Pricing', 'b2bking' ),
-										'description' => esc_html__( 'Set different prices by group or user, apply tiered pricing, show automatic pricing tables, and create bulk percentage discount rules.', 'b2bking' ),
+										'title' => esc_html__( 'Wholesale Prices & Tiered Pricing', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Set different prices by group or user, apply tiered pricing, show automatic pricing tables, and create bulk percentage discount rules.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/woocommerce-wholesale-prices/',
 									),
 									array(
 										'icon' => 'eye',
-										'title' => esc_html__( 'Product Visibility Control', 'b2bking' ),
-										'description' => esc_html__( 'Show or hide products and categories for specific users or groups to create tailored wholesale catalogs.', 'b2bking' ),
+										'title' => esc_html__( 'Product Visibility Control', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Show or hide products and categories for specific users or groups to create tailored wholesale catalogs.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/faq-product-visibility-is-not-working-how-to-set-up-product-visibility/',
 									),
 									array(
 										'icon' => 'calculator',
-										'title' => esc_html__( 'Minimum Order Quantity & Value', 'b2bking' ),
-										'description' => esc_html__( 'Set different minimum order quantity and order value thresholds to match the way you sell wholesale.', 'b2bking' ),
+										'title' => esc_html__( 'Minimum Order Quantity & Value', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Set different minimum order quantity and order value thresholds to match the way you sell wholesale.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/how-to-set-different-minimum-order-thresholds-for-different-users-in-woocommerce/',
 									),
 									array(
 										'icon' => 'balance',
-										'title' => esc_html__( 'Tax Exemptions & VAT Validation', 'b2bking' ),
-										'description' => esc_html__( 'Handle tax exemptions, VAT number validation, EU VAT and VIES checks, custom taxes, and withholding tax scenarios.', 'b2bking' ),
+										'title' => esc_html__( 'Tax Exemptions & VAT Validation', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Handle tax exemptions, VAT number validation, EU VAT and VIES checks, custom taxes, and withholding tax scenarios.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/vat-and-vies-validation/',
 									),
 									array(
 										'icon' => 'random',
-										'title' => esc_html__( 'Dynamic Pricing, Discount & Order Rules', 'b2bking' ),
-										'description' => esc_html__( 'Create rule-based pricing, discounts, order conditions, coupon restrictions, and flexible wholesale logic across your store.', 'b2bking' ),
+										'title' => esc_html__( 'Dynamic Pricing, Discount & Order Rules', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Create rule-based pricing, discounts, order conditions, coupon restrictions, and flexible wholesale logic across your store.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/dynamic-rules-discount-free-shipping-fixed-price-hidden-price-minimum-order-maximum-order-tax-exemption-required-multiple-add-tax-fee/',
 									),
 									array(
 										'icon' => 'shipping',
-										'title' => esc_html__( 'Shipping & Payment Methods Control', 'b2bking' ),
-										'description' => esc_html__( 'Control which shipping and payment methods each customer can use, including value-based restrictions and B2B-specific payment flows.', 'b2bking' ),
+										'title' => esc_html__( 'Shipping & Payment Methods Control', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Control which shipping and payment methods each customer can use, including value-based restrictions and B2B-specific payment flows.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/how-to-enable-disable-payment-and-shipping-methods-based-on-users-or-groups/',
 									),
 									array(
 										'icon' => 'handshake',
-										'title' => esc_html__( 'Quote Requests & Convert Quotes to Offers', 'b2bking' ),
-										'description' => esc_html__( 'Let customers request quotes instead of buying directly, then turn those requests into tailored offers and deals.', 'b2bking' ),
+										'title' => esc_html__( 'Quote Requests & Convert Quotes to Offers', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Let customers request quotes instead of buying directly, then turn those requests into tailored offers and deals.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/registered-user-access-restriction-replace-prices-with-request-a-quote/',
 									),
 									array(
 										'icon' => 'edit',
-										'title' => esc_html__( 'Custom Quote Fields', 'b2bking' ),
-										'description' => esc_html__( 'Manage quote request fields with 9 field types so you can collect the extra business details needed before pricing.', 'b2bking' ),
+										'title' => esc_html__( 'Custom Quote Fields', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Manage quote request fields with 9 field types so you can collect the extra business details needed before pricing.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/add-custom-fields-to-quote-requests/',
 									),
 									array(
 										'icon' => 'table',
-										'title' => esc_html__( 'Quick Orders via CSV Upload', 'b2bking' ),
-										'description' => esc_html__( 'Let buyers place quick bulk orders by uploading CSV files, making larger repeat orders much faster to process.', 'b2bking' ),
+										'title' => esc_html__( 'Quick Orders via CSV Upload', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Let buyers place quick bulk orders by uploading CSV files, making larger repeat orders much faster to process.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/quick-orders-via-csv-upload/',
 									),
 									array(
 										'icon' => 'sort amount down',
-										'title' => esc_html__( 'Min / Max / Step Quantities on Product Pages', 'b2bking' ),
-										'description' => esc_html__( 'Set minimum, maximum, and step quantities directly on product pages to guide wholesale ordering behavior.', 'b2bking' ),
+										'title' => esc_html__( 'Min / Max / Step Quantities on Product Pages', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Set minimum, maximum, and step quantities directly on product pages to guide wholesale ordering behavior.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/quantity-rules-min-max-step-on-product-page/',
 									),
 									array(
 										'icon' => 'boxes',
-										'title' => esc_html__( 'Product Bundles & Negotiated Offers', 'b2bking' ),
-										'description' => esc_html__( 'Create bundles and personalized offers for groups or individual buyers, with full control over who sees each one.', 'b2bking' ),
+										'title' => esc_html__( 'Product Bundles & Negotiated Offers', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Create bundles and personalized offers for groups or individual buyers, with full control over who sees each one.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/offers-2/',
 									),
 									array(
 										'icon' => 'copy',
-										'title' => esc_html__( 'Purchase Lists & CSV Downloads', 'b2bking' ),
-										'description' => esc_html__( 'Give buyers reusable purchase lists for replenishment and reordering, and allow lists to be downloaded as CSV files.', 'b2bking' ),
+										'title' => esc_html__( 'Purchase Lists & CSV Downloads', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Give buyers reusable purchase lists for replenishment and reordering, and allow lists to be downloaded as CSV files.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/purchase-lists-wish-lists-requisition-lists/',
 									),
 									array(
 										'icon' => 'comments',
-										'title' => esc_html__( 'Conversations & Messaging', 'b2bking' ),
-										'description' => esc_html__( 'Keep inquiries, negotiations, and sales communication inside WooCommerce with built-in messaging for your business buyers.', 'b2bking' ),
+										'title' => esc_html__( 'Conversations & Messaging', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Keep inquiries, negotiations, and sales communication inside WooCommerce with built-in messaging for your business buyers.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/conversations/',
 									),
 									array(
 										'icon' => 'sort',
-										'title' => esc_html__( 'Automatic Tiered Pricing Table', 'b2bking' ),
-										'description' => esc_html__( 'Show customers clear automatic tiered pricing tables so quantity breaks and wholesale discounts are easier to understand.', 'b2bking' ),
+										'title' => esc_html__( 'Automatic Tiered Pricing Table', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Show customers clear automatic tiered pricing tables so quantity breaks and wholesale discounts are easier to understand.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/woocommerce-tiered-pricing-price-table/',
 									),
 									array(
 										'icon' => 'chart line',
-										'title' => esc_html__( 'Tiered Price Rules in Bulk', 'b2bking' ),
-										'description' => esc_html__( 'Create tiered percentage discount rules in bulk and roll out wholesale pricing structures faster across your catalog.', 'b2bking' ),
+										'title' => esc_html__( 'Tiered Price Rules in Bulk', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Create tiered percentage discount rules in bulk and roll out wholesale pricing structures faster across your catalog.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/tiered-price-rules/',
 									),
 									array(
 										'icon' => 'sitemap',
-										'title' => esc_html__( 'Multiple Buyers on One Account', 'b2bking' ),
-										'description' => esc_html__( 'Support company subaccounts so multiple buyers can order under one business account with their own permissions.', 'b2bking' ),
+										'title' => esc_html__( 'Multiple Buyers on One Account', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Support company subaccounts so multiple buyers can order under one business account with their own permissions.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/multiple-buyers-per-account-subaccounts/',
 									),
 									array(
 										'icon' => 'checkmark',
-										'title' => esc_html__( 'Company Order Approval', 'b2bking' ),
-										'description' => esc_html__( 'Let business accounts review, approve, or reject employee orders before they are placed.', 'b2bking' ),
+										'title' => esc_html__( 'Company Order Approval', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Let business accounts review, approve, or reject employee orders before they are placed.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/company-order-approval',
 									),
 									array(
 										'icon' => 'warehouse',
-										'title' => esc_html__( 'Separate Inventory for B2B & B2C', 'b2bking' ),
-										'description' => esc_html__( 'Use separate stock quantities or enable backorders just for B2B users, so wholesale and retail inventory can be managed differently.', 'b2bking' ),
+										'title' => esc_html__( 'Separate Inventory for B2B & B2C', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Use separate stock quantities or enable backorders just for B2B users, so wholesale and retail inventory can be managed differently.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/separate-stock-b2b-b2c-users-wholesale-woocommerce/',
 									),
 									array(
 										'icon' => 'file',
-										'title' => esc_html__( 'Invoice Payment Gateway', 'b2bking' ),
-										'description' => esc_html__( 'Offer invoice payments at checkout so higher-value wholesale orders can be reviewed and finalized later.', 'b2bking' ),
+										'title' => esc_html__( 'Invoice Payment Gateway', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Offer invoice payments at checkout so higher-value wholesale orders can be reviewed and finalized later.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/invoice-payment-gateway/',
 									),
 									array(
 										'icon' => 'shopping basket',
-										'title' => esc_html__( 'Purchase Order Gateway', 'b2bking' ),
-										'description' => esc_html__( 'Accept purchase orders directly at checkout and support the ordering flows many business customers expect.', 'b2bking' ),
+										'title' => esc_html__( 'Purchase Order Gateway', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Accept purchase orders directly at checkout and support the ordering flows many business customers expect.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/purchase-order-gateway/',
 									),
 									array(
 										'icon' => 'dashboard',
-										'title' => esc_html__( 'Reports & Analytics', 'b2bking' ),
-										'description' => esc_html__( 'View sales and performance data for B2B customers and groups so you can understand wholesale revenue more clearly.', 'b2bking' ),
+										'title' => esc_html__( 'Reports & Analytics', 'codematrix-b2b' ),
+										'description' => esc_html__( 'View sales and performance data for B2B customers and groups so you can understand wholesale revenue more clearly.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/reports/',
 									),
 									array(
 										'icon' => 'columns',
-										'title' => esc_html__( 'Bulk Variations Table', 'b2bking' ),
-										'description' => esc_html__( 'Show product variations in a fast bulk table layout that makes ordering multiple sizes, colors, or options much easier.', 'b2bking' ),
+										'title' => esc_html__( 'Bulk Variations Table', 'codematrix-b2b' ),
+										'description' => esc_html__( 'Show product variations in a fast bulk table layout that makes ordering multiple sizes, colors, or options much easier.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs/bulk-variations-table-grid/',
 									),
 									array(
 										'icon' => 'cubes',
-										'title' => esc_html__( '137+ Features. Incredible Value.', 'b2bking' ),
-										'description' => esc_html__( 'And that is just part of it. B2BKing also includes content restriction tools, different currencies, group-based coupons, rank systems, product information tables, and much more.', 'b2bking' ),
+										'title' => esc_html__( '137+ Features. Incredible Value.', 'codematrix-b2b' ),
+										'description' => esc_html__( 'And that is just part of it. B2BKing also includes content restriction tools, different currencies, group-based coupons, rank systems, product information tables, and much more.', 'codematrix-b2b' ),
 										'url' => 'https://b2bkingplugin.com/docs',
 									),
 								);
 
 								$upgrade_highlights = array(
-									esc_html__( '137+ premium features', 'b2bking' ),
-									esc_html__( 'Quotes, offers and branded PDFs', 'b2bking' ),
-									esc_html__( 'CSV orders, approvals and analytics', 'b2bking' ),
+									esc_html__( '137+ premium features', 'codematrix-b2b' ),
+									esc_html__( 'Quotes, offers and branded PDFs', 'codematrix-b2b' ),
+									esc_html__( 'CSV orders, approvals and analytics', 'codematrix-b2b' ),
 								);
 
 								$upgrade_panel_points = array(
-									esc_html__( 'Advanced B2B/B2C registration, approvals, VAT and VIES', 'b2bking' ),
-									esc_html__( 'Wholesale pricing, visibility control, tiered rules and quantity logic', 'b2bking' ),
-									esc_html__( 'Quotes, offers, custom quote fields, branded PDFs and guest workflows', 'b2bking' ),
-									esc_html__( 'CSV ordering, company approvals, analytics and separate B2B inventory', 'b2bking' ),
+									esc_html__( 'Advanced B2B/B2C registration, approvals, VAT and VIES', 'codematrix-b2b' ),
+									esc_html__( 'Wholesale pricing, visibility control, tiered rules and quantity logic', 'codematrix-b2b' ),
+									esc_html__( 'Quotes, offers, custom quote fields, branded PDFs and guest workflows', 'codematrix-b2b' ),
+									esc_html__( 'CSV ordering, company approvals, analytics and separate B2B inventory', 'codematrix-b2b' ),
 								);
 								?>
 								<div class="codematrix-b2b-upgrade-showcase">
 									<div class="codematrix-b2b-upgrade-hero">
 										<div class="codematrix-b2b-upgrade-hero-copy">
-											<span class="codematrix-b2b-upgrade-eyebrow"><?php esc_html_e( 'B2BKing Premium', 'b2bking' ); ?></span>
-											<h2 class="codematrix-b2b-upgrade-title"><?php esc_html_e( 'Upgrade Your Store Into a Complete B2B & Wholesale Portal', 'b2bking' ); ?></h2>
-												<p class="codematrix-b2b-upgrade-lead"><?php esc_html_e( 'Unlock the tools growing wholesale stores actually need: advanced registration, pricing and tiered rules, quote workflows, CSV ordering, approvals, analytics, inventory controls, and much more.', 'b2bking' ); ?></p>
+											<span class="codematrix-b2b-upgrade-eyebrow"><?php esc_html_e( 'B2BKing Premium', 'codematrix-b2b' ); ?></span>
+											<h2 class="codematrix-b2b-upgrade-title"><?php esc_html_e( 'Upgrade Your Store Into a Complete B2B & Wholesale Portal', 'codematrix-b2b' ); ?></h2>
+												<p class="codematrix-b2b-upgrade-lead"><?php esc_html_e( 'Unlock the tools growing wholesale stores actually need: advanced registration, pricing and tiered rules, quote workflows, CSV ordering, approvals, analytics, inventory controls, and much more.', 'codematrix-b2b' ); ?></p>
 											<div class="codematrix-b2b-upgrade-badges">
 												<?php foreach ( $upgrade_highlights as $upgrade_highlight ) { ?>
 													<span class="codematrix-b2b-upgrade-badge"><?php echo esc_html( $upgrade_highlight ); ?></span>
 												<?php } ?>
 											</div>
 											<div class="codematrix-b2b-upgrade-cta-row">
-												<a class="ui orange large button codematrix-b2b-upgrade-primary-button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Explore B2BKing Premium', 'b2bking' ); ?></a>
-												<a class="codematrix-b2b-upgrade-secondary-link" href="https://kingsplugins.com/woocommerce-wholesale/b2bking/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See the full product overview', 'b2bking' ); ?></a>
+												<a class="ui orange large button codematrix-b2b-upgrade-primary-button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Explore B2BKing Premium', 'codematrix-b2b' ); ?></a>
+												<a class="codematrix-b2b-upgrade-secondary-link" href="https://kingsplugins.com/woocommerce-wholesale/b2bking/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See the full product overview', 'codematrix-b2b' ); ?></a>
 											</div>
 										</div>
 										<div class="codematrix-b2b-upgrade-hero-panel">
-											<div class="codematrix-b2b-upgrade-panel-label"><?php esc_html_e( 'Built for serious B2B stores', 'b2bking' ); ?></div>
-											<div class="codematrix-b2b-upgrade-panel-value"><?php esc_html_e( '137+', 'b2bking' ); ?></div>
-											<div class="codematrix-b2b-upgrade-panel-subvalue"><?php esc_html_e( 'premium features', 'b2bking' ); ?></div>
-												<p class="codematrix-b2b-upgrade-panel-description"><?php esc_html_e( 'From first registration to repeat wholesale orders, premium gives you the modern B2B tools needed for a smoother business buying experience.', 'b2bking' ); ?></p>
+											<div class="codematrix-b2b-upgrade-panel-label"><?php esc_html_e( 'Built for serious B2B stores', 'codematrix-b2b' ); ?></div>
+											<div class="codematrix-b2b-upgrade-panel-value"><?php esc_html_e( '137+', 'codematrix-b2b' ); ?></div>
+											<div class="codematrix-b2b-upgrade-panel-subvalue"><?php esc_html_e( 'premium features', 'codematrix-b2b' ); ?></div>
+												<p class="codematrix-b2b-upgrade-panel-description"><?php esc_html_e( 'From first registration to repeat wholesale orders, premium gives you the modern B2B tools needed for a smoother business buying experience.', 'codematrix-b2b' ); ?></p>
 											<ul class="codematrix-b2b-upgrade-panel-list">
 												<?php foreach ( $upgrade_panel_points as $upgrade_panel_point ) { ?>
 													<li><?php echo esc_html( $upgrade_panel_point ); ?></li>
@@ -468,10 +468,10 @@ class CodeMatrixB2B_Settings {
 
 									<div class="codematrix-b2b-upgrade-section-header">
 										<div class="codematrix-b2b-upgrade-section-copy">
-											<span class="codematrix-b2b-upgrade-section-kicker"><?php esc_html_e( 'Premium feature highlights', 'b2bking' ); ?></span>
-											<h3><?php esc_html_e( 'Everything beyond the free core plugin', 'b2bking' ); ?></h3>
+											<span class="codematrix-b2b-upgrade-section-kicker"><?php esc_html_e( 'Premium feature highlights', 'codematrix-b2b' ); ?></span>
+											<h3><?php esc_html_e( 'Everything beyond the free core plugin', 'codematrix-b2b' ); ?></h3>
 										</div>
-											<p><?php esc_html_e( 'The free version covers the essentials. Premium expands it into a full wholesale workflow platform where pricing, quotes, approvals, tax handling, ordering tools, and business account controls work together.', 'b2bking' ); ?></p>
+											<p><?php esc_html_e( 'The free version covers the essentials. Premium expands it into a full wholesale workflow platform where pricing, quotes, approvals, tax handling, ordering tools, and business account controls work together.', 'codematrix-b2b' ); ?></p>
 									</div>
 
 									<div class="codematrix-b2b-upgrade-grid">
@@ -489,8 +489,8 @@ class CodeMatrixB2B_Settings {
 										</div>
 
 									<div class="codematrix-b2b-upgrade-footer">
-											<p><?php esc_html_e( 'If you need business registration, tiered pricing, quote workflows, CSV ordering, approvals, private catalogs, analytics, or advanced tax handling, B2BKing Premium brings it together in one place.', 'b2bking' ); ?></p>
-										<a class="ui orange large button codematrix-b2b-upgrade-primary-button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Get Started with B2BKing Premium', 'b2bking' ); ?></a>
+											<p><?php esc_html_e( 'If you need business registration, tiered pricing, quote workflows, CSV ordering, approvals, private catalogs, analytics, or advanced tax handling, B2BKing Premium brings it together in one place.', 'codematrix-b2b' ); ?></p>
+										<a class="ui orange large button codematrix-b2b-upgrade-primary-button" href="https://b2bkingplugin.com/pricing" target="_blank" rel="noopener noreferrer"><i class="rocket icon"></i><?php esc_html_e( 'Get Started with B2BKing Premium', 'codematrix-b2b' ); ?></a>
 									</div>
 								</div>
 
@@ -506,9 +506,9 @@ class CodeMatrixB2B_Settings {
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
-								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
+								esc_html_e('Upgrade to B2BKing Premium to Unlock','codematrix-b2b');
 								echo '<br />';
-								esc_html_e('Offers & Product Bundles','b2bking');
+								esc_html_e('Offers & Product Bundles','codematrix-b2b');
 								?>
 							</div>
 
@@ -521,9 +521,9 @@ class CodeMatrixB2B_Settings {
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
-								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
+								esc_html_e('Upgrade to B2BKing Premium to Unlock','codematrix-b2b');
 								echo '<br />';
-								esc_html_e('Language and Text Settings','b2bking');
+								esc_html_e('Language and Text Settings','codematrix-b2b');
 								?>
 							</div>
 							
@@ -536,9 +536,9 @@ class CodeMatrixB2B_Settings {
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
-								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
+								esc_html_e('Upgrade to B2BKing Premium to Unlock','codematrix-b2b');
 								echo '<br />';
-								esc_html_e('Components & Speed','b2bking');
+								esc_html_e('Components & Speed','codematrix-b2b');
 								?>
 							</div>
 							
@@ -551,9 +551,9 @@ class CodeMatrixB2B_Settings {
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
 								<?php
-								esc_html_e('Upgrade to B2BKing Premium to Unlock','b2bking');
+								esc_html_e('Upgrade to B2BKing Premium to Unlock','codematrix-b2b');
 								echo '<br />';
-								esc_html_e('Advanced Settings / Bulk Order Form / Multisite / etc.','b2bking');
+								esc_html_e('Advanced Settings / Bulk Order Form / Multisite / etc.','codematrix-b2b');
 								?>
 							</div>
 							
