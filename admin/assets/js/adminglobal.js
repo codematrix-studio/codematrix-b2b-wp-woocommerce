@@ -10,13 +10,13 @@
 	$( document ).ready(function() {
 
 		var buttonclass = 'codematrix-b2b-btn-gray';
-		var last_reports_loading_time = 0;
-		var latest_reports_data = '';
+		var lastReportsLoadingTime = 0;
+		var latestReportsData = '';
 		var reportstable;
-		var rules_in_queue = 0;
-		var last_toast_success_fired_time = Date.now();
-		var page_slug = b2bking.pageslug;
-		var old_page_slug = 'none';
+		var rulesInQueue = 0;
+		var lastToastSuccessFiredTime = Date.now();
+		var pageSlug = b2bking.pageslug;
+		var oldPageSlug = 'none';
 		var availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'orderform', 'tieredpricing', 'businessregistration' ,'profeatures'];
 		var availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports', 'b2bking_orderform', 'b2bking_tieredpricing', 'b2bking_businessregistration', 'b2bking_profeatures'];
 		var availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
@@ -125,7 +125,7 @@
 				clearTimeout(loadingTimeout);
 
 				// the current one becomes the old one
-				old_page_slug = page_slug;
+				oldPageSlug = pageSlug;
 
 				// response is the HTML content of the page
 				// if page is dashboard, drop preloader first
@@ -143,7 +143,7 @@
 				}
 
 				// if pageslug contains user, remove it
-				let slugtemp = page_slug.split('&user=')[0];			
+				let slugtemp = pageSlug.split('&user=')[0];			
 
 				// remove current page slug and set new page slug
 				jQuery('body').removeClass('admin_page_'+slugtemp);
@@ -162,47 +162,47 @@
 				// remove post php because page switch can never switch to a single post yet
 				jQuery('body').removeClass('post-php');
 
-				let new_page_slug = 'b2bking_'+switchto;
+				let newPageSlug = 'b2bking_'+switchto;
 
 				// if post type, remove 'b2bking_edit'
-				if (new_page_slug.startsWith('b2bking_edit')){
-					new_page_slug = new_page_slug.split('b2bking_edit_')[1];	
+				if (newPageSlug.startsWith('b2bking_edit')){
+					newPageSlug = newPageSlug.split('b2bking_edit_')[1];	
 				}
 
 				if (userid!== 0){
-					new_page_slug = new_page_slug+'&user='+userid;
+					newPageSlug = newPageSlug+'&user='+userid;
 				}
 
 				// link difference between pages and posts
-				let newlocation = window.location.href.replace('='+page_slug,'='+new_page_slug);
+				let newlocation = window.location.href.replace('='+pageSlug,'='+newPageSlug);
 
 				// removed paged
 				newlocation = newlocation.split('&paged=')[0];
 				newlocation = newlocation.split('&action=edit')[0];
 
-				if (newlocation.includes('admin.php?page=') && availableposts.includes(new_page_slug)){
+				if (newlocation.includes('admin.php?page=') && availableposts.includes(newPageSlug)){
 					newlocation = newlocation.replace('admin.php?page=','edit.php?post_type=');
 				}
 
-				if (newlocation.includes('edit.php?post_type=') && ( availablepages.includes(new_page_slug) || availablepagesb2bking.includes(new_page_slug)) ){
+				if (newlocation.includes('edit.php?post_type=') && ( availablepages.includes(newPageSlug) || availablepagesb2bking.includes(newPageSlug)) ){
 					newlocation = newlocation.replace('edit.php?post_type=','admin.php?page=');
 				}
 
-				if (newlocation.includes('post.php?post=') && ( availablepages.includes(new_page_slug) || availablepagesb2bking.includes(new_page_slug)) ){
+				if (newlocation.includes('post.php?post=') && ( availablepages.includes(newPageSlug) || availablepagesb2bking.includes(newPageSlug)) ){
 					newlocation = newlocation.replace('post.php?post=','admin.php?page=');
 				}
 
-				if (newlocation.includes('post.php?post=') && availableposts.includes(new_page_slug)){
+				if (newlocation.includes('post.php?post=') && availableposts.includes(newPageSlug)){
 					newlocation = newlocation.replace('post.php?post=','edit.php?post_type=');
 				}
 
 				// set page url
 				window.history.pushState('b2bking_'+switchto, '', newlocation);
 
-				page_slug = new_page_slug;
+				pageSlug = newPageSlug;
 
 				// if pageslug contains user, remove it
-				slugtemp = page_slug.split('&user=')[0];
+				slugtemp = pageSlug.split('&user=')[0];
 				jQuery('body').addClass('b2bking_page_'+slugtemp);
 
 				jQuery('body').removeClass('b2bking_page_initial');
@@ -958,30 +958,30 @@
 					let netsalestotal = JSON.parse(data[2]);
 					let ordernumbers = JSON.parse(data[3]);
 
-					let gross_sales_wc = data[4];
-					let net_total_wc = data[5];
-					let order_number = data[6];
-					let items_purchased = data[7];
-					let average_order_value = data[8];
-					let refund_amount = data[9];
-					let coupons_amount = data[10];
-					let shipping_charges = data[11];
+					let grossSalesWc = data[4];
+					let netTotalWc = data[5];
+					let orderNumber = data[6];
+					let itemsPurchased = data[7];
+					let averageOrderValue = data[8];
+					let refundAmount = data[9];
+					let couponsAmount = data[10];
+					let shippingCharges = data[11];
 					
 
-					$('.codematrix-b2b-reports-gross-sales, .codematrix-b2b-dashboard-total-sales-today').html(gross_sales_wc);
-					$('.codematrix-b2b-reports-net-sales').html(net_total_wc);
-					$('.codematrix-b2b-reports-orders-count, .codematrix-b2b-dashboard-orders-today').html(order_number);
-					$('.codematrix-b2b-reports-items-purchased').html(items_purchased);
+					$('.codematrix-b2b-reports-gross-sales, .codematrix-b2b-dashboard-total-sales-today').html(grossSalesWc);
+					$('.codematrix-b2b-reports-net-sales').html(netTotalWc);
+					$('.codematrix-b2b-reports-orders-count, .codematrix-b2b-dashboard-orders-today').html(orderNumber);
+					$('.codematrix-b2b-reports-items-purchased').html(itemsPurchased);
 
-					$('.codematrix-b2b-reports-average-order-value').html(average_order_value);
-					$('.codematrix-b2b-reports-refund-amount').html(refund_amount);
-					$('.codematrix-b2b-reports-coupons-amount').html(coupons_amount);
-					$('.codematrix-b2b-reports-shipping-charges').html(shipping_charges);
+					$('.codematrix-b2b-reports-average-order-value').html(averageOrderValue);
+					$('.codematrix-b2b-reports-refund-amount').html(refundAmount);
+					$('.codematrix-b2b-reports-coupons-amount').html(couponsAmount);
+					$('.codematrix-b2b-reports-shipping-charges').html(shippingCharges);
 
 					drawReportsSalesChart(labels, netsalestotal, ordernumbers, grosssalestotal);
 
 					// save data for CSV export
-					latest_reports_data = data;
+					latestReportsData = data;
 
 				});
 			}
@@ -1015,7 +1015,7 @@
 		});
 
 		function createDownloadReport(format){
-			let data = latest_reports_data;
+			let data = latestReportsData;
 
 			let labels = JSON.parse(data[0]);
 			let grosssalestotal = JSON.parse(data[1]);
@@ -1141,12 +1141,12 @@
 			$('.codematrix-b2b-reports-loader').show();
 			$('.ct-charts, #codematrix-b2b-reports-metrics-row-primary, #codematrix-b2b-reports-metrics-row-secondary').css('opacity', 0.12);
 			// minimum time between show / hide, otherwise looks wrong
-			last_reports_loading_time = Date.now();
+			lastReportsLoadingTime = Date.now();
 		}
 		function drawReportsSalesChart(labelsdraw, salestotal, ordernumbers, commissiontotal){
 
 			// hide preloader only if minimum 250 ms for good effect
-			if (last_reports_loading_time === 0 || (Date.now()-last_reports_loading_time) > 250 ){
+			if (lastReportsLoadingTime === 0 || (Date.now()-lastReportsLoadingTime) > 250 ){
 
 				// First, hide preloader
 				$('.codematrix-b2b-reports-loader').hide();
@@ -1380,7 +1380,7 @@
 				let switchto = page[1];
 
 
-				if (availablepages.includes(switchto) && (page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') )){
+				if (availablepages.includes(switchto) && (pageSlug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') )){
 					// prevent link click
 					e.preventDefault();
 					pageSwitch(switchto);
@@ -1398,7 +1398,7 @@
 				page = location.split('post_type=');
 				switchto = page[1];
 
-				if (availableposts.includes(switchto) && (page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') ) ){
+				if (availableposts.includes(switchto) && (pageSlug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') ) ){
 					// prevent link click
 					e.preventDefault();
 					pageSwitch('edit_'+switchto);
@@ -1753,25 +1753,25 @@
 				contentarray.unshift(imgobj);
 			}
 
-			var custom_content_center_1 = b2bking.custom_content_center_1;
-			var custom_content_center_2 = b2bking.custom_content_center_2;
-			var custom_content_left_1 = b2bking.custom_content_left_1;
-			var custom_content_left_2 = b2bking.custom_content_left_2;
-			if (custom_content_center_1.length !== 0){
-				let custom_content = { text: custom_content_center_1, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
-				contentarray.unshift(custom_content);
+			var customContentCenter1 = b2bking.custom_content_center_1;
+			var customContentCenter2 = b2bking.custom_content_center_2;
+			var customContentLeft1 = b2bking.custom_content_left_1;
+			var customContentLeft2 = b2bking.custom_content_left_2;
+			if (customContentCenter1.length !== 0){
+				let customContent = { text: customContentCenter1, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
+				contentarray.unshift(customContent);
 			}
-			if (custom_content_center_2.length !== 0){
-				let custom_content = { text: custom_content_center_2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
-				contentarray.unshift(custom_content);
+			if (customContentCenter2.length !== 0){
+				let customContent = { text: customContentCenter2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
+				contentarray.unshift(customContent);
 			}
-			if (custom_content_left_1.length !== 0){
-				let custom_content = { text: custom_content_left_1, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
-				contentarray.unshift(custom_content);
+			if (customContentLeft1.length !== 0){
+				let customContent = { text: customContentLeft1, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
+				contentarray.unshift(customContent);
 			}
-			if (custom_content_left_2.length !== 0){
-				let custom_content = { text: custom_content_left_2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
-				contentarray.unshift(custom_content);
+			if (customContentLeft2.length !== 0){
+				let customContent = { text: customContentLeft2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
+				contentarray.unshift(customContent);
 			}
 
 			var docDefinition = {
@@ -1983,24 +1983,24 @@
 			if (jQuery('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input').is(':checked')){
 			// check for value conditions
 
-				let have_value_conditions = 'no';
+				let haveValueConditions = 'no';
 				jQuery('.codematrix-b2b-rules-condition').each(function(){
 					let value = jQuery(this).find('.codematrix-b2b-rules-condition-number').val();
 					if(value !== ''){
 						// check if condition is value condition
 						let cond = jQuery(this).find('.codematrix-b2b-rules-condition-name').val();
 						if (cond === 'cart_total_value'){
-							have_value_conditions = 'yes';
+							haveValueConditions = 'yes';
 						} 
 						if (cond === 'category_product_value'){
-							have_value_conditions = 'yes';
+							haveValueConditions = 'yes';
 						} 
 						if (cond === 'product_value'){
-							have_value_conditions = 'yes';
+							haveValueConditions = 'yes';
 						} 
 					}
 				});
-				if (have_value_conditions === 'yes'){
+				if (haveValueConditions === 'yes'){
 					e.preventDefault();
 
 	    				Swal.fire(
@@ -2522,9 +2522,9 @@
 		});
 		
 		function offerCalculateTotals(){
-			var currency_symbol_used = b2bking.currency_symbol;
-			if (currency_symbol_used === 'ر.س'){
-				currency_symbol_used = b2bking.modified_currency_symbol;
+			var currencySymbolUsed = b2bking.currency_symbol;
+			if (currencySymbolUsed === 'ر.س'){
+				currencySymbolUsed = b2bking.modified_currency_symbol;
 			}
 			let total = 0;
 			// foreach item calculate subtotal
@@ -2534,12 +2534,12 @@
 				if (quantity !== undefined && price !== undefined){
 					// set subtotal
 					total+=price*quantity;
-					$(this).parent().parent().find('.codematrix-b2b-item-subtotal').text(currency_symbol_used+Number((price*quantity).toFixed(4)));
+					$(this).parent().parent().find('.codematrix-b2b-item-subtotal').text(currencySymbolUsed+Number((price*quantity).toFixed(4)));
 				}
 			});
 
 			// finished, add up subtotals to get total
-			$('#codematrix-b2b-offer-total-text-number').text(currency_symbol_used+Number((total).toFixed(4)));
+			$('#codematrix-b2b-offer-total-text-number').text(currencySymbolUsed+Number((total).toFixed(4)));
 		}
 
 		function offerSetHiddenField(){
@@ -3003,10 +3003,10 @@
         $('#b2bking_b2b_pricing_variations').detach().insertAfter('option[value=delete_all]');
         // bulk edit variations
         $( '.wc-metaboxes-wrapper' ).on('change', '#field_to_edit', function(){
-        	var do_variation_action = $( 'select.variation_actions' ).val();
-        	if (do_variation_action.startsWith('b2bking')){
+        	var doVariationAction = $( 'select.variation_actions' ).val();
+        	if (doVariationAction.startsWith('b2bking')){
         		var value = prompt(woocommerce_admin_meta_boxes_variations.i18n_enter_a_value);
-        		var values = do_variation_action.split('_');
+        		var values = doVariationAction.split('_');
 
         		var regularsale = values[1];
         		var productid = values[4];
@@ -3084,9 +3084,9 @@
  			    'axis': 'y',
  			    'update' : function(e, ui) {
  			       
- 			        var post_type           =   type;
+ 			        var postType           =   type;
  			        var order               =   jQuery('#the-list').sortable('serialize');
- 			        var queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : post_type, "order" : order};
+ 			        var queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : postType, "order" : order};
  			        //send the data through ajax
  			        jQuery.ajax({
  			          type: 'POST',
@@ -3193,11 +3193,11 @@
 					if (jQuery('.type-b2bking_rule').length > 0){
 
 						// rules page, must clear cache
-						rules_in_queue--; // one less rule in queue
+						rulesInQueue--; // one less rule in queue
 
 						// clear caches only if there are no more rules in queue
-						if (rules_in_queue <= 0){
-							rules_in_queue = 0;
+						if (rulesInQueue <= 0){
+							rulesInQueue = 0;
 							// call ajax
 							var datavar = {
 					            action: 'b2bking_clear_rules_caches',
@@ -3221,14 +3221,14 @@
 					        		});
 
 					        		// set delay so that if select all / enable disable is clicked, there's not a rapid fire of 20 toasts
-					        		let current_time = Date.now(); // milliseconds
+					        		let currentTime = Date.now(); // milliseconds
 					        		// if 1000ms passed, you can fire it again
-					        		if ((current_time - last_toast_success_fired_time) > 250) {
+					        		if ((currentTime - lastToastSuccessFiredTime) > 250) {
 					        			toast.fire({
 					        			  icon: 'success',
 					        			  title: b2bking.settings_saved
 					        			});
-					        			last_toast_success_fired_time = Date.now();
+					        			lastToastSuccessFiredTime = Date.now();
 					        		}
 					        	}
 					        });
@@ -3249,14 +3249,14 @@
 						})
 
 						// set delay so that if select all / enable disable is clicked, there's not a rapid fire of 20 toasts
-						let current_time = Date.now(); // milliseconds
+						let currentTime = Date.now(); // milliseconds
 						// if 1000ms passed, you can fire it again
-						if ((current_time - last_toast_success_fired_time) > 250) {
+						if ((currentTime - lastToastSuccessFiredTime) > 250) {
 							toast.fire({
 							  icon: 'success',
 							  title: b2bking.settings_saved
 							});
-							last_toast_success_fired_time = Date.now();
+							lastToastSuccessFiredTime = Date.now();
 						}
 					}
 
@@ -3666,7 +3666,7 @@
 					if (!$(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
-							rules_in_queue++; // one less rule in queue
+							rulesInQueue++; // one less rule in queue
 						}
 
 						// check it
@@ -3684,7 +3684,7 @@
 					if ($(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
-							rules_in_queue++; // one less rule in queue
+							rulesInQueue++; // one less rule in queue
 						}
 						// check it
 						$(status).click();
