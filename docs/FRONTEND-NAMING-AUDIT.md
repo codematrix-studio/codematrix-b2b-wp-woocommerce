@@ -3325,4 +3325,6 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 Изменялись только HTML-атрибуты `id` и селекторы `#...`. Значения `name`, обработка `$_POST`, ключи `post_meta`/`update_post_meta`, а также WordPress CPT/page slugs и body classes оставлены без изменений. Это сохраняет серверный контракт формы и не затрагивает внешние интеграционные идентификаторы.
 
+Смежный JS-селектор `#b2bking_rule_select_who_replaced_container` намеренно оставлен без изменений: соответствующий HTML `id` не обнаружен в текущем `admin/class-codematrix-b2b-admin.php`. Это отдельный legacy/возможный Pro selector, а не поле `b2bking_rule_select_who`; к переименованию возвращаться только после обнаружения источника разметки и связанных потребителей.
+
 **Файлы:** `admin/class-codematrix-b2b-admin.php`, `admin/assets/js/adminglobal.js`, `admin/assets/css/adminglobal.css`. Этот раздел фиксирует только данный пакет; он не является утверждением о завершении полного переименования legacy-идентификаторов репозитория.
