@@ -24,14 +24,14 @@
 | Options/meta/transients | По 23 PHP-файлам найдено более 1 100 literal storage API occurrences и 263 динамических key expressions; полная read/write/delete map ещё требует анализа (раздел 41) |
 | WordPress/WooCommerce hooks | 117 уникальных literal hook identifiers инвентаризированы; имена сохранены как public integration contracts (раздел 42) |
 | CPT / roles / routes | Три активных CPT slugs и WordPress role prefixes сохранены; shortcode/REST/rewrite/cron registrations не обнаружены (разделы 40, 45) |
-| Runtime-проверки | Не все изменения проверены на WordPress/WooCommerce стенде; ограничения фиксируются в соответствующих разделах |
+| Runtime-проверки | Главный entrypoint: активация и деактивация успешно проверены пользователем на реальном WordPress/WooCommerce стенде; остальные runtime-сценарии ещё не проверены |
 
 ### Незавершённые системные этапы
 
 1. **PHP methods:** инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods переименованы. Оставшиеся 174 public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39).
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
-4. **Runtime-проверки:** после завершения безопасных синхронных rename packages проверить активацию, админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
+4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
 
 **Важно:** текстовый поиск по префиксу `b2bking` не является критерием для замены. Legacy-имена, являющиеся API, storage, WordPress-generated или vendor identifiers, сохраняются до отдельного решения.
 
@@ -1128,4 +1128,4 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - В самом entrypoint нет прямых ссылок на собственное имя; загрузка классов использует `CODEMATRIX_B2B_DIR` и относительные пути.
 - Activation hook продолжает регистрироваться через `__FILE__`, поэтому после rename WordPress получает новый корректный plugin file path. Отдельных deactivation/uninstall hook registrations в Core не обнаружено; `uninstall.php` остаётся на прежнем системном имени WordPress.
 
-**Граница проверки:** GitHub code-search endpoint вернул пустой неполный индекс и не использовался как доказательство отсутствия ссылок. Проверка опирается на полный recursive Git tree, ручную проверку всех собственных PHP-файлов и точечных файлов документации/локализации. Runtime activation и обновление существующей установки ещё требуют проверки на WordPress стенде.
+**Граница проверки:** GitHub code-search endpoint вернул пустой неполный индекс и не использовался как доказательство отсутствия ссылок. Проверка опирается на полный recursive Git tree, ручную проверку всех собственных PHP-файлов и точечных файлов документации/локализации. Runtime-проверка выполнена пользователем: актуальная версия с `codematrix-b2b.php` успешно обнаружена WordPress, активирована и деактивирована без ошибок. Проверка обновления уже существующей установки, админских таблиц, регистрации, checkout, переводов и email остаётся отдельной задачей.
