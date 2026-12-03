@@ -2785,7 +2785,7 @@
 
 		// Tools
 		// On clicking download price list
-		$('#b2bking_download_products_button').on('click', function() {
+		$('#codematrix-b2b-download-products-button').on('click', function() {
 		    window.location = ajaxurl + '?action=b2bkingdownloadpricelist&security=' + codematrixB2B.security;
 	    });
 
@@ -2795,7 +2795,7 @@
 	    });
 
 	    // On clicking set all users to group
-	    $('#b2bking_set_users_in_group').on('click', function(){
+	    $('#codematrix-b2b-set-users-in-group').on('click', function(){
 
 			Swal.fire({
 			  title: codematrixB2B.are_you_sure,
@@ -2827,7 +2827,7 @@
 	    });
 
         // On clicking set category in bulk
-        $('#b2bking_set_category_in_bulk').on('click', function(){
+        $('#codematrix-b2b-set-category-in-bulk').on('click', function(){
         
     		Swal.fire({
     		  title: codematrixB2B.are_you_sure,
