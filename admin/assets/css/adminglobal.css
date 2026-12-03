@@ -4173,7 +4173,7 @@ button.codematrix-b2b-b2c-special-group-container-save-settings-button, button.c
  }
  
 /* 16. Product Page */
-.b2bking_options.b2bking_tab a::before {
+.b2bking_options.codematrix-b2b-product-tab a::before {
     background-image: url('../../../includes/assets/images/codematrix-b2b-icon-gray.svg') !important;
     background-repeat: no-repeat;
     background-position: center;
