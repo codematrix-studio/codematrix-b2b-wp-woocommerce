@@ -391,3 +391,16 @@
 Metabox ID b2bking_product_visibility_metabox сохранён намеренно; это экранный identifier, а не callback method. CPT, hooks, storage keys и POST contracts не менялись.
 
 Поиск исходных имён охватил все 23 собственных PHP-файла; ссылки найдены только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Product pricing и additional data panel callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** четыре legacy public methods переведены на новые имена; прежние имена сохранены как deprecated wrappers.
+
+- b2bking_individual_product_pricing_data_save() → individual_product_pricing_data_save(); woocommerce_process_product_meta registration обновлена.
+- b2bking_additional_panel_in_product_page() → additional_panel_in_product_page(); woocommerce_product_data_tabs filter обновлён.
+- b2bking_additional_panel_in_product_page_content() → additional_panel_in_product_page_content(); woocommerce_product_data_panels action обновлён.
+- b2bking_additional_panel_product_save() → additional_panel_product_save(); save_post registration обновлена.
+- Старые методы остаются доступными через public wrappers; filter result пробрасывается.
+
+Поиск исходных имён охватил все 23 собственных PHP-файла; declarations и registrations найдены только в административном классе. Runtime-проверка не выполнялась.
