@@ -380,8 +380,8 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 1. `includes/class-b2bking.php`
    - удалена регистрация AJAX action `b2bking_core_install`;
    - удалён метод `install_b2bking_core()`, который скачивал и активировал отдельный Core;
-   - снята Core-проверка с account endpoints и payment gateways, WooCommerce checks сохранены;
-   - снят Core gate перед загрузкой customer pricing, early access, dynamic rules и group rules.
+   - снята Core-проверка с account endpoints и payment gateways, WooCommerce checks сохранены; module loader теперь отдельно требует активный WooCommerce;
+   - снят Core gate перед загрузкой customer pricing, early access, dynamic rules и group rules; добавлена явная проверка WooCommerce, чтобы не загружать эти модули без их основной платформы.
 
 2. `admin/class-b2bking-admin.php`
    - удалена регистрация и реализация Core requirement menu page;
@@ -417,3 +417,6 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 ### Следующий этап
 
 Проверить функциональные участки, которые теперь запускаются без Core: account endpoints, payment gateways, customer pricing, early access, dynamic/group rules, Admin assets, welcome flow и MCP status. Затем повторно применить CodeMatrix naming/compatibility migration к расширенному PRO 5.7.00, сверяя каждый новый метод и consumer с `docs/NAMING-STANDARD.md`.
+
+
+**Дополнительное уточнение первого pass:** для модульного загрузчика в `includes/class-b2bking.php` явно сохранена зависимость от WooCommerce: при отсутствии `WC_PLUGIN_FILE` callback завершается до подключения customer pricing, early access, dynamic rules и group rules. Отдельный Core больше не требуется.

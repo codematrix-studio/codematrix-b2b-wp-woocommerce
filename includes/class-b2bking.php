@@ -999,6 +999,10 @@ class B2bking {
 		add_filter('pre_option_b2bking_early_access_dynamic_rules', $b2bking_force_off_when_master_disabled, 10, 1);
 
 		add_action('plugins_loaded', function() {
+			// These modules require WooCommerce; Core functionality is bundled here.
+			if ( ! defined( 'WC_PLUGIN_FILE' ) ) {
+				return;
+			}
 			if (is_admin()){
 				require_once B2BKING_DIR . '/modules/customer-pricing/class-customer-pricing.php';
 			}
