@@ -489,3 +489,17 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - CPT slugs, hooks, column keys и storage keys не менялись.
 
 Поиск охватил все 23 собственных PHP-файла; declarations и registrations обнаружены только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Settings и admin integration callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** четыре legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- b2bking_admin_order_meta_billing() → append_custom_fields_to_billing_address(); WooCommerce billing address filter обновлён.
+- b2bking_show_header_bar_b2bking_posts() → show_plugin_post_type_header_bar(); in_admin_header action обновлён.
+- b2bking_settings_init() → register_settings(); admin_init callback обновлён.
+- b2bking_action_links() → add_plugin_action_links(); plugin_action_links filter обновлён.
+- Старые public names сохранены wrappers; filter return values пробрасываются.
+- Hook names, capability checks, Settings page slug, plugin file path и storage keys не менялись.
+
+Поиск охватил все 23 собственных PHP-файла; declarations и registrations найдены только в административном классе. Runtime-проверка не выполнялась.
