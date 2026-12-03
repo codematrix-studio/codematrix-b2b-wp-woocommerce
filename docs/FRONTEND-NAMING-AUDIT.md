@@ -2537,3 +2537,19 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 | `.b2bking_options.b2bking_tab a::before` | `.b2bking_options.codematrix-b2b-product-tab a::before` | `admin/assets/css/adminglobal.css` | 1 |
 
 Класс `b2bking_options` сохранён: это часть WooCommerce-generated класса вкладки, образованная из ключа вкладки `b2bking`, а не переименовываемый класс CodeMatrix. После коммита CSS повторно загружен: старый составной селектор — 0, новый — 1; PHP по-прежнему объявляет `codematrix-b2b-product-tab` ровно один раз. Изменение касается только селектора иконки, ключ вкладки, target `b2bking_product` и содержимое панели не затронуты.
+
+
+## 62. Повторная сверка Dashboard DOM и его зависимых селекторов
+
+Исторические коммиты переименования dashboard wrapper, кнопок периода, счётчиков продаж и блока обновления повторно сопоставлены с текущими PHP/CSS/JS.
+
+| Элемент | Текущее состояние |
+|---|---|
+| `codematrix-b2b-dashboard-page-wrapper` | PHP, `dashboard.js`, `adminglobal.js` и dashboard CSS |
+| `codematrix-b2b-dashboard-days-select` | PHP и оба административных JS |
+| `codematrix-b2b-dashboard-period-button` | PHP и оба административных JS |
+| `codematrix-b2b-dashboard-total-sales-seven-days` | PHP и оба административных JS |
+| `codematrix-b2b-dashboard-refresh-data` / `codematrix-b2b-dashboard-refresh-text` | PHP, dashboard CSS и административный JS |
+| `codematrix-b2b-admin-header-bar-left` | PHP-разметка и dashboard CSS |
+
+В CSS остаются селекторы `.b2bking_page_b2bking_dashboard` и `.b2bking_page_b2bking_reports`: это WordPress-generated body classes, они не переименовывались. В проверенных связках dashboard дополнительных несогласованных старых DOM-селекторов не найдено; изменения кода не потребовались.
