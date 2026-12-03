@@ -3604,3 +3604,21 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public names сохранены wrappers; AJAX action names, nonce, CRM payloads и upload/download contracts не менялись.
 
 Поиск охватил все 23 собственных PHP-файла; declarations и registrations найдены только в Core. Runtime AJAX/CRM tests не выполнялись.
+
+## Обновление: Core AJAX, dashboard, reports и email callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** девять legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- b2bking_get_page_content() → get_page_content().
+- b2bking_disable_ajax_loading() → disable_ajax_loading().
+- b2bking_refresh_dashboard_data() → refresh_dashboard_data().
+- b2bking_reports_get_data() → get_reports_data().
+- b2bking_clear_rules_caches() → clear_rules_caches().
+- b2bking_save_posts_per_page() → save_posts_per_page().
+- b2bking_update_sort_menu_order() → update_sort_menu_order().
+- b2bking_add_email_classes() → add_email_classes().
+- b2bking_add_email_actions() → add_email_actions().
+- Старые public names сохранены wrappers; AJAX actions и WooCommerce email filters не менялись.
+
+Одноимённый static method b2bking_clear_rules_caches() в CodeMatrixB2B_GlobalHelper — отдельный метод и не входит в это переименование. Runtime tests не выполнялись.
