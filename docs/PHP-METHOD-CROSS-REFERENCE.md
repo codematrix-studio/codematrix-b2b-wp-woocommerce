@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 97 исходных legacy declarations и 77 deprecated compatibility wrappers. Семьдесят семь новых CodeMatrix method names отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 87 исходных legacy declarations и 87 deprecated compatibility wrappers. Восемьдесят семь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -431,7 +431,8 @@
 | `b2bking_dismiss_activate_woocommerce_admin_notice()` (deprecated wrapper) | public | 2244 | 1 | includes/class-codematrix-b2b.php:2244 |
 | `b2bking_b2c_special_group_save_settings()` | public | 1681 | 2 | includes/class-codematrix-b2b.php:142<br>includes/class-codematrix-b2b.php:1681 |
 | `b2bking_logged_out_special_group_save_settings()` | public | 1748 | 2 | includes/class-codematrix-b2b.php:143<br>includes/class-codematrix-b2b.php:1748 |
-| `b2bking_individual_pricing_fixed_price()` | public | 1813 | 7 | includes/class-codematrix-b2b.php:42<br>includes/class-codematrix-b2b.php:43<br>includes/class-codematrix-b2b.php:45<br>includes/class-codematrix-b2b.php:46<br>includes/class-codematrix-b2b.php:47<br>includes/class-codematrix-b2b.php:48<br>includes/class-codematrix-b2b.php:1813 |
+| `individual_pricing_fixed_price()` | public | 1813 | 9 | includes/class-codematrix-b2b.php:42<br>includes/class-codematrix-b2b.php:43<br>includes/class-codematrix-b2b.php:45<br>includes/class-codematrix-b2b.php:46<br>includes/class-codematrix-b2b.php:47<br>includes/class-codematrix-b2b.php:48<br>includes/class-codematrix-b2b.php:1813<br>includes/class-codematrix-b2b.php:2350<br>includes/class-codematrix-b2b.php:2353 |
+| `b2bking_individual_pricing_fixed_price()` (deprecated wrapper) | public | 2352 | 1 | includes/class-codematrix-b2b.php:2352 |
 | `dismiss_groups_howto_admin_notice()` | public | 1858 | 5 | includes/class-codematrix-b2b.php:114<br>includes/class-codematrix-b2b.php:115<br>includes/class-codematrix-b2b.php:1858<br>includes/class-codematrix-b2b.php:2251<br>includes/class-codematrix-b2b.php:2254 |
 | `b2bking_dismiss_groups_howto_admin_notice()` (deprecated wrapper) | public | 2253 | 1 | includes/class-codematrix-b2b.php:2253 |
 | `dismiss_groupsrules_howto_admin_notice()` | public | 1871 | 5 | includes/class-codematrix-b2b.php:116<br>includes/class-codematrix-b2b.php:117<br>includes/class-codematrix-b2b.php:1871<br>includes/class-codematrix-b2b.php:2260<br>includes/class-codematrix-b2b.php:2263 |
@@ -456,10 +457,14 @@
 | `b2bking_dismiss_review_admin_notice()` (deprecated wrapper) | public | 2334 | 1 | includes/class-codematrix-b2b.php:2334 |
 | `dismiss_review_admin_notice_temporary()` | public | 2064 | 4 | includes/class-codematrix-b2b.php:139<br>includes/class-codematrix-b2b.php:2064<br>includes/class-codematrix-b2b.php:2341<br>includes/class-codematrix-b2b.php:2344 |
 | `b2bking_dismiss_review_admin_notice_temporary()` (deprecated wrapper) | public | 2343 | 1 | includes/class-codematrix-b2b.php:2343 |
-| `b2bking_individual_pricing_discount_sale_price()` | public | 2078 | 5 | includes/class-codematrix-b2b.php:50<br>includes/class-codematrix-b2b.php:51<br>includes/class-codematrix-b2b.php:52<br>includes/class-codematrix-b2b.php:53<br>includes/class-codematrix-b2b.php:2078 |
-| `b2bking_individual_pricing_discount_display_dynamic_price()` | public | 2118 | 2 | includes/class-codematrix-b2b.php:56<br>includes/class-codematrix-b2b.php:2118 |
-| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart()` | public | 2165 | 2 | includes/class-codematrix-b2b.php:58<br>includes/class-codematrix-b2b.php:2165 |
-| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item()` | public | 2206 | 2 | includes/class-codematrix-b2b.php:60<br>includes/class-codematrix-b2b.php:2206 |
+| `individual_pricing_discount_sale_price()` | public | 2078 | 7 | includes/class-codematrix-b2b.php:50<br>includes/class-codematrix-b2b.php:51<br>includes/class-codematrix-b2b.php:52<br>includes/class-codematrix-b2b.php:53<br>includes/class-codematrix-b2b.php:2078<br>includes/class-codematrix-b2b.php:2359<br>includes/class-codematrix-b2b.php:2362 |
+| `b2bking_individual_pricing_discount_sale_price()` (deprecated wrapper) | public | 2361 | 1 | includes/class-codematrix-b2b.php:2361 |
+| `individual_pricing_discount_display_dynamic_price()` | public | 2118 | 4 | includes/class-codematrix-b2b.php:56<br>includes/class-codematrix-b2b.php:2118<br>includes/class-codematrix-b2b.php:2368<br>includes/class-codematrix-b2b.php:2371 |
+| `b2bking_individual_pricing_discount_display_dynamic_price()` (deprecated wrapper) | public | 2370 | 1 | includes/class-codematrix-b2b.php:2370 |
+| `individual_pricing_discount_display_dynamic_price_in_cart()` | public | 2165 | 4 | includes/class-codematrix-b2b.php:58<br>includes/class-codematrix-b2b.php:2165<br>includes/class-codematrix-b2b.php:2377<br>includes/class-codematrix-b2b.php:2380 |
+| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart()` (deprecated wrapper) | public | 2379 | 1 | includes/class-codematrix-b2b.php:2379 |
+| `individual_pricing_discount_display_dynamic_price_in_cart_item()` | public | 2206 | 4 | includes/class-codematrix-b2b.php:60<br>includes/class-codematrix-b2b.php:2206<br>includes/class-codematrix-b2b.php:2386<br>includes/class-codematrix-b2b.php:2389 |
+| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item()` (deprecated wrapper) | public | 2388 | 1 | includes/class-codematrix-b2b.php:2388 |
 
 ### CodeMatrixB2B_Dynamic_Rules
 
@@ -481,11 +486,16 @@
 | Метод | Видимость | Объявление | Вхождения | Файлы и строки |
 |---|---|---:|---:|---|
 | `b2bking_variable_cache_bust()` | public | 143 | 2 | public/class-codematrix-b2b-public.php:87<br>public/class-codematrix-b2b-public.php:143 |
-| `b2bking_individual_pricing_fixed_price()` | public | 150 | 14 | includes/class-codematrix-b2b.php:42<br>includes/class-codematrix-b2b.php:43<br>includes/class-codematrix-b2b.php:45<br>includes/class-codematrix-b2b.php:46<br>includes/class-codematrix-b2b.php:47<br>includes/class-codematrix-b2b.php:48<br>includes/class-codematrix-b2b.php:1802<br>public/class-codematrix-b2b-public.php:95<br>public/class-codematrix-b2b-public.php:96<br>public/class-codematrix-b2b-public.php:98<br>public/class-codematrix-b2b-public.php:99<br>public/class-codematrix-b2b-public.php:100<br>public/class-codematrix-b2b-public.php:101<br>public/class-codematrix-b2b-public.php:150 |
-| `b2bking_individual_pricing_discount_sale_price()` | public | 232 | 10 | includes/class-codematrix-b2b.php:50<br>includes/class-codematrix-b2b.php:51<br>includes/class-codematrix-b2b.php:52<br>includes/class-codematrix-b2b.php:53<br>includes/class-codematrix-b2b.php:2067<br>public/class-codematrix-b2b-public.php:103<br>public/class-codematrix-b2b-public.php:104<br>public/class-codematrix-b2b-public.php:105<br>public/class-codematrix-b2b-public.php:106<br>public/class-codematrix-b2b-public.php:232 |
-| `b2bking_individual_pricing_discount_display_dynamic_price()` | public | 269 | 4 | includes/class-codematrix-b2b.php:56<br>includes/class-codematrix-b2b.php:2107<br>public/class-codematrix-b2b-public.php:109<br>public/class-codematrix-b2b-public.php:269 |
-| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart()` | public | 315 | 4 | includes/class-codematrix-b2b.php:58<br>includes/class-codematrix-b2b.php:2154<br>public/class-codematrix-b2b-public.php:111<br>public/class-codematrix-b2b-public.php:315 |
-| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item()` | public | 379 | 4 | includes/class-codematrix-b2b.php:60<br>includes/class-codematrix-b2b.php:2195<br>public/class-codematrix-b2b-public.php:113<br>public/class-codematrix-b2b-public.php:379 |
+| `individual_pricing_fixed_price()` | public | 1813 | 18 | includes/class-codematrix-b2b.php:42<br>includes/class-codematrix-b2b.php:43<br>includes/class-codematrix-b2b.php:45<br>includes/class-codematrix-b2b.php:46<br>includes/class-codematrix-b2b.php:47<br>includes/class-codematrix-b2b.php:48<br>includes/class-codematrix-b2b.php:1813<br>includes/class-codematrix-b2b.php:2350<br>includes/class-codematrix-b2b.php:2353<br>public/class-codematrix-b2b-public.php:95<br>public/class-codematrix-b2b-public.php:96<br>public/class-codematrix-b2b-public.php:98<br>public/class-codematrix-b2b-public.php:99<br>public/class-codematrix-b2b-public.php:100<br>public/class-codematrix-b2b-public.php:101<br>public/class-codematrix-b2b-public.php:150<br>public/class-codematrix-b2b-public.php:1041<br>public/class-codematrix-b2b-public.php:1044 |
+| `b2bking_individual_pricing_fixed_price()` (deprecated wrapper) | public | 2352 | 2 | includes/class-codematrix-b2b.php:2352<br>public/class-codematrix-b2b-public.php:1043 |
+| `individual_pricing_discount_sale_price()` | public | 2078 | 14 | includes/class-codematrix-b2b.php:50<br>includes/class-codematrix-b2b.php:51<br>includes/class-codematrix-b2b.php:52<br>includes/class-codematrix-b2b.php:53<br>includes/class-codematrix-b2b.php:2078<br>includes/class-codematrix-b2b.php:2359<br>includes/class-codematrix-b2b.php:2362<br>public/class-codematrix-b2b-public.php:103<br>public/class-codematrix-b2b-public.php:104<br>public/class-codematrix-b2b-public.php:105<br>public/class-codematrix-b2b-public.php:106<br>public/class-codematrix-b2b-public.php:232<br>public/class-codematrix-b2b-public.php:1050<br>public/class-codematrix-b2b-public.php:1053 |
+| `b2bking_individual_pricing_discount_sale_price()` (deprecated wrapper) | public | 2361 | 2 | includes/class-codematrix-b2b.php:2361<br>public/class-codematrix-b2b-public.php:1052 |
+| `individual_pricing_discount_display_dynamic_price()` | public | 2118 | 8 | includes/class-codematrix-b2b.php:56<br>includes/class-codematrix-b2b.php:2118<br>includes/class-codematrix-b2b.php:2368<br>includes/class-codematrix-b2b.php:2371<br>public/class-codematrix-b2b-public.php:109<br>public/class-codematrix-b2b-public.php:269<br>public/class-codematrix-b2b-public.php:1059<br>public/class-codematrix-b2b-public.php:1062 |
+| `b2bking_individual_pricing_discount_display_dynamic_price()` (deprecated wrapper) | public | 2370 | 2 | includes/class-codematrix-b2b.php:2370<br>public/class-codematrix-b2b-public.php:1061 |
+| `individual_pricing_discount_display_dynamic_price_in_cart()` | public | 2165 | 8 | includes/class-codematrix-b2b.php:58<br>includes/class-codematrix-b2b.php:2165<br>includes/class-codematrix-b2b.php:2377<br>includes/class-codematrix-b2b.php:2380<br>public/class-codematrix-b2b-public.php:111<br>public/class-codematrix-b2b-public.php:315<br>public/class-codematrix-b2b-public.php:1068<br>public/class-codematrix-b2b-public.php:1071 |
+| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart()` (deprecated wrapper) | public | 2379 | 2 | includes/class-codematrix-b2b.php:2379<br>public/class-codematrix-b2b-public.php:1070 |
+| `individual_pricing_discount_display_dynamic_price_in_cart_item()` | public | 2206 | 8 | includes/class-codematrix-b2b.php:60<br>includes/class-codematrix-b2b.php:2206<br>includes/class-codematrix-b2b.php:2386<br>includes/class-codematrix-b2b.php:2389<br>public/class-codematrix-b2b-public.php:113<br>public/class-codematrix-b2b-public.php:379<br>public/class-codematrix-b2b-public.php:1077<br>public/class-codematrix-b2b-public.php:1080 |
+| `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item()` (deprecated wrapper) | public | 2388 | 2 | includes/class-codematrix-b2b.php:2388<br>public/class-codematrix-b2b-public.php:1079 |
 | `b2bking_check_user_approval_on_login()` | public | 428 | 2 | public/class-codematrix-b2b-public.php:42<br>public/class-codematrix-b2b-public.php:428 |
 | `b2bking_modify_new_account_email()` | public | 451 | 2 | public/class-codematrix-b2b-public.php:47<br>public/class-codematrix-b2b-public.php:451 |
 | `b2bking_custom_registration_fields()` | public | 472 | 2 | public/class-codematrix-b2b-public.php:27<br>public/class-codematrix-b2b-public.php:472 |
@@ -493,18 +503,9 @@
 | `b2bking_save_custom_registration_fields()` | public | 592 | 3 | public/class-codematrix-b2b-public.php:37<br>public/class-codematrix-b2b-public.php:38<br>public/class-codematrix-b2b-public.php:592 |
 | `b2bking_check_user_approval_on_registration()` | public | 672 | 2 | public/class-codematrix-b2b-public.php:40<br>public/class-codematrix-b2b-public.php:672 |
 | `b2bking_check_user_approval_on_registration_checkout()` | public | 689 | 2 | public/class-codematrix-b2b-public.php:44<br>public/class-codematrix-b2b-public.php:689 |
-| `b2bking_user_is_in_list()` | public | 705 | 6 | includes/class-codematrix-b2b.php:70<br>includes/class-codematrix-b2b.php:77<br>includes/class-codematrix-b2b.php:1115<br>public/class-codematrix-b2b-public.php:58<br>public/class-codematrix-b2b-public.php:66<br>public/class-codematrix-b2b-public.php:705 |
+| `b2bking_user_is_in_list()` | public | 1126 | 6 | includes/class-codematrix-b2b.php:70<br>includes/class-codematrix-b2b.php:77<br>includes/class-codematrix-b2b.php:1115<br>public/class-codematrix-b2b-public.php:58<br>public/class-codematrix-b2b-public.php:66<br>public/class-codematrix-b2b-public.php:705 |
 | `b2bking_disable_shipping_methods()` | public | 742 | 2 | public/class-codematrix-b2b-public.php:124<br>public/class-codematrix-b2b-public.php:742 |
 | `b2bking_disable_payment_methods()` | public | 935 | 2 | public/class-codematrix-b2b-public.php:131<br>public/class-codematrix-b2b-public.php:935 |
-
-## Ограничения и решение
-
-Все 174 declarations имеют `public` visibility. В текущем Core сохранены legacy class aliases и глобальный wrapper `b2bking()`, поэтому нельзя переименовывать методы по одному только отсутствию внутренних ссылок. Следующий этап для каждого семейства — классификация callback registrations, прямых вызовов, WordPress/WooCommerce hook contracts и реальных Premium consumers. Переименование допускается только после этой проверки и синхронного обновления всех подтверждённых связей.
-
-## Повторная классификация внутренних ссылок Core
-
-**Дата:** 3 декабря 2026 года.  
-**Статус:** выполнена повторная проверка всех 174 имён из реестра по 12 основным PHP class files; код не изменялся.
 
 ### Методы без буквальных внутренних ссылок
 
