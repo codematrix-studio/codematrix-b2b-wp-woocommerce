@@ -10,6 +10,7 @@
 - [Аудит графических ресурсов](ASSET-AUDIT.md) — изображения, SVG, шрифты, их происхождение, ссылки и решения по именам.
 
 
+- [Premium feature audit](PREMIUM-FEATURE-AUDIT.md) — карта Premium-заглушек, UI-блокировок, существующих реализаций и неактивных callback-графов.
 - [Runtime test checklist](RUNTIME-TEST-CHECKLIST.md) — пошаговая проверка административной части, frontend WooCommerce, переводов, email и повторной активации после миграции нейминга.
 
 ## Cross-reference документы
