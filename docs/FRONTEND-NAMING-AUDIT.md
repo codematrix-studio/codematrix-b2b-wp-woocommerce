@@ -3112,3 +3112,66 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 - `a3994d2` — Dynamic Rules calls.
 - `c6b6ba9` — Public calls.
 - `9a8a8b6` — политика совместимых PHP wrapper functions в NAMING-STANDARD.
+
+## 79. Миграция Text Domain на `codematrix-b2b`
+
+В собственном PHP-коде и метаданных плагина выполнен переход с Text Domain `b2bking` на согласованный `codematrix-b2b`.
+
+### Изменения bootstrap и заголовка плагина
+
+- Plugin Name в `b2bking.php`: `B2BKing Core` → `CodeMatrix B2B for WooCommerce`.
+- Text Domain в заголовке: `b2bking` → `codematrix-b2b`.
+- Добавлена константа `CODEMATRIX_B2B_LANG` для каталога переводов.
+- `codematrix_b2b_load_language()` загружает новый домен и продолжает загружать старый `b2bking` для совместимости с внешними Pro/legacy-строками.
+- Добавлен `load_textdomain_mofile` fallback: если новый файл `codematrix-b2b-<locale>.mo` отсутствует, WordPress получает соответствующий старый `b2bking-<locale>.mo`, если он есть.
+
+### Переводимые вызовы PHP
+
+Последний аргумент gettext-функций изменён адресно — только там, где он являлся Text Domain. Не использовалась замена всех строк `b2bking` в файлах.
+
+| PHP-файл/группа | Переведено вызовов |
+|---|---:|
+| `b2bking.php` | 6 |
+| `admin/class-codematrix-b2b-admin.php` | 859 |
+| `admin/class-codematrix-b2b-settings.php` | 108 |
+| `admin/welcome/welcome-page.php` | 37 |
+| `includes/class-codematrix-b2b-activator.php` | 5 |
+| `includes/class-codematrix-b2b-global-helper.php` | 5 |
+| `includes/class-codematrix-b2b.php` | 9 |
+| четыре WooCommerce email-класса | 48 |
+| девять email-шаблонов | 24 |
+| `public/class-codematrix-b2b-dynamic-rules.php` | 11 |
+| `public/class-codematrix-b2b-public.php` | 7 |
+| **Итого** | **1 116** |
+
+В контрольном проходе по 23 PHP-файлам остаточных gettext-вызовов с доменом `b2bking` не найдено; найдено 1 116 вызовов с новым доменом `codematrix-b2b`.
+
+### Что сохранено
+
+- Старый домен `b2bking` продолжает загружаться для кода отдельного Pro/legacy-компонента; locale switching для email также переключает оба домена.
+- При смене locale сначала загружается новый `codematrix-b2b` catalog; при отсутствии нового `.mo` допускается fallback на старый `b2bking-<locale>.mo`.
+- WordPress Settings API page/group slugs `b2bking`, `b2bking_registration_settings_section` и `b2bking_registration_settings_section_advanced` не переименовывались.
+- Options, meta keys, POST names, CPT/menu slugs, AJAX actions, hooks, WooCommerce email registration keys и внешние URL не менялись.
+- `B2BKING_LANG` не подменялся новой константой для внешнего домена; для нового собственного каталога используется `CODEMATRIX_B2B_LANG`.
+
+### POT-файл
+
+- `languages/b2bking.pot` заменён на `languages/codematrix-b2b.pot`.
+- В заголовке POT обновлён `Project-Id-Version` на `CodeMatrix B2B for WooCommerce` и добавлен `X-Domain: codematrix-b2b`.
+- В POT обновлены 1 074 ссылки на PHP-файлы, которые ранее ссылались на старые имена файлов.
+- `X-Poedit-WPHeader` пока ссылается на `b2bking.php`, потому что переименование главного entrypoint ещё не выполнено.
+- В репозитории не обнаружены `.po`/`.mo` каталоги; POT был скорректирован на базе существующего файла, но не пересоздавался утилитой извлечения переводов. Дата генерации в POT поэтому не выдаётся за фактическую дату новой генерации.
+
+### Коммиты
+
+- `a4755d4` — bootstrap: новый Text Domain, имя продукта и legacy catalog fallback.
+- `343861a` — переключение locale для писем с поддержкой нового и legacy доменов.
+- `b419214`, `97b50a2`, `260ca1b`, `6f2a71f`, `ae28697`, `b038a9d`, `50f8f7f` — первые пакеты gettext-вызовов.
+- `e94d18e`, `a4573de`, `ee973c1`, `ab3dc5c`, `37dbddd`, `2b49706`, `348678c`, `a74e1c1`, `fc70248`, `dae0e40`, `dfe79b6`, `27679e4`, `bc6bd7c`, `081105e` — email-классы, шаблоны и public-код.
+- `b96e2b3`, `2ab74a8`, `a961449` — дополнительные 53 gettext-вызова в смешанной PHP/HTML-разметке.
+- `dc0c495` — создание `languages/codematrix-b2b.pot`; `828f11a` — удаление старого POT.
+- `c6512a1` — правило Text Domain migration compatibility в `NAMING-STANDARD.md`.
+
+### Ограничения проверки
+
+Проверены статические исходники и количество gettext-аргументов. PHP lint, runtime-загрузка переводов, смена пользовательской locale и отправка WooCommerce email в WordPress окружении не запускались. Поскольку в репозитории нет `.mo`/`.po`, fallback на реальный legacy catalog также требует теста на сайте, где такой каталог установлен.
