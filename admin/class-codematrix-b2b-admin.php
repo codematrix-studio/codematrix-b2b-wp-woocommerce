@@ -3416,7 +3416,7 @@ class B2bkingcore_Admin{
 			            	}  
 	            			?></textarea>
             	<div class="codematrix-b2b-category-users-textarea-buttons-container">
-            		<?php wp_dropdown_users($args = array('id' => 'b2bking_all_users_dropdown', 'show' => 'user_login')); ?><button type="button" class="button" id="codematrix-b2b-category-add-user"><?php esc_html_e('Add user','b2bking'); ?></button>
+            		<?php wp_dropdown_users($args = array('id' => 'codematrix-b2b-all-users-dropdown', 'show' => 'user_login')); ?><button type="button" class="button" id="codematrix-b2b-category-add-user"><?php esc_html_e('Add user','b2bking'); ?></button>
             	</div>
 
 	    	</div>
@@ -7967,7 +7967,7 @@ class B2bkingcore_Admin{
 					<?php esc_html_e('Start growing your business with B2BKing’s powerful features for B2B buyers. Join 14,000+ active stores. 100% money back guarantee.','b2bking');?> 
 				</div>
 				<div class="codematrix-b2b-core-modal-bottom-half">
-					<a href="https://b2bkingplugin.com/pricing" target="_blank"><button type="button" id="b2bkingcore_modal_upgrade_now_button"><?php esc_html_e('UPGRADE NOW','b2bking');?></button></a>
+					<a href="https://b2bkingplugin.com/pricing" target="_blank"><button type="button" id="codematrix-b2b-core-modal-upgrade-now-button"><?php esc_html_e('UPGRADE NOW','b2bking');?></button></a>
 				</div>
 			</div>
 		</div>
