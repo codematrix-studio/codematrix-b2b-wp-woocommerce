@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 35 исходных legacy declarations и 139 deprecated compatibility wrappers. Сто тридцать девять новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 27 исходных legacy declarations и 147 deprecated compatibility wrappers. Сто сорок семь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -309,14 +309,22 @@
 |---|---|---:|---:|---|
 | `b2bking_dynamic_rule_hidden_price()` | public | 21 | 2 | public/class-codematrix-b2b-dynamic-rules.php:7<br>public/class-codematrix-b2b-dynamic-rules.php:21 |
 | `b2bking_dynamic_rule_hidden_price_disable_purchasable()` | public | 345 | 2 | public/class-codematrix-b2b-dynamic-rules.php:8<br>public/class-codematrix-b2b-dynamic-rules.php:345 |
-| `b2bking_dynamic_rule_cart_discount()` | public | 669 | 4 | includes/class-codematrix-b2b.php:71<br>public/class-codematrix-b2b-dynamic-rules.php:9<br>public/class-codematrix-b2b-dynamic-rules.php:669<br>public/class-codematrix-b2b-public.php:59 |
-| `b2bking_dynamic_rule_discount_regular_price()` | public | 1982 | 6 | includes/class-codematrix-b2b.php:79<br>includes/class-codematrix-b2b.php:80<br>public/class-codematrix-b2b-dynamic-rules.php:10<br>public/class-codematrix-b2b-dynamic-rules.php:1982<br>public/class-codematrix-b2b-public.php:68<br>public/class-codematrix-b2b-public.php:69 |
-| `b2bking_dynamic_rule_discount_sale_price()` | public | 2000 | 10 | includes/class-codematrix-b2b.php:82<br>includes/class-codematrix-b2b.php:83<br>includes/class-codematrix-b2b.php:84<br>includes/class-codematrix-b2b.php:85<br>public/class-codematrix-b2b-dynamic-rules.php:11<br>public/class-codematrix-b2b-dynamic-rules.php:2000<br>public/class-codematrix-b2b-public.php:71<br>public/class-codematrix-b2b-public.php:72<br>public/class-codematrix-b2b-public.php:73<br>public/class-codematrix-b2b-public.php:74 |
-| `b2bking_dynamic_rule_discount_sale_price_variation_hash()` | public | 2732 | 4 | includes/class-codematrix-b2b.php:86<br>public/class-codematrix-b2b-dynamic-rules.php:2732<br>public/class-codematrix-b2b-public.php:75<br>public/class-codematrix-b2b-public.php:114 |
-| `b2bking_dynamic_rule_discount_display_dynamic_price()` | public | 2745 | 4 | includes/class-codematrix-b2b.php:89<br>public/class-codematrix-b2b-dynamic-rules.php:12<br>public/class-codematrix-b2b-dynamic-rules.php:2745<br>public/class-codematrix-b2b-public.php:78 |
-| `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart()` | public | 3488 | 4 | includes/class-codematrix-b2b.php:91<br>public/class-codematrix-b2b-dynamic-rules.php:13<br>public/class-codematrix-b2b-dynamic-rules.php:3488<br>public/class-codematrix-b2b-public.php:80 |
-| `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item()` | public | 4271 | 4 | includes/class-codematrix-b2b.php:93<br>public/class-codematrix-b2b-dynamic-rules.php:14<br>public/class-codematrix-b2b-dynamic-rules.php:4271<br>public/class-codematrix-b2b-public.php:82 |
-| `b2bking_dynamic_rule_discount_display_dynamic_sale_badge()` | public | 5038 | 4 | includes/class-codematrix-b2b.php:96<br>public/class-codematrix-b2b-dynamic-rules.php:15<br>public/class-codematrix-b2b-dynamic-rules.php:5038<br>public/class-codematrix-b2b-public.php:85 |
+| `dynamic_rule_cart_discount()` | public static | 669 | 6 | includes/class-codematrix-b2b.php:71<br>public/class-codematrix-b2b-public.php:59<br>public/class-codematrix-b2b-dynamic-rules.php:9<br>public/class-codematrix-b2b-dynamic-rules.php:669<br>public/class-codematrix-b2b-dynamic-rules.php:5777<br>public/class-codematrix-b2b-dynamic-rules.php:5780 |
+| `b2bking_dynamic_rule_cart_discount()` (deprecated wrapper) | public static | 5779 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5779 |
+| `dynamic_rule_discount_regular_price()` | public static | 1982 | 8 | includes/class-codematrix-b2b.php:79<br>includes/class-codematrix-b2b.php:80<br>public/class-codematrix-b2b-public.php:68<br>public/class-codematrix-b2b-public.php:69<br>public/class-codematrix-b2b-dynamic-rules.php:10<br>public/class-codematrix-b2b-dynamic-rules.php:1982<br>public/class-codematrix-b2b-dynamic-rules.php:5786<br>public/class-codematrix-b2b-dynamic-rules.php:5789 |
+| `b2bking_dynamic_rule_discount_regular_price()` (deprecated wrapper) | public static | 5788 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5788 |
+| `dynamic_rule_discount_sale_price()` | public static | 2000 | 12 | includes/class-codematrix-b2b.php:82<br>includes/class-codematrix-b2b.php:83<br>includes/class-codematrix-b2b.php:84<br>includes/class-codematrix-b2b.php:85<br>public/class-codematrix-b2b-public.php:71<br>public/class-codematrix-b2b-public.php:72<br>public/class-codematrix-b2b-public.php:73<br>public/class-codematrix-b2b-public.php:74<br>public/class-codematrix-b2b-dynamic-rules.php:11<br>public/class-codematrix-b2b-dynamic-rules.php:2000<br>public/class-codematrix-b2b-dynamic-rules.php:5795<br>public/class-codematrix-b2b-dynamic-rules.php:5798 |
+| `b2bking_dynamic_rule_discount_sale_price()` (deprecated wrapper) | public static | 5797 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5797 |
+| `dynamic_rule_discount_sale_price_variation_hash()` | public static | 2732 | 6 | includes/class-codematrix-b2b.php:86<br>public/class-codematrix-b2b-public.php:75<br>public/class-codematrix-b2b-public.php:114<br>public/class-codematrix-b2b-dynamic-rules.php:2732<br>public/class-codematrix-b2b-dynamic-rules.php:5804<br>public/class-codematrix-b2b-dynamic-rules.php:5807 |
+| `b2bking_dynamic_rule_discount_sale_price_variation_hash()` (deprecated wrapper) | public static | 5806 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5806 |
+| `dynamic_rule_discount_display_dynamic_price()` | public static | 2745 | 6 | includes/class-codematrix-b2b.php:89<br>public/class-codematrix-b2b-public.php:78<br>public/class-codematrix-b2b-dynamic-rules.php:12<br>public/class-codematrix-b2b-dynamic-rules.php:2745<br>public/class-codematrix-b2b-dynamic-rules.php:5813<br>public/class-codematrix-b2b-dynamic-rules.php:5816 |
+| `b2bking_dynamic_rule_discount_display_dynamic_price()` (deprecated wrapper) | public static | 5815 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5815 |
+| `dynamic_rule_discount_display_dynamic_price_in_cart()` | public static | 3488 | 6 | includes/class-codematrix-b2b.php:91<br>public/class-codematrix-b2b-public.php:80<br>public/class-codematrix-b2b-dynamic-rules.php:13<br>public/class-codematrix-b2b-dynamic-rules.php:3488<br>public/class-codematrix-b2b-dynamic-rules.php:5822<br>public/class-codematrix-b2b-dynamic-rules.php:5825 |
+| `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart()` (deprecated wrapper) | public static | 5824 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5824 |
+| `dynamic_rule_discount_display_dynamic_price_in_cart_item()` | public static | 4271 | 6 | includes/class-codematrix-b2b.php:93<br>public/class-codematrix-b2b-public.php:82<br>public/class-codematrix-b2b-dynamic-rules.php:14<br>public/class-codematrix-b2b-dynamic-rules.php:4271<br>public/class-codematrix-b2b-dynamic-rules.php:5831<br>public/class-codematrix-b2b-dynamic-rules.php:5834 |
+| `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item()` (deprecated wrapper) | public static | 5833 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5833 |
+| `dynamic_rule_discount_display_dynamic_sale_badge()` | public static | 5038 | 6 | includes/class-codematrix-b2b.php:96<br>public/class-codematrix-b2b-public.php:85<br>public/class-codematrix-b2b-dynamic-rules.php:15<br>public/class-codematrix-b2b-dynamic-rules.php:5038<br>public/class-codematrix-b2b-dynamic-rules.php:5840<br>public/class-codematrix-b2b-dynamic-rules.php:5843 |
+| `b2bking_dynamic_rule_discount_display_dynamic_sale_badge()` (deprecated wrapper) | public static | 5842 | 1 | public/class-codematrix-b2b-dynamic-rules.php:5842 |
 
 ### CodeMatrixB2B_Public
 
@@ -751,6 +759,29 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 **Проверка:** статически сверены declarations, legacy wrappers и внутренние references в Core/Public. Runtime AJAX tests не выполнялись.
 
-**Статистика:** 475 method declarations относительно исходного baseline 330; 139 public legacy method names сохранены через deprecated wrappers; 35 исходных public legacy methods остаются до Premium/third-party compatibility review.
+**Статистика:** 483 method declarations относительно исходного baseline 330; 147 public legacy method names сохранены через deprecated wrappers; 27 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Core `945bc37306262edd241c7715dd30db156f3b6c5d`; Public `6b840c472310e052074e0d9d7b3dbb61dede1713`.
+
+
+## Дополнение: Dynamic Rules public static callbacks
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** восемь активных public static methods переименованы; прежние имена сохранены deprecated wrappers.
+
+- `b2bking_dynamic_rule_cart_discount()` → `dynamic_rule_cart_discount()`.
+- `b2bking_dynamic_rule_discount_regular_price()` → `dynamic_rule_discount_regular_price()`.
+- `b2bking_dynamic_rule_discount_sale_price()` → `dynamic_rule_discount_sale_price()`.
+- `b2bking_dynamic_rule_discount_sale_price_variation_hash()` → `dynamic_rule_discount_sale_price_variation_hash()`.
+- `b2bking_dynamic_rule_discount_display_dynamic_price()` → `dynamic_rule_discount_display_dynamic_price()`.
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart()` → `dynamic_rule_discount_display_dynamic_price_in_cart()`.
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item()` → `dynamic_rule_discount_display_dynamic_price_in_cart_item()`.
+- `b2bking_dynamic_rule_discount_display_dynamic_sale_badge()` → `dynamic_rule_discount_display_dynamic_sale_badge()`.
+
+Все callback references в Core и Public обновлены. WooCommerce hook names, priorities, accepted arguments и business logic не менялись. Два неиспользуемых в Core/Public метода скрытия цены оставлены без изменений до Premium/third-party compatibility review.
+
+**Проверка:** статически сверены восемь declarations, восемь wrappers и registrations в Core/Public. Runtime WooCommerce price/cart tests не выполнялись.
+
+**Статистика:** 483 method declarations относительно исходного baseline 330; 147 public legacy method names сохранены через deprecated wrappers; 27 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Core `3a35e98c7daacdec9ee657f89512e7f7777f0a15`; Public `2821792b2f92a96e752d520e2eb5923001c17e9a`; Dynamic Rules `f5b78f70db49ae35f19c3d44c513947252e67b53`.
