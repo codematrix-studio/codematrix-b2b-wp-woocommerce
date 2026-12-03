@@ -19,7 +19,7 @@
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
 | POT | `languages/codematrix-b2b.pot` и `X-Poedit-WPHeader` синхронизированы с `codematrix-b2b.php` |
-| CSS / DOM / JS | Статическая инвентаризация Core frontend завершена; переименованы 17 локальных JS-функций и 25 локальных переменных; 3 декабря дополнительно синхронно переименована связка Rule Details metabox (ID, PHP callback, 6 CSS selectors), старый callback оставлен как deprecated wrapper. Остальные legacy/Premium contracts сохраняются до проверки consumers. Сводка — разделы 88–99 `FRONTEND-NAMING-AUDIT.md` |
+| CSS / DOM / JS | Статическая инвентаризация Core frontend завершена; переименованы 17 локальных JS-функций и 25 локальных переменных; 3 декабря синхронно переименована связка Rule Details metabox (ID, PHP callback, 6 CSS selectors) и localized notice object (11 JS consumers, legacy PHP global сохранён как compatibility alias). Остальные legacy/Premium contracts сохраняются до проверки consumers. Сводка — разделы 88–100 `FRONTEND-NAMING-AUDIT.md` |
 | WordPress column keys | Существующие list-table keys рассматриваются как integration points; решения по конкретным ключам описаны в frontend-аудите |
 | Options/meta/transients | По 23 PHP-файлам найдено более 1 100 literal storage API occurrences и 263 динамических key expressions; полная read/write/delete map ещё требует анализа (раздел 41) |
 | WordPress/WooCommerce hooks | 117 уникальных literal hook identifiers инвентаризированы; имена сохранены как public integration contracts (раздел 42) |
