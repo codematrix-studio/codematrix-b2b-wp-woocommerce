@@ -139,8 +139,8 @@ class CodeMatrixB2B_Core {
     		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'dismiss_review_admin_notice_temporary' ) );
 
 	   		// Save Special group settings (b2c and guests) in groups
-	   		add_action( 'wp_ajax_b2bking_b2c_special_group_save_settings', array($this, 'b2bking_b2c_special_group_save_settings') );
-	   		add_action( 'wp_ajax_b2bking_logged_out_special_group_save_settings', array($this, 'b2bking_logged_out_special_group_save_settings') );
+	   		add_action( 'wp_ajax_b2bking_b2c_special_group_save_settings', array($this, 'save_b2c_special_group_settings') );
+	   		add_action( 'wp_ajax_b2bking_logged_out_special_group_save_settings', array($this, 'save_logged_out_special_group_settings') );
 	    		
 	   		// Backend Customers Panel
 	   		add_action( 'wp_ajax_b2bking_admin_customers_ajax', array($this, 'b2bking_admin_customers_ajax') );
@@ -1678,7 +1678,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_b2c_special_group_save_settings(){
+	function save_b2c_special_group_settings(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -1745,7 +1745,7 @@ class CodeMatrixB2B_Core {
 		exit();
 	}
 
-	function b2bking_logged_out_special_group_save_settings(){
+	function save_logged_out_special_group_settings(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -2387,6 +2387,24 @@ class CodeMatrixB2B_Core {
 	 */
 	public function b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key) {
 		return $this->individual_pricing_discount_display_dynamic_price_in_cart_item($price, $cart_item, $cart_item_key);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_b2c_special_group_settings().
+	 */
+	public function b2bking_b2c_special_group_save_settings() {
+		return $this->save_b2c_special_group_settings();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use save_logged_out_special_group_settings().
+	 */
+	public function b2bking_logged_out_special_group_save_settings() {
+		return $this->save_logged_out_special_group_settings();
 	}
 
 }
