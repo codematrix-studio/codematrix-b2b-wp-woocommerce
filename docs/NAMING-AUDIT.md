@@ -577,3 +577,50 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - Не переписывать `readme.txt`, author metadata и copyright notices без отдельной проверки происхождения/лицензии и согласования публичного позиционирования.
 - Следующий технический этап упаковки: создать воспроизводимый build script, который собирает runtime-файлы в `codematrix-b2b/`, переносит главный файл в `codematrix-b2b.php`, обновляет POT header и формирует ZIP; до включения исходного `readme.txt` в публичный архив сначала подготовить его CodeMatrix-редакцию.
 - После сборки проверить содержимое архива, установку как нового плагина, активацию, обновление и деактивацию на тестовом WordPress/WooCommerce стенде.
+
+
+## 32. Инвентаризация legacy-нейминга методов основных PHP-классов
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** статический аудит объявлений методов; код не изменялся.
+
+После завершения безопасного DOM scope следующий участок нейминга — методы собственных PHP-классов. Проверены объявления методов в пяти основных файлах текущей `main`:
+
+- `admin/class-codematrix-b2b-admin.php`;
+- `includes/class-codematrix-b2b-global-helper.php`;
+- `includes/class-codematrix-b2b.php`;
+- `public/class-codematrix-b2b-public.php`;
+- `public/class-codematrix-b2b-dynamic-rules.php`.
+
+### Количественный результат
+
+| Файл | Всего объявлений методов | Методы с legacy-префиксом `b2bking` | Остальные имена |
+|---|---:|---:|---:|
+| `admin/class-codematrix-b2b-admin.php` | 105 | 95 | 10 |
+| `includes/class-codematrix-b2b-global-helper.php` | 101 | 3 | 98 |
+| `includes/class-codematrix-b2b.php` | 46 | 44 | 2 |
+| `public/class-codematrix-b2b-public.php` | 18 | 16 | 2 |
+| `public/class-codematrix-b2b-dynamic-rules.php` | 10 | 10 | 0 |
+| **Итого** | **280** | **168** | **112** |
+
+### Примеры legacy-методов
+
+- Admin: `b2bking_register_post_type_custom_role()`, `b2bking_save_rules_metaboxes()`, `b2bking_dashboard_page_content()`;
+- Core: `b2bking_crm_panel_ajax()`, `b2bkingapproveuser()`, `b2bking_update_sort_menu_order()`;
+- Public: `b2bking_check_user_approval_on_login()`, `b2bking_custom_registration_fields()`;
+- Dynamic Rules: `b2bking_dynamic_rule_cart_discount()` и связанные методы расчёта.
+
+### Важное различие
+
+Эти 168 объявлений — методы классов, а не 168 глобальных PHP-функций. Их нельзя автоматически переименовывать по правилу `codematrix_b2b_` для глобальных функций. Методы передаются в WordPress/WooCommerce callbacks, используются через `array($this, 'method')`/`array(ClassName::class, 'method')`, вызываются внутри классов и могут быть доступны стороннему Pro/legacy-коду через публичные классы и callback API.
+
+Согласованный `NAMING-STANDARD.md` подробно задаёт нейминг глобальных функций, классов, констант и интеграционных точек, но пока не содержит отдельного правила для имён методов классов. До уточнения правила и полной карты callback/call-site не менять эти методы массово. Внутренние методы, публичные callback methods и методы, потенциально вызываемые внешним кодом, должны быть разделены.
+
+### Следующий безопасный шаг
+
+1. Отдельно определить целевой стиль имён методов класса, не смешивая его с правилом глобальных функций.
+2. Для каждого legacy-метода проследить регистрацию hooks/filters/AJAX callbacks, внутренние вызовы и динамические вызовы.
+3. Отметить методы, являющиеся callback/integration points, и определить совместимость для Pro/legacy.
+4. После утверждения правила подготовить таблицу old → new и выполнять переименование пакетами с обновлением всех call sites.
+
+**Ограничения:** подсчитаны объявления методов в пяти основных классах; это не полный подсчёт всех ссылок на методы и не инвентаризация методов в email/activator/dashboard stats вспомогательных классах. Runtime-проверки не выполнялись. Изменений кода нет.
