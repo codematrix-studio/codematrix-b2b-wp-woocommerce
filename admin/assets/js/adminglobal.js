@@ -2637,7 +2637,7 @@
 				            chosen_group: $('.codematrix-b2b-user-registration-user-data-container-element_select_group').val(),
 				            credit: $('#b2bking_approval_credit_user').val(),
 				            salesagent: $('#salesking_assign_sales_agent').val(),
-				            user: $('#b2bking_user_registration_data_id').val(),
+				            user: $('#codematrix-b2b-user-registration-data-id').val(),
 				        };
 
 						$.post(ajaxurl, datavar, function(response){
@@ -2662,7 +2662,7 @@
 	  				var datavar = {
 	  		            action: 'b2bkingrejectuser',
 	  		            security: b2bking.security,
-	  		            user: $('#b2bking_user_registration_data_id').val(),
+	  		            user: $('#codematrix-b2b-user-registration-data-id').val(),
 	  		        };
 
 	  				$.post(ajaxurl, datavar, function(response){
@@ -2688,7 +2688,7 @@
 					var datavar = {
 			            action: 'b2bkingdeactivateuser',
 			            security: b2bking.security,
-			            user: $('#b2bking_user_registration_data_id').val(),
+			            user: $('#codematrix-b2b-user-registration-data-id').val(),
 			        };
 
 					$.post(ajaxurl, datavar, function(response){
@@ -2933,13 +2933,13 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-			  		var fields = $('#b2bking_admin_user_fields_string').val();
+			  		var fields = $('#codematrix-b2b-admin-user-fields-string').val();
 		    		var fieldsArray = fields.split(',');
 
 					var datavar = {
 			            action: 'b2bkingupdateuserdata',
 			            security: b2bking.security,
-			            userid: $('#b2bking_admin_user_id').val(),
+			            userid: $('#codematrix-b2b-admin-user-id').val(),
 			            field_strings: fields,
 			        };
 
