@@ -81,15 +81,15 @@ class CodeMatrixB2B_Admin{
 
 				/* Registration Roles */
 				// Register new post type, Custom Registration Roles: b2bking_custom_role
-				add_action( 'init', array($this, 'b2bking_register_post_type_custom_role'), 0 );
+				add_action( 'init', array($this, 'register_post_type_custom_role'), 0 );
 				// Add metaboxes to custom roles
 				add_action( 'add_meta_boxes', array($this, 'custom_role_metaboxes') );
 				// Save custom roles
 				add_action('save_post', array($this, 'save_custom_role_metaboxes'), 10, 1);
 				// Add custom columns to groups admin menu
-				add_filter( 'manage_b2bking_custom_role_posts_columns', array($this, 'b2bking_add_columns_custom_role_menu') );
+				add_filter( 'manage_b2bking_custom_role_posts_columns', array($this, 'add_columns_custom_role_menu') );
 				// Add groups custom columns data
-				add_action( 'manage_b2bking_custom_role_posts_custom_column' , array($this, 'b2bking_columns_custom_role_data'), 10, 2 );
+				add_action( 'manage_b2bking_custom_role_posts_custom_column' , array($this, 'columns_custom_role_data'), 10, 2 );
 				
 
 				/* Custom User Meta */
@@ -165,7 +165,7 @@ class CodeMatrixB2B_Admin{
 
 
 	// Register new post type: Custom Registration Role (b2bking_custom_role)
-	function b2bking_register_post_type_custom_role() {
+	function register_post_type_custom_role() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Custom Registration Role', 'codematrix-b2b' ),
@@ -378,7 +378,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add custom columns to custom role menu
-	function b2bking_add_columns_custom_role_menu($columns) {
+	function add_columns_custom_role_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -398,7 +398,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add custom role custom columns data
-	function b2bking_columns_custom_role_data( $column, $post_id ) {
+	function columns_custom_role_data( $column, $post_id ) {
 	    switch ( $column ) {
 
 	        case 'b2bking_approval' :
@@ -8376,6 +8376,33 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_save_rules_metaboxes($post_id) {
 		$this->save_rules_metaboxes($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use register_post_type_custom_role().
+	 */
+	public function b2bking_register_post_type_custom_role() {
+		$this->register_post_type_custom_role();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use add_columns_custom_role_menu().
+	 */
+	public function b2bking_add_columns_custom_role_menu($columns) {
+		return $this->add_columns_custom_role_menu($columns);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use columns_custom_role_data().
+	 */
+	public function b2bking_columns_custom_role_data($column, $post_id) {
+		$this->columns_custom_role_data($column, $post_id);
 	}
 
 }
