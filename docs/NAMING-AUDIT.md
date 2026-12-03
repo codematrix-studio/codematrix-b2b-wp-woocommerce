@@ -1240,7 +1240,7 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 
 Проверены оставшиеся PHP-файлы вне class naming pattern:
 
-- Внутренняя welcome view `admin/welcome/welcome-page.php` использовалась только через `require_once` из Admin class. Файл переименован в `admin/welcome/codematrix-b2b-welcome-page.php`; include и документация обновлены.
+- Внутренняя welcome view `admin/welcome/welcome-page.php` использовалась только через `require_once` из Admin class. Файл переименован в `admin/welcome/welcome-page.php`; include и документация обновлены.
 - Файлы в `includes/emails/templates/` намеренно сохранены: их имена передаются через `$this->template_html` / `$this->template_plain` в `wc_get_template()`. Это имена, участвующие в WooCommerce template resolution и фильтре `woocommerce_locate_template`; их изменение требует отдельной проверки theme overrides и внешних consumers.
 - `uninstall.php` сохраняется под обязательным для WordPress именем.
 - `readme.txt` сохраняется под стандартным именем WordPress plugin readme.
@@ -1258,3 +1258,7 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 - `X-Domain: codematrix-b2b`
 
 Проверены все 3 730 строк POT-файла: других строк с несколькими неэкранированными парами кавычек не обнаружено. `msgid` и `msgstr` не изменялись; содержимое переводов не затрагивалось.
+
+## 55. Возврат имени внутреннего welcome view
+
+По результатам пересмотра решения файл `admin/welcome/codematrix-b2b-welcome-page.php` возвращён к исходному имени `admin/welcome/welcome-page.php`. Это внутреннее представление, а не публичный компонент или внешний integration identifier; обязательный продуктовый префикс здесь не нужен. Единственный `require_once` и все ссылки в документации обновлены синхронно.

@@ -3893,3 +3893,7 @@ JS также читает `data-price` у выбранной product variation 
 - Vendor libraries, WordPress Core common.js и файлы изображений не переименовывались.
 
 **Проверки:** точный поиск старых asset filenames по собственным PHP/JS/CSS-файлам и обновлённым документам; runtime-проверка загрузки ресурсов после переименования ещё требуется.
+
+## Filename decision: welcome view
+
+03.12.2026: вернули исходное имя `admin/welcome/welcome-page.php`. Файл является внутренним PHP view, не содержит legacy B2BKing branding и не образует самостоятельный публичный компонентный/API identifier. Префикс `codematrix-b2b-` для этого файла не даёт практической пользы; include path и документация синхронизированы. Не считать отсутствие продуктового префикса в имени внутреннего view нарушением naming standard.
