@@ -21,6 +21,7 @@
 | POT | Используется `languages/codematrix-b2b.pot`; главный заголовок POT пока ссылается на `b2bking.php` |
 | CSS / DOM / JS | Статическая инвентаризация Core frontend завершена; переименованы 17 локальных JS-функций и 25 локальных переменных; legacy/Premium contracts намеренно сохранены. Сводка и границы — разделы 88–96 `FRONTEND-NAMING-AUDIT.md` |
 | WordPress column keys | Существующие list-table keys рассматриваются как integration points; решения по конкретным ключам описаны в frontend-аудите |
+| Options/meta/transients | Literal storage key scan по 23 PHP-файлам выполнен; динамические prefixes и read/write/delete map ещё требуют анализа (раздел 41) |
 | Runtime-проверки | Не все изменения проверены на WordPress/WooCommerce стенде; ограничения фиксируются в соответствующих разделах |
 
 ### Незавершённые системные этапы
