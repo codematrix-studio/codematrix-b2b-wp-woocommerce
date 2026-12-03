@@ -312,7 +312,7 @@ class CodeMatrixB2B_Core {
 		// regenerate calculations, clear caches etc.
 		codematrix_b2b_get_instance()->clear_caches_transients();
 		require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
-		CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
+		CodeMatrixB2B_Admin::calculate_rule_numbers_database();
 
 		echo 'success';
 		exit();
@@ -2001,7 +2001,7 @@ class CodeMatrixB2B_Core {
 			// regenerate calculations, clear caches etc.
 			codematrix_b2b_get_instance()->clear_caches_transients();
 			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
-			CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
+			CodeMatrixB2B_Admin::calculate_rule_numbers_database();
 
 		} else {
 			if ($enabled === 'true'){
