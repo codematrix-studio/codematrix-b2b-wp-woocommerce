@@ -3961,3 +3961,32 @@ JS также читает `data-price` у выбранной product variation 
 Общий localized object `b2bking_notice`, nonce action `b2bking_notice_security_nonce` и AJAX action names не переименовывались: это отдельные PHP↔JS и WordPress hook contracts. Для дальнейшего нейминга их нужно рассматривать отдельными связками, а не заменять по совпадению префикса.
 
 **Проверки:** точный поиск каждого из 11 action suffix в JS и в `includes/class-codematrix-b2b.php`; подтверждены registration callbacks и declarations. Runtime AJAX tests не выполнялись.
+
+
+## 100. Переименование внутреннего localized JS object административных уведомлений
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** PHP и JS обновлены согласованно; статическая проверка выполнена. Runtime-проверка административных уведомлений ещё требуется.
+
+| Слой | Было | Стало / совместимость |
+|---|---|---|
+| PHP localization object | `b2bking_notice` | Новый `codematrixB2BNotice`; старый объект продолжает локализоваться как compatibility alias |
+| JS consumers | 11 обращений к `b2bking_notice.security` | Все 11 переведены на `codematrixB2BNotice.security` |
+| Nonce action | `b2bking_notice_security_nonce` | Сохранён без изменений |
+| AJAX actions | `b2bking_dismiss_*` | Сохранены без изменений: это WordPress hook contracts |
+
+Изменены только два связанных файла:
+
+- `admin/class-codematrix-b2b-admin.php`: тот же массив `$data_js` локализуется под новым объектом и повторно под старым именем для совместимости.
+- `admin/assets/js/codematrix-b2b-admin-notices.js`: все 11 JS consumers используют новый объект.
+
+### Статическая проверка
+
+- Старое имя `b2bking_notice` в JS: 0.
+- Новое имя `codematrixB2BNotice` в JS: 11.
+- PHP localization содержит оба имени и использует один и тот же массив данных.
+- Nonce action и все AJAX action strings не менялись.
+
+**Коммиты:** PHP `0371fab938b895b2ca248f08d2f3baa62820227d`; JS `67ef3247765d858d68ef88167332af6e6d4c4f6e`.
+
+**Проверить на стенде:** закрытие каждого типа уведомления, сохранение состояния после обновления страницы, nonce/AJAX ответы и отсутствие JS errors. Старый global остаётся доступен для сторонних admin integrations.
