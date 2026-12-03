@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | Первый этап переименования 12 файлов завершён; главный entrypoint пока остаётся `b2bking.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам инвентаризировано 330 методов; после переименования двух private methods осталось 174 legacy-префиксных; cross-reference/API map строится (разделы 35–38) |
+| PHP-методы | По 23 собственным PHP-файлам инвентаризировано 330 методов; два private methods переименованы; 174 public legacy methods сохранены до Premium compatibility review (разделы 35–39) |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
