@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.distignore
+docs
+README.md
+tests
+coverage
+dist
+node_modules

@@ -532,3 +532,48 @@ Uninstall всё равно удаляет все шесть типов. Три 
 - Перед выпуском проверять удаление на копии базы в четырёх сценариях: Core-only, Core + Pro/legacy, Core + внешние интеграции, а также записи CPT с `publish`, `draft`, `pending`, `private` и `trash` статусами.
 
 **Текущий безопасный режим:** если option отсутствует, uninstall сохраняет данные благодаря fallback `1`. Существующий legacy filter hook оставлен без изменений.
+
+## 31. Первичная проверка release packaging
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** исключения для дистрибутива зафиксированы; воспроизводимая сборка и публичный readme ещё не готовы.
+
+### Текущее состояние репозитория
+
+- В дереве `main` — 210 файлов. Runtime-каталоги: `admin/`, `includes/`, `public/`, `languages/`; в корне — plugin entrypoint, `uninstall.php` и WordPress `readme.txt`.
+- Не обнаружены `.distignore`, `.gitignore`, `composer.json`, `package.json`, каталог tests, workflow/CI-конфигурация или скрипт сборки release ZIP.
+- Внутренняя документация находится в `docs/`, разработческий `README.md` описывает исходную базу, историю и правила работы; оба файла не должны попадать в установленный плагин.
+- Вложенные runtime-библиотеки и их license files внутри `includes/assets/lib/` должны сохраняться в дистрибутиве; нельзя исключать каталоги `includes/assets` целиком.
+
+### Добавлен `.distignore`
+
+В корне создан `.distignore` для исключения:
+
+- `.git`, `.github`, `.gitignore`, самого `.distignore`;
+- `docs/` и `README.md`;
+- будущих `tests/`, `coverage/`, `dist/` и `node_modules/`.
+
+Правило не исключает `readme.txt`, PHP, `admin/`, `includes/`, `public/`, `languages/`, изображения, шрифты и vendor-библиотеки, необходимые во время работы плагина.
+
+Формат `.distignore` соответствует механизму WP-CLI `wp dist-archive`, который формирует ZIP на основе файла исключений (см. [официальную документацию](https://developer.wordpress.org/cli/commands/dist-archive/)). Само наличие `.distignore` не создаёт архив и не заменяет сборку каталога plugin slug.
+
+### Entry point и каталог установки
+
+- Согласованный install slug: `codematrix-b2b`; целевой главный файл по NAMING-STANDARD: `codematrix-b2b.php`.
+- Текущий source entrypoint всё ещё `b2bking.php`. В bootstrap используются `__FILE__`, `plugin_dir_path(__FILE__)` и `register_activation_hook(__FILE__)`; прямых include/require ссылок на имя файла в bootstrap не обнаружено.
+- В POT header остаётся `X-Poedit-WPHeader: b2bking.php`; при переименовании его необходимо обновить в том же пакете.
+- Переименование должно выполняться не изолированно, а при формировании установленного каталога `codematrix-b2b/`, с обновлением POT и проверкой plugin basename/activation lifecycle.
+
+### Блокеры публичного архива
+
+1. Plugin header уже называет продукт `CodeMatrix B2B for WooCommerce`, но `Plugin URI`, Description, Author и Author URI всё ещё указывают на B2BKing/WebWizards.
+2. `readme.txt` сохраняет заголовок B2BKing, исходные маркетинговые утверждения (рейтинги, количество установок/магазинов, рекламные формулировки), vendor demo/docs/premium links и исходные author/contributor metadata. Нельзя отгружать его как готовый CodeMatrix public readme без редакционной и правовой проверки. Обязательные attribution/copyright/license notices нельзя удалять механической заменой бренда.
+3. `Version`/`Stable tag` в текущем entrypoint/readme равны `5.2.80`; release version должна быть утверждена и синхронизирована с архивом. Константа `CODEMATRIX_B2B_VERSION` содержит `v5.2.80` и должна быть проверена отдельно как runtime/cache identifier, а не автоматически заменена.
+4. Ни workflow, ни локальный build script не создают папку `codematrix-b2b/` и архив. `.distignore` решает только исключение файлов.
+
+### Решение и следующий этап
+
+- `.distignore` создан как подготовительный шаг; архив в этом коммите не собирался.
+- Не переписывать `readme.txt`, author metadata и copyright notices без отдельной проверки происхождения/лицензии и согласования публичного позиционирования.
+- Следующий технический этап упаковки: создать воспроизводимый build script, который собирает runtime-файлы в `codematrix-b2b/`, переносит главный файл в `codematrix-b2b.php`, обновляет POT header и формирует ZIP; до включения исходного `readme.txt` в публичный архив сначала подготовить его CodeMatrix-редакцию.
+- После сборки проверить содержимое архива, установку как нового плагина, активацию, обновление и деактивацию на тестовом WordPress/WooCommerce стенде.
