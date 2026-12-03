@@ -748,3 +748,64 @@ Uninstall всё равно удаляет все шесть типов. Три 
 ### 5. Следующий шаг
 
 Построить полную cross-reference map для 176 legacy methods: объявления, видимость/static, прямые вызовы, callbacks, hooks, динамические вызовы, наследование и внешние/Pro references. После этого сформировать old → new / keep / compatibility adapter таблицу. До завершения карты код методов не менять.
+
+
+## 36. Первичная cross-reference map legacy PHP methods
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** статическая карта внутренних ссылок и callback-регистраций начата по всем собственным PHP-файлам; внешняя/Premium compatibility ещё не установлена. Код не менялся.
+
+### 1. Callback и call-site сводка
+
+| Класс | Legacy methods | Внутренние связи |
+|---|---:|---|
+| `CodeMatrixB2B_Admin` | 94 | 69 имеют string callback registrations; 2 используются прямыми вызовами; 3 имеют static call references; 20 не имеют обычных same-file call/callback references |
+| `CodeMatrixB2B_Settings` | 8 | 7 участвуют в WordPress Settings API callbacks/description calls; 1 helper используется внутри разметки |
+| `CodeMatrixB2B_Activator` | 1 | Private static helper вызывается из activation flow |
+| `CodeMatrixB2B_GlobalHelper` | 3 | Один helper используется из Core/Public/Dynamic Rules; два не имеют найденных Core call sites |
+| `CodeMatrixB2B_Core` | 44 | 41 участвуют в hook/callback registrations; 3 используются как внутренние helpers |
+| `CodeMatrixB2B_Dynamic_Rules` | 10 | 8 имеют references из Core/Public; 2 не имеют найденных Core PHP references |
+| `CodeMatrixB2B_Public` | 16 | 15 зарегистрированы как callbacks; 1 helper имеет два прямых вызова |
+| **Всего** | **176** | Категории требуют дальнейшей проверки внешнего API/Premium |
+
+### 2. Подробности по ключевым классам
+
+**CodeMatrixB2B_Admin**
+
+- Из 94 legacy methods 69 передаются как callbacks через `array($this, 'method')`.
+- Два метода имеют прямые вызовы: `b2bking_calculate_rule_numbers_database()` и private `b2bking_is_welcome_page()`.
+- Три static methods имеют ссылки из класса: `b2bking_display_modules_cards()`, `b2bking_render_crm_panel()`, `b2bking_get_dashboard_data()`.
+- Из 20 методов без обычных same-file references один — `b2bking_tools_page_content()` — вызывается из `CodeMatrixB2B_Core`; ещё 19 не имеют найденных Core PHP references. Это не доказывает отсутствие Premium/legacy consumers.
+
+19 методов без найденных Core references:
+
+`b2bking_register_post_type_custom_field`, `b2bking_custom_field_metaboxes`, `b2bking_save_custom_field_metaboxes`, `b2bking_add_columns_custom_field_menu`, `b2bking_columns_custom_field_data`, `b2bking_register_post_type_offer`, `b2bking_offers_metaboxes`, `b2bking_save_offers_metaboxes`, `b2bking_register_post_type_conversation`, `b2bking_conversations_metaboxes`, `b2bking_save_conversations_metaboxes`, `b2bking_add_columns_offer_menu`, `b2bking_columns_offer_data`, `b2bking_hide_offer_post`, `b2bking_add_columns_conversation_menu`, `b2bking_offers_page_content`, `b2bking_fields_page_content`, `b2bking_conversations_page_content`, `b2bking_onboarding_notification`.
+
+**CodeMatrixB2B_Core**
+
+- Найдено 50 hook registrations для 41 legacy callback method.
+- Среди них 35 `wp_ajax_*` registrations и 15 WooCommerce/email actions/filters.
+- Три legacy methods используются как direct helpers: `b2bking_get_edit_post_type_page()`, `b2bking_user_is_in_list()`, `b2bking_is_login_page()`.
+- AJAX hook names являются отдельными integration contracts; их нельзя переименовывать вместе с callback method names автоматически.
+
+**CodeMatrixB2B_Public**
+
+15 из 16 legacy methods зарегистрированы через WordPress/WooCommerce callbacks. `b2bking_user_is_in_list()` используется двумя прямыми вызовами. Перед переименованием необходимо синхронно обновлять все callback registrations и проверять внешние consumers.
+
+**CodeMatrixB2B_Dynamic_Rules**
+
+Восемь из десяти public static methods используются в Core/Public hooks. `b2bking_dynamic_rule_hidden_price()` и `b2bking_dynamic_rule_hidden_price_disable_purchasable()` не имеют найденных Core PHP references; возможная связь с Premium/legacy остаётся неизвестной.
+
+**CodeMatrixB2B_GlobalHelper**
+
+`b2bking_wc_get_price_to_display()` используется внутри helper и из Core, Public и Dynamic Rules. `b2bking_has_taxonomy()` и `b2bking_clear_rules_caches()` не имеют найденных внешних Core call sites; оба метода сохраняются до проверки compatibility.
+
+### 3. Решение и следующие действия
+
+1. Не переименовывать public methods только на основании того, что их references найдены в собственном классе: класс может быть доступен через legacy class aliases и accessor `b2bking()`.
+2. Для callback methods составить таблицу hook name → callback method → все registrations; hook names сохранять, если они являются WordPress/WooCommerce/Premium contracts.
+3. Для methods без Core references проверить Premium/legacy source на соответствующем этапе; не удалять и не переименовывать их по одному отсутствию внутренних вызовов.
+4. Private methods `CodeMatrixB2B_Admin::b2bking_is_welcome_page()` и `CodeMatrixB2B_Activator::b2bking_set_welcome_redirect_state()` остаются кандидатами на внутреннее переименование после финальной проверки всех call sites.
+5. Следующим проходом построить полную таблицу method → declaration/visibility → callbacks/hooks → direct/dynamic calls → cross-file consumers → compatibility decision.
+
+**Ограничение:** поиск покрывает собственные Core PHP-файлы. Исходники Premium и сторонних расширений не входят в репозиторий; их consumers пока неизвестны.
