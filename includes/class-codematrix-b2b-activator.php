@@ -76,7 +76,7 @@ class CodeMatrixB2B_Activator {
 			if (intval($individual_role_id === 0)){
 				if (intval($please_select_role_id === 0)){
 					$role = array(
-					    'post_title' => sanitize_text_field(esc_html__('– – – Select User Role – – –','b2bking')),
+					    'post_title' => sanitize_text_field(esc_html__('– – – Select User Role – – –','codematrix-b2b')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_custom_role',
 					    'post_author' => 1,
@@ -110,7 +110,7 @@ class CodeMatrixB2B_Activator {
 				// if role does not exist, = 0
 				if (intval($individual_role_id === 0)){
 					$role = array(
-					    'post_title' => sanitize_text_field(esc_html__('Individual Customer','b2bking')),
+					    'post_title' => sanitize_text_field(esc_html__('Individual Customer','codematrix-b2b')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_custom_role',
 					    'post_author' => 1,
@@ -135,7 +135,7 @@ class CodeMatrixB2B_Activator {
 				// if role does not exist, = 0
 				if (intval($b2b_role_id === 0)){
 					$role = array(
-					    'post_title' => sanitize_text_field(esc_html__('B2B (requires approval)','b2bking')),
+					    'post_title' => sanitize_text_field(esc_html__('B2B (requires approval)','codematrix-b2b')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_custom_role',
 					    'post_author' => 1,
@@ -169,7 +169,7 @@ class CodeMatrixB2B_Activator {
 				// if role does not exist, = 0
 				if (intval($b2b_group_id === 0)){
 					$groupp = array(
-					    'post_title' => sanitize_text_field(esc_html__('B2B Users','b2bking')),
+					    'post_title' => sanitize_text_field(esc_html__('B2B Users','codematrix-b2b')),
 					    'post_status' => 'publish',
 					    'post_type' => 'b2bking_group',
 					    'post_author' => 1,
@@ -221,7 +221,7 @@ class CodeMatrixB2B_Activator {
 			
 			if (apply_filters('b2bking_use_wp_roles', false)){
 				// add b2c user WP Role
-				add_role('b2bking_role_b2cuser', esc_html__('B2BKing B2C User','b2bking'), array( 'read' => true));
+				add_role('b2bking_role_b2cuser', esc_html__('B2BKing B2C User','codematrix-b2b'), array( 'read' => true));
 				// for an existing user, create all groups as roles
 				
 				foreach ($groups as $group){
