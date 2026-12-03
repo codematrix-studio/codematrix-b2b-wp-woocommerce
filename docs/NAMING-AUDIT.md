@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 464 метода. Два private methods и сто двадцать восемь public callback methods переведены на имена без префикса; сто двадцать восемь старых public method names сохранены как deprecated wrappers; 46 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 475 методов. Два private methods и сто тридцать девять public callback methods переведены на имена без префикса; сто тридцать девять старых public method names сохранены как deprecated wrappers; 35 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -28,7 +28,7 @@
 
 ### Незавершённые системные этапы
 
-1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и сто двадцать восемь public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 464 метода; оставшиеся 46 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
+1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и сто тридцать девять public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 475 методов; оставшиеся 35 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
 4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
@@ -383,6 +383,8 @@ wp_ajax_b2bkingupdateuserdata
 ```
 
 В этих 12 классах не обнаружено регистраций `wp_ajax_nopriv_*`. AJAX actions — внешние серверные контракты; их нельзя переименовывать обычной заменой префикса. При отдельной миграции потребуется временно регистрировать старые и новые action names на совместимых обработчиках, сохраняя nonce и проверку прав.
+
+Семь слитных Core callback methods (save field label/placeholder, approve/reject user, update user data, change field/required) уже переименованы; их существующие `wp_ajax_*` action strings оставлены без изменений. Новые callback method names зарегистрированы синхронно, старые public method names сохранены wrappers.
 
 ### Filters и actions
 
@@ -809,12 +811,12 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 - Найдено 50 hook registrations для 41 legacy callback method.
 - Среди них 35 `wp_ajax_*` registrations и 15 WooCommerce/email actions/filters.
-- Три legacy methods используются как direct helpers: `b2bking_get_edit_post_type_page()`, `b2bking_user_is_in_list()`, `b2bking_is_login_page()`.
+- Три direct helpers переименованы: `b2bking_get_edit_post_type_page()` → `get_edit_post_type_page()`, `b2bking_user_is_in_list()` → `user_is_in_list()`, `b2bking_is_login_page()` → `is_login_page()`. Старые public names сохранены wrappers.
 - AJAX hook names являются отдельными integration contracts; их нельзя переименовывать вместе с callback method names автоматически.
 
 **CodeMatrixB2B_Public**
 
-15 из 16 legacy methods зарегистрированы через WordPress/WooCommerce callbacks. `b2bking_user_is_in_list()` используется двумя прямыми вызовами. Перед переименованием необходимо синхронно обновлять все callback registrations и проверять внешние consumers.
+15 из 16 public methods зарегистрированы через WordPress/WooCommerce callbacks. `user_is_in_list()` используется двумя прямыми вызовами; прежнее `b2bking_user_is_in_list()` сохранено как wrapper. Callback registrations синхронизированы; старые public names доступны через wrappers.
 
 **CodeMatrixB2B_Dynamic_Rules**
 
@@ -1815,3 +1817,23 @@ Metabox renderer callbacks для conversation details/messages связаны �
 **Статистика:** 464 method declarations относительно исходного baseline 330; 128 public legacy method names сохранены через deprecated wrappers; 46 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Admin `5894415e1c0ebce1d117816017ad5fb8c7fc357e`; Core `7b0d568b791f04991d1986852b721921c8756917`.
+
+
+## Дополнение: Core helper и AJAX methods
+
+**Дата:** 3 декабря 2026 года.  
+**Файлы:** `includes/class-codematrix-b2b.php`, `public/class-codematrix-b2b-public.php`.
+
+Переименованы 11 public methods с сохранением прежних public names через deprecated wrappers:
+
+- Core helpers: `b2bking_get_edit_post_type_page()` → `get_edit_post_type_page()`; `b2bking_user_is_in_list()` → `user_is_in_list()`; `b2bking_is_login_page()` → `is_login_page()`.
+- Public helper: `b2bking_user_is_in_list()` → `user_is_in_list()`.
+- AJAX handlers: `b2bkingsavefieldlabel()` → `save_field_label_ajax()`; `b2bkingsavefieldplaceholder()` → `save_field_placeholder_ajax()`; `b2bkingapproveuser()` → `approve_user_ajax()`; `b2bkingrejectuser()` → `reject_user_ajax()`; `b2bkingupdateuserdata()` → `update_user_data_ajax()`; `b2bkingchangefield()` → `change_field_ajax()`; `b2bkingchangefieldrequired()` → `change_field_required_ajax()`.
+
+Внутренние вызовы и callback registrations переведены на новые имена. Существующие `wp_ajax_*` action strings, nonce, request fields и payload contracts не менялись. Для двух `user_is_in_list()` в Core и Public сохранены исходные signatures независимо друг от друга.
+
+**Проверка:** статически сверены declarations, wrappers, direct calls и callback registrations в обоих файлах. Runtime AJAX tests не выполнялись.
+
+**Статистика:** 475 method declarations относительно исходного baseline 330; 139 public legacy method names сохранены через deprecated wrappers; 35 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Core `945bc37306262edd241c7715dd30db156f3b6c5d`; Public `6b840c472310e052074e0d9d7b3dbb61dede1713`.
