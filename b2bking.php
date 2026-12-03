@@ -148,9 +148,9 @@ function codematrix_b2b_activate_notification() {
 								<img src="<?php echo esc_attr($iconurl);?>" class="codematrix-b2b-notice-icon">
 							</div>
 							<div class="codematrix-b2b-notice-right-screen">
-								<h3><?php esc_html_e('Welcome to B2BKing Pro!','b2bking');?></h3>
-								<p><?php esc_html_e('Please activate your license to get important plugin updates and premium support.','b2bking');?></p>
-								<a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><button type="button" class="button-primary codematrix-b2b-notice-button"><?php esc_html_e('Activate License','b2bking');?></button></a>
+								<h3><?php esc_html_e('Welcome to B2BKing Pro!','codematrix-b2b');?></h3>
+								<p><?php esc_html_e('Please activate your license to get important plugin updates and premium support.','codematrix-b2b');?></p>
+								<a href="<?php echo esc_attr(admin_url('admin.php?page=b2bking&tab=activate'));?>"><button type="button" class="button-primary codematrix-b2b-notice-button"><?php esc_html_e('Activate License','codematrix-b2b');?></button></a>
 								<br><br>
 							</div>
 						</div>
@@ -167,9 +167,9 @@ function codematrix_b2b_activate_notification() {
 								<img src="<?php echo esc_attr($iconurl);?>" class="codematrix-b2b-notice-icon">
 							</div>
 							<div class="codematrix-b2b-notice-right-screen">
-								<h4><?php esc_html_e('B2BKing Pro update notice!','b2bking');?></h4>
-								<p><?php esc_html_e('You are running an old version of B2BKing Pro. Please update to get access to the latest features and improvements.','b2bking');?></p>
-								<a target="_blank" href="https://b2bkingplugin.com/docs/how-to-update-b2bking-to-the-latest-version/"><button type="button" class="button-primary codematrix-b2b-notice-button"><?php esc_html_e('How to Update','b2bking');?></button></a>
+								<h4><?php esc_html_e('B2BKing Pro update notice!','codematrix-b2b');?></h4>
+								<p><?php esc_html_e('You are running an old version of B2BKing Pro. Please update to get access to the latest features and improvements.','codematrix-b2b');?></p>
+								<a target="_blank" href="https://b2bkingplugin.com/docs/how-to-update-b2bking-to-the-latest-version/"><button type="button" class="button-primary codematrix-b2b-notice-button"><?php esc_html_e('How to Update','codematrix-b2b');?></button></a>
 								<br><br>
 							</div>
 						</div>
