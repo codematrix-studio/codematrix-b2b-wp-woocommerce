@@ -7456,8 +7456,11 @@ class CodeMatrixB2B_Admin{
 			'currency_symbol' => html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8'),
 		);
 
+		wp_localize_script( 'b2bking_global_admin_script', 'codematrixB2BDashboard', $translation_array );
+		// Keep the original global available for legacy and third-party integrations.
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_dashboard', $translation_array );
-		echo '<script>window.b2bking_dashboard = '.wp_json_encode($translation_array, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).';</script>';
+		$dashboard_json = wp_json_encode($translation_array, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+		echo '<script>window.codematrixB2BDashboard = '.$dashboard_json.'; window.b2bking_dashboard = '.$dashboard_json.';</script>';
 
 		?>
 
@@ -8122,6 +8125,8 @@ class CodeMatrixB2B_Admin{
 				'currency_symbol' => html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8'),
 			);
 
+			wp_localize_script( 'b2bking_global_admin_script', 'codematrixB2BDashboard', $translation_array );
+			// Preserve the legacy global for external integrations.
 			wp_localize_script( 'b2bking_global_admin_script', 'b2bking_dashboard', $translation_array );
 
 		}
