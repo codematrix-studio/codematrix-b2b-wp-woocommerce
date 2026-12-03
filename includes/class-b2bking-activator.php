@@ -38,7 +38,7 @@ class B2bking_Activator {
 		// Set admin notice state to enabled ('activate woocommerce' notice)
 		update_user_meta(get_current_user_id(), 'b2bking_dismiss_activate_woocommerce_notice', 0);
 
-		// If license is not active yet, show the welcome page after activation.
+		// Prepare the first-run welcome page.
 		self::b2bking_set_welcome_redirect_state();
 
 		// Update from sort_number to menu_order only once
@@ -677,20 +677,12 @@ class B2bking_Activator {
 			return;
 		}
 
-		// Default to showing the welcome page unless we can confirm an active license.
+		// Show the welcome page for first-time setup.
 		$show_welcome_page = true;
-
-		$license = get_option( 'b2bking_license_key_setting', '' );
-		$email   = get_option( 'b2bking_license_email_setting', '' );
 		$welcome_shown_count = intval( get_user_meta( $user_id, 'b2bking_pro_welcome_page_shown_count', true ) );
 
 		// The welcome page is only available when Core is active.
 		if ( ! defined( 'B2BKINGCORE_DIR' ) ) {
-			$show_welcome_page = false;
-		}
-
-		// Existing license details indicate this is not a first-time setup.
-		if ( ! empty( $license ) || ! empty( $email ) ) {
 			$show_welcome_page = false;
 		}
 
