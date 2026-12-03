@@ -391,3 +391,32 @@ wp_ajax_b2bkingupdateuserdata
 ### Решение
 
 В этом проходе hooks/AJAX не изменялись. Результат фиксирует масштаб legacy API и подтверждает, что оставшиеся имена `b2bking_*` нельзя считать просто внутренними CSS/DOM идентификаторами. Следующий этап — составить отдельную таблицу API contracts и определить, какие из них должны оставаться legacy навсегда, а для каких можно ввести новые CodeMatrix aliases.
+
+## 27. Инвентаризация Custom Post Types
+
+В 12 собственных PHP-классах найдены шесть вызовов `register_post_type()` с legacy slug. Дополнительно проверены объявления методов регистрации и их привязка к `init`.
+
+### Найденные CPT и фактическая регистрация в Core
+
+| CPT slug | Длина | Метод регистрации | Привязка к `init` в текущем Core |
+|---|---:|---|---|
+| `b2bking_custom_role` | 19 | `b2bking_register_post_type_custom_role()` | Да |
+| `b2bking_custom_field` | 20 | `b2bking_register_post_type_custom_field()` | Нет |
+| `b2bking_group` | 13 | `b2bking_register_post_type_customer_groups()` | Да |
+| `b2bking_rule` | 12 | `b2bking_register_post_type_dynamic_rules()` | Да |
+| `b2bking_offer` | 13 | `b2bking_register_post_type_offer()` | Нет |
+| `b2bking_conversation` | 20 | `b2bking_register_post_type_conversation()` | Нет |
+
+Таким образом, в проверенном Core-классе явно подключены к `init` три CPT: Registration Roles, Groups и Rules. Методы регистрации Custom Fields, Offers и Conversations присутствуют, но в текущем классе не привязаны к `init`; считать эти три CPT активными только по наличию вызова `register_post_type()` внутри неиспользуемого метода нельзя. Они могут относиться к Pro/legacy-функциональности или оставшемуся коду; требуется отдельное выяснение.
+
+### Taxonomies и custom post statuses
+
+В этих 12 классах статических вызовов `register_taxonomy()` и `register_post_status()` не найдено. Это результат сканирования указанных классов, а не окончательное утверждение об отсутствии динамической регистрации во всём проекте.
+
+### Целевые имена
+
+Согласованный стандарт предусматривает короткий префикс `cdmx_b2b_` для CPT с учётом лимита WordPress. В стандарте приведены кандидаты `cdmx_b2b_role`, `cdmx_b2b_field`, `cdmx_b2b_group`, `cdmx_b2b_rule`, `cdmx_b2b_offer` и `cdmx_b2b_chat`. Имя `cdmx_b2b_chat` остаётся условным до подтверждения, что сущность Conversations действительно должна называться Chat.
+
+### Решение
+
+CPT slugs не переименовывались. Даже для трёх активных CPT это не локальные UI-идентификаторы: они используются WordPress для хранения записей и связаны с запросами, capabilities, admin screens, meta, меню, REST exposure и внешними расширениями. Потребуется отдельная миграция записей и compatibility plan. Для трёх методов регистрации без `init` сначала нужно установить, являются ли они намеренно неактивными/Pro-only, прежде чем включать их в план миграции.
