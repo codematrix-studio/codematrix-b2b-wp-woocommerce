@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 444 метода. Два private methods и сто четырнадцать public callback methods переведены на имена без префикса; сто четырнадцать старых public method names сохранены как deprecated wrappers; 60 других public legacy methods ожидает Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email и Public registration/checkout callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 454 метода. Два private methods и сто двадцать четыре public callback methods переведены на имена без префикса; сто двадцать четыре старых public method names сохранены как deprecated wrappers; 50 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -1651,3 +1651,30 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 **Статистика после пакета:** 444 method declarations относительно исходного baseline 330; 114 public callback names переведены на внутренние имена с сохранением deprecated wrappers; 60 других public legacy methods остаются на Premium/third-party compatibility review.
 
 **Коммит:** 6ac0d5389951f421e032c52d06315e09178eeac0.
+
+
+## Дополнение: Admin notice и welcome redirect callbacks
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** десять Admin callbacks переименованы; регистрации синхронизированы, прежние public names сохранены deprecated wrappers.
+
+| Было | Стало |
+|---|---|
+| `b2bking_maybe_redirect_to_welcome_page()` | `maybe_redirect_to_welcome_page()` |
+| `b2bking_plugin_dependencies()` | `plugin_dependencies()` |
+| `b2bking_quotefields_howto()` | `quotefields_howto()` |
+| `b2bking_groups_howto()` | `groups_howto()` |
+| `b2bking_conversations_howto()` | `conversations_howto()` |
+| `b2bking_offers_howto()` | `offers_howto()` |
+| `b2bking_rules_howto()` | `rules_howto()` |
+| `b2bking_roles_howto()` | `roles_howto()` |
+| `b2bking_fields_howto()` | `fields_howto()` |
+| `b2bking_customers_howto()` | `customers_howto()` |
+
+Обновлены `admin_init` и `admin_notices` callbacks в `CodeMatrixB2B_Admin`. Старые public wrappers вызывают новые реализации; hook names, notice conditions, user meta keys, CPT identifiers и page IDs не менялись.
+
+**Проверка:** статически сверены десять declarations, десять registrations и десять wrappers в `admin/class-codematrix-b2b-admin.php`. Runtime-проверка admin notices и welcome redirect не выполнялась.
+
+**Статистика:** 454 method declarations от исходного baseline 330; 124 переименованных public callback methods с deprecated wrappers; 50 исходных public legacy methods оставлены до Premium/third-party compatibility review.
+
+**Коммит кода:** `0b9dd2d`.
