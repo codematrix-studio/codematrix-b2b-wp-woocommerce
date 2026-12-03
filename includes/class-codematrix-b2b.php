@@ -5,7 +5,7 @@ class CodeMatrixB2B_Core {
 	function __construct() {
 
 		// Include dynamic rules code
-		require_once ( B2BKINGCORE_DIR . 'public/class-codematrix-b2b-dynamic-rules.php' );
+		require_once ( CODEMATRIX_B2B_DIR . 'public/class-codematrix-b2b-dynamic-rules.php' );
 
 		add_action('plugins_loaded', function(){
 
@@ -191,11 +191,11 @@ class CodeMatrixB2B_Core {
 		// Run Admin/Public code 
 		if ( is_admin() ) { 
 			global $b2bking_admin;
-			require_once B2BKINGCORE_DIR . '/admin/class-codematrix-b2b-admin.php';
+			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
 			$b2bking_admin = new CodeMatrixB2B_Admin();
 		} else if ( !$this->b2bking_is_login_page() ) {
 			global $b2bking_public;
-			require_once B2BKINGCORE_DIR . '/public/class-codematrix-b2b-public.php';
+			require_once CODEMATRIX_B2B_DIR . '/public/class-codematrix-b2b-public.php';
 			$b2bking_public = new CodeMatrixB2B_Public();
 		}
 	}
@@ -300,7 +300,7 @@ class CodeMatrixB2B_Core {
 
 		// regenerate calculations, clear caches etc.
 		b2bking()->clear_caches_transients();
-		require_once B2BKINGCORE_DIR . '/admin/class-codematrix-b2b-admin.php';
+		require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
 		CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
 
 		echo 'success';
@@ -1160,13 +1160,13 @@ class CodeMatrixB2B_Core {
 	// Add email classes to the list of email classes that WooCommerce loads
 	function b2bking_add_email_classes( $email_classes ) {
 
-	    $email_classes['B2bkingcore_New_Customer_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-codematrix-b2b-new-customer-email.php';
+	    $email_classes['B2bkingcore_New_Customer_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-new-customer-email.php';
 
-	    $email_classes['B2bkingcore_New_Message_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-codematrix-b2b-new-message-email.php';
+	    $email_classes['B2bkingcore_New_Message_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-new-message-email.php';
 
-	    $email_classes['B2bkingcore_New_Customer_Requires_Approval_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-codematrix-b2b-new-customer-requires-approval-email.php';
+	    $email_classes['B2bkingcore_New_Customer_Requires_Approval_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-new-customer-requires-approval-email.php';
 
-	    $email_classes['B2bkingcore_Your_Account_Approved_Email'] = include B2BKINGCORE_DIR .'/includes/emails/class-codematrix-b2b-your-account-approved-email.php';
+	    $email_classes['B2bkingcore_Your_Account_Approved_Email'] = include CODEMATRIX_B2B_DIR .'/includes/emails/class-codematrix-b2b-your-account-approved-email.php';
 
 	    return $email_classes;
 	}
@@ -1989,7 +1989,7 @@ class CodeMatrixB2B_Core {
 
 			// regenerate calculations, clear caches etc.
 			b2bking()->clear_caches_transients();
-			require_once B2BKINGCORE_DIR . '/admin/class-codematrix-b2b-admin.php';
+			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
 			CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
 
 		} else {
