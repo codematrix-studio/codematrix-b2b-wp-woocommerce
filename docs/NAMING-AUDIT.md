@@ -14,7 +14,7 @@
 | Стандарт | `docs/NAMING-STANDARD.md` согласован и является обязательным |
 | Внутренние PHP-файлы | 12 внутренних PHP-файлов и главный entrypoint переименованы; основной файл — `codematrix-b2b.php` |
 | PHP-классы | 12 собственных классов переведены на `CodeMatrixB2B_*`; старые имена сохранены через условные `class_alias` |
-| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 458 методов. Два private methods и сто двадцать два public callback methods переведены на имена без префикса; сто двадцать два старых public method names сохранены как deprecated wrappers; 52 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
+| PHP-методы | По 23 собственным PHP-файлам исходно инвентаризировано 330 методов; после добавления compatibility wrappers в текущем коде 461 метод. Два private methods и сто двадцать пять public callback methods переведены на имена без префикса; сто двадцать пять старых public method names сохранены как deprecated wrappers; 49 других public legacy methods ожидают Premium compatibility review (разделы 35–39 и дополнения о Custom Role, Dynamic Rules, CPT registration, list-table, user profile, product/category visibility, product pricing, admin notice, admin menu, CPT registrar, Group/Rule list-table, Settings, admin integration, Core AJAX notice, Core/Public individual pricing и special group settings, Admin Customers/CRM, Core AJAX/email, Public registration/checkout и Admin notice/welcome redirect callbacks). |
 | PHP-константы | Внутренние обращения переведены на `CODEMATRIX_B2B_DIR` и `CODEMATRIX_B2B_VERSION`; legacy aliases сохранены |
 | PHP accessor | 113 внутренних вызовов переведены на `codematrix_b2b_get_instance()`; `b2bking()` оставлена как совместимая wrapper-функция |
 | Text Domain | 1 116 gettext-вызовов в 23 PHP-файлах переведены на `codematrix-b2b`; legacy domain/catalog fallback сохранён |
@@ -28,7 +28,7 @@
 
 ### Незавершённые системные этапы
 
-1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и сто двадцать два public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 458 методов; оставшиеся 52 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
+1. **PHP methods:** исходная инвентаризация 330 методов по 23 собственным PHP-файлам выполнена; два private methods и сто двадцать пять public callbacks переведены на имена без префикса с сохранением deprecated wrappers. В текущем коде 461 метод; оставшиеся 49 исходных public legacy methods не переименовывать до Premium/third-party compatibility review. Для них требуется завершить method → declaration/visibility → callback/hook → direct consumer → compatibility decision map (разделы 35–39); уже выполненные callback batches зафиксированы в дополнениях к этому документу.
 2. **Storage identifiers:** literal inventory и 263 dynamic key expressions зафиксированы (раздел 41); завершить read/write/delete cross-reference для динамических ключей и сверить uninstall cleanup. Сами существующие database keys сохранять; миграцию не начинать без отдельного решения.
 3. **Premium/third-party compatibility:** проверить legacy class aliases, global wrappers, localized objects, script/style handles, list-table keys и отложенные frontend selectors там, где доступны соответствующие consumers.
 4. **Runtime-проверки:** активация и деактивация после переименования главного entrypoint проверены пользователем; остаются админские таблицы, регистрацию, checkout, переводы и email на WordPress/WooCommerce стенде.
@@ -1696,7 +1696,7 @@ This inventory proves which compatibility surfaces are explicitly preserved in C
 
 **Проверка:** статически сверены десять declarations, десять registrations и десять wrappers в `admin/class-codematrix-b2b-admin.php`. Runtime-проверка admin notices и welcome redirect не выполнялась.
 
-**Статистика:** 458 method declarations от исходного baseline 330; 122 public legacy method names сохранены через deprecated wrappers после переименования; 52 исходных public legacy methods остаются до Premium/third-party compatibility review.
+**Статистика:** 461 method declarations от исходного baseline 330; 125 public legacy method names сохранены через deprecated wrappers после переименования; 49 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммит кода:** `0b9dd2d`.
 
@@ -1755,6 +1755,26 @@ Metabox renderer callbacks для conversation details/messages связаны �
 
 **Проверка:** статически проверены четыре новых declarations, четыре legacy wrappers и все внутренние ссылки. Внутренние ссылки на старые имена остались только в wrapper declarations. Runtime Settings API/UI test не выполнялся.
 
-**Статистика после пакета:** 458 method declarations относительно исходного baseline 330; 122 public legacy method names сохранены через deprecated wrappers; 52 исходных public legacy methods остаются до Premium/third-party compatibility review.
+**Статистика после пакета:** 461 method declarations относительно исходного baseline 330; 125 public legacy method names сохранены через deprecated wrappers; 49 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммит кода:** `c70a2143cf0096d39988b49fb266b8a7be189083`.
+
+
+## Дополнение: Admin static helper methods
+
+**Дата:** 3 декабря 2026 года.  
+**Файлы:** `admin/class-codematrix-b2b-admin.php`, `includes/class-codematrix-b2b.php`.
+
+Переименованы три public static methods с сохранением legacy wrappers:
+
+| Было | Стало | Связи |
+|---|---|---|
+| `b2bking_display_modules_cards()` | `display_modules_cards()` | внутренний static call в Admin |
+| `b2bking_render_crm_panel()` | `render_crm_panel()` | внутренний Admin call и Core cross-class call |
+| `b2bking_get_dashboard_data()` | `get_dashboard_data()` | внутренний Admin call и Core cross-class call |
+
+Внутренние ссылки переведены на новые имена. Вызов CRM panel из Core переведён с legacy class alias `B2BKingcore_Admin` на `CodeMatrixB2B_Admin`. Все три прежних public static names сохранены deprecated wrappers с исходными signatures и return forwarding. Runtime CRM/dashboard tests не выполнялись.
+
+**Статистика:** 461 method declarations относительно исходного baseline 330; 125 public legacy method names сохранены через deprecated wrappers; 49 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Admin `fef76b3e1ae99c67107508d672f2bba5fdc8a908`; Core `28310586f54c9522faeaba2c7e5b5684bf6484d5`.
