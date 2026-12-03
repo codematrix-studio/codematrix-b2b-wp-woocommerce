@@ -45,7 +45,7 @@ class CodeMatrixB2B_Activator {
 		    	foreach ($custom_fields as $field_id){
 		    		$field_order = get_post_meta($field_id, 'b2bking_custom_field_sort_number', true);
 		    		if (function_exists('b2bking')){
-		    			b2bking()->update_sort_order($field_order, $field_id);
+		    			codematrix_b2b_get_instance()->update_sort_order($field_order, $field_id);
 		    		}
 		    	}
 
@@ -58,7 +58,7 @@ class CodeMatrixB2B_Activator {
 		    	foreach ($custom_roles as $field_id){
 		    		$field_order = get_post_meta($field_id, 'b2bking_custom_role_sort_number', true);
 		    		if (function_exists('b2bking')){
-			    		b2bking()->update_sort_order($field_order, $field_id);
+			    		codematrix_b2b_get_instance()->update_sort_order($field_order, $field_id);
 			    	}
 		    	}
 
@@ -89,7 +89,7 @@ class CodeMatrixB2B_Activator {
 					update_post_meta( $role_id, 'b2bking_custom_role_approval', 'automatic');
 
 					if (function_exists('b2bking')){
-						b2bking()->update_sort_order(0, $role_id);
+						codematrix_b2b_get_instance()->update_sort_order(0, $role_id);
 					}
 
 
@@ -122,7 +122,7 @@ class CodeMatrixB2B_Activator {
 					update_post_meta( $role_id, 'b2bking_custom_role_approval', 'automatic');
 
 					if (function_exists('b2bking')){
-						b2bking()->update_sort_order(1, $role_id);
+						codematrix_b2b_get_instance()->update_sort_order(1, $role_id);
 					}
 
 					// set option 
@@ -147,7 +147,7 @@ class CodeMatrixB2B_Activator {
 					update_post_meta($role_id, 'b2bking_custom_role_approval', 'manual');
 
 					if (function_exists('b2bking')){
-						b2bking()->update_sort_order(2, $role_id);
+						codematrix_b2b_get_instance()->update_sort_order(2, $role_id);
 					}
 
 					// set option 
