@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 49 исходных legacy declarations и 125 deprecated compatibility wrappers. Сто двадцать пять новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 47 исходных legacy declarations и 127 deprecated compatibility wrappers. Сто двадцать семь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -56,7 +56,8 @@
 | `b2bking_rules_metaboxes()` (deprecated wrapper) | public | 8368 | 1 | admin/class-codematrix-b2b-admin.php:8368 |
 | `rule_details_metabox_content()` | public | 1756 | 4 | admin/class-codematrix-b2b-admin.php:1738<br>admin/class-codematrix-b2b-admin.php:1749<br>admin/class-codematrix-b2b-admin.php:1752<br>admin/class-codematrix-b2b-admin.php:1756 |
 | `b2bking_rule_details_metabox_content()` (deprecated wrapper) | public | 1751 | 1 | admin/class-codematrix-b2b-admin.php:1751 |
-| `b2bking_calculate_rule_numbers_database()` | public | 2361 | 6 | admin/class-codematrix-b2b-admin.php:54<br>admin/class-codematrix-b2b-admin.php:2361<br>admin/class-codematrix-b2b-admin.php:3122<br>includes/class-codematrix-b2b-global-helper.php:2581<br>includes/class-codematrix-b2b.php:304<br>includes/class-codematrix-b2b.php:1993 |
+| `calculate_rule_numbers_database()` | public static | 2361 | 9 | admin/class-codematrix-b2b-admin.php:54<br>admin/class-codematrix-b2b-admin.php:2361<br>admin/class-codematrix-b2b-admin.php:3122<br>admin/class-codematrix-b2b-admin.php:8870<br>admin/class-codematrix-b2b-admin.php:8872<br>admin/class-codematrix-b2b-admin.php:8873<br>includes/class-codematrix-b2b.php:315<br>includes/class-codematrix-b2b.php:2004<br>includes/class-codematrix-b2b-global-helper.php:2581 |
+| `b2bking_calculate_rule_numbers_database()` (deprecated wrapper) | public static | 8872 | 2 | admin/class-codematrix-b2b-admin.php:8872<br>includes/class-codematrix-b2b-global-helper.php:2581 |
 | `save_rules_metaboxes()` | public | 2944 | 4 | admin/class-codematrix-b2b-admin.php:76<br>admin/class-codematrix-b2b-admin.php:2944<br>admin/class-codematrix-b2b-admin.php:8375<br>admin/class-codematrix-b2b-admin.php:8378 |
 | `b2bking_save_rules_metaboxes()` (deprecated wrapper) | public | 8377 | 1 | admin/class-codematrix-b2b-admin.php:8377 |
 | `b2bking_register_post_type_offer()` | public | 3127 | 1 | admin/class-codematrix-b2b-admin.php:3127 |
@@ -202,9 +203,10 @@
 
 | Метод | Видимость | Объявление | Вхождения | Файлы и строки |
 |---|---|---:|---:|---|
-| `b2bking_wc_get_price_to_display()` | public | 2257 | 6 | includes/class-codematrix-b2b-global-helper.php:1808<br>includes/class-codematrix-b2b-global-helper.php:1911<br>includes/class-codematrix-b2b-global-helper.php:2257<br>includes/class-codematrix-b2b.php:2219<br>public/class-codematrix-b2b-dynamic-rules.php:5023<br>public/class-codematrix-b2b-public.php:418 |
+| `wc_get_price_to_display()` | public static | 2257 | 13 | includes/class-codematrix-b2b.php:2156<br>includes/class-codematrix-b2b.php:2230<br>includes/class-codematrix-b2b-global-helper.php:1796<br>includes/class-codematrix-b2b-global-helper.php:1808<br>includes/class-codematrix-b2b-global-helper.php:1911<br>includes/class-codematrix-b2b-global-helper.php:2257<br>includes/class-codematrix-b2b-global-helper.php:3716<br>includes/class-codematrix-b2b-global-helper.php:3718<br>includes/class-codematrix-b2b-global-helper.php:3719<br>public/class-codematrix-b2b-public.php:306<br>public/class-codematrix-b2b-public.php:418<br>public/class-codematrix-b2b-dynamic-rules.php:3479<br>public/class-codematrix-b2b-dynamic-rules.php:5023 |
+| `b2bking_wc_get_price_to_display()` (deprecated wrapper) | public static | 3718 | 1 | includes/class-codematrix-b2b-global-helper.php:3718 |
 | `b2bking_has_taxonomy()` | public | 2522 | 1 | includes/class-codematrix-b2b-global-helper.php:2522 |
-| `b2bking_clear_rules_caches()` | public | 2579 | 3 | includes/class-codematrix-b2b-global-helper.php:2579<br>includes/class-codematrix-b2b.php:160<br>includes/class-codematrix-b2b.php:288 |
+| `b2bking_clear_rules_caches()` | public static | 2579 | 3 | includes/class-codematrix-b2b-global-helper.php:2579<br>includes/class-codematrix-b2b.php:171<br>includes/class-codematrix-b2b.php:2505 |
 
 
 ### CodeMatrixB2B_Core
@@ -685,6 +687,24 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 
 **Проверка:** в Admin найдены по одной новой declaration и по одному legacy wrapper для каждого метода; все внутренние call sites используют новые имена. В Core обновлены два cross-class calls. Runtime CRM/dashboard tests не выполнялись.
 
-**Статистика:** 461 method declarations относительно исходного baseline 330; 125 public legacy method names сохранены через deprecated wrappers; 49 исходных public legacy methods остаются до Premium/third-party compatibility review.
+**Статистика:** 463 method declarations относительно исходного baseline 330; 127 public legacy method names сохранены через deprecated wrappers; 47 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Admin `fef76b3e1ae99c67107508d672f2bba5fdc8a908`; Core `28310586f54c9522faeaba2c7e5b5684bf6484d5`.
+
+
+## Дополнение: Rule calculation и price display helpers
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** два public static helpers переименованы; прежние имена сохранены deprecated wrappers.
+
+- `b2bking_calculate_rule_numbers_database()` → `calculate_rule_numbers_database()` в Admin. Внутренние вызовы Admin и Core обновлены на новое имя.
+- `b2bking_wc_get_price_to_display()` → `wc_get_price_to_display()` в GlobalHelper. Вызовы в GlobalHelper, Core, Public и Dynamic Rules синхронизированы.
+- Старые public static names сохранены wrappers с исходными signatures и forwarding return values.
+- Ссылка `B2bking_Admin::b2bking_calculate_rule_numbers_database()` в GlobalHelper намеренно оставлена: это вызов через отдельное legacy class name, принадлежность которого текущему Core не подтверждена. Совместимый старый method name остаётся доступен.
+- WooCommerce global function `wc_get_price_to_display()`, hooks, price arguments, VAT handling и calculation logic не менялись.
+
+**Проверка:** статически сверены новые declarations, wrappers и найденные Core call sites. Runtime pricing/rules tests не выполнялись.
+
+**Статистика:** 463 method declarations относительно исходного baseline 330; 127 public legacy method names сохранены через deprecated wrappers; 47 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Admin `cefd23bc5f04849bcc8755639c7eccdef8c69fc6`; Core `fddc3a9ba37ac5fcb022b4dddd77e99df2dd469f` и `a9bd10f188112d054367db8c526b8ca9d6580a7e`; GlobalHelper `09366bc99eb6fed2ae9cf76f9b233a1db0b765b6`; Public `35846546bb59e56df1ffdbaa2b7c2da863844c44`; Dynamic Rules `68c11542d91075a3493c5587baa32122377a8ab4`.
