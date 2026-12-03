@@ -2,7 +2,7 @@
 
 **Дата:** 3 декабря 2026 года.  
 **Ветка:** `main`.  
-**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 47 исходных legacy declarations и 127 deprecated compatibility wrappers. Сто двадцать семь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
+**Scope:** 12 собственных class files; 174 public legacy method names остаются доступными: 46 исходных legacy declarations и 128 deprecated compatibility wrappers. Сто двадцать восемь новых CodeMatrix method declarations отражены отдельно. Глобальные функции `b2bking()` и `b2bking_limit_groups_number_text()` исключены.  
 **Назначение:** точная навигационная инвентаризация declarations и literal references. Это не доказательство отсутствия Premium/third-party consumers и не разрешение на переименование.
 
 ## Как читать карту
@@ -131,7 +131,8 @@
 | `b2bking_offers_page_content()` | public | 5854 | 1 | admin/class-codematrix-b2b-admin.php:5854 |
 | `b2bking_fields_page_content()` | public | 5867 | 1 | admin/class-codematrix-b2b-admin.php:5867 |
 | `b2bking_conversations_page_content()` | public | 5880 | 1 | admin/class-codematrix-b2b-admin.php:5880 |
-| `b2bking_tools_page_content()` | public | 5893 | 2 | admin/class-codematrix-b2b-admin.php:5893<br>includes/class-codematrix-b2b.php:844 |
+| `tools_page_content()` | public static | 5893 | 5 | admin/class-codematrix-b2b-admin.php:5893<br>admin/class-codematrix-b2b-admin.php:8879<br>admin/class-codematrix-b2b-admin.php:8881<br>admin/class-codematrix-b2b-admin.php:8882<br>includes/class-codematrix-b2b.php:855 |
+| `b2bking_tools_page_content()` (deprecated wrapper) | public static | 8881 | 1 | admin/class-codematrix-b2b-admin.php:8881 |
 | `display_modules_cards()` | public static | 5906 | 5 | admin/class-codematrix-b2b-admin.php:5906<br>admin/class-codematrix-b2b-admin.php:6024<br>admin/class-codematrix-b2b-admin.php:8843<br>admin/class-codematrix-b2b-admin.php:8845<br>admin/class-codematrix-b2b-admin.php:8846 |
 | `b2bking_display_modules_cards()` (deprecated wrapper) | public static | 8845 | 1 | admin/class-codematrix-b2b-admin.php:8845 |
 | `profeatures_page_content()` | public | 6006 | 5 | admin/class-codematrix-b2b-admin.php:5730<br>admin/class-codematrix-b2b-admin.php:6006<br>admin/class-codematrix-b2b-admin.php:8744<br>admin/class-codematrix-b2b-admin.php:8747<br>includes/class-codematrix-b2b.php:848 |
@@ -708,3 +709,19 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 **Статистика:** 463 method declarations относительно исходного baseline 330; 127 public legacy method names сохранены через deprecated wrappers; 47 исходных public legacy methods остаются до Premium/third-party compatibility review.
 
 **Коммиты кода:** Admin `cefd23bc5f04849bcc8755639c7eccdef8c69fc6`; Core `fddc3a9ba37ac5fcb022b4dddd77e99df2dd469f` и `a9bd10f188112d054367db8c526b8ca9d6580a7e`; GlobalHelper `09366bc99eb6fed2ae9cf76f9b233a1db0b765b6`; Public `35846546bb59e56df1ffdbaa2b7c2da863844c44`; Dynamic Rules `68c11542d91075a3493c5587baa32122377a8ab4`.
+
+
+## Дополнение: Tools page renderer
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** page renderer переведён на имя без legacy-префикса; старое public name сохранено через static deprecated wrapper.
+
+- `b2bking_tools_page_content()` → `tools_page_content()`.
+- Вызов в Core AJAX page dispatcher обновлён на `CodeMatrixB2B_Admin::tools_page_content()`.
+- Метод переведён в static, поскольку Core вызывал его через имя класса, а реализация не использует instance state. Legacy wrapper также static и сохраняет прежний callback name.
+
+**Проверка:** новая declaration, старый wrapper и Core callsite статически сверены. Это одновременно устраняет несоответствие между static call и прежним non-static declaration. Runtime AJAX tools page test не выполнялся.
+
+**Статистика:** 464 method declarations относительно исходного baseline 330; 128 public legacy method names сохранены через deprecated wrappers; 46 исходных public legacy methods остаются до Premium/third-party compatibility review.
+
+**Коммиты кода:** Admin `5894415e1c0ebce1d117816017ad5fb8c7fc357e`; Core `7b0d568b791f04991d1986852b721921c8756917`.
