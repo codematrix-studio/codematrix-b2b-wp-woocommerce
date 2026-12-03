@@ -39,7 +39,7 @@
 	    });
 	    
 		$('.ui.dropdown').dropdown();
-		$('.b2bking_purchase_lists_language_setting').dropdown('set selected', b2bking.purchase_lists_language_option);
+		$('.b2bking_purchase_lists_language_setting').dropdown('set selected', codematrixB2B.purchase_lists_language_option);
 	
 		$('.message .close').on('click', function() {
 		    $(this).closest('.message').transition('fade');
@@ -75,7 +75,7 @@
 
 			Toast.fire({
 			  icon: 'success',
-			  title: b2bking.settings_saved_successfully
+			  title: codematrixB2B.settings_saved_successfully
 			});
 		}
 
