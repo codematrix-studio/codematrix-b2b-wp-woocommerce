@@ -53,9 +53,16 @@ function codematrix_b2b_run() {
 
 	require_once ( CODEMATRIX_B2B_DIR . 'includes/class-codematrix-b2b-global-helper.php' );
 
-	if (!function_exists('b2bking')){
+	if (!function_exists('codematrix_b2b_get_instance')) {
+		function codematrix_b2b_get_instance() {
+			return CodeMatrixB2B_GlobalHelper::init();
+		}
+	}
+
+	// Legacy public accessor retained for B2BKing integrations.
+	if (!function_exists('b2bking')) {
 		function b2bking() {
-		    return CodeMatrixB2B_GlobalHelper::init();
+			return codematrix_b2b_get_instance();
 		}
 	}
 
