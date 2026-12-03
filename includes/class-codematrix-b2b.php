@@ -255,7 +255,7 @@ class CodeMatrixB2B_Core {
 
 		update_post_meta( $fieldid, 'b2bking_custom_field_field_label', $text);
 
-		b2bking()->update_title($text, $fieldid);
+		codematrix_b2b_get_instance()->update_title($text, $fieldid);
 
 
 		echo 'success';
@@ -299,7 +299,7 @@ class CodeMatrixB2B_Core {
 		}
 
 		// regenerate calculations, clear caches etc.
-		b2bking()->clear_caches_transients();
+		codematrix_b2b_get_instance()->clear_caches_transients();
 		require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
 		CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
 
@@ -1334,7 +1334,7 @@ class CodeMatrixB2B_Core {
 	            $account_type = '-';
 	        }
 
-	        $group_name = get_the_title(b2bking()->get_user_group($user_id));
+	        $group_name = get_the_title(codematrix_b2b_get_instance()->get_user_group($user_id));
 	        if (empty($group_name)){
 	            $group_name = '-';
 	            if ($b2b_enabled !== 'yes'){
@@ -1361,7 +1361,7 @@ class CodeMatrixB2B_Core {
 	            $customer = new WC_Customer($user_id);
 	            $total_spent = $customer->get_total_spent();
 	        } else {
-	            $total_spent = b2bking()->get_customer_total_spent_without_tax($user_id);
+	            $total_spent = codematrix_b2b_get_instance()->get_customer_total_spent_without_tax($user_id);
 	        }
 
 	        $name_link = '<a href="'.esc_attr(get_edit_user_link($original_user_id)).'">'.esc_html($username).'</a>';
@@ -1982,13 +1982,13 @@ class CodeMatrixB2B_Core {
 		if ($post_type === 'b2bking_rule'){
 			// set status to draft / publish
 			if ($enabled === 'true'){
-				b2bking()->update_status('publish', $fieldid);
+				codematrix_b2b_get_instance()->update_status('publish', $fieldid);
 			} else {
-				b2bking()->update_status('draft', $fieldid);
+				codematrix_b2b_get_instance()->update_status('draft', $fieldid);
 			}
 
 			// regenerate calculations, clear caches etc.
-			b2bking()->clear_caches_transients();
+			codematrix_b2b_get_instance()->clear_caches_transients();
 			require_once CODEMATRIX_B2B_DIR . '/admin/class-codematrix-b2b-admin.php';
 			CodeMatrixB2B_Admin::b2bking_calculate_rule_numbers_database();
 
@@ -2216,7 +2216,7 @@ class CodeMatrixB2B_Core {
 
 			if (!empty($b2b_price)){
 				
-				$discount_price = b2bking()->b2bking_wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+				$discount_price = codematrix_b2b_get_instance()->b2bking_wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
 				
 				if ($discount_price !== NULL && $discount_price !== ''){
 					$price = wc_price($discount_price, 4); 
