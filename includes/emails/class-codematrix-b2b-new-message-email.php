@@ -21,7 +21,7 @@ if (!class_exists('CodeMatrixB2B_New_Message_Email')){
             $this->heading = esc_html__('New message (conversations)', 'b2bking');
             $this->subject = esc_html__('New message (conversations)', 'b2bking');
 
-            $this->template_base  = B2BKINGCORE_DIR . 'includes/emails/templates/';
+            $this->template_base  = CODEMATRIX_B2B_DIR . 'includes/emails/templates/';
             $this->template_html  = 'new-message-email-template.php';
             $this->template_plain =  'plain-new-message-email-template.php';
             
