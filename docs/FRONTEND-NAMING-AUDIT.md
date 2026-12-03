@@ -3346,4 +3346,28 @@ AJAX action `b2bking_disable_ajax_loading` намеренно сохранён: 
 
 Формат сохранённого значения `condition;operator;number|...`, поле `name="b2bking_rule_select_conditions"`, post meta `b2bking_rule_conditions`, перечень допустимых типов и operators не менялись.
 
-**Файл кода:** `admin/assets/js/adminglobal.js`. Проверка в браузере/WordPress после публикации обязательна; статическая проверка исходника не заменяет пользовательский runtime-тест.
+**Файл кода:** `admin/assets/js/adminglobal.js`. После обновления на стенде пользователь подтвердил, что добавление, удаление и редактирование условий работают. Блок Conditions принят как проверенный на пользовательской установке.
+
+## 85. Полная повторная классификация оставшихся legacy DOM IDs
+
+**Дата:** 3 декабря 2026 года.  
+**Scope:** все 22 PHP-файла репозитория, собственные admin JS/CSS, dashboard JS/CSS и frontend stylesheet; отдельно повторно сверены PHP id/class attributes с реальными потребителями.
+
+### Результат поиска по PHP-разметке
+
+Оставшиеся HTML IDs с префиксом `b2bking_` сгруппированы не по текстовому префиксу, а по фактическому назначению:
+
+1. **Form field IDs, совпадающие с `name` и серверным контрактом.** Сюда относятся идентификаторы настроек групп, пользователей и гостей для способов доставки/оплаты, чекбоксы групп, поля сообщений и статуса беседы, выбора группы, текста оффера, textarea пользователей категорий и другие поля, считываемые через `$_POST`/filter_input. ID не меняются отдельно от `name`; при необходимости их миграции потребуется отдельная проверка JS, формы, сохранения и совместимости.
+2. **WordPress list-table columns.** `b2bking_what`, `b2bking_howmuch`, `b2bking_conditions`, `b2bking_applies` и `b2bking_who` используются как column identifiers/DOM IDs вместе с `column-b2bking_*` classes. Это ключи таблицы и интеграционный контракт; не переименовывать простым DOM-пакетом.
+3. **WooCommerce product-data tab.** `b2bking_product` одновременно используется как `target` в фильтре `woocommerce_product_data_tabs`, как ID panel в `woocommerce_product_data_panels` и в CSS/JS. Ключ вкладки `$tabs['b2bking']` и target оставлены для совместимости с расширениями, которые могут добавлять содержимое/стили в ту же вкладку, включая legacy/Pro.
+
+Оставшиеся legacy CSS selectors также сверены с исходниками. В admin они преимущественно связаны с WordPress-generated screen/CPT/list-table classes, WooCommerce product tab и метабоксами с legacy ID. Во frontend stylesheet два selector `.b2bking_custom_registration_field` и `.b2bking_custom_registration_field_textarea` по-прежнему не имеют подтверждённого Core HTML source; нельзя безопасно решить, что они не используются внешним/Pro-кодом.
+
+### Решение
+
+- После пакетов 81 и 83 новых подтверждённых автономных legacy DOM IDs, которые можно безопасно переименовать отдельно от backend/API, не осталось.
+- Не переименовывать оставшиеся form IDs, list-table columns, WooCommerce tab targets, metabox IDs и CSS-only/возможные Pro selectors только на основании старого префикса.
+- Возвращаться к ним только в рамках отдельной миграции API/storage/Pro compatibility, с проверкой всех потребителей и пользовательским тестом.
+- Пользователь подтвердил работу блока Conditions после исправления из раздела 84: добавление, удаление и редактирование работают. Раздел 84 считается закрытым по функциональной проверке на его стенде.
+
+**Изменений кода в разделе 85 нет:** результат этого прохода — закрытие безопасного DOM scope, а не отказ от дальнейшего аудита проекта.
