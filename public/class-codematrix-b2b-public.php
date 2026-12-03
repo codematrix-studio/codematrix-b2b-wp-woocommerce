@@ -518,10 +518,10 @@ class B2bkingcore_Public{
 
 					?>
 					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide codematrix-b2b-registration-roles-dropdown-section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'codematrix-b2b-registration-roles-dropdown-section-hidden'; } ?>">
-						<label for="b2bking_registration_roles_dropdown">
+						<label for="codematrix-b2b-registration-roles-dropdown">
 							<?php esc_html_e('User Type','b2bking'); ?>&nbsp;<span class="required">*</span>
 						</label>
-						<select id="b2bking_registration_roles_dropdown" name="b2bking_registration_roles_dropdown" required>
+						<select id="codematrix-b2b-registration-roles-dropdown" name="b2bking_registration_roles_dropdown" required>
 							<?php
 							foreach ($custom_roles as $role){
 
@@ -573,10 +573,10 @@ class B2bkingcore_Public{
 
 			?>
 			<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide codematrix-b2b-registration-roles-dropdown-section <?php if ($b2bking_is_b2b_registration_shortcode_role_id !== 'none'){ echo 'codematrix-b2b-registration-roles-dropdown-section-hidden'; } ?>">
-				<label for="b2bking_registration_roles_dropdown">
+				<label for="codematrix-b2b-registration-roles-dropdown">
 					<?php esc_html_e('User Type','b2bking'); ?>&nbsp;<span class="required">*</span>
 				</label>
-				<select id="b2bking_registration_roles_dropdown" name="b2bking_registration_roles_dropdown" required>
+				<select id="codematrix-b2b-registration-roles-dropdown" name="b2bking_registration_roles_dropdown" required>
 					<?php
 					foreach ($custom_roles as $role){
 						echo '<option value="role_'.esc_attr($role->ID).'" '.selected($role->ID,$b2bking_is_b2b_registration_shortcode_role_id,false).'>'.esc_html(get_the_title(apply_filters( 'wpml_object_id', $role->ID, 'post', true ))).'</option>';
