@@ -23,15 +23,15 @@ class CodeMatrixB2B_Settings {
 
 		// Registration Role Dropdown enable (enabled by default)
 		register_setting('b2bking', 'b2bking_registration_roles_dropdown_setting');
-		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->b2bking_registration_roles_dropdown_setting_description(), array($this,'render_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
+		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->registration_roles_dropdown_setting_description(), array($this,'render_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
 		
 		// Require approval for all users' registration
 		register_setting('b2bking', 'b2bking_approval_required_all_users_setting');
-		add_settings_field('b2bking_approval_required_all_users_setting', $this->b2bking_approval_required_all_users_setting_description(), array($this,'render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_approval_required_all_users_setting', $this->approval_required_all_users_setting_description(), array($this,'render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 
 		// Enable custom registration in checkout 
 		register_setting('b2bking', 'b2bking_registration_at_checkout_setting');
-		add_settings_field('b2bking_registration_at_checkout_setting', $this->b2bking_registration_at_checkout_setting_description(), array($this,'render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_registration_at_checkout_setting', $this->registration_at_checkout_setting_description(), array($this,'render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 		
 	}
 
@@ -42,7 +42,7 @@ class CodeMatrixB2B_Settings {
 		';
 	}
 
-	function b2bking_registration_roles_dropdown_setting_description(){
+	function registration_roles_dropdown_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','codematrix-b2b').'<br><img class="codematrix-b2b-tooltip-img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
@@ -61,7 +61,7 @@ class CodeMatrixB2B_Settings {
 		';
 	}
 
-	function b2bking_approval_required_all_users_setting_description(){
+	function approval_required_all_users_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Approval can be controlled for each registration option in B2BKing -> Registration Roles. This setting is useful in cases where registration is done through external pages or plugins that do not show B2BKing registration options.','codematrix-b2b');
@@ -79,7 +79,7 @@ class CodeMatrixB2B_Settings {
 		';	
 	}
 
-	function b2bking_registration_at_checkout_setting_description(){
+	function registration_at_checkout_setting_description(){
 		ob_start();
 		echo esc_html__('Registration at Checkout', 'codematrix-b2b');
 		echo '<p class="codematrix-b2b-setting-description">'.esc_html__('Adds B2BKing registration options to checkout registration.','codematrix-b2b').'</p>';
@@ -109,15 +109,15 @@ class CodeMatrixB2B_Settings {
 				<!-- Admin Menu Tabs --> 
 				<div id="codematrix-b2b-admin-menu" class="ui labeled stackable large vertical menu attached">
 					<img id="codematrix-b2b-menu-logo" src="<?php echo plugins_url('../includes/assets/images/logo.png', __FILE__); ?>">
-					<a class="green item <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
+					<a class="green item <?php echo $this->is_active_tab('mainsettings'); ?>" data-tab="mainsettings">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 4H14C18.42 4 22 7.58 22 12C22 16.42 18.42 20 14 20H10C5.58 20 2 16.42 2 12C2 7.58 5.58 4 10 4Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M14 16C16.2091 16 18 14.2091 18 12C18 9.79086 16.2091 8 14 8C11.7909 8 10 9.79086 10 12C10 14.2091 11.7909 16 14 16Z" stroke="#f3f4f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Main Settings','codematrix-b2b'); ?></div>
 						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Primary plugin settings','codematrix-b2b'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
+					<a class="green item <?php echo $this->is_active_tab('registration'); ?>" data-tab="registration">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14 18L16 20L22 14M4 20V19C4 16.2386 6.23858 14 9 14H12.75M15 7C15 9.20914 13.2091 11 11 11C8.79086 11 7 9.20914 7 7C7 4.79086 8.79086 3 11 3C13.2091 3 15 4.79086 15 7Z" stroke="#f3f4f5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></i>						<div class="header"><?php esc_html_e('Registration','codematrix-b2b'); ?></div>
 						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Registration settings','codematrix-b2b'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('upgrade'); ?>" data-tab="upgrade">
+					<a class="green item <?php echo $this->is_active_tab('upgrade'); ?>" data-tab="upgrade">
 						<i class=" icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g clip-path="url(#clip0_303_1103)"> <path d="M17 12C15.8757 13.1243 11.5 16.5 11.5 16.5M17 12C20 9 20 7 20 4C17 4 15 4 12 7M17 12L17.4752 14.376C17.8031 16.0153 17.29 17.71 16.1078 18.8922L14.9374 20.0626C14.4676 20.5324 13.6788 20.4219 13.3562 19.8411L11.5 16.5M12 7L7.5 12.5M12 7L9.62395 6.52479C7.98465 6.19693 6.28996 6.71004 5.10784 7.89216L3.93743 9.06257C3.46765 9.53235 3.57813 10.3212 4.1589 10.6438L7.5 12.5M7.5 12.5L11.5 16.5M15.5 8.50049L14.5 9.50049M3 21L6.39223 20.3216C7.32708 20.1346 8 19.3138 8 18.3604L8 18C8 16.8954 7.10457 16 6 16L5.63961 16C4.68625 16 3.86542 16.6729 3.67845 17.6078L3 21Z" stroke="#f3f4f5" stroke-width="0.984" stroke-linecap="round" stroke-linejoin="round"></path> </g> <defs> <clipPath id="clip0_303_1103"> <rect width="24" height="24" fill="white"></rect> </clipPath> </defs> </g></svg></i>
 						<div class="header"><?php esc_html_e('Upgrade to B2BKing','codematrix-b2b'); ?></div>
 						<span class="codematrix-b2b-menu-description"><?php esc_html_e('Get 137+ Premium Features','codematrix-b2b'); ?></span>
@@ -129,7 +129,7 @@ class CodeMatrixB2B_Settings {
 				<div id="codematrix-b2b-tabs-wrapper">
 
 					<!-- Main Settings Tab--> 
-					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
+					<div class="ui bottom attached tab segment <?php echo $this->is_active_tab('mainsettings'); ?>" data-tab="mainsettings">
 						<div class="codematrix-b2b-attached-content-wrapper">
 							<h2 class="ui block header" style="display: flex;">
 								<i class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="position: relative;bottom: 2px;width: 36px !important;
@@ -202,7 +202,7 @@ class CodeMatrixB2B_Settings {
 
 
 					<!-- Registration Tab--> 
-					<div class="ui bottom attached tab segment codematrix-b2b-registration-settings-tab <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
+					<div class="ui bottom attached tab segment codematrix-b2b-registration-settings-tab <?php echo $this->is_active_tab('registration'); ?>" data-tab="registration">
 						<div class="codematrix-b2b-attached-content-wrapper">
 							<h2 class="ui block header">
 								<i class="users icon"></i>
@@ -262,7 +262,7 @@ class CodeMatrixB2B_Settings {
 					</div>
 
 						<!-- Upgrade Tab--> 
-						<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('upgrade'); ?>" data-tab="upgrade">
+						<div class="ui bottom attached tab segment <?php echo $this->is_active_tab('upgrade'); ?>" data-tab="upgrade">
 							<div class="codematrix-b2b-attached-content-wrapper">
 								<?php
 								$upgrade_features = array(
@@ -501,7 +501,7 @@ class CodeMatrixB2B_Settings {
 				
 
 					<!-- Offers Tab--> 
-					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('offers'); ?>" data-tab="offers">
+					<div class="ui bottom attached tab segment <?php echo $this->is_active_tab('offers'); ?>" data-tab="offers">
 						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
@@ -516,7 +516,7 @@ class CodeMatrixB2B_Settings {
 					</div>
 
 					<!-- Language Tab--> 
-					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('language'); ?>" data-tab="language">
+					<div class="ui bottom attached tab segment <?php echo $this->is_active_tab('language'); ?>" data-tab="language">
 						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
@@ -531,7 +531,7 @@ class CodeMatrixB2B_Settings {
 					</div>
 
 					<!-- Performance Tab--> 
-					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('performance'); ?>" data-tab="performance">
+					<div class="ui bottom attached tab segment <?php echo $this->is_active_tab('performance'); ?>" data-tab="performance">
 						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
@@ -546,7 +546,7 @@ class CodeMatrixB2B_Settings {
 					</div>
 
 					<!-- Other settings tab--> 
-					<div class="ui bottom attached tab segment <?php echo $this->b2bking_isactivetab('othersettings'); ?>" data-tab="othersettings">
+					<div class="ui bottom attached tab segment <?php echo $this->is_active_tab('othersettings'); ?>" data-tab="othersettings">
 						<div class="codematrix-b2b-attached-content-wrapper">
 							<div class="codematrix-b2b-upgrade-premium-settings">
 								<i class="mdi mdi-rocket"></i>
@@ -570,7 +570,7 @@ class CodeMatrixB2B_Settings {
 		<?php
 	}
 
-	function b2bking_isactivetab($tab){
+	function is_active_tab($tab){
 		$gototab = get_option( 'b2bking_current_tab_setting', 'mainsettings' );
 
 		// only 3 tabs in free plugin, otherwise default to main
@@ -617,6 +617,42 @@ class CodeMatrixB2B_Settings {
 	 */
 	public function b2bking_registration_at_checkout_setting_content() {
 		return $this->render_registration_at_checkout_setting_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use registration_roles_dropdown_setting_description().
+	 */
+	public function b2bking_registration_roles_dropdown_setting_description() {
+		return $this->registration_roles_dropdown_setting_description();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use approval_required_all_users_setting_description().
+	 */
+	public function b2bking_approval_required_all_users_setting_description() {
+		return $this->approval_required_all_users_setting_description();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use registration_at_checkout_setting_description().
+	 */
+	public function b2bking_registration_at_checkout_setting_description() {
+		return $this->registration_at_checkout_setting_description();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use is_active_tab().
+	 */
+	public function b2bking_isactivetab($tab) {
+		return $this->is_active_tab($tab);
 	}
 
 }
