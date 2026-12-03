@@ -471,3 +471,17 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public names сохранены как wrappers; CPT slugs, registration arguments и hook init не менялись.
 
 Поиск охватил все 23 собственных PHP-файла. Кроме Admin registrations/declarations, найдены два Activator calls; оба обновлены. Runtime-проверка не выполнялась.
+
+## Обновление: Group и Rule list-table callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** четыре legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- b2bking_add_columns_group_menu() → add_columns_group_menu(); обновлён manage_b2bking_group_posts_columns filter.
+- b2bking_columns_group_data() → columns_group_data(); обновлён manage_b2bking_group_posts_custom_column action.
+- b2bking_add_columns_rule_menu() → add_columns_rule_menu(); обновлён manage_b2bking_rule_posts_columns filter.
+- b2bking_columns_rule_data() → columns_rule_data(); обновлён manage_b2bking_rule_posts_custom_column action.
+- Все старые public names сохранены wrappers с исходными аргументами; filter return values пробрасываются.
+- CPT slugs, hooks, column keys и storage keys не менялись.
+
+Поиск охватил все 23 собственных PHP-файла; declarations и registrations обнаружены только в административном классе. Runtime-проверка не выполнялась.
