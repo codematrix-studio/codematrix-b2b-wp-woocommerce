@@ -3157,7 +3157,7 @@ class CodeMatrixB2B_Admin{
 	           add_meta_box(
 	               'b2bking_offer_access_metabox'
 	               ,esc_html__( 'Offer Access', 'codematrix-b2b' )
-	               ,array( $this, 'b2bking_offer_access_metabox_content' )
+	               ,array( $this, 'offer_access_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -3362,7 +3362,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Offer Access Metabox Content
-	function b2bking_offer_access_metabox_content(){
+	public function offer_access_metabox_content(){
 		if ( ! current_user_can( 'manage_woocommerce' ) ) { return; }
 	    ?>
 	    <div class="codematrix-b2b-group-visibility-container">
@@ -3431,6 +3431,15 @@ class CodeMatrixB2B_Admin{
 	    	</div>
 	    </div>
 	    <?php
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use offer_access_metabox_content().
+	 */
+	public function b2bking_offer_access_metabox_content(){
+		return $this->offer_access_metabox_content();
 	}
 
 	// Register new post type: User Inquiries (b2bking_conversation)
