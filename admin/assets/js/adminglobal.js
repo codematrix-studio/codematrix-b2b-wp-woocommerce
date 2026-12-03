@@ -1894,13 +1894,13 @@
 		/* Conversations */
 		// On load conversation, scroll to conversation end
 		// if conversation exists
-		if ($('#b2bking_conversation_messages_container').length){
-			$("#b2bking_conversation_messages_container").scrollTop($("#b2bking_conversation_messages_container")[0].scrollHeight);
+		if ($('#codematrix-b2b-conversation-messages-container').length){
+			$("#codematrix-b2b-conversation-messages-container").scrollTop($("#codematrix-b2b-conversation-messages-container")[0].scrollHeight);
 		}
 
 		/* Product Category Visibility */
 		// On clicking the "Add user button in the Product Category User Visibility table"
-		$("#b2bking_category_add_user").on("click",function(){
+		$("#codematrix-b2b-category-add-user").on("click",function(){
 			// Get username
 			let username = $("#b2bking_all_users_dropdown").children("option:selected").text();
 			// Get content and check if username already exists
@@ -1916,9 +1916,9 @@
 
 			if (exists === 1){
 				// Show "Username already in the list" for 3 seconds
-				$("#b2bking_category_add_user").text(b2bking.username_already_list);
+				$("#codematrix-b2b-category-add-user").text(b2bking.username_already_list);
 				setTimeout(function(){
-					$("#b2bking_category_add_user").text(b2bking.add_user);
+					$("#codematrix-b2b-category-add-user").text(b2bking.add_user);
 				}, 2000);
 
 			} else {
@@ -2025,13 +2025,13 @@
 			let hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];
 			let selectedWhat = $('#b2bking_rule_select_what').val();
 			if ( (selectedValue === 'multiple_options' && selectedWhat !== 'tax_exemption_user') || (selectedValue === 'excluding_multiple_options' && selectedWhat !== 'tax_exemption_user')){
-				$('#b2bking_select_multiple_product_categories_selector').css('display','block');
+				$('#codematrix-b2b-select-multiple-product-categories-selector').css('display','block');
 			} else {
-				$('#b2bking_select_multiple_product_categories_selector').css('display','none');
+				$('#codematrix-b2b-select-multiple-product-categories-selector').css('display','none');
 			}
 
 			if (hiddenwhat.includes(selectedWhat)){
-				$('#b2bking_select_multiple_product_categories_selector').css('display','none');
+				$('#codematrix-b2b-select-multiple-product-categories-selector').css('display','none');
 			}
 		}
 
@@ -2040,9 +2040,9 @@
 		function showHideMultipleUsersSelector(){
 			let selectedValue = $('#b2bking_rule_select_who').val();
 			if (selectedValue === 'multiple_options'){
-				$('#b2bking_select_multiple_users_selector').css('display','block');
+				$('#codematrix-b2b-select-multiple-users-selector').css('display','block');
 			} else {
-				$('#b2bking_select_multiple_users_selector').css('display','none');
+				$('#codematrix-b2b-select-multiple-users-selector').css('display','none');
 			}
 		}
 
@@ -2775,9 +2775,9 @@
 		function showHideMultipleRolesSelector(){
 			let selectedValue = $('.codematrix-b2b-registration-field-top-column-registration-role-select').val();
 			if (selectedValue === 'multipleroles'){
-				$('#b2bking_select_multiple_roles_selector').css('display','block');
+				$('#codematrix-b2b-select-multiple-roles-selector').css('display','block');
 			} else {
-				$('#b2bking_select_multiple_roles_selector').css('display','none');
+				$('#codematrix-b2b-select-multiple-roles-selector').css('display','none');
 			}
 		}
 
