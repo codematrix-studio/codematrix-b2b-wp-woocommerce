@@ -25,7 +25,7 @@
 ### Незавершённые системные этапы
 
 1. Отдельное переименование главного файла `b2bking.php` в `codematrix-b2b.php` с проверкой всех путей загрузки и упаковки.
-2. Инвентаризация объявлений PHP-методов по 12 классам выполнена; остаётся классификация внешних потребителей/callbacks, публичных hooks/filters, AJAX/REST, CPT/taxonomies и data/storage keys.
+2. Инвентаризация объявлений PHP-методов и первичная инвентаризация hooks в 12 классах выполнены; остаётся полная карта внешних потребителей/callbacks, CPT/taxonomies и data/storage keys.
 3. Совместимость со сторонними расширениями и B2BKing Pro, включая legacy handles, localization objects и WordPress list-table keys.
 4. Runtime-проверки активации, админских таблиц, регистрации, checkout, переводов и email на тестовом стенде.
 
@@ -317,3 +317,77 @@ Runtime-обновление существующей установки и сц
 - Если в будущем будет принято отдельное решение о методах, сначала разделить их на внутренние, hook callbacks и потенциально публичные методы; затем проверить все вызовы и совместимость с внешним Pro/legacy-кодом.
 
 Этот раздел фиксирует инвентаризацию объявлений, а не утверждает, что каждый метод прошёл полный аудит внешних потребителей. PHP lint и runtime-проверки в этом проходе не запускались.
+
+## 26. Первичная инвентаризация WordPress/WooCommerce hooks и AJAX
+
+Проведён статический подсчёт вызовов регистрации и вызова hooks в 12 собственных PHP-классах.
+
+### Количественный результат
+
+| Конструкция | Вхождений с именами `b2bking*` | Уникальных имён |
+|---|---:|---:|
+| `add_action()` | 40 | 40 |
+| Из них `wp_ajax_*` | 35 | 35 |
+| `add_filter()` | 3 | 3 |
+| `do_action()` | 8 | 6 |
+| `apply_filters()` | 155 | 67 |
+| `add_shortcode()` | 0 | 0 |
+| `register_rest_route()` | 0 | 0 |
+
+Это подсчёт статических вызовов в 12 классах, а не доказательство отсутствия динамически регистрируемых hooks в остальных файлах.
+
+### AJAX actions
+
+В текущем Core зарегистрированы следующие 35 AJAX actions:
+
+```text
+wp_ajax_b2bking_admin_customers_ajax
+wp_ajax_b2bking_b2c_special_group_save_settings
+wp_ajax_b2bking_clear_rules_caches
+wp_ajax_b2bking_crm_download_file
+wp_ajax_b2bking_crm_panel
+wp_ajax_b2bking_crm_remove_file
+wp_ajax_b2bking_crm_save_notes
+wp_ajax_b2bking_crm_upload_file
+wp_ajax_b2bking_disable_ajax_loading
+wp_ajax_b2bking_dismiss_activate_woocommerce_admin_notice
+wp_ajax_b2bking_dismiss_conversations_howto_admin_notice
+wp_ajax_b2bking_dismiss_customers_howto_admin_notice
+wp_ajax_b2bking_dismiss_fields_howto_admin_notice
+wp_ajax_b2bking_dismiss_groups_howto_admin_notice
+wp_ajax_b2bking_dismiss_groupsrules_howto_admin_notice
+wp_ajax_b2bking_dismiss_offers_howto_admin_notice
+wp_ajax_b2bking_dismiss_onboarding_admin_notice
+wp_ajax_b2bking_dismiss_quotefields_howto_admin_notice
+wp_ajax_b2bking_dismiss_review_admin_notice
+wp_ajax_b2bking_dismiss_review_admin_notice_temporary
+wp_ajax_b2bking_dismiss_roles_howto_admin_notice
+wp_ajax_b2bking_dismiss_rules_howto_admin_notice
+wp_ajax_b2bking_get_page_content
+wp_ajax_b2bking_logged_out_special_group_save_settings
+wp_ajax_b2bking_refresh_dashboard_data
+wp_ajax_b2bking_reports_get_data
+wp_ajax_b2bking_save_posts_per_page
+wp_ajax_b2bking_update_sort_menu_order
+wp_ajax_b2bkingapproveuser
+wp_ajax_b2bkingchangefield
+wp_ajax_b2bkingchangefieldrequired
+wp_ajax_b2bkingrejectuser
+wp_ajax_b2bkingsavefieldlabel
+wp_ajax_b2bkingsavefieldplaceholder
+wp_ajax_b2bkingupdateuserdata
+```
+
+В этих 12 классах не обнаружено регистраций `wp_ajax_nopriv_*`. AJAX actions — внешние серверные контракты; их нельзя переименовывать обычной заменой префикса. При отдельной миграции потребуется временно регистрировать старые и новые action names на совместимых обработчиках, сохраняя nonce и проверку прав.
+
+### Filters и actions
+
+- 67 уникальных имён `b2bking_*` используются в `apply_filters()`.
+- 6 уникальных имён `b2bking_*` используются в `do_action()`.
+- Среди `add_filter()` есть WordPress List Table registration hooks; среди `add_action()` — AJAX actions, уведомления и callbacks вывода колонок.
+
+Это публичные точки расширения для тем, плагинов и B2BKing Pro. Сохранить их текущие имена до отдельного compatibility plan. Внутренние callbacks можно переименовывать только при полном обновлении регистрации и вызовов, не меняя сам hook name.
+
+### Решение
+
+В этом проходе hooks/AJAX не изменялись. Результат фиксирует масштаб legacy API и подтверждает, что оставшиеся имена `b2bking_*` нельзя считать просто внутренними CSS/DOM идентификаторами. Следующий этап — составить отдельную таблицу API contracts и определить, какие из них должны оставаться legacy навсегда, а для каких можно ввести новые CodeMatrix aliases.
