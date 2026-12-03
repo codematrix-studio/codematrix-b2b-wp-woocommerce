@@ -126,15 +126,15 @@ class CodeMatrixB2B_Admin{
 				add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'b2bking_admin_order_meta_billing'), 10, 3 );  	
 				
 				// Additional B2BKing Panel in Product Page
-				add_filter( 'woocommerce_product_data_tabs', array( $this, 'b2bking_additional_panel_in_product_page' ) );
-				add_action( 'woocommerce_product_data_panels', array( $this, 'b2bking_additional_panel_in_product_page_content' ) );
+				add_filter( 'woocommerce_product_data_tabs', array( $this, 'additional_panel_in_product_page' ) );
+				add_action( 'woocommerce_product_data_panels', array( $this, 'additional_panel_in_product_page_content' ) );
 				// On post save, save product info panel
-				add_action('save_post', array($this, 'b2bking_additional_panel_product_save'), 10, 1);
+				add_action('save_post', array($this, 'additional_panel_product_save'), 10, 1);
 
 				/* Additional Product Data Tab for Fixed Price and Tiered Price */
 				// simple
 				add_action( 'woocommerce_product_options_pricing', array($this, 'additional_product_pricing_option_fields'), 99 );
-				add_action( 'woocommerce_process_product_meta', array($this, 'b2bking_individual_product_pricing_data_save') );
+				add_action( 'woocommerce_process_product_meta', array($this, 'individual_product_pricing_data_save') );
 				// variation
 				add_action( 'woocommerce_variation_options_pricing', array($this, 'additional_variation_pricing_option_fields'), 99, 3 );
 				add_action( 'woocommerce_save_product_variation', array($this, 'save_variation_settings_fields'), 10, 2 );
@@ -5287,7 +5287,7 @@ class CodeMatrixB2B_Admin{
 	* Functions dealing with custom product meta data END
 	*/
 
-	function b2bking_individual_product_pricing_data_save( $post_id ){
+	function individual_product_pricing_data_save( $post_id ){
 		$groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
 		$somethingchanged = 'no';
 		foreach ($groups as $group){
@@ -5350,7 +5350,7 @@ class CodeMatrixB2B_Admin{
 	    }
 	}
 
-	function b2bking_additional_panel_in_product_page($tabs){
+	function additional_panel_in_product_page($tabs){
 		$tabs['b2bking'] = array(
            'label'         => 'B2BKing', 
            'target'        => 'b2bking_product', 
@@ -5359,7 +5359,7 @@ class CodeMatrixB2B_Admin{
        );
        return $tabs;
 	}
-	function b2bking_additional_panel_in_product_page_content( $show_pointer_info ){
+	function additional_panel_in_product_page_content( $show_pointer_info ){
 		?>
 		<div id='b2bking_product' class='panel woocommerce_options_panel'>
 			<div class="options_group">
@@ -5379,7 +5379,7 @@ class CodeMatrixB2B_Admin{
 	   <?php
 	}
 
-	function b2bking_additional_panel_product_save($post_id){
+	function additional_panel_product_save($post_id){
 
 		// save custom info table data for all groups
 		$groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
@@ -8502,6 +8502,42 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_product_visibility_meta_update($post_id) {
 		return $this->product_visibility_meta_update($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use individual_product_pricing_data_save().
+	 */
+	public function b2bking_individual_product_pricing_data_save($post_id) {
+		return $this->individual_product_pricing_data_save($post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use additional_panel_in_product_page().
+	 */
+	public function b2bking_additional_panel_in_product_page($tabs) {
+		return $this->additional_panel_in_product_page($tabs);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use additional_panel_in_product_page_content().
+	 */
+	public function b2bking_additional_panel_in_product_page_content($show_pointer_info) {
+		return $this->additional_panel_in_product_page_content($show_pointer_info);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use additional_panel_product_save().
+	 */
+	public function b2bking_additional_panel_product_save($post_id) {
+		return $this->additional_panel_product_save($post_id);
 	}
 
 }
