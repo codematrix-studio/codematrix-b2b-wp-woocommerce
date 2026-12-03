@@ -63,9 +63,9 @@ class CodeMatrixB2B_Admin{
 				// Save groups
 				add_action('save_post', array($this, 'save_groups_metaboxes'), 10, 1);
 				// Add custom columns to groups admin menu
-				add_filter( 'manage_b2bking_group_posts_columns', array($this, 'b2bking_add_columns_group_menu') );
+				add_filter( 'manage_b2bking_group_posts_columns', array($this, 'add_columns_group_menu') );
 				// Add groups custom columns data
-				add_action( 'manage_b2bking_group_posts_custom_column' , array($this, 'b2bking_columns_group_data'), 10, 2 );
+				add_action( 'manage_b2bking_group_posts_custom_column' , array($this, 'columns_group_data'), 10, 2 );
 
 				/* Dynamic Rules */
 				// Register new post type, Dynamic Rule: b2bking_rule
@@ -75,9 +75,9 @@ class CodeMatrixB2B_Admin{
 				// Save metaboxes
 				add_action('save_post', array($this, 'save_rules_metaboxes'), 10, 1);
 				// Add custom columns to dynamic rules in admin menu
-				add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'b2bking_add_columns_rule_menu') );
+				add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'add_columns_rule_menu') );
 				// Add dynamic rules custom columns data
-				add_action( 'manage_b2bking_rule_posts_custom_column' , array($this, 'b2bking_columns_rule_data'), 10, 2 );
+				add_action( 'manage_b2bking_rule_posts_custom_column' , array($this, 'columns_rule_data'), 10, 2 );
 
 				/* Registration Roles */
 				// Register new post type, Custom Registration Roles: b2bking_custom_role
@@ -3777,7 +3777,7 @@ class CodeMatrixB2B_Admin{
 
 
 	// Add custom columns to Groups menu
-	function b2bking_add_columns_group_menu($columns) {
+	function add_columns_group_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -3794,7 +3794,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add groups custom columns data
-	function b2bking_columns_group_data( $column, $post_id ) {
+	function columns_group_data( $column, $post_id ) {
 	    switch ( $column ) {
 
 	        case 'b2bking_user_number' :
@@ -3812,7 +3812,7 @@ class CodeMatrixB2B_Admin{
 
 
 	// Add custom columns to Dynamic Rules menu
-	function b2bking_add_columns_rule_menu($columns) {
+	function add_columns_rule_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -3835,7 +3835,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	// Add dynamic rule custom columns data
-	function b2bking_columns_rule_data( $column, $post_id ) {
+	function columns_rule_data( $column, $post_id ) {
 	    switch ( $column ) {
 
 	       case 'codematrix-b2b-status' :
@@ -8763,6 +8763,42 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_register_post_type_dynamic_rules() {
 		return $this->register_post_type_dynamic_rules();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use add_columns_group_menu().
+	 */
+	public function b2bking_add_columns_group_menu(...$args) {
+		return $this->add_columns_group_menu(...$args);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use columns_group_data().
+	 */
+	public function b2bking_columns_group_data(...$args) {
+		return $this->columns_group_data(...$args);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use add_columns_rule_menu().
+	 */
+	public function b2bking_add_columns_rule_menu(...$args) {
+		return $this->add_columns_rule_menu(...$args);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use columns_rule_data().
+	 */
+	public function b2bking_columns_rule_data(...$args) {
+		return $this->columns_rule_data(...$args);
 	}
 
 }
