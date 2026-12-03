@@ -2265,7 +2265,7 @@ class CodeMatrixB2B_Admin{
 					<?php esc_html_e('Apply Discount as Sale Price','codematrix-b2b'); ?>
 				</div>
 				<div class="codematrix-b2b-checkbox-switch-wrapper">
-				  <input type="checkbox" class="switch" value="1" id="b2bking_dynamic_rule_discount_show_everywhere_checkbox_input" name="b2bking_dynamic_rule_discount_show_everywhere_checkbox_input" <?php 
+				  <input type="checkbox" class="switch" value="1" id="codematrix-b2b-dynamic-rule-discount-show-everywhere" name="b2bking_dynamic_rule_discount_show_everywhere_checkbox_input" <?php 
 				  
 				     $meta_value = get_post_meta($post->ID, 'b2bking_rule_discount_show_everywhere', true);
 				     if ( get_current_screen()->action === 'add'){
@@ -3417,7 +3417,7 @@ class CodeMatrixB2B_Admin{
 					</svg>
 					<?php esc_html_e( 'Users who can see this offer (comma-separated)', 'codematrix-b2b' ); ?>
 	    		</div>
-	    		<textarea name="b2bking_category_users_textarea" id="b2bking_category_users_textarea"><?php 
+	    		<textarea name="b2bking_category_users_textarea" id="codematrix-b2b-category-users-textarea"><?php 
 		            		// If current page is not Add New 
 		            		if( get_current_screen()->action !== 'add'){
 			            		global $post;
