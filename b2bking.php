@@ -1,13 +1,13 @@
 <?php
 /*
 /**
- * Plugin Name:       B2BKing Core
+ * Plugin Name:       CodeMatrix B2B for WooCommerce
  * Plugin URI:        https://b2bkingplugin.com
  * Description:       B2BKing is the complete solution for turning WooCommerce into an enterprise-level B2B e-commerce platform. Core Plugin.
  * Version:           5.2.80
  * Author:            WebWizards
  * Author URI:        kingsplugins.com
- * Text Domain:       b2bking
+ * Text Domain:       codematrix-b2b
  * Domain Path:       /languages
  * WC requires at least: 5.0.0
  * WC tested up to: 11.3.0
@@ -23,6 +23,10 @@ if ( ! defined( 'CODEMATRIX_B2B_DIR' ) ) {
 }
 if ( ! defined( 'CODEMATRIX_B2B_VERSION' ) ) {
 	define( 'CODEMATRIX_B2B_VERSION', 'v5.2.80' );
+}
+
+if ( ! defined( 'CODEMATRIX_B2B_LANG' ) ) {
+	define( 'CODEMATRIX_B2B_LANG', basename( dirname( __FILE__ ) ) . '/languages' );
 }
 
 // Legacy aliases retained for external integrations using the original constants.
@@ -44,8 +48,28 @@ require CODEMATRIX_B2B_DIR . 'includes/class-codematrix-b2b.php';
 
 // Load plugin language
 add_action( 'init', 'codematrix_b2b_load_language');
+function codematrix_b2b_legacy_translation_catalog( $mofile, $domain ) {
+	if ( 'codematrix-b2b' !== $domain || file_exists( $mofile ) ) {
+		return $mofile;
+	}
+
+	$basename = basename( $mofile );
+	$prefix = 'codematrix-b2b-';
+	if ( 0 !== strpos( $basename, $prefix ) ) {
+		return $mofile;
+	}
+
+	$legacy_mofile = dirname( $mofile ) . '/b2bking-' . substr( $basename, strlen( $prefix ) );
+	return file_exists( $legacy_mofile ) ? $legacy_mofile : $mofile;
+}
+add_filter( 'load_textdomain_mofile', 'codematrix_b2b_legacy_translation_catalog', 10, 2 );
+
 function codematrix_b2b_load_language() {
-   load_plugin_textdomain( 'b2bking', FALSE, basename( dirname( __FILE__ ) ) . '/languages');
+	load_plugin_textdomain( 'codematrix-b2b', false, CODEMATRIX_B2B_LANG );
+
+	// Keep the old domain available for legacy B2BKing integrations.
+	$legacy_language_path = defined( 'B2BKING_LANG' ) ? B2BKING_LANG : CODEMATRIX_B2B_LANG;
+	load_plugin_textdomain( 'b2bking', false, $legacy_language_path );
 }
 
 // Begins execution of the plugin.
