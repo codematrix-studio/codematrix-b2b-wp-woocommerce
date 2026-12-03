@@ -123,7 +123,7 @@ class CodeMatrixB2B_Admin{
 
 				/* Order Meta Custom Fields */
 				// Add custom registration fields to billing order
-				add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'b2bking_admin_order_meta_billing'), 10, 3 );  	
+				add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'append_custom_fields_to_billing_address'), 10, 3 );  	
 				
 				// Additional B2BKing Panel in Product Page
 				add_filter( 'woocommerce_product_data_tabs', array( $this, 'additional_panel_in_product_page' ) );
@@ -140,7 +140,7 @@ class CodeMatrixB2B_Admin{
 				add_action( 'woocommerce_save_product_variation', array($this, 'save_variation_settings_fields'), 10, 2 );
 
 				// Add b2bking header bar in B2BKING post types
-				add_action('in_admin_header', array($this,'b2bking_show_header_bar_b2bking_posts'));
+				add_action('in_admin_header', array($this,'show_plugin_post_type_header_bar'));
 
 				
 				/* Load resources */
@@ -155,7 +155,7 @@ class CodeMatrixB2B_Admin{
 
 				/* Settings */
 				// Registers settings
-				add_action( 'admin_init', array( $this, 'b2bking_settings_init' ) );
+				add_action( 'admin_init', array( $this, 'register_settings' ) );
 				// Renders settings 
 				add_action( 'admin_menu', array( $this, 'settings_page' ) ); 
 
@@ -5738,7 +5738,7 @@ class CodeMatrixB2B_Admin{
 		$relativepath = substr($absolutefilepath, $pluginsurllength);
 
 		// Add the action links
-		add_filter('plugin_action_links_'.$relativepath.'/codematrix-b2b.php', array($this, 'b2bking_action_links') );
+		add_filter('plugin_action_links_'.$relativepath.'/codematrix-b2b.php', array($this, 'add_plugin_action_links') );
 
 		global $submenu;
 
@@ -5764,7 +5764,7 @@ class CodeMatrixB2B_Admin{
 
 	}
 	
-	function b2bking_action_links( $links ) {
+	function add_plugin_action_links( $links ) {
 		// Build and escape the URL.
 		$url = esc_url( add_query_arg('page', 'b2bkingcore', get_admin_url() . 'admin.php') );
 
@@ -5783,7 +5783,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	
-	function b2bking_settings_init(){
+	function register_settings(){
 		require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-settings.php' );
 		$settings = new CodeMatrixB2B_Settings;
 		$settings-> register_all_settings();
@@ -6781,7 +6781,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 
-	function b2bking_show_header_bar_b2bking_posts(){
+	function show_plugin_post_type_header_bar(){
 		global $post;
 
 		$show = 'no';
@@ -7700,7 +7700,7 @@ class CodeMatrixB2B_Admin{
 		return CodeMatrixB2B_Dashboard_Stats::get_data($force);
 	}
 
-	function b2bking_admin_order_meta_billing( $address, $raw_address, $order ){
+	function append_custom_fields_to_billing_address( $address, $raw_address, $order ){
 		$custom_fields = get_posts([
 			    		'post_type' => 'b2bking_custom_field',
 			    	  	'post_status' => 'publish',
@@ -8799,6 +8799,42 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_columns_rule_data($column, $post_id) {
 		return $this->columns_rule_data($column, $post_id);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use append_custom_fields_to_billing_address().
+	 */
+	public function b2bking_admin_order_meta_billing($address, $raw_address, $order) {
+		return $this->append_custom_fields_to_billing_address($address, $raw_address, $order);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use show_plugin_post_type_header_bar().
+	 */
+	public function b2bking_show_header_bar_b2bking_posts() {
+		return $this->show_plugin_post_type_header_bar();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use register_settings().
+	 */
+	public function b2bking_settings_init() {
+		return $this->register_settings();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use add_plugin_action_links().
+	 */
+	public function b2bking_action_links($links) {
+		return $this->add_plugin_action_links($links);
 	}
 
 }
