@@ -1257,7 +1257,7 @@ span.codematrix-b2b-toolbar-selected-count-text {
 }
 /* new / old style */
 /*
-button#b2bking_registration_form_shortcode_button {
+button#codematrix-b2b-registration-form-shortcode-button {
     padding: 6px 13px !important;
     border-radius: 4px !important;
     margin-left: 5px !important;
@@ -1275,17 +1275,17 @@ button#b2bking_registration_form_shortcode_button {
     bottom: 19px;
     margin-bottom: 1px;
 }
-button#b2bking_registration_form_shortcode_button:hover {
+button#codematrix-b2b-registration-form-shortcode-button:hover {
     color: white !important;
     cursor: pointer;
     border: none !important;
     background: #d2b270;
 }
-#b2bking_registration_form_shortcode_button .dashicons {
+#codematrix-b2b-registration-form-shortcode-button .dashicons {
     transition: none;
 }
 */
-button#b2bking_registration_form_shortcode_button, button#b2bking_bulkorder_form_shortcode_button {
+button#codematrix-b2b-registration-form-shortcode-button, button#b2bking_bulkorder_form_shortcode_button {
     padding: 6px 13px !important;
     border-radius: 4px !important;
     margin-left: 5px !important;
@@ -1302,7 +1302,7 @@ button#b2bking_registration_form_shortcode_button, button#b2bking_bulkorder_form
     bottom: 19px;
     margin-bottom: 1px;
 }
-button#b2bking_registration_form_shortcode_button:hover, button#b2bking_bulkorder_form_shortcode_button:hover  {
+button#codematrix-b2b-registration-form-shortcode-button:hover, button#b2bking_bulkorder_form_shortcode_button:hover  {
     cursor: pointer;
     background: #f3f0eb;
 }
