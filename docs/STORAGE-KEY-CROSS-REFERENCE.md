@@ -79,3 +79,45 @@
 - Verify every dynamic key family has matching read/write/delete behavior and identify intentionally write-only/read-only keys.
 - Compare all keys cleared by `uninstall.php` with keys created by activation/runtime; current cleanup includes dynamic option-row deletion, but full key-family parity is not yet proven.
 - Keep all current database keys unchanged. No migration, dual-write, or cleanup behavior changes are authorized by this inventory.
+
+
+## Контекстная трассировка переменных ключей
+
+Выполнена проверка мест, где API принимает переменную вместо строкового литерала.
+
+| Переменная / источник | Фактическое значение или назначение | Вывод |
+|---|---|---|
+| `$regular_key`, `$sale_key` | `b2bking_regular_price_user_{user_id}`, `b2bking_sale_price_user_{user_id}` | Внутренние ключи post meta; set/read paths используют те же форматы, дополнительно удаляются legacy keys по user_login |
+| `$meta_key` в `get_user_group()`, `get_user_group_name()`, `update_user_group()` | `apply_filters('b2bking_group_key_name', 'b2bking_customergroup')` | Внешне фильтруемый storage contract. Нельзя менять default или filter name без compatibility plan |
+| `$meta_key` в `filter_check_rules_apply_meta_value()` | Аргумент метода, передаваемый в `get_post_meta()` | Generic helper; в собственных PHP-файлах вызовов метода не найдено. Это не установленный plugin-owned key |
+| `$meta_key` в `get_stock_val_new()` | Аргумент метода; используется также legacy fallback `{meta_key}_{variation_id}` | Generic WooCommerce variation-meta helper; собственных call sites в проверенных class files не найдено. Не переименовывать без внешнего consumer audit |
+| `$key` в копировании post meta | Ключ, полученный из `get_post_custom($post_id)` | Копирует произвольные meta keys исходной записи, а не формирует CodeMatrix key |
+| `$prefix . 'user_roles'` | WordPress database prefix + core `user_roles` option | WordPress core storage. Не относится к CodeMatrix naming |
+| `$option->option_name` | Реальное имя строки из options table, выбранной SQL-запросом | Динамическое удаление найденных options/transients. Значение нельзя заменять шаблоном |
+
+### Проверка call sites для generic helpers
+
+В собственных PHP-файлах не обнаружены вызовы `filter_check_rules_apply_meta_value()` и `get_stock_val_new()` кроме declarations. Следовательно, их фактические key arguments могут приходить только из не включённых в этот поиск внешних consumers или динамических вызовов; отсутствие локального call site не доказывает отсутствие использования.
+
+### Read/write/delete связность по traced variables
+
+- `$regular_key` и `$sale_key`: каждый имеет read counterpart через прямую сборку ключа, write и delete в `set_user_product_prices()`; legacy user_login keys читаются/удаляются, но новые значения сохраняются по user ID.
+- `b2bking_customergroup`: read/write идут через общий filter `b2bking_group_key_name` в трёх методах; filter name и default key — публичная интеграционная точка.
+- `$meta_key` и `$key` generic helpers не являются самостоятельными именованными CodeMatrix key families.
+- `$prefix . 'user_roles'` — WordPress role storage, не плагинный ключ.
+
+## Uninstall cleanup: обнаруженные границы
+
+`uninstall.php` при отключённом Keep Data:
+- удаляет option rows по `option_name LIKE '%b2bking%'`;
+- удаляет записи собственных post types через `wp_delete_post()`;
+- удаляет usermeta и postmeta по `meta_key LIKE '%b2bking%'`;
+- **не содержит явного удаления строк из termmeta**.
+
+При этом runtime читает и пишет term meta семейства `b2bking_group_{group_id}` для видимости категорий (например, в `includes/class-codematrix-b2b-global-helper.php`). Значит, полная очистка termmeta при uninstall по текущему коду не подтверждена; вероятен остаток plugin-owned termmeta после удаления. Это отдельное поведенческое замечание, не нейминг-изменение. Не исправлял его в рамках аудита.
+
+Дополнительно админские обработчики удаляют option rows, выбранные по `option_name LIKE '%transient_b2bking%'`, через `delete_option()`. SQL выборка охватывает transient и timeout option names; текущая реализация не менялась.
+
+## Статус storage-аудита после контекстной трассировки
+
+Контекстно объяснены переменные, связанные с plugin-owned keys, generic helpers и WordPress core option. Однако полная сверка всех ключевых семейств по всем веткам создания/чтения/удаления, включая termmeta cleanup и внешние consumers, ещё не завершена. Database keys оставлены без изменений.

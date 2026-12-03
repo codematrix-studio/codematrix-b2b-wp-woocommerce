@@ -1155,3 +1155,15 @@ Uninstall всё равно удаляет все шесть типов. Три 
 Карта показывает общие семейства ключей, которые читаются/записываются/удаляются в нескольких классах: shipping/payment methods, group/product pricing, custom fields, discount/hidden-price transients. Найденный `wc_var_prices_` относится к WooCommerce и сохраняется без изменений.
 
 **Остаток:** трассировка переменных `$meta_key`/`$key` и подобных до конкретных prefix values; сверка полного read/write/delete lifecycle и uninstall cleanup. Database keys не изменялись.
+
+
+## 49. Контекстная трассировка динамических storage key arguments
+
+**Дата:** 3 декабря 2026 года.  
+**Статус:** переменные `$regular_key`, `$sale_key`, `$meta_key`, `$key`, `$prefix` и `$option->option_name` прослежены до источников и назначений; подробности добавлены в `docs/STORAGE-KEY-CROSS-REFERENCE.md`.
+
+Подтверждено: `$regular_key`/`$sale_key` формируют plugin-owned user price meta; `$meta_key` в методах групп использует публичный filter `b2bking_group_key_name` и default `b2bking_customergroup`; `$prefix . 'user_roles'` относится к WordPress core; `$key` при копировании записи — произвольный meta key; `$option->option_name` — фактическое имя найденной option row.
+
+**Обнаружено отдельное замечание по uninstall:** runtime использует termmeta `b2bking_group_{group_id}`, но `uninstall.php` явно очищает только options, posts, usermeta и postmeta. Удаление termmeta не реализовано/не подтверждено. Зафиксировано как отдельный потенциальный cleanup defect; код не менялся, поскольку текущий этап — аудит нейминга, а не изменение поведения.
+
+Полная сверка storage lifecycle и внешних consumers остаётся открытой. Database keys не менялись.
