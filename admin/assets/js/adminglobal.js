@@ -987,33 +987,6 @@
 			}
 		}
 
-		function triggerUpdateModal(){
-			Swal.fire({
-			  title: '<strong>-</strong>',
-			  width: 534,
-			  html: codematrixB2B.upgradehtml,			    
-			  showCloseButton: true,
-			  showCancelButton: false,
-			  showConfirmButton: false,
-			  customClass: {
-			    icon: 'codematrix-b2b-registration-shortcodes-icon',
-			    title: 'codematrix-b2b-upgrade-modal-title',
-			    container: 'codematrix-b2b-upgrade-modal',
-			  }
-			});
-		}
-
-		// add target blank to b2bking upgrade
-		$('.codematrix-b2b-upgrade-to-premium').attr('target','_blank');
-
-		$('body').on('click', '.codematrix-b2b-upgrade-modal-trigger', function(){
-			triggerUpdateModal();
-		});
-		
-		$('body').on('click', '#codematrix-b2b-reports-export-button', function(){
-			triggerUpdateModal();
-		});
-
 		function createDownloadReport(format){
 			let data = latestReportsData;
 
