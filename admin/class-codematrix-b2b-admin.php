@@ -157,7 +157,7 @@ class CodeMatrixB2B_Admin{
 				// Registers settings
 				add_action( 'admin_init', array( $this, 'b2bking_settings_init' ) );
 				// Renders settings 
-				add_action( 'admin_menu', array( $this, 'b2bking_settings_page' ) ); 
+				add_action( 'admin_menu', array( $this, 'settings_page' ) ); 
 
 			}
 		});
@@ -5585,13 +5585,13 @@ class CodeMatrixB2B_Admin{
 	}
 
 	
-	function b2bking_settings_page() {
+	function settings_page() {
 		// Admin Menu Settings 
 		$page_title = 'B2BKing Core';
 		$menu_title = 'B2BKing';
 		$capability = 'manage_woocommerce';
 		$slug = 'b2bkingcore';
-		$callback = array( $this, 'b2bking_settings_page_content' );
+		$callback = array( $this, 'settings_page_content' );
 
 		$iconurl = plugins_url('../includes/assets/images/codematrix-b2b-icon.svg', __FILE__);
 		$position = 57;
@@ -5604,7 +5604,7 @@ class CodeMatrixB2B_Admin{
 	        'Dashboard', //menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_dashboard',//menu slug
-	        array( $this, 'b2bking_dashboard_page_content' ), //callback function
+	        array( $this, 'dashboard_page_content' ), //callback function
 	    	0
 	    );
 
@@ -5626,7 +5626,7 @@ class CodeMatrixB2B_Admin{
 	        'Customers', //menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_customers',//menu slug
-	        array( $this, 'b2bking_customers_page_content' ), //callback function
+	        array( $this, 'customers_page_content' ), //callback function
 	    	2
 	    );
 
@@ -5637,7 +5637,7 @@ class CodeMatrixB2B_Admin{
 	        'Groups', //menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_groups', //menu slug
-	        array( $this, 'b2bking_groups_page_content' ), //callback function
+	        array( $this, 'groups_page_content' ), //callback function
 	    	2
 	    );
 
@@ -5648,7 +5648,7 @@ class CodeMatrixB2B_Admin{
             esc_html__('Reports','codematrix-b2b').'<span class="codematrix-b2b-menu-new">&nbsp;NEW!</span>', //menu title
             apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
             'b2bking_reports',//menu slug
-            array( $this, 'b2bking_reports_page_content' ), //callback function
+            array( $this, 'reports_page_content' ), //callback function
         	4
         );
 
@@ -5660,7 +5660,7 @@ class CodeMatrixB2B_Admin{
 	        'B2C Users', //menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_b2c_users', //menu slug
-	        array( $this, 'b2bking_b2c_users_page_content' ), //callback function
+	        array( $this, 'b2c_users_page_content' ), //callback function
 	    	1
 	    );
 
@@ -5671,7 +5671,7 @@ class CodeMatrixB2B_Admin{
 	        'Logged Out Users', //menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_logged_out_users', //menu slug
-	        array( $this, 'b2bking_logged_out_users_page_content' ), //callback function
+	        array( $this, 'logged_out_users_page_content' ), //callback function
 	    	1
 	    );
 
@@ -5682,7 +5682,7 @@ class CodeMatrixB2B_Admin{
 	        esc_html__('Welcome','codematrix-b2b'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_welcome', //menu slug
-	        array( $this, 'b2bking_welcome_page_content' ), //callback function
+	        array( $this, 'welcome_page_content' ), //callback function
 	    	1
 	    );
 
@@ -5693,7 +5693,7 @@ class CodeMatrixB2B_Admin{
 	        'Order Form', //menu title
 	        'manage_woocommerce', //capability,
 	        'b2bking_orderform',//menu slug
-	        array( $this, 'b2bking_orderform_page_content' ), //callback function
+	        array( $this, 'orderform_page_content' ), //callback function
 	    	7
 	    );
 
@@ -5704,7 +5704,7 @@ class CodeMatrixB2B_Admin{
             'Tiered Pricing', //menu title
             'manage_woocommerce', //capability,
             'b2bking_tieredpricing',//menu slug
-            array( $this, 'b2bking_tieredpricing_page_content' ), //callback function
+            array( $this, 'tieredpricing_page_content' ), //callback function
         	8
         );
 
@@ -5716,7 +5716,7 @@ class CodeMatrixB2B_Admin{
             'Custom Fields', //menu title
             'manage_woocommerce', //capability,
             'b2bking_businessregistration',//menu slug
-            array( $this, 'b2bking_businessregistration_page_content' ), //callback function
+            array( $this, 'businessregistration_page_content' ), //callback function
         	9
         );
 
@@ -5727,7 +5727,7 @@ class CodeMatrixB2B_Admin{
             'PRO Features', //menu title
             'manage_woocommerce', //capability,
             'b2bking_profeatures',//menu slug
-            array( $this, 'b2bking_profeatures_page_content' ), //callback function
+            array( $this, 'profeatures_page_content' ), //callback function
         	10
         );
 
@@ -5794,7 +5794,7 @@ class CodeMatrixB2B_Admin{
 
 
 
-	function b2bking_settings_page_content() {
+	function settings_page_content() {
 		require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-settings.php' );
 		$settings = new CodeMatrixB2B_Settings;
 		$settings-> render_settings_page_content();
@@ -5847,7 +5847,7 @@ class CodeMatrixB2B_Admin{
 		exit;
 	}
 
-	function b2bking_welcome_page_content() {
+	function welcome_page_content() {
 		require_once CODEMATRIX_B2B_DIR . 'admin/welcome/welcome-page.php';
 	}
 
@@ -6003,7 +6003,7 @@ class CodeMatrixB2B_Admin{
 		}
 	}
 
-	public static function b2bking_profeatures_page_content(){
+	public static function profeatures_page_content(){
 		echo self::get_header_bar();
 
 		?>
@@ -6031,7 +6031,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_reports_page_content(){
+	public static function reports_page_content(){
 
 		echo self::get_header_bar();
 
@@ -6375,7 +6375,7 @@ class CodeMatrixB2B_Admin{
 
 	}
 
-	public static function b2bking_groups_page_content(){
+	public static function groups_page_content(){
 
 		echo self::get_header_bar();
 
@@ -6438,7 +6438,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_b2c_users_page_content(){
+	public static function b2c_users_page_content(){
 
 		echo self::get_header_bar();
 
@@ -6592,7 +6592,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_logged_out_users_page_content(){
+	public static function logged_out_users_page_content(){
 
 		echo self::get_header_bar();
 
@@ -6814,7 +6814,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 
-	public static function b2bking_orderform_page_content(){
+	public static function orderform_page_content(){
 
 		echo self::get_header_bar();
 		?>
@@ -6835,7 +6835,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_tieredpricing_page_content(){
+	public static function tieredpricing_page_content(){
 
 		echo self::get_header_bar();
 		?>
@@ -6855,7 +6855,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_businessregistration_page_content(){
+	public static function businessregistration_page_content(){
 
 		echo self::get_header_bar();
 		?>
@@ -6875,7 +6875,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_customers_page_content(){
+	public static function customers_page_content(){
 
 		echo self::get_header_bar();
 
@@ -7422,7 +7422,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 
-	public static function b2bking_dashboard_page_content(){
+	public static function dashboard_page_content(){
 
 		echo self::get_header_bar();
 
@@ -8628,6 +8628,123 @@ class CodeMatrixB2B_Admin{
 	 */
 	public function b2bking_customers_howto() {
 		return $this->customers_howto();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use settings_page().
+	 */
+	public function b2bking_settings_page() {
+		return $this::settings_page();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use settings_page_content().
+	 */
+	public function b2bking_settings_page_content() {
+		return $this::settings_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use dashboard_page_content().
+	 */
+	public static function b2bking_dashboard_page_content() {
+		return self::dashboard_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use customers_page_content().
+	 */
+	public static function b2bking_customers_page_content() {
+		return self::customers_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use groups_page_content().
+	 */
+	public static function b2bking_groups_page_content() {
+		return self::groups_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use reports_page_content().
+	 */
+	public static function b2bking_reports_page_content() {
+		return self::reports_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use b2c_users_page_content().
+	 */
+	public static function b2bking_b2c_users_page_content() {
+		return self::b2c_users_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use logged_out_users_page_content().
+	 */
+	public static function b2bking_logged_out_users_page_content() {
+		return self::logged_out_users_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use welcome_page_content().
+	 */
+	public function b2bking_welcome_page_content() {
+		return $this::welcome_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use orderform_page_content().
+	 */
+	public static function b2bking_orderform_page_content() {
+		return self::orderform_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use tieredpricing_page_content().
+	 */
+	public static function b2bking_tieredpricing_page_content() {
+		return self::tieredpricing_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use businessregistration_page_content().
+	 */
+	public static function b2bking_businessregistration_page_content() {
+		return self::businessregistration_page_content();
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy callback name.
+	 *
+	 * @deprecated Use profeatures_page_content().
+	 */
+	public static function b2bking_profeatures_page_content() {
+		return self::profeatures_page_content();
 	}
 
 }
