@@ -51,7 +51,7 @@ class CodeMatrixB2B_Admin{
 
 				// first time plugin runs, update rules list
 				if (get_option('b2bking_first_time_rules_database', 'yes') === 'yes'){
-					$this->b2bking_calculate_rule_numbers_database();
+					$this->calculate_rule_numbers_database();
 					update_option('b2bking_first_time_rules_database', 'no');
 				}
 
@@ -2358,7 +2358,7 @@ class CodeMatrixB2B_Admin{
 		<?php
 	}
 
-	public static function b2bking_calculate_rule_numbers_database(){
+	public static function calculate_rule_numbers_database(){
 		$pmmu_rules = get_posts([
     		'post_type' => 'b2bking_rule',
     	  	'post_status' => 'publish',
@@ -3119,7 +3119,7 @@ class CodeMatrixB2B_Admin{
 			}
 
 			// calculate the number of rules for each rule and set them as an option, to improve speed
-			$this->b2bking_calculate_rule_numbers_database();
+			$this->calculate_rule_numbers_database();
 		}
 	}
 
@@ -8862,6 +8862,15 @@ class CodeMatrixB2B_Admin{
 	 */
 	public static function b2bking_get_dashboard_data($force = false) {
 		return self::get_dashboard_data($force);
+	}
+
+	/**
+	 * Backward-compatible wrapper for integrations using the legacy method name.
+	 *
+	 * @deprecated Use calculate_rule_numbers_database().
+	 */
+	public static function b2bking_calculate_rule_numbers_database() {
+		return self::calculate_rule_numbers_database();
 	}
 
 }
