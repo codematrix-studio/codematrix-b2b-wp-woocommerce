@@ -1345,17 +1345,17 @@ class B2bkingcore {
 	        $approval_raw = get_user_meta($user_id, 'b2bking_account_approved', true);
 	        if (empty($approval_raw) || $approval_raw === 'yes'){
 	            $approval_text  = esc_html__('Active', 'b2bking');
-	            $approval_class = 'active';
+	            $approval_class = 'codematrix-b2b-approval-badge--active';
 	        } else {
-	            $approval_text  = esc_html__('Pending', 'b2bking') . '<svg class="pending_icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>';
-	            $approval_class = 'pending';
+	            $approval_text  = esc_html__('Pending', 'b2bking') . '<svg class="codematrix-b2b-approval-badge-pending-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>';
+	            $approval_class = 'codematrix-b2b-approval-badge--pending';
 	        }
-	        if ($approval_class === 'pending'){
+	        if ($approval_class === 'codematrix-b2b-approval-badge--pending'){
 	            $approval_inner = '<a href="' . esc_attr(get_edit_user_link($user_id) . '#codematrix-b2b-registration-data-container') . '">' . $approval_text . '</a>';
 	        } else {
 	            $approval_inner = $approval_text;
 	        }
-	        $approval = '<div class="approval_badge ' . $approval_class . '">' . $approval_inner . '</div>';
+	        $approval = '<div class="codematrix-b2b-approval-badge ' . $approval_class . '">' . $approval_inner . '</div>';
 
 	        if (apply_filters('b2bking_group_rules_total_spent_incl_tax', true)){
 	            $customer = new WC_Customer($user_id);
