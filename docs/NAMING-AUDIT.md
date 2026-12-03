@@ -809,7 +809,7 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 **CodeMatrixB2B_Core**
 
-- Найдено 50 hook registrations для 41 legacy callback method.
+- Найдено 50 hook registrations для 41 callback method; семь слитных legacy method names уже переведены на CodeMatrix names, а старые public names сохранены wrappers.
 - Среди них 35 `wp_ajax_*` registrations и 15 WooCommerce/email actions/filters.
 - Три direct helpers переименованы: `b2bking_get_edit_post_type_page()` → `get_edit_post_type_page()`, `b2bking_user_is_in_list()` → `user_is_in_list()`, `b2bking_is_login_page()` → `is_login_page()`. Старые public names сохранены wrappers.
 - AJAX hook names являются отдельными integration contracts; их нельзя переименовывать вместе с callback method names автоматически.
