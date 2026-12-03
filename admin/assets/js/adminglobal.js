@@ -1904,7 +1904,7 @@
 			// Get username
 			let username = $("#codematrix-b2b-all-users-dropdown").children("option:selected").text();
 			// Get content and check if username already exists
-			let content = $("#b2bking_category_users_textarea").val();
+			let content = $("#codematrix-b2b-category-users-textarea").val();
 			let usersarray = content.split(',');
 			let exists = 0;
 
@@ -1930,7 +1930,7 @@
 				}
 				// add username
 				content = content + username;
-				$("#b2bking_category_users_textarea").val(content);
+				$("#codematrix-b2b-category-users-textarea").val(content);
 			}
 		});
 
@@ -1980,7 +1980,7 @@
 		// Value Condition Error - show discount everywhere
 		jQuery('#publish').on('click', function(e){
 			
-			if (jQuery('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input').is(':checked')){
+			if (jQuery('#codematrix-b2b-dynamic-rule-discount-show-everywhere').is(':checked')){
 			// check for value conditions
 
 				let haveValueConditions = 'no';
