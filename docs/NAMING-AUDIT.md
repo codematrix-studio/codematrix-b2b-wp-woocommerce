@@ -759,13 +759,13 @@ Uninstall всё равно удаляет все шесть типов. Три 
 
 | Класс | Legacy methods | Внутренние связи |
 |---|---:|---|
-| `CodeMatrixB2B_Admin` | 94 | 69 имеют string callback registrations; 2 используются прямыми вызовами; 3 имеют static call references; 20 не имеют обычных same-file call/callback references |
+| `CodeMatrixB2B_Admin` | 94 | 69 методов участвуют в 74 callback registrations: 40 `add_action`, 8 `add_filter`, 14 `add_meta_box`, 11 `add_submenu_page` и один callback через переменную для `add_menu_page`; 2 метода имеют direct calls, 3 — static call references; 20 не имеют обычных same-file call/callback references |
 | `CodeMatrixB2B_Settings` | 8 | 7 участвуют в WordPress Settings API callbacks/description calls; 1 helper используется внутри разметки |
 | `CodeMatrixB2B_Activator` | 1 | Private static helper вызывается из activation flow |
 | `CodeMatrixB2B_GlobalHelper` | 3 | Один helper используется из Core/Public/Dynamic Rules; два не имеют найденных Core call sites |
-| `CodeMatrixB2B_Core` | 44 | 41 участвуют в hook/callback registrations; 3 используются как внутренние helpers |
+| `CodeMatrixB2B_Core` | 44 | 41 методов участвуют в 50 hook registrations: 35 `wp_ajax_*` и 15 WooCommerce/email actions/filters; 3 используются как внутренние helpers |
 | `CodeMatrixB2B_Dynamic_Rules` | 10 | 8 имеют references из Core/Public; 2 не имеют найденных Core PHP references |
-| `CodeMatrixB2B_Public` | 16 | 15 зарегистрированы как callbacks; 1 helper имеет два прямых вызова |
+| `CodeMatrixB2B_Public` | 16 | 15 методов участвуют в 24 registrations: 9 `add_action` и 15 `add_filter`; 1 helper имеет два прямых вызова |
 | **Всего** | **176** | Категории требуют дальнейшей проверки внешнего API/Premium |
 
 ### 2. Подробности по ключевым классам
