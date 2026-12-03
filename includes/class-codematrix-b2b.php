@@ -852,7 +852,7 @@ class CodeMatrixB2B_Core {
 		} else if ($page === 'businessregistration'){
 			CodeMatrixB2B_Admin::businessregistration_page_content();
 		} else if ($page === 'tools'){
-			CodeMatrixB2B_Admin::b2bking_tools_page_content();
+			CodeMatrixB2B_Admin::tools_page_content();
 		} else if ($page === 'reports'){
 			CodeMatrixB2B_Admin::reports_page_content();
 		} else if ($page === 'profeatures'){
