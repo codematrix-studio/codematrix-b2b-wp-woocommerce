@@ -246,7 +246,7 @@ Core-файл `includes/class-b2bking-dashboard-stats.php` отсутствуе�
 
 ## 11. Предыдущие наработки CodeMatrix из reference-codematrixb2b
 
-Эта ветка содержит предыдущую переработку Core 5.2.80, а не готовую версию PRO. Её нельзя целиком копировать в `main`: PRO 5.7.00 содержит значительно больше методов, классов и пользовательских сценариев.
+Эта ветка содержит предыдущую переработку Core 5.2.80, а не готовую версию PRO. Её нельзя целиком копировать в `main`: PRO 5.7.00 содержит значительно больше методов, классов и пользовательских сценариев. Детальная область повторного применения naming migration зафиксирована в `docs/PRO-NAMING-MIGRATION-AUDIT.md`.
 
 Сопоставление файлов по соответствующим путям (с учётом переименования `class-codematrix-b2b` → `class-b2bking`) дало 199 пар файлов: 169 имеют одинаковые blob SHA, 30 отличаются. Отличающиеся файлы включают не только PHP-классы, но и CSS/JS, переводы, email-классы и шаблоны. Поэтому прежнюю работу нужно переносить по конкретным решениям, а не по принципу «заменить файл».
 
@@ -372,8 +372,8 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 ## 15. Первый implementation pass — Core dependency removal
 
 **Ветка:** `main`  
-**Commit:** `93352d0e0b949b69b6549639b671de681d5b5e54`  
-**Сообщение:** `refactor: remove standalone Core dependency`
+**Commits:** `93352d0e0b949b69b6549639b671de681d5b5e54` (удаление внешней зависимости) и `02c36848311f0572fe7ed94b4ead47f4de2acfad` (WooCommerce guard для модульного загрузчика).  
+**Сообщение первого commit:** `refactor: remove standalone Core dependency`
 
 Изменены пять first-party PHP-файлов:
 
@@ -418,5 +418,3 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 
 Проверить функциональные участки, которые теперь запускаются без Core: account endpoints, payment gateways, customer pricing, early access, dynamic/group rules, Admin assets, welcome flow и MCP status. Затем повторно применить CodeMatrix naming/compatibility migration к расширенному PRO 5.7.00, сверяя каждый новый метод и consumer с `docs/NAMING-STANDARD.md`.
 
-
-**Дополнительное уточнение первого pass:** для модульного загрузчика в `includes/class-b2bking.php` явно сохранена зависимость от WooCommerce: при отсутствии `WC_PLUGIN_FILE` callback завершается до подключения customer pricing, early access, dynamic rules и group rules. Отдельный Core больше не требуется.
