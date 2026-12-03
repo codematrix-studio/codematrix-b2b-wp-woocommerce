@@ -4312,56 +4312,56 @@ table#codematrix-b2b-customers-table thead svg {
 
 #codematrix-b2b-customers-table_container {
   /* surfaces */
-  --bk-bg-card:        #ffffff;
-  --bk-bg-hover:       #f9fafb;
-  --bk-bg-active:      #f0f2f5;
-  --bk-bg-input:       #f4f5f7;
+  --codematrix-b2b-bg-card:        #ffffff;
+  --codematrix-b2b-bg-hover:       #f9fafb;
+  --codematrix-b2b-bg-active:      #f0f2f5;
+  --codematrix-b2b-bg-input:       #f4f5f7;
 
   /* borders */
-  --bk-border:         #e8eaef;
-  --bk-border-light:   #f0f1f4;
-  --bk-border-focus:   #c5c9d6;
+  --codematrix-b2b-border:         #e8eaef;
+  --codematrix-b2b-border-light:   #f0f1f4;
+  --codematrix-b2b-border-focus:   #c5c9d6;
 
   /* text */
-  --bk-text-primary:   #1a1d26;
-  --bk-text-secondary: #6b7080;
-  --bk-text-tertiary:  #7e818e;
-  --bk-text-link:      #4361ee;
-  --bk-text-link-hover:#2d46c9;
+  --codematrix-b2b-text-primary:   #1a1d26;
+  --codematrix-b2b-text-secondary: #6b7080;
+  --codematrix-b2b-text-tertiary:  #7e818e;
+  --codematrix-b2b-text-link:      #4361ee;
+  --codematrix-b2b-text-link-hover:#2d46c9;
 
   /* gold brand palette */
-  --bk-gold:           #b8860b;
-  --bk-gold-dark:      #906a1d;
-  --bk-gold-light:     #c9991f;
-  --bk-gold-soft:      #faf5eb;
-  --bk-gold-border:    #e8d5a8;
-  --bk-gold-gradient:  linear-gradient(135deg, #906a1d, #b8860b);
-  --bk-gold-glow:      0 2px 8px rgba(184,134,11,.22);
-  --bk-gold-ring:      0 0 0 3px rgba(184,134,11,.10);
+  --codematrix-b2b-gold:           #b8860b;
+  --codematrix-b2b-gold-dark:      #906a1d;
+  --codematrix-b2b-gold-light:     #c9991f;
+  --codematrix-b2b-gold-soft:      #faf5eb;
+  --codematrix-b2b-gold-border:    #e8d5a8;
+  --codematrix-b2b-gold-gradient:  linear-gradient(135deg, #906a1d, #b8860b);
+  --codematrix-b2b-gold-glow:      0 2px 8px rgba(184,134,11,.22);
+  --codematrix-b2b-gold-ring:      0 0 0 3px rgba(184,134,11,.10);
 
   /* accent (non-gold, kept for secondary elements) */
-  --bk-accent:         #4361ee;
-  --bk-accent-hover:   #3651d4;
+  --codematrix-b2b-accent:         #4361ee;
+  --codematrix-b2b-accent-hover:   #3651d4;
 
   /* shadows */
-  --bk-shadow-md:      0 4px 12px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.03);
-  --bk-shadow-lg:      0 10px 32px rgba(0,0,0,.06), 0 2px 6px rgba(0,0,0,.03);
+  --codematrix-b2b-shadow-md:      0 4px 12px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.03);
+  --codematrix-b2b-shadow-lg:      0 10px 32px rgba(0,0,0,.06), 0 2px 6px rgba(0,0,0,.03);
 
   /* radii */
-  --bk-radius-sm:      8px;
-  --bk-radius-md:      8px;
-  --bk-radius-lg:      16px;
-  --bk-radius-xl:      20px;
-  --bk-radius-full:    9999px;
+  --codematrix-b2b-radius-sm:      8px;
+  --codematrix-b2b-radius-md:      8px;
+  --codematrix-b2b-radius-lg:      16px;
+  --codematrix-b2b-radius-xl:      20px;
+  --codematrix-b2b-radius-full:    9999px;
 
   /* motion */
-  --bk-ease:           cubic-bezier(.4,0,.2,1);
-  --bk-dur:            .18s;
+  --codematrix-b2b-ease:           cubic-bezier(.4,0,.2,1);
+  --codematrix-b2b-dur:            .18s;
 }
 
 
 #codematrix-b2b-customers-table_container {
-  border-radius: var(--bk-radius-xl);
+  border-radius: var(--codematrix-b2b-radius-xl);
   padding: 28px 28px 20px;
 }
 .approval_badge{
@@ -4397,7 +4397,7 @@ svg.pending_icon {
 
 
 #codematrix-b2b-customers-table_container #codematrix-b2b-customers-table_wrapper {
-  color: var(--bk-text-primary);
+  color: var(--codematrix-b2b-text-primary);
 }
 
 /* ── Show N entries ── */
@@ -4408,7 +4408,7 @@ svg.pending_icon {
 #codematrix-b2b-customers-table_container .dataTables_length label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--bk-text-secondary);
+  color: var(--codematrix-b2b-text-secondary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -4417,10 +4417,10 @@ svg.pending_icon {
 #codematrix-b2b-customers-table_container .dataTables_length select {
   font-size: 13px;
   font-weight: 500;
-  color: var(--bk-text-primary);
-  background: var(--bk-bg-input);
-  border: 1px solid var(--bk-border);
-  border-radius: var(--bk-radius-sm);
+  color: var(--codematrix-b2b-text-primary);
+  background: var(--codematrix-b2b-bg-input);
+  border: 1px solid var(--codematrix-b2b-border);
+  border-radius: var(--codematrix-b2b-radius-sm);
   padding: 6px 28px 6px 12px;
   appearance: none;
   -webkit-appearance: none;
@@ -4428,41 +4428,41 @@ svg.pending_icon {
   background-repeat: no-repeat;
   background-position: right 10px center;
   cursor: pointer;
-  transition: all var(--bk-dur) var(--bk-ease);
+  transition: all var(--codematrix-b2b-dur) var(--codematrix-b2b-ease);
 }
 
 #codematrix-b2b-customers-table_container .dataTables_length select:focus {
   outline: none;
-  border-color: var(--bk-gold);
-  box-shadow: var(--bk-gold-ring);
+  border-color: var(--codematrix-b2b-gold);
+  box-shadow: var(--codematrix-b2b-gold-ring);
 }
 
 /* ── Export buttons ── */
 #codematrix-b2b-customers-table_container .codematrix-b2b-customers-export-text {
   font-size: 13px;
   font-weight: 500;
-  color: var(--bk-text-tertiary);
+  color: var(--codematrix-b2b-text-tertiary);
 }
 
 #codematrix-b2b-customers-table_container .dt-button,
 #codematrix-b2b-customers-table_container .dt-button.codematrix-b2b-btn-gray {
   font-size: 12.5px !important;
   font-weight: 500 !important;
-  color: var(--bk-text-secondary) !important;
-  background: var(--bk-bg-input) !important;
-  border: 1px solid var(--bk-border) !important;
-  border-radius: var(--bk-radius-sm) !important;
+  color: var(--codematrix-b2b-text-secondary) !important;
+  background: var(--codematrix-b2b-bg-input) !important;
+  border: 1px solid var(--codematrix-b2b-border) !important;
+  border-radius: var(--codematrix-b2b-radius-sm) !important;
   padding: 7px 14px !important;
   cursor: pointer;
-  transition: all var(--bk-dur) var(--bk-ease) !important;
+  transition: all var(--codematrix-b2b-dur) var(--codematrix-b2b-ease) !important;
   box-shadow: none !important;
 }
 
 #codematrix-b2b-customers-table_container .dt-button:hover,
 #codematrix-b2b-customers-table_container .dt-button.codematrix-b2b-btn-gray:hover {
-  color: var(--bk-gold-dark) !important;
-  background: var(--bk-gold-soft) !important;
-  border-color: var(--bk-gold-border) !important;
+  color: var(--codematrix-b2b-gold-dark) !important;
+  background: var(--codematrix-b2b-gold-soft) !important;
+  border-color: var(--codematrix-b2b-gold-border) !important;
 }
 
 /* ── Search ── */
@@ -4473,7 +4473,7 @@ svg.pending_icon {
 #codematrix-b2b-customers-table_container .dataTables_filter label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--bk-text-secondary);
+  color: var(--codematrix-b2b-text-secondary);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4482,25 +4482,25 @@ svg.pending_icon {
 #codematrix-b2b-customers-table_container .dataTables_filter input[type="search"] {
   font-size: 13.5px;
   font-weight: 400;
-  color: var(--bk-text-primary);
-  background: var(--bk-bg-input);
-  border: 1px solid var(--bk-border);
-  border-radius: var(--bk-radius-sm);
+  color: var(--codematrix-b2b-text-primary);
+  background: var(--codematrix-b2b-bg-input);
+  border: 1px solid var(--codematrix-b2b-border);
+  border-radius: var(--codematrix-b2b-radius-sm);
   padding: 8px 14px;
   min-width: 240px;
-  transition: all var(--bk-dur) var(--bk-ease);
+  transition: all var(--codematrix-b2b-dur) var(--codematrix-b2b-ease);
   height: 40px;
 }
 
 #codematrix-b2b-customers-table_container .dataTables_filter input[type="search"]::placeholder {
-  color: var(--bk-text-tertiary);
+  color: var(--codematrix-b2b-text-tertiary);
 }
 
 #codematrix-b2b-customers-table_container .dataTables_filter input[type="search"]:focus {
   outline: none;
-  background: var(--bk-bg-card);
-  border-color: var(--bk-gold);
-  box-shadow: var(--bk-gold-ring);
+  background: var(--codematrix-b2b-bg-card);
+  border-color: var(--codematrix-b2b-gold);
+  box-shadow: var(--codematrix-b2b-gold-ring);
 }
 #codematrix-b2b-customers-table_container div[role="menu"] .dt-button:not(.active) {
     background: #d1d4da !important;
@@ -4514,9 +4514,9 @@ svg.pending_icon {
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13.5px;
-  border: 1px solid var(--bk-border);
+  border: 1px solid var(--codematrix-b2b-border);
   border-top: 4px solid #bcbcbc;
-  border-radius: var(--bk-radius-md);
+  border-radius: var(--codematrix-b2b-radius-md);
   overflow: hidden;
   margin-top: 21px;
   box-shadow: 0px 6px 16px 3px rgba(0,0,0,.06);
@@ -4530,20 +4530,20 @@ svg.pending_icon {
   font-size: 12.5px;
   font-weight: 400;
   letter-spacing: .045em;
-  color: var(--bk-text-tertiary);
-  background: var(--bk-bg-hover);
-  border-bottom: 1px solid var(--bk-border);
+  color: var(--codematrix-b2b-text-tertiary);
+  background: var(--codematrix-b2b-bg-hover);
+  border-bottom: 1px solid var(--codematrix-b2b-border);
   padding: 7px 18px 12px 18px;
   white-space: nowrap;
-  transition: color var(--bk-dur) var(--bk-ease),
-              background var(--bk-dur) var(--bk-ease);
+  transition: color var(--codematrix-b2b-dur) var(--codematrix-b2b-ease),
+              background var(--codematrix-b2b-dur) var(--codematrix-b2b-ease);
   position: relative;
   width: auto !important;
   height: 27px;
 }
 
 #codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table thead th:hover {
-  color: var(--bk-text-secondary);
+  color: var(--codematrix-b2b-text-secondary);
 }
 
 #codematrix-b2b-customers-table td.dataTables_empty {
@@ -4574,11 +4574,11 @@ svg.pending_icon {
 
 /* ── Body rows ── */
 #codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody td {
-  color: var(--bk-text-primary);
-  background: var(--bk-bg-card);
+  color: var(--codematrix-b2b-text-primary);
+  background: var(--codematrix-b2b-bg-card);
   padding: 13px 18px;
-  border-bottom: 1px solid var(--bk-border-light);
-  transition: background var(--bk-dur) var(--bk-ease);
+  border-bottom: 1px solid var(--codematrix-b2b-border-light);
+  transition: background var(--codematrix-b2b-dur) var(--codematrix-b2b-ease);
   max-width: 160px;
 }
 
@@ -4588,7 +4588,7 @@ svg.pending_icon {
 
 /* hover */
 #codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody tr:hover td {
-  background: var(--bk-bg-hover);
+  background: var(--codematrix-b2b-bg-hover);
 }
 
 /* zebra – very subtle */
@@ -4596,7 +4596,7 @@ svg.pending_icon {
   background: #fcfcfd;
 }
 #codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table tbody tr.even:hover td {
-  background: var(--bk-bg-hover);
+  background: var(--codematrix-b2b-bg-hover);
 }
 
 /* ── Footer ── */
@@ -4606,9 +4606,9 @@ svg.pending_icon {
   font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--bk-text-tertiary);
-  background: var(--bk-bg-hover);
-  border-top: 1px solid var(--bk-border);
+  color: var(--codematrix-b2b-text-tertiary);
+  background: var(--codematrix-b2b-bg-hover);
+  border-top: 1px solid var(--codematrix-b2b-border);
   padding: 12px 18px;
 }
 
@@ -4617,7 +4617,7 @@ svg.pending_icon {
   color: #b8860b;
   text-decoration: none;
   font-weight: 500;
-  transition: color var(--bk-dur) var(--bk-ease);
+  transition: color var(--codematrix-b2b-dur) var(--codematrix-b2b-ease);
 }
 
 #codematrix-b2b-customers-table_container table#codematrix-b2b-customers-table a:hover {
@@ -4652,10 +4652,10 @@ svg.pending_icon {
   color: #787b85 !important;
   background: transparent !important;
   border: 1px solid transparent !important;
-  border-radius: var(--bk-radius-sm) !important;
+  border-radius: var(--codematrix-b2b-radius-sm) !important;
   padding: 6px 12px !important;
   cursor: pointer;
-  transition: all var(--bk-dur) var(--bk-ease) !important;
+  transition: all var(--codematrix-b2b-dur) var(--codematrix-b2b-ease) !important;
   box-shadow: none !important;
   min-width: 36px;
   text-align: center;
@@ -4689,7 +4689,7 @@ svg.pending_icon {
 }
 
 #codematrix-b2b-customers-table_container .dataTables_paginate .ellipsis {
-  color: var(--bk-text-tertiary);
+  color: var(--codematrix-b2b-text-tertiary);
   padding: 6px 4px;
   font-size: 13px;
 }
@@ -4706,13 +4706,13 @@ svg.pending_icon {
 #codematrix-b2b-customers-table_container .dataTables_processing {
   font-size: 13px;
   font-weight: 500;
-  color: var(--bk-text-secondary);
+  color: var(--codematrix-b2b-text-secondary);
   background: rgba(255,255,255,.85) !important;
   backdrop-filter: blur(4px);
-  border: 1px solid var(--bk-border);
-  border-radius: var(--bk-radius-sm);
+  border: 1px solid var(--codematrix-b2b-border);
+  border-radius: var(--codematrix-b2b-radius-sm);
   padding: 55px 0px 40px 0px!important;
-  box-shadow: var(--bk-shadow-lg);
+  box-shadow: var(--codematrix-b2b-shadow-lg);
 }
 
 #codematrix-b2b-customers-table_container ::-webkit-scrollbar {
@@ -4723,11 +4723,11 @@ svg.pending_icon {
   background: transparent;
 }
 #codematrix-b2b-customers-table_container ::-webkit-scrollbar-thumb {
-  background: var(--bk-border);
-  border-radius: var(--bk-radius-full);
+  background: var(--codematrix-b2b-border);
+  border-radius: var(--codematrix-b2b-radius-full);
 }
 #codematrix-b2b-customers-table_container ::-webkit-scrollbar-thumb:hover {
-  background: var(--bk-border-focus);
+  background: var(--codematrix-b2b-border-focus);
 }
 
 /* ── Customers table custom toolbar ──────────────────────────────────────── */
