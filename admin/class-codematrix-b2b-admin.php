@@ -5723,7 +5723,7 @@ class CodeMatrixB2B_Admin{
 
 	
 	function b2bking_settings_init(){
-		require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-settings.php' );
+		require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-settings.php' );
 		$settings = new CodeMatrixB2B_Settings;
 		$settings-> register_all_settings();
 
@@ -5734,7 +5734,7 @@ class CodeMatrixB2B_Admin{
 
 
 	function b2bking_settings_page_content() {
-		require_once ( B2BKINGCORE_DIR . 'admin/class-codematrix-b2b-settings.php' );
+		require_once ( CODEMATRIX_B2B_DIR . 'admin/class-codematrix-b2b-settings.php' );
 		$settings = new CodeMatrixB2B_Settings;
 		$settings-> render_settings_page_content();
 	}
@@ -5787,7 +5787,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	function b2bking_welcome_page_content() {
-		require_once B2BKINGCORE_DIR . 'admin/welcome/welcome-page.php';
+		require_once CODEMATRIX_B2B_DIR . 'admin/welcome/welcome-page.php';
 	}
 
 	function b2bking_offers_page_content(){
@@ -6691,7 +6691,7 @@ class CodeMatrixB2B_Admin{
 		<div id="codematrix-b2b-admin-header-bar">
 			<div id="codematrix-b2b-admin-header-bar-left">
 				<img style="width:112px;margin-left:5px;position: relative;top: 1.5px;" src="<?php echo plugins_url('../includes/assets/images/logo.png', __FILE__); ?>">
-				<div id="codematrix-b2b-admin-header-version"><?php echo B2BKINGCORE_VERSION; ?></div>
+				<div id="codematrix-b2b-admin-header-version"><?php echo CODEMATRIX_B2B_VERSION; ?></div>
 			</div>
 
 			<div id="codematrix-b2b-admin-header-bar-right">
@@ -7635,7 +7635,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	public static function b2bking_get_dashboard_data($force = false){
-		require_once B2BKINGCORE_DIR . '/includes/class-codematrix-b2b-dashboard-stats.php';
+		require_once CODEMATRIX_B2B_DIR . '/includes/class-codematrix-b2b-dashboard-stats.php';
 		return CodeMatrixB2B_Dashboard_Stats::get_data($force);
 	}
 
@@ -7672,7 +7672,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	function load_global_admin_notice_resource(){
-		wp_enqueue_script( 'codematrix-b2b-admin-notices', plugins_url('assets/js/codematrix-b2b-admin-notices.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+		wp_enqueue_script( 'codematrix-b2b-admin-notices', plugins_url('assets/js/codematrix-b2b-admin-notices.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 
 		// Send data to JS
 		$data_js = array(
@@ -7691,8 +7691,8 @@ class CodeMatrixB2B_Admin{
 		wp_enqueue_style('select2', plugins_url('../includes/assets/lib/select2/select2.min.css', __FILE__) );
 		wp_enqueue_script('select2', plugins_url('../includes/assets/lib/select2/select2.min.js', __FILE__), array('jquery') );
 
-		wp_enqueue_style ( 'b2bking_global_admin_style', plugins_url('assets/css/adminglobal.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-		wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+		wp_enqueue_style ( 'b2bking_global_admin_style', plugins_url('assets/css/adminglobal.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+		wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
 			'collapse_all' => __( 'Collapse all', 'b2bking' ),
@@ -7738,8 +7738,8 @@ class CodeMatrixB2B_Admin{
 			wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 
 			// Dashboard
-			wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-			wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+			wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+			wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 			wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 		} else {
 			if ($hook === 'user-edit.php' || $hook === 'profile.php'){
@@ -7768,7 +7768,7 @@ class CodeMatrixB2B_Admin{
 		    }
 		}
 		if (!$do_not_load){
-			wp_enqueue_script('sweetalert2', plugins_url('../includes/assets/lib/sweetalert/sweetalert2.all.min.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION );
+			wp_enqueue_script('sweetalert2', plugins_url('../includes/assets/lib/sweetalert/sweetalert2.all.min.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION );
 		}
 
 		wp_enqueue_script('popper', plugins_url('../includes/assets/lib/popper/popper.min.js', __FILE__) );
@@ -8031,8 +8031,8 @@ class CodeMatrixB2B_Admin{
 		if ($hook === 'b2bking_page_b2bking_tools'){
 			wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 			wp_enqueue_style( 'semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.css', __FILE__));
-			wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/codematrix-b2b-admin.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-			wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/codematrix-b2b-admin.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+			wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/codematrix-b2b-admin.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+			wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/codematrix-b2b-admin.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 		}
 
 		if (substr( $hook, 0, 7 ) === "b2bking" || substr( $hook, 0, 18 ) === "admin_page_b2bking" || substr($type, 0, 7) === 'b2bking' || substr($post_type, 0, 7) === 'b2bking' || $hook === 'toplevel_page_b2bkingcore'){
@@ -8065,8 +8065,8 @@ class CodeMatrixB2B_Admin{
 		wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 		wp_enqueue_style( 'semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.css', __FILE__));
 
-		wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/codematrix-b2b-admin.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-		wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/codematrix-b2b-admin.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+		wp_enqueue_style ( 'codematrix-b2b-admin-style', plugins_url('assets/css/codematrix-b2b-admin.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+		wp_enqueue_script( 'codematrix-b2b-admin-script', plugins_url('assets/js/codematrix-b2b-admin.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 
 		wp_enqueue_style( 'b2bking_style', plugins_url('../includes/assets/css/codematrix-b2b-interface.css', __FILE__)); 
 
@@ -8099,12 +8099,12 @@ class CodeMatrixB2B_Admin{
 
 		wp_enqueue_script('jquery');
 
-		wp_enqueue_style( 'chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-		wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+		wp_enqueue_style( 'chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+		wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 		wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 
-		wp_enqueue_style( 'b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION);
-		wp_enqueue_script('b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboard.js', __FILE__), $deps = array(), $ver = B2BKINGCORE_VERSION, $in_footer =true);
+		wp_enqueue_style( 'b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION);
+		wp_enqueue_script('b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboard.js', __FILE__), $deps = array(), $ver = CODEMATRIX_B2B_VERSION, $in_footer =true);
 	}
 
 
@@ -8122,7 +8122,7 @@ class CodeMatrixB2B_Admin{
 	}
 
 	public function b2bking_onboarding_notification() {
-		if ( class_exists( 'woocommerce' ) && defined('B2BKINGCORE_DIR') ) {
+		if ( class_exists( 'woocommerce' ) && defined('CODEMATRIX_B2B_DIR') ) {
 			// if notice has not already been dismissed once by the current user
 			if ( 1 !== intval( get_user_meta( get_current_user_id(), 'b2bking_dismiss_onboarding_notice', true ) ) ) {
 				?>
