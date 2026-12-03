@@ -439,3 +439,17 @@ Metabox ID b2bking_product_visibility_metabox сохранён намеренн�
 - Старые public names сохранены как wrappers; WordPress hooks и логика уведомлений не менялись.
 
 Поиск исходных имён охватил все 23 собственных PHP-файла; declarations и registrations найдены только в административном классе. Runtime-проверка не выполнялась.
+
+## Обновление: Admin menu и page renderer callbacks
+
+**Дата:** 3 декабря 2026 года.
+**Статус:** тринадцать legacy public methods переведены на новые имена; старые имена сохранены wrappers.
+
+- b2bking_settings_page() → settings_page(); admin_menu registration обновлена.
+- b2bking_settings_page_content() → settings_page_content(); add_menu_page callback variable обновлена.
+- Одиннадцать submenu page callbacks (Dashboard, Customers, Groups, Reports, B2C Users, Logged-out Users, Welcome, Order Form, Tiered Pricing, Business Registration, Pro Features) переведены на имена без b2bking_.
+- Десять page renderers сохранили static visibility; соответствующие legacy wrappers также static. Три instance methods остались instance methods.
+- Десять прямых CodeMatrixB2B_Admin::...() вызовов в Core AJAX page dispatcher обновлены на новые static method names.
+- Старые public names доступны через wrappers; menu slugs, capabilities, page IDs, AJAX page values и hierarchy не менялись.
+
+Поиск охватил все 23 собственных PHP-файла. Помимо Admin registrations, обнаружены десять Core direct calls; все они обновлены. Runtime-проверка не выполнялась.
