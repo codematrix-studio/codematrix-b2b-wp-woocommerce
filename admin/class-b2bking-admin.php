@@ -15806,7 +15806,6 @@ class B2bking_Admin{
 			    'pdf_download_font' => apply_filters('b2bking_pdf_downloads_font', 'standard'),
 			    'caches_have_cleared' => esc_html__('All caches have been cleared', 'b2bking'),
 			    'caches_are_clearing' => esc_html__('Caches are clearing...', 'b2bking'),
-			    'sending_request' => esc_html__('Processing activation request...', 'b2bking'),
 			    'loaderurl' => plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__),
 			    'ajax_pages_load' => apply_filters('b2bking_ajax_pages_load', get_option('b2bking_ajax_pages_load', 'enabled')), // disable ajax backend page load via snippets
 			    'dashboardstyleurl' => plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__),
@@ -15848,7 +15847,6 @@ class B2bking_Admin{
 			    'offerlogotopmargin' => apply_filters('b2bking_offer_logo_top_margin', 0),
 			    'icons_text_message' => esc_html__('To add icons to the text below, you can add the shortcodes: [lock] , [login] , [wholesale] , [business] .','b2bking'),
 			    'offer_file_name' => apply_filters('b2bking_offer_file_name', 'offer'),
-			    'deactivating' => esc_html__('Deactivating...', 'b2bking'),
 			    'offers_disable_ajax' => intval(get_option( 'b2bking_offers_product_selector_setting', 0 )),
 			    'search_for_products' => esc_html__('Search for products...','b2bking'),
 			    'switch_to_text' => esc_html__('Switch between product search and text','b2bking'),
