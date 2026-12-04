@@ -2165,10 +2165,16 @@ class B2bking_Mcp {
 		$unverified_meta = array();
 		foreach ( $meta as $key => $value ) {
 			update_post_meta( $role_id, $key, $value );
-			if ( (string) get_post_meta( $role_id, $key, true ) !== (string) $value ) {
+			$stored = get_post_meta( $role_id, $key, true );
+			if ( ! metadata_exists( 'post', $role_id, $key ) || maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
 				$unverified_meta[] = $key;
 			}
 		}
+		$created_role = get_post( $role_id );
+		if ( ! $created_role || $created_role->post_title !== $name || intval( $created_role->menu_order ) !== ( isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : intval( $created_role->menu_order ) ) ) {
+			return new WP_Error( 'b2bking_mcp_role_post_failed', __( 'The registration role was created as a draft but its initial post data could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'status' => get_post_status( $role_id ) ) );
+		}
+
 		if ( ! empty( $unverified_meta ) ) {
 			return new WP_Error( 'b2bking_mcp_role_meta_failed', __( 'The registration role was created as a draft but not published because some settings could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'unverified_meta' => $unverified_meta, 'status' => 'draft' ) );
 		}
@@ -2419,10 +2425,15 @@ class B2bking_Mcp {
 		foreach ( $meta as $key => $value ) {
 			update_post_meta( $field_id, $key, $value );
 			$stored = get_post_meta( $field_id, $key, true );
-			if ( maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
+			if ( ! metadata_exists( 'post', $field_id, $key ) || maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
 				$unverified_meta[] = $key;
 			}
 		}
+		$created_field = get_post( $field_id );
+		if ( ! $created_field || $created_field->post_title !== $meta['b2bking_custom_field_field_label'] || intval( $created_field->menu_order ) !== ( isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : intval( $created_field->menu_order ) ) ) {
+			return new WP_Error( 'b2bking_mcp_field_post_failed', __( 'The registration field was created as a draft but its initial post data could not be verified.', 'b2bking' ), array( 'field_id' => intval( $field_id ), 'status' => get_post_status( $field_id ) ) );
+		}
+
 		if ( ! empty( $unverified_meta ) ) {
 			return new WP_Error( 'b2bking_mcp_field_meta_failed', __( 'The registration field was created as a draft but not published because some settings could not be verified.', 'b2bking' ), array( 'field_id' => intval( $field_id ), 'unverified_meta' => $unverified_meta, 'status' => 'draft' ) );
 		}
