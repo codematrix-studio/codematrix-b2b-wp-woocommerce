@@ -1211,3 +1211,13 @@ WP-CLI `pause`, `resume` и `recheck` ранее сообщали об успе�
 Дополнительно terminal job/state recovery вызывается из `run_slice()`; commit `d5e3d67d3046eced9974ecb32e027f2a8b0ccba1`. Browser runner может инициировать восстановление terminal state, если фоновые действия отсутствуют; JS допускает этот recovery-путь, commit `adc0974b2b43612079fd11448af3e3b10d199b82`.
 
 Статически проверены ветви background/inline runner и terminal recovery; Action Scheduler enqueue failure и browser runner на сайте не моделировались.
+
+### 17.51. Price Storage — завершение статического аудита модуля
+
+Завершён статический проход по `class-b2bking-price-storage.php`, `class-b2bking-price-storage-job.php`, `class-b2bking-price-storage-admin.php`, `class-b2bking-price-storage-cli.php`, `class-b2bking-price-storage-myisam.php`, `price-storage.js` и связанным вызовам Customer Pricing / WPML в Global Helper.
+
+Проверены: режимы standard/optimizing/high-performance/moving-back; default metadata fallback; bridge для обычных meta writes и WP All Import; empty/zero values; удаление meta и product rows; duplicate product и WPML translation mirror; forward/reverse batch; InnoDB/MyISAM restore; schema preflight; locks, revision/CAS, retry, watchdog и Action Scheduler; browser runner; admin AJAX capability/nonce; WP-CLI controls; поиск товаров Customer Pricing.
+
+В ходе прохода исправлены найденные дефекты и обновлена документация в §17.40–§17.50. Дополнительных подтверждённых статических дефектов в просмотренных путях не осталось. Цена и таблица магазина не изменялись.
+
+Статический аудит Price Storage закрыт. Runtime-проверки миграции/restore, Action Scheduler, browser runner, MyISAM и WPML остаются NOT TESTED на локальном WordPress/MySQL/MariaDB. До их проведения не включать оптимизацию на production.
