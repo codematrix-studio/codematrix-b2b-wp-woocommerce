@@ -812,18 +812,52 @@ class B2bking_Price_Storage_Job {
 		if ( ! B2bking_Price_Storage::table_exists( true ) ) {
 			return new WP_Error( 'create_missing', __( 'The customer price table was not found after creation.', 'b2bking' ) );
 		}
+		$table_status = $wpdb->get_row( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $table ) ), ARRAY_A );
+		if ( ! is_array( $table_status ) || ! isset( $table_status['Engine'] ) || 'innodb' !== strtolower( $table_status['Engine'] ) ) {
+			return new WP_Error( 'schema_engine_mismatch', __( 'The existing customer price table must use InnoDB.', 'b2bking' ) );
+		}
+
 		$columns = $wpdb->get_results( "SHOW FULL COLUMNS FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$names   = wp_list_pluck( $columns, 'Field' );
+		$by_name = array();
+		foreach ( (array) $columns as $column ) {
+			if ( isset( $column['Field'] ) ) {
+				$by_name[ $column['Field'] ] = $column;
+			}
+		}
 		foreach ( array( 'product_id', 'customer_key', 'regular_price', 'sale_price', 'tiers' ) as $required ) {
-			if ( ! in_array( $required, $names, true ) ) {
+			if ( ! isset( $by_name[ $required ] ) ) {
 				return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible schema.', 'b2bking' ) );
 			}
 		}
+		if ( 'varchar(60)' !== strtolower( (string) $by_name['customer_key']['Type'] ) || strtolower( (string) $by_name['customer_key']['Collation'] ) !== strtolower( $key_collation ) ) {
+			return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible customer key definition.', 'b2bking' ) );
+		}
+
+		$indexes = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$primary = array();
+		foreach ( (array) $indexes as $index ) {
+			if ( isset( $index['Key_name'], $index['Seq_in_index'], $index['Column_name'] ) && 'PRIMARY' === $index['Key_name'] ) {
+				$primary[ (int) $index['Seq_in_index'] ] = $index['Column_name'];
+			}
+		}
+		ksort( $primary );
+		if ( array_values( $primary ) !== array( 'product_id', 'customer_key' ) ) {
+			return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible primary key.', 'b2bking' ) );
+		}
+
 		$sentinel = '#selftest';
-		$wpdb->query( $wpdb->prepare( "INSERT INTO {$table} (product_id, customer_key, regular_price) VALUES (0, %s, %s) ON DUPLICATE KEY UPDATE regular_price = VALUES(regular_price)", $sentinel, '17.25' ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT regular_price FROM {$table} WHERE product_id = 0 AND customer_key = %s", $sentinel ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE product_id = 0 AND customer_key = %s", $sentinel ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( '17.25' !== $value ) {
+		$inserted = $wpdb->query( $wpdb->prepare( "INSERT INTO {$table} (product_id, customer_key, regular_price) VALUES (0, %s, %s) ON DUPLICATE KEY UPDATE regular_price = VALUES(regular_price)", $sentinel, '17.25' ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( false === $inserted ) {
+			return new WP_Error( 'self_test_failed', $wpdb->last_error ? $wpdb->last_error : __( 'The customer price table failed its write self-test.', 'b2bking' ) );
+		}
+		$value      = $wpdb->get_var( $wpdb->prepare( "SELECT regular_price FROM {$table} WHERE product_id = 0 AND customer_key = %s", $sentinel ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$read_error = $wpdb->last_error;
+		$deleted    = $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE product_id = 0 AND customer_key = %s", $sentinel ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$remaining  = $wpdb->get_var( $wpdb->prepare( "SELECT product_id FROM {$table} WHERE product_id = 0 AND customer_key = %s LIMIT 1", $sentinel ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( false === $deleted || $wpdb->last_error || null !== $remaining ) {
+			return new WP_Error( 'self_test_cleanup_failed', __( 'The customer price table self-test row could not be removed. No migration was started.', 'b2bking' ) );
+		}
+		if ( $read_error || '17.25' !== $value ) {
 			return new WP_Error( 'self_test_failed', __( 'The customer price table failed its read/write self-test.', 'b2bking' ) );
 		}
 		return true;
