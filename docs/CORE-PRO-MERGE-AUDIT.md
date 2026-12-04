@@ -1848,4 +1848,15 @@ Static checks run 47422237867 и WordPress/WooCommerce runtime smoke test run 47
 
 В commit `425b9c97591501b02acdde7dd432039b270b1a03` в WordPress/WooCommerce runtime smoke добавлена fault-injection проверка. Первая попытка runtime test выявила повторное подключение уже загруженного класса; в commit `152a288c9a1cebc4a9982885629932054b119f6f` тест скорректирован: он использует класс, загруженный bootstrap плагина, и отдельно проверяет его наличие. Fault-injection проверка: фильтр `query` подменяет только SELECT задания на обращение к отсутствующей таблице; тест подтверждает, что `get_job(true)` возвращает `error` и диагностическое сообщение. Проверка не меняет сохранённое задание или таблицы магазина.
 
-CI для этих commits ожидается. Проверка повреждённого сериализованного option и полноценный Price Storage migration/restore остаются отдельными сценариями; пункт не закрывает общий аудит Price Storage.
+Static checks run `47425433286` и WordPress/WooCommerce runtime smoke test run `47425433281` прошли успешно на commit `152a288`. Проверка повреждённого сериализованного option и полноценный Price Storage migration/restore остаются отдельными сценариями; пункт не закрывает общий аудит Price Storage.
+
+
+### 17.117. Price Storage — fail-closed проверка существования optimized table
+
+`B2bking_Price_Storage::table_exists()` ранее сравнивал результат `SHOW TABLES LIKE` с именем таблицы, не проверяя `$wpdb->last_error`. SQL-ошибка поэтому кешировалась как `false`, то есть как отсутствие таблицы. В reverse restore это опасно: `reverse_batch()` мог принять ошибку проверки за уже отсутствующую optimized table, пометить задание завершённым и переключить storage state в `standard`, оставив данные в таблице, которую runtime после этого переставал читать.
+
+В commit `f53096582a2aedb2aa95497ed63d43c0458cbc09` после `SHOW TABLES LIKE` проверяется `$wpdb->last_error`; при ошибке выбрасывается исключение до записи результата в cache. Реальное отсутствие таблицы по-прежнему возвращает `false` и не смешивается с ошибкой SQL.
+
+В commit `d4bd370390fbbb23c8d9e59f4164eaf85fdc63b9` в WordPress/WooCommerce runtime smoke добавлена fault-injection проверка: запрос проверки таблицы подменяется запросом к отсутствующей таблице; тест подтверждает исключение, а не кеширование ложного `false`. Проверка не создаёт, не удаляет и не изменяет таблицы магазина.
+
+Static checks и runtime smoke для §17.117 ожидаются. Полный restore и проверка поведения на реальной MyISAM таблице остаются открытыми.
