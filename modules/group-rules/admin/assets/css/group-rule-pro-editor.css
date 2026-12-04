@@ -1349,8 +1349,9 @@
     color: #ffffff;
 }
 
-/* Fix radio alignment inside Apply To on the editor page only */
-#b2bking_group_rule_pro_editor_main_container .source-options input[type="radio"] {
+/* Keep radio and checkbox controls aligned inside Apply To. */
+#b2bking_group_rule_pro_editor_main_container .source-options input[type="radio"],
+#b2bking_group_rule_pro_editor_main_container .source-options input[type="checkbox"] {
     margin-top: 0px;
 }
 
