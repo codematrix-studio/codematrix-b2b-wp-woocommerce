@@ -364,3 +364,25 @@ The Group Rules module previously registered its deactivation cleanup only when 
 - The active-module path still schedules the recurring event on `init` after the cleanup check.
 
 Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plugin deactivation/reactivation or cron runtime test is claimed.
+
+### 11.13. Group Rules — legacy CPT interface vs bundled PRO interface (2026-12-04)
+
+**Source audit only; both admin entry points intentionally remain visible during development. No menu, route, CPT or data changes were made in this audit.**
+
+- The legacy WordPress screen is the native CPT list/editor at `edit.php?post_type=b2bking_grule`. It uses the registered `b2bking_grule` post type, the legacy Rule Details metabox and `b2bking_save_group_rules_metaboxes()`.
+- The bundled PRO screen is `admin.php?page=b2bking_group_rules_pro`, with its separate editor at `admin.php?page=b2bking_group_rule_pro_editor`. It uses custom templates and AJAX handlers.
+- Both interfaces read and write the same `b2bking_grule` posts. The PRO save handler writes both its newer metadata keys and the legacy keys for backward compatibility.
+- The legacy metabox exposes only the original condition set (total spent, previous-year/month order value), source group selection including multiple groups, and destination group. The PRO editor exposes a broader condition set (lifetime spend/order count, first/last-order age, rolling windows, previous and current year/quarter/month spend and order count), comparison operators including ranges, a single source-group choice, and a target group. The PRO list also adds filtering, grid/list views, pagination, bulk actions, ordering and a separate log screen.
+- **Potential metadata desynchronization identified:** the legacy save handler updates legacy keys such as `b2bking_rule_applies`, `b2bking_rule_howmuch`, `b2bking_rule_agents_who` and `b2bking_rule_who`; it does not synchronize the newer keys written by PRO (`b2bking_rule_operator`, `b2bking_rule_threshold`, `b2bking_rule_source_groups`, `b2bking_rule_target_group`, etc.). The PRO editor loads some values from the newer keys first and only falls back to legacy keys. Therefore, editing a rule in the legacy screen after it has been saved in PRO can leave the PRO editor displaying stale values for those fields. This is a source-level risk; the exact user-visible outcome has not yet been reproduced locally.
+- The legacy save handler also sets `b2bking_post_status_enabled` to 1 whenever it saves a Group Rule. This behavior should be included in the compatibility review because it may re-enable a rule that was disabled through PRO.
+- The localized `group_rules_link` still points to the legacy CPT screen. Do not redirect or remove it until all code references and user-facing flows that consume this value have been traced.
+- The existing CPT registration, REST base, legacy metabox hooks and old screen are retained for now. No deletion or hiding is justified while the feature set and metadata compatibility are still under audit.
+
+**Next checks:**
+1. On the local site, create a test rule in PRO, then open and save it through the legacy editor without changing fields; compare all relevant post meta before/after.
+2. Change a shared field (threshold, source group or target group) in the legacy editor, reopen it in PRO and confirm whether the displayed values are stale.
+3. Disable a rule in PRO, save it in the legacy editor, and verify whether it becomes enabled again.
+4. Confirm how the runtime rule evaluator interprets the old and new metadata keys before choosing a canonical format.
+5. Keep both admin entry points visible until these checks and any required compatibility fix are complete.
+
+**Status:** source audit complete; local metadata comparison and runtime behavior NOT TESTED.
