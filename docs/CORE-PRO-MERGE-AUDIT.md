@@ -1069,3 +1069,16 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Статически проверены ветвление по `WC_VERSION`, обе пары delete/trash hooks, выбор untrash hook по HPOS/CPT, наличие callback-методов и сохранение фильтров `shop_order` / top-level-only. Одна декларация класса, один initializer и уникальные методы сохранены. PHP lint и runtime-сценарии WooCommerce 5–7 / 8+, HPOS/CPT, delete/trash/untrash на работающем магазине не выполнялись; заказы и данные магазина не изменялись.
 
 Ссылки на API: WooCommerce hooks — https://woocommerce.github.io/code-reference/hooks/hooks.html ; WordPress `before_delete_post` — https://developer.wordpress.org/reference/hooks/before_delete_post/ ; `wp_trash_post` — https://developer.wordpress.org/reference/hooks/wp_trash_post/ ; `untrashed_post` — https://developer.wordpress.org/reference/hooks/untrashed_post/.
+
+
+### 17.37. Group Rules — совместимость старых условий и операторов
+
+Проверены полный путь отображения списка, фильтрация, редактор и runtime evaluator для старых ключей условий и операторов.
+
+- Карты legacy amount keys в `normalize_condition_key_for_filter()` и runtime `normalize_condition()` совпадают: `order_value_total`, yearly/monthly/quarterly, current year/month/quarter и rolling aliases приводятся к соответствующим `total_spent` / `spent_*`.
+- Редактор преобразует те же legacy keys в значения существующих option элементов. Для `order_value_total` восстанавливает `greater_equal`; суффиксы `_higher` и `_lower` — `greater` и `less` соответственно. Сохранённый явный оператор имеет приоритет.
+- Список правил использует ту же нормализацию для фильтрации; форматирование legacy spend thresholds остаётся денежным, а новые order-count и days conditions отображаются как количество/дни.
+- `get_operator_symbol()` получает уже восстановленный оператор из `ajax_load_rules()`; runtime evaluator сравнивает вычисленное значение с сохранённым оператором. Несовпадения операторов для проверенных legacy aliases не обнаружено.
+- Операторы `greater_equal`, `less_equal` и `between` не сводятся к legacy strict higher/lower при отключённом PRO: ранее зафиксированная политика совместимости оставляет неподдерживаемые старым движком семантики в PRO-формате.
+
+**Результат:** подтверждённого дефекта в отображении/редактировании/нормализации проверенных legacy conditions не найдено; код не менялся. Это статический аудит. Редактирование реальной старой записи, сохранение через AJAX и фактическое срабатывание на заказе не тестировались; данные магазина не изменялись.
