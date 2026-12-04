@@ -3167,27 +3167,26 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'Provide exactly one customer identifier: user_id or email.', 'b2bking' ) );
 		}
 
-		$user_id_input = isset( $input['user_id'] ) ? $input['user_id'] : null;
-		$valid_user_id = is_int( $user_id_input ) || ( is_string( $user_id_input ) && ctype_digit( $user_id_input ) );
-		$has_user_id   = null !== $user_id_input && $valid_user_id && (int) $user_id_input > 0;
-		$has_email     = isset( $input['email'] ) && is_string( $input['email'] ) && '' !== trim( $input['email'] );
+		$has_user_id = array_key_exists( 'user_id', $input );
+		$has_email   = array_key_exists( 'email', $input );
 
-		// Never silently choose one target when a caller supplies conflicting identifiers.
+		// Count supplied keys, not merely non-empty values: a blank second identifier is still ambiguous input.
 		if ( $has_user_id === $has_email ) {
 			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'Provide exactly one customer identifier: user_id or email, not both.', 'b2bking' ) );
 		}
 
-		if ( isset( $input['user_id'] ) && ! $has_user_id ) {
-			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'user_id must be a positive integer WordPress user ID.', 'b2bking' ) );
-		}
-
-		$user = false;
 		if ( $has_user_id ) {
-			$user_id = (int) $user_id_input;
-			$user    = get_user_by( 'id', $user_id );
+			$user_id = self::positive_id( $input['user_id'] );
+			if ( 0 === $user_id ) {
+				return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'user_id must be a positive integer WordPress user ID.', 'b2bking' ) );
+			}
+			$user = get_user_by( 'id', $user_id );
 		} else {
+			if ( ! is_string( $input['email'] ) || $input['email'] !== trim( $input['email'] ) ) {
+				return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'email must be a valid email address without surrounding whitespace.', 'b2bking' ) );
+			}
 			$email = sanitize_email( $input['email'] );
-			if ( ! $email || ! is_email( $email ) ) {
+			if ( ! $email || $email !== $input['email'] || ! is_email( $email ) ) {
 				return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'email must be a valid email address.', 'b2bking' ) );
 			}
 			$user = get_user_by( 'email', $email );
