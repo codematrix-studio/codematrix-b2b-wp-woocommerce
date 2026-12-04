@@ -1949,6 +1949,31 @@ class B2bking_Globalhelper{
 		return $tieredpricing;
 	}
 
+	private static function sanitize_price_tier_string( $tier_string, $percentage_mode, $flat_discount_mode ) {
+		$valid_tiers = array();
+		foreach ( array_filter( explode( ';', (string) $tier_string ) ) as $tier ) {
+			$tier_values = explode( ':', $tier );
+			if ( 2 !== count( $tier_values ) ) {
+				continue;
+			}
+			$raw_quantity = trim( $tier_values[0] );
+			$raw_price    = trim( $tier_values[1] );
+			if ( ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_quantity ) || ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_price ) ) {
+				continue;
+			}
+			$quantity = wc_format_decimal( $raw_quantity );
+			$price    = wc_format_decimal( $raw_price );
+			if ( '' === $quantity || ! is_numeric( $quantity ) || (float) $quantity <= 0 || '' === $price || ! is_numeric( $price ) || (float) $price < 0 ) {
+				continue;
+			}
+			if ( $percentage_mode && ! $flat_discount_mode && (float) $price > 100 ) {
+				continue;
+			}
+			$valid_tiers[(string) (float) $quantity] = $quantity . ':' . $price;
+		}
+		return implode( ';', array_values( $valid_tiers ) );
+	}
+
 	// takes price tiers string and converts it for the situation where tiers are entered as percentages
 	// also applies dynamic rules tiered tables
 	public static function convert_price_tiers($price_tiers_original, $product){
@@ -1978,8 +2003,19 @@ class B2bking_Globalhelper{
 			}
 		}
 
+		// Normalize existing product/customer tiers before deciding whether a dynamic rule should apply.
+		$percentage_mode = (bool) apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product->get_id(), get_current_user_id());
+		$flat_discount_mode = $percentage_mode && (bool) apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product);
+		$price_tiers_original = self::sanitize_price_tier_string( $price_tiers_original, $percentage_mode, $flat_discount_mode );
+		if ( '' !== $user_tiers ) {
+			$user_tiers = self::sanitize_price_tier_string( $user_tiers, $percentage_mode, $flat_discount_mode );
+			if ( '' !== $user_tiers ) {
+				$price_tiers_original = $user_tiers;
+			}
+		}
+
 		// if there is a table on the product page, this table will overwrite the dynamic rule.
-		// if no product price tiers, proceed with tiered pricing rules
+		// if no valid product/customer price tiers, proceed with tiered pricing rules
 		if (empty($user_tiers) && (empty($price_tiers_original) || apply_filters('b2bking_rules_override_product_price_tiers', false, $product))){
 			// check for dynamic rules here and replace price with dynamic rules
 			$rules_tiered = b2bking()->get_applicable_rules('tiered_price', $product->get_id());
@@ -2021,34 +2057,9 @@ class B2bking_Globalhelper{
 		}
 		
 
-		// Validate imported and legacy tier strings before the pricing engine consumes them.
-		$percentage_mode = (bool) apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product->get_id(), get_current_user_id());
-		$flat_discount_mode = $percentage_mode && (bool) apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product);
-		$valid_tiers = array();
-		foreach ( array_filter( explode( ';', (string) $price_tiers_original ) ) as $tier ) {
-			$tier_values = explode( ':', $tier );
-			if ( 2 !== count( $tier_values ) ) {
-				continue;
-			}
-			$raw_quantity = trim( $tier_values[0] );
-			$raw_price    = trim( $tier_values[1] );
-			if ( ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_quantity ) || ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_price ) ) {
-				continue;
-			}
-			$tier_quantity = wc_format_decimal( $raw_quantity );
-			$tier_price    = wc_format_decimal( $raw_price );
-			if ( '' === $tier_quantity || ! is_numeric( $tier_quantity ) || (float) $tier_quantity <= 0 || '' === $tier_price || ! is_numeric( $tier_price ) || (float) $tier_price < 0 ) {
-				continue;
-			}
-			if ( $percentage_mode && ! $flat_discount_mode && (float) $tier_price > 100 ) {
-				continue;
-			}
-			$valid_tiers[(string) (float) $tier_quantity] = $tier_quantity . ':' . $tier_price;
-		}
-		$price_tiers_original = implode( ';', array_values( $valid_tiers ) );
+		$price_tiers_original = self::sanitize_price_tier_string( $price_tiers_original, $percentage_mode, $flat_discount_mode );
 
 		// convert to percentages
-		// Filter allows per-product control
 		if ( $percentage_mode ){
 
 			$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', b2bking()->get_user_group($user_id), $user_id, $product->get_id());
