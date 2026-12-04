@@ -167,6 +167,7 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - [x] Execute set-visibility through MCP for a real product category and verify the stored term meta.
 - [x] Update an allowlisted store configuration setting through MCP, verify the option write, and restore its original value.
 - [x] Toggle a guest payment-method restriction through MCP, verify the read-back, and restore the original option.
+- [x] Create a temporary WooCommerce shipping zone, toggle its flat-rate shipping restriction through MCP, verify the read-back, and restore the original option.
 - [x] Submit a schema-valid set-group-prices call as Subscriber; verify permission denial and unchanged stored price.
 - [x] Validate customer price writes through MCP: resolve a real customer by email, verify the stored individual price, and reject an unknown positive user ID.
 - [ ] Test an external MCP client with Application Password authentication over a network socket and the remaining mutating abilities.
@@ -233,7 +234,7 @@ The disposable WordPress/WooCommerce runtime workflow passed on commit `9fefa7c3
 
 Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
 
-Ninety-three runtime assertions passed across initial activation and reactivation, WordPress Abilities API registration, the official MCP Adapter 0.7.2 HTTP session/tool flow, and B2BKing ability execution. The adapter was installed only as a disposable CI integration fixture; it is not added as a required plugin dependency. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
+Ninety-nine runtime assertions passed across initial activation and reactivation, WordPress Abilities API registration, the official MCP Adapter 0.7.2 HTTP session/tool flow, and B2BKing ability execution. The adapter was installed only as a disposable CI integration fixture; it is not added as a required plugin dependency. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
 
 The test used synthetic local product/variation records and did not connect to Shopify. It does not establish behavior for a real Shopify app, credentials, draft/private product sync policy, WooCommerce inactive guard, WPML or MCP Abilities API runtime. Those items remain open in the checklist above.
 
@@ -245,7 +246,7 @@ The same runtime run `47378562268` also verified the actual WordPress Abilities 
 
 ## MCP Adapter HTTP and write-path verification (2026-12-04)
 
-Runtime run [47383095330](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47383095330) passed on commit `6c8242e0648f7576afee1fbaf7eefcfca141c34a`. It installed official MCP Adapter 0.7.2 into the disposable WordPress site and exercised the default MCP HTTP endpoint through WordPress REST dispatch:
+Runtime run [47383578236](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47383578236) passed on commit `9fa504192ea8f547987986983570f767a2a57789`. It installed official MCP Adapter 0.7.2 into the disposable WordPress site and exercised the default MCP HTTP endpoint through WordPress REST dispatch:
 
 - anonymous initialize is rejected;
 - administrator and Subscriber complete initialize/session handshakes;
@@ -298,3 +299,8 @@ The suite now has 86 passing runtime assertions. This covers one simple customer
 ## Two-level subaccount group propagation through MCP (2026-12-04)
 
 Run 47382733241 created a synthetic parent → child → grandchild account hierarchy in the disposable WordPress database. An MCP call assigned the parent to the test B2B group; read-back confirmed the parent, child and grandchild all received the same group. A second MCP call changed the parent to B2C (`group_id: 0`); all three group values were verified as `no`. A direct attempt to change the child subaccount to B2C was rejected, and its inherited group remained unchanged. The run passed with 93 runtime assertions. This covers two nested subaccount levels; larger/deeper hierarchies remain open.
+
+
+## Shipping-method restriction write through MCP (2026-12-04)
+
+Run 47383578236 created a temporary WooCommerce shipping zone with a flat-rate instance, read the generated method key through `b2bking/get-payment-shipping-methods`, toggled its guest-audience restriction through `b2bking/set-payment-shipping-methods`, verified the read-back, restored the original state, and deleted the zone. The runtime suite now has 99 passing assertions. This covers guest flat-rate restrictions; group/customer-specific shipping rules remain open.
