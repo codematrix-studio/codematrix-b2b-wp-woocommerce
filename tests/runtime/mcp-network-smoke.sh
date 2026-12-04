@@ -10,6 +10,10 @@ WORK_DIR="${RUNNER_TEMP:-/tmp}/codematrix-mcp-http"
 mkdir -p "$WORK_DIR"
 
 # Create a one-use Application Password for the disposable CI administrator.
+# Match the HTTP host/port so WordPress does not redirect REST requests to the install-time URL.
+"${WP_CLI[@]}" option update home http://127.0.0.1:8080 >/dev/null
+"${WP_CLI[@]}" option update siteurl http://127.0.0.1:8080 >/dev/null
+
 APP_PASSWORD=$("${WP_CLI[@]}" eval '$result = wp_create_application_password( 1, array( "name" => "CodeMatrix MCP network CI" ) ); if ( is_wp_error( $result ) ) { fwrite( STDERR, $result->get_error_message() ); exit( 1 ); } echo $result[0];')
 test -n "$APP_PASSWORD"
 
