@@ -8,13 +8,13 @@
 
 | Показатель | Количество | Пояснение |
 |---|---:|---|
-| Закрытые пункты журнала §17 | **67** | §17.1–§17.37, §17.39–§17.68; выполнены статические проверки и/или исправления, ограничения runtime указаны в каждом пункте |
-| Активные пункты | **1** | Следующий блок: Early Access — статический аудит access control, регистрации, approvals и интеграции с Core/PRO |
+| Закрытые пункты журнала §17 | **71** | §17.1–§17.37, §17.39–§17.72; выполнены статические проверки и/или исправления, ограничения runtime указаны в каждом пункте |
+| Активные пункты | **1** | Следующий блок: общий Core/PRO bootstrap — порядок загрузки модулей, WooCommerce dependency, capability и fail-safe при отключении компонентов |
 | Открытые дефекты, уже подтверждённые и ожидающие исправления | **0** | На текущем проходе подтверждённые дефекты исправляются сразу; один условный legacy edge case Registration Files отдельно описан ниже |
 | Незакрытые пограничные сценарии / решения | **2** | Registration Files shared attachment ID (§17.38–§17.39) и коллизия numeric user_login с существующим user ID (§17.65); оба сценария требуют отдельного решения по legacy данным |
 | Ещё не инвентаризированный объём | **Не определён** | Полный перечень всех оставшихся проверок Core/PRO ещё не составлен, поэтому общее число оставшихся пунктов пока неизвестно |
 
-**Важно:** 67 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
+**Важно:** 71 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
 
 ## Завершённые статические блоки
 
@@ -22,19 +22,20 @@
 - **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
 - **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Runtime migration/restore не запускались; не включать на production до тестов.
 - **Customer Pricing / Customer Price Lists:** завершён статический аудит CRM, AJAX, save/clear, CSV, tiers, WPML и storefront conversion (§17.52–§17.68). Runtime save/delete/import/export не запускались.
+- **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
 
 ## Активная работа
 
-### A-04. Early Access — статический аудит
+### A-05. Общий Core/PRO bootstrap
 
 Проверить:
-1. Access control и условия включения/выключения Early Access.
-2. Регистрационные формы, поля, upload/verification и approvals.
-3. Роли, группы, переключение B2C/B2B и связь с Group Rules.
-4. AJAX endpoints, nonce/capability, cron/Action Scheduler и обработку ошибок.
-5. Интеграцию с Registration Files и общим Core/PRO bootstrap.
+1. Порядок загрузки `includes/class-b2bking.php`, Admin/Public и модулей PRO.
+2. Условия `WC_PLUGIN_FILE`, admin/frontend и master Early Access switch.
+3. Поведение при выключенном/отсутствующем WooCommerce и при отсутствующих зависимостях.
+4. Повторные `require_once`, singleton/init hooks, registration order и возможные двойные handlers.
+5. Capability/nonce boundaries и безопасный fallback к legacy Core при отключении PRO.
 
-Не менять статусы пользователей, заявки и реальные регистрационные файлы во время аудита. Runtime-проверки только после отдельного согласования безопасного тестового сценария.
+Не менять пользовательские настройки и не переключать Early Access flags во время аудита.
 
 ## Правила ведения счётчика
 
@@ -102,3 +103,7 @@
 | 2026-12-04 | 65 | 1 | 0 | §17.66: product pricing modal показывает ошибку вместо бесконечного Loading |
 | 2026-12-04 | 66 | 1 | 0 | §17.67: save/clear callbacks защищены от malformed response |
 | 2026-12-04 | 67 | 1 | 0 | §17.68: статический аудит Customer Pricing закрыт; следующий блок Early Access |
+| 2026-12-04 | 68 | 1 | 0 | §17.69: Early Access feature toggle ограничен whitelist и проверяет сохранение option |
+| 2026-12-04 | 69 | 1 | 0 | §17.70: feedback validation/capability и privacy disclosure исправлены |
+| 2026-12-04 | 70 | 1 | 0 | §17.71: toggle lock держится до AJAX complete, response guards добавлены |
+| 2026-12-04 | 71 | 1 | 0 | §17.72: Early Access статический аудит закрыт; следующий Core/PRO bootstrap |
