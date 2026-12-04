@@ -301,6 +301,98 @@ $restore_result = codematrix_mcp_structured_content( $restore_configuration );
 codematrix_mcp_assert( 200 === $restore_configuration->get_status() && ! empty( $restore_result['success'] ), 'MCP store configuration test restores the original setting' );
 codematrix_mcp_assert( (int) get_option( $discount_column_option, 0 ) === $original_discount_column, 'original store setting is restored in wp_options' );
 
+$get_methods = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 13,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'guests' ),
+			),
+		),
+	),
+	$admin_session
+);
+$methods_result = codematrix_mcp_structured_content( $get_methods );
+$payment_methods = $methods_result['data']['payment_methods'] ?? array();
+codematrix_mcp_assert( ! empty( $methods_result['success'] ) && ! empty( $payment_methods[0]['id'] ), 'MCP returns WooCommerce payment gateway IDs for the guest audience' );
+$gateway_id = (string) $payment_methods[0]['id'];
+$initial_gateway_allowed = ! empty( $payment_methods[0]['allowed'] );
+$toggle_field = $initial_gateway_allowed ? 'block_payment_methods' : 'allow_payment_methods';
+$restore_field = $initial_gateway_allowed ? 'allow_payment_methods' : 'block_payment_methods';
+
+$toggle_method = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 14,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'    => 'guests',
+					$toggle_field => array( $gateway_id ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$toggle_result = codematrix_mcp_structured_content( $toggle_method );
+codematrix_mcp_assert( 200 === $toggle_method->get_status() && ! empty( $toggle_result['success'] ), 'administrator changes a guest payment-method rule through MCP' );
+
+$verify_method = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 15,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'guests' ),
+			),
+			),
+		),
+	),
+	$admin_session
+);
+$verify_result = codematrix_mcp_structured_content( $verify_method );
+$verified_methods = $verify_result['data']['payment_methods'] ?? array();
+$verified_gateway = array_values( array_filter( $verified_methods, static function ( $method ) use ( $gateway_id ) {
+	return $gateway_id === (string) $method['id'];
+} ) );
+codematrix_mcp_assert( ! empty( $verified_gateway ) && (bool) $verified_gateway[0]['allowed'] !== $initial_gateway_allowed, 'MCP payment-method restriction is visible in the read-back' );
+
+$restore_method = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 16,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'      => 'guests',
+					$restore_field => array( $gateway_id ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$restore_method_result = codematrix_mcp_structured_content( $restore_method );
+codematrix_mcp_assert( 200 === $restore_method->get_status() && ! empty( $restore_method_result['success'] ), 'MCP payment-method test restores the original rule' );
+
 $set_customer_price = codematrix_mcp_request(
 	$admin->ID,
 	array(
