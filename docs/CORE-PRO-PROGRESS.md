@@ -150,7 +150,8 @@
 | 2026-12-04 | 93 | 1 | 0 | §17.94: WordPress Abilities API зарегистрировал B2BKing abilities; guide execution и read/write permissions прошли runtime |
 | 2026-12-04 | 94 | 1 | 0 | §17.95: MCP Adapter HTTP transport, discovery, admin read/write и Subscriber write denial прошли runtime; 62 assertions всего |
 | 2026-12-04 | 95 | 1 | 0 | §17.96: MCP customer-price write по email, read-back и отказ для неизвестного user_id прошли runtime; 65 assertions всего |
+| 2026-12-04 | 96 | 1 | 0 | §17.97: set-visibility записал category term meta через MCP; 68 runtime assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.96: через MCP выполнена запись индивидуальной цены по email существующего customer; значение подтверждено чтением B2BKing helper. Запрос с несуществующим user_id отклонён до записи. Run 47380542442: 65 runtime assertions, success. Subaccount inheritance, customer tiers, внешний сетевой MCP client/Application Password, Shopify, WPML и оставшиеся write abilities остаются открытыми.
+- §17.97: через MCP создана и настроена видимость тестовой product category для B2B-группы; term meta проверено, категория удалена. Run 47380902390: 68 runtime assertions, success. WPML translation sync, subaccount inheritance, customer tiers, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
