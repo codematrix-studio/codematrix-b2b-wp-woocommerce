@@ -165,3 +165,8 @@
 ## Последнее подтверждённое изменение
 
 - §17.107: latest run 47387311340 — 116 runtime assertions, success; static run 47387311270 — success. Дополнительно подтверждены Shopify REST shop isolation/variation filtering/opaque product ID/pagination, а также MCP HTTP transport через curl и одноразовый WordPress Application Password: anonymous initialize denied, authenticated session, tools/list, ability discovery и отзыв пароля. Shopify live account, сторонний MCP SDK, browser checkout/payment capture и WPML translation runtime остаются вне покрытия.
+
+
+## Текущая работа вне закрытого счётчика
+
+- Dynamic Rules metadata persistence (§17.108): реализация внесена в commit `049cece`; Static checks прошли, WordPress/WooCommerce runtime smoke test на момент записи ещё выполняется. Пункт не добавлен к закрытым до завершения CI и последующей проверки сценариев на стенде. Best-effort восстановление не является транзакцией БД.
