@@ -3821,14 +3821,27 @@
 			        fieldsArray.forEach(myFunction);
 
 			        function myFunction(item, index) {
-			        	if (parseInt(item.length) !== 0){
-			        		if (parseInt($('input[name=b2bking_custom_field_'+item+']').length) !== 0){
-			        			var value = $('input[name=b2bking_custom_field_'+item+']').val();
-			        		} else if (parseInt($('textarea[name=b2bking_custom_field_'+item+']').length) !== 0){
-			        			var value = $('textarea[name=b2bking_custom_field_'+item+']').val();
+			        	if (item.length !== 0) {
+			        		let key = 'field_' + item;
+			        		var checkboxInputs = $('input[name="b2bking_custom_field_' + item + '[]"]');
+			        		if (checkboxInputs.length !== 0) {
+			        			var values = {};
+			        			checkboxInputs.each(function() {
+			        				values[$(this).data('option-index')] = $(this).val();
+			        			});
+			        			datavar[key] = values;
+			        			return;
 			        		}
-			        		if (value !== null){
-			        			let key = 'field_'+item;
+
+			        		var value;
+			        		var input = $('input[name=b2bking_custom_field_' + item + ']');
+			        		var textarea = $('textarea[name=b2bking_custom_field_' + item + ']');
+			        		if (input.length !== 0) {
+			        			value = input.val();
+			        		} else if (textarea.length !== 0) {
+			        			value = textarea.val();
+			        		}
+			        		if (typeof value !== 'undefined' && value !== null) {
 			        			datavar[key] = value;
 			        		}
 			        	}
