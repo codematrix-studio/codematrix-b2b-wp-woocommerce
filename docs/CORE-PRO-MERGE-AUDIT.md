@@ -1329,3 +1329,11 @@ CSV/WP All Import может записать tier meta напрямую, обх
 - `modules/customer-pricing/class-customer-pricing.php`, commit `23840d386144fcdcc49e09285e8b6178eda1ed5c`: product list/export loops безопасно обрабатывают пустой/неуспешный результат.
 
 Статически проверены null/array paths; SQL failure на сайте не моделировался.
+
+### 17.65. Customer Pricing — fallback для числового legacy user_login
+
+При отображении legacy customer price rows suffix определялся как user ID, если `is_numeric($suffix)`. Для WordPress username, состоящего только из цифр, но не совпадающего с существующим user ID, поиск по ID возвращал false и fallback к login не выполнялся — строка цены не отображалась и не учитывалась в счётчике.
+
+Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `cfa64d41cf43e53428b063786a7e9b9d81f8ec48`: при неудачном разрешении numeric suffix как ID выполняется fallback `get_user_by('login', $suffix)`. Если существует ID с таким номером, сохраняется прежний приоритет ID; потенциальные коллизии numeric login/ID остаются неоднозначными legacy-данными.
+
+Статически проверены обе точки разрешения suffix; тестовый пользователь с числовым login не создавался.
