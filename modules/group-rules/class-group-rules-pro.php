@@ -1259,6 +1259,31 @@ class B2BKing_Group_Rules_Pro {
 		return $pruned;
 	}
 
+    /**
+     * Resolve the customer IDs whose orders belong to this account's Group Rules totals.
+     * Order-status changes are normalized to the top parent account, so the initial
+     * history rebuild and all-time totals must include the same subaccount orders.
+     */
+    private static function get_account_customer_ids($user_id){
+        $user_id = absint($user_id);
+        if (!$user_id){
+            return array();
+        }
+
+        $customer_ids = array($user_id);
+        if (get_option('b2bking_enable_parent_account_equivalence', 'yes') !== 'no'){
+            global $b2bking_plugin;
+            if (is_object($b2bking_plugin) && is_callable(array($b2bking_plugin, 'get_all_subaccounts'))){
+                $subaccounts = $b2bking_plugin->get_all_subaccounts($user_id);
+                if (is_array($subaccounts)){
+                    $customer_ids = array_merge($customer_ids, array_map('absint', $subaccounts));
+                }
+            }
+        }
+
+        return array_values(array_unique(array_filter($customer_ids)));
+    }
+
     private static function ensure_order_index_recent_days($user_id){
         $data = self::load_order_index($user_id);
         // If we already have a fully initialized index, return it
@@ -1273,13 +1298,19 @@ class B2BKing_Group_Rules_Pro {
         $end      = current_time('Y-m-d');
         $start_ts = strtotime('-'.self::ORDER_INDEX_MAX_DAYS.' days', current_time('timestamp'));
         $start    = date('Y-m-d', $start_ts);
-        $orders   = wc_get_orders(array(
-            'limit'        => -1,
-            'customer_id'  => $user_id,
-            'type'         => 'shop_order',
-            'status'       => $statuses,
-            'date_created' => $start.'...'.$end,
-        ));
+        $orders = array();
+        foreach (self::get_account_customer_ids($user_id) as $customer_id){
+            $customer_orders = wc_get_orders(array(
+                'limit'        => -1,
+                'customer_id'  => $customer_id,
+                'type'         => 'shop_order',
+                'status'       => $statuses,
+                'date_created' => $start.'...'.$end,
+            ));
+            if (!empty($customer_orders)){
+                $orders = array_merge($orders, $customer_orders);
+            }
+        }
 
         $rebuilt = array('v'=>1,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
         foreach ($orders as $order){
@@ -1320,6 +1351,11 @@ class B2BKing_Group_Rules_Pro {
         }
 
         global $wpdb;
+        $customer_ids = self::get_account_customer_ids($user_id);
+        if (empty($customer_ids) || empty($statuses)){
+            return array('c' => 0, 'a' => 0.0);
+        }
+        $customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
         $status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
         if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
@@ -1329,11 +1365,11 @@ class B2BKing_Group_Rules_Pro {
             $row = $wpdb->get_row($wpdb->prepare(
                 "SELECT COUNT(*) as cnt, COALESCE(SUM(total_amount), 0) as total
                  FROM {$wpdb->prefix}wc_orders
-                 WHERE customer_id = %d
+                 WHERE customer_id IN ($customer_placeholders)
                    AND status IN ($status_placeholders)
                    AND type = 'shop_order'
                    AND parent_order_id = 0",
-                array_merge(array($user_id), $statuses)
+                array_merge($customer_ids, $statuses)
             ));
 
         } else {
@@ -1345,7 +1381,7 @@ class B2BKing_Group_Rules_Pro {
                  INNER JOIN {$wpdb->postmeta} cu
                      ON cu.post_id = p.ID
                     AND cu.meta_key = '_customer_user'
-                    AND cu.meta_value = %d
+                    AND cu.meta_value IN ($customer_placeholders)
                  INNER JOIN {$wpdb->postmeta} pm
                      ON pm.post_id = p.ID
                     AND pm.meta_key = '_order_total'
@@ -1368,23 +1404,25 @@ class B2BKing_Group_Rules_Pro {
     private static function compute_all_time_totals_via_orders($user_id, $statuses) {
         $total_count  = 0;
         $total_amount = 0.0;
-        $page         = 1;
         $batch_size   = 200;
 
-        do {
-            $orders = wc_get_orders(array(
-                'limit'       => $batch_size,
-                'paged'       => $page,
-                'customer_id' => $user_id,
-                'type'        => 'shop_order',
-                'status'      => $statuses,
-            ));
-            foreach ($orders as $order) {
-                $total_count++;
-                $total_amount += self::order_total_in_base_currency($order);
-            }
-            $page++;
-        } while (count($orders) === $batch_size);
+        foreach (self::get_account_customer_ids($user_id) as $customer_id){
+            $page = 1;
+            do {
+                $orders = wc_get_orders(array(
+                    'limit'       => $batch_size,
+                    'paged'       => $page,
+                    'customer_id' => $customer_id,
+                    'type'        => 'shop_order',
+                    'status'      => $statuses,
+                ));
+                foreach ($orders as $order) {
+                    $total_count++;
+                    $total_amount += self::order_total_in_base_currency($order);
+                }
+                $page++;
+            } while (count($orders) === $batch_size);
+        }
 
         return array('c' => $total_count, 'a' => $total_amount);
     }
