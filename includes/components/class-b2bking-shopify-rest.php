@@ -27,14 +27,18 @@ class B2bking_Shopify_Rest {
 			'args'                => array(
 				'shop'       => array(
 					'required'          => true,
+					'type'               => 'string',
 					'sanitize_callback' => 'sanitize_text_field',
+					'validate_callback' => array( __CLASS__, 'validate_shop' ),
 				),
 				'product_id' => array(
+					'type'               => 'string',
 					'sanitize_callback' => 'sanitize_text_field',
 				),
 				'page'       => array(
 					'default'           => 1,
-					'sanitize_callback' => 'absint',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_page' ),
+					'validate_callback' => array( __CLASS__, 'validate_page' ),
 				),
 			),
 			'callback'            => array( __CLASS__, 'get_mappings' ),
@@ -43,6 +47,38 @@ class B2bking_Shopify_Rest {
 
 	public static function permission_check() {
 		return current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
+	}
+
+	/**
+	 * Validate the shop key without assuming a particular Shopify domain format.
+	 */
+	public static function validate_shop( $value ) {
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+
+		$shop = sanitize_text_field( $value );
+
+		return '' !== trim( $shop ) && strlen( $shop ) <= 255;
+	}
+
+	/**
+	 * Restrict pagination to a positive integer and a bounded page range.
+	 */
+	public static function validate_page( $value ) {
+		if ( is_int( $value ) ) {
+			$page = $value;
+		} elseif ( is_string( $value ) && preg_match( '/^[0-9]+$/', $value ) ) {
+			$page = (int) $value;
+		} else {
+			return false;
+		}
+
+		return $page >= 1 && $page <= 10000;
+	}
+
+	public static function sanitize_page( $value ) {
+		return (int) $value;
 	}
 
 	public static function get_status() {
@@ -61,10 +97,21 @@ class B2bking_Shopify_Rest {
 	}
 
 	public static function get_mappings( $request ) {
+		$shop = isset( $request['shop'] ) && is_string( $request['shop'] ) ? sanitize_text_field( $request['shop'] ) : '';
+		if ( '' === trim( $shop ) || strlen( $shop ) > 255 ) {
+			return new WP_Error( 'b2bking_shopify_invalid_shop', __( 'A non-empty shop identifier of at most 255 characters is required.', 'b2bking' ), array( 'status' => 400 ) );
+		}
+
+		$page = isset( $request['page'] ) ? $request['page'] : 1;
+		if ( ! self::validate_page( $page ) ) {
+			return new WP_Error( 'b2bking_shopify_invalid_page', __( 'Page must be an integer between 1 and 10000.', 'b2bking' ), array( 'status' => 400 ) );
+		}
+		$page = self::sanitize_page( $page );
+
 		$meta_query = array(
 			array(
 				'key'   => '_b2bking_shopify_shop',
-				'value' => $request['shop'],
+				'value' => $shop,
 			),
 		);
 		if ( ! empty( $request['product_id'] ) ) {
@@ -79,7 +126,7 @@ class B2bking_Shopify_Rest {
 			'post_status'    => 'any',
 			'fields'         => 'ids',
 			'posts_per_page' => 100,
-			'paged'          => max( 1, absint( $request['page'] ) ),
+			'paged'          => $page,
 			'orderby'        => 'ID',
 			'order'          => 'ASC',
 			'meta_query'     => $meta_query,
