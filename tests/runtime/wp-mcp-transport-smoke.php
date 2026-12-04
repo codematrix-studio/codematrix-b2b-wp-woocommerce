@@ -983,6 +983,69 @@ $rule_id = isset( $create_rule_result['data']['id'] ) ? (int) $create_rule_resul
 codematrix_mcp_assert( 200 === $create_rule->get_status() && ! empty( $create_rule_result['success'] ) && $rule_id > 0, 'administrator creates a dynamic pricing rule through MCP' );
 codematrix_mcp_assert( 'publish' === get_post_status( $rule_id ), 'new MCP pricing rule is published only after its metadata is saved' );
 
+$pricing_product = wc_get_product( $mapped_product_id );
+$pricing_product->set_regular_price( '100.00' );
+$pricing_product->set_price( '100.00' );
+$pricing_product->set_stock_status( 'instock' );
+$pricing_product->save();
+if ( ! is_object( WC()->cart ) ) {
+	if ( ! is_object( WC()->session ) ) {
+		WC()->session = new WC_Session_Handler();
+		WC()->session->init();
+	}
+	if ( ! is_object( WC()->customer ) ) {
+		WC()->customer = new WC_Customer( $admin->ID, true );
+	}
+	WC()->cart = new WC_Cart();
+}
+WC()->cart->empty_cart( true );
+$public_pricing = new B2bking_Public();
+
+$original_subscriber_b2b_for_price = get_user_meta( $subscriber->ID, 'b2bking_b2buser', true );
+$original_subscriber_group_for_price = get_user_meta( $subscriber->ID, 'b2bking_customergroup', true );
+update_user_meta( $subscriber->ID, 'b2bking_b2buser', 'yes' );
+update_user_meta( $subscriber->ID, 'b2bking_customergroup', $group_id );
+b2bking()->clear_caches_transients( $subscriber->ID );
+wp_set_current_user( $subscriber->ID );
+$individual_price = $public_pricing->b2bking_individual_pricing_fixed_price( 100, $pricing_product );
+$individual_price = $public_pricing->b2bking_tiered_pricing_fixed_price( $individual_price, $pricing_product );
+codematrix_mcp_assert( abs( (float) $individual_price - 88.75 ) < 0.00001, 'individual customer price takes precedence over the B2B group price' );
+update_user_meta( $subscriber->ID, 'b2bking_b2buser', $original_subscriber_b2b_for_price );
+update_user_meta( $subscriber->ID, 'b2bking_customergroup', $original_subscriber_group_for_price );
+b2bking()->clear_caches_transients( $subscriber->ID );
+
+$original_parent_b2b_for_price = get_user_meta( $parent_id, 'b2bking_b2buser', true );
+$original_parent_group_for_price = get_user_meta( $parent_id, 'b2bking_customergroup', true );
+update_user_meta( $parent_id, 'b2bking_b2buser', 'yes' );
+update_user_meta( $parent_id, 'b2bking_customergroup', $group_id );
+b2bking()->clear_caches_transients( $parent_id );
+wp_set_current_user( $parent_id );
+$group_price = $public_pricing->b2bking_tiered_pricing_fixed_price( 100, $pricing_product );
+codematrix_mcp_assert( abs( (float) $group_price - 125.5 ) < 0.00001, 'B2B group regular price is applied by the WooCommerce product pricing method' );
+
+$pricing_product->set_regular_price( '125.50' );
+$pricing_product->set_price( '125.50' );
+$pricing_product->save();
+WC()->cart->empty_cart( true );
+$cart_item_key = WC()->cart->add_to_cart( $mapped_product_id, 1 );
+codematrix_mcp_assert( false !== $cart_item_key, 'B2B test product is added to the WooCommerce cart' );
+WC()->cart->calculate_totals();
+$cart_subtotal_before_rule = (float) WC()->cart->get_subtotal();
+remove_action( 'woocommerce_cart_calculate_fees', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount' ) );
+WC()->cart->fees_api()->remove_all_fees();
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( WC()->cart );
+$dynamic_discount_fees = WC()->cart->get_fees();
+$dynamic_discount_total = array_sum( array_map( static function ( $fee ) {
+	return (float) $fee->amount;
+}, $dynamic_discount_fees ) );
+codematrix_mcp_assert( abs( $cart_subtotal_before_rule - 125.5 ) < 0.02, 'B2B group price is reflected in the WooCommerce cart subtotal' );
+codematrix_mcp_assert( abs( $dynamic_discount_total + 12.55 ) < 0.02, 'published 10 percent all-B2B pricing rule applies the expected cart discount fee' );
+WC()->cart->empty_cart( true );
+update_user_meta( $parent_id, 'b2bking_b2buser', $original_parent_b2b_for_price );
+update_user_meta( $parent_id, 'b2bking_customergroup', $original_parent_group_for_price );
+b2bking()->clear_caches_transients( $parent_id );
+wp_set_current_user( $admin->ID );
+
 $disable_rule = codematrix_mcp_request(
 	$admin->ID,
 	array(
