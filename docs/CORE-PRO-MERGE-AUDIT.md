@@ -1129,3 +1129,11 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Коммиты: `4996d68b37c70a5dfdde8d9d47c34f2683548677` и `b7e44723cd36480ecfc806279239f807706e51fc`.
 
 Статически проверены SQL-запросы и условия отказа; PHP lint и запуск на MySQL/MariaDB с корректной и намеренно несовместимой схемой не выполнялись. Таблица и цены магазина не изменялись.
+
+### 17.41. Price Storage — завершение фоновой миграции и Action Scheduler watchdog
+
+В `B2bking_Price_Storage_Job` watchdog регистрировался как recurring Action Scheduler action при старте forward/reverse migration. Метод `unschedule()` существовал, но не вызывался ни в одном пути завершения. Поэтому после успешной оптимизации или возврата к standard storage периодическая задача оставалась в очереди и продолжала запускаться.
+
+Исправлено в `modules/price-storage/class-b2king-price-storage-job.php`, commit `79f75ca19a2b2ce110e853a09b93ffb29a600eac`: watchdog и tick actions снимаются после успешного перехода в `high-performance` или `standard`; `watchdog()` также очищает расписание, если видит terminal state. В reverse finalization переход в `standard` теперь выполняется только после успешного сохранения terminal job status, чтобы не оставлять состояние job несогласованным при конфликте revision.
+
+Статически проверены все пути завершения forward/reverse и вызовы `unschedule()`. Action Scheduler runtime не запускался; наличие/удаление реальных scheduled actions на сайте не проверялось.
