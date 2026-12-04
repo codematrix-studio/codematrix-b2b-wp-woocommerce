@@ -158,8 +158,19 @@ The following checklist areas have not yet been confirmed in this session:
 - configured payment gateways and test checkout;
 - enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Group Rules, Registration Files, Price Storage);
 - first activation welcome flow and MCP status, if enabled;
-- WordPress user edit/profile media controls;
+- WordPress user edit/profile controls: source fix committed to load `adminglobal.js` and its `b2bking` localization on `user-edit.php` and `profile.php`; runtime verification is pending;
 - activation without WooCommerce;
 - deactivation/reactivation and persistence of B2B data.
 
 **Status update:** runtime testing has started and the scenarios above are recorded from user confirmation. This is not a full single-plugin acceptance sign-off. Continue only with remaining meaningful functional scenarios; do not repeat the already-confirmed page-opening checks.
+
+
+### 11.5. User profile admin assets — source fix (runtime pending)
+
+- User confirmed the approval button was tested on `/wp-admin/user-edit.php?user_id=2&wp_http_referer=%2Fwp-admin%2Fusers.php`.
+- Browser inspection showed the approval button existed, but `adminglobal.js` was absent from the page and both `b2bking` and `b2bking_dashboard` globals were undefined.
+- Source audit found that `load_global_admin_resources()` only enqueued the global admin script and `b2bking` localization inside the B2BKing-screen condition. `user-edit.php` and `profile.php` were only allowed through a separate media-library enqueue check.
+- Added `user-edit.php` and `profile.php` to the global admin-resource condition so the profile screens receive the script and its required `b2bking` localization.
+- Implementation commit: `ed780c6d09f31c7aaa15905bbcf4afcab67c7456`.
+- **Runtime verification pending:** reload the user edit page and confirm `adminglobal.js` is present, `typeof b2bking` returns `object`, CRM Hub tabs switch, and Approve triggers a request to `admin-ajax.php` and updates the account status.
+- `b2bking_dashboard` is only localized on B2BKing dashboard/plugin screens; it is not the required approval-handler object on the user profile page.
