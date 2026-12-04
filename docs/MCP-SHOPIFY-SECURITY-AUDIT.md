@@ -1,0 +1,72 @@
+# MCP and Shopify REST Security Audit
+
+**Branch:** `main`  
+**Audit date:** 2026-12-04  
+**Scope:** `includes/components/class-b2bking-mcp.php` and `includes/components/class-b2bking-shopify-rest.php`
+
+## Status
+
+This is a source-level audit. No live WordPress/WooCommerce runtime, MCP client, Shopify app, or authenticated REST session was available during this pass. Findings below must not be interpreted as runtime test results.
+
+## MCP Abilities
+
+### Registration and permissions
+
+- Abilities are registered only when the WordPress Abilities API, B2BKing, WooCommerce, and the B2BKing category are available.
+- Abilities are not exposed through the ordinary REST API (`show_in_rest => false`); MCP exposure is explicitly enabled in ability metadata.
+- Read and write operations use capability callbacks. Customer-specific operations additionally check `edit_user`; customer listing requires `list_users`; product operations require `edit_products`.
+- Write operations can be globally disabled with `b2bking_mcp_write_enabled`; individual abilities can be disabled with `b2bking_mcp_ability_enabled`.
+- Destructive/idempotent annotations are supplied when registering abilities. These annotations are metadata, not a replacement for authorization.
+
+### Change made
+
+**Customer identifier ambiguity hardened** in `resolve_user()`:
+
+- Reject non-array input.
+- Require exactly one identifier: `user_id` or `email`.
+- Reject zero/invalid user IDs and invalid email addresses before lookup.
+- Do not silently prefer `user_id` when both identifiers are supplied.
+
+This affects customer read/write abilities that resolve a single user. It prevents a caller from accidentally targeting one account while also supplying a different email address.
+
+### Remaining verification
+
+- Exercise every registered ability through a real MCP client with an administrator, shop manager, user lacking `edit_user`, and user lacking `list_users`.
+- Verify that the WordPress Abilities API validates the declared JSON schemas as expected on the minimum supported WordPress version.
+- Verify approval email behavior and partial-failure reporting on a disposable pending account.
+- Verify parent/subaccount behavior with parent-account equivalence both enabled and disabled.
+- Confirm the effective capability when the `b2bking_backend_capability_needed` filter is customized.
+
+## Shopify REST endpoints
+
+Routes are registered under WooCommerce REST namespace `wc/v3`:
+
+- `GET /b2bking/status`
+- `GET /b2bking/mappings`
+
+Both use the `manage_woocommerce` capability filtered through `b2bking_backend_capability_needed`. Route registration is skipped unless WooCommerce is active.
+
+### Source-level observations
+
+- The mappings endpoint scopes products by the stored shop meta value and optionally by stored Shopify product ID.
+- Results are paginated in batches of 100 products; variation mappings are loaded for each returned product.
+- Product queries use `post_status => any`. This includes non-published product records visible to the authorized integration user; confirm this is intentional for the Shopify synchronization workflow.
+- The `shop` argument is currently sanitized as text but is not normalized or validated as a Shopify shop domain.
+- The optional `product_id` is currently sanitized as text rather than validated as a positive numeric Shopify ID.
+- Pagination is lower-bounded at page 1 but has no explicit upper bound. WordPress handles the query, but a caller with the required capability can request arbitrarily high pages.
+- The endpoint is read-only; no Shopify credentials or secrets are returned by these handlers.
+
+### Follow-up decisions required before changing behavior
+
+Do not tighten shop-domain or Shopify-ID validation until the integration's actual stored value format and supported shop-domain formats have been confirmed. Do not change `post_status => any` until it is confirmed whether draft/private products are part of the sync contract.
+
+## Runtime test checklist
+
+- [ ] Confirm routes are absent when WooCommerce is inactive.
+- [ ] Confirm anonymous and insufficient-capability requests are denied.
+- [ ] Confirm an authorized integration user can retrieve status.
+- [ ] Confirm mappings are isolated to the requested shop.
+- [ ] Confirm optional product filtering and pagination.
+- [ ] Confirm variations are included only when a Shopify variant ID exists.
+- [ ] Confirm draft/private product behavior is intentional.
+- [ ] Run MCP read/write permission tests and customer identifier validation cases.
