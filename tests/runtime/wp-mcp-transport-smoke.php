@@ -394,6 +394,132 @@ $gateway_option_key = 'b2bking_logged_out_users_payment_method_' . $gateway_id;
 codematrix_mcp_assert( 200 === $restore_method->get_status() && ! empty( $restore_method_result['success'] ), 'MCP payment-method test restores the original rule' );
 codematrix_mcp_assert( (int) get_option( $gateway_option_key, 1 ) === ( $initial_gateway_allowed ? 1 : 0 ), 'original guest payment-method option is restored' );
 
+$shipping_zone = new WC_Shipping_Zone();
+$shipping_zone->set_zone_name( 'CodeMatrix MCP CI Zone' );
+$shipping_zone_id = (int) $shipping_zone->save();
+$shipping_instance_id = (int) $shipping_zone->add_shipping_method( 'flat_rate' );
+codematrix_mcp_assert( $shipping_zone_id > 0 && $shipping_instance_id > 0, 'temporary WooCommerce shipping zone and flat-rate instance are created' );
+WC_Cache_Helper::get_transient_version( 'shipping', true );
+
+$get_shipping_methods = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 26,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'guests' ),
+			),
+		),
+	),
+	$admin_session
+);
+$get_shipping_result = codematrix_mcp_structured_content( $get_shipping_methods );
+$shipping_key = 'flat_rate:' . $shipping_instance_id;
+$ci_shipping_methods = $get_shipping_result['data']['shipping_methods'] ?? array();
+$ci_shipping_method = array_values( array_filter( $ci_shipping_methods, static function ( $method ) use ( $shipping_key ) {
+	return $shipping_key === (string) $method['key'];
+} ) );
+codematrix_mcp_assert( ! empty( $ci_shipping_method ), 'MCP read response includes the temporary zone shipping method key' );
+$initial_shipping_allowed = ! empty( $ci_shipping_method[0]['allowed'] );
+$toggle_shipping_field = $initial_shipping_allowed ? 'block_shipping_methods' : 'allow_shipping_methods';
+$restore_shipping_field = $initial_shipping_allowed ? 'allow_shipping_methods' : 'block_shipping_methods';
+
+$toggle_shipping = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 27,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'          => 'guests',
+					$toggle_shipping_field => array( $shipping_key ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$toggle_shipping_result = codematrix_mcp_structured_content( $toggle_shipping );
+codematrix_mcp_assert( 200 === $toggle_shipping->get_status() && ! empty( $toggle_shipping_result['success'] ), 'administrator changes a guest shipping-method rule through MCP' );
+
+$verify_shipping = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 28,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'guests' ),
+			),
+			),
+		),
+	),
+	$admin_session
+);
+$verify_shipping_result = codematrix_mcp_structured_content( $verify_shipping );
+$verified_shipping_methods = $verify_shipping_result['data']['shipping_methods'] ?? array();
+$verified_shipping_method = array_values( array_filter( $verified_shipping_methods, static function ( $method ) use ( $shipping_key ) {
+	return $shipping_key === (string) $method['key'];
+} ) );
+codematrix_mcp_assert( ! empty( $verified_shipping_method ) && (bool) $verified_shipping_method[0]['allowed'] !== $initial_shipping_allowed, 'MCP shipping-method restriction is visible in the read-back' );
+
+$restore_shipping = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 29,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'            => 'guests',
+					$restore_shipping_field => array( $shipping_key ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$restore_shipping_result = codematrix_mcp_structured_content( $restore_shipping );
+codematrix_mcp_assert( 200 === $restore_shipping->get_status() && ! empty( $restore_shipping_result['success'] ), 'MCP shipping-method test restores the original rule' );
+$restore_shipping_check = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 30,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'guests' ),
+			),
+		),
+	),
+	$admin_session
+);
+$restored_shipping_result = codematrix_mcp_structured_content( $restore_shipping_check );
+$restored_shipping_methods = $restored_shipping_result['data']['shipping_methods'] ?? array();
+$restored_shipping_method = array_values( array_filter( $restored_shipping_methods, static function ( $method ) use ( $shipping_key ) {
+	return $shipping_key === (string) $method['key'];
+} ) );
+codematrix_mcp_assert( ! empty( $restored_shipping_method ) && (bool) $restored_shipping_method[0]['allowed'] === $initial_shipping_allowed, 'original guest shipping-method rule is restored' );
+$shipping_zone->delete();
+WC_Cache_Helper::get_transient_version( 'shipping', true );
+
 $set_customer_price = codematrix_mcp_request(
 	$admin->ID,
 	array(
