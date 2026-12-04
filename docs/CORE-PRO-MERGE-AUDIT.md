@@ -1363,3 +1363,23 @@ AJAX-запрос `b2bking_product_customer_prices` использовал то�
 Исправления и ограничения отражены в §17.52–§17.67. Дополнительных подтверждённых статических дефектов в просмотренных путях не осталось. Цены тестового покупателя не менялись; сохранение и удаление не запускались.
 
 Статический аудит Customer Pricing закрыт. Runtime-проверки CRM search, save/clear, CSV import/export и storefront tier calculation остаются NOT TESTED. Два условных legacy edge cases остаются на отдельное решение: общий attachment ID в Registration Files (§17.38–§17.39) и коллизия numeric user_login с существующим user ID (§17.65).
+
+### 17.69. Early Access — whitelist feature toggle и проверка сохранения option
+
+`toggle_feature()` строил option name напрямую из `feature_id`, не проверяя, что ID соответствует реально объявленной Early Access функции. Пользователь с разрешённой capability мог менять произвольные options с префиксом `b2bking_early_access_`. Любое значение `enabled`, кроме строки `true`, трактовалось как отключение; результат `update_option()` не проверялся.
+
+Исправлено в `modules/early-access/access.php`, commit `d412abfde132061ce62d90ad3f561f5267262c06`: ID ограничен списком `get_early_access_features()`, enabled принимает только `true`/`false`, входные значения unslash/sanitize, capability/nonce failures возвращаются JSON, а сохранённое option перечитывается и сверяется с ожидаемым значением.
+
+### 17.70. Early Access — валидация feedback и раскрытие отправляемых данных
+
+Feedback endpoint принимал произвольный feedback type и feature ID, не ограничивал размер сообщения, не проверял email и требовал `manage_options`, хотя сама страница доступна по общей backend capability. Reply-To включал ещё и site name.
+
+Исправлено в том же PHP commit `d412abfde132061ce62d90ad3f561f5267262c06`: разрешены только `bug/suggestion/improvement/praise/other`, сообщение ограничено 5000 символами, email проверяется, feature ID сверяется со списком, capability согласована с меню, Reply-To содержит только валидный email. В UI добавлено явное сообщение о передаче feedback, site URL, версий WordPress/B2BKing, роли и optional reply email на `contact@webwizards.dev`, commit `cae7abe4bba25520981e767f2f8272b3e228d99f`.
+
+### 17.71. Early Access — блокировка повторного переключения до завершения AJAX
+
+JS снимал toggle lock через 700 ms независимо от завершения запроса. При медленном ответе можно было отправить повторный запрос по той же функции и получить несогласованный итоговый state/link mapping.
+
+Исправлено в `modules/early-access/access.js`: checkbox disabled до `complete`, lock снимается по завершении запроса, добавлен 15-секундный timeout; commit `c288ab8e3e16ec503ae8133fad0198eb673dce79`. Дополнительно обработка malformed AJAX responses и fallback network/error messages защищены, commit `7c737b961ece694a938d9410a5578c3f12bbc347`.
+
+Статически проверены whitelist, nonce/capability, option verification, feedback validation, toggle concurrency и JS response paths; AJAX runtime не запускался.
