@@ -144,8 +144,12 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error();
 		}
 
-		$user_id = intval($_POST['user_id']);
-		$page = max(1, intval($_POST['page'] ?? 1));
+		$user_id = absint($_POST['user_id'] ?? 0);
+		if (!$this->is_valid_customer($user_id)) {
+			wp_send_json_error(array('message' => esc_html__('Invalid customer.', 'b2bking')));
+		}
+
+		$page = max(1, absint($_POST['page'] ?? 1));
 		$search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
 		$ids = $this->get_customer_product_ids($user_id, $search, $page, 20);
 
@@ -160,7 +164,11 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error();
 		}
 
-		$product_id = intval($_POST['product_id']);
+		$product_id = absint($_POST['product_id'] ?? 0);
+		if (!$this->is_valid_product($product_id)) {
+			wp_send_json_error(array('message' => esc_html__('Invalid product.', 'b2bking')));
+		}
+
 		ob_start();
 		?>
 		<div class="b2bking-product-pricing-modal" data-product-id="<?php echo esc_attr($product_id); ?>">
@@ -241,8 +249,12 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error();
 		}
 
-		$product_id = intval($_POST['product_id']);
-		$user_id = intval($_POST['user_id']);
+		$product_id = absint($_POST['product_id'] ?? 0);
+		$user_id = absint($_POST['user_id'] ?? 0);
+		if (!$this->is_valid_product($product_id) || !$this->is_valid_customer($user_id)) {
+			wp_send_json_error(array('message' => esc_html__('Invalid product or customer.', 'b2bking')));
+		}
+
 		b2bking()->set_user_product_prices($product_id, $user_id, sanitize_text_field(wp_unslash($_POST['regular'] ?? '')), sanitize_text_field(wp_unslash($_POST['sale'] ?? '')));
 		if (isset($_POST['tiers_present'])) {
 			b2bking()->set_user_product_tiers($product_id, $user_id, isset($_POST['tiers']) ? wc_clean(wp_unslash($_POST['tiers'])) : array());
@@ -252,6 +264,14 @@ class B2BKing_Customer_Pricing_Module {
 		}
 		b2bking()->clear_caches_transients();
 		wp_send_json_success();
+	}
+
+	private function is_valid_product($product_id) {
+		return $product_id > 0 && function_exists('wc_get_product') && wc_get_product($product_id) instanceof WC_Product;
+	}
+
+	private function is_valid_customer($user_id) {
+		return $user_id > 0 && get_userdata($user_id) instanceof WP_User;
 	}
 
 	private function can_ajax() {
