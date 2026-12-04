@@ -21,9 +21,13 @@ class B2bking_Price_Storage_MyISAM {
 				)
 			);
 			if ( $wpdb->last_error ) {
-				throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The product metadata table engine could not be detected.', 'b2bking' ) );
+				throw new RuntimeException( $wpdb->last_error );
 			}
-			self::$engines[ $table ] = strtolower( (string) $engine );
+			$engine = strtolower( trim( (string) $engine ) );
+			if ( ! in_array( $engine, array( 'innodb', 'myisam' ), true ) ) {
+				throw new RuntimeException( __( 'The product metadata table engine could not be detected or is not supported.', 'b2bking' ) );
+			}
+			self::$engines[ $table ] = $engine;
 		}
 		return 'myisam' === self::$engines[ $table ];
 	}
