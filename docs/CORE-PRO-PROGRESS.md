@@ -146,7 +146,8 @@
 | 2026-12-04 | 90 | 1 | 0 | §17.91: update_store_configuration проверяет создание visibility meta для всех категорий; добавлены 4 assertions, CI success |
 
 | 2026-12-04 | 91 | 1 | 0 | §17.92: статически проверены MCP payment/shipping, visibility, customer/group pricing write paths; runtime проверки остаются открытыми |
+| 2026-12-04 | 92 | 1 | 0 | §17.93: первый WordPress/WooCommerce runtime smoke прошёл; 30 assertions, activation/reactivation и Shopify REST checks |
 
 ## Последнее подтверждённое изменение
 
-- §17.92: статически проверены MCP write paths payment/shipping, visibility, customer prices и group prices. Дополнительный дефект не подтверждён; PHP-код не менялся. Runtime/fault-injection проверки не выполнялись.
+- §17.93: на чистой связке WordPress 7.1.5 + WooCommerce 11.3.1 + PHP 8.2.36 + MySQL 8.0.46 прошли 30 runtime assertions. Проверены активация/повторная активация плагина, REST routes, capabilities и Shopify mappings. Реальный Shopify, WPML, MCP dispatcher, checkout и storefront pricing остаются вне этого smoke test.
