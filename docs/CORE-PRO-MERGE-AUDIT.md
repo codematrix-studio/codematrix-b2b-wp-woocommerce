@@ -2,11 +2,11 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Актуальный статус на 2026-12-04:** сравнительный аудит и первый этап устранения внешней зависимости Core выполнены. Единый плагин уже прошёл частичные runtime-проверки на локальном Herd: активация без отдельного Core, основные административные разделы, My Account, регистрация/одобрение и отдельные сценарии Admin assets подтверждены пользователем. Это не полный приёмочный прогон; неподтверждённые сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`. Текущий рабочий участок — статический аудит Price Storage: схема таблицы, миграция/восстановление, bridge и фоновые задачи; см. раздел 17. Статические проходы Group Rules и Registration Files завершены, их runtime-ограничения и один условный edge case отражены в соответствующих пунктах. Нейминг и массовое переименование отложены.
+**Актуальный статус на 2026-12-04:** сравнительный аудит и первый этап устранения внешней зависимости Core выполнены. Единый плагин прошёл частичные runtime-проверки на локальном Herd; это не полный приёмочный прогон, неподтверждённые сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`. Статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Текущий рабочий блок — MCP abilities и Shopify REST: проверяются object-level permissions, сохранение/частичные изменения и интеграционные границы. Нейминг и массовое переименование отложены.
 
 ## Счётчик выполнения
 
-Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 74 записи §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Следующий блок — MCP abilities и Shopify REST integrations. Два условных legacy edge cases требуют отдельного решения, но не подтверждены как дефекты штатных сценариев. Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
+Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 82 записи §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
 
 ## 1. Контрольные источники
 
@@ -1496,3 +1496,17 @@ MCP audit продолжается: object-level checks других write handl
 Добавлен can_edit_visibility_terms(), который проверяет capability edit_terms текущей taxonomy (обычно manage_product_terms). create_group() теперь выполняет эту проверку до создания записи и возвращает понятную ошибку, если не может выполнить автоматическую выдачу доступа. При category_visibility=none или выключенном visibility control дополнительное право не требуется.
 
 Добавлены 2 standalone assertions. CI run 47361837091 успешно прошёл на commit e252946eb9272a24da29e790bd3107d45cd09f7e: PHP lint, 68 validation tests (0 failures), JS/JSX и JSON. Runtime с реальными WooCommerce taxonomy capabilities ещё не запускался.
+
+
+### 17.83. Customer Pricing / MCP — защита от коллизии числового user_login
+
+При сравнении MCP write handlers с реальными реализациями B2bking_Globalhelper::set_user_product_prices() и B2bking_Globalhelper::set_user_product_tiers() обнаружена неоднозначность legacy storage key. Для пользователя с числовым user_login, отличающимся от его user ID, suffix legacy meta совпадает с canonical suffix другого пользователя. Старый код мог прочитать чужие цены как цены текущего пользователя, а при сохранении/очистке — удалить canonical meta другого пользователя.
+
+Исправлено:
+- в includes/class-b2bking-global-helper.php добавлен guard для неоднозначного числового login; такие legacy keys больше не читаются и не удаляются, canonical user-ID storage продолжает работать;
+- в includes/components/class-b2bking-mcp.php список customer prices больше не включает неоднозначный числовой login suffix в SQL lookup;
+- в tests/php/validation-tests.php добавлены регрессионные проверки чтения цен/tiers, сохранения и сохранности чужих canonical meta.
+
+Commits: b96bcc519b51089a05a3270f20e98d8ce17133e0, 141dc39702b051ae1fd49d724cd547a509f38d7e, 8c22f2e731ad9fdbec572a0ae7b622365dc4cf31.
+
+CI run 47364753485 завершился успешно: 110 PHP files, 74 standalone assertions (0 failures), 35 JavaScript/JSX files и 88 JSON files. Это изолированный тест с WordPress stubs, а не runtime-проверка на живой базе WooCommerce. Старые числовые login legacy records намеренно не используются автоматически, если suffix неоднозначен: безопаснее не показывать потенциально чужую цену, чем ошибочно привязать её к покупателю.
