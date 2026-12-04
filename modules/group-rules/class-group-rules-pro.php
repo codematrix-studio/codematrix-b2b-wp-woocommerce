@@ -1503,7 +1503,7 @@ class B2BKing_Group_Rules_Pro {
         // This is the only data needed for period-based conditions (monthly, rolling, etc.).
         $today = current_datetime();
         $end   = $today->format('Y-m-d');
-        $start = $today->modify('-'.self::ORDER_INDEX_MAX_DAYS.' days')->format('Y-m-d');
+        $start = $today->modify('-'.(self::ORDER_INDEX_MAX_DAYS - 1).' days')->format('Y-m-d');
         $orders = array();
         foreach (self::get_account_customer_ids($user_id) as $customer_id){
             $customer_orders = wc_get_orders(array(
