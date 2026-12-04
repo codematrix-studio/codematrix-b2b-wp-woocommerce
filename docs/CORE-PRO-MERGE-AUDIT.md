@@ -1161,3 +1161,11 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Исправлено в `modules/price-storage/class-b2king-price-storage-job.php`, commit `fd025ecabed7ce0d2be855c489ac42bcdbd7c948`: watchdog распознаёт согласованные terminal job/state пары и повторяет условное переключение `optimizing → high-performance` либо `moving-back → standard`; при успешном reverse transition сбрасываются runtime caches и recommendation transient, затем снимаются scheduled actions.
 
 Статическая проверка выполнена; отказ CAS и восстановление через Action Scheduler runtime не моделировались. Таблица и цены не изменялись.
+
+### 17.45. Price Storage — защита нового значения при миграции пустого meta
+
+В `bulk_clear_empty()` перенос пустого legacy meta (`meta_value = ''`) в таблицу сбрасывал соответствующую колонку optimized row в `NULL` без проверки её текущего значения. При конкурентной записи нового значения в optimized table между выборкой batch и UPDATE это могло стереть более новое значение, хотя исходная meta-строка оставалась пустой.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`, commit `bf2b964379b1ae9fd0fbb7691142fe74788b4164`: колонка сбрасывается только если её текущее значение уже `NULL` или пустая строка. Непустое значение из optimized storage сохраняется; пустая legacy meta при этом может быть удалена, после чего новое значение становится доступным через fallback.
+
+Статически проверено условие UPDATE и последующее удаление legacy meta. Конкурентный runtime-сценарий не моделировался; цены не изменялись.
