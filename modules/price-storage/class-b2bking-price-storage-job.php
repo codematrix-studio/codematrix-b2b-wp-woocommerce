@@ -171,10 +171,14 @@ class B2bking_Price_Storage_Job {
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'scan_failed', $error->getMessage() );
 		}
+		$new_state = empty( $bounds['max'] ) ? B2bking_Price_Storage::STATE_ACTIVE : B2bking_Price_Storage::STATE_OPTIMIZING;
 		B2bking_Price_Storage::set_state(
-			empty( $bounds['max'] ) ? B2bking_Price_Storage::STATE_ACTIVE : B2bking_Price_Storage::STATE_OPTIMIZING,
+			$new_state,
 			array( 'key_collation' => self::table_key_collation( $analysis['collation'] ), 'schema' => 1 )
 		);
+		if ( B2bking_Price_Storage::get_state( true ) !== $new_state ) {
+			return new WP_Error( 'state_save_failed', __( 'The customer price storage state could not be saved. No prices were moved.', 'b2bking' ) );
+		}
 		$job = self::default_job();
 		$job['direction']    = 'forward';
 		$job['status']       = empty( $bounds['max'] ) ? 'complete' : 'running';
@@ -186,7 +190,11 @@ class B2bking_Price_Storage_Job {
 		if ( 'complete' === $job['status'] ) {
 			$job['completed_at'] = time();
 		}
-		self::save_job( $job );
+		if ( ! self::save_job( $job ) ) {
+			B2bking_Price_Storage::compare_set_state( array( $new_state ), B2bking_Price_Storage::STATE_STANDARD );
+			B2bking_Price_Storage::reset_runtime_cache();
+			return new WP_Error( 'job_save_failed', __( 'The customer price storage job could not be saved. No prices were moved.', 'b2bking' ) );
+		}
 		if ( 'running' === $job['status'] ) {
 			self::schedule_watchdog();
 			self::schedule_tick();
@@ -195,7 +203,8 @@ class B2bking_Price_Storage_Job {
 	}
 
 	public static function start_restore() {
-		if ( B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true ) ) {
+		$previous_state = B2bking_Price_Storage::get_state( true );
+		if ( B2bking_Price_Storage::STATE_STANDARD === $previous_state ) {
 			return new WP_Error( 'already_standard', __( 'Customer prices already use standard storage.', 'b2bking' ) );
 		}
 		if ( ! B2bking_Price_Storage::table_exists( true ) ) {
@@ -207,13 +216,20 @@ class B2bking_Price_Storage_Job {
 			return new WP_Error( 'count_failed', $error->getMessage() );
 		}
 		B2bking_Price_Storage::set_state( B2bking_Price_Storage::STATE_RESTORING );
+		if ( B2bking_Price_Storage::get_state( true ) !== B2bking_Price_Storage::STATE_RESTORING ) {
+			return new WP_Error( 'state_save_failed', __( 'The customer price storage state could not be changed. Restore was not started.', 'b2bking' ) );
+		}
 		$job = self::default_job();
 		$job['direction']  = 'reverse';
 		$job['status']     = 'running';
 		$job['target']     = $target;
 		$job['started_at'] = time();
 		$job['heartbeat']  = time();
-		self::save_job( $job );
+		if ( ! self::save_job( $job ) ) {
+			B2bking_Price_Storage::compare_set_state( array( B2bking_Price_Storage::STATE_RESTORING ), $previous_state );
+			B2bking_Price_Storage::reset_runtime_cache();
+			return new WP_Error( 'job_save_failed', __( 'The restore job could not be saved. The previous storage mode was kept.', 'b2bking' ) );
+		}
 		self::schedule_watchdog();
 		self::schedule_tick();
 		return self::status();
