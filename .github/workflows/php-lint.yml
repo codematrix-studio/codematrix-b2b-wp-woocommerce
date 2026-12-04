@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install JavaScript parser
+        run: npm install --no-save --no-package-lock esbuild@0.25.0
+
       - name: Check PHP syntax in every tracked PHP file
         shell: bash
         run: |
@@ -36,14 +39,14 @@ jobs:
             php -l "$file"
           done
 
-      - name: Check JavaScript syntax in every tracked JavaScript file
+      - name: Check JavaScript and JSX syntax in every tracked JavaScript file
         shell: bash
         run: |
           set -euo pipefail
           mapfile -d '' js_files < <(git ls-files -z -- '*.js' '*.mjs' '*.cjs')
           printf 'Checking %s JavaScript files\\n' "${#js_files[@]}"
           for file in "${js_files[@]}"; do
-            node --check "$file"
+            ./node_modules/.bin/esbuild "$file" --loader:.js=jsx --loader:.mjs=jsx --loader:.cjs=jsx --outfile=/tmp/codematrix-static-check.js --log-level=error
           done
 
       - name: Validate every tracked JSON file
