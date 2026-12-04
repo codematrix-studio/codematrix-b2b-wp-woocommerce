@@ -151,8 +151,14 @@ class B2bking_Price_Storage_Job {
 		if ( ! $analysis['scan_ok'] || ! $analysis['collation_ok'] || ! $analysis['innodb_ok'] || ! $analysis['postmeta_supported'] ) {
 			return new WP_Error( 'preflight_failed', __( 'The database does not meet the storage pre-flight requirements.', 'b2bking' ) );
 		}
-		if ( $analysis['table_exists'] && self::table_has_rows() ) {
-			return new WP_Error( 'leftover_table', __( 'An existing non-empty customer price table was found. Use the recovery controls before optimizing.', 'b2bking' ) );
+		if ( $analysis['table_exists'] ) {
+			try {
+				if ( self::table_has_rows() ) {
+					return new WP_Error( 'leftover_table', __( 'An existing non-empty customer price table was found. Use the recovery controls before optimizing.', 'b2bking' ) );
+				}
+			} catch ( Throwable $error ) {
+				return new WP_Error( 'table_check_failed', $error->getMessage() );
+			}
 		}
 
 		$created = self::create_and_test_table( $analysis['collation'] );
@@ -959,7 +965,11 @@ class B2bking_Price_Storage_Job {
 			return false;
 		}
 		$table = B2bking_Price_Storage::table_name();
-		return null !== $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row   = $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( null === $row && $wpdb->last_error ) {
+			throw new RuntimeException( $wpdb->last_error );
+		}
+		return null !== $row;
 	}
 
 	private static function table_has_rows_or_throw() {
