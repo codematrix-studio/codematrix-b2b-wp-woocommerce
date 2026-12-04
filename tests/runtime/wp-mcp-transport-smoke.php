@@ -423,6 +423,91 @@ $customer_prices = b2bking()->get_user_product_prices( $mapped_product_id, $subs
 codematrix_mcp_assert( 200 === $set_customer_price->get_status() && ! empty( $customer_price_result['success'] ) && 1 === (int) ( $customer_price_result['data']['updated'] ?? 0 ), 'administrator sets an individual customer price through MCP using email resolution' );
 codematrix_mcp_assert( abs( (float) $customer_prices['regular'] - 88.75 ) < 0.00001, 'MCP customer price is persisted for the resolved WordPress user' );
 
+$create_rule = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 17,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/create-pricing-rule',
+				'parameters'   => array(
+					'name'              => 'CodeMatrix MCP CI Pricing Rule',
+					'type'              => 'discount_percentage',
+					'amount'            => 10,
+					'target'            => 'all_b2b',
+					'scope'             => 'all_products',
+					'show_as_sale_price' => false,
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$create_rule_result = codematrix_mcp_structured_content( $create_rule );
+$rule_id = isset( $create_rule_result['data']['id'] ) ? (int) $create_rule_result['data']['id'] : 0;
+codematrix_mcp_assert( 200 === $create_rule->get_status() && ! empty( $create_rule_result['success'] ) && $rule_id > 0, 'administrator creates a dynamic pricing rule through MCP' );
+codematrix_mcp_assert( 'publish' === get_post_status( $rule_id ), 'new MCP pricing rule is published only after its metadata is saved' );
+
+$disable_rule = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 18,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-rule-status',
+				'parameters'   => array( 'rule_id' => $rule_id, 'status' => 'disabled' ),
+			),
+		),
+	),
+	$admin_session
+);
+$disable_rule_result = codematrix_mcp_structured_content( $disable_rule );
+codematrix_mcp_assert( 200 === $disable_rule->get_status() && ! empty( $disable_rule_result['success'] ) && 'draft' === get_post_status( $rule_id ), 'MCP disables a pricing rule by returning it to draft' );
+
+$enable_rule = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 19,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-rule-status',
+				'parameters'   => array( 'rule_id' => $rule_id, 'status' => 'enabled' ),
+			),
+		),
+	),
+	$admin_session
+);
+$enable_rule_result = codematrix_mcp_structured_content( $enable_rule );
+codematrix_mcp_assert( 200 === $enable_rule->get_status() && ! empty( $enable_rule_result['success'] ) && 'publish' === get_post_status( $rule_id ), 'MCP re-enables the pricing rule' );
+
+$trash_rule = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 20,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-rule-status',
+				'parameters'   => array( 'rule_id' => $rule_id, 'status' => 'trash' ),
+			),
+		),
+	),
+	$admin_session
+);
+$trash_rule_result = codematrix_mcp_structured_content( $trash_rule );
+codematrix_mcp_assert( 200 === $trash_rule->get_status() && ! empty( $trash_rule_result['success'] ) && 'trash' === get_post_status( $rule_id ), 'MCP trashes the temporary pricing rule after lifecycle checks' );
+
 $missing_customer = codematrix_mcp_request(
 	$admin->ID,
 	array(
