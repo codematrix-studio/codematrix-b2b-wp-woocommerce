@@ -15,26 +15,27 @@ The test harness is intentionally standalone and does not boot WordPress or WooC
 
 ## Current standalone tests
 
-`tests/php/validation-tests.php` contains 42 assertions covering:
+`tests/php/validation-tests.php` contains 55 assertions covering:
 
 - Shopify REST shop identifier validation: empty, non-string, markup, surrounding whitespace and length boundaries.
 - Shopify product identifier validation: numeric IDs, opaque GraphQL GIDs, omitted values, invalid types, whitespace and length boundaries.
 - Shopify pagination: minimum/maximum, digit strings, zero, overflow, malformed, negative, float and boolean inputs.
 - MCP numeric ID normalization: positive integers, leading zeroes, zero, negative, decimal, float, boolean and integer overflow.
 - MCP customer resolution: exactly one identifier, valid ID/email, blank/null/conflicting identifiers, overflow IDs, whitespace and email values altered by sanitization.
+- MCP capability checks: base read/write capabilities, global write kill switch, per-customer edit permissions, product-edit requirement for customer-specific pricing, and user-list capability.
 - MCP nonnegative IDs and positive ID-list validation/deduplication.
 
 The test harness stubs only the WordPress functions needed to load the classes and exercise these pure validators. It does not test permissions, ability registration, database writes, REST authentication, WooCommerce behavior or runtime hooks.
 
 ## Latest verified CI run
 
-- Commit: `bc187b597688d3ea33cac9b98ee38557017e7524`
+- Commit: `d7d93f500588ae78859d5807386f355e02e9219d`
 - Result: success.
 - PHP files: 110 (includes the test harness).
 - JavaScript/JSX files: 35.
 - JSON files: all tracked JSON files.
-- Standalone validation assertions: 42.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47352344664
+- Standalone validation assertions: 55.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47356702749
 
 ## What these checks do not prove
 
