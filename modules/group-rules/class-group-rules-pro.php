@@ -34,9 +34,26 @@ class B2BKing_Group_Rules_Pro {
         add_action('woocommerce_before_order_object_save', array($this, 'capture_order_customer_before_save'), 10, 2);
         add_action('woocommerce_new_order', array($this, 'on_order_created'), 20, 2);
         add_action('woocommerce_update_order', array($this, 'on_order_updated'), 20, 2);
-        add_action('woocommerce_before_delete_order', array($this, 'on_order_before_delete'), 10, 2);
-        add_action('woocommerce_before_trash_order', array($this, 'on_order_before_delete'), 10, 2);
-        add_action('woocommerce_untrash_order', array($this, 'on_order_untrashed'), 10, 2);
+        // WooCommerce order-data-store lifecycle hooks were added in WC 8.0.
+        // Keep the plugin's declared WC 5.0 minimum working via WordPress CPT hooks.
+        if (defined('WC_VERSION') && version_compare(WC_VERSION, '8.0.0', '>=')) {
+            add_action('woocommerce_before_delete_order', array($this, 'on_order_before_delete'), 10, 2);
+            add_action('woocommerce_before_trash_order', array($this, 'on_order_before_delete'), 10, 2);
+        } else {
+            add_action('before_delete_post', array($this, 'on_legacy_order_before_delete'), 10, 2);
+            add_action('wp_trash_post', array($this, 'on_legacy_order_before_delete'), 10, 2);
+        }
+
+        // CPT order storage restores via wp_untrash_post(); HPOS has its own
+        // WooCommerce lifecycle hook. Register only the active storage path.
+        $hpos_enabled = class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
+            method_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil', 'custom_orders_table_usage_is_enabled') &&
+            \\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled();
+        if ($hpos_enabled) {
+            add_action('woocommerce_untrash_order', array($this, 'on_order_untrashed'), 10, 1);
+        } else {
+            add_action('untrashed_post', array($this, 'on_order_untrashed'), 10, 1);
+        }
 
         // Disable the legacy order-total handler when the PRO engine is active.
         // It fires on woocommerce_order_status_processing/completed, doesn't
@@ -1440,6 +1457,25 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	/**
+	 * WordPress fallback for WooCommerce versions before the order-data-store
+	 * before-delete/before-trash hooks were introduced.
+	 */
+	public function on_legacy_order_before_delete($post_id, $post = null){
+		$post_id = absint($post_id);
+		if (!$post_id){
+			return;
+		}
+		if (!is_object($post) || !isset($post->post_type)){
+			$post = get_post($post_id);
+		}
+		if (!$post || $post->post_type !== 'shop_order'){
+			return;
+		}
+
+		$this->on_order_before_delete($post_id);
+	}
+
+	/**
 	 * Invalidate before deletion/trashing while the order still exposes its owner.
 	 */
 	public function on_order_before_delete($order_id, $order = null){
@@ -1457,8 +1493,8 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	/**
-	 * Restore the account index after an order is untrashed. The subsequent
-	 * status transition handler will apply the restored order's status delta.
+	 * Invalidate a restored order's account index. The next Group Rules
+	 * evaluation rebuilds it from the restored order data.
 	 */
 	public function on_order_untrashed($order_id, $previous_status = ''){
 		$order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
