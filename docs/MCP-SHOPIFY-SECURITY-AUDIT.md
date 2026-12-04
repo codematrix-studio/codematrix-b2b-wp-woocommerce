@@ -74,6 +74,11 @@ This affects customer read/write abilities that resolve a single user. It preven
 - `assign_customer_group()` and `approve_customer()` accept only the explicit zero value or a positive integer group ID; malformed values are rejected before changing customer state.
 - Registration field role lists and checkout audience group IDs are validated before being stored.
 
+**MCP pagination schemas bounded**:
+
+- All MCP ability schemas that expose `page` now set an explicit maximum of 10000, in addition to the existing minimum of 1.
+- Existing `per_page` limits remain unchanged; this closes the previously unbounded page-number input at schema validation.
+
 **Strict ID validation added to audience, pricing-rule, and visibility operations**:
 
 - Added shared normalization for positive integer IDs and digit-only positive integer strings, including protection against integer overflow.
