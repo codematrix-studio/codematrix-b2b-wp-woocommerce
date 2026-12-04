@@ -423,6 +423,52 @@ $customer_prices = b2bking()->get_user_product_prices( $mapped_product_id, $subs
 codematrix_mcp_assert( 200 === $set_customer_price->get_status() && ! empty( $customer_price_result['success'] ) && 1 === (int) ( $customer_price_result['data']['updated'] ?? 0 ), 'administrator sets an individual customer price through MCP using email resolution' );
 codematrix_mcp_assert( abs( (float) $customer_prices['regular'] - 88.75 ) < 0.00001, 'MCP customer price is persisted for the resolved WordPress user' );
 
+$assign_group = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 21,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/assign-customer-group',
+				'parameters'   => array(
+					'user_id'  => $subscriber->ID,
+					'group_id' => $group_id,
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$assign_group_result = codematrix_mcp_structured_content( $assign_group );
+codematrix_mcp_assert( 200 === $assign_group->get_status() && ! empty( $assign_group_result['success'] ), 'administrator assigns a customer to a B2B group through MCP' );
+codematrix_mcp_assert( 'yes' === get_user_meta( $subscriber->ID, 'b2bking_b2buser', true ) && (string) $group_id === (string) b2bking()->get_user_group( $subscriber->ID ), 'MCP group assignment is persisted for the customer' );
+
+$remove_group = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 22,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/assign-customer-group',
+				'parameters'   => array(
+					'user_id'  => $subscriber->ID,
+					'group_id' => 0,
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$remove_group_result = codematrix_mcp_structured_content( $remove_group );
+codematrix_mcp_assert( 200 === $remove_group->get_status() && ! empty( $remove_group_result['success'] ), 'administrator removes the customer from B2B through MCP' );
+codematrix_mcp_assert( 'no' === get_user_meta( $subscriber->ID, 'b2bking_b2buser', true ) && 'no' === (string) b2bking()->get_user_group( $subscriber->ID ), 'MCP customer group removal is persisted' );
+
 $create_rule = codematrix_mcp_request(
 	$admin->ID,
 	array(
