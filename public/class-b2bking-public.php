@@ -8049,15 +8049,20 @@ class B2bking_Public{
 					        // Upload the file
 					        add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
 					        $attachment_id = B2bking_Registration_Files::handle_upload( 'b2bking_custom_field_'.$field->ID, 0 );
-					        // Set attachment author as the user who uploaded it
-					        $attachment_post = array(
-					            'ID'          => $attachment_id,
-					            'post_author' => $user_id
-					        );
-					        wp_update_post( $attachment_post );   
-
-					        // set attachment id as user meta
-					        update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $attachment_id );
+					        if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 ) {
+					        	do_action( 'b2bking_registration_file_upload_failed', $attachment_id, $user_id, $field->ID );
+					        } else {
+					        	// Set attachment author as the user who uploaded it.
+					        	$attachment_update = wp_update_post( array(
+					        		'ID'          => $attachment_id,
+					        		'post_author' => $user_id,
+					        	), true );
+					        	if ( is_wp_error( $attachment_update ) || ! $attachment_update ) {
+					        		do_action( 'b2bking_registration_file_upload_failed', $attachment_update, $user_id, $field->ID );
+					        	} else {
+					        		update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $attachment_id );
+					        	}
+					        }
 					    } else {
 				    		// check cookie
 				    		if (isset($_COOKIE['b2bking_field_'.$field->ID])){
@@ -8093,18 +8098,22 @@ class B2bking_Public{
 				                ); 
 
 								$_FILES = array("upload_file" => $file);
-								$attachment_id = B2bking_Registration_Files::handle_upload("upload_file", 0);
-
-								// Set attachment author as the user who uploaded it
-								$attachment_post = array(
-								    'ID'          => $attachment_id,
-								    'post_author' => $user_id
-								);
-								wp_update_post( $attachment_post );   
-
-								// set attachment id as user meta
-								update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID.$i, $attachment_id );
-								update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $attachment_id );
+								$attachment_id = B2bking_Registration_Files::handle_upload( 'upload_file', 0 );
+								if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 ) {
+									do_action( 'b2bking_registration_file_upload_failed', $attachment_id, $user_id, $field->ID );
+								} else {
+									// Set attachment author as the user who uploaded it.
+									$attachment_update = wp_update_post( array(
+										'ID'          => $attachment_id,
+										'post_author' => $user_id,
+									), true );
+									if ( is_wp_error( $attachment_update ) || ! $attachment_update ) {
+										do_action( 'b2bking_registration_file_upload_failed', $attachment_update, $user_id, $field->ID );
+									} else {
+										update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID.$i, $attachment_id );
+										update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $attachment_id );
+									}
+								}
 								$i++;
 								$_FILES = $savefiles;
 
