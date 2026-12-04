@@ -1279,3 +1279,13 @@ Tier editor показывал `% Discount` только при option со ст
 Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `cc6bd3ae0c2389c709d0be33139ccb0c66bb5bec`: подпись использует integer-normalized option. Product/customer-specific filters учитываются в server-rendered заголовке существующих tier panels; для только что добавленной строки в модальном окне пока используется глобальная локализованная подпись.
 
 Статически проверено; динамическое добавление tier не запускалось.
+
+### 17.59. Customer Pricing — обработка ошибок и устаревших поисковых ответов
+
+`loadCrmPricing()` не обрабатывал rejected AJAX request, поэтому при сетевой/серверной ошибке интерфейс навсегда оставался в состоянии Loading. Кроме того, несколько быстрых поисков могли завершаться не по порядку: старый ответ перезаписывал результаты более нового запроса.
+
+Исправлено в `modules/customer-pricing/customer-pricing.js`:
+- commit `741858b3b68e617b32b88994c1ace9065ec1ba11` — rejected request и некорректный response показывают Error вместо бесконечной загрузки;
+- commit `ee32f975a8753f73354ecdd3806a06a75b4b03b7` — request sequence ID игнорирует ответы устаревших запросов.
+
+Статически проверены success/fail и out-of-order ветви; поиск в браузере не запускался.
