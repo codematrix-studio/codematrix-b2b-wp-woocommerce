@@ -227,3 +227,35 @@ Required runtime checks remain:
 - check the Group Rules log if enabled.
 
 **Scope:** no Group Rules-specific runtime result is claimed from the save/publish messages in this sequence.
+
+
+#### Group Rules source audit — static only (2026-12-04)
+
+- The unified bootstrap loads `modules/group-rules/class-group-rules-pro.php` and its log class on `plugins_loaded` priority 20 when WooCommerce is active, the Early Access master switch is enabled, and the Group Rules option is enabled.
+- The module registers the `woocommerce_order_status_changed` handler, periodic cron, admin menu/assets and authenticated AJAX handlers.
+- When initialized, it removes the legacy processing/completed order-status callbacks to avoid running the old and new Group Rules engines twice.
+- The PRO module file in `main` has the same blob SHA as `reference-pro`; no Core-removal-specific code difference was found in that module.
+- This is source-level confirmation only. It does not establish that the custom Group Rules UI, order index, automatic group transition or log works at runtime.
+
+
+### 11.9. Payment gateways — source audit (2026-12-04)
+
+**Static review completed; runtime remains NOT TESTED.**
+
+- The central gateway loader checks `WC_PLUGIN_FILE` before including gateway classes.
+- Invoice Payment and Purchase Order gateway classes are included when WooCommerce is active. Company Approval is included/registered only when `b2bking_enable_company_approval_setting` is enabled.
+- Classic gateway registration uses `woocommerce_payment_gateways`; supported Checkout Blocks integrations are registered through `woocommerce_blocks_loaded` and guarded by the WooCommerce Blocks base class, gateway class and block-file existence checks.
+- The Invoice, Purchase Order and Company Approval PHP gateway files have identical blob SHAs in `main` and `reference-pro`.
+- The four payment-method Blocks PHP classes (Invoice, Purchase Order, Company Approval and Credit) also have identical blob SHAs in both branches. Their referenced checkout JavaScript files exist in `includes/blocks/`.
+- Hybrid-mode order list columns have both classic `shop_order` hooks and HPOS `wc-orders` hooks in the Admin class.
+- No Core-specific gate or missing Core responsibility was identified in the reviewed gateway registration path. No payment gateway code change is warranted from this static pass.
+
+**Still required on the local WooCommerce site:**
+1. Open WooCommerce → Settings → Payments and confirm Invoice Payment and Purchase Order are configurable.
+2. Enable each test gateway and confirm it appears in classic checkout.
+3. If using Checkout Blocks, repeat availability checks in Blocks checkout.
+4. Submit a test order using the configured test gateway; verify order status, order meta and thank-you page.
+5. If Company Approval is enabled, verify the subaccount order flow separately.
+6. Check both classic and HPOS order edit/list screens if the site uses HPOS.
+
+**Limitations:** no checkout was executed from this repository session; no runtime PASS is claimed. The Credit Blocks adapter is conditional on an existing `B2BKing_Credit_Gateway` class; no class declaration or gateway PHP file for that class was found in the reviewed first-party tree, so that conditional path is not counted as an available gateway without further evidence.
