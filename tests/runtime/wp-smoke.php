@@ -46,6 +46,22 @@ $failed_price_job = B2bking_Price_Storage_Job::get_job( true );
 remove_filter( 'query', $price_job_query_fault );
 codematrix_runtime_assert( 'error' === $failed_price_job['status'] && '' !== $failed_price_job['last_error'], 'Price Storage job read SQL errors fail closed instead of returning an idle job' );
 
+$price_table_query_fault = static function ( $query ) {
+	if ( 0 === strpos( ltrim( $query ), 'SHOW TABLES LIKE' ) ) {
+		return 'SELECT * FROM b2bking_missing_price_storage_table';
+	}
+	return $query;
+};
+add_filter( 'query', $price_table_query_fault );
+$table_check_failed_closed = false;
+try {
+	B2bking_Price_Storage::table_exists( true );
+} catch ( RuntimeException $error ) {
+	$table_check_failed_closed = '' !== $error->getMessage();
+}
+remove_filter( 'query', $price_table_query_fault );
+codematrix_runtime_assert( $table_check_failed_closed, 'Price Storage table existence SQL errors throw instead of being cached as a missing table' );
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
