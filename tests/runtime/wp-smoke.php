@@ -50,6 +50,21 @@ $admin = get_user_by( 'login', 'admin' );
 codematrix_runtime_assert( $admin instanceof WP_User, 'CI administrator account exists' );
 wp_set_current_user( $admin->ID );
 
+codematrix_runtime_assert( function_exists( 'wp_get_abilities' ) && function_exists( 'wp_get_ability' ) && function_exists( 'wp_has_ability_category' ), 'WordPress Abilities API is available' );
+$registered_abilities = wp_get_abilities( array( 'namespace' => 'b2bking' ) );
+codematrix_runtime_assert( wp_has_ability_category( 'b2bking' ), 'B2BKing Abilities API category is registered' );
+codematrix_runtime_assert( isset( $registered_abilities['b2bking/get-guide'] ), 'B2BKing guide ability is registered' );
+$guide_ability = wp_get_ability( 'b2bking/get-guide' );
+$write_ability = wp_get_ability( 'b2bking/set-group-prices' );
+codematrix_runtime_assert( $guide_ability instanceof WP_Ability && $write_ability instanceof WP_Ability, 'read and write ability objects are available' );
+codematrix_runtime_assert( true === $guide_ability->check_permissions() && true === $write_ability->check_permissions(), 'administrator passes MCP read and write ability permission callbacks' );
+$guide_result = $guide_ability->execute( array( 'topic' => 'overview' ) );
+codematrix_runtime_assert( is_array( $guide_result ) && 'overview' === $guide_result['topic'], 'MCP guide ability executes through the WordPress Abilities API' );
+
+wp_set_current_user( $subscriber_id );
+codematrix_runtime_assert( false === $guide_ability->check_permissions() && false === $write_ability->check_permissions(), 'subscriber is denied MCP read and write ability permissions' );
+wp_set_current_user( $admin->ID );
+
 $status_request  = new WP_REST_Request( 'GET', '/wc/v3/b2bking/status' );
 $status_response = rest_do_request( $status_request );
 codematrix_runtime_assert( 200 === $status_response->get_status(), 'administrator can read Shopify status' );
