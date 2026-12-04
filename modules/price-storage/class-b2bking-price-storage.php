@@ -215,7 +215,11 @@ class B2bking_Price_Storage {
 		$blog_id = get_current_blog_id();
 		if ( $refresh || ! array_key_exists( $blog_id, self::$table_exists ) ) {
 			$table = self::table_name();
-			self::$table_exists[ $blog_id ] = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( $wpdb->last_error );
+			}
+			self::$table_exists[ $blog_id ] = $table === $found;
 		}
 		return self::$table_exists[ $blog_id ];
 	}
