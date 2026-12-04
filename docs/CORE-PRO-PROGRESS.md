@@ -154,7 +154,8 @@
 | 2026-12-04 | 97 | 1 | 0 | §17.98: update-store-configuration меняет allowlisted option через MCP и восстанавливает исходное значение; 72 runtime assertions всего |
 | 2026-12-04 | 98 | 1 | 0 | §17.99: guest payment-method restriction меняется и восстанавливается через MCP; 77 runtime assertions всего |
 | 2026-12-04 | 99 | 1 | 0 | §17.100: assign-customer-group, create-pricing-rule и set-rule-status прошли MCP runtime; 86 assertions всего |
+| 2026-12-04 | 100 | 1 | 0 | §17.101: group assignment/removal через MCP подтверждены для parent → child → grandchild; 91 runtime assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.100: через MCP проверены назначение/снятие B2B-группы для обычного customer и жизненный цикл процентного правила (create → disable → enable → trash). Run 47382111872: 86 runtime assertions, success. Subaccount propagation, cart/storefront discount calculation, shipping/group-specific restrictions, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
+- §17.101: runtime проверена двухуровневая иерархия subaccounts: группа родителя назначается и снимается у parent, child и grandchild. Run 47382733241: 91 runtime assertions, success. Более глубокие иерархии, прямой запрет изменения группы subaccount, cart/storefront discount calculation, shipping/group-specific restrictions, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
