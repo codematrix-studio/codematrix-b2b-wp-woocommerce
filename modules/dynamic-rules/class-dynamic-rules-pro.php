@@ -375,8 +375,16 @@ class B2BKing_Dynamic_Rules_Pro {
         
         if ($rule_id <= 0) {
             wp_send_json_error('Invalid rule ID');
+            wp_die();
         }
-        
+
+        // Удалять можно только записи типа Dynamic Rules.
+        $rule = get_post($rule_id);
+        if (!$rule || $rule->post_type !== 'b2bking_rule') {
+            wp_send_json_error('Invalid rule.');
+            wp_die();
+        }
+
         $result = wp_delete_post($rule_id, true);
         
         if (!$result) {
@@ -540,6 +548,13 @@ class B2BKing_Dynamic_Rules_Pro {
 
         // Create or update rule
         if ($rule_id > 0) {
+            // Не позволяем этому AJAX-методу изменять записи других типов.
+            $existing_rule = get_post($rule_id);
+            if (!$existing_rule || $existing_rule->post_type !== 'b2bking_rule') {
+                wp_send_json_error('Invalid rule.');
+                wp_die();
+            }
+
             // Update existing rule
             $post_data = array(
                 'ID' => $rule_id,
