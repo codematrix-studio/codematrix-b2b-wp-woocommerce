@@ -47,3 +47,22 @@ Choices without a colon continue to use the same text for both label and value.
 - Exercise text, textarea, checkbox, select, radio, file, VAT, country/state, and custom billing mappings on a real classic and Blocks checkout.
 
 These items remain source-review/runtime follow-ups; they are not recorded as confirmed defects until the relevant contracts and execution paths are established.
+
+## Confirmed correction
+
+### Registration file upload error handling
+
+`B2bking_Registration_Files::handle_upload()` explicitly returns `int|WP_Error`. The classic registration save handler previously passed the result directly to `wp_update_post()` and stored it in user meta without checking the return type. A failed upload could therefore reach the attachment-author update and customer metadata write as though it were a valid attachment ID.
+
+The single-file and multiple-file registration paths now:
+
+- reject `WP_Error`, non-integer, and non-positive upload results before attempting to update the attachment;
+- call `wp_update_post()` with error reporting enabled;
+- store attachment IDs in customer metadata only after the author update succeeds;
+- fire `b2bking_registration_file_upload_failed` with the error/result, user ID, and registration field ID when upload or author assignment fails.
+
+This prevents an upload error object or invalid ID from being stored as the customer's registration-file value. The hook allows an installation to provide its own logging or notification. It does not retroactively cancel the already-created customer account or provide a built-in frontend error notice.
+
+- Code commit: `a0dcbd8670b3aed784f6becb1b1cf164af0e97e0`.
+- Runtime tests for failed uploads, failed attachment-author updates, and multiple-file uploads remain outstanding.
+
