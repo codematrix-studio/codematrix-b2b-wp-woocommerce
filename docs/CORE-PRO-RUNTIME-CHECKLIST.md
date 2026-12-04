@@ -157,7 +157,7 @@ The following checklist areas have not yet been confirmed in this session:
 - actual creation/use flows for conversations, offers, purchase lists, bulk orders and subaccounts;
 - B2B and B2C product/catalog visibility and pricing;
 - configured payment gateways and test checkout;
-- enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Group Rules, Registration Files, Price Storage);
+- enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Registration Files, Price Storage); Group Rules administration is partially verified as detailed in §11.7, but its actual effect on cart/order behavior remains untested.
 - first activation welcome flow and MCP status, if enabled;
 - WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` remains NOT TESTED.
 - activation without WooCommerce;
@@ -188,3 +188,21 @@ The following checklist areas have not yet been confirmed in this session:
 - User profile screens now receive the Media Library separately. The shared `adminglobal.js` and complete `b2bking` localization remain enabled for CRM Hub tabs, approval and file actions.
 - DataTables, DataTables Buttons, JSZip, pdfmake and Chartist are now limited to B2BKing admin screens and are not enqueued by this loader on `user-edit.php` or `profile.php`.
 - **Runtime status after this commit: NOT TESTED.** The earlier CRM Hub/Approve PASS predates this refinement. Recheck the profile screens and inspect Network to confirm the shared CRM assets load while DataTables/Chartist do not.
+
+### 11.7. Group Rules — admin workflow (2026-12-04)
+
+**User-confirmed local runtime observations:**
+
+| Scenario | Result | Evidence / limitation |
+|---|---|---|
+| Open Group Rules | PASS | User confirmed the section is accessible |
+| Start creating a Group Rule | PASS — editor flow | WordPress displayed “Черновик записи обновлён.” |
+| Save/publish with Value conditions | PASS — admin validation and publish | The first attempt displayed the B2BKing compatibility validation described below; after disabling “Apply discount as sale price”, WordPress displayed “Запись опубликована.” |
+| Reopen/update the published rule | PASS — admin save | WordPress displayed “Запись обновлена.” |
+| Rule appears in Group Rules list | PASS | User explicitly confirmed it is visible in the list |
+
+**Validation observed:** B2BKing rejected the combination of any of these value conditions — Cart Total Value, Product Value, Category Value — with Apply discount as sale price. The user disabled Apply discount as sale price; the rule then published successfully. This was treated as the module's compatibility validation, not as a confirmed integration defect.
+
+**Not yet verified:** whether the published Group Rule is actually applied to the intended customer group/cart/order, including the resulting discount/price and order/status behavior. Do not mark the Group Rules functional scenario fully PASS until that runtime behavior is tested.
+
+**Scope:** these are user-reported observations from the local Herd site. The exact tested commit and WordPress/WooCommerce/PHP versions were not recorded for this sequence.
