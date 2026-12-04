@@ -83,8 +83,11 @@ if (class_exists('B2bking_Admin')) {
 			$mapped_condition = isset($condition_mapping[$raw_condition]) ? $condition_mapping[$raw_condition] : $raw_condition;
 			
 			// Infer operator from old condition names if not explicitly set
-			$inferred_operator = 'greater'; // default
-			if (strpos($raw_condition, '_higher') !== false) {
+			$inferred_operator = 'greater'; // default for new conditions
+			if ($raw_condition === 'order_value_total') {
+				// The original legacy evaluator used an inclusive >= threshold.
+				$inferred_operator = 'greater_equal';
+			} elseif (strpos($raw_condition, '_higher') !== false) {
 				$inferred_operator = 'greater';
 			} elseif (strpos($raw_condition, '_lower') !== false) {
 				$inferred_operator = 'less';
