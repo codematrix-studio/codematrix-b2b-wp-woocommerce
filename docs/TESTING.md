@@ -1,0 +1,42 @@
+# Automated checks and test coverage
+
+## Continuous integration
+
+Workflow: `.github/workflows/php-lint.yml`
+
+Runs on pushes to `main`, pull requests and manual dispatch.
+
+1. **PHP syntax:** runs `php -l` on every tracked `.php` file using PHP 8.2.
+2. **Standalone validation tests:** runs `php tests/php/validation-tests.php`.
+3. **JavaScript/JSX syntax:** parses every tracked `.js`, `.mjs` and `.cjs` file with esbuild. JSX syntax is enabled for the repository's JavaScript sources.
+4. **JSON syntax:** parses every tracked `.json` file.
+
+The test harness is intentionally standalone and does not boot WordPress or WooCommerce. It covers pure input-validation helpers only.
+
+## Current standalone tests
+
+`tests/php/validation-tests.php` contains 34 assertions covering:
+
+- Shopify REST shop identifier validation: empty, non-string, markup, surrounding whitespace and length boundaries.
+- Shopify product identifier validation: numeric IDs, opaque GraphQL GIDs, omitted values, invalid types, whitespace and length boundaries.
+- Shopify pagination: minimum/maximum, digit strings, zero, overflow, malformed, negative, float and boolean inputs.
+- MCP numeric ID normalization: positive integers, leading zeroes, zero, negative, decimal, float, boolean and integer overflow.
+- MCP nonnegative IDs and positive ID-list validation/deduplication.
+
+The test harness stubs only the WordPress functions needed to load the classes and exercise these pure validators. It does not test permissions, ability registration, database writes, REST authentication, WooCommerce behavior or runtime hooks.
+
+## Latest verified CI run
+
+- Commit: `e868ac4e7d6f4f6bfe9de2f1da7e0cd9ba2a3424`
+- Result: success.
+- PHP files: 110 (includes the new test harness).
+- JavaScript/JSX files: 35.
+- JSON files: all tracked JSON files.
+- Standalone validation assertions: 34.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47351981468
+
+## What these checks do not prove
+
+A green run proves syntax validity for the checked source files and success of the listed pure validation tests. It does not prove that the plugin activates, that hooks run in the expected order, that permissions are correct in a live WordPress request, or that WooCommerce checkout, pricing, customer workflows and integrations behave correctly.
+
+The broader runtime plan remains in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`. The current static MCP abilities and Shopify REST review remains tracked as active work in `docs/CORE-PRO-PROGRESS.md`.
