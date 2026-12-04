@@ -1126,7 +1126,7 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 - Проверяется составной PRIMARY KEY в точном порядке `(product_id, customer_key)`.
 - Read/write self-test теперь проверяет ошибки записи/чтения, обязательное удаление sentinel row и отсутствие остаточной тестовой записи. Если очистка не подтверждена, миграция не запускается.
 
-Коммиты: `4996d68b37c70a5dfdde8d9d47c34f2683548677` и `b7e44723cd36480ecfc806279239f807706e51fc`.
+Коммиты: `4996d68b37c70a5dfdde8d9d47c34f2683548677`, `b7e44723cd36480ecfc806279239f807706e51fc`, `336c52b3a223a7bb95908429830e38abdf9f1ad5` и `41483b843109ced8e259f1ecdfbf47e1860293fc`.
 
 Статически проверены SQL-запросы и условия отказа; PHP lint и запуск на MySQL/MariaDB с корректной и намеренно несовместимой схемой не выполнялись. Таблица и цены магазина не изменялись.
 
@@ -1137,3 +1137,11 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Исправлено в `modules/price-storage/class-b2king-price-storage-job.php`, commit `79f75ca19a2b2ce110e853a09b93ffb29a600eac`: watchdog и tick actions снимаются после успешного перехода в `high-performance` или `standard`; `watchdog()` также очищает расписание, если видит terminal state. В reverse finalization переход в `standard` теперь выполняется только после успешного сохранения terminal job status, чтобы не оставлять состояние job несогласованным при конфликте revision.
 
 Статически проверены все пути завершения forward/reverse и вызовы `unschedule()`. Action Scheduler runtime не запускался; наличие/удаление реальных scheduled actions на сайте не проверялось.
+
+### 17.42. Price Storage — fail-safe проверка существующей таблицы
+
+`table_has_rows()` ранее трактовал SQL-ошибку при проверке существующей таблицы так же, как отсутствие строк (`get_var()` возвращает `null`). При ошибке чтения `start_optimize()` мог ошибочно продолжить preflight и принять решение об использовании уже существующей таблицы, не подтвердив, что она пуста.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`, commit `21f8ab597b22588abdd4e1f8ebbd2e1de36c0ef9`: `table_has_rows()` теперь выбрасывает исключение при SQL-ошибке, а `start_optimize()` преобразует её в явный `WP_Error` и прекращает запуск миграции. Проверка существующей таблицы работает по принципу fail closed.
+
+Статическая проверка выполнена; искусственная SQL-ошибка и runtime preflight не запускались. Данные таблицы не изменялись.
