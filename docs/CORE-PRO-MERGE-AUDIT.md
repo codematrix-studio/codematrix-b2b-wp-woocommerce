@@ -1758,3 +1758,12 @@ Run 47384019149 прошёл успешно на commit `c20c68d9cd31741f4348429
 - созданное через MCP опубликованное all-B2B percentage rule на 10% добавляет отрицательный cart fee 12.55 при subtotal 125.50.
 
 Run 47386385562 прошёл успешно на commit `851b1bd24eef44d7a80f8731cbe7b1c7b343bfd3`; всего 116 runtime assertions. После проверки правило отключено, включено повторно и отправлено в trash. Это реальный `WC_Cart` расчёт в CI, но не browser checkout/payment capture. Production PHP не менялся.
+
+
+### 17.107. Consolidated MCP, WooCommerce and Shopify REST runtime verification
+
+Latest GitHub Actions runtime run 47387311340 passed on commit `e9f81d7451b47891ebf35de6508d94e3764b311f`; matching static checks run 47387311270 also passed. The WordPress/WooCommerce runtime suite reports 116 passing assertions.
+
+Coverage includes MCP write/read-back paths for customer/group pricing, category visibility, store configuration, payment/shipping restrictions, customer group assignment and dynamic pricing rule lifecycle; parent → child → grandchild propagation; checkout filter enforcement for group payment/shipping restrictions; individual-vs-group price precedence and a real cart subtotal/10% discount calculation. Shopify REST route tests cover shop isolation, variation mapping, opaque product ID filtering, pagination and malformed page rejection. Plugin deactivation/reactivation checks pass.
+
+The separate `tests/runtime/mcp-network-smoke.sh` test uses curl over a real HTTP socket and a temporary WordPress Application Password. It verifies authenticated REST access, anonymous MCP initialization denial, MCP initialize/session lifecycle, tool listing, ability discovery and credential revocation. This is an HTTP transport smoke test, not a third-party MCP SDK compatibility test. Shopify tests use controlled local fixtures, not a live Shopify account. Browser checkout/payment capture and WPML translation runtime remain unverified.
