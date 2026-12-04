@@ -61,8 +61,8 @@ class B2BKing_Group_Rules_Pro {
     public function register_admin_menu() {
         add_submenu_page(
             'b2bking',
-            esc_html__('Group Rules (PRO)', 'b2bking'),
-            esc_html__('Group Rules (PRO)', 'b2bking'),
+            esc_html__('Group Rules', 'b2bking'),
+            esc_html__('Group Rules', 'b2bking'),
             'manage_woocommerce',
             self::SLUG,
             array($this, 'group_rules_pro_page_content'),
