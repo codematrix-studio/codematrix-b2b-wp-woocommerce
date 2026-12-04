@@ -1393,3 +1393,25 @@ JS снимал toggle lock через 700 ms независимо от заве
 Исправления и ограничения отражены в §17.69–§17.71. Дополнительных подтверждённых статических дефектов в просмотренных путях не осталось. Feature toggles и feedback email runtime не запускались, options и настройки магазина не менялись.
 
 Статический аудит Early Access закрыт. Следующий блок — общий Core/PRO bootstrap и порядок загрузки модулей.
+
+### 17.73. Core bootstrap — duplicate activation handler scope
+
+`b2bking.php` correctly stopped duplicate plugin copies from running the main bootstrap, but the duplicate-activation error handler was a global named function. With three or more copies loaded, the second copy defined it and a later copy could either redeclare it or reuse a callback whose `__FILE__` pointed at the wrong plugin directory.
+
+Исправлено в `b2bking.php`, commits `2f092b00f86d7e626ad43b08c7e2809073fdb92f` and `fcaf7487a36e5ea53f83c82b1b19ffb41f94091d`: activation callback is now a per-file closure, so each duplicate copy deactivates its own plugin path without global function redeclaration.
+
+### 17.74. Core bootstrap — Shopify REST WooCommerce dependency
+
+`B2bking_Shopify_Rest` registered routes in the `wc/v3` namespace even when WooCommerce was inactive, although these routes are WooCommerce integration endpoints. Its permission callback also bypassed the shared backend-capability filter.
+
+Исправлено в `includes/components/class-b2bking-shopify-rest.php`, commit `cac69444187d48ab6583cf127e91a2b1a4db8a8d`: route registration now requires both `WC_PLUGIN_FILE` and `WC()`, and permission uses `b2bking_backend_capability_needed`.
+
+### 17.75. Core/PRO bootstrap — завершение статического аудита
+
+Проверены `b2bking.php`, `includes/class-b2bking.php`, Admin/Public constructors, module includes and init calls for Price Storage, Registration Files, Dynamic Rule Conditions, Email Controls, MCP, Shopify REST, Early Access, Dynamic Rules PRO and Group Rules PRO.
+
+Подтверждён порядок: foundational classes load first; Admin/Public objects register their hooks during bootstrap; Woo-dependent PRO modules load on `plugins_loaded` after WooCommerce is available; Group Rules loads on frontend and admin; Dynamic Rules PRO and Customer Pricing load only in admin; Early Access master switch force-disables its sub-options; Price Storage and Registration Files register their own hooks once at include time. No immediate call to `b2bking()` occurs before the global helper function is declared.
+
+Исправления отражены в §17.73–§17.74. Дополнительных подтверждённых bootstrap defects в просмотренных путях не найдено. WooCommerce-off, duplicate-plugin and REST runtime scenarios не запускались.
+
+Статический аудит Core/PRO bootstrap закрыт. Следующий блок — MCP abilities и REST integrations; их бизнес-операции и permissions требуют отдельного аудита.
