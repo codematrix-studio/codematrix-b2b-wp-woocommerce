@@ -1336,6 +1336,11 @@ class B2bking_Public{
 				$monthly_rules = array();
 				foreach ($group_rules as $grule_id){
 					$type = get_post_meta($grule_id,'b2bking_rule_applies', true);
+					$rule_operator = get_post_meta($grule_id, 'b2bking_rule_operator', true);
+					// Legacy monthly rules can represent only strict greater/less.
+					if ($rule_operator !== '' && !in_array($rule_operator, array('greater', 'less'), true)){
+						continue;
+					}
 					if ($type === 'order_value_monthly_higher' || $type === 'order_value_monthly_lower'){
 						array_push($monthly_rules, $grule_id);
 					}
@@ -1466,6 +1471,11 @@ class B2bking_Public{
 				$yearly_rules = array();
 				foreach ($group_rules as $grule_id){
 					$type = get_post_meta($grule_id,'b2bking_rule_applies', true);
+					$rule_operator = get_post_meta($grule_id, 'b2bking_rule_operator', true);
+					// Legacy yearly rules can represent only strict greater/less.
+					if ($rule_operator !== '' && !in_array($rule_operator, array('greater', 'less'), true)){
+						continue;
+					}
 					if ($type === 'order_value_yearly_higher' || $type === 'order_value_yearly_lower'){
 						array_push($yearly_rules, $grule_id);
 					}
@@ -1801,6 +1811,7 @@ class B2bking_Public{
 					$newgroup_id = explode('_', $newgroup)[1];
 
 					$condition = get_post_meta($group_rule_id, 'b2bking_rule_applies', true);
+					$rule_operator = get_post_meta($group_rule_id, 'b2bking_rule_operator', true);
 
 					$user = new WC_Customer($user_id);
 
@@ -1815,7 +1826,7 @@ class B2bking_Public{
 						$total_orders_amount += $order->get_total(); // add current order
 					}
 
-					if ($condition === 'order_value_total'){
+					if ($condition === 'order_value_total' && ($rule_operator === '' || $rule_operator === 'greater_equal')){
 
 						// calculate agent order value total
 						if ($total_orders_amount >= $howmuch){
