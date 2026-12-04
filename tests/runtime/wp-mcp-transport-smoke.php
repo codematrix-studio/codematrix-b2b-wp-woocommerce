@@ -1,0 +1,186 @@
+<?php
+/**
+ * End-to-end MCP Adapter HTTP transport smoke tests.
+ *
+ * Requires WordPress 6.9+, WooCommerce, CodeMatrix B2B and the official MCP Adapter plugin.
+ */
+
+function codematrix_mcp_assert( $condition, $message ) {
+	if ( ! $condition ) {
+		fwrite( STDERR, 'FAIL: ' . $message . PHP_EOL );
+		exit( 1 );
+	}
+	echo 'PASS: ' . $message . PHP_EOL;
+}
+
+function codematrix_mcp_request( $user_id, $payload, $session_id = null, $method = 'POST' ) {
+	wp_set_current_user( $user_id );
+	$request = new WP_REST_Request( $method, '/mcp/mcp-adapter-default-server' );
+	$request->set_header( 'Content-Type', 'application/json' );
+	$request->set_header( 'Accept', 'application/json, text/event-stream' );
+	if ( null !== $session_id ) {
+		$request->set_header( 'Mcp-Session-Id', $session_id );
+		$request->set_header( 'MCP-Protocol-Version', '2025-11-25' );
+	}
+	if ( 'POST' === $method ) {
+		$request->set_body( wp_json_encode( $payload ) );
+	}
+	return rest_do_request( $request );
+}
+
+function codematrix_mcp_open_session( $user_id, $client_name ) {
+	$response = codematrix_mcp_request(
+		$user_id,
+		array(
+			'jsonrpc' => '2.0',
+			'id'      => 1,
+			'method'  => 'initialize',
+			'params'  => array(
+				'protocolVersion' => '2025-11-25',
+				'capabilities'    => new stdClass(),
+				'clientInfo'      => array(
+					'name'    => $client_name,
+					'version' => '1.0.0',
+				),
+			),
+		)
+	);
+	codematrix_mcp_assert( 200 === $response->get_status(), $client_name . ' MCP initialize request succeeds' );
+	$headers = $response->get_headers();
+	$session_id = $headers['Mcp-Session-Id'] ?? $headers['mcp-session-id'] ?? '';
+	codematrix_mcp_assert( is_string( $session_id ) && '' !== $session_id, $client_name . ' receives an MCP session ID' );
+
+	$notification = codematrix_mcp_request(
+		$user_id,
+		array(
+			'jsonrpc' => '2.0',
+			'method'  => 'notifications/initialized',
+		),
+		$session_id
+	);
+	codematrix_mcp_assert( 202 === $notification->get_status(), $client_name . ' initialized notification is accepted' );
+
+	return $session_id;
+}
+
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+codematrix_mcp_assert( is_plugin_active( 'mcp-adapter/mcp-adapter.php' ), 'official MCP Adapter plugin is active' );
+codematrix_mcp_assert( isset( rest_get_server()->get_routes()['/mcp/mcp-adapter-default-server'] ), 'default MCP HTTP endpoint is registered' );
+
+$admin = get_user_by( 'login', 'admin' );
+$subscriber = get_user_by( 'login', 'ci_subscriber' );
+codematrix_mcp_assert( $admin instanceof WP_User && $subscriber instanceof WP_User, 'administrator and Subscriber test accounts exist' );
+
+// The HTTP transport requires an authenticated WordPress user.
+$anonymous = codematrix_mcp_request(
+	0,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 99,
+		'method'  => 'initialize',
+		'params'  => array(
+			'protocolVersion' => '2025-11-25',
+			'capabilities'    => new stdClass(),
+			'clientInfo'      => array( 'name' => 'anonymous-ci', 'version' => '1.0.0' ),
+		),
+	)
+);
+codematrix_mcp_assert( $anonymous->get_status() >= 400, 'anonymous MCP transport initialization is denied' );
+
+$admin_session = codematrix_mcp_open_session( $admin->ID, 'codematrix-admin-ci' );
+$list = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 2,
+		'method'  => 'tools/list',
+		'params'  => new stdClass(),
+	),
+	$admin_session
+);
+codematrix_mcp_assert( 200 === $list->get_status(), 'administrator can list MCP tools' );
+$list_json = wp_json_encode( $list->get_data() );
+codematrix_mcp_assert(
+	false !== strpos( $list_json, 'mcp-adapter-discover-abilities' )
+	&& false !== strpos( $list_json, 'mcp-adapter-get-ability-info' )
+	&& false !== strpos( $list_json, 'mcp-adapter-execute-ability' ),
+	'default MCP server exposes its three meta-tools'
+);
+
+$discover = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 3,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-discover-abilities',
+			'arguments' => new stdClass(),
+		),
+	),
+	$admin_session
+);
+$discover_json = wp_json_encode( $discover->get_data() );
+codematrix_mcp_assert( 200 === $discover->get_status(), 'administrator can call MCP ability discovery' );
+codematrix_mcp_assert(
+	false !== strpos( $discover_json, 'b2bking/get-guide' )
+	&& false !== strpos( $discover_json, 'b2bking/set-group-prices' ),
+	'MCP discovery exposes the public B2BKing read and write abilities'
+);
+
+$execute_read = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 4,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-guide',
+				'parameters'   => array( 'topic' => 'overview' ),
+			),
+		),
+	),
+	$admin_session
+);
+$execute_read_json = wp_json_encode( $execute_read->get_data() );
+codematrix_mcp_assert( 200 === $execute_read->get_status(), 'administrator can invoke a B2BKing read ability over MCP' );
+codematrix_mcp_assert(
+	false !== strpos( $execute_read_json, 'overview' )
+	&& false !== strpos( $execute_read_json, 'success' ),
+	'MCP execution returns the B2BKing guide result'
+);
+
+$subscriber_session = codematrix_mcp_open_session( $subscriber->ID, 'codematrix-subscriber-ci' );
+$execute_write = codematrix_mcp_request(
+	$subscriber->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 5,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-group-prices',
+				'parameters'   => new stdClass(),
+			),
+		),
+	),
+	$subscriber_session
+);
+$execute_write_json = wp_json_encode( $execute_write->get_data() );
+codematrix_mcp_assert( 200 === $execute_write->get_status(), 'Subscriber MCP write attempt receives a protocol-level tool result' );
+codematrix_mcp_assert(
+	false !== strpos( $execute_write_json, 'isError' )
+	&& ( false !== strpos( $execute_write_json, 'Permission denied' ) || false !== strpos( $execute_write_json, 'necessary permission' ) ),
+	'MCP transport denies Subscriber execution of a B2BKing write ability'
+);
+
+// Close both sessions to keep the test database clean.
+foreach ( array( $admin_session => $admin->ID, $subscriber_session => $subscriber->ID ) as $session_id => $user_id ) {
+	$delete = codematrix_mcp_request( $user_id, null, $session_id, 'DELETE' );
+	codematrix_mcp_assert( 200 === $delete->get_status(), 'MCP session is terminated cleanly' );
+}
+
+echo 'MCP Adapter HTTP transport smoke tests passed.' . PHP_EOL;
