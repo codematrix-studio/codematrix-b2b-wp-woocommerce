@@ -129,15 +129,19 @@ Do not modify storage keys, CPT slugs, hooks, AJAX actions or compatibility alia
 | Edit Account | PASS — save | User confirmed profile changes were successfully saved |
 | Addresses | PASS — display and save | Billing address displayed; shipping address empty state displayed; user confirmed address operation works |
 
-### 11.3. Registration — remaining distinction
+### 11.3. Registration — submission and approval
 
-- Registration settings page opens.
-- The `Enable Dropdown & Fields` setting was reported enabled.
-- Registration Fields admin list contains configured fields assigned to `B2B (requires approval)`.
-- The public `/my-account/` B2B registration form displayed the configured additional registration fields. The user confirmed this during runtime testing of B2BKing PRO 5.7.00 without the separate Core plugin.
-- Registration settings, the Registration Fields admin list, field editing, and public display of configured B2B fields are confirmed. Submission/approval of a newly registered B2B account remains a separate unconfirmed scenario.
+**User-confirmed local runtime results:**
 
-#### Registration submission — source audit (runtime still pending)
+| Scenario | Result | Evidence |
+|---|---|---|
+| Registration settings and custom fields display | PASS | Settings page, Registration Fields list and individual field editor opened |
+| Public B2B registration form displays configured fields | PASS | Additional registration fields appeared on `/my-account/` |
+| Submit registration with manual approval role | PASS | User submitted a test registration using role `тест1`, configured for Manual approval and default group `Тестовая группа` |
+| Manual approval state | PASS | WordPress displayed the manual-review confirmation; new account appeared with status “Ожидает подтверждения” |
+| Approve the pending account | PASS | User confirmed approval completed successfully |
+
+#### Registration submission — source audit
 
 The current `main` call path was traced without changing source:
 
@@ -147,10 +151,8 @@ The current `main` call path was traced without changing source:
 4. On approval, the existing approval handler sets `b2bking_account_approved=yes`, assigns the chosen group, and sets `b2bking_b2buser=yes` (or `no` for B2C).
 5. Enabled custom registration field values are stored as `b2bking_custom_field_{ID}` user meta; billing-connected fields are also copied to the corresponding billing user meta.
 
-**Expected manual-approval test:** submit one new registration using the configured role “B2B (requires approval)” and a unique email. Before approval, the user should appear as awaiting approval; the approval selector should default to the group configured on that role. Approve the user and verify the account becomes approved and is assigned to that group. Also verify one submitted custom field value in the user profile.
-
-**Limitation:** this session has repository access but no access to the user's local Herd browser/database, so the registration transaction and resulting user-meta values have not been executed or observed here. No runtime PASS is claimed.
-
+**Remaining distinction:** persistence of a submitted custom-field value in the resulting user profile has not been separately confirmed. The registration, pending state and approval workflow themselves are runtime PASS based on the user's report.
+ 
 ### 11.4. Remaining runtime coverage
 
 The following checklist areas have not yet been confirmed in this session:
