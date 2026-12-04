@@ -1881,4 +1881,4 @@ Static checks runs `47425735013` и `47425757331`, а также WordPress/WooCo
 
 В commit `2d1a9093dc56f526aed4bf7071f43e02e47f5bf6` добавлен runtime smoke fault injection SQL-ошибки чтения storage config; тест проверяет, что `get_state(true)` выбрасывает исключение, а не сообщает `standard`.
 
-CI для §17.119 ожидается. Проверка повреждённой сериализованной конфигурации и реальные переходы состояний в процессе migration/restore остаются открытыми.
+Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCommerce runtime smoke runs `47426051183` и `47426076981` прошли успешно. Проверка повреждённой сериализованной конфигурации и реальные переходы состояний в процессе migration/restore остаются открытыми.
