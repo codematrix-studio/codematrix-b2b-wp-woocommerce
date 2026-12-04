@@ -3082,15 +3082,14 @@ class B2bking_Mcp {
 			}
 			$targets[ $id ] = $index;
 
-			$current       = b2bking()->get_user_product_prices( $id, $user->ID );
-			$current_tiers = b2bking()->get_user_product_tiers( $id, $user->ID );
-			$changes       = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
+			$current = b2bking()->get_user_product_prices( $id, $user->ID );
+			$changes = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
 			if ( is_wp_error( $changes ) ) {
 				$errors[] = self::item_error( $index, $changes );
 				continue;
 			}
 
-			$prepared[] = array( 'product' => $product, 'changes' => $changes, 'current' => $current, 'current_tiers' => $current_tiers, 'index' => $index );
+			$prepared[] = array( 'product' => $product, 'changes' => $changes, 'current' => $current, 'index' => $index );
 		}
 
 		if ( ! empty( $errors ) ) {
