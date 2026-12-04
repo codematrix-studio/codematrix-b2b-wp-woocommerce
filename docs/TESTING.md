@@ -32,18 +32,18 @@ The test harness stubs WordPress functions to test pure validators, capability c
 
 ## Latest verified CI run
 
-- Commit: `4de3a6c80bbd48cddb0dde0eee150576446287f5`
+- Commit: `586e7d07ab322954b3b35e5f0713900d4a716ba8`
 - Result: success.
 - PHP files: 110 (includes the test harness).
 - JavaScript/JSX files: 35.
 - JSON files: 88.
 - Standalone validation assertions: 78.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47369632425
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47370056552
 
 ## What these checks do not prove
 
 A green run proves syntax validity for the checked source files and success of the listed pure validation tests. It does not prove that the plugin activates, that hooks run in the expected order, that permissions are correct in a live WordPress request, or that WooCommerce checkout, pricing, customer workflows and integrations behave correctly.
 
-The WPML visibility persistence change (commit `e8967c96cfeb7511635b3e86091d1cf0d9197b59`) passed CI run 47366158809; WPML runtime remains untested. The category visibility grant fix passed CI run 47369632425; its standalone test simulates term-meta writes with stubs, not a live WordPress database.
+The WPML visibility persistence change (commit `e8967c96cfeb7511635b3e86091d1cf0d9197b59`) passed CI run 47366158809; WPML runtime remains untested. The category visibility grant fix passed CI run 47369632425; its standalone test simulates term-meta writes with stubs, not a live WordPress database. Pricing rule post verification and group-price meta deletion checks passed CI runs 47369989600 and 47370056552 respectively; these do not simulate failed WordPress post/meta writes.
 
 The broader runtime plan remains in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`. The current static MCP abilities and Shopify REST review remains tracked as active work in `docs/CORE-PRO-PROGRESS.md`.
