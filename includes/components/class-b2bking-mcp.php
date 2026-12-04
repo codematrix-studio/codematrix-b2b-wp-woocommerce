@@ -2918,15 +2918,16 @@ class B2bking_Mcp {
 				continue;
 			}
 
-			$prepared[] = array( 'product' => $product, 'group' => $group, 'changes' => $changes );
+			$prepared[] = array( 'product' => $product, 'group' => $group, 'changes' => $changes, 'index' => $index );
 		}
 
 		if ( ! empty( $errors ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_items', __( 'Nothing was saved because some items are invalid: ', 'b2bking' ) . implode( ' ', $errors ) );
 		}
 
-		$results = array();
-		$touched = array();
+		$results      = array();
+		$write_errors = array();
+		$touched      = array();
 		foreach ( $prepared as $entry ) {
 			$id      = $entry['product']->get_id();
 			$group   = $entry['group'];
@@ -2946,6 +2947,10 @@ class B2bking_Mcp {
 				} else {
 					update_post_meta( $id, $key, $changes[ $change ] );
 				}
+				$stored = get_post_meta( $id, $key, true );
+				if ( (string) $stored !== (string) $changes[ $change ] ) {
+					$write_errors[] = self::item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'The %s value for product %d could not be verified after saving.', 'b2bking' ), $change, $id ) ) );
+				}
 			}
 
 			$touched[ $entry['product']->get_parent_id() ? $entry['product']->get_parent_id() : $id ] = true;
@@ -2959,6 +2964,9 @@ class B2bking_Mcp {
 		}
 
 		self::clear_product_caches( array_keys( $touched ) );
+		if ( ! empty( $write_errors ) ) {
+			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some group price changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $results, 'errors' => $write_errors ) );
+		}
 
 		$result = array(
 			'updated'         => count( $results ),
@@ -3044,7 +3052,7 @@ class B2bking_Mcp {
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
-		if ( ! method_exists( b2bking(), 'set_user_product_prices' ) ) {
+		if ( ! method_exists( b2bking(), 'set_user_product_prices' ) || ! method_exists( b2bking(), 'set_user_product_tiers' ) ) {
 			return new WP_Error( 'b2bking_mcp_unsupported', __( 'Customer price lists require a newer B2BKing version.', 'b2bking' ) );
 		}
 		/* translators: %d: parent user ID */
@@ -3074,28 +3082,32 @@ class B2bking_Mcp {
 			}
 			$targets[ $id ] = $index;
 
-			$current = b2bking()->get_user_product_prices( $id, $user->ID );
-			$changes = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
+			$current       = b2bking()->get_user_product_prices( $id, $user->ID );
+			$current_tiers = b2bking()->get_user_product_tiers( $id, $user->ID );
+			$changes       = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
 			if ( is_wp_error( $changes ) ) {
 				$errors[] = self::item_error( $index, $changes );
 				continue;
 			}
 
-			$prepared[] = array( 'product' => $product, 'changes' => $changes, 'current' => $current );
+			$prepared[] = array( 'product' => $product, 'changes' => $changes, 'current' => $current, 'current_tiers' => $current_tiers, 'index' => $index );
 		}
 
 		if ( ! empty( $errors ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_items', __( 'Nothing was saved because some items are invalid: ', 'b2bking' ) . implode( ' ', $errors ) );
 		}
 
-		$results = array();
-		$touched = array();
+		$results      = array();
+		$write_errors = array();
+		$touched      = array();
 		foreach ( $prepared as $entry ) {
 			$id      = $entry['product']->get_id();
 			$changes = $entry['changes'];
+			$prices_saved = true;
+			$tiers_saved  = true;
 
 			if ( array_key_exists( 'regular', $changes ) || array_key_exists( 'sale', $changes ) ) {
-				b2bking()->set_user_product_prices(
+				$prices_saved = b2bking()->set_user_product_prices(
 					$id,
 					$user->ID,
 					array_key_exists( 'regular', $changes ) ? $changes['regular'] : $entry['current']['regular'],
@@ -3103,21 +3115,29 @@ class B2bking_Mcp {
 				);
 			}
 			if ( array_key_exists( 'tiers', $changes ) ) {
-				b2bking()->set_user_product_tiers( $id, $user->ID, self::tiers_for_helper( $changes['tiers'] ) );
+				$tiers_saved = b2bking()->set_user_product_tiers( $id, $user->ID, self::tiers_for_helper( $changes['tiers'] ) );
 			}
 
-			$prices    = b2bking()->get_user_product_prices( $id, $user->ID );
+			$prices = b2bking()->get_user_product_prices( $id, $user->ID );
+			$tiers  = b2bking()->get_user_product_tiers( $id, $user->ID );
+			if ( ! $prices_saved || ! $tiers_saved ) {
+				$write_errors[] = self::item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'Customer prices or tiers for product %d could not be verified after saving.', 'b2bking' ), $id ) ) );
+			}
+
 			$results[] = array(
 				'product_id'    => $id,
 				'regular_price' => self::price_value( $prices['regular'] ),
 				'sale_price'    => self::price_value( $prices['sale'] ),
-				'tiers'         => self::parse_tiers( b2bking()->get_user_product_tiers( $id, $user->ID ) ),
+				'tiers'         => self::parse_tiers( $tiers ),
 			);
 
 			$touched[ $entry['product']->get_parent_id() ? $entry['product']->get_parent_id() : $id ] = true;
 		}
 
 		self::clear_product_caches( array_keys( $touched ) );
+		if ( ! empty( $write_errors ) ) {
+			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some customer price changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $results, 'errors' => $write_errors ) );
+		}
 
 		return array(
 			'user_id'         => intval( $user->ID ),
