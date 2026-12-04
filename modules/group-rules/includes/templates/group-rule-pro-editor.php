@@ -90,12 +90,17 @@ if (class_exists('B2bking_Admin')) {
 				$inferred_operator = 'less';
 			}
 			
-			// Try new meta keys first, then fall back to old meta keys for backward compatibility
+			// Try new meta keys first, then fall back to old meta keys for backward compatibility.
+			// A saved zero threshold is valid and must not trigger the legacy fallback.
+			$stored_threshold = get_post_meta($rule_id, 'b2bking_rule_threshold', true);
+			if ($stored_threshold === '' || $stored_threshold === null) {
+				$stored_threshold = get_post_meta($rule_id, 'b2bking_rule_howmuch', true);
+			}
 			$rule_data = array(
 				'name' => get_post_meta($rule_id, 'b2bking_rule_name', true) ?: $rule_post->post_title,
 				'applies' => $mapped_condition,
 				'operator' => get_post_meta($rule_id, 'b2bking_rule_operator', true) ?: $inferred_operator,
-				'threshold' => get_post_meta($rule_id, 'b2bking_rule_threshold', true) ?: get_post_meta($rule_id, 'b2bking_rule_howmuch', true),
+				'threshold' => $stored_threshold,
 				'threshold_min' => get_post_meta($rule_id, 'b2bking_rule_threshold_min', true),
 				'threshold_max' => get_post_meta($rule_id, 'b2bking_rule_threshold_max', true),
 				'rolling_days' => get_post_meta($rule_id, 'b2bking_rule_rolling_days', true) ?: '90',
