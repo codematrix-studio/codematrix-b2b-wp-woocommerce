@@ -1311,3 +1311,11 @@ CSV/WP All Import может записать tier meta напрямую, обх
 Исправлено в `includes/class-b2king-global-helper.php`: parser пропускает строки без ровно двух частей, проверяет исходные quantity/price по числовому формату до `wc_format_decimal`, исключает quantity <= 0, отрицательную цену и percentage выше 100 (кроме flat-discount mode), нормализует эквивалентные quantity и сохраняет последнее значение для дублирующегося ключа. Commits `ce7b1578e6aaa179edcd8a1cacd860c2e93b06f1` и `795c9fe300ddbb90d23553307800e33448e21951`.
 
 Статически проверены malformed, decimal, zero, duplicate и percentage branches; импорт tier meta и расчёт цены на витрине не запускались.
+
+### 17.63. Customer Pricing — dynamic rules после отбрасывания некорректных tiers
+
+После добавления tier sanitizer обнаружился порядок условий: если product/customer tier string был непустым, но полностью некорректным, он очищался уже после проверки dynamic rules. В результате malformed tiers блокировали fallback к действующему dynamic tier rule, а затем превращались в пустой список.
+
+Исправлено в `includes/class-b2bking-global-helper.php`, commit `cee458bd7c4e36ca31b9e6778ff867abb4a245d5`: tier string нормализуется до выбора dynamic rule; некорректные customer tiers считаются отсутствующими, поэтому при необходимости применяется dynamic rule. Результат dynamic rule повторно проходит sanitizer.
+
+Статически проверены valid/invalid user tiers, product tiers и dynamic-rule fallback; storefront runtime не запускался.
