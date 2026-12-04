@@ -367,7 +367,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 
 ### 11.13. Group Rules — legacy CPT interface vs bundled PRO interface (2026-12-04)
 
-**Source audit only; both admin entry points intentionally remain visible during development. The menu and page headings are now explicitly labeled `Group Rules (Legacy)` and `Group Rules (PRO)` to distinguish the interfaces. No route, CPT or data model changes are intended by this labeling change.**
+**Source audit only; both admin entry points intentionally remain visible during development. No menu, route, CPT or data changes were made in this audit.**
 
 - The legacy WordPress screen is the native CPT list/editor at `edit.php?post_type=b2bking_grule`. It uses the registered `b2bking_grule` post type, the legacy Rule Details metabox and `b2bking_save_group_rules_metaboxes()`.
 - The bundled PRO screen is `admin.php?page=b2bking_group_rules_pro`, with its separate editor at `admin.php?page=b2bking_group_rule_pro_editor`. It uses custom templates and AJAX handlers.
@@ -386,11 +386,3 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 5. Keep both admin entry points visible until these checks and any required compatibility fix are complete.
 
 **Status:** source audit complete; local metadata comparison and runtime behavior NOT TESTED.
-
-
-### 11.14. Group Rules interface labels (2026-12-04)
-
-- The legacy WordPress CPT screen and menu are labeled **Group Rules (Legacy)**, including the CPT `label` argument as well as the `name`, `all_items` and `menu_name` labels. This prevents the generic translated `Group Rules` label from continuing to appear in the menu. The CPT slug `b2bking_grule`, registration, existing records, metadata and editor remain unchanged.
-- The bundled custom interface is labeled **Group Rules (PRO)** in its submenu and page heading. Its list/editor/log routes and AJAX contracts remain unchanged.
-- Both entries remain visible during development for side-by-side comparison.
-- This is a UI-label-only change. Runtime verification of menu rendering and page headings is pending local update.
