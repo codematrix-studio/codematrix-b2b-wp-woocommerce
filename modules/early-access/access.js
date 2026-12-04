@@ -134,15 +134,14 @@
                 return false;
             }
             
-            // Set timeout for this feature (700ms to match animation duration)
+            // Keep this feature locked until the request completes.
             this.toggleTimeouts[featureId] = true;
-            
-            // Add disabled class to the toggle switch
+            $toggle.prop('disabled', true);
+
+            // Add a short visual lock that matches the switch animation.
             const $toggleSwitch = $toggle.closest('.b2bking-toggle-switch');
             $toggleSwitch.addClass('disabled');
-            
             setTimeout(() => {
-                delete this.toggleTimeouts[featureId];
                 $toggleSwitch.removeClass('disabled');
             }, 700);
             
@@ -163,6 +162,7 @@
             $.ajax({
                 url: typeof ajaxurl !== 'undefined' ? ajaxurl : (typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.ajax_url : ''),
                 type: 'POST',
+                timeout: 15000,
                 data: {
                     action: 'b2bking_early_access_toggle_feature',
                     feature_id: featureId,
@@ -195,11 +195,13 @@
                     this.updateFeatureStatus(featureId, !enabled);
                 },
                 complete: () => {
-                    // Remove status changing animation after 1 second
+                    delete this.toggleTimeouts[featureId];
+                    $toggle.prop('disabled', false);
+                    $toggleSwitch.removeClass('disabled');
+                    // Remove status changing animation after 1 second.
                     setTimeout(() => {
                         $card.removeClass('b2bking-status-enabling b2bking-status-disabling');
                     }, 1000);
-                    // Note: timeout is already set for 2 seconds, so no need to clear it here
                 }
             });
         }
