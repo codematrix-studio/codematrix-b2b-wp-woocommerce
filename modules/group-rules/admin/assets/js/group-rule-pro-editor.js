@@ -189,6 +189,11 @@ function updateFieldDescription() {
         ? b2bking_group_rule_pro_editor.currency_symbol
         : '$';
     var prefix = currencySymbol;
+    var isIntegerThreshold = conditionType && (
+        conditionType.includes('order_count') || conditionType.includes('days_since')
+    );
+    var thresholdStep = isIntegerThreshold ? '1' : '0.01';
+    jQuery('#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max').attr('step', thresholdStep);
     
     // Update prefix based on condition type
     if (conditionType && conditionType.includes('order_count')) {
