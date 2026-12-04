@@ -154,31 +154,41 @@ class B2bking_Shopify_Rest {
 			'order'          => 'ASC',
 			'meta_query'     => $meta_query,
 		) );
-		$products = array();
-		foreach ( $query->posts as $product_id ) {
-			$variations = array();
+		$variations_by_product = array();
+		if ( ! empty( $query->posts ) ) {
 			$variation_ids = get_posts( array(
-				'post_type'      => 'product_variation',
-				'post_status'    => 'any',
-				'post_parent'    => $product_id,
-				'fields'         => 'ids',
-				'posts_per_page' => -1,
+				'post_type'       => 'product_variation',
+				'post_status'     => 'any',
+				'post_parent__in' => array_map( 'absint', $query->posts ),
+				'fields'          => 'ids',
+				'posts_per_page'  => -1,
+				'orderby'         => 'ID',
+				'order'           => 'ASC',
 			) );
 			foreach ( $variation_ids as $variation_id ) {
 				$shopify_variant_id = get_post_meta( $variation_id, '_b2bking_shopify_variant_id', true );
-				if ( ! empty( $shopify_variant_id ) ) {
-					$variations[] = array(
-						'id'                 => absint( $variation_id ),
-						'shopify_variant_id' => $shopify_variant_id,
-					);
+				if ( empty( $shopify_variant_id ) ) {
+					continue;
 				}
+				$parent_id = wp_get_post_parent_id( $variation_id );
+				if ( ! isset( $variations_by_product[ $parent_id ] ) ) {
+					$variations_by_product[ $parent_id ] = array();
+				}
+				$variations_by_product[ $parent_id ][] = array(
+					'id'                 => absint( $variation_id ),
+					'shopify_variant_id' => $shopify_variant_id,
+				);
 			}
+		}
+
+		$products = array();
+		foreach ( $query->posts as $product_id ) {
 			$products[] = array(
 				'id'                 => absint( $product_id ),
 				'shopify_product_id' => get_post_meta( $product_id, '_b2bking_shopify_product_id', true ),
 				'shopify_variant_id' => get_post_meta( $product_id, '_b2bking_shopify_variant_id', true ),
 				'image_fingerprint'  => get_post_meta( $product_id, '_b2bking_shopify_image_fingerprint', true ),
-				'variations'         => $variations,
+				'variations'         => isset( $variations_by_product[ $product_id ] ) ? $variations_by_product[ $product_id ] : array(),
 			);
 		}
 
