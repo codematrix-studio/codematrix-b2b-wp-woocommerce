@@ -13,7 +13,7 @@ class B2BKing_Group_Rules_Pro {
 	const RULES_CACHE_TTL = 3600; // 60 minutes
 	const SPENT_TTL = 21600; // 6 hours
 	const COUNT_TTL = 21600; // 6 hours
-	const ORDER_INDEX_VERSION = 2;
+	const ORDER_INDEX_VERSION = 3;
 
     protected static $_instance = null;
     private static $order_customer_ids_before_save = array();
@@ -1550,7 +1550,9 @@ class B2BKing_Group_Rules_Pro {
 		if (!$created){ return; }
 		$day = $created->date('Ymd');
 		$amount = self::order_total_in_base_currency($order);
-		$data += array('v'=>self::ORDER_INDEX_VERSION,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+		$data += array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+		$data['v'] = self::ORDER_INDEX_VERSION;
+		$data['scope'] = self::get_order_index_scope_key();
 		if (!isset($data['days'][$day])){ $data['days'][$day] = array('c'=>0,'a'=>0.0); }
 		$data['days'][$day]['c'] += (int)$sign;
 		$data['days'][$day]['a'] += (float)($sign*$amount);
@@ -1627,6 +1629,7 @@ class B2BKing_Group_Rules_Pro {
 	private static function load_order_index($user_id){
 		$empty_index = array(
 			'v' => self::ORDER_INDEX_VERSION,
+			'scope' => self::get_order_index_scope_key(),
 			'all' => array('c' => 0, 'a' => 0.0),
 			'days' => array(),
 		);
@@ -1646,7 +1649,8 @@ class B2BKing_Group_Rules_Pro {
 
 		// Old index versions may contain child orders or omit subaccount orders.
 		// Force a full rebuild instead of treating their initialized data as current.
-		if (!isset($data['v']) || (int) $data['v'] !== self::ORDER_INDEX_VERSION){
+		if (!isset($data['v']) || (int) $data['v'] !== self::ORDER_INDEX_VERSION ||
+			!isset($data['scope']) || $data['scope'] !== self::get_order_index_scope_key()){
 			return $empty_index;
 		}
 
@@ -1673,6 +1677,12 @@ class B2BKing_Group_Rules_Pro {
      * Order-status changes are normalized to the top parent account, so the initial
      * history rebuild and all-time totals must include the same subaccount orders.
      */
+    private static function get_order_index_scope_key(){
+        return get_option('b2bking_enable_parent_account_equivalence', 'yes') === 'no'
+            ? 'individual'
+            : 'parent_equivalence';
+    }
+
     private static function get_account_customer_ids($user_id){
         $user_id = absint($user_id);
         if (!$user_id){
@@ -1732,7 +1742,7 @@ class B2BKing_Group_Rules_Pro {
             }
         }
 
-        $rebuilt = array('v'=>self::ORDER_INDEX_VERSION,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+        $rebuilt = array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
         foreach ($orders as $order){
             $created = $order->get_date_created();
             if (!$created){ continue; }
@@ -1961,7 +1971,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_spent($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION;
+		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
@@ -1990,7 +2000,7 @@ class B2BKing_Group_Rules_Pro {
 		// from the base aggregate first so it is included exactly once, whether or
 		// not checkout has already assigned it a paid status.
 		$exclude_order_id = $include_current_order ? (int) $order->get_id() : 0;
-		$cache_key = 'b2bking_grpro_total_spent_v1_u'.$user_id;
+		$cache_key = 'b2bking_grpro_total_spent_v1_u'.$user_id.'_scope'.self::get_order_index_scope_key();
 		if ($exclude_order_id > 0){
 			$cache_key .= '_excluding_order_'.$exclude_order_id;
 		}
@@ -2132,7 +2142,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_order_count($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION;
+		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return (int)$cached; }
 
@@ -2165,7 +2175,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function get_user_first_last_order_date($user_id, $which = 'first'){
-		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION;
+		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
