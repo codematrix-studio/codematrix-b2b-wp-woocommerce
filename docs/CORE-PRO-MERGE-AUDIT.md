@@ -1472,3 +1472,18 @@ CI run 47358674953 на commit e53ab19fda774acd67110ef44d4fa8563a803d1e заве
 В этом проходе также просмотрен class-b2bking-shopify-rest.php: маршруты только GET, закрыты WooCommerce/backend capability check; аргументы shop/product_id/page валидируются; запросы ограничены 100 товарами на страницу и упорядочены по ID. Дополнительных подтверждённых дефектов в этом файле при статическом просмотре не найдено. End-to-end REST authentication и ответы на реальном WooCommerce не запускались.
 
 MCP audit продолжается: object-level checks других write handlers, persistence/rollback semantics и runtime integration остаются открытыми.
+
+
+### 17.81. MCP — WooCommerce capabilities for configuration posts
+
+В write handlers для групп, registration roles, registration fields и dynamic rules обнаружено расхождение между общей MCP capability manage_woocommerce и capability map их CPT: эти post types используют capability_type product. Общая проверка сама по себе не гарантировала право публиковать или редактировать конкретную запись. Аналогичный пробел был в set-payment-shipping-methods для аудитории group: менялись post meta группы без проверки edit_post.
+
+Исправлено в commits 6404981ccea565cd5a19972eb1169c8dbfebaca8 и a6cac7c31c9c598ddecaff03340566f6374ae953:
+- создание group / registration role / registration field / pricing rule требует publish_products;
+- обновление group / registration role / registration field требует edit_post для соответствующего ID;
+- set-payment-shipping-methods при audience=group требует edit_post целевой группы;
+- добавлены общие helpers can_create_config_post() и can_edit_config_post().
+
+Добавлены 6 standalone assertions для publish_products, edit_post и строгой проверки ID. CI run 47361475372 успешно прошёл на тестовом commit d98200802b895757fc5cdc85685ac34b6cd460fc: PHP lint, 66 standalone assertions, JS/JSX и JSON. Этот run включает helpers и tests; последний дополнительный guard для set-payment-shipping-methods находится в commit a6cac7c31c9c598ddecaff03340566f6374ae953 и ожидает отдельного CI run.
+
+Тесты используют capability stubs и не заменяют проверку ролей в реальном WordPress. Требуется runtime verification с Administrator, Shop Manager и ограниченной custom role.
