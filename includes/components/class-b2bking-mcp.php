@@ -2200,6 +2200,10 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_nothing_to_update', __( 'Provide at least one property to update.', 'b2bking' ) );
 		}
 
+		if ( isset( $input['approval'] ) && ! in_array( $input['approval'], array( 'automatic', 'manual' ), true ) ) {
+			return new WP_Error( 'b2bking_mcp_invalid_approval', __( 'approval must be "automatic" or "manual".', 'b2bking' ) );
+		}
+
 		$group_id = isset( $input['group_id'] ) ? self::nonnegative_id( $input['group_id'] ) : null;
 		if ( isset( $input['group_id'] ) && 0 === $group_id && ! in_array( $input['group_id'], array( 0, '0' ), true ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a positive integer group ID.', 'b2bking' ) );
@@ -2222,26 +2226,122 @@ class B2bking_Mcp {
 		if ( isset( $input['sort_order'] ) ) {
 			$post_data['menu_order'] = intval( $input['sort_order'] );
 		}
-		if ( ! empty( $post_data ) ) {
-			$post_data['ID'] = $role_id;
-			$result          = wp_update_post( $post_data, true );
-			if ( is_wp_error( $result ) ) {
-				return $result;
-			}
-		}
 
+		$meta = array();
 		if ( isset( $input['approval'] ) ) {
-			update_post_meta( $role_id, 'b2bking_custom_role_approval', 'manual' === $input['approval'] ? 'manual' : 'automatic' );
+			$meta['b2bking_custom_role_approval'] = $input['approval'];
 		}
 		if ( null !== $group_id ) {
-			update_post_meta( $role_id, 'b2bking_custom_role_automatic_approval_group', $group_id > 0 ? 'group_' . $group_id : 'none' );
+			$meta['b2bking_custom_role_automatic_approval_group'] = $group_id > 0 ? 'group_' . $group_id : 'none';
 		}
 		$enabled = self::bool_input( $input, 'enabled' );
 		if ( null !== $enabled ) {
-			update_post_meta( $role_id, 'b2bking_custom_role_status', $enabled ? 1 : 0 );
+			$meta['b2bking_custom_role_status'] = $enabled ? 1 : 0;
 		}
 
-		$role          = self::format_role( get_post( $role_id ), self::group_names() );
+		$meta_snapshot = array();
+		foreach ( $meta as $key => $value ) {
+			$meta_snapshot[ $key ] = array(
+				'exists' => metadata_exists( 'post', $role_id, $key ),
+				'value'  => get_post_meta( $role_id, $key, true ),
+			);
+		}
+		$post_snapshot = array(
+			'post_title' => $role->post_title,
+			'menu_order' => intval( $role->menu_order ),
+		);
+		$attempted_meta = array();
+		$post_attempted = false;
+
+		$restore_changes = static function () use ( $role_id, $meta_snapshot, $post_snapshot, $post_data, &$attempted_meta, &$post_attempted ) {
+			$unrestored_meta = array();
+			foreach ( $attempted_meta as $key ) {
+				$snapshot = $meta_snapshot[ $key ];
+				if ( $snapshot['exists'] ) {
+					update_post_meta( $role_id, $key, $snapshot['value'] );
+				} else {
+					delete_post_meta( $role_id, $key );
+				}
+				$exists = metadata_exists( 'post', $role_id, $key );
+				$value  = get_post_meta( $role_id, $key, true );
+				if ( $exists !== $snapshot['exists'] || ( $exists && maybe_serialize( $value ) !== maybe_serialize( $snapshot['value'] ) ) ) {
+					$unrestored_meta[] = $key;
+				}
+			}
+
+			$unrestored_post = array();
+			if ( $post_attempted && ! empty( $post_data ) ) {
+				$restore_post = array( 'ID' => $role_id );
+				foreach ( array_keys( $post_data ) as $property ) {
+					$restore_post[ $property ] = $post_snapshot[ $property ];
+				}
+				wp_update_post( $restore_post );
+				$restored = get_post( $role_id );
+				foreach ( array_keys( $post_data ) as $property ) {
+					if ( ! $restored || ( 'post_title' === $property && (string) $restored->$property !== (string) $post_snapshot[ $property ] ) || ( 'menu_order' === $property && intval( $restored->$property ) !== intval( $post_snapshot[ $property ] ) ) ) {
+						$unrestored_post[] = $property;
+					}
+				}
+			}
+
+			clean_post_cache( $role_id );
+
+			return array(
+				'unrestored_meta'        => $unrestored_meta,
+				'unrestored_post_fields' => $unrestored_post,
+			);
+		};
+
+		$failed_meta = array();
+		foreach ( $meta as $key => $value ) {
+			$attempted_meta[] = $key;
+			update_post_meta( $role_id, $key, $value );
+			$stored = get_post_meta( $role_id, $key, true );
+			if ( ! metadata_exists( 'post', $role_id, $key ) || maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
+				$failed_meta[] = $key;
+				break;
+			}
+		}
+
+		if ( ! empty( $failed_meta ) ) {
+			$rollback = $restore_changes();
+			return new WP_Error(
+				'b2bking_mcp_role_update_failed',
+				__( 'The registration role update could not be verified. The previous values were restored where possible; inspect the returned details before retrying.', 'b2bking' ),
+				array_merge(
+					array( 'role_id' => $role_id, 'failed_meta' => $failed_meta ),
+					$rollback
+				)
+			);
+		}
+
+		if ( ! empty( $post_data ) ) {
+			$post_attempted  = true;
+			$post_data['ID'] = $role_id;
+			$result          = wp_update_post( $post_data, true );
+			$updated         = get_post( $role_id );
+			$post_failed     = is_wp_error( $result ) || ! $updated;
+			foreach ( array( 'post_title', 'menu_order' ) as $property ) {
+				if ( $updated && isset( $post_data[ $property ] ) && ( ( 'post_title' === $property && (string) $updated->$property !== (string) $post_data[ $property ] ) || ( 'menu_order' === $property && intval( $updated->$property ) !== intval( $post_data[ $property ] ) ) ) {
+					$post_failed = true;
+				}
+			}
+			if ( $post_failed ) {
+				$rollback = $restore_changes();
+				return new WP_Error(
+					'b2bking_mcp_role_update_failed',
+					__( 'The registration role post update could not be verified. The previous values were restored where possible; inspect the returned details before retrying.', 'b2bking' ),
+					array_merge(
+						array( 'role_id' => $role_id, 'post_update_error' => is_wp_error( $result ) ? $result->get_error_message() : '' ),
+						$rollback
+					)
+				);
+			}
+		}
+
+		clean_post_cache( $role_id );
+		$updated_role = get_post( $role_id );
+		$role         = self::format_role( $updated_role, self::group_names() );
 		$role['notes'] = self::role_notes( $role );
 
 		return $role;
