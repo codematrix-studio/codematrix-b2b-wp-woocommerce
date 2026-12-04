@@ -1444,4 +1444,9 @@ JS снимал toggle lock через 700 ms независимо от заве
 
 Исправлено в `includes/components/class-b2bking-mcp.php`, commit `464b4b64333ea4ab54e041edc96cc8706c757360`: проверяется наличие ровно одного ключа через `array_key_exists()`; user ID проходит общий строгий `positive_id()`; email должен быть строкой без внешних пробелов и совпадать со значением после sanitization, а затем проходить `is_email()`.
 
-Добавлены standalone assertions на оба корректных способа поиска и на conflicting/blank/null/overflow ID, внешние пробелы и email, требующий sanitization. Последний CI run прошёл: PHP syntax, 42 standalone validation assertions, JavaScript/JSX parsing и JSON parsing. Runtime-вызовы через реальный WordPress Abilities API, проверка ролей/capabilities и интеграция с MCP-клиентом остаются NOT TESTED.
+Добавлены standalone assertions на оба корректных способа поиска и на conflicting/blank/null/overflow ID, внешние пробелы и email, требующий sanitization. Последний CI run прошёл: PHP syntax, 55 standalone validation assertions, JavaScript/JSX parsing и JSON parsing. Runtime-вызовы через реальный WordPress Abilities API, проверка ролей/capabilities и интеграция с MCP-клиентом остаются NOT TESTED.
+
+
+### 17.78. MCP — capability checks
+
+Added standalone tests for the permission callbacks used by MCP abilities: base `manage_woocommerce` read/write access, the global write kill switch, per-customer `edit_user` checks, `edit_products` for customer-specific pricing, and `list_users` for customer enumeration. The tests exercise the actual callback methods with isolated WordPress capability stubs; they do not emulate WordPress's role/capability mapping or the Abilities API dispatcher. No permission policy was broadened or weakened.
