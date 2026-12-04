@@ -3991,8 +3991,10 @@ class B2bking_Mcp {
 			if ( isset( $existing[ $term_id ] ) ) {
 				continue;
 			}
-			add_term_meta( $term_id, $meta_key, 1, true );
-			$granted++;
+			$added = add_term_meta( $term_id, $meta_key, 1, true );
+			if ( false !== $added && ! is_wp_error( $added ) ) {
+				$granted++;
+			}
 		}
 
 		return $granted;
