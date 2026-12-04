@@ -6444,7 +6444,8 @@ class B2bking_Dynamic_Rules {
 			// check transient to see if the current price has been set already via another function
 			//	if (get_transient('b2bking_user_'.$user_id.'_product_'.$product->get_id().'_custom_set_price') === $price){
 			//if (floatval(b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id)) === floatval($price)){
-			if ((floatval(b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id)) === floatval($price)) && floatval($price) !== floatval(0)){	
+			$custom_set_price = b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id);
+			if ($custom_set_price !== false && floatval($custom_set_price) === floatval($price)){	
 				return $price;
 			}
 
