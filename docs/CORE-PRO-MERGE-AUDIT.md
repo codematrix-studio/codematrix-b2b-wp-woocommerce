@@ -1837,4 +1837,4 @@ Static checks run 47421921549 и WordPress/WooCommerce runtime smoke test run 47
 
 В commit `f7a7b2fe7c04866bdf25c24fe41fb0d6883ef4c6` добавлен немедленный отказ при SQL-ошибке чтения. После UPDATE также проверяется сочетание `false` и `$wpdb->last_error`, чтобы не продолжать optimistic retry после реальной ошибки БД.
 
-Static checks run 47422237867 прошёл успешно. WordPress/WooCommerce runtime smoke test run 47422237754 выполнялся на момент актуализации; прямое fault-injection тестирование ошибки SELECT/UPDATE в `save_job()` не добавлено.
+Static checks run 47422237867 и WordPress/WooCommerce runtime smoke test run 47422237754 прошли успешно. Runtime smoke подтвердил активацию/деактивацию плагина и существующие WordPress/WooCommerce + MCP/Shopify REST сценарии; прямое fault-injection тестирование ошибки SELECT/UPDATE в `save_job()` не добавлено.
