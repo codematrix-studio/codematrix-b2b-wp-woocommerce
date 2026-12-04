@@ -13,6 +13,22 @@ $GLOBALS['test_post_meta']     = array();
 $GLOBALS['test_users']         = array();
 $GLOBALS['test_term_meta']           = array();
 $GLOBALS['test_term_meta_fail_ids']  = array();
+$GLOBALS['test_visibility_term_ids'] = array();
+$GLOBALS['test_visibility_group_ids'] = array();
+
+function metadata_exists( $type, $object_id, $meta_key ) {
+	$store = 'term' === $type ? $GLOBALS['test_term_meta'] : $GLOBALS['test_post_meta'];
+	return isset( $store[ $object_id ] ) && array_key_exists( $meta_key, $store[ $object_id ] );
+}
+
+function get_terms( $args = array() ) {
+	return $GLOBALS['test_visibility_term_ids'];
+}
+
+function get_posts( $args = array() ) {
+	return $GLOBALS['test_visibility_group_ids'];
+}
+
 $GLOBALS['test_options'] = array();
 $GLOBALS['test_fail_option_updates'] = false;
 $GLOBALS['test_wp_roles'] = null;
@@ -134,6 +150,7 @@ function is_wp_error( $value ) {
 require_once dirname( __DIR__, 2 ) . '/includes/class-b2bking-global-helper.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-shopify-rest.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-mcp.php';
+require_once dirname( __DIR__, 2 ) . '/admin/class-b2bking-settings.php';
 
 $tests  = 0;
 $failed = 0;
@@ -258,6 +275,25 @@ $GLOBALS['test_wp_roles'] = (object) array(
 $GLOBALS['test_options']['wp_user_roles'] = $GLOBALS['test_wp_roles']->roles;
 $GLOBALS['test_fail_option_updates'] = true;
 check_result( 'MCP group WordPress role rename reports failed option persistence', false, invoke_private_static( 'B2bking_Mcp', 'rename_wp_role', array( 'b2bking_role_77', 'Failed group' ) ) );
+
+// Enabling visibility control initializes missing category defaults and reports failed writes.
+$GLOBALS['test_visibility_term_ids'] = array( 201 );
+$GLOBALS['test_visibility_group_ids'] = array( 77 );
+$GLOBALS['test_term_meta'] = array( 201 => array( 'b2bking_group_77' => 0 ) );
+$GLOBALS['test_term_meta_fail_ids'] = array();
+$settings = ( new ReflectionClass( 'B2bking_Settings' ) )->newInstanceWithoutConstructor();
+$visibility_errors = $settings->b2bking_check_visibility_setting_change( 1, 0, 'b2bking_all_products_visible_all_users_setting' );
+check_result( 'Visibility setting initializes missing category defaults without errors', array(), $visibility_errors );
+check_result( 'Visibility setting preserves an existing explicit hidden value', 0, $GLOBALS['test_term_meta'][201]['b2bking_group_77'] );
+check_result( 'Visibility setting initializes missing guest visibility as visible', 1, $GLOBALS['test_term_meta'][201]['b2bking_group_0'] );
+
+$GLOBALS['test_visibility_term_ids'] = array( 202 );
+$GLOBALS['test_visibility_group_ids'] = array( 77 );
+$GLOBALS['test_term_meta'] = array();
+$GLOBALS['test_term_meta_fail_ids'] = array( 202 );
+$visibility_errors = $settings->b2bking_check_visibility_setting_change( 1, 0, 'b2bking_all_products_visible_all_users_setting' );
+check_result( 'Visibility setting reports category metadata write failures', 3, count( $visibility_errors ) );
+
 $GLOBALS['test_fail_option_updates'] = false;
 
 
