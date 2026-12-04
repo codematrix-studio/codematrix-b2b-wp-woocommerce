@@ -3424,14 +3424,17 @@ class B2bking_Mcp {
 		$input    = wp_parse_args( $input, array( 'page' => 1, 'per_page' => 20 ) );
 		$per_page = min( 50, max( 1, intval( $input['per_page'] ) ) );
 		$offset   = ( max( 1, intval( $input['page'] ) ) - 1 ) * $per_page;
-		$keys     = array(
+		$keys = array(
 			'b2bking_regular_price_user_' . $user->ID,
 			'b2bking_sale_price_user_' . $user->ID,
 			'b2bking_product_pricetiers_user_' . $user->ID,
-			'b2bking_regular_price_user_' . $user->user_login,
-			'b2bking_sale_price_user_' . $user->user_login,
-			'b2bking_product_pricetiers_user_' . $user->user_login,
 		);
+		// Numeric logins can be another customer's canonical user-ID suffix.
+		if ( ! ctype_digit( (string) $user->user_login ) ) {
+			$keys[] = 'b2bking_regular_price_user_' . $user->user_login;
+			$keys[] = 'b2bking_sale_price_user_' . $user->user_login;
+			$keys[] = 'b2bking_product_pricetiers_user_' . $user->user_login;
+		}
 		$in       = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 		$where    = $wpdb->prepare( "pm.meta_key IN ($in) AND pm.meta_value != '' AND p.post_type IN ('product','product_variation') AND p.post_status NOT IN ('trash','auto-draft')", $keys ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
 		if ( class_exists( 'B2bking_Price_Storage' ) && ! B2bking_Price_Storage::is_standard() ) {
