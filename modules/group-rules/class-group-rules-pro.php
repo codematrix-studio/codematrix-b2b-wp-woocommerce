@@ -1250,9 +1250,11 @@ class B2BKing_Group_Rules_Pro {
 		}
 		delete_user_meta($user_id, 'b2bking_grpro_transient_keys');
 
-		// Clear date keys created by versions before per-user key tracking.
+		// Clear date keys created by older versions and the current versioned keys.
 		delete_transient('b2bking_grpro_first_order_date_u'.$user_id);
 		delete_transient('b2bking_grpro_last_order_date_u'.$user_id);
+		delete_transient('b2bking_grpro_v2_first_order_date_u'.$user_id);
+		delete_transient('b2bking_grpro_v2_last_order_date_u'.$user_id);
 
 		$like_spent = $wpdb->esc_like('_transient_b2bking_grpro_spent_') . '%' . $wpdb->esc_like('_u'.$user_id);
 		$like_spent_t = $wpdb->esc_like('_transient_timeout_b2bking_grpro_spent_') . '%' . $wpdb->esc_like('_u'.$user_id);
@@ -1561,7 +1563,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_spent($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_spent_'.$type.'_'.$rolling_days.'_u'.$user_id;
+		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
@@ -1578,7 +1580,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_order_count($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_count_'.$type.'_'.$rolling_days.'_u'.$user_id;
+		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return (int)$cached; }
 
@@ -1609,7 +1611,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function get_user_first_last_order_date($user_id, $which = 'first'){
-		$cache_key = 'b2bking_grpro_'.$which.'_order_date_u'.$user_id;
+		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
@@ -1652,7 +1654,7 @@ class B2BKing_Group_Rules_Pro {
 			return $selected_date;
 		}
 
-		set_transient($cache_key, null, HOUR_IN_SECONDS);
+		self::set_user_totals_transient($user_id, $cache_key, null, HOUR_IN_SECONDS);
 		return null;
 	}
 
