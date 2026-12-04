@@ -1201,3 +1201,13 @@ WP-CLI `pause`, `resume` и `recheck` ранее сообщали об успе�
 Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`, commit `f28736fb8d9219f0131a013825d2e4b3315b6f84`: malformed lock value считается просроченным и заменяется compare-and-swap обновлением; SQL-ошибка чтения блокировки не трактуется как разрешение перехватить lock; если запись отсутствует, выполняется повторная атомарная вставка.
 
 Статически проверены ветви malformed/expired/missing lock; конкурентные запросы и Action Scheduler runtime не моделировались.
+
+### 17.50. Price Storage — корректное определение доступности background runner
+
+`status()['background']` ранее сообщал о фоновой обработке только по наличию Action Scheduler функций и включённому filter. Это не подтверждало, что tick или watchdog действительно поставлен в очередь. При ошибке enqueue UI мог отключить browser runner и оставить миграцию без исполняемой задачи.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`, commit `249dcbaa9886196968588545d65022c4f4f98aab`: background mode считается доступным только при наличии Action Scheduler и подтверждённого scheduled tick/watchdog. Иначе UI включает browser runner.
+
+Дополнительно terminal job/state recovery вызывается из `run_slice()`; commit `d5e3d67d3046eced9974ecb32e027f2a8b0ccba1`. Browser runner может инициировать восстановление terminal state, если фоновые действия отсутствуют; JS допускает этот recovery-путь, commit `adc0974b2b43612079fd11448af3e3b10d199b82`.
+
+Статически проверены ветви background/inline runner и terminal recovery; Action Scheduler enqueue failure и browser runner на сайте не моделировались.
