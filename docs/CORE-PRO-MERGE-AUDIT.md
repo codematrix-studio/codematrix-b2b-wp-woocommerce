@@ -1807,4 +1807,4 @@ Static checks и runtime smoke test для commit ожидаются. Искус
 
 В commits `144876f5c4fde8fca77ef82fb0befe1a992770fb` и `e1237e45deae4c9545dc1b1bc42479fa98162a51` heartbeat проверяет ошибку UPDATE; проверка timestamp использует `preg_match`, не добавляя зависимости от расширения ctype. Если затронуто 0 строк, выполняется read-back: нулевое число изменений допускается только когда lock всё ещё принадлежит текущему token и срок действия не истёк. При потере lock или ошибке проверки выбрасывается исключение, после чего текущий runner прекращает обработку.
 
-Static checks и runtime smoke test для commit выполняются. Сценарий двух конкурентных runner и принудительной потери lock во время долгого batch не моделировался; реальный Price Storage migration runtime не выполнялся.
+Для commit `e1237e4` Static checks run 47415361427 прошёл успешно; WordPress/WooCommerce runtime smoke test run 47415361413 ещё выполнялся на момент актуализации. Сценарий двух конкурентных runner и принудительной потери lock во время долгого batch не моделировался; реальный Price Storage migration runtime не выполнялся.
