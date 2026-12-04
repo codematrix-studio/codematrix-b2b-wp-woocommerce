@@ -540,7 +540,7 @@ class B2bking_Price_Storage_Job {
 		global $wpdb;
 		$table   = B2bking_Price_Storage::table_name();
 		$derived = self::derived_rows( $items );
-		$cleared = $wpdb->query( "UPDATE {$table} prices INNER JOIN {$wpdb->postmeta} pm ON prices.product_id = pm.post_id INNER JOIN {$derived} ON pm.meta_id = b2bking_batch.meta_id AND BINARY prices.customer_key = BINARY b2bking_batch.customer_key SET prices.{$column} = NULL WHERE pm.meta_value = ''" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$cleared = $wpdb->query( "UPDATE {$table} prices INNER JOIN {$wpdb->postmeta} pm ON prices.product_id = pm.post_id INNER JOIN {$derived} ON pm.meta_id = b2bking_batch.meta_id AND BINARY prices.customer_key = BINARY b2bking_batch.customer_key SET prices.{$column} = NULL WHERE pm.meta_value = '' AND (prices.{$column} IS NULL OR prices.{$column} = '')" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( false === $cleared ) {
 			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'An empty price batch could not be cleared.', 'b2bking' ) );
 		}
