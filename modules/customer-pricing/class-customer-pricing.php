@@ -271,12 +271,13 @@ class B2BKing_Customer_Pricing_Module {
 			if (!is_array($submitted_tiers)) {
 				wp_send_json_error(array('message' => esc_html__('Invalid quantity tiers.', 'b2bking')));
 			}
+			$product = wc_get_product($product_id);
 			$percentage_tiers = (bool) apply_filters(
 				'b2bking_use_percentage_tiered_pricing',
 				intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1,
 				$product_id,
 				$user_id
-			);
+			) && ! apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product);
 			$seen_quantities = array();
 			foreach ($submitted_tiers as $tier) {
 				if (!is_array($tier)) {
@@ -386,7 +387,7 @@ class B2BKing_Customer_Pricing_Module {
 		$status = "p.post_status NOT IN ('trash','auto-draft')";
 		$total = (int) $wpdb->get_var("SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p $join WHERE p.post_type IN ($types) AND $status AND $where");
 		$products = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT p.ID FROM {$wpdb->posts} p $join WHERE p.post_type IN ($types) AND $status AND $where ORDER BY p.post_title ASC LIMIT %d OFFSET %d", $per_page, $offset));
-		return array('products' => array_map('intval', $products), 'total' => $total);
+		return array('products' => array_map('intval', (array) $products), 'total' => $total);
 	}
 
 	private function render_product_rows($product_ids, $user_id) {
@@ -448,7 +449,7 @@ class B2BKing_Customer_Pricing_Module {
 			$suffixes = B2bking_Price_Storage::get_product_customer_keys($product_id);
 		}
 		$users = array();
-		foreach ($rows as $row) {
+		foreach ((array) $rows as $row) {
 			$suffix = str_replace(array('b2bking_regular_price_user_', 'b2bking_sale_price_user_', 'b2bking_product_pricetiers_user_'), '', $row->meta_key);
 			$suffixes[] = $suffix;
 		}
@@ -505,7 +506,10 @@ class B2BKing_Customer_Pricing_Module {
 
 	private function render_tiers_panel($product_id, $user_id) {
 		$tiers = array_filter(explode(';', b2bking()->get_user_product_tiers($product_id, $user_id)));
-		$tier_value_label = get_option('b2bking_enter_percentage_tiered_setting') === '1' ? esc_html__('% Discount', 'b2bking') : esc_html__('Price', 'b2bking').' ('.get_woocommerce_currency_symbol().')';
+		$product = wc_get_product($product_id);
+		$percentage_tiers = (bool) apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product_id, $user_id);
+		$flat_discount_tiers = $percentage_tiers && apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product);
+		$tier_value_label = $flat_discount_tiers ? esc_html__('Discount Amount', 'b2bking').' ('.get_woocommerce_currency_symbol().')' : ($percentage_tiers ? esc_html__('% Discount', 'b2bking') : esc_html__('Price', 'b2bking').' ('.get_woocommerce_currency_symbol().')');
 		?>
 		<div class="b2bking-customer-pricing-tiers-row" style="display:none;">
 			<div class="b2bking-customer-pricing-tiers">
