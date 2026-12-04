@@ -2506,6 +2506,35 @@ class B2bking_Dynamic_Rules {
 			}
 		}
 
+		public static function b2bking_dynamic_rule_get_cart_total_value($cart) {
+
+			if (!is_object($cart) || !method_exists($cart, 'get_cart')) {
+				return 0.0;
+			}
+
+			$total = 0.0;
+			foreach ($cart->get_cart() as $cart_item) {
+				if (!isset($cart_item['data'], $cart_item['quantity']) || !is_a($cart_item['data'], 'WC_Product')) {
+					continue;
+				}
+
+				$quantity = (float) $cart_item['quantity'];
+				$price = $cart_item['data']->get_price();
+				if ($quantity <= 0 || $price === '' || $price === null) {
+					continue;
+				}
+
+				$line_total = wc_get_price_excluding_tax($cart_item['data'], array(
+					'price' => $price,
+					'qty' => $quantity,
+				));
+				$line_total = apply_filters('b2bking_line_total_rules', $line_total, $cart_item);
+				$total += (float) $line_total;
+			}
+
+			return (float) apply_filters('b2bking_dynamic_rule_cart_total_value', $total, $cart);
+		}
+
 		public static function b2bking_dynamic_rule_discount_sale_price( $sale_price, $product ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
@@ -2615,6 +2644,7 @@ class B2bking_Dynamic_Rules {
 				$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
 				$cart = WC()->cart;
+										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
 				// Get conditions
 				$passconditions = 'yes';
 				$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -2680,19 +2710,19 @@ class B2bking_Dynamic_Rules {
 									case 'cart_total_value':
 										switch ($condition_details[1]){
 											case 'greater':
-												if (! ($cart->cart_contents_total > intval($condition_details[2]))){
+												if (! ($cart_total_value > intval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'equal':
-												if (! ($cart->cart_contents_total === intval($condition_details[2]))){
+												if (! ($cart_total_value === intval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'smaller':
-												if (! ($cart->cart_contents_total < intval($condition_details[2]))){
+												if (! ($cart_total_value < intval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
@@ -3920,6 +3950,7 @@ class B2bking_Dynamic_Rules {
 						$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 						$rule_multiple_options_array = explode(',',$rule_multiple_options);
 						$cart = WC()->cart;
+										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
 						// Get conditions
 						$passconditions = 'yes';
 						$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -3980,19 +4011,19 @@ class B2bking_Dynamic_Rules {
 											case 'cart_total_value':
 												switch ($condition_details[1]){
 													case 'greater':
-														if (! ($cart->cart_contents_total > intval($condition_details[2]))){
+														if (! ($cart_total_value > intval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'equal':
-														if (! ($cart->cart_contents_total === intval($condition_details[2]))){
+														if (! ($cart_total_value === intval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'smaller':
-														if (! ($cart->cart_contents_total < intval($condition_details[2]))){
+														if (! ($cart_total_value < intval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
@@ -4527,6 +4558,7 @@ class B2bking_Dynamic_Rules {
 				$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
 				$cart = WC()->cart;
+										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
 				// Get conditions
 				$passconditions = 'yes';
 				$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -4587,19 +4619,19 @@ class B2bking_Dynamic_Rules {
 									case 'cart_total_value':
 										switch ($condition_details[1]){
 											case 'greater':
-												if (! ($cart->cart_contents_total > intval($condition_details[2]))){
+												if (! ($cart_total_value > intval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'equal':
-												if (! ($cart->cart_contents_total === intval($condition_details[2]))){
+												if (! ($cart_total_value === intval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'smaller':
-												if (! ($cart->cart_contents_total < intval($condition_details[2]))){
+												if (! ($cart_total_value < intval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
