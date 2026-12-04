@@ -1724,3 +1724,10 @@ Run 47382733241 прошёл успешно на commit `08562096da6559d13b2f378
 Расширен двухуровневый runtime сценарий: после успешного назначения группы parent → child → grandchild отправляется отдельная MCP команда, пытающаяся назначить child `group_id: 0` напрямую. Проверяется protocol error с указанием subaccount и отсутствие изменения унаследованной группы child. Затем parent переводится в B2C, и group value всех трёх пользователей проверяется как `no`.
 
 Run 47383095330 прошёл успешно на commit `6c8242e0648f7576afee1fbaf7eefcfca141c34a`; всего 93 runtime assertions. Подтверждён запрет самостоятельного изменения группы для subaccount. Production PHP не менялся.
+
+
+### 17.103. Guest shipping-method restriction write through MCP
+
+Добавлен runtime сценарий shipping restrictions: создаётся временная WooCommerce shipping zone и flat-rate instance; read ability возвращает реальный key `flat_rate:{instance_id}`; MCP write ability переключает guest-audience allowed/blocked state; read-back подтверждает изменение; второй MCP вызов восстанавливает исходное значение; временная zone удаляется.
+
+Run 47383578236 прошёл успешно на commit `9fa504192ea8f547987986983570f767a2a57789`; всего 99 runtime assertions. Проверен guest flat-rate path. Group/customer-specific shipping rules остаются отдельными runtime cases. Production PHP не менялся.
