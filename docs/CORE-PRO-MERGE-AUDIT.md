@@ -1261,3 +1261,13 @@ Server-side validation разрешала несколько индивидуа�
 Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `96eace5150769007a4fe6edef7980d14edadbdfc`: validation использует тот же filter, integer-normalized option, product ID и customer user ID, что и runtime pricing.
 
 Статически сверены сигнатура filter и условие расчёта; runtime percentage tiers не проверялись.
+
+### 17.57. Customer Pricing — согласованность tier editor с runtime режимом
+
+Tier editor показывал `% Discount` только при option со строковым значением `'1'`, хотя runtime использует integer-normalized option и filters. При integer option или product/customer-specific filter интерфейс мог показывать неверный тип значения. Дополнительно UI разрешал minimum quantity `0`, хотя сервер отклоняет нулевые количества; SQL-ошибки при чтении списка customer rows могли приводить к `foreach(null)`/`array_map(null)` warnings.
+
+Исправлено:
+- `modules/customer-pricing/class-customer-pricing.php`, commit `1f9b018edab3c4a2551053cc38a0b5f30a97212c`: label использует тот же percentage filter и учитывает flat-discount mode; результаты SQL приводятся к массиву перед итерацией/array_map.
+- PHP/JS tier inputs получили положительный min, commits `f6d87180e744ddbb68cea67ef0a04f52b261474e` и `ff5031d0817b723e1297d728654654a6496776c7`.
+
+Статически проверена согласованность UI/server validation; runtime tiers editor не запускался.
