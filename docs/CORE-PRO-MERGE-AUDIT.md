@@ -1487,3 +1487,12 @@ MCP audit продолжается: object-level checks других write handl
 Добавлены 6 standalone assertions для publish_products, edit_post и строгой проверки ID. CI run 47361475372 успешно прошёл на тестовом commit d98200802b895757fc5cdc85685ac34b6cd460fc: PHP lint, 66 standalone assertions, JS/JSX и JSON. Этот run включает helpers и tests; последний дополнительный guard для set-payment-shipping-methods находится в commit a6cac7c31c9c598ddecaff03340566f6374ae953 и ожидает отдельного CI run.
 
 Тесты используют capability stubs и не заменяют проверку ролей в реальном WordPress. Требуется runtime verification с Administrator, Shop Manager и ограниченной custom role.
+
+
+### 17.82. MCP — category capability before automatic group visibility grant
+
+Дополнительно проверен побочный эффект create_group(): когда B2BKing visibility control включён и category_visibility не равен none, создание группы автоматически добавляет ей доступ ко всем существующим product categories через term meta. Ранее handler не проверял право редактировать эти terms; пользователь мог получить созданную группу без фактического доступа к категориям.
+
+Добавлен can_edit_visibility_terms(), который проверяет capability edit_terms текущей taxonomy (обычно manage_product_terms). create_group() теперь выполняет эту проверку до создания записи и возвращает понятную ошибку, если не может выполнить автоматическую выдачу доступа. При category_visibility=none или выключенном visibility control дополнительное право не требуется.
+
+Добавлены 2 standalone assertions. CI run 47361837091 успешно прошёл на commit e252946eb9272a24da29e790bd3107d45cd09f7e: PHP lint, 68 validation tests (0 failures), JS/JSX и JSON. Runtime с реальными WooCommerce taxonomy capabilities ещё не запускался.
