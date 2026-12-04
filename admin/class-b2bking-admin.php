@@ -15475,26 +15475,27 @@ class B2bking_Admin{
 				wp_enqueue_style( 'b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 			}
 
-			// CRM Hub file uploads also need the media library on user profile screens.
-			if ($hook === 'user-edit.php' || $hook === 'profile.php') {
+			// Keep CRM Hub resources available on user profile screens without loading
+			// the B2BKing table and dashboard libraries there.
+			$is_user_profile_screen = ( $hook === 'user-edit.php' || $hook === 'profile.php' );
+			$is_b2bking_admin_screen = (
+				substr( $hook, 0, 7 ) === substr( strtolower( esc_html__( 'b2bking', 'b2bking' ) ), 0, 7 ) ||
+				substr( $hook, 0, 18 ) === substr( 'admin_page_' . strtolower( esc_html__( 'b2bking', 'b2bking' ) ), 0, 18 ) ||
+				substr( $hook, 0, 18 ) === substr( 'admin_page_b2bking', 0, 18 ) ||
+				substr( $type, 0, 7 ) === substr( strtolower( esc_html__( 'b2bking', 'b2bking' ) ), 0, 7 ) ||
+				substr( $post_type, 0, 7 ) === substr( strtolower( esc_html__( 'b2bking', 'b2bking' ) ), 0, 7 ) ||
+				substr( $post_type, 0, 7 ) === substr( 'b2bking', 0, 7 ) ||
+				$hook === 'toplevel_page_' . strtolower( esc_html__( 'b2bking', 'b2bking' ) ) ||
+				$hook === 'toplevel_page_b2bking' ||
+				substr( $type, 0, 7 ) === substr( 'b2bking', 0, 7 ) ||
+				strpos( $hook, 'b2bking' ) !== false
+			);
+
+			if ( $is_user_profile_screen ) {
 				wp_enqueue_media();
 			}
 
-			if (substr( $hook, 0, 7 ) === substr( strtolower(esc_html__('b2bking','b2bking')), 0, 7 ) || 
-				substr( $hook, 0, 18 ) === substr( 'admin_page_'.strtolower(esc_html__('b2bking','b2bking')), 0, 18 ) || 
-				substr( $hook, 0, 18 ) === substr( 'admin_page_b2bking', 0, 18 ) || 
-				substr($type, 0, 7) === substr( strtolower(esc_html__('b2bking','b2bking')), 0, 7 ) || 
-				substr($post_type, 0, 7) === substr( strtolower(esc_html__('b2bking','b2bking')), 0, 7 ) || 
-				substr($post_type, 0, 7) === substr( 'b2bking', 0, 7 ) || 
-				$hook === 'toplevel_page_'.strtolower(esc_html__('b2bking','b2bking')) || 
-				$hook === 'toplevel_page_b2bking' ||
-				$hook === 'user-edit.php' ||
-				$hook === 'profile.php' ||
-				substr($type, 0, 7) === substr( 'b2bking', 0, 7 ) ||
-				strpos($hook, 'b2bking') !== false
-			   
-			   ){
-
+			if ( $is_b2bking_admin_screen ) {
 				wp_enqueue_media();
 
 				wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
@@ -15511,12 +15512,16 @@ class B2bking_Admin{
 				wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 				wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 
-
 				// Dashboard
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 				wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
 				wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
-			$do_not_load = false;
+			}
+
+			// The shared script and its localized data are required by CRM Hub on
+			// user-edit.php/profile.php as well as by the plugin's own admin screens.
+			if ( $is_b2bking_admin_screen || $is_user_profile_screen ) {
+				$do_not_load = false;
 
 			// do not load on backend order page to solve some conflicts
 			if ($hook === 'post.php' && isset($_GET['post'])){
