@@ -3030,6 +3030,24 @@ class B2bking_Mcp {
 			return $subaccount;
 		}
 
+		// Capture the same two-level subaccount hierarchy that update_user_group() updates.
+		$affected_subaccounts = array();
+		if ( 'no' !== get_option( 'b2bking_enable_parent_account_equivalence', 'yes' ) && method_exists( b2bking(), 'get_user_subaccounts' ) ) {
+			$direct_subaccounts = b2bking()->get_user_subaccounts( $user->ID );
+			foreach ( $direct_subaccounts as $subaccount_id ) {
+				$subaccount_id = self::positive_id( $subaccount_id );
+				if ( $subaccount_id > 0 ) {
+					$affected_subaccounts[ $subaccount_id ] = true;
+					foreach ( b2bking()->get_user_subaccounts( $subaccount_id ) as $nested_id ) {
+						$nested_id = self::positive_id( $nested_id );
+						if ( $nested_id > 0 ) {
+							$affected_subaccounts[ $nested_id ] = true;
+						}
+					}
+				}
+			}
+		}
+
 		if ( 0 === $group_id ) {
 			update_user_meta( $user->ID, 'b2bking_b2buser', 'no' );
 			b2bking()->update_user_group( $user->ID, 'no' );
@@ -3039,13 +3057,27 @@ class B2bking_Mcp {
 		}
 
 		self::sync_user_wp_roles( $user, $group_id );
-		// Invalidate cached group-dependent data even when the persistence check below fails.
+		// Invalidate cached group-dependent data even when a persistence check below fails.
 		b2bking()->clear_caches_transients( $user->ID );
 		$actual_b2b_user = get_user_meta( $user->ID, 'b2bking_b2buser', true );
 		$actual_group    = b2bking()->get_user_group( $user->ID );
 		$expected_group  = 0 === $group_id ? 'no' : (string) $group_id;
+		$partial_changes = array();
 		if ( ( 0 === $group_id && 'no' !== $actual_b2b_user ) || ( 0 !== $group_id && 'yes' !== $actual_b2b_user ) || (string) $actual_group !== $expected_group ) {
-			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'The customer group change could not be verified. Re-read the customer before retrying.', 'b2bking' ), array( 'user_id' => intval( $user->ID ), 'b2b_user' => $actual_b2b_user, 'group_id' => $actual_group ) );
+			$partial_changes['parent'] = array( 'b2b_user' => $actual_b2b_user, 'group_id' => $actual_group );
+		}
+		foreach ( array_keys( $affected_subaccounts ) as $subaccount_id ) {
+			$subaccount_group = b2bking()->get_user_group( $subaccount_id );
+			if ( (string) $subaccount_group !== $expected_group ) {
+				$partial_changes['subaccounts'][ $subaccount_id ] = array( 'expected_group' => $expected_group, 'actual_group' => $subaccount_group );
+			}
+		}
+		if ( ! empty( $partial_changes ) ) {
+			return new WP_Error(
+				'b2bking_mcp_persistence_failed',
+				__( 'The customer group change could not be verified for the parent account and/or its subaccounts. Review partial_changes before retrying.', 'b2bking' ),
+				array( 'user_id' => intval( $user->ID ), 'expected_group' => $expected_group, 'partial_changes' => $partial_changes )
+			);
 		}
 		return self::format_customer( $user );
 	}
