@@ -170,3 +170,5 @@
 ## Текущая работа вне закрытого счётчика
 
 - Dynamic Rules metadata persistence (§17.108): реализация внесена в commit `049cece`; Static checks и WordPress/WooCommerce runtime smoke test прошли. В commit `b27c339` добавлены standalone regression tests на успешную запись и rollback при отказе; Static checks run 47414543000 прошёл успешно (PHP syntax, standalone validation tests, JS/JSX и JSON). Пункт не добавлен к закрытым до прохождения тестов и последующей проверки сценариев на стенде. Best-effort восстановление не является транзакцией БД.
+
+- Price Storage duplicate lookup (§17.109): исправлен fail-open путь в `move_rows()`; SQL error теперь останавливает batch до удаления legacy meta. Commit `2bcb1cb`; CI ожидается, искусственная SQL-ошибка и DB runtime пока не проверены.
