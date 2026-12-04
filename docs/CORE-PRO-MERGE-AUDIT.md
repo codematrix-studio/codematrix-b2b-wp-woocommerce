@@ -1808,3 +1808,11 @@ Static checks и runtime smoke test для commit `cffa94a` прошли усп�
 В commits `144876f5c4fde8fca77ef82fb0befe1a992770fb` и `e1237e45deae4c9545dc1b1bc42479fa98162a51` heartbeat проверяет ошибку UPDATE; проверка timestamp использует `preg_match`, не добавляя зависимости от расширения ctype. Если затронуто 0 строк, выполняется read-back: нулевое число изменений допускается только когда lock всё ещё принадлежит текущему token и срок действия не истёк. При потере lock или ошибке проверки выбрасывается исключение, после чего текущий runner прекращает обработку.
 
 Для commit `e1237e4` Static checks run 47415361427 и WordPress/WooCommerce runtime smoke test run 47415361413 прошли успешно. Runtime smoke подтверждает активацию плагина, базовые WordPress/WooCommerce и MCP/Shopify REST сценарии, но не исполняет сам Price Storage migration. Сценарий двух конкурентных runner, принудительной потери lock во время долгого batch и реальная миграция/восстановление Price Storage остаются непроверенными.
+
+### 17.112. Price Storage — fail-closed определение движка postmeta при restore
+
+В `B2bking_Price_Storage_MyISAM::applies()` результат запроса к `information_schema.TABLES` ранее без проверки ошибки приводился к строке и кешировался. При SQL-ошибке это могло ошибочно выбрать InnoDB restore path для MyISAM `wp_postmeta`, хотя транзакция не обеспечивает rollback операций над MyISAM.
+
+В commit `b7a4c91f36b71ee83dffd7295824f7b108b21591` ошибка определения движка теперь приводит к исключению до выбора restore path; ошибочный результат не кешируется. Commit `947fed91e3bb9c6232c622a88e733b01fc8f31ec` добавляет runtime smoke assertion, который сверяет определение движка с фактическим значением из `information_schema`.
+
+Static checks run 47419536653 и WordPress/WooCommerce runtime smoke test run 47419536634 прошли успешно. Runtime test подтвердил определение текущего движка `wp_postmeta` и соответствующий выбор restore path. Искусственная SQL-ошибка определения движка, реальный MyISAM restore и частичный сбой внутри restore batch остаются непроверенными.
