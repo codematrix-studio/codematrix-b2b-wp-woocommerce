@@ -51,7 +51,19 @@ class B2bking_Price_Storage_Job {
 		global $wpdb;
 		if ( $refresh ) {
 			$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", B2bking_Price_Storage::JOB_OPTION ) );
+			if ( $wpdb->last_error ) {
+				$job = self::default_job();
+				$job['status'] = 'error';
+				$job['last_error'] = sanitize_text_field( $wpdb->last_error );
+				return $job;
+			}
 			$job = null === $raw ? array() : maybe_unserialize( $raw );
+			if ( null !== $raw && ! is_array( $job ) ) {
+				$job = self::default_job();
+				$job['status'] = 'error';
+				$job['last_error'] = __( 'The saved customer price migration job is invalid. Automatic processing was stopped.', 'b2bking' );
+				return $job;
+			}
 		} else {
 			$job = get_option( B2bking_Price_Storage::JOB_OPTION, array() );
 		}
