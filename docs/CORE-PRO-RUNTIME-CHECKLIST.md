@@ -390,7 +390,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 
 ### 11.14. Group Rules interface labels (2026-12-04)
 
-- The legacy WordPress CPT screen and menu are labeled **Group Rules (Legacy)**. The CPT slug `b2bking_grule`, registration, existing records, metadata and editor remain unchanged.
+- The legacy WordPress CPT screen and menu are labeled **Group Rules (Legacy)**, including the CPT `label` argument as well as the `name`, `all_items` and `menu_name` labels. This prevents the generic translated `Group Rules` label from continuing to appear in the menu. The CPT slug `b2bking_grule`, registration, existing records, metadata and editor remain unchanged.
 - The bundled custom interface is labeled **Group Rules (PRO)** in its submenu and page heading. Its list/editor/log routes and AJAX contracts remain unchanged.
 - Both entries remain visible during development for side-by-side comparison.
 - This is a UI-label-only change. Runtime verification of menu rendering and page headings is pending local update.
