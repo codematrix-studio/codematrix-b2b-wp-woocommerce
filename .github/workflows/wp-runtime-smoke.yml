@@ -1,0 +1,84 @@
+name: WordPress and WooCommerce runtime smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'admin/**'
+      - 'includes/**'
+      - 'modules/**'
+      - 'public/**'
+      - 'b2bking.php'
+      - 'uninstall.php'
+      - 'tests/runtime/**'
+      - '.github/workflows/wp-runtime-smoke.yml'
+
+jobs:
+  wordpress-woocommerce:
+    name: Activate plugin and exercise Shopify REST routes
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, dom, exif, fileinfo, gd, intl, mbstring, mysqli, pdo_mysql, soap, sodium, xml, zip
+          tools: none
+
+      - name: Install WP-CLI
+        run: |
+          curl -fsSLo wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          php wp-cli.phar --info
+
+      - name: Install WordPress
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          mkdir -p "$WP_PATH"
+          php wp-cli.phar core download --path="$WP_PATH"
+          php wp-cli.phar config create --path="$WP_PATH" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --dbprefix=wp_
+          php wp-cli.phar core install --path="$WP_PATH" --url=http://localhost --title="CodeMatrix B2B CI" --admin_user=admin --admin_password="ci-test-password" --admin_email=admin@example.test --skip-email
+
+      - name: Install WooCommerce and the plugin
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
+          mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
+          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
+
+      - name: Run WordPress runtime smoke tests
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
+
+      - name: Verify deactivation and reactivation
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" plugin deactivate codematrix-b2b/b2bking.php
+          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
+          php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
