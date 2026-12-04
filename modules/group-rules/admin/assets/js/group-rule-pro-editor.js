@@ -187,7 +187,8 @@ function updateFieldDescription() {
     var conditionType = jQuery('#b2bking_rule_select_applies').val();
     var currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
-        : '
+        : '$';
+    var prefix = currencySymbol;
     
     // Update prefix based on condition type
     if (conditionType && conditionType.includes('order_count')) {
@@ -234,7 +235,8 @@ function updateRulePreview() {
     var threshold = jQuery('#b2bking_rule_threshold').val();
     var currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
-        : '
+        : '$';
+    var thresholdMin = jQuery('#b2bking_rule_threshold_min').val();
     var thresholdMax = jQuery('#b2bking_rule_threshold_max').val();
     var targetGroup = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
     var allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
