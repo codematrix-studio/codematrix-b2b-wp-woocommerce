@@ -160,7 +160,8 @@
 | 2026-12-04 | 103 | 1 | 0 | §17.104: group-specific payment и shipping restrictions меняются и восстанавливаются через MCP; 109 runtime assertions всего |
 | 2026-12-04 | 104 | 1 | 0 | §17.105: WooCommerce checkout filters удаляют запрещённые group payment/shipping methods; 111 runtime assertions всего |
 | 2026-12-04 | 105 | 1 | 0 | §17.106: individual/group price precedence и 10% dynamic cart discount подтверждены через WooCommerce runtime; 116 assertions всего |
+| 2026-12-04 | 106 | 1 | 0 | §17.107: Shopify REST filters/pagination, MCP network HTTP с Application Password и общий runtime 116 assertions подтверждены; static checks success |
 
 ## Последнее подтверждённое изменение
 
-- §17.106: подтверждены individual price 88.75 выше group price 125.50, group price в cart subtotal и 10% all-B2B dynamic rule fee 12.55. Run 47386385562: 116 runtime assertions, success. Полный browser checkout/payment capture, более глубокие иерархии, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
+- §17.107: latest run 47387311340 — 116 runtime assertions, success; static run 47387311270 — success. Дополнительно подтверждены Shopify REST shop isolation/variation filtering/opaque product ID/pagination, а также MCP HTTP transport через curl и одноразовый WordPress Application Password: anonymous initialize denied, authenticated session, tools/list, ability discovery и отзыв пароля. Shopify live account, сторонний MCP SDK, browser checkout/payment capture и WPML translation runtime остаются вне покрытия.
