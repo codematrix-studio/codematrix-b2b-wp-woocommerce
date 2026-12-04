@@ -79,3 +79,14 @@ The editor now submits each displayed choice with its original option index. The
 - AJAX handler commit: `9416369142c2e89c4f2fb0378c977e7a57a813a6`.
 - Runtime verification with multiple selected options, clearing all options, and mixed field types remains outstanding.
 
+## Confirmed correction
+
+### Custom billing mappings from Checkout Blocks
+
+The Blocks adapter can register fields whose billing connection is `custom_mapping` when `b2bking_show_custom_mapping_fields_billing` is enabled. The shared order-save handler previously read those values only from `INPUT_POST`. Store API checkout fields are carried in order metadata instead, so the custom-mapping branch could miss the submitted value and fail to copy it to the configured customer user-meta key.
+
+The order-save handler now falls back to the simplified custom-field order meta created from the Blocks billing metadata earlier in the same function. It then stores both the B2BKing custom-field value and the configured custom user-meta mapping for the order's customer. The classic checkout POST path remains supported.
+
+- Code commit: `8bc2275f6fc2e1806d0ec622143360c8a2f3ce21`.
+- Runtime verification is still required for both classic checkout and Store API guest/account checkout, including a configured custom mapping and an order with no customer account.
+
