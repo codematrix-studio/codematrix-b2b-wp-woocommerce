@@ -2126,6 +2126,9 @@ class B2bking_Mcp {
 		}
 
 		$group_id = isset( $input['group_id'] ) ? intval( $input['group_id'] ) : 0;
+		if ( $group_id < 0 ) {
+			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a published group ID.', 'b2bking' ) );
+		}
 		if ( $group_id > 0 && ! self::valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
 		}
@@ -2671,6 +2674,9 @@ class B2bking_Mcp {
 		}
 
 		$group_id = intval( $input['group_id'] );
+		if ( $group_id < 0 ) {
+			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a published group ID.', 'b2bking' ) );
+		}
 		if ( $group_id > 0 && ! self::valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
 		}
@@ -2727,10 +2733,13 @@ class B2bking_Mcp {
 			$group_id = intval( $input['group_id'] );
 		} else {
 			$suggested = (string) get_user_meta( $user->ID, 'b2bking_default_approval_manual', true );
-			if ( 0 !== strpos( $suggested, 'group_' ) ) {
-				return new WP_Error( 'b2bking_mcp_group_required', __( 'The registration role does not pre-select a group. Pass group_id (a B2B group ID, or 0 to approve as B2C in hybrid mode).', 'b2bking' ) );
+			if ( ! preg_match( '/^group_([0-9]+)$/', $suggested, $matches ) ) {
+				return new WP_Error( 'b2bking_mcp_group_required', __( 'The registration role does not pre-select a valid group. Pass group_id (a B2B group ID, or 0 to approve as B2C in hybrid mode).', 'b2bking' ) );
 			}
-			$group_id = intval( substr( $suggested, 6 ) );
+			$group_id = intval( $matches[1] );
+		}
+		if ( $group_id < 0 ) {
+			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a published group ID.', 'b2bking' ) );
 		}
 		if ( $group_id > 0 && ! self::valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
