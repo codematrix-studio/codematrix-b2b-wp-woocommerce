@@ -272,6 +272,7 @@ class B2BKing_Customer_Pricing_Module {
 				wp_send_json_error(array('message' => esc_html__('Invalid quantity tiers.', 'b2bking')));
 			}
 			$percentage_tiers = get_option('b2bking_enter_percentage_tiered_setting') === '1';
+			$seen_quantities = array();
 			foreach ($submitted_tiers as $tier) {
 				if (!is_array($tier)) {
 					wp_send_json_error(array('message' => esc_html__('Invalid quantity tier.', 'b2bking')));
@@ -286,6 +287,12 @@ class B2BKing_Customer_Pricing_Module {
 				if ($quantity === false || (float) $quantity <= 0 || $tier_price === false || ($percentage_tiers && (float) $tier_price > 100)) {
 					wp_send_json_error(array('message' => esc_html__('Enter a valid positive minimum quantity and a valid tier price or discount.', 'b2bking')));
 				}
+				foreach ( $seen_quantities as $seen_quantity ) {
+					if ( (float) $seen_quantity === (float) $quantity ) {
+						wp_send_json_error(array('message' => esc_html__('Each quantity tier must have a unique minimum quantity.', 'b2bking')));
+					}
+				}
+				$seen_quantities[] = $quantity;
 				$tiers[] = array('quantity' => $quantity, 'price' => $tier_price);
 			}
 		}
