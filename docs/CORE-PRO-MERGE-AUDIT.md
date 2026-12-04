@@ -1717,3 +1717,10 @@ Run 47382111872 прошёл успешно на commit `42546e3de4f8ec64e54a067
 Добавлен runtime тест иерархии parent → child → grandchild. Созданы три реальных WordPress user, настроены B2BKing account metadata и связи. Через MCP родитель назначен в тестовую группу; read-back подтвердил одинаковую группу у parent, child и grandchild. Затем parent переведён в B2C через `group_id: 0`; все три group значения проверены как `no`.
 
 Run 47382733241 прошёл успешно на commit `08562096da6559d13b2f3782ee3e5faba40dc07b`; всего 91 runtime assertions. Проверены два уровня вложенности. Более глубокие иерархии и прямой запрет изменения группы для subaccount остаются отдельными cases. Production PHP не менялся.
+
+
+### 17.102. Direct subaccount group-change guard through MCP
+
+Расширен двухуровневый runtime сценарий: после успешного назначения группы parent → child → grandchild отправляется отдельная MCP команда, пытающаяся назначить child `group_id: 0` напрямую. Проверяется protocol error с указанием subaccount и отсутствие изменения унаследованной группы child. Затем parent переводится в B2C, и group value всех трёх пользователей проверяется как `no`.
+
+Run 47383095330 прошёл успешно на commit `6c8242e0648f7576afee1fbaf7eefcfca141c34a`; всего 93 runtime assertions. Подтверждён запрет самостоятельного изменения группы для subaccount. Production PHP не менялся.
