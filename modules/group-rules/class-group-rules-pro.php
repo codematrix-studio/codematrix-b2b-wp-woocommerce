@@ -104,7 +104,12 @@ class B2BKing_Group_Rules_Pro {
         foreach ($updates as $key => $value) {
             update_post_meta($rule_id, $key, $value);
             $stored = get_post_meta($rule_id, $key, true);
-            if (!metadata_exists('post', $rule_id, $key) || serialize($stored) !== serialize($value)) {
+            // WordPress stores scalar metadata as strings, while arrays are
+            // serialized and retain their PHP value types.
+            $values_match = (is_scalar($value) || $value === null)
+                ? (string) $stored === (string) $value
+                : serialize($stored) === serialize($value);
+            if (!metadata_exists('post', $rule_id, $key) || !$values_match) {
                 $this->restore_rule_meta_snapshot($rule_id, $snapshot);
                 return false;
             }
