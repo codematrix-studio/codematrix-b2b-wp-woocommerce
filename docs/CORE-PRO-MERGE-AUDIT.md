@@ -418,3 +418,23 @@ MCP status сейчас возвращает поле `core_plugin_active`, ос
 
 Проверить функциональные участки, которые теперь запускаются без Core: account endpoints, payment gateways, customer pricing, early access, dynamic/group rules, Admin assets, welcome flow и MCP status. Затем повторно применить CodeMatrix naming/compatibility migration к расширенному PRO 5.7.00, сверяя каждый новый метод и consumer с `docs/NAMING-STANDARD.md`.
 
+## 16. Group Rules module — source parity and AJAX scope hardening (2026-12-04)
+
+The Group Rules PRO module and its log class were compared with `reference-pro`. Before the targeted fix, both files were identical by blob SHA. The module's normal integration path is already present in the unified bootstrap: it loads only when WooCommerce and the relevant Early Access / Group Rules switches are enabled, registers its order-status and periodic handlers, and removes the legacy order-status callbacks while the PRO engine is active.
+
+### 16.1. AJAX mutation scope issue
+
+The inherited `ajax_save_rule()` and `ajax_delete_rule()` handlers checked the nonce and `manage_woocommerce` capability but accepted a supplied post ID without verifying its post type. A crafted request from an authorized Group Rules screen could therefore pass an unrelated WordPress post ID into `wp_update_post()` or `wp_delete_post()`.
+
+### 16.2. Fix in main
+
+Commit: `5ee6ff442e8429556a7aa41c882a11538ad87fd2`.
+
+- `ajax_save_rule()` now verifies that an existing ID resolves to a `b2bking_grule` post before updating it.
+- `ajax_delete_rule()` now verifies that the ID resolves to a `b2bking_grule` post before permanent deletion.
+- The existing nonce and capability checks remain in place.
+- Other Group Rules AJAX mutation handlers were inspected and already validate the target post type.
+- No post meta keys, CPT slugs, AJAX action names, nonce names or storage contracts were changed.
+- `reference-pro` remains read-only and unchanged.
+
+Static verification confirms both type checks execute before the respective mutation calls. Runtime rejection-path and normal CRUD checks remain pending.
