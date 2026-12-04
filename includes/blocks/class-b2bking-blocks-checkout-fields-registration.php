@@ -187,8 +187,8 @@ function b2bking_register_blocks_checkout_fields() {
 				$optionvalue = explode( ':', $choice );
 				if ( count( $optionvalue ) === 2 ) {
 					$options_array[ trim( $optionvalue[0] ) ] = array(
-						'label' => trim( $optionvalue[0] ),
-						'value' => trim( $optionvalue[1] ),
+						'label' => trim( $optionvalue[1] ),
+						'value' => trim( $optionvalue[0] ),
 					);
 				} else {
 					$options_array[ trim( $choice ) ] = array(
