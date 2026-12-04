@@ -2940,9 +2940,8 @@ class B2bking_Mcp {
 	}
 
 	public static function set_group_prices( $input ) {
-		$groups     = self::group_names();
-		$percentage = 'percentage_discount' === self::tier_value_type();
-		$prepared   = array();
+		$groups   = self::group_names();
+		$prepared = array();
 		$errors     = array();
 		$targets    = array();
 
@@ -2978,7 +2977,8 @@ class B2bking_Mcp {
 			}
 			$targets[ $target ] = $index;
 
-			$changes = self::prepare_price_changes(
+			$percentage = 'percentage_discount' === self::tier_value_type( $id, 0, $product );
+			$changes    = self::prepare_price_changes(
 				$item,
 				get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group, true ),
 				get_post_meta( $id, 'b2bking_sale_product_price_group_' . $group, true ),
@@ -3132,8 +3132,7 @@ class B2bking_Mcp {
 			return $subaccount;
 		}
 
-		$percentage = 'percentage_discount' === self::tier_value_type();
-		$prepared   = array();
+		$prepared = array();
 		$errors     = array();
 		$targets    = array();
 
@@ -3153,8 +3152,9 @@ class B2bking_Mcp {
 			}
 			$targets[ $id ] = $index;
 
-			$current = b2bking()->get_user_product_prices( $id, $user->ID );
-			$changes = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
+			$current    = b2bking()->get_user_product_prices( $id, $user->ID );
+			$percentage = 'percentage_discount' === self::tier_value_type( $id, $user->ID, $product );
+			$changes    = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
 			if ( is_wp_error( $changes ) ) {
 				$errors[] = self::item_error( $index, $changes );
 				continue;
@@ -3549,8 +3549,17 @@ class B2bking_Mcp {
 		b2bking()->clear_caches_transients();
 	}
 
-	private static function tier_value_type() {
-		return 1 === intval( get_option( 'b2bking_enter_percentage_tiered_setting', 0 ) ) ? 'percentage_discount' : 'price';
+	private static function tier_value_type( $product_id = 0, $user_id = 0, $product = null ) {
+		$percentage = (bool) apply_filters(
+			'b2bking_use_percentage_tiered_pricing',
+			1 === intval( get_option( 'b2bking_enter_percentage_tiered_setting', 0 ) ),
+			intval( $product_id ),
+			intval( $user_id )
+		);
+		if ( $percentage && $product instanceof WC_Product ) {
+			$percentage = ! (bool) apply_filters( 'b2bking_tiered_price_percentage_substracts_flat_value', false, $product );
+		}
+		return $percentage ? 'percentage_discount' : 'price';
 	}
 
 	/**
