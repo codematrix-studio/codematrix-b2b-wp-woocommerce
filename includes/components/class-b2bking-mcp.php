@@ -1378,11 +1378,33 @@ class B2bking_Mcp {
 		$input   = is_array( $input ) ? $input : array();
 		$before  = self::settings_values();
 		$changed = array();
+		$errors  = array();
 
-		if ( isset( $input['mode'] ) && in_array( $input['mode'], array( 'b2b', 'hybrid' ), true ) ) {
+		// Validate the complete request before changing any setting.
+		if ( array_key_exists( 'mode', $input ) && ! in_array( $input['mode'], array( 'b2b', 'hybrid' ), true ) ) {
+			$errors[] = __( 'mode must be "b2b" or "hybrid".', 'b2bking' );
+		}
+		foreach ( self::settings_map() as $field => $setting ) {
+			if ( ! array_key_exists( $field, $input ) || null === $input[ $field ] ) {
+				continue;
+			}
+			if ( 'enum' === $setting['type'] && ! in_array( (string) $input[ $field ], $setting['values'], true ) ) {
+				$errors[] = sprintf( __( 'Invalid value for %s.', 'b2bking' ), $field );
+			}
+		}
+		if ( ! empty( $errors ) ) {
+			return new WP_Error( 'b2bking_mcp_invalid_settings', implode( ' ', $errors ) . ' ' . __( 'Nothing was changed.', 'b2bking' ) );
+		}
+
+		if ( array_key_exists( 'mode', $input ) ) {
 			$old = get_option( 'b2bking_plugin_status_setting', 'b2b' );
 			update_option( 'b2bking_plugin_status_setting', $input['mode'] );
-			$changed['mode'] = array( 'previous' => $old, 'current' => $input['mode'] );
+			$stored = get_option( 'b2bking_plugin_status_setting', 'b2b' );
+			if ( $stored !== $input['mode'] ) {
+				$errors[] = __( 'The B2BKing mode change could not be verified after saving.', 'b2bking' );
+			} else {
+				$changed['mode'] = array( 'previous' => $old, 'current' => $stored );
+			}
 		}
 
 		foreach ( self::settings_map() as $field => $setting ) {
@@ -1392,14 +1414,21 @@ class B2bking_Mcp {
 
 			if ( 'enum' === $setting['type'] ) {
 				$value = (string) $input[ $field ];
-				if ( ! in_array( $value, $setting['values'], true ) ) {
+				update_option( $setting['option'], $value );
+				$stored = get_option( $setting['option'], '' );
+				if ( (string) $stored !== $value ) {
+					$errors[] = sprintf( __( 'The %s setting could not be verified after saving.', 'b2bking' ), $field );
 					continue;
 				}
-				update_option( $setting['option'], $value );
 			} else {
 				$value  = rest_sanitize_boolean( $input[ $field ] );
 				$stored = empty( $setting['inverted'] ) ? $value : ! $value;
 				update_option( $setting['option'], $stored ? 1 : 0 );
+				$actual = intval( get_option( $setting['option'], 0 ) );
+				if ( $actual !== ( $stored ? 1 : 0 ) ) {
+					$errors[] = sprintf( __( 'The %s setting could not be verified after saving.', 'b2bking' ), $field );
+					continue;
+				}
 
 				if ( 'all_products_visible' === $field && $before[ $field ] !== $value ) {
 					require_once B2BKING_DIR . 'admin/class-b2bking-settings.php';
@@ -1414,8 +1443,13 @@ class B2bking_Mcp {
 		}
 
 		b2bking()->clear_caches_transients();
+		$configuration = self::get_store_configuration();
 
-		return array( 'changed' => $changed, 'configuration' => self::get_store_configuration() );
+		if ( ! empty( $errors ) ) {
+			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some store settings could not be verified. Review partial_changes and configuration before retrying.', 'b2bking' ), array( 'partial_changes' => $changed, 'configuration' => $configuration, 'errors' => $errors ) );
+		}
+
+		return array( 'changed' => $changed, 'configuration' => $configuration );
 	}
 
 	private static function woocommerce_info() {
