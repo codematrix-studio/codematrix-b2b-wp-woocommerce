@@ -268,6 +268,7 @@ class B2BKing_Group_Rules_Pro {
             }
 
             // Разбираем одну или несколько исходных групп, включая старый формат Legacy.
+            $source_group_restricted = ($source_group !== '');
             if ($source_group === 'multiple_options') {
                 $source_group = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
             }
@@ -276,9 +277,13 @@ class B2BKing_Group_Rules_Pro {
             foreach ($source_group_ids as $source_group_id) {
                 $source_group_names[] = $group_names[$source_group_id] ?? esc_html__('Unknown Group', 'b2bking');
             }
-            $source_group_name = empty($source_group_names)
-                ? esc_html__('All Groups', 'b2bking')
-                : implode(', ', $source_group_names);
+            if (!$source_group_restricted) {
+                $source_group_name = esc_html__('All Groups', 'b2bking');
+            } elseif (empty($source_group_names)) {
+                $source_group_name = esc_html__('Группы не выбраны', 'b2bking');
+            } else {
+                $source_group_name = implode(', ', $source_group_names);
+            }
 
             // Infer operator from old condition names if not explicitly set
             if (empty($operator)) {
@@ -1055,12 +1060,13 @@ class B2BKing_Group_Rules_Pro {
 			$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_source_groups', true);
 			if ($source_group_raw === '') {
 				$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who', true);
-				if ($source_group_raw === 'multiple_options') {
-					$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
-				}
+			}
+			$source_group_restricted = ($source_group_raw !== '');
+			if ($source_group_raw === 'multiple_options') {
+				$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
 			}
 			$source_group_ids = self::parse_group_ids($source_group_raw);
-			if (!empty($source_group_ids) && !in_array((string) $current_group_id, $source_group_ids, true)) {
+			if ($source_group_restricted && (empty($source_group_ids) || !in_array((string) $current_group_id, $source_group_ids, true))) {
 				continue;
 			}
 
