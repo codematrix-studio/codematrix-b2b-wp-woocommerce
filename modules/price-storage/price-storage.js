@@ -219,10 +219,11 @@
 	function shouldUseBrowserRunner(status) {
 		var job = status && status.job ? status.job : {};
 		var now = Math.floor(Date.now() / 1000);
-		if (!cfg.canRun || ['running', 'waiting', 'finalizing'].indexOf(job.status) === -1 || (Number(job.next_attempt || 0) > now)) {
+		var terminalRecovery = job.status === 'complete' && ['optimizing', 'moving-back'].indexOf(status.state) !== -1;
+		if (!cfg.canRun || (['running', 'waiting', 'finalizing'].indexOf(job.status) === -1 && !terminalRecovery) || (Number(job.next_attempt || 0) > now)) {
 			return false;
 		}
-		return status.background === false || job.status === 'waiting';
+		return status.background === false || job.status === 'waiting' || terminalRecovery && status.background === false;
 	}
 
 	function runBrowserStep() {
