@@ -9252,7 +9252,7 @@ class B2bking_Admin{
 			    										if ($field_value_second !== NULL && $field_value_second !== ''){
 			    											// field is set, display it
 			    											?>
-			    											<input name="b2bking_custom_field_<?php echo esc_attr($field);?>" type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php echo esc_attr(strip_tags($field_value_second)); ?>" >
+			    											<input name="b2bking_custom_field_<?php echo esc_attr($field);?>[]" data-option-index="<?php echo esc_attr($i);?>" type="text" class="b2bking_user_registration_user_data_container_element_text" value="<?php echo esc_attr(strip_tags($field_value_second)); ?>" >
 			    											<?php
 			    										}
 			    										$i++;
