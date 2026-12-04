@@ -34,7 +34,7 @@ codematrix_runtime_assert( ! $wpdb->last_error && is_string( $postmeta_engine ) 
 codematrix_runtime_assert( in_array( strtolower( $postmeta_engine ), array( 'innodb', 'myisam' ), true ), 'WordPress postmeta uses a supported restore engine' );
 codematrix_runtime_assert( ( 'myisam' === strtolower( $postmeta_engine ) ) === B2bking_Price_Storage_MyISAM::applies(), 'Price Storage selects the correct restore path for the postmeta engine' );
 
-require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-job.php';
+codematrix_runtime_assert( class_exists( 'B2bking_Price_Storage_Job' ), 'Price Storage job runner is loaded' );
 $price_job_query_fault = static function ( $query ) {
 	if ( false !== strpos( $query, B2bking_Price_Storage::JOB_OPTION ) && 0 === strpos( ltrim( $query ), 'SELECT option_value' ) ) {
 		return 'SELECT option_value FROM b2bking_missing_price_storage_job_table';
