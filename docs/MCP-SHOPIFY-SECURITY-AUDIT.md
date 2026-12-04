@@ -166,3 +166,11 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - Both handlers now call `b2bking()->clear_caches_transients( $user->ID )` immediately after the customer metadata/role updates and before the persistence check. This also invalidates cached data on a partial-write failure, while preserving the existing error response and its observed state details.
 - This is a source-level correction. Failure injection and live cache behavior still require runtime testing.
 - Code commit: `a98a8fede182a53de974c1f341e35a59d154e803`.
+
+
+## MCP group creation and category visibility
+
+- Reviewed `create_group()`, `update_group()`, and the corresponding B2BKing group admin save handler. The group is created as a published post before its optional credit-limit metadata, optional WordPress role, and category-visibility metadata are written. These operations are not wrapped in a database transaction; a failure after post creation can leave a partially configured group. The existing admin workflow also saves these components through separate WordPress operations, so automatic rollback was not introduced without a defined recovery contract.
+- Found that `grant_category_visibility()` incremented its reported grant count regardless of whether `add_term_meta()` succeeded. It now increments only when the metadata insert returns a successful result, so the creation response does not overstate the number of categories granted.
+- The helper still does not roll back the group or return a per-category error report when an insert fails. Failure-injection/runtime testing is required before deciding on a broader partial-failure contract.
+- Code commit: `bf42058088f2b135b0d3c89902ee3a6f84317ab9`.
