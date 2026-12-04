@@ -169,13 +169,16 @@ function updateRollingPeriodVisibility() {
 function updateBetweenValuesVisibility() {
     var operator = jQuery('#b2bking_rule_operator').val();
     var singleGroup = jQuery('#single-value-group');
+    var singleInput = jQuery('#b2bking_rule_threshold');
     var betweenGroup = jQuery('#between-value-group');
-    
+
     if (operator === 'between') {
         singleGroup.hide();
+        singleInput.prop('required', false);
         betweenGroup.show();
     } else {
         singleGroup.show();
+        singleInput.prop('required', true);
         betweenGroup.hide();
     }
 }
