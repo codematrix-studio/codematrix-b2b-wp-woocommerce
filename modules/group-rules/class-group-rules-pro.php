@@ -1278,6 +1278,8 @@ class B2BKing_Group_Rules_Pro {
 		if ($old_in === $new_in){
 			return;
 		}
+		// Match the all-time HPOS query: only top-level orders contribute.
+		if ((int) $order->get_parent_id() > 0){ return; }
 		$user_id = (int) $order->get_customer_id();
 		if ($user_id <= 0){ return; }
 		$user_id = b2bking()->get_top_parent_account($user_id);
@@ -1490,6 +1492,7 @@ class B2BKing_Group_Rules_Pro {
                 'limit'        => -1,
                 'customer_id'  => $customer_id,
                 'type'         => 'shop_order',
+                'parent'       => 0,
                 'status'       => $statuses,
                 'date_created' => $start.'...'.$end,
             ));
@@ -1573,6 +1576,7 @@ class B2BKing_Group_Rules_Pro {
                      ON pm.post_id = p.ID
                     AND pm.meta_key = '_order_total'
                  WHERE p.post_type = 'shop_order'
+                   AND p.post_parent = 0
                    AND p.post_status IN ($status_placeholders)",
                 array_merge($customer_ids, $statuses)
             ));
@@ -1605,6 +1609,7 @@ class B2BKing_Group_Rules_Pro {
                     'paged'       => $page,
                     'customer_id' => $customer_id,
                     'type'        => 'shop_order',
+                    'parent'      => 0,
                     'status'      => $statuses,
                 ));
                 foreach ($orders as $order) {
@@ -1786,6 +1791,7 @@ class B2BKing_Group_Rules_Pro {
 				'customer_id' => $customer_id,
 				'orderby' => 'date',
 				'order' => $which === 'first' ? 'ASC' : 'DESC',
+				'parent' => 0,
 				'status' => $statuses,
 			));
 			if (empty($orders)){
