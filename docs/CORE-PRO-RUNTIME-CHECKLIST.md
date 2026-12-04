@@ -307,3 +307,13 @@ Compared the current module entry files in `main` with the read-only `reference-
 The only substantive difference found in `modules/early-access/access.php` removes license key and license email values from the Early Access feedback email content. The main branch still sends feedback type, message, site/WordPress/B2BKing version, user email/role and submission time; feature title remains included when provided. The other difference is a comment updated to remove the obsolete License menu reference. No Core gate or Early Access feature-flow change was found in this file comparison.
 
 **Conclusion:** no additional Core-to-PRO module code transfer was indicated by this parity pass. This does not replace runtime tests for Customer Pricing, Early Access, Registration Files or Price Storage.
+
+#### Group Rules AJAX mutation scope — proactive fix (2026-12-04)
+
+Static review found that the inherited PRO handlers `ajax_save_rule()` and `ajax_delete_rule()` checked the nonce and `manage_woocommerce` capability but did not verify the supplied post ID belonged to `b2bking_grule`. The original `reference-pro` file had the same omission.
+
+In `main`, both handlers now reject missing IDs and records whose post type is not `b2bking_grule` before calling `wp_update_post()` or `wp_delete_post()`. Other Group Rules AJAX handlers were also inspected: toggle, reorder and bulk operations already validate the Group Rules post type; all eight registered AJAX handlers resolve to declared methods and include nonce and capability checks.
+
+- Code commit: `5ee6ff442e8429556a7aa41c882a11538ad87fd2`.
+- Static verification after the change: both new type guards are present before the respective mutation calls.
+- Runtime: NOT TESTED. The guard rejection paths and normal save/delete behavior still require a local test.
