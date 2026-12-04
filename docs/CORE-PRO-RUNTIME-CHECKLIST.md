@@ -531,3 +531,21 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 Код: modules/customer-pricing/class-customer-pricing.php и modules/price-storage/class-b2bking-price-storage.php. Коммиты: aee98a012273961c9898222665c7bd2e05938588 и b2761685254bb780a05be7204a0b3883659b37ce.
 
 Статическая проверка исходников; runtime-тест в режимах Standard/Optimized не запускался. Данные стенда и состояние Price Storage не менялись.
+
+
+#### 11.16.5. Customer Pricing — статический аудит CSV и Price Storage (2026-12-04)
+
+Проверен экспорт CSV и путь импорта через стандартный WooCommerce importer.
+
+**Экспорт:**
+- AJAX endpoint защищён nonce и capability `manage_woocommerce`; проверяется существование пользователя.
+- CSV содержит ID, SKU, Name и три пользовательских meta-колонки: regular price, sale price и tiers с суффиксом user ID.
+- Значения извлекаются через `get_user_product_prices()` / `get_user_product_tiers()`, а не прямым SQL чтением `wp_postmeta`. В альтернативном Price Storage `default_post_metadata` предоставляет виртуальные значения из таблицы, поэтому сам способ чтения совместим с оптимизированным хранилищем.
+- Экспорт включает все существующие товары и вариации, кроме служебных offer/credit products; отсутствие индивидуальных цен выражается пустыми значениями.
+
+**Импорт:**
+- UI открывает стандартный WooCommerce product importer с `b2bking_update_existing=1`; JS устанавливает флажок обновления существующих товаров.
+- CSV использует формат WooCommerce `Meta: <meta_key>` для трёх ключей индивидуальных цен. В штатном импорте это пользовательские метаданные товара; сопоставление товара выполняется по ID/SKU согласно возможностям импортёра.
+- Price Storage bridge подписан на `added_post_meta` и `updated_post_meta`, распознаёт эти три ключа и ставит изменения в очередь; очередь переносит значения в альтернативную таблицу при `shutdown`. Поэтому стандартный importer проходит через штатный мост хранения, а не требует отдельного обработчика CSV.
+
+**Ограничения и статус:** CSV export/import не запускались. Совместимость подтверждена статическим чтением кода и механизма bridge; фактическое поведение Woo importer, обновление существующего товара по ID/SKU, большие файлы и завершение фонового переноса в Optimized mode остаются NOT TESTED. Никакие файлы/цены/товары на стенде не менялись.
