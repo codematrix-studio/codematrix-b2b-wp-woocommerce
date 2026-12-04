@@ -379,8 +379,8 @@ class B2bking_Price_Storage_Job {
 		$limit = max( 10, (int) apply_filters( 'b2bking_price_storage_batch_rows', 1000 ) );
 		$like  = self::key_like_sql();
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id > %d AND ({$like}) ORDER BY meta_id ASC LIMIT %d", $job['cursor'], $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( null === $rows && $wpdb->last_error ) {
-			throw new RuntimeException( $wpdb->last_error );
+		if ( ! is_array( $rows ) ) {
+			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The legacy customer price batch could not be read.', 'b2bking' ) );
 		}
 
 		if ( empty( $rows ) ) {
@@ -612,8 +612,8 @@ class B2bking_Price_Storage_Job {
 				),
 				ARRAY_A
 			);
-			if ( null === $rows && $wpdb->last_error ) {
-				throw new RuntimeException( $wpdb->last_error );
+			if ( ! is_array( $rows ) ) {
+				throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The optimized customer price batch could not be read.', 'b2bking' ) );
 			}
 			if ( empty( $rows ) ) {
 				if ( ! $myisam && false === $wpdb->query( 'COMMIT' ) ) {
