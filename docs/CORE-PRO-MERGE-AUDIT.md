@@ -456,3 +456,9 @@ Further review of the same Group Rules order-index path found:
 - Status changes now invalidate first/last-order-date transients as well as spend/count transients. The first-time index rebuild path also invalidates cached dates.
 
 Code commit: `c73ad5957785486ae0204be587bb4b7b06430234`. Static checks confirmed the intended query and invalidation paths. No runtime test or PHP lint is claimed.
+
+### 16.5. Persistent Object Cache invalidation
+
+The inherited Group Rules cache invalidator deleted transient rows directly from `wp_options`. That did not guarantee eviction from an external persistent Object Cache. The module now tracks per-user spend/count/date transient keys in user meta and calls `delete_transient()` for each tracked key, while retaining SQL cleanup for legacy database rows. Cache key prefixes were versioned so pre-fix values in an external cache are not reused after upgrade.
+
+Implementation commits: `3ac17ff`, `22364e9`. Static checks confirm all per-user spend/count/date cache writes use the tracking helper. Persistent Object Cache runtime testing remains pending.
