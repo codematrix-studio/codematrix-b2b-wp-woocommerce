@@ -462,8 +462,12 @@ class B2bking_Price_Storage_Job {
 		if ( $post_ids && $meta_keys ) {
 			$post_in = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
 			$key_in  = implode( ',', array_fill( 0, count( $meta_keys ), '%s' ) );
-			$sql     = $wpdb->prepare( "SELECT post_id, meta_key, COUNT(*) AS qty FROM {$wpdb->postmeta} WHERE post_id IN ({$post_in}) AND meta_key IN ({$key_in}) GROUP BY post_id, meta_key HAVING COUNT(*) > 1", array_merge( $post_ids, $meta_keys ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			foreach ( $wpdb->get_results( $sql, ARRAY_A ) as $duplicate ) {
+			$sql             = $wpdb->prepare( "SELECT post_id, meta_key, COUNT(*) AS qty FROM {$wpdb->postmeta} WHERE post_id IN ({$post_in}) AND meta_key IN ({$key_in}) GROUP BY post_id, meta_key HAVING COUNT(*) > 1", array_merge( $post_ids, $meta_keys ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$duplicate_rows = $wpdb->get_results( $sql, ARRAY_A );
+			if ( ! is_array( $duplicate_rows ) ) {
+				throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'Duplicate customer price metadata could not be checked. The migration batch was stopped.', 'b2bking' ) );
+			}
+			foreach ( $duplicate_rows as $duplicate ) {
 				$duplicates[ $duplicate['post_id'] . '|' . strtolower( $duplicate['meta_key'] ) ] = true;
 			}
 		}
