@@ -1192,6 +1192,20 @@ class B2bking_Admin{
 
 			function b2bking_grule_details_metabox_content(){
 				global $post;
+
+				// Старый редактор не поддерживает расширенные условия PRO.
+				$legacy_conditions = array(
+					'order_value_total',
+					'order_value_yearly_higher',
+					'order_value_yearly_lower',
+					'order_value_monthly_higher',
+					'order_value_monthly_lower',
+				);
+				$current_condition = get_post_meta($post->ID, 'b2bking_rule_applies', true);
+				if (!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) {
+					echo '<p>' . esc_html__('Это правило использует расширенные условия PRO. Откройте его в редакторе PRO: сохранение через старый редактор заблокировано, чтобы не повредить настройки.', 'b2bking') . '</p>';
+					return;
+				}
 				?>
 				<div class="b2bking_commission_rule_metabox_content_container">
 					<div class="b2bking_rule_select_container">
@@ -1335,6 +1349,9 @@ class B2bking_Admin{
 			}
 
 			$postobj = get_post($post_id);
+			if (!$postobj || $postobj->post_type !== 'b2bking_grule') {
+				return;
+			}
 			if ( $postobj->post_status === 'trash' ) {
 		        return;
 		    }
@@ -1346,11 +1363,26 @@ class B2bking_Admin{
 
 			if (get_post_type($post_id) === 'b2bking_grule'){
 
+				// Не позволяем старому редактору изменять метаданные правил с условиями PRO.
+				$legacy_conditions = array(
+					'order_value_total',
+					'order_value_yearly_higher',
+					'order_value_yearly_lower',
+					'order_value_monthly_higher',
+					'order_value_monthly_lower',
+				);
+				$current_condition = get_post_meta($post_id, 'b2bking_rule_applies', true);
+				if (!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) {
+					return;
+				}
+
 				
 				b2bking()->clear_caches_transients();
 
-				// set it to enabled
-				update_post_meta($post_id,'b2bking_post_status_enabled', 1);
+				// Для нового правила задаём включённое состояние; существующий статус сохраняем.
+				if (!metadata_exists('post', $post_id, 'b2bking_post_status_enabled')) {
+					update_post_meta($post_id, 'b2bking_post_status_enabled', 1);
+				}
 
 				$rule_what = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_what'));
 				$rule_applies = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_applies'));
@@ -1433,7 +1465,39 @@ class B2bking_Admin{
 					// remove last comma
 					$options_string = substr($options_string, 0, -1);
 					update_post_meta( $post_id, 'b2bking_rule_agents_who_multiple_options', $options_string);
+				} elseif ($rule_agents_who !== 'multiple_options') {
+					update_post_meta($post_id, 'b2bking_rule_agents_who_multiple_options', '');
 				}
+
+				// Синхронизируем общие поля со схемой PRO, чтобы оба редактора
+				// и обработчик правил использовали одинаковые значения.
+				if ($rule_applies !== NULL && $rule_applies !== '') {
+					$operator = (strpos($rule_applies, '_lower') !== false) ? 'less' : 'greater';
+					update_post_meta($post_id, 'b2bking_rule_operator', $operator);
+					update_post_meta($post_id, 'b2bking_rule_threshold_min', '');
+					update_post_meta($post_id, 'b2bking_rule_threshold_max', '');
+					update_post_meta($post_id, 'b2bking_rule_rolling_days', 0);
+				}
+				if ($rule_howmuch !== NULL) {
+					update_post_meta($post_id, 'b2bking_rule_threshold', $rule_howmuch);
+				}
+				if ($rule_who !== NULL) {
+					update_post_meta($post_id, 'b2bking_rule_target_group', $rule_who);
+				}
+				if ($rule_agents_who !== NULL) {
+					$source_groups = $rule_agents_who;
+					if ($rule_agents_who === 'multiple_options') {
+						$source_groups = get_post_meta($post_id, 'b2bking_rule_agents_who_multiple_options', true);
+					}
+					update_post_meta($post_id, 'b2bking_rule_source_groups', $source_groups);
+				}
+
+				// Сохраняем выключенное состояние при редактировании через Legacy.
+				$enabled = (int) get_post_meta($post_id, 'b2bking_post_status_enabled', true) === 1 ? 1 : 0;
+				update_post_meta($post_id, 'b2bking_rule_enabled', $enabled);
+
+				// Обновляем список правил PRO после изменения метаданных.
+				delete_transient('b2bking_grpro_rules_all');
 
 			}
 		}
