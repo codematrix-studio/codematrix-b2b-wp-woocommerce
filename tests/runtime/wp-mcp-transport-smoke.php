@@ -394,6 +394,101 @@ $gateway_option_key = 'b2bking_logged_out_users_payment_method_' . $gateway_id;
 codematrix_mcp_assert( 200 === $restore_method->get_status() && ! empty( $restore_method_result['success'] ), 'MCP payment-method test restores the original rule' );
 codematrix_mcp_assert( (int) get_option( $gateway_option_key, 1 ) === ( $initial_gateway_allowed ? 1 : 0 ), 'original guest payment-method option is restored' );
 
+$group_payment_read = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 31,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'group', 'group_id' => $group_id ),
+			),
+		),
+	),
+	$admin_session
+);
+$group_payment_result = codematrix_mcp_structured_content( $group_payment_read );
+$group_payment_methods = $group_payment_result['data']['payment_methods'] ?? array();
+$group_gateway = array_values( array_filter( $group_payment_methods, static function ( $method ) use ( $gateway_id ) {
+	return $gateway_id === (string) $method['id'];
+} ) );
+codematrix_mcp_assert( ! empty( $group_gateway ), 'MCP returns payment gateways for a specific B2B group' );
+$initial_group_payment_allowed = ! empty( $group_gateway[0]['allowed'] );
+$group_payment_toggle_field = $initial_group_payment_allowed ? 'block_payment_methods' : 'allow_payment_methods';
+$group_payment_restore_field = $initial_group_payment_allowed ? 'allow_payment_methods' : 'block_payment_methods';
+
+$group_payment_toggle = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 32,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'               => 'group',
+					'group_id'               => $group_id,
+					$group_payment_toggle_field => array( $gateway_id ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$group_payment_toggle_result = codematrix_mcp_structured_content( $group_payment_toggle );
+codematrix_mcp_assert( 200 === $group_payment_toggle->get_status() && ! empty( $group_payment_toggle_result['success'] ), 'administrator changes a B2B-group payment restriction through MCP' );
+
+$group_payment_verify = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 33,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'group', 'group_id' => $group_id ),
+			),
+		),
+	),
+	$admin_session
+);
+$group_payment_verify_result = codematrix_mcp_structured_content( $group_payment_verify );
+$group_payment_verify_methods = $group_payment_verify_result['data']['payment_methods'] ?? array();
+$group_payment_verify_gateway = array_values( array_filter( $group_payment_verify_methods, static function ( $method ) use ( $gateway_id ) {
+	return $gateway_id === (string) $method['id'];
+} ) );
+codematrix_mcp_assert( ! empty( $group_payment_verify_gateway ) && (bool) $group_payment_verify_gateway[0]['allowed'] !== $initial_group_payment_allowed, 'B2B-group payment restriction is visible in read-back' );
+
+$group_payment_restore = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 34,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'                => 'group',
+					'group_id'                => $group_id,
+					$group_payment_restore_field => array( $gateway_id ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$group_payment_restore_result = codematrix_mcp_structured_content( $group_payment_restore );
+codematrix_mcp_assert( 200 === $group_payment_restore->get_status() && ! empty( $group_payment_restore_result['success'] ), 'MCP restores the original B2B-group payment rule' );
+
 $shipping_zone = new WC_Shipping_Zone();
 $shipping_zone->set_zone_name( 'CodeMatrix MCP CI Zone' );
 $shipping_zone_id = (int) $shipping_zone->save();
@@ -516,6 +611,125 @@ $restored_shipping_method = array_values( array_filter( $restored_shipping_metho
 	return $shipping_key === (string) $method['key'];
 } ) );
 codematrix_mcp_assert( ! empty( $restored_shipping_method ) && (bool) $restored_shipping_method[0]['allowed'] === $initial_shipping_allowed, 'original guest shipping-method rule is restored' );
+
+$group_shipping_read = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 35,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'group', 'group_id' => $group_id ),
+			),
+		),
+	),
+	$admin_session
+);
+$group_shipping_result = codematrix_mcp_structured_content( $group_shipping_read );
+$group_shipping_methods = $group_shipping_result['data']['shipping_methods'] ?? array();
+$group_shipping_method = array_values( array_filter( $group_shipping_methods, static function ( $method ) use ( $shipping_key ) {
+	return $shipping_key === (string) $method['key'];
+} ) );
+codematrix_mcp_assert( ! empty( $group_shipping_method ), 'MCP returns shipping methods for a specific B2B group' );
+$initial_group_shipping_allowed = ! empty( $group_shipping_method[0]['allowed'] );
+$group_shipping_toggle_field = $initial_group_shipping_allowed ? 'block_shipping_methods' : 'allow_shipping_methods';
+$group_shipping_restore_field = $initial_group_shipping_allowed ? 'allow_shipping_methods' : 'block_shipping_methods';
+
+$group_shipping_toggle = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 36,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'                 => 'group',
+					'group_id'                 => $group_id,
+					$group_shipping_toggle_field => array( $shipping_key ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$group_shipping_toggle_result = codematrix_mcp_structured_content( $group_shipping_toggle );
+codematrix_mcp_assert( 200 === $group_shipping_toggle->get_status() && ! empty( $group_shipping_toggle_result['success'] ), 'administrator changes a B2B-group shipping restriction through MCP' );
+
+$group_shipping_verify = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 37,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'group', 'group_id' => $group_id ),
+			),
+		),
+	),
+	$admin_session
+);
+$group_shipping_verify_result = codematrix_mcp_structured_content( $group_shipping_verify );
+$group_shipping_verify_methods = $group_shipping_verify_result['data']['shipping_methods'] ?? array();
+$group_shipping_verify_method = array_values( array_filter( $group_shipping_verify_methods, static function ( $method ) use ( $shipping_key ) {
+	return $shipping_key === (string) $method['key'];
+} ) );
+codematrix_mcp_assert( ! empty( $group_shipping_verify_method ) && (bool) $group_shipping_verify_method[0]['allowed'] !== $initial_group_shipping_allowed, 'B2B-group shipping restriction is visible in read-back' );
+
+$group_shipping_restore = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 38,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-payment-shipping-methods',
+				'parameters'   => array(
+					'audience'                  => 'group',
+					'group_id'                  => $group_id,
+					$group_shipping_restore_field => array( $shipping_key ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$group_shipping_restore_result = codematrix_mcp_structured_content( $group_shipping_restore );
+codematrix_mcp_assert( 200 === $group_shipping_restore->get_status() && ! empty( $group_shipping_restore_result['success'] ), 'MCP restores the original B2B-group shipping rule' );
+
+$group_shipping_restore_check = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 39,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/get-payment-shipping-methods',
+				'parameters'   => array( 'audience' => 'group', 'group_id' => $group_id ),
+			),
+		),
+	),
+	$admin_session
+);
+$group_shipping_restore_result = codematrix_mcp_structured_content( $group_shipping_restore_check );
+$group_shipping_restored_methods = $group_shipping_restore_result['data']['shipping_methods'] ?? array();
+$group_shipping_restored_method = array_values( array_filter( $group_shipping_restored_methods, static function ( $method ) use ( $shipping_key ) {
+	return $shipping_key === (string) $method['key'];
+} ) );
+codematrix_mcp_assert( ! empty( $group_shipping_restored_method ) && (bool) $group_shipping_restored_method[0]['allowed'] === $initial_group_shipping_allowed, 'original B2B-group shipping rule is restored' );
+
 $shipping_zone->delete();
 WC_Cache_Helper::get_transient_version( 'shipping', true );
 
