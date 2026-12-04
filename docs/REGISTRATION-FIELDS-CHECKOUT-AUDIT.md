@@ -66,3 +66,16 @@ This prevents an upload error object or invalid ID from being stored as the cust
 - Code commit: `a0dcbd8670b3aed784f6becb1b1cf164af0e97e0`.
 - Runtime tests for failed uploads, failed attachment-author updates, and multiple-file uploads remain outstanding.
 
+## Confirmed correction
+
+### Checkbox values in the administrator's customer-registration editor
+
+The admin panel displayed each saved checkbox choice as a text input, but all inputs shared one scalar name. The JavaScript collected only the first input, and the AJAX handler wrote only the field's base marker rather than the per-option user-meta keys used by registration. Consequently, editing checkbox registration data in the customer profile could not reliably preserve or update all selected choices.
+
+The editor now submits each displayed choice with its original option index. The AJAX handler updates or deletes the corresponding `b2bking_custom_field_{ID}_option_{index}` metadata and maintains the base field marker used by the admin panel. If no checkbox input was rendered for a field, the handler leaves that field unchanged. Non-checkbox fields now also skip absent or non-scalar values instead of attempting to sanitize a missing POST value.
+
+- Admin UI commit: `79e38cae032678f697d788584edb284e74ccc264`.
+- Admin JavaScript commit: `c696fc296415c61754e3dce7e6bfc7ccfc97da26`.
+- AJAX handler commit: `9416369142c2e89c4f2fb0378c977e7a57a813a6`.
+- Runtime verification with multiple selected options, clearing all options, and mixed field types remains outstanding.
+
