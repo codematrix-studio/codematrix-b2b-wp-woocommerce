@@ -158,3 +158,11 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - [ ] Confirm variations are included only when a Shopify variant ID exists.
 - [ ] Confirm draft/private product behavior is intentional.
 - [ ] Run MCP read/write permission tests and customer identifier validation cases.
+
+
+## MCP customer cache invalidation
+
+- Source review found that `assign_customer_group()` and `approve_customer()` verified the persisted customer state before clearing B2BKing caches. If the verification failed after one or more writes had already succeeded, the ability returned a persistence error while group-dependent cached data could remain stale.
+- Both handlers now call `b2bking()->clear_caches_transients( $user->ID )` immediately after the customer metadata/role updates and before the persistence check. This also invalidates cached data on a partial-write failure, while preserving the existing error response and its observed state details.
+- This is a source-level correction. Failure injection and live cache behavior still require runtime testing.
+- Code commit: `a98a8fede182a53de974c1f341e35a59d154e803`.
