@@ -2771,7 +2771,10 @@ class B2bking_Mcp {
 		}
 
 		if ( isset( $input['group_id'] ) ) {
-			$group_id = intval( $input['group_id'] );
+			$group_id = self::nonnegative_id( $input['group_id'] );
+			if ( 0 === $group_id && ! in_array( $input['group_id'], array( 0, '0' ), true ) ) {
+				return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a positive integer group ID.', 'b2bking' ) );
+			}
 		} else {
 			$suggested = (string) get_user_meta( $user->ID, 'b2bking_default_approval_manual', true );
 			if ( ! preg_match( '/^group_([0-9]+)$/', $suggested, $matches ) ) {
