@@ -1308,8 +1308,11 @@ class B2bking_Public{
 		$group_changed = 'no';
 
 		if (is_user_logged_in()){
-			$current_month = date('mY');
-			$current_year = date('Y');
+			// Use the WordPress site timezone for period markers and boundaries.
+			$now = current_datetime();
+			$current_month = $now->format('mY');
+			$current_year = $now->format('Y');
+			$previous_month = $now->modify('first day of this month')->modify('-1 month');
 
 			$user_id = get_current_user_id();
 
@@ -1346,15 +1349,15 @@ class B2bking_Public{
 					}
 				}
 
-				$year = date('Y', strtotime(date('Y-m')." -1 month"));
-				$month = date('m', strtotime(date('Y-m')." -1 month"));
-				$days_in_month = date('t', strtotime(date('Y-m')." -1 month"));
+				$month_year = $previous_month->format('Y');
+				$month_number = $previous_month->format('m');
+				$days_in_month = $previous_month->format('t');
 
 				// get customer's monthly spend
 				$args = array(
 					'limit' => '-1',
 			        'customer_id' => $user_id,
-			        'date_created' => $year.'-'.$month.'-01...'.$year.'-'.$month.'-'.$days_in_month,
+			        'date_created' => $month_year.'-'.$month_number.'-01...'.$month_year.'-'.$month_number.'-'.$days_in_month,
 			        'type' => 'shop_order',
 			        'status' => apply_filters('b2bking_group_rules_statuses', array('wc-completed') ),
 			    );
@@ -1481,14 +1484,13 @@ class B2bking_Public{
 					}
 				}
 
-				$year = date('Y', strtotime(date('Y-m')." -1 month"));
-				$month = date('m', strtotime(date('Y-m')." -1 month"));
-				$days_in_month = date('t', strtotime(date('Y-m')." -1 month"));
-				// get customer's monthly spend
+				// Previous year is a full calendar year, independent of the previous month's length.
+				$previous_year = (int) $current_year - 1;
+				// Get customer's spend for the previous calendar year.
 				$args = array(
 					'limit' => '-1',
 			        'customer_id' => $user_id,
-			        'date_created' => $year.'-01-01...'.$year.'-12-'.$days_in_month,
+			        'date_created' => $previous_year.'-01-01...'.$previous_year.'-12-31,
 			        'type' => 'shop_order',
 			        'status' => apply_filters('b2bking_group_rules_statuses', array('wc-completed') ),
 
