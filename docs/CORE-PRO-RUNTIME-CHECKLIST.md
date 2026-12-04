@@ -392,6 +392,5 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 
 - The legacy WordPress CPT screen and menu are labeled **Group Rules (Legacy)**, including the CPT `label` argument as well as the `name`, `all_items` and `menu_name` labels. This prevents the generic translated `Group Rules` label from continuing to appear in the menu. The CPT slug `b2bking_grule`, registration, existing records, metadata and editor remain unchanged.
 - The bundled custom interface is labeled **Group Rules (PRO)** in its submenu and page heading. Its list/editor/log routes and AJAX contracts remain unchanged.
-- Follow-up correction: changing CPT registration labels alone did not reliably change the rendered sidebar item. The late `b2bking_reorder_menu()` callback now sets `$submenu['b2bking']` item title directly for `edit.php?post_type=b2bking_grule` to the literal `Group Rules (Legacy)`. This affects only the visible menu title; the CPT route and data remain unchanged.
 - Both entries remain visible during development for side-by-side comparison.
 - This is a UI-label-only change. Runtime verification of menu rendering and page headings is pending local update.
