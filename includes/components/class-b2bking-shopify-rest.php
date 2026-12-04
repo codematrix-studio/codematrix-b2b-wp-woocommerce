@@ -11,6 +11,10 @@ class B2bking_Shopify_Rest {
 	}
 
 	public static function register_routes() {
+		if ( ! defined( 'WC_PLUGIN_FILE' ) || ! function_exists( 'WC' ) ) {
+			return;
+		}
+
 		register_rest_route( 'wc/v3', '/b2bking/status', array(
 			'methods'             => 'GET',
 			'permission_callback' => array( __CLASS__, 'permission_check' ),
@@ -38,7 +42,7 @@ class B2bking_Shopify_Rest {
 	}
 
 	public static function permission_check() {
-		return current_user_can( 'manage_woocommerce' );
+		return current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
 	}
 
 	public static function get_status() {
