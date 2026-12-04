@@ -748,6 +748,18 @@ class B2bking_Mcp {
 	}
 
 	/**
+	 * These internal post types use WooCommerce's product capability map.
+	 */
+	public static function can_create_config_post() {
+		return current_user_can( 'publish_products' );
+	}
+
+	public static function can_edit_config_post( $post_id ) {
+		$post_id = self::positive_id( $post_id );
+		return $post_id > 0 && current_user_can( 'edit_post', $post_id );
+	}
+
+	/**
 	 * Like can_write_customer() but without the promote_user requirement of the WP roles mode,
 	 * because prices do not change the user's roles.
 	 */
@@ -1670,6 +1682,9 @@ class B2bking_Mcp {
 
 	public static function create_group( $input ) {
 		self::ensure_post_types();
+		if ( ! self::can_create_config_post() ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_group_create', __( 'You are not allowed to create B2BKing groups.', 'b2bking' ) );
+		}
 		$name = sanitize_text_field( $input['name'] );
 		if ( '' === $name ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group_name', __( 'A non-empty group name is required.', 'b2bking' ) );
@@ -1727,6 +1742,9 @@ class B2bking_Mcp {
 		$group_id = self::positive_id( $input['group_id'] );
 		if ( ! self::valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
+		}
+		if ( ! self::can_edit_config_post( $group_id ) ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_group', __( 'You are not allowed to edit this B2BKing group.', 'b2bking' ) );
 		}
 		if ( ! array_key_exists( 'name', $input ) && ! array_key_exists( 'credit_limit', $input ) ) {
 			return new WP_Error( 'b2bking_mcp_nothing_to_update', __( 'Provide name and/or credit_limit.', 'b2bking' ) );
@@ -2127,6 +2145,9 @@ class B2bking_Mcp {
 
 	public static function create_registration_role( $input ) {
 		self::ensure_post_types();
+		if ( ! self::can_create_config_post() ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_role_create', __( 'You are not allowed to create B2BKing registration roles.', 'b2bking' ) );
+		}
 		$name = sanitize_text_field( $input['name'] );
 		if ( '' === $name ) {
 			return new WP_Error( 'b2bking_mcp_invalid_role_name', __( 'A non-empty role name is required.', 'b2bking' ) );
@@ -2203,6 +2224,9 @@ class B2bking_Mcp {
 		$role = get_post( $role_id );
 		if ( ! $role || 'b2bking_custom_role' !== $role->post_type || 'trash' === $role->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_role', __( 'A valid B2BKing registration role is required.', 'b2bking' ) );
+		}
+		if ( ! self::can_edit_config_post( $role_id ) ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_role', __( 'You are not allowed to edit this B2BKing registration role.', 'b2bking' ) );
 		}
 
 		if ( ! array_intersect( array( 'name', 'approval', 'group_id', 'enabled', 'sort_order' ), array_keys( (array) $input ) ) ) {
@@ -2412,6 +2436,9 @@ class B2bking_Mcp {
 
 	public static function create_registration_field( $input ) {
 		self::ensure_post_types();
+		if ( ! self::can_create_config_post() ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_field_create', __( 'You are not allowed to create B2BKing registration fields.', 'b2bking' ) );
+		}
 		$meta = self::prepare_field_meta( $input, 0 );
 		if ( is_wp_error( $meta ) ) {
 			return $meta;
@@ -2470,6 +2497,9 @@ class B2bking_Mcp {
 		$field = get_post( $field_id );
 		if ( ! $field || 'b2bking_custom_field' !== $field->post_type || 'trash' === $field->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_field', __( 'A valid B2BKing registration field is required.', 'b2bking' ) );
+		}
+		if ( ! self::can_edit_config_post( $field_id ) ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_field', __( 'You are not allowed to edit this B2BKing registration field.', 'b2bking' ) );
 		}
 
 		$meta = self::prepare_field_meta( $input, $field_id );
@@ -4397,6 +4427,9 @@ class B2bking_Mcp {
 
 	public static function create_pricing_rule( $input ) {
 		self::ensure_post_types();
+		if ( ! self::can_create_config_post() ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_rule_create', __( 'You are not allowed to create B2BKing pricing rules.', 'b2bking' ) );
+		}
 		$name   = sanitize_text_field( $input['name'] );
 		$type   = sanitize_key( $input['type'] );
 		$amount = isset( $input['amount'] ) ? floatval( $input['amount'] ) : null;
