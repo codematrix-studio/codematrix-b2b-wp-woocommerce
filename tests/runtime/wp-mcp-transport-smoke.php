@@ -487,7 +487,9 @@ $group_payment_restore = codematrix_mcp_request(
 	$admin_session
 );
 $group_payment_restore_result = codematrix_mcp_structured_content( $group_payment_restore );
+$group_gateway_option_key = 'b2bking_group_payment_method_' . $gateway_id;
 codematrix_mcp_assert( 200 === $group_payment_restore->get_status() && ! empty( $group_payment_restore_result['success'] ), 'MCP restores the original B2B-group payment rule' );
+codematrix_mcp_assert( (int) get_option( $group_gateway_option_key, 1 ) === ( $initial_group_payment_allowed ? 1 : 0 ), 'original B2B-group payment option is restored' );
 
 $shipping_zone = new WC_Shipping_Zone();
 $shipping_zone->set_zone_name( 'CodeMatrix MCP CI Zone' );
