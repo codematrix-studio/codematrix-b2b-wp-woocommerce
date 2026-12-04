@@ -67,6 +67,17 @@ if (!function_exists('b2bking_run')){
 
 		register_activation_hook( __FILE__, 'b2bking_activate' );
 
+		// Always clean the Group Rules scheduler on plugin deactivation, even when the optional module is disabled.
+		register_deactivation_hook(__FILE__, function() {
+			if (class_exists('B2BKing_Group_Rules_Pro') && is_callable(array('B2BKing_Group_Rules_Pro', 'on_plugin_deactivation'))) {
+				B2BKing_Group_Rules_Pro::on_plugin_deactivation();
+			} else {
+				wp_clear_scheduled_hook('b2bking_grpro_periodic_cron');
+				delete_option('b2bking_grpro_cron_offset');
+				delete_option('b2bking_grpro_cron_last_full_sweep');
+			}
+		});
+
 		// deactivate private store plugin if active
 		register_activation_hook(__FILE__, function() {
 		    // Check multiple possible paths for the helper plugin
