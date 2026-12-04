@@ -8,13 +8,13 @@
 
 | Показатель | Количество | Пояснение |
 |---|---:|---|
-| Закрытые пункты журнала §17 | **71** | §17.1–§17.37, §17.39–§17.72; выполнены статические проверки и/или исправления, ограничения runtime указаны в каждом пункте |
-| Активные пункты | **1** | Следующий блок: общий Core/PRO bootstrap — порядок загрузки модулей, WooCommerce dependency, capability и fail-safe при отключении компонентов |
+| Закрытые пункты журнала §17 | **74** | §17.1–§17.37, §17.39–§17.75; выполнены статические проверки и/или исправления, ограничения runtime указаны в каждом пункте |
+| Активные пункты | **1** | Следующий блок: MCP abilities и Shopify REST — доступ, permissions, валидация, чтение/запись и интеграционные границы |
 | Открытые дефекты, уже подтверждённые и ожидающие исправления | **0** | На текущем проходе подтверждённые дефекты исправляются сразу; один условный legacy edge case Registration Files отдельно описан ниже |
 | Незакрытые пограничные сценарии / решения | **2** | Registration Files shared attachment ID (§17.38–§17.39) и коллизия numeric user_login с существующим user ID (§17.65); оба сценария требуют отдельного решения по legacy данным |
 | Ещё не инвентаризированный объём | **Не определён** | Полный перечень всех оставшихся проверок Core/PRO ещё не составлен, поэтому общее число оставшихся пунктов пока неизвестно |
 
-**Важно:** 71 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
+**Важно:** 74 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
 
 ## Завершённые статические блоки
 
@@ -23,19 +23,20 @@
 - **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Runtime migration/restore не запускались; не включать на production до тестов.
 - **Customer Pricing / Customer Price Lists:** завершён статический аудит CRM, AJAX, save/clear, CSV, tiers, WPML и storefront conversion (§17.52–§17.68). Runtime save/delete/import/export не запускались.
 - **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
+- **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.
 
 ## Активная работа
 
-### A-05. Общий Core/PRO bootstrap
+### A-06. MCP abilities и Shopify REST integrations
 
 Проверить:
-1. Порядок загрузки `includes/class-b2bking.php`, Admin/Public и модулей PRO.
-2. Условия `WC_PLUGIN_FILE`, admin/frontend и master Early Access switch.
-3. Поведение при выключенном/отсутствующем WooCommerce и при отсутствующих зависимостях.
-4. Повторные `require_once`, singleton/init hooks, registration order и возможные двойные handlers.
-5. Capability/nonce boundaries и безопасный fallback к legacy Core при отключении PRO.
+1. Регистрацию abilities/routes и условия доступности API.
+2. Capability, authentication, read/write separation и фильтры отключения.
+3. Валидацию входных схем, лимиты batch operations и защиту от массовых изменений.
+4. Безопасность операций с пользователями, группами, registration fields, customer prices, rules и product visibility.
+5. Shopify REST response shape, pagination, mapping lookups и WooCommerce dependency.
 
-Не менять пользовательские настройки и не переключать Early Access flags во время аудита.
+Не выполнять write abilities и не менять реальные данные; только статический аудит и read-only checks.
 
 ## Правила ведения счётчика
 
@@ -107,3 +108,6 @@
 | 2026-12-04 | 69 | 1 | 0 | §17.70: feedback validation/capability и privacy disclosure исправлены |
 | 2026-12-04 | 70 | 1 | 0 | §17.71: toggle lock держится до AJAX complete, response guards добавлены |
 | 2026-12-04 | 71 | 1 | 0 | §17.72: Early Access статический аудит закрыт; следующий Core/PRO bootstrap |
+| 2026-12-04 | 72 | 1 | 0 | §17.73: duplicate activation handler стал per-file closure |
+| 2026-12-04 | 73 | 1 | 0 | §17.74: Shopify REST routes gated by WooCommerce and backend capability filter |
+| 2026-12-04 | 74 | 1 | 0 | §17.75: Core/PRO bootstrap static audit closed; next MCP/REST integrations |
