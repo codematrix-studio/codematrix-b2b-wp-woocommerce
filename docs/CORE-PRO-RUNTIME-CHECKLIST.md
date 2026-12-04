@@ -159,7 +159,7 @@ The following checklist areas have not yet been confirmed in this session:
 - actual creation/use flows for conversations, offers, purchase lists, bulk orders and subaccounts;
 - B2B and B2C product/catalog visibility and pricing;
 - configured payment gateways and test checkout;
-- enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); for Customer Pricing, the Pricing tab is confirmed to exist on the test buyer profile, but its contents and behavior have not yet been inspected (§11.16). Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
+- enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); for Customer Pricing, the test buyer's Pricing tab and its initial empty state are now confirmed at runtime (§11.16). Product search/results, price entry, tiers, save/delete, CSV import/export and storefront application remain untested. Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
 - first activation welcome flow and MCP status, if enabled;
 - WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` remains NOT TESTED.
 - activation without WooCommerce;
@@ -425,12 +425,23 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - B2BKing → Клиенты → профиль покупателя → Pricing;
 - профиль пользователя WordPress и карточка товара → Individual prices → Manage.
 
-**Текущий результат:**
-- вкладка Pricing у тестового покупателя — наличие подтверждено;
-- содержимое вкладки, доступные поля и действия — ещё не получены и не исследованы;
-- создание/редактирование прайс-листа, сохранение цен и фактическое применение индивидуальных цен — NOT TESTED.
+**Runtime-наблюдение по HTML вкладки (пользователь предоставил DOM 2026-12-04):**
+- В DOM присутствует активная панель `.b2bking-crm-tab-pane[data-tab="pricing"]` и контейнер `.b2bking-customer-pricing[data-user-id="1"]`; вкладка не только отображается в меню, но и открывается для покупателя с ID 1.
+- Отображается описание индивидуальных согласованных цен и кнопка **Import & Export**.
+- Панель импорта/экспорта присутствует в DOM, но скрыта (`display:none`); в ней есть ссылка **Download CSV price list** с nonce-параметром и ссылка **Open Woo importer** на стандартный импортёр WooCommerce. Сами действия не запускались.
+- В редакторе присутствуют поле поиска товаров и кнопка **Search**.
+- Таблица имеет `data-page="1"` и заголовки **Товар**, **обычная цена (₽)**, **со скидкой (₽)**, **Действия**.
+- Вместо строк товаров отображается **No customer-specific prices found.** Следовательно, для этого покупателя на первой странице сейчас не показаны индивидуальные цены; это не доказывает отсутствие цен у других покупателей.
+- Никакие цены, записи и настройки не изменялись; кнопки сохранения, очистки, экспорта и импортёр не запускались.
 
-**Следующий непосредственный шаг:** открыть вкладку Pricing у существующего тестового покупателя и передать HTML или скриншот её содержимого для анализа. Ничего не создавать, не добавлять и не сохранять; настройки и данные стенда не менять.
+**Текущий runtime-статус:**
+- Pricing tab и её начальная разметка — PASS;
+- пустое состояние при отсутствии индивидуальных цен — PASS;
+- раскрытие Import & Export, поиск товара/результаты и пагинация — NOT TESTED;
+- редактирование/сохранение/удаление цен и tiers — NOT TESTED;
+- CSV export/import и фактическое применение индивидуальных цен на витрине — NOT TESTED.
+
+**Следующий непосредственный шаг:** проверить поиск существующего товара в этой вкладке, не вводя цены и не сохраняя изменения.
 
 **Важно:** сравнение файлов модуля Customer Pricing с `reference-pro` в §11.12 — это только source parity audit. Оно не является runtime-подтверждением Customer Price Lists. Не считать наличие вкладки доказательством работы механизма индивидуальных цен.
 
