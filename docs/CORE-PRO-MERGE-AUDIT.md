@@ -1415,3 +1415,22 @@ JS снимал toggle lock через 700 ms независимо от заве
 Исправления отражены в §17.73–§17.74. Дополнительных подтверждённых bootstrap defects в просмотренных путях не найдено. WooCommerce-off, duplicate-plugin and REST runtime scenarios не запускались.
 
 Статический аудит Core/PRO bootstrap закрыт. Следующий блок — MCP abilities и REST integrations; их бизнес-операции и permissions требуют отдельного аудита.
+
+
+### 17.76. Registration Files — завершение статического аудита
+
+Завершён дополнительный проход по оставшимся путям `modules/registration-files/class-b2bking-registration-files.php`, `registration-files.js` и точкам интеграции в `includes/class-b2bking.php` / `public/class-b2bking-public.php`.
+
+Проверены:
+- привязка анонимных загрузок к браузеру через случайный cookie token и последующий claim к аккаунту; проверка контекста registration/PO/quote, автора и срока загрузки;
+- single/multiple custom registration uploads, cookie-based claim и сохранение ID в user meta;
+- CRM upload/remove: nonce, capability, принадлежность ID файлу-полю указанного пользователя, обработка multiple-file индексов и удаление защищённых записей/старых attachments;
+- shared PO/quote links: HMAC от ID и защищённого пути, проверка shared flag и hash_equals(); публичный endpoint не отдаёт произвольные protected IDs;
+- legacy attachment candidate SQL, фильтрация по реальным file fields, ownership, prefix, unattached state и duplicate attachment path; PO meta проверяется в postmeta и HPOS wc_orders_meta;
+- staging/copy/verify/switch/cleanup, проверка изменения исходного файла, повторные попытки, блокировка runner, heartbeat/watchdog и восстановление после прерывания;
+- защита путей от traversal через строгий формат relative path; проверка заголовка/версии/размера chunk, key ID, AEAD integrity и ограничения inline MIME;
+- JS progress polling, ручной runner при отсутствии/остановке Action Scheduler, ошибки AJAX и безопасный вывод статуса.
+
+Дополнительных подтверждённых дефектов в этих путях не найдено. Известный edge case с одним legacy attachment ID, одновременно используемым registration field и PO document, остаётся открытым и уже описан в §17.38: миграция выбирает registration-контекст раньше PO и может не сохранить shared-доступ. Не менял алгоритм без подтверждения, что такой общий ID реально встречается и какой режим доступа должен иметь результат.
+
+Статический аудит Registration Files закрыт. Реальные загрузки/скачивания, shared links, миграция на тестовой копии и восстановление фоновой задачи runtime не запускались; данные магазина не изменялись. Следующий блок — MCP abilities и REST integrations, как указано в §17.75.
