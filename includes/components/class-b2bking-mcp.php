@@ -1759,6 +1759,8 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_nothing_to_update', __( 'Provide name and/or credit_limit.', 'b2bking' ) );
 		}
 
+		$changed = array();
+
 		if ( isset( $input['name'] ) ) {
 			$name = sanitize_text_field( $input['name'] );
 			if ( '' === $name ) {
@@ -1768,9 +1770,21 @@ class B2bking_Mcp {
 				return new WP_Error( 'b2bking_mcp_group_exists', __( 'A B2BKing group with this name already exists.', 'b2bking' ) );
 			}
 
-			$result = wp_update_post( array( 'ID' => $group_id, 'post_title' => $name ), true );
-			if ( is_wp_error( $result ) ) {
-				return $result;
+			$previous_name = get_post_field( 'post_title', $group_id );
+			$result        = wp_update_post( array( 'ID' => $group_id, 'post_title' => $name ), true );
+			clean_post_cache( $group_id );
+			$stored_group  = get_post( $group_id );
+			$current_name  = $stored_group ? (string) $stored_group->post_title : '';
+
+			if ( $current_name !== (string) $previous_name ) {
+				$changed['name'] = array( 'previous' => $previous_name, 'current' => $current_name );
+			}
+			if ( is_wp_error( $result ) || ! $stored_group || $current_name !== $name ) {
+				return new WP_Error(
+					'b2bking_mcp_group_name_persistence_failed',
+					__( 'The group name could not be verified after saving. Inspect partial_changes before retrying.', 'b2bking' ),
+					array( 'group_id' => intval( $group_id ), 'partial_changes' => $changed, 'current_name' => $current_name )
+				);
 			}
 
 			if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
@@ -1788,7 +1802,15 @@ class B2bking_Mcp {
 				$credit_limit_saved = (string) get_post_meta( $group_id, 'b2bking_group_credit_limit', true ) === (string) $credit_limit;
 			}
 			if ( ! $credit_limit_saved ) {
-				return new WP_Error( 'b2bking_mcp_group_persistence_failed', __( 'The group credit limit could not be verified. Inspect the group before retrying.', 'b2bking' ), array( 'group_id' => intval( $group_id ), 'credit_limit' => get_post_meta( $group_id, 'b2bking_group_credit_limit', true ) ) );
+				return new WP_Error(
+					'b2bking_mcp_group_persistence_failed',
+					__( 'The group credit limit could not be verified. Inspect partial_changes and the current group before retrying.', 'b2bking' ),
+					array(
+						'group_id'        => intval( $group_id ),
+						'credit_limit'    => get_post_meta( $group_id, 'b2bking_group_credit_limit', true ),
+						'partial_changes' => $changed,
+					)
+				);
 			}
 		}
 
