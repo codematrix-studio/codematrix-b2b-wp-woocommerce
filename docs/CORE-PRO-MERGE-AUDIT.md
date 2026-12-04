@@ -1303,3 +1303,11 @@ Tier editor показывал `% Discount` только при option со ст
 Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `415013a68242c0f52030728c8c832a1fe165530a`: WooCommerce product transients и общие caches сбрасываются после попыток записи независимо от итогового success/error; затем AJAX сообщает фактический результат.
 
 Статически проверены error path и порядок cache invalidation; частичный отказ БД не моделировался.
+
+### 17.62. Customer Pricing — защита tier parser от некорректного импортированного meta
+
+CSV/WP All Import может записать tier meta напрямую, обходя AJAX validation. `convert_price_tiers()` ранее пропускал строки с неполным `quantity:price`, а `wc_format_decimal()` мог нормализовать произвольный текст в `0`; последующий pricing loop ожидал числовые значения и мог получить undefined offset или неожиданную нулевую цену.
+
+Исправлено в `includes/class-b2king-global-helper.php`: parser пропускает строки без ровно двух частей, проверяет исходные quantity/price по числовому формату до `wc_format_decimal`, исключает quantity <= 0, отрицательную цену и percentage выше 100 (кроме flat-discount mode), нормализует эквивалентные quantity и сохраняет последнее значение для дублирующегося ключа. Commits `ce7b1578e6aaa179edcd8a1cacd860c2e93b06f1` и `795c9fe300ddbb90d23553307800e33448e21951`.
+
+Статически проверены malformed, decimal, zero, duplicate и percentage branches; импорт tier meta и расчёт цены на витрине не запускались.
