@@ -457,6 +457,14 @@ class B2BKing_Group_Rules_Pro {
         
         if ($rule_id <= 0) {
             wp_send_json_error('Invalid rule ID');
+            wp_die();
+        }
+
+        // Only delete Group Rules records; never allow this endpoint to delete arbitrary posts.
+        $rule = get_post($rule_id);
+        if (!$rule || $rule->post_type !== 'b2bking_grule') {
+            wp_send_json_error('Invalid rule.');
+            wp_die();
         }
         
         $result = wp_delete_post($rule_id, true);
@@ -582,6 +590,13 @@ class B2BKing_Group_Rules_Pro {
         
         // Create or update rule
         if ($rule_id > 0) {
+            // Only update Group Rules records; never allow this endpoint to edit arbitrary posts.
+            $existing_rule = get_post($rule_id);
+            if (!$existing_rule || $existing_rule->post_type !== 'b2bking_grule') {
+                wp_send_json_error('Invalid rule.');
+                wp_die();
+            }
+
             // Update existing rule
             $post_data = array(
                 'ID' => $rule_id,
