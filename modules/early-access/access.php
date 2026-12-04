@@ -442,34 +442,39 @@ class B2BKing_Early_Access_Module {
      * Toggle feature via AJAX
      */
     public function toggle_feature() {
-        // Verify nonce - accept both early access nonce and main b2bking nonce
-        $nonce_valid = false;
-        
-        // Check early access specific nonce
-        if (isset($_POST['nonce']) && wp_verify_nonce($_POST['nonce'], 'b2bking_early_access_nonce')) {
-            $nonce_valid = true;
-        }
-        
-        // Check main b2bking nonce (for AJAX page switching)
-        if (!$nonce_valid && isset($_POST['security']) && wp_verify_nonce($_POST['security'], 'b2bking_security_nonce')) {
-            $nonce_valid = true;
-        }
-        
+        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $security = isset($_POST['security']) ? sanitize_text_field(wp_unslash($_POST['security'])) : '';
+        $nonce_valid = ($nonce && wp_verify_nonce($nonce, 'b2bking_early_access_nonce'))
+            || ($security && wp_verify_nonce($security, 'b2bking_security_nonce'));
+
         if (!$nonce_valid) {
-            wp_die('Security check failed');
+            wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
-        // Check user capabilities
         if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) {
-            wp_die('Insufficient permissions');
+            wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feature_id = sanitize_text_field($_POST['feature_id']);
-        $enabled = sanitize_text_field($_POST['enabled']) === 'true';
+        $feature_id = isset($_POST['feature_id']) ? sanitize_key(wp_unslash($_POST['feature_id'])) : '';
+        $enabled_raw = isset($_POST['enabled']) ? sanitize_text_field(wp_unslash($_POST['enabled'])) : '';
 
-        // Update the feature option
+        if ('' === $feature_id || !in_array($enabled_raw, array('true', 'false'), true)) {
+            wp_send_json_error(esc_html__('Invalid feature settings.', 'b2bking'));
+        }
+
+        $allowed_feature_ids = wp_list_pluck($this->get_early_access_features(), 'id');
+        if (!in_array($feature_id, $allowed_feature_ids, true)) {
+            wp_send_json_error(esc_html__('Feature not found.', 'b2bking'));
+        }
+
+        $enabled = 'true' === $enabled_raw;
         $option_name = 'b2bking_early_access_' . $feature_id;
-        update_option($option_name, $enabled ? 'yes' : 'no');
+        $option_value = $enabled ? 'yes' : 'no';
+        update_option($option_name, $option_value);
+
+        if (get_option($option_name, 'no') !== $option_value) {
+            wp_send_json_error(esc_html__('Could not update the feature setting. Please retry.', 'b2bking'));
+        }
 
         wp_send_json_success(array(
             'message' => $enabled ? esc_html__('Feature enabled successfully', 'b2bking') : esc_html__('Feature disabled successfully', 'b2bking'),
@@ -477,40 +482,28 @@ class B2BKing_Early_Access_Module {
             'enabled' => $enabled
         ));
     }
-    
-    /**
-     * Get feature info via AJAX
-     */
+
     public function get_feature_info() {
-        // Verify nonce - accept both early access nonce and main b2bking nonce
-        $nonce_valid = false;
-        
-        // Check early access specific nonce
-        if (isset($_POST['nonce']) && wp_verify_nonce($_POST['nonce'], 'b2bking_early_access_nonce')) {
-            $nonce_valid = true;
-        }
-        
-        // Check main b2bking nonce (for AJAX page switching)
-        if (!$nonce_valid && isset($_POST['security']) && wp_verify_nonce($_POST['security'], 'b2bking_security_nonce')) {
-            $nonce_valid = true;
-        }
-        
+        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $security = isset($_POST['security']) ? sanitize_text_field(wp_unslash($_POST['security'])) : '';
+        $nonce_valid = ($nonce && wp_verify_nonce($nonce, 'b2bking_early_access_nonce'))
+            || ($security && wp_verify_nonce($security, 'b2bking_security_nonce'));
+
         if (!$nonce_valid) {
-            wp_die('Security check failed');
+            wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
-        // Check user capabilities
         if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) {
-            wp_die('Insufficient permissions');
+            wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feature_id = sanitize_text_field($_POST['feature_id']);
+        $feature_id = isset($_POST['feature_id']) ? sanitize_key(wp_unslash($_POST['feature_id'])) : '';
         $features = $this->get_early_access_features();
-        
+
         $feature = null;
-        foreach ($features as $f) {
-            if ($f['id'] === $feature_id) {
-                $feature = $f;
+        foreach ($features as $item) {
+            if ($item['id'] === $feature_id) {
+                $feature = $item;
                 break;
             }
         }
@@ -521,59 +514,49 @@ class B2BKing_Early_Access_Module {
 
         wp_send_json_success($feature);
     }
-    
-    /**
-     * Handle feedback form submission
-     */
+
     public function submit_feedback() {
-        // Verify nonce - accept both early access nonce and main b2bking nonce
-        $nonce_valid = false;
-        
-        // Check early access specific nonce
-        if (isset($_POST['nonce']) && wp_verify_nonce($_POST['nonce'], 'b2bking_early_access_nonce')) {
-            $nonce_valid = true;
-        }
-        
-        // Check main b2bking nonce (for AJAX page switching)
-        if (!$nonce_valid && isset($_POST['security']) && wp_verify_nonce($_POST['security'], 'b2bking_security_nonce')) {
-            $nonce_valid = true;
-        }
-        
+        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $security = isset($_POST['security']) ? sanitize_text_field(wp_unslash($_POST['security'])) : '';
+        $nonce_valid = ($nonce && wp_verify_nonce($nonce, 'b2bking_early_access_nonce'))
+            || ($security && wp_verify_nonce($security, 'b2bking_security_nonce'));
+
         if (!$nonce_valid) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
-        
-        // Check user permissions
-        if (!current_user_can('manage_options')) {
+
+        if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
-        
-        // Sanitize and validate input
-        $feedback_type = sanitize_text_field($_POST['feedback_type']);
-        $feature_id = sanitize_text_field($_POST['feature_id']);
-        $message = sanitize_textarea_field($_POST['message']);
-        $email = sanitize_email($_POST['email']);
-        
-        // Validate required fields
-        if (empty($feedback_type) || empty($message)) {
-            wp_send_json_error(esc_html__('Please fill in all required fields', 'b2bking'));
+
+        $feedback_type = isset($_POST['feedback_type']) ? sanitize_key(wp_unslash($_POST['feedback_type'])) : '';
+        $feature_id = isset($_POST['feature_id']) ? sanitize_key(wp_unslash($_POST['feature_id'])) : '';
+        $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+        $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+
+        if (!in_array($feedback_type, array('bug', 'suggestion', 'improvement', 'praise', 'other'), true) || '' === trim($message) || strlen($message) > 5000) {
+            wp_send_json_error(esc_html__('Please provide a valid feedback type and a message of no more than 5000 characters.', 'b2bking'));
         }
-        
-        // Get feature title if feature_id is provided
+
+        if ('' !== $email && !is_email($email)) {
+            wp_send_json_error(esc_html__('Please enter a valid email address.', 'b2bking'));
+        }
+
         $feature_title = '';
-        if (!empty($feature_id)) {
-            $features = $this->get_early_access_features();
-            foreach ($features as $feature) {
+        if ('' !== $feature_id) {
+            foreach ($this->get_early_access_features() as $feature) {
                 if ($feature['id'] === $feature_id) {
                     $feature_title = $feature['title'];
                     break;
                 }
             }
+            if ('' === $feature_title) {
+                wp_send_json_error(esc_html__('Feature not found', 'b2bking'));
+            }
         }
-        
-        // Prepare email content
+
         $subject = sprintf(esc_html__('B2BKing Early Access Feedback: %s', 'b2bking'), ucfirst($feedback_type));
-        
+        $current_user = wp_get_current_user();
         $email_content = sprintf(
             esc_html__("New feedback received from B2BKing Early Access Features:\n\n", 'b2bking') .
             esc_html__("Feedback Type: %s\n", 'b2bking') .
@@ -590,31 +573,29 @@ class B2BKing_Early_Access_Module {
             get_site_url(),
             get_bloginfo('version'),
             defined('B2BKING_VERSION') ? B2BKING_VERSION : 'Unknown',
-            !empty($email) ? $email : esc_html__('Not provided', 'b2bking'),
-            wp_get_current_user()->roles[0] ?? esc_html__('Unknown', 'b2bking'),
+            '' !== $email ? $email : esc_html__('Not provided', 'b2bking'),
+            $current_user->roles[0] ?? esc_html__('Unknown', 'b2bking'),
             current_time('mysql')
         );
-        
-        // Add feature information if provided
-        if (!empty($feature_title)) {
+
+        if ('' !== $feature_title) {
             $email_content .= sprintf(esc_html__("\nRelated Feature: %s\n", 'b2bking'), $feature_title);
         }
-        
-        // Set email headers
+
         $headers = array('Content-Type: text/plain; charset=UTF-8');
-        if (!empty($email)) {
-            $headers[] = sprintf('Reply-To: %s <%s>', get_bloginfo('name'), $email);
+        if ('' !== $email) {
+            $headers[] = sprintf('Reply-To: <%s>', $email);
         }
-        
-        // Send email
+
         $sent = wp_mail('contact@webwizards.dev', $subject, $email_content, $headers);
-        
+
         if ($sent) {
             wp_send_json_success(esc_html__('Thank you for your feedback! We appreciate your input.', 'b2bking'));
-        } else {
-            wp_send_json_error(esc_html__('Failed to send feedback. Please try again later.', 'b2bking'));
         }
+
+        wp_send_json_error(esc_html__('Failed to send feedback. Please try again later.', 'b2bking'));
     }
+
 }
 
 // Initialize the module
