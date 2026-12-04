@@ -12,11 +12,25 @@ class B2bking_Globalhelper{
 	    return self::$instance;
 	}
 
+	/**
+	 * Numeric legacy logins can collide with another customer's canonical user-ID suffix.
+	 * In that case the legacy key is ambiguous and must never be read or deleted.
+	 */
+	private static function has_ambiguous_numeric_user_login( $user ) {
+		if ( ! is_object( $user ) || ! isset( $user->ID, $user->user_login ) ) {
+			return false;
+		}
+
+		$login = (string) $user->user_login;
+		return ctype_digit( $login ) && $login !== (string) $user->ID;
+	}
+
 	public static function get_user_product_prices($product_id, $user_id) {
 		$regular = get_post_meta($product_id, 'b2bking_regular_price_user_'.$user_id, true);
 		$sale = get_post_meta($product_id, 'b2bking_sale_price_user_'.$user_id, true);
+		$user = get_userdata($user_id);
 
-		if (($regular === '' || $sale === '') && ($user = get_userdata($user_id))) {
+		if ( ( $regular === '' || $sale === '' ) && $user && ! self::has_ambiguous_numeric_user_login( $user ) ) {
 			if ($regular === '') {
 				$regular = get_post_meta($product_id, 'b2bking_regular_price_user_'.$user->user_login, true);
 			}
@@ -32,8 +46,9 @@ class B2bking_Globalhelper{
 		$regular_key = 'b2bking_regular_price_user_'.$user_id;
 		$sale_key = 'b2bking_sale_price_user_'.$user_id;
 		$user = get_userdata($user_id);
-		$legacy_regular_key = $user ? 'b2bking_regular_price_user_'.$user->user_login : '';
-		$legacy_sale_key = $user ? 'b2bking_sale_price_user_'.$user->user_login : '';
+		$legacy_login = $user && ! self::has_ambiguous_numeric_user_login( $user ) ? $user->user_login : '';
+		$legacy_regular_key = '' !== $legacy_login ? 'b2bking_regular_price_user_'.$legacy_login : '';
+		$legacy_sale_key = '' !== $legacy_login ? 'b2bking_sale_price_user_'.$legacy_login : '';
 		$regular_value = '' === $regular ? '' : wc_format_decimal($regular);
 		$sale_value = '' === $sale ? '' : wc_format_decimal($sale);
 
@@ -67,7 +82,8 @@ class B2bking_Globalhelper{
 
 	public static function get_user_product_tiers($product_id, $user_id) {
 		$tiers = get_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user_id, true);
-		if ($tiers === '' && ($user = get_userdata($user_id))) {
+		$user = get_userdata($user_id);
+		if ( $tiers === '' && $user && ! self::has_ambiguous_numeric_user_login( $user ) ) {
 			$tiers = get_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user->user_login, true);
 		}
 		return $tiers;
@@ -84,7 +100,8 @@ class B2bking_Globalhelper{
 		}
 		$key = 'b2bking_product_pricetiers_user_'.$user_id;
 		$user = get_userdata($user_id);
-		$legacy_key = $user ? 'b2bking_product_pricetiers_user_'.$user->user_login : '';
+		$legacy_login = $user && ! self::has_ambiguous_numeric_user_login( $user ) ? $user->user_login : '';
+		$legacy_key = '' !== $legacy_login ? 'b2bking_product_pricetiers_user_'.$legacy_login : '';
 		$value = empty($clean) ? '' : implode(';', $clean).';';
 
 		if ( '' === $value ) {
