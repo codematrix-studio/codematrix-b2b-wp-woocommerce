@@ -22,6 +22,7 @@ This is a source-level audit. No live WordPress/WooCommerce runtime, MCP client,
 | MCP-обработчики аудитории, ценовых правил и видимости приводили ID групп, товаров и категорий к integer до проверки; дробные и другие некорректные значения могли превратиться в ID существующего объекта. | Добавлены общие строгие нормализаторы положительных ID; проверки до преобразования применены к `resolve_audience()`, `create_pricing_rule()` и `set_visibility()`. Некорректные элементы отклоняются целиком до записи. | `db4d8a61807aedc0890f75c84273b91e43f60cf9` |
 | Фильтры клиентов и ценовых правил преобразовывали `group_id` через `intval()`, а поиск товаров — `category_id`; malformed значения могли совпасть с ID другой группы или категории. | Перед фильтрацией проверяется положительный ID и существование опубликованной группы либо категории товара. Невалидный ID не преобразуется в другой объект. | `f099a02603ba753349bc1abb11a98bb0b08dba1b` |
 | Получение видимости преобразовывало переданные списки ID товаров и категорий через `intval()`. | Для обоих типов объектов применяется строгая проверка всего списка; при некорректном элементе запрос отклоняется целиком. | `758baf8ae650b7949ab01e0a8a472b859b48b8d3` |
+| Получение цен товаров преобразовывало `product_ids` через `intval()` и обрезало список до 20 элементов; некорректные значения могли указывать на другие товары, а лишние элементы молча игнорировались. | Весь список проверяется как набор положительных целых ID; запрос с некорректным элементом или количеством вне диапазона 1–20 отклоняется. | `841a56e1c39b30bfd5a1982c9f9166c001557838` |
 
 ### Результат и границы проверки
 
@@ -83,6 +84,7 @@ This affects customer read/write abilities that resolve a single user. It preven
 - `list_customers()` and `list_pricing_rules()` validate group filters against published B2BKing groups before building queries.
 - `search_products()` validates category IDs and returns an empty result for an invalid or missing product category rather than coercing the input.
 - `get_visibility()` validates every supplied product/category ID as a positive integer; one malformed list member rejects the request.
+- `get_product_pricing()` validates the complete `product_ids` list and rejects malformed IDs or a list outside the documented 1–20 item range instead of coercing or silently truncating it.
 
 
 ### Remaining verification
