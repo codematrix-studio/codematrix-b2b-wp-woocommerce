@@ -253,7 +253,10 @@ class B2BKing_Group_Rules_Pro {
             // Get rule meta using backward-compatible approach (try new keys first, then old keys)
             $enabled = get_post_meta($rule->ID, 'b2bking_post_status_enabled', true);
             $condition = get_post_meta($rule->ID, 'b2bking_rule_applies', true);
-            $threshold = get_post_meta($rule->ID, 'b2bking_rule_threshold', true) ?: get_post_meta($rule->ID, 'b2bking_rule_howmuch', true);
+            $threshold = get_post_meta($rule->ID, 'b2bking_rule_threshold', true);
+            if ($threshold === '' || $threshold === null) {
+                $threshold = get_post_meta($rule->ID, 'b2bking_rule_howmuch', true);
+            }
             $target_group = get_post_meta($rule->ID, 'b2bking_rule_target_group', true) ?: get_post_meta($rule->ID, 'b2bking_rule_who', true);
             $source_group = get_post_meta($rule->ID, 'b2bking_rule_source_groups', true) ?: get_post_meta($rule->ID, 'b2bking_rule_agents_who', true);
             $operator = get_post_meta($rule->ID, 'b2bking_rule_operator', true);
@@ -328,13 +331,16 @@ class B2BKing_Group_Rules_Pro {
             // Format threshold display based on condition type
             $threshold_display = $threshold;
             $is_order_count_condition = strpos($condition, 'order_count') === 0;
+            $is_days_condition = in_array($condition, array('days_since_first_order', 'days_since_last_order'), true);
             
             if ($operator === 'between') {
                 $threshold_min = get_post_meta($rule->ID, 'b2bking_rule_threshold_min', true);
                 $threshold_max = get_post_meta($rule->ID, 'b2bking_rule_threshold_max', true);
-                if ($threshold_min && $threshold_max) {
+                if ($threshold_min !== '' && $threshold_max !== '' && is_numeric($threshold_min) && is_numeric($threshold_max)) {
                     if ($is_order_count_condition) {
                         $threshold_display = '#' . $threshold_min . ' - #' . $threshold_max;
+                    } elseif ($is_days_condition) {
+                        $threshold_display = $threshold_min . ' - ' . $threshold_max . ' ' . esc_html__('days', 'b2bking');
                     } else {
                         $threshold_display = function_exists('wc_price') ? wc_price($threshold_min) . ' - ' . wc_price($threshold_max) : $threshold_min . ' - ' . $threshold_max;
                     }
@@ -342,6 +348,8 @@ class B2BKing_Group_Rules_Pro {
             } else {
                 if ($is_order_count_condition) {
                     $threshold_display = '#' . $threshold;
+                } elseif ($is_days_condition) {
+                    $threshold_display = $threshold . ' ' . esc_html__('days', 'b2bking');
                 } else {
                     $threshold_display = function_exists('wc_price') ? wc_price($threshold) : $threshold;
                 }
@@ -632,17 +640,24 @@ class B2BKing_Group_Rules_Pro {
         $raw_threshold = wp_unslash($_POST['rule_threshold'] ?? '');
         $raw_threshold_min = wp_unslash($_POST['rule_threshold_min'] ?? '');
         $raw_threshold_max = wp_unslash($_POST['rule_threshold_max'] ?? '');
-        if (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
-            wp_send_json_error('Invalid threshold value.');
-            wp_die();
-        }
         if ($rule_operator === 'between') {
+            // A single-value threshold is not used by the between operator.
+            // Keep a numeric value for legacy meta, but do not require a hidden input.
+            if ($raw_threshold === '' || $raw_threshold === null) {
+                $rule_threshold = 0.0;
+            } elseif (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
+                wp_send_json_error('Invalid threshold value.');
+                wp_die();
+            }
             if (!is_numeric($raw_threshold_min) || !is_numeric($raw_threshold_max) ||
                 (float) $raw_threshold_min < 0 || (float) $raw_threshold_max < 0 ||
                 (float) $raw_threshold_min > (float) $raw_threshold_max) {
                 wp_send_json_error('Invalid threshold range.');
                 wp_die();
             }
+        } elseif (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
+            wp_send_json_error('Invalid threshold value.');
+            wp_die();
         }
 
         if (in_array($rule_applies, array('spent_rolling', 'order_count_rolling'), true) &&
@@ -1195,7 +1210,10 @@ class B2BKing_Group_Rules_Pro {
 
 			$condition = get_post_meta($rule->ID,'b2bking_rule_applies', true);
 			$operator  = get_post_meta($rule->ID,'b2bking_rule_operator', true);
-			$threshold = get_post_meta($rule->ID,'b2bking_rule_threshold', true) ?: get_post_meta($rule->ID,'b2bking_rule_howmuch', true);
+			$threshold = get_post_meta($rule->ID,'b2bking_rule_threshold', true);
+            if ($threshold === '' || $threshold === null) {
+                $threshold = get_post_meta($rule->ID,'b2bking_rule_howmuch', true);
+            }
 			$threshold_min = get_post_meta($rule->ID,'b2bking_rule_threshold_min', true);
 			$threshold_max = get_post_meta($rule->ID,'b2bking_rule_threshold_max', true);
 			$rolling_days = (int) get_post_meta($rule->ID,'b2bking_rule_rolling_days', true);
