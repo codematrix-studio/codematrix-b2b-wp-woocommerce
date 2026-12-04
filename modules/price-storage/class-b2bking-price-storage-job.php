@@ -291,7 +291,7 @@ class B2bking_Price_Storage_Job {
 			'progress'     => round( $progress, 1 ),
 			'table_exists' => B2bking_Price_Storage::table_exists( true ),
 			'table_rows'   => self::table_row_count(),
-			'background'   => (bool) apply_filters( 'b2bking_price_storage_use_action_scheduler', true ) && self::action_scheduler_available(),
+			'background'   => self::background_available( $job, $state ),
 			'lock'         => self::lock_status(),
 		);
 	}
@@ -753,6 +753,16 @@ class B2bking_Price_Storage_Job {
 			as_unschedule_all_actions( self::TICK_HOOK, array(), self::GROUP );
 			as_unschedule_all_actions( self::WATCHDOG_HOOK, array(), self::GROUP );
 		}
+	}
+
+	private static function background_available( $job, $state ) {
+		if ( ! apply_filters( 'b2bking_price_storage_use_action_scheduler', true ) || ! self::action_scheduler_available() || ! function_exists( 'as_has_scheduled_action' ) ) {
+			return false;
+		}
+		if ( ! in_array( $state, array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_ACTIVE ), true ) || ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
+			return false;
+		}
+		return (bool) as_has_scheduled_action( self::TICK_HOOK, array(), self::GROUP ) || (bool) as_has_scheduled_action( self::WATCHDOG_HOOK, array(), self::GROUP );
 	}
 
 	public static function action_scheduler_available() {
