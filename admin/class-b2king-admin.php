@@ -1211,6 +1211,7 @@ class B2bking_Admin{
 				}
 				?>
 				<div class="b2bking_commission_rule_metabox_content_container">
+					<?php wp_nonce_field('b2bking_save_group_rule', 'b2bking_group_rule_nonce'); ?>
 					<div class="b2bking_rule_select_container">
 						<div class="b2bking_rule_label"><?php esc_html_e('Rule type:','b2bking'); ?></div>
 						<select id="b2bking_rule_select_what" name="b2bking_rule_select_what">
@@ -1342,6 +1343,20 @@ class B2bking_Admin{
 
 		// Save Rules Metabox Content
 		function b2bking_save_group_rules_metaboxes($post_id){
+			// Обрабатываем только отправку собственной формы Legacy.
+			if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+				return;
+			}
+			if (wp_is_post_revision($post_id)) {
+				return;
+			}
+			if (!isset($_POST['b2bking_group_rule_nonce']) || !wp_verify_nonce(wp_unslash($_POST['b2bking_group_rule_nonce']), 'b2bking_save_group_rule')) {
+				return;
+			}
+			if (!current_user_can('edit_post', $post_id)) {
+				return;
+			}
+
 			if (isset($_POST['_inline_edit'])){
 				if (1 === 1){
 				    return;
