@@ -948,3 +948,13 @@ Evaluator возвращает целочисленные значения дл�
 - Кэш двух lifetime-сумм использует зарегистрированный механизм set_user_totals_transient(), поэтому инвалидируется общим cache invalidation пользователя.
 
 Статическая проверка подтвердила наличие веток HPOS/classic/WOOCS, обоих налоговых режимов, legacy-фильтров, parent/subaccount aggregation, top-level-only policy и paid-status invalidation. Повторных методов и инициализаторов в текущем файле нет. GitHub Actions/status checks для этого коммита не предоставили результатов. Runtime-проверка с заказами, переходами статусов, WOOCS и HPOS на работающем магазине не проводилась; данные магазина не изменялись.
+
+### 17.28. Group Rules — инвалидация object/query cache после ручной сортировки
+
+В `ajax_update_order()` порядок записей `b2bking_grule` менялся прямым вызовом `$wpdb->update()` по таблице `wp_posts`. Такой SQL-запрос обходит API `wp_update_post()` и сам по себе не очищает объектный кэш записи и кэш запросов WordPress. Удаление только transient `b2bking_grpro_rules_all` не гарантировало, что следующий `get_posts()` и PRO evaluator увидят новое значение `menu_order`, особенно при persistent object cache.
+
+Исправлено в `modules/group-rules/class-group-rules-pro.php`, commit `a1f8cf0163f834ece9930e8314e90a188ba0849b`: сразу после каждого прямого обновления `menu_order` вызывается `clean_post_cache($rule_id)`. Это инвалидирует кэш конкретной записи и связанные кэши запросов WordPress. Существующий сброс transient `RULES_CACHE_KEY` сохранён.
+
+Дополнительно сверены семь административных операций Group Rules: toggle status, delete, update order, save, bulk enable, bulk disable, bulk delete. Каждая сбрасывает PRO rules transient после изменения; обычные meta/post API продолжают использовать штатную инвалидацию WordPress, а ручной SQL update теперь явно очищает post cache.
+
+Статическая проверка подтвердила, что единственный прямой `$wpdb->update()` по `wp_posts` в классе относится к сортировке и за ним следует `clean_post_cache()`. Runtime-перетаскивание при включённом persistent object cache не выполнялось; данные правил и магазина не изменялись.
