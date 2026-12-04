@@ -641,6 +641,10 @@ class B2BKing_Group_Rules_Pro {
             wp_die();
         }
 
+        // Order counts and elapsed-day metrics are integer values in the evaluator.
+        $is_integer_threshold_condition = (strpos($rule_applies, 'order_count_') === 0 ||
+            in_array($rule_applies, array('days_since_first_order', 'days_since_last_order'), true));
+
         // Numeric fields must be real numeric input, not strings silently coerced to zero.
         $raw_threshold = wp_unslash($_POST['rule_threshold'] ?? '');
         $raw_threshold_min = wp_unslash($_POST['rule_threshold_min'] ?? '');
@@ -663,6 +667,19 @@ class B2BKing_Group_Rules_Pro {
         } elseif (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
             wp_send_json_error('Invalid threshold value.');
             wp_die();
+        }
+
+        if ($is_integer_threshold_condition) {
+            $integer_threshold_values = $rule_operator === 'between'
+                ? array($raw_threshold_min, $raw_threshold_max)
+                : array($raw_threshold);
+            foreach ($integer_threshold_values as $integer_threshold_value) {
+                $numeric_value = (float) $integer_threshold_value;
+                if (floor($numeric_value) !== $numeric_value) {
+                    wp_send_json_error('Order counts and days require whole-number thresholds.');
+                    wp_die();
+                }
+            }
         }
 
         if (in_array($rule_applies, array('spent_rolling', 'order_count_rolling'), true) &&
