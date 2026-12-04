@@ -682,6 +682,7 @@ class B2BKing_Group_Rules_Pro {
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
+        $is_update = $rule_id > 0;
         $rule_name = sanitize_text_field(wp_unslash($_POST['rule_name'] ?? ''));
         $rule_applies = sanitize_text_field(wp_unslash($_POST['rule_applies'] ?? ''));
         $rule_operator = sanitize_text_field(wp_unslash($_POST['rule_operator'] ?? ''));
