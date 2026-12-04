@@ -13,6 +13,7 @@ class B2BKing_Group_Rules_Pro {
 	const RULES_CACHE_TTL = 3600; // 60 minutes
 	const SPENT_TTL = 21600; // 6 hours
 	const COUNT_TTL = 21600; // 6 hours
+	const ORDER_INDEX_VERSION = 2;
 
     protected static $_instance = null;
     private static $order_customer_ids_before_save = array();
@@ -1542,7 +1543,7 @@ class B2BKing_Group_Rules_Pro {
 		if (!$created){ return; }
 		$day = $created->date('Ymd');
 		$amount = self::order_total_in_base_currency($order);
-		$data += array('v'=>1,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+		$data += array('v'=>self::ORDER_INDEX_VERSION,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
 		if (!isset($data['days'][$day])){ $data['days'][$day] = array('c'=>0,'a'=>0.0); }
 		$data['days'][$day]['c'] += (int)$sign;
 		$data['days'][$day]['a'] += (float)($sign*$amount);
@@ -1617,18 +1618,32 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function load_order_index($user_id){
+		$empty_index = array(
+			'v' => self::ORDER_INDEX_VERSION,
+			'all' => array('c' => 0, 'a' => 0.0),
+			'days' => array(),
+		);
 		$raw = get_user_meta($user_id, 'b2bking_user_order_info', true);
 		if (empty($raw)){
-			return array('v'=>1,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+			return $empty_index;
 		}
+
 		if (is_array($raw)){
-			return $raw;
+			$data = $raw;
+		} else {
+			$data = json_decode($raw, true);
+			if (!is_array($data)){
+				return $empty_index;
+			}
 		}
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded)){
-			return $decoded;
+
+		// Old index versions may contain child orders or omit subaccount orders.
+		// Force a full rebuild instead of treating their initialized data as current.
+		if (!isset($data['v']) || (int) $data['v'] !== self::ORDER_INDEX_VERSION){
+			return $empty_index;
 		}
-		return array('v'=>1,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+
+		return $data;
 	}
 
 	private static function prune_days($days){
@@ -1710,7 +1725,7 @@ class B2BKing_Group_Rules_Pro {
             }
         }
 
-        $rebuilt = array('v'=>1,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+        $rebuilt = array('v'=>self::ORDER_INDEX_VERSION,'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
         foreach ($orders as $order){
             $created = $order->get_date_created();
             if (!$created){ continue; }
