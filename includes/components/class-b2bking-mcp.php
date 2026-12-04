@@ -2171,7 +2171,7 @@ class B2bking_Mcp {
 			}
 		}
 		$created_role = get_post( $role_id );
-		if ( ! $created_role || $created_role->post_title !== $name || intval( $created_role->menu_order ) !== ( isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : intval( $created_role->menu_order ) ) ) {
+		if ( ! $created_role || $created_role->post_title !== $name || ( isset( $input['sort_order'] ) && intval( $created_role->menu_order ) !== intval( $input['sort_order'] ) ) ) {
 			return new WP_Error( 'b2bking_mcp_role_post_failed', __( 'The registration role was created as a draft but its initial post data could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'status' => get_post_status( $role_id ) ) );
 		}
 
@@ -2430,7 +2430,7 @@ class B2bking_Mcp {
 			}
 		}
 		$created_field = get_post( $field_id );
-		if ( ! $created_field || $created_field->post_title !== $meta['b2bking_custom_field_field_label'] || intval( $created_field->menu_order ) !== ( isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : intval( $created_field->menu_order ) ) ) {
+		if ( ! $created_field || $created_field->post_title !== $meta['b2bking_custom_field_field_label'] || ( isset( $input['sort_order'] ) && intval( $created_field->menu_order ) !== intval( $input['sort_order'] ) ) ) {
 			return new WP_Error( 'b2bking_mcp_field_post_failed', __( 'The registration field was created as a draft but its initial post data could not be verified.', 'b2bking' ), array( 'field_id' => intval( $field_id ), 'status' => get_post_status( $field_id ) ) );
 		}
 
