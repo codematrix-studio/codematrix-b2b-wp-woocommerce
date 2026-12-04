@@ -143,6 +143,7 @@ CodeMatrix B2B — самостоятельный продукт для росс
 - [Продуктовая дорожная карта](docs/PRODUCT-ROADMAP.md)
 - [Аудит объединения Core и PRO](docs/CORE-PRO-MERGE-AUDIT.md)
 - [Чек-лист проверок](docs/CORE-PRO-RUNTIME-CHECKLIST.md)
+- [Автоматические проверки и тесты](docs/TESTING.md)
 
 ## Статус
 
