@@ -268,7 +268,7 @@ class B2BKing_Group_Rules_Pro {
             }
 
             // Разбираем одну или несколько исходных групп, включая старый формат Legacy.
-            $source_group_restricted = ($source_group !== '');
+            $source_group_restricted = ($source_group !== '' && $source_group !== 'all_groups');
             if ($source_group === 'multiple_options') {
                 $source_group = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
             }
@@ -1061,7 +1061,7 @@ class B2BKing_Group_Rules_Pro {
 			if ($source_group_raw === '') {
 				$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who', true);
 			}
-			$source_group_restricted = ($source_group_raw !== '');
+			$source_group_restricted = ($source_group_raw !== '' && $source_group_raw !== 'all_groups');
 			if ($source_group_raw === 'multiple_options') {
 				$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
 			}
