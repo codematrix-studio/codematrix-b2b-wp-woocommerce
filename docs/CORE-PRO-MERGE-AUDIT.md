@@ -446,3 +446,13 @@ A second inherited Group Rules issue was found during order-index review. The or
 In `main`, the order index now resolves the parent plus descendant subaccount IDs when parent-account equivalence is enabled, with cycle protection. The same ID set is used by recent-order rebuilds, HPOS SQL totals, classic post-based SQL totals and the WOOCS batched fallback. When parent-account equivalence is disabled, only the current customer ID is counted.
 
 Implementation commits: `bd7ed6a`, `dd97ce6`. Static checks confirm all query paths use the same account ID set and the classic SQL placeholders align with their arguments. Runtime order-history and group-transition tests remain pending.
+
+### 16.4. Order-index initialization and first/last-order conditions
+
+Further review of the same Group Rules order-index path found:
+
+- An initialized index with no recent order days was rebuilt repeatedly because the fast-path also required a non-empty `days` map. The fast-path now relies on the explicit `init` marker, so an initialized empty map is retained.
+- First/last-order date conditions queried only the parent customer ID. They now select the earliest/latest order across the same parent and descendant-subaccount ID set used by spend/count calculations.
+- Status changes now invalidate first/last-order-date transients as well as spend/count transients. The first-time index rebuild path also invalidates cached dates.
+
+Code commit: `c73ad5957785486ae0204be587bb4b7b06430234`. Static checks confirmed the intended query and invalidation paths. No runtime test or PHP lint is claimed.
