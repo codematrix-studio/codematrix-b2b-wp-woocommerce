@@ -1720,7 +1720,7 @@ class B2bking_Mcp {
 
 	public static function update_group( $input ) {
 		self::ensure_post_types();
-		$group_id = intval( $input['group_id'] );
+		$group_id = self::positive_id( $input['group_id'] );
 		if ( ! self::valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
 		}
@@ -2125,8 +2125,8 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_role_exists', __( 'A registration role with this name already exists.', 'b2bking' ) );
 		}
 
-		$group_id = isset( $input['group_id'] ) ? intval( $input['group_id'] ) : 0;
-		if ( $group_id < 0 ) {
+		$group_id = isset( $input['group_id'] ) ? self::nonnegative_id( $input['group_id'] ) : 0;
+		if ( isset( $input['group_id'] ) && 0 === $group_id && ! in_array( $input['group_id'], array( 0, '0' ), true ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a published group ID.', 'b2bking' ) );
 		}
 		if ( $group_id > 0 && ! self::valid_group( $group_id ) ) {
@@ -2177,8 +2177,11 @@ class B2bking_Mcp {
 
 	public static function update_registration_role( $input ) {
 		self::ensure_post_types();
-		$role_id = intval( $input['role_id'] );
-		$role    = get_post( $role_id );
+		$role_id = self::positive_id( $input['role_id'] );
+		if ( 0 === $role_id ) {
+			return new WP_Error( 'b2bking_mcp_invalid_role', __( 'A positive integer role_id is required.', 'b2bking' ) );
+		}
+		$role = get_post( $role_id );
 		if ( ! $role || 'b2bking_custom_role' !== $role->post_type || 'trash' === $role->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_role', __( 'A valid B2BKing registration role is required.', 'b2bking' ) );
 		}
@@ -2187,8 +2190,11 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_nothing_to_update', __( 'Provide at least one property to update.', 'b2bking' ) );
 		}
 
-		$group_id = isset( $input['group_id'] ) ? intval( $input['group_id'] ) : null;
-		if ( $group_id && ! self::valid_group( $group_id ) ) {
+		$group_id = isset( $input['group_id'] ) ? self::nonnegative_id( $input['group_id'] ) : null;
+		if ( isset( $input['group_id'] ) && 0 === $group_id && ! in_array( $input['group_id'], array( 0, '0' ), true ) ) {
+			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a positive integer group ID.', 'b2bking' ) );
+		}
+		if ( $group_id > 0 && ! self::valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
 		}
 
@@ -2313,8 +2319,11 @@ class B2bking_Mcp {
 
 	public static function update_registration_field( $input ) {
 		self::ensure_post_types();
-		$field_id = intval( $input['field_id'] );
-		$field    = get_post( $field_id );
+		$field_id = self::positive_id( $input['field_id'] );
+		if ( 0 === $field_id ) {
+			return new WP_Error( 'b2bking_mcp_invalid_field', __( 'A positive integer field_id is required.', 'b2bking' ) );
+		}
+		$field = get_post( $field_id );
 		if ( ! $field || 'b2bking_custom_field' !== $field->post_type || 'trash' === $field->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_field', __( 'A valid B2BKing registration field is required.', 'b2bking' ) );
 		}
@@ -2408,7 +2417,10 @@ class B2bking_Mcp {
 		}
 
 		if ( isset( $input['role_ids'] ) ) {
-			$role_ids = array_values( array_unique( array_map( 'intval', (array) $input['role_ids'] ) ) );
+			$role_ids = self::positive_ids( $input['role_ids'] );
+			if ( false === $role_ids ) {
+				return new WP_Error( 'b2bking_mcp_invalid_role', __( 'role_ids must contain only positive integer IDs.', 'b2bking' ) );
+			}
 			foreach ( $role_ids as $role_id ) {
 				if ( 'b2bking_custom_role' !== get_post_type( $role_id ) || 'trash' === get_post_status( $role_id ) ) {
 					/* translators: %d: role ID */
@@ -2458,8 +2470,8 @@ class B2bking_Mcp {
 					$values[] = 'group_' . $audience;
 				} elseif ( 'guests' === $audience ) {
 					$values[] = 'group_loggedout';
-				} elseif ( is_numeric( $audience ) && self::valid_group( intval( $audience ) ) ) {
-					$values[] = 'group_' . intval( $audience );
+				} elseif ( 0 !== self::positive_id( $audience ) && self::valid_group( self::positive_id( $audience ) ) ) {
+					$values[] = 'group_' . self::positive_id( $audience );
 				} else {
 					/* translators: %s: audience */
 					return new WP_Error( 'b2bking_mcp_invalid_audience', sprintf( __( 'Invalid checkout audience "%s". Use "b2b", "b2c", "guests" or group IDs.', 'b2bking' ), sanitize_text_field( (string) $audience ) ) );
@@ -2691,8 +2703,8 @@ class B2bking_Mcp {
 			return $user;
 		}
 
-		$group_id = intval( $input['group_id'] );
-		if ( $group_id < 0 ) {
+		$group_id = self::nonnegative_id( $input['group_id'] );
+		if ( 0 === $group_id && ! in_array( $input['group_id'], array( 0, '0' ), true ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be 0 or a published group ID.', 'b2bking' ) );
 		}
 		if ( $group_id > 0 && ! self::valid_group( $group_id ) ) {
@@ -4333,8 +4345,11 @@ class B2bking_Mcp {
 
 	public static function set_rule_status( $input ) {
 		self::ensure_post_types();
-		$rule_id = intval( $input['rule_id'] );
-		$rule    = get_post( $rule_id );
+		$rule_id = self::positive_id( $input['rule_id'] );
+		if ( 0 === $rule_id ) {
+			return new WP_Error( 'b2bking_mcp_invalid_rule', __( 'A positive integer rule_id is required.', 'b2bking' ) );
+		}
+		$rule = get_post( $rule_id );
 		if ( ! $rule || 'b2bking_rule' !== $rule->post_type || 'trash' === $rule->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_rule', __( 'A valid B2BKing rule is required.', 'b2bking' ) );
 		}
@@ -4642,6 +4657,13 @@ class B2bking_Mcp {
 		}
 
 		return (int) $normalized;
+	}
+
+	private static function nonnegative_id( $value ) {
+		if ( 0 === $value || '0' === $value ) {
+			return 0;
+		}
+		return self::positive_id( $value );
 	}
 
 	private static function positive_ids( $values ) {
