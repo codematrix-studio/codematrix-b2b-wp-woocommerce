@@ -158,7 +158,10 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - [x] Confirm variations are included only when a Shopify variant ID exists.
 - [ ] Confirm draft/private product behavior is intentional.
 - [x] Verify the WordPress Abilities API category and B2BKing ability registration, execute the read-only guide ability, and check read/write permission callbacks as administrator and Subscriber.
-- [ ] Test the external MCP adapter/transport and end-to-end write ability calls, including customer identifier validation through real ability requests.
+- [x] Install the official MCP Adapter and exercise its default HTTP server session handshake, tools/list, ability discovery and tools/call through WordPress REST dispatch.
+- [x] Execute create-group and set-group-prices through MCP as administrator; verify the persisted product meta.
+- [x] Submit a schema-valid set-group-prices call as Subscriber; verify permission denial and unchanged stored price.
+- [ ] Test an external MCP client with Application Password authentication over a network socket, customer-specific identifier validation through MCP, and the remaining mutating abilities.
 
 
 ## MCP customer cache invalidation
@@ -222,7 +225,7 @@ The disposable WordPress/WooCommerce runtime workflow passed on commit `9fefa7c3
 
 Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
 
-Thirty-seven runtime assertions passed across initial activation and reactivation, including WordPress Abilities API category/ability registration, read-only guide execution, and administrator/Subscriber read-write permission checks. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
+Sixty-two runtime assertions passed across initial activation and reactivation, WordPress Abilities API registration, the official MCP Adapter 0.7.2 HTTP session/tool flow, and B2BKing ability execution. The adapter was installed only as a disposable CI integration fixture; it is not added as a required plugin dependency. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
 
 The test used synthetic local product/variation records and did not connect to Shopify. It does not establish behavior for a real Shopify app, credentials, draft/private product sync policy, WooCommerce inactive guard, WPML or MCP Abilities API runtime. Those items remain open in the checklist above.
 
@@ -230,3 +233,19 @@ The test used synthetic local product/variation records and did not connect to S
 ## WordPress Abilities API runtime verification (2026-12-04)
 
 The same runtime run `47378562268` also verified the actual WordPress Abilities API registry on WordPress 7.1.5: `wp_get_abilities()` initialized the category and ability registries; the `b2bking` category and `b2bking/get-guide` and `b2bking/set-group-prices` abilities were registered; the read-only guide ability executed successfully; administrator permissions passed for read/write abilities; Subscriber permissions were denied for both. This verifies the WordPress API integration and permission callbacks, but not an external MCP adapter/transport or a mutating write ability call.
+
+
+## MCP Adapter HTTP and write-path verification (2026-12-04)
+
+Runtime run [47380112050](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47380112050) passed on commit `6db94514bafc58e4471980662f902a42228c1c7f`. It installed official MCP Adapter 0.7.2 into the disposable WordPress site and exercised the default MCP HTTP endpoint through WordPress REST dispatch:
+
+- anonymous initialize is rejected;
+- administrator and Subscriber complete initialize/session handshakes;
+- tools/list exposes the three default MCP meta-tools;
+- discovery returns the public B2BKing read and write abilities;
+- administrator executes `b2bking/get-guide` over MCP;
+- administrator creates a B2B group and writes a group price through MCP; the expected post meta is persisted;
+- Subscriber submits a schema-valid write request and receives an MCP tool error for insufficient permission; the previously saved price remains unchanged;
+- both MCP sessions are terminated cleanly.
+
+The adapter transport and JSON-RPC session lifecycle are exercised in-process through `rest_do_request()`; this is not a network-socket/Application Password test with a separate MCP client. Shopify itself, WPML, customer-specific identifier writes and the remaining mutating abilities remain open.
