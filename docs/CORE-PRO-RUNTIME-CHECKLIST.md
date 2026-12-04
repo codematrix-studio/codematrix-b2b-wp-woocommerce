@@ -642,7 +642,7 @@ Helper используется всеми пятью путями Discount Ever
 - Consequently, stale `b2bking_grpro_rules_all` cache is not a cause of an empty PRO admin list: that cache belongs to the runtime evaluator, not this AJAX list handler.
 - A source-level cause can only be confirmed after checking the local request/response. In particular, if the AJAX response is successful with `total_items = 0`, inspect the actual `post_status` of the existing `b2bking_grule` records; the PRO list intentionally queries only `publish`. If the response is an error, inspect the response body for capability/nonce failure. If no request is sent, inspect whether the PRO list script initializes and whether `b2bking.security` exists.
 
-The list-loading and display check is complete. No Group Rules records were created, edited, or deleted during the check.
+The list-loading and display check is complete. No Group Rules records were created, edited, or deleted during the check. After deploying commit `b4f73227b9b6e20a26d51cfec64e38d368260ade` to the local site, the same AJAX request returned `source_group_name: "All Groups"` for rule ID 56, confirming that the all-groups sentinel is now recognized by the list formatter.
 
 
 ### 11.18. Group Rules — обработка режима «Все группы» (2026-12-04)
