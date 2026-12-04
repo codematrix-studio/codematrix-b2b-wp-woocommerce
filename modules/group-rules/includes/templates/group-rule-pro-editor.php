@@ -135,7 +135,13 @@ if (class_exists('B2bking_Admin')) {
 			}
 			$rule_data['source_group_ids'] = array_values(array_unique($source_group_ids));
 		}
-		?>
+		$integer_threshold_condition = (
+    strpos((string) ($rule_data['applies'] ?? ''), 'order_count_') === 0 ||
+    in_array(($rule_data['applies'] ?? ''), array('days_since_first_order', 'days_since_last_order'), true)
+);
+$threshold_input_step = $integer_threshold_condition ? '1' : '0.01';
+
+?>
 		<div id="b2bking_group_rule_pro_editor_main_container">
 			<!-- Main Content -->
 			<div class="b2bking-rule-builder">
@@ -313,7 +319,7 @@ if (class_exists('B2bking_Admin')) {
 												   name="b2bking_rule_threshold"
 												   value="<?php echo esc_attr($rule_data['threshold'] ?? '5000'); ?>" 
 												   class="b2bking-input-medium" 
-												   step="0.01" 
+												   step="<?php echo esc_attr($threshold_input_step); ?>" 
 												   required>
 										</div>
 									</div>
@@ -328,7 +334,7 @@ if (class_exists('B2bking_Admin')) {
 													   name="b2bking_rule_threshold_min"
 													   value="<?php echo esc_attr($rule_data['threshold_min'] ?? '1000'); ?>" 
 													   class="b2bking-input-small" 
-													   step="0.01">
+													   step="<?php echo esc_attr($threshold_input_step); ?>">
 											</div>
 											<span class="range-separator"><?php esc_html_e('and', 'b2bking'); ?></span>
 											<div class="input-with-prefix">
@@ -338,7 +344,7 @@ if (class_exists('B2bking_Admin')) {
 													   name="b2bking_rule_threshold_max"
 													   value="<?php echo esc_attr($rule_data['threshold_max'] ?? '5000'); ?>" 
 													   class="b2bking-input-small" 
-													   step="0.01">
+													   step="<?php echo esc_attr($threshold_input_step); ?>">
 											</div>
 										</div>
 									</div>
