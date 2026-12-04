@@ -15,7 +15,7 @@ The test harness is intentionally standalone and does not boot WordPress or WooC
 
 ## Current standalone tests
 
-`tests/php/validation-tests.php` contains 74 assertions covering:
+`tests/php/validation-tests.php` contains 78 assertions covering:
 
 - Shopify REST shop identifier validation: empty, non-string, markup, surrounding whitespace and length boundaries.
 - Shopify product identifier validation: numeric IDs, opaque GraphQL GIDs, omitted values, invalid types, whitespace and length boundaries.
@@ -30,13 +30,13 @@ The test harness stubs WordPress functions to test pure validators, capability c
 
 ## Latest verified CI run
 
-- Commit: `fe7fff33992a195677a851e58e2c08f313da9c4e`
+- Commit: `4de3a6c80bbd48cddb0dde0eee150576446287f5`
 - Result: success.
 - PHP files: 110 (includes the test harness).
 - JavaScript/JSX files: 35.
 - JSON files: 88.
-- Standalone validation assertions: 74.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47365601816
+- Standalone validation assertions: 78.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47369632425
 
 ## What these checks do not prove
 
