@@ -543,7 +543,7 @@ class B2bking_Mcp {
 			'type'                 => 'object',
 			'properties'           => $properties,
 			'additionalProperties' => false,
-			'anyOf'                => array(
+			'oneOf'                => array(
 				array( 'required' => array( 'user_id' ) ),
 				array( 'required' => array( 'email' ) ),
 			),
@@ -2996,8 +2996,12 @@ class B2bking_Mcp {
 			$group = isset( $item['group_id'] ) ? $item['group_id'] : '';
 			if ( is_string( $group ) && 'b2c' === strtolower( trim( $group ) ) ) {
 				$group = 'b2c';
-			} elseif ( is_numeric( $group ) && isset( $groups[ intval( $group ) ] ) ) {
-				$group = intval( $group );
+			} elseif ( ( is_int( $group ) && $group > 0 ) || ( is_string( $group ) && ctype_digit( $group ) && (int) $group > 0 ) ) {
+				$group = (int) $group;
+				if ( ! isset( $groups[ $group ] ) ) {
+					$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be a published group ID or "b2c".', 'b2bking' ) ) );
+					continue;
+				}
 			} else {
 				$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be a published group ID or "b2c".', 'b2bking' ) ) );
 				continue;
