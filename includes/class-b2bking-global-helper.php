@@ -32,13 +32,37 @@ class B2bking_Globalhelper{
 		$regular_key = 'b2bking_regular_price_user_'.$user_id;
 		$sale_key = 'b2bking_sale_price_user_'.$user_id;
 		$user = get_userdata($user_id);
+		$legacy_regular_key = $user ? 'b2bking_regular_price_user_'.$user->user_login : '';
+		$legacy_sale_key = $user ? 'b2bking_sale_price_user_'.$user->user_login : '';
+		$regular_value = '' === $regular ? '' : wc_format_decimal($regular);
+		$sale_value = '' === $sale ? '' : wc_format_decimal($sale);
 
-		if ($user) {
-			delete_post_meta($product_id, 'b2bking_regular_price_user_'.$user->user_login);
-			delete_post_meta($product_id, 'b2bking_sale_price_user_'.$user->user_login);
+		if ( '' === $regular_value ) {
+			delete_post_meta($product_id, $regular_key);
+			if ( '' === get_post_meta($product_id, $regular_key, true) && '' !== $legacy_regular_key && $legacy_regular_key !== $regular_key ) {
+				delete_post_meta($product_id, $legacy_regular_key);
+			}
+		} else {
+			update_post_meta($product_id, $regular_key, $regular_value);
+			if ( (string) get_post_meta($product_id, $regular_key, true) === (string) $regular_value && '' !== $legacy_regular_key && $legacy_regular_key !== $regular_key ) {
+				delete_post_meta($product_id, $legacy_regular_key);
+			}
 		}
-		$regular === '' ? delete_post_meta($product_id, $regular_key) : update_post_meta($product_id, $regular_key, wc_format_decimal($regular));
-		$sale === '' ? delete_post_meta($product_id, $sale_key) : update_post_meta($product_id, $sale_key, wc_format_decimal($sale));
+
+		if ( '' === $sale_value ) {
+			delete_post_meta($product_id, $sale_key);
+			if ( '' === get_post_meta($product_id, $sale_key, true) && '' !== $legacy_sale_key && $legacy_sale_key !== $sale_key ) {
+				delete_post_meta($product_id, $legacy_sale_key);
+			}
+		} else {
+			update_post_meta($product_id, $sale_key, $sale_value);
+			if ( (string) get_post_meta($product_id, $sale_key, true) === (string) $sale_value && '' !== $legacy_sale_key && $legacy_sale_key !== $sale_key ) {
+				delete_post_meta($product_id, $legacy_sale_key);
+			}
+		}
+
+		$saved = self::get_user_product_prices($product_id, $user_id);
+		return (string) $saved['regular'] === (string) $regular_value && (string) $saved['sale'] === (string) $sale_value;
 	}
 
 	public static function get_user_product_tiers($product_id, $user_id) {
@@ -58,11 +82,24 @@ class B2bking_Globalhelper{
 				$clean[] = $quantity.':'.$price;
 			}
 		}
+		$key = 'b2bking_product_pricetiers_user_'.$user_id;
 		$user = get_userdata($user_id);
-		if ($user) {
-			delete_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user->user_login);
+		$legacy_key = $user ? 'b2bking_product_pricetiers_user_'.$user->user_login : '';
+		$value = empty($clean) ? '' : implode(';', $clean).';';
+
+		if ( '' === $value ) {
+			delete_post_meta($product_id, $key);
+			if ( '' === get_post_meta($product_id, $key, true) && '' !== $legacy_key && $legacy_key !== $key ) {
+				delete_post_meta($product_id, $legacy_key);
+			}
+		} else {
+			update_post_meta($product_id, $key, $value);
+			if ( (string) get_post_meta($product_id, $key, true) === (string) $value && '' !== $legacy_key && $legacy_key !== $key ) {
+				delete_post_meta($product_id, $legacy_key);
+			}
 		}
-		empty($clean) ? delete_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user_id) : update_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user_id, implode(';', $clean).';');
+
+		return (string) self::get_user_product_tiers($product_id, $user_id) === (string) $value;
 	}
 
 	private static function is_wpml_synced_product_meta($meta_key) {
