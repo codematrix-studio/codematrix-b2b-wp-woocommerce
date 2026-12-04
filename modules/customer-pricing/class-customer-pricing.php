@@ -151,7 +151,11 @@ class B2BKing_Customer_Pricing_Module {
 
 		$page = max(1, absint($_POST['page'] ?? 1));
 		$search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
-		$ids = $this->get_customer_product_ids($user_id, $search, $page, 20);
+		if (class_exists('B2bking_Price_Storage') && !B2bking_Price_Storage::is_standard()) {
+			$ids = B2bking_Price_Storage::query_customer_products($user_id, $page, 20, $search);
+		} else {
+			$ids = $this->get_customer_product_ids($user_id, $search, $page, 20);
+		}
 
 		ob_start();
 		$this->render_product_rows($ids['products'], $user_id);
