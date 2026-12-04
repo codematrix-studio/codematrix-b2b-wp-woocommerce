@@ -132,14 +132,15 @@ class B2bking_Shopify_Rest {
 				'value' => $shop,
 			),
 		);
-		if ( isset( $request['product_id'] ) && ! self::validate_product_id( $request['product_id'] ) ) {
+		$product_id = isset( $request['product_id'] ) ? $request['product_id'] : '';
+		if ( ! self::validate_product_id( $product_id ) ) {
 			return new WP_Error( 'b2bking_shopify_invalid_product_id', __( 'Product ID must be a string of at most 255 characters without surrounding whitespace.', 'b2bking' ), array( 'status' => 400 ) );
 		}
 
-		if ( '' !== $request['product_id'] ) {
+		if ( '' !== $product_id ) {
 			$meta_query[] = array(
 				'key'   => '_b2bking_shopify_product_id',
-				'value' => $request['product_id'],
+				'value' => $product_id,
 			);
 		}
 
