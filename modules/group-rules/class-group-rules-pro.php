@@ -267,13 +267,18 @@ class B2BKing_Group_Rules_Pro {
                 $target_group_name = $group_names[$target_group_id] ?? esc_html__('Unknown Group', 'b2bking');
             }
 
-            // Parse source group
-            $source_group_id = null;
-            $source_group_name = esc_html__('All Groups', 'b2bking');
-            if (strpos($source_group, 'group_') === 0) {
-                $source_group_id = str_replace('group_', '', $source_group);
-                $source_group_name = $group_names[$source_group_id] ?? esc_html__('Unknown Group', 'b2bking');
+            // Разбираем одну или несколько исходных групп, включая старый формат Legacy.
+            if ($source_group === 'multiple_options') {
+                $source_group = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
             }
+            $source_group_ids = self::parse_group_ids($source_group);
+            $source_group_names = array();
+            foreach ($source_group_ids as $source_group_id) {
+                $source_group_names[] = $group_names[$source_group_id] ?? esc_html__('Unknown Group', 'b2bking');
+            }
+            $source_group_name = empty($source_group_names)
+                ? esc_html__('All Groups', 'b2bking')
+                : implode(', ', $source_group_names);
 
             // Infer operator from old condition names if not explicitly set
             if (empty($operator)) {
@@ -290,7 +295,7 @@ class B2BKing_Group_Rules_Pro {
             $condition_text = $this->format_condition_display($condition, $operator, $rolling_days);
 
             // Apply filters
-            if (!empty($source_group_filter) && $source_group_id != $source_group_filter) {
+            if (!empty($source_group_filter) && !in_array((string) $source_group_filter, $source_group_ids, true)) {
                 continue;
             }
             
@@ -1046,10 +1051,16 @@ class B2BKing_Group_Rules_Pro {
 
 		$group_changed = false;
 		foreach ($rules as $rule){
-			// Source group check (empty = all groups)
-			$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_source_groups', true) ?: get_post_meta($rule->ID, 'b2bking_rule_agents_who', true);
-			$source_group_id = self::parse_group_id($source_group_raw);
-			if (!empty($source_group_id) && (string)$current_group_id !== (string)$source_group_id){
+			// Проверяем, входит ли текущая группа в список разрешённых исходных групп.
+			$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_source_groups', true);
+			if ($source_group_raw === '') {
+				$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who', true);
+				if ($source_group_raw === 'multiple_options') {
+					$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
+				}
+			}
+			$source_group_ids = self::parse_group_ids($source_group_raw);
+			if (!empty($source_group_ids) && !in_array((string) $current_group_id, $source_group_ids, true)) {
 				continue;
 			}
 
@@ -1510,6 +1521,28 @@ class B2BKing_Group_Rules_Pro {
 			return str_replace('group_', '', $raw);
 		}
 		return $raw;
+	}
+
+	/**
+	 * Преобразует одиночный или сохранённый через Legacy список групп в массив ID.
+	 */
+	private static function parse_group_ids($raw){
+		if (empty($raw)) {
+			return array();
+		}
+
+		$values = is_array($raw) ? $raw : explode(',', (string) $raw);
+		$group_ids = array();
+		foreach ($values as $value) {
+			$value = trim((string) $value);
+			if (strpos($value, 'group_') === 0) {
+				$value = substr($value, 6);
+			}
+			if ($value !== '' && ctype_digit($value)) {
+				$group_ids[] = $value;
+			}
+		}
+		return array_values(array_unique($group_ids));
 	}
 
 	private static function compute_condition_value($user_id, $condition, $rolling_days, $context){
