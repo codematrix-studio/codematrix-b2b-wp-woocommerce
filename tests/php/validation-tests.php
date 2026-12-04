@@ -13,6 +13,26 @@ $GLOBALS['test_post_meta']     = array();
 $GLOBALS['test_users']         = array();
 $GLOBALS['test_term_meta']           = array();
 $GLOBALS['test_term_meta_fail_ids']  = array();
+$GLOBALS['test_options'] = array();
+$GLOBALS['test_fail_option_updates'] = false;
+$GLOBALS['test_wp_roles'] = null;
+
+function wp_roles() {
+	return $GLOBALS['test_wp_roles'];
+}
+
+function get_option( $key, $default = false ) {
+	return array_key_exists( $key, $GLOBALS['test_options'] ) ? $GLOBALS['test_options'][ $key ] : $default;
+}
+
+function update_option( $key, $value ) {
+	if ( $GLOBALS['test_fail_option_updates'] ) {
+		return false;
+	}
+	$GLOBALS['test_options'][ $key ] = $value;
+	return true;
+}
+
 
 function update_term_meta( $term_id, $key, $value ) {
 	if ( in_array( (int) $term_id, $GLOBALS['test_term_meta_fail_ids'], true ) ) {
@@ -216,6 +236,30 @@ $GLOBALS['test_term_meta_fail_ids'] = array( 102 );
 $visibility_grants = invoke_private_static( 'B2bking_Mcp', 'grant_category_visibility', array( 'b2bking_group_78' ) );
 check_result( 'MCP group visibility grant counts only verified categories after a write failure', 2, $visibility_grants['granted'] );
 check_result( 'MCP group visibility grant reports failed category IDs', true, 1 === count( $visibility_grants['errors'] ) && false !== strpos( $visibility_grants['errors'][0], '102' ) );
+
+// WordPress role synchronization must report failed option persistence.
+$GLOBALS['test_wp_roles'] = (object) array(
+	'roles' => array( 'b2bking_role_77' => array( 'name' => 'Old group', 'capabilities' => array( 'read' => true ) ) ),
+	'role_names' => array( 'b2bking_role_77' => 'Old group' ),
+	'use_db' => true,
+	'role_key' => 'wp_user_roles',
+);
+$GLOBALS['test_options']['wp_user_roles'] = $GLOBALS['test_wp_roles']->roles;
+$GLOBALS['test_fail_option_updates'] = false;
+check_result( 'MCP group WordPress role rename verifies saved option', true, invoke_private_static( 'B2bking_Mcp', 'rename_wp_role', array( 'b2bking_role_77', 'New group' ) ) );
+check_result( 'MCP group WordPress role rename persists the display name', 'New group', $GLOBALS['test_options']['wp_user_roles']['b2bking_role_77']['name'] );
+
+$GLOBALS['test_wp_roles'] = (object) array(
+	'roles' => array( 'b2bking_role_77' => array( 'name' => 'Old group', 'capabilities' => array( 'read' => true ) ) ),
+	'role_names' => array( 'b2bking_role_77' => 'Old group' ),
+	'use_db' => true,
+	'role_key' => 'wp_user_roles',
+);
+$GLOBALS['test_options']['wp_user_roles'] = $GLOBALS['test_wp_roles']->roles;
+$GLOBALS['test_fail_option_updates'] = true;
+check_result( 'MCP group WordPress role rename reports failed option persistence', false, invoke_private_static( 'B2bking_Mcp', 'rename_wp_role', array( 'b2bking_role_77', 'Failed group' ) ) );
+$GLOBALS['test_fail_option_updates'] = false;
+
 
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
 check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
