@@ -156,7 +156,8 @@
 | 2026-12-04 | 99 | 1 | 0 | §17.100: assign-customer-group, create-pricing-rule и set-rule-status прошли MCP runtime; 86 assertions всего |
 | 2026-12-04 | 100 | 1 | 0 | §17.101: group assignment/removal через MCP подтверждены для parent → child → grandchild; 91 runtime assertions всего |
 | 2026-12-04 | 101 | 1 | 0 | §17.102: прямое изменение группы subaccount отклоняется через MCP; 93 runtime assertions всего |
+| 2026-12-04 | 102 | 1 | 0 | §17.103: guest flat-rate shipping restriction переключается и восстанавливается через MCP; 99 runtime assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.102: MCP отклоняет прямую смену группы child subaccount, унаследованная группа остаётся прежней. Затем смена группы parent корректно распространяется на child и grandchild при переводе parent в B2C. Run 47383095330: 93 runtime assertions, success. Более глубокие иерархии, cart/storefront discount calculation, shipping/group-specific restrictions, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
+- §17.103: через MCP создана временная shipping zone с flat-rate instance; guest restriction переключён, подтверждён read-back, исходное значение восстановлено, zone удалена. Run 47383578236: 99 runtime assertions, success. Group/customer-specific shipping rules, более глубокие иерархии, cart/storefront discount calculation, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
