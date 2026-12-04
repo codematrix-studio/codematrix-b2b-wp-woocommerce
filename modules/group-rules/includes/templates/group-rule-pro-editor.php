@@ -202,7 +202,7 @@ if (class_exists('B2bking_Admin')) {
 						<div class="card-body">
 							<div class="source-options">
 						<label class="source-option <?php echo (($rule_data['source_groups'] ?? 'all_groups') === 'all_groups') ? 'selected' : ''; ?>">
-							<input type="radio" name="b2bking_rule_source_groups" value="all_groups" <?php checked($rule_data['source_groups'] ?? 'all_groups', 'all_groups'); ?> required>
+							<input type="radio" name="b2bking_rule_source_groups" value="all_groups" <?php checked($rule_data['source_groups'] ?? 'all_groups', 'all_groups'); ?>>
 									<div class="option-content">
 										<strong><?php esc_html_e('All Groups', 'b2bking'); ?></strong>
 										<span><?php esc_html_e('Apply to all customer groups', 'b2bking'); ?></span>
