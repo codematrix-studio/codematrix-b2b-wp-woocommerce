@@ -1271,3 +1271,11 @@ Tier editor показывал `% Discount` только при option со ст
 - PHP/JS tier inputs получили положительный min, commits `f6d87180e744ddbb68cea67ef0a04f52b261474e` и `ff5031d0817b723e1297d728654654a6496776c7`.
 
 Статически проверена согласованность UI/server validation; runtime tiers editor не запускался.
+
+### 17.58. Customer Pricing — нормализация tier label для динамической строки
+
+Локализованная подпись для динамически добавляемой строки tier также использовала строгое сравнение option с `'1'`. При integer option она могла отличаться от server-rendered tier panel.
+
+Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `cc6bd3ae0c2389c709d0be33139ccb0c66bb5bec`: подпись использует integer-normalized option. Product/customer-specific filters учитываются в server-rendered заголовке существующих tier panels; для только что добавленной строки в модальном окне пока используется глобальная локализованная подпись.
+
+Статически проверено; динамическое добавление tier не запускалось.
