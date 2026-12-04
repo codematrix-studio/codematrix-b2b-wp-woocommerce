@@ -172,7 +172,7 @@
                     nonce: typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''
                 },
                 success: (response) => {
-                    if (response.success) {
+                    if (response && response.success) {
                         // Delay notification to sync with toggle timeout (700ms)
                         setTimeout(() => {
                             this.showNotification(response.data.message, 'success');
@@ -182,14 +182,14 @@
                         this.updateLinkStates(featureId, enabled);
                     } else {
                         // Show error immediately for better UX
-                        this.showNotification(response.data || b2bking.ea_error_occurred, 'error');
+                        this.showNotification((response && response.data) || (typeof b2bking !== 'undefined' ? b2bking.ea_error_occurred : 'An error occurred.'), 'error');
                         // Revert toggle state
                         $toggle.prop('checked', !enabled);
                         this.updateFeatureStatus(featureId, !enabled);
                     }
                 },
                 error: (xhr, status, error) => {
-                    this.showNotification(b2bking.ea_network_error, 'error');
+                    this.showNotification(typeof b2bking !== 'undefined' ? b2bking.ea_network_error : 'Network error. Please try again.', 'error');
                     // Revert toggle state
                     $toggle.prop('checked', !enabled);
                     this.updateFeatureStatus(featureId, !enabled);
@@ -356,11 +356,11 @@
                 data: formData,
                 success: (response) => {
                     if (response.success) {
-                        this.showNotification('Thank you for your feedback! We appreciate your input.', 'success');
+                        this.showNotification(response.data || 'Thank you for your feedback! We appreciate your input.', 'success');
                         $form[0].reset();
                         this.closeModal();
                     } else {
-                        this.showNotification(response.data || 'Failed to send feedback. Please try again.', 'error');
+                        this.showNotification((response && response.data) || 'Failed to send feedback. Please try again.', 'error');
                     }
                 },
                 error: () => {
