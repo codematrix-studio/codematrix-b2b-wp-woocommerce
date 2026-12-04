@@ -112,7 +112,7 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 
 ### Changes made
 
-- The required `shop` query parameter must be a string containing 1–255 characters after text sanitization, with no leading or trailing whitespace; invalid values are rejected both at route validation and in the callback.
+- The required `shop` query parameter must be a string containing 1–255 characters, with no leading or trailing whitespace. Sanitization is checked for changes rather than silently applied, so altered values are rejected. Validation is repeated in the callback.
 - Pagination now accepts only a positive integer from 1 through 10000. The route validates the raw value before sanitizing it, and the callback repeats the check for direct invocation safety.
 - No assumption was added about whether the shop identifier must be a `myshopify.com` domain or whether Shopify product IDs must be numeric.
 
@@ -122,7 +122,7 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 - Results are paginated in batches of 100 products; variation mappings are loaded for each returned product.
 - Product queries use `post_status => any`. This includes non-published product records visible to the authorized integration user; confirm this is intentional for the Shopify synchronization workflow.
 - The `shop` argument is sanitized and checked for a non-empty value with a maximum length of 255 characters and no surrounding whitespace. Its domain format is deliberately not constrained until the stored integration format is confirmed.
-- The optional `product_id` is validated as a string of at most 255 characters without surrounding whitespace. Its value is not forced to a numeric format because the stored integration format has not yet been confirmed; numeric Shopify IDs and opaque GraphQL GIDs remain possible. The callback repeats validation for direct invocation safety.
+- The optional `product_id` is validated as a string of at most 255 characters without surrounding whitespace. Sanitization is checked for changes rather than silently applied, preserving exact stored identifiers. Its value is not forced to a numeric format because the stored integration format has not yet been confirmed; numeric Shopify IDs and opaque GraphQL GIDs remain possible. The callback repeats validation for direct invocation safety.
 - Pagination is restricted to a positive integer from 1 through 10000 at both route validation and callback level.
 - The endpoint is read-only; no Shopify credentials or secrets are returned by these handlers.
 
