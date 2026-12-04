@@ -15487,7 +15487,9 @@ class B2bking_Admin{
 				substr($post_type, 0, 7) === substr( strtolower(esc_html__('b2bking','b2bking')), 0, 7 ) || 
 				substr($post_type, 0, 7) === substr( 'b2bking', 0, 7 ) || 
 				$hook === 'toplevel_page_'.strtolower(esc_html__('b2bking','b2bking')) || 
-				$hook === 'toplevel_page_b2bking' || 
+				$hook === 'toplevel_page_b2bking' ||
+				$hook === 'user-edit.php' ||
+				$hook === 'profile.php' ||
 				substr($type, 0, 7) === substr( 'b2bking', 0, 7 ) ||
 				strpos($hook, 'b2bking') !== false
 			   
