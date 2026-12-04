@@ -1610,3 +1610,15 @@ CI run 47370385488 прошёл для implementation commit; run 47370484115 п
 - `06c188ae6030820857c48c087a31212fec3486c5`: добавлены 4 standalone assertions на успешную инициализацию, сохранение существующего скрытого значения, default visibility для гостей и ошибки массовой записи.
 
 CI run 47370961690 завершился успешно: 85 validation tests, 0 failures, 110 PHP files, 35 JavaScript/JSX files и 88 JSON files. Тесты используют WordPress stubs; массовая инициализация на реальной БД и WPML runtime не выполнялись.
+
+
+### 17.92. MCP — static review of payment/shipping, visibility and price write handlers
+
+Проведена повторная сверка write paths с их схемами, read helpers и фактическими storage keys:
+
+- `set_payment_shipping_methods()`: проверяет существование gateway/shipping instance, конфликт allow/block, право редактирования целевой группы; использует те же storage-key helpers, что и read path, перечитывает итоговое разрешение каждого метода и возвращает partial results при ошибках. Изменения shipping transient version инвалидируются после записи.
+- `set_visibility()`: до записи проверяет все целевые товары/категории и object-level edit capabilities; проверяет существование групп и конфликт show/hide; при первом manual override переносит эффективные category visibility flags для неуказанных аудиторий; проверяет сохранённые meta и WPML sync errors, затем очищает B2BKing caches.
+- `set_customer_prices()`: отклоняет subaccounts и повторяющиеся товары, валидирует все items до начала записи, использует canonical customer-ID helpers с read-back verification и очищает кэши затронутых parent products.
+- `set_group_prices()`: валидирует опубликованные группы и товары, отклоняет повторяющиеся product/group targets, проверяет наличие/значение meta после записи и фактическое отсутствие ключа после очистки.
+
+В этих четырёх write paths дополнительный подтверждённый дефект не найден; PHP-код не менялся. Это source review, не fault-injection test: реальные отказы WordPress DB/meta API, shipping gateway runtime, WPML translations и применение цен на витрине остаются в runtime checklist. Для visibility result отдельно сохраняется текущий контракт: подробный ответ возвращает первые 50 объектов, хотя обработка принимает batch до MAX_BATCH; это ограничение ответа не меняет фактически обработанные записи.
