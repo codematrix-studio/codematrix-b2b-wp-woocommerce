@@ -288,14 +288,17 @@ class B2BKing_Group_Rules_Pro {
                 $source_group_name = implode(', ', $source_group_names);
             }
 
-            // Infer operator from old condition names if not explicitly set
+            // Infer operator from old condition names if not explicitly set.
+            // The legacy total-spent condition used an inclusive >= comparison.
             if (empty($operator)) {
-                if (strpos($condition, '_higher') !== false) {
+                if ($condition === 'order_value_total') {
+                    $operator = 'greater_equal';
+                } elseif (strpos($condition, '_higher') !== false) {
                     $operator = 'greater';
                 } elseif (strpos($condition, '_lower') !== false) {
                     $operator = 'less';
                 } else {
-                    $operator = 'greater'; // default
+                    $operator = 'greater'; // default for new conditions
                 }
             }
             
@@ -1898,7 +1901,8 @@ class B2BKing_Group_Rules_Pro {
 	private static function compare_value($value, $operator, $threshold, $min, $max, $condition){
 		// Default operator fallback from legacy condition naming
 		if (empty($operator)){
-			if (strpos($condition, 'lower') !== false){ $operator = 'less'; }
+			if ($condition === 'order_value_total'){ $operator = 'greater_equal'; }
+			elseif (strpos($condition, 'lower') !== false){ $operator = 'less'; }
 			elseif (strpos($condition, 'higher') !== false){ $operator = 'greater'; }
 			else { $operator = 'greater'; }
 		}
