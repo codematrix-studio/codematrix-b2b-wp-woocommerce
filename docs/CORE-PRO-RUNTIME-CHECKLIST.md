@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Status:** partial runtime verification completed; remaining acceptance scenarios are listed below.
+**Актуальный статус на 2026-12-04:** частичная runtime-проверка на локальном Herd выполнена; это не полный приёмочный прогон. Подтверждённые пользователем сценарии и их ограничения перечислены ниже. Последний известный HEAD `main` на момент синхронизации документации: `5df75a1bab12813d1aa3da49dd42bfd9b54fa8fd` (обновление аудита; это не подтверждение, что локальный стенд работает именно на этом commit). Текущий исследуемый участок — вкладка Customer Pricing / Customer Price Lists у тестового покупателя, §11.16. Нейминг и массовое переименование отложены.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -159,7 +159,7 @@ The following checklist areas have not yet been confirmed in this session:
 - actual creation/use flows for conversations, offers, purchase lists, bulk orders and subaccounts;
 - B2B and B2C product/catalog visibility and pricing;
 - configured payment gateways and test checkout;
-- enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
+- enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); for Customer Pricing, the Pricing tab is confirmed to exist on the test buyer profile, but its contents and behavior have not yet been inspected (§11.16). Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
 - first activation welcome flow and MCP status, if enabled;
 - WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` remains NOT TESTED.
 - activation without WooCommerce;
@@ -415,3 +415,21 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - Изменены только пользовательские подписи; логика регистрации меню, доступы, сохранение и выполнение правил не затрагивались.
 
 **Статус:** исходники и документация обновлены; отображение подписей необходимо подтвердить на локальном стенде.
+
+
+### 11.16. Customer Pricing / Customer Price Lists — изучение интерфейса (2026-12-04)
+
+**Подтверждено пользователем:** в разделе **B2BKing → Клиенты** у уже существующего тестового покупателя присутствует вкладка **Pricing**. Это подтверждает доступность вкладки, но пока не подтверждает работу Customer Price Lists.
+
+**Предварительно определённые точки интерфейса PRO 5.7.00:**
+- B2BKing → Клиенты → профиль покупателя → Pricing;
+- профиль пользователя WordPress и карточка товара → Individual prices → Manage.
+
+**Текущий результат:**
+- вкладка Pricing у тестового покупателя — наличие подтверждено;
+- содержимое вкладки, доступные поля и действия — ещё не получены и не исследованы;
+- создание/редактирование прайс-листа, сохранение цен и фактическое применение индивидуальных цен — NOT TESTED.
+
+**Следующий непосредственный шаг:** открыть вкладку Pricing у существующего тестового покупателя и передать HTML или скриншот её содержимого для анализа. Ничего не создавать, не добавлять и не сохранять; настройки и данные стенда не менять.
+
+**Важно:** сравнение файлов модуля Customer Pricing с `reference-pro` в §11.12 — это только source parity audit. Оно не является runtime-подтверждением Customer Price Lists. Не считать наличие вкладки доказательством работы механизма индивидуальных цен.
