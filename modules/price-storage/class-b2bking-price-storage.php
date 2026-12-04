@@ -712,7 +712,7 @@ class B2bking_Price_Storage {
 		$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$offset = ( max( 1, absint( $page ) ) - 1 ) * absint( $per_page );
 		$ids    = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where} ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return array( 'products' => array_map( 'intval', $ids ), 'total' => $total );
+		return array( 'products' => array_map( 'intval', (array) $ids ), 'total' => $total );
 	}
 
 	public static function get_product_customer_keys( $product_id ) {
