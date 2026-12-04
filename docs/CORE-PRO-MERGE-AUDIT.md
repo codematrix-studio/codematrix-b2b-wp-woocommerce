@@ -1787,4 +1787,6 @@ Static checks run 47414325317 и WordPress/WooCommerce runtime smoke test run 47
 
 В commit `2bcb1cbe1ef9bf05cf73c883cb0c60afdc0978e0` результат `get_results()` проверяется до построения списка дубликатов. Если результат не является массивом, batch прекращается исключением; существующие legacy meta не удаляются этим путём. При нормальном результате без совпадений возвращается пустой массив и миграция продолжается штатно.
 
-Static checks и runtime smoke test для commit ожидаются. Прямой runtime тест с искусственной SQL-ошибкой duplicate lookup и проверка поведения на InnoDB/MariaDB ещё не выполнялись. Цены и таблица магазина не изменялись.
+Дополнительно в commit `f3d829b4d3c22180e376acae3147ad8257e698f9` добавлена fail-closed проверка обоих SQL-чтений в `move_identity()`. Ошибка первого SELECT больше не может восприниматься как отсутствие legacy meta и запускать fallback-вставку; ошибка повторного SELECT после fallback также останавливает синхронизацию исключением, а не передаёт `null` в `count()`.
+
+Static checks и runtime smoke test для commit `2bcb1cb` прошли успешно; для `f3d829b` Static checks выполнялся, runtime smoke test был в очереди на момент актуализации. Прямой runtime тест с искусственной SQL-ошибкой duplicate lookup и проверка поведения на InnoDB/MariaDB ещё не выполнялись. Цены и таблица магазина не изменялись.
