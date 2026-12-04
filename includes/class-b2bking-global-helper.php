@@ -2030,8 +2030,13 @@ class B2bking_Globalhelper{
 			if ( 2 !== count( $tier_values ) ) {
 				continue;
 			}
-			$tier_quantity = wc_format_decimal( trim( $tier_values[0] ) );
-			$tier_price    = wc_format_decimal( trim( $tier_values[1] ) );
+			$raw_quantity = trim( $tier_values[0] );
+			$raw_price    = trim( $tier_values[1] );
+			if ( ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_quantity ) || ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_price ) ) {
+				continue;
+			}
+			$tier_quantity = wc_format_decimal( $raw_quantity );
+			$tier_price    = wc_format_decimal( $raw_price );
 			if ( '' === $tier_quantity || ! is_numeric( $tier_quantity ) || (float) $tier_quantity <= 0 || '' === $tier_price || ! is_numeric( $tier_price ) || (float) $tier_price < 0 ) {
 				continue;
 			}
