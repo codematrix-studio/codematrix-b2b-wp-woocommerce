@@ -7,6 +7,17 @@
 
 define( 'WPINC', 'wp-includes' );
 
+$GLOBALS['test_capabilities'] = array();
+$GLOBALS['test_filters']      = array();
+
+function apply_filters( $hook, $value ) {
+	return array_key_exists( $hook, $GLOBALS['test_filters'] ) ? $GLOBALS['test_filters'][ $hook ] : $value;
+}
+
+function current_user_can( $capability, ...$args ) {
+	return ! empty( $GLOBALS['test_capabilities'][ $capability ] );
+}
+
 function __( $text, $domain = null ) {
 	return $text;
 }
@@ -113,6 +124,36 @@ check_result( 'MCP rejects a null customer identifier', true, is_wp_error( invok
 check_result( 'MCP rejects overflowing customer ID', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => str_repeat( '9', strlen( (string) PHP_INT_MAX ) + 1 ) ) ) ) ) );
 check_result( 'MCP rejects email with surrounding whitespace', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => ' test@example.com ' ) ) ) ) );
 check_result( 'MCP rejects email that requires sanitization', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => '<test@example.com>' ) ) ) ) );
+
+// MCP ability permission checks. Capabilities are isolated per assertion.
+$GLOBALS['test_capabilities'] = array( 'manage_woocommerce' => true, 'edit_user' => true, 'list_users' => true, 'edit_products' => true );
+$GLOBALS['test_filters'] = array();
+check_result( 'MCP read permission requires manage_woocommerce', true, B2bking_Mcp::can_read() );
+check_result( 'MCP write permission requires manage_woocommerce', true, B2bking_Mcp::can_write() );
+$GLOBALS['test_capabilities']['manage_woocommerce'] = false;
+check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
+check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::can_write() );
+$GLOBALS['test_capabilities']['manage_woocommerce'] = true;
+$GLOBALS['test_filters']['b2bking_mcp_write_enabled'] = false;
+check_result( 'MCP global write kill switch denies writes', false, B2bking_Mcp::can_write() );
+unset( $GLOBALS['test_filters']['b2bking_mcp_write_enabled'] );
+check_result( 'MCP customer read permission allows editable customer', true, B2bking_Mcp::can_read_customer( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['edit_user'] = false;
+check_result( 'MCP customer read permission denies non-editable customer', false, B2bking_Mcp::can_read_customer( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['edit_user'] = true;
+check_result( 'MCP customer write permission allows editable customer', true, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['edit_user'] = false;
+check_result( 'MCP customer write permission denies non-editable customer', false, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['edit_user'] = true;
+$GLOBALS['test_capabilities']['edit_products'] = false;
+check_result( 'MCP customer-specific pricing permission requires edit_products', false, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['edit_products'] = true;
+check_result( 'MCP customer-specific pricing permission allows product editor', true, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['list_users'] = false;
+check_result( 'MCP customer listing permission requires list_users', false, B2bking_Mcp::can_list_customers() );
+$GLOBALS['test_capabilities']['list_users'] = true;
+check_result( 'MCP customer listing permission allows list_users', true, B2bking_Mcp::can_list_customers() );
+
 
 
 fwrite( STDOUT, sprintf( "Executed %d validation tests; %d failed.%s", $tests, $failed, PHP_EOL ) );
