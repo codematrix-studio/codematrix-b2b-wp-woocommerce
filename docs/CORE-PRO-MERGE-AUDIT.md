@@ -1450,3 +1450,7 @@ JS снимал toggle lock через 700 ms независимо от заве
 ### 17.78. MCP — capability checks
 
 Added standalone tests for the permission callbacks used by MCP abilities: base `manage_woocommerce` read/write access, the global write kill switch, per-customer `edit_user` checks, `edit_products` for customer-specific pricing, and `list_users` for customer enumeration. The tests exercise the actual callback methods with isolated WordPress capability stubs; they do not emulate WordPress's role/capability mapping or the Abilities API dispatcher. No permission policy was broadened or weakened.
+
+### 17.79. MCP / Shopify — permission callback coverage
+
+Расширены standalone tests: для режима WordPress roles проверено дополнительное требование `promote_user` при изменении группы, при этом customer-specific pricing не требует повышения роли; для Shopify REST отдельно проверено ограничение маршрута capability `manage_woocommerce`. Это тесты самих permission callbacks с заглушками capabilities, не end-to-end REST/MCP authentication.
