@@ -1731,3 +1731,10 @@ Run 47383095330 прошёл успешно на commit `6c8242e0648f7576afee1fb
 Добавлен runtime сценарий shipping restrictions: создаётся временная WooCommerce shipping zone и flat-rate instance; read ability возвращает реальный key `flat_rate:{instance_id}`; MCP write ability переключает guest-audience allowed/blocked state; read-back подтверждает изменение; второй MCP вызов восстанавливает исходное значение; временная zone удаляется.
 
 Run 47383578236 прошёл успешно на commit `9fa504192ea8f547987986983570f767a2a57789`; всего 99 runtime assertions. Проверен guest flat-rate path. Group/customer-specific shipping rules остаются отдельными runtime cases. Production PHP не менялся.
+
+
+### 17.104. Group-specific payment and shipping restrictions through MCP
+
+Расширен runtime сценарий с конкретной опубликованной B2B-группой. Для неё через MCP отдельно переключаются payment gateway и flat-rate shipping instance; `get-payment-shipping-methods` подтверждает новые значения; затем исходные group options восстанавливаются и проверяются.
+
+Run 47384019149 прошёл успешно на commit `c20c68d9cd31741f43484293007fe735d7ba2419`; всего 109 runtime assertions. Подтверждена запись и read-back group-specific payment/shipping restrictions. Фактическое применение этих ограничений в cart/checkout ещё не проверялось. Production PHP не менялся.
