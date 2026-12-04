@@ -2506,10 +2506,16 @@ class B2bking_Dynamic_Rules {
 			}
 		}
 
-		public static function b2bking_dynamic_rule_get_cart_total_value($cart) {
+		public static function b2bking_dynamic_rule_get_cart_total_value($cart, $refresh = false) {
+			static $cart_total_values = array();
 
 			if (!is_object($cart) || !method_exists($cart, 'get_cart')) {
 				return 0.0;
+			}
+
+			$cart_key = spl_object_hash($cart);
+			if (!$refresh && array_key_exists($cart_key, $cart_total_values)) {
+				return $cart_total_values[$cart_key];
 			}
 
 			$total = 0.0;
@@ -2532,7 +2538,8 @@ class B2bking_Dynamic_Rules {
 				$total += (float) $line_total;
 			}
 
-			return (float) apply_filters('b2bking_dynamic_rule_cart_total_value', $total, $cart);
+			$cart_total_values[$cart_key] = (float) apply_filters('b2bking_dynamic_rule_cart_total_value', $total, $cart);
+			return $cart_total_values[$cart_key];
 		}
 
 		public static function b2bking_dynamic_rule_discount_sale_price( $sale_price, $product ){
@@ -3840,6 +3847,9 @@ class B2bking_Dynamic_Rules {
 			if ( did_action( 'woocommerce_before_calculate_totals' ) >= 2 ){
 				return;
 			}
+
+			// Capture one pre-discount cart value after Customer Pricing has set item prices.
+			self::b2bking_dynamic_rule_get_cart_total_value($cart, true);
 
 			// Get current user
 			$user_id = get_current_user_id();
