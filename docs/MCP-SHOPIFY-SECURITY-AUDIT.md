@@ -77,6 +77,7 @@ This affects customer read/write abilities that resolve a single user. It preven
 **MCP pagination schemas bounded**:
 
 - All MCP ability schemas that expose `page` now set an explicit maximum of 10000, in addition to the existing minimum of 1.
+- A follow-up review found that the customer-specific paged schema variant was missing this maximum; it now uses the same 1–10000 range. This covers customer listing and customer-price listing variants that share that schema.
 - Existing `per_page` limits remain unchanged; this closes the previously unbounded page-number input at schema validation.
 
 **Strict ID validation added to audience, pricing-rule, and visibility operations**:
