@@ -2136,7 +2136,7 @@ class B2bking_Mcp {
 		$role_id = wp_insert_post(
 			array(
 				'post_type'   => 'b2bking_custom_role',
-				'post_status' => 'publish',
+				'post_status' => 'draft',
 				'post_title'  => $name,
 				'menu_order'  => isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : self::next_menu_order( 'b2bking_custom_role' ),
 			),
@@ -2146,10 +2146,28 @@ class B2bking_Mcp {
 			return $role_id;
 		}
 
-		update_post_meta( $role_id, 'b2bking_custom_role_status', self::bool_input( $input, 'enabled', true ) ? 1 : 0 );
-		update_post_meta( $role_id, 'b2bking_non_selectable', 0 );
-		update_post_meta( $role_id, 'b2bking_custom_role_approval', 'manual' === $input['approval'] ? 'manual' : 'automatic' );
-		update_post_meta( $role_id, 'b2bking_custom_role_automatic_approval_group', $group_id > 0 ? 'group_' . $group_id : 'none' );
+		$meta = array(
+			'b2bking_custom_role_status'                    => self::bool_input( $input, 'enabled', true ) ? 1 : 0,
+			'b2bking_non_selectable'                         => 0,
+			'b2bking_custom_role_approval'                   => 'manual' === $input['approval'] ? 'manual' : 'automatic',
+			'b2bking_custom_role_automatic_approval_group'  => $group_id > 0 ? 'group_' . $group_id : 'none',
+		);
+		$unverified_meta = array();
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $role_id, $key, $value );
+			if ( (string) get_post_meta( $role_id, $key, true ) !== (string) $value ) {
+				$unverified_meta[] = $key;
+			}
+		}
+		if ( ! empty( $unverified_meta ) ) {
+			return new WP_Error( 'b2bking_mcp_role_meta_failed', __( 'The registration role was created as a draft but not published because some settings could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'unverified_meta' => $unverified_meta, 'status' => 'draft' ) );
+		}
+
+		$publish_result = wp_update_post( array( 'ID' => $role_id, 'post_status' => 'publish' ), true );
+		clean_post_cache( $role_id );
+		if ( is_wp_error( $publish_result ) || 'publish' !== get_post_status( $role_id ) ) {
+			return new WP_Error( 'b2bking_mcp_role_publish_failed', __( 'The registration role settings were saved, but the role remains a draft because publishing could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'status' => get_post_status( $role_id ) ) );
+		}
 
 		$role          = self::format_role( get_post( $role_id ), self::group_names() );
 		$role['notes'] = self::role_notes( $role );
