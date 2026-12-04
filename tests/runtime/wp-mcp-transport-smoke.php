@@ -153,6 +153,22 @@ codematrix_mcp_assert(
 	'MCP execution returns the B2BKing guide result'
 );
 
+$test_products = get_posts(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'numberposts' => 20,
+	)
+);
+$mapped_product_id = 0;
+foreach ( $test_products as $test_product ) {
+	if ( 'CI Shopify mapped product' === get_the_title( $test_product ) ) {
+		$mapped_product_id = (int) $test_product->ID;
+		break;
+	}
+}
+codematrix_mcp_assert( $mapped_product_id > 0, 'MCP permission test uses a real test product' );
+
 $subscriber_session = codematrix_mcp_open_session( $subscriber->ID, 'codematrix-subscriber-ci' );
 $execute_write = codematrix_mcp_request(
 	$subscriber->ID,
@@ -164,19 +180,26 @@ $execute_write = codematrix_mcp_request(
 			'name'      => 'mcp-adapter-execute-ability',
 			'arguments' => array(
 				'ability_name' => 'b2bking/set-group-prices',
-				'parameters'   => new stdClass(),
+				'parameters'   => array(
+					'items' => array(
+						array(
+							'product_id' => $mapped_product_id,
+							'group_id'   => 1,
+						),
+					),
+				),
 			),
 		),
 	),
 	$subscriber_session
 );
 $execute_write_json = wp_json_encode( $execute_write->get_data(), JSON_UNESCAPED_SLASHES );
-echo 'MCP subscriber write response: ' . $execute_write_json . PHP_EOL;
 codematrix_mcp_assert( 200 === $execute_write->get_status(), 'Subscriber MCP write attempt receives a protocol-level tool result' );
 codematrix_mcp_assert(
 	false !== strpos( $execute_write_json, '"isError":true' )
-	&& false === strpos( $execute_write_json, '"success":true' ),
-	'MCP transport denies Subscriber execution of a B2BKing write ability'
+	&& ( false !== strpos( strtolower( $execute_write_json ), 'permission' ) || false !== strpos( strtolower( $execute_write_json ), 'capability' ) )
+	&& false === strpos( strtolower( $execute_write_json ), 'invalid input' ),
+	'MCP transport denies Subscriber execution of a valid B2BKing write request'
 );
 
 // Close both sessions to keep the test database clean.
