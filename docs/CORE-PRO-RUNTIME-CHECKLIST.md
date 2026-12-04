@@ -411,7 +411,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 
 - Нативный CPT-интерфейс и его подписи обозначаются **Group Rules**. Slug `b2bking_grule`, тип записи, REST base, существующие записи и метаданные не меняются.
 - Отдельный действующий интерфейс обозначается **Group Rules** в меню и заголовке страницы. Slug `b2bking_group_rules_pro`, редактор, журнал, обработчики и маршруты не меняются.
-- Оба пункта остаются видимыми одновременно на период разработки и проверки совместимости.
+- Пункты меню не отображаются одновременно при штатной конфигурации: когда `b2bking_early_access_group_rules = yes`, PRO-модуль загружается, а регистрация Legacy CPT устанавливает `show_in_menu = false`; когда значение `no`, PRO-модуль не загружается, а Legacy CPT возвращается в меню. Legacy URL при этом остаётся зарегистрированным и может быть открыт напрямую.
 - Изменены только пользовательские подписи; логика регистрации меню, доступы, сохранение и выполнение правил не затрагивались.
 
 **Статус:** исходники и документация обновлены; отображение подписей необходимо подтвердить на локальном стенде.
@@ -630,3 +630,16 @@ Helper используется всеми пятью путями Discount Ever
 Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `43ecc40411d8134c0b447579afd5df1c5339e231`: HTML цены, cart recalculation, cart-item price display и sale badge больше не перезаписывают отфильтрованное значение сырой метой. Все пути используют одно подготовленное `howmuch` и одинаковую валютную конвертацию.
 
 Статическая проверка пяти методов выполнена: единый фильтр и одна конвертация на метод, повторных прямых чтений метаданных нет. Runtime-проверка не проводилась; правила и данные стенда не менялись.
+
+### 11.17. Group Rules — проверка маршрутов меню и загрузки списка (2026-12-04)
+
+**Source audit; no runtime response from the local WordPress site is available yet. No PHP/JS code or Group Rules data was changed.**
+
+- PRO module is included from `includes/class-b2bking.php` only when WooCommerce is loaded, Early Access master switch is enabled, and `b2bking_early_access_group_rules` is `yes`.
+- Under the same `yes` state, `b2bking_register_post_type_group_rules()` sets the Legacy CPT's `show_in_menu` to `false`. When the option is `no`, the PRO module is not loaded and the Legacy CPT remains in the B2BKing submenu. Therefore, the two menu entries are mutually exclusive in the normal configuration; the Legacy CPT route itself remains registered.
+- The PRO list is not read from a transient/cache. Its `ajax_load_rules()` handler queries `b2bking_grule` directly with `post_status = publish`, then applies the selected filters and pagination. The AJAX response includes `total_items` and the returned `rules`.
+- The list script posts action `b2bking_group_rules_pro_load_rules` to the admin AJAX endpoint, passing `b2bking.security` as the nonce. The handler validates the backend capability and nonce before running the query.
+- Consequently, stale `b2bking_grpro_rules_all` cache is not a cause of an empty PRO admin list: that cache belongs to the runtime evaluator, not this AJAX list handler.
+- A source-level cause can only be confirmed after checking the local request/response. In particular, if the AJAX response is successful with `total_items = 0`, inspect the actual `post_status` of the existing `b2bking_grule` records; the PRO list intentionally queries only `publish`. If the response is an error, inspect the response body for capability/nonce failure. If no request is sent, inspect whether the PRO list script initializes and whether `b2bking.security` exists.
+
+**Next runtime check (one request only):** open the PRO Group Rules page, inspect the request `admin-ajax.php` with action `b2bking_group_rules_pro_load_rules`, and report its HTTP status plus response JSON (`success`, `data.total_items`, `data.rules.length`, or the error text). Do not create, edit, or delete any rules during this check.
