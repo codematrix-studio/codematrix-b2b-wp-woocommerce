@@ -229,6 +229,67 @@ $stored_price = get_post_meta( $mapped_product_id, $price_meta_key, true );
 codematrix_mcp_assert( 200 === $set_price->get_status() && ! empty( $set_price_result['success'] ) && 1 === (int) ( $set_price_result['data']['updated'] ?? 0 ), 'administrator executes a B2B group price write through MCP' );
 codematrix_mcp_assert( abs( (float) $stored_price - 125.5 ) < 0.00001, 'MCP group price write is persisted in WordPress post meta' );
 
+$set_customer_price = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 8,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-customer-prices',
+				'parameters'   => array(
+					'email' => $subscriber->user_email,
+					'items' => array(
+						array(
+							'product_id'    => $mapped_product_id,
+							'regular_price' => '88.75',
+						),
+					),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$customer_price_result = codematrix_mcp_structured_content( $set_customer_price );
+$customer_prices = b2bking()->get_user_product_prices( $mapped_product_id, $subscriber->ID );
+codematrix_mcp_assert( 200 === $set_customer_price->get_status() && ! empty( $customer_price_result['success'] ) && 1 === (int) ( $customer_price_result['data']['updated'] ?? 0 ), 'administrator sets an individual customer price through MCP using email resolution' );
+codematrix_mcp_assert( abs( (float) $customer_prices['regular'] - 88.75 ) < 0.00001, 'MCP customer price is persisted for the resolved WordPress user' );
+
+$missing_customer = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 9,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-customer-prices',
+				'parameters'   => array(
+					'user_id' => 999999,
+					'items'   => array(
+						array(
+							'product_id'    => $mapped_product_id,
+							'regular_price' => '99.00',
+						),
+					),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$missing_customer_json = wp_json_encode( $missing_customer->get_data(), JSON_UNESCAPED_SLASHES );
+codematrix_mcp_assert(
+	200 === $missing_customer->get_status()
+	&& false !== strpos( $missing_customer_json, '"isError":true' )
+	&& false !== strpos( strtolower( $missing_customer_json ), 'not found' ),
+	'MCP customer price ability rejects an unknown WordPress user ID'
+);
+
 $subscriber_session = codematrix_mcp_open_session( $subscriber->ID, 'codematrix-subscriber-ci' );
 $execute_write = codematrix_mcp_request(
 	$subscriber->ID,
