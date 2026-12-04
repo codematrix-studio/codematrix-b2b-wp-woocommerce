@@ -226,7 +226,7 @@ jQuery(function($) {
 
 	function tierRowHtml(quantity, price) {
 		return '<div class="b2bking-customer-pricing-tier">' +
-			'<input type="number" step="any" min="0" class="b2bking-customer-tier-quantity" value="' + escapeHtml(quantity) + '">' +
+			'<input type="number" step="any" min="0.000001" class="b2bking-customer-tier-quantity" value="' + escapeHtml(quantity) + '">' +
 			'<input type="text" class="b2bking-customer-tier-price wc_input_price" value="' + escapeHtml(price) + '">' +
 			'<button type="button" class="button button-small b2bking-customer-tier-remove">&times;</button></div>';
 	}
