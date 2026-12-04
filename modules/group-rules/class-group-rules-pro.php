@@ -1954,7 +1954,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_spent($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id;
+		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
@@ -2125,7 +2125,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_order_count($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id;
+		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return (int)$cached; }
 
@@ -2158,7 +2158,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function get_user_first_last_order_date($user_id, $which = 'first'){
-		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id;
+		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
