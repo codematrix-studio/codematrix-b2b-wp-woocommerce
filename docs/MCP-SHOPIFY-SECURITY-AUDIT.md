@@ -74,6 +74,10 @@ This affects customer read/write abilities that resolve a single user. It preven
 - `assign_customer_group()` and `approve_customer()` accept only the explicit zero value or a positive integer group ID; malformed values are rejected before changing customer state.
 - Registration field role lists and checkout audience group IDs are validated before being stored.
 
+**Pricing-rule amount schema aligned with handler validation**:
+
+- The `create-pricing-rule` schema previously accepted `amount: 0` (`minimum: 0`), while the handler rejects zero for rule types that require an amount. The schema now declares an exclusive lower bound above zero, matching the handler's positive-amount requirement. Type-specific upper bounds (percentage discount up to 100 and price increase up to 1000) remain enforced by the handler.
+
 **MCP pagination schemas bounded**:
 
 - All MCP ability schemas that expose `page` now set an explicit maximum of 10000, in addition to the existing minimum of 1.
