@@ -1082,3 +1082,19 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 - Операторы `greater_equal`, `less_equal` и `between` не сводятся к legacy strict higher/lower при отключённом PRO: ранее зафиксированная политика совместимости оставляет неподдерживаемые старым движком семантики в PRO-формате.
 
 **Результат:** подтверждённого дефекта в отображении/редактировании/нормализации проверенных legacy conditions не найдено; код не менялся. Это статический аудит. Редактирование реальной старой записи, сохранение через AJAX и фактическое срабатывание на заказе не тестировались; данные магазина не изменялись.
+
+
+### 17.38. Registration Files — статический аудит хранения, доступа и миграции
+
+Проверен `modules/registration-files/class-b2bking-registration-files.php` вместе с точками интеграции в `includes/class-b2bking.php` и клиентским runner `registration-files.js`.
+
+- Новые файлы при штатном защищённом upload проходят WordPress prefilter/override hooks и `wp_check_filetype_and_ext()`. При недоступности защищённого backend или ошибке записи сохраняется прежний `media_handle_upload()` fallback; такие файлы остаются видимыми инструменту миграции.
+- Защищённые файлы хранятся вне Media Library как private CPT records. Путь проверяется строгим шаблоном `b2bking-protected/{32 hex}.bin`; данные шифруются потоково по чанкам ChaCha20-Poly1305, ключ выводится через HKDF-SHA256. Backend проверяется тестом encrypt/decrypt и tamper detection; OpenSSL используется только при побайтном совпадении с sodium_compat.
+- Отсутствующий ключ при наличии protected records не заменяется автоматически: загрузки переходят на обычное хранение, администратору показывается предупреждение о восстановлении ключа. Создание нового ключа требует `manage_options` и nonce.
+- Обычная загрузка/выдача защищённых registration files ограничена существующим download handler с nonce и capability `manage_woocommerce`. Shared PO/quote files выдаются через HMAC-подписанный URL; endpoint проверяет запись, признак shared и ключ через `hash_equals()`. CRM upload/remove и миграционные AJAX endpoints имеют nonce и capability checks; migration tool дополнительно ограничен `manage_options`.
+- Миграция старых вложений выполняет copy → decrypt/hash verification → переключение записи на protected CPT → удаление исходного файла и миниатюр. При прерывании предусмотрен staged cleanup; файлы с внешним storage, отсутствующие файлы и неподходящие/разделяемые вложения пропускаются, а не удаляются.
+- Runner использует блокировку в options table, heartbeat/watchdog и Action Scheduler; при его отсутствии открытая admin-страница может продолжать обработку небольшими шагами.
+
+**Обнаружен edge case для отдельного решения:** `step()` сначала выбирает кандидатов из registration user meta (`candidate_sql()`), и только когда они закончились — PO attachments (`order_sql()`). Если один и тот же legacy attachment ID одновременно указан в registration file field и в `po_document_attachment_id`, он будет мигрирован с context `registration` и `_b2bking_rf_shared` останется пустым. Для такого ID последующий PO `file_url()` не сформирует signed customer link, а вернёт manager-only download URL. В обычном upload flow registration и PO создают разные записи, поэтому это не подтверждено как частый сценарий; до изменения порядка миграции необходимо решить, должен ли общий файл наследовать shared-доступ PO или разделяться на две защищённые записи.
+
+**Результат:** иных подтверждённых дефектов в проверенных access-control, key handling, encryption и migration paths не найдено; код не менялся. Аудит статический: фактическая загрузка/скачивание, миграция вложений, Action Scheduler и восстановление после прерывания на локальном WordPress не запускались. Данные магазина не затрагивались.
