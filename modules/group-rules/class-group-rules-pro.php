@@ -1311,28 +1311,39 @@ class B2BKing_Group_Rules_Pro {
 	 */
 	public function on_order_status_changed($order_id, $old_status, $new_status, $order){
 
-		// Count only selected statuses
+		// Period/count conditions use this configurable status set.
 		$statuses = apply_filters('b2bking_group_rules_statuses', array('wc-completed'));
 		$old_in = in_array('wc-'.$old_status, $statuses, true);
 		$new_in = in_array('wc-'.$new_status, $statuses, true);
-		if ($old_in === $new_in){
+
+		// Lifetime spend follows WooCommerce paid statuses, matching WC_Customer.
+		$paid_statuses = self::get_paid_order_statuses();
+		$old_paid_in = in_array('wc-'.$old_status, $paid_statuses, true);
+		$new_paid_in = in_array('wc-'.$new_status, $paid_statuses, true);
+		if ($old_in === $new_in && $old_paid_in === $new_paid_in){
 			return;
 		}
-		// Match the all-time HPOS query: only top-level orders contribute.
+		// Match the all-time and period queries: only top-level orders contribute.
 		if ((int) $order->get_parent_id() > 0){ return; }
 		$user_id = (int) $order->get_customer_id();
 		if ($user_id <= 0){ return; }
 		$user_id = b2bking()->get_top_parent_account($user_id);
-		$sign = $new_in ? 1 : -1;
 
-		// Ensure index exists and is fully initialized
-		$data = self::load_order_index($user_id);
-		if (empty($data) || empty($data['init'])){
-			self::ensure_order_index_recent_days($user_id);
-			self::invalidate_user_totals_cache($user_id);
+		if ($old_in !== $new_in){
+			$sign = $new_in ? 1 : -1;
+			// Ensure index exists and is fully initialized
+			$data = self::load_order_index($user_id);
+			if (empty($data) || empty($data['init'])){
+				self::ensure_order_index_recent_days($user_id);
+				self::invalidate_user_totals_cache($user_id);
+			} else {
+				// Apply delta only if already initialized
+				self::apply_order_delta_to_index($user_id, $order, $sign);
+			}
 		} else {
-			// Apply delta only if already initialized
-			self::apply_order_delta_to_index($user_id, $order, $sign);
+			// The order became paid/unpaid but did not change Group Rules period
+			// membership. Invalidate lifetime-spend totals without changing index counts.
+			self::invalidate_user_totals_cache($user_id);
 		}
 
 		// Immediately evaluate rules for this user (bypass daily throttle)
@@ -1349,8 +1360,11 @@ class B2BKing_Group_Rules_Pro {
 	 * We must normalize them before summing, otherwise e.g. 50 USD + 20000 PLN
 	 * would be summed as raw numbers, making thresholds meaningless.
 	 */
-	private static function order_total_in_base_currency($order){
-		$amount        = (float) $order->get_total();
+	private static function order_total_in_base_currency($order, $include_tax = true){
+		$amount = (float) $order->get_total();
+		if (!$include_tax){
+			$amount -= (float) $order->get_total_tax();
+		}
 		$order_currency = $order->get_currency();
 
 		if ( defined('WOOCS_VERSION') && ! empty($order_currency) ) {
@@ -1717,8 +1731,13 @@ class B2BKing_Group_Rules_Pro {
 	private static function compute_condition_value($user_id, $condition, $rolling_days, $context){
 		$condition = self::normalize_condition($condition);
 
-		// Amount spent conditions
-		if (in_array($condition, array('total_spent','spent_yearly','spent_monthly','spent_quarterly','spent_current_year','spent_current_month','spent_current_quarter','spent_rolling'), true)){
+		// Lifetime spend follows WooCommerce paid-status semantics and legacy filters.
+		if ($condition === 'total_spent'){
+			return self::compute_total_spent($user_id, $context);
+		}
+
+		// Period-based amount spent conditions use the Group Rules status filter.
+		if (in_array($condition, array('spent_yearly','spent_monthly','spent_quarterly','spent_current_year','spent_current_month','spent_current_quarter','spent_rolling'), true)){
 			return self::compute_spent($user_id, $condition, $rolling_days);
 		}
 
@@ -1771,14 +1790,161 @@ class B2BKing_Group_Rules_Pro {
 
 		list($start, $end) = self::date_range_for_type($type, $rolling_days);
 		$data = self::ensure_order_index_recent_days($user_id);
-		if ($type === 'total_spent'){
-			$amount = isset($data['all']['a']) ? (float)$data['all']['a'] : 0.0;
-			self::set_user_totals_transient($user_id, $cache_key, $amount, self::SPENT_TTL);
-			return $amount;
-		}
 		$total = self::sum_days_between($data['days'], $start, $end, 'a');
 		self::set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
 		return $total;
+	}
+
+	/**
+	 * Lifetime spend uses WooCommerce paid statuses (unlike the configurable
+	 * Group Rules status set used by period and order-count conditions).
+	 */
+	private static function compute_total_spent($user_id, $context = array()){
+		$cache_key = 'b2bking_grpro_total_spent_v1_u'.$user_id;
+		$totals = get_transient($cache_key);
+		if (!is_array($totals) || !isset($totals['incl_tax'], $totals['excl_tax'])){
+			$totals = self::compute_all_time_spend_totals($user_id);
+			self::set_user_totals_transient($user_id, $cache_key, $totals, self::SPENT_TTL);
+		}
+
+		$include_tax = (bool) apply_filters('b2bking_group_rules_total_spent_incl_tax', true);
+		$amount = (float) $totals[$include_tax ? 'incl_tax' : 'excl_tax'];
+		$amount = apply_filters('b2bking_total_order_amount_used_group_rules', $amount, $user_id);
+
+		$order = isset($context['order']) ? $context['order'] : null;
+		if (apply_filters('b2bking_group_rules_count_last_order', false) &&
+			is_object($order) && method_exists($order, 'get_total')) {
+			$order_status = method_exists($order, 'get_status') ? (string) $order->get_status() : '';
+			if ($order_status !== '' && strpos($order_status, 'wc-') !== 0){
+				$order_status = 'wc-'.$order_status;
+			}
+			$paid_statuses = self::get_paid_order_statuses();
+			$order_parent_id = method_exists($order, 'get_parent_id') ? (int) $order->get_parent_id() : 0;
+
+			// Do not add an order twice when checkout processing already gave it
+			// a paid status and it is therefore present in the lifetime totals.
+			if (!in_array($order_status, $paid_statuses, true) && $order_parent_id === 0){
+				$amount += self::order_total_in_base_currency($order, $include_tax);
+			}
+		}
+
+		return (float) $amount;
+	}
+
+	/**
+	 * Normalize WooCommerce paid statuses to the wc- prefixed form used by
+	 * both order queries and the HPOS/classic order tables.
+	 */
+	private static function get_paid_order_statuses(){
+		if (!function_exists('wc_get_is_paid_statuses')){
+			return array();
+		}
+
+		$statuses = array();
+		foreach ((array) wc_get_is_paid_statuses() as $status){
+			$status = (string) $status;
+			if ($status === ''){
+				continue;
+			}
+			if (strpos($status, 'wc-') !== 0){
+				$status = 'wc-'.$status;
+			}
+			$statuses[] = $status;
+		}
+
+		return array_values(array_unique($statuses));
+	}
+
+	/**
+	 * Calculate paid lifetime spend including and excluding tax. The query
+	 * follows the same top-level-order and account aggregation policy as the
+	 * Group Rules order index, while remaining HPOS compatible.
+	 */
+	private static function compute_all_time_spend_totals($user_id){
+		$customer_ids = self::get_account_customer_ids($user_id);
+		$statuses = self::get_paid_order_statuses();
+		$totals = array('incl_tax' => 0.0, 'excl_tax' => 0.0);
+		if (empty($customer_ids) || empty($statuses)){
+			return $totals;
+		}
+
+		// WOOCS requires per-order currency conversion before values are added.
+		if (defined('WOOCS_VERSION')){
+			$batch_size = 200;
+			foreach ($customer_ids as $customer_id){
+				$page = 1;
+				do {
+					$orders = wc_get_orders(array(
+						'limit' => $batch_size,
+						'paged' => $page,
+						'customer_id' => $customer_id,
+						'type' => 'shop_order',
+						'parent' => 0,
+						'status' => $statuses,
+					));
+					foreach ($orders as $order){
+						$totals['incl_tax'] += self::order_total_in_base_currency($order, true);
+						$totals['excl_tax'] += self::order_total_in_base_currency($order, false);
+					}
+					$page++;
+				} while (count($orders) === $batch_size);
+			}
+			return $totals;
+		}
+
+		global $wpdb;
+		$customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
+		$status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
+
+		if (class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
+			\\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled()) {
+			$row = $wpdb->get_row($wpdb->prepare(
+				"SELECT
+					COALESCE(SUM(total_amount), 0) AS incl_tax,
+					COALESCE(SUM(total_amount - COALESCE(tax_amount, 0)), 0) AS excl_tax
+				 FROM {$wpdb->prefix}wc_orders
+				 WHERE customer_id IN ($customer_placeholders)
+				   AND status IN ($status_placeholders)
+				   AND type = 'shop_order'
+				   AND parent_order_id = 0",
+				array_merge($customer_ids, $statuses)
+			));
+		} else {
+			$row = $wpdb->get_row($wpdb->prepare(
+				"SELECT
+					COALESCE(SUM(CAST(total.meta_value AS DECIMAL(19,4))), 0) AS incl_tax,
+					COALESCE(SUM(
+						CAST(total.meta_value AS DECIMAL(19,4)) -
+						COALESCE(CAST(tax.meta_value AS DECIMAL(19,4)), 0)
+					), 0) AS excl_tax
+				 FROM {$wpdb->posts} p
+				 INNER JOIN {$wpdb->postmeta} customer
+				   ON customer.post_id = p.ID
+				  AND customer.meta_key = '_customer_user'
+				  AND customer.meta_value IN ($customer_placeholders)
+				 INNER JOIN {$wpdb->postmeta} total
+				   ON total.post_id = p.ID
+				  AND total.meta_key = '_order_total'
+				 LEFT JOIN {$wpdb->postmeta} tax
+				   ON tax.post_id = p.ID
+				  AND tax.meta_key = '_order_tax'
+				 WHERE p.post_type = 'shop_order'
+				   AND p.post_parent = 0
+				   AND p.post_status IN ($status_placeholders)",
+				array_merge($customer_ids, $statuses)
+			));
+		}
+
+		if ($row){
+			$totals['incl_tax'] = (float) $row->incl_tax;
+			$totals['excl_tax'] = (float) $row->excl_tax;
+		}
+
+		// Keep the standard WooCommerce customer-spend extension point.
+		$customer = new WC_Customer((int) $user_id);
+		$totals['incl_tax'] = (float) apply_filters('woocommerce_customer_get_total_spent', $totals['incl_tax'], $customer);
+
+		return $totals;
 	}
 
 	private static function compute_order_count($user_id, $type, $rolling_days){
