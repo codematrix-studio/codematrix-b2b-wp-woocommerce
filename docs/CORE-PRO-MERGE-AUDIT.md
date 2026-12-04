@@ -1738,3 +1738,12 @@ Run 47383578236 прошёл успешно на commit `9fa504192ea8f5479879869
 Расширен runtime сценарий с конкретной опубликованной B2B-группой. Для неё через MCP отдельно переключаются payment gateway и flat-rate shipping instance; `get-payment-shipping-methods` подтверждает новые значения; затем исходные group options восстанавливаются и проверяются.
 
 Run 47384019149 прошёл успешно на commit `c20c68d9cd31741f43484293007fe735d7ba2419`; всего 109 runtime assertions. Подтверждена запись и read-back group-specific payment/shipping restrictions. Фактическое применение этих ограничений в cart/checkout ещё не проверялось. Production PHP не менялся.
+
+
+### 17.105. WooCommerce payment and shipping filter enforcement for B2B groups
+
+Расширен runtime сценарий group-specific restrictions. Пока group payment и shipping methods находятся в blocked state, тест временно назначает существующего Subscriber в B2B-группу и вызывает настоящие WooCommerce filters:
+- `woocommerce_available_payment_gateways` с gateway probe — заблокированный payment gateway удаляется;
+- `woocommerce_package_rates` с реальным `WC_Shipping_Rate` для временного flat-rate instance — заблокированный shipping rate удаляется.
+
+После проверок исходные user metadata и group restrictions восстанавливаются. Run 47384642540 прошёл успешно на commit `c5acb5888e1f3db774140ea27c3fae756ccee461`; всего 111 runtime assertions. Это проверка WooCommerce filter enforcement, не полноценный browser checkout/session. Production PHP не менялся.
