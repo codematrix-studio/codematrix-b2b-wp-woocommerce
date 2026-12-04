@@ -151,13 +151,13 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 ## Runtime test checklist
 
 - [ ] Confirm routes are absent when WooCommerce is inactive.
-- [ ] Confirm anonymous and insufficient-capability requests are denied.
-- [ ] Confirm an authorized integration user can retrieve status.
-- [ ] Confirm mappings are isolated to the requested shop.
-- [ ] Confirm optional product filtering and pagination, including rejection of page values outside 1–10000.
-- [ ] Confirm variations are included only when a Shopify variant ID exists.
+- [x] Confirm anonymous and insufficient-capability requests are denied.
+- [x] Confirm an authorized administrator can retrieve status.
+- [x] Confirm mappings are isolated to the requested shop.
+- [x] Confirm optional product filtering and pagination; malformed page values are rejected. Numeric page boundaries 1–10000 are also covered by standalone validator tests.
+- [x] Confirm variations are included only when a Shopify variant ID exists.
 - [ ] Confirm draft/private product behavior is intentional.
-- [ ] Run MCP read/write permission tests and customer identifier validation cases.
+- [ ] Run the MCP Abilities API dispatcher and full read/write permission tests with real WordPress users; standalone callback tests are not a runtime substitute.
 
 
 ## MCP customer cache invalidation
@@ -213,3 +213,14 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - Updating a role therefore changes the configuration used for future registrations. It does not automatically recalculate the group or approval state of existing customers. Existing customer records retain the role ID reference; renaming a role changes the title shown for that historical reference, while permanently deleting the role can leave the reference without a resolvable title.
 - Registration field values are stored separately in user meta under keys based on the field ID, and the customer record keeps a list of collected field IDs. Disabling a field stops it from being offered while preserving its definition and historical values. Permanently deleting the field definition can leave those customer values without the label/type metadata used by the admin registration-data panel.
 - The MCP abilities intentionally expose disabling rather than deletion for registration roles and fields. Prefer disabling over deleting when a role or field is no longer used. This lifecycle review is source-based; no destructive deletion test was run.
+
+
+## Runtime verification — GitHub Actions (2026-12-04)
+
+The disposable WordPress/WooCommerce runtime workflow passed on commit `9fefa7c331c75f0e5cd23e759e4314348f4bec62` (run [47377862124](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47377862124)).
+
+Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
+
+Thirty runtime assertions passed across initial activation and reactivation. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
+
+The test used synthetic local product/variation records and did not connect to Shopify. It does not establish behavior for a real Shopify app, credentials, draft/private product sync policy, WooCommerce inactive guard, WPML or MCP Abilities API runtime. Those items remain open in the checklist above.
