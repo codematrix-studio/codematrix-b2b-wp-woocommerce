@@ -1123,7 +1123,7 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`:
 - Перед миграцией проверяется, что фактический движок таблицы — InnoDB.
 - Проверяются определения всех пяти колонок, включая типы, NULLability и collations; customer_key должен использовать collation, согласованный с `wp_postmeta.meta_key`.
-- Проверяется составной PRIMARY KEY в точном порядке `(product_id, customer_key)`.
+- Проверяется составной PRIMARY KEY в точном порядке `(product_id, customer_key)` и отдельный индекс по `customer_key`. Для `BIGINT UNSIGNED` допускаются варианты отображения MySQL/MariaDB с шириной `(20)`.
 - Read/write self-test теперь проверяет ошибки записи/чтения, обязательное удаление sentinel row и отсутствие остаточной тестовой записи. Если очистка не подтверждена, миграция не запускается.
 
 Коммиты: `4996d68b37c70a5dfdde8d9d47c34f2683548677`, `b7e44723cd36480ecfc806279239f807706e51fc`, `336c52b3a223a7bb95908429830e38abdf9f1ad5` и `41483b843109ced8e259f1ecdfbf47e1860293fc`.
