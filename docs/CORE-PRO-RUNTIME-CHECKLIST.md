@@ -250,7 +250,7 @@ Required runtime checks remain:
 - Invoice Payment and Purchase Order gateway classes are included when WooCommerce is active. Company Approval is included/registered only when `b2bking_enable_company_approval_setting` is enabled.
 - Classic gateway registration uses `woocommerce_payment_gateways`; supported Checkout Blocks integrations are registered through `woocommerce_blocks_loaded` and guarded by the WooCommerce Blocks base class, gateway class and block-file existence checks.
 - The Invoice, Purchase Order and Company Approval PHP gateway files have identical blob SHAs in `main` and `reference-pro`.
-- The four payment-method Blocks PHP classes (Invoice, Purchase Order, Company Approval and Credit) also have identical blob SHAs in both branches. Their referenced checkout JavaScript files exist in `includes/blocks/`.
+- The four payment-method Blocks PHP classes (Invoice, Purchase Order, Company Approval and Credit) also have identical blob SHAs in both branches. The Invoice, Purchase Order, Company Approval and Credit checkout JavaScript files exist in `includes/blocks/` and are identical to `reference-pro`.
 - Hybrid-mode order list columns have both classic `shop_order` hooks and HPOS `wc-orders` hooks in the Admin class.
 - No Core-specific gate or missing Core responsibility was identified in the reviewed gateway registration path. No payment gateway code change is warranted from this static pass.
 
