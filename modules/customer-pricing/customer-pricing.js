@@ -31,8 +31,10 @@ jQuery(function($) {
 			search: $wrap.find('.b2bking-customer-pricing-search').val(),
 			page: page || 1
 		}, function(response) {
-			$table.html(response.success ? response.data.html : '<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>').data('page', page || 1);
+			$table.html(response && response.success && response.data ? response.data.html : '<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>').data('page', page || 1);
 			initPricingTooltips($table);
+		}).fail(function() {
+			$table.html('<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>');
 		});
 	}
 
