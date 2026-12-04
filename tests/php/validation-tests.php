@@ -11,6 +11,33 @@ $GLOBALS['test_capabilities'] = array();
 $GLOBALS['test_filters']      = array();
 $GLOBALS['test_post_meta']     = array();
 $GLOBALS['test_users']         = array();
+$GLOBALS['test_term_meta']           = array();
+$GLOBALS['test_term_meta_fail_ids']  = array();
+
+function update_term_meta( $term_id, $key, $value ) {
+	if ( in_array( (int) $term_id, $GLOBALS['test_term_meta_fail_ids'], true ) ) {
+		return false;
+	}
+	$GLOBALS['test_term_meta'][ (int) $term_id ][ $key ] = $value;
+	return true;
+}
+
+function get_term_meta( $term_id, $key, $single = false ) {
+	return isset( $GLOBALS['test_term_meta'][ (int) $term_id ][ $key ] ) ? $GLOBALS['test_term_meta'][ (int) $term_id ][ $key ] : '';
+}
+
+class Test_Visibility_WPDB {
+	public $term_taxonomy = 'wp_term_taxonomy';
+
+	public function prepare( $query, ...$args ) {
+		return $query;
+	}
+
+	public function get_col( $query ) {
+		return array( 101, 102, 103 );
+	}
+}
+
 
 function get_userdata( $user_id ) {
 	return isset( $GLOBALS['test_users'][ (int) $user_id ] ) ? $GLOBALS['test_users'][ (int) $user_id ] : false;
@@ -175,6 +202,21 @@ $GLOBALS['test_capabilities']['manage_product_terms'] = true;
 check_result( 'MCP group visibility grants require product category edit capability', true, B2bking_Mcp::can_edit_visibility_terms() );
 $GLOBALS['test_capabilities']['manage_product_terms'] = false;
 check_result( 'MCP group visibility grants deny users without product category edit capability', false, B2bking_Mcp::can_edit_visibility_terms() );
+
+// Creating a group with visibility control must verify every category grant.
+$GLOBALS['wpdb'] = new Test_Visibility_WPDB();
+$GLOBALS['test_term_meta'] = array();
+$GLOBALS['test_term_meta_fail_ids'] = array();
+$visibility_grants = invoke_private_static( 'B2bking_Mcp', 'grant_category_visibility', array( 'b2bking_group_77' ) );
+check_result( 'MCP group visibility grants every category', 3, $visibility_grants['granted'] );
+check_result( 'MCP group visibility grant reports no errors when all categories save', array(), $visibility_grants['errors'] );
+
+$GLOBALS['test_term_meta'] = array();
+$GLOBALS['test_term_meta_fail_ids'] = array( 102 );
+$visibility_grants = invoke_private_static( 'B2bking_Mcp', 'grant_category_visibility', array( 'b2bking_group_78' ) );
+check_result( 'MCP group visibility grant counts only verified categories after a write failure', 2, $visibility_grants['granted'] );
+check_result( 'MCP group visibility grant reports failed category IDs', true, 1 === count( $visibility_grants['errors'] ) && false !== strpos( $visibility_grants['errors'][0], '102' ) );
+
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
 check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
 check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::can_write() );
