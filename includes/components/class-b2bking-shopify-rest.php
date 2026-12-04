@@ -28,12 +28,10 @@ class B2bking_Shopify_Rest {
 				'shop'       => array(
 					'required'          => true,
 					'type'               => 'string',
-					'sanitize_callback' => 'sanitize_text_field',
 					'validate_callback' => array( __CLASS__, 'validate_shop' ),
 				),
 				'product_id' => array(
 					'type'               => 'string',
-					'sanitize_callback' => 'sanitize_text_field',
 					'validate_callback' => array( __CLASS__, 'validate_product_id' ),
 				),
 				'page'       => array(
@@ -58,9 +56,10 @@ class B2bking_Shopify_Rest {
 			return false;
 		}
 
-		$shop = sanitize_text_field( $value );
-
-		return '' !== $shop && $shop === trim( $shop ) && strlen( $shop ) <= 255;
+		return '' !== $value
+			&& $value === trim( $value )
+			&& $value === sanitize_text_field( $value )
+			&& strlen( $value ) <= 255;
 	}
 
 	/**
@@ -77,7 +76,9 @@ class B2bking_Shopify_Rest {
 			return false;
 		}
 
-		return $value === trim( $value ) && strlen( $value ) <= 255;
+		return $value === trim( $value )
+			&& $value === sanitize_text_field( $value )
+			&& strlen( $value ) <= 255;
 	}
 
 	/**
@@ -115,8 +116,8 @@ class B2bking_Shopify_Rest {
 	}
 
 	public static function get_mappings( $request ) {
-		$shop = isset( $request['shop'] ) && is_string( $request['shop'] ) ? sanitize_text_field( $request['shop'] ) : '';
-		if ( '' === $shop || $shop !== trim( $shop ) || strlen( $shop ) > 255 ) {
+		$shop = isset( $request['shop'] ) ? $request['shop'] : '';
+		if ( ! self::validate_shop( $shop ) ) {
 			return new WP_Error( 'b2bking_shopify_invalid_shop', __( 'A non-empty shop identifier of at most 255 characters is required.', 'b2bking' ), array( 'status' => 400 ) );
 		}
 
