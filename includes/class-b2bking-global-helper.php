@@ -621,7 +621,7 @@ class B2bking_Globalhelper{
 
 		foreach ($group_rules as $grule_id){
 			$who = get_post_meta($grule_id,'b2bking_rule_agents_who', true);
-			if ($who === 'group_'.$group_id){
+			if ($who === 'all_groups' || $who === 'group_'.$group_id){
 				array_push($rules_that_apply, $grule_id);
 				continue;
 			}
