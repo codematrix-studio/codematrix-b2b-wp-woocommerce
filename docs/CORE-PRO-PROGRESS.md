@@ -116,3 +116,5 @@
 
 - В `resolve_user()` исправлена строгая проверка ровно одного customer identifier, переполнения ID и email, который менялся бы при sanitization (§17.77).
 - Добавлены standalone tests для customer resolution. Реальный MCP Abilities API, capability matrix и REST runtime остаются непроверенными; A-06 остаётся активным.
+
+- Добавлены изолированные тесты MCP permission callbacks: базовые права чтения/записи, глобальный запрет записи, права на конкретного пользователя, редактирование товаров для customer-specific pricing и list_users.
