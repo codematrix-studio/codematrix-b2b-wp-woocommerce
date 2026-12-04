@@ -349,9 +349,10 @@ class B2BKing_Customer_Pricing_Module {
 		}
 
 		if ($search !== '') {
-			$like = '%'.$wpdb->esc_like($search).'%';
-			$id_search = absint($search);
-			$where = $wpdb->prepare("(p.post_title LIKE %s OR sku.meta_value LIKE %s OR p.ID = %d)", $like, $like, $id_search);
+			$search_text = trim((string) $search);
+			$id_search = preg_match('/^\\d+$/D', $search_text) ? absint($search_text) : 0;
+			$like = '%'.$wpdb->esc_like($search_text).'%';
+			$where = $wpdb->prepare("(p.post_title LIKE %s OR sku.meta_value LIKE %s OR (%d > 0 AND p.ID = %d))", $like, $like, $id_search, $id_search);
 			$join = "LEFT JOIN {$wpdb->postmeta} sku ON sku.post_id = p.ID AND sku.meta_key = '_sku'";
 		} else {
 			$user = get_userdata($user_id);
