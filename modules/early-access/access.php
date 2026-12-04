@@ -295,6 +295,7 @@ class B2BKing_Early_Access_Module {
                 <div class="b2bking-modal-body">
                     <div class="b2bking-feedback-form">
                         <p class="b2bking-feedback-intro"><?php esc_html_e('Help us improve B2BKing by sharing your experience with early access features. Your feedback is valuable and helps shape the future of the plugin.', 'b2bking'); ?></p>
+                        <p class="b2bking-feedback-privacy-note"><?php esc_html_e('When you submit feedback, your message, site URL, WordPress and B2BKing versions, account role, and optional reply email are emailed to contact@webwizards.dev.', 'b2bking'); ?></p>
                         
                         <form id="b2bking-feedback-form">
                             <div class="b2bking-form-group">
