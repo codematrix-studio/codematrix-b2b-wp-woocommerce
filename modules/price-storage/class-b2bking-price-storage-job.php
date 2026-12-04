@@ -684,7 +684,17 @@ class B2bking_Price_Storage_Job {
 	public static function watchdog() {
 		$state = B2bking_Price_Storage::get_state( true );
 		$job   = self::get_job( true );
-		if ( in_array( $state, array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING ), true ) && ! in_array( $job['status'], array( 'paused', 'error' ), true ) ) {
+		if ( B2bking_Price_Storage::STATE_OPTIMIZING === $state && 'forward' === $job['direction'] && 'complete' === $job['status'] && empty( $job['pending'] ) ) {
+			if ( B2bking_Price_Storage::compare_set_state( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_ACTIVE ) ) {
+				self::unschedule();
+			}
+		} elseif ( B2bking_Price_Storage::STATE_RESTORING === $state && 'reverse' === $job['direction'] && 'complete' === $job['status'] ) {
+			if ( B2bking_Price_Storage::compare_set_state( B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_STANDARD ) ) {
+				B2bking_Price_Storage::reset_runtime_cache();
+				delete_transient( 'b2bking_price_storage_recommendation' );
+				self::unschedule();
+			}
+		} elseif ( in_array( $state, array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING ), true ) && ! in_array( $job['status'], array( 'paused', 'error' ), true ) ) {
 			if ( ! $job['heartbeat'] || time() - $job['heartbeat'] > 90 ) {
 				self::schedule_tick();
 			}
