@@ -1873,7 +1873,7 @@ class B2BKing_Group_Rules_Pro {
 			case 'spent_rolling':
 			case 'order_count_rolling':
 				$days = max(1, (int)$rolling_days);
-				$start = date('Y-m-d', strtotime('-'.$days.' days', $now));
+				$start = date('Y-m-d', strtotime('-'.($days - 1).' days', $now));
 				$end   = date('Y-m-d', $now);
 				break;
 			default:
