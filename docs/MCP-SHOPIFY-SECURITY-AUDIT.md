@@ -112,6 +112,10 @@ This affects customer read/write abilities that resolve a single user. It preven
 - Variation IDs are now fetched in one query for all parent products on the page and grouped by parent before formatting the response. The response fields and product ordering are preserved.
 - The variation lookup still retrieves all variations for those parent products because the endpoint contract returns complete mappings; a hard result cap would risk silently omitting valid Shopify variant mappings. Runtime performance should be measured with large variable-product catalogs.
 
+## MCP registration-field schema review
+
+- Clarified the `vat_countries` schema description: the EU-country default is applied when creating a VAT field without an explicit list, or when enabling VAT on a field whose country list is empty. An explicitly supplied array replaces the stored list; the schema does not claim that an explicit empty array is expanded to EU countries.
+
 ## Shopify REST endpoints
 
 Routes are registered under WooCommerce REST namespace `wc/v3`:
