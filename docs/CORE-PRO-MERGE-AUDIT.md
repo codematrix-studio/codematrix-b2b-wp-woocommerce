@@ -1700,3 +1700,13 @@ Run 47381210774 прошёл успешно на commit `1f0006258365a7ffd31d882
 Добавлен runtime тест для `b2bking/set-payment-shipping-methods`: через read ability выбирается реальный WooCommerce gateway для audience `guests`; затем MCP write ability переключает allowed/blocked state, read-back подтверждает изменение, второй MCP вызов восстанавливает исходный option, который также проверяется.
 
 Run 47381586191 прошёл успешно на commit `94646e33ff21478bcea200b6ce361ebf236a1244`; всего 77 runtime assertions. Проверен guest payment-method path. Shipping methods и group-specific payment/shipping rules остаются отдельными runtime cases. Production PHP не менялся.
+
+
+### 17.100. Customer group assignment and dynamic pricing rule lifecycle through MCP
+
+Расширен runtime сценарий MCP Adapter:
+- `b2bking/assign-customer-group` переводит существующего Subscriber в созданную B2B-группу; проверяются `b2bking_b2buser` и group ID. Затем `group_id: 0` возвращает пользователя в B2C, состояние повторно проверяется;
+- `b2bking/create-pricing-rule` создаёт процентное правило 10% для all B2B;
+- `b2bking/set-rule-status` переводит правило в draft, повторно публикует и отправляет в trash; каждый post status проверяется.
+
+Run 47382111872 прошёл успешно на commit `42546e3de4f8ec64e54a06733f3d8f0837c56390`; всего 86 runtime assertions. Проверен один обычный customer без subaccounts и одно общее discount rule. Subaccount propagation, cart/storefront discount calculation, overlapping rules и остальные rule types остаются открытыми. Production PHP не менялся.
