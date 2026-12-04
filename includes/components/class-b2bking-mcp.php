@@ -4258,7 +4258,12 @@ class B2bking_Mcp {
 			clean_post_cache( $rule_id );
 		}
 
+		$expected_status = 'trash' === $input['status'] ? 'trash' : ( 'enabled' === $input['status'] ? 'publish' : 'draft' );
+		$actual_status   = get_post_status( $rule_id );
 		b2bking()->clear_caches_transients();
+		if ( $actual_status !== $expected_status ) {
+			return new WP_Error( 'b2bking_mcp_rule_status_failed', __( 'The rule status could not be verified after saving. Re-read the rule before retrying.', 'b2bking' ), array( 'rule_id' => $rule_id, 'expected_status' => $expected_status, 'actual_status' => $actual_status ) );
+		}
 		B2bking_Admin::b2bking_calculate_rule_numbers_database();
 
 		if ( 'trash' === $input['status'] ) {
