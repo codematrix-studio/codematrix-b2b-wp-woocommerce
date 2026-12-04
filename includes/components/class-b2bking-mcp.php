@@ -3574,9 +3574,13 @@ class B2bking_Mcp {
 	public static function set_visibility( $input ) {
 		$groups   = self::group_names();
 		$taxonomy = self::visibility_taxonomy();
-		$type     = 'product' === $input['object_type'] ? 'product' : 'category';
-		$ids      = array_values( array_unique( array_map( 'intval', $input['ids'] ) ) );
-		$inherit  = 'product' === $type && true === self::bool_input( $input, 'inherit_from_categories' );
+		$type              = 'product' === $input['object_type'] ? 'product' : 'category';
+		$ids               = array_values( array_unique( array_map( 'intval', $input['ids'] ) ) );
+		$inherit_requested = true === self::bool_input( $input, 'inherit_from_categories' );
+		if ( 'category' === $type && $inherit_requested ) {
+			return new WP_Error( 'b2bking_mcp_invalid_inheritance', __( 'inherit_from_categories is available for products only.', 'b2bking' ) );
+		}
+		$inherit = 'product' === $type && $inherit_requested;
 
 		// Audience changes as meta key => 1/0.
 		$changes = array();
@@ -3606,6 +3610,9 @@ class B2bking_Mcp {
 			}
 		}
 
+		if ( $inherit && ! empty( $changes ) ) {
+			return new WP_Error( 'b2bking_mcp_conflicting_visibility', __( 'inherit_from_categories cannot be combined with explicit visibility settings.', 'b2bking' ) );
+		}
 		if ( empty( $changes ) && ! $inherit ) {
 			return new WP_Error( 'b2bking_mcp_nothing_to_update', __( 'Provide guests, b2c, all_groups, show_to_groups or hide_from_groups (or inherit_from_categories for products).', 'b2bking' ) );
 		}
@@ -3628,11 +3635,15 @@ class B2bking_Mcp {
 			}
 		}
 
-		$notes = array();
+		$notes        = array();
+		$write_errors = array();
 		foreach ( $ids as $id ) {
 			if ( 'category' === $type ) {
 				foreach ( $changes as $key => $value ) {
 					update_term_meta( $id, $key, $value );
+					if ( (string) get_term_meta( $id, $key, true ) !== (string) $value ) {
+						$write_errors[] = sprintf( __( 'Category %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $id, $key );
+					}
 				}
 				self::sync_wpml_term_visibility( $id, $changes );
 				continue;
@@ -3640,6 +3651,9 @@ class B2bking_Mcp {
 
 			if ( $inherit ) {
 				update_post_meta( $id, 'b2bking_product_visibility_override', 'default' );
+				if ( 'default' !== get_post_meta( $id, 'b2bking_product_visibility_override', true ) ) {
+					$write_errors[] = sprintf( __( 'Product %d: category inheritance could not be verified after saving.', 'b2bking' ), $id );
+				}
 				self::sync_wpml_product_visibility( $id, array( 'b2bking_product_visibility_override' => 'default' ) );
 				continue;
 			}
@@ -3659,6 +3673,9 @@ class B2bking_Mcp {
 			$meta['b2bking_product_visibility_override'] = 'manual';
 			foreach ( $meta as $key => $value ) {
 				update_post_meta( $id, $key, $value );
+				if ( (string) get_post_meta( $id, $key, true ) !== (string) $value ) {
+					$write_errors[] = sprintf( __( 'Product %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $id, $key );
+				}
 			}
 			self::sync_wpml_product_visibility( $id, $meta );
 		}
@@ -3666,6 +3683,9 @@ class B2bking_Mcp {
 		b2bking()->clear_caches_transients();
 
 		$result = self::get_visibility( array( 'object_type' => $type, 'ids' => array_slice( $ids, 0, 50 ) ) );
+		if ( ! empty( $write_errors ) ) {
+			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some visibility changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $result, 'errors' => $write_errors ) );
+		}
 		if ( ! $result['visibility_enforced'] ) {
 			$notes[] = __( 'Visibility control is currently off (all products visible), so these settings are saved but take effect only after update-store-configuration all_products_visible=false.', 'b2bking' );
 		}
