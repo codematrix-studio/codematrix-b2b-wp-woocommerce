@@ -806,8 +806,17 @@ class B2bking_Price_Storage_Job {
 			return $token;
 		}
 		$seen = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", B2bking_Price_Storage::LOCK_OPTION ) );
-		$parts = explode( '|', (string) $seen );
-		if ( isset( $parts[1] ) && (int) $parts[1] < time() ) {
+		if ( $wpdb->last_error ) {
+			return false;
+		}
+		if ( null === $seen ) {
+			$insert = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", B2bking_Price_Storage::LOCK_OPTION, $value ) );
+			return 1 === (int) $insert ? $token : false;
+		}
+		$parts    = explode( '|', (string) $seen );
+		$valid    = isset( $parts[0], $parts[1] ) && '' !== $parts[0] && 1 === preg_match( '/^\\d+$/D', $parts[1] );
+		$expired  = ! $valid || (int) $parts[1] < time();
+		if ( $expired ) {
 			$taken = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $value, B2bking_Price_Storage::LOCK_OPTION, $seen ) );
 			if ( 1 === (int) $taken ) {
 				return $token;
