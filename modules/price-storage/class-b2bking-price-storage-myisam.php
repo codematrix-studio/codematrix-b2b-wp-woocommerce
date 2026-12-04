@@ -14,14 +14,16 @@ class B2bking_Price_Storage_MyISAM {
 		global $wpdb;
 		$table = $wpdb->postmeta;
 		if ( ! array_key_exists( $table, self::$engines ) ) {
-			self::$engines[ $table ] = strtolower(
-				(string) $wpdb->get_var(
-					$wpdb->prepare(
-						'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
-						$table
-					)
+			$engine = $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+					$table
 				)
 			);
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The product metadata table engine could not be detected.', 'b2bking' ) );
+			}
+			self::$engines[ $table ] = strtolower( (string) $engine );
 		}
 		return 'myisam' === self::$engines[ $table ];
 	}
