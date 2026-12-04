@@ -1738,7 +1738,7 @@ class B2BKing_Group_Rules_Pro {
         }
 
         // Get all-time totals via a separate full-history query.
-        // These power total_spent / order_count_total and must not be capped at 400 days.
+        // These power total_spent / order_count_total and must not be capped at the rolling-index window.
         // The delta mechanism keeps them accurate on every subsequent order status change.
         $rebuilt['all'] = self::compute_all_time_totals_from_db($user_id, $statuses);
 
