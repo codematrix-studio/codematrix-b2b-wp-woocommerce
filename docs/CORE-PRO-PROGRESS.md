@@ -149,7 +149,8 @@
 | 2026-12-04 | 92 | 1 | 0 | §17.93: первый WordPress/WooCommerce runtime smoke прошёл; 30 assertions, activation/reactivation и Shopify REST checks |
 | 2026-12-04 | 93 | 1 | 0 | §17.94: WordPress Abilities API зарегистрировал B2BKing abilities; guide execution и read/write permissions прошли runtime |
 | 2026-12-04 | 94 | 1 | 0 | §17.95: MCP Adapter HTTP transport, discovery, admin read/write и Subscriber write denial прошли runtime; 62 assertions всего |
+| 2026-12-04 | 95 | 1 | 0 | §17.96: MCP customer-price write по email, read-back и отказ для неизвестного user_id прошли runtime; 65 assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.95: на WordPress 7.1.5 + WooCommerce 11.3.1 + MCP Adapter 0.7.2 проверены MCP session lifecycle, tools/list/discovery, read ability, создание B2B group и сохранение group price через MCP, а также отказ Subscriber на валидной write-команде без изменения цены. Run 47380112050: 62 runtime assertions, success. Внешний сетевой MCP client/Application Password, Shopify, WPML и оставшиеся write abilities остаются открытыми.
+- §17.96: через MCP выполнена запись индивидуальной цены по email существующего customer; значение подтверждено чтением B2BKing helper. Запрос с несуществующим user_id отклонён до записи. Run 47380542442: 65 runtime assertions, success. Subaccount inheritance, customer tiers, внешний сетевой MCP client/Application Password, Shopify, WPML и оставшиеся write abilities остаются открытыми.
