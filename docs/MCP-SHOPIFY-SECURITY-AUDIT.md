@@ -131,6 +131,8 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 - The optional `product_id` is validated as a string of at most 255 characters without surrounding whitespace. Sanitization is checked for changes rather than silently applied, preserving exact stored identifiers. Its value is not forced to a numeric format because the stored integration format has not yet been confirmed; numeric Shopify IDs and opaque GraphQL GIDs remain possible. The callback repeats validation for direct invocation safety. The filter is applied whenever the value is not the empty string, rather than using PHP `empty()`, so a string identifier such as `"0"` cannot accidentally disable the filter.
 - Pagination is restricted to a positive integer from 1 through 10000 at both route validation and callback level.
 - The endpoint is read-only; no Shopify credentials or secrets are returned by these handlers.
+- Variation records are queried by the IDs of products already selected by the shop-scoped product query (`post_parent__in`). The variation lookup therefore inherits shop scope from its parent product; it does not independently compare a shop key on each variation. This is consistent with WooCommerce's parent/variation model, but depends on the integration storing Shopify variant mappings under the correct parent product.
+- The permission callback uses the same `b2bking_backend_capability_needed` filter as the plugin's other administration capabilities, with `manage_woocommerce` as its default. The effective capability can therefore be changed by site code; source review alone cannot establish the capability configured on a particular installation.
 
 ### Follow-up decisions required before changing behavior
 
