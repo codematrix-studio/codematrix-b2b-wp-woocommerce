@@ -1,4 +1,4 @@
-name: PHP syntax
+name: Static checks
 
 on:
   push:
@@ -8,22 +8,50 @@ on:
   workflow_dispatch:
 
 jobs:
-  php-lint:
+  static-checks:
+    name: PHP, JavaScript and JSON validation
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           tools: none
-      - name: Lint all tracked PHP files
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check PHP syntax in every tracked PHP file
         shell: bash
         run: |
           set -euo pipefail
           mapfile -d '' php_files < <(git ls-files -z -- '*.php')
-          printf 'Checking %s PHP files\n' "${#php_files[@]}"
+          printf 'Checking %s PHP files\\n' "${#php_files[@]}"
           for file in "${php_files[@]}"; do
             php -l "$file"
+          done
+
+      - name: Check JavaScript syntax in every tracked JavaScript file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' js_files < <(git ls-files -z -- '*.js' '*.mjs' '*.cjs')
+          printf 'Checking %s JavaScript files\\n' "${#js_files[@]}"
+          for file in "${js_files[@]}"; do
+            node --check "$file"
+          done
+
+      - name: Validate every tracked JSON file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' json_files < <(git ls-files -z -- '*.json')
+          printf 'Checking %s JSON files\\n' "${#json_files[@]}"
+          for file in "${json_files[@]}"; do
+            node -e 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))' "$file"
           done
