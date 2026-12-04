@@ -759,6 +759,11 @@ class B2bking_Mcp {
 		return $post_id > 0 && current_user_can( 'edit_post', $post_id );
 	}
 
+	public static function can_edit_visibility_terms() {
+		$taxonomy = get_taxonomy( self::visibility_taxonomy() );
+		return $taxonomy && isset( $taxonomy->cap->edit_terms ) && current_user_can( $taxonomy->cap->edit_terms );
+	}
+
 	/**
 	 * Like can_write_customer() but without the promote_user requirement of the WP roles mode,
 	 * because prices do not change the user's roles.
@@ -1694,6 +1699,12 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_group_exists', __( 'A B2BKing group with this name already exists.', 'b2bking' ) );
 		}
 
+		$visibility_control = 1 !== intval( get_option( 'b2bking_all_products_visible_all_users_setting', 1 ) );
+		$category_access    = isset( $input['category_visibility'] ) ? $input['category_visibility'] : 'all';
+		if ( $visibility_control && 'all' === $category_access && ! self::can_edit_visibility_terms() ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_categories', __( 'You are not allowed to grant this group access to product categories.', 'b2bking' ) );
+		}
+
 		$group_id = wp_insert_post(
 			array(
 				'post_type'   => 'b2bking_group',
@@ -1718,9 +1729,7 @@ class B2bking_Mcp {
 			add_role( 'b2bking_role_' . $group_id, $name, array( 'read' => true ) );
 		}
 
-		$notes              = array();
-		$visibility_control = 1 !== intval( get_option( 'b2bking_all_products_visible_all_users_setting', 1 ) );
-		$category_access    = isset( $input['category_visibility'] ) ? $input['category_visibility'] : 'all';
+		$notes = array();
 		if ( $visibility_control && 'all' === $category_access ) {
 			$granted = self::grant_category_visibility( 'b2bking_group_' . $group_id );
 			b2bking()->clear_caches_transients();
