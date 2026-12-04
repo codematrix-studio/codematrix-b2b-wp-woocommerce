@@ -1258,48 +1258,54 @@ class B2bking_Settings {
 		';
 	}
 
-	function b2bking_check_visibility_setting_change($old_value, $new_value, $option_name) {
+	function b2bking_check_visibility_setting_change( $old_value, $new_value, $option_name ) {
+		$errors = array();
 
-	    if ($old_value !== $new_value) {
-	        if (empty($new_value)){
-	        	// empty means that control visibility is set
+		if ( $old_value !== $new_value && empty( $new_value ) ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'     => apply_filters( 'b2bking_visibility_taxonomy', 'product_cat' ),
+					'fields'       => 'ids',
+					'post_status'  => 'publish',
+					'numberposts'  => -1,
+					'hide_empty'   => false,
+				)
+			);
 
-	        	// go through all categories and check if the visibility meta key does not exist. If so, set it to 1 (visible)
-	        	$terms = get_terms(array(
-	        		'taxonomy' => apply_filters('b2bking_visibility_taxonomy','product_cat'),
-	        		'fields'=> 'ids',
-	        		'post_status' => 'publish',
-	        		'numberposts' => -1,
-	        		'hide_empty' => false
-	        	));
+			$groups = get_posts(
+				array(
+					'post_type'   => 'b2bking_group',
+					'post_status' => 'publish',
+					'numberposts' => -1,
+					'fields'      => 'ids',
+				)
+			);
 
-	        	$groups = get_posts([
-	        	  'post_type' => 'b2bking_group',
-	        	  'post_status' => 'publish',
-	        	  'numberposts' => -1,
-	        	  'fields' =>'ids',
-	        	]);
+			if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
+				$errors[] = __( 'Product category IDs could not be loaded while enabling visibility control.', 'b2bking' );
+			} else {
+				$meta_keys = array( 'b2bking_group_0', 'b2bking_group_b2c' );
+				foreach ( (array) $groups as $group_id ) {
+					$meta_keys[] = 'b2bking_group_' . intval( $group_id );
+				}
 
-	        	if (!empty($terms)) {
-	        	    // loop trough each term
-	        	    foreach ($terms as $term){
-	        	    	if (!metadata_exists('term', $term, 'b2bking_group_0')){
-	        	    		update_term_meta($term, 'b2bking_group_0', 1);
-	        	    	}
+				foreach ( $terms as $term_id ) {
+					$term_id = intval( $term_id );
+					foreach ( $meta_keys as $meta_key ) {
+						// Preserve an existing explicit visibility choice; initialize only missing values.
+						if ( metadata_exists( 'term', $term_id, $meta_key ) ) {
+							continue;
+						}
+						update_term_meta( $term_id, $meta_key, 1 );
+						if ( ! metadata_exists( 'term', $term_id, $meta_key ) || 1 !== intval( get_term_meta( $term_id, $meta_key, true ) ) ) {
+							$errors[] = sprintf( __( 'Category %1$d: default visibility %2$s could not be verified after saving.', 'b2bking' ), $term_id, $meta_key );
+						}
+					}
+				}
+			}
+		}
 
-	        	    	if (!metadata_exists('term', $term, 'b2bking_group_b2c')){
-	        	    		update_term_meta($term, 'b2bking_group_b2c', 1);
-	        	    	}
-
-        				foreach ($groups as $group){
-        					if (!metadata_exists('term', $term, 'b2bking_group_'.$group)){
-        						update_term_meta($term, 'b2bking_group_'.$group, 1);
-        					}
-        				}
-        			}
-        		}
-	        }
-	    }
+		return $errors;
 	}
 
 	function b2bking_set_offer_sold_individually($old_value, $new_value, $option_name) {
