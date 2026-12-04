@@ -2726,6 +2726,11 @@ class B2bking_Mcp {
 			return $user;
 		}
 
+		$subaccount = self::subaccount_error( $user, __( 'This user is a subaccount and follows the approval and group status of its parent account (user %d). Approve the parent account instead.', 'b2bking' ) );
+		if ( $subaccount ) {
+			return $subaccount;
+		}
+
 		if ( user_can( $user->ID, 'manage_options' ) || user_can( $user->ID, 'manage_woocommerce' ) ) {
 			return new WP_Error( 'b2bking_mcp_unsupported_user', __( 'Store managers and administrators cannot be approved through this ability.', 'b2bking' ) );
 		}
