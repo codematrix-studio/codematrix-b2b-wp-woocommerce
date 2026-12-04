@@ -1895,7 +1895,8 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_nothing_to_update', __( 'Provide at least one method to allow or block.', 'b2bking' ) );
 		}
 
-		$changed = array();
+		$changed      = array();
+		$write_errors = array();
 		foreach ( $updates as $update ) {
 			$name = self::method_storage_key( $audience, $update['kind'], $update['suffix'] );
 			if ( 'group' === $audience['type'] ) {
@@ -1903,14 +1904,22 @@ class B2bking_Mcp {
 			} else {
 				update_option( $name, $update['value'] );
 			}
-			$changed[] = array( 'method' => $update['key'], 'type' => $update['kind'], 'allowed' => 1 === $update['value'] );
+			$actual = self::method_allowed( $audience, $update['kind'], $update['suffix'] );
+			if ( $actual !== ( 1 === $update['value'] ) ) {
+				$write_errors[] = sprintf( __( 'Method "%1$s" (%2$s) could not be verified after saving.', 'b2bking' ), $update['key'], $update['kind'] );
+			} else {
+				$changed[] = array( 'method' => $update['key'], 'type' => $update['kind'], 'allowed' => $actual );
+			}
 		}
 
 		if ( class_exists( 'WC_Cache_Helper' ) ) {
 			WC_Cache_Helper::get_transient_version( 'shipping', true );
 		}
 
-		$result            = self::get_payment_shipping_methods( $input );
+		$result = self::get_payment_shipping_methods( $input );
+		if ( ! empty( $write_errors ) ) {
+			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some payment or shipping method changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $result, 'errors' => $write_errors ) );
+		}
 		$result['changed'] = $changed;
 
 		$usable = 0;
