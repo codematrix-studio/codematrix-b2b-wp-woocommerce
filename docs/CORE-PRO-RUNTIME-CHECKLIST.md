@@ -600,3 +600,15 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 Статическая проверка обеих конфигураций хранения — выполнена; runtime-проверка не запускалась. Прочие ключи общего кэша и сроки их хранения не менялись.
 
 **Зафиксированное расхождение для отдельного решения:** Discount Everywhere на витрине может пересчитать уже существующую индивидуальную/групповую Sale Price от filtered Regular Price. В корзине Customer Pricing сначала ставит цену и маркер, после чего Dynamic Rules при совпадении маркера может сохранить установленную цену и не применять скидку. Не менять приоритет до отдельного определения политики индивидуальной/групповой Sale Price относительно Discount Everywhere.
+
+#### 11.16.10. Discount Everywhere — актуальная сумма корзины в cart-value условиях (2026-12-04)
+
+Найден дефект: Discount Everywhere проверял `cart_total_value` через `$cart->cart_contents_total` в обработчиках `woocommerce_before_calculate_totals`. WooCommerce на этом этапе уже сбрасывает totals, но ещё не пересчитал позиции; актуальная сумма могла быть нулевой. Порядок виден в `WC_Cart::calculate_totals()`: reset totals → `woocommerce_before_calculate_totals` → `WC_Cart_Totals` (https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/class-wc-cart.php).
+
+Исправлено в `public/class-b2bking-dynamic-rules.php`: добавлен helper `b2bking_dynamic_rule_get_cart_total_value()`. Он суммирует текущую цену каждой позиции после ценовых фильтров и Customer Pricing, с учётом количества, исключая налог; сохраняет `b2bking_line_total_rules` и добавляет фильтр итоговой суммы. Один снимок хранится request-local на объект корзины; перед Discount Everywhere cart handler снимок обновляется после Customer Pricing.
+
+Helper используется всеми пятью путями Discount Everywhere: получение Sale Price, формирование HTML цены, пересчёт корзины, отображение цены строки корзины и sale badge. База: текущие цены позиций без налогов, доставки, сборов и купонных скидок, до применения самой скидки.
+
+Коммиты: `f11f671d0319ac60bc13a781f6b13de9e7840020`, `32b24dc28595f131abe5e34bcd5776d7cd9a3cd9`, `d9c1f972ccb837e708d479a8d0864f92c5a4d448`.
+
+Статус: статическая проверка пяти путей выполнена; runtime/cart-value сценарии не запускались. Данные тестового магазина не менялись.
