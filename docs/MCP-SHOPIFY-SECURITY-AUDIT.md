@@ -174,3 +174,12 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - Found that `grant_category_visibility()` incremented its reported grant count regardless of whether `add_term_meta()` succeeded. It now increments only when the metadata insert returns a successful result, so the creation response does not overstate the number of categories granted.
 - The helper still does not roll back the group or return a per-category error report when an insert fails. Failure-injection/runtime testing is required before deciding on a broader partial-failure contract.
 - Code commit: `bf42058088f2b135b0d3c89902ee3a6f84317ab9`.
+
+
+## MCP group credit-limit persistence
+
+- `create_group()` and `update_group()` previously returned a normal group result without verifying that the credit-limit metadata write (or removal) was reflected in the stored post metadata.
+- Both handlers now read the value back after the write. Creation returns a persistence error with the new group ID if its requested credit limit cannot be verified; update returns a persistence error with the group ID and observed value if the requested value/removal cannot be verified.
+- The operation is not transactional: if a group rename succeeds before a credit-limit write fails, the rename remains in place. The error identifies the group so callers can inspect it rather than blindly retrying.
+- Code commit: `258b628b2d23f515e22f69050ee52bfacc2dd198`.
+- Runtime failure-injection testing remains outstanding.
