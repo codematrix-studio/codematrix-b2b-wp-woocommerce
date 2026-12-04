@@ -63,6 +63,9 @@ class B2bking_Price_Storage_Job {
 		$job = wp_parse_args( (array) $job, self::default_job() );
 		for ( $attempt = 0; $attempt < 3; $attempt++ ) {
 			$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", B2bking_Price_Storage::JOB_OPTION ) );
+			if ( $wpdb->last_error ) {
+				return false;
+			}
 			if ( null === $raw ) {
 				if ( null !== $expected_revision && 0 !== (int) $expected_revision ) {
 					return false;
@@ -80,6 +83,9 @@ class B2bking_Price_Storage_Job {
 			$job['revision'] = (int) $current['revision'] + 1;
 			$new_raw = maybe_serialize( $job );
 			$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND BINARY option_value = BINARY %s", $new_raw, B2bking_Price_Storage::JOB_OPTION, $raw ) );
+			if ( false === $updated && $wpdb->last_error ) {
+				return false;
+			}
 			if ( 1 === (int) $updated || $new_raw === $raw ) {
 				wp_cache_delete( B2bking_Price_Storage::JOB_OPTION, 'options' );
 				return $job;
