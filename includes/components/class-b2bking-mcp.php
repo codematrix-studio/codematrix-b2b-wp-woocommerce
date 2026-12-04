@@ -2960,7 +2960,10 @@ class B2bking_Mcp {
 		$groups = self::group_names();
 
 		if ( ! empty( $input['product_ids'] ) ) {
-			$ids   = array_slice( array_values( array_unique( array_map( 'intval', $input['product_ids'] ) ) ), 0, 20 );
+			$ids = self::positive_ids( $input['product_ids'] );
+			if ( false === $ids || empty( $ids ) || count( $ids ) > 20 ) {
+				return new WP_Error( 'b2bking_mcp_invalid_product_ids', __( 'Provide between 1 and 20 positive integer product IDs.', 'b2bking' ) );
+			}
 			$total = count( $ids );
 		} else {
 			$found = self::search_products( $input );
