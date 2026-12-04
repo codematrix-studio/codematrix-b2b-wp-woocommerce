@@ -136,7 +136,8 @@
 
 | 2026-12-04 | 82 | 1 | 0 | §17.83: устранена коллизия numeric user_login с canonical user-ID customer pricing keys; добавлены regression tests |
 
-| 2026-12-04 | 83 | 1 | 0 | §17.84: update_group подтверждает сохранение названия и возвращает partial_changes при сбое credit_limit |\n| 2026-12-04 | 84 | 1 | 0 | §17.85: assign_customer_group проверяет фактическую группу subaccounts двух уровней; CI success |\n| 2026-12-04 | 85 | 1 | 0 | §17.86: MCP проверяет сохранение visibility meta в WPML-переводах; CI success, runtime WPML не проверен |\n| 2026-12-04 | 86 | 1 | 0 | §17.87: create_group проверяет выдачу видимости всем категориям; добавлены 4 regression assertions, CI success |
+| 2026-12-04 | 83 | 1 | 0 | §17.84: update_group подтверждает сохранение названия и возвращает partial_changes при сбое credit_limit 
+| 2026-12-04 | 84 | 1 | 0 | §17.85: assign_customer_group проверяет фактическую группу subaccounts двух уровней; CI success |\n| 2026-12-04 | 85 | 1 | 0 | §17.86: MCP проверяет сохранение visibility meta в WPML-переводах; CI success, runtime WPML не проверен |\n| 2026-12-04 | 86 | 1 | 0 | §17.87: create_group проверяет выдачу видимости всем категориям; добавлены 4 regression assertions, CI success |
 
 
 ## Последнее подтверждённое изменение
