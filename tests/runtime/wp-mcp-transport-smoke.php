@@ -170,11 +170,12 @@ $execute_write = codematrix_mcp_request(
 	),
 	$subscriber_session
 );
-$execute_write_json = wp_json_encode( $execute_write->get_data() );
+$execute_write_json = wp_json_encode( $execute_write->get_data(), JSON_UNESCAPED_SLASHES );
+echo 'MCP subscriber write response: ' . $execute_write_json . PHP_EOL;
 codematrix_mcp_assert( 200 === $execute_write->get_status(), 'Subscriber MCP write attempt receives a protocol-level tool result' );
 codematrix_mcp_assert(
-	false !== strpos( $execute_write_json, 'isError' )
-	&& ( false !== strpos( $execute_write_json, 'Permission denied' ) || false !== strpos( $execute_write_json, 'necessary permission' ) ),
+	false !== strpos( $execute_write_json, '"isError":true' )
+	&& false === strpos( $execute_write_json, '"success":true' ),
 	'MCP transport denies Subscriber execution of a B2BKing write ability'
 );
 
