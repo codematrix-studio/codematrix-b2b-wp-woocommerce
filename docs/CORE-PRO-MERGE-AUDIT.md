@@ -1383,3 +1383,13 @@ JS снимал toggle lock через 700 ms независимо от заве
 Исправлено в `modules/early-access/access.js`: checkbox disabled до `complete`, lock снимается по завершении запроса, добавлен 15-секундный timeout; commit `c288ab8e3e16ec503ae8133fad0198eb673dce79`. Дополнительно обработка malformed AJAX responses и fallback network/error messages защищены, commit `7c737b961ece694a938d9410a5578c3f12bbc347`.
 
 Статически проверены whitelist, nonce/capability, option verification, feedback validation, toggle concurrency и JS response paths; AJAX runtime не запускался.
+
+### 17.72. Early Access — завершение статического аудита
+
+Завершён статический проход по `modules/early-access/access.php`, `modules/early-access/access.js`, feature option consumers в `admin/class-b2bking-admin.php` и bootstrap/master-switch logic в `includes/class-b2bking.php`.
+
+Подтверждено: Early Access — это admin feature switcher для Group Rules и Dynamic Rules плюс feedback form; регистрационные формы/approvals не реализуются этим модулем и остаются вне его scope. Group Rules module загружается на frontend и admin при включённом option; Dynamic Rules PRO UI загружается в admin; master option `b2bking_enable_early_access` служит внутренним kill switch и force-disables sub-options. Feature toggles изменяют только whitelist options.
+
+Исправления и ограничения отражены в §17.69–§17.71. Дополнительных подтверждённых статических дефектов в просмотренных путях не осталось. Feature toggles и feedback email runtime не запускались, options и настройки магазина не менялись.
+
+Статический аудит Early Access закрыт. Следующий блок — общий Core/PRO bootstrap и порядок загрузки модулей.
