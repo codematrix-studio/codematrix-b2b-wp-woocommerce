@@ -353,3 +353,14 @@ The Group Rules spend/count/first-last-date caches now:
 - use versioned cache-key prefixes so values left in a persistent cache by older plugin versions are not reused after upgrade.
 
 Code commits: `3ac17ff` and `22364e9`. Static verification confirms all spend/count/date cache writes use the tracking helper; the separate global rules-list cache remains independent. Runtime with a persistent Object Cache is NOT TESTED.
+
+#### Group Rules cron lifecycle — proactive fix (2026-12-04)
+
+The Group Rules module previously registered its deactivation cleanup only when the optional module itself was loaded. If the module/master switch was disabled or WooCommerce was unavailable, the cleanup hook was absent and an already scheduled recurring event could remain in WP-Cron.
+
+- The main plugin now registers an unconditional deactivation cleanup, with a fallback when the optional module class is not loaded.
+- An early `init` cleanup removes the Group Rules cron event and batch-state options whenever WooCommerce or the Early Access / Group Rules switches are disabled.
+- The module-level conditional deactivation registration was removed to avoid duplicate cleanup hooks.
+- The active-module path still schedules the recurring event on `init` after the cleanup check.
+
+Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plugin deactivation/reactivation or cron runtime test is claimed.
