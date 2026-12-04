@@ -2406,7 +2406,7 @@ class B2bking_Mcp {
 				wp_update_post( $restore_post );
 				$restored = get_post( $field_id );
 				foreach ( array_keys( $post_data ) as $property ) {
-					if ( ( 'post_title' === $property && (string) $restored->$property !== (string) $post_snapshot[ $property ] ) || ( 'menu_order' === $property && intval( $restored->$property ) !== intval( $post_snapshot[ $property ] ) ) ) {
+					if ( ! $restored || ( 'post_title' === $property && (string) $restored->$property !== (string) $post_snapshot[ $property ] ) || ( 'menu_order' === $property && intval( $restored->$property ) !== intval( $post_snapshot[ $property ] ) ) ) {
 						$unrestored_post[] = $property;
 					}
 				}
@@ -2451,9 +2451,9 @@ class B2bking_Mcp {
 			$post_data['ID'] = $field_id;
 			$result          = wp_update_post( $post_data, true );
 			$updated         = get_post( $field_id );
-			$post_failed     = is_wp_error( $result );
+			$post_failed     = is_wp_error( $result ) || ! $updated;
 			foreach ( array( 'post_title', 'menu_order' ) as $property ) {
-				if ( isset( $post_data[ $property ] ) && ( ( 'post_title' === $property && (string) $updated->$property !== (string) $post_data[ $property ] ) || ( 'menu_order' === $property && intval( $updated->$property ) !== intval( $post_data[ $property ] ) ) ) {
+				if ( $updated && isset( $post_data[ $property ] ) && ( ( 'post_title' === $property && (string) $updated->$property !== (string) $post_data[ $property ] ) || ( 'menu_order' === $property && intval( $updated->$property ) !== intval( $post_data[ $property ] ) ) ) {
 					$post_failed = true;
 				}
 			}
