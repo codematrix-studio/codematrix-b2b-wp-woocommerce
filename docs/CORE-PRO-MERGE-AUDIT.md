@@ -1353,3 +1353,13 @@ AJAX-запрос `b2bking_product_customer_prices` использовал то�
 Исправлено в `modules/customer-pricing/customer-pricing.js`, commit `20f1ff31b093ba9da21579a52d576a16b5be78a3`: save/clear callbacks проверяют response перед чтением success.
 
 Статически проверены callbacks; malformed AJAX response в браузере не моделировался.
+
+### 17.68. Customer Pricing / Customer Price Lists — завершение статического аудита
+
+Завершён статический проход по `modules/customer-pricing/class-customer-pricing.php`, `modules/customer-pricing/customer-pricing.js`, `includes/class-b2bking-global-helper.php`, связанным user search/cart/storefront pricing paths в `includes/class-b2bking.php` и `public/class-b2bking-public.php`, а также интеграции с Price Storage.
+
+Проверены: CRM tab и product editor entry points; nonce/capability checks; AJAX product/user search; customer-specific regular/sale prices и tiers; legacy user_login fallback; canonical user_id writes; persistence verification; duplicate/partial/percentage/flat tiers validation; CSV export/import format; Price Storage bridge; WPML sync; storefront tier conversion; bulk-save aggregation; stale search responses; modal/load/save error handling; SQL null paths.
+
+Исправления и ограничения отражены в §17.52–§17.67. Дополнительных подтверждённых статических дефектов в просмотренных путях не осталось. Цены тестового покупателя не менялись; сохранение и удаление не запускались.
+
+Статический аудит Customer Pricing закрыт. Runtime-проверки CRM search, save/clear, CSV import/export и storefront tier calculation остаются NOT TESTED. Два условных legacy edge cases остаются на отдельное решение: общий attachment ID в Registration Files (§17.38–§17.39) и коллизия numeric user_login с существующим user ID (§17.65).
