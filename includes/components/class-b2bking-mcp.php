@@ -517,7 +517,7 @@ class B2bking_Mcp {
 				$required[] = 'group_id';
 			}
 		} elseif ( 'paged' === $variant ) {
-			$properties['page']     = array( 'type' => 'integer', 'minimum' => 1, 'default' => 1 );
+			$properties['page']     = array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 10000, 'default' => 1 );
 			$properties['per_page'] = array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 50, 'default' => 20 );
 		} elseif ( 'prices' === $variant ) {
 			$properties['items'] = array(
