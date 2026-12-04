@@ -217,6 +217,8 @@ The following checklist areas have not yet been confirmed in this session:
 ### 11.8. Group Rules — runtime status
 
 **Status: NOT TESTED.** The save/publish sequence above is Dynamic Rules, not Group Rules, and must not be counted as Group Rules evidence.
+**Actual Group Rules screen:** the bundled module registers the menu at `admin.php?page=b2bking_group_rules_pro`; its editor is `admin.php?page=b2bking_group_rule_pro_editor`. The Dynamic Rules editor/list is a separate area and must not be used as evidence for Group Rules.
+
 
 The actual Group Rules implementation is separate: legacy CPT `b2bking_grule` / Group Rule metabox and the bundled Group Rules PRO module. The module is loaded by the central bootstrap when WooCommerce and its Group Rules option are enabled; its order-status handler evaluates published rules and updates customer groups. These source-level facts do not establish runtime operation.
 
