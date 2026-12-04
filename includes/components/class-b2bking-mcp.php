@@ -1731,10 +1731,22 @@ class B2bking_Mcp {
 
 		$notes = array();
 		if ( $visibility_control && 'all' === $category_access ) {
-			$granted = self::grant_category_visibility( 'b2bking_group_' . $group_id );
+			$visibility_result = self::grant_category_visibility( 'b2bking_group_' . $group_id );
 			b2bking()->clear_caches_transients();
+			if ( ! empty( $visibility_result['errors'] ) ) {
+				return new WP_Error(
+					'b2bking_mcp_group_visibility_partial',
+					__( 'The group was created, but access to every product category could not be verified. Inspect the group and category visibility before retrying.', 'b2bking' ),
+					array(
+						'group_id'            => intval( $group_id ),
+						'categories_verified' => $visibility_result['granted'],
+						'categories_total'    => $visibility_result['total'],
+						'errors'              => $visibility_result['errors'],
+					)
+				);
+			}
 			/* translators: %d: number of categories */
-			$notes[] = sprintf( __( 'Product visibility control is enabled, so the group was given access to %d product categories. Use set-visibility to hide categories from it.', 'b2bking' ), $granted );
+			$notes[] = sprintf( __( 'Product visibility control is enabled, so the group was given access to %d product categories. Use set-visibility to hide categories from it.', 'b2bking' ), $visibility_result['granted'] );
 		} elseif ( $visibility_control ) {
 			$notes[] = __( 'Product visibility control is enabled and the group cannot see any product category yet. Enable categories for it with set-visibility.', 'b2bking' );
 		}
@@ -4326,21 +4338,28 @@ class B2bking_Mcp {
 
 		$taxonomy = self::visibility_taxonomy();
 		$terms    = $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s", $taxonomy ) );
-		$existing = array_flip( array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$wpdb->termmeta} WHERE meta_key = %s", $meta_key ) ) ) );
-		$granted  = 0;
+		$result   = array(
+			'granted' => 0,
+			'total'   => is_array( $terms ) ? count( $terms ) : 0,
+			'errors'  => array(),
+		);
+
+		if ( ! is_array( $terms ) ) {
+			$result['errors'][] = __( 'Product category IDs could not be loaded from the database.', 'b2bking' );
+			return $result;
+		}
 
 		foreach ( $terms as $term_id ) {
 			$term_id = intval( $term_id );
-			if ( isset( $existing[ $term_id ] ) ) {
+			update_term_meta( $term_id, $meta_key, 1 );
+			if ( 1 !== intval( get_term_meta( $term_id, $meta_key, true ) ) ) {
+				$result['errors'][] = sprintf( __( 'Category %d: group visibility could not be verified after saving.', 'b2bking' ), $term_id );
 				continue;
 			}
-			$added = add_term_meta( $term_id, $meta_key, 1, true );
-			if ( false !== $added && ! is_wp_error( $added ) ) {
-				$granted++;
-			}
+			$result['granted']++;
 		}
 
-		return $granted;
+		return $result;
 	}
 
 	/**
