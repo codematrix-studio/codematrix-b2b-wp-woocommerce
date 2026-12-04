@@ -258,6 +258,49 @@ codematrix_mcp_assert( 200 === $set_visibility->get_status() && ! empty( $visibi
 codematrix_mcp_assert( '1' === (string) $visibility_meta, 'MCP category visibility write is persisted in term meta' );
 wp_delete_term( $category_id, 'product_cat' );
 
+$discount_column_option = 'b2bking_show_discount_in_table_setting';
+$original_discount_column = (int) get_option( $discount_column_option, 0 );
+$temporary_discount_column = 1 === $original_discount_column ? false : true;
+$update_configuration = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 11,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/update-store-configuration',
+				'parameters'   => array( 'tiered_table_discount_column' => $temporary_discount_column ),
+			),
+		),
+	),
+	$admin_session
+);
+$configuration_result = codematrix_mcp_structured_content( $update_configuration );
+codematrix_mcp_assert( 200 === $update_configuration->get_status() && ! empty( $configuration_result['success'] ), 'administrator updates an allowlisted store setting through MCP' );
+codematrix_mcp_assert( (int) get_option( $discount_column_option, 0 ) === ( $temporary_discount_column ? 1 : 0 ), 'MCP store configuration change is persisted in wp_options' );
+
+$restore_configuration = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 12,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/update-store-configuration',
+				'parameters'   => array( 'tiered_table_discount_column' => (bool) $original_discount_column ),
+			),
+		),
+	),
+	$admin_session
+);
+$restore_result = codematrix_mcp_structured_content( $restore_configuration );
+codematrix_mcp_assert( 200 === $restore_configuration->get_status() && ! empty( $restore_result['success'] ), 'MCP store configuration test restores the original setting' );
+codematrix_mcp_assert( (int) get_option( $discount_column_option, 0 ) === $original_discount_column, 'original store setting is restored in wp_options' );
+
 $set_customer_price = codematrix_mcp_request(
 	$admin->ID,
 	array(
