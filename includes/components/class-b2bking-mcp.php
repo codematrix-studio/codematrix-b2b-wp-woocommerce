@@ -647,7 +647,7 @@ class B2bking_Mcp {
 			'checkout_only'               => array( 'type' => 'boolean', 'description' => __( 'Show the field at checkout but not in registration.', 'b2bking' ) ),
 			'checkout_audiences'          => array( 'type' => 'array', 'items' => array( 'type' => array( 'integer', 'string' ) ), 'maxItems' => 100, 'description' => __( 'Who sees the field at checkout: "b2b", "b2c", "guests" and/or group IDs. Defaults to ["b2b"] when show_at_checkout is enabled.', 'b2bking' ) ),
 			'vies_validation'             => array( 'type' => 'boolean', 'description' => __( 'VAT field only: validate EU VAT numbers with VIES (requires the PHP SOAP extension).', 'b2bking' ) ),
-			'vat_countries'               => array( 'type' => 'array', 'items' => array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 2 ), 'maxItems' => 300, 'description' => __( 'VAT field only: ISO country codes for which the VAT field is shown. Defaults to EU countries.', 'b2bking' ) ),
+			'vat_countries'               => array( 'type' => 'array', 'items' => array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 2 ), 'maxItems' => 300, 'description' => __( 'VAT field only: ISO country codes for which the VAT field is shown. When omitted for a new VAT field, or when enabling VAT on a field without a country list, defaults to EU countries; an explicitly supplied array replaces the list.', 'b2bking' ) ),
 			'sort_order'                  => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 1000 ),
 		);
 
