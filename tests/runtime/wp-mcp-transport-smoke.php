@@ -359,7 +359,6 @@ $verify_method = codematrix_mcp_request(
 				'ability_name' => 'b2bking/get-payment-shipping-methods',
 				'parameters'   => array( 'audience' => 'guests' ),
 			),
-			),
 		),
 	),
 	$admin_session
@@ -391,7 +390,9 @@ $restore_method = codematrix_mcp_request(
 	$admin_session
 );
 $restore_method_result = codematrix_mcp_structured_content( $restore_method );
+$gateway_option_key = 'b2bking_logged_out_users_payment_method_' . $gateway_id;
 codematrix_mcp_assert( 200 === $restore_method->get_status() && ! empty( $restore_method_result['success'] ), 'MCP payment-method test restores the original rule' );
+codematrix_mcp_assert( (int) get_option( $gateway_option_key, 1 ) === ( $initial_gateway_allowed ? 1 : 0 ), 'original guest payment-method option is restored' );
 
 $set_customer_price = codematrix_mcp_request(
 	$admin->ID,
