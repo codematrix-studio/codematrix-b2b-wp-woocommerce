@@ -214,5 +214,19 @@ $GLOBALS['test_capabilities']['manage_woocommerce'] = true;
 
 
 
+// Customer pricing must not interpret a numeric login as another user's ID-based key.
+$GLOBALS['test_users'][12] = (object) array( 'ID' => 12, 'user_login' => '34' );
+$GLOBALS['test_post_meta'][55] = array(
+	'b2bking_regular_price_user_34'     => '999.00',
+	'b2bking_sale_price_user_34'        => '899.00',
+	'b2bking_product_pricetiers_user_34' => '5:800;',
+);
+check_result( 'Customer prices ignore ambiguous numeric legacy login keys', array( 'regular' => '', 'sale' => '' ), B2bking_Globalhelper::get_user_product_prices( 55, 12 ) );
+check_result( 'Customer tiers ignore ambiguous numeric legacy login keys', '', B2bking_Globalhelper::get_user_product_tiers( 55, 12 ) );
+check_result( 'Customer price save succeeds without touching ambiguous legacy keys', true, B2bking_Globalhelper::set_user_product_prices( 55, 12, '100', '90' ) );
+check_result( 'Customer price save preserves another user canonical regular price', '999.00', $GLOBALS['test_post_meta'][55]['b2bking_regular_price_user_34'] );
+check_result( 'Customer tier save succeeds without touching ambiguous legacy keys', true, B2bking_Globalhelper::set_user_product_tiers( 55, 12, array( array( 'quantity' => '2', 'price' => '80' ) ) ) );
+check_result( 'Customer tier save preserves another user canonical tiers', '5:800;', $GLOBALS['test_post_meta'][55]['b2bking_product_pricetiers_user_34'] );
+
 fwrite( STDOUT, sprintf( "Executed %d validation tests; %d failed.%s", $tests, $failed, PHP_EOL ) );
 exit( 0 === $failed ? 0 : 1 );
