@@ -276,8 +276,15 @@ class B2BKing_Group_Rules_Pro {
             // Parse target group
             $target_group_id = null;
             $target_group_name = esc_html__('Unknown Group', 'b2bking');
-            if (strpos($target_group, 'group_') === 0) {
-                $target_group_id = str_replace('group_', '', $target_group);
+            // Accept both the current group_ID format and numeric IDs stored by
+            // older installations. The editor and evaluator already support both.
+            if (strpos((string) $target_group, 'group_') === 0) {
+                $target_group_id = substr((string) $target_group, 6);
+            } elseif (ctype_digit((string) $target_group) && (int) $target_group > 0) {
+                $target_group_id = (string) (int) $target_group;
+            }
+
+            if ($target_group_id !== null) {
                 $target_group_name = $group_names[$target_group_id] ?? esc_html__('Unknown Group', 'b2bking');
             }
 
