@@ -2021,9 +2021,30 @@ class B2bking_Globalhelper{
 		}
 		
 
+		// Validate imported and legacy tier strings before the pricing engine consumes them.
+		$percentage_mode = (bool) apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product->get_id(), get_current_user_id());
+		$flat_discount_mode = $percentage_mode && (bool) apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product);
+		$valid_tiers = array();
+		foreach ( array_filter( explode( ';', (string) $price_tiers_original ) ) as $tier ) {
+			$tier_values = explode( ':', $tier );
+			if ( 2 !== count( $tier_values ) ) {
+				continue;
+			}
+			$tier_quantity = wc_format_decimal( trim( $tier_values[0] ) );
+			$tier_price    = wc_format_decimal( trim( $tier_values[1] ) );
+			if ( '' === $tier_quantity || ! is_numeric( $tier_quantity ) || (float) $tier_quantity <= 0 || '' === $tier_price || ! is_numeric( $tier_price ) || (float) $tier_price < 0 ) {
+				continue;
+			}
+			if ( $percentage_mode && ! $flat_discount_mode && (float) $tier_price > 100 ) {
+				continue;
+			}
+			$valid_tiers[(string) (float) $tier_quantity] = $tier_quantity . ':' . $tier_price;
+		}
+		$price_tiers_original = implode( ';', array_values( $valid_tiers ) );
+
 		// convert to percentages
 		// Filter allows per-product control
-		if (apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product->get_id(), get_current_user_id())){
+		if ( $percentage_mode ){
 
 			$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', b2bking()->get_user_group($user_id), $user_id, $product->get_id());
 			$is_b2b_user = get_user_meta( $user_id, 'b2bking_b2buser', true );
@@ -2082,7 +2103,7 @@ class B2bking_Globalhelper{
 					$tier_values[1] = b2bking()->tofloat($tier_values[1]);
 
 					// this is a discount percentage, and we must convert it to 'final price'
-					if (apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product)){
+					if ( $flat_discount_mode ){
 						$tier_values[1] = floatval($original_user_price) - $tier_values[1];
 					} else {
 				 		$tier_values[1] = floatval($original_user_price)*(100-$tier_values[1])/100;
