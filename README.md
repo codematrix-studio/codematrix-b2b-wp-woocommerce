@@ -48,6 +48,7 @@ CodeMatrix B2B — самостоятельный продукт для росс
 
 Подробные сведения о ходе интеграции, аудите и проверках находятся в каталоге [docs](docs/):
 
+- [Продуктовая дорожная карта](docs/PRODUCT-ROADMAP.md)
 - [Аудит объединения Core и PRO](docs/CORE-PRO-MERGE-AUDIT.md)
 - [Чек-лист проверок](docs/CORE-PRO-RUNTIME-CHECKLIST.md)
 
