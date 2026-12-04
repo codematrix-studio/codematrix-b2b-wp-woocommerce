@@ -15,6 +15,32 @@ function sanitize_text_field( $value ) {
 	return is_string( $value ) ? trim( strip_tags( $value ) ) : '';
 }
 
+function sanitize_email( $value ) {
+	return is_string( $value ) ? filter_var( $value, FILTER_SANITIZE_EMAIL ) : '';
+}
+
+function is_email( $value ) {
+	return is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_EMAIL );
+}
+
+function get_user_by( $field, $value ) {
+	if ( ( 'id' === $field && 12 === (int) $value ) || ( 'email' === $field && 'test@example.com' === $value ) ) {
+		return (object) array( 'ID' => 12, 'user_email' => 'test@example.com' );
+	}
+	return false;
+}
+
+class WP_Error {
+	public $code;
+	public function __construct( $code, $message = '' ) {
+		$this->code = $code;
+	}
+}
+
+function is_wp_error( $value ) {
+	return $value instanceof WP_Error;
+}
+
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-shopify-rest.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-mcp.php';
 
@@ -75,6 +101,15 @@ check_result( 'MCP rejects negative nonnegative ID', 0, invoke_private_static( '
 check_result( 'MCP accepts and deduplicates positive ID list', array( 2, 3 ), invoke_private_static( 'B2bking_Mcp', 'positive_ids', array( array( 2, '03', 2 ) ) ) );
 check_result( 'MCP rejects a list containing an invalid ID', false, invoke_private_static( 'B2bking_Mcp', 'positive_ids', array( array( 2, '-3' ) ) ) );
 check_result( 'MCP rejects a non-array ID list', false, invoke_private_static( 'B2bking_Mcp', 'positive_ids', array( '2,3' ) ) );
+check_result( 'MCP resolves a valid customer ID', 12, invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => 12 ) ) )->ID );
+check_result( 'MCP resolves a valid customer email', 'test@example.com', invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => 'test@example.com' ) ) )->user_email );
+check_result( 'MCP rejects both customer identifiers', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => 12, 'email' => 'test@example.com' ) ) ) ) );
+check_result( 'MCP rejects a blank second customer identifier', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => 12, 'email' => '' ) ) ) ) );
+check_result( 'MCP rejects a null customer identifier', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => null ) ) ) ) );
+check_result( 'MCP rejects overflowing customer ID', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => str_repeat( '9', strlen( (string) PHP_INT_MAX ) + 1 ) ) ) ) ) );
+check_result( 'MCP rejects email with surrounding whitespace', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => ' test@example.com ' ) ) ) ) );
+check_result( 'MCP rejects email that requires sanitization', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => '<test@example.com>' ) ) ) ) );
+
 
 fwrite( STDOUT, sprintf( "Executed %d validation tests; %d failed.%s", $tests, $failed, PHP_EOL ) );
 exit( 0 === $failed ? 0 : 1 );
