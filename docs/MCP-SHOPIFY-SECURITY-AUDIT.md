@@ -193,3 +193,12 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - Approval follows the same action hooks and state-update order as the B2BKing approval handler. B2B approval may send the approval email before the final persistence check; the MCP error explicitly warns that the email may already have been sent. B2C approval is restricted to hybrid mode and the configured `b2bking_allow_approve_b2c` filter.
 - `clear_caches_transients( $user_id )` also marks commission and dynamic-rule data as changed, clears customer visibility/pricing transients, and includes related parent/subaccount caches when parent-account equivalence is enabled. This is the relevant cache invalidation path for the MCP customer handlers.
 - No additional source-level defect was confirmed in these two handlers during this comparison. No behavior change was made. This does not replace runtime tests with parent-account equivalence both enabled and disabled, optional WordPress roles enabled, and simulated metadata-write failures.
+
+
+## Registration field publication safety
+
+- Confirmed defect: `create_registration_field()` previously inserted the custom field as `publish` before writing its metadata. A failed metadata write could therefore expose an incomplete field on the registration form.
+- Changed creation to insert a draft, write each prepared metadata value, and verify the stored value before publishing. Metadata verification failure returns the draft field ID and the unverified keys; publish failure returns the field ID and observed status. The field cache is cleared only after publication is confirmed.
+- The role creation handler already follows this draft → metadata verification → publish sequence; field creation now follows the same safety pattern.
+- Existing field updates still perform multiple metadata writes without per-key verification or rollback. This remains a separate partial-update risk; it was not changed in this pass.
+- No WordPress runtime or fault-injection test was run. Verify on the supported WordPress/WooCommerce versions that custom fields with draft status are accepted by `wp_update_post()` and that metadata values round-trip as expected before enabling this workflow in production.
