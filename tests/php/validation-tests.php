@@ -130,6 +130,17 @@ $GLOBALS['test_capabilities'] = array( 'manage_woocommerce' => true, 'edit_user'
 $GLOBALS['test_filters'] = array();
 check_result( 'MCP read permission requires manage_woocommerce', true, B2bking_Mcp::can_read() );
 check_result( 'MCP write permission requires manage_woocommerce', true, B2bking_Mcp::can_write() );
+
+$GLOBALS['test_capabilities']['publish_products'] = true;
+check_result( 'MCP configuration post creation requires publish_products', true, B2bking_Mcp::can_create_config_post() );
+$GLOBALS['test_capabilities']['publish_products'] = false;
+check_result( 'MCP configuration post creation denies users without publish_products', false, B2bking_Mcp::can_create_config_post() );
+$GLOBALS['test_capabilities']['edit_post'] = true;
+check_result( 'MCP configuration post editing requires edit_post for the target', true, B2bking_Mcp::can_edit_config_post( 42 ) );
+$GLOBALS['test_capabilities']['edit_post'] = false;
+check_result( 'MCP configuration post editing denies users without edit_post', false, B2bking_Mcp::can_edit_config_post( 42 ) );
+check_result( 'MCP configuration post editing rejects invalid IDs', false, B2bking_Mcp::can_edit_config_post( '0' ) );
+check_result( 'MCP configuration post editing rejects malformed IDs', false, B2bking_Mcp::can_edit_config_post( '42x' ) );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
 check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
 check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::can_write() );
