@@ -183,3 +183,13 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - The operation is not transactional: if a group rename succeeds before a credit-limit write fails, the rename remains in place. The error identifies the group so callers can inspect it rather than blindly retrying.
 - Code commit: `258b628b2d23f515e22f69050ee52bfacc2dd198`.
 - Runtime failure-injection testing remains outstanding.
+
+
+## MCP customer group assignment and approval review
+
+- Compared `assign_customer_group()` and `approve_customer()` with the corresponding B2BKing admin profile, bulk-group and approval handlers.
+- Group assignment writes the B2B/B2C marker and the configured customer-group meta through `update_user_group()`. That helper also propagates the group to subaccounts when parent-account equivalence is enabled and emits `b2bking_user_group_updated`. The MCP handler rejects direct changes to subaccounts when the configured parent-account mode requires changing the parent.
+- When optional WordPress-role integration is enabled, the MCP helper removes existing published B2BKing group roles and the configured B2C role before adding the target role. This follows the profile editor's cleanup approach; the default configuration leaves WordPress-role synchronization disabled, as in B2BKing.
+- Approval follows the same action hooks and state-update order as the B2BKing approval handler. B2B approval may send the approval email before the final persistence check; the MCP error explicitly warns that the email may already have been sent. B2C approval is restricted to hybrid mode and the configured `b2bking_allow_approve_b2c` filter.
+- `clear_caches_transients( $user_id )` also marks commission and dynamic-rule data as changed, clears customer visibility/pricing transients, and includes related parent/subaccount caches when parent-account equivalence is enabled. This is the relevant cache invalidation path for the MCP customer handlers.
+- No additional source-level defect was confirmed in these two handlers during this comparison. No behavior change was made. This does not replace runtime tests with parent-account equivalence both enabled and disabled, optional WordPress roles enabled, and simulated metadata-write failures.
