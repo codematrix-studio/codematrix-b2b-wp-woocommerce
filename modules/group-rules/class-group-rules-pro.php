@@ -593,9 +593,70 @@ class B2BKing_Group_Rules_Pro {
         $rule_source_groups = sanitize_text_field(wp_unslash($_POST['rule_source_groups'] ?? ''));
         $rule_target_group = sanitize_text_field(wp_unslash($_POST['rule_target_group'] ?? ''));
         
-        // Validate required fields
+        // Validate required fields.
         if (empty($rule_name) || empty($rule_applies) || empty($rule_operator) || empty($rule_target_group)) {
             wp_send_json_error('Required fields are missing');
+            wp_die();
+        }
+
+        // Accept only conditions and operators exposed by the PRO editor.
+        // Do not silently save unknown values that the evaluator cannot process.
+        $allowed_conditions = array(
+            'total_spent',
+            'order_count_total',
+            'days_since_first_order',
+            'days_since_last_order',
+            'spent_rolling',
+            'order_count_rolling',
+            'spent_yearly',
+            'spent_quarterly',
+            'spent_monthly',
+            'order_count_yearly',
+            'order_count_quarterly',
+            'order_count_monthly',
+            'spent_current_year',
+            'spent_current_quarter',
+            'spent_current_month',
+            'order_count_current_year',
+            'order_count_current_quarter',
+            'order_count_current_month',
+        );
+        $allowed_operators = array('greater', 'greater_equal', 'less', 'less_equal', 'between');
+
+        if (!in_array($rule_applies, $allowed_conditions, true) || !in_array($rule_operator, $allowed_operators, true)) {
+            wp_send_json_error('Invalid condition or operator.');
+            wp_die();
+        }
+
+        // Numeric fields must be real numeric input, not strings silently coerced to zero.
+        $raw_threshold = wp_unslash($_POST['rule_threshold'] ?? '');
+        $raw_threshold_min = wp_unslash($_POST['rule_threshold_min'] ?? '');
+        $raw_threshold_max = wp_unslash($_POST['rule_threshold_max'] ?? '');
+        if (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
+            wp_send_json_error('Invalid threshold value.');
+            wp_die();
+        }
+        if ($rule_operator === 'between') {
+            if (!is_numeric($raw_threshold_min) || !is_numeric($raw_threshold_max) ||
+                (float) $raw_threshold_min < 0 || (float) $raw_threshold_max < 0 ||
+                (float) $raw_threshold_min > (float) $raw_threshold_max) {
+                wp_send_json_error('Invalid threshold range.');
+                wp_die();
+            }
+        }
+
+        if (in_array($rule_applies, array('spent_rolling', 'order_count_rolling'), true) &&
+            ($rule_rolling_days < 1 || $rule_rolling_days > self::ORDER_INDEX_MAX_DAYS)) {
+            wp_send_json_error('Invalid rolling period.');
+            wp_die();
+        }
+
+        // The destination must be an existing, published B2BKing group.
+        $target_group_id = self::parse_group_id($rule_target_group);
+        $target_group = $target_group_id !== '' ? get_post((int) $target_group_id) : null;
+        if (!$target_group || $target_group->post_type !== 'b2bking_group' || $target_group->post_status !== 'publish') {
+            wp_send_json_error('Invalid target group.');
+            wp_die();
         }
         
         // Create or update rule
