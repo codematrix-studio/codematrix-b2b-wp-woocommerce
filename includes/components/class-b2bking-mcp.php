@@ -2305,7 +2305,7 @@ class B2bking_Mcp {
 		$field_id = wp_insert_post(
 			array(
 				'post_type'   => 'b2bking_custom_field',
-				'post_status' => 'publish',
+				'post_status' => 'draft',
 				'post_title'  => $meta['b2bking_custom_field_field_label'],
 				'menu_order'  => isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : self::next_menu_order( 'b2bking_custom_field' ),
 			),
@@ -2315,8 +2315,22 @@ class B2bking_Mcp {
 			return $field_id;
 		}
 
+		$unverified_meta = array();
 		foreach ( $meta as $key => $value ) {
 			update_post_meta( $field_id, $key, $value );
+			$stored = get_post_meta( $field_id, $key, true );
+			if ( maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
+				$unverified_meta[] = $key;
+			}
+		}
+		if ( ! empty( $unverified_meta ) ) {
+			return new WP_Error( 'b2bking_mcp_field_meta_failed', __( 'The registration field was created as a draft but not published because some settings could not be verified.', 'b2bking' ), array( 'field_id' => intval( $field_id ), 'unverified_meta' => $unverified_meta, 'status' => 'draft' ) );
+		}
+
+		$publish_result = wp_update_post( array( 'ID' => $field_id, 'post_status' => 'publish' ), true );
+		clean_post_cache( $field_id );
+		if ( is_wp_error( $publish_result ) || 'publish' !== get_post_status( $field_id ) ) {
+			return new WP_Error( 'b2bking_mcp_field_publish_failed', __( 'The registration field settings were saved, but the field remains a draft because publishing could not be verified.', 'b2bking' ), array( 'field_id' => intval( $field_id ), 'status' => get_post_status( $field_id ) ) );
 		}
 
 		b2bking()->clear_caches_transients();
