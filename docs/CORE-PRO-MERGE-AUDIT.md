@@ -1651,3 +1651,18 @@ Run 47378562268 прошёл успешно на commit `aad6036d79bc70d04610679
 - Subscriber без `manage_woocommerce` отклоняется для read/write abilities.
 
 Это runtime-проверка WordPress Abilities API и permission callbacks с реальными WordPress users. Внешний MCP adapter/transport и end-to-end выполнение изменяющей ability пока не проверялись; production PHP не менялся.
+
+
+### 17.95. MCP Adapter HTTP transport — discovery, read/write execution and authorization
+
+Добавлен runtime тест официального WordPress MCP Adapter 0.7.2 как временного CI fixture (не production dependency). Проверяется default MCP HTTP endpoint и полный session lifecycle через WordPress REST dispatcher.
+
+Run 47380112050 прошёл успешно на commit `6db94514bafc58e4471980662f902a42228c1c7f`; суммарно 62 runtime assertions. Дополнительно проверено:
+- anonymous initialize запрещён; administrator и Subscriber проходят session handshake;
+- `tools/list` возвращает три default meta-tools, discovery показывает публичные B2BKing abilities;
+- administrator выполняет `b2bking/get-guide` через MCP;
+- administrator создаёт B2B group и выполняет `set-group-prices` через MCP; сохранённая post meta проверена;
+- Subscriber с валидным input получает отказ по permission callback, а сохранённая цена не меняется;
+- обе MCP sessions закрываются штатно.
+
+Это end-to-end проверка MCP Adapter внутри WordPress REST dispatch, но не отдельный сетевой клиент с Application Password. Не проверялись реальный Shopify, WPML, customer-specific identifier writes и остальные mutating abilities. PHP production-код не менялся.
