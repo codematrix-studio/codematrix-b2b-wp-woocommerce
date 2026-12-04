@@ -119,7 +119,7 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 ### Changes made
 
 - The required `shop` query parameter must be a string containing 1–255 characters, with no leading or trailing whitespace. Sanitization is checked for changes rather than silently applied, so altered values are rejected. Validation is repeated in the callback.
-- Pagination now accepts only a positive integer from 1 through 10000. The route validates the raw value before sanitizing it, and the callback repeats the check for direct invocation safety.
+- Pagination now accepts only a positive integer from 1 through 10000. The route does not apply an integer-casting sanitizer before validation: the validator receives the original request value, and the callback repeats the check before casting for direct-invocation safety. This prevents malformed values such as `1abc` from being silently converted to page `1` before validation.
 - No assumption was added about whether the shop identifier must be a `myshopify.com` domain or whether Shopify product IDs must be numeric.
 
 ### Source-level observations
