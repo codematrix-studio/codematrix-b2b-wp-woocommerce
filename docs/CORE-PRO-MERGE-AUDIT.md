@@ -1666,3 +1666,16 @@ Run 47380112050 прошёл успешно на commit `6db94514bafc58e44719806
 - обе MCP sessions закрываются штатно.
 
 Это end-to-end проверка MCP Adapter внутри WordPress REST dispatch, но не отдельный сетевой клиент с Application Password. Не проверялись реальный Shopify, WPML, customer-specific identifier writes и остальные mutating abilities. PHP production-код не менялся.
+
+
+### 17.96. Customer-specific price write and user resolution over MCP
+
+Расширен MCP Adapter runtime сценарий для `b2bking/set-customer-prices`.
+
+Run 47380542442 прошёл успешно на commit `9a675d168bddd9e0dbd6f0557984113b4ec32c26`; 65 runtime assertions. Administrator:
+- разрешил существующего WordPress customer по email;
+- записал индивидуальную regular price для тестового WooCommerce product через MCP;
+- подтвердил сохранённое значение через `b2bking()->get_user_product_prices()`;
+- отправил запрос с несуществующим положительным `user_id` и получил отказ до записи.
+
+Проверен один обычный customer, не subaccount. Parent-account inheritance, customer tiers и остальные mutating abilities остаются в runtime backlog. Production PHP не менялся.
