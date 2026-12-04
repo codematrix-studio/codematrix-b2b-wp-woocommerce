@@ -997,6 +997,19 @@ class B2bking {
 		add_filter('pre_option_b2bking_early_access_group_rules', $b2bking_force_off_when_master_disabled, 10, 1);
 		add_filter('pre_option_b2bking_early_access_dynamic_rules', $b2bking_force_off_when_master_disabled, 10, 1);
 
+		// Remove stale Group Rules cron state when the PRO module is disabled or WooCommerce is unavailable.
+		add_action('init', function(){
+			$group_rules_enabled = defined('WC_PLUGIN_FILE')
+				&& intval(get_option('b2bking_enable_early_access', 1)) === 1
+				&& get_option('b2bking_early_access_group_rules', 'yes') === 'yes';
+
+			if (!$group_rules_enabled){
+				wp_clear_scheduled_hook('b2bking_grpro_periodic_cron');
+				delete_option('b2bking_grpro_cron_offset');
+				delete_option('b2bking_grpro_cron_last_full_sweep');
+			}
+		}, 1);
+
 		add_action('plugins_loaded', function() {
 			// These modules require WooCommerce; Core functionality is bundled here.
 			if ( ! defined( 'WC_PLUGIN_FILE' ) ) {
