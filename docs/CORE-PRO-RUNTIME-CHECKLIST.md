@@ -133,8 +133,8 @@ Do not modify storage keys, CPT slugs, hooks, AJAX actions or compatibility alia
 - Registration settings page opens.
 - The `Enable Dropdown & Fields` setting was reported enabled.
 - Registration Fields admin list contains configured fields assigned to `B2B (requires approval)`.
-- The public `/my-account/` registration form was observed showing only the standard Username, Email and Password fields during this session.
-- The user subsequently confirmed the registration admin settings and field screens work. The public B2B registration submission/field rendering was not independently confirmed in this session; do not mark the full public registration workflow as passed or failed based only on the admin screens.
+- The public `/my-account/` B2B registration form displayed the configured additional registration fields. The user confirmed this during runtime testing of B2BKing PRO 5.7.00 without the separate Core plugin.
+- Registration settings, the Registration Fields admin list, field editing, and public display of configured B2B fields are confirmed. Submission/approval of a newly registered B2B account remains a separate unconfirmed scenario.
 
 ### 11.4. Remaining runtime coverage
 
