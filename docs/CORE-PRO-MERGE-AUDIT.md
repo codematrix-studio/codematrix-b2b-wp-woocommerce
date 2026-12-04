@@ -6,7 +6,7 @@
 
 ## Счётчик выполнения
 
-Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 86 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
+Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 88 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
 
 ## 1. Контрольные источники
 
@@ -1561,3 +1561,26 @@ CI run 47365601816 завершился успешно на этом commit. О�
 Commits: `d2f99d9d3b4ae5ead2222daf6ff1553310e02675` (implementation), `4de3a6c80bbd48cddb0dde0eee150576446287f5` (tests).
 
 CI run 47369522541 подтвердил PHP/JS/JSON checks на implementation commit. CI run 47369632425 завершился успешно на test commit: 78 standalone assertions, 110 PHP files, 35 JavaScript/JSX files и 88 JSON files. Тест использует WordPress stubs; реальная termmeta database persistence и массовое создание группы в WooCommerce runtime не проверялись.
+
+
+### 17.88. MCP — verify pricing rule post before publication
+
+`create_pricing_rule()` проверял запись всех rule meta и затем результат публикации, но между этими шагами не перечитывал сам CPT object. Поэтому некорректный или неполный post record мог быть опубликован при успешной записи метаполей.
+
+Исправлено в commit `acc5da9386c83b03e4183a60b2dfea88641cac01`:
+- перед публикацией очищается post cache и перечитывается запись;
+- проверяются post type `b2bking_rule`, ожидаемый заголовок и draft status;
+- при несоответствии правило остаётся неопубликованным, MCP возвращает его ID и фактические post fields.
+
+CI run 47369989600 завершился успешно. Это подтверждает PHP syntax и текущие standalone tests; искусственный сбой `wp_insert_post()`/реальная БД не моделировались.
+
+### 17.89. MCP — verify deletion of group price metadata
+
+В `set_group_prices()` очистка цены удаляла post meta, но результат проверялся только сравнением `get_post_meta()` с пустой строкой. Если ключ с пустым значением оставался в базе, операция могла быть ошибочно отмечена успешной.
+
+Исправлено в commit `586e7d07ab322954b3b35e5f0713900d4a716ba8`:
+- после очистки дополнительно проверяется `metadata_exists()`;
+- пустое значение считается подтверждённым только при фактическом отсутствии meta key;
+- непустое значение считается подтверждённым только при наличии ключа и совпадении сохранённого значения.
+
+CI run 47370056552 завершился успешно. Проверка не является runtime-тестом реальной БД; standalone suite остаётся на 78 assertions.
