@@ -120,7 +120,8 @@ $discover = codematrix_mcp_request(
 	),
 	$admin_session
 );
-$discover_json = wp_json_encode( $discover->get_data() );
+$discover_json = wp_json_encode( $discover->get_data(), JSON_UNESCAPED_SLASHES );
+echo 'MCP discovery response: ' . $discover_json . PHP_EOL;
 codematrix_mcp_assert( 200 === $discover->get_status(), 'administrator can call MCP ability discovery' );
 codematrix_mcp_assert(
 	false !== strpos( $discover_json, 'b2bking/get-guide' )
