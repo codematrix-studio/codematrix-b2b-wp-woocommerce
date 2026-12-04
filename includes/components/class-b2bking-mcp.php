@@ -3659,8 +3659,12 @@ class B2bking_Mcp {
 			if ( empty( $input['ids'] ) ) {
 				return new WP_Error( 'b2bking_mcp_ids_required', __( 'Provide product ids to read product visibility.', 'b2bking' ) );
 			}
+			$product_ids = self::positive_ids( $input['ids'] );
+			if ( false === $product_ids ) {
+				return new WP_Error( 'b2bking_mcp_invalid_ids', __( 'All product IDs must be positive integers.', 'b2bking' ) );
+			}
 			$total = 0;
-			foreach ( array_unique( array_map( 'intval', $input['ids'] ) ) as $product_id ) {
+			foreach ( $product_ids as $product_id ) {
 				if ( 'product' !== get_post_type( $product_id ) ) {
 					continue;
 				}
