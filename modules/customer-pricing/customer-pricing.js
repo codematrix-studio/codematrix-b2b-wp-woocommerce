@@ -137,38 +137,44 @@ jQuery(function($) {
 		updateTierButton($(this).closest('.b2bking-customer-pricing-tiers-row').prev('[data-product-id][data-user-id]'));
 	});
 
-	$(document).on('click', '.b2bking-customer-pricing-save-all', function() {
-		var $button = $(this);
-		var $table = $button.closest('.b2bking-customer-pricing-table');
-		var $rows = $table.find('.b2bking-customer-pricing-row[data-product-id][data-user-id]');
-		var $status = $table.find('.b2bking-customer-pricing-save-all-status');
+	function saveAllPrices($button, $container, rowSelector, $status) {
+		var $rows = $container.find(rowSelector);
 		if (!$rows.length) { return; }
+
 		$button.prop('disabled', true);
 		$status.text(setting('saving', 'Saving...')).show();
+
 		var requests = $rows.map(function() {
 			return saveCustomerPrice($(this), $(this).find('.b2bking-customer-price-status'), true);
 		}).get();
+		var allSucceeded = true;
+
+		$.each(requests, function(index, request) {
+			request.done(function(response) {
+				if (!response || !response.success) {
+					allSucceeded = false;
+				}
+			}).fail(function() {
+				allSucceeded = false;
+			});
+		});
+
 		$.when.apply($, requests).always(function() {
 			$button.prop('disabled', false);
-			$status.text(setting('saved', 'Saved')).fadeIn().delay(1500).fadeOut();
+			$status.text(allSucceeded ? setting('saved', 'Saved') : setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
 		});
+	}
+
+	$(document).on('click', '.b2bking-customer-pricing-save-all', function() {
+		var $button = $(this);
+		var $table = $button.closest('.b2bking-customer-pricing-table');
+		saveAllPrices($button, $table, '.b2bking-customer-pricing-row[data-product-id][data-user-id]', $table.find('.b2bking-customer-pricing-save-all-status'));
 	});
 
 	$(document).on('click', '.b2bking-product-customer-prices-save-all', function() {
 		var $button = $(this);
-		var $modal = $(this).closest('.b2bking-product-pricing-modal');
-		var $rows = $modal.find('.b2bking-product-pricing-row[data-product-id][data-user-id]');
-		var $status = $modal.find('.b2bking-product-customer-prices-save-all-status');
-		if (!$rows.length) { return; }
-		$button.prop('disabled', true);
-		$status.text(setting('saving', 'Saving...')).show();
-		var requests = $rows.map(function() {
-			return saveCustomerPrice($(this), $(this).find('.b2bking-customer-price-status'), true);
-		}).get();
-		$.when.apply($, requests).always(function() {
-			$button.prop('disabled', false);
-			$status.text(setting('saved', 'Saved')).fadeIn().delay(1500).fadeOut();
-		});
+		var $modal = $button.closest('.b2bking-product-pricing-modal');
+		saveAllPrices($button, $modal, '.b2bking-product-pricing-row[data-product-id][data-user-id]', $modal.find('.b2bking-product-customer-prices-save-all-status'));
 	});
 
 	function saveCustomerPrice($row, $status, quiet, $button) {
@@ -184,17 +190,20 @@ jQuery(function($) {
 		}, function(response) {
 			updateTierButton($row);
 			if (!quiet) {
-				if ($button) {
+				if ($button && response.success) {
 					$button.hide();
 				}
 				$status.text(response.success ? setting('saved', 'Saved') : setting('error', 'Error')).fadeIn().delay(1500).fadeOut(function() {
-					if ($button) {
+					if ($button && response.success) {
 						$button.show();
 					}
 				});
 			}
+		}).fail(function() {
+			if (!quiet) {
+				$status.text(setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
+			}
 		});
-	}
 
 	function getTiers($row) {
 		var tiers = [];
