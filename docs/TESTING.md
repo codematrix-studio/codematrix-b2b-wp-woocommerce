@@ -62,13 +62,13 @@ The workflow runs on relevant source/test changes and can also be started manual
 
 Runtime scripts:
 
-- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection.
+- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection. It also boots the WordPress Abilities API registry, checks B2BKing category/ability registration, executes the read-only guide ability, and verifies administrator/subscriber permission results for read and write abilities.
 - `tests/runtime/wp-reactivation-smoke.php`: after deactivation/reactivation, checks that the plugin remains active, the bootstrap and WooCommerce are loaded, the status route is registered and an administrator can read it. It intentionally does not recreate test users/products from the first smoke pass.
 
 Latest runtime run:
 
 - Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47377862124
-- Result: success; 30 runtime assertions passed across initial activation and reactivation.
+- Result: success; 37 runtime assertions passed across initial activation and reactivation, including WordPress Abilities API registration, execution and read/write permission checks.
 - Commit: `9fefa7c331c75f0e5cd23e759e4314348f4bec62`.
 - Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
 
