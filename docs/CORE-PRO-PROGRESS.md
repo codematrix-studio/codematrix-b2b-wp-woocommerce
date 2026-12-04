@@ -111,3 +111,8 @@
 | 2026-12-04 | 72 | 1 | 0 | §17.73: duplicate activation handler стал per-file closure |
 | 2026-12-04 | 73 | 1 | 0 | §17.74: Shopify REST routes gated by WooCommerce and backend capability filter |
 | 2026-12-04 | 74 | 1 | 0 | §17.75: Core/PRO bootstrap static audit closed; next MCP/REST integrations |
+
+### MCP / Shopify REST — уточнение статуса
+
+- В `resolve_user()` исправлена строгая проверка ровно одного customer identifier, переполнения ID и email, который менялся бы при sanitization (§17.77).
+- Добавлены standalone tests для customer resolution. Реальный MCP Abilities API, capability matrix и REST runtime остаются непроверенными; A-06 остаётся активным.
