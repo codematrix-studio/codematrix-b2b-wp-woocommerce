@@ -1221,3 +1221,19 @@ WP-CLI `pause`, `resume` и `recheck` ранее сообщали об успе�
 В ходе прохода исправлены найденные дефекты и обновлена документация в §17.40–§17.50. Дополнительных подтверждённых статических дефектов в просмотренных путях не осталось. Цена и таблица магазина не изменялись.
 
 Статический аудит Price Storage закрыт. Runtime-проверки миграции/restore, Action Scheduler, browser runner, MyISAM и WPML остаются NOT TESTED на локальном WordPress/MySQL/MariaDB. До их проведения не включать оптимизацию на production.
+
+### 17.52. Customer Pricing — ID-поиск в legacy storage mode
+
+В `get_customer_product_ids()` product ID сравнивался с `absint($search)` для любого непустого текста. Запрос по SKU или названию с цифрами мог дополнительно вернуть посторонний товар с совпавшим числовым ID. Аналогичная ошибка в Price Storage query исправлена ранее в §17.47.
+
+Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `6be5d10d6f895a42fccad75bce60085380433cd5`: ID-условие добавляется только при полностью числовом поисковом запросе.
+
+### 17.53. Customer Pricing — сохранение legacy цены до подтверждения canonical write
+
+`set_user_product_prices()` и `set_user_product_tiers()` удаляли старые meta keys с user_login до записи canonical keys с user_id. Если canonical update завершался ошибкой, единственная legacy цена/tiers уже были удалены. Save AJAX при этом не проверял результат helper и мог вернуть success без подтверждённого сохранения.
+
+Исправлено:
+- В `includes/class-b2bking-global-helper.php`, commit `d1e5c13b4dd03e73deef1b6d00aaf39ebe673bc8`: сначала записывается canonical user_id key и проверяется фактическое значение; legacy user_login key удаляется только после подтверждения записи/очистки. Если login key совпадает с ID key, повторное удаление не выполняется. Setters возвращают bool по фактическому getter result.
+- В `modules/customer-pricing/class-customer-pricing.php`, commit `2ed88f7d8ad0e4792a3c912beeac2c82799485ea`: AJAX save проверяет результаты сохранения fixed prices и tiers и возвращает ошибку при несовпадении.
+
+Статически проверены порядок операций и fallback getter; запись/удаление реальных цен не запускались.
