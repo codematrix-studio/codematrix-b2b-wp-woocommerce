@@ -25,6 +25,7 @@ This is a source-level audit. No live WordPress/WooCommerce runtime, MCP client,
 - Reject non-array input.
 - Require exactly one identifier: `user_id` or `email`.
 - Reject zero/invalid user IDs and invalid email addresses before lookup.
+- Accept only positive integer IDs (or digit-only numeric strings); reject negative values, floats, booleans, and other malformed scalar input before casting. This prevents `absint()` from turning a negative ID such as `-1` into a different, valid account ID.
 - Do not silently prefer `user_id` when both identifiers are supplied.
 
 This affects customer read/write abilities that resolve a single user. It prevents a caller from accidentally targeting one account while also supplying a different email address.
