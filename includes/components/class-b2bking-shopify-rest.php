@@ -59,7 +59,7 @@ class B2bking_Shopify_Rest {
 
 		$shop = sanitize_text_field( $value );
 
-		return '' !== trim( $shop ) && strlen( $shop ) <= 255;
+		return '' !== $shop && $shop === trim( $shop ) && strlen( $shop ) <= 255;
 	}
 
 	/**
@@ -98,7 +98,7 @@ class B2bking_Shopify_Rest {
 
 	public static function get_mappings( $request ) {
 		$shop = isset( $request['shop'] ) && is_string( $request['shop'] ) ? sanitize_text_field( $request['shop'] ) : '';
-		if ( '' === trim( $shop ) || strlen( $shop ) > 255 ) {
+		if ( '' === $shop || $shop !== trim( $shop ) || strlen( $shop ) > 255 ) {
 			return new WP_Error( 'b2bking_shopify_invalid_shop', __( 'A non-empty shop identifier of at most 255 characters is required.', 'b2bking' ), array( 'status' => 400 ) );
 		}
 
