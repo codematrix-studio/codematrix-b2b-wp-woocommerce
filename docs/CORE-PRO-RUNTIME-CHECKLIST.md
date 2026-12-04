@@ -136,6 +136,20 @@ Do not modify storage keys, CPT slugs, hooks, AJAX actions or compatibility alia
 - The public `/my-account/` B2B registration form displayed the configured additional registration fields. The user confirmed this during runtime testing of B2BKing PRO 5.7.00 without the separate Core plugin.
 - Registration settings, the Registration Fields admin list, field editing, and public display of configured B2B fields are confirmed. Submission/approval of a newly registered B2B account remains a separate unconfirmed scenario.
 
+#### Registration submission — source audit (runtime still pending)
+
+The current `main` call path was traced without changing source:
+
+1. WooCommerce registration hooks call `b2bking_save_custom_registration_fields()` from both `woocommerce_created_customer` and `user_register`; the `b2bking_registration_data_saved` guard prevents duplicate processing.
+2. The selected registration role is accepted only if it is a published, enabled `b2bking_custom_role` and is not marked non-selectable. Its value is stored as `b2bking_registration_role`.
+3. For a role configured for manual approval, the code stores `b2bking_account_approved=no` and its configured group in `b2bking_default_approval_manual`. The approval UI reads that value and preselects the corresponding customer group.
+4. On approval, the existing approval handler sets `b2bking_account_approved=yes`, assigns the chosen group, and sets `b2bking_b2buser=yes` (or `no` for B2C).
+5. Enabled custom registration field values are stored as `b2bking_custom_field_{ID}` user meta; billing-connected fields are also copied to the corresponding billing user meta.
+
+**Expected manual-approval test:** submit one new registration using the configured role “B2B (requires approval)” and a unique email. Before approval, the user should appear as awaiting approval; the approval selector should default to the group configured on that role. Approve the user and verify the account becomes approved and is assigned to that group. Also verify one submitted custom field value in the user profile.
+
+**Limitation:** this session has repository access but no access to the user's local Herd browser/database, so the registration transaction and resulting user-meta values have not been executed or observed here. No runtime PASS is claimed.
+
 ### 11.4. Remaining runtime coverage
 
 The following checklist areas have not yet been confirmed in this session:
