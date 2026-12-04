@@ -3102,9 +3102,9 @@ class B2bking_Dynamic_Rules {
 						$have_discounted_price = 'yes';
 						// calculate discount and regular price based on $howmuch and discount type
 						if ($type === 'discount_amount'){
-							$smallest_discounted_price = floatval($regular_price - $howmuch);
+							$smallest_discounted_price = max(0, floatval($regular_price - $howmuch));
 						} else if ($type === 'discount_percentage') {
-							$smallest_discounted_price = floatval($regular_price - ($howmuch/100 * $regular_price));
+							$smallest_discounted_price = max(0, floatval($regular_price - ($howmuch/100 * $regular_price)));
 
 							$raise_price = get_post_meta($discount_rule,'b2bking_rule_raise_price', true);
 							if ($raise_price === 'yes'){
@@ -3113,9 +3113,9 @@ class B2bking_Dynamic_Rules {
 						}
 					} else {
 						if ($type === 'discount_amount'){
-							$temporary_discounted_price = floatval($regular_price - $howmuch);
+							$temporary_discounted_price = max(0, floatval($regular_price - $howmuch));
 						} else if ($type === 'discount_percentage') {
-							$temporary_discounted_price = floatval($regular_price - ($howmuch/100 * $regular_price));
+							$temporary_discounted_price = max(0, floatval($regular_price - ($howmuch/100 * $regular_price)));
 
 							$raise_price = get_post_meta($discount_rule,'b2bking_rule_raise_price', true);
 							if ($raise_price === 'yes'){
@@ -3134,7 +3134,8 @@ class B2bking_Dynamic_Rules {
 			if($have_discounted_price !== NULL){
 				$decimals = intval(apply_filters('b2bking_rounding_precision', get_option('woocommerce_price_num_decimals', 2)));
 
-				$sale_price = round(apply_filters('b2bking_final_discounted_price', $smallest_discounted_price, $current_product_id), $decimals);
+				$final_discounted_price = (float) apply_filters('b2bking_final_discounted_price', $smallest_discounted_price, $current_product_id);
+				$sale_price = round(max(0, $final_discounted_price), $decimals);
 			}
 
 			if ($cache_key !== false){
@@ -5585,9 +5586,9 @@ class B2bking_Dynamic_Rules {
 						$smallest_discount_name = $discount_name;
 						// calculate discount and regular price based on $howmuch and discount type
 						if ($type === 'discount_amount'){
-							$smallest_discounted_price = floatval($regular_price - $howmuch);
+							$smallest_discounted_price = max(0, floatval($regular_price - $howmuch));
 						} else if ($type === 'discount_percentage') {
-							$smallest_discounted_price = floatval($regular_price - ($howmuch/100 * $regular_price));
+							$smallest_discounted_price = max(0, floatval($regular_price - ($howmuch/100 * $regular_price)));
 
 							$raise_price = get_post_meta($discount_rule,'b2bking_rule_raise_price', true);
 							if ($raise_price === 'yes'){
@@ -5597,9 +5598,9 @@ class B2bking_Dynamic_Rules {
 						}
 					} else {
 						if ($type === 'discount_amount'){
-							$temporary_discounted_price = floatval($regular_price - $howmuch);
+							$temporary_discounted_price = max(0, floatval($regular_price - $howmuch));
 						} else if ($type === 'discount_percentage') {
-							$temporary_discounted_price = floatval($regular_price - ($howmuch/100 * $regular_price));
+							$temporary_discounted_price = max(0, floatval($regular_price - ($howmuch/100 * $regular_price)));
 
 							$raise_price = get_post_meta($discount_rule,'b2bking_rule_raise_price', true);
 							if ($raise_price === 'yes'){
