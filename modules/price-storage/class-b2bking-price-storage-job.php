@@ -849,8 +849,10 @@ class B2bking_Price_Storage_Job {
 			'tiers'         => array( 'type' => 'varchar(2000)', 'null' => 'YES', 'collation' => 'ascii_bin' ),
 		);
 		foreach ( $expected_columns as $name => $expected ) {
-			$actual = $by_name[ $name ];
-			if ( strtolower( (string) $actual['Type'] ) !== $expected['type'] || strtoupper( (string) $actual['Null'] ) !== $expected['null'] || ( isset( $expected['collation'] ) && strtolower( (string) $actual['Collation'] ) !== strtolower( $expected['collation'] ) ) ) {
+			$actual      = $by_name[ $name ];
+			$actual_type = strtolower( (string) $actual['Type'] );
+			$type_ok     = 'product_id' === $name ? (bool) preg_match( '/^bigint(?:\\(\\d+\\))? unsigned$/', $actual_type ) : $actual_type === $expected['type'];
+			if ( ! $type_ok || strtoupper( (string) $actual['Null'] ) !== $expected['null'] || ( isset( $expected['collation'] ) && strtolower( (string) $actual['Collation'] ) !== strtolower( $expected['collation'] ) ) ) {
 				return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible column definition.', 'b2bking' ) );
 			}
 		}
