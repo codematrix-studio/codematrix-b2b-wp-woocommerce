@@ -1692,7 +1692,11 @@ class B2bking_Mcp {
 		}
 
 		if ( isset( $input['credit_limit'] ) ) {
-			update_post_meta( $group_id, 'b2bking_group_credit_limit', wc_format_decimal( $input['credit_limit'] ) );
+			$credit_limit = wc_format_decimal( $input['credit_limit'] );
+			update_post_meta( $group_id, 'b2bking_group_credit_limit', $credit_limit );
+			if ( (string) get_post_meta( $group_id, 'b2bking_group_credit_limit', true ) !== (string) $credit_limit ) {
+				return new WP_Error( 'b2bking_mcp_group_persistence_failed', __( 'The group was created, but its credit limit could not be verified. Inspect the group before retrying.', 'b2bking' ), array( 'group_id' => intval( $group_id ), 'credit_limit' => get_post_meta( $group_id, 'b2bking_group_credit_limit', true ) ) );
+			}
 		}
 
 		if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
@@ -1750,8 +1754,14 @@ class B2bking_Mcp {
 		if ( array_key_exists( 'credit_limit', $input ) ) {
 			if ( null === $input['credit_limit'] ) {
 				delete_post_meta( $group_id, 'b2bking_group_credit_limit' );
+				$credit_limit_saved = ! metadata_exists( 'post', $group_id, 'b2bking_group_credit_limit' );
 			} else {
-				update_post_meta( $group_id, 'b2bking_group_credit_limit', wc_format_decimal( $input['credit_limit'] ) );
+				$credit_limit = wc_format_decimal( $input['credit_limit'] );
+				update_post_meta( $group_id, 'b2bking_group_credit_limit', $credit_limit );
+				$credit_limit_saved = (string) get_post_meta( $group_id, 'b2bking_group_credit_limit', true ) === (string) $credit_limit;
+			}
+			if ( ! $credit_limit_saved ) {
+				return new WP_Error( 'b2bking_mcp_group_persistence_failed', __( 'The group credit limit could not be verified. Inspect the group before retrying.', 'b2bking' ), array( 'group_id' => intval( $group_id ), 'credit_limit' => get_post_meta( $group_id, 'b2bking_group_credit_limit', true ) ) );
 			}
 		}
 
