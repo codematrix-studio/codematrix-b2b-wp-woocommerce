@@ -2066,6 +2066,7 @@ class B2bking {
 				$newgroup = get_post_meta($group_rule_id, 'b2bking_rule_who', true);
 				$newgroup_id = explode('_', $newgroup)[1];
 				$condition = get_post_meta($group_rule_id, 'b2bking_rule_applies', true);
+				$rule_operator = get_post_meta($group_rule_id, 'b2bking_rule_operator', true);
 				$user = new WC_Customer($user_id);
 
 				if (apply_filters('b2bking_group_rules_total_spent_incl_tax', true)){
@@ -2075,7 +2076,7 @@ class B2bking {
 				}
 				$total_orders_amount = apply_filters('b2bking_total_order_amount_used_group_rules', $total_orders_amount, $user_id);
 
-				if ($condition === 'order_value_total'){
+				if ($condition === 'order_value_total' && ($rule_operator === '' || $rule_operator === 'greater_equal')){
 					// calculate agent order value total
 					if ($total_orders_amount >= $howmuch){
 						// change group
