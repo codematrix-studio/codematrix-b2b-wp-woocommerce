@@ -852,7 +852,20 @@ class B2bking_Price_Storage_Job {
 
 	private static function heartbeat_lock( $token ) {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value LIKE %s", $token . '|' . ( time() + 90 ), B2bking_Price_Storage::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
+		$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value LIKE %s", $token . '|' . ( time() + 90 ), B2bking_Price_Storage::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
+		if ( false === $updated ) {
+			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The customer price migration lock could not be renewed.', 'b2bking' ) );
+		}
+		if ( 0 === (int) $updated ) {
+			$current = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", B2bking_Price_Storage::LOCK_OPTION ) );
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( $wpdb->last_error );
+			}
+			$parts = explode( '|', (string) $current );
+			if ( ! isset( $parts[0], $parts[1] ) || ! hash_equals( (string) $token, (string) $parts[0] ) || ! ctype_digit( (string) $parts[1] ) || (int) $parts[1] < time() ) {
+				throw new RuntimeException( __( 'The customer price migration lock was lost. The current batch runner stopped.', 'b2bking' ) );
+			}
+		}
 	}
 
 	private static function release_lock( $token ) {
