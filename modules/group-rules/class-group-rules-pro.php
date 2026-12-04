@@ -1272,11 +1272,21 @@ class B2BKing_Group_Rules_Pro {
 
         $customer_ids = array($user_id);
         if (get_option('b2bking_enable_parent_account_equivalence', 'yes') !== 'no'){
-            global $b2bking_plugin;
-            if (is_object($b2bking_plugin) && is_callable(array($b2bking_plugin, 'get_all_subaccounts'))){
-                $subaccounts = $b2bking_plugin->get_all_subaccounts($user_id);
-                if (is_array($subaccounts)){
-                    $customer_ids = array_merge($customer_ids, array_map('absint', $subaccounts));
+            $visited = array($user_id => true);
+            for ($index = 0; $index < count($customer_ids); $index++){
+                $parent_id = $customer_ids[$index];
+                $subaccounts = get_user_meta($parent_id, 'b2bking_subaccounts_list', true);
+                if (empty($subaccounts)){
+                    continue;
+                }
+
+                foreach (explode(',', (string) $subaccounts) as $subaccount_id){
+                    $subaccount_id = absint(trim($subaccount_id));
+                    if (!$subaccount_id || isset($visited[$subaccount_id])){
+                        continue;
+                    }
+                    $visited[$subaccount_id] = true;
+                    $customer_ids[] = $subaccount_id;
                 }
             }
         }
@@ -1346,15 +1356,16 @@ class B2BKing_Group_Rules_Pro {
      * those fall back to a batched wc_get_orders() loop.
      */
     private static function compute_all_time_totals_from_db($user_id, $statuses) {
+        $customer_ids = self::get_account_customer_ids($user_id);
+        if (empty($customer_ids) || empty($statuses)){
+            return array('c' => 0, 'a' => 0.0);
+        }
+
         if (defined('WOOCS_VERSION')) {
             return self::compute_all_time_totals_via_orders($user_id, $statuses);
         }
 
         global $wpdb;
-        $customer_ids = self::get_account_customer_ids($user_id);
-        if (empty($customer_ids) || empty($statuses)){
-            return array('c' => 0, 'a' => 0.0);
-        }
         $customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
         $status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
@@ -1387,7 +1398,7 @@ class B2BKing_Group_Rules_Pro {
                     AND pm.meta_key = '_order_total'
                  WHERE p.post_type = 'shop_order'
                    AND p.post_status IN ($status_placeholders)",
-                array_merge(array($user_id), $statuses)
+                array_merge($customer_ids, $statuses)
             ));
         }
 
@@ -1402,6 +1413,10 @@ class B2BKing_Group_Rules_Pro {
      * while still applying per-order currency conversion.
      */
     private static function compute_all_time_totals_via_orders($user_id, $statuses) {
+        if (empty($statuses)){
+            return array('c' => 0, 'a' => 0.0);
+        }
+
         $total_count  = 0;
         $total_amount = 0.0;
         $batch_size   = 200;
