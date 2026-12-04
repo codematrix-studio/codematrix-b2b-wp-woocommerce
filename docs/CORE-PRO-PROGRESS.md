@@ -145,6 +145,8 @@
 | 2026-12-04 | 89 | 1 | 0 | §17.90: синхронизация WordPress role при создании/переименовании группы подтверждается; добавлены 3 assertions, CI success |
 | 2026-12-04 | 90 | 1 | 0 | §17.91: update_store_configuration проверяет создание visibility meta для всех категорий; добавлены 4 assertions, CI success |
 
+| 2026-12-04 | 91 | 1 | 0 | §17.92: статически проверены MCP payment/shipping, visibility, customer/group pricing write paths; runtime проверки остаются открытыми |
+
 ## Последнее подтверждённое изменение
 
-- §17.91: при включении visibility control MCP проверяет начальную видимость категорий, не перезаписывая существующие явные настройки. CI run 47370961690 прошёл успешно: 85 tests, 0 failures. Runtime WordPress/WooCommerce не запускался.
+- §17.92: статически проверены MCP write paths payment/shipping, visibility, customer prices и group prices. Дополнительный дефект не подтверждён; PHP-код не менялся. Runtime/fault-injection проверки не выполнялись.
