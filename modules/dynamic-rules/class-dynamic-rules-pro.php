@@ -33,6 +33,53 @@ class B2BKing_Dynamic_Rules_Pro {
         add_action('wp_ajax_b2bking_dynamic_rules_pro_bulk_delete', array($this, 'ajax_bulk_delete'));
     }
 
+    /**
+     * Persist rule metadata as one logical operation.
+     *
+     * WordPress metadata writes are not transactional. Restore the previous
+     * values if a write cannot be verified.
+     */
+    private function persist_rule_meta($rule_id, $updates) {
+        $snapshot = array();
+
+        foreach (array_keys($updates) as $key) {
+            $exists = metadata_exists('post', $rule_id, $key);
+            $snapshot[$key] = array(
+                'exists' => $exists,
+                'value' => $exists ? get_post_meta($rule_id, $key, true) : null,
+            );
+        }
+
+        foreach ($updates as $key => $value) {
+            update_post_meta($rule_id, $key, $value);
+            $stored = get_post_meta($rule_id, $key, true);
+            // WordPress stores scalar metadata as strings.
+            $values_match = (is_scalar($value) || $value === null)
+                ? (string) $stored === (string) $value
+                : serialize($stored) === serialize($value);
+
+            if (!metadata_exists('post', $rule_id, $key) || !$values_match) {
+                $this->restore_rule_meta_snapshot($rule_id, $snapshot);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Best-effort restoration of metadata captured before a failed save.
+     */
+    private function restore_rule_meta_snapshot($rule_id, $snapshot) {
+        foreach ($snapshot as $key => $previous) {
+            if ($previous['exists']) {
+                update_post_meta($rule_id, $key, $previous['value']);
+            } else {
+                delete_post_meta($rule_id, $key);
+            }
+        }
+    }
+
     public function register_admin_menu() {
         add_submenu_page(
             'b2bking',
@@ -547,7 +594,9 @@ class B2BKing_Dynamic_Rules_Pro {
         }
 
         // Create or update rule
-        if ($rule_id > 0) {
+        $is_update = $rule_id > 0;
+        $existing_rule = null;
+        if ($is_update) {
             // Не позволяем этому AJAX-методу изменять записи других типов.
             $existing_rule = get_post($rule_id);
             if (!$existing_rule || $existing_rule->post_type !== 'b2bking_rule') {
@@ -590,20 +639,23 @@ class B2BKing_Dynamic_Rules_Pro {
 
         $rule_id = (int) $result;
         
+        // Collect every field before writing, so a partial save can be rolled back.
+        $rule_meta_updates = array();
+
         // Handle rule_per_product logic (same as legacy b2bking_rule_minimum_all)
         // This expands categories/tags/cart to individual products when rule applies to each product
         if ($rule_per_product !== NULL && ($rule_what === 'minimum_order' || $rule_what === 'maximum_order' || $rule_what === 'required_multiple')) {
             // Write to both meta keys (new + legacy) so rules stay consistent
             // between the new UI and the legacy UI / admin columns.
-            update_post_meta($rule_id, 'b2bking_rule_per_product', $rule_per_product);
-            update_post_meta($rule_id, 'b2bking_rule_minimum_all', $rule_per_product);
+            $rule_meta_updates['b2bking_rule_per_product'] = $rule_per_product;
+            $rule_meta_updates['b2bking_rule_minimum_all'] = $rule_per_product;
             
             if (intval($rule_per_product) === 1) {
                 // Save the regular content aside (original values from POST)
                 $original_applies = $rule_applies;
                 $original_multiple = $rule_applies_options;
-                update_post_meta($rule_id, 'b2bking_rule_applies_original', $original_applies);
-                update_post_meta($rule_id, 'b2bking_rule_applies_multiple_options_original', $original_multiple);
+                $rule_meta_updates['b2bking_rule_applies_original'] = $original_applies;
+                $rule_meta_updates['b2bking_rule_applies_multiple_options_original'] = $original_multiple;
                 
                 // Build string of all product IDs
                 $rule_per_product_string = '';
@@ -669,15 +721,15 @@ class B2BKing_Dynamic_Rules_Pro {
                 $rule_applies_options = $rule_per_product_string;
             }
         } else {
-            update_post_meta($rule_id, 'b2bking_rule_per_product', '');
-            update_post_meta($rule_id, 'b2bking_rule_minimum_all', '');
+            $rule_meta_updates['b2bking_rule_per_product'] = '';
+            $rule_meta_updates['b2bking_rule_minimum_all'] = '';
         }
         
         // Save meta data for dynamic rules
         $is_raise_price_rule = ($rule_what === 'raise_price');
         $stored_rule_type = $is_raise_price_rule ? 'discount_percentage' : $rule_what;
-        update_post_meta($rule_id, 'b2bking_rule_what', $stored_rule_type);
-        update_post_meta($rule_id, 'b2bking_rule_raise_price', $is_raise_price_rule ? 'yes' : 'no');
+        $rule_meta_updates['b2bking_rule_what'] = $stored_rule_type;
+        $rule_meta_updates['b2bking_rule_raise_price'] = $is_raise_price_rule ? 'yes' : 'no';
         
         // WPML: convert single-item tag_X / category_X / product_X rules to multiple_options
         // so that all WPML translations are stored via the expansion below.
@@ -689,55 +741,55 @@ class B2BKing_Dynamic_Rules_Pro {
             }
         }
 
-        update_post_meta($rule_id, 'b2bking_rule_applies', $rule_applies);
+        $rule_meta_updates['b2bking_rule_applies'] = $rule_applies;
         // Expand product/category/tag IDs to include WPML translations so rules
         // apply on translated versions of the site, matching legacy save behavior.
         $rule_applies_options = $this->expand_wpml_translations($rule_applies_options);
-        update_post_meta($rule_id, 'b2bking_rule_applies_multiple_options', $rule_applies_options);
+        $rule_meta_updates['b2bking_rule_applies_multiple_options'] = $rule_applies_options;
 
-        update_post_meta($rule_id, 'b2bking_rule_who_original', $rule_who);
+        $rule_meta_updates['b2bking_rule_who_original'] = $rule_who;
 
         if ($rule_who === 'specific_users'){
             $rule_who = 'multiple_options';
         }
         
-        update_post_meta($rule_id, 'b2bking_rule_who', $rule_who);
-        update_post_meta($rule_id, 'b2bking_rule_who_multiple_options', $rule_who_options);
+        $rule_meta_updates['b2bking_rule_who'] = $rule_who;
+        $rule_meta_updates['b2bking_rule_who_multiple_options'] = $rule_who_options;
         
-        update_post_meta($rule_id, 'b2bking_rule_howmuch', $rule_howmuch);
-        update_post_meta($rule_id, 'b2bking_rule_discountname', $rule_discountname);
+        $rule_meta_updates['b2bking_rule_howmuch'] = $rule_howmuch;
+        $rule_meta_updates['b2bking_rule_discountname'] = $rule_discountname;
         // For raise_price rules, legacy save always forces this to '1'
         // (the "Apply Discount as Sale Price" card is hidden in the UI for this
         // rule type, so the posted value isn't authoritative).
-        update_post_meta($rule_id, 'b2bking_rule_discount_show_everywhere', $is_raise_price_rule ? '1' : $rule_show_everywhere);
-        update_post_meta($rule_id, 'b2bking_rule_conditions', $rule_conditions);
-        update_post_meta($rule_id, 'b2bking_standard_rule_priority', $rule_priority);
-        update_post_meta($rule_id, 'b2bking_rule_priority', $rule_priority);
+        $rule_meta_updates['b2bking_rule_discount_show_everywhere'] = $is_raise_price_rule ? '1' : $rule_show_everywhere;
+        $rule_meta_updates['b2bking_rule_conditions'] = $rule_conditions;
+        $rule_meta_updates['b2bking_standard_rule_priority'] = $rule_priority;
+        $rule_meta_updates['b2bking_rule_priority'] = $rule_priority;
         
         // Save payment method related fields
-        update_post_meta($rule_id, 'b2bking_rule_paymentmethod', $rule_paymentmethod);
-        update_post_meta($rule_id, 'b2bking_rule_paymentmethod_minmax', $rule_paymentmethod_minmax);
-        update_post_meta($rule_id, 'b2bking_rule_paymentmethod_percentamount', $rule_paymentmethod_percentamount);
-        update_post_meta($rule_id, 'b2bking_rule_paymentmethod_discountsurcharge', $rule_paymentmethod_discountsurcharge);
+        $rule_meta_updates['b2bking_rule_paymentmethod'] = $rule_paymentmethod;
+        $rule_meta_updates['b2bking_rule_paymentmethod_minmax'] = $rule_paymentmethod_minmax;
+        $rule_meta_updates['b2bking_rule_paymentmethod_percentamount'] = $rule_paymentmethod_percentamount;
+        $rule_meta_updates['b2bking_rule_paymentmethod_discountsurcharge'] = $rule_paymentmethod_discountsurcharge;
         
-        update_post_meta($rule_id, 'b2bking_rule_shippingmethod', $rule_shippingmethod);
+        $rule_meta_updates['b2bking_rule_shippingmethod'] = $rule_shippingmethod;
         
         // Save other fields
-        update_post_meta($rule_id, 'b2bking_rule_quantity_value', $rule_quantity_value);
-        update_post_meta($rule_id, 'b2bking_rule_currency', $rule_currency);
-        update_post_meta($rule_id, 'b2bking_rule_countries', $rule_countries);
-        update_post_meta($rule_id, 'b2bking_rule_requires', $rule_requires);
-        update_post_meta($rule_id, 'b2bking_rule_showtax', $rule_showtax);
-        update_post_meta($rule_id, 'b2bking_rule_tax_shipping', $rule_tax_shipping);
-        update_post_meta($rule_id, 'b2bking_rule_tax_shipping_rate', $rule_tax_shipping_rate);
-        update_post_meta($rule_id, 'b2bking_rule_tax_taxable', $rule_tax_taxable);
+        $rule_meta_updates['b2bking_rule_quantity_value'] = $rule_quantity_value;
+        $rule_meta_updates['b2bking_rule_currency'] = $rule_currency;
+        $rule_meta_updates['b2bking_rule_countries'] = $rule_countries;
+        $rule_meta_updates['b2bking_rule_requires'] = $rule_requires;
+        $rule_meta_updates['b2bking_rule_showtax'] = $rule_showtax;
+        $rule_meta_updates['b2bking_rule_tax_shipping'] = $rule_tax_shipping;
+        $rule_meta_updates['b2bking_rule_tax_shipping_rate'] = $rule_tax_shipping_rate;
+        $rule_meta_updates['b2bking_rule_tax_taxable'] = $rule_tax_taxable;
         // Note: b2bking_rule_per_product is saved in the rule_per_product logic block above
         
         // Tax name (also used for payment method rename)
-        update_post_meta($rule_id, 'b2bking_rule_taxname', $rule_taxname);
+        $rule_meta_updates['b2bking_rule_taxname'] = $rule_taxname;
         // Payment method name also saves to taxname meta key
         if ($stored_rule_type !== 'add_tax_percentage' && $stored_rule_type !== 'add_tax_amount'){
-            update_post_meta($rule_id, 'b2bking_rule_taxname', $rule_paymentmethod_name);
+            $rule_meta_updates['b2bking_rule_taxname'] = $rule_paymentmethod_name;
         }
         
         
@@ -762,10 +814,10 @@ class B2BKing_Dynamic_Rules_Pro {
             }
             // Remove trailing semicolon
             $pricetiersstring = rtrim($pricetiersstring, ';');
-            update_post_meta($rule_id, 'b2bking_product_pricetiers_group_b2c', $pricetiersstring);
+            $rule_meta_updates['b2bking_product_pricetiers_group_b2c'] = $pricetiersstring;
         } else {
             // If no valid tiers, clear the meta
-            update_post_meta($rule_id, 'b2bking_product_pricetiers_group_b2c', '');
+            $rule_meta_updates['b2bking_product_pricetiers_group_b2c'] = '';
         }
         
         // Handle info table rows data (for info_table rule type)
@@ -787,14 +839,30 @@ class B2BKing_Dynamic_Rules_Pro {
             }
             // Remove trailing semicolon
             $customrowsstring = rtrim($customrowsstring, ';');
-            update_post_meta($rule_id, 'b2bking_product_customrows_group_b2c', $customrowsstring);
+            $rule_meta_updates['b2bking_product_customrows_group_b2c'] = $customrowsstring;
         } else {
             // If no valid rows, clear the meta
-            update_post_meta($rule_id, 'b2bking_product_customrows_group_b2c', '');
+            $rule_meta_updates['b2bking_product_customrows_group_b2c'] = '';
         }
         
-        update_post_meta($rule_id, 'b2bking_post_status_enabled', 1);
+        $rule_meta_updates['b2bking_post_status_enabled'] = 1;
         
+        if (!$this->persist_rule_meta($rule_id, $rule_meta_updates)) {
+            if ($is_update && $existing_rule) {
+                // Restore the post fields changed before metadata persistence.
+                wp_update_post(array(
+                    'ID' => $rule_id,
+                    'post_title' => $existing_rule->post_title,
+                    'post_status' => $existing_rule->post_status,
+                ));
+            } else {
+                wp_delete_post($rule_id, true);
+            }
+
+            wp_send_json_error(esc_html__('Failed to save rule metadata. Previous values were restored where possible.', 'b2bking'));
+            wp_die();
+        }
+
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
         B2bking_Admin::b2bking_calculate_rule_numbers_database();
