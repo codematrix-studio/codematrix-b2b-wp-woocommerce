@@ -153,7 +153,8 @@
 | 2026-12-04 | 96 | 1 | 0 | §17.97: set-visibility записал category term meta через MCP; 68 runtime assertions всего |
 | 2026-12-04 | 97 | 1 | 0 | §17.98: update-store-configuration меняет allowlisted option через MCP и восстанавливает исходное значение; 72 runtime assertions всего |
 | 2026-12-04 | 98 | 1 | 0 | §17.99: guest payment-method restriction меняется и восстанавливается через MCP; 77 runtime assertions всего |
+| 2026-12-04 | 99 | 1 | 0 | §17.100: assign-customer-group, create-pricing-rule и set-rule-status прошли MCP runtime; 86 assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.99: через MCP изменено ограничение для реального WooCommerce payment gateway в audience guests, изменение подтверждено read-back, исходный option восстановлен. Run 47381586191: 77 runtime assertions, success. Shipping methods/group-specific rules, pricing rules, customer subaccount inheritance, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
+- §17.100: через MCP проверены назначение/снятие B2B-группы для обычного customer и жизненный цикл процентного правила (create → disable → enable → trash). Run 47382111872: 86 runtime assertions, success. Subaccount propagation, cart/storefront discount calculation, shipping/group-specific restrictions, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
