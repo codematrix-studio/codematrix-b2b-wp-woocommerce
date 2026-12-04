@@ -70,7 +70,7 @@ jobs:
           mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
           rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
           php wp-cli.phar --path="$WP_PATH" plugin list --format=table
-          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php --debug
+          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
           php wp-cli.phar --path="$WP_PATH" plugin list --format=table
 
       - name: Run WordPress runtime smoke tests
