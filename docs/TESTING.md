@@ -2,7 +2,10 @@
 
 ## Continuous integration
 
-Workflow: `.github/workflows/php-lint.yml`
+Workflows:
+
+- Static checks: `.github/workflows/php-lint.yml`
+- WordPress/WooCommerce runtime smoke: `.github/workflows/wp-runtime-smoke.yml`
 
 Runs on pushes to `main`, pull requests and manual dispatch.
 
@@ -11,7 +14,7 @@ Runs on pushes to `main`, pull requests and manual dispatch.
 3. **JavaScript/JSX syntax:** parses every tracked `.js`, `.mjs` and `.cjs` file with esbuild. JSX syntax is enabled for the repository's JavaScript sources.
 4. **JSON syntax:** parses every tracked `.json` file.
 
-The test harness is intentionally standalone and does not boot WordPress or WooCommerce. It covers pure input-validation helpers, selected capability callbacks and isolated customer-pricing, category-visibility and role-synchronization helpers with WordPress stubs.
+The PHP validation harness is intentionally standalone and does not boot WordPress or WooCommerce. It covers pure input-validation helpers, selected capability callbacks and isolated customer-pricing, category-visibility and role-synchronization helpers with WordPress stubs. The separate runtime workflow installs a fresh WordPress/WooCommerce site against MySQL and runs integration smoke checks.
 
 ## Current standalone tests
 
@@ -49,3 +52,24 @@ A green run proves syntax validity for the checked source files and success of t
 The WPML visibility persistence change (commit `e8967c96cfeb7511635b3e86091d1cf0d9197b59`) passed CI run 47366158809; WPML runtime remains untested. The category visibility grant fix passed CI run 47369632425; its standalone test simulates term-meta writes with stubs, not a live WordPress database. Pricing rule post verification and group-price meta deletion checks passed CI runs 47369989600 and 47370056552 respectively; these do not simulate failed WordPress post/meta writes. WordPress role synchronization passed CI run 47370484115 with stubbed role/option storage; the real roles API was not booted. Visibility setting initialization passed CI run 47370961690 with stubbed term metadata; no live category/term database was used.
 
 The broader runtime plan remains in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`. The current static MCP abilities and Shopify REST review remains tracked as active work in `docs/CORE-PRO-PROGRESS.md`.
+
+
+## WordPress/WooCommerce runtime smoke tests
+
+Workflow: `.github/workflows/wp-runtime-smoke.yml`
+
+The workflow runs on relevant source/test changes and can also be started manually. It uses a disposable GitHub Actions MySQL service; it does not require a local Docker installation or use the developer's local site.
+
+Runtime scripts:
+
+- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection.
+- `tests/runtime/wp-reactivation-smoke.php`: after deactivation/reactivation, checks that the plugin remains active, the bootstrap and WooCommerce are loaded, the status route is registered and an administrator can read it. It intentionally does not recreate test users/products from the first smoke pass.
+
+Latest runtime run:
+
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47377862124
+- Result: success; 30 runtime assertions passed across initial activation and reactivation.
+- Commit: `9fefa7c331c75f0e5cd23e759e4314348f4bec62`.
+- Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
+
+The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, WPML, the full MCP Abilities API dispatcher, checkout, cart pricing, or the full admin UI. It is an integration smoke test, not a complete product acceptance test.
