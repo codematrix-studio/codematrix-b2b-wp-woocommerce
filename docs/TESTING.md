@@ -62,14 +62,14 @@ The workflow runs on relevant source/test changes and can also be started manual
 
 Runtime scripts:
 
-- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection. It also boots the WordPress Abilities API registry, checks B2BKing category/ability registration, executes the read-only guide ability, and verifies administrator/subscriber permission results for read and write abilities.
+- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection. It also boots the WordPress Abilities API registry, checks B2BKing category/ability registration, executes the read-only guide ability, and verifies administrator/subscriber permission results. A separate step installs the official MCP Adapter as a disposable CI fixture, exercises the default HTTP server's initialize/session, tools/list, discovery and tools/call flow, creates a B2B group and writes a group price as administrator, then verifies that a Subscriber's valid write attempt is denied without changing the stored price.
 - `tests/runtime/wp-reactivation-smoke.php`: after deactivation/reactivation, checks that the plugin remains active, the bootstrap and WooCommerce are loaded, the status route is registered and an administrator can read it. It intentionally does not recreate test users/products from the first smoke pass.
 
 Latest runtime run:
 
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47377862124
-- Result: success; 37 runtime assertions passed across initial activation and reactivation, including WordPress Abilities API registration, execution and read/write permission checks.
-- Commit: `9fefa7c331c75f0e5cd23e759e4314348f4bec62`.
-- Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47380112050
+- Result: success; 62 runtime assertions passed across WordPress/WooCommerce activation, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
+- Commit: `6db94514bafc58e4471980662f902a42228c1c7f`.
+- Environment: WordPress 7.1.5, WooCommerce 11.3.1, MCP Adapter 0.7.2, PHP 8.2.36, MySQL 8.0.46.
 
-The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, WPML, the full MCP Abilities API dispatcher, checkout, cart pricing, or the full admin UI. It is an integration smoke test, not a complete product acceptance test.
+The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.
