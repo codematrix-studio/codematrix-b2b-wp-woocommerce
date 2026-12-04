@@ -111,7 +111,7 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 
 ### Changes made
 
-- The required `shop` query parameter must be a string containing 1–255 characters after text sanitization; empty values are rejected both at route validation and in the callback.
+- The required `shop` query parameter must be a string containing 1–255 characters after text sanitization, with no leading or trailing whitespace; invalid values are rejected both at route validation and in the callback.
 - Pagination now accepts only a positive integer from 1 through 10000. The route validates the raw value before sanitizing it, and the callback repeats the check for direct invocation safety.
 - No assumption was added about whether the shop identifier must be a `myshopify.com` domain or whether Shopify product IDs must be numeric.
 
@@ -120,7 +120,7 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 - The mappings endpoint scopes products by the stored shop meta value and optionally by stored Shopify product ID.
 - Results are paginated in batches of 100 products; variation mappings are loaded for each returned product.
 - Product queries use `post_status => any`. This includes non-published product records visible to the authorized integration user; confirm this is intentional for the Shopify synchronization workflow.
-- The `shop` argument is sanitized and checked for a non-empty value with a maximum length of 255 characters. Its domain format is deliberately not constrained until the stored integration format is confirmed.
+- The `shop` argument is sanitized and checked for a non-empty value with a maximum length of 255 characters and no surrounding whitespace. Its domain format is deliberately not constrained until the stored integration format is confirmed.
 - The optional `product_id` is currently sanitized as text rather than validated as a positive numeric Shopify ID; its stored format still needs confirmation.
 - Pagination is restricted to a positive integer from 1 through 10000 at both route validation and callback level.
 - The endpoint is read-only; no Shopify credentials or secrets are returned by these handlers.
