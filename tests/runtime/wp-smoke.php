@@ -34,6 +34,18 @@ codematrix_runtime_assert( ! $wpdb->last_error && is_string( $postmeta_engine ) 
 codematrix_runtime_assert( in_array( strtolower( $postmeta_engine ), array( 'innodb', 'myisam' ), true ), 'WordPress postmeta uses a supported restore engine' );
 codematrix_runtime_assert( ( 'myisam' === strtolower( $postmeta_engine ) ) === B2bking_Price_Storage_MyISAM::applies(), 'Price Storage selects the correct restore path for the postmeta engine' );
 
+require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-job.php';
+$price_job_query_fault = static function ( $query ) {
+	if ( false !== strpos( $query, B2bking_Price_Storage::JOB_OPTION ) && 0 === strpos( ltrim( $query ), 'SELECT option_value' ) ) {
+		return 'SELECT option_value FROM b2bking_missing_price_storage_job_table';
+	}
+	return $query;
+};
+add_filter( 'query', $price_job_query_fault );
+$failed_price_job = B2bking_Price_Storage_Job::get_job( true );
+remove_filter( 'query', $price_job_query_fault );
+codematrix_runtime_assert( 'error' === $failed_price_job['status'] && '' !== $failed_price_job['last_error'], 'Price Storage job read SQL errors fail closed instead of returning an idle job' );
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
