@@ -1021,6 +1021,20 @@ update_user_meta( $parent_id, 'b2bking_customergroup', $group_id );
 b2bking()->clear_caches_transients( $parent_id );
 wp_set_current_user( $parent_id );
 $group_price = $public_pricing->b2bking_tiered_pricing_fixed_price( 100, $pricing_product );
+echo 'PRICE_DEBUG: ' . wp_json_encode(
+	array(
+		'user_id'           => get_current_user_id(),
+		'user_b2b'          => get_user_meta( $parent_id, 'b2bking_b2buser', true ),
+		'user_group_meta'   => get_user_meta( $parent_id, 'b2bking_customergroup', true ),
+		'resolved_group'    => b2bking()->get_user_group( $parent_id ),
+		'group_price_meta'  => get_post_meta( $mapped_product_id, 'b2bking_regular_product_price_group_' . $group_id, true ),
+		'individual_prices' => b2bking()->get_user_product_prices( $mapped_product_id, $parent_id ),
+		'user_tiers'        => b2bking()->get_user_product_tiers( $mapped_product_id, $parent_id ),
+		'cart_is_object'    => is_object( WC()->cart ),
+		'price_result'      => $group_price,
+	),
+	JSON_UNESCAPED_SLASHES
+) . PHP_EOL;
 codematrix_mcp_assert( abs( (float) $group_price - 125.5 ) < 0.00001, 'B2B group regular price is applied by the WooCommerce product pricing method' );
 
 $pricing_product->set_regular_price( '125.50' );
