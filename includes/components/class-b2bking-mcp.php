@@ -3437,8 +3437,10 @@ class B2bking_Mcp {
 				} else {
 					update_post_meta( $id, $key, $changes[ $change ] );
 				}
-				$stored = get_post_meta( $id, $key, true );
-				if ( (string) $stored !== (string) $changes[ $change ] ) {
+				$stored  = get_post_meta( $id, $key, true );
+				$exists  = metadata_exists( 'post', $id, $key );
+				$verified = '' === $changes[ $change ] ? ! $exists : ( $exists && (string) $stored === (string) $changes[ $change ] );
+				if ( ! $verified ) {
 					$write_errors[] = self::item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'The %s value for product %d could not be verified after saving.', 'b2bking' ), $change, $id ) ) );
 				}
 			}
