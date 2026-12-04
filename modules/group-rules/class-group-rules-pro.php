@@ -571,6 +571,10 @@ class B2BKing_Group_Rules_Pro {
                 array('%d'),
                 array('%d')
             );
+
+            // Direct SQL bypasses wp_update_post(); invalidate the post and
+            // posts-query caches so the new menu_order is visible immediately.
+            clean_post_cache($rule_id);
         }
 
         // Clear rules list cache only (avoid heavy global cache flush)
