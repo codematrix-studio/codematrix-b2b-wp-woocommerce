@@ -1345,3 +1345,11 @@ AJAX-запрос `b2bking_product_customer_prices` использовал то�
 Исправлено в `modules/customer-pricing/customer-pricing.js`, commit `037b6a27b23fb7ead30db71419cea2ed74cbf082`: success response проверяется на наличие ожидаемой структуры; fail path показывает Error и снимает loading.
 
 Статически проверены success/fail ветви; modal в браузере не запускался.
+
+### 17.67. Customer Pricing — защита save callbacks от malformed JSON
+
+Индивидуальный save и clear callbacks обращались к `response.success` без проверки, что response существует и имеет ожидаемую структуру. Некорректный JSON `null` мог вызвать JS exception и прервать UI callback.
+
+Исправлено в `modules/customer-pricing/customer-pricing.js`, commit `20f1ff31b093ba9da21579a52d576a16b5be78a3`: save/clear callbacks проверяют response перед чтением success.
+
+Статически проверены callbacks; malformed AJAX response в браузере не моделировался.
