@@ -1089,32 +1089,21 @@ class B2BKing_Group_Rules_Pro {
      * Note: Order count and days conditions are NOT converted to old format since the old system doesn't support them
      */
     private function convert_new_condition_to_old($new_condition, $operator) {
-        // Only convert amount spent conditions to old format
-        // Order count and days conditions should stay in new format
-        $condition_mapping = array(
-            'total_spent' => 'order_value_total',
-            'spent_yearly' => 'order_value_yearly_' . ($operator === 'less' ? 'lower' : 'higher'),
-            'spent_monthly' => 'order_value_monthly_' . ($operator === 'less' ? 'lower' : 'higher'),
-            'spent_quarterly' => 'order_value_quarterly_' . ($operator === 'less' ? 'lower' : 'higher'),
-            'spent_current_year' => 'order_value_current_year_' . ($operator === 'less' ? 'lower' : 'higher'),
-            'spent_current_month' => 'order_value_current_month_' . ($operator === 'less' ? 'lower' : 'higher'),
-            'spent_current_quarter' => 'order_value_current_quarter_' . ($operator === 'less' ? 'lower' : 'higher'),
-            'spent_rolling' => 'order_value_rolling_' . ($operator === 'less' ? 'lower' : 'higher'),
-            // Order count conditions: keep in new format (old system doesn't support them)
-            'order_count_total' => 'order_count_total',
-            'order_count_yearly' => 'order_count_yearly',
-            'order_count_monthly' => 'order_count_monthly',
-            'order_count_quarterly' => 'order_count_quarterly',
-            'order_count_current_year' => 'order_count_current_year',
-            'order_count_current_month' => 'order_count_current_month',
-            'order_count_current_quarter' => 'order_count_current_quarter',
-            'order_count_rolling' => 'order_count_rolling',
-            // Days conditions: keep in new format (old system doesn't support them)
-            'days_since_first_order' => 'days_since_first_order',
-            'days_since_last_order' => 'days_since_last_order',
-        );
-        
-        return isset($condition_mapping[$new_condition]) ? $condition_mapping[$new_condition] : $new_condition;
+        // Preserve legacy aliases only where the legacy engine can represent
+        // the exact operator and period semantics. New PRO-only semantics stay
+        // in the normalized format and are ignored by the legacy fallback.
+        if ($new_condition === 'total_spent' && $operator === 'greater_equal') {
+            return 'order_value_total';
+        }
+
+        if (in_array($new_condition, array('spent_yearly', 'spent_monthly'), true) &&
+            in_array($operator, array('greater', 'less'), true)) {
+            $legacy_operator = $operator === 'less' ? 'lower' : 'higher';
+            $legacy_period = $new_condition === 'spent_yearly' ? 'yearly' : 'monthly';
+            return 'order_value_' . $legacy_period . '_' . $legacy_operator;
+        }
+
+        return $new_condition;
     }
 
 	/*
