@@ -31,7 +31,7 @@ This checklist verifies that PRO 5.7.00 now runs as one plugin without a separat
 - Open an existing group, rule, offer and conversation record.
 - Check browser Console and Network for JS errors and missing CSS/JS assets.
 - Confirm Chartist dashboard charts load.
-- Open WordPress user edit (`user-edit.php`) and profile (`profile.php`) screens; confirm the media library is enqueued and CRM Hub media/file upload controls open and work.
+- Open WordPress user edit (`user-edit.php`) and profile (`profile.php`) screens; confirm `adminglobal.js` and its `b2bking` localization load, SweetAlert2 and Media Library are available, CRM Hub tabs/Approve/file controls work, and DataTables/Chartist assets are not loaded on these screens.
 - Confirm the WooCommerce order screens do not receive conflicting B2BKing admin assets.
 
 ## 4. Frontend and account endpoints
@@ -99,6 +99,12 @@ For each item record `PASS`, `FAIL` or `NOT TESTED`. For failures include:
 
 Do not modify storage keys, CPT slugs, hooks, AJAX actions or compatibility aliases as a test workaround. Identify the actual failing call path first.
 
+
+### 11.4. Admin resource scope refinement
+
+- Code change: `202caa93f556b89fa87a49e20a76f43aff44fd5c`.
+- The user-profile screens now use a separate asset condition: Media Library plus the shared CRM Hub script/localization; DataTables and Chartist remain limited to B2BKing admin screens.
+- **Runtime status after this commit: NOT TESTED.** The earlier CRM Hub/Approve PASS predates this asset-scope refinement and must not be treated as confirmation of the new revision.
 
 ## 11. Runtime results — local Herd test site (2026-12-04)
 
