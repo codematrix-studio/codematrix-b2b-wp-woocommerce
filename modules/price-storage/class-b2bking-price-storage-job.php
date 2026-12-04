@@ -862,7 +862,7 @@ class B2bking_Price_Storage_Job {
 				throw new RuntimeException( $wpdb->last_error );
 			}
 			$parts = explode( '|', (string) $current );
-			if ( ! isset( $parts[0], $parts[1] ) || ! hash_equals( (string) $token, (string) $parts[0] ) || ! ctype_digit( (string) $parts[1] ) || (int) $parts[1] < time() ) {
+			if ( ! isset( $parts[0], $parts[1] ) || ! hash_equals( (string) $token, (string) $parts[0] ) || 1 !== preg_match( '/^\\d+$/D', (string) $parts[1] ) || (int) $parts[1] < time() ) {
 				throw new RuntimeException( __( 'The customer price migration lock was lost. The current batch runner stopped.', 'b2bking' ) );
 			}
 		}
