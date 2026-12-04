@@ -238,7 +238,13 @@ if (class_exists('B2bking_Admin')) {
 								<h3><?php esc_html_e('Set Conditions', 'b2bking'); ?></h3>
 								<p><?php esc_html_e('Set the criteria that will trigger this rule', 'b2bking'); ?></p>
 							</div>
-							<span class="card-summary" id="condition-summary"><?php esc_html_e('Amount spent in last 90 days > $5,000', 'b2bking'); ?></span>
+							<span class="card-summary" id="condition-summary"><?php
+                                $default_condition_summary = sprintf(
+                                    esc_html__('Amount spent in last 90 days > %s', 'b2bking'),
+                                    function_exists('wc_price') ? wc_price(5000) : '5,000'
+                                );
+                                echo wp_kses_post($default_condition_summary);
+                            ?></span>
 						</div>
 						<div class="card-body">
 							<div class="condition-builder">
