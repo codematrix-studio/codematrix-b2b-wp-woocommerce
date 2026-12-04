@@ -863,16 +863,25 @@ class B2bking_Price_Storage_Job {
 			}
 		}
 
-		$indexes = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$primary = array();
+		$indexes        = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$primary        = array();
+		$customer_index = false;
 		foreach ( (array) $indexes as $index ) {
-			if ( isset( $index['Key_name'], $index['Seq_in_index'], $index['Column_name'] ) && 'PRIMARY' === $index['Key_name'] ) {
+			if ( ! isset( $index['Key_name'], $index['Seq_in_index'], $index['Column_name'] ) ) {
+				continue;
+			}
+			if ( 'PRIMARY' === $index['Key_name'] ) {
 				$primary[ (int) $index['Seq_in_index'] ] = $index['Column_name'];
+			} elseif ( 'customer_key' === $index['Column_name'] && 1 === (int) $index['Seq_in_index'] ) {
+				$customer_index = true;
 			}
 		}
 		ksort( $primary );
 		if ( array_values( $primary ) !== array( 'product_id', 'customer_key' ) ) {
 			return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible primary key.', 'b2bking' ) );
+		}
+		if ( ! $customer_index ) {
+			return new WP_Error( 'schema_mismatch', __( 'The existing customer price table is missing its customer key index.', 'b2bking' ) );
 		}
 
 		$sentinel = '#selftest';
