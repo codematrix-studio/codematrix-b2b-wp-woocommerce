@@ -22,6 +22,17 @@ codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST
 codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is loaded' );
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
+require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-myisam.php';
+global $wpdb;
+$postmeta_engine = $wpdb->get_var(
+	$wpdb->prepare(
+		'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+		$wpdb->postmeta
+	)
+);
+codematrix_runtime_assert( ! $wpdb->last_error && is_string( $postmeta_engine ) && '' !== $postmeta_engine, 'WordPress postmeta storage engine can be identified' );
+codematrix_runtime_assert( ( 'myisam' === strtolower( $postmeta_engine ) ) === B2bking_Price_Storage_MyISAM::applies(), 'Price Storage selects the correct restore path for the postmeta engine' );
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
