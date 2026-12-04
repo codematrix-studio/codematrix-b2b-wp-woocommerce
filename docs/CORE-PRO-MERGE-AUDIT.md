@@ -1185,3 +1185,11 @@ WP-CLI `pause`, `resume` и `recheck` ранее сообщали об успе�
 Исправлено в `modules/price-storage/class-b2bking-price-storage.php`, commit `e6d94b86078b82a07faa63092221a64cd3b64cac`: сравнение с product ID выполняется только если вся строка поиска состоит из цифр; поиск по названию и SKU остаётся прежним.
 
 Статически проверен SQL-фрагмент; runtime-поиск в CRM не запускался.
+
+### 17.48. Price Storage — защита WP-CLI runner от бесконечного цикла terminal job
+
+После перехода job в `complete` при неудачном переключении storage state `run()` в WP-CLI продолжал вызывать `run_slice()`. Runner не исполняет job со статусом `complete`, поэтому без доступного Action Scheduler процесс мог бесконечно повторять пустой цикл.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-cli.php`, commit `58f61763a665f45513107d4c3314b449086e4cd7`: CLI вызывает terminal-state recovery через watchdog; если состояние после повторной попытки всё ещё не согласовано, команда завершается явной ошибкой вместо бесконечного цикла.
+
+Статически проверен контрольный путь; WP-CLI runtime не запускался.
