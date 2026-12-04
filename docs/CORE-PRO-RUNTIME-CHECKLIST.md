@@ -319,3 +319,13 @@ In `main`, both handlers now reject missing IDs and records whose post type is n
 - Code commit: `5ee6ff442e8429556a7aa41c882a11538ad87fd2`.
 - Static verification after the change: both new type guards are present before the respective mutation calls.
 - Runtime: NOT TESTED. The guard rejection paths and normal save/delete behavior still require a local test.
+
+#### Group Rules subaccount order aggregation — proactive fix (2026-12-04)
+
+Static review found that the order-status handler normalizes a subaccount's order to its top parent account, but the initial recent-history rebuild and all-time totals queried only the parent customer ID. Existing subaccount orders could therefore be omitted from a parent's Group Rules thresholds, while later status-change deltas were applied to the parent index.
+
+The Group Rules order index now resolves the parent plus descendant subaccount IDs from `b2bking_subaccounts_list` when `b2bking_enable_parent_account_equivalence` is enabled. A visited-ID set prevents cycles. The same ID set is used for recent-order rebuilds, HPOS SQL totals, classic post-based SQL totals and the WOOCS batched fallback. When parent-account equivalence is disabled, only the current customer ID is included.
+
+- Implementation commits: `bd7ed6a` and `dd97ce6` (final static correction/verification in `dd97ce6`).
+- Static verification: all four query paths use the account customer-ID set; the classic SQL argument order matches its placeholders.
+- Runtime: NOT TESTED. A qualifying parent/subaccount order scenario must still be exercised locally. No PHP lint or checkout/order runtime test is claimed.
