@@ -303,6 +303,11 @@ class B2bking_Price_Storage_Job {
 	public static function run_slice( $seconds = 8.0, $source = 'browser' ) {
 		$job   = self::get_job( true );
 		$state = B2bking_Price_Storage::get_state( true );
+		if ( 'complete' === $job['status'] && in_array( $state, array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING ), true ) ) {
+			self::watchdog();
+			$job   = self::get_job( true );
+			$state = B2bking_Price_Storage::get_state( true );
+		}
 		if ( ! self::job_can_run( $job, $state ) ) {
 			return self::status();
 		}
@@ -759,7 +764,7 @@ class B2bking_Price_Storage_Job {
 		if ( ! apply_filters( 'b2bking_price_storage_use_action_scheduler', true ) || ! self::action_scheduler_available() || ! function_exists( 'as_has_scheduled_action' ) ) {
 			return false;
 		}
-		if ( ! in_array( $state, array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_ACTIVE ), true ) || ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
+		if ( ! in_array( $state, array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_ACTIVE ), true ) || ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing', 'complete' ), true ) ) {
 			return false;
 		}
 		return (bool) as_has_scheduled_action( self::TICK_HOOK, array(), self::GROUP ) || (bool) as_has_scheduled_action( self::WATCHDOG_HOOK, array(), self::GROUP );
