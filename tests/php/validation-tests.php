@@ -18,6 +18,10 @@ function current_user_can( $capability, ...$args ) {
 	return ! empty( $GLOBALS['test_capabilities'][ $capability ] );
 }
 
+function get_taxonomy( $taxonomy ) {
+	return (object) array( 'cap' => (object) array( 'edit_terms' => 'manage_product_terms' ) );
+}
+
 function __( $text, $domain = null ) {
 	return $text;
 }
@@ -141,6 +145,11 @@ $GLOBALS['test_capabilities']['edit_post'] = false;
 check_result( 'MCP configuration post editing denies users without edit_post', false, B2bking_Mcp::can_edit_config_post( 42 ) );
 check_result( 'MCP configuration post editing rejects invalid IDs', false, B2bking_Mcp::can_edit_config_post( '0' ) );
 check_result( 'MCP configuration post editing rejects malformed IDs', false, B2bking_Mcp::can_edit_config_post( '42x' ) );
+
+$GLOBALS['test_capabilities']['manage_product_terms'] = true;
+check_result( 'MCP group visibility grants require product category edit capability', true, B2bking_Mcp::can_edit_visibility_terms() );
+$GLOBALS['test_capabilities']['manage_product_terms'] = false;
+check_result( 'MCP group visibility grants deny users without product category edit capability', false, B2bking_Mcp::can_edit_visibility_terms() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
 check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
 check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::can_write() );
