@@ -623,3 +623,23 @@ CSV import/export и фактический перенос импортиров�
 - Следовательно, при наличии individual/group Sale Price поведение storefront и cart может различаться. Это связано не только с порядком хуков, но и с тем, какую цену система считает договорной/приоритетной. Не меняем это поведение до фиксации продуктовой политики: защищать индивидуальную/групповую Sale Price от Discount Everywhere либо разрешать Dynamic Rule заменять её.
 
 Статус: request-scope исправление внесено и проверено статически; runtime-проверка не проводилась. Никакие цены, товары, корзины и правила на стенде не изменялись.
+
+### 17.8. Discount Everywhere — актуальная сумма корзины в cart-value условиях
+
+В условиях `cart_total_value` в Discount Everywhere обнаружено использование `$cart->cart_contents_total` внутри обработчиков, работающих на `woocommerce_before_calculate_totals` (включая callback с приоритетом `99999`). Это значение нельзя считать актуальной суммой на этой стадии WooCommerce: `WC_Cart::calculate_totals()` сначала вызывает `reset_totals()`, затем запускает `woocommerce_before_calculate_totals`, и только после этого создаёт `WC_Cart_Totals`, который рассчитывает суммы позиций. Поэтому при проверке условия в price/cart callbacks `cart_contents_total` ещё не рассчитан и может быть равен нулю. Источник: https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/class-wc-cart.php.
+
+Исправлено в `public/class-b2bking-dynamic-rules.php`: добавлен единый helper `b2bking_dynamic_rule_get_cart_total_value()`.
+
+Helper:
+- проходит текущие позиции корзины и использует цену объекта товара, уже прошедшую ценовые фильтры (в том числе Customer Pricing);
+- рассчитывает сумму каждой позиции через `wc_get_price_excluding_tax()` с актуальным количеством;
+- сохраняет расширяемость через существующий фильтр `b2bking_line_total_rules` и добавляет фильтр `b2bking_dynamic_rule_cart_total_value` для итоговой суммы;
+- кэширует один снимок суммы на объект корзины в пределах запроса; обработчик `woocommerce_before_calculate_totals` обновляет снимок после Customer Pricing и до применения Discount Everywhere.
+
+Все cart-value проверки Discount Everywhere переведены на этот helper: вычисление Sale Price, HTML цены товара, обработчик пересчёта корзины, отображение цены строки корзины и sale badge. Поэтому условие использует один и тот же снимок во всех этих путях и не меняется во время последовательной обработки товаров.
+
+База условия теперь явно определена как сумма текущих цен позиций без налогов, доставки, сборов и купонных скидок. Это предрасчётная сумма после Customer Pricing и до применения Discount Everywhere; она не зависит от ещё не рассчитанных WooCommerce totals и не создаёт циклической зависимости от самой скидки.
+
+Коммиты: `f11f671d0319ac60bc13a781f6b13de9e7840020` — helper и замена cart-total чтений в расчёте/корзине; `32b24dc28595f131abe5e34bcd5776d7cd9a3cd9` — request-local snapshot с обновлением перед применением скидки; `d9c1f972ccb837e708d479a8d0864f92c5a4d448` — единая база для HTML цены и sale badge.
+
+Статическая проверка подтвердила, что в пяти целевых Discount Everywhere методах больше нет чтения `cart_contents_total`; все используют helper. Runtime-проверка cart-value условий не запускалась. Корзина, товары, купоны, цены и правила тестового стенда не изменялись.
