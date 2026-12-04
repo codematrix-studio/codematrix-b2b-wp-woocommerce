@@ -487,7 +487,21 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_applies_options = sanitize_text_field(wp_unslash($_POST['rule_applies_options'] ?? ''));
         $rule_who = sanitize_text_field(wp_unslash($_POST['rule_who'] ?? ''));
         $rule_who_options = sanitize_text_field(wp_unslash($_POST['rule_who_multiple_options'] ?? ''));
-        $rule_howmuch = floatval($_POST['rule_howmuch'] ?? 0);
+        $raw_rule_howmuch = wp_unslash($_POST['rule_howmuch'] ?? '');
+$rule_howmuch = is_scalar($raw_rule_howmuch) ? (float) $raw_rule_howmuch : 0;
+$price_rule_types = array('discount_amount', 'discount_percentage', 'raise_price', 'fixed_price');
+if (in_array($rule_what, $price_rule_types, true)) {
+	if (!is_scalar($raw_rule_howmuch) || trim((string) $raw_rule_howmuch) === '' || !is_numeric($raw_rule_howmuch)) {
+		wp_send_json_error(esc_html__('Enter a valid numeric value for this pricing rule.', 'b2bking'));
+	}
+	$rule_howmuch = (float) $raw_rule_howmuch;
+	if (!is_finite($rule_howmuch) || $rule_howmuch < 0) {
+		wp_send_json_error(esc_html__('Pricing values cannot be negative.', 'b2bking'));
+	}
+	if ($rule_what === 'discount_percentage' && $rule_howmuch > 100) {
+		wp_send_json_error(esc_html__('A discount percentage cannot exceed 100%.', 'b2bking'));
+	}
+}
         $rule_discountname = sanitize_text_field(wp_unslash($_POST['rule_discountname'] ?? ''));
         $rule_show_everywhere = sanitize_text_field(wp_unslash($_POST['rule_show_everywhere'] ?? '0'));
         $rule_conditions = sanitize_text_field(wp_unslash($_POST['rule_conditions'] ?? ''));
