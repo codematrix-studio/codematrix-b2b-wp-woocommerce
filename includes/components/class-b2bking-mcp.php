@@ -2573,7 +2573,13 @@ class B2bking_Mcp {
 			$updated         = get_post( $field_id );
 			$post_failed     = is_wp_error( $result ) || ! $updated;
 			foreach ( array( 'post_title', 'menu_order' ) as $property ) {
-				if ( $updated && isset( $post_data[ $property ] ) && ( ( 'post_title' === $property && (string) $updated->$property !== (string) $post_data[ $property ] ) || ( 'menu_order' === $property && intval( $updated->$property ) !== intval( $post_data[ $property ] ) ) ) {
+				if ( ! $updated || ! isset( $post_data[ $property ] ) ) {
+					continue;
+				}
+
+				if ( 'post_title' === $property && (string) $updated->$property !== (string) $post_data[ $property ] ) {
+					$post_failed = true;
+				} elseif ( 'menu_order' === $property && intval( $updated->$property ) !== intval( $post_data[ $property ] ) ) {
 					$post_failed = true;
 				}
 			}
