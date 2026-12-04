@@ -2364,18 +2364,108 @@ class B2bking_Mcp {
 		if ( isset( $input['sort_order'] ) ) {
 			$post_data['menu_order'] = intval( $input['sort_order'] );
 		}
-		if ( ! empty( $post_data ) ) {
-			$post_data['ID'] = $field_id;
-			$result          = wp_update_post( $post_data, true );
-			if ( is_wp_error( $result ) ) {
-				return $result;
+
+		// Snapshot the original values before writing so a failed multi-key update can be reverted.
+		$meta_snapshot = array();
+		foreach ( $meta as $key => $value ) {
+			$meta_snapshot[ $key ] = array(
+				'exists' => metadata_exists( 'post', $field_id, $key ),
+				'value'  => get_post_meta( $field_id, $key, true ),
+			);
+		}
+
+		$post_snapshot = array(
+			'post_title' => $field->post_title,
+			'menu_order' => intval( $field->menu_order ),
+		);
+
+		$restore_changes = static function () use ( $field_id, $meta_snapshot, $post_snapshot, $post_data ) {
+			$unrestored_meta = array();
+			foreach ( $meta_snapshot as $key => $snapshot ) {
+				if ( $snapshot['exists'] ) {
+					update_post_meta( $field_id, $key, $snapshot['value'] );
+				} else {
+					delete_post_meta( $field_id, $key );
+				}
+				$exists = metadata_exists( 'post', $field_id, $key );
+				$value  = get_post_meta( $field_id, $key, true );
+				if ( $exists !== $snapshot['exists'] || ( $exists && maybe_serialize( $value ) !== maybe_serialize( $snapshot['value'] ) ) ) {
+					$unrestored_meta[] = $key;
+				}
+			}
+
+			$unrestored_post = array();
+			if ( ! empty( $post_data ) ) {
+				$restore_post = array( 'ID' => $field_id );
+				foreach ( array_keys( $post_data ) as $property ) {
+					$restore_post[ $property ] = $post_snapshot[ $property ];
+				}
+				wp_update_post( $restore_post );
+				$restored = get_post( $field_id );
+				foreach ( array_keys( $post_data ) as $property ) {
+					if ( $restored->$property != $post_snapshot[ $property ] ) {
+						$unrestored_post[] = $property;
+					}
+				}
+			}
+
+			clean_post_cache( $field_id );
+			b2bking()->clear_caches_transients();
+
+			return array(
+				'unrestored_meta'        => $unrestored_meta,
+				'unrestored_post_fields' => $unrestored_post,
+			);
+		};
+
+		$failed_meta = array();
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $field_id, $key, $value );
+			$stored = get_post_meta( $field_id, $key, true );
+			if ( ! metadata_exists( 'post', $field_id, $key ) || maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
+				$failed_meta[] = $key;
+			}
+			if ( ! empty( $failed_meta ) ) {
+				break;
 			}
 		}
 
-		foreach ( $meta as $key => $value ) {
-			update_post_meta( $field_id, $key, $value );
+		if ( ! empty( $failed_meta ) ) {
+			$rollback = $restore_changes();
+			return new WP_Error(
+				'b2bking_mcp_field_update_failed',
+				__( 'The registration field update could not be verified. The previous values were restored where possible; inspect the returned details before retrying.', 'b2bking' ),
+				array_merge(
+					array( 'field_id' => $field_id, 'failed_meta' => $failed_meta ),
+					$rollback
+				)
+			);
 		}
 
+		if ( ! empty( $post_data ) ) {
+			$post_data['ID'] = $field_id;
+			$result          = wp_update_post( $post_data, true );
+			$updated         = get_post( $field_id );
+			$post_failed     = is_wp_error( $result );
+			foreach ( array( 'post_title', 'menu_order' ) as $property ) {
+				if ( isset( $post_data[ $property ] ) && $updated->$property != $post_data[ $property ] ) {
+					$post_failed = true;
+				}
+			}
+			if ( $post_failed ) {
+				$rollback = $restore_changes();
+				return new WP_Error(
+					'b2bking_mcp_field_update_failed',
+					__( 'The registration field post update could not be verified. The previous values were restored where possible; inspect the returned details before retrying.', 'b2bking' ),
+					array_merge(
+						array( 'field_id' => $field_id, 'post_update_error' => is_wp_error( $result ) ? $result->get_error_message() : '' ),
+						$rollback
+					)
+				);
+			}
+		}
+
+		clean_post_cache( $field_id );
 		b2bking()->clear_caches_transients();
 
 		return self::format_field( get_post( $field_id ) );
