@@ -121,7 +121,7 @@ Both use the `manage_woocommerce` capability filtered through `b2bking_backend_c
 - Results are paginated in batches of 100 products; variation mappings are loaded for each returned product.
 - Product queries use `post_status => any`. This includes non-published product records visible to the authorized integration user; confirm this is intentional for the Shopify synchronization workflow.
 - The `shop` argument is sanitized and checked for a non-empty value with a maximum length of 255 characters and no surrounding whitespace. Its domain format is deliberately not constrained until the stored integration format is confirmed.
-- The optional `product_id` is currently sanitized as text rather than validated as a positive numeric Shopify ID; its stored format still needs confirmation.
+- The optional `product_id` is validated as a string of at most 255 characters without surrounding whitespace. Its value is not forced to a numeric format because the stored integration format has not yet been confirmed; numeric Shopify IDs and opaque GraphQL GIDs remain possible. The callback repeats validation for direct invocation safety.
 - Pagination is restricted to a positive integer from 1 through 10000 at both route validation and callback level.
 - The endpoint is read-only; no Shopify credentials or secrets are returned by these handlers.
 
