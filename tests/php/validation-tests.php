@@ -11,6 +11,10 @@ function add_action( $hook, $callback ) {
 	// The tested validation helpers do not need the WordPress hook system.
 }
 
+function sanitize_text_field( $value ) {
+	return is_string( $value ) ? trim( strip_tags( $value ) ) : '';
+}
+
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-shopify-rest.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-mcp.php';
 
@@ -36,6 +40,7 @@ check_result( 'Shopify accepts a normal shop key', true, B2bking_Shopify_Rest::v
 check_result( 'Shopify rejects an empty shop key', false, B2bking_Shopify_Rest::validate_shop( '' ) );
 check_result( 'Shopify rejects surrounding whitespace', false, B2bking_Shopify_Rest::validate_shop( ' example-shop ' ) );
 check_result( 'Shopify rejects a non-string shop key', false, B2bking_Shopify_Rest::validate_shop( array( 'example-shop' ) ) );
+check_result( 'Shopify rejects markup in shop key', false, B2bking_Shopify_Rest::validate_shop( '<script>' ) );
 check_result( 'Shopify rejects a shop key over 255 bytes', false, B2bking_Shopify_Rest::validate_shop( str_repeat( 'a', 256 ) ) );
 
 check_result( 'Shopify accepts numeric product ID', true, B2bking_Shopify_Rest::validate_product_id( '12345' ) );
