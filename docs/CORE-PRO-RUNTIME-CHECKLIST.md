@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Status:** checklist prepared; runtime tests not yet performed.
+**Status:** partial runtime verification completed; remaining acceptance scenarios are listed below.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -158,19 +158,21 @@ The following checklist areas have not yet been confirmed in this session:
 - configured payment gateways and test checkout;
 - enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Group Rules, Registration Files, Price Storage);
 - first activation welcome flow and MCP status, if enabled;
-- WordPress user edit/profile controls: source fix committed to load `adminglobal.js` and its `b2bking` localization on `user-edit.php` and `profile.php`; runtime verification is pending;
+- WordPress user edit/profile controls: PASS — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully.
 - activation without WooCommerce;
 - deactivation/reactivation and persistence of B2B data.
 
-**Status update:** runtime testing has started and the scenarios above are recorded from user confirmation. This is not a full single-plugin acceptance sign-off. Continue only with remaining meaningful functional scenarios; do not repeat the already-confirmed page-opening checks.
+**Status update:** runtime testing has confirmed the scenarios above from user feedback. This is not a full single-plugin acceptance sign-off. Continue only with remaining meaningful functional scenarios; do not repeat the already-confirmed page-opening checks.
 
 
-### 11.5. User profile admin assets — source fix (runtime pending)
+### 11.5. User profile admin assets — source comparison and runtime verification
 
 - User confirmed the approval button was tested on `/wp-admin/user-edit.php?user_id=2&wp_http_referer=%2Fwp-admin%2Fusers.php`.
-- Browser inspection showed the approval button existed, but `adminglobal.js` was absent from the page and both `b2bking` and `b2bking_dashboard` globals were undefined.
-- Source audit found that `load_global_admin_resources()` only enqueued the global admin script and `b2bking` localization inside the B2BKing-screen condition. `user-edit.php` and `profile.php` were only allowed through a separate media-library enqueue check.
+- Before the fix, browser inspection showed the approval button existed, but `adminglobal.js` was absent from the page and `b2bking` was undefined. The click therefore had no JavaScript handler to execute.
+- Source audit of `main` found that `load_global_admin_resources()` only enqueued the global admin script and `b2bking` localization inside the B2BKing-screen condition. `user-edit.php` and `profile.php` were only allowed through a separate media-library enqueue check.
 - Added `user-edit.php` and `profile.php` to the global admin-resource condition so the profile screens receive the script and its required `b2bking` localization.
 - Implementation commit: `ed780c6d09f31c7aaa15905bbcf4afcab67c7456`.
-- **Runtime verification pending:** reload the user edit page and confirm `adminglobal.js` is present, `typeof b2bking` returns `object`, CRM Hub tabs switch, and Approve triggers a request to `admin-ajax.php` and updates the account status.
-- `b2bking_dashboard` is only localized on B2BKing dashboard/plugin screens; it is not the required approval-handler object on the user profile page.
+- **Original PRO 5.7.00 comparison:** inspected the same `admin/class-b2bking-admin.php` function on `reference-pro`. The original function wraps global admin resource loading in `if (defined('B2BKINGCORE_DIR'))`; its B2BKing-screen condition excludes `user-edit.php` and `profile.php`. Those screens receive only `wp_enqueue_media()` in the fallback branch, not `adminglobal.js`. The missing script on the user profile page was therefore already present in the original PRO source; it was not introduced by removing the separate Core dependency.
+- The approval click handler in `admin/assets/js/adminglobal.js` is identical in `main` and `reference-pro`: it validates the selected group, opens the confirmation dialog, then posts `b2bkingapproveuser` to `admin-ajax.php`.
+- **Runtime PASS (user-confirmed):** after updating the local site, `typeof b2bking` returned `object` and the page contained `adminglobal.js`; CRM Hub tabs switched correctly; the Approve action completed successfully.
+- `b2bking_dashboard` is localized only on B2BKing dashboard/plugin screens; it is not the required approval-handler object on the user profile page.
