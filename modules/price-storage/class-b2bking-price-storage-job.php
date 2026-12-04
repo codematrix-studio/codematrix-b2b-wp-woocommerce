@@ -351,7 +351,7 @@ class B2bking_Price_Storage_Job {
 				self::schedule_tick( true );
 			}
 		} catch ( Throwable $error ) {
-			self::record_failure( $error, isset( $job['revision'] ) ? $job['revision'] : null );
+			self::record_failure( $error );
 		} finally {
 			self::release_lock( $token );
 		}
@@ -805,6 +805,9 @@ class B2bking_Price_Storage_Job {
 	private static function record_failure( $error, $expected_revision = null ) {
 		$job = self::get_job( true );
 		if ( null !== $expected_revision && (int) $job['revision'] !== (int) $expected_revision ) {
+			return;
+		}
+		if ( ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
 			return;
 		}
 		$revision = $job['revision'];
