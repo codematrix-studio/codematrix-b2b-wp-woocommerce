@@ -136,7 +136,7 @@ class B2bking_Shopify_Rest {
 			return new WP_Error( 'b2bking_shopify_invalid_product_id', __( 'Product ID must be a string of at most 255 characters without surrounding whitespace.', 'b2bking' ), array( 'status' => 400 ) );
 		}
 
-		if ( ! empty( $request['product_id'] ) ) {
+		if ( '' !== $request['product_id'] ) {
 			$meta_query[] = array(
 				'key'   => '_b2bking_shopify_product_id',
 				'value' => $request['product_id'],
