@@ -1789,7 +1789,7 @@ Static checks run 47414325317 и WordPress/WooCommerce runtime smoke test run 47
 
 Дополнительно в commit `f3d829b4d3c22180e376acae3147ad8257e698f9` добавлена fail-closed проверка обоих SQL-чтений в `move_identity()`. Ошибка первого SELECT больше не может восприниматься как отсутствие legacy meta и запускать fallback-вставку; ошибка повторного SELECT после fallback также останавливает синхронизацию исключением, а не передаёт `null` в `count()`.
 
-Static checks и runtime smoke test для commit `2bcb1cb` прошли успешно; для `f3d829b` Static checks выполнялся, runtime smoke test был в очереди на момент актуализации. Прямой runtime тест с искусственной SQL-ошибкой duplicate lookup и проверка поведения на InnoDB/MariaDB ещё не выполнялись. Цены и таблица магазина не изменялись.
+Static checks и runtime smoke test для commit `2bcb1cb` прошли успешно; для `f3d829b` оба CI-набора также прошли успешно. Прямой runtime тест с искусственной SQL-ошибкой duplicate lookup и проверка поведения на InnoDB/MariaDB ещё не выполнялись. Цены и таблица магазина не изменялись.
 
 
 ### 17.110. Price Storage — fail-closed чтение forward/reverse batch
@@ -1798,7 +1798,7 @@ Static checks и runtime smoke test для commit `2bcb1cb` прошли усп�
 
 В commit `cffa94a16af9418f6feeaa666e63906de0ac3365` оба batch runner требуют массивный результат SELECT. Любой другой тип прекращает обработку исключением; пустой массив остаётся штатным признаком отсутствия строк. SQL error message сохраняется, при отсутствии сообщения используется явная диагностическая ошибка.
 
-Static checks и runtime smoke test для commit ожидаются. Искусственное моделирование не-массивного результата SELECT и DB migration/restore runtime ещё не выполнялись.
+Static checks и runtime smoke test для commit `cffa94a` прошли успешно. Искусственное моделирование не-массивного результата SELECT и DB migration/restore runtime ещё не выполнялись.
 
 
 ### 17.111. Price Storage — проверка владения lock при heartbeat
@@ -1807,4 +1807,4 @@ Static checks и runtime smoke test для commit ожидаются. Искус
 
 В commits `144876f5c4fde8fca77ef82fb0befe1a992770fb` и `e1237e45deae4c9545dc1b1bc42479fa98162a51` heartbeat проверяет ошибку UPDATE; проверка timestamp использует `preg_match`, не добавляя зависимости от расширения ctype. Если затронуто 0 строк, выполняется read-back: нулевое число изменений допускается только когда lock всё ещё принадлежит текущему token и срок действия не истёк. При потере lock или ошибке проверки выбрасывается исключение, после чего текущий runner прекращает обработку.
 
-Для commit `e1237e4` Static checks run 47415361427 прошёл успешно; WordPress/WooCommerce runtime smoke test run 47415361413 ещё выполнялся на момент актуализации. Сценарий двух конкурентных runner и принудительной потери lock во время долгого batch не моделировался; реальный Price Storage migration runtime не выполнялся.
+Для commit `e1237e4` Static checks run 47415361427 и WordPress/WooCommerce runtime smoke test run 47415361413 прошли успешно. Runtime smoke подтверждает активацию плагина, базовые WordPress/WooCommerce и MCP/Shopify REST сценарии, но не исполняет сам Price Storage migration. Сценарий двух конкурентных runner, принудительной потери lock во время долгого batch и реальная миграция/восстановление Price Storage остаются непроверенными.
