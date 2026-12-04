@@ -77,6 +77,7 @@ This affects customer read/write abilities that resolve a single user. It preven
 **Pricing-rule amount schema aligned with handler validation**:
 
 - The `create-pricing-rule` schema previously accepted `amount: 0` (`minimum: 0`), while the handler rejects zero for rule types that require an amount. The schema now declares an exclusive lower bound above zero, matching the handler's positive-amount requirement. Type-specific upper bounds (percentage discount up to 100 and price increase up to 1000) remain enforced by the handler.
+- The `countries` schema for `tax_exemption` previously required at least one item, while the handler treats an omitted or empty list as all available WooCommerce countries. The schema now allows an empty list and its description states this default explicitly; individual country codes remain validated by the handler.
 
 **MCP pagination schemas bounded**:
 
