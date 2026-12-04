@@ -148,6 +148,7 @@ jQuery(function($) {
 			return saveCustomerPrice($(this), $(this).find('.b2bking-customer-price-status'), true);
 		}).get();
 		var allSucceeded = true;
+		var remaining = requests.length;
 
 		$.each(requests, function(index, request) {
 			request.done(function(response) {
@@ -156,12 +157,13 @@ jQuery(function($) {
 				}
 			}).fail(function() {
 				allSucceeded = false;
+			}).always(function() {
+				remaining--;
+				if (remaining === 0) {
+					$button.prop('disabled', false);
+					$status.text(allSucceeded ? setting('saved', 'Saved') : setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
+				}
 			});
-		});
-
-		$.when.apply($, requests).always(function() {
-			$button.prop('disabled', false);
-			$status.text(allSucceeded ? setting('saved', 'Saved') : setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
 		});
 	}
 
