@@ -80,6 +80,22 @@ try {
 remove_filter( 'query', $price_read_query_fault );
 codematrix_runtime_assert( $price_read_failed_closed, 'Price Storage optimized price read SQL errors throw instead of being cached as a missing price' );
 
+$price_config_query_fault = static function ( $query ) {
+	if ( false !== strpos( $query, B2bking_Price_Storage::OPTION ) && 0 === strpos( ltrim( $query ), 'SELECT option_value' ) ) {
+		return 'SELECT option_value FROM b2bking_missing_price_storage_config_table';
+	}
+	return $query;
+};
+add_filter( 'query', $price_config_query_fault );
+$price_config_failed_closed = false;
+try {
+	B2bking_Price_Storage::get_state( true );
+} catch ( RuntimeException $error ) {
+	$price_config_failed_closed = '' !== $error->getMessage();
+}
+remove_filter( 'query', $price_config_query_fault );
+codematrix_runtime_assert( $price_config_failed_closed, 'Price Storage config read SQL errors throw instead of defaulting to standard storage' );
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
