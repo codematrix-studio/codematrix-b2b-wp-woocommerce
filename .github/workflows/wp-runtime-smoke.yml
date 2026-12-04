@@ -1,5 +1,7 @@
 name: WordPress and WooCommerce runtime smoke test
 
+# Uses a GitHub-hosted MySQL service; no local Docker setup is required.
+
 on:
   workflow_dispatch:
   push:
