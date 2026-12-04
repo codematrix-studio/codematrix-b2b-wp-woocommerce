@@ -462,3 +462,15 @@ Code commit: `c73ad5957785486ae0204be587bb4b7b06430234`. Static checks confirmed
 The inherited Group Rules cache invalidator deleted transient rows directly from `wp_options`. That did not guarantee eviction from an external persistent Object Cache. The module now tracks per-user spend/count/date transient keys in user meta and calls `delete_transient()` for each tracked key, while retaining SQL cleanup for legacy database rows. Cache key prefixes were versioned so pre-fix values in an external cache are not reused after upgrade.
 
 Implementation commits: `3ac17ff`, `22364e9`. Static checks confirm all per-user spend/count/date cache writes use the tracking helper. Persistent Object Cache runtime testing remains pending.
+
+### 16.6. Group Rules cron lifecycle
+
+The module previously registered deactivation cleanup only when the optional Group Rules module was loaded. If its switches were disabled or WooCommerce was unavailable, an existing recurring event could be left in WP-Cron.
+
+The unified plugin now:
+- registers deactivation cleanup unconditionally in the main plugin bootstrap, with a fallback when the optional class is not loaded;
+- clears the Group Rules recurring event and batch state on `init` whenever WooCommerce or the Early Access / Group Rules switches are disabled;
+- registers the module's recurring schedule later on `init` when the module is enabled;
+- removes the duplicate conditional deactivation-hook registration from the module file.
+
+Implementation commits: `801b42b`, `6745375`, `40023ff`. Static review only; plugin deactivation and WP-Cron runtime behavior remain to be tested.
