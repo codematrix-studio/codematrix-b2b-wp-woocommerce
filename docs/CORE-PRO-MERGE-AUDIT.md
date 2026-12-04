@@ -1790,3 +1790,12 @@ Static checks run 47414325317 и WordPress/WooCommerce runtime smoke test run 47
 Дополнительно в commit `f3d829b4d3c22180e376acae3147ad8257e698f9` добавлена fail-closed проверка обоих SQL-чтений в `move_identity()`. Ошибка первого SELECT больше не может восприниматься как отсутствие legacy meta и запускать fallback-вставку; ошибка повторного SELECT после fallback также останавливает синхронизацию исключением, а не передаёт `null` в `count()`.
 
 Static checks и runtime smoke test для commit `2bcb1cb` прошли успешно; для `f3d829b` Static checks выполнялся, runtime smoke test был в очереди на момент актуализации. Прямой runtime тест с искусственной SQL-ошибкой duplicate lookup и проверка поведения на InnoDB/MariaDB ещё не выполнялись. Цены и таблица магазина не изменялись.
+
+
+### 17.110. Price Storage — fail-closed чтение forward/reverse batch
+
+В `forward_batch()` и `reverse_batch()` результат `$wpdb->get_results()` ранее проверялся только на сочетание `null` и непустого `last_error`. Любой неожиданный не-массивный результат без заполненного `last_error` мог трактоваться как пустой batch. Для reverse это особенно опасно: пустой batch запускает финализацию restore и потенциальное удаление optimized table.
+
+В commit `cffa94a16af9418f6feeaa666e63906de0ac3365` оба batch runner требуют массивный результат SELECT. Любой другой тип прекращает обработку исключением; пустой массив остаётся штатным признаком отсутствия строк. SQL error message сохраняется, при отсутствии сообщения используется явная диагностическая ошибка.
+
+Static checks и runtime smoke test для commit ожидаются. Искусственное моделирование не-массивного результата SELECT и DB migration/restore runtime ещё не выполнялись.
