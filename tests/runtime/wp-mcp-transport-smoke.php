@@ -532,6 +532,34 @@ codematrix_mcp_assert(
 	'parent, child and grandchild all receive the assigned B2B group'
 );
 
+$direct_subaccount_change = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 25,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/assign-customer-group',
+				'parameters'   => array(
+					'user_id'  => $child_id,
+					'group_id' => 0,
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$direct_subaccount_json = wp_json_encode( $direct_subaccount_change->get_data(), JSON_UNESCAPED_SLASHES );
+codematrix_mcp_assert(
+	200 === $direct_subaccount_change->get_status()
+	&& false !== strpos( $direct_subaccount_json, '"isError":true' )
+	&& false !== strpos( strtolower( $direct_subaccount_json ), 'subaccount' ),
+	'MCP rejects direct group changes for a subaccount'
+);
+codematrix_mcp_assert( (string) $group_id === (string) b2bking()->get_user_group( $child_id ), 'rejected direct subaccount change leaves the inherited group unchanged' );
+
 $remove_hierarchy = codematrix_mcp_request(
 	$admin->ID,
 	array(
