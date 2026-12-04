@@ -20,6 +20,8 @@ This is a source-level audit. No live WordPress/WooCommerce runtime, MCP client,
 | JSON Schema клиента использовала `anyOf`, что допускало одновременную передачу `user_id` и `email`, хотя runtime-логика требует ровно один параметр. | `anyOf` заменён на `oneOf`; контракт схемы согласован с проверкой в `resolve_user()`. | `a2a41cb34a35b91c7ad4b32a85a62675cd5a8f91` |
 | `set_group_prices()` принимала числовые значения группы через недостаточно строгую проверку и `intval()`; строки с дробями, scientific notation или знаками могли быть преобразованы в другой ID. | Для числового `group_id` принимаются только положительный integer или digit-only строка с положительным значением. Отдельно сохранён токен `b2c`; после нормализации проверяется существование опубликованной группы. | `a2a41cb34a35b91c7ad4b32a85a62675cd5a8f91` |
 | MCP-обработчики аудитории, ценовых правил и видимости приводили ID групп, товаров и категорий к integer до проверки; дробные и другие некорректные значения могли превратиться в ID существующего объекта. | Добавлены общие строгие нормализаторы положительных ID; проверки до преобразования применены к `resolve_audience()`, `create_pricing_rule()` и `set_visibility()`. Некорректные элементы отклоняются целиком до записи. | `db4d8a61807aedc0890f75c84273b91e43f60cf9` |
+| Фильтры клиентов и ценовых правил преобразовывали `group_id` через `intval()`, а поиск товаров — `category_id`; malformed значения могли совпасть с ID другой группы или категории. | Перед фильтрацией проверяется положительный ID и существование опубликованной группы либо категории товара. Невалидный ID не преобразуется в другой объект. | `f099a02603ba753349bc1abb11a98bb0b08dba1b` |
+| Получение видимости преобразовывало переданные списки ID товаров и категорий через `intval()`. | Для обоих типов объектов применяется строгая проверка всего списка; при некорректном элементе запрос отклоняется целиком. | `758baf8ae650b7949ab01e0a8a472b859b48b8d3` |
 
 ### Результат и границы проверки
 
@@ -78,6 +80,9 @@ This affects customer read/write abilities that resolve a single user. It preven
 - `create_pricing_rule()` validates single and multiple group IDs, and product/category object IDs, before creating a rule.
 - `set_visibility()` validates product/category IDs and group lists before any visibility writes; malformed list elements reject the request instead of being coerced.
 - `valid_group()` no longer silently converts malformed values with `intval()`.
+- `list_customers()` and `list_pricing_rules()` validate group filters against published B2BKing groups before building queries.
+- `search_products()` validates category IDs and returns an empty result for an invalid or missing product category rather than coercing the input.
+- `get_visibility()` validates every supplied product/category ID as a positive integer; one malformed list member rejects the request.
 
 
 ### Remaining verification
