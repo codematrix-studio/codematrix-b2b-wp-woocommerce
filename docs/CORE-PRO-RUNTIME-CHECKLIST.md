@@ -165,14 +165,17 @@ The following checklist areas have not yet been confirmed in this session:
 **Status update:** runtime testing has confirmed the scenarios above from user feedback. This is not a full single-plugin acceptance sign-off. Continue only with remaining meaningful functional scenarios; do not repeat the already-confirmed page-opening checks.
 
 
-### 11.5. User profile admin assets — source comparison and runtime verification
+### 11.5. User profile admin assets — Core/PRO responsibility transfer and runtime verification
 
 - User confirmed the approval button was tested on `/wp-admin/user-edit.php?user_id=2&wp_http_referer=%2Fwp-admin%2Fusers.php`.
-- Before the fix, browser inspection showed the approval button existed, but `adminglobal.js` was absent from the page and `b2bking` was undefined. The click therefore had no JavaScript handler to execute.
-- Source audit of `main` found that `load_global_admin_resources()` only enqueued the global admin script and `b2bking` localization inside the B2BKing-screen condition. `user-edit.php` and `profile.php` were only allowed through a separate media-library enqueue check.
-- Added `user-edit.php` and `profile.php` to the global admin-resource condition so the profile screens receive the script and its required `b2bking` localization.
+- Before the single-plugin fix, browser inspection showed the approval button existed, but `adminglobal.js` was absent from the page and `b2bking` was undefined. The click therefore had no JavaScript handler to execute.
+- **Original architecture — verified against both reference branches:**
+  - In `reference-core`, `B2BKing Core` registers `load_global_admin_resources()` on `admin_enqueue_scripts` and globally enqueues its `adminglobal.js` on admin pages, including `user-edit.php` and `profile.php`. It also localizes the `b2bking` object required by the approval and CRM handlers.
+  - In `reference-pro`, PRO's own `load_global_admin_resources()` is guarded by `defined('B2BKINGCORE_DIR')`. Its internal B2BKing-screen condition excludes user profile screens; those screens receive `wp_enqueue_media()` only from the fallback branch.
+  - This is an intentional division of responsibility in the original Core + PRO architecture: Core supplies global admin assets; PRO supplies its feature markup and handlers. The source comparison does **not** establish a defect in the original commercial PRO module.
+- **Single-plugin integration change:** after removing the separate Core dependency, that global asset provider was no longer present. The unified plugin therefore had to enqueue the global admin script and its `b2bking` localization on `user-edit.php` and `profile.php` itself. Those hooks were added to the global admin-resource condition.
 - Implementation commit: `ed780c6d09f31c7aaa15905bbcf4afcab67c7456`.
-- **Original PRO 5.7.00 comparison:** inspected the same `admin/class-b2bking-admin.php` function on `reference-pro`. The original function wraps global admin resource loading in `if (defined('B2BKINGCORE_DIR'))`; its B2BKing-screen condition excludes `user-edit.php` and `profile.php`. Those screens receive only `wp_enqueue_media()` in the fallback branch, not `adminglobal.js`. The missing script on the user profile page was therefore already present in the original PRO source; it was not introduced by removing the separate Core dependency.
-- The approval click handler in `admin/assets/js/adminglobal.js` is identical in `main` and `reference-pro`: it validates the selected group, opens the confirmation dialog, then posts `b2bkingapproveuser` to `admin-ajax.php`.
+- The approval click handler in `admin/assets/js/adminglobal.js` is functionally the same in `main` and `reference-pro`; the issue was the missing script/localized data on the profile screen after Core's global enqueue responsibility was removed.
 - **Runtime PASS (user-confirmed):** after updating the local site, `typeof b2bking` returned `object` and the page contained `adminglobal.js`; CRM Hub tabs switched correctly; the Approve action completed successfully.
 - `b2bking_dashboard` is localized only on B2BKing dashboard/plugin screens; it is not the required approval-handler object on the user profile page.
+
