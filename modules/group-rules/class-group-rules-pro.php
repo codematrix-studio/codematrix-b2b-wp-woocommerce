@@ -587,9 +587,8 @@ class B2BKing_Group_Rules_Pro {
         $rule_threshold = floatval($_POST['rule_threshold'] ?? 0);
         $rule_threshold_min = floatval($_POST['rule_threshold_min'] ?? 0);
         $rule_threshold_max = floatval($_POST['rule_threshold_max'] ?? 0);
-        // Clamp rolling window to the index size (see ORDER_INDEX_MAX_DAYS);
-        // beyond that the per-day index doesn't hold enough history.
-        $rule_rolling_days = max(0, min(self::ORDER_INDEX_MAX_DAYS, intval($_POST['rule_rolling_days'] ?? 0)));
+        $raw_rolling_days = wp_unslash($_POST['rule_rolling_days'] ?? '');
+        $rule_rolling_days = is_numeric($raw_rolling_days) ? (int) $raw_rolling_days : 0;
         $rule_source_groups = sanitize_text_field(wp_unslash($_POST['rule_source_groups'] ?? ''));
         $rule_target_group = sanitize_text_field(wp_unslash($_POST['rule_target_group'] ?? ''));
         
