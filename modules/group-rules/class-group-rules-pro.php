@@ -15,6 +15,7 @@ class B2BKing_Group_Rules_Pro {
 	const COUNT_TTL = 21600; // 6 hours
 
     protected static $_instance = null;
+    private static $order_customer_ids_before_save = array();
 
     public static function get_instance() {
         if (is_null(self::$_instance)) {
@@ -29,6 +30,12 @@ class B2BKing_Group_Rules_Pro {
 
         // Frontend/hooks used by PRO rules engine
         add_action('woocommerce_order_status_changed', array($this, 'on_order_status_changed'), 10, 4);
+        add_action('woocommerce_before_order_object_save', array($this, 'capture_order_customer_before_save'), 10, 2);
+        add_action('woocommerce_new_order', array($this, 'on_order_created'), 20, 2);
+        add_action('woocommerce_update_order', array($this, 'on_order_updated'), 20, 2);
+        add_action('woocommerce_before_delete_order', array($this, 'on_order_before_delete'), 10, 2);
+        add_action('woocommerce_before_trash_order', array($this, 'on_order_before_delete'), 10, 2);
+        add_action('woocommerce_untrash_order', array($this, 'on_order_untrashed'), 10, 2);
 
         // Disable the legacy order-total handler when the PRO engine is active.
         // It fires on woocommerce_order_status_processing/completed, doesn't
@@ -1324,6 +1331,139 @@ class B2BKing_Group_Rules_Pro {
 	/**
 	 * Update per-user index when order status changes (incremental updates).
 	 */
+	/**
+	 * Capture the previous customer before an existing top-level order is saved.
+	 * This lets the update handler invalidate both sides if customer ownership changes.
+	 */
+	public function capture_order_customer_before_save($order, $data_store = null){
+		if (!is_object($order) || !method_exists($order, 'get_type') || $order->get_type() !== 'shop_order'){
+			return;
+		}
+
+		$order_id = method_exists($order, 'get_id') ? (int) $order->get_id() : 0;
+		if ($order_id <= 0){
+			return;
+		}
+
+		self::$order_customer_ids_before_save[$order_id] = self::get_persisted_order_customer_id($order_id);
+	}
+
+	/**
+	 * Read the persisted owner before an order update, without depending on a
+	 * potentially already-mutated WC_Order object or the active storage mode.
+	 */
+	private static function get_persisted_order_customer_id($order_id){
+		global $wpdb;
+
+		if (class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
+			\\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled()) {
+			return absint($wpdb->get_var($wpdb->prepare(
+				"SELECT customer_id FROM {$wpdb->prefix}wc_orders WHERE id = %d",
+				(int) $order_id
+			)));
+		}
+
+		return absint(get_post_meta((int) $order_id, '_customer_user', true));
+	}
+
+	/**
+	 * Invalidate both the recent-day index and all tracked Group Rules totals
+	 * for a customer account (including its normalized parent account).
+	 */
+	private function invalidate_order_data_for_customer($customer_id){
+		$customer_id = absint($customer_id);
+		if (!$customer_id){
+			return;
+		}
+
+		$account_id = (int) b2bking()->get_top_parent_account($customer_id);
+		if ($account_id <= 0){
+			return;
+		}
+
+		delete_user_meta($account_id, 'b2bking_user_order_info');
+		self::invalidate_user_totals_cache($account_id);
+	}
+
+	/**
+	 * Invalidate the account when a new shop order is created. Checkout's
+	 * Group Rules callback runs after this event and will rebuild the index.
+	 */
+	public function on_order_created($order_id, $order = null){
+		if (!is_object($order) && function_exists('wc_get_order')){
+			$order = wc_get_order($order_id);
+		}
+		if (!is_object($order) || !method_exists($order, 'get_type') || $order->get_type() !== 'shop_order'){
+			return;
+		}
+		if ((int) $order->get_parent_id() > 0){
+			return;
+		}
+
+		$this->invalidate_order_data_for_customer($order->get_customer_id());
+	}
+
+	/**
+	 * Invalidate both the previous and current customer when an existing order
+	 * changes. This covers amount, tax, currency, creation date and ownership edits.
+	 */
+	public function on_order_updated($order_id, $order = null){
+		$order_id = (int) $order_id;
+		$previous_customer_id = isset(self::$order_customer_ids_before_save[$order_id])
+			? (int) self::$order_customer_ids_before_save[$order_id]
+			: 0;
+		unset(self::$order_customer_ids_before_save[$order_id]);
+
+		if ($previous_customer_id > 0){
+			$this->invalidate_order_data_for_customer($previous_customer_id);
+		}
+
+		if (!is_object($order) && function_exists('wc_get_order')){
+			$order = wc_get_order($order_id);
+		}
+		if (!is_object($order) || !method_exists($order, 'get_type') || $order->get_type() !== 'shop_order'){
+			return;
+		}
+		if ((int) $order->get_parent_id() > 0){
+			return;
+		}
+
+		$this->invalidate_order_data_for_customer($order->get_customer_id());
+	}
+
+	/**
+	 * Invalidate before deletion/trashing while the order still exposes its owner.
+	 */
+	public function on_order_before_delete($order_id, $order = null){
+		if (!is_object($order) && function_exists('wc_get_order')){
+			$order = wc_get_order($order_id);
+		}
+		if (!is_object($order) || !method_exists($order, 'get_type') || $order->get_type() !== 'shop_order'){
+			return;
+		}
+		if ((int) $order->get_parent_id() > 0){
+			return;
+		}
+
+		$this->invalidate_order_data_for_customer($order->get_customer_id());
+	}
+
+	/**
+	 * Restore the account index after an order is untrashed. The subsequent
+	 * status transition handler will apply the restored order's status delta.
+	 */
+	public function on_order_untrashed($order_id, $previous_status = ''){
+		$order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
+		if (!is_object($order) || !method_exists($order, 'get_type') || $order->get_type() !== 'shop_order'){
+			return;
+		}
+		if ((int) $order->get_parent_id() > 0){
+			return;
+		}
+
+		$this->invalidate_order_data_for_customer($order->get_customer_id());
+	}
+
 	public function on_order_status_changed($order_id, $old_status, $new_status, $order){
 
 		// Period/count conditions use this configurable status set.
