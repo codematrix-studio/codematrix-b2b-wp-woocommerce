@@ -829,8 +829,18 @@ class B2bking_Price_Storage_Job {
 				return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible schema.', 'b2bking' ) );
 			}
 		}
-		if ( 'varchar(60)' !== strtolower( (string) $by_name['customer_key']['Type'] ) || strtolower( (string) $by_name['customer_key']['Collation'] ) !== strtolower( $key_collation ) ) {
-			return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible customer key definition.', 'b2bking' ) );
+		$expected_columns = array(
+			'product_id'    => array( 'type' => 'bigint unsigned', 'null' => 'NO' ),
+			'customer_key'  => array( 'type' => 'varchar(60)', 'null' => 'NO', 'collation' => $key_collation ),
+			'regular_price' => array( 'type' => 'varchar(64)', 'null' => 'YES', 'collation' => 'ascii_bin' ),
+			'sale_price'    => array( 'type' => 'varchar(64)', 'null' => 'YES', 'collation' => 'ascii_bin' ),
+			'tiers'         => array( 'type' => 'varchar(2000)', 'null' => 'YES', 'collation' => 'ascii_bin' ),
+		);
+		foreach ( $expected_columns as $name => $expected ) {
+			$actual = $by_name[ $name ];
+			if ( strtolower( (string) $actual['Type'] ) !== $expected['type'] || strtoupper( (string) $actual['Null'] ) !== $expected['null'] || ( isset( $expected['collation'] ) && strtolower( (string) $actual['Collation'] ) !== strtolower( $expected['collation'] ) ) ) {
+				return new WP_Error( 'schema_mismatch', __( 'The existing customer price table has an incompatible column definition.', 'b2bking' ) );
+			}
 		}
 
 		$indexes = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
