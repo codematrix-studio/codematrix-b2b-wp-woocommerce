@@ -454,7 +454,10 @@ class B2BKing_Customer_Pricing_Module {
 			$suffixes[] = $suffix;
 		}
 		foreach (array_unique($suffixes) as $suffix) {
-			$user = is_numeric($suffix) ? get_userdata((int) $suffix) : get_user_by('login', $suffix);
+			$user = is_numeric($suffix) ? get_userdata((int) $suffix) : false;
+			if ( ! $user ) {
+				$user = get_user_by('login', $suffix);
+			}
 			if ($user) {
 				$users[$user->ID] = $user;
 			}
@@ -481,7 +484,10 @@ class B2BKing_Customer_Pricing_Module {
 			$suffixes[] = $suffix;
 		}
 		foreach (array_unique($suffixes) as $suffix) {
-			$user = is_numeric($suffix) ? get_userdata((int) $suffix) : get_user_by('login', $suffix);
+			$user = is_numeric($suffix) ? get_userdata((int) $suffix) : false;
+			if ( ! $user ) {
+				$user = get_user_by('login', $suffix);
+			}
 			if ($user) {
 				$users[$user->ID] = true;
 			}
