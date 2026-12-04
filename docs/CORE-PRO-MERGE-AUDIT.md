@@ -526,3 +526,16 @@ Implementation commits: `801b42b`, `6745375`, `40023ff`. Static review only; plu
 - `b2761685254bb780a05be7204a0b3883659b37ce` — `query_customer_products()` поддерживает фильтр по названию, SKU и ID поверх объединённого источника.
 
 Standard storage path оставлен без изменений. Статическая проверка; runtime-проверка Standard/Optimized и CSV import/export не выполнялась.
+
+
+### 17.3. Customer Pricing — CSV export/import и Price Storage
+
+Статически проверены оба направления обмена.
+
+Экспорт защищён nonce и capability `manage_woocommerce`, валидирует пользователя и формирует WooCommerce CSV с колонками `Meta: b2bking_regular_price_user_<user_id>`, `Meta: b2bking_sale_price_user_<user_id>` и `Meta: b2bking_product_pricetiers_user_<user_id>`. Значения извлекаются через helper-методы. Это важно для Optimized Price Storage: его `default_post_metadata` возвращает виртуальные значения из таблицы, поэтому экспорт не привязан напрямую к физическому наличию мета-строк.
+
+Импорт открывает штатный WooCommerce importer, включает режим обновления существующих товаров через параметр `b2bking_update_existing=1`, а колонки `Meta:` предназначены для записи соответствующих пользовательских метаданных. Price Storage bridge отслеживает `added_post_meta` / `updated_post_meta`, распознаёт все три пользовательских ключа и переносит их в альтернативную таблицу через очередь на `shutdown`.
+
+Отдельный дефект поиска в Optimized mode исправлен в коммитах `aee98a012273961c9898222665c7bd2e05938588` и `b2761685254bb780a05be7204a0b3883659b37ce` (см. §17.2).
+
+CSV import/export и фактический перенос импортированных метаданных не запускались. Вывод о совместимости основан на статическом анализе путей Woo importer и Price Storage bridge; проверка на стенде остаётся NOT TESTED.
