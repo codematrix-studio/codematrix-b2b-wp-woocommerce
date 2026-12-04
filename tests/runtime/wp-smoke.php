@@ -31,6 +31,7 @@ $postmeta_engine = $wpdb->get_var(
 	)
 );
 codematrix_runtime_assert( ! $wpdb->last_error && is_string( $postmeta_engine ) && '' !== $postmeta_engine, 'WordPress postmeta storage engine can be identified' );
+codematrix_runtime_assert( in_array( strtolower( $postmeta_engine ), array( 'innodb', 'myisam' ), true ), 'WordPress postmeta uses a supported restore engine' );
 codematrix_runtime_assert( ( 'myisam' === strtolower( $postmeta_engine ) ) === B2bking_Price_Storage_MyISAM::applies(), 'Price Storage selects the correct restore path for the postmeta engine' );
 
 $server = rest_get_server();
