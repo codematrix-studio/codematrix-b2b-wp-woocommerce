@@ -76,7 +76,7 @@ jobs:
       - name: Run WordPress runtime smoke tests
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
-        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-reactivation-smoke.php
+        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
 
       - name: Verify deactivation and reactivation
         env:
@@ -85,4 +85,4 @@ jobs:
           set -euo pipefail
           php wp-cli.phar --path="$WP_PATH" plugin deactivate codematrix-b2b/b2bking.php
           php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
-          php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
+          php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-reactivation-smoke.php
