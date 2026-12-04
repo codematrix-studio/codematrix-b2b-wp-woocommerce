@@ -1859,7 +1859,7 @@ Static checks run `47425433286` и WordPress/WooCommerce runtime smoke test run 
 
 В commit `d4bd370390fbbb23c8d9e59f4164eaf85fdc63b9` в WordPress/WooCommerce runtime smoke добавлена fault-injection проверка: запрос проверки таблицы подменяется запросом к отсутствующей таблице; тест подтверждает исключение, а не кеширование ложного `false`. Проверка не создаёт, не удаляет и не изменяет таблицы магазина.
 
-Static checks и runtime smoke для §17.117 ожидаются. Полный restore и проверка поведения на реальной MyISAM таблице остаются открытыми.
+Static checks run `47425587020` и `47425610279`, а также WordPress/WooCommerce runtime smoke runs `47425587098` и `47425609890` прошли успешно. Полный restore и проверка поведения на реальной MyISAM таблице остаются открытыми.
 
 
 ### 17.118. Price Storage — fail-closed чтение optimized price
@@ -1870,4 +1870,4 @@ Static checks и runtime smoke для §17.117 ожидаются. Полный 
 
 В commit `a31b836918a330376d6578973338b4082ed49242` runtime smoke дополнен fault-injection проверкой: SELECT optimized price подменяется запросом к отсутствующей таблице; тест подтверждает исключение вместо кеширования отсутствующей цены. Проверка не изменяет данные магазина.
 
-Static checks и runtime smoke для §17.118 ожидаются. Реальное чтение цен при временной недоступности БД и полный migration/restore остаются вне завершённой проверки.
+Static checks runs `47425735013` и `47425757331`, а также WordPress/WooCommerce runtime smoke runs `47425734809` и `47425757235` прошли успешно. Реальное чтение цен при временной недоступности БД и полный migration/restore остаются вне завершённой проверки.
