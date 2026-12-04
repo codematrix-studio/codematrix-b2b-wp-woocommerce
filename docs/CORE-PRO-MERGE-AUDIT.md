@@ -1337,3 +1337,11 @@ CSV/WP All Import может записать tier meta напрямую, обх
 Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `cfa64d41cf43e53428b063786a7e9b9d81f8ec48`: при неудачном разрешении numeric suffix как ID выполняется fallback `get_user_by('login', $suffix)`. Если существует ID с таким номером, сохраняется прежний приоритет ID; потенциальные коллизии numeric login/ID остаются неоднозначными legacy-данными.
 
 Статически проверены обе точки разрешения suffix; тестовый пользователь с числовым login не создавался.
+
+### 17.66. Customer Pricing — обработка ошибки загрузки product pricing modal
+
+AJAX-запрос `b2bking_product_customer_prices` использовал только success callback. При сетевой/серверной ошибке SweetAlert modal оставался на вечном Loading; malformed response мог вызвать JS exception при чтении `response.success`.
+
+Исправлено в `modules/customer-pricing/customer-pricing.js`, commit `037b6a27b23fb7ead30db71419cea2ed74cbf082`: success response проверяется на наличие ожидаемой структуры; fail path показывает Error и снимает loading.
+
+Статически проверены success/fail ветви; modal в браузере не запускался.
