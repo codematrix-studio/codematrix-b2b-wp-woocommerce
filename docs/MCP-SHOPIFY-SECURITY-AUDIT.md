@@ -19,6 +19,7 @@ This is a source-level audit. No live WordPress/WooCommerce runtime, MCP client,
 | Отрицательные, нулевые и нецелые значения `user_id` могли некорректно преобразовываться при нормализации (в частности, отрицательный ID через `absint()`). | Разрешены только положительные целые числа и строки, состоящие только из цифр и представляющие положительный ID. Отрицательные, нулевые, дробные, boolean и malformed значения отклоняются до приведения типа. | `aa7184c1b2476fed0cf32e8118cf3197995896ef` |
 | JSON Schema клиента использовала `anyOf`, что допускало одновременную передачу `user_id` и `email`, хотя runtime-логика требует ровно один параметр. | `anyOf` заменён на `oneOf`; контракт схемы согласован с проверкой в `resolve_user()`. | `a2a41cb34a35b91c7ad4b32a85a62675cd5a8f91` |
 | `set_group_prices()` принимала числовые значения группы через недостаточно строгую проверку и `intval()`; строки с дробями, scientific notation или знаками могли быть преобразованы в другой ID. | Для числового `group_id` принимаются только положительный integer или digit-only строка с положительным значением. Отдельно сохранён токен `b2c`; после нормализации проверяется существование опубликованной группы. | `a2a41cb34a35b91c7ad4b32a85a62675cd5a8f91` |
+| MCP-обработчики аудитории, ценовых правил и видимости приводили ID групп, товаров и категорий к integer до проверки; дробные и другие некорректные значения могли превратиться в ID существующего объекта. | Добавлены общие строгие нормализаторы положительных ID; проверки до преобразования применены к `resolve_audience()`, `create_pricing_rule()` и `set_visibility()`. Некорректные элементы отклоняются целиком до записи. | `db4d8a61807aedc0890f75c84273b91e43f60cf9` |
 
 ### Результат и границы проверки
 
@@ -61,6 +62,15 @@ This affects customer read/write abilities that resolve a single user. It preven
 - Continue to accept the explicit `b2c` token for tiered pricing.
 - Reject floats, decimal strings, scientific notation, signed values, and whitespace-padded numeric strings instead of coercing them through `intval()`.
 - Check that the normalized positive ID belongs to a published B2BKing group before preparing any writes.
+
+**Strict ID validation added to audience, pricing-rule, and visibility operations**:
+
+- Added shared normalization for positive integer IDs and digit-only positive integer strings, including protection against integer overflow.
+- `resolve_audience()` now rejects malformed group IDs before lookup.
+- `create_pricing_rule()` validates single and multiple group IDs, and product/category object IDs, before creating a rule.
+- `set_visibility()` validates product/category IDs and group lists before any visibility writes; malformed list elements reject the request instead of being coerced.
+- `valid_group()` no longer silently converts malformed values with `intval()`.
+
 
 ### Remaining verification
 
