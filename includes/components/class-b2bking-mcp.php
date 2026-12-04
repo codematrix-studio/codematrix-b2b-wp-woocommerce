@@ -2696,6 +2696,12 @@ class B2bking_Mcp {
 		}
 
 		self::sync_user_wp_roles( $user, $group_id );
+		$actual_b2b_user = get_user_meta( $user->ID, 'b2bking_b2buser', true );
+		$actual_group    = b2bking()->get_user_group( $user->ID );
+		$expected_group  = 0 === $group_id ? 'no' : (string) $group_id;
+		if ( ( 0 === $group_id && 'no' !== $actual_b2b_user ) || ( 0 !== $group_id && 'yes' !== $actual_b2b_user ) || (string) $actual_group !== $expected_group ) {
+			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'The customer group change could not be verified. Re-read the customer before retrying.', 'b2bking' ), array( 'user_id' => intval( $user->ID ), 'b2b_user' => $actual_b2b_user, 'group_id' => $actual_group ) );
+		}
 		b2bking()->clear_caches_transients( $user->ID );
 
 		return self::format_customer( $user );
@@ -2768,6 +2774,14 @@ class B2bking_Mcp {
 		}
 
 		self::sync_user_wp_roles( $user, $group_id );
+		$actual_approved = get_user_meta( $user->ID, 'b2bking_account_approved', true );
+		$actual_b2b_user = get_user_meta( $user->ID, 'b2bking_b2buser', true );
+		$actual_group    = b2bking()->get_user_group( $user->ID );
+		$deactivated     = get_user_meta( $user->ID, 'b2bking_account_deactivated', true );
+		$group_mismatch  = $group_id > 0 && (string) $actual_group !== (string) $group_id;
+		if ( 'yes' !== $actual_approved || ( 0 === $group_id && 'no' !== $actual_b2b_user ) || ( 0 !== $group_id && 'yes' !== $actual_b2b_user ) || $group_mismatch || ! empty( $deactivated ) ) {
+			return new WP_Error( 'b2bking_mcp_approval_persistence_failed', __( 'The approval state could not be verified. For B2B approvals, the approval email may already have been sent; inspect the customer before retrying.', 'b2bking' ), array( 'user_id' => intval( $user->ID ), 'account_approved' => $actual_approved, 'b2b_user' => $actual_b2b_user, 'group_id' => $actual_group, 'deactivated' => $deactivated, 'approval_email_may_have_been_sent' => $group_id > 0 ) );
+		}
 		b2bking()->clear_caches_transients( $user->ID );
 
 		$customer         = self::format_customer( $user );
