@@ -289,3 +289,21 @@ Required runtime checks remain:
 - No Dynamic Rules implementation change was justified by this source comparison.
 
 **Still required:** test the rule published in the admin workflow against a matching product/cart and verify the actual resulting price/discount. The save/publish messages do not prove rule execution.
+
+### 11.12. Bundled modules — source parity audit (2026-12-04)
+
+Compared the current module entry files in `main` with the read-only `reference-pro` branch:
+
+| Module | Source parity |
+|---|---|
+| Customer Pricing | Identical |
+| Dynamic Rules PRO module | Identical |
+| Group Rules PRO module | Identical |
+| Group Rules log | Identical |
+| Price Storage | Identical |
+| Registration Files | Identical |
+| Early Access | Expected differences only; see below |
+
+The only substantive difference found in `modules/early-access/access.php` removes license key and license email values from the Early Access feedback email content. The main branch still sends feedback type, message, site/WordPress/B2BKing version, user email/role and submission time; feature title remains included when provided. The other difference is a comment updated to remove the obsolete License menu reference. No Core gate or Early Access feature-flow change was found in this file comparison.
+
+**Conclusion:** no additional Core-to-PRO module code transfer was indicated by this parity pass. This does not replace runtime tests for Customer Pricing, Early Access, Registration Files or Price Storage.
