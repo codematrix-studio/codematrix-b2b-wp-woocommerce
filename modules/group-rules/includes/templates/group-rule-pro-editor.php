@@ -34,6 +34,14 @@ if (class_exists('B2bking_Admin')) {
 		// Get rule ID from URL if editing existing rule
 		$rule_id = isset($_GET['rule_id']) ? intval($_GET['rule_id']) : 0;
 		$is_editing = $rule_id > 0;
+		$rule_post = $is_editing ? get_post($rule_id) : null;
+		if ($is_editing && (!$rule_post || $rule_post->post_type !== 'b2bking_grule')) {
+			wp_die(
+				esc_html__('Invalid group rule.', 'b2bking'),
+				esc_html__('Not Found', 'b2bking'),
+				array('response' => 404)
+			);
+		}
 		
 		// Get rule data if editing
 		$rule_data = array();
@@ -84,7 +92,7 @@ if (class_exists('B2bking_Admin')) {
 			
 			// Try new meta keys first, then fall back to old meta keys for backward compatibility
 			$rule_data = array(
-				'name' => get_post_meta($rule_id, 'b2bking_rule_name', true) ?: get_post($rule_id)->post_title,
+				'name' => get_post_meta($rule_id, 'b2bking_rule_name', true) ?: $rule_post->post_title,
 				'applies' => $mapped_condition,
 				'operator' => get_post_meta($rule_id, 'b2bking_rule_operator', true) ?: $inferred_operator,
 				'threshold' => get_post_meta($rule_id, 'b2bking_rule_threshold', true) ?: get_post_meta($rule_id, 'b2bking_rule_howmuch', true),
@@ -100,6 +108,8 @@ if (class_exists('B2bking_Admin')) {
 			if ($rule_data['source_groups'] === 'multiple_options') {
 				$raw_source_group_ids = get_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options', true);
 			} elseif (strpos((string) $rule_data['source_groups'], 'group_') === 0) {
+				$raw_source_group_ids = array($rule_data['source_groups']);
+			} elseif (ctype_digit((string) $rule_data['source_groups'])) {
 				$raw_source_group_ids = array($rule_data['source_groups']);
 			}
 			if (!is_array($raw_source_group_ids)) {
