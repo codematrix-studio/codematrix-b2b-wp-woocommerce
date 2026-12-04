@@ -13,8 +13,8 @@ if (class_exists('B2bking_Admin')) {
 				<path d="M22 24L24 22M24 22L22 20M24 22H19M18.5 6.5C19.5 7 20.5 8 20.5 9.5C20.5 11 19.5 12 18.5 12.5M14 18H11C9.5 18 9 18 8.5 18.2C7.5 18.5 7 19 6.5 20C6 20.5 6 21 6 24M16 9.5C16 11.5 14.5 13 12.5 13C10.5 13 9 11.5 9 9.5C9 7.5 10.5 6 12.5 6C14.5 6 16 7.5 16 9.5Z" stroke="#191821" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 			</svg>
 			<div class="b2bking_grulespro_header_text">
-				<h1><?php esc_html_e('Group Rules (PRO)', 'b2bking'); ?></h1>
-				<p class="b2bking_grulespro_header_subtitle"><?php esc_html_e('PRO interface — expanded conditions, filters, bulk actions and rule activity log.', 'b2bking'); ?></p>
+				<h1><?php esc_html_e('Group Rules', 'b2bking'); ?></h1>
+				<p class="b2bking_grulespro_header_subtitle"><?php esc_html_e('Automatically promote or move customers between groups based on their purchase behavior and history', 'b2bking'); ?></p>
 			</div>
 		</div>
 		<div class="b2bking_grulespro_header_actions">
