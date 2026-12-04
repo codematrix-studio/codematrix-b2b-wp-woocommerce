@@ -1622,3 +1622,18 @@ CI run 47370961690 завершился успешно: 85 validation tests, 0 f
 - `set_group_prices()`: валидирует опубликованные группы и товары, отклоняет повторяющиеся product/group targets, проверяет наличие/значение meta после записи и фактическое отсутствие ключа после очистки.
 
 В этих четырёх write paths дополнительный подтверждённый дефект не найден; PHP-код не менялся. Это source review, не fault-injection test: реальные отказы WordPress DB/meta API, shipping gateway runtime, WPML translations и применение цен на витрине остаются в runtime checklist. Для visibility result отдельно сохраняется текущий контракт: подробный ответ возвращает первые 50 объектов, хотя обработка принимает batch до MAX_BATCH; это ограничение ответа не меняет фактически обработанные записи.
+
+
+### 17.93. WordPress/WooCommerce runtime smoke — plugin activation and Shopify REST
+
+Добавлен отдельный GitHub Actions runtime workflow `.github/workflows/wp-runtime-smoke.yml`: на чистом WordPress с WooCommerce и MySQL проверяются plugin bootstrap, activation/deactivation/reactivation и REST endpoints Shopify.
+
+Run 47377862124 завершился успешно на commit `9fefa7c331c75f0e5cd23e759e4314348f4bec62`. Среда: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46. Пройдены 30 runtime assertions:
+- плагин активируется без отдельного Core, загружает bootstrap и регистрирует оба Shopify REST route;
+- анонимный запрос и пользователь Subscriber без `manage_woocommerce` получают отказ;
+- администратор читает status;
+- mappings ограничены указанным shop, opaque product ID фильтруется, чужой shop не проходит фильтр;
+- возвращаются только вариации с Shopify variant ID; проверены корректная пагинация и отклонение malformed page;
+- после деактивации и повторной активации bootstrap, route и status request работают.
+
+Тесты выполняются на временной БД и синтетических товарах/вариациях. Реальный Shopify app/authentication, WPML, WooCommerce inactive guard, draft/private product contract, MCP Abilities API runtime, checkout и storefront pricing не проверялись. Исправлений production PHP в этом пункте не потребовалось.
