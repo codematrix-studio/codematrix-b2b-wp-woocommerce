@@ -4726,6 +4726,23 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_rule_meta_failed', __( 'The rule was created as a draft but not published because some settings could not be verified.', 'b2bking' ), array( 'rule_id' => intval( $rule_id ), 'unverified_meta' => $unverified_meta, 'status' => 'draft' ) );
 		}
 
+		clean_post_cache( $rule_id );
+		$created_rule = get_post( $rule_id );
+		if ( ! $created_rule || 'b2bking_rule' !== $created_rule->post_type || 'draft' !== $created_rule->post_status || (string) $created_rule->post_title !== (string) $name ) {
+			b2bking()->clear_caches_transients();
+			B2bking_Admin::b2bking_calculate_rule_numbers_database();
+			return new WP_Error(
+				'b2bking_mcp_rule_post_failed',
+				__( 'The rule was created as a draft but its initial post data could not be verified, so it was not published.', 'b2bking' ),
+				array(
+					'rule_id' => intval( $rule_id ),
+					'post_type' => $created_rule ? $created_rule->post_type : '',
+					'post_title' => $created_rule ? $created_rule->post_title : '',
+					'status' => $created_rule ? $created_rule->post_status : get_post_status( $rule_id ),
+				)
+			);
+		}
+
 		$publish_result = wp_update_post( array( 'ID' => $rule_id, 'post_status' => 'publish' ), true );
 		clean_post_cache( $rule_id );
 		if ( is_wp_error( $publish_result ) || 'publish' !== get_post_status( $rule_id ) ) {
