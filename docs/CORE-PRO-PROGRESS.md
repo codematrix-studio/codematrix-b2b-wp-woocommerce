@@ -148,7 +148,8 @@
 | 2026-12-04 | 91 | 1 | 0 | §17.92: статически проверены MCP payment/shipping, visibility, customer/group pricing write paths; runtime проверки остаются открытыми |
 | 2026-12-04 | 92 | 1 | 0 | §17.93: первый WordPress/WooCommerce runtime smoke прошёл; 30 assertions, activation/reactivation и Shopify REST checks |
 | 2026-12-04 | 93 | 1 | 0 | §17.94: WordPress Abilities API зарегистрировал B2BKing abilities; guide execution и read/write permissions прошли runtime |
+| 2026-12-04 | 94 | 1 | 0 | §17.95: MCP Adapter HTTP transport, discovery, admin read/write и Subscriber write denial прошли runtime; 62 assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.94: на WordPress 7.1.5 проверены реальные Abilities API registries, категория и abilities B2BKing, исполнение get-guide, разрешение administrator и отказ Subscriber для read/write. Всего 37 runtime assertions в run 47378562268. Внешний MCP adapter/transport и mutating ability execution остаются открытыми.
+- §17.95: на WordPress 7.1.5 + WooCommerce 11.3.1 + MCP Adapter 0.7.2 проверены MCP session lifecycle, tools/list/discovery, read ability, создание B2B group и сохранение group price через MCP, а также отказ Subscriber на валидной write-команде без изменения цены. Run 47380112050: 62 runtime assertions, success. Внешний сетевой MCP client/Application Password, Shopify, WPML и оставшиеся write abilities остаются открытыми.
