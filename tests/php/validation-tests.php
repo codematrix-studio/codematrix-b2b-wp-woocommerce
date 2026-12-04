@@ -9,6 +9,30 @@ define( 'WPINC', 'wp-includes' );
 
 $GLOBALS['test_capabilities'] = array();
 $GLOBALS['test_filters']      = array();
+$GLOBALS['test_post_meta']     = array();
+$GLOBALS['test_users']         = array();
+
+function get_userdata( $user_id ) {
+	return isset( $GLOBALS['test_users'][ (int) $user_id ] ) ? $GLOBALS['test_users'][ (int) $user_id ] : false;
+}
+
+function get_post_meta( $post_id, $key, $single = false ) {
+	return isset( $GLOBALS['test_post_meta'][ $post_id ][ $key ] ) ? $GLOBALS['test_post_meta'][ $post_id ][ $key ] : '';
+}
+
+function update_post_meta( $post_id, $key, $value ) {
+	$GLOBALS['test_post_meta'][ $post_id ][ $key ] = $value;
+	return true;
+}
+
+function delete_post_meta( $post_id, $key ) {
+	unset( $GLOBALS['test_post_meta'][ $post_id ][ $key ] );
+	return true;
+}
+
+function wc_format_decimal( $value ) {
+	return is_numeric( $value ) ? (string) ( 0 + $value ) : '';
+}
 
 function apply_filters( $hook, $value ) {
 	return array_key_exists( $hook, $GLOBALS['test_filters'] ) ? $GLOBALS['test_filters'][ $hook ] : $value;
@@ -60,6 +84,7 @@ function is_wp_error( $value ) {
 	return $value instanceof WP_Error;
 }
 
+require_once dirname( __DIR__, 2 ) . '/includes/class-b2bking-global-helper.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-shopify-rest.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-mcp.php';
 
