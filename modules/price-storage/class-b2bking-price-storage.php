@@ -703,9 +703,11 @@ class B2bking_Price_Storage {
 		$where  = "p.post_type IN ('product','product_variation') AND p.post_status NOT IN ('trash','auto-draft')";
 		$join   = '';
 		if ( '' !== trim( (string) $search ) ) {
-			$like  = '%' . $wpdb->esc_like( trim( (string) $search ) ) . '%';
-			$join  = " LEFT JOIN {$wpdb->postmeta} sku ON sku.post_id = p.ID AND sku.meta_key = '_sku'";
-			$where .= $wpdb->prepare( " AND (p.post_title LIKE %s OR sku.meta_value LIKE %s OR p.ID = %d)", $like, $like, absint( $search ) );
+			$search_text = trim( (string) $search );
+			$search_id   = preg_match( '/^\\d+$/D', $search_text ) ? absint( $search_text ) : 0;
+			$like        = '%' . $wpdb->esc_like( $search_text ) . '%';
+			$join        = " LEFT JOIN {$wpdb->postmeta} sku ON sku.post_id = p.ID AND sku.meta_key = '_sku'";
+			$where      .= $wpdb->prepare( " AND (p.post_title LIKE %s OR sku.meta_value LIKE %s OR ( %d > 0 AND p.ID = %d ))", $like, $like, $search_id, $search_id );
 		}
 		$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$offset = ( max( 1, absint( $page ) ) - 1 ) * absint( $per_page );
