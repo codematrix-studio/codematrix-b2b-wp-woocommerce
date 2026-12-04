@@ -157,7 +157,8 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - [x] Confirm optional product filtering and pagination; malformed page values are rejected. Numeric page boundaries 1–10000 are also covered by standalone validator tests.
 - [x] Confirm variations are included only when a Shopify variant ID exists.
 - [ ] Confirm draft/private product behavior is intentional.
-- [ ] Run the MCP Abilities API dispatcher and full read/write permission tests with real WordPress users; standalone callback tests are not a runtime substitute.
+- [x] Verify the WordPress Abilities API category and B2BKing ability registration, execute the read-only guide ability, and check read/write permission callbacks as administrator and Subscriber.
+- [ ] Test the external MCP adapter/transport and end-to-end write ability calls, including customer identifier validation through real ability requests.
 
 
 ## MCP customer cache invalidation
@@ -221,6 +222,11 @@ The disposable WordPress/WooCommerce runtime workflow passed on commit `9fefa7c3
 
 Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
 
-Thirty runtime assertions passed across initial activation and reactivation. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
+Thirty-seven runtime assertions passed across initial activation and reactivation, including WordPress Abilities API category/ability registration, read-only guide execution, and administrator/Subscriber read-write permission checks. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
 
 The test used synthetic local product/variation records and did not connect to Shopify. It does not establish behavior for a real Shopify app, credentials, draft/private product sync policy, WooCommerce inactive guard, WPML or MCP Abilities API runtime. Those items remain open in the checklist above.
+
+
+## WordPress Abilities API runtime verification (2026-12-04)
+
+The same runtime run `47378562268` also verified the actual WordPress Abilities API registry on WordPress 7.1.5: `wp_get_abilities()` initialized the category and ability registries; the `b2bking` category and `b2bking/get-guide` and `b2bking/set-group-prices` abilities were registered; the read-only guide ability executed successfully; administrator permissions passed for read/write abilities; Subscriber permissions were denied for both. This verifies the WordPress API integration and permission callbacks, but not an external MCP adapter/transport or a mutating write ability call.
