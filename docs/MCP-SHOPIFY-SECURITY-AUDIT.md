@@ -30,6 +30,19 @@ This is a source-level audit. No live WordPress/WooCommerce runtime, MCP client,
 
 This affects customer read/write abilities that resolve a single user. It prevents a caller from accidentally targeting one account while also supplying a different email address.
 
+### Additional changes made
+
+**Customer identifier schema aligned with runtime validation**:
+
+- Replaced the top-level `anyOf` with `oneOf` for `user_id` and `email`. The schema now requires exactly one identifier, matching `resolve_user()`; supplying both no longer passes schema validation.
+
+**Group price target IDs hardened** in `set_group_prices()`:
+
+- Accept a positive integer or a digit-only positive integer string for numeric `group_id` values.
+- Continue to accept the explicit `b2c` token for tiered pricing.
+- Reject floats, decimal strings, scientific notation, signed values, and whitespace-padded numeric strings instead of coercing them through `intval()`.
+- Check that the normalized positive ID belongs to a published B2BKing group before preparing any writes.
+
 ### Remaining verification
 
 - Exercise every registered ability through a real MCP client with an administrator, shop manager, user lacking `edit_user`, and user lacking `list_users`.
