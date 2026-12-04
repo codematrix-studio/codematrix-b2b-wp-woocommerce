@@ -590,6 +590,7 @@ class B2BKing_Group_Rules_Pro {
         $raw_rolling_days = wp_unslash($_POST['rule_rolling_days'] ?? '');
         $rule_rolling_days = is_numeric($raw_rolling_days) ? (int) $raw_rolling_days : 0;
         $rule_source_groups = sanitize_text_field(wp_unslash($_POST['rule_source_groups'] ?? ''));
+        $raw_source_group_ids = wp_unslash($_POST['rule_source_group_ids'] ?? array());
         $rule_target_group = sanitize_text_field(wp_unslash($_POST['rule_target_group'] ?? ''));
         
         // Validate required fields.
@@ -648,6 +649,58 @@ class B2BKing_Group_Rules_Pro {
             ($rule_rolling_days < 1 || $rule_rolling_days > self::ORDER_INDEX_MAX_DAYS)) {
             wp_send_json_error('Invalid rolling period.');
             wp_die();
+        }
+
+        // Resolve source groups. "All Groups" is exclusive; otherwise accept one or
+        // more published B2BKing groups and preserve the Legacy multiple_options format.
+        if (!is_array($raw_source_group_ids)) {
+            wp_send_json_error('Invalid source groups.');
+            wp_die();
+        }
+
+        $source_group_ids = array();
+        foreach ($raw_source_group_ids as $raw_source_group_id) {
+            if (!is_scalar($raw_source_group_id)) {
+                wp_send_json_error('Invalid source group.');
+                wp_die();
+            }
+            $source_group_id = sanitize_text_field((string) $raw_source_group_id);
+            if (strpos($source_group_id, 'group_') === 0) {
+                $source_group_id = substr($source_group_id, 6);
+            }
+            if ($source_group_id === '' || !ctype_digit($source_group_id) || (int) $source_group_id <= 0) {
+                wp_send_json_error('Invalid source group.');
+                wp_die();
+            }
+            $source_group_ids[] = (int) $source_group_id;
+        }
+        $source_group_ids = array_values(array_unique($source_group_ids));
+
+        // Backward compatibility for clients that still submit one group as group_ID.
+        if (empty($source_group_ids) && strpos($rule_source_groups, 'group_') === 0) {
+            $legacy_source_group_id = self::parse_group_id($rule_source_groups);
+            if ($legacy_source_group_id !== '' && ctype_digit((string) $legacy_source_group_id)) {
+                $source_group_ids[] = (int) $legacy_source_group_id;
+            }
+        }
+
+        if ($rule_source_groups === 'all_groups') {
+            $source_group_ids = array();
+        } elseif (count($source_group_ids) === 1) {
+            $rule_source_groups = 'group_' . $source_group_ids[0];
+        } elseif (count($source_group_ids) > 1) {
+            $rule_source_groups = 'multiple_options';
+        } else {
+            wp_send_json_error('Select at least one source group.');
+            wp_die();
+        }
+
+        foreach ($source_group_ids as $source_group_id) {
+            $source_group = get_post($source_group_id);
+            if (!$source_group || $source_group->post_type !== 'b2bking_group' || $source_group->post_status !== 'publish') {
+                wp_send_json_error('Invalid source group.');
+                wp_die();
+            }
         }
 
         // The destination must be an existing, published B2BKing group.
@@ -709,6 +762,11 @@ class B2BKing_Group_Rules_Pro {
         update_post_meta($rule_id, 'b2bking_rule_threshold_max', $rule_threshold_max);
         update_post_meta($rule_id, 'b2bking_rule_rolling_days', $rule_rolling_days);
         update_post_meta($rule_id, 'b2bking_rule_source_groups', $rule_source_groups);
+        if ($rule_source_groups === 'multiple_options') {
+            update_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options', $source_group_ids);
+        } else {
+            delete_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options');
+        }
         update_post_meta($rule_id, 'b2bking_rule_target_group', $rule_target_group);
         update_post_meta($rule_id, 'b2bking_rule_enabled', 1);
         
