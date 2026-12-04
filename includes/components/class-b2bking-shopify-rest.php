@@ -34,6 +34,7 @@ class B2bking_Shopify_Rest {
 				'product_id' => array(
 					'type'               => 'string',
 					'sanitize_callback' => 'sanitize_text_field',
+					'validate_callback' => array( __CLASS__, 'validate_product_id' ),
 				),
 				'page'       => array(
 					'default'           => 1,
@@ -60,6 +61,23 @@ class B2bking_Shopify_Rest {
 		$shop = sanitize_text_field( $value );
 
 		return '' !== $shop && $shop === trim( $shop ) && strlen( $shop ) <= 255;
+	}
+
+	/**
+	 * Validate an optional Shopify product identifier without assuming its format.
+	 *
+	 * Shopify identifiers may be numeric strings or opaque GraphQL GIDs.
+	 */
+	public static function validate_product_id( $value ) {
+		if ( '' === $value ) {
+			return true;
+		}
+
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+
+		return $value === trim( $value ) && strlen( $value ) <= 255;
 	}
 
 	/**
@@ -114,6 +132,10 @@ class B2bking_Shopify_Rest {
 				'value' => $shop,
 			),
 		);
+		if ( isset( $request['product_id'] ) && ! self::validate_product_id( $request['product_id'] ) ) {
+			return new WP_Error( 'b2bking_shopify_invalid_product_id', __( 'Product ID must be a string of at most 255 characters without surrounding whitespace.', 'b2bking' ), array( 'status' => 400 ) );
+		}
+
 		if ( ! empty( $request['product_id'] ) ) {
 			$meta_query[] = array(
 				'key'   => '_b2bking_shopify_product_id',
