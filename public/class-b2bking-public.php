@@ -1372,15 +1372,15 @@ class B2bking_Public{
 			    $is_b2b = get_user_meta($user_id,'b2bking_b2buser', true);
 			    if ($is_b2b === 'yes'){
 			    	$user_group = get_user_meta($user_id,'b2bking_customergroup', true);
+			    	$group_rules_applicable = b2bking()->get_group_rules($user_group);
 			    	// check rules 
 			    	foreach ($monthly_rules as $grule_id){
-			    		$group1 = explode('_',get_post_meta($grule_id,'b2bking_rule_agents_who', true))[1];
 			    		$group2 = explode('_',get_post_meta($grule_id,'b2bking_rule_who', true))[1];
 			    		$type = get_post_meta($grule_id,'b2bking_rule_applies', true);
 			    		$howmuch = get_post_meta($grule_id,'b2bking_rule_howmuch', true);
 
 			    		// if agent group is group 1, check type agent value and condition, and if pass, promote to group 2
-			    		if ($user_group === $group1){
+			    		if (in_array($grule_id, $group_rules_applicable, true)){
 			    			if ($type === 'order_value_monthly_higher'){
 			    				if ($monthly_spent > $howmuch){
 			    					// promote to group 2
@@ -1504,15 +1504,15 @@ class B2bking_Public{
 			    $is_b2b = get_user_meta($user_id,'b2bking_b2buser', true);
 			    if ($is_b2b === 'yes'){
 			    	$user_group = get_user_meta($user_id,'b2bking_customergroup', true);
+			    	$group_rules_applicable = b2bking()->get_group_rules($user_group);
 			    	// check rules 
 			    	foreach ($yearly_rules as $grule_id){
-			    		$group1 = explode('_',get_post_meta($grule_id,'b2bking_rule_agents_who', true))[1];
 			    		$group2 = explode('_',get_post_meta($grule_id,'b2bking_rule_who', true))[1];
 			    		$type = get_post_meta($grule_id,'b2bking_rule_applies', true);
 			    		$howmuch = get_post_meta($grule_id,'b2bking_rule_howmuch', true);
 
 			    		// if agent group is group 1, check type agent value and condition, and if pass, promote to group 2
-			    		if ($user_group === $group1){
+			    		if (in_array($grule_id, $group_rules_applicable, true)){
 			    			if ($type === 'order_value_yearly_higher'){
 			    				if ($yearly_spent > $howmuch){
 			    					// promote to group 2
