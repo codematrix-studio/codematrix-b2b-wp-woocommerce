@@ -157,7 +157,7 @@ The following checklist areas have not yet been confirmed in this session:
 - actual creation/use flows for conversations, offers, purchase lists, bulk orders and subaccounts;
 - B2B and B2C product/catalog visibility and pricing;
 - configured payment gateways and test checkout;
-- enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Registration Files, Price Storage); Group Rules administration is partially verified as detailed in §11.7, but its actual effect on cart/order behavior remains untested.
+- enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
 - first activation welcome flow and MCP status, if enabled;
 - WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` remains NOT TESTED.
 - activation without WooCommerce;
@@ -189,20 +189,41 @@ The following checklist areas have not yet been confirmed in this session:
 - DataTables, DataTables Buttons, JSZip, pdfmake and Chartist are now limited to B2BKing admin screens and are not enqueued by this loader on `user-edit.php` or `profile.php`.
 - **Runtime status after this commit: NOT TESTED.** The earlier CRM Hub/Approve PASS predates this refinement. Recheck the profile screens and inspect Network to confirm the shared CRM assets load while DataTables/Chartist do not.
 
-### 11.7. Group Rules — admin workflow (2026-12-04)
+### 11.7. Dynamic Rules — admin save workflow (2026-12-04)
+
+**Correction to the previous entry:** this sequence was initially misclassified as Group Rules. Static source inspection identifies it as the **Dynamic Rules** editor:
+
+- The exact validation text shown by the user is localized as `value_conditions_error` in `admin/class-b2bking-admin.php`.
+- The same validation text exists in the read-only `reference-pro` branch, so it is inherited PRO behavior, not a regression introduced by the Core integration.
+- The corresponding condition controls (Cart Total Value, Category / Tag Product Value, Product Value) are part of the Dynamic Rule metabox for post type `b2bking_rule`. The Group Rule editor uses a different post type and group-change/order-value fields.
 
 **User-confirmed local runtime observations:**
 
 | Scenario | Result | Evidence / limitation |
 |---|---|---|
-| Open Group Rules | PASS | User confirmed the section is accessible |
-| Start creating a Group Rule | PASS — editor flow | WordPress displayed “Черновик записи обновлён.” |
-| Save/publish with Value conditions | PASS — admin validation and publish | The first attempt displayed the B2BKing compatibility validation described below; after disabling “Apply discount as sale price”, WordPress displayed “Запись опубликована.” |
+| Start creating a rule | PASS — editor flow | WordPress displayed “Черновик записи обновлён.” |
+| Save/publish with value conditions | PASS after correcting the option combination | B2BKing displayed its compatibility validation while “Apply discount as sale price” was enabled; after the user disabled that option, WordPress displayed “Запись опубликована.” |
 | Reopen/update the published rule | PASS — admin save | WordPress displayed “Запись обновлена.” |
-| Rule appears in Group Rules list | PASS | User explicitly confirmed it is visible in the list |
+| Record appears in a list | User-confirmed | User confirmed it appears; the exact list screen was not independently captured in this chat |
 
-**Validation observed:** B2BKing rejected the combination of any of these value conditions — Cart Total Value, Product Value, Category Value — with Apply discount as sale price. The user disabled Apply discount as sale price; the rule then published successfully. This was treated as the module's compatibility validation, not as a confirmed integration defect.
+**Validation behavior:** Cart Total Value, Product Value and Category Value conditions are incompatible with “Apply discount as sale price”. This is confirmed as existing PRO validation, also present in `reference-pro`; it is not treated as a Core/PRO integration defect.
 
-**Not yet verified:** whether the published Group Rule is actually applied to the intended customer group/cart/order, including the resulting discount/price and order/status behavior. Do not mark the Group Rules functional scenario fully PASS until that runtime behavior is tested.
+**Not yet verified:** actual application of the published Dynamic Rule to a matching product/cart and the resulting price/discount. Do not mark Dynamic Rules functional behavior fully PASS until tested.
 
-**Scope:** these are user-reported observations from the local Herd site. The exact tested commit and WordPress/WooCommerce/PHP versions were not recorded for this sequence.
+**Scope:** user-reported observations from local Herd. Exact tested commit and WordPress/WooCommerce/PHP versions were not recorded.
+
+### 11.8. Group Rules — runtime status
+
+**Status: NOT TESTED.** The save/publish sequence above is Dynamic Rules, not Group Rules, and must not be counted as Group Rules evidence.
+
+The actual Group Rules implementation is separate: legacy CPT `b2bking_grule` / Group Rule metabox and the bundled Group Rules PRO module. The module is loaded by the central bootstrap when WooCommerce and its Group Rules option are enabled; its order-status handler evaluates published rules and updates customer groups. These source-level facts do not establish runtime operation.
+
+Required runtime checks remain:
+- open the actual Group Rules module/list (not Dynamic Rules);
+- create and publish a Group Rule using a supported order-value threshold and target group;
+- confirm it appears in the Group Rules list/editor;
+- verify that a qualifying customer's completed-order total triggers the intended group change;
+- verify the change is reversed or recalculated correctly if an order leaves the configured qualifying status, according to the configured rule/status behavior;
+- check the Group Rules log if enabled.
+
+**Scope:** no Group Rules-specific runtime result is claimed from the save/publish messages in this sequence.
