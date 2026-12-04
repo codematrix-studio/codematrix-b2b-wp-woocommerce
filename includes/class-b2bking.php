@@ -495,7 +495,7 @@ class B2bking {
 						
 						if (get_option( 'b2bking_plugin_status_setting', 'b2b' ) !== 'disabled' ){
 							if (intval(get_option('b2bking_disable_group_tiered_pricing_setting', 0)) === 0){
-								// Add tiered pricing to AJAX as well
+								// Keep AJAX order aligned with storefront: individual price (999), group tiers (1001), fixed-price rules (9999).
 								/* Set Tiered Pricing via Fixed Price Dynamic Rule */
 								add_filter('woocommerce_product_get_price', array($this, 'b2bking_tiered_pricing_fixed_price'), 1001, 2 );
 								add_filter('woocommerce_product_get_regular_price', array($this, 'b2bking_tiered_pricing_fixed_price'), 1001, 2 );
