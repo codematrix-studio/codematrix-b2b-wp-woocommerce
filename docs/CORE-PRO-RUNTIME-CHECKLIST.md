@@ -100,12 +100,6 @@ For each item record `PASS`, `FAIL` or `NOT TESTED`. For failures include:
 Do not modify storage keys, CPT slugs, hooks, AJAX actions or compatibility aliases as a test workaround. Identify the actual failing call path first.
 
 
-### 11.4. Admin resource scope refinement
-
-- Code change: `202caa93f556b89fa87a49e20a76f43aff44fd5c`.
-- The user-profile screens now use a separate asset condition: Media Library plus the shared CRM Hub script/localization; DataTables and Chartist remain limited to B2BKing admin screens.
-- **Runtime status after this commit: NOT TESTED.** The earlier CRM Hub/Approve PASS predates this asset-scope refinement and must not be treated as confirmation of the new revision.
-
 ## 11. Runtime results — local Herd test site (2026-12-04)
 
 **Environment:** user-reported local site `http://codematrix-b2b.test/`. Separate B2BKing Core was absent; CodeMatrix B2B was active with WooCommerce. Exact WordPress, WooCommerce and PHP versions and the exact tested commit were not recorded in this session.
@@ -164,7 +158,7 @@ The following checklist areas have not yet been confirmed in this session:
 - configured payment gateways and test checkout;
 - enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Group Rules, Registration Files, Price Storage);
 - first activation welcome flow and MCP status, if enabled;
-- WordPress user edit/profile controls: PASS — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully.
+- WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` remains NOT TESTED.
 - activation without WooCommerce;
 - deactivation/reactivation and persistence of B2B data.
 
@@ -185,3 +179,11 @@ The following checklist areas have not yet been confirmed in this session:
 - **Runtime PASS (user-confirmed):** after updating the local site, `typeof b2bking` returned `object` and the page contained `adminglobal.js`; CRM Hub tabs switched correctly; the Approve action completed successfully.
 - `b2bking_dashboard` is localized only on B2BKing dashboard/plugin screens; it is not the required approval-handler object on the user profile page.
 
+
+
+### 11.6. User profile admin asset scope refinement
+
+- Code change: `202caa93f556b89fa87a49e20a76f43aff44fd5c`.
+- User profile screens now receive the Media Library separately. The shared `adminglobal.js` and complete `b2bking` localization remain enabled for CRM Hub tabs, approval and file actions.
+- DataTables, DataTables Buttons, JSZip, pdfmake and Chartist are now limited to B2BKing admin screens and are not enqueued by this loader on `user-edit.php` or `profile.php`.
+- **Runtime status after this commit: NOT TESTED.** The earlier CRM Hub/Approve PASS predates this refinement. Recheck the profile screens and inspect Network to confirm the shared CRM assets load while DataTables/Chartist do not.
