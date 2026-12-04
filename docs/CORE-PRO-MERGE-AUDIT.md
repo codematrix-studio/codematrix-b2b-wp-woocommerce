@@ -438,3 +438,11 @@ Commit: `5ee6ff442e8429556a7aa41c882a11538ad87fd2`.
 - `reference-pro` remains read-only and unchanged.
 
 Static verification confirms both type checks execute before the respective mutation calls. Runtime rejection-path and normal CRUD checks remain pending.
+
+### 16.3. Parent/subaccount order aggregation
+
+A second inherited Group Rules issue was found during order-index review. The order-status callback normalizes subaccount orders to the top parent account, but the initial recent-history rebuild and all-time totals previously queried only that parent customer ID. This made historical totals inconsistent with subsequent status-change deltas for subaccount orders.
+
+In `main`, the order index now resolves the parent plus descendant subaccount IDs when parent-account equivalence is enabled, with cycle protection. The same ID set is used by recent-order rebuilds, HPOS SQL totals, classic post-based SQL totals and the WOOCS batched fallback. When parent-account equivalence is disabled, only the current customer ID is counted.
+
+Implementation commits: `bd7ed6a`, `dd97ce6`. Static checks confirm all query paths use the same account ID set and the classic SQL placeholders align with their arguments. Runtime order-history and group-transition tests remain pending.
