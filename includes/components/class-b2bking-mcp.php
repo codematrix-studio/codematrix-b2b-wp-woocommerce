@@ -2899,11 +2899,31 @@ class B2bking_Mcp {
 	}
 
 	private static function resolve_user( $input ) {
+		if ( ! is_array( $input ) ) {
+			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'Provide exactly one customer identifier: user_id or email.', 'b2bking' ) );
+		}
+
+		$has_user_id = isset( $input['user_id'] ) && '' !== $input['user_id'];
+		$has_email   = isset( $input['email'] ) && '' !== trim( (string) $input['email'] );
+
+		// Never silently choose one target when a caller supplies conflicting identifiers.
+		if ( $has_user_id === $has_email ) {
+			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'Provide exactly one customer identifier: user_id or email, not both.', 'b2bking' ) );
+		}
+
 		$user = false;
-		if ( ! empty( $input['user_id'] ) ) {
-			$user = get_user_by( 'id', intval( $input['user_id'] ) );
-		} elseif ( ! empty( $input['email'] ) ) {
-			$user = get_user_by( 'email', sanitize_email( $input['email'] ) );
+		if ( $has_user_id ) {
+			$user_id = absint( $input['user_id'] );
+			if ( ! $user_id ) {
+				return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'user_id must be a positive WordPress user ID.', 'b2bking' ) );
+			}
+			$user = get_user_by( 'id', $user_id );
+		} else {
+			$email = sanitize_email( $input['email'] );
+			if ( ! $email || ! is_email( $email ) ) {
+				return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'email must be a valid email address.', 'b2bking' ) );
+			}
+			$user = get_user_by( 'email', $email );
 		}
 
 		return $user ? $user : new WP_Error( 'b2bking_mcp_user_not_found', __( 'The requested WordPress user was not found.', 'b2bking' ) );
