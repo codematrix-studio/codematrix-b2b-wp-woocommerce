@@ -255,15 +255,73 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error(array('message' => esc_html__('Invalid product or customer.', 'b2bking')));
 		}
 
-		b2bking()->set_user_product_prices($product_id, $user_id, sanitize_text_field(wp_unslash($_POST['regular'] ?? '')), sanitize_text_field(wp_unslash($_POST['sale'] ?? '')));
+		$regular = $this->normalize_price_value(wp_unslash($_POST['regular'] ?? ''), true);
+		$sale = $this->normalize_price_value(wp_unslash($_POST['sale'] ?? ''), true);
+		if ($regular === false || $sale === false) {
+			wp_send_json_error(array('message' => esc_html__('Enter valid non-negative regular and sale prices.', 'b2bking')));
+		}
+
+		$tiers = array();
 		if (isset($_POST['tiers_present'])) {
-			b2bking()->set_user_product_tiers($product_id, $user_id, isset($_POST['tiers']) ? wc_clean(wp_unslash($_POST['tiers'])) : array());
+			$submitted_tiers = isset($_POST['tiers']) ? wp_unslash($_POST['tiers']) : array();
+			if (!is_array($submitted_tiers)) {
+				wp_send_json_error(array('message' => esc_html__('Invalid quantity tiers.', 'b2bking')));
+			}
+			$percentage_tiers = get_option('b2bking_enter_percentage_tiered_setting') === '1';
+			foreach ($submitted_tiers as $tier) {
+				if (!is_array($tier)) {
+					wp_send_json_error(array('message' => esc_html__('Invalid quantity tier.', 'b2bking')));
+				}
+				$raw_quantity = $tier['quantity'] ?? '';
+				$raw_tier_price = $tier['price'] ?? '';
+				if (is_scalar($raw_quantity) && trim((string) $raw_quantity) === '' && is_scalar($raw_tier_price) && trim((string) $raw_tier_price) === '') {
+					continue;
+				}
+				$quantity = $this->normalize_price_value($raw_quantity, false);
+				$tier_price = $this->normalize_price_value($raw_tier_price, false);
+				if ($quantity === false || (float) $quantity <= 0 || $tier_price === false || ($percentage_tiers && (float) $tier_price > 100)) {
+					wp_send_json_error(array('message' => esc_html__('Enter a valid positive minimum quantity and a valid tier price or discount.', 'b2bking')));
+				}
+				$tiers[] = array('quantity' => $quantity, 'price' => $tier_price);
+			}
+		}
+
+		b2bking()->set_user_product_prices($product_id, $user_id, $regular, $sale);
+		if (isset($_POST['tiers_present'])) {
+			b2bking()->set_user_product_tiers($product_id, $user_id, $tiers);
 		}
 		if (function_exists('wc_delete_product_transients')) {
 			wc_delete_product_transients($product_id);
 		}
 		b2bking()->clear_caches_transients();
 		wp_send_json_success();
+	}
+
+	private function normalize_price_value($value, $allow_empty = true) {
+		if (!is_scalar($value)) {
+			return false;
+		}
+
+		$value = trim((string) $value);
+		if ($value === '') {
+			return $allow_empty ? '' : false;
+		}
+
+		$decimal_separator = function_exists('wc_get_price_decimal_separator') ? wc_get_price_decimal_separator() : '.';
+		$separators = array_unique(array_filter(array('.', $decimal_separator)));
+		$separator_pattern = '['.implode('', array_map(function ($separator) {
+			return preg_quote($separator, '/');
+		}, $separators)).']';
+		if (!preg_match('/^\\d+(?:'.$separator_pattern.'\\d+)?$/', $value)) {
+			return false;
+		}
+
+		$normalized = wc_format_decimal($value);
+		if ($normalized === '' || !is_numeric($normalized) || (float) $normalized < 0) {
+			return false;
+		}
+
+		return $normalized;
 	}
 
 	private function is_valid_product($product_id) {
