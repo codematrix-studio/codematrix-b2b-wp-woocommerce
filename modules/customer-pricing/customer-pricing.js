@@ -261,10 +261,13 @@ jQuery(function($) {
 			customClass: { popup: 'b2bking-crm-swal-popup', closeButton: 'b2bking-crm-close-btn' },
 			didOpen: function() {
 				Swal.showLoading();
-				$.post(ajaxurl, { action: 'b2bking_product_customer_prices', security: setting('security'), product_id: productId }, function(response) {
-					Swal.update({ html: response.success ? response.data.html : setting('error', 'Error') });
+					$.post(ajaxurl, { action: 'b2bking_product_customer_prices', security: setting('security'), product_id: productId }).done(function(response) {
+					Swal.update({ html: response && response.success && response.data ? response.data.html : setting('error', 'Error') });
 					Swal.hideLoading();
 					initUserSearch();
+				}).fail(function() {
+					Swal.update({ html: setting('error', 'Error') });
+					Swal.hideLoading();
 				});
 			}
 		});
