@@ -1816,3 +1816,17 @@ Static checks и runtime smoke test для commit `cffa94a` прошли усп�
 В commit `b7a4c91f36b71ee83dffd7295824f7b108b21591` ошибка определения движка теперь приводит к исключению до выбора restore path; ошибочный результат не кешируется. Commit `947fed91e3bb9c6232c622a88e733b01fc8f31ec` добавляет runtime smoke assertion, который сверяет определение движка с фактическим значением из `information_schema`.
 
 Static checks run 47419536653 и WordPress/WooCommerce runtime smoke test run 47419536634 прошли успешно. Runtime test подтвердил определение текущего движка `wp_postmeta` и соответствующий выбор restore path. Искусственная SQL-ошибка определения движка, реальный MyISAM restore и частичный сбой внутри restore batch остаются непроверенными.
+
+### 17.113. Price Storage — fail-closed проверка поддерживаемого движка postmeta
+
+В §17.112 проверялась ошибка SQL при определении движка, но успешный запрос с пустым или неизвестным значением всё ещё мог выбрать InnoDB restore path. Это также небезопасно: preflight допускает только InnoDB и MyISAM.
+
+В commit `b5505b9465b2764f9e8914765073a8a1851caf51` `B2bking_Price_Storage_MyISAM::applies()` принимает только `innodb` и `myisam`; пустой или неизвестный движок приводит к исключению и не кешируется. Commit `212d4594837cdb1793614742c16ef66a2d5e7845` расширяет runtime smoke: проверяется, что движок `wp_postmeta` входит в поддерживаемый список и выбран соответствующий restore path.
+
+### 17.114. Price Storage — актуальная ревизия при записи ошибки batch runner
+
+`run_slice()` перед началом обработки сохраняет задание, увеличивая его revision. Затем `forward_batch()` или `reverse_batch()` могут сохранить задание ещё раз. При исключении внешний `$job` содержал устаревшую revision; `record_failure()` отбрасывал ошибку по optimistic revision check, и сбой batch не фиксировался.
+
+В commit `3e1da88e79c080a588aacb2050701bec60ff3c95` внешний catch вызывает `record_failure()` без устаревшей revision. Сам `record_failure()` перечитывает актуальное задание и сохраняет ошибку с его текущей revision, но не переводит в waiting/error задания в состояниях `paused`, `complete`, `error` или `idle`. Это сохраняет optimistic concurrency на самой записи и не перезаписывает паузу/завершение.
+
+Static checks run 47421921549 и WordPress/WooCommerce runtime smoke test run 47421921452 прошли успешно на commit `3e1da88`. Runtime smoke включает проверку поддерживаемого движка `wp_postmeta`; прямое fault-injection тестирование stale-revision race и SQL-ошибок определения движка пока не добавлено.
