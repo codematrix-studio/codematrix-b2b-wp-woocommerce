@@ -1217,9 +1217,43 @@ class B2BKing_Group_Rules_Pro {
 	 * Delete all b2bking_grpro_spent_* / b2bking_grpro_count_* transients for a user.
 	 * Called after the order index is updated so the next evaluation re-computes.
 	 */
+	/**
+	 * Store a per-user Group Rules cache key so invalidation also clears persistent object caches.
+	 */
+	private static function set_user_totals_transient($user_id, $cache_key, $value, $expiration){
+		set_transient($cache_key, $value, $expiration);
+
+		$keys = get_user_meta($user_id, 'b2bking_grpro_transient_keys', true);
+		$keys = is_array($keys) ? $keys : array();
+
+		// Drop expired keys while the list is already being updated.
+		foreach ($keys as $key => $unused){
+			if (false === get_transient($key)){
+				unset($keys[$key]);
+			}
+		}
+		$keys[$cache_key] = 1;
+		update_user_meta($user_id, 'b2bking_grpro_transient_keys', $keys);
+	}
+
 	private static function invalidate_user_totals_cache($user_id){
 		global $wpdb;
 		$user_id = (int) $user_id;
+
+		$tracked_keys = get_user_meta($user_id, 'b2bking_grpro_transient_keys', true);
+		if (is_array($tracked_keys)){
+			foreach (array_keys($tracked_keys) as $cache_key){
+				if (is_string($cache_key) && 0 === strpos($cache_key, 'b2bking_grpro_')){
+					delete_transient($cache_key);
+				}
+			}
+		}
+		delete_user_meta($user_id, 'b2bking_grpro_transient_keys');
+
+		// Clear date keys created by versions before per-user key tracking.
+		delete_transient('b2bking_grpro_first_order_date_u'.$user_id);
+		delete_transient('b2bking_grpro_last_order_date_u'.$user_id);
+
 		$like_spent = $wpdb->esc_like('_transient_b2bking_grpro_spent_') . '%' . $wpdb->esc_like('_u'.$user_id);
 		$like_spent_t = $wpdb->esc_like('_transient_timeout_b2bking_grpro_spent_') . '%' . $wpdb->esc_like('_u'.$user_id);
 		$like_count = $wpdb->esc_like('_transient_b2bking_grpro_count_') . '%' . $wpdb->esc_like('_u'.$user_id);
@@ -1535,11 +1569,11 @@ class B2BKing_Group_Rules_Pro {
 		$data = self::ensure_order_index_recent_days($user_id);
 		if ($type === 'total_spent'){
 			$amount = isset($data['all']['a']) ? (float)$data['all']['a'] : 0.0;
-			set_transient($cache_key, $amount, self::SPENT_TTL);
+			self::set_user_totals_transient($user_id, $cache_key, $amount, self::SPENT_TTL);
 			return $amount;
 		}
 		$total = self::sum_days_between($data['days'], $start, $end, 'a');
-		set_transient($cache_key, $total, HOUR_IN_SECONDS);
+		self::set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
 		return $total;
 	}
 
@@ -1552,11 +1586,11 @@ class B2BKing_Group_Rules_Pro {
 		$data = self::ensure_order_index_recent_days($user_id);
 		if ($type === 'order_count_total'){
 			$count = isset($data['all']['c']) ? (int)$data['all']['c'] : 0;
-			set_transient($cache_key, $count, self::COUNT_TTL);
+			self::set_user_totals_transient($user_id, $cache_key, $count, self::COUNT_TTL);
 			return $count;
 		}
 		$count = (int) self::sum_days_between($data['days'], $start, $end, 'c');
-		set_transient($cache_key, $count, HOUR_IN_SECONDS);
+		self::set_user_totals_transient($user_id, $cache_key, $count, HOUR_IN_SECONDS);
 		return $count;
 	}
 
@@ -1581,7 +1615,7 @@ class B2BKing_Group_Rules_Pro {
 
 		$statuses = apply_filters('b2bking_group_rules_statuses', array('wc-completed'));
 		if (empty($statuses)){
-			set_transient($cache_key, null, HOUR_IN_SECONDS);
+			self::set_user_totals_transient($user_id, $cache_key, null, HOUR_IN_SECONDS);
 			return null;
 		}
 
@@ -1614,7 +1648,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 
 		if (null !== $selected_date){
-			set_transient($cache_key, $selected_date, DAY_IN_SECONDS);
+			self::set_user_totals_transient($user_id, $cache_key, $selected_date, DAY_IN_SECONDS);
 			return $selected_date;
 		}
 
