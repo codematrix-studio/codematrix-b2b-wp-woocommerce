@@ -101,6 +101,12 @@ This affects customer read/write abilities that resolve a single user. It preven
 - Verify parent/subaccount behavior with parent-account equivalence both enabled and disabled.
 - Confirm the effective capability when the `b2bking_backend_capability_needed` filter is customized.
 
+### Shopify REST mapping query
+
+- The mappings endpoint previously executed a separate unbounded variation query for every product on the current page. A page of up to 100 products could therefore trigger 100 additional variation queries.
+- Variation IDs are now fetched in one query for all parent products on the page and grouped by parent before formatting the response. The response fields and product ordering are preserved.
+- The variation lookup still retrieves all variations for those parent products because the endpoint contract returns complete mappings; a hard result cap would risk silently omitting valid Shopify variant mappings. Runtime performance should be measured with large variable-product catalogs.
+
 ## Shopify REST endpoints
 
 Routes are registered under WooCommerce REST namespace `wc/v3`:
