@@ -341,3 +341,15 @@ Two more inherited consistency issues were found in the same order-index path:
 - Order-status changes now invalidate both first/last-order-date transients as well as spent/count transients. The first status-change initialization path also invalidates those caches after rebuilding.
 
 Code commit: `c73ad59`. Static verification confirms the initialized-empty fast path, subaccount-aware date lookup and first/last cache invalidation. Runtime remains NOT TESTED; no PHP lint was run in this session.
+
+#### Group Rules transient invalidation — persistent Object Cache fix (2026-12-04)
+
+The previous invalidation deleted matching transient rows directly from the WordPress options table. That does not reliably evict values held by Redis/Memcached or another persistent Object Cache.
+
+The Group Rules spend/count/first-last-date caches now:
+- register each per-user cache key in `b2bking_grpro_transient_keys`;
+- remove tracked keys through WordPress `delete_transient()` so both database and object-cache layers are invalidated;
+- retain direct SQL cleanup for legacy database transient rows;
+- use versioned cache-key prefixes so values left in a persistent cache by older plugin versions are not reused after upgrade.
+
+Code commits: `3ac17ff` and `22364e9`. Static verification confirms all spend/count/date cache writes use the tracking helper; the separate global rules-list cache remains independent. Runtime with a persistent Object Cache is NOT TESTED.
