@@ -6,7 +6,7 @@
 
 ## Status
 
-This audit began with source-level review and now includes a disposable WordPress/WooCommerce runtime workflow. As of 2026-12-04, selected Shopify REST routes, WordPress Abilities API permissions, MCP Adapter HTTP/session behavior, MCP write abilities, WooCommerce pricing, payment and shipping filters, and plugin activation/reactivation have been exercised in GitHub Actions. Coverage is still selective: it is not a real Shopify connection, a separate network-socket MCP client, or a browser checkout.
+This audit began with source-level review and now includes a disposable WordPress/WooCommerce runtime workflow. As of 2026-12-04, selected Shopify REST routes, WordPress Abilities API permissions, MCP Adapter HTTP/session behavior, MCP write abilities, WooCommerce pricing, payment and shipping filters, and plugin activation/reactivation have been exercised in GitHub Actions. The latest runtime run (47387311340) passed 116 assertions. A separate shell-based HTTP smoke test uses curl over a real TCP socket and a one-use WordPress Application Password to initialize an MCP session, list tools, discover B2BKing abilities, and revoke the credential. This is not a third-party MCP SDK/client compatibility test, a live Shopify account connection, or a browser checkout.
 
 ## Исправленные проблемы MCP
 
@@ -335,3 +335,20 @@ Run 47386385562 verified the pricing path against the installed WordPress/WooCom
 - an MCP-created published 10% all-B2B dynamic rule adds the expected negative cart fee (12.55 for the 125.50 subtotal).
 
 The run passed with 116 runtime assertions. The dynamic rule was then disabled, re-enabled and trashed. This is a real `WC_Cart` calculation in CI, not a browser checkout or full payment capture test.
+
+
+## Consolidated runtime verification (2026-12-04)
+
+Latest runtime run [47387311340](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47387311340) passed on commit `e9f81d7451b47891ebf35de6508d94e3764b311f`; matching static checks [47387311270](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47387311270) also passed.
+
+The WordPress/WooCommerce runtime suite reports 116 passing assertions. In addition to the previously documented write/read-back and permission checks, it covers:
+
+- payment and shipping restrictions for guests and a specific B2B group, including WooCommerce payment-gateway and shipping-rate filters;
+- parent → child → grandchild group propagation and rejection of direct subaccount group changes;
+- individual customer price precedence over a B2B group price, group price in the cart subtotal, and a 10% dynamic rule discount in a real `WC_Cart` calculation;
+- Shopify REST mapping isolation by shop, variation filtering, opaque product ID filtering, pagination beyond the final page, and malformed page rejection;
+- plugin reactivation and restoration of the expected bootstrap, WooCommerce integration, and Shopify route.
+
+The network smoke test in `tests/runtime/mcp-network-smoke.sh` uses a disposable administrator's one-use Application Password and real HTTP requests to WordPress REST and the MCP endpoint. It verifies REST reachability, Application Password authentication, denial of anonymous MCP initialization, authenticated MCP initialization/session creation, initialized notification, tool listing, ability discovery, and revocation of the temporary password. The credential is created and revoked within the disposable CI installation.
+
+The Shopify tests exercise the plugin's REST routes against controlled local test data. They do not authenticate to or exchange data with a live Shopify store. The MCP network smoke test uses curl rather than a third-party MCP SDK. Browser checkout/payment capture and WPML runtime translation propagation are not covered by this run.
