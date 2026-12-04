@@ -2903,8 +2903,8 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'Provide exactly one customer identifier: user_id or email.', 'b2bking' ) );
 		}
 
-		$has_user_id = isset( $input['user_id'] ) && '' !== $input['user_id'];
-		$has_email   = isset( $input['email'] ) && '' !== trim( (string) $input['email'] );
+		$has_user_id = isset( $input['user_id'] ) && is_scalar( $input['user_id'] ) && '' !== (string) $input['user_id'];
+		$has_email   = isset( $input['email'] ) && is_string( $input['email'] ) && '' !== trim( $input['email'] );
 
 		// Never silently choose one target when a caller supplies conflicting identifiers.
 		if ( $has_user_id === $has_email ) {
