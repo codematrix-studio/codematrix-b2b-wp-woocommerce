@@ -1767,3 +1767,15 @@ Latest GitHub Actions runtime run 47387311340 passed on commit `e9f81d7451b47891
 Coverage includes MCP write/read-back paths for customer/group pricing, category visibility, store configuration, payment/shipping restrictions, customer group assignment and dynamic pricing rule lifecycle; parent → child → grandchild propagation; checkout filter enforcement for group payment/shipping restrictions; individual-vs-group price precedence and a real cart subtotal/10% discount calculation. Shopify REST route tests cover shop isolation, variation mapping, opaque product ID filtering, pagination and malformed page rejection. Plugin deactivation/reactivation checks pass.
 
 The separate `tests/runtime/mcp-network-smoke.sh` test uses curl over a real HTTP socket and a temporary WordPress Application Password. It verifies authenticated REST access, anonymous MCP initialization denial, MCP initialize/session lifecycle, tool listing, ability discovery and credential revocation. This is an HTTP transport smoke test, not a third-party MCP SDK compatibility test. Shopify tests use controlled local fixtures, not a live Shopify account. Browser checkout/payment capture and WPML translation runtime remain unverified.
+
+
+
+### 17.108. Dynamic Rules metadata persistence — implementation awaiting runtime validation
+
+Commit: `049ceceeb47111c52cb5e76cb2b25311d79da12f`.
+
+В `modules/dynamic-rules/class-dynamic-rules-pro.php` обработчик `ajax_save_rule()` переведён с 39 разрозненных вызовов `update_post_meta()` на сбор единого набора изменений и последовательную проверку фактически сохранённых значений. Перед записью helper `persist_rule_meta()` снимает snapshot затрагиваемых ключей; при несовпадении выполняет best-effort восстановление исходных значений.
+
+Если запись метаданных нового правила не удалась, созданный post удаляется. Для существующего правила обработчик пытается восстановить прежние `post_title` и `post_status`. Логика вычисления per-product, WPML, price tiers и info-table сохранена; ключи, которые ранее записывались повторно, сохраняют последнее вычисленное значение.
+
+Static checks run 47414325317 прошёл успешно. Runtime smoke test run 47414325310 на момент фиксации записи ещё выполнялся. Это не транзакция БД: восстановление best-effort, его успешность не гарантируется при повторном отказе записи или конкурентном изменении. Стендовые сценарии создания, обновления и искусственного отказа сохранения ещё не выполнены.
