@@ -2968,11 +2968,20 @@ class B2bking_Globalhelper{
 		// optional split-transient mode: each top-level key stored in its own transient
 		if ($requested !== false && apply_filters('b2bking_split_data_transients', false)){
 			if (!array_key_exists($requested, $b2bking_data)){
-				$b2bking_data[$requested] = get_transient('b2bking_global_data_'.$requested);
+				// A price-set marker coordinates callbacks only within this request; never load its legacy transient.
+				if ($requested === 'custom_set_price'){
+					$b2bking_data[$requested] = array();
+				} else {
+					$b2bking_data[$requested] = get_transient('b2bking_global_data_'.$requested);
+				}
 			}
 		} else if (empty($b2bking_data)){
 			// if data not set, get data from db
 			$b2bking_data = get_transient('b2bking_global_data');
+			// Discard legacy persisted price markers; current-request values are added after this load.
+			if (is_array($b2bking_data)){
+				unset($b2bking_data['custom_set_price']);
+			}
 			global $cache_first_retrieved;
 			$cache_first_retrieved = $b2bking_data;
 		}
@@ -3098,13 +3107,20 @@ class B2bking_Globalhelper{
 				if (apply_filters('b2bking_split_data_transients', false)){
 					if (is_array($b2bking_dirty_keys)){
 						foreach (array_keys($b2bking_dirty_keys) as $key){
+							// Request-local price markers must never be written to a split transient.
+							if ($key === 'custom_set_price'){
+								continue;
+							}
 							if (array_key_exists($key, $b2bking_data)){
 								set_transient('b2bking_global_data_'.$key, $b2bking_data[$key], 30 * DAY_IN_SECONDS);
 							}
 						}
 					}
 				} else {
-					set_transient('b2bking_global_data', $b2bking_data, 30 * DAY_IN_SECONDS);
+					// Keep cross-request cache data, but exclude the request-local custom price marker.
+					$data_to_persist = $b2bking_data;
+					unset($data_to_persist['custom_set_price']);
+					set_transient('b2bking_global_data', $data_to_persist, 30 * DAY_IN_SECONDS);
 				}
 			}
 		}
