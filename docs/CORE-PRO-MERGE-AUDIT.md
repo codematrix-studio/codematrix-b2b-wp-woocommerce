@@ -1253,3 +1253,11 @@ Server-side validation разрешала несколько индивидуа�
 Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `87e36caa179a4324b7abc3b5596a2c942861c698`: AJAX save отклоняет повторяющиеся числовые minimum quantities, включая эквивалентные записи вроде `5` и `5.0`.
 
 Статически проверена серверная валидация; сохранение tiers в интерфейсе не запускалось.
+
+### 17.56. Customer Pricing — согласование validation с режимом percentage tiers
+
+Проверка лимита `100%` использовала строгое сравнение option с строкой `'1'`, тогда как расчёт tiered pricing использует `intval(option) === 1` и filter `b2bking_use_percentage_tiered_pricing`. При integer option или product/customer-specific filter серверная валидация могла не распознать percentage mode и принять скидку больше 100%, что при расчёте давало отрицательную цену.
+
+Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `96eace5150769007a4fe6edef7980d14edadbdfc`: validation использует тот же filter, integer-normalized option, product ID и customer user ID, что и runtime pricing.
+
+Статически сверены сигнатура filter и условие расчёта; runtime percentage tiers не проверялись.
