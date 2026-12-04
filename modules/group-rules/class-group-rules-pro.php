@@ -805,7 +805,17 @@ class B2BKing_Group_Rules_Pro {
         update_post_meta($rule_id, 'b2bking_rule_rolling_days', $rule_rolling_days);
         update_post_meta($rule_id, 'b2bking_rule_source_groups', $rule_source_groups);
         if ($rule_source_groups === 'multiple_options') {
-            update_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options', $source_group_ids);
+            // Keep the legacy meta in the comma-separated group_ID format
+            // expected by Core; PRO parsers accept this and older array values.
+            $legacy_source_group_values = array();
+            foreach ($source_group_ids as $source_group_id) {
+                $legacy_source_group_values[] = 'group_' . (int) $source_group_id;
+            }
+            update_post_meta(
+                $rule_id,
+                'b2bking_rule_agents_who_multiple_options',
+                implode(',', $legacy_source_group_values)
+            );
         } else {
             delete_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options');
         }
