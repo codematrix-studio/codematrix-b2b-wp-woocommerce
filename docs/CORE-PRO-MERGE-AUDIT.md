@@ -1830,3 +1830,11 @@ Static checks run 47419536653 и WordPress/WooCommerce runtime smoke test run 47
 В commit `3e1da88e79c080a588aacb2050701bec60ff3c95` внешний catch вызывает `record_failure()` без устаревшей revision. Сам `record_failure()` перечитывает актуальное задание и сохраняет ошибку с его текущей revision, но не переводит в waiting/error задания в состояниях `paused`, `complete`, `error` или `idle`. Это сохраняет optimistic concurrency на самой записи и не перезаписывает паузу/завершение.
 
 Static checks run 47421921549 и WordPress/WooCommerce runtime smoke test run 47421921452 прошли успешно на commit `3e1da88`. Runtime smoke включает проверку поддерживаемого движка `wp_postmeta`; прямое fault-injection тестирование stale-revision race и SQL-ошибок определения движка пока не добавлено.
+
+### 17.115. Price Storage — fail-closed сохранение состояния задания
+
+`save_job()` ранее не проверял `$wpdb->last_error` после SELECT текущего option. Ошибка чтения могла быть ошибочно воспринята как отсутствие задания и запускала попытку `add_option()` вместо безопасного отказа от сохранения.
+
+В commit `f7a7b2fe7c04866bdf25c24fe41fb0d6883ef4c6` добавлен немедленный отказ при SQL-ошибке чтения. После UPDATE также проверяется сочетание `false` и `$wpdb->last_error`, чтобы не продолжать optimistic retry после реальной ошибки БД.
+
+Static checks run 47422237867 прошёл успешно. WordPress/WooCommerce runtime smoke test run 47422237754 выполнялся на момент актуализации; прямое fault-injection тестирование ошибки SELECT/UPDATE в `save_job()` не добавлено.
