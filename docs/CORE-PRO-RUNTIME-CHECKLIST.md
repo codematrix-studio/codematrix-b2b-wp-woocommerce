@@ -277,3 +277,15 @@ Required runtime checks remain:
 3. Confirm setup checks do not report a missing standalone Core.
 
 **Limitations:** source inspection only. No activation cycle, welcome redirect or MCP ability call was executed in this session; no runtime PASS is claimed.
+
+### 11.11. Dynamic Rules — source audit (2026-12-04)
+
+**Static review completed; runtime effect remains NOT TESTED.**
+
+- The plugin bootstrap includes `public/class-b2bking-dynamic-rules.php` through the central `B2bking` constructor. The dynamic-rule implementation file in `main` is byte-for-byte identical by blob SHA to `reference-pro`.
+- `B2bking_Dynamic_Rule_Conditions` is loaded and initialized from the main plugin bootstrap. Its shared `b2bking_applied_rules` filter is reached by `B2bking_Globalhelper::get_rules_apply_priority()`; the condition evaluator is therefore connected to the existing rule-priority path.
+- The Dynamic Rules editor validation string for value conditions versus “Apply discount as sale price” is present in both `main` and `reference-pro`. It is existing PRO validation, not a Core-removal regression.
+- All five direct `B2bking_Dynamic_Rules::method` references found in the central class resolve to declared public static methods. This is a name-resolution check, not runtime execution.
+- No Dynamic Rules implementation change was justified by this source comparison.
+
+**Still required:** test the rule published in the admin workflow against a matching product/cart and verify the actual resulting price/discount. The save/publish messages do not prove rule execution.
