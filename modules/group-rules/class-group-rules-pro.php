@@ -1381,7 +1381,7 @@ class B2BKing_Group_Rules_Pro {
 		global $wpdb;
 
 		if (class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
-			\\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled()) {
+			\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
 			return absint($wpdb->get_var($wpdb->prepare(
 				"SELECT customer_id FROM {$wpdb->prefix}wc_orders WHERE id = %d",
 				(int) $order_id
@@ -2134,7 +2134,7 @@ class B2BKing_Group_Rules_Pro {
 			$status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
 			if (class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
-				\\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled()) {
+				\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
 				$row = $wpdb->get_row($wpdb->prepare(
 					"SELECT
 						COALESCE(SUM(total_amount), 0) AS incl_tax,
