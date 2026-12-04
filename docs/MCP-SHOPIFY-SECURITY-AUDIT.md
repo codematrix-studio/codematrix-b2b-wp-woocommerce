@@ -63,6 +63,14 @@ This affects customer read/write abilities that resolve a single user. It preven
 - Reject floats, decimal strings, scientific notation, signed values, and whitespace-padded numeric strings instead of coercing them through `intval()`.
 - Check that the normalized positive ID belongs to a published B2BKing group before preparing any writes.
 
+**Strict ID validation extended to group, registration, approval, and rule-management operations**:
+
+- `update_group()` now validates the group ID before loading or updating the group.
+- `create_registration_role()` and `update_registration_role()` validate optional group IDs without coercion; the explicit zero value remains supported for the existing “no automatic group” behavior.
+- `update_registration_role()`, `update_registration_field()` and `set_rule_status()` reject malformed record IDs before database lookup.
+- `assign_customer_group()` and `approve_customer()` accept only the explicit zero value or a positive integer group ID; malformed values are rejected before changing customer state.
+- Registration field role lists and checkout audience group IDs are validated before being stored.
+
 **Strict ID validation added to audience, pricing-rule, and visibility operations**:
 
 - Added shared normalization for positive integer IDs and digit-only positive integer strings, including protection against integer overflow.
