@@ -417,7 +417,7 @@ $group_gateway = array_values( array_filter( $group_payment_methods, static func
 } ) );
 codematrix_mcp_assert( ! empty( $group_gateway ), 'MCP returns payment gateways for a specific B2B group' );
 $initial_group_payment_allowed = ! empty( $group_gateway[0]['allowed'] );
-$group_payment_toggle_field = $initial_group_payment_allowed ? 'block_payment_methods' : 'allow_payment_methods';
+$group_payment_toggle_field = 'block_payment_methods';
 $group_payment_restore_field = $initial_group_payment_allowed ? 'allow_payment_methods' : 'block_payment_methods';
 
 $group_payment_toggle = codematrix_mcp_request(
@@ -443,6 +443,20 @@ $group_payment_toggle = codematrix_mcp_request(
 $group_payment_toggle_result = codematrix_mcp_structured_content( $group_payment_toggle );
 codematrix_mcp_assert( 200 === $group_payment_toggle->get_status() && ! empty( $group_payment_toggle_result['success'] ), 'administrator changes a B2B-group payment restriction through MCP' );
 
+$original_subscriber_b2b = get_user_meta( $subscriber->ID, 'b2bking_b2buser', true );
+$original_subscriber_group = get_user_meta( $subscriber->ID, 'b2bking_customergroup', true );
+update_user_meta( $subscriber->ID, 'b2bking_b2buser', 'yes' );
+update_user_meta( $subscriber->ID, 'b2bking_customergroup', $group_id );
+b2bking()->clear_caches_transients( $subscriber->ID );
+wp_set_current_user( $subscriber->ID );
+$payment_probe = (object) array( 'id' => $gateway_id, 'title' => 'CI payment gateway' );
+$filtered_gateways = apply_filters( 'woocommerce_available_payment_gateways', array( $gateway_id => $payment_probe ) );
+codematrix_mcp_assert( ! isset( $filtered_gateways[ $gateway_id ] ), 'WooCommerce checkout filter removes a payment gateway blocked for the current B2B group' );
+wp_set_current_user( $admin->ID );
+update_user_meta( $subscriber->ID, 'b2bking_b2buser', $original_subscriber_b2b );
+update_user_meta( $subscriber->ID, 'b2bking_customergroup', $original_subscriber_group );
+b2bking()->clear_caches_transients( $subscriber->ID );
+
 $group_payment_verify = codematrix_mcp_request(
 	$admin->ID,
 	array(
@@ -464,7 +478,7 @@ $group_payment_verify_methods = $group_payment_verify_result['data']['payment_me
 $group_payment_verify_gateway = array_values( array_filter( $group_payment_verify_methods, static function ( $method ) use ( $gateway_id ) {
 	return $gateway_id === (string) $method['id'];
 } ) );
-codematrix_mcp_assert( ! empty( $group_payment_verify_gateway ) && (bool) $group_payment_verify_gateway[0]['allowed'] !== $initial_group_payment_allowed, 'B2B-group payment restriction is visible in read-back' );
+codematrix_mcp_assert( ! empty( $group_payment_verify_gateway ) && false === (bool) $group_payment_verify_gateway[0]['allowed'], 'B2B-group payment restriction is visible in read-back' );
 
 $group_payment_restore = codematrix_mcp_request(
 	$admin->ID,
@@ -637,7 +651,7 @@ $group_shipping_method = array_values( array_filter( $group_shipping_methods, st
 } ) );
 codematrix_mcp_assert( ! empty( $group_shipping_method ), 'MCP returns shipping methods for a specific B2B group' );
 $initial_group_shipping_allowed = ! empty( $group_shipping_method[0]['allowed'] );
-$group_shipping_toggle_field = $initial_group_shipping_allowed ? 'block_shipping_methods' : 'allow_shipping_methods';
+$group_shipping_toggle_field = 'block_shipping_methods';
 $group_shipping_restore_field = $initial_group_shipping_allowed ? 'allow_shipping_methods' : 'block_shipping_methods';
 
 $group_shipping_toggle = codematrix_mcp_request(
@@ -663,6 +677,18 @@ $group_shipping_toggle = codematrix_mcp_request(
 $group_shipping_toggle_result = codematrix_mcp_structured_content( $group_shipping_toggle );
 codematrix_mcp_assert( 200 === $group_shipping_toggle->get_status() && ! empty( $group_shipping_toggle_result['success'] ), 'administrator changes a B2B-group shipping restriction through MCP' );
 
+update_user_meta( $subscriber->ID, 'b2bking_b2buser', 'yes' );
+update_user_meta( $subscriber->ID, 'b2bking_customergroup', $group_id );
+b2bking()->clear_caches_transients( $subscriber->ID );
+wp_set_current_user( $subscriber->ID );
+$shipping_probe = new WC_Shipping_Rate( $shipping_key, 'CI flat rate', '5.00', array(), 'flat_rate', $shipping_instance_id );
+$filtered_rates = apply_filters( 'woocommerce_package_rates', array( $shipping_key => $shipping_probe ), array() );
+codematrix_mcp_assert( ! isset( $filtered_rates[ $shipping_key ] ), 'WooCommerce shipping rates filter removes a method blocked for the current B2B group' );
+wp_set_current_user( $admin->ID );
+update_user_meta( $subscriber->ID, 'b2bking_b2buser', $original_subscriber_b2b );
+update_user_meta( $subscriber->ID, 'b2bking_customergroup', $original_subscriber_group );
+b2bking()->clear_caches_transients( $subscriber->ID );
+
 $group_shipping_verify = codematrix_mcp_request(
 	$admin->ID,
 	array(
@@ -684,7 +710,7 @@ $group_shipping_verify_methods = $group_shipping_verify_result['data']['shipping
 $group_shipping_verify_method = array_values( array_filter( $group_shipping_verify_methods, static function ( $method ) use ( $shipping_key ) {
 	return $shipping_key === (string) $method['key'];
 } ) );
-codematrix_mcp_assert( ! empty( $group_shipping_verify_method ) && (bool) $group_shipping_verify_method[0]['allowed'] !== $initial_group_shipping_allowed, 'B2B-group shipping restriction is visible in read-back' );
+codematrix_mcp_assert( ! empty( $group_shipping_verify_method ) && false === (bool) $group_shipping_verify_method[0]['allowed'], 'B2B-group shipping restriction is visible in read-back' );
 
 $group_shipping_restore = codematrix_mcp_request(
 	$admin->ID,
