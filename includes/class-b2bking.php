@@ -12768,7 +12768,14 @@ class B2bking {
 					if ( ! isset( $_POST[ $field_key ] ) || ! is_scalar( $_POST[ $field_key ] ) ) {
 						continue;
 					}
-					update_user_meta( $user_id, 'b2bking_custom_field_' . $field_id, sanitize_textarea_field( wp_unslash( $_POST[ $field_key ] ) ) );
+					$field_value = sanitize_textarea_field( wp_unslash( $_POST[ $field_key ] ) );
+					update_user_meta( $user_id, 'b2bking_custom_field_' . $field_id, $field_value );
+					if ( $billing_connection === 'custom_mapping' ) {
+						$mapped_key = sanitize_text_field( get_post_meta( $field_id, 'b2bking_custom_field_mapping', true ) );
+						if ( '' !== $mapped_key ) {
+							update_user_meta( $user_id, $mapped_key, $field_value );
+						}
+					}
 				} else {
 					$field_key = 'field_'.$field_id;
 					if (!isset($_POST[$field_key])){
