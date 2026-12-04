@@ -1,0 +1,3 @@
+# Keep development and automation files out of the plugin distribution.
+.github/
+.distignore
