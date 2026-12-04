@@ -6,7 +6,7 @@
 
 ## Счётчик выполнения
 
-Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 88 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
+Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 89 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
 
 ## 1. Контрольные источники
 
@@ -1584,3 +1584,17 @@ CI run 47369989600 завершился успешно. Это подтверж�
 - непустое значение считается подтверждённым только при наличии ключа и совпадении сохранённого значения.
 
 CI run 47370056552 завершился успешно. Проверка не является runtime-тестом реальной БД; standalone suite остаётся на 78 assertions.
+
+
+### 17.90. MCP — verify WordPress role synchronization for customer groups
+
+При включённом `b2bking_use_wp_roles` изменение названия группы вызывало `rename_wp_role()`, но вызывающий handler игнорировал результат. Сам helper не проверял сохранение option `wp_user_roles`. Аналогично, создание группы вызывало `add_role()` без проверки, что роль действительно появилась.
+
+Исправлено в commit `f51d37aae85033ac71674f1a1380297fa02e481b`:
+- `rename_wp_role()` возвращает подтверждённый boolean result;
+- после изменения проверяется сохранённая запись роли в option, а не только изменённый объект в памяти;
+- при сбое синхронизации `update_group()` возвращает `WP_Error` с `partial_changes`, поскольку имя самой группы уже могло сохраниться;
+- при создании группы ошибка синхронизации возвращается вместе с ID уже созданной группы;
+- добавлены три standalone assertions: успешное сохранение, фактическое изменение display name и имитация отказа option update.
+
+CI run 47370385488 прошёл для implementation commit; run 47370484115 прошёл для test commit `4539a3f5fdd8cfcc0b9ac627b4dea5afe0c5e74e`: 81 validation tests, 0 failures, 110 PHP, 35 JavaScript/JSX и 88 JSON files. Проверка использует stub WP_Roles/option store; реальная WordPress roles API и database runtime не запускались.
