@@ -1142,7 +1142,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 		$user_id = b2bking()->get_top_parent_account($user_id);
 		// Per-user once-per-day throttle
-		$today = date('Ymd', current_time('timestamp'));
+		$today = current_datetime()->format('Ymd');
 		$last_run = get_user_meta($user_id, 'b2bking_grpro_last_periodic_run', true);
 		if ($last_run === $today){
 			return false;
@@ -1483,9 +1483,9 @@ class B2BKing_Group_Rules_Pro {
 
         // Build the day-by-day map for the last ORDER_INDEX_MAX_DAYS.
         // This is the only data needed for period-based conditions (monthly, rolling, etc.).
-        $end      = current_time('Y-m-d');
-        $start_ts = strtotime('-'.self::ORDER_INDEX_MAX_DAYS.' days', current_time('timestamp'));
-        $start    = date('Y-m-d', $start_ts);
+        $today = current_datetime();
+        $end   = $today->format('Y-m-d');
+        $start = $today->modify('-'.self::ORDER_INDEX_MAX_DAYS.' days')->format('Y-m-d');
         $orders = array();
         foreach (self::get_account_customer_ids($user_id) as $customer_id){
             $customer_orders = wc_get_orders(array(
@@ -1761,8 +1761,10 @@ class B2BKing_Group_Rules_Pro {
 	private static function sum_days_between($daysMap, $start, $end, $key){
 		$total = 0.0;
 		if ($start && $end){
-			$start_key = date('Ymd', strtotime($start));
-			$end_key = date('Ymd', strtotime($end));
+			// Index keys are already store-local calendar dates (Ymd).
+			// Keep comparisons date-only instead of interpreting them in PHP's timezone.
+			$start_key = str_replace('-', '', $start);
+			$end_key = str_replace('-', '', $end);
 			foreach ($daysMap as $day => $vals){
 				if ($day >= $start_key && $day <= $end_key){
 					$total += (float) ($vals[$key] ?? 0);
@@ -1822,65 +1824,62 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function days_between_dates($from_mysql, $to_mysql){
-		$from = new DateTime($from_mysql);
-		$to = new DateTime($to_mysql);
+		$timezone = wp_timezone();
+		$from = new DateTime($from_mysql, $timezone);
+		$to = new DateTime($to_mysql, $timezone);
 		return (int)$to->diff($from)->format('%a');
 	}
 
 	private static function date_range_for_type($type, $rolling_days){
-		$now = current_time('timestamp');
-		$year = (int) date('Y', $now);
-		$month = (int) date('m', $now);
-		$quarter = (int) ceil($month/3);
+		// Use the WordPress site timezone explicitly. PHP's default timezone can
+		// differ from the store timezone, while order-index keys use WC_DateTime.
+		$now = current_datetime();
+		$year = (int) $now->format('Y');
+		$month = (int) $now->format('m');
+		$quarter_start_month = (int) (floor(($month - 1) / 3) * 3 + 1);
+		$current_quarter_start = $now->setDate($year, $quarter_start_month, 1);
+		$current_quarter_end = $current_quarter_start->modify('+2 months');
 
 		switch ($type){
 			case 'spent_yearly':
 			case 'order_count_yearly':
-				$y = $year - 1;
-				$start = $y.'-01-01';
-				$end   = $y.'-12-31';
+				$previous_year = $year - 1;
+				$start = sprintf('%04d-01-01', $previous_year);
+				$end = sprintf('%04d-12-31', $previous_year);
 				break;
 			case 'spent_monthly':
 			case 'order_count_monthly':
-				$prev = strtotime('first day of previous month', $now);
-				$start = date('Y-m-01', $prev);
-				$end   = date('Y-m-t', $prev);
+				$previous_month = $now->modify('first day of this month')->modify('-1 month');
+				$start = $previous_month->format('Y-m-01');
+				$end = $previous_month->format('Y-m-t');
 				break;
 			case 'spent_quarterly':
 			case 'order_count_quarterly':
-				$prev_q_end_month = ($quarter-1)*3;
-				if ($prev_q_end_month <= 0){
-					$prev_q_end_month = 12;
-					$y = $year - 1;
-				} else {
-					$y = $year;
-				}
-				$prev_q_start_month = $prev_q_end_month - 2;
-				$start = sprintf('%04d-%02d-01', $y, $prev_q_start_month);
-				$end   = date('Y-m-t', strtotime(sprintf('%04d-%02d-01', $y, $prev_q_end_month)));
+				$previous_quarter_start = $current_quarter_start->modify('-3 months');
+				$previous_quarter_end = $previous_quarter_start->modify('+2 months');
+				$start = $previous_quarter_start->format('Y-m-01');
+				$end = $previous_quarter_end->format('Y-m-t');
 				break;
 			case 'spent_current_year':
 			case 'order_count_current_year':
-				$start = $year.'-01-01';
-				$end   = $year.'-12-31';
+				$start = sprintf('%04d-01-01', $year);
+				$end = sprintf('%04d-12-31', $year);
 				break;
 			case 'spent_current_month':
 			case 'order_count_current_month':
-				$start = date('Y-m-01', $now);
-				$end   = date('Y-m-t', $now);
+				$start = $now->format('Y-m-01');
+				$end = $now->format('Y-m-t');
 				break;
 			case 'spent_current_quarter':
 			case 'order_count_current_quarter':
-				$q_start_month = ($quarter-1)*3 + 1;
-				$q_end_month = $q_start_month + 2;
-				$start = sprintf('%04d-%02d-01', $year, $q_start_month);
-				$end   = date('Y-m-t', strtotime(sprintf('%04d-%02d-01', $year, $q_end_month)));
+				$start = $current_quarter_start->format('Y-m-01');
+				$end = $current_quarter_end->format('Y-m-t');
 				break;
 			case 'spent_rolling':
 			case 'order_count_rolling':
 				$days = max(1, (int)$rolling_days);
-				$start = date('Y-m-d', strtotime('-'.($days - 1).' days', $now));
-				$end   = date('Y-m-d', $now);
+				$start = $now->modify('-'.($days - 1).' days')->format('Y-m-d');
+				$end = $now->format('Y-m-d');
 				break;
 			default:
 				$start = $end = null;
@@ -1926,7 +1925,7 @@ class B2BKing_Group_Rules_Pro {
 
 	public function run_periodic_cron_batch(){
 		
-		$today = date('Ymd', current_time('timestamp'));
+		$today = current_datetime()->format('Ymd');
 		$last_full = get_option('b2bking_grpro_cron_last_full_sweep', '');
 		if ($last_full === $today){
 			// already completed today
