@@ -428,6 +428,9 @@ class B2bking_Price_Storage_Job {
 			return false;
 		}
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s", $post_id, $meta_key ), ARRAY_A );
+		if ( ! is_array( $rows ) ) {
+			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The legacy customer price could not be checked before synchronization.', 'b2bking' ) );
+		}
 		if ( empty( $rows ) && null !== $fallback ) {
 			$found  = false;
 			$stored = B2bking_Price_Storage::get_table_value( $post_id, $parsed['suffix'], $parsed['column'], $found );
@@ -441,6 +444,9 @@ class B2bking_Price_Storage_Job {
 				}
 			);
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s", $post_id, $meta_key ), ARRAY_A );
+			if ( ! is_array( $rows ) ) {
+				throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The fallback customer price could not be verified after synchronization.', 'b2bking' ) );
+			}
 		}
 		if ( 1 !== count( $rows ) ) {
 			return false;
