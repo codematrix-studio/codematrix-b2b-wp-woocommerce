@@ -1725,8 +1725,12 @@ class B2bking_Mcp {
 			}
 		}
 
-		if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
-			add_role( 'b2bking_role_' . $group_id, $name, array( 'read' => true ) );
+		if ( apply_filters( 'b2bking_use_wp_roles', false ) && ! self::rename_wp_role( 'b2bking_role_' . $group_id, $name ) ) {
+			return new WP_Error(
+				'b2bking_mcp_group_role_sync_failed',
+				__( 'The group was created, but its WordPress role could not be verified. Inspect the group and role before retrying.', 'b2bking' ),
+				array( 'group_id' => intval( $group_id ), 'role' => 'b2bking_role_' . $group_id )
+			);
 		}
 
 		$notes = array();
@@ -1799,8 +1803,12 @@ class B2bking_Mcp {
 				);
 			}
 
-			if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
-				self::rename_wp_role( 'b2bking_role_' . $group_id, $name );
+			if ( apply_filters( 'b2bking_use_wp_roles', false ) && ! self::rename_wp_role( 'b2bking_role_' . $group_id, $name ) ) {
+				return new WP_Error(
+					'b2bking_mcp_group_role_sync_failed',
+					__( 'The group name was saved, but its WordPress role name could not be verified. Inspect partial_changes before retrying.', 'b2bking' ),
+					array( 'group_id' => intval( $group_id ), 'partial_changes' => $changed, 'role' => 'b2bking_role_' . $group_id )
+				);
 			}
 		}
 
@@ -1894,14 +1902,23 @@ class B2bking_Mcp {
 		$wp_roles = wp_roles();
 		if ( ! isset( $wp_roles->roles[ $role ] ) ) {
 			add_role( $role, $name, array( 'read' => true ) );
-			return;
+			$wp_roles = wp_roles();
+		}
+		if ( ! isset( $wp_roles->roles[ $role ] ) ) {
+			return false;
 		}
 
 		$wp_roles->roles[ $role ]['name'] = $name;
 		$wp_roles->role_names[ $role ]    = $name;
 		if ( $wp_roles->use_db ) {
 			update_option( $wp_roles->role_key, $wp_roles->roles );
+			$stored_roles = get_option( $wp_roles->role_key, array() );
+			if ( ! is_array( $stored_roles ) || ! isset( $stored_roles[ $role ]['name'] ) || $stored_roles[ $role ]['name'] !== $name ) {
+				return false;
+			}
 		}
+
+		return isset( $wp_roles->role_names[ $role ] ) && $wp_roles->role_names[ $role ] === $name;
 	}
 
 	/*
