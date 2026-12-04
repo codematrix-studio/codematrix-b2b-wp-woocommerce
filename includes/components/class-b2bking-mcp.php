@@ -2317,6 +2317,7 @@ class B2bking_Mcp {
 
 		$unverified_meta = array();
 		foreach ( $meta as $key => $value ) {
+			$attempted_meta[] = $key;
 			update_post_meta( $field_id, $key, $value );
 			$stored = get_post_meta( $field_id, $key, true );
 			if ( maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
@@ -2378,10 +2379,13 @@ class B2bking_Mcp {
 			'post_title' => $field->post_title,
 			'menu_order' => intval( $field->menu_order ),
 		);
+		$attempted_meta = array();
+		$post_attempted = false;
 
-		$restore_changes = static function () use ( $field_id, $meta_snapshot, $post_snapshot, $post_data ) {
+		$restore_changes = static function () use ( $field_id, $meta_snapshot, $post_snapshot, $post_data, &$attempted_meta, &$post_attempted ) {
 			$unrestored_meta = array();
-			foreach ( $meta_snapshot as $key => $snapshot ) {
+			foreach ( $attempted_meta as $key ) {
+				$snapshot = $meta_snapshot[ $key ];
 				if ( $snapshot['exists'] ) {
 					update_post_meta( $field_id, $key, $snapshot['value'] );
 				} else {
@@ -2395,7 +2399,7 @@ class B2bking_Mcp {
 			}
 
 			$unrestored_post = array();
-			if ( ! empty( $post_data ) ) {
+			if ( $post_attempted && ! empty( $post_data ) ) {
 				$restore_post = array( 'ID' => $field_id );
 				foreach ( array_keys( $post_data ) as $property ) {
 					$restore_post[ $property ] = $post_snapshot[ $property ];
@@ -2403,7 +2407,7 @@ class B2bking_Mcp {
 				wp_update_post( $restore_post );
 				$restored = get_post( $field_id );
 				foreach ( array_keys( $post_data ) as $property ) {
-					if ( $restored->$property != $post_snapshot[ $property ] ) {
+					if ( ( 'post_title' === $property && (string) $restored->$property !== (string) $post_snapshot[ $property ] ) || ( 'menu_order' === $property && intval( $restored->$property ) !== intval( $post_snapshot[ $property ] ) ) ) {
 						$unrestored_post[] = $property;
 					}
 				}
@@ -2443,12 +2447,13 @@ class B2bking_Mcp {
 		}
 
 		if ( ! empty( $post_data ) ) {
+			$post_attempted  = true;
 			$post_data['ID'] = $field_id;
 			$result          = wp_update_post( $post_data, true );
 			$updated         = get_post( $field_id );
 			$post_failed     = is_wp_error( $result );
 			foreach ( array( 'post_title', 'menu_order' ) as $property ) {
-				if ( isset( $post_data[ $property ] ) && $updated->$property != $post_data[ $property ] ) {
+				if ( isset( $post_data[ $property ] ) && ( ( 'post_title' === $property && (string) $updated->$property !== (string) $post_data[ $property ] ) || ( 'menu_order' === $property && intval( $updated->$property ) !== intval( $post_data[ $property ] ) ) ) {
 					$post_failed = true;
 				}
 			}
