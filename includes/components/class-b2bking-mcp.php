@@ -4157,7 +4157,7 @@ class B2bking_Mcp {
 						$write_errors[] = sprintf( __( 'Category %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $id, $key );
 					}
 				}
-				self::sync_wpml_term_visibility( $id, $changes );
+				$write_errors = array_merge( $write_errors, self::sync_wpml_term_visibility( $id, $changes ) );
 				continue;
 			}
 
@@ -4166,7 +4166,7 @@ class B2bking_Mcp {
 				if ( 'default' !== get_post_meta( $id, 'b2bking_product_visibility_override', true ) ) {
 					$write_errors[] = sprintf( __( 'Product %d: category inheritance could not be verified after saving.', 'b2bking' ), $id );
 				}
-				self::sync_wpml_product_visibility( $id, array( 'b2bking_product_visibility_override' => 'default' ) );
+				$write_errors = array_merge( $write_errors, self::sync_wpml_product_visibility( $id, array( 'b2bking_product_visibility_override' => 'default' ) ) );
 				continue;
 			}
 
@@ -4189,7 +4189,7 @@ class B2bking_Mcp {
 					$write_errors[] = sprintf( __( 'Product %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $id, $key );
 				}
 			}
-			self::sync_wpml_product_visibility( $id, $meta );
+			$write_errors = array_merge( $write_errors, self::sync_wpml_product_visibility( $id, $meta ) );
 		}
 
 		b2bking()->clear_caches_transients();
@@ -4347,13 +4347,14 @@ class B2bking_Mcp {
 	 * Copies changed category visibility to WPML translations, as the category edit screen does.
 	 */
 	private static function sync_wpml_term_visibility( $term_id, $changes ) {
+		$errors = array();
 		if ( ! self::wpml_active() || 'product_cat' !== self::visibility_taxonomy() ) {
-			return;
+			return $errors;
 		}
 
 		$original_id = apply_filters( 'wpml_original_element_id', null, $term_id, 'tax_product_cat' );
 		if ( ! empty( $original_id ) && intval( $original_id ) !== intval( $term_id ) ) {
-			return;
+			return $errors;
 		}
 
 		$languages = apply_filters( 'wpml_active_languages', null, 'orderby=id&order=desc' );
@@ -4367,21 +4368,27 @@ class B2bking_Mcp {
 			}
 			foreach ( $changes as $key => $value ) {
 				update_term_meta( $translation_id, $key, $value );
+				if ( (string) get_term_meta( $translation_id, $key, true ) !== (string) $value ) {
+					$errors[] = sprintf( __( 'WPML category translation %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $translation_id, $key );
+				}
 			}
 		}
+
+		return $errors;
 	}
 
 	/**
 	 * Copies changed product visibility to WPML translations, as the product edit screen does.
 	 */
 	private static function sync_wpml_product_visibility( $product_id, $meta ) {
+		$errors = array();
 		if ( ! self::wpml_active() ) {
-			return;
+			return $errors;
 		}
 
 		$original_id = apply_filters( 'wpml_original_element_id', null, $product_id, 'post_product' );
 		if ( ! empty( $original_id ) && intval( $original_id ) !== intval( $product_id ) ) {
-			return;
+			return $errors;
 		}
 
 		$type         = apply_filters( 'wpml_element_type', 'product' );
@@ -4394,8 +4401,13 @@ class B2bking_Mcp {
 			}
 			foreach ( $meta as $key => $value ) {
 				update_post_meta( $translation_id, $key, $value );
+				if ( (string) get_post_meta( $translation_id, $key, true ) !== (string) $value ) {
+					$errors[] = sprintf( __( 'WPML product translation %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $translation_id, $key );
+				}
 			}
 		}
+
+		return $errors;
 	}
 
 	/*
