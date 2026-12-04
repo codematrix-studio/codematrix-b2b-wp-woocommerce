@@ -1637,3 +1637,17 @@ Run 47377862124 завершился успешно на commit `9fefa7c331c75f0
 - после деактивации и повторной активации bootstrap, route и status request работают.
 
 Тесты выполняются на временной БД и синтетических товарах/вариациях. Реальный Shopify app/authentication, WPML, WooCommerce inactive guard, draft/private product contract, MCP Abilities API runtime, checkout и storefront pricing не проверялись. Исправлений production PHP в этом пункте не потребовалось.
+
+
+### 17.94. WordPress Abilities API — MCP registry and permission runtime
+
+Расширен runtime smoke test: после загрузки WordPress 7.1.5 вызов `wp_get_abilities()` инициализирует реальные registries и проверяет интеграцию B2BKing с WordPress Abilities API.
+
+Run 47378562268 прошёл успешно на commit `aad6036d79bc70d0461067945363af2c88a30381`; всего 37 runtime assertions. Дополнительно подтверждено:
+- зарегистрирована категория `b2bking`;
+- зарегистрированы `b2bking/get-guide` и `b2bking/set-group-prices`;
+- read-only `get-guide` успешно исполняется через `WP_Ability::execute()`;
+- administrator проходит read/write permission callbacks;
+- Subscriber без `manage_woocommerce` отклоняется для read/write abilities.
+
+Это runtime-проверка WordPress Abilities API и permission callbacks с реальными WordPress users. Внешний MCP adapter/transport и end-to-end выполнение изменяющей ability пока не проверялись; production PHP не менялся.
