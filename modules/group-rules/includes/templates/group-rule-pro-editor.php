@@ -94,6 +94,28 @@ if (class_exists('B2bking_Admin')) {
 				'source_groups' => get_post_meta($rule_id, 'b2bking_rule_source_groups', true) ?: get_post_meta($rule_id, 'b2bking_rule_agents_who', true) ?: 'all_groups',
 				'target_group' => get_post_meta($rule_id, 'b2bking_rule_target_group', true) ?: get_post_meta($rule_id, 'b2bking_rule_who', true),
 			);
+
+			// Restore current single-group values and legacy multiple_options selections.
+			$raw_source_group_ids = array();
+			if ($rule_data['source_groups'] === 'multiple_options') {
+				$raw_source_group_ids = get_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options', true);
+			} elseif (strpos((string) $rule_data['source_groups'], 'group_') === 0) {
+				$raw_source_group_ids = array($rule_data['source_groups']);
+			}
+			if (!is_array($raw_source_group_ids)) {
+				$raw_source_group_ids = $raw_source_group_ids !== '' ? explode(',', (string) $raw_source_group_ids) : array();
+			}
+			$source_group_ids = array();
+			foreach ($raw_source_group_ids as $source_group_id) {
+				$source_group_id = trim((string) $source_group_id);
+				if (strpos($source_group_id, 'group_') === 0) {
+					$source_group_id = substr($source_group_id, 6);
+				}
+				if ($source_group_id !== '' && ctype_digit($source_group_id)) {
+					$source_group_ids[] = $source_group_id;
+				}
+			}
+			$rule_data['source_group_ids'] = array_values(array_unique($source_group_ids));
 		}
 		?>
 		<div id="b2bking_group_rule_pro_editor_main_container">
@@ -169,16 +191,16 @@ if (class_exists('B2bking_Admin')) {
 						</div>
 						<div class="card-body">
 							<div class="source-options">
-						<label class="source-option selected">
-							<input type="radio" name="b2bking_rule_source_groups" value="all_groups" <?php checked($rule_data['source_groups'] ?? '', 'all_groups'); ?> required>
+						<label class="source-option <?php echo (($rule_data['source_groups'] ?? 'all_groups') === 'all_groups') ? 'selected' : ''; ?>">
+							<input type="radio" name="b2bking_rule_source_groups" value="all_groups" <?php checked($rule_data['source_groups'] ?? 'all_groups', 'all_groups'); ?> required>
 									<div class="option-content">
 										<strong><?php esc_html_e('All Groups', 'b2bking'); ?></strong>
 										<span><?php esc_html_e('Apply to all customer groups', 'b2bking'); ?></span>
 									</div>
 								</label>
 								<?php foreach ($customer_groups as $group): ?>
-									<label class="source-option">
-										<input type="radio" name="b2bking_rule_source_groups" value="group_<?php echo esc_attr($group->ID); ?>" <?php checked($rule_data['source_groups'] ?? '', 'group_' . $group->ID); ?>>
+									<label class="source-option <?php echo in_array((string) $group->ID, $rule_data['source_group_ids'] ?? array(), true) ? 'selected' : ''; ?>">
+										<input type="checkbox" name="b2bking_rule_source_group_ids[]" value="<?php echo esc_attr($group->ID); ?>" <?php checked(in_array((string) $group->ID, $rule_data['source_group_ids'] ?? array(), true)); ?>>
 										<div class="option-content">
 											<strong><?php echo esc_html($group->post_title); ?></strong>
 											<span><?php esc_html_e('Apply only to this group', 'b2bking'); ?></span>
@@ -186,7 +208,7 @@ if (class_exists('B2bking_Admin')) {
 									</label>
 								<?php endforeach; ?>
 						</div>
-						<input type="text" id="b2bking_rule_source_groups_proxy" aria-label="<?php esc_attr_e('Source group', 'b2bking'); ?>" value="<?php echo esc_attr($rule_data['source_groups'] ?? ''); ?>" required style="width:0;height:0;border:0;padding:0;opacity:0;" />
+						<input type="text" id="b2bking_rule_source_groups_proxy" aria-label="<?php esc_attr_e('Source group', 'b2bking'); ?>" value="<?php echo esc_attr($rule_data['source_groups'] ?? ''); ?>" required style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;" />
 						</div>
 					</div>
 
