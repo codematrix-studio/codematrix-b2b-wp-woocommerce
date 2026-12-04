@@ -123,3 +123,7 @@
 - Исправлены object-level permissions в MCP dynamic rules: целевые товары/категории проверяются на edit capability, изменение статуса правила — на право редактировать само правило (§17.80).
 - Статически просмотрен Shopify REST: только GET, WooCommerce/backend capability gate, валидация параметров и bounded pagination; runtime REST ещё не тестировался.
 - CI run 47358674953 успешно прошёл на commit e53ab19fda774acd67110ef44d4fa8563a803d1e: PHP, 60 standalone assertions, JS/JSX, JSON.
+
+
+- MCP configuration CPT capabilities выровнены с WordPress/WooCommerce: создание требует publish_products, обновление существующих групп/ролей/полей — edit_post; добавлены 6 assertions, всего 66 (§17.81).
+- set-payment-shipping-methods теперь проверяет edit_post целевой группы при изменении её payment/shipping meta; CI для этого последнего изменения ожидается.
