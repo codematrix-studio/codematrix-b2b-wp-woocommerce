@@ -12718,17 +12718,57 @@ class B2bking {
 		foreach ($fields_array as $field_id){
 			if ($field_id !== NULL && !empty($field_id)){
 
-				$field_type = get_post_meta ($field_id, 'b2bking_custom_field_field_type', true);
-				if ($field_type === 'file'){
+				$field_type = get_post_meta( $field_id, 'b2bking_custom_field_field_type', true );
+				if ( $field_type === 'file' ) {
+					continue;
+				}
+
+				$field_key = 'field_' . $field_id;
+				if ( $field_type === 'checkbox' ) {
+					// The customer editor submits the selected checkbox values keyed by their original option indexes.
+					if ( ! isset( $_POST[ $field_key ] ) || ! is_array( $_POST[ $field_key ] ) ) {
+						continue;
+					}
+
+					$submitted_values = wp_unslash( $_POST[ $field_key ] );
+					$select_options   = get_post_meta( $field_id, 'b2bking_custom_field_user_choices', true );
+					$select_options   = b2bking()->escape_user_choices( $select_options );
+					$select_options   = explode( ',', $select_options );
+					$select_options   = b2bking()->unescape_user_choices( $select_options );
+					$selected_count   = 0;
+
+					foreach ( $select_options as $index => $option ) {
+						$option_index = $index + 1;
+						$meta_key     = 'b2bking_custom_field_' . $field_id . '_option_' . $option_index;
+						$value        = isset( $submitted_values[ $option_index ] ) && is_scalar( $submitted_values[ $option_index ] )
+							? sanitize_text_field( $submitted_values[ $option_index ] )
+							: '';
+
+						if ( $value !== '' ) {
+							update_user_meta( $user_id, $meta_key, $value );
+							$selected_count++;
+						} else {
+							delete_user_meta( $user_id, $meta_key );
+						}
+					}
+
+					if ( $selected_count > 0 ) {
+						update_user_meta( $user_id, 'b2bking_custom_field_' . $field_id, 1 );
+					} else {
+						delete_user_meta( $user_id, 'b2bking_custom_field_' . $field_id );
+					}
 					continue;
 				}
 
 				// first check if field is VAT, then update user meta if field not empty
-				$billing_connection = get_post_meta($field_id,'b2bking_custom_field_billing_connection', true);
+				$billing_connection = get_post_meta( $field_id, 'b2bking_custom_field_billing_connection', true );
 
-				if ($billing_connection !== 'billing_vat'){
-					// proceed normally,this is not VAT
-					update_user_meta($user_id, 'b2bking_custom_field_'.$field_id, sanitize_textarea_field($_POST['field_'.$field_id]));
+				if ( $billing_connection !== 'billing_vat' ) {
+					// proceed normally, this is not VAT
+					if ( ! isset( $_POST[ $field_key ] ) || ! is_scalar( $_POST[ $field_key ] ) ) {
+						continue;
+					}
+					update_user_meta( $user_id, 'b2bking_custom_field_' . $field_id, sanitize_textarea_field( wp_unslash( $_POST[ $field_key ] ) ) );
 				} else {
 					$field_key = 'field_'.$field_id;
 					if (!isset($_POST[$field_key])){
