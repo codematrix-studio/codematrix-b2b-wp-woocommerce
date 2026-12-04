@@ -1828,7 +1828,3 @@ class B2BKing_Group_Rules_Pro {
 // Initialize the module
 B2BKing_Group_Rules_Pro::get_instance();
 
-// Unschedule our cron + clear batch state when the plugin is deactivated.
-if (defined('B2BKING_DIR')){
-	register_deactivation_hook(B2BKING_DIR . 'b2bking.php', array('B2BKing_Group_Rules_Pro', 'on_plugin_deactivation'));
-}
