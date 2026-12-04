@@ -11,7 +11,7 @@ Runs on pushes to `main`, pull requests and manual dispatch.
 3. **JavaScript/JSX syntax:** parses every tracked `.js`, `.mjs` and `.cjs` file with esbuild. JSX syntax is enabled for the repository's JavaScript sources.
 4. **JSON syntax:** parses every tracked `.json` file.
 
-The test harness is intentionally standalone and does not boot WordPress or WooCommerce. It covers pure input-validation helpers, selected capability callbacks and isolated persistence helpers with WordPress stubs.
+The test harness is intentionally standalone and does not boot WordPress or WooCommerce. It covers pure input-validation helpers, selected capability callbacks and isolated customer-pricing, category-visibility and role-synchronization helpers with WordPress stubs.
 
 ## Current standalone tests
 
@@ -24,11 +24,12 @@ The test harness is intentionally standalone and does not boot WordPress or WooC
 - MCP customer resolution: exactly one identifier, valid ID/email, blank/null/conflicting identifiers, overflow IDs, whitespace and email values altered by sanitization.
 - MCP capability checks: base read/write capabilities, global write kill switch, per-customer edit permissions, product-edit requirement for customer-specific pricing, and user-list capability, WordPress-role promotion requirements, and Shopify REST endpoint access.
 - MCP nonnegative IDs and positive ID-list validation/deduplication.
-- MCP category visibility grant persistence: all category writes are verified and a simulated term-meta write failure is reported.\n- MCP WordPress role synchronization: saved role display name is verified and simulated option-update failure is reported.
+- MCP category visibility grant persistence: all category writes are verified and a simulated term-meta write failure is reported.
+- MCP WordPress role synchronization: saved role display name is verified and simulated option-update failure is reported.
 - MCP customer group propagation verification is covered by static code review and PHP lint only; the standalone harness does not model the WordPress subaccount hierarchy or database write failures.
 - Customer pricing regression coverage for ambiguous numeric user_login suffixes: legacy price/tier reads are skipped, canonical writes remain available, and another user's canonical meta is preserved.
 
-The test harness stubs WordPress functions to test pure validators, capability callbacks and isolated customer-pricing storage helpers. It does not boot WordPress or WooCommerce and does not test real database engines, REST authentication, the Abilities API dispatcher, WooCommerce hooks or storefront pricing.
+The test harness stubs WordPress functions to test pure validators, capability callbacks and isolated customer-pricing, term-meta and role-option persistence helpers. It does not boot WordPress or WooCommerce and does not test real database engines, REST authentication, the Abilities API dispatcher, WooCommerce hooks or storefront pricing.
 
 ## Latest verified CI run
 
