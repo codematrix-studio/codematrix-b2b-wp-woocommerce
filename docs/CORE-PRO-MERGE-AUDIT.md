@@ -1454,3 +1454,21 @@ Added standalone tests for the permission callbacks used by MCP abilities: base 
 ### 17.79. MCP / Shopify — permission callback coverage
 
 Расширены standalone tests: для режима WordPress roles проверено дополнительное требование `promote_user` при изменении группы, при этом customer-specific pricing не требует повышения роли; для Shopify REST отдельно проверено ограничение маршрута capability `manage_woocommerce`. Это тесты самих permission callbacks с заглушками capabilities, не end-to-end REST/MCP authentication.
+
+
+### 17.80. MCP — object-level permissions for dynamic rules
+
+В статическом проходе по write handlers обнаружено, что create_pricing_rule() проверял существование целевых товаров/категорий, но не проверял право текущего пользователя редактировать каждый целевой объект. Также set_rule_status() полагался только на общую capability MCP write и не проверял право редактировать конкретное правило.
+
+Исправлено в includes/components/class-b2bking-mcp.php, commit e53ab19fda774acd67110ef44d4fa8563a803d1e:
+- для product/products scope дополнительно требуется current_user_can( 'edit_post', $object_id );
+- для category/categories scope дополнительно требуется current_user_can( 'edit_term', $object_id );
+- изменение статуса правила требует current_user_can( 'edit_post', $rule_id ).
+
+Проверка согласована с уже существующей моделью в priceable_product() и set_visibility(); dynamic rule CPT зарегистрирован с capability_type => product, поэтому object-level edit_post использует WooCommerce product capabilities.
+
+CI run 47358674953 на commit e53ab19fda774acd67110ef44d4fa8563a803d1e завершился успешно: PHP syntax, 60 standalone assertions, JS/JSX syntax и JSON parsing. Новые object-level ветки пока проверены статическим анализом и общим CI; изолированные unit assertions для этих конкретных веток и runtime-проверка с реальными WordPress ролями ещё не добавлены.
+
+В этом проходе также просмотрен class-b2bking-shopify-rest.php: маршруты только GET, закрыты WooCommerce/backend capability check; аргументы shop/product_id/page валидируются; запросы ограничены 100 товарами на страницу и упорядочены по ID. Дополнительных подтверждённых дефектов в этом файле при статическом просмотре не найдено. End-to-end REST authentication и ответы на реальном WooCommerce не запускались.
+
+MCP audit продолжается: object-level checks других write handlers, persistence/rollback semantics и runtime integration остаются открытыми.
