@@ -2131,6 +2131,9 @@ class B2bking_Mcp {
 		if ( '' === $name ) {
 			return new WP_Error( 'b2bking_mcp_invalid_role_name', __( 'A non-empty role name is required.', 'b2bking' ) );
 		}
+		if ( ! isset( $input['approval'] ) || ! in_array( $input['approval'], array( 'automatic', 'manual' ), true ) ) {
+			return new WP_Error( 'b2bking_mcp_invalid_approval', __( 'approval must be "automatic" or "manual".', 'b2bking' ) );
+		}
 		if ( self::post_title_exists( 'b2bking_custom_role', $name ) ) {
 			return new WP_Error( 'b2bking_mcp_role_exists', __( 'A registration role with this name already exists.', 'b2bking' ) );
 		}
