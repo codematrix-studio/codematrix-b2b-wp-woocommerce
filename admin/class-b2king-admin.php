@@ -1202,8 +1202,11 @@ class B2bking_Admin{
 					'order_value_monthly_lower',
 				);
 				$current_condition = get_post_meta($post->ID, 'b2bking_rule_applies', true);
-				if (!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) {
-					echo '<p>' . esc_html__('Это правило использует расширенные условия PRO. Откройте его в редакторе PRO: сохранение через старый редактор заблокировано, чтобы не повредить настройки.', 'b2bking') . '</p>';
+				$current_operator = get_post_meta($post->ID, 'b2bking_rule_operator', true);
+				$legacy_operator = (strpos($current_condition, '_lower') !== false) ? 'less' : 'greater';
+				$unsupported_operator = !empty($current_operator) && $current_operator !== $legacy_operator;
+				if ((!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) || $unsupported_operator) {
+					echo '<p>' . esc_html__('Это правило использует настройки, которые не поддерживаются старым редактором. Откройте его в редакторе PRO: сохранение здесь заблокировано, чтобы не повредить настройки.', 'b2bking') . '</p>';
 					return;
 				}
 				?>
@@ -1372,7 +1375,10 @@ class B2bking_Admin{
 					'order_value_monthly_lower',
 				);
 				$current_condition = get_post_meta($post_id, 'b2bking_rule_applies', true);
-				if (!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) {
+				$current_operator = get_post_meta($post_id, 'b2bking_rule_operator', true);
+				$legacy_operator = (strpos($current_condition, '_lower') !== false) ? 'less' : 'greater';
+				$unsupported_operator = !empty($current_operator) && $current_operator !== $legacy_operator;
+				if ((!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) || $unsupported_operator) {
 					return;
 				}
 
@@ -1465,7 +1471,7 @@ class B2bking_Admin{
 					// remove last comma
 					$options_string = substr($options_string, 0, -1);
 					update_post_meta( $post_id, 'b2bking_rule_agents_who_multiple_options', $options_string);
-				} elseif ($rule_agents_who !== 'multiple_options') {
+				} else {
 					update_post_meta($post_id, 'b2bking_rule_agents_who_multiple_options', '');
 				}
 
@@ -1488,7 +1494,10 @@ class B2bking_Admin{
 					$source_groups = $rule_agents_who;
 					if ($rule_agents_who === 'multiple_options') {
 						$source_groups = get_post_meta($post_id, 'b2bking_rule_agents_who_multiple_options', true);
-					}
+						if ($source_groups === '') {
+							$source_groups = 'multiple_options';
+						}
+				}
 					update_post_meta($post_id, 'b2bking_rule_source_groups', $source_groups);
 				}
 
