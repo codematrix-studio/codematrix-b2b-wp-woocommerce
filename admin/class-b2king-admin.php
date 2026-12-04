@@ -1117,10 +1117,10 @@ class B2bking_Admin{
 	public static function b2bking_register_post_type_group_rules() {
 		// Build labels and arguments
 	    $labels = array(
-	        'name'                  => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
+	        'name'                  => esc_html__( 'Group Rules', 'b2bking' ),
 	        'singular_name'         => esc_html__( 'Rule', 'b2bking' ),
-	        'all_items'             => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
-	        'menu_name'             => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
+	        'all_items'             => esc_html__( 'Group Rules', 'b2bking' ),
+	        'menu_name'             => esc_html__( 'Group Rules', 'b2bking' ),
 	        'add_new'               => esc_html__( 'Create new rule', 'b2bking' ),
 	        'add_new_item'          => esc_html__( 'Create new rule', 'b2bking' ),
 	        'edit'                  => esc_html__( 'Edit', 'b2bking' ),
@@ -1143,8 +1143,8 @@ class B2bking_Admin{
 	        'items_list'            => esc_html__( 'Commission rules list', 'b2bking' )
 	    );
 	    $args = array(
-	        'label'                 => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
-	        'description'           => esc_html__( 'Legacy WordPress editor for Group Rules. Kept available during PRO development.', 'b2bking' ),
+	        'label'                 => esc_html__( 'Group Rules', 'b2bking' ),
+	        'description'           => esc_html__( 'This is where you can create group rules', 'b2bking' ),
 	        'labels'                => $labels,
 	        'supports'              => array( 'title'),
 	        'hierarchical'          => false,
