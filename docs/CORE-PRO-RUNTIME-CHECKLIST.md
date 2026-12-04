@@ -98,3 +98,54 @@ For each item record `PASS`, `FAIL` or `NOT TESTED`. For failures include:
 - WordPress/WooCommerce/PHP versions.
 
 Do not modify storage keys, CPT slugs, hooks, AJAX actions or compatibility aliases as a test workaround. Identify the actual failing call path first.
+
+
+## 11. Runtime results — local Herd test site (2026-12-04)
+
+**Environment:** user-reported local site `http://codematrix-b2b.test/`. Separate B2BKing Core was absent; CodeMatrix B2B was active with WooCommerce. Exact WordPress, WooCommerce and PHP versions and the exact tested commit were not recorded in this session.
+
+### 11.1. Activation and admin
+
+| Scenario | Result | Evidence |
+|---|---|---|
+| Activate CodeMatrix B2B without separate Core | PASS | User confirmed activation succeeds and plugin works |
+| Dashboard, Settings, Customers, Groups, Rules, Offers | PASS | User confirmed these admin sections open |
+| Registration Roles admin page | PASS with AJAX workaround | Initial page-loading warning; user clicked the built-in Disable AJAX loading option and confirmed page loaded |
+| Registration Fields list | PASS for admin display | User confirmed the list opens and showed configured fields |
+| Open a registration field for editing | PASS for admin display | User confirmed it opens |
+
+### 11.2. My Account and WooCommerce account pages
+
+| Scenario | Result | Evidence |
+|---|---|---|
+| My Account B2B endpoints registered | PASS | User supplied endpoint links for conversations, offers, purchase lists, bulk order and subaccounts |
+| Conversations | PASS — page/empty state | Page opened; “No conversations” state and New Conversation control displayed |
+| Offers | PASS — page/empty state | Available Offers page and empty state displayed |
+| Purchase Lists | PASS — page/table | Table and empty state displayed; “New List” link points to the bulk order endpoint and is retained as an observation |
+| Bulk Order | PASS — form display | Product search, quantity, subtotal, new row, purchase and save-list controls displayed |
+| Subaccounts | PASS — page/empty state | New Subaccount control and empty state displayed |
+| Orders | PASS — page/empty state | Standard WooCommerce orders page displayed |
+| Edit Account | PASS — save | User confirmed profile changes were successfully saved |
+| Addresses | PASS — display and save | Billing address displayed; shipping address empty state displayed; user confirmed address operation works |
+
+### 11.3. Registration — remaining distinction
+
+- Registration settings page opens.
+- The `Enable Dropdown & Fields` setting was reported enabled.
+- Registration Fields admin list contains configured fields assigned to `B2B (requires approval)`.
+- The public `/my-account/` registration form was observed showing only the standard Username, Email and Password fields during this session.
+- The user subsequently confirmed the registration admin settings and field screens work. The public B2B registration submission/field rendering was not independently confirmed in this session; do not mark the full public registration workflow as passed or failed based only on the admin screens.
+
+### 11.4. Remaining runtime coverage
+
+The following checklist areas have not yet been confirmed in this session:
+- actual creation/use flows for conversations, offers, purchase lists, bulk orders and subaccounts;
+- B2B and B2C product/catalog visibility and pricing;
+- configured payment gateways and test checkout;
+- enabled bundled module scenarios (Customer Pricing, Early Access, Dynamic Rules, Group Rules, Registration Files, Price Storage);
+- first activation welcome flow and MCP status, if enabled;
+- WordPress user edit/profile media controls;
+- activation without WooCommerce;
+- deactivation/reactivation and persistence of B2B data.
+
+**Status update:** runtime testing has started and the scenarios above are recorded from user confirmation. This is not a full single-plugin acceptance sign-off. Continue only with remaining meaningful functional scenarios; do not repeat the already-confirmed page-opening checks.
