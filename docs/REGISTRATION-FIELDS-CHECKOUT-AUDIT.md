@@ -90,3 +90,10 @@ The order-save handler now falls back to the simplified custom-field order meta 
 - Code commit: `8bc2275f6fc2e1806d0ec622143360c8a2f3ce21`.
 - Runtime verification is still required for both classic checkout and Store API guest/account checkout, including a configured custom mapping and an order with no customer account.
 
+### Custom user-meta mappings in the administrator's customer editor
+
+The customer editor's AJAX handler previously updated the B2BKing field value but did not update the target user-meta key configured for a `custom_mapping` field. Classic registration and checkout mapping code write both values. The admin editor now also updates the configured mapped key when a non-checkbox custom-mapped field is edited; an empty mapping key is ignored.
+
+- Code commit: `1e706897cc9586d755fccfe4e682ba8447a15b1a`.
+- Runtime verification against a real customer profile remains outstanding.
+
