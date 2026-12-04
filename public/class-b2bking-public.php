@@ -1490,7 +1490,7 @@ class B2bking_Public{
 				$args = array(
 					'limit' => '-1',
 			        'customer_id' => $user_id,
-			        'date_created' => $previous_year.'-01-01...'.$previous_year.'-12-31,
+			        'date_created' => $previous_year . '-01-01...' . $previous_year . '-12-31',
 			        'type' => 'shop_order',
 			        'status' => apply_filters('b2bking_group_rules_statuses', array('wc-completed') ),
 
