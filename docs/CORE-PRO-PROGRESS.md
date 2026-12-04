@@ -158,7 +158,8 @@
 | 2026-12-04 | 101 | 1 | 0 | §17.102: прямое изменение группы subaccount отклоняется через MCP; 93 runtime assertions всего |
 | 2026-12-04 | 102 | 1 | 0 | §17.103: guest flat-rate shipping restriction переключается и восстанавливается через MCP; 99 runtime assertions всего |
 | 2026-12-04 | 103 | 1 | 0 | §17.104: group-specific payment и shipping restrictions меняются и восстанавливаются через MCP; 109 runtime assertions всего |
+| 2026-12-04 | 104 | 1 | 0 | §17.105: WooCommerce checkout filters удаляют запрещённые group payment/shipping methods; 111 runtime assertions всего |
 
 ## Последнее подтверждённое изменение
 
-- §17.104: через MCP проверены group-specific payment и shipping restrictions: изменение, read-back и восстановление исходных options. Run 47384019149: 109 runtime assertions, success. Cart/checkout enforcement, более глубокие иерархии, cart/storefront discount calculation, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
+- §17.105: для B2B group member проверены реальные WooCommerce filters: заблокированный gateway удаляется из available payment gateways, заблокированный flat-rate удаляется из package rates. Исходные настройки и user metadata восстановлены. Run 47384642540: 111 runtime assertions, success. Полный browser checkout/session, cart/storefront discount calculation, более глубокие иерархии, WPML, внешний сетевой MCP client/Application Password, Shopify и оставшиеся write abilities остаются открытыми.
