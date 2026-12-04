@@ -7219,12 +7219,16 @@ class B2bking_Public{
 				    	]);
 
 			foreach ($custom_fields as $field){
-				// get field and check if set
-				$field_value = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_'.$field->ID)); 
-				$billing_connection = get_post_meta($field->ID,'b2bking_custom_field_billing_connection', true);
+				// Get the submitted value. Store API checkout values are already copied to simplified order meta above.
+				$field_value = filter_input( INPUT_POST, 'b2bking_custom_field_' . $field->ID );
+				if ( $field_value === null && is_a( $order, 'WC_Order' ) ) {
+					$field_value = $order->get_meta( 'b2bking_custom_field_' . $field->ID );
+				}
+				if ( $field_value !== null && is_scalar( $field_value ) ) {
+					$field_value = sanitize_text_field( $field_value );
+					$billing_connection = get_post_meta( $field->ID, 'b2bking_custom_field_billing_connection', true );
 
-				if ($field_value !== NULL){
-					update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $field_value);
+					update_user_meta( $user_id, 'b2bking_custom_field_' . $field->ID, $field_value );
 					if ($billing_connection === 'custom_mapping'){
 						update_user_meta ($user_id, sanitize_text_field(get_post_meta($field->ID, 'b2bking_custom_field_mapping', true)), $field_value);
 					}
