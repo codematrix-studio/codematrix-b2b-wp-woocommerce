@@ -2558,7 +2558,8 @@ class B2bking_Public{
     	//if (get_transient('b2bking_user_'.$user_id.'_product_'.$product->get_id().'_custom_set_price') === $price){
 
     	if(apply_filters('b2bking_tiered_range_change_custom_set_price', true)){
-    		if ((floatval(b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id)) === floatval($price)) && floatval($price) !== floatval(0)){
+    		$custom_set_price = b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id);
+			if ($custom_set_price !== false && floatval($custom_set_price) === floatval($price)){
     			//return $price;
     			// comparison incorrect - one value ($price) is a string (Created with wc_price), the other is a number
     		}
@@ -2968,7 +2969,8 @@ class B2bking_Public{
     	$user_name = $user->user_login;
 
     	// check transient to see if the current price has been set already via another function
-    	if ((floatval(b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id)) === floatval($price)) && floatval($price) !== floatval(0)){
+    	$custom_set_price = b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id);
+			if ($custom_set_price !== false && floatval($custom_set_price) === floatval($price)){
     		return $price;
     	}
 
@@ -3046,15 +3048,15 @@ class B2bking_Public{
 		$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
 		$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
 
-		if (empty($individual_meta_price)){
+		if ($individual_meta_price === ''){
 			$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_name, true);
 		}
-		if (empty($individual_meta_regular_price)){
+		if ($individual_meta_regular_price === ''){
 			$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
 		}
 
 		$user_price_tiers = b2bking()->get_user_product_tiers($product->get_id(), $user_id);
-		if ((!empty($individual_meta_price) || !empty($individual_meta_regular_price)) && empty($user_price_tiers)){
+		if (($individual_meta_price !== '' || $individual_meta_regular_price !== '') && empty($user_price_tiers)){
 			return $price;
 		}
 
@@ -3340,15 +3342,15 @@ class B2bking_Public{
 					    	// if we have individual meta pricing, do not apply tiered pricing
 					    	$individual_meta_price = get_post_meta($post_id,'b2bking_sale_price_user_'.$user_id, true);
 					    	$individual_meta_regular_price = get_post_meta($post_id,'b2bking_regular_price_user_'.$user_id, true);
-					    	if (empty($individual_meta_price)){
+					    	if ($individual_meta_price === ''){
 					    		$individual_meta_price = get_post_meta($post_id,'b2bking_sale_price_user_'.$user_name, true);
 					    	}
-					    	if (empty($individual_meta_regular_price)){
+					    	if ($individual_meta_regular_price === ''){
 					    		$individual_meta_regular_price = get_post_meta($post_id,'b2bking_regular_price_user_'.$user_name, true);
 					    	}
 
 					    	$user_price_tiers = b2bking()->get_user_product_tiers($post_id, $user_id);
-					    	if ((!empty($individual_meta_price) || !empty($individual_meta_regular_price)) && empty($user_price_tiers)){
+					    	if (($individual_meta_price !== '' || $individual_meta_regular_price !== '') && empty($user_price_tiers)){
 					    		return;
 					    	}
 
@@ -3862,14 +3864,14 @@ class B2bking_Public{
 	        	// if we have individual meta pricing, do not apply tiered pricing
 	        	$individual_meta_price = get_post_meta($variation_id,'b2bking_sale_price_user_'.$user_id, true);
 	        	$individual_meta_regular_price = get_post_meta($variation_id,'b2bking_regular_price_user_'.$user_id, true);
-	        	if (empty($individual_meta_price)){
+	        	if ($individual_meta_price === ''){
 	        		$individual_meta_price = get_post_meta($variation_id,'b2bking_sale_price_user_'.$user_name, true);
 	        	}
-	        	if (empty($individual_meta_regular_price)){
+	        	if ($individual_meta_regular_price === ''){
 	        		$individual_meta_regular_price = get_post_meta($variation_id,'b2bking_regular_price_user_'.$user_name, true);
 	        	}
 	        	$user_price_tiers = b2bking()->get_user_product_tiers($variation_id, $user_id);
-	        	if ((!empty($individual_meta_price) || !empty($individual_meta_regular_price)) && empty($user_price_tiers)){
+	        	if (($individual_meta_price !== '' || $individual_meta_regular_price !== '') && empty($user_price_tiers)){
 	        		ob_get_clean();
 	        		return $data;
 	        	}
@@ -4293,17 +4295,17 @@ class B2bking_Public{
 
 	    	// individual user pricing (meta based / customer pricelists)
 	    	$individual_meta_price = get_post_meta($product_id,'b2bking_sale_price_user_'.$user_id, true);
-	    	if (empty($individual_meta_price)){
+	    	if ($individual_meta_price === ''){
 	    		$individual_meta_price = get_post_meta($product_id,'b2bking_sale_price_user_'.$user_name, true);
 	    	}
-	    	if (empty($individual_meta_price)){
+	    	if ($individual_meta_price === ''){
 	    		$individual_meta_price = get_post_meta($product_id,'b2bking_regular_price_user_'.$user_id, true);
 	    	}
-	    	if (empty($individual_meta_price)){
+	    	if ($individual_meta_price === ''){
 	    		$individual_meta_price = get_post_meta($product_id,'b2bking_regular_price_user_'.$user_name, true);
 	    	}
 
-	    	if (!empty($individual_meta_price)){
+	    	if ($individual_meta_price !== ''){
 	    		$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
 	    		// WCCS
@@ -4314,7 +4316,7 @@ class B2bking_Public{
 	    		$price = $individual_meta_price;
 	    	}
 
-	    	if (empty($individual_meta_price)){
+	    	if ($individual_meta_price === ''){
 
 
 		    	$is_b2b_user = get_user_meta( $user_id, 'b2bking_b2buser', true );
@@ -4579,7 +4581,8 @@ class B2bking_Public{
 
 	    	// check transient to see if the current price has been set already via another function
 	    //	if (get_transient('b2bking_user_'.$user_id.'_product_'.$product->get_id().'_custom_set_price') === $price){
-	    	if ((floatval(b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id)) === floatval($price)) && floatval($price) !== floatval(0)){
+	    	$custom_set_price = b2bking()->get_global_data('custom_set_price', $product->get_id(), $user_id);
+			if ($custom_set_price !== false && floatval($custom_set_price) === floatval($price)){
 	    		// OPTIONS / ADDONS COMPATIBILITY
 	    		if (intval(get_option( 'b2bking_product_options_compatibility_setting', 0 )) === 1){
 	    			return (floatval($price) + floatval($addon_price));
@@ -4590,11 +4593,11 @@ class B2bking_Public{
 
 	    	// individual user pricing (meta based / customer pricelists)
 	    	$individual_meta_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-	    	if (empty($individual_meta_price)){
+	    	if ($individual_meta_price === ''){
 	    		$individual_meta_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
 	    	}
 
-	    	if (!empty($individual_meta_price)){
+	    	if ($individual_meta_price !== ''){
 	    		$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
 	    		// WCCS
@@ -4782,10 +4785,10 @@ class B2bking_Public{
 
 	    	// individual user pricing (meta based / customer pricelists)
 	    	$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
-	    	if (empty($individual_meta_price)){
+	    	if ($individual_meta_price === ''){
 	    		$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_name, true);
 	    	}
-	    	if (!empty($individual_meta_price)){
+	    	if ($individual_meta_price !== ''){
 
 	    		$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
@@ -4802,11 +4805,11 @@ class B2bking_Public{
 
 
 	    	$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-	    	if (empty($individual_meta_regular_price)){
+	    	if ($individual_meta_regular_price === ''){
 	    		$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
 	    	}
 	    	// if we have a meta regular price but not meta sale price, we must still stop the action, otherwise we mix meta regular with group sale prices, a mess
-	    	if (!empty($individual_meta_regular_price)){
+	    	if ($individual_meta_regular_price !== ''){
 	    		return $sale_price;
 	    	}
 
@@ -5002,10 +5005,10 @@ class B2bking_Public{
 				// user price has priority over group price, check individual user prices first
 				// individual user pricing (meta based / customer pricelists)
 				$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
-				if (empty($individual_meta_price)){
+				if ($individual_meta_price === ''){
 					$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_name, true);
 				}
-				if (!empty($individual_meta_price)){
+				if ($individual_meta_price !== ''){
 					$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
 					if (apply_filters('b2bking_apply_wcml_currency', true)){
@@ -5020,10 +5023,10 @@ class B2bking_Public{
 				} else {
 					// if we have a regular individual price, do not apply B2B / tiered prices
 					$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-					if (empty($individual_meta_regular_price)){
+					if ($individual_meta_regular_price === ''){
 						$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
 					}
-					if (!empty($individual_meta_regular_price)){
+					if ($individual_meta_regular_price !== ''){
 						$individual_meta_regular_price = b2bking()->tofloat($individual_meta_regular_price);
 						if (defined('WOOCS_VERSION')) {
 							global $WOOCS;
@@ -5249,11 +5252,11 @@ class B2bking_Public{
 				// user price has priority over group price, check individual user prices first
 				// individual user pricing (meta based / customer pricelists)
 					$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_id, true);
-					if (empty($individual_meta_price)){
+					if ($individual_meta_price === ''){
 						$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_name, true);
 					}
 
-					if (!empty($individual_meta_price)){
+					if ($individual_meta_price !== ''){
 						$user_price_tiers = b2bking()->get_user_product_tiers($product_id_set, $user_id);
 						if (!empty($user_price_tiers)){
 							$user_tier_applies = 'no';
@@ -5318,10 +5321,10 @@ class B2bking_Public{
 					} else {
 					// if we have a regular individual price, do not apply B2B / tiered prices
 					$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_id, true);
-					if (empty($individual_meta_regular_price)){
+					if ($individual_meta_regular_price === ''){
 						$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_name, true);
 					}
-					if (!empty($individual_meta_regular_price)){
+					if ($individual_meta_regular_price !== ''){
 						continue;
 					}
 				}
@@ -5554,10 +5557,10 @@ class B2bking_Public{
 			// user price has priority over group price, check individual user prices first
 			// individual user pricing (meta based / customer pricelists)
 			$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_id, true);
-			if (empty($individual_meta_price)){
+			if ($individual_meta_price === ''){
 				$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_name, true);
 			}
-			if (!empty($individual_meta_price)){
+			if ($individual_meta_price !== ''){
 				$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
 				if (apply_filters('b2bking_apply_wcml_currency', true)){
@@ -5573,10 +5576,10 @@ class B2bking_Public{
 			} else {
 				// if we have a regular individual price, do not apply B2B / tiered prices
 				$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_id, true);
-				if (empty($individual_meta_regular_price)){
+				if ($individual_meta_regular_price === ''){
 					$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_name, true);
 				}
-				if (!empty($individual_meta_regular_price)){
+				if ($individual_meta_regular_price !== ''){
 
 					$individual_meta_regular_price = b2bking()->tofloat($individual_meta_regular_price);
 					if (defined('WOOCS_VERSION')) {
