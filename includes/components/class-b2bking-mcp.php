@@ -1906,6 +1906,9 @@ class B2bking_Mcp {
 		if ( is_wp_error( $audience ) ) {
 			return $audience;
 		}
+		if ( 'group' === $audience['type'] && ! self::can_edit_config_post( $audience['group_id'] ) ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_group', __( 'You are not allowed to edit this B2BKing group.', 'b2bking' ) );
+		}
 
 		$gateways = self::payment_gateways();
 		$methods  = self::shipping_methods();
