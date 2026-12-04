@@ -28,6 +28,13 @@ function codematrix_mcp_request( $user_id, $payload, $session_id = null, $method
 	return rest_do_request( $request );
 }
 
+function codematrix_mcp_structured_content( $response ) {
+	$payload = json_decode( wp_json_encode( $response->get_data(), JSON_UNESCAPED_SLASHES ), true );
+	return is_array( $payload ) && isset( $payload['result']['structuredContent'] ) && is_array( $payload['result']['structuredContent'] )
+		? $payload['result']['structuredContent']
+		: array();
+}
+
 function codematrix_mcp_open_session( $user_id, $client_name ) {
 	$response = codematrix_mcp_request(
 		$user_id,
@@ -167,7 +174,60 @@ foreach ( $test_products as $test_product ) {
 		break;
 	}
 }
-codematrix_mcp_assert( $mapped_product_id > 0, 'MCP permission test uses a real test product' );
+codematrix_mcp_assert( $mapped_product_id > 0, 'MCP write tests use a real test product' );
+
+$create_group = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 6,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/create-group',
+				'parameters'   => array(
+					'name'                => 'CodeMatrix MCP CI Group',
+					'category_visibility' => 'none',
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$create_group_result = codematrix_mcp_structured_content( $create_group );
+$group_id = isset( $create_group_result['data']['id'] ) ? (int) $create_group_result['data']['id'] : 0;
+codematrix_mcp_assert( 200 === $create_group->get_status() && ! empty( $create_group_result['success'] ) && $group_id > 0, 'administrator creates a B2B group through MCP' );
+
+$set_price = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 7,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-group-prices',
+				'parameters'   => array(
+					'items' => array(
+						array(
+							'product_id'    => $mapped_product_id,
+							'group_id'      => $group_id,
+							'regular_price' => 125.5,
+						),
+					),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$set_price_result = codematrix_mcp_structured_content( $set_price );
+$price_meta_key = 'b2bking_regular_product_price_group_' . $group_id;
+$stored_price = get_post_meta( $mapped_product_id, $price_meta_key, true );
+codematrix_mcp_assert( 200 === $set_price->get_status() && ! empty( $set_price_result['success'] ) && 1 === (int) ( $set_price_result['data']['updated'] ?? 0 ), 'administrator executes a B2B group price write through MCP' );
+codematrix_mcp_assert( abs( (float) $stored_price - 125.5 ) < 0.00001, 'MCP group price write is persisted in WordPress post meta' );
 
 $subscriber_session = codematrix_mcp_open_session( $subscriber->ID, 'codematrix-subscriber-ci' );
 $execute_write = codematrix_mcp_request(
@@ -184,7 +244,8 @@ $execute_write = codematrix_mcp_request(
 					'items' => array(
 						array(
 							'product_id' => $mapped_product_id,
-							'group_id'   => 1,
+							'group_id'      => $group_id,
+							'regular_price' => 55.25,
 						),
 					),
 				),
@@ -201,6 +262,11 @@ codematrix_mcp_assert(
 	&& false === strpos( strtolower( $execute_write_json ), 'invalid input' ),
 	'MCP transport denies Subscriber execution of a valid B2BKing write request'
 );
+$price_after_denied_write = get_post_meta( $mapped_product_id, $price_meta_key, true );
+codematrix_mcp_assert( abs( (float) $price_after_denied_write - 125.5 ) < 0.00001, 'denied MCP write does not change the stored group price' );
+
+delete_post_meta( $mapped_product_id, $price_meta_key );
+wp_delete_post( $group_id, true );
 
 // Close both sessions to keep the test database clean.
 foreach ( array( $admin_session => $admin->ID, $subscriber_session => $subscriber->ID ) as $session_id => $user_id ) {
