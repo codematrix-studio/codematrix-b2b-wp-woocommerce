@@ -305,7 +305,7 @@ Settings class подключается собственным Admin callback п
 
 Это статическая проверка имён callback-методов, а не подтверждение фактического выполнения всех hooks. Checkout Tax Exemption остаётся отдельным runtime-сценарием в checklist.
 
-## 12. Разделение глобальных и экранных Admin resources
+## 13. Разделение глобальных и экранных Admin resources
 
 **Implementation commit:** `202caa93f556b89fa87a49e20a76f43aff44fd5c`.
 
