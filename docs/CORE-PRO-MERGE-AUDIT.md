@@ -1523,3 +1523,26 @@ CI run 47364753485 завершился успешно: 110 PHP files, 74 standa
 - если последующая запись credit_limit не подтверждается, ошибка также содержит уже выполненные изменения названия.
 
 Rollback здесь не выполняется: если второй шаг не прошёл, handler честно сообщает частичный результат, чтобы вызывающая сторона не повторяла всю операцию вслепую. PHP lint и остальные CI checks для commit b527118a259b3b542e45403141f9072279a5b3a выполняются/проверяются отдельно; полноценный отказ БД и runtime rollback не моделировались.
+
+
+### 17.85. MCP — verification of customer group propagation to subaccounts
+
+В `assign_customer_group()` результат `B2bking_Globalhelper::update_user_group()` ранее проверялся только на основном аккаунте. При включённой parent-account equivalence helper дополнительно обновляет прямые subaccounts и subaccounts второго уровня, поэтому сбой записи у дочернего аккаунта мог остаться незамеченным.
+
+Исправлено в `includes/components/class-b2bking-mcp.php`, commit `fe7fff33992a195677a851e58e2c08f313da9c4e`:
+- до изменения собирается та же двухуровневая иерархия, которую обрабатывает helper;
+- после изменения перечитывается фактическая группа основного аккаунта и каждого найденного subaccount;
+- при расхождении MCP возвращает `WP_Error` с `partial_changes` и ID аккаунтов, где ожидаемая группа не подтверждена.
+
+CI run 47365601816 завершился успешно на этом commit. Он подтверждает PHP syntax и существующие 74 standalone assertions, но не моделирует реальную WordPress user-meta persistence, дерево subaccounts и отказ БД. Для этого изменения отдельные regression assertions и runtime-проверка на тестовом магазине пока отсутствуют.
+
+### 17.86. MCP — WPML visibility translation persistence (verification pending)
+
+В `set_visibility()` исходные product/category meta перечитывались после записи, однако изменения, копируемые в переводы WPML, не проверялись. При сбое записи в translated object MCP мог вернуть успешный результат, хотя переводы сохранили старую видимость.
+
+В commit `e8967c96cfeb7511635b3e86091d1cf0d9197b59`:
+- `sync_wpml_term_visibility()` и `sync_wpml_product_visibility()` теперь возвращают ошибки проверки метаданных переводов;
+- `set_visibility()` объединяет эти ошибки с ошибками записи исходного объекта и возвращает их через существующий `partial_results` response;
+- проверка выполняется для каждой изменяемой meta key на каждом найденном переводе.
+
+**Статус:** изменение внесено в `main`, но отдельный CI run для commit пока не обнаружен. WPML runtime, реальные translation groups и отказ записи не тестировались. До CI и отдельной проверки helper logic пункт остаётся на подтверждении; не считать WPML persistence runtime-проверенным.
