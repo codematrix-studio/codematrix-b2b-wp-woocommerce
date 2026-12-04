@@ -628,9 +628,25 @@ class B2bking_Globalhelper{
 
 			if ($who === 'multiple_options'){
 				$multiple_options = get_post_meta($grule_id, 'b2bking_rule_agents_who_multiple_options', true);
-				$multiple_options_array = explode(',', $multiple_options);
+				$multiple_options_values = is_array($multiple_options)
+					? $multiple_options
+					: explode(',', (string) $multiple_options);
+				$multiple_options_array = array();
+				foreach ($multiple_options_values as $multiple_option){
+					if (!is_scalar($multiple_option)){
+						continue;
+					}
+					$multiple_option = trim((string) $multiple_option);
+					if ($multiple_option === ''){
+						continue;
+					}
+					if (strpos($multiple_option, 'group_') !== 0){
+						$multiple_option = 'group_'.$multiple_option;
+					}
+					$multiple_options_array[] = $multiple_option;
+				}
 
-				if (in_array('group_'.$group_id, $multiple_options_array)){
+				if (in_array('group_'.$group_id, $multiple_options_array, true)){
 					array_push($rules_that_apply, $grule_id);
 					continue;
 				}
