@@ -937,17 +937,28 @@ class B2BKing_Group_Rules_Pro {
      * Normalize a condition key (old/new) to a canonical new-format key for filtering
      */
     private function normalize_condition_key_for_filter($condition_key) {
-        // Legacy supported only these keys; normalize them to new format
+        // Keep list filtering consistent with normalize_condition() in the evaluator.
+        // Legacy amount keys may represent any previous/current/rolling period.
         $map = array(
             'order_value_total' => 'total_spent',
             'order_value_yearly_higher' => 'spent_yearly',
             'order_value_yearly_lower' => 'spent_yearly',
             'order_value_monthly_higher' => 'spent_monthly',
             'order_value_monthly_lower' => 'spent_monthly',
+            'order_value_quarterly_higher' => 'spent_quarterly',
+            'order_value_quarterly_lower' => 'spent_quarterly',
+            'order_value_current_year_higher' => 'spent_current_year',
+            'order_value_current_year_lower' => 'spent_current_year',
+            'order_value_current_month_higher' => 'spent_current_month',
+            'order_value_current_month_lower' => 'spent_current_month',
+            'order_value_current_quarter_higher' => 'spent_current_quarter',
+            'order_value_current_quarter_lower' => 'spent_current_quarter',
+            'order_value_rolling_higher' => 'spent_rolling',
+            'order_value_rolling_lower' => 'spent_rolling',
         );
         return isset($map[$condition_key]) ? $map[$condition_key] : $condition_key;
     }
-    
+
     /**
      * Get the base text for a condition (without operators)
      */
