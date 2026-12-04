@@ -118,3 +118,8 @@
 - Добавлены standalone tests для customer resolution. Реальный MCP Abilities API, capability matrix и REST runtime остаются непроверенными; A-06 остаётся активным.
 
 - Добавлены изолированные тесты MCP permission callbacks: базовые права чтения/записи, глобальный запрет записи, права на конкретного пользователя, редактирование товаров для customer-specific pricing и list_users.
+
+
+- Исправлены object-level permissions в MCP dynamic rules: целевые товары/категории проверяются на edit capability, изменение статуса правила — на право редактировать само правило (§17.80).
+- Статически просмотрен Shopify REST: только GET, WooCommerce/backend capability gate, валидация параметров и bounded pagination; runtime REST ещё не тестировался.
+- CI run 47358674953 успешно прошёл на commit e53ab19fda774acd67110ef44d4fa8563a803d1e: PHP, 60 standalone assertions, JS/JSX, JSON.
