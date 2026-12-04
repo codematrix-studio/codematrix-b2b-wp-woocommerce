@@ -329,3 +329,13 @@ The Group Rules order index now resolves the parent plus descendant subaccount I
 - Implementation commits: `bd7ed6a` and `dd97ce6` (final static correction/verification in `dd97ce6`).
 - Static verification: all four query paths use the account customer-ID set; the classic SQL argument order matches its placeholders.
 - Runtime: NOT TESTED. A qualifying parent/subaccount order scenario must still be exercised locally. No PHP lint or checkout/order runtime test is claimed.
+
+#### Group Rules order-index initialization and date-condition cache — proactive fix (2026-12-04)
+
+Two more inherited consistency issues were found in the same order-index path:
+
+- An initialized index with an empty recent-days map (for an account with no orders in the rolling window) was rebuilt on every evaluation because the fast-path required both `init` and non-empty `days`. It now trusts the explicit `init` marker, including a valid empty map.
+- `days_since_first_order` and `days_since_last_order` previously queried only the parent customer ID. They now compare the earliest/latest completed order across the same parent/subaccount ID set used by the order index.
+- Order-status changes now invalidate both first/last-order-date transients as well as spent/count transients. The first status-change initialization path also invalidates those caches after rebuilding.
+
+Code commit: `c73ad59`. Static verification confirms the initialized-empty fast path, subaccount-aware date lookup and first/last cache invalidation. Runtime remains NOT TESTED; no PHP lint was run in this session.
