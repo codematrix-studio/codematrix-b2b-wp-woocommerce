@@ -677,7 +677,7 @@ class B2bking_Price_Storage {
 		self::clear_read_cache( $target_id );
 	}
 
-	public static function query_customer_products( $user_id, $page, $per_page ) {
+	public static function query_customer_products( $user_id, $page, $per_page, $search = '' ) {
 		global $wpdb;
 		$user     = get_userdata( $user_id );
 		$suffixes = array( (string) absint( $user_id ) );
@@ -701,9 +701,15 @@ class B2bking_Price_Storage {
 		}
 		$source = "({$meta_sql}{$table_sql}) priced";
 		$where  = "p.post_type IN ('product','product_variation') AND p.post_status NOT IN ('trash','auto-draft')";
-		$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$join   = '';
+		if ( '' !== trim( (string) $search ) ) {
+			$like  = '%' . $wpdb->esc_like( trim( (string) $search ) ) . '%';
+			$join  = " LEFT JOIN {$wpdb->postmeta} sku ON sku.post_id = p.ID AND sku.meta_key = '_sku'";
+			$where .= $wpdb->prepare( " AND (p.post_title LIKE %s OR sku.meta_value LIKE %s OR p.ID = %d)", $like, $like, absint( $search ) );
+		}
+		$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$offset = ( max( 1, absint( $page ) ) - 1 ) * absint( $per_page );
-		$ids    = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID WHERE {$where} ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ids    = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where} ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return array( 'products' => array_map( 'intval', $ids ), 'total' => $total );
 	}
 
