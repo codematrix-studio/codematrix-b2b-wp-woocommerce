@@ -83,6 +83,57 @@ class B2BKing_Group_Rules_Pro {
         add_action('wp_ajax_b2bking_group_rules_pro_bulk_delete', array($this, 'ajax_bulk_delete'));
     }
 
+    /**
+     * Persist a rule's metadata as one logical operation.
+     *
+     * WordPress metadata writes are not transactional. Keep the previous
+     * values and restore them if any write cannot be verified.
+     */
+    private function persist_rule_meta($rule_id, $updates, $deletes = array()) {
+        $keys = array_unique(array_merge(array_keys($updates), $deletes));
+        $snapshot = array();
+
+        foreach ($keys as $key) {
+            $exists = metadata_exists('post', $rule_id, $key);
+            $snapshot[$key] = array(
+                'exists' => $exists,
+                'value' => $exists ? get_post_meta($rule_id, $key, true) : null,
+            );
+        }
+
+        foreach ($updates as $key => $value) {
+            update_post_meta($rule_id, $key, $value);
+            $stored = get_post_meta($rule_id, $key, true);
+            if (!metadata_exists('post', $rule_id, $key) || serialize($stored) !== serialize($value)) {
+                $this->restore_rule_meta_snapshot($rule_id, $snapshot);
+                return false;
+            }
+        }
+
+        foreach ($deletes as $key) {
+            delete_post_meta($rule_id, $key);
+            if (metadata_exists('post', $rule_id, $key)) {
+                $this->restore_rule_meta_snapshot($rule_id, $snapshot);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Restore metadata captured before a failed save.
+     */
+    private function restore_rule_meta_snapshot($rule_id, $snapshot) {
+        foreach ($snapshot as $key => $previous) {
+            if ($previous['exists']) {
+                update_post_meta($rule_id, $key, $previous['value']);
+            } else {
+                delete_post_meta($rule_id, $key);
+            }
+        }
+    }
+
     public function register_admin_menu() {
         add_submenu_page(
             'b2bking',
@@ -827,15 +878,27 @@ class B2BKing_Group_Rules_Pro {
         // Convert new condition format to old format for backward compatibility
         $old_condition = $this->convert_new_condition_to_old($rule_applies, $rule_operator);
         
-        // Save meta data - new keys plus old keys for backward compatibility
-        // New meta keys (for new UI)
-        update_post_meta($rule_id, 'b2bking_rule_name', $rule_name);
-        update_post_meta($rule_id, 'b2bking_rule_operator', $rule_operator);
-        update_post_meta($rule_id, 'b2bking_rule_threshold', $rule_threshold);
-        update_post_meta($rule_id, 'b2bking_rule_threshold_min', $rule_threshold_min);
-        update_post_meta($rule_id, 'b2bking_rule_threshold_max', $rule_threshold_max);
-        update_post_meta($rule_id, 'b2bking_rule_rolling_days', $rule_rolling_days);
-        update_post_meta($rule_id, 'b2bking_rule_source_groups', $rule_source_groups);
+        // Save current and legacy metadata together. If any write fails,
+        // restore the previous metadata so the rule cannot be left half-updated.
+        $rule_meta = array(
+            'b2bking_rule_name' => $rule_name,
+            'b2bking_rule_operator' => $rule_operator,
+            'b2bking_rule_threshold' => $rule_threshold,
+            'b2bking_rule_threshold_min' => $rule_threshold_min,
+            'b2bking_rule_threshold_max' => $rule_threshold_max,
+            'b2bking_rule_rolling_days' => $rule_rolling_days,
+            'b2bking_rule_source_groups' => $rule_source_groups,
+            'b2bking_rule_target_group' => $rule_target_group,
+            'b2bking_rule_enabled' => 1,
+            'b2bking_rule_what' => 'change_group',
+            'b2bking_rule_applies' => $old_condition,
+            'b2bking_rule_howmuch' => $rule_threshold,
+            'b2bking_rule_who' => $rule_target_group,
+            'b2bking_rule_agents_who' => $rule_source_groups,
+            'b2bking_post_status_enabled' => 1,
+        );
+        $rule_meta_deletes = array();
+
         if ($rule_source_groups === 'multiple_options') {
             // Keep the legacy meta in the comma-separated group_ID format
             // expected by Core; PRO parsers accept this and older array values.
@@ -843,24 +906,19 @@ class B2BKing_Group_Rules_Pro {
             foreach ($source_group_ids as $source_group_id) {
                 $legacy_source_group_values[] = 'group_' . (int) $source_group_id;
             }
-            update_post_meta(
-                $rule_id,
-                'b2bking_rule_agents_who_multiple_options',
-                implode(',', $legacy_source_group_values)
-            );
+            $rule_meta['b2bking_rule_agents_who_multiple_options'] = implode(',', $legacy_source_group_values);
         } else {
-            delete_post_meta($rule_id, 'b2bking_rule_agents_who_multiple_options');
+            $rule_meta_deletes[] = 'b2bking_rule_agents_who_multiple_options';
         }
-        update_post_meta($rule_id, 'b2bking_rule_target_group', $rule_target_group);
-        update_post_meta($rule_id, 'b2bking_rule_enabled', 1);
-        
-        // Old meta keys (for old UI compatibility)
-        update_post_meta($rule_id, 'b2bking_rule_what', 'change_group');
-        update_post_meta($rule_id, 'b2bking_rule_applies', $old_condition);
-        update_post_meta($rule_id, 'b2bking_rule_howmuch', $rule_threshold);
-        update_post_meta($rule_id, 'b2bking_rule_who', $rule_target_group);
-        update_post_meta($rule_id, 'b2bking_rule_agents_who', $rule_source_groups);
-        update_post_meta($rule_id, 'b2bking_post_status_enabled', 1);
+
+        if (!$this->persist_rule_meta($rule_id, $rule_meta, $rule_meta_deletes)) {
+            // A failed new rule must not remain published without complete metadata.
+            if (!$is_update) {
+                wp_delete_post($rule_id, true);
+            }
+            wp_send_json_error('Failed to save rule metadata. Previous data was restored.');
+            wp_die();
+        }
         
         // Bust rules cache
         delete_transient(self::RULES_CACHE_KEY);
