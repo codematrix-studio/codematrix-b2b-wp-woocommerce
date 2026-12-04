@@ -153,6 +153,19 @@ $GLOBALS['test_capabilities']['list_users'] = false;
 check_result( 'MCP customer listing permission requires list_users', false, B2bking_Mcp::can_list_customers() );
 $GLOBALS['test_capabilities']['list_users'] = true;
 check_result( 'MCP customer listing permission allows list_users', true, B2bking_Mcp::can_list_customers() );
+$GLOBALS['test_filters']['b2bking_use_wp_roles'] = true;
+$GLOBALS['test_capabilities']['promote_user'] = false;
+check_result( 'MCP customer group write requires promote_user when WordPress roles mode is enabled', false, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing does not require promote_user', true, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
+$GLOBALS['test_capabilities']['promote_user'] = true;
+check_result( 'MCP customer group write allows promote_user in WordPress roles mode', true, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+unset( $GLOBALS['test_filters']['b2bking_use_wp_roles'] );
+
+check_result( 'Shopify REST permission requires manage_woocommerce', true, B2bking_Shopify_Rest::permission_check() );
+$GLOBALS['test_capabilities']['manage_woocommerce'] = false;
+check_result( 'Shopify REST permission denies users without manage_woocommerce', false, B2bking_Shopify_Rest::permission_check() );
+$GLOBALS['test_capabilities']['manage_woocommerce'] = true;
+
 
 
 
