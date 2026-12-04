@@ -57,6 +57,7 @@ Check the relevant settings and at least one working scenario for each enabled m
 - Customer Pricing: admin customer pricing screen and stored customer-specific price.
 - Early Access: module settings and access behavior.
 - Dynamic Rules: create/enable a rule and verify its effect on a test cart/product.
+- Tax Exemption: enable a user tax-exemption rule, refresh checkout order review, and confirm the cache-clear callback runs without PHP errors.
 - Group Rules: enable a group rule and verify its order/status behavior.
 - Registration Files: upload, link, download and permission behavior.
 - Price Storage: open status/analysis tools; do not start optimization or migration jobs on production data.
