@@ -2648,7 +2648,11 @@ class B2bking_Mcp {
 		$meta_query = array( 'relation' => 'AND' );
 
 		if ( ! empty( $input['group_id'] ) ) {
-			$meta_query[] = array( 'key' => apply_filters( 'b2bking_group_key_name', 'b2bking_customergroup' ), 'value' => strval( intval( $input['group_id'] ) ) );
+			$group_id = self::positive_id( $input['group_id'] );
+			if ( 0 === $group_id || ! self::valid_group( $group_id ) ) {
+				return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group ID is required.', 'b2bking' ) );
+			}
+			$meta_query[] = array( 'key' => apply_filters( 'b2bking_group_key_name', 'b2bking_customergroup' ), 'value' => (string) $group_id );
 			$meta_query[] = array( 'key' => 'b2bking_b2buser', 'value' => 'yes' );
 		}
 		if ( isset( $input['type'] ) && 'b2b' === $input['type'] ) {
@@ -3503,7 +3507,10 @@ class B2bking_Mcp {
 		}
 
 		if ( ! empty( $input['category_id'] ) ) {
-			$category = intval( $input['category_id'] );
+			$category = self::positive_id( $input['category_id'] );
+			if ( 0 === $category || ! term_exists( $category, 'product_cat' ) ) {
+				return array( 'ids' => array(), 'total' => 0 );
+			}
 			$children = get_term_children( $category, 'product_cat' );
 			$terms    = array_map( 'intval', array_merge( array( $category ), is_wp_error( $children ) ? array() : $children ) );
 			$join    .= " INNER JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'product_cat'";
@@ -3676,7 +3683,11 @@ class B2bking_Mcp {
 				'b2bking_visibility_cache_build' => true, // B2BKing's own flag: skip storefront category restrictions.
 			);
 			if ( ! empty( $input['ids'] ) ) {
-				$args['include'] = array_map( 'intval', $input['ids'] );
+				$category_ids = self::positive_ids( $input['ids'] );
+				if ( false === $category_ids ) {
+					return new WP_Error( 'b2bking_mcp_invalid_ids', __( 'All category IDs must be positive integers.', 'b2bking' ) );
+				}
+				$args['include'] = $category_ids;
 				$total           = count( $args['include'] );
 			} else {
 				$args['number'] = intval( $input['per_page'] );
@@ -4069,7 +4080,11 @@ class B2bking_Mcp {
 			}
 		}
 		if ( ! empty( $input['group_id'] ) ) {
-			$group        = 'group_' . intval( $input['group_id'] );
+			$group_id = self::positive_id( $input['group_id'] );
+			if ( 0 === $group_id || ! self::valid_group( $group_id ) ) {
+				return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group ID is required.', 'b2bking' ) );
+			}
+			$group        = 'group_' . $group_id;
 			$meta_query[] = array(
 				'relation' => 'OR',
 				array( 'key' => 'b2bking_rule_who', 'value' => $group ),
