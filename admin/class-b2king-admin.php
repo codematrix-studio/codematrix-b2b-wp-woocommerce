@@ -12649,6 +12649,11 @@ class B2bking_Admin{
 		foreach ($order as $slug) {
 			foreach ($current as $i => $item) {
 				if (isset($item[2]) && $item[2] === $slug) {
+					// Set the visible legacy CPT menu title directly; CPT labels can be translated
+					// or cached before this late menu-order callback runs.
+					if ($slug === 'edit.php?post_type=b2bking_grule') {
+						$item[0] = 'Group Rules (Legacy)';
+					}
 					$reordered[] = $item;
 					unset($current[$i]);
 					break;
