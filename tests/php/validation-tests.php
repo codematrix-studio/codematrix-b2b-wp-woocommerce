@@ -6,10 +6,12 @@
  */
 
 define( 'WPINC', 'wp-includes' );
+define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
 
 $GLOBALS['test_capabilities'] = array();
 $GLOBALS['test_filters']      = array();
 $GLOBALS['test_post_meta']     = array();
+$GLOBALS['test_post_meta_fail_once'] = array();
 $GLOBALS['test_users']         = array();
 $GLOBALS['test_term_meta']           = array();
 $GLOBALS['test_term_meta_fail_ids']  = array();
@@ -84,6 +86,10 @@ function get_post_meta( $post_id, $key, $single = false ) {
 }
 
 function update_post_meta( $post_id, $key, $value ) {
+	if ( ! empty( $GLOBALS['test_post_meta_fail_once'][ $key ] ) ) {
+		unset( $GLOBALS['test_post_meta_fail_once'][ $key ] );
+		return false;
+	}
 	$GLOBALS['test_post_meta'][ $post_id ][ $key ] = $value;
 	return true;
 }
@@ -151,6 +157,7 @@ require_once dirname( __DIR__, 2 ) . '/includes/class-b2bking-global-helper.php'
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-shopify-rest.php';
 require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-mcp.php';
 require_once dirname( __DIR__, 2 ) . '/admin/class-b2bking-settings.php';
+require_once dirname( __DIR__, 2 ) . '/modules/dynamic-rules/class-dynamic-rules-pro.php';
 
 $tests  = 0;
 $failed = 0;
@@ -168,6 +175,44 @@ function invoke_private_static( $class, $method, $arguments ) {
 	$reflection = new ReflectionMethod( $class, $method );
 	return $reflection->invokeArgs( null, $arguments );
 }
+
+// Dynamic Rules metadata persistence must verify writes and restore the snapshot.
+$dynamic_rules = ( new ReflectionClass( 'B2BKing_Dynamic_Rules_Pro' ) )->newInstanceWithoutConstructor();
+$persist_rule_meta = new ReflectionMethod( 'B2BKing_Dynamic_Rules_Pro', 'persist_rule_meta' );
+$persist_rule_meta->setAccessible( true );
+
+$GLOBALS['test_post_meta'][901] = array(
+	'existing_first'  => 'before-first',
+	'existing_second' => 'before-second',
+);
+check_result(
+	'Dynamic Rules metadata persistence accepts verified writes',
+	true,
+	$persist_rule_meta->invoke( $dynamic_rules, 901, array(
+		'existing_first' => 'after-first',
+		'new_value'      => 'created',
+	) )
+);
+check_result( 'Dynamic Rules metadata persistence stores updated value', 'after-first', $GLOBALS['test_post_meta'][901]['existing_first'] );
+check_result( 'Dynamic Rules metadata persistence stores new value', 'created', $GLOBALS['test_post_meta'][901]['new_value'] );
+
+$GLOBALS['test_post_meta'][902] = array(
+	'existing_first'  => 'before-first',
+	'existing_second' => 'before-second',
+);
+$GLOBALS['test_post_meta_fail_once']['existing_second'] = true;
+check_result(
+	'Dynamic Rules metadata persistence rejects an unverified write',
+	false,
+	$persist_rule_meta->invoke( $dynamic_rules, 902, array(
+		'existing_first'  => 'after-first',
+		'existing_second' => 'after-second',
+		'new_value'       => 'created',
+	) )
+);
+check_result( 'Dynamic Rules metadata rollback restores earlier values', 'before-first', $GLOBALS['test_post_meta'][902]['existing_first'] );
+check_result( 'Dynamic Rules metadata rollback preserves the failed key', 'before-second', $GLOBALS['test_post_meta'][902]['existing_second'] );
+check_result( 'Dynamic Rules metadata rollback removes newly introduced keys', false, metadata_exists( 'post', 902, 'new_value' ) );
 
 // Shopify REST input validation.
 check_result( 'Shopify accepts a normal shop key', true, B2bking_Shopify_Rest::validate_shop( 'example-shop' ) );
