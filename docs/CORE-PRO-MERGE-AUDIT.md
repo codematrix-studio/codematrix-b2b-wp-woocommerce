@@ -1747,3 +1747,14 @@ Run 47384019149 прошёл успешно на commit `c20c68d9cd31741f4348429
 - `woocommerce_package_rates` с реальным `WC_Shipping_Rate` для временного flat-rate instance — заблокированный shipping rate удаляется.
 
 После проверок исходные user metadata и group restrictions восстанавливаются. Run 47384642540 прошёл успешно на commit `c5acb5888e1f3db774140ea27c3fae756ccee461`; всего 111 runtime assertions. Это проверка WooCommerce filter enforcement, не полноценный browser checkout/session. Production PHP не менялся.
+
+
+### 17.106. B2B group price, individual price precedence and dynamic cart discount
+
+Добавлены runtime проверки реального WooCommerce pricing path:
+- individual customer regular price 88.75 сохраняет приоритет над group regular price 125.50;
+- B2B parent account без individual price получает group price 125.50;
+- group price попадает в cart subtotal;
+- созданное через MCP опубликованное all-B2B percentage rule на 10% добавляет отрицательный cart fee 12.55 при subtotal 125.50.
+
+Run 47386385562 прошёл успешно на commit `851b1bd24eef44d7a80f8731cbe7b1c7b343bfd3`; всего 116 runtime assertions. После проверки правило отключено, включено повторно и отправлено в trash. Это реальный `WC_Cart` расчёт в CI, но не browser checkout/payment capture. Production PHP не менялся.
