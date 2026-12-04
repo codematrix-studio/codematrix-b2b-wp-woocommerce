@@ -3606,14 +3606,6 @@ class B2bking_Dynamic_Rules {
 					} else {
 						// Get rule details
 						$type = get_post_meta($discount_rule, 'b2bking_rule_what', true);
-						$howmuch = get_post_meta($discount_rule, 'b2bking_rule_howmuch', true);
-
-						if (defined('WCCS_VERSION')) {
-							if ($type === 'discount_amount'){
-								$howmuch = b2bking()->get_woocs_price($howmuch);
-							}
-						}
-
 						$applies = explode('_',get_post_meta($discount_rule, 'b2bking_rule_applies', true));
 
 						$category_products_number = 0;
@@ -4269,13 +4261,6 @@ class B2bking_Dynamic_Rules {
 							} else {
 								// Get rule details
 								$type = get_post_meta($discount_rule, 'b2bking_rule_what', true);
-								$howmuch = get_post_meta($discount_rule, 'b2bking_rule_howmuch', true);
-
-								if (defined('WCCS_VERSION')) {
-									if ($type === 'discount_amount'){
-										$howmuch = b2bking()->get_woocs_price($howmuch);
-									}
-								}
 								$applies = explode('_',get_post_meta($discount_rule, 'b2bking_rule_applies', true));
 
 								$category_products_number = 0;
@@ -4878,14 +4863,6 @@ class B2bking_Dynamic_Rules {
 					} else {
 						// Get rule details
 						$type = get_post_meta($discount_rule, 'b2bking_rule_what', true);
-						$howmuch = get_post_meta($discount_rule, 'b2bking_rule_howmuch', true);
-
-						if (defined('WCCS_VERSION')) {
-							if ($type === 'discount_amount'){
-								$howmuch = b2bking()->get_woocs_price($howmuch);
-							}
-						}
-
 						$applies = explode('_',get_post_meta($discount_rule, 'b2bking_rule_applies', true));
 
 						$category_products_number = 0;
@@ -5441,14 +5418,6 @@ class B2bking_Dynamic_Rules {
 					} else {
 						// Get rule details
 						$type = get_post_meta($discount_rule, 'b2bking_rule_what', true);
-						$howmuch = get_post_meta($discount_rule, 'b2bking_rule_howmuch', true);
-
-						if (defined('WCCS_VERSION')) {
-							if ($type === 'discount_amount'){
-								$howmuch = b2bking()->get_woocs_price($howmuch);
-							}
-						}
-
 						$applies = explode('_',get_post_meta($discount_rule, 'b2bking_rule_applies', true));
 						if (apply_filters( 'wpml_is_translated_post_type', false, 'b2bking_rule' )){
 							$discount_name = get_post_meta(apply_filters( 'wpml_object_id', $discount_rule, 'post' ), 'b2bking_rule_discountname', true);
