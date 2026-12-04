@@ -164,6 +164,7 @@ Do not tighten shop-domain or Shopify-ID format validation until the integration
 - [x] Build a parent → child → grandchild account hierarchy; assign/remove the parent's group through MCP and verify group propagation at both subaccount levels.
 - [x] Attempt to change a child subaccount's group directly through MCP; verify the request is denied and inherited group remains unchanged.
 - [x] Create a dynamic pricing rule through MCP, disable it, re-enable it and move it to trash; verify each post status.
+- [x] Verify individual customer price takes precedence over group price, verify group price in WooCommerce cart subtotal, and execute a 10% all-B2B dynamic discount rule against a real WC_Cart.
 - [x] Execute set-visibility through MCP for a real product category and verify the stored term meta.
 - [x] Update an allowlisted store configuration setting through MCP, verify the option write, and restore its original value.
 - [x] Toggle a guest payment-method restriction through MCP, verify the read-back, and restore the original option.
@@ -236,7 +237,7 @@ The disposable WordPress/WooCommerce runtime workflow passed on commit `9fefa7c3
 
 Environment: WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.2.36, MySQL 8.0.46.
 
-One hundred eleven runtime assertions passed across initial activation and reactivation, WordPress Abilities API registration, the official MCP Adapter 0.7.2 HTTP session/tool flow, and B2BKing ability execution. The adapter was installed only as a disposable CI integration fixture; it is not added as a required plugin dependency. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
+One hundred sixteen runtime assertions passed across initial activation and reactivation, WordPress Abilities API registration, the official MCP Adapter 0.7.2 HTTP session/tool flow, and B2BKing ability execution. The adapter was installed only as a disposable CI integration fixture; it is not added as a required plugin dependency. The checks confirm plugin bootstrap and REST route registration, denial for anonymous and subscriber users without `manage_woocommerce`, status access for an administrator, shop-scoped product mappings, opaque Shopify product ID filtering, variation inclusion only when the variant ID exists, pagination behavior and malformed-page rejection. Deactivation/reactivation was also confirmed, followed by a successful status request.
 
 The test used synthetic local product/variation records and did not connect to Shopify. It does not establish behavior for a real Shopify app, credentials, draft/private product sync policy, WooCommerce inactive guard, WPML or MCP Abilities API runtime. Those items remain open in the checklist above.
 
@@ -248,7 +249,7 @@ The same runtime run `47378562268` also verified the actual WordPress Abilities 
 
 ## MCP Adapter HTTP and write-path verification (2026-12-04)
 
-Runtime run [47384642540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47384642540) passed on commit `c5acb5888e1f3db774140ea27c3fae756ccee461`. It installed official MCP Adapter 0.7.2 into the disposable WordPress site and exercised the default MCP HTTP endpoint through WordPress REST dispatch:
+Runtime run [47386385562](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47386385562) passed on commit `851b1bd24eef44d7a80f8731cbe7b1c7b343bfd3`. It installed official MCP Adapter 0.7.2 into the disposable WordPress site and exercised the default MCP HTTP endpoint through WordPress REST dispatch:
 
 - anonymous initialize is rejected;
 - administrator and Subscriber complete initialize/session handshakes;
@@ -316,3 +317,15 @@ Run 47384019149 additionally used the test B2B group as the audience for both `b
 ## WooCommerce filter enforcement for group restrictions (2026-12-04)
 
 Run 47384642540 extended the group-specific method test beyond option storage/read-back. With a real test user temporarily assigned to the B2B group and both restrictions blocked, the runtime test invoked `woocommerce_available_payment_gateways` with a payment gateway probe and confirmed B2BKing removed it. It also invoked `woocommerce_package_rates` with a real `WC_Shipping_Rate` instance for the temporary flat-rate zone and confirmed the shipping rate was removed. Test user metadata and the group restrictions were restored afterward. The suite now has 111 passing assertions. This is filter-level WooCommerce enforcement; it is not a browser checkout/session test.
+
+
+## Product price precedence and dynamic cart discount (2026-12-04)
+
+Run 47386385562 verified the pricing path against the installed WordPress/WooCommerce runtime:
+
+- a customer-specific regular price of 88.75 remains effective when the customer belongs to a group with a 125.50 product price;
+- a B2B parent account without an individual price receives the 125.50 group price;
+- the group price is reflected in the WooCommerce cart subtotal;
+- an MCP-created published 10% all-B2B dynamic rule adds the expected negative cart fee (12.55 for the 125.50 subtotal).
+
+The run passed with 116 runtime assertions. The dynamic rule was then disabled, re-enabled and trashed. This is a real `WC_Cart` calculation in CI, not a browser checkout or full payment capture test.
