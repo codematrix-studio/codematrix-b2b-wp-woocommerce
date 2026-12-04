@@ -222,7 +222,7 @@ jQuery(function($) {
 		$row.next('.b2bking-customer-pricing-tiers-row').find('.b2bking-customer-pricing-tier').each(function() {
 			var quantity = $(this).find('.b2bking-customer-tier-quantity').val();
 			var price = $(this).find('.b2bking-customer-tier-price').val();
-			if (quantity !== '' && price !== '') {
+			if (quantity !== '' || price !== '') {
 				tiers.push({ quantity: quantity, price: price });
 			}
 		});
