@@ -469,6 +469,97 @@ $remove_group_result = codematrix_mcp_structured_content( $remove_group );
 codematrix_mcp_assert( 200 === $remove_group->get_status() && ! empty( $remove_group_result['success'] ), 'administrator removes the customer from B2B through MCP' );
 codematrix_mcp_assert( 'no' === get_user_meta( $subscriber->ID, 'b2bking_b2buser', true ) && 'no' === (string) b2bking()->get_user_group( $subscriber->ID ), 'MCP customer group removal is persisted' );
 
+$parent_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_parent_account',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-parent@example.test',
+		'role'       => 'subscriber',
+	)
+);
+$child_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_child_account',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-child@example.test',
+		'role'       => 'subscriber',
+	)
+);
+$grandchild_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_grandchild_account',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-grandchild@example.test',
+		'role'       => 'subscriber',
+	)
+);
+codematrix_mcp_assert( ! is_wp_error( $parent_id ) && ! is_wp_error( $child_id ) && ! is_wp_error( $grandchild_id ), 'two-level subaccount test users are created' );
+update_user_meta( $parent_id, 'b2bking_account_type', 'parent' );
+update_user_meta( $parent_id, 'b2bking_subaccounts_list', (string) $child_id );
+update_user_meta( $child_id, 'b2bking_account_type', 'subaccount' );
+update_user_meta( $child_id, 'b2bking_account_parent', $parent_id );
+update_user_meta( $child_id, 'b2bking_b2buser', 'yes' );
+update_user_meta( $child_id, 'b2bking_subaccounts_list', (string) $grandchild_id );
+update_user_meta( $grandchild_id, 'b2bking_account_type', 'subaccount' );
+update_user_meta( $grandchild_id, 'b2bking_account_parent', $child_id );
+update_user_meta( $grandchild_id, 'b2bking_b2buser', 'yes' );
+
+$assign_hierarchy = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 23,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/assign-customer-group',
+				'parameters'   => array(
+					'user_id'  => $parent_id,
+					'group_id' => $group_id,
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$assign_hierarchy_result = codematrix_mcp_structured_content( $assign_hierarchy );
+codematrix_mcp_assert( 200 === $assign_hierarchy->get_status() && ! empty( $assign_hierarchy_result['success'] ), 'MCP group assignment succeeds for a parent account with two subaccount levels' );
+codematrix_mcp_assert(
+	(string) $group_id === (string) b2bking()->get_user_group( $parent_id )
+	&& (string) $group_id === (string) b2bking()->get_user_group( $child_id )
+	&& (string) $group_id === (string) b2bking()->get_user_group( $grandchild_id ),
+	'parent, child and grandchild all receive the assigned B2B group'
+);
+
+$remove_hierarchy = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 24,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/assign-customer-group',
+				'parameters'   => array(
+					'user_id'  => $parent_id,
+					'group_id' => 0,
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$remove_hierarchy_result = codematrix_mcp_structured_content( $remove_hierarchy );
+codematrix_mcp_assert( 200 === $remove_hierarchy->get_status() && ! empty( $remove_hierarchy_result['success'] ), 'MCP B2B group removal succeeds for the parent account' );
+codematrix_mcp_assert(
+	'no' === (string) b2bking()->get_user_group( $parent_id )
+	&& 'no' === (string) b2bking()->get_user_group( $child_id )
+	&& 'no' === (string) b2bking()->get_user_group( $grandchild_id ),
+	'B2B group removal propagates through both subaccount levels'
+);
+
 $create_rule = codematrix_mcp_request(
 	$admin->ID,
 	array(
