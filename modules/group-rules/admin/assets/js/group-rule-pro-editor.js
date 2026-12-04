@@ -103,22 +103,14 @@ function bindEditorEvents() {
         updateRulePreview();
     });
     
-    // Source group selection
-    jQuery('.source-option').on('click', function() {
-        var value = jQuery(this).find('input[type="radio"]').val();
-        
-        // Remove selected class from all options
-        jQuery('.source-option').removeClass('selected');
-        
-        // Add selected class to clicked option
-        jQuery(this).addClass('selected');
-        
-        // Update radio button selection
-        jQuery('input[name="b2bking_rule_source_groups"]').prop('checked', false);
-        jQuery(this).find('input[type="radio"]').prop('checked', true);
-        // Sync proxy input for native validation
-        jQuery('#b2bking_rule_source_groups_proxy').val(value);
-        
+    // "All Groups" is exclusive; individual source groups can be multi-selected.
+    jQuery('.source-option input[type="radio"], .source-option input[type="checkbox"]').on('change', function() {
+        if (this.type === 'radio') {
+            jQuery('input[name="b2bking_rule_source_group_ids[]"]').prop('checked', false);
+        } else {
+            jQuery('input[name="b2bking_rule_source_groups"]').prop('checked', false);
+        }
+        updateSourceOptionSelection();
         updateRulePreview();
     });
     
@@ -203,11 +195,22 @@ function updateFieldDescription() {
 }
 
 function updateSourceOptionSelection() {
-    var selectedValue = jQuery('input[name="b2bking_rule_source_groups"]:checked').val();
+    var allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
+    var $selectedGroups = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked');
+    var selectedGroupCount = $selectedGroups.length;
+
     jQuery('.source-option').removeClass('selected');
-    jQuery('.source-option input[value="' + selectedValue + '"]').closest('.source-option').addClass('selected');
-    // Ensure proxy reflects current selection (or empty)
-    jQuery('#b2bking_rule_source_groups_proxy').val(selectedValue || '');
+    if (allGroupsSelected) {
+        jQuery('input[name="b2bking_rule_source_groups"]:checked').closest('.source-option').addClass('selected');
+        jQuery('#b2bking_rule_source_groups_proxy').val('all_groups');
+    } else {
+        $selectedGroups.each(function() {
+            jQuery(this).closest('.source-option').addClass('selected');
+        });
+        var selectedValue = selectedGroupCount > 1 ? 'multiple_options' :
+            (selectedGroupCount === 1 ? 'group_' + $selectedGroups.first().val() : '');
+        jQuery('#b2bking_rule_source_groups_proxy').val(selectedValue);
+    }
 }
 
 function updateTargetGroupSelection() {
@@ -227,7 +230,11 @@ function updateRulePreview() {
     var thresholdMin = jQuery('#b2bking_rule_threshold_min').val();
     var thresholdMax = jQuery('#b2bking_rule_threshold_max').val();
     var targetGroup = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
-    var sourceGroups = jQuery('input[name="b2bking_rule_source_groups"]:checked').val();
+    var allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
+    var selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
+        return jQuery(this).val();
+    }).get();
+    var sourceGroupsConfigured = allGroupsSelected || selectedSourceGroupIds.length > 0;
     
     // Build condition text
     var conditionText = '';
@@ -299,11 +306,12 @@ function updateRulePreview() {
     
     // Build source groups text
     var sourceGroupsText = '';
-    if (sourceGroups === 'all_groups') {
+    if (allGroupsSelected) {
         sourceGroupsText = b2bking.grpro_all_groups;
-    } else if (sourceGroups) {
-        var selectedSourceGroup = jQuery('.source-option input[value="' + sourceGroups + '"]').closest('.source-option').find('strong').text();
-        sourceGroupsText = selectedSourceGroup || b2bking.grpro_selected_group;
+    } else if (selectedSourceGroupIds.length === 1) {
+        sourceGroupsText = jQuery('.source-option input[value="' + selectedSourceGroupIds[0] + '"]').closest('.source-option').find('strong').text();
+    } else if (selectedSourceGroupIds.length > 1) {
+        sourceGroupsText = selectedSourceGroupIds.length + ' ' + b2bking.grpro_selected_group;
     }
     
     // Progressive preview - show what's configured so far
@@ -326,7 +334,7 @@ function updateRulePreview() {
         previewParts.push(b2bking.grpro_move_to_arrow + ' <strong>' + targetGroupText + '</strong>');
     }
     
-    if (sourceGroups && previewParts.length > 0) {
+    if (sourceGroupsConfigured && previewParts.length > 0) {
         previewParts.unshift(b2bking.grpro_when + ' <strong>' + sourceGroupsText + '</strong>');
     }
     
@@ -355,13 +363,8 @@ function updateRulePreview() {
         jQuery('#action-summary').text(b2bking.grpro_move_to.replace('%s', targetGroupText));
     }
     
-    if (sourceGroups) {
-        if (sourceGroups === 'all_groups') {
-            jQuery('#source-summary').text(b2bking.grpro_all_groups);
-        } else {
-            var selectedSourceGroup = jQuery('.source-option input[value="' + sourceGroups + '"]').closest('.source-option').find('strong').text();
-            jQuery('#source-summary').text(selectedSourceGroup || b2bking.grpro_selected_group);
-        }
+    if (sourceGroupsConfigured) {
+        jQuery('#source-summary').text(sourceGroupsText);
     }
 }
 
@@ -384,6 +387,10 @@ function saveRule() {
     }
         
     // Get form data
+    var selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
+        return jQuery(this).val();
+    }).get();
+
     var formData = {
         action: 'b2bking_group_rules_pro_save_rule',
         nonce: b2bking.security,
@@ -394,7 +401,8 @@ function saveRule() {
         rule_threshold_min: jQuery('#b2bking_rule_threshold_min').val(),
         rule_threshold_max: jQuery('#b2bking_rule_threshold_max').val(),
         rule_rolling_days: jQuery('#b2bking_rule_rolling_days').val(),
-        rule_source_groups: jQuery('input[name="b2bking_rule_source_groups"]:checked').val(),
+        rule_source_groups: jQuery('input[name="b2bking_rule_source_groups"]:checked').val() || (selectedSourceGroupIds.length > 1 ? 'multiple_options' : (selectedSourceGroupIds.length === 1 ? 'group_' + selectedSourceGroupIds[0] : '')),
+        rule_source_group_ids: selectedSourceGroupIds,
         rule_target_group: jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val()
     };
     
@@ -534,9 +542,8 @@ function validateGroupRuleForm() {
         }
     }
 
-    // Sync source proxy in case nothing clicked yet
-    var selectedSource = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() || '';
-    jQuery('#b2bking_rule_source_groups_proxy').val(selectedSource);
+    // Sync source proxy and selected state before native validation.
+    updateSourceOptionSelection();
 
     // Use native validation bubbles
     if (!form.checkValidity()) {
