@@ -1319,3 +1319,13 @@ CSV/WP All Import может записать tier meta напрямую, обх
 Исправлено в `includes/class-b2bking-global-helper.php`, commit `cee458bd7c4e36ca31b9e6778ff867abb4a245d5`: tier string нормализуется до выбора dynamic rule; некорректные customer tiers считаются отсутствующими, поэтому при необходимости применяется dynamic rule. Результат dynamic rule повторно проходит sanitizer.
 
 Статически проверены valid/invalid user tiers, product tiers и dynamic-rule fallback; storefront runtime не запускался.
+
+### 17.64. Customer Pricing — защита product list от пустого результата SQL
+
+При SQL-ошибке `wpdb->get_col()` возвращает `null`. Customer Pricing передавал этот результат в `array_map()`/`foreach`, что могло вызвать TypeError или warning вместо контролируемого пустого списка.
+
+Исправлено:
+- `modules/price-storage/class-b2bking-price-storage.php`, commit `51c66b7918312b11dcb3a33d5230d4febb581940`: query_customer_products приводит результат к массиву перед `array_map`.
+- `modules/customer-pricing/class-customer-pricing.php`, commit `23840d386144fcdcc49e09285e8b6178eda1ed5c`: product list/export loops безопасно обрабатывают пустой/неуспешный результат.
+
+Статически проверены null/array paths; SQL failure на сайте не моделировался.
