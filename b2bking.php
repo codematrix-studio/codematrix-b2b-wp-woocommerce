@@ -109,16 +109,19 @@ if (!function_exists('b2bking_run')){
 
 	b2bking_run();
 } else {
-	
-    register_activation_hook( __FILE__, 'b2bking_activation_error' );
-    function b2bking_activation_error() {
-        require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-        deactivate_plugins( plugin_basename( __FILE__ ) );
-        if ( isset( $_GET['activate'] ) ) {
-            unset( $_GET['activate'] );
+
+    if ( ! function_exists( 'b2bking_activation_error' ) ) {
+        function b2bking_activation_error() {
+            require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+            deactivate_plugins( plugin_basename( __FILE__ ) );
+            if ( isset( $_GET['activate'] ) ) {
+                unset( $_GET['activate'] );
+            }
+            wp_die( 'The plugin could not be activated because another version of B2BKing Pro, version '.B2BKING_VERSION.' is already active. <strong>Please deactivate version '.B2BKING_VERSION.' before activating this one.</strong>');
         }
-        wp_die( 'The plugin could not be activated because another version of B2BKing Pro, version '.B2BKING_VERSION.' is already active. <strong>Please deactivate version '.B2BKING_VERSION.' before activating this one.</strong>');
     }
+
+    register_activation_hook( __FILE__, 'b2bking_activation_error' );
 
 }
 
