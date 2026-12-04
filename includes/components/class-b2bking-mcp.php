@@ -3016,7 +3016,7 @@ class B2bking_Mcp {
 			$ids     = $storage['products'];
 		} else {
 			$total = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID WHERE $where" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$ids   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID WHERE $where ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$ids   = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID WHERE $where ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
 		$group_id = b2bking()->get_user_group( $user->ID );
@@ -3170,6 +3170,9 @@ class B2bking_Mcp {
 
 		$regular = array_key_exists( 'regular', $changes ) ? $changes['regular'] : $current_regular;
 		$sale    = array_key_exists( 'sale', $changes ) ? $changes['sale'] : $current_sale;
+		if ( '' !== (string) $sale && '' === (string) $regular && ( array_key_exists( 'sale', $changes ) || array_key_exists( 'regular', $changes ) ) ) {
+			return new WP_Error( 'b2bking_mcp_sale_without_regular', __( 'A sale price requires a regular price. Provide both prices or clear the sale price when clearing the regular price.', 'b2bking' ) );
+		}
 		if ( '' !== (string) $regular && '' !== (string) $sale && b2bking()->tofloat( $sale ) >= b2bking()->tofloat( $regular ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_sale_price', __( 'The sale price must be lower than the regular price.', 'b2bking' ) );
 		}
@@ -3204,13 +3207,20 @@ class B2bking_Mcp {
 			if ( $quantity <= 0 ) {
 				return new WP_Error( 'b2bking_mcp_invalid_tier', __( 'Each tier needs a quantity greater than 0.', 'b2bking' ) );
 			}
+			$quantity_key = wc_format_decimal( $quantity );
+			if ( (float) $quantity_key <= 0 ) {
+				return new WP_Error( 'b2bking_mcp_invalid_tier', __( 'Tier quantity is below the store precision and cannot be stored.', 'b2bking' ) );
+			}
+			if ( array_key_exists( $quantity_key, $clean ) ) {
+				return new WP_Error( 'b2bking_mcp_duplicate_tier', __( 'Tier quantities must be unique after WooCommerce decimal normalization.', 'b2bking' ) );
+			}
 			if ( ! is_numeric( $value ) || floatval( $value ) <= 0 ) {
 				return new WP_Error( 'b2bking_mcp_invalid_tier', __( 'Each tier needs a value greater than 0.', 'b2bking' ) );
 			}
 			if ( $percentage && floatval( $value ) >= 100 ) {
 				return new WP_Error( 'b2bking_mcp_invalid_tier', __( 'This store uses percentage tiers, so tier values are discounts and must be below 100.', 'b2bking' ) );
 			}
-			$clean[ wc_format_decimal( $quantity ) ] = wc_format_decimal( $value );
+			$clean[ $quantity_key ] = wc_format_decimal( $value );
 		}
 
 		uksort(
