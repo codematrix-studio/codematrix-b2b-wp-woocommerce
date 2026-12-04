@@ -104,15 +104,21 @@ class B2bking_Price_Storage {
 		$blog_id = get_current_blog_id();
 		if ( $refresh || ! isset( self::$config_cache[ $blog_id ] ) ) {
 			if ( $refresh ) {
-				$raw    = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPTION ) );
+				$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPTION ) );
+				if ( $wpdb->last_error ) {
+					throw new RuntimeException( $wpdb->last_error );
+				}
 				$config = null === $raw ? array() : maybe_unserialize( $raw );
+				if ( null !== $raw && ! is_array( $config ) ) {
+					throw new RuntimeException( __( 'The saved customer price storage configuration is invalid.', 'b2bking' ) );
+				}
 			} else {
 				$config = get_option( self::OPTION, array() );
+				if ( ! is_array( $config ) ) {
+					throw new RuntimeException( __( 'The saved customer price storage configuration is invalid.', 'b2bking' ) );
+				}
 			}
-			if ( ! is_array( $config ) ) {
-				$config = array();
-			}
-			self::$config_cache[ $blog_id ] = wp_parse_args(
+			$config = wp_parse_args(
 				$config,
 				array(
 					'state'         => self::STATE_STANDARD,
@@ -120,6 +126,11 @@ class B2bking_Price_Storage {
 					'key_collation' => '',
 				)
 			);
+			$allowed_states = array( self::STATE_STANDARD, self::STATE_OPTIMIZING, self::STATE_ACTIVE, self::STATE_RESTORING );
+			if ( ! in_array( $config['state'], $allowed_states, true ) ) {
+				throw new RuntimeException( __( 'The saved customer price storage state is not supported.', 'b2bking' ) );
+			}
+			self::$config_cache[ $blog_id ] = $config;
 		}
 		return self::$config_cache[ $blog_id ];
 	}
