@@ -6,7 +6,7 @@
 
 ## Счётчик выполнения
 
-Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 82 записи §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
+Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 86 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
 
 ## 1. Контрольные источники
 
@@ -1522,7 +1522,7 @@ CI run 47364753485 завершился успешно: 110 PHP files, 74 standa
 - при ошибке возвращаются current_name и partial_changes;
 - если последующая запись credit_limit не подтверждается, ошибка также содержит уже выполненные изменения названия.
 
-Rollback здесь не выполняется: если второй шаг не прошёл, handler честно сообщает частичный результат, чтобы вызывающая сторона не повторяла всю операцию вслепую. PHP lint и остальные CI checks для commit b527118a259b3b542e45403141f9072279a5b3a выполняются/проверяются отдельно; полноценный отказ БД и runtime rollback не моделировались.
+Rollback здесь не выполняется: если второй шаг не прошёл, handler честно сообщает частичный результат, чтобы вызывающая сторона не повторяла всю операцию вслепую. CI run 47365063002 завершился успешно на commit b527118a259b3b542e45403141f9072279a5b3a. Полноценный отказ БД и runtime rollback не моделировались.
 
 
 ### 17.85. MCP — verification of customer group propagation to subaccounts
@@ -1545,4 +1545,19 @@ CI run 47365601816 завершился успешно на этом commit. О�
 - `set_visibility()` объединяет эти ошибки с ошибками записи исходного объекта и возвращает их через существующий `partial_results` response;
 - проверка выполняется для каждой изменяемой meta key на каждом найденном переводе.
 
-**Статус:** изменение внесено в `main`, но отдельный CI run для commit пока не обнаружен. WPML runtime, реальные translation groups и отказ записи не тестировались. До CI и отдельной проверки helper logic пункт остаётся на подтверждении; не считать WPML persistence runtime-проверенным.
+**Статус:** CI run 47366158809 завершился успешно на commit `e8967c96cfeb7511635b3e86091d1cf0d9197b59`. PHP/JS/JSON checks прошли. WPML runtime, реальные translation groups и отказ записи не тестировались; пункт закрыт как статическая проверка с подтверждённым CI, но не как runtime-проверка.
+
+
+### 17.87. MCP — verify automatic category visibility grants on group creation
+
+При создании группы с включённым visibility control helper `grant_category_visibility()` пытался добавить метаданные категориям, но считал только успешные `add_term_meta()`. Неудачная запись оставалась незамеченной: ответ мог выглядеть успешным, хотя часть категорий не получила доступ. Кроме того, ранее существующее значение `0` пропускалось, хотя новой группе требовалось выдать доступ.
+
+Исправлено:
+- для каждой категории выполняется установка значения `1` через `update_term_meta()`, затем значение перечитывается;
+- helper возвращает общее число категорий, число подтверждённых записей и ошибки;
+- при неполном результате `create_group()` возвращает `WP_Error` с `group_id`, количеством подтверждённых категорий и ошибками, не скрывая уже созданную группу;
+- добавлены standalone regression tests для успешной записи и имитации сбоя на одной категории.
+
+Commits: `d2f99d9d3b4ae5ead2222daf6ff1553310e02675` (implementation), `4de3a6c80bbd48cddb0dde0eee150576446287f5` (tests).
+
+CI run 47369522541 подтвердил PHP/JS/JSON checks на implementation commit. CI run 47369632425 завершился успешно на test commit: 78 standalone assertions, 110 PHP files, 35 JavaScript/JSX files и 88 JSON files. Тест использует WordPress stubs; реальная termmeta database persistence и массовое создание группы в WooCommerce runtime не проверялись.
