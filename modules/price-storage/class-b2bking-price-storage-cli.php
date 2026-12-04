@@ -57,13 +57,19 @@ class B2bking_Price_Storage_CLI {
 
 	/** Pause the background job. */
 	public function pause() {
-		B2bking_Price_Storage_Job::pause();
+		$status = B2bking_Price_Storage_Job::pause();
+		if ( 'paused' !== $status['job']['status'] ) {
+			WP_CLI::error( 'The customer price storage job could not be paused.' );
+		}
 		WP_CLI::success( 'Customer price storage job paused.' );
 	}
 
 	/** Resume the background job. */
 	public function resume() {
-		B2bking_Price_Storage_Job::resume();
+		$status = B2bking_Price_Storage_Job::resume();
+		if ( ! in_array( $status['state'], array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING ), true ) || ! in_array( $status['job']['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
+			WP_CLI::error( 'There is no resumable customer price storage job.' );
+		}
 		WP_CLI::success( 'Customer price storage job resumed.' );
 	}
 
@@ -110,7 +116,10 @@ class B2bking_Price_Storage_CLI {
 		$job['status']       = 'running';
 		$job['started_at']   = time();
 		$job['heartbeat']    = time();
-		B2bking_Price_Storage_Job::save_job( $job );
+		if ( ! B2bking_Price_Storage_Job::save_job( $job ) ) {
+			WP_CLI::error( 'The customer price storage recheck job could not be saved.' );
+		}
+		B2bking_Price_Storage_Job::schedule_watchdog();
 		$this->run();
 	}
 
