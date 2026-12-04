@@ -127,3 +127,7 @@
 
 - MCP configuration CPT capabilities выровнены с WordPress/WooCommerce: создание требует publish_products, обновление существующих групп/ролей/полей — edit_post; добавлены 6 assertions, всего 66 (§17.81).
 - set-payment-shipping-methods теперь проверяет edit_post целевой группы при изменении её payment/shipping meta; CI для этого последнего изменения ожидается.
+
+
+- create-group теперь заранее проверяет edit_terms taxonomy, если при включённом visibility control автоматически выдаёт группе доступ ко всем категориям; добавлены 2 assertions, всего 68 (§17.82).
+- Последний подтверждённый CI: run 47361837091, commit e252946eb9272a24da29e790bd3107d45cd09f7e, 68 тестов без ошибок + PHP/JS/JSON checks.
