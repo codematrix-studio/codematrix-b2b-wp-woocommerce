@@ -15,7 +15,7 @@ The test harness is intentionally standalone and does not boot WordPress or WooC
 
 ## Current standalone tests
 
-`tests/php/validation-tests.php` contains 60 assertions covering:
+`tests/php/validation-tests.php` contains 74 assertions covering:
 
 - Shopify REST shop identifier validation: empty, non-string, markup, surrounding whitespace and length boundaries.
 - Shopify product identifier validation: numeric IDs, opaque GraphQL GIDs, omitted values, invalid types, whitespace and length boundaries.
@@ -24,18 +24,19 @@ The test harness is intentionally standalone and does not boot WordPress or WooC
 - MCP customer resolution: exactly one identifier, valid ID/email, blank/null/conflicting identifiers, overflow IDs, whitespace and email values altered by sanitization.
 - MCP capability checks: base read/write capabilities, global write kill switch, per-customer edit permissions, product-edit requirement for customer-specific pricing, and user-list capability, WordPress-role promotion requirements, and Shopify REST endpoint access.
 - MCP nonnegative IDs and positive ID-list validation/deduplication.
+- Customer pricing regression coverage for ambiguous numeric user_login suffixes: legacy price/tier reads are skipped, canonical writes remain available, and another user's canonical meta is preserved.
 
-The test harness stubs only the WordPress functions needed to load the classes and exercise these pure validators. It does not test permissions, ability registration, database writes, REST authentication, WooCommerce behavior or runtime hooks.
+The test harness stubs WordPress functions to test pure validators, capability callbacks and isolated customer-pricing storage helpers. It does not boot WordPress or WooCommerce and does not test real database engines, REST authentication, the Abilities API dispatcher, WooCommerce hooks or storefront pricing.
 
 ## Latest verified CI run
 
-- Commit: `7eae7ff0df50f41c2a4617a7c800b131be158c4c`
+- Commit: `8c22f2e731ad9fdbec572a0ae7b622365dc4cf31`
 - Result: success.
 - PHP files: 110 (includes the test harness).
 - JavaScript/JSX files: 35.
-- JSON files: all tracked JSON files.
-- Standalone validation assertions: 60.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47356879141
+- JSON files: 88.
+- Standalone validation assertions: 74.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47364753485
 
 ## What these checks do not prove
 
