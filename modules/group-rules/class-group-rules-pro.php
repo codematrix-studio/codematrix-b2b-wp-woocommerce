@@ -1152,6 +1152,7 @@ class B2BKing_Group_Rules_Pro {
 		$data = self::load_order_index($user_id);
 		if (empty($data) || empty($data['init'])){
 			self::ensure_order_index_recent_days($user_id);
+			self::invalidate_user_totals_cache($user_id);
 		} else {
 			// Apply delta only if already initialized
 			self::apply_order_delta_to_index($user_id, $order, $sign);
@@ -1223,9 +1224,13 @@ class B2BKing_Group_Rules_Pro {
 		$like_spent_t = $wpdb->esc_like('_transient_timeout_b2bking_grpro_spent_') . '%' . $wpdb->esc_like('_u'.$user_id);
 		$like_count = $wpdb->esc_like('_transient_b2bking_grpro_count_') . '%' . $wpdb->esc_like('_u'.$user_id);
 		$like_count_t = $wpdb->esc_like('_transient_timeout_b2bking_grpro_count_') . '%' . $wpdb->esc_like('_u'.$user_id);
+		$like_first = $wpdb->esc_like('_transient_b2bking_grpro_first_order_date_u'.$user_id);
+		$like_first_t = $wpdb->esc_like('_transient_timeout_b2bking_grpro_first_order_date_u'.$user_id);
+		$like_last = $wpdb->esc_like('_transient_b2bking_grpro_last_order_date_u'.$user_id);
+		$like_last_t = $wpdb->esc_like('_transient_timeout_b2bking_grpro_last_order_date_u'.$user_id);
 		$wpdb->query($wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-			$like_spent, $like_spent_t, $like_count, $like_count_t
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			$like_spent, $like_spent_t, $like_count, $like_count_t, $like_first, $like_first_t, $like_last, $like_last_t
 		));
 	}
 
@@ -1297,7 +1302,7 @@ class B2BKing_Group_Rules_Pro {
     private static function ensure_order_index_recent_days($user_id){
         $data = self::load_order_index($user_id);
         // If we already have a fully initialized index, return it
-        if (!empty($data['days']) && !empty($data['init'])){
+        if (!empty($data['init'])){
             return $data;
         }
 
@@ -1573,19 +1578,46 @@ class B2BKing_Group_Rules_Pro {
 		$cache_key = 'b2bking_grpro_'.$which.'_order_date_u'.$user_id;
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
-		$order = wc_get_orders(array(
-			'limit' => 1,
-			'customer_id' => $user_id,
-			'orderby' => 'date',
-			'order' => $which === 'first' ? 'ASC' : 'DESC',
-			'status' => apply_filters('b2bking_group_rules_statuses', array('wc-completed')),
-		));
-		if (!empty($order)){
-			$date = $order[0]->get_date_created();
-			$val = $date ? $date->date('Y-m-d H:i:s') : null;
-			set_transient($cache_key, $val, DAY_IN_SECONDS);
-			return $val;
+
+		$statuses = apply_filters('b2bking_group_rules_statuses', array('wc-completed'));
+		if (empty($statuses)){
+			set_transient($cache_key, null, HOUR_IN_SECONDS);
+			return null;
 		}
+
+		$selected_timestamp = null;
+		$selected_date = null;
+		foreach (self::get_account_customer_ids($user_id) as $customer_id){
+			$orders = wc_get_orders(array(
+				'limit' => 1,
+				'customer_id' => $customer_id,
+				'orderby' => 'date',
+				'order' => $which === 'first' ? 'ASC' : 'DESC',
+				'status' => $statuses,
+			));
+			if (empty($orders)){
+				continue;
+			}
+
+			$date = $orders[0]->get_date_created();
+			if (!$date){
+				continue;
+			}
+
+			$timestamp = $date->getTimestamp();
+			if (null === $selected_timestamp ||
+				('first' === $which && $timestamp < $selected_timestamp) ||
+				('first' !== $which && $timestamp > $selected_timestamp)){
+				$selected_timestamp = $timestamp;
+				$selected_date = $date->date('Y-m-d H:i:s');
+			}
+		}
+
+		if (null !== $selected_date){
+			set_transient($cache_key, $selected_date, DAY_IN_SECONDS);
+			return $selected_date;
+		}
+
 		set_transient($cache_key, null, HOUR_IN_SECONDS);
 		return null;
 	}
