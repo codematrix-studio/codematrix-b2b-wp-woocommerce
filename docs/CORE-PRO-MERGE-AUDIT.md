@@ -1153,3 +1153,11 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Исправлено в `modules/price-storage/class-b2king-price-storage-job.php`, commit `bc35c5e5dddad622e5c69b6d44a072deabad4e1b`: после переключения state проверяется его фактическое значение через refresh; если job не сохранён, планировщик не запускается, а state условно возвращается к предыдущему безопасному режиму. Для forward и reverse старта возвращается явная ошибка.
 
 Статическая проверка выполнена; отказ записи options и конкурентный запуск на WordPress не моделировались. Таблица и цены не изменялись.
+
+### 17.44. Price Storage — восстановление terminal state при неудачном CAS
+
+После успешной обработки всех строк job сохраняется как `complete`, а storage state переводится отдельным compare-and-set запросом. Если этот второй запрос завершается конфликтом или SQL-ошибкой, система могла остаться в `optimizing`/`moving-back` при уже завершённом job; обычный runner не обрабатывает `complete` как исполняемое задание, и watchdog повторял бы бесполезный запуск.
+
+Исправлено в `modules/price-storage/class-b2king-price-storage-job.php`, commit `fd025ecabed7ce0d2be855c489ac42bcdbd7c948`: watchdog распознаёт согласованные terminal job/state пары и повторяет условное переключение `optimizing → high-performance` либо `moving-back → standard`; при успешном reverse transition сбрасываются runtime caches и recommendation transient, затем снимаются scheduled actions.
+
+Статическая проверка выполнена; отказ CAS и восстановление через Action Scheduler runtime не моделировались. Таблица и цены не изменялись.
