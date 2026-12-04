@@ -271,7 +271,12 @@ class B2BKing_Customer_Pricing_Module {
 			if (!is_array($submitted_tiers)) {
 				wp_send_json_error(array('message' => esc_html__('Invalid quantity tiers.', 'b2bking')));
 			}
-			$percentage_tiers = get_option('b2bking_enter_percentage_tiered_setting') === '1';
+			$percentage_tiers = (bool) apply_filters(
+				'b2bking_use_percentage_tiered_pricing',
+				intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1,
+				$product_id,
+				$user_id
+			);
 			$seen_quantities = array();
 			foreach ($submitted_tiers as $tier) {
 				if (!is_array($tier)) {
