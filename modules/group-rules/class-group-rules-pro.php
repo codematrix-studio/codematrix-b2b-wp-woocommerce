@@ -1801,10 +1801,26 @@ class B2BKing_Group_Rules_Pro {
 	 * Group Rules status set used by period and order-count conditions).
 	 */
 	private static function compute_total_spent($user_id, $context = array()){
+		$order = isset($context['order']) ? $context['order'] : null;
+		$count_last_order = apply_filters('b2bking_group_rules_count_last_order', false);
+		$include_current_order = $count_last_order &&
+			is_object($order) &&
+			method_exists($order, 'get_total') &&
+			method_exists($order, 'get_id') &&
+			(int) $order->get_id() > 0 &&
+			(!method_exists($order, 'get_parent_id') || (int) $order->get_parent_id() === 0);
+
+		// Legacy adds the checkout order after the custom amount filter. Exclude it
+		// from the base aggregate first so it is included exactly once, whether or
+		// not checkout has already assigned it a paid status.
+		$exclude_order_id = $include_current_order ? (int) $order->get_id() : 0;
 		$cache_key = 'b2bking_grpro_total_spent_v1_u'.$user_id;
+		if ($exclude_order_id > 0){
+			$cache_key .= '_excluding_order_'.$exclude_order_id;
+		}
 		$totals = get_transient($cache_key);
 		if (!is_array($totals) || !isset($totals['incl_tax'], $totals['excl_tax'])){
-			$totals = self::compute_all_time_spend_totals($user_id);
+			$totals = self::compute_all_time_spend_totals($user_id, $exclude_order_id);
 			self::set_user_totals_transient($user_id, $cache_key, $totals, self::SPENT_TTL);
 		}
 
@@ -1812,21 +1828,8 @@ class B2BKing_Group_Rules_Pro {
 		$amount = (float) $totals[$include_tax ? 'incl_tax' : 'excl_tax'];
 		$amount = apply_filters('b2bking_total_order_amount_used_group_rules', $amount, $user_id);
 
-		$order = isset($context['order']) ? $context['order'] : null;
-		if (apply_filters('b2bking_group_rules_count_last_order', false) &&
-			is_object($order) && method_exists($order, 'get_total')) {
-			$order_status = method_exists($order, 'get_status') ? (string) $order->get_status() : '';
-			if ($order_status !== '' && strpos($order_status, 'wc-') !== 0){
-				$order_status = 'wc-'.$order_status;
-			}
-			$paid_statuses = self::get_paid_order_statuses();
-			$order_parent_id = method_exists($order, 'get_parent_id') ? (int) $order->get_parent_id() : 0;
-
-			// Do not add an order twice when checkout processing already gave it
-			// a paid status and it is therefore present in the lifetime totals.
-			if (!in_array($order_status, $paid_statuses, true) && $order_parent_id === 0){
-				$amount += self::order_total_in_base_currency($order, $include_tax);
-			}
+		if ($include_current_order){
+			$amount += self::order_total_in_base_currency($order, $include_tax);
 		}
 
 		return (float) $amount;
@@ -1861,7 +1864,7 @@ class B2BKing_Group_Rules_Pro {
 	 * follows the same top-level-order and account aggregation policy as the
 	 * Group Rules order index, while remaining HPOS compatible.
 	 */
-	private static function compute_all_time_spend_totals($user_id){
+	private static function compute_all_time_spend_totals($user_id, $exclude_order_id = 0){
 		$customer_ids = self::get_account_customer_ids($user_id);
 		$statuses = self::get_paid_order_statuses();
 		$totals = array('incl_tax' => 0.0, 'excl_tax' => 0.0);
@@ -1884,6 +1887,9 @@ class B2BKing_Group_Rules_Pro {
 						'status' => $statuses,
 					));
 					foreach ($orders as $order){
+						if ($exclude_order_id > 0 && (int) $order->get_id() === (int) $exclude_order_id){
+							continue;
+						}
 						$totals['incl_tax'] += self::order_total_in_base_currency($order, true);
 						$totals['excl_tax'] += self::order_total_in_base_currency($order, false);
 					}
@@ -1905,8 +1911,9 @@ class B2BKing_Group_Rules_Pro {
 					 WHERE customer_id IN ($customer_placeholders)
 					   AND status IN ($status_placeholders)
 					   AND type = 'shop_order'
-					   AND parent_order_id = 0",
-					array_merge($customer_ids, $statuses)
+					   AND parent_order_id = 0
+					   AND (%d = 0 OR id != %d)",
+					array_merge($customer_ids, $statuses, array((int) $exclude_order_id, (int) $exclude_order_id))
 				));
 			} else {
 				$row = $wpdb->get_row($wpdb->prepare(
@@ -1929,8 +1936,9 @@ class B2BKing_Group_Rules_Pro {
 					  AND tax.meta_key = '_order_tax'
 					 WHERE p.post_type = 'shop_order'
 					   AND p.post_parent = 0
-					   AND p.post_status IN ($status_placeholders)",
-					array_merge($customer_ids, $statuses)
+					   AND p.post_status IN ($status_placeholders)
+					   AND (%d = 0 OR p.ID != %d)",
+					array_merge($customer_ids, $statuses, array((int) $exclude_order_id, (int) $exclude_order_id))
 				));
 			}
 
