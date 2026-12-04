@@ -2317,7 +2317,6 @@ class B2bking_Mcp {
 
 		$unverified_meta = array();
 		foreach ( $meta as $key => $value ) {
-			$attempted_meta[] = $key;
 			update_post_meta( $field_id, $key, $value );
 			$stored = get_post_meta( $field_id, $key, true );
 			if ( maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
@@ -2424,6 +2423,7 @@ class B2bking_Mcp {
 
 		$failed_meta = array();
 		foreach ( $meta as $key => $value ) {
+			$attempted_meta[] = $key;
 			update_post_meta( $field_id, $key, $value );
 			$stored = get_post_meta( $field_id, $key, true );
 			if ( ! metadata_exists( 'post', $field_id, $key ) || maybe_serialize( $stored ) !== maybe_serialize( $value ) ) {
