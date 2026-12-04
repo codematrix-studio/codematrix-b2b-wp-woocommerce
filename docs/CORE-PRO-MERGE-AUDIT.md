@@ -6,7 +6,7 @@
 
 ## Счётчик выполнения
 
-Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 89 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
+Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). На 2026-12-04 закрыто 90 записей §17; статические аудиты Price Storage, Customer Pricing, Early Access и Core/PRO bootstrap завершены. Активный блок — MCP abilities и Shopify REST integrations. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
 
 ## 1. Контрольные источники
 
@@ -1598,3 +1598,15 @@ CI run 47370056552 завершился успешно. Проверка не я
 - добавлены три standalone assertions: успешное сохранение, фактическое изменение display name и имитация отказа option update.
 
 CI run 47370385488 прошёл для implementation commit; run 47370484115 прошёл для test commit `4539a3f5fdd8cfcc0b9ac627b4dea5afe0c5e74e`: 81 validation tests, 0 failures, 110 PHP, 35 JavaScript/JSX и 88 JSON files. Проверка использует stub WP_Roles/option store; реальная WordPress roles API и database runtime не запускались.
+
+
+### 17.91. MCP — verify category initialization when enabling visibility control
+
+При переключении `all_products_visible` в режим контроля видимости `B2bking_Settings::b2bking_check_visibility_setting_change()` создавал default visibility meta только для отсутствующих ключей, но не проверял результат записи. `update_store_configuration()` подтверждал сохранение option и мог не сообщить, что часть категорий осталась без начальных значений.
+
+Исправлено в commits:
+- `6eff6f1a68ac90041ed554bc47598c5d53f2e809`: helper возвращает ошибки, проверяет каждую созданную term meta и сохраняет существующие явные значения (включая hidden = 0);
+- `da53ff52e74cf74a2417579b74565b50950f256f`: `update_store_configuration()` включает ошибки инициализации категорий в свой partial persistence response;
+- `06c188ae6030820857c48c087a31212fec3486c5`: добавлены 4 standalone assertions на успешную инициализацию, сохранение существующего скрытого значения, default visibility для гостей и ошибки массовой записи.
+
+CI run 47370961690 завершился успешно: 85 validation tests, 0 failures, 110 PHP files, 35 JavaScript/JSX files и 88 JSON files. Тесты используют WordPress stubs; массовая инициализация на реальной БД и WPML runtime не выполнялись.
