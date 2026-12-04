@@ -259,3 +259,21 @@ Required runtime checks remain:
 6. Check both classic and HPOS order edit/list screens if the site uses HPOS.
 
 **Limitations:** no checkout was executed from this repository session; no runtime PASS is claimed. The Credit Blocks adapter is conditional on an existing `B2BKing_Credit_Gateway` class; no class declaration or gateway PHP file for that class was found in the reviewed first-party tree, so that conditional path is not counted as an available gateway without further evidence.
+
+### 11.10. Activation, welcome flow and MCP — source audit (2026-12-04)
+
+**Static review completed; runtime remains NOT TESTED.**
+
+- The plugin bootstrap registers `b2bking_activate()` as the activation hook; it loads `B2bking_Activator` and calls `B2bking_Activator::activate()`.
+- Activation registers the main CPTs needed by setup, clears the account-endpoint flush marker for the next request, initializes first-activation metadata and calls `b2bking_set_welcome_redirect_state()`.
+- Welcome redirect state is stored per activating user in `b2bking_redirect_to_welcome_page`; the shown counter is capped at two. The Admin constructor registers the `admin_init` redirect callback and a hidden `b2bking_welcome` page. The redirect respects capability checks and skips AJAX, network-admin and bulk-activation contexts.
+- The MCP class is included by the plugin bootstrap and calls `B2bking_Mcp::init()` at the end of its file. It registers WordPress Abilities API category/ability hooks; registration is inert when the relevant Abilities API functions are unavailable.
+- MCP store status preserves `core_plugin_active: true` as a legacy compatibility alias and adds `core_integrated: true`. The current `main` implementation does not contain the obsolete `core_plugin_inactive` setup check.
+- No missing Core dependency was found in the reviewed activation/welcome/MCP call paths.
+
+**Still required on the local site:**
+1. Verify first activation redirects to the welcome page once and that the counter/redirect state behaves as intended on a subsequent admin visit.
+2. If the WordPress Abilities API/MCP Adapter is installed and MCP is enabled, verify the B2BKing category and abilities register and the store configuration response reports the integrated Core compatibility fields.
+3. Confirm setup checks do not report a missing standalone Core.
+
+**Limitations:** source inspection only. No activation cycle, welcome redirect or MCP ability call was executed in this session; no runtime PASS is claimed.
