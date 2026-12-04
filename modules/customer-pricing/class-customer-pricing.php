@@ -290,9 +290,13 @@ class B2BKing_Customer_Pricing_Module {
 			}
 		}
 
-		b2bking()->set_user_product_prices($product_id, $user_id, $regular, $sale);
+		$prices_saved = b2bking()->set_user_product_prices($product_id, $user_id, $regular, $sale);
+		$tiers_saved = true;
 		if (isset($_POST['tiers_present'])) {
-			b2bking()->set_user_product_tiers($product_id, $user_id, $tiers);
+			$tiers_saved = b2bking()->set_user_product_tiers($product_id, $user_id, $tiers);
+		}
+		if ( ! $prices_saved || ! $tiers_saved ) {
+			wp_send_json_error(array('message' => esc_html__('Customer prices could not be saved. Please retry and verify the values.', 'b2bking')));
 		}
 		if (function_exists('wc_delete_product_transients')) {
 			wc_delete_product_transients($product_id);
