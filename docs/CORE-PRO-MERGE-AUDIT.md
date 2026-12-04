@@ -1289,3 +1289,17 @@ Tier editor показывал `% Discount` только при option со ст
 - commit `ee32f975a8753f73354ecdd3806a06a75b4b03b7` — request sequence ID игнорирует ответы устаревших запросов.
 
 Статически проверены success/fail и out-of-order ветви; поиск в браузере не запускался.
+
+### 17.60. Customer Pricing — не скрывать частично заполненный tier от server validation
+
+`getTiers()` отправлял на сервер только строки, где заполнены и quantity, и price. Если пользователь случайно очищал одно поле существующего tier, строка молча исключалась, а `tiers_present=1` приводил к сохранению оставшихся tiers — неполный tier фактически удалялся без ошибки.
+
+Исправлено в `modules/customer-pricing/customer-pricing.js`, commit `ece8fe11ccaebb1fae56308f32f40509d3ff77d0`: отправляются все строки, где заполнено хотя бы одно поле; серверная validation отклоняет частичную строку до любых записей. Полностью пустые строки по-прежнему игнорируются.
+
+### 17.61. Customer Pricing — сброс cache после частично неудачного save
+
+После добавления проверки persistence AJAX мог вернуть ошибку, когда один из setters сохранил часть данных, а второй — нет. Cache/transients очищались только при полном успехе, поэтому частично изменённые цены могли временно отображаться из старого cache.
+
+Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `415013a68242c0f52030728c8c832a1fe165530a`: WooCommerce product transients и общие caches сбрасываются после попыток записи независимо от итогового success/error; затем AJAX сообщает фактический результат.
+
+Статически проверены error path и порядок cache invalidation; частичный отказ БД не моделировался.
