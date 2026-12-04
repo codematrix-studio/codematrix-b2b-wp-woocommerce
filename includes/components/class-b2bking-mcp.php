@@ -4191,7 +4191,7 @@ class B2bking_Mcp {
 		$rule_id = wp_insert_post(
 			array(
 				'post_type'   => 'b2bking_rule',
-				'post_status' => 'publish',
+				'post_status' => 'draft',
 				'post_title'  => $name,
 				'menu_order'  => null === $min_order ? 0 : intval( $min_order ) - 100,
 			),
@@ -4220,8 +4220,26 @@ class B2bking_Mcp {
 			'b2bking_rule_showtax'                  => $showtax,
 			'b2bking_post_status_enabled'           => 1,
 		);
+		$unverified_meta = array();
 		foreach ( $meta as $key => $value ) {
 			update_post_meta( $rule_id, $key, $value );
+			if ( (string) get_post_meta( $rule_id, $key, true ) !== (string) $value ) {
+				$unverified_meta[] = $key;
+			}
+		}
+
+		if ( ! empty( $unverified_meta ) ) {
+			b2bking()->clear_caches_transients();
+			B2bking_Admin::b2bking_calculate_rule_numbers_database();
+			return new WP_Error( 'b2bking_mcp_rule_meta_failed', __( 'The rule was created as a draft but not published because some settings could not be verified.', 'b2bking' ), array( 'rule_id' => intval( $rule_id ), 'unverified_meta' => $unverified_meta, 'status' => 'draft' ) );
+		}
+
+		$publish_result = wp_update_post( array( 'ID' => $rule_id, 'post_status' => 'publish' ), true );
+		clean_post_cache( $rule_id );
+		if ( is_wp_error( $publish_result ) || 'publish' !== get_post_status( $rule_id ) ) {
+			b2bking()->clear_caches_transients();
+			B2bking_Admin::b2bking_calculate_rule_numbers_database();
+			return new WP_Error( 'b2bking_mcp_rule_publish_failed', __( 'The rule settings were saved, but the rule remains a draft because publishing could not be verified.', 'b2bking' ), array( 'rule_id' => intval( $rule_id ), 'status' => get_post_status( $rule_id ) ) );
 		}
 
 		b2bking()->clear_caches_transients();
