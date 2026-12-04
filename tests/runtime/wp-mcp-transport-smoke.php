@@ -229,6 +229,35 @@ $stored_price = get_post_meta( $mapped_product_id, $price_meta_key, true );
 codematrix_mcp_assert( 200 === $set_price->get_status() && ! empty( $set_price_result['success'] ) && 1 === (int) ( $set_price_result['data']['updated'] ?? 0 ), 'administrator executes a B2B group price write through MCP' );
 codematrix_mcp_assert( abs( (float) $stored_price - 125.5 ) < 0.00001, 'MCP group price write is persisted in WordPress post meta' );
 
+$category = wp_insert_term( 'CodeMatrix MCP CI Category', 'product_cat' );
+codematrix_mcp_assert( ! is_wp_error( $category ) && ! empty( $category['term_id'] ), 'visibility test category is created' );
+$category_id = (int) $category['term_id'];
+$set_visibility = codematrix_mcp_request(
+	$admin->ID,
+	array(
+		'jsonrpc' => '2.0',
+		'id'      => 10,
+		'method'  => 'tools/call',
+		'params'  => array(
+			'name'      => 'mcp-adapter-execute-ability',
+			'arguments' => array(
+				'ability_name' => 'b2bking/set-visibility',
+				'parameters'   => array(
+					'object_type'    => 'category',
+					'ids'            => array( $category_id ),
+					'show_to_groups' => array( $group_id ),
+				),
+			),
+		),
+	),
+	$admin_session
+);
+$visibility_result = codematrix_mcp_structured_content( $set_visibility );
+$visibility_meta = get_term_meta( $category_id, 'b2bking_group_' . $group_id, true );
+codematrix_mcp_assert( 200 === $set_visibility->get_status() && ! empty( $visibility_result['success'] ), 'administrator sets category visibility through MCP' );
+codematrix_mcp_assert( '1' === (string) $visibility_meta, 'MCP category visibility write is persisted in term meta' );
+wp_delete_term( $category_id, 'product_cat' );
+
 $set_customer_price = codematrix_mcp_request(
 	$admin->ID,
 	array(
