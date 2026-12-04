@@ -1763,31 +1763,41 @@ class B2BKing_Group_Rules_Pro {
         $today = current_datetime();
         $end   = $today->format('Y-m-d');
         $start = $today->modify('-'.(self::ORDER_INDEX_MAX_DAYS - 1).' days')->format('Y-m-d');
-        $orders = array();
-        foreach (self::get_account_customer_ids($user_id) as $customer_id){
-            $customer_orders = wc_get_orders(array(
-                'limit'        => -1,
-                'customer_id'  => $customer_id,
-                'type'         => 'shop_order',
-                'parent'       => 0,
-                'status'       => $statuses,
-                'date_created' => $start.'...'.$end,
-            ));
-            if (!empty($customer_orders)){
-                $orders = array_merge($orders, $customer_orders);
-            }
-        }
-
         $rebuilt = array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
-        foreach ($orders as $order){
-            $created = $order->get_date_created();
-            if (!$created){ continue; }
-            $day    = $created->date('Ymd');
-            $amount = self::order_total_in_base_currency($order);
-            if (!isset($rebuilt['days'][$day])){ $rebuilt['days'][$day] = array('c'=>0,'a'=>0.0); }
-            $rebuilt['days'][$day]['c'] += 1;
-            $rebuilt['days'][$day]['a'] += $amount;
-            $rebuilt['last'] = $day;
+        $batch_size = 200;
+
+        // Process each account in bounded batches. Avoid loading every order
+        // object from the full 800-day window into memory at the same time.
+        foreach (self::get_account_customer_ids($user_id) as $customer_id){
+            $page = 1;
+            do {
+                $orders = wc_get_orders(array(
+                    'limit'        => $batch_size,
+                    'paged'        => $page,
+                    'customer_id'  => $customer_id,
+                    'type'         => 'shop_order',
+                    'parent'       => 0,
+                    'status'       => $statuses,
+                    'date_created' => $start.'...'.$end,
+                    'orderby'      => 'date',
+                    'order'        => 'DESC',
+                ));
+
+                foreach ($orders as $order){
+                    $created = $order->get_date_created();
+                    if (!$created){ continue; }
+                    $day    = $created->date('Ymd');
+                    $amount = self::order_total_in_base_currency($order);
+                    if (!isset($rebuilt['days'][$day])){ $rebuilt['days'][$day] = array('c'=>0,'a'=>0.0); }
+                    $rebuilt['days'][$day]['c'] += 1;
+                    $rebuilt['days'][$day]['a'] += $amount;
+                    if (!isset($rebuilt['last']) || $day > $rebuilt['last']){
+                        $rebuilt['last'] = $day;
+                    }
+                }
+
+                $page++;
+            } while (count($orders) === $batch_size);
         }
 
         // Get all-time totals via a separate full-history query.
