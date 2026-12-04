@@ -1054,3 +1054,18 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 Пагинация `wc_get_orders()` с `limit` и `paged` соответствует официальной документации WooCommerce: https://developer.woocommerce.com/docs/features/orders/wc-get-orders/ .
 
 Статическая проверка подтвердила отсутствие `limit=-1` и `array_merge()` в построении недавнего индекса, наличие page loop, обработку сумм/счётчиков внутри цикла и сохранение отдельного all-time расчёта. Runtime-набор с более чем 200 заказами, память PHP и HPOS/classic не тестировались; данные магазина не затрагивались.
+
+### 17.36. Group Rules — lifecycle hooks совместимы с WooCommerce 5.0+ и обоими хранилищами
+
+Плагин заявляет `WC requires at least: 5.0.0`, однако обработчики `woocommerce_before_delete_order` и `woocommerce_before_trash_order` относятся к более новым order-data-store hooks (WooCommerce 8.0+). Без fallback на старых версиях удаление заказа или перемещение в корзину не инвалидировало бы Group Rules index. Дополнительно классическое CPT-хранилище восстанавливает заказ через WordPress `wp_untrash_post()` / `untrashed_post`, тогда как `woocommerce_untrash_order` относится к HPOS data store; регистрация только WooCommerce hook не покрывала CPT restoration.
+
+Исправлено в `modules/group-rules/class-group-rules-pro.php`, commit `635887ecd24b7a451c54d5eca108768f8a86d23a` (исправление полного имени класса OrderUtil — commit `39386534a281e8abf2116d52b4c47e7d0d0b9e63`):
+
+- При WooCommerce 8.0+ используются `woocommerce_before_delete_order` и `woocommerce_before_trash_order`.
+- При WooCommerce ниже 8.0 используются WordPress `before_delete_post` и `wp_trash_post`. Fallback callback получает/запрашивает `WP_Post`, пропускает всё кроме `shop_order` и передаёт ID существующему обработчику, который дополнительно проверяет тип WC_Order и исключает дочерние заказы.
+- Для HPOS восстановление отслеживается через `woocommerce_untrash_order`; для классического CPT-хранилища — через `untrashed_post`. Активный storage path определяется через `OrderUtil::custom_orders_table_usage_is_enabled()` с проверками доступности класса и метода.
+- Callback восстановления только инвалидирует индекс и cache; следующий запуск evaluator перестраивает индекс по актуальным данным.
+
+Статически проверены ветвление по `WC_VERSION`, обе пары delete/trash hooks, выбор untrash hook по HPOS/CPT, наличие callback-методов и сохранение фильтров `shop_order` / top-level-only. Одна декларация класса, один initializer и уникальные методы сохранены. PHP lint и runtime-сценарии WooCommerce 5–7 / 8+, HPOS/CPT, delete/trash/untrash на работающем магазине не выполнялись; заказы и данные магазина не изменялись.
+
+Ссылки на API: WooCommerce hooks — https://woocommerce.github.io/code-reference/hooks/hooks.html ; WordPress `before_delete_post` — https://developer.wordpress.org/reference/hooks/before_delete_post/ ; `wp_trash_post` — https://developer.wordpress.org/reference/hooks/wp_trash_post/ ; `untrashed_post` — https://developer.wordpress.org/reference/hooks/untrashed_post/.
