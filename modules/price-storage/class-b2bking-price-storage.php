@@ -295,6 +295,9 @@ class B2bking_Price_Storage {
 		} else {
 			$table = self::table_name();
 			$row   = $wpdb->get_row( $wpdb->prepare( "SELECT regular_price, sale_price, tiers FROM {$table} WHERE product_id = %d AND customer_key = %s", $product_id, $suffix ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( $wpdb->last_error );
+			}
 			$row = $row ? $row : array();
 			self::$read_cache[ $blog_id ][ $key ] = $row;
 		}
