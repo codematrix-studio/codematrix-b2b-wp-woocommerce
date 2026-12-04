@@ -39,6 +39,9 @@ jobs:
             php -l "$file"
           done
 
+      - name: Run standalone validation tests
+        run: php tests/php/validation-tests.php
+
       - name: Check JavaScript and JSX syntax in every tracked JavaScript file
         shell: bash
         run: |
