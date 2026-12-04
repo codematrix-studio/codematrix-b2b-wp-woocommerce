@@ -78,6 +78,13 @@ class B2bking_Price_Storage_CLI {
 		$last_line = '';
 		while ( true ) {
 			$status = B2bking_Price_Storage_Job::run_slice( 20.0, 'cli' );
+			if ( 'complete' === $status['job']['status'] && ! in_array( $status['state'], array( B2bking_Price_Storage::STATE_STANDARD, B2bking_Price_Storage::STATE_ACTIVE ), true ) ) {
+				B2bking_Price_Storage_Job::watchdog();
+				$status = B2bking_Price_Storage_Job::status();
+				if ( 'complete' === $status['job']['status'] && ! in_array( $status['state'], array( B2bking_Price_Storage::STATE_STANDARD, B2bking_Price_Storage::STATE_ACTIVE ), true ) ) {
+					WP_CLI::error( 'The migration job completed, but the storage state could not be finalized. Run the status command and retry.' );
+				}
+			}
 			$line = sprintf( '%s — %.1f%% — %s moved', $status['state'], $status['progress'], number_format_i18n( $status['job']['moved'] ) );
 			if ( $line !== $last_line ) {
 				WP_CLI::log( $line );
