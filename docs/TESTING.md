@@ -67,9 +67,9 @@ Runtime scripts:
 
 Latest runtime run:
 
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47383578236
-- Result: success; 99 runtime assertions passed across WordPress/WooCommerce activation, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
-- Commit: `9fa504192ea8f547987986983570f767a2a57789`.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47384019149
+- Result: success; 109 runtime assertions passed across WordPress/WooCommerce activation, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
+- Commit: `c20c68d9cd31741f43484293007fe735d7ba2419`.
 - Environment: WordPress 7.1.5, WooCommerce 11.3.1, MCP Adapter 0.7.2, PHP 8.2.36, MySQL 8.0.46.
 
 The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.
