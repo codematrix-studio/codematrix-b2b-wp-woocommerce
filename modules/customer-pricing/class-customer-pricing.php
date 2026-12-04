@@ -235,7 +235,7 @@ class B2BKing_Customer_Pricing_Module {
 			'Meta: b2bking_product_pricetiers_user_'.$user_id,
 		));
 
-		foreach ($product_ids as $product_id) {
+		foreach ((array) $product_ids as $product_id) {
 			$product = wc_get_product($product_id);
 			if (!$product) {
 				continue;
@@ -401,7 +401,7 @@ class B2BKing_Customer_Pricing_Module {
 			echo '<div class="b2bking-crm-empty-state">'.esc_html__('No customer-specific prices found.', 'b2bking').'</div>';
 			return;
 		}
-		foreach ($product_ids as $product_id) {
+		foreach ((array) $product_ids as $product_id) {
 			$product = wc_get_product($product_id);
 			if (!$product) {
 				continue;
