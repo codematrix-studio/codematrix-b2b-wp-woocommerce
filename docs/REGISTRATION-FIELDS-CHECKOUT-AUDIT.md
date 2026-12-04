@@ -1,0 +1,49 @@
+# Registration fields and Checkout audit
+
+**Branch:** `main`  
+**Audit date:** 2026-12-04  
+**Method:** Source review only. No live WordPress/WooCommerce checkout, browser, file upload, or database fault-injection test was run.
+
+## Confirmed correction
+
+### Select option value/label mapping in WooCommerce Checkout Blocks
+
+The classic registration form interprets a choice written as `value:label` by using the first segment as the submitted option value and the second segment as the displayed label. The Checkout Blocks registration adapter previously reversed these two values when building the `options` array. As a result, a choice such as `gb:Great Britain` could submit `Great Britain` instead of `gb` in the Blocks checkout.
+
+The Blocks adapter now preserves the classic form contract:
+
+- option key: first segment (`gb`);
+- option `value`: first segment (`gb`);
+- option `label`: second segment (`Great Britain`).
+
+Choices without a colon continue to use the same text for both label and value.
+
+- Code commit: `a2c3f6503e8d996853d91ef589252852611a94a4`.
+- Runtime verification against the supported WooCommerce Blocks versions remains outstanding.
+
+## Source-level lifecycle observations
+
+### Classic registration
+
+- Enabled, published registration fields are rendered in the classic form.
+- Field values are stored under user-meta keys based on the field ID; the collected field IDs are also stored in `b2bking_custom_fields_string`.
+- Checkbox selections are stored separately per option; file fields store attachment IDs, with optional multiple-file metadata keys.
+- Billing connections additionally populate their corresponding billing/user metadata. VAT has its own normalization and VIES-related handling.
+- Registration role selection is checked again when saving: the submitted role must refer to a published, enabled, selectable custom role. The selected role reference is stored in `b2bking_registration_role`, and role approval/group configuration is applied to the new account.
+
+### WooCommerce Checkout Blocks
+
+- The adapter registers only field types supported by its current Blocks mapping: text, select, and checkbox. Radio is represented as select; number, email, and telephone are represented as text. File fields and other unsupported types are skipped by this adapter.
+- Fields are filtered by enabled status, billing inclusion, audience/group visibility, and the optional custom-mapping filter.
+- Submitted values are saved to the custom-field user-meta key in the Blocks validation callback. VAT fields additionally run the Blocks-specific VIES validation path.
+- Order metadata is handled separately through `woocommerce_store_api_checkout_order_processed`, because the Store API does not run the classic `woocommerce_checkout_update_order_meta` hook.
+
+### Open questions for the next pass
+
+- Compare custom billing connections and `custom_mapping` writes between classic checkout and Blocks, including whether WooCommerce's own additional-checkout-field storage fully covers each mapping contract.
+- Trace guest checkout account creation timing: confirm that values written during Blocks validation are ultimately associated with the newly created customer, not user ID zero.
+- Verify how disabled fields, historical values, and field labels/types are represented in the admin customer-registration panel.
+- Review file upload return handling at every registration call site, including `WP_Error` results, without changing the dedicated Registration Files security implementation until the complete flow is understood.
+- Exercise text, textarea, checkbox, select, radio, file, VAT, country/state, and custom billing mappings on a real classic and Blocks checkout.
+
+These items remain source-review/runtime follow-ups; they are not recorded as confirmed defects until the relevant contracts and execution paths are established.
