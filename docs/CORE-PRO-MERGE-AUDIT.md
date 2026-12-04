@@ -1686,3 +1686,10 @@ Run 47380542442 прошёл успешно на commit `9a675d168bddd9e0dbd6f05
 Добавлен runtime сценарий для `b2bking/set-visibility`: в disposable WooCommerce site создаётся product category, через MCP для неё включается видимость выбранной B2B-группе, затем проверяется фактическое значение term meta `b2bking_group_{group_id}`. Тестовая категория удаляется после проверки.
 
 Run 47380902390 прошёл успешно на commit `7529310e524dd3b719103b24253f4dd443cae37e`; всего 68 runtime assertions. Подтверждена запись visibility через MCP при отключённом WPML. Синхронизация перевода term с WPML остаётся отдельной runtime проверкой. Production PHP не менялся.
+
+
+### 17.98. Store configuration write and restoration through MCP
+
+Добавлен runtime тест `b2bking/update-store-configuration`: administrator временно меняет allowlisted `tiered_table_discount_column`, тест проверяет option в `wp_options`, затем отдельным MCP вызовом восстанавливает исходное значение и проверяет восстановление.
+
+Run 47381210774 прошёл успешно на commit `1f0006258365a7ffd31d882123cc92e60ff6a50b`; суммарно 72 runtime assertions. Проверка не оставляет постоянных изменений в disposable CI database. Production PHP не менялся.
