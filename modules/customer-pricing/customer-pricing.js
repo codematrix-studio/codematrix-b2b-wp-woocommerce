@@ -23,6 +23,8 @@ jQuery(function($) {
 		if (!$wrap.length) { return; }
 		$wrap.data('b2bking-loaded', true);
 		var $table = $wrap.find('.b2bking-customer-pricing-table');
+		var requestId = Number($wrap.data('b2bking-request-id') || 0) + 1;
+		$wrap.data('b2bking-request-id', requestId);
 		$table.html('<div class="b2bking-crm-empty-state">Loading...</div>');
 		$.post(ajaxurl, {
 			action: 'b2bking_crm_pricing_products',
@@ -31,9 +33,15 @@ jQuery(function($) {
 			search: $wrap.find('.b2bking-customer-pricing-search').val(),
 			page: page || 1
 		}, function(response) {
+			if (Number($wrap.data('b2bking-request-id')) !== requestId) {
+				return;
+			}
 			$table.html(response && response.success && response.data ? response.data.html : '<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>').data('page', page || 1);
 			initPricingTooltips($table);
 		}).fail(function() {
+			if (Number($wrap.data('b2bking-request-id')) !== requestId) {
+				return;
+			}
 			$table.html('<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>');
 		});
 	}
