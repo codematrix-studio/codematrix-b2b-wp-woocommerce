@@ -4483,13 +4483,25 @@ class B2bking_Mcp {
 
 			$prefix = in_array( $scope, array( 'product', 'products' ), true ) ? 'product_' : 'category_';
 			foreach ( $objects as $object_id ) {
-				if ( 'product_' === $prefix && ! wc_get_product( $object_id ) ) {
-					/* translators: %d: product ID */
-					return new WP_Error( 'b2bking_mcp_invalid_product', sprintf( __( 'Product %d does not exist.', 'b2bking' ), $object_id ) );
+				if ( 'product_' === $prefix ) {
+					if ( ! wc_get_product( $object_id ) ) {
+						/* translators: %d: product ID */
+						return new WP_Error( 'b2bking_mcp_invalid_product', sprintf( __( 'Product %d does not exist.', 'b2bking' ), $object_id ) );
+					}
+					if ( ! current_user_can( 'edit_post', $object_id ) ) {
+						/* translators: %d: product ID */
+						return new WP_Error( 'b2bking_mcp_forbidden_product', sprintf( __( 'You are not allowed to edit product %d.', 'b2bking' ), $object_id ) );
+					}
 				}
-				if ( 'category_' === $prefix && ! term_exists( $object_id, 'product_cat' ) ) {
-					/* translators: %d: category ID */
-					return new WP_Error( 'b2bking_mcp_invalid_category', sprintf( __( 'Product category %d does not exist.', 'b2bking' ), $object_id ) );
+				if ( 'category_' === $prefix ) {
+					if ( ! term_exists( $object_id, 'product_cat' ) ) {
+						/* translators: %d: category ID */
+						return new WP_Error( 'b2bking_mcp_invalid_category', sprintf( __( 'Product category %d does not exist.', 'b2bking' ), $object_id ) );
+					}
+					if ( ! current_user_can( 'edit_term', $object_id ) ) {
+						/* translators: %d: category ID */
+						return new WP_Error( 'b2bking_mcp_forbidden_category', sprintf( __( 'You are not allowed to edit category %d.', 'b2bking' ), $object_id ) );
+					}
 				}
 			}
 
@@ -4623,6 +4635,9 @@ class B2bking_Mcp {
 		$rule = get_post( $rule_id );
 		if ( ! $rule || 'b2bking_rule' !== $rule->post_type || 'trash' === $rule->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_rule', __( 'A valid B2BKing rule is required.', 'b2bking' ) );
+		}
+		if ( ! current_user_can( 'edit_post', $rule_id ) ) {
+			return new WP_Error( 'b2bking_mcp_forbidden_rule', __( 'You are not allowed to edit this B2BKing rule.', 'b2bking' ) );
 		}
 
 		if ( 'trash' === $input['status'] ) {
