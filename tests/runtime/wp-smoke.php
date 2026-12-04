@@ -14,6 +14,13 @@ function codematrix_runtime_assert( $condition, $message ) {
 	echo 'PASS: ' . $message . PHP_EOL;
 }
 
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+$active_plugins = (array) get_option( 'active_plugins', array() );
+echo 'Active plugin basenames: ' . implode( ', ', $active_plugins ) . PHP_EOL;
+echo 'CodeMatrix plugin active: ' . ( is_plugin_active( 'codematrix-b2b/b2bking.php' ) ? 'yes' : 'no' ) . PHP_EOL;
+echo 'Main plugin file exists: ' . ( file_exists( WP_PLUGIN_DIR . '/codematrix-b2b/b2bking.php' ) ? 'yes' : 'no' ) . PHP_EOL;
+echo 'b2bking_run exists: ' . ( function_exists( 'b2bking_run' ) ? 'yes' : 'no' ) . PHP_EOL;
+
 codematrix_runtime_assert( function_exists( 'b2bking' ), 'B2BKing bootstrap function is available' );
 codematrix_runtime_assert( class_exists( 'B2bking' ), 'main B2BKing class is loaded' );
 codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST integration class is loaded' );
