@@ -217,6 +217,7 @@ jQuery(function($) {
 				$status.text(setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
 			}
 		});
+	}
 
 	function getTiers($row) {
 		var tiers = [];
