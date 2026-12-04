@@ -36,7 +36,6 @@ class B2bking_Shopify_Rest {
 				),
 				'page'       => array(
 					'default'           => 1,
-					'sanitize_callback' => array( __CLASS__, 'sanitize_page' ),
 					'validate_callback' => array( __CLASS__, 'validate_page' ),
 				),
 			),
