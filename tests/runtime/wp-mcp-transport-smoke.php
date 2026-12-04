@@ -462,7 +462,6 @@ $verify_shipping = codematrix_mcp_request(
 				'ability_name' => 'b2bking/get-payment-shipping-methods',
 				'parameters'   => array( 'audience' => 'guests' ),
 			),
-			),
 		),
 	),
 	$admin_session
