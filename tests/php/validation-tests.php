@@ -7,6 +7,10 @@
 
 define( 'WPINC', 'wp-includes' );
 
+function __( $text, $domain = null ) {
+	return $text;
+}
+
 function add_action( $hook, $callback ) {
 	// The tested validation helpers do not need the WordPress hook system.
 }
