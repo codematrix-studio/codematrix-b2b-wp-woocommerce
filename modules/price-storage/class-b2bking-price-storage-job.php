@@ -898,7 +898,7 @@ class B2bking_Price_Storage_Job {
 			}
 			if ( 'PRIMARY' === $index['Key_name'] ) {
 				$primary[ (int) $index['Seq_in_index'] ] = $index['Column_name'];
-			} elseif ( 'customer_key' === $index['Column_name'] && 1 === (int) $index['Seq_in_index'] ) {
+			} elseif ( 'customer_key' === $index['Column_name'] && 1 === (int) $index['Seq_in_index'] && isset( $index['Non_unique'] ) && 1 === (int) $index['Non_unique'] && ( ! array_key_exists( 'Sub_part', $index ) || null === $index['Sub_part'] ) ) {
 				$customer_index = true;
 			}
 		}
