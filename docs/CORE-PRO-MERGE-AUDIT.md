@@ -1710,3 +1710,10 @@ Run 47381586191 прошёл успешно на commit `94646e33ff21478bcea200b
 - `b2bking/set-rule-status` переводит правило в draft, повторно публикует и отправляет в trash; каждый post status проверяется.
 
 Run 47382111872 прошёл успешно на commit `42546e3de4f8ec64e54a06733f3d8f0837c56390`; всего 86 runtime assertions. Проверен один обычный customer без subaccounts и одно общее discount rule. Subaccount propagation, cart/storefront discount calculation, overlapping rules и остальные rule types остаются открытыми. Production PHP не менялся.
+
+
+### 17.101. Two-level subaccount group propagation through MCP
+
+Добавлен runtime тест иерархии parent → child → grandchild. Созданы три реальных WordPress user, настроены B2BKing account metadata и связи. Через MCP родитель назначен в тестовую группу; read-back подтвердил одинаковую группу у parent, child и grandchild. Затем parent переведён в B2C через `group_id: 0`; все три group значения проверены как `no`.
+
+Run 47382733241 прошёл успешно на commit `08562096da6559d13b2f3782ee3e5faba40dc07b`; всего 91 runtime assertions. Проверены два уровня вложенности. Более глубокие иерархии и прямой запрет изменения группы для subaccount остаются отдельными cases. Production PHP не менялся.
