@@ -633,7 +633,7 @@ Helper используется всеми пятью путями Discount Ever
 
 ### 11.17. Group Rules — проверка маршрутов меню и загрузки списка (2026-12-04)
 
-**Source audit; no runtime response from the local WordPress site is available yet. No PHP/JS code or Group Rules data was changed.**
+**Source audit plus runtime confirmation (2026-12-04).** The PRO Group Rules list was opened on the local WordPress site. Its AJAX request returned `success: true`, `total_items: 1`, `rules.length: 1`, `total_pages: 1`, and `active_rules: 1`. The user confirmed that the rule is displayed normally.
 
 - PRO module is included from `includes/class-b2bking.php` only when WooCommerce is loaded, Early Access master switch is enabled, and `b2bking_early_access_group_rules` is `yes`.
 - Under the same `yes` state, `b2bking_register_post_type_group_rules()` sets the Legacy CPT's `show_in_menu` to `false`. When the option is `no`, the PRO module is not loaded and the Legacy CPT remains in the B2BKing submenu. Therefore, the two menu entries are mutually exclusive in the normal configuration; the Legacy CPT route itself remains registered.
@@ -642,4 +642,13 @@ Helper используется всеми пятью путями Discount Ever
 - Consequently, stale `b2bking_grpro_rules_all` cache is not a cause of an empty PRO admin list: that cache belongs to the runtime evaluator, not this AJAX list handler.
 - A source-level cause can only be confirmed after checking the local request/response. In particular, if the AJAX response is successful with `total_items = 0`, inspect the actual `post_status` of the existing `b2bking_grule` records; the PRO list intentionally queries only `publish`. If the response is an error, inspect the response body for capability/nonce failure. If no request is sent, inspect whether the PRO list script initializes and whether `b2bking.security` exists.
 
-**Next runtime check (one request only):** open the PRO Group Rules page, inspect the request `admin-ajax.php` with action `b2bking_group_rules_pro_load_rules`, and report its HTTP status plus response JSON (`success`, `data.total_items`, `data.rules.length`, or the error text). Do not create, edit, or delete any rules during this check.
+The list-loading and display check is complete. No Group Rules records were created, edited, or deleted during the check.
+
+
+### 11.18. Group Rules — обработка режима «Все группы» (2026-12-04)
+
+Статическая проверка сохранения и применения правил выявила несоответствие формата: редактор передаёт и сохраняет строку `all_groups` для режима без ограничения исходной группой, но два обработчика трактовали любое непустое значение как ограничение. `parse_group_ids('all_groups')` возвращает пустой массив; в runtime evaluator это приводило к пропуску правила для всех покупателей. В AJAX-списке вместо «Все группы» отображалось «Группы не выбраны».
+
+Исправлено в `modules/group-rules/class-group-rules-pro.php`, commit `b4f73227b9b6e20a26d51cfec64e38d368260ade`: `all_groups` теперь считается отсутствием ограничения и в формировании списка, и при применении правила к покупателю. Ограничения по конкретным группам и Legacy-формат `multiple_options` сохранены.
+
+Проверены оба изменённых условия и их соответствие формату редактора. Runtime-сценарий автоматического перехода группы после исправления ещё не проверялся. Данные стенда и существующее правило не менялись.
