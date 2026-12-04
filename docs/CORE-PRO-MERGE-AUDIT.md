@@ -1098,3 +1098,20 @@ PRO evaluator не затронут. Legacy fallback продолжает выб
 **Обнаружен edge case для отдельного решения:** `step()` сначала выбирает кандидатов из registration user meta (`candidate_sql()`), и только когда они закончились — PO attachments (`order_sql()`). Если один и тот же legacy attachment ID одновременно указан в registration file field и в `po_document_attachment_id`, он будет мигрирован с context `registration` и `_b2bking_rf_shared` останется пустым. Для такого ID последующий PO `file_url()` не сформирует signed customer link, а вернёт manager-only download URL. В обычном upload flow registration и PO создают разные записи, поэтому это не подтверждено как частый сценарий; до изменения порядка миграции необходимо решить, должен ли общий файл наследовать shared-доступ PO или разделяться на две защищённые записи.
 
 **Результат:** иных подтверждённых дефектов в проверенных access-control, key handling, encryption и migration paths не найдено; код не менялся. Аудит статический: фактическая загрузка/скачивание, миграция вложений, Action Scheduler и восстановление после прерывания на локальном WordPress не запускались. Данные магазина не затрагивались.
+
+
+### 17.39. Registration Files — завершение дополнительной проверки интеграционных путей
+
+Дополнительно прослежены оставшиеся методы класса и клиентский runner: claim/ownership binding для anonymous uploads, удаление регистрационных файлов из CRM, генерация и проверка shared URL, построение списка file-field meta keys, поиск старых вложений в classic postmeta и HPOS wc_orders_meta, retry/cleanup после прерванной миграции, потоковая выдача и обработка ошибок целостности.
+
+Подтверждено статически:
+- Anonymous upload привязывается к browser token, сроку и авторству; после claim uploader token удаляется, а guest-order claim исключает файл из cleanup.
+- CRM remove проверяет nonce, capability и наличие ID в file-полях конкретного пользователя до удаления; индексированные значения уплотняются с учётом коллизий ID полей.
+- Shared URL доступен только для protected record с признаком shared и корректным HMAC; обычные protected records остаются за capability-gated download handler.
+- Миграционные SQL-пути охватывают classic order postmeta и существующую HPOS orders meta table; внешние, отсутствующие и совместно используемые физические файлы не удаляются автоматически.
+- Повторный запуск и staged cleanup сохраняют исходник до проверки зашифрованной копии; runner использует compare-and-swap lock, heartbeat и watchdog.
+- Клиентский runner корректно переключается между Action Scheduler и выполнением небольших шагов из открытой admin-страницы; текстовые данные выводятся через textContent.
+
+Новых подтверждённых дефектов не выявлено. Код не менялся. Остаётся открытым только edge case из §17.38: один legacy attachment ID одновременно используется регистрационным полем и PO. Для его разрешения требуется определить ожидаемую модель shared-доступа; фактические данные магазина не изменялись.
+
+Статический аудит Registration Files завершён. Runtime-проверки upload/download, CRM delete, миграции и фонового runner на WordPress не выполнялись.
