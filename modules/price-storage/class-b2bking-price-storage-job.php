@@ -376,7 +376,9 @@ class B2bking_Price_Storage_Job {
 			if ( ! self::save_job( $job, $revision ) ) {
 				return false;
 			}
-			B2bking_Price_Storage::compare_set_state( array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_ACTIVE ), B2bking_Price_Storage::STATE_ACTIVE );
+			if ( B2bking_Price_Storage::compare_set_state( array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_ACTIVE ), B2bking_Price_Storage::STATE_ACTIVE ) ) {
+				self::unschedule();
+			}
 			return false;
 		}
 
@@ -550,9 +552,11 @@ class B2bking_Price_Storage_Job {
 			$job['status']       = 'complete';
 			$job['completed_at'] = time();
 			if ( self::save_job( $job, $revision ) ) {
-				B2bking_Price_Storage::compare_set_state( B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_STANDARD );
-				B2bking_Price_Storage::reset_runtime_cache();
-				delete_transient( 'b2bking_price_storage_recommendation' );
+				if ( B2bking_Price_Storage::compare_set_state( B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_STANDARD ) ) {
+					B2bking_Price_Storage::reset_runtime_cache();
+					delete_transient( 'b2bking_price_storage_recommendation' );
+					self::unschedule();
+				}
 			}
 			return false;
 		}
@@ -594,10 +598,14 @@ class B2bking_Price_Storage_Job {
 				}
 				$job['status']       = 'complete';
 				$job['completed_at'] = time();
-				self::save_job( $job, $revision );
-				B2bking_Price_Storage::compare_set_state( B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_STANDARD );
-				B2bking_Price_Storage::reset_runtime_cache();
-				delete_transient( 'b2bking_price_storage_recommendation' );
+				if ( ! self::save_job( $job, $revision ) ) {
+					return false;
+				}
+				if ( B2bking_Price_Storage::compare_set_state( B2bking_Price_Storage::STATE_RESTORING, B2bking_Price_Storage::STATE_STANDARD ) ) {
+					B2bking_Price_Storage::reset_runtime_cache();
+					delete_transient( 'b2bking_price_storage_recommendation' );
+					self::unschedule();
+				}
 				return false;
 			}
 
@@ -658,6 +666,10 @@ class B2bking_Price_Storage_Job {
 			if ( ! $job['heartbeat'] || time() - $job['heartbeat'] > 90 ) {
 				self::schedule_tick();
 			}
+		} elseif ( B2bking_Price_Storage::STATE_ACTIVE === $state && 'complete' === $job['status'] && empty( $job['pending'] ) ) {
+			self::unschedule();
+		} elseif ( B2bking_Price_Storage::STATE_STANDARD === $state ) {
+			self::unschedule();
 		} elseif ( B2bking_Price_Storage::STATE_ACTIVE === $state && ( $job['pending'] || in_array( $job['status'], array( 'running', 'waiting' ), true ) ) ) {
 			try {
 				$bounds = self::forward_bounds();
