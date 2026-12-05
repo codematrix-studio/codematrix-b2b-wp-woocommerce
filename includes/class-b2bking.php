@@ -2916,11 +2916,12 @@ class B2bking {
 		if ($rule_type === 'discount_everywhere'){
 			$regular_price = get_post_meta($product_id, '_regular_price', true);
 			$sale_price = get_post_meta($product_id, '_sale_price', true);
+			$has_sale_price = ($sale_price !== '' && $sale_price !== null);
 
 			$regular_price = b2bking()->tofloat($regular_price);
 			$sale_price = b2bking()->tofloat($sale_price);
 
-			if ($sale_price !== '' && $regular_price > 0){
+			if ($has_sale_price && $regular_price > 0){
 				// Compare monetary discounts, not unlike units (amount versus percentage).
 				if (defined('WCCS_VERSION')){
 					$regular_price = b2bking()->get_woocs_price($regular_price);
