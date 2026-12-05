@@ -297,3 +297,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Dynamic Rules Required Multiple variation matching: в variation-specific обработчике исправлены три сравнения cart line с ID товара правила. Теперь учитываются как `product_id`, так и `variation_id`, поэтому правило на конкретную вариацию видит её количество в корзине; parent-product режим сохранён. Code commit: `eb8084e6e44ae32eaedf63585db63fba5e7badbb`; runtime-проверка на стенде не проводилась. Подробности: audit §11.16.37.
+
+
+- 2026-12-05: Dynamic Rules AJAX Required Multiple quantity: в `b2bking_dynamic_rule_required_multiple_quantity_number()` два product-specific cart matching условия теперь проверяют `variation_id` наряду с `product_id`. Исправляет подсчёт существующего количества для конкретной вариации в AJAX quantity/minimum-order path; правила родительского variable product и существующий filter behavior не менялись. Code commit: `e618731acd4651e06a964ddcc8539baa41bb7f6c`; runtime AJAX проверка на стенде не проводилась. Подробности: audit §11.16.38.
