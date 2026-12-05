@@ -400,6 +400,11 @@ class B2bking_Price_Storage {
 					B2bking_Price_Storage_Job::move_identity( $item['post_id'], $item['meta_key'], $item['fallback'] );
 					$done++;
 				}
+				if ( $overflow ) {
+					// Keep the retry marker in this blog context before switching back.
+					B2bking_Price_Storage_Job::mark_pending();
+					B2bking_Price_Storage_Job::schedule_tick();
+				}
 			} catch ( Throwable $error ) {
 				B2bking_Price_Storage_Job::record_runtime_error( $error->getMessage() );
 				// The remaining queue entries are discarded below; rescan this site's legacy rows.
@@ -410,16 +415,9 @@ class B2bking_Price_Storage {
 					restore_current_blog();
 				}
 			}
-			if ( $overflow ) {
-				break;
-			}
 		}
 
 		self::$queue = array();
-		if ( $overflow ) {
-			B2bking_Price_Storage_Job::mark_pending();
-			B2bking_Price_Storage_Job::schedule_tick();
-		}
 	}
 
 	public static function guard_unique_add( $check, $object_id, $meta_key, $meta_value, $unique ) {
