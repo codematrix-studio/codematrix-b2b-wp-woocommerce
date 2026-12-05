@@ -189,3 +189,12 @@ The active Blocks registration routine resolves `$user_id` to the top-level acco
 
 - Code commit: `42b832ce5dc8609948e587ddd2ea91b54e1944be`.
 - CI and runtime verification of a subaccount Blocks checkout: pending.
+
+
+### Active Checkout Blocks implementation: same resolved-owner correction
+
+The same ownership mismatch was present in the primary Blocks implementation (`includes/blocks/class-b2bking-blocks-checkout-fields-registration.php`), not only in the legacy fallback. Its validation callback saved the submitted field and successful VIES VAT data to `get_current_user_id()` even though the field registration had resolved `$user_id` to the top-level account for subaccounts. The active callback now captures and uses that resolved `$user_id` for the field value, VAT base/BIS values, `vat_number`, and `b2bking_user_vat_status`. The earlier legacy fallback correction remains in place.
+
+- Active implementation code commit: `346e04f43e6599e6cf2f2abffd157ae43a14eae6`.
+- Legacy fallback code commit: `42b832ce5dc8609948e587ddd2ea91b54e1944be`.
+- CI and actual subaccount Blocks checkout verification: pending.
