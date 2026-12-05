@@ -220,3 +220,10 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - Updated get_user_vat_number(): when callers request a specific VAT field ID, the helper no longer falls through to another configured VAT field if that field is empty.
 - For multiple configured VAT fields, an empty requested field now returns empty instead of borrowing another field's VAT value or the shared legacy vat_number. Legacy fallback remains available when zero or one VAT field is configured.
 - This prevents one company's/registration field's VAT number from appearing in a different VAT field. Live UI verification remains pending.
+
+
+## Classic checkout subaccount validation alignment
+
+- The classic billing-field registration callback already resolves shared subaccounts to the parent for reading defaults; its incidental field-value write now uses that same resolved user ID instead of get_current_user_id().
+- Classic checkout VIES validation now resolves the same parent account and writes the validated VAT field, BIS value, shared vat_number, and status there. This closes the remaining classic-checkout split-write path.
+- Live classic checkout verification with a logged-in subaccount remains pending.
