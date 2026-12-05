@@ -67,7 +67,7 @@ jQuery(function($) {
 		});
 	}
 
-	if (window.location.search.indexOf('b2bking_update_existing=1') !== -1) {
+	if (window.location.search.indexOf('update_existing=1') !== -1 || window.location.search.indexOf('b2bking_update_existing=1') !== -1) {
 		$('#woocommerce-importer-update-existing').prop('checked', true);
 	}
 
