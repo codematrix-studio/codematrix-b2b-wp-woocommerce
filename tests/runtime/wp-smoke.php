@@ -362,26 +362,33 @@ update_option(
 );
 update_option( 'b2bking_have_minmax_rules_list_ids', (string) $dynamic_max_rule_id );
 
-$dynamic_max_cart = new WC_Cart();
-$dynamic_max_cart->set_cart_contents(
-	array(
-		'ci-max-line-a' => array(
-			'product_id'   => $dynamic_product_id,
-			'variation_id' => 0,
-			'quantity'     => 2,
-		),
-		'ci-max-line-b' => array(
-			'product_id'   => $dynamic_product_id,
-			'variation_id' => 0,
-			'quantity'     => 2,
-		),
-		'ci-max-other' => array(
-			'product_id'   => $dynamic_product_id + 1,
-			'variation_id' => 0,
-			'quantity'     => 20,
-		),
-	)
+$original_wc_cart = WC()->cart;
+$dynamic_max_cart_items = array(
+	'ci-max-line-a' => array(
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 2,
+	),
+	'ci-max-line-b' => array(
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 2,
+	),
+	'ci-max-other' => array(
+		'product_id'   => $dynamic_product_id + 1,
+		'variation_id' => 0,
+		'quantity'     => 20,
+	),
 );
+$dynamic_max_cart = new class( $dynamic_max_cart_items ) {
+	private $items;
+	public function __construct( $items ) {
+		$this->items = $items;
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+};
 WC()->cart = $dynamic_max_cart;
 $GLOBALS['b2bking_data'] = array();
 $disable_minmax_request_cache = static function ( $enabled ) {
@@ -420,7 +427,7 @@ $store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minm
 codematrix_runtime_assert( is_wp_error( $store_api_max_over_limit ), 'Store API cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 $GLOBALS['b2bking_data'] = array();
-WC()->cart = new WC_Cart();
+WC()->cart = $original_wc_cart;
 
 
 $dynamic_rule_id = wp_insert_post(
