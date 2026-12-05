@@ -8494,6 +8494,33 @@ class B2bking_Dynamic_Rules {
 		}
 
 		/**
+		 * Get the total quantity for the same product/variation across cart lines,
+		 * replacing the quantity of the line currently being validated.
+		 */
+		public static function b2bking_get_dynamic_minmax_cart_total_quantity( $product_id, $variation_id, $cart_item_key, $new_quantity ) {
+
+			$total_quantity = (float) $new_quantity;
+			$cart = WC()->cart;
+			if (!is_object($cart)){
+				return $total_quantity;
+			}
+
+			foreach ($cart->get_cart() as $existing_cart_item_key => $existing_cart_item){
+				if ($existing_cart_item_key === $cart_item_key){
+					continue;
+				}
+
+				$existing_product_id = isset($existing_cart_item['product_id']) ? absint($existing_cart_item['product_id']) : 0;
+				$existing_variation_id = isset($existing_cart_item['variation_id']) ? absint($existing_cart_item['variation_id']) : 0;
+				if ($existing_product_id === absint($product_id) && $existing_variation_id === absint($variation_id)){
+					$total_quantity += (float) $existing_cart_item['quantity'];
+				}
+			}
+
+			return $total_quantity;
+		}
+
+		/**
 		 * Enforce dynamic maximum quantities when an existing cart line is updated.
 		 */
 		public static function b2bking_validate_dynamic_minmax_cart_quantity( $passed, $cart_item_key, $cart_item, $quantity ) {
@@ -8521,7 +8548,8 @@ class B2bking_Dynamic_Rules {
 			}
 
 			$maximum_quantity = (float) $args['max_qty'];
-			if ((float) $quantity > $maximum_quantity){
+			$cart_total_quantity = self::b2bking_get_dynamic_minmax_cart_total_quantity($product_id, $variation_id, $cart_item_key, $quantity);
+			if ($cart_total_quantity > $maximum_quantity){
 				$notice_text = sprintf(
 					esc_html__('The maximum quantity for %1$s is %2$s.', 'b2bking'),
 					$product_to_check->get_name(),
@@ -8565,7 +8593,10 @@ class B2bking_Dynamic_Rules {
 			}
 
 			$maximum_quantity = (float) $args['max_qty'];
-			if ((float) $quantity > $maximum_quantity){
+			$cart_item_key = isset($cart_item['key']) ? $cart_item['key'] : '';
+			$product_id = isset($cart_item['product_id']) ? absint($cart_item['product_id']) : $product->get_id();
+			$cart_total_quantity = self::b2bking_get_dynamic_minmax_cart_total_quantity($product_id, $variation_id, $cart_item_key, $quantity);
+			if ($cart_total_quantity > $maximum_quantity){
 				return new WP_Error(
 					'b2bking_dynamic_max_quantity',
 					sprintf(
