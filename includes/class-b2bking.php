@@ -2946,7 +2946,7 @@ class B2bking {
 					} elseif ($discount_type === 'discount_percentage'){
 						$rule_discount_amount = $regular_price * ($howmuch / 100);
 						if (get_post_meta($rule_id, 'b2bking_rule_raise_price', true) === 'yes'){
-							$rule_discount_amount *= -1;
+							$rule_discount_amount = -1 * $regular_price * (abs($howmuch) / 100);
 						}
 					} else {
 						continue;
