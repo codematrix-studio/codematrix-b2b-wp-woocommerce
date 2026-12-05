@@ -8449,6 +8449,50 @@ class B2bking_Dynamic_Rules {
 			}
 
 		// Dynamic rule minimum / maximum order
+		/**
+		 * Enforce the dynamic maximum quantity when a product is added to the cart.
+		 * This also covers AJAX bulk/order forms, which do not rely on quantity input attributes.
+		 */
+		public static function b2bking_validate_dynamic_minmax_quantity( $passed, $product_id, $quantity, $variation_id = 0, $variations = array(), $cart_item_data = array() ) {
+
+			if (!$passed || !is_numeric($quantity) || !is_finite((float) $quantity)){
+				return $passed;
+			}
+
+			$product_to_check = !empty($variation_id) ? wc_get_product($variation_id) : wc_get_product($product_id);
+			if (!$product_to_check){
+				return $passed;
+			}
+
+			if (!empty($variation_id)){
+				$parent_product = wc_get_product($product_to_check->get_parent_id());
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check);
+			} else {
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product_to_check);
+			}
+
+			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
+				return $passed;
+			}
+
+			$maximum_quantity = (float) $args['max_qty'];
+			if ((float) $quantity > $maximum_quantity){
+				$notice_text = sprintf(
+					esc_html__('The maximum quantity you can add for %1$s is %2$s.', 'b2bking'),
+					$product_to_check->get_name(),
+					wc_format_localized_decimal($maximum_quantity)
+				);
+
+				if (!b2bking()->has_notice($notice_text)){
+					wc_add_notice($notice_text, 'error');
+				}
+
+				return false;
+			}
+
+			return $passed;
+		}
+
 		public static function b2bking_dynamic_minmax_order_amount_quantity( $args, $product ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
