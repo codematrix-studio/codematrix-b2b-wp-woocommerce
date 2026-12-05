@@ -420,6 +420,7 @@ $store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minm
 codematrix_runtime_assert( is_wp_error( $store_api_max_over_limit ), 'Store API cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 $GLOBALS['b2bking_data'] = array();
+WC()->cart = new WC_Cart();
 
 
 $dynamic_rule_id = wp_insert_post(
