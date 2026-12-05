@@ -2219,3 +2219,12 @@ Runtime — NOT TESTED: проверить multiple Fixed Price rule для ко
 Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `7d400e1d8b89f5edf4c0b4da340f625429acae0f`: во всех пяти путях количество суммируется по всем совпавшим строкам корзины. Сопоставление product ID и variation ID сохранено. Cart recalculation path, который уже суммировал совпадения, не менялся. Другие типы условий, правила приоритета и алгоритмы расчёта скидок не затрагивались.
 
 Static/runtime CI и ручная проверка стенда ожидаются. Новые тесты не добавлялись; реальные правила и цены магазина не менялись.
+
+
+### 11.16.34. Dynamic Rules — Required Multiple и Minimum Order: duplicate cart lines (2026-12-05)
+
+В шести ветках проверки условий `product_quantity` для Required Multiple и Minimum Order количество определялось по первой совпавшей cart line: три обработчика `required_multiple_quantity`, два обработчика `required_multiple_quantity_variation` и обработчик `required_multiple_quantity_number`, который обрабатывает в том числе `minimum_order`. При разбиении одного товара на несколько строк корзины условие могло видеть только часть количества.
+
+Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`: во всех шести ветках количество суммируется по всем cart lines с совпадающим `product_id`; ранний выход из цикла удалён. Существующая модель сопоставления product ID, фильтрация правил, приоритеты и пороговые сравнения не менялись. Ветка quantity-number охватывает Required Multiple и Minimum Order.
+
+Static checks и WordPress/WooCommerce runtime smoke test запущены; результат ожидается. Ручная проверка стенда не проводилась. Новые тесты не добавлялись, реальные настройки правил и корзины магазина не менялись.
