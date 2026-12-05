@@ -2028,3 +2028,14 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 - одинаковое правило применяется в стандартном режиме и при Price Storage.
 
 Коммиты: `009bc862a35d30cfc8cb486904773e4215de2273` и `fbf645c2ea2714e925d918b20d33ffa48f838875`. Стендовые данные не менялись. Автоматические тесты не добавлялись по решению пользователя; ручная проверка legacy-коллизии остаётся частью приёмки.
+
+
+### 11.16.16. Customer Pricing — параметр перехода в WooCommerce CSV importer (2026-12-05)
+
+Ссылка импорта в CRM передавала query-параметр `b2bking_update_existing=1`. Контроллер стандартного WooCommerce Product CSV Importer читает `$_REQUEST['update_existing']` и передаёт это значение в форму/следующие шаги импорта. Пользовательский параметр B2BKing игнорировался WooCommerce, поэтому опция «Update existing products» не предвыбиралась при переходе из CRM.
+
+Исправлено в `modules/customer-pricing/class-customer-pricing.php`, commit `13e9abd8bc6868b1a142ef171446c620608bf518`: ссылка теперь передаёт `update_existing=1`, который понимает штатный WooCommerce importer.
+
+Источник контракта WooCommerce: https://woocommerce.github.io/code-reference/files/woocommerce-includes-admin-importers-class-wc-product-csv-importer-controller.html (конструктор контроллера читает `update_existing` из request; метод `get_next_step_link()` сохраняет этот же параметр между шагами).
+
+Это исправляет предвыбор режима обновления, но не заменяет ручную проверку полного CSV round-trip на стенде. Импорт не запускался, товары и цены не менялись; автоматические тесты не добавлялись по решению пользователя.
