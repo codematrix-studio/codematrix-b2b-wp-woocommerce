@@ -12808,7 +12808,10 @@ class B2bking_Dynamic_Rules {
 
 							// Passed conditions
 							if ($passconditions === 'yes'){
-								$category_name = get_term( $rule_element_array[1] )->name;
+								$category_term = get_term((int) $rule_element_array[1], $taxonomy_name);
+								$category_name = ($category_term && !is_wp_error($category_term))
+									? $category_term->name
+									: sprintf(esc_html__('Term #%s', 'b2bking'), $rule_element_array[1]);
 								if ( (b2bking()->custom_modulo($category_products_number, $howmuch) ) > 0) {
 									// get all products in the category and show them
 									$names_list = '';
@@ -12836,7 +12839,11 @@ class B2bking_Dynamic_Rules {
 												continue;
 											}
 											if(b2bking()->b2bking_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
-												$name = wc_get_product($cart_item['product_id'])->get_name();
+												$listed_product = wc_get_product($cart_item['product_id']);
+												$name = $listed_product ? $listed_product->get_name() : get_the_title($cart_item['product_id']);
+												if ($name === '') {
+													$name = sprintf(esc_html__('Product #%s', 'b2bking'), $cart_item['product_id']);
+												}
 												$names_list.= $name.', ';
 											}
 										}
@@ -13265,7 +13272,10 @@ class B2bking_Dynamic_Rules {
 						} else if ($applies[0] === 'category' || $applies[0] === 'tag'){
 							$taxonomy_name = b2bking()->get_taxonomy_name($applies[0]);
 
-							$category_name = get_term( $applies[1] )->name;
+							$category_term = get_term((int) $applies[1], $taxonomy_name);
+							$category_name = ($category_term && !is_wp_error($category_term))
+								? $category_term->name
+								: sprintf(esc_html__('Term #%s', 'b2bking'), $applies[1]);
 
 							if ( (b2bking()->custom_modulo($category_products_number, $howmuch) ) > 0) {
 								// get all products in the category and show them
