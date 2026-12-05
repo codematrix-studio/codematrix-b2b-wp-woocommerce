@@ -2138,3 +2138,11 @@ Source audit не подтвердил последовательного double
 Исправлено в `public/class-b2bking-public.php`, commit `5f406427e661f7ad0c7ac4ff2276474e314e6dd7`: оба callbacks читают индивидуальные regular/sale prices и tiers через `get_user_product_prices()` / `get_user_product_tiers()`. При наличии индивидуальных tiers используется таблица покупателя и соответствующая индивидуальная базовая цена согласно `b2bking_tiered_table_discount_uses_sale_price`; если индивидуальная фиксированная цена есть, но индивидуальных tiers нет, group/B2C tiers для этого вывода не используются. При отсутствии индивидуальных данных сохраняется прежний group/B2C fallback.
 
 Изменение ограничено выводом active price under range; основной расчёт цены и другие таблицы не менялись. Статическая проверка diff и CI ожидаются; runtime на стенде не проводился. Новые тесты не добавлялись.
+
+### 11.16.25. Customer Pricing — cart quantity tiers при individual regular-only (2026-12-05)
+
+В `b2bking_individual_pricing_discount_display_dynamic_price_in_cart()` проверка индивидуальных quantity tiers находилась внутри ветки `if ($individual_meta_price !== '')`, где `$individual_meta_price` — только индивидуальная Sale Price. Поэтому если покупателю задана индивидуальная Regular Price и tiers, но Sale Price отсутствует, обработчик пропускал проверку индивидуальных порогов; затем ветка regular-only просто прекращала применение group/tier pricing, не обрабатывая individual tiers в этом cart recalculation path.
+
+Исправлено в `public/class-b2bking-public.php`, commit `4041904759db1ad1d5ec0dd2b046b932430c7d43`: чтение и проверка индивидуальных tiers вынесены перед веткой наличия индивидуальной Sale Price. Порог количества теперь оценивается для regular-only и sale-based индивидуальных прайс-листов. Если индивидуальный tier применим, обработчик сохраняет существующий путь `custom_set_price = false` и не перезаписывает цену фиксированной Sale Price; если tier не применим, прежняя обработка individual Sale Price / regular-only сохраняется.
+
+Исправление ограничено cart quantity-tier branch. Подтверждение поведения на реальном WooCommerce cart runtime и сочетаний с Price Storage/variations остаётся обязательным. Статический diff проверен; CI ожидается. Новые тесты не добавлялись, данные магазина не менялись.
