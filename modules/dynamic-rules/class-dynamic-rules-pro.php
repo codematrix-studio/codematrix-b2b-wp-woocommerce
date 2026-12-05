@@ -585,6 +585,42 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_tax_taxable = sanitize_text_field(wp_unslash($_POST['rule_tax_taxable'] ?? ''));
         $rule_per_product = sanitize_text_field(wp_unslash($_POST['rule_per_product'] ?? '0'));
 
+        // The editor exposes a fixed set of rule types. Do not trust the
+        // submitted value: an arbitrary type would otherwise be stored on a
+        // published rule and could enter legacy rule-processing code.
+        $allowed_rule_types = array(
+            'discount_amount',
+            'discount_percentage',
+            'raise_price',
+            'bogo_discount',
+            'tiered_price',
+            'fixed_price',
+            'hidden_price',
+            'free_shipping',
+            'unpurchasable',
+            'minimum_order',
+            'maximum_order',
+            'required_multiple',
+            'tax_exemption_user',
+            'tax_exemption',
+            'add_tax_percentage',
+            'add_tax_amount',
+            'replace_prices_quote',
+            'quotes_products',
+            'set_currency_symbol',
+            'info_table',
+            'rename_purchase_order',
+            'payment_method_minmax_order',
+            'payment_method_discount',
+            'payment_method_restriction',
+            'shipping_method_restriction',
+        );
+
+        if (!in_array($rule_what, $allowed_rule_types, true)) {
+            wp_send_json_error(esc_html__('Select a valid dynamic rule type.', 'b2bking'));
+            wp_die();
+        }
+
         // Minimum server-side validation. The rule post gets post_status=publish
         // (i.e. goes live immediately), so refuse to save a rule that's missing
         // its identity or core behavior — otherwise a malformed request could
