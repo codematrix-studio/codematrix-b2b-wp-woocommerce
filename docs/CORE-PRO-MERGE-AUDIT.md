@@ -1969,3 +1969,12 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 Проверено: eligible B2B customer получает фиксированную цену `42.50` вместо базовой `100.00`; B2C control customer вне выбранной группы сохраняет базовую цену `100.00`. Это проверяет фактическое применение fixed-price callback, а не только создание/сохранение metadata правила.
 
 Изменение теста: commit `b1384140eab872d717b720658f78628b51a14575`. Static CI run `47489335045` и WordPress/WooCommerce runtime run `47489335056` (job `145578225496`) завершились успешно. В том же runtime job успешно прошли InnoDB Price Storage suite, отдельный MyISAM Price Storage suite, MCP Adapter HTTP transport и deactivate/reactivate. Проверка охватывает только fixed-price rule для конкретной группы и товара; остальные типы Dynamic Rules и пользовательский стенд остаются отдельными сценариями.
+
+
+## §17.131 — Dynamic Rules: запрет покупки для выбранной B2B-группы
+
+В `tests/runtime/wp-smoke.php` добавлен runtime-сценарий callback `B2bking_Dynamic_Rules::b2bking_dynamic_rule_unpurchasable_disable_purchasable`. Создаётся опубликованное правило `unpurchasable`, ограниченное конкретным товаром и B2B-группой. Проверка выполняется через штатный WooCommerce `WC_Product::is_purchasable()` под контекстом двух пользователей.
+
+Подтверждено: B2B-покупатель из целевой группы получает `false` (товар нельзя купить); B2C-контрольный покупатель получает `true` (товар остаётся доступным). Тест также удаляет созданные rule/product/users и очищает options.
+
+Тестовый commit: `c632080f489cf2819e0e9856582a251b498d658e`. Runtime CI run `47490009094`, job `145580350760` — success; Static CI run `47490009089` — success. В runtime job также успешно завершились Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Покрытие пока относится только к правилу запрета покупки для конкретного товара и группы; другие типы Dynamic Rules и пользовательский стенд требуют отдельной проверки.
