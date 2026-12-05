@@ -431,3 +431,5 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - 2026-12-05: Group Rules: все восемь AJAX nonce checks теперь проверяют scalar-тип до вызова `wp_verify_nonce()`; массивы/объекты отклоняются без PHP 8 TypeError. Commit: `a230fcd2a7618fe3edd3ef3237efeefe867d8332`. Отдельные malformed nonce POST-сценарии не запускались. Подробности: audit §11.16.57.
 
 - 2026-12-05: Group Rules list AJAX: пять строковых фильтров проверяются на scalar до санитизации; page/per_page принимают только положительные целые, per_page ограничен 100. Невалидные массивы/объекты и параметры пагинации отклоняются до выборки. Commit: `b868aa0c0f9b4d7851c1223dab2a13b77712c3d5`. Отдельные malformed POST runtime-сценарии не запускались. Подробности: audit §11.16.58.
+
+- 2026-12-05: Group Rules individual/bulk/reorder endpoints: добавлен строгий parser положительных ID; toggle принимает только `1/0`; bulk actions ограничены существующими `b2bking_grule`; reorder валидирует весь payload, структуру и уникальность ID до любых изменений порядка. Commit: `a46eb1f26cf00b2d068ce10cfc051f8675cd0850`. Отдельные malformed POST runtime-сценарии не запускались. Подробности: audit §11.16.59.
