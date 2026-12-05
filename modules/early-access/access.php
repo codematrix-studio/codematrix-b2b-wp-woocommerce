@@ -440,15 +440,23 @@ class B2BKing_Early_Access_Module {
     }
     
     /**
+     * Validate either nonce accepted by the existing Early Access AJAX clients.
+     */
+    private function verify_ajax_nonce() {
+        $nonce = isset($_POST['nonce']) ? wp_unslash($_POST['nonce']) : '';
+        if (is_scalar($nonce) && '' !== (string) $nonce && wp_verify_nonce((string) $nonce, 'b2bking_early_access_nonce')) {
+            return true;
+        }
+
+        $security = isset($_POST['security']) ? wp_unslash($_POST['security']) : '';
+        return is_scalar($security) && '' !== (string) $security && (bool) wp_verify_nonce((string) $security, 'b2bking_security_nonce');
+    }
+
+    /**
      * Toggle feature via AJAX
      */
     public function toggle_feature() {
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-        $security = isset($_POST['security']) ? sanitize_text_field(wp_unslash($_POST['security'])) : '';
-        $nonce_valid = ($nonce && wp_verify_nonce($nonce, 'b2bking_early_access_nonce'))
-            || ($security && wp_verify_nonce($security, 'b2bking_security_nonce'));
-
-        if (!$nonce_valid) {
+        if (!$this->verify_ajax_nonce()) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
@@ -485,12 +493,7 @@ class B2BKing_Early_Access_Module {
     }
 
     public function get_feature_info() {
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-        $security = isset($_POST['security']) ? sanitize_text_field(wp_unslash($_POST['security'])) : '';
-        $nonce_valid = ($nonce && wp_verify_nonce($nonce, 'b2bking_early_access_nonce'))
-            || ($security && wp_verify_nonce($security, 'b2bking_security_nonce'));
-
-        if (!$nonce_valid) {
+        if (!$this->verify_ajax_nonce()) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
@@ -517,12 +520,7 @@ class B2BKing_Early_Access_Module {
     }
 
     public function submit_feedback() {
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-        $security = isset($_POST['security']) ? sanitize_text_field(wp_unslash($_POST['security'])) : '';
-        $nonce_valid = ($nonce && wp_verify_nonce($nonce, 'b2bking_early_access_nonce'))
-            || ($security && wp_verify_nonce($security, 'b2bking_security_nonce'));
-
-        if (!$nonce_valid) {
+        if (!$this->verify_ajax_nonce()) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
