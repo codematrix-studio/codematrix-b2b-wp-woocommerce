@@ -270,3 +270,8 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - 2026-12-05: Dynamic Rules cart discount: исправлен конфликт переменной во вложенном обходе корзины — внутренний цикл больше не перезаписывает `$cart_item` внешней позиции, поэтому sale price не должен назначаться другой строке. Для `product_quantity` в обычном и multiple product rule суммируются все совпадающие cart lines. Commit: `7a03e9bc0660e9e9abccc721cbeb288df8548fbd`. CI запущен; runtime smoke pending, ручная проверка стенда pending. Новые тесты не добавлялись. Подробности: audit §11.16.31.
 
 - 2026-12-05: Dynamic Rules fixed-price multiple product: исправлено использование только первой cart line при условии `product_quantity`; теперь суммируются все строки с тем же product ID. Commit: `4bde1170f944556bf77f64d2423346b9cb028d5b`. CI запущен, ручная проверка стенда pending. Подробности: audit §11.16.32.
+
+
+### Dynamic Rules — multiple Fixed Price: variation matching
+
+Исправлен source-дефект: multiple Fixed Price rule теперь учитывает cart line конкретной вариации через `variation_id`, а не только родительский `product_id`. Code commit: `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`. Runtime-проверка на стенде не выполнена; сценарии внесены в `CORE-PRO-RUNTIME-CHECKLIST.md`.
