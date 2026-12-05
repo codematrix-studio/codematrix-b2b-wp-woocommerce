@@ -92,7 +92,18 @@ final class B2bking_Dynamic_Rule_Conditions {
 	 */
 	private static function get_matching_conditions( $rule_id ) {
 		$raw_conditions = get_post_meta( $rule_id, 'b2bking_rule_conditions', true );
-		if ( ! is_string( $raw_conditions ) || '' === trim( $raw_conditions ) ) {
+		if ( '' === $raw_conditions || null === $raw_conditions || false === $raw_conditions ) {
+			return array();
+		}
+		if ( ! is_string( $raw_conditions ) ) {
+			return array(
+				array(
+					'operator' => '',
+					'value'    => '',
+				)
+			);
+		}
+		if ( '' === trim( $raw_conditions ) ) {
 			return array();
 		}
 
