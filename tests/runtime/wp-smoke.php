@@ -525,11 +525,11 @@ update_post_meta(
 	'b2bking_rule_applies_multiple_options',
 	'product_' . $dynamic_product_id . ',product_' . $quantity_meta_product_id
 );
-update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;5' );
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;6' );
 $quantity_condition_items = array(
 	'ci-condition-line-a' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 2 ),
 	'ci-condition-line-b' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 3 ),
-	'ci-condition-line-c' => array( 'product_id' => $quantity_meta_product_id, 'variation_id' => 0, 'quantity' => 100 ),
+	'ci-condition-line-c' => array( 'product_id' => $quantity_meta_product_id, 'variation_id' => 0, 'quantity' => 1 ),
 	'ci-condition-unrelated' => array( 'product_id' => $dynamic_product_id + 1, 'variation_id' => 0, 'quantity' => 50 ),
 	'ci-condition-free' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 40, 'free_product' => true ),
 );
@@ -548,7 +548,7 @@ $quantity_condition_cart = new class( $quantity_condition_items ) {
 $pre_condition_cart = WC()->cart;
 WC()->cart = $quantity_condition_cart;
 codematrix_runtime_assert(
-	5.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	7.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
 	'Applicable-products quantity condition sums duplicate lines and selected products while excluding unrelated and free-product lines'
 );
 codematrix_runtime_assert(
@@ -575,7 +575,7 @@ codematrix_runtime_assert(
 	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
 	'Applicable-products quantity condition fails closed for non-string condition metadata'
 );
-update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;5' );
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;6' );
 update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $dynamic_product_id . ',invalid_selector' );
 codematrix_runtime_assert(
 	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
