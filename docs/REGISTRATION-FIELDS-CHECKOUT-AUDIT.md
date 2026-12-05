@@ -205,3 +205,11 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - Fixed the active WooCommerce Blocks validator, the legacy Blocks fallback, and the classic checkout VIES validator: a successful validation now writes the value and BIS value to the field ID being validated, rather than querying all VAT fields and writing to the first result (vat_field[0]).
 - The shared compatibility meta (vat_number) and b2bking_user_vat_status are still updated as before. With multiple VAT fields, the shared vat_number remains a single legacy value; each custom field retains its own value under its field-specific meta key.
 - This is a code-path correction. A live checkout with two separately configured VAT fields is still required for runtime verification.
+
+
+## Shared subaccount profile persistence
+
+- The Blocks order-to-profile transfer now resolves the order customer to the top-level account when b2bking_subaccounts_use_same_fields is enabled, matching the account used when fields are loaded and validated.
+- Classic checkout profile persistence now applies the same parent-account resolution and writes field/BIS metadata to the resolved profile ID (rather than always writing to the order customer ID).
+- This prevents a subaccount checkout from splitting shared custom-field values between the parent profile and the subaccount profile. Order metadata remains attached to the order/customer as before.
+- Live checkout verification for a logged-in subaccount remains pending.
