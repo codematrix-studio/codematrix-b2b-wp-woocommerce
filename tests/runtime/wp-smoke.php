@@ -319,6 +319,82 @@ if ( defined( 'WP_CLI' ) && WP_CLI && '1' === getenv( 'B2BKING_PRICE_STORAGE_ONL
 	exit( 0 );
 }
 
+codematrix_runtime_assert( class_exists( 'B2bking_Dynamic_Rules' ), 'Dynamic Rules runtime class is loaded' );
+
+$dynamic_product = new WC_Product_Simple();
+$dynamic_product->set_name( 'CI Dynamic Rules fixed-price product' );
+$dynamic_product->set_status( 'publish' );
+$dynamic_product->set_regular_price( '100.00' );
+$dynamic_product->set_price( '100.00' );
+$dynamic_product_id = $dynamic_product->save();
+codematrix_runtime_assert( $dynamic_product_id > 0, 'Dynamic Rules fixed-price product is created' );
+
+$dynamic_group_id = 987654;
+$dynamic_user_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_dynamic_rules_b2b',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-dynamic-rules-b2b@example.test',
+		'role'       => 'customer',
+	)
+);
+codematrix_runtime_assert( ! is_wp_error( $dynamic_user_id ), 'Dynamic Rules B2B test customer is created' );
+update_user_meta( $dynamic_user_id, 'b2bking_b2buser', 'yes' );
+update_user_meta( $dynamic_user_id, 'b2bking_customergroup', $dynamic_group_id );
+
+$dynamic_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules fixed price',
+	)
+);
+codematrix_runtime_assert( $dynamic_rule_id > 0, 'Dynamic Rules fixed-price rule is created' );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_what', 'fixed_price' );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_applies', 'product_' . $dynamic_product_id );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_howmuch', '42.50' );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_conditions', '' );
+update_option(
+	'b2bking_have_fixed_price_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $dynamic_rule_id ) )
+);
+update_option( 'b2bking_have_fixed_price_rules_list_ids', (string) $dynamic_rule_id );
+
+$dynamic_price_filter = static function ( $price, $product ) {
+	return B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price( $price, $product );
+};
+add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_user_id );
+$dynamic_b2b_price = wc_get_product( $dynamic_product_id )->get_price();
+codematrix_runtime_assert( 42.5 === (float) $dynamic_b2b_price, 'Dynamic Rules fixed-price rule changes the eligible B2B customer product price from 100.00 to 42.50' );
+
+$dynamic_b2c_user_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_dynamic_rules_b2c',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-dynamic-rules-b2c@example.test',
+		'role'       => 'customer',
+	)
+);
+codematrix_runtime_assert( ! is_wp_error( $dynamic_b2c_user_id ), 'Dynamic Rules B2C control customer is created' );
+update_user_meta( $dynamic_b2c_user_id, 'b2bking_b2buser', 'no' );
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_b2c_user_id );
+$dynamic_b2c_price = wc_get_product( $dynamic_product_id )->get_price();
+codematrix_runtime_assert( 100.0 === (float) $dynamic_b2c_price, 'Dynamic Rules fixed-price rule does not change the price for a customer outside the selected B2B group' );
+remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
+
+wp_set_current_user( 0 );
+wp_delete_post( $dynamic_rule_id, true );
+wp_delete_post( $dynamic_product_id, true );
+wp_delete_user( $dynamic_user_id );
+wp_delete_user( $dynamic_b2c_user_id );
+delete_option( 'b2bking_have_fixed_price_rules_list_ids_elements' );
+delete_option( 'b2bking_have_fixed_price_rules_list_ids' );
+$GLOBALS['b2bking_data'] = array();
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
