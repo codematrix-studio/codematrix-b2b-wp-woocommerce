@@ -49,6 +49,7 @@ class B2BKing_Customer_Pricing_Module {
 		wp_add_inline_script('b2bking_customer_pricing', 'window.b2bking_customer_pricing = '.wp_json_encode(array(
 			'security' => wp_create_nonce('b2bking_security_nonce'),
 			'error' => esc_html__('Error', 'b2bking'),
+			'loading' => esc_html__('Loading...', 'b2bking'),
 			'saving' => esc_html__('Saving...', 'b2bking'),
 			'saved' => esc_html__('Saved', 'b2bking'),
 			'type_to_search_users' => esc_html__('Type to search users...', 'b2bking'),
