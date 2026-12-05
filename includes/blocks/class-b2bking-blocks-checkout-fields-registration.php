@@ -285,7 +285,10 @@ function b2bking_register_blocks_checkout_fields() {
 
 				// Reset the guest checkout validation marker before validating this VAT value.
 				if ( ! is_user_logged_in() && WC()->session ) {
-					WC()->session->set( 'b2bking_blocks_vat_validation', '' );
+					$vat_validation_statuses = WC()->session->get( 'b2bking_blocks_vat_validation', array() );
+					$vat_validation_statuses = is_array( $vat_validation_statuses ) ? $vat_validation_statuses : array();
+					unset( $vat_validation_statuses[ (int) $custom_field->ID ] );
+					WC()->session->set( 'b2bking_blocks_vat_validation', $vat_validation_statuses );
 				}
 
 				$vat_number_inputted = strtoupper( str_replace( array( '.', ' ' ), '', $field_value ) );
@@ -376,7 +379,10 @@ function b2bking_register_blocks_checkout_fields() {
 				if ( intval( $validation->valid ) === 1 ) {
 					// The guest customer does not exist during validation; defer its status update until the order creates the account.
 					if ( ! is_user_logged_in() && WC()->session ) {
-						WC()->session->set( 'b2bking_blocks_vat_validation', 'validated_vat' );
+						$vat_validation_statuses = WC()->session->get( 'b2bking_blocks_vat_validation', array() );
+						$vat_validation_statuses = is_array( $vat_validation_statuses ) ? $vat_validation_statuses : array();
+						$vat_validation_statuses[ (int) $custom_field->ID ] = 'validated_vat';
+						WC()->session->set( 'b2bking_blocks_vat_validation', $vat_validation_statuses );
 					}
 
 					if ( is_user_logged_in() ) {
@@ -429,10 +435,11 @@ add_action(
 			return;
 		}
 
-		$vat_validation_status = '';
+		$vat_validation_statuses = array();
 		if ( WC()->session ) {
-			$vat_validation_status = WC()->session->get( 'b2bking_blocks_vat_validation', '' );
-			WC()->session->set( 'b2bking_blocks_vat_validation', '' );
+			$vat_validation_statuses = WC()->session->get( 'b2bking_blocks_vat_validation', array() );
+			$vat_validation_statuses = is_array( $vat_validation_statuses ) ? $vat_validation_statuses : array();
+			WC()->session->set( 'b2bking_blocks_vat_validation', array() );
 		}
 
 		$user_id = (int) $order->get_customer_id();
@@ -501,7 +508,7 @@ add_action(
 					update_user_meta( $user_id, $vat_bis_key, $vat_bis );
 				}
 
-				if ( $vat_validation_status === 'validated_vat' ) {
+				if ( isset( $vat_validation_statuses[ (int) $field_id ] ) && $vat_validation_statuses[ (int) $field_id ] === 'validated_vat' ) {
 					update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat' );
 				}
 			}
