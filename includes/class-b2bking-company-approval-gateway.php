@@ -55,6 +55,10 @@ class B2BKing_Approval_Gateway extends WC_Gateway_COD {
 
     function process_payment( $order_id ) {
       $order = wc_get_order( $order_id );
+      if ( ! $order ) {
+          wc_add_notice( esc_html__( 'The order could not be found. Please try again.', 'b2bking' ), 'error' );
+          return array( 'result' => 'failure' );
+      }
 
       if ( $order->get_total() > 0 ) {
           $order->update_status( apply_filters( 'b2bking_company_approval_order_status', 'wc-pcompany', $order ), esc_html__( 'Pending company approval.', 'b2bking' ) );
