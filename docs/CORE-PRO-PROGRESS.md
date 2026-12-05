@@ -382,3 +382,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 - The shared order-meta callback now resolves the order customer to the parent account when shared subaccount fields are enabled. Custom-mapping field-group visibility and user-meta writes use the same resolved account ID.
 - Guest orders without a customer account remain unchanged. Live subaccount custom-mapping checkout verification remains pending.
+
+
+- 2026-12-05: Price Storage admin UI: исправлен недоступный recovery path для paused/error jobs. Resume теперь доступен для forward и reverse migration через уже существующий AJAX endpoint; UI показывает Paused/Needs attention и не маскирует recovery как активную миграцию. Code commit: `291816da6fb3c6b8fe80210afcd245aee2551802`; runtime проверка Resume на локальном WordPress не проводилась. Подробности: audit §17.122.
