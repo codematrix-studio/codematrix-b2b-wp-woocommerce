@@ -75,6 +75,10 @@ class B2BKing_Invoice_Gateway extends WC_Gateway_COD {
 
     function process_payment( $order_id ) {
       $order = wc_get_order( $order_id );
+      if ( ! $order ) {
+          wc_add_notice( esc_html__( 'The order could not be found. Please try again.', 'b2bking' ), 'error' );
+          return array( 'result' => 'failure' );
+      }
 
       if ( $order->get_total() > 0 ) {
           // Mark as processing or on-hold (payment won't be taken until delivery).
