@@ -374,7 +374,7 @@ class B2BKing_Customer_Pricing_Module {
 		} else {
 			$user = get_userdata($user_id);
 			$keys = array('b2bking_regular_price_user_'.$user_id, 'b2bking_sale_price_user_'.$user_id, 'b2bking_product_pricetiers_user_'.$user_id);
-			if ($user) {
+			if ($user && !(ctype_digit((string) $user->user_login) && (string) $user->user_login !== (string) $user->ID)) {
 				$keys[] = 'b2bking_regular_price_user_'.$user->user_login;
 				$keys[] = 'b2bking_sale_price_user_'.$user->user_login;
 				$keys[] = 'b2bking_product_pricetiers_user_'.$user->user_login;
