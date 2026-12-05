@@ -510,6 +510,99 @@ update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . 
 codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_min( $quantity_meta_product_id ), 'Product-level minimum helper rejects non-numeric stored metadata' );
 codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_max( $quantity_meta_product_id ), 'Product-level maximum helper rejects negative stored metadata' );
 codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_step( $quantity_meta_product_id ), 'Product-level step helper rejects non-finite stored metadata' );
+
+$quantity_condition_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI applicable-products quantity condition',
+	)
+);
+codematrix_runtime_assert( $quantity_condition_rule_id > 0, 'Applicable-products quantity condition test rule is created' );
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+update_post_meta(
+	$quantity_condition_rule_id,
+	'b2bking_rule_applies_multiple_options',
+	'product_' . $dynamic_product_id . ',product_' . $quantity_meta_product_id
+);
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;5' );
+$quantity_condition_items = array(
+	'ci-condition-line-a' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 2 ),
+	'ci-condition-line-b' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 3 ),
+	'ci-condition-line-c' => array( 'product_id' => $quantity_meta_product_id, 'variation_id' => 0, 'quantity' => 100 ),
+	'ci-condition-unrelated' => array( 'product_id' => $dynamic_product_id + 1, 'variation_id' => 0, 'quantity' => 50 ),
+	'ci-condition-free' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 40, 'free_product' => true ),
+);
+$quantity_condition_cart = new class( $quantity_condition_items ) {
+	private $items;
+	public function __construct( $items ) {
+		$this->items = $items;
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+	public function set_items( $items ) {
+		$this->items = $items;
+	}
+};
+$pre_condition_cart = WC()->cart;
+WC()->cart = $quantity_condition_cart;
+codematrix_runtime_assert(
+	5.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	'Applicable-products quantity condition sums duplicate lines and selected products while excluding unrelated and free-product lines'
+);
+codematrix_runtime_assert(
+	array( $quantity_condition_rule_id ) === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products total quantity condition keeps a rule when the selected-scope total equals its threshold'
+);
+$quantity_condition_items['ci-condition-line-b']['quantity'] = 4;
+$quantity_condition_cart->set_items( $quantity_condition_items );
+codematrix_runtime_assert(
+	6.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	'Applicable-products quantity cache invalidates when a duplicate cart-line quantity changes'
+);
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products total quantity condition rejects a rule when the selected-scope total no longer equals its threshold'
+);
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;greater;not-a-number' );
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products quantity condition fails closed for a non-numeric threshold'
+);
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', array( 'malformed' ) );
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products quantity condition fails closed for non-string condition metadata'
+);
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;5' );
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $dynamic_product_id . ',invalid_selector' );
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products quantity condition fails closed for an invalid multi-select scope'
+);
+update_post_meta(
+	$quantity_condition_rule_id,
+	'b2bking_rule_applies_multiple_options',
+	'product_' . $dynamic_product_id . ',product_' . $quantity_meta_product_id
+);
+$disable_quantity_condition = static function() {
+	return false;
+};
+add_filter( 'b2bking_enable_applicable_products_total_quantity_condition', $disable_quantity_condition );
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products quantity condition fails closed when its evaluator is disabled'
+);
+remove_filter( 'b2bking_enable_applicable_products_total_quantity_condition', $disable_quantity_condition );
+WC()->cart = null;
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Applicable-products quantity condition fails closed when no cart is available'
+);
+WC()->cart = $pre_condition_cart;
+wp_delete_post( $quantity_condition_rule_id, true );
+
 update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_product_minmax_setting );
 
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
