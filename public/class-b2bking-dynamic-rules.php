@@ -8806,7 +8806,7 @@ class B2bking_Dynamic_Rules {
 									foreach( $cart->get_cart() as $cart_item ){
 										// for variable products (product varations)
 										if ( $product_id === $cart_item['product_id'] ){
-										    $itemqty = $cart_item['quantity'];
+										    $itemqty += (float) $cart_item['quantity'];
 										}
 									}
 								}
@@ -8857,7 +8857,7 @@ class B2bking_Dynamic_Rules {
 									foreach( $cart->get_cart() as $cart_item ){
 										// for variable products (product varations)
 										if ( $product_id === $cart_item['product_id'] ){
-										    $itemqty = $cart_item['quantity'];
+										    $itemqty += (float) $cart_item['quantity'];
 										}
 									}
 								}
@@ -9258,7 +9258,7 @@ class B2bking_Dynamic_Rules {
 									foreach( $cart->get_cart() as $cart_item ){
 										// for variable products (product varations)
 										if ( $product_id === $cart_item['product_id'] || $product_id === $cart_item['variation_id']){
-										    $itemqty = $cart_item['quantity'];
+										    $itemqty += (float) $cart_item['quantity'];
 										}
 									}
 								}
@@ -9307,7 +9307,7 @@ class B2bking_Dynamic_Rules {
 									foreach( $cart->get_cart() as $cart_item ){
 										// for variable products (product varations)
 										if ( $product_id === $cart_item['product_id'] || $product_id === $cart_item['variation_id']){
-										    $itemqty = $cart_item['quantity'];
+										    $itemqty += (float) $cart_item['quantity'];
 										}
 									}
 								}
