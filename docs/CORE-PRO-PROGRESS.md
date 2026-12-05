@@ -187,3 +187,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - §17.125: добавлен второй runtime-прогон в CI на отдельной одноразовой MySQL базе после `ALTER TABLE wp_postmeta ENGINE=MyISAM`. Он повторно выполняет весь `tests/runtime/wp-smoke.php`, включая полный Price Storage optimize/restore через MyISAM adapter. Изменение workflow: `5c5e9ede935b746a30dbaa9e972a4d9f1ade70da`. Ожидается CI; пользовательская БД не затрагивается.
+
+
+- §17.126: первый MyISAM прогон выполнил и прошёл все Price Storage проверки, включая полный цикл, но общий smoke завершился позже на несвязанном Shopify REST тесте создания пользователя. Добавлен режим `B2BKING_PRICE_STORAGE_ONLY=1` и отдельный focused повтор MyISAM сценария. Коммиты `85a1316` и `1fb5f1e`; ожидается CI.
