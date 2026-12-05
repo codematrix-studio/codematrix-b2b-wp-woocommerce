@@ -343,3 +343,10 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Active Checkout Blocks path received the same resolved-account persistence fix as the legacy fallback. Its validation callback previously wrote custom field and VIES VAT data to the current subaccount despite loading defaults from the parent account. It now captures and uses the resolved `$user_id` for field value, VAT base/BIS values, `vat_number`, and validated status. Code commit: `346e04f43e6599e6cf2f2abffd157ae43a14eae6`. CI and real subaccount Checkout Blocks validation remain pending. Details: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+## Checkout audit update — multiple VAT fields
+
+- Corrected VIES success persistence in active Blocks, legacy Blocks fallback, and classic checkout: write to the VAT field currently being validated (and its bis key), not the first configured VAT field.
+- Retained the existing shared vat_number and b2bking_user_vat_status compatibility updates.
+- Live checkout verification with multiple VAT fields remains pending; CI smoke tests are not treated as a substitute.
