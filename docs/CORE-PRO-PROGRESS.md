@@ -357,3 +357,10 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - Aligned Blocks order-to-profile transfer and classic checkout profile persistence with the existing shared-fields policy: resolve subaccounts to the top-level account when b2bking_subaccounts_use_same_fields is enabled.
 - Classic custom-field and BIS writes now use the resolved profile ID. Order metadata is unchanged.
 - Live checkout verification for a logged-in subaccount remains pending.
+
+
+## Checkout audit update — VAT field lookup isolation
+
+- The shared VAT helper now returns only the requested field's value when a field ID is supplied. With multiple configured VAT fields, an empty field no longer falls through to another VAT field or shared legacy VAT metadata.
+- Legacy generic fallback remains for configurations with zero or one VAT field.
+- Live UI verification remains pending.
