@@ -37,7 +37,7 @@ class B2bking_Price_Storage_Admin {
 		$recommendation = self::recommendation();
 		$base           = plugin_dir_url( __FILE__ );
 		wp_enqueue_style( 'b2bking-price-storage', $base . 'price-storage.css', array(), B2BKING_VERSION );
-		wp_enqueue_script( 'b2bking-price-storage', $base . 'price-storage.js', array( 'jquery' ), B2BKING_VERSION, true );
+		wp_enqueue_script( 'b2bking-price-storage', $base . 'price-storage.js', array(), B2BKING_VERSION, true );
 		wp_localize_script(
 			'b2bking-price-storage',
 			'b2bkingPriceStorage',
