@@ -285,3 +285,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Dynamic Rules multiple-product conditions: исправлено неполное количество при duplicate cart lines в пяти обработчиках — BOGO, Discount Sale Price, dynamic price display, cart-item price display и sale badge. Теперь `product_quantity` суммирует все строки, совпадающие по product ID или variation ID. Уже корректный cart recalculation path не менялся. Code commit: `7d400e1d8b89f5edf4c0b4da340f625429acae0f`. CI и ручная проверка стенда pending; новые тесты не добавлялись. Подробности: audit §11.16.33.
+
+
+- 2026-12-05: Dynamic Rules Required Multiple / Minimum Order: в шести обработчиках исправлено неполное `product_quantity` при duplicate cart lines. Обновлены три обычных Required Multiple пути, два variation-фильтра и общий quantity-number путь (включая Minimum Order). Теперь суммируются все строки с совпадающим `product_id`; критерии сопоставления и пороговые условия сохранены. Code commit: `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.34.
