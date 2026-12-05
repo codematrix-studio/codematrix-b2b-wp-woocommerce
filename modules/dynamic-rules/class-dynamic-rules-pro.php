@@ -468,11 +468,55 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_die();
         }
 
-        $order = $_POST['order'] ?? [];
-        
+        $order = wp_unslash($_POST['order'] ?? array());
+
         if (!is_array($order)) {
             wp_send_json_error('Invalid order data.');
             wp_die();
+        }
+
+        // Validate the complete submitted list before changing any menu_order.
+        // The editor sends positive IDs as integers or decimal strings.
+        $ordered_rule_ids = array();
+        $seen_rule_ids = array();
+        $existing_orders = array();
+        foreach ($order as $item) {
+            if (!is_array($item) || !array_key_exists('rule_id', $item)) {
+                wp_send_json_error('Invalid order item.');
+                wp_die();
+            }
+
+            $raw_rule_id = $item['rule_id'];
+            if (is_int($raw_rule_id)) {
+                $rule_id = $raw_rule_id;
+            } elseif (is_string($raw_rule_id) && preg_match('/^[1-9][0-9]*$/D', $raw_rule_id)) {
+                $validated_rule_id = filter_var($raw_rule_id, FILTER_VALIDATE_INT, array(
+                    'options' => array('min_range' => 1)
+                ));
+                if ($validated_rule_id === false) {
+                    wp_send_json_error('Invalid rule ID.');
+                    wp_die();
+                }
+                $rule_id = $validated_rule_id;
+            } else {
+                wp_send_json_error('Invalid rule ID.');
+                wp_die();
+            }
+
+            if ($rule_id <= 0 || isset($seen_rule_ids[$rule_id])) {
+                wp_send_json_error('Invalid or duplicate rule ID.');
+                wp_die();
+            }
+
+            $post = get_post($rule_id);
+            if (!$post || $post->post_type !== 'b2bking_rule') {
+                wp_send_json_error('Invalid rule.');
+                wp_die();
+            }
+
+            $seen_rule_ids[$rule_id] = true;
+            $ordered_rule_ids[] = $rule_id;
+            $existing_orders[] = (int) $post->menu_order;
         }
 
         // Pagination-safe redistribution: we don't trust the client-supplied
@@ -483,19 +527,6 @@ class B2BKing_Dynamic_Rules_Pro {
         // reassign them to the rules in the order the client sent them. This
         // keeps each page's value range self-contained.
         global $wpdb;
-        $ordered_rule_ids = array();
-        $existing_orders = array();
-        foreach ($order as $item) {
-            $rule_id = intval($item['rule_id'] ?? 0);
-            if ($rule_id <= 0) {
-                continue;
-            }
-            $post = get_post($rule_id);
-            if ($post && $post->post_type === 'b2bking_rule') {
-                $ordered_rule_ids[] = $rule_id;
-                $existing_orders[] = (int) $post->menu_order;
-            }
-        }
         sort($existing_orders);
         // If the DB already contains duplicate menu_order values for these
         // rules (legacy bug: old drag code assigned "index + 1" per page, so
