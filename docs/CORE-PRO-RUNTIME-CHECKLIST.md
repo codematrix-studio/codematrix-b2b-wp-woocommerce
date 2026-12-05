@@ -828,3 +828,22 @@ Automated WordPress/WooCommerce runtime smoke coverage (CI run [47543399462](htt
 - [x] An unrelated product line with a larger quantity is present in the fixture and is not included in the target product total.
 
 The CI test invokes both validation callbacks directly in a real disposable WordPress/WooCommerce installation. It does not simulate a browser cart form submission or an external Store API HTTP request. Variable-product/variation cart-update flows and manual storefront verification remain **NOT TESTED**.
+
+
+### Automated regression coverage added — Dynamic Rules quantity hardening (2026-12-05)
+
+The following previously completed quantity changes now have WordPress/WooCommerce runtime assertions in `tests/runtime/wp-smoke.php`:
+
+- [x] Dynamic maximum: add-to-cart accepts quantity exactly at the configured maximum and rejects a quantity above it.
+- [x] Explicit zero dynamic maximum: add-to-cart is rejected rather than treating zero as unlimited.
+- [x] Classic cart-update validation: exact aggregate maximum is accepted; over-limit replacement is rejected across duplicate cart lines.
+- [x] Store API cart-update validation: exact aggregate maximum is accepted; over-limit replacement is rejected across duplicate cart lines.
+- [x] An unrelated product line is excluded from the target product's aggregate quantity.
+- [x] Product-level minimum, maximum and step helpers preserve valid fractional values.
+- [x] Product-level metadata helpers reject non-numeric, negative and non-finite stored values.
+- [x] Dynamic quantity-input helper returns the fractional product-level minimum and maximum without integer truncation.
+- [x] Required Multiple modulo accepts exact fractional multiples and safely rejects inexact, zero-step, infinite-step and non-scalar inputs.
+
+**Evidence:** static CI [47544060180](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060180) and full WordPress/WooCommerce runtime CI [47544060189](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060189) passed on commit `258db348acb9e7be0d4d945027f51791ec148e88`. Runtime job recorded 277 PASS assertions. The test environment is disposable CI WordPress/WooCommerce with MySQL; no production/test-site customer records were changed.
+
+**Still NOT TESTED by this block:** browser-submitted classic cart form, external Store API HTTP request (the quantity callback is invoked directly), variable-product/variation quantity paths, Required Multiple rule-editor save path, duplicate-cart-line Required Multiple/Minimum Order conditions, and the duplicate-cart-line Dynamic Rules scenarios listed above. Product-level metadata tests call the helper methods with persisted test metadata; they do not submit the real product editor form. Do not mark the broader Dynamic Rules or product-editor acceptance scenarios complete based on these assertions.
