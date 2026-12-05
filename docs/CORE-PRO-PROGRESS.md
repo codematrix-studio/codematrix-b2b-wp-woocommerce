@@ -176,3 +176,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 ## Что означает текущий статус
 
 Плагин **не объявляется полностью исправленным или готовым к релизу**. Успешные Static CI и WordPress/WooCommerce runtime smoke подтверждают только те проверки, которые реально входят в workflow. В частности, Price Storage fault-injection на MySQL 8.0 прошёл, но полный цикл миграции/восстановления, MyISAM restore и конкурентные изменения цен не проверены. Также не закрыты пользовательские сценарии Group Rules, фактическое применение Dynamic Rules, Customer Pricing save/import/export/storefront, Registration Files upload/download и другие пункты раздела 11 runtime checklist. Проверки не повторять без причины: выполнять только сценарии, которые закрывают конкретный незакрытый пункт.
+
+
+- §17.122: runtime smoke расширен сценарием обновления цены через `update_post_meta()` во время `STATE_RESTORING`, до обработки optimized row. Проверяется немедленное чтение нового значения, отсутствие перезаписи старым optimized snapshot и удаление обработанной optimized row. Commit `1e784a92779e477aa1b85ea12e74a53b5f301885`; CI result ожидается. Прямые SQL writers и конкурентные interleavings остаются вне покрытия.
