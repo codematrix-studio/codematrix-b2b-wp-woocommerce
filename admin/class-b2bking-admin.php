@@ -11714,32 +11714,34 @@ class B2bking_Admin{
 	    }	
 
 	    $activateminmaxstep = false;
-	    // Update Min Max Step
-	    if (isset($_POST['b2bking_quantity_product_min_b2c'])){
-	    	update_post_meta($post_id, 'b2bking_quantity_product_min_b2c', sanitize_text_field($_POST['b2bking_quantity_product_min_b2c']));
+	    // Save only valid non-negative numeric quantity settings. Empty values clear the setting.
+	    $save_quantity_setting = static function($meta_key, $field_name) use ($post_id, &$activateminmaxstep) {
+	    	if (!isset($_POST[$field_name])) {
+	    		return;
+	    	}
+
+	    	$raw_value = wp_unslash($_POST[$field_name]);
+	    	if (!is_scalar($raw_value)) {
+	    		return;
+	    	}
+
+	    	$value = trim((string) $raw_value);
+	    	if ($value !== '' && (!is_numeric($value) || !is_finite((float) $value) || (float) $value < 0)) {
+	    		return;
+	    	}
+
+	    	update_post_meta($post_id, $meta_key, sanitize_text_field($value));
 	    	$activateminmaxstep = true;
-	    }
-	    if (isset($_POST['b2bking_quantity_product_max_b2c'])){
-	    	update_post_meta($post_id, 'b2bking_quantity_product_max_b2c', sanitize_text_field($_POST['b2bking_quantity_product_max_b2c']));
-	    	$activateminmaxstep = true;
-	    }
-	    if (isset($_POST['b2bking_quantity_product_step_b2c'])){
-	    	update_post_meta($post_id, 'b2bking_quantity_product_step_b2c', sanitize_text_field($_POST['b2bking_quantity_product_step_b2c']));
-	    	$activateminmaxstep = true;
-	    }
+	    };
+
+	    $save_quantity_setting('b2bking_quantity_product_min_b2c', 'b2bking_quantity_product_min_b2c');
+	    $save_quantity_setting('b2bking_quantity_product_max_b2c', 'b2bking_quantity_product_max_b2c');
+	    $save_quantity_setting('b2bking_quantity_product_step_b2c', 'b2bking_quantity_product_step_b2c');
+
 	    foreach ($groups as $group){
-	    	if (isset($_POST['b2bking_quantity_product_min_'.$group->ID])){
-	    		update_post_meta($post_id, 'b2bking_quantity_product_min_'.$group->ID, sanitize_text_field($_POST['b2bking_quantity_product_min_'.$group->ID]));
-	    		$activateminmaxstep = true;
-	    	}
-	    	if (isset($_POST['b2bking_quantity_product_max_'.$group->ID])){
-	    		update_post_meta($post_id, 'b2bking_quantity_product_max_'.$group->ID, sanitize_text_field($_POST['b2bking_quantity_product_max_'.$group->ID]));
-	    		$activateminmaxstep = true;
-	    	}
-	    	if (isset($_POST['b2bking_quantity_product_step_'.$group->ID])){
-	    		update_post_meta($post_id, 'b2bking_quantity_product_step_'.$group->ID, sanitize_text_field($_POST['b2bking_quantity_product_step_'.$group->ID]));
-	    		$activateminmaxstep = true;
-	    	}
+	    	$save_quantity_setting('b2bking_quantity_product_min_'.$group->ID, 'b2bking_quantity_product_min_'.$group->ID);
+	    	$save_quantity_setting('b2bking_quantity_product_max_'.$group->ID, 'b2bking_quantity_product_max_'.$group->ID);
+	    	$save_quantity_setting('b2bking_quantity_product_step_'.$group->ID, 'b2bking_quantity_product_step_'.$group->ID);
 	    }
 
 	    if ($activateminmaxstep){
