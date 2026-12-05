@@ -97,3 +97,13 @@ The customer editor's AJAX handler previously updated the B2BKing field value bu
 - Code commit: `1e706897cc9586d755fccfe4e682ba8447a15b1a`.
 - Runtime verification against a real customer profile remains outstanding.
 
+## Confirmed correction
+
+### Guest Checkout Blocks: persist non-mapped custom fields to the new customer
+
+The Blocks field validation callback runs before Store API customer processing. For logged-out checkout, `get_current_user_id()` is therefore zero when the callback attempts to write the B2BKing user-meta value. WooCommerce subsequently creates or associates the customer before firing `woocommerce_store_api_checkout_order_processed`, but the previous B2BKing order handler only copied custom-mapped fields to user meta. Enabled billing fields with `billing_connection = none` could remain on the order without being saved to the new customer profile.
+
+A Store API-only callback now runs after the existing order-meta handler. It checks for a real order customer ID, loads enabled published billing custom fields with `billing_connection = none`, and copies only values actually present on the order to the matching B2BKing user-meta keys. Existing logged-in validation writes, custom-mapping behavior, and classic checkout handling are unchanged.
+
+- Code commit: `315c5ce6a1b5d8e52d6d9e9598b53ad2ac2d1acc`.
+- Runtime verification remains required for guest checkout with account creation enabled, guest checkout without account creation, and logged-in checkout. The no-account guest path should not write customer user meta because no customer ID exists.
