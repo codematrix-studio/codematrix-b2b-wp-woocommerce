@@ -808,3 +808,10 @@ Source fix: `public/class-b2king-dynamic-rules.php`, commit `5596d9bafa0ad7cf212
 - [ ] Правило Required Multiple назначено конкретной вариации; условие `product_quantity` должно учитывать все cart lines этой вариации по `variation_id`, включая duplicate lines.
 - [ ] Правило Required Multiple назначено родительскому variable product; количество вариаций должно учитываться через родительский `product_id` в соответствии с текущей parent-product логикой.
 - [ ] Проверить обычный и multiple-options варианты назначения правила.
+
+
+## Dynamic Rules — AJAX Required Multiple quantity for variations
+
+- [ ] При AJAX add-to-cart для конкретной вариации правило Required Multiple учитывает уже добавленные cart lines по `variation_id`.
+- [ ] Проверить дублирующиеся cart lines одной вариации: их количество должно суммироваться.
+- [ ] Убедиться, что фильтр `b2bking_ajax_qty_variable_variation_separately` и поведение для parent variable product не изменились.
