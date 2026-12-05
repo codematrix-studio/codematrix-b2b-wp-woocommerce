@@ -739,3 +739,9 @@ Source fix: `public/class-b2bking-public.php`, commit `c78d0f4bb2ace42467ba5be9d
 Source fix: `public/class-b2bking-public.php`, commit `49fb8abdbfa0ea207a8093997428f461c746eb5c`. Duplicate cart pricing passes are now skipped only when cart item keys, product IDs, variation IDs and quantities are unchanged.
 
 **Runtime — NOT TESTED:** в одном запросном сценарии/последовательности AJAX проверить замену товара другим товаром с тем же количеством, замену вариации при неизменном количестве, удаление одной строки и добавление другой с тем же количеством, а также обычное изменение количества. Проверить, что цена нового состава корзины пересчитывается, а повторный неизменившийся вызов не вызывает нежелательного повторного изменения цены. Не менять реальные цены/правила без разрешения пользователя.
+
+### Customer Pricing — group/B2C cart tiers across variations
+
+Source fix: public/class-b2bking-public.php, commit 9b9556c2018f5a5554bb2541cb146fce41ad322e. В group/B2C cart tier calculation внутренняя итерация больше не меняет текущую строку внешнего цикла. При Sum Up Variations должны учитываться все вариации одного variable product.
+
+**Runtime — NOT TESTED:** проверить корзину с двумя разными вариациями, количества которых вместе достигают group tier threshold; повторить с настройкой выключенной. Проверить несколько cart lines одной вариации с разными cart item keys/дополнительными данными и убедиться, что цена устанавливается каждой правильной строке. Проверить простой товар и compatibility с subscriptions, если используется. Не менять реальные цены/правила без разрешения пользователя.
