@@ -328,3 +328,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Source audit admin customer-registration panel: confirmed that its editable list includes only published/enabled fields and supported billing connections; pending-approval accounts omit fields with empty values. Field title falls back to configured label; checkbox options use per-option meta; file fields depend on `b2bking_custom_fields_string`. Disabled/unpublished fields with historical user meta are not shown in the panel. Recorded as current behavior, not changed as a defect pending a product decision. Runtime/admin-browser verification was not run.
+
+
+- 2026-12-05: Исправлено сохранение второго VAT/BIS значения в классическом checkout: `b2bking_save_checkout_entered_billing_fields()` записывал POST-поле `...{ID}bis` в основной user-meta ключ, перезаписывая основной VAT. Теперь используется отдельный ключ `...{ID}bis`. Коммит: `c565e6af7282309d078ddb38900548ab05988b45`. CI и реальный classic checkout ещё не проверены.
