@@ -801,3 +801,10 @@ Source fix: `public/class-b2king-dynamic-rules.php`, commit `91fda51264e46eb471a
 Source fix: `public/class-b2king-dynamic-rules.php`, commit `5596d9bafa0ad7cf212576e1a0959abbe777768b`. В single-product Discount Sale Price, dynamic price display, cart-item price display и sale badge условие `product_quantity` должно учитывать сумму всех совпадающих cart lines. `product_value` использует цену первой совпавшей строки, как и до исправления.
 
 **Runtime — NOT TESTED:** проверить каждый из четырёх путей с simple product и variation, разбитыми на две cart lines; для `product_quantity` проверить greater/equal/smaller ниже, на уровне и выше порога. Отдельно проверить `product_value` при одинаковой цене строк, затем при разных cart item prices: убедиться, что используется цена первой совпавшей строки. Проверить, что соседние товары/вариации не попадают в сумму.
+
+
+## Dynamic Rules — Required Multiple: variation-specific matching
+
+- [ ] Правило Required Multiple назначено конкретной вариации; условие `product_quantity` должно учитывать все cart lines этой вариации по `variation_id`, включая duplicate lines.
+- [ ] Правило Required Multiple назначено родительскому variable product; количество вариаций должно учитываться через родительский `product_id` в соответствии с текущей parent-product логикой.
+- [ ] Проверить обычный и multiple-options варианты назначения правила.
