@@ -425,6 +425,67 @@ $store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minm
 	array( 'key' => 'ci-max-line-a', 'product_id' => $dynamic_product_id, 'variation_id' => 0 )
 );
 codematrix_runtime_assert( is_wp_error( $store_api_max_over_limit ), 'Store API cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
+
+$classic_add_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+	true,
+	$dynamic_product_id,
+	5
+);
+codematrix_runtime_assert( true === $classic_add_at_limit, 'Dynamic maximum allows add-to-cart quantity exactly at the configured limit' );
+$classic_add_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+	true,
+	$dynamic_product_id,
+	6
+);
+codematrix_runtime_assert( false === $classic_add_over_limit, 'Dynamic maximum rejects add-to-cart quantity above the configured limit' );
+
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_howmuch', '0' );
+$GLOBALS['b2bking_data'] = array();
+$zero_max_add = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+	true,
+	$dynamic_product_id,
+	1
+);
+codematrix_runtime_assert( false === $zero_max_add, 'An explicit zero remaining dynamic maximum blocks add-to-cart instead of being treated as unlimited' );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_howmuch', '5' );
+$GLOBALS['b2bking_data'] = array();
+
+codematrix_runtime_assert( 0 === B2bking_Globalhelper::custom_modulo( 1.5, 0.5 ), 'Required Multiple modulo accepts an exact fractional multiple' );
+codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 1.6, 0.5 ), 'Required Multiple modulo rejects a non-multiple fractional quantity' );
+codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 2, 0 ), 'Required Multiple modulo safely rejects a zero step without division' );
+codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 2, INF ), 'Required Multiple modulo safely rejects an infinite step' );
+codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( array( 2 ), 1 ), 'Required Multiple modulo safely rejects a non-scalar quantity' );
+
+$quantity_meta_product = new WC_Product_Simple();
+$quantity_meta_product->set_name( 'CI product-level quantity metadata' );
+$quantity_meta_product->set_status( 'publish' );
+$quantity_meta_product->set_regular_price( '25.00' );
+$quantity_meta_product_id = $quantity_meta_product->save();
+codematrix_runtime_assert( $quantity_meta_product_id > 0, 'Product-level quantity metadata test product is created' );
+$previous_product_minmax_setting = get_option( 'b2bking_disable_product_level_minmaxstep_setting', 1 );
+update_option( 'b2bking_disable_product_level_minmaxstep_setting', 0 );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, '0.5' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, '3.5' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, '0.25' );
+codematrix_runtime_assert( 0.5 === (float) B2bking_Globalhelper::get_product_meta_min( $quantity_meta_product_id ), 'Product-level minimum helper preserves a positive fractional minimum' );
+codematrix_runtime_assert( 3.5 === (float) B2bking_Globalhelper::get_product_meta_max( $quantity_meta_product_id ), 'Product-level maximum helper preserves a positive fractional maximum' );
+codematrix_runtime_assert( 0.25 === (float) B2bking_Globalhelper::get_product_meta_step( $quantity_meta_product_id ), 'Product-level step helper preserves a positive fractional step' );
+$quantity_meta_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+	array(),
+	wc_get_product( $quantity_meta_product_id ),
+	true
+);
+codematrix_runtime_assert( isset( $quantity_meta_args['min_qty'] ) && 0.5 === (float) $quantity_meta_args['min_qty'], 'Dynamic quantity input exposes a fractional product-level minimum' );
+codematrix_runtime_assert( isset( $quantity_meta_args['max_qty'] ) && 3.5 === (float) $quantity_meta_args['max_qty'], 'Dynamic quantity input exposes a product-level maximum without integer truncation' );
+
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, 'not-a-number' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, '-2' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, 'INF' );
+codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_min( $quantity_meta_product_id ), 'Product-level minimum helper rejects non-numeric stored metadata' );
+codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_max( $quantity_meta_product_id ), 'Product-level maximum helper rejects negative stored metadata' );
+codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_step( $quantity_meta_product_id ), 'Product-level step helper rejects non-finite stored metadata' );
+update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_product_minmax_setting );
+
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 $GLOBALS['b2bking_data'] = array();
 WC()->cart = $original_wc_cart;
