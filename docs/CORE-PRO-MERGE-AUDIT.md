@@ -1924,3 +1924,11 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 - Причина находилась в тестовом fixture: `maybe_serialize()` передавался в `add_post_meta()`, который сериализует значение повторно. Тест сравнивал optimized raw metadata с однократно сериализованным ожиданием, поэтому проверял некорректно подготовленные данные.
 - Исправлено в commit `42380a98e28238c2b9b6bd4e8fe135e598afb984`: fixture передаёт PHP-массив в `add_post_meta()`, а при сравнении raw optimized value применяется `maybe_serialize()` один раз. Код миграции не менялся.
 - Ожидается повторный runtime CI. До его результата исправление теста не считается подтверждённым. MyISAM restore и пользовательский стенд остаются отдельными проверками.
+
+
+## §17.125 — отдельный runtime-прогон MyISAM
+
+- CI workflow расширен в commit `5c5e9ede935b746a30dbaa9e972a4d9f1ade70da`: после полного smoke-прогона на штатном InnoDB workflow переводит `wp_postmeta` одноразовой CI-базы в MyISAM и повторно запускает `tests/runtime/wp-smoke.php`.
+- Повторный прогон проверяет определение движка, выбор `B2bking_Price_Storage_MyISAM`, fault-injection сценарии и полный optimize/restore cycle с MyISAM restore path.
+- DDL выполняется только в изолированной одноразовой GitHub Actions MySQL базе; пользовательский стенд не затрагивается.
+- Результат MyISAM CI ожидается. До завершения workflow MyISAM path не считается подтверждённым.
