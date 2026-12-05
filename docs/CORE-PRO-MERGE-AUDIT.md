@@ -1953,3 +1953,10 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 - В `tests/runtime/wp-smoke.php` добавлен сценарий: создать legacy customer price, запустить optimize, удалить цену через `delete_post_meta()` до forward batch, завершить optimize и restore.
 - Проверяются отсутствие значения в optimized storage сразу после удаления, отсутствие его повторного появления после forward batch и сохранение удаления после полного restore. Это штатный WordPress metadata API сценарий; прямые SQL writers и реальные параллельные процессы не моделируются.
 - Изменение теста: `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6`. Результат CI ожидается.
+
+
+## §17.129 — Price Storage: удаление цены во время оптимизации
+
+Runtime smoke сценарий из commit `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6` успешно прошёл на WordPress/WooCommerce CI. Проверено удаление customer-specific price через `delete_post_meta()` после запуска `start_optimize()` и до обработки соответствующего forward batch: значение отсутствует в optimized storage сразу после удаления, не появляется повторно после завершения forward migration и остаётся удалённым после полного restore. Это подтверждает поведение штатного WordPress metadata API в данном сценарии; прямые SQL writers и реальные параллельные interleavings не моделируются.
+
+Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `47487835011` завершились успешно. Runtime job `145573496649` выполнил все шаги, включая InnoDB Price Storage suite, отдельный MyISAM Price Storage прогон, MCP Adapter HTTP transport и deactivate/reactivate. Пользовательский стенд не проверен.
