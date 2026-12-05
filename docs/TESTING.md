@@ -18,7 +18,7 @@ The PHP validation harness is intentionally standalone and does not boot WordPre
 
 ## Current standalone tests
 
-`tests/php/validation-tests.php` contains 85 assertions covering:
+`tests/php/validation-tests.php` contains 92 assertions covering:
 
 - Shopify REST shop identifier validation: empty, non-string, markup, surrounding whitespace and length boundaries.
 - Shopify product identifier validation: numeric IDs, opaque GraphQL GIDs, omitted values, invalid types, whitespace and length boundaries.
@@ -37,13 +37,13 @@ The test harness stubs WordPress functions to test pure validators, capability c
 
 ## Latest verified CI run
 
-- Commit: `06c188ae6030820857c48c087a31212fec3486c5`
+- Commit: `5519145456929a17106664e320504f2093f3eba2`
 - Result: success.
-- PHP files: 110 (includes the test harness).
+- PHP files: 114 (includes the test harness and runtime scripts).
 - JavaScript/JSX files: 35.
 - JSON files: 88.
-- Standalone validation assertions: 85.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47370961690
+- Standalone validation assertions: 92.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47543399378
 
 ## What these checks do not prove
 
@@ -62,14 +62,14 @@ The workflow runs on relevant source/test changes and can also be started manual
 
 Runtime scripts:
 
-- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection. It also boots the WordPress Abilities API registry, checks B2BKing category/ability registration, executes the read-only guide ability, and verifies administrator/subscriber permission results. A separate step installs the official MCP Adapter as a disposable CI fixture, exercises the default HTTP server's initialize/session, tools/list, discovery and tools/call flow, creates a B2B group and writes a group price as administrator, writes and verifies category visibility, toggles an allowlisted store setting and restores its original value, toggles a guest payment-method restriction and restores its original option, assigns and removes a customer from a B2B group, verifies propagation to a child and grandchild subaccount, rejects direct group changes to a subaccount, creates/disables/re-enables/trashes a dynamic pricing rule, then invokes WooCommerce's actual available-payment-gateways and package-rates filters as a B2B group member to confirm blocked methods are removed. Pricing checks confirm individual price precedence, B2B group price in the cart subtotal, and a published 10% all-B2B dynamic rule fee; the suite also verifies that a Subscriber's valid write attempt is denied without changing the stored price. The test also sets an individual customer price by email, confirms the value through B2BKing's read helper, and verifies that an unknown positive WordPress user ID is rejected.
+- `tests/runtime/wp-smoke.php`: activates the plugin alongside WooCommerce and checks the bootstrap, REST route registration, anonymous and insufficient-capability denial, authorized status access, shop-scoped mappings, optional opaque Shopify product ID filtering, variation mapping inclusion, pagination and malformed-page rejection. It also boots the WordPress Abilities API registry, checks B2BKing category/ability registration, executes the read-only guide ability, and verifies administrator/subscriber permission results. A separate step installs the official MCP Adapter as a disposable CI fixture, exercises the default HTTP server's initialize/session, tools/list, discovery and tools/call flow, creates a B2B group and writes a group price as administrator, writes and verifies category visibility, toggles an allowlisted store setting and restores its original value, toggles a guest payment-method restriction and restores its original option, assigns and removes a customer from a B2B group, verifies propagation to a child and grandchild subaccount, rejects direct group changes to a subaccount, creates/disables/re-enables/trashes a dynamic pricing rule, then invokes WooCommerce's actual available-payment-gateways and package-rates filters as a B2B group member to confirm blocked methods are removed. Pricing checks confirm individual price precedence, B2B group price in the cart subtotal, and a published 10% all-B2B dynamic rule fee; the suite also verifies that a Subscriber's valid write attempt is denied without changing the stored price. The test also sets an individual customer price by email, confirms the value through B2BKing's read helper, and verifies that an unknown positive WordPress user ID is rejected. Dynamic Rules coverage directly exercises the classic cart-update and Store API quantity validators with duplicate cart lines: replacement quantities at the exact aggregate maximum are accepted, while quantities above the maximum are rejected. An unrelated product line is included to ensure its quantity is not added to the target product total.
 - `tests/runtime/wp-reactivation-smoke.php`: after deactivation/reactivation, checks that the plugin remains active, the bootstrap and WooCommerce are loaded, the status route is registered and an administrator can read it. It intentionally does not recreate test users/products from the first smoke pass.
 
 Latest runtime run:
 
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47386385562
-- Result: success; 116 runtime assertions passed across WordPress/WooCommerce activation, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
-- Commit: `851b1bd24eef44d7a80f8731cbe7b1c7b343bfd3`.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47543399462
+- Result: success; 258 PASS assertions were recorded across the runtime workflow steps, including WordPress/WooCommerce activation, Dynamic Rules cart-update validation, MyISAM Price Storage, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
+- Commit: `5519145456929a17106664e320504f2093f3eba2`.
 - Environment: WordPress 7.1.5, WooCommerce 11.3.1, MCP Adapter 0.7.2, PHP 8.2.36, MySQL 8.0.46.
 
 The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.
