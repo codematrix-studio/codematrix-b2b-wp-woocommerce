@@ -6551,29 +6551,11 @@ class B2bking_Public{
 		    								if (intval($validation->valid) === 1){
 		    									// VAT IS VALID
 		    									// update vat NR to user meta
-		    									$vat_field = get_posts([
-		    										    		'post_type' => 'b2bking_custom_field',
-		    										    	  	'post_status' => 'publish',
-		    										    	  	'fields' => 'ids',
-		    										    	  	'numberposts' => -1,
-		    										    	  	'meta_query'=> array(
-		    										    	  		'relation' => 'AND',
-		    										                array(
-		    									                        'key' => 'b2bking_custom_field_status',
-		    									                        'value' => 1
-		    										                ),
-		    										                array(
-		    									                        'key' => 'b2bking_custom_field_billing_connection',
-		    									                        'value' => 'billing_vat'
-		    										                ),
-		    									            	)
-		    										    	]);
-		    									if (is_user_logged_in()){
-		    										update_user_meta( $user_id, 'b2bking_custom_field_'.$vat_field[0], $vat_number_inputted);
-		    										update_user_meta( $user_id, 'b2bking_custom_field_'.$vat_field[0].'bis', $vat_number_inputted);
-		    										update_user_meta( $user_id, 'vat_number', $vat_number_inputted);
-		    										update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat');
-		    									}
+		    									// Update the VAT field currently being validated, not the first VAT field in the form.
+			    									update_user_meta( $user_id, 'b2bking_custom_field_'.$field_number, $vat_number_inputted);
+			    									update_user_meta( $user_id, 'b2bking_custom_field_'.$field_number.'bis', $vat_number_inputted);
+			    									update_user_meta( $user_id, 'vat_number', $vat_number_inputted);
+			    									update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat');
 		    								} else {
 		    									$errors->add( 'validation', esc_html__('VAT Number is Invalid.', 'b2bking').' '.$error_details );
 		    								}
@@ -7014,26 +6996,11 @@ class B2bking_Public{
 						if (intval($validation->valid) === 1){
 							// VAT IS VALID
 							// update vat NR to user meta
-							$vat_field = get_posts([
-								    		'post_type' => 'b2bking_custom_field',
-								    	  	'post_status' => 'publish',
-								    	  	'fields' => 'ids',
-								    	  	'numberposts' => -1,
-								    	  	'meta_query'=> array(
-								    	  		'relation' => 'AND',
-								                array(
-							                        'key' => 'b2bking_custom_field_status',
-							                        'value' => 1
-								                ),
-								                array(
-							                        'key' => 'b2bking_custom_field_billing_connection',
-							                        'value' => 'billing_vat'
-								                ),
-							            	)
-								    	]);
-							if (is_user_logged_in()){
-								update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field[0], $vat_number_inputted);
-								update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field[0].'bis', $vat_number_inputted);
+							$vat_field_id = isset( $_POST['b2bking_custom_billing_vat_field_number'] ) ? absint( $_POST['b2bking_custom_billing_vat_field_number'] ) : 0;
+							if (is_user_logged_in() && $vat_field_id > 0){
+								// Update the VAT field selected for validation, not the first configured VAT field.
+								update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field_id, $vat_number_inputted);
+								update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field_id.'bis', $vat_number_inputted);
 								update_user_meta( get_current_user_id(), 'vat_number', $vat_number_inputted);
 								update_user_meta( get_current_user_id(), 'b2bking_user_vat_status', 'validated_vat');
 							}
