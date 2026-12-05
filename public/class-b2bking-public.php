@@ -6422,7 +6422,7 @@ class B2bking_Public{
 		    	}, 10, 3);	
 
 		    	add_action('woocommerce_blocks_validate_location_address_fields',
-		    		function ( \WP_Error $errors, $fields, $group ) use ($custom_field){
+		    		function ( \WP_Error $errors, $fields, $group ) use ($custom_field, $user_id){
 
 		    			$field_value = $fields['b2bking/b2bking_custom_field_'.$custom_field->ID];
 		    			$field_number = $custom_field->ID;
@@ -6432,7 +6432,7 @@ class B2bking_Public{
 		    			}
 
 		    			// save field data
-		    			update_user_meta(get_current_user_id(), 'b2bking_custom_field_'.$custom_field->ID, $field_value);
+		    			update_user_meta($user_id, 'b2bking_custom_field_'.$custom_field->ID, $field_value);
 
 		    			// validate VAT
 		    			// check if this field is VAT
@@ -6569,10 +6569,10 @@ class B2bking_Public{
 		    									            	)
 		    										    	]);
 		    									if (is_user_logged_in()){
-		    										update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field[0], $vat_number_inputted);
-		    										update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field[0].'bis', $vat_number_inputted);
-		    										update_user_meta( get_current_user_id(), 'vat_number', $vat_number_inputted);
-		    										update_user_meta( get_current_user_id(), 'b2bking_user_vat_status', 'validated_vat');
+		    										update_user_meta( $user_id, 'b2bking_custom_field_'.$vat_field[0], $vat_number_inputted);
+		    										update_user_meta( $user_id, 'b2bking_custom_field_'.$vat_field[0].'bis', $vat_number_inputted);
+		    										update_user_meta( $user_id, 'vat_number', $vat_number_inputted);
+		    										update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat');
 		    									}
 		    								} else {
 		    									$errors->add( 'validation', esc_html__('VAT Number is Invalid.', 'b2bking').' '.$error_details );
