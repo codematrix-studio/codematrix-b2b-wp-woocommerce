@@ -145,3 +145,6 @@ The Blocks VAT validator runs before Store API creates a guest customer. Its exi
 Implementation refinement: the guest checkout-session validation marker is keyed by custom-field ID rather than stored as one scalar value. This prevents a second VAT field's validation callback from erasing the successful result for another field; the order callback consumes the per-field map once and applies status only to the matching copied field.
 
 - Refinement code commit: 8c05cb905785838b5eb7a725f926a25e800fe0ab.
+
+
+CI result for the per-field VIES session-marker refinement (`8c05cb905785838b5eb7a725f926a25e800fe0ab`): Static checks (run 421) and WordPress/WooCommerce runtime smoke test (run 115) both completed successfully. The smoke workflow is not a real Store API checkout test; guest account creation, multiple VAT fields, and VIES outcomes still require dedicated runtime verification.
