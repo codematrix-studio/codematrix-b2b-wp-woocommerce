@@ -237,6 +237,11 @@ wp_delete_post( $cycle_product_id, true );
 delete_option( B2bking_Price_Storage::JOB_OPTION );
 B2bking_Price_Storage::reset_runtime_cache();
 
+if ( defined( 'WP_CLI' ) && WP_CLI && '1' === getenv( 'B2BKING_PRICE_STORAGE_ONLY' ) ) {
+	echo 'PASS: Price Storage focused runtime suite completed.' . PHP_EOL;
+	exit( 0 );
+}
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
