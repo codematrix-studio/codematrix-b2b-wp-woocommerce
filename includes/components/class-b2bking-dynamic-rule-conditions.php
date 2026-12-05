@@ -99,7 +99,16 @@ final class B2bking_Dynamic_Rule_Conditions {
 		$matches = array();
 		foreach ( explode( '|', $raw_conditions ) as $raw_condition ) {
 			$parts = array_map( 'trim', explode( ';', $raw_condition ) );
-			if ( 3 !== count( $parts ) || self::APPLICABLE_PRODUCTS_TOTAL_QUANTITY !== $parts[0] ) {
+			if ( empty( $parts ) || self::APPLICABLE_PRODUCTS_TOTAL_QUANTITY !== $parts[0] ) {
+				continue;
+			}
+
+			// A malformed recognized condition must not silently turn the rule unconditional.
+			if ( 3 !== count( $parts ) ) {
+				$matches[] = array(
+					'operator' => '',
+					'value'    => '',
+				);
 				continue;
 			}
 
