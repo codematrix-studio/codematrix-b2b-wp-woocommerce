@@ -197,3 +197,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 - §17.127: runtime-сценарий изменения цены через `update_post_meta()` во время `STATE_OPTIMIZING` прошёл полный optimize/restore на WordPress/WooCommerce runtime CI. Проверены bridge queue, сохранение нового значения после forward batch и после restore. Commit `2e51eee`; runtime run `47486744537` и static run `47486744678` — success.
 - §17.128: добавлен runtime-сценарий удаления цены через `delete_post_meta()` во время `STATE_OPTIMIZING`, с проверкой отсутствия повторного появления после forward batch и restore. Commit `dd26a15`; CI ожидается.
+
+
+- §17.128: сценарий удаления customer-specific price через `delete_post_meta()` во время `STATE_OPTIMIZING` прошёл полный optimize/restore на WordPress/WooCommerce runtime CI. Проверены отсутствие значения в optimized storage сразу после удаления, отсутствие его повторного появления после forward batch и сохранение удаления после restore. Commit `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6`; Static run `47487834962` и runtime run `47487835011` — success. Runtime job `145573496649` также завершил отдельный MyISAM Price Storage прогон, MCP Adapter HTTP transport и deactivate/reactivate.
