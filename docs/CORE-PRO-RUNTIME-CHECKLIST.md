@@ -714,3 +714,9 @@ Source audit обнаружил и исправил ошибку выбора т
 **Code fix committed:** `includes/class-b2bking.php`, commit `2f69564c8cea06ff110f0b703cd765787e452691`. При включённом фильтре `b2bking_discount_rules_only_larger_than_sale_price` сравнение теперь выполняется в денежных величинах: fixed amount сравнивается как сумма, percentage переводится в сумму от regular price. Учитываются raise-price rules, фильтр значения скидки и WCCS currency conversion. Пустая Sale Price не считается существующей скидкой; нулевая Sale Price учитывается. Деление на ноль исключено.
 
 **Runtime — NOT TESTED:** проверить на тестовом товаре с Regular 100 / Sale 80: amount 15 и percentage 15% должны отсеиваться, amount 25 и percentage 25% — оставаться. Повторить на другом номинале (например, Regular 1000 / Sale 800), затем проверить raise-price и включённый WCCS при наличии. Не менять реальные цены/правила без разрешения пользователя. Автотесты не добавлялись.
+
+### Customer Pricing — active price under range
+
+Source fix committed: `public/class-b2bking-public.php`, commit `5f406427e661f7ad0c7ac4ff2276474e314e6dd7`. Два callbacks (`b2bking_active_price_under_range()` для simple и `b2bking_active_price_under_range_variation()` для variation) теперь учитывают индивидуальные tiers и индивидуальную базовую цену. Если индивидуальная фиксированная цена задана без индивидуальных tiers, групповые/B2C tiers не используются для active-price display. При отсутствии индивидуальных данных остаётся group/B2C fallback.
+
+**Runtime — NOT TESTED:** проверить simple и variable product: индивидуальные tiers; индивидуальная regular-only и sale-only без tiers; одновременные индивидуальные и групповые tiers; отсутствие индивидуальных данных с group/B2C fallback; процентные tiers с настройкой sale-reference. Проверить, что active price under range совпадает с выбранной таблицей и фактической ценой. Не сохранять изменения на стенде без разрешения пользователя.
