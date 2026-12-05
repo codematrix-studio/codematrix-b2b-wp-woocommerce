@@ -209,3 +209,12 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - В том же runtime job успешно завершились Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
 - Подробности и границы покрытия внесены в `docs/CORE-PRO-MERGE-AUDIT.md`, §17.130 (документационный commit `eae9844d909ee6b2719e2655660e579c93aaa840`).
 - Это не означает, что все Dynamic Rules проверены: пока подтверждён только fixed price для конкретного товара и B2B-группы. Следующий функциональный сценарий — проверка другого реального правила с отличающимся поведением, без повторения уже пройденного fixed-price теста.
+
+
+## Последнее подтверждение — Dynamic Rules unpurchasable
+
+- Runtime CI подтвердил фактическую работу запрета покупки через WooCommerce `is_purchasable()`: B2B-покупатель целевой группы не может купить товар; B2C-покупатель вне группы может.
+- Тестовый commit: `c632080f489cf2819e0e9856582a251b498d658e`; Static run `47490009089` и Runtime run `47490009094` (job `145580350760`) — success.
+- В том же runtime job успешно прошли Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
+- Подробности и границы покрытия внесены в `docs/CORE-PRO-MERGE-AUDIT.md`, §17.131 (commit `da1e46c9d87d3c3a6f0622f8873ca33d27da7098`).
+- Dynamic Rules теперь имеют два подтверждённых функциональных сценария: fixed price и запрет покупки. Остальные правила не считаются проверенными. Следующий разумный сценарий — скидка в корзине, проверяющая не только цену товара, но и расчёт итогов WooCommerce.
