@@ -2441,3 +2441,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.65 Early Access AJAX: scalar POST fields
 
 В `modules/early-access/access.php` добавлен общий `get_post_scalar()`: отсутствующее поле возвращает пустую строку, массивы/объекты — `null`, скалярное значение сначала unslash-ится и приводится к строке. До вызова WordPress sanitizers обработчики toggle, feature info и feedback отклоняют malformed поля. После проверки применяются прежние sanitizers; allowlist feature IDs, строгие `true/false` для toggle, типы feedback и существующая бизнес-логика сохранены. JS-контракт не менялся. Отдельные malformed POST runtime-сценарии и ручная проверка формы не выполнялись.
+
+
+### 17.128 Price Storage AJAX authorization and confirmation payloads
+
+В `modules/price-storage/class-b2bking-price-storage-admin.php` общий AJAX authorizer больше не передаёт непроверенный `$_REQUEST` nonce в `check_ajax_referer()`: nonce читается только из POST, проверяется на scalar до `wp_unslash()` и `wp_verify_nonce()`, ошибка возвращается контролируемым JSON 403. Подтверждения запуска оптимизации (`backup`, `paused`, `downgrade`) и возврата (`confirmed`) принимают только точную строку `1`; массивы/объекты и произвольные непустые значения не засчитываются как согласие. Совместимость с текущим JS сохранена: он отправляет `nonce` и все подтверждения как `1`. Отдельные malformed POST runtime-сценарии и реальный запуск миграции не выполнялись.
