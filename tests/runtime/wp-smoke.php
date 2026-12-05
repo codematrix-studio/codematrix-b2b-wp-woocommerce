@@ -384,15 +384,51 @@ $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_b2c_user_id );
 $dynamic_b2c_price = wc_get_product( $dynamic_product_id )->get_price();
 codematrix_runtime_assert( 100.0 === (float) $dynamic_b2c_price, 'Dynamic Rules fixed-price rule does not change the price for a customer outside the selected B2B group' );
+$unpurchase_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules unpurchasable',
+	)
+);
+codematrix_runtime_assert( $unpurchase_rule_id > 0, 'Dynamic Rules unpurchasable rule is created' );
+update_post_meta( $unpurchase_rule_id, 'b2bking_rule_what', 'unpurchasable' );
+update_post_meta( $unpurchase_rule_id, 'b2bking_rule_applies', 'product_' . $dynamic_product_id );
+update_post_meta( $unpurchase_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $unpurchase_rule_id, 'b2bking_rule_conditions', '' );
+update_option(
+	'b2bking_have_unpurchasable_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $unpurchase_rule_id ) )
+);
+update_option( 'b2bking_have_unpurchasable_rules_list_ids', (string) $unpurchase_rule_id );
+
+$dynamic_purchasable_filter = static function ( $purchasable, $product ) {
+	return B2bking_Dynamic_Rules::b2bking_dynamic_rule_unpurchasable_disable_purchasable( $purchasable, $product );
+};
+add_filter( 'woocommerce_is_purchasable', $dynamic_purchasable_filter, 9999, 2 );
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_user_id );
+$dynamic_b2b_purchasable = wc_get_product( $dynamic_product_id )->is_purchasable();
+codematrix_runtime_assert( false === $dynamic_b2b_purchasable, 'Dynamic Rules unpurchasable rule blocks purchase for the eligible B2B group' );
+
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_b2c_user_id );
+$dynamic_b2c_purchasable = wc_get_product( $dynamic_product_id )->is_purchasable();
+codematrix_runtime_assert( true === $dynamic_b2c_purchasable, 'Dynamic Rules unpurchasable rule leaves the product purchasable for a customer outside the selected B2B group' );
+remove_filter( 'woocommerce_is_purchasable', $dynamic_purchasable_filter, 9999 );
+
 remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
 
 wp_set_current_user( 0 );
 wp_delete_post( $dynamic_rule_id, true );
+wp_delete_post( $unpurchase_rule_id, true );
 wp_delete_post( $dynamic_product_id, true );
 wp_delete_user( $dynamic_user_id );
 wp_delete_user( $dynamic_b2c_user_id );
 delete_option( 'b2bking_have_fixed_price_rules_list_ids_elements' );
 delete_option( 'b2bking_have_fixed_price_rules_list_ids' );
+delete_option( 'b2bking_have_unpurchasable_rules_list_ids_elements' );
+delete_option( 'b2bking_have_unpurchasable_rules_list_ids' );
 $GLOBALS['b2bking_data'] = array();
 
 $server = rest_get_server();
