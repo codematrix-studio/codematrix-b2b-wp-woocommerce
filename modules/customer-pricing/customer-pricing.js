@@ -25,7 +25,7 @@ jQuery(function($) {
 		var $table = $wrap.find('.b2bking-customer-pricing-table');
 		var requestId = Number($wrap.data('b2bking-request-id') || 0) + 1;
 		$wrap.data('b2bking-request-id', requestId);
-		$table.html('<div class="b2bking-crm-empty-state">Loading...</div>');
+		$table.html('<div class="b2bking-crm-empty-state">' + escapeHtml(setting('loading', 'Loading...')) + '</div>');
 		$.post(ajaxurl, {
 			action: 'b2bking_crm_pricing_products',
 			security: setting('security'),
