@@ -122,3 +122,13 @@ The callback now includes enabled billing VAT fields, normalizes the copied fiel
 
 
 The guest Checkout Blocks persistence correction (including VAT) passed the repository's Static checks and WordPress/WooCommerce runtime smoke workflows on commit `46a29a02b4ffd1444f32848c2910ab90b0967947`. The generic runtime smoke workflow does not submit real checkout orders, so guest/account/VAT behavior still requires dedicated runtime coverage.
+
+
+## Follow-up correction
+
+### Guest Checkout Blocks: include VAT fields in the customer-copy query
+
+A follow-up source review found that the callback added for VAT persistence still queried only billing_connection = none. Its VAT normalization and vat_number/bis copy branch was therefore unreachable. The callback query now explicitly selects both none and billing_vat connections while retaining the enabled, published, billing-field restrictions. The VAT copy path is now selected by the query, but a real guest checkout/VIES scenario still needs runtime verification.
+
+- Code commit: e999ae0b0a1f7a55f2bfd21883c969310af0b243.
+- Runtime verification remains outstanding.
