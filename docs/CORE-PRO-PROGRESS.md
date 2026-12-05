@@ -291,3 +291,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Dynamic Rules min/max quantity fields: исправлено перезаписывание уже добавленного в корзину количества в четырёх местах двух обработчиков — обычные товары и вариации, min и max. Теперь остаток min/max рассчитывается от суммы совпадающих cart lines; критерии сопоставления ID, фильтр и step-логика сохранены. Code commit: `91fda51264e46eb471afcae26dd8ca93a8f6d828`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.35.
+
+
+- 2026-12-05: Dynamic Rules single-product conditions: в четырёх путях (Discount Sale Price, dynamic price display, cart-item display, sale badge) исправлено использование только первой cart line для `product_quantity`. Теперь quantity суммируется по всем совпавшим строкам; `item_price` сохраняет значение первой строки для совместимости с `product_value`. Code commit: `5596d9bafa0ad7cf212576e1a0959abbe777768b`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.36.
