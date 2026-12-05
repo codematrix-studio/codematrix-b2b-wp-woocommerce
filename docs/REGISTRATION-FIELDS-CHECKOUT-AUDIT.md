@@ -181,3 +181,11 @@ A further review of the active Blocks registration class found that the field-re
 - Legacy fallback code commit: `992042849aa1c76214703063ff248521f4206f85`.
 - CI: Static checks (runs 434 and 435) and WordPress/WooCommerce runtime smoke tests (runs 118 and 119) completed successfully.
 - Dedicated subaccount Checkout Blocks runtime verification remains pending.
+
+
+## Checkout Blocks: persist submitted values to the resolved subaccount owner
+
+The active Blocks registration routine resolves `$user_id` to the top-level account when `b2bking_subaccounts_use_same_fields` is enabled. The default-value callback had already been aligned with that resolved ID, but the `woocommerce_blocks_validate_location_address_fields` callback still wrote the submitted field and successful VIES VAT data to `get_current_user_id()`. For a subaccount checkout, this could save the submitted value and validated VAT status to the subaccount instead of the parent account whose values were loaded into the fields. The callback now captures and consistently uses the resolved `$user_id` for the submitted custom field, VAT base value, BIS value, `vat_number`, and `b2bking_user_vat_status`. Guest behavior is not changed: the resolved ID remains `0` for logged-out checkout and the existing order-processing transfer remains responsible for the created customer.
+
+- Code commit: `42b832ce5dc8609948e587ddd2ea91b54e1944be`.
+- CI and runtime verification of a subaccount Blocks checkout: pending.
