@@ -53,6 +53,10 @@ class B2BKing_Customer_Pricing_Module {
 			'saved' => esc_html__('Saved', 'b2bking'),
 			'type_to_search_users' => esc_html__('Type to search users...', 'b2bking'),
 			'tier_value_label' => intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1 ? esc_html__('% Discount', 'b2bking') : esc_html__('Price', 'b2bking').' ('.get_woocommerce_currency_symbol().')',
+			'tiers_label' => esc_html__('Tiers', 'b2bking'),
+			'save_label' => esc_html__('Save', 'b2bking'),
+			'min_quantity_label' => esc_html__('Min. Quantity', 'b2bking'),
+			'add_tier_label' => esc_html__('Add Tier', 'b2bking'),
 			'remove_prices' => esc_html__('Remove prices', 'b2bking'),
 		)).';', 'before');
 	}
