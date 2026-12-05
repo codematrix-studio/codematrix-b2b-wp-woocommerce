@@ -464,6 +464,60 @@ foreach ( $dynamic_b2c_fees as $dynamic_fee ) {
 	}
 }
 codematrix_runtime_assert( false === $dynamic_b2c_discount_found, 'Dynamic Rules cart-total discount is not applied outside the selected B2B group' );
+$bogo_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules BOGO discount',
+	)
+);
+codematrix_runtime_assert( $bogo_rule_id > 0, 'Dynamic Rules BOGO rule is created' );
+update_post_meta( $bogo_rule_id, 'b2bking_rule_what', 'bogo_discount' );
+update_post_meta( $bogo_rule_id, 'b2bking_rule_applies', 'product_' . $dynamic_product_id );
+update_post_meta( $bogo_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $bogo_rule_id, 'b2bking_rule_howmuch', '2' );
+update_post_meta( $bogo_rule_id, 'b2bking_rule_conditions', '' );
+update_option(
+	'b2bking_have_bogo_discount_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $bogo_rule_id ) )
+);
+update_option( 'b2bking_have_bogo_discount_rules_list_ids', (string) $bogo_rule_id );
+
+$dynamic_bogo_cart = new WC_Cart();
+codematrix_runtime_assert( $dynamic_bogo_cart->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules BOGO product is added twice to the B2B test cart' );
+WC()->cart = $dynamic_bogo_cart;
+$dynamic_bogo_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_user_id );
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_bogo_discount( $dynamic_bogo_cart );
+$dynamic_bogo_fees = $dynamic_bogo_cart->get_fees();
+$dynamic_bogo_discount_amount = null;
+foreach ( $dynamic_bogo_fees as $dynamic_fee ) {
+	if ( isset( $dynamic_fee->b2bking_bogo_line_total ) ) {
+		$dynamic_bogo_discount_amount = (float) $dynamic_fee->amount;
+		break;
+	}
+}
+codematrix_runtime_assert( -100.0 === $dynamic_bogo_discount_amount, 'Dynamic Rules BOGO grants one free unit when the eligible B2B cart contains two units priced at 100.00 each' );
+
+$dynamic_b2c_bogo_cart = new WC_Cart();
+codematrix_runtime_assert( $dynamic_b2c_bogo_cart->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules BOGO control product is added twice to the B2C test cart' );
+WC()->cart = $dynamic_b2c_bogo_cart;
+$dynamic_b2c_bogo_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_b2c_user_id );
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_bogo_discount( $dynamic_b2c_bogo_cart );
+$dynamic_b2c_bogo_fees = $dynamic_b2c_bogo_cart->get_fees();
+$dynamic_b2c_bogo_discount_found = false;
+foreach ( $dynamic_b2c_bogo_fees as $dynamic_fee ) {
+	if ( isset( $dynamic_fee->b2bking_bogo_line_total ) ) {
+		$dynamic_b2c_bogo_discount_found = true;
+		break;
+	}
+}
+codematrix_runtime_assert( false === $dynamic_b2c_bogo_discount_found, 'Dynamic Rules BOGO is not applied outside the selected B2B group' );
+remove_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_bogo_fee_taxes' ), 10 );
+
 WC()->cart = null;
 
 
