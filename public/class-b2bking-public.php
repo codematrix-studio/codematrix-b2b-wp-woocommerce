@@ -19294,7 +19294,7 @@ class B2bking_Public{
 
 			if (is_user_logged_in()){
 				if (apply_filters('b2bking_load_datatables', true)){
-					wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
+					wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), array('jquery'), false, true);
 					wp_enqueue_style( 'dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__));
 				}
 			}			
