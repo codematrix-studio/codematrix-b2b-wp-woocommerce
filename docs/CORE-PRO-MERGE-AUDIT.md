@@ -1960,3 +1960,12 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 Runtime smoke сценарий из commit `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6` успешно прошёл на WordPress/WooCommerce CI. Проверено удаление customer-specific price через `delete_post_meta()` после запуска `start_optimize()` и до обработки соответствующего forward batch: значение отсутствует в optimized storage сразу после удаления, не появляется повторно после завершения forward migration и остаётся удалённым после полного restore. Это подтверждает поведение штатного WordPress metadata API в данном сценарии; прямые SQL writers и реальные параллельные interleavings не моделируются.
 
 Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `47487835011` завершились успешно. Runtime job `145573496649` выполнил все шаги, включая InnoDB Price Storage suite, отдельный MyISAM Price Storage прогон, MCP Adapter HTTP transport и deactivate/reactivate. Пользовательский стенд не проверен.
+
+
+## §17.130 — Dynamic Rules: применение fixed price для B2B-группы
+
+В `tests/runtime/wp-smoke.php` добавлен runtime-сценарий реального callback `B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price` на WooCommerce product. Тест создаёт B2B customer с назначенной группой и опубликованное правило `fixed_price`, ограниченное конкретным товаром и группой. Затем вызывает штатный `$product->get_price()` под контекстом каждого пользователя.
+
+Проверено: eligible B2B customer получает фиксированную цену `42.50` вместо базовой `100.00`; B2C control customer вне выбранной группы сохраняет базовую цену `100.00`. Это проверяет фактическое применение fixed-price callback, а не только создание/сохранение metadata правила.
+
+Изменение теста: commit `b1384140eab872d717b720658f78628b51a14575`. Static CI run `47489335045` и WordPress/WooCommerce runtime run `47489335056` (job `145578225496`) завершились успешно. В том же runtime job успешно прошли InnoDB Price Storage suite, отдельный MyISAM Price Storage suite, MCP Adapter HTTP transport и deactivate/reactivate. Проверка охватывает только fixed-price rule для конкретной группы и товара; остальные типы Dynamic Rules и пользовательский стенд остаются отдельными сценариями.
