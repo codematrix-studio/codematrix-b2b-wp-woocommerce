@@ -96,6 +96,84 @@ try {
 remove_filter( 'query', $price_config_query_fault );
 codematrix_runtime_assert( $price_config_failed_closed, 'Price Storage config read SQL errors throw instead of defaulting to standard storage' );
 
+codematrix_runtime_assert( ! B2bking_Price_Storage::table_exists( true ), 'Price Storage restore fault-injection test starts without an existing optimized table' );
+$restore_table = B2bking_Price_Storage::table_name();
+$restore_created = $wpdb->query(
+	"CREATE TABLE {$restore_table} (
+		product_id BIGINT UNSIGNED NOT NULL,
+		customer_key VARCHAR(60) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+		regular_price VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+		sale_price VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+		tiers VARCHAR(2000) CHARACTER SET ascii COLLATE ascii_bin NULL,
+		PRIMARY KEY (product_id, customer_key),
+		KEY customer_key (customer_key)
+	) ENGINE=InnoDB"
+);
+codematrix_runtime_assert( false !== $restore_created, 'Price Storage restore fault-injection table is created' );
+B2bking_Price_Storage::reset_runtime_cache();
+$restore_product_ids = array();
+foreach ( array( 'ci-restore-fault-a', 'ci-restore-fault-b' ) as $index => $customer_key ) {
+	$product_id = wp_insert_post(
+		array(
+			'post_type'   => 'product',
+			'post_status' => 'publish',
+			'post_title'  => 'CI Price Storage restore fault ' . $index,
+		)
+	);
+	codematrix_runtime_assert( $product_id > 0, 'Price Storage restore fault-injection product is created' );
+	$restore_product_ids[] = $product_id;
+	$inserted = $wpdb->insert(
+		$restore_table,
+		array(
+			'product_id'    => $product_id,
+			'customer_key'  => $customer_key,
+			'regular_price' => 100 + $index,
+			'sale_price'    => null,
+			'tiers'         => null,
+		),
+		array( '%d', '%s', '%s', null, null )
+	);
+	codematrix_runtime_assert( 1 === $inserted, 'Price Storage restore fault-injection optimized row is inserted' );
+}
+B2bking_Price_Storage::set_state( B2bking_Price_Storage::STATE_RESTORING );
+$restore_job = B2bking_Price_Storage_Job::default_job();
+$restore_job['direction'] = 'reverse';
+$restore_job['status'] = 'running';
+$restore_job['target'] = 2;
+$restore_job['heartbeat'] = time();
+$saved_restore_job = B2bking_Price_Storage_Job::save_job( $restore_job );
+codematrix_runtime_assert( is_array( $saved_restore_job ), 'Price Storage reverse fault-injection job is saved' );
+$restore_job_query_fault = static function ( $query ) use ( $wpdb ) {
+	if ( 0 === strpos( ltrim( $query ), 'UPDATE ' . $wpdb->options ) && false !== strpos( $query, B2bking_Price_Storage::JOB_OPTION ) ) {
+		return 'UPDATE b2bking_missing_price_storage_job_table SET option_value = option_value';
+	}
+	return $query;
+};
+add_filter( 'query', $restore_job_query_fault );
+$first_restore_batch = B2bking_Price_Storage_Job::reverse_batch();
+remove_filter( 'query', $restore_job_query_fault );
+codematrix_runtime_assert( false === $first_restore_batch, 'Price Storage reverse batch reports a failed job save after processing the committed batch' );
+$stale_restore_job = B2bking_Price_Storage_Job::get_job( true );
+$remaining_restore_rows = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$restore_table}" );
+$restored_meta_count = (int) $wpdb->get_var(
+	$wpdb->prepare(
+		"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE post_id IN (%d, %d) AND meta_key LIKE %s",
+		$restore_product_ids[0],
+		$restore_product_ids[1],
+		$wpdb->esc_like( 'b2bking_regular_price_user_' ) . '%'
+	)
+);
+codematrix_runtime_assert( 0 === $remaining_restore_rows && 0 === (int) $stale_restore_job['moved'] && 2 === $restored_meta_count, 'Price Storage committed restore survives a job-option save failure without duplicate source rows' );
+$second_restore_batch = B2bking_Price_Storage_Job::reverse_batch();
+$reconciled_restore_job = B2bking_Price_Storage_Job::get_job( true );
+codematrix_runtime_assert( false === $second_restore_batch && 2 === (int) $reconciled_restore_job['moved'], 'Price Storage next reverse pass reconciles moved from the actual remaining value count' );
+codematrix_runtime_assert( 'complete' === $reconciled_restore_job['status'] && B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true ), 'Price Storage reverse restore finalizes after reconciling a previously committed batch' );
+foreach ( $restore_product_ids as $product_id ) {
+	wp_delete_post( $product_id, true );
+}
+delete_option( B2bking_Price_Storage::JOB_OPTION );
+B2bking_Price_Storage::reset_runtime_cache();
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
