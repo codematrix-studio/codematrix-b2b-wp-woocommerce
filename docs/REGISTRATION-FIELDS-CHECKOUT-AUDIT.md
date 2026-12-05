@@ -227,3 +227,10 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - The classic billing-field registration callback already resolves shared subaccounts to the parent for reading defaults; its incidental field-value write now uses that same resolved user ID instead of get_current_user_id().
 - Classic checkout VIES validation now resolves the same parent account and writes the validated VAT field, BIS value, shared vat_number, and status there. This closes the remaining classic-checkout split-write path.
 - Live classic checkout verification with a logged-in subaccount remains pending.
+
+
+## Custom-mapping checkout persistence
+
+- The shared order-meta callback also persists custom-mapping checkout fields to user meta. It previously used the order customer ID directly and evaluated field-group visibility against the current subaccount.
+- It now resolves the order customer to the top-level account when shared subaccount fields are enabled, uses that same account for group visibility, and keeps that resolved ID for custom-mapping user-meta writes. Guest orders without a customer account still do not create user-meta records.
+- Live checkout verification for custom-mapping fields on a logged-in subaccount remains pending.
