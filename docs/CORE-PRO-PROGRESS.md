@@ -313,3 +313,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Checkout Blocks guest checkout: расширено исправление сохранения полей профиля — теперь callback после Store API переносит не только поля с `billing_connection = none`, но и VAT-поля. Значение VAT нормализуется; дополнительно копируются канонический `vat_number` и `bis`-метаданные, если они присутствуют в заказе. Статус VAT validation искусственно не выставляется. Code commit: `46a29a02b4ffd1444f32848c2910ab90b0967947`. Static checks и WordPress/WooCommerce runtime smoke CI — success. Smoke workflow не создаёт реальные checkout-заказы; отдельная проверка гостевого checkout/VAT/VIES на стенде не проводилась.
+
+
+- 2026-12-05: Follow-up audit обнаружил, что предыдущая правка Guest Checkout Blocks фактически не включила VAT в выборку полей: callback содержал VAT-copy ветку, но meta_query выбирал только billing_connection = none. Исправлен запрос: теперь он выбирает none ИЛИ billing_vat, сохраняя фильтры enabled/published/add_to_billing. Это делает ранее добавленную VAT-ветку достижимой. Code commit: e999ae0b0a1f7a55f2bfd21883c969310af0b243; audit commit: 7da813fabf71b4256020c7a65668568973eb49ac. Реальный guest checkout/VIES на стенде не проверялся.
