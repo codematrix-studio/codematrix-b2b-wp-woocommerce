@@ -815,14 +815,19 @@ class B2bking_Price_Storage_Job {
 	}
 
 	public static function mark_pending() {
-		$job = self::get_job( true );
-		$revision = $job['revision'];
-		$job['pending'] = (int) $job['pending'] + 1;
-		if ( 'complete' === $job['status'] ) {
-			$job['status'] = 'running';
+		for ( $attempt = 0; $attempt < 5; $attempt++ ) {
+			$job = self::get_job( true );
+			$revision = $job['revision'];
+			$job['pending'] = (int) $job['pending'] + 1;
+			if ( 'complete' === $job['status'] ) {
+				$job['status'] = 'running';
+			}
+			if ( self::save_job( $job, $revision ) ) {
+				self::schedule_watchdog();
+				return true;
+			}
 		}
-		self::save_job( $job, $revision );
-		self::schedule_watchdog();
+		return false;
 	}
 
 	public static function record_runtime_error( $message ) {
