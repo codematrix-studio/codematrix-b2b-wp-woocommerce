@@ -417,11 +417,62 @@ $dynamic_b2c_purchasable = wc_get_product( $dynamic_product_id )->is_purchasable
 codematrix_runtime_assert( true === $dynamic_b2c_purchasable, 'Dynamic Rules unpurchasable rule leaves the product purchasable for a customer outside the selected B2B group' );
 remove_filter( 'woocommerce_is_purchasable', $dynamic_purchasable_filter, 9999 );
 
+$cart_discount_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules cart discount',
+	)
+);
+codematrix_runtime_assert( $cart_discount_rule_id > 0, 'Dynamic Rules cart-discount rule is created' );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_what', 'discount_percentage' );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_applies', 'cart_total' );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_howmuch', '10' );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_discountname', 'CI B2B cart discount' );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_conditions', '' );
+update_option( 'b2bking_have_discount_rules_list_ids', (string) $cart_discount_rule_id );
+
+$dynamic_cart = new WC_Cart();
+codematrix_runtime_assert( $dynamic_cart->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules cart-discount product is added to the test cart' );
+WC()->cart = $dynamic_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_user_id );
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart );
+$dynamic_b2b_fees = $dynamic_cart->get_fees();
+$dynamic_b2b_discount_fee = null;
+foreach ( $dynamic_b2b_fees as $dynamic_fee ) {
+	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
+		$dynamic_b2b_discount_fee = (float) $dynamic_fee->amount;
+		break;
+	}
+}
+codematrix_runtime_assert( -20.0 === $dynamic_b2b_discount_fee, 'Dynamic Rules cart-total percentage discount applies a -20.00 fee to the eligible B2B cart subtotal of 200.00' );
+
+$dynamic_b2c_cart = new WC_Cart();
+codematrix_runtime_assert( $dynamic_b2c_cart->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules B2C control product is added to the test cart' );
+WC()->cart = $dynamic_b2c_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_b2c_user_id );
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_b2c_cart );
+$dynamic_b2c_fees = $dynamic_b2c_cart->get_fees();
+$dynamic_b2c_discount_found = false;
+foreach ( $dynamic_b2c_fees as $dynamic_fee ) {
+	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
+		$dynamic_b2c_discount_found = true;
+		break;
+	}
+}
+codematrix_runtime_assert( false === $dynamic_b2c_discount_found, 'Dynamic Rules cart-total discount is not applied outside the selected B2B group' );
+WC()->cart = null;
+
+
 remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
 
 wp_set_current_user( 0 );
 wp_delete_post( $dynamic_rule_id, true );
 wp_delete_post( $unpurchase_rule_id, true );
+wp_delete_post( $cart_discount_rule_id, true );
 wp_delete_post( $dynamic_product_id, true );
 wp_delete_user( $dynamic_user_id );
 wp_delete_user( $dynamic_b2c_user_id );
@@ -429,6 +480,7 @@ delete_option( 'b2bking_have_fixed_price_rules_list_ids_elements' );
 delete_option( 'b2bking_have_fixed_price_rules_list_ids' );
 delete_option( 'b2bking_have_unpurchasable_rules_list_ids_elements' );
 delete_option( 'b2bking_have_unpurchasable_rules_list_ids' );
+delete_option( 'b2bking_have_discount_rules_list_ids' );
 $GLOBALS['b2bking_data'] = array();
 
 $server = rest_get_server();
