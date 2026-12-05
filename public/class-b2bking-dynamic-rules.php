@@ -12089,8 +12089,8 @@ class B2bking_Dynamic_Rules {
 						$min = $args['min_value'];
 					}
 				}
-				// sanity
-				if ($min < 1){
+				// Keep positive fractional minimums; only reject non-positive values.
+				if (!is_numeric($min) || !is_finite((float) $min) || $min <= 0){
 					$min = 1;
 				}
 
@@ -12100,7 +12100,8 @@ class B2bking_Dynamic_Rules {
 						$step = $args['step'];
 					}
 				}
-				if ($step < 1){
+				// Keep positive fractional steps; only reject non-positive values.
+				if (!is_numeric($step) || !is_finite((float) $step) || $step <= 0){
 					$step = 1;
 				}
 
