@@ -3058,15 +3058,9 @@ class B2bking_Public{
 		}
 
 		// if we have individual meta pricing, do not apply tiered pricing
-		$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
-		$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-
-		if ($individual_meta_price === ''){
-			$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_name, true);
-		}
-		if ($individual_meta_regular_price === ''){
-			$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
-		}
+		$individual_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+		$individual_meta_price = $individual_prices['sale'];
+		$individual_meta_regular_price = $individual_prices['regular'];
 
 		$user_price_tiers = b2bking()->get_user_product_tiers($product->get_id(), $user_id);
 		if (($individual_meta_price !== '' || $individual_meta_regular_price !== '') && empty($user_price_tiers)){
@@ -3353,14 +3347,9 @@ class B2bking_Public{
 					    	$user_name = $user->user_login;
 
 					    	// if we have individual meta pricing, do not apply tiered pricing
-					    	$individual_meta_price = get_post_meta($post_id,'b2bking_sale_price_user_'.$user_id, true);
-					    	$individual_meta_regular_price = get_post_meta($post_id,'b2bking_regular_price_user_'.$user_id, true);
-					    	if ($individual_meta_price === ''){
-					    		$individual_meta_price = get_post_meta($post_id,'b2bking_sale_price_user_'.$user_name, true);
-					    	}
-					    	if ($individual_meta_regular_price === ''){
-					    		$individual_meta_regular_price = get_post_meta($post_id,'b2bking_regular_price_user_'.$user_name, true);
-					    	}
+					    	$individual_prices = b2bking()->get_user_product_prices($post_id, $user_id);
+					    	$individual_meta_price = $individual_prices['sale'];
+					    	$individual_meta_regular_price = $individual_prices['regular'];
 
 					    	$user_price_tiers = b2bking()->get_user_product_tiers($post_id, $user_id);
 					    	if (($individual_meta_price !== '' || $individual_meta_regular_price !== '') && empty($user_price_tiers)){
@@ -3875,14 +3864,9 @@ class B2bking_Public{
 	        	$user_name = $user->user_login;
 
 	        	// if we have individual meta pricing, do not apply tiered pricing
-	        	$individual_meta_price = get_post_meta($variation_id,'b2bking_sale_price_user_'.$user_id, true);
-	        	$individual_meta_regular_price = get_post_meta($variation_id,'b2bking_regular_price_user_'.$user_id, true);
-	        	if ($individual_meta_price === ''){
-	        		$individual_meta_price = get_post_meta($variation_id,'b2bking_sale_price_user_'.$user_name, true);
-	        	}
-	        	if ($individual_meta_regular_price === ''){
-	        		$individual_meta_regular_price = get_post_meta($variation_id,'b2bking_regular_price_user_'.$user_name, true);
-	        	}
+	        	$individual_prices = b2bking()->get_user_product_prices($variation_id, $user_id);
+	        	$individual_meta_price = $individual_prices['sale'];
+	        	$individual_meta_regular_price = $individual_prices['regular'];
 	        	$user_price_tiers = b2bking()->get_user_product_tiers($variation_id, $user_id);
 	        	if (($individual_meta_price !== '' || $individual_meta_regular_price !== '') && empty($user_price_tiers)){
 	        		ob_get_clean();
@@ -4805,10 +4789,8 @@ class B2bking_Public{
 	    	}
 
 
-	    	$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-	    	if ($individual_meta_regular_price === ''){
-	    		$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
-	    	}
+	    	$individual_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+	    	$individual_meta_regular_price = $individual_prices['regular'];
 	    	// if we have a meta regular price but not meta sale price, we must still stop the action, otherwise we mix meta regular with group sale prices, a mess
 	    	if ($individual_meta_regular_price !== ''){
 	    		return $sale_price;
@@ -5021,10 +5003,8 @@ class B2bking_Public{
 					$has_individual_meta_price = true;
 				} else {
 					// if we have a regular individual price, do not apply B2B / tiered prices
-					$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-					if ($individual_meta_regular_price === ''){
-						$individual_meta_regular_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
-					}
+					$individual_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+					$individual_meta_regular_price = $individual_prices['regular'];
 					if ($individual_meta_regular_price !== ''){
 						$individual_meta_regular_price = b2bking()->tofloat($individual_meta_regular_price);
 						if (defined('WOOCS_VERSION')) {
@@ -5317,10 +5297,8 @@ class B2bking_Public{
 						continue;
 					} else {
 					// if we have a regular individual price, do not apply B2B / tiered prices
-					$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_id, true);
-					if ($individual_meta_regular_price === ''){
-						$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_name, true);
-					}
+					$individual_prices = b2bking()->get_user_product_prices($product_id_set, $user_id);
+					$individual_meta_regular_price = $individual_prices['regular'];
 					if ($individual_meta_regular_price !== ''){
 						continue;
 					}
@@ -5570,10 +5548,8 @@ class B2bking_Public{
 				return wc_price($individual_meta_price);
 			} else {
 				// if we have a regular individual price, do not apply B2B / tiered prices
-				$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_id, true);
-				if ($individual_meta_regular_price === ''){
-					$individual_meta_regular_price = get_post_meta($product_id_set,'b2bking_regular_price_user_'.$user_name, true);
-				}
+				$individual_prices = b2bking()->get_user_product_prices($product_id_set, $user_id);
+				$individual_meta_regular_price = $individual_prices['regular'];
 				if ($individual_meta_regular_price !== ''){
 
 					$individual_meta_regular_price = b2bking()->tofloat($individual_meta_regular_price);
