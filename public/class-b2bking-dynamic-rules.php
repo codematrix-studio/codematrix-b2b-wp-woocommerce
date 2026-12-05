@@ -3996,11 +3996,12 @@ class B2bking_Dynamic_Rules {
 									$item_quantity = 0;
 									$item_price = 0;
 									if(is_object($cart)) {
-										foreach($cart->get_cart() as $cart_item){
-											if(intval($current_product_id) === intval($cart_item['product_id']) || intval($current_product_id) === intval($cart_item['variation_id'])){
-												$item_quantity = $cart_item['quantity'];
-												$item_price = $cart_item['data']->get_price();
-												break;
+										foreach($cart->get_cart() as $matching_cart_item){
+											if(intval($current_product_id) === intval($matching_cart_item['product_id']) || intval($current_product_id) === intval($matching_cart_item['variation_id'])){
+												$item_quantity += $matching_cart_item['quantity'];
+												if ($item_price === 0){
+													$item_price = $matching_cart_item['data']->get_price();
+												}
 											}
 										}
 									}
@@ -4117,9 +4118,8 @@ class B2bking_Dynamic_Rules {
 											if(is_object($cart)) {
 												foreach($cart->get_cart() as $cart_item2){
 													if(intval($element_array[1]) === intval($cart_item2['product_id']) || intval($element_array[1]) === intval($cart_item2['variation_id'])){
-														$product_quantity = $cart_item2["quantity"];// Quantity
-														break;
-													}
+														$product_quantity += $cart_item2["quantity"];// Quantity
+														}
 												}
 											}
 											// check all product conditions against it
