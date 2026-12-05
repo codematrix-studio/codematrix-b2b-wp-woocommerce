@@ -2451,3 +2451,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 17.129 Price Storage: persisted migration job validation
 
 `B2bking_Price_Storage_Job::normalize_job()` is applied when loading the migration job and when reading the current revision for a compare-and-swap save. Numeric cursor/counter/timestamp/revision fields accept only non-negative integers or canonical non-negative integer strings within PHP integer range. Direction/status are restricted to known values; reverse key and last error must be strings. Malformed values are replaced with safe defaults and the job is moved to `error`, preventing corrupted serialized option fields from reaching arithmetic, comparisons, or the migration runner. Valid legacy values remain compatible. CI is pending; no deliberately corrupted database option or real migration was tested manually.
+
+
+### 11.16.66 Customer Pricing: request input validation
+
+`modules/customer-pricing/class-customer-pricing.php`: общий AJAX authorizer теперь извлекает `security` из POST, проверяет scalar-тип до `wp_unslash()` и `wp_verify_nonce()`; массив/объект nonce отклоняется без PHP 8 TypeError. Обработчики списка цен CRM, модального окна товара и сохранения индивидуальной цены проверяют типы ID до `absint()`. Фильтры списка проверяют scalar-типы поиска и страницы; номер страницы проходит `FILTER_VALIDATE_INT` с верхней границей, безопасной для расчёта offset. Сохранение regular/sale price отклоняет массивы/объекты до нормализации. CSV export отдельно проверяет scalar GET nonce и customer ID до nonce API и преобразования ID. Текущие имена параметров и формат JS-запросов не менялись. CI проверяется; отдельные malformed POST/GET сценарии и фактическая выгрузка CSV вручную не запускались.
