@@ -797,6 +797,20 @@ class B2BKing_Dynamic_Rules_Pro {
             }
         }
 
+        // Required Multiple is used as a quantity divisor/step by the legacy Core engine.
+        // Reject empty, non-numeric, non-finite and non-positive values before saving.
+        if ($rule_what === 'required_multiple') {
+            if (!is_scalar($raw_rule_howmuch)
+                || trim((string) $raw_rule_howmuch) === ''
+                || !is_numeric($raw_rule_howmuch)
+                || !is_finite((float) $raw_rule_howmuch)
+                || (float) $raw_rule_howmuch <= 0
+            ) {
+                wp_send_json_error(esc_html__('Required Multiple must be a valid positive quantity step.', 'b2bking'));
+                wp_die();
+            }
+        }
+
         // Validate the rule target before any published rule or metadata is written.
         $allowed_rule_targets = array(
             'cart_total',
