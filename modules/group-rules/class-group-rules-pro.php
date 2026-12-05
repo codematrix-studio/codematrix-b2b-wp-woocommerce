@@ -818,17 +818,18 @@ class B2BKing_Group_Rules_Pro {
             // Keep a numeric value for legacy meta, but do not require a hidden input.
             if ($raw_threshold === '' || $raw_threshold === null) {
                 $rule_threshold = 0.0;
-            } elseif (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
+            } elseif (!is_numeric($raw_threshold) || !is_finite((float) $raw_threshold) || (float) $raw_threshold < 0) {
                 wp_send_json_error('Invalid threshold value.');
                 wp_die();
             }
             if (!is_numeric($raw_threshold_min) || !is_numeric($raw_threshold_max) ||
+                !is_finite((float) $raw_threshold_min) || !is_finite((float) $raw_threshold_max) ||
                 (float) $raw_threshold_min < 0 || (float) $raw_threshold_max < 0 ||
                 (float) $raw_threshold_min > (float) $raw_threshold_max) {
                 wp_send_json_error('Invalid threshold range.');
                 wp_die();
             }
-        } elseif (!is_numeric($raw_threshold) || (float) $raw_threshold < 0) {
+        } elseif (!is_numeric($raw_threshold) || !is_finite((float) $raw_threshold) || (float) $raw_threshold < 0) {
             wp_send_json_error('Invalid threshold value.');
             wp_die();
         }
