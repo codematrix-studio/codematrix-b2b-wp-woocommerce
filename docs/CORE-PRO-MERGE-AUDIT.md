@@ -2308,3 +2308,11 @@ Code commit: `2d0263f708fb552cf258ea370dbfa479aa5b47af`. Статическая 
 Исправлено в `modules/price-storage/class-b2bking-price-storage.php`: pending marker и tick теперь выставляются внутри текущего blog context сразу после остановки обработки его очереди. Внешний цикл больше не прерывается на первом overflow: последующие сайты с оставшимися элементами также получают собственные pending markers, а их batch processing корректно пропускается из-за уже исчерпанного общего лимита/бюджета. Ошибочный sync path из §17.123 также продолжает помечать текущий сайт до `restore_current_blog()`.
 
 Code commit: `7f199ebcc7a925a1ce04a2048437d3d81c204161`. Статическая проверка порядка `switch_to_blog()` → `mark_pending()` → `restore_current_blog()` выполнена; реальный Multisite overflow runtime сценарий не запускался.
+
+### 17.126. Price Storage — WP-CLI resume без Action Scheduler
+
+Команда `wp b2bking price-storage resume` вызывала `B2bking_Price_Storage_Job::resume()`, проверяла новое состояние и завершалась сообщением об успехе. В отличие от `optimize` и `move-back`, она не вызывала CLI batch loop `run()`. Если Action Scheduler отключён фильтром или недоступен, `schedule_tick()` не запускает обработку, а browser runner не участвует в CLI-сеансе: команда сообщала об успешном resume, но сама не продвигала миграцию.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-cli.php`: после проверки resumable state команда запускает существующий `$this->run()`, как и остальные CLI-команды запуска/восстановления. Теперь WP-CLI продолжает обработку синхронно и при недоступном Action Scheduler; при включённом scheduler защита lock остаётся общей.
+
+Code commit: `b9d1337c93dc06aa81dd56ddbcfc6b24631d1e9a`. Статическая проверка соответствия `optimize`/`move-back` flow выполнена; реальный WP-CLI запуск не проводился.
