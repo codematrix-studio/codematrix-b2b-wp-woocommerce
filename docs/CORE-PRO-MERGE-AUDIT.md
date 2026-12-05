@@ -2456,3 +2456,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.66 Customer Pricing: request input validation
 
 `modules/customer-pricing/class-customer-pricing.php`: общий AJAX authorizer теперь извлекает `security` из POST, проверяет scalar-тип до `wp_unslash()` и `wp_verify_nonce()`; массив/объект nonce отклоняется без PHP 8 TypeError. Обработчики списка цен CRM, модального окна товара и сохранения индивидуальной цены проверяют типы ID до `absint()`. Фильтры списка проверяют scalar-типы поиска и страницы; номер страницы проходит `FILTER_VALIDATE_INT` с верхней границей, безопасной для расчёта offset. Сохранение regular/sale price отклоняет массивы/объекты до нормализации. CSV export отдельно проверяет scalar GET nonce и customer ID до nonce API и преобразования ID. Текущие имена параметров и формат JS-запросов не менялись. CI проверяется; отдельные malformed POST/GET сценарии и фактическая выгрузка CSV вручную не запускались.
+
+
+### 11.16.67 Global Helper: REST request path detection
+
+В `includes/class-b2bking-global-helper.php::is_rest_api_request()` определение legacy REST endpoints (`/wc-api`, `/wp-api`, `/wc/v`, `/wp/v`) больше не собирает полный URL из `SERVER_NAME` и `SERVER_PORT`. Для определения используется уже проверенный `REQUEST_URI`: это устраняет зависимость от необязательных server-переменных и ошибочное сравнение порта `80` с не-ASCII строкой, из-за которого URL собирался некорректно. Проверки REST prefix, `REST_REQUEST`, WooCommerce consumer key/secret и фильтр `is_rest_api_request` сохранены. CI pending; ручные проверки на разных веб-серверах не выполнялись.
