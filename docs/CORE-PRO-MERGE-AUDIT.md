@@ -2284,3 +2284,11 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 Исправлено: UI явно показывает `Paused` или `Needs attention`, предлагает `Resume` для `paused/error` в обоих состояниях `optimizing` и `moving-back`, вызывает существующий `resume` AJAX endpoint и скрывает конфликтующие действия просмотра/повторного restore. Обычный активный процесс и кнопка Switch back в `high-performance` не менялись.
 
 Изменён `modules/price-storage/price-storage.js`, code commit `291816da6fb3c6b8fe80210afcd245aee2551802`. Статическая проверка ветвления и соответствия существующему AJAX endpoint выполнена; реальное нажатие Resume для forward/reverse job и browser polling остаётся NOT TESTED на локальном WordPress. Не запускать миграцию на production ради проверки.
+
+### 17.123. Price Storage — повторный проход после ошибки bridge queue
+
+В `B2bking_Price_Storage::flush_write_queue()` исключение из `move_identity()` перехватывалось и записывалось через `record_runtime_error()`, после чего выполнение продолжалось. В конце метода вся статическая очередь очищалась. При этом для оставшихся legacy meta rows не выставлялся `pending` и не запускался повторный проход. Поскольку legacy meta остаётся источником чтения до успешного переноса, непосредственной потери цены не происходило, но миграция могла оставить часть данных в старом хранилище без автоматического повторного сканирования.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage.php`: в catch для текущего blog context после записи ошибки вызываются `B2bking_Price_Storage_Job::mark_pending()` и `schedule_tick()`. Это помечает незавершённую работу именно для текущего сайта (включая временный `switch_to_blog()` context) до восстановления исходного blog context; последующий forward scan повторно подберёт оставшиеся legacy rows. Успешная обработка очереди и штатный overflow path не менялись.
+
+Code commit: `5a4fe892cb991df1d56e4b8048322beb4df0fd2f`. Статическая проверка связи с `mark_pending()`, watchdog и Action Scheduler выполнена. Реальный сбой bridge sync и повторный перенос на WordPress стенде не воспроизводились; production миграцию не запускать ради проверки.
