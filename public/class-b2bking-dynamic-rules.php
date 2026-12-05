@@ -8682,7 +8682,7 @@ class B2bking_Dynamic_Rules {
 								}
 							}
 							$smallest_minimum -= $itemqty;
-							if ($smallest_minimum < 1){
+							if ($smallest_minimum <= 0){
 								$smallest_minimum = 1;
 							}
 
@@ -9131,7 +9131,7 @@ class B2bking_Dynamic_Rules {
 								}
 							}
 							$smallest_minimum -= $itemqty;
-							if ($smallest_minimum < 1){
+							if ($smallest_minimum <= 0){
 								$smallest_minimum = 1;
 							}
 
