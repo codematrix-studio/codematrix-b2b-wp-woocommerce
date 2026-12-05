@@ -443,6 +443,14 @@ $full_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amo
 	true
 );
 codematrix_runtime_assert( isset( $full_dynamic_max_args['max_qty'] ) && 5.0 === (float) $full_dynamic_max_args['max_qty'], 'Dynamic Rules exposes the configured full maximum before add-to-cart validation' );
+$product_page_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+	array(),
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	isset( $product_page_dynamic_max_args['max_qty'] ) && 5.0 === (float) $product_page_dynamic_max_args['max_qty'],
+	'Dynamic Rules product-page maximum is 5 before add-to-cart validation; actual args: ' . wp_json_encode( $product_page_dynamic_max_args )
+);
 $classic_add_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
