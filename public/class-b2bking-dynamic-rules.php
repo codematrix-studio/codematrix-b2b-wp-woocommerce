@@ -2142,8 +2142,7 @@ class B2bking_Dynamic_Rules {
 											if(is_object($cart)) {
 												foreach($cart->get_cart() as $cart_item){
 													if(intval($element_array[1]) === intval($cart_item['product_id']) || intval($element_array[1]) === intval($cart_item['variation_id'])){
-														$product_quantity = $cart_item["quantity"];// Quantity
-														break;
+														$product_quantity += $cart_item["quantity"];// Quantity
 													}
 												}
 											}
@@ -2820,8 +2819,7 @@ class B2bking_Dynamic_Rules {
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
 											if(intval($element_array[1]) === intval($cart_item['product_id']) || intval($element_array[1]) === intval($cart_item['variation_id'])){
-												$product_quantity = $cart_item["quantity"];// Quantity
-												break;
+												$product_quantity += $cart_item["quantity"];// Quantity
 											}
 										}
 									}
@@ -3462,8 +3460,7 @@ class B2bking_Dynamic_Rules {
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
 											if(intval($element_array[1]) === intval($cart_item['product_id']) || intval($element_array[1]) === intval($cart_item['variation_id'])){
-												$product_quantity = $cart_item["quantity"];// Quantity
-												break;
+												$product_quantity += $cart_item["quantity"];// Quantity
 											}
 										}
 									}
@@ -4718,8 +4715,7 @@ class B2bking_Dynamic_Rules {
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item2){
 											if(intval($element_array[1]) === intval($cart_item2['product_id']) || intval($element_array[1]) === intval($cart_item2['variation_id'])){
-												$product_quantity = $cart_item2["quantity"];// Quantity
-												break;
+												$product_quantity += $cart_item2["quantity"];// Quantity
 											}
 										}
 									}
@@ -5273,8 +5269,7 @@ class B2bking_Dynamic_Rules {
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
 											if(intval($element_array[1]) === intval($cart_item['product_id']) || intval($element_array[1]) === intval($cart_item['variation_id'])){
-												$product_quantity = $cart_item["quantity"];// Quantity
-												break;
+												$product_quantity += $cart_item["quantity"];// Quantity
 											}
 										}
 									}
