@@ -8693,7 +8693,12 @@ class B2bking_Dynamic_Rules {
 							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
 								// Align the minimum mathematically; avoid an unbounded increment loop.
 								$step = (float) $args['step'];
-								$stepfinal = ceil(($smallest_minimum / $step) - 0.000000000001) * $step;
+								$step_ratio = $smallest_minimum / $step;
+								$nearest_step_ratio = round($step_ratio);
+								if (abs($step_ratio - $nearest_step_ratio) <= PHP_FLOAT_EPSILON * max(1.0, abs($step_ratio))){
+									$step_ratio = $nearest_step_ratio;
+								}
+								$stepfinal = ceil($step_ratio) * $step;
 
 								$args['input_value'] = $stepfinal;
 								$args['min_value'] = $stepfinal;
@@ -8737,7 +8742,12 @@ class B2bking_Dynamic_Rules {
 							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
 								// Align the maximum mathematically; avoid an unbounded increment loop.
 								$step = (float) $args['step'];
-								$stepfinal = ($largest_maximum >= $step) ? floor(($largest_maximum / $step) + 0.000000000001) * $step : 0;
+								$step_ratio = $largest_maximum / $step;
+								$nearest_step_ratio = round($step_ratio);
+								if (abs($step_ratio - $nearest_step_ratio) <= PHP_FLOAT_EPSILON * max(1.0, abs($step_ratio))){
+									$step_ratio = $nearest_step_ratio;
+								}
+								$stepfinal = ($largest_maximum >= $step) ? floor($step_ratio) * $step : 0;
 
 								$args['max_value'] = $stepfinal;
 								$args['max_qty'] = $stepfinal; 
@@ -9134,7 +9144,12 @@ class B2bking_Dynamic_Rules {
 							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
 								// Align the minimum mathematically; avoid an unbounded increment loop.
 								$step = (float) $args['step'];
-								$stepfinal = ceil(($smallest_minimum / $step) - 0.000000000001) * $step;
+								$step_ratio = $smallest_minimum / $step;
+								$nearest_step_ratio = round($step_ratio);
+								if (abs($step_ratio - $nearest_step_ratio) <= PHP_FLOAT_EPSILON * max(1.0, abs($step_ratio))){
+									$step_ratio = $nearest_step_ratio;
+								}
+								$stepfinal = ceil($step_ratio) * $step;
 
 								$args['input_value'] = $stepfinal;
 								$args['min_value'] = $stepfinal;
@@ -9174,7 +9189,12 @@ class B2bking_Dynamic_Rules {
 							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
 								// Align the maximum mathematically; avoid an unbounded increment loop.
 								$step = (float) $args['step'];
-								$stepfinal = ($largest_maximum >= $step) ? floor(($largest_maximum / $step) + 0.000000000001) * $step : 0;
+								$step_ratio = $largest_maximum / $step;
+								$nearest_step_ratio = round($step_ratio);
+								if (abs($step_ratio - $nearest_step_ratio) <= PHP_FLOAT_EPSILON * max(1.0, abs($step_ratio))){
+									$step_ratio = $nearest_step_ratio;
+								}
+								$stepfinal = ($largest_maximum >= $step) ? floor($step_ratio) * $step : 0;
 
 								$args['input_value'] = $stepfinal;
 								$args['max_value'] = $stepfinal;
