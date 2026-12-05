@@ -364,3 +364,9 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - The shared VAT helper now returns only the requested field's value when a field ID is supplied. With multiple configured VAT fields, an empty field no longer falls through to another VAT field or shared legacy VAT metadata.
 - Legacy generic fallback remains for configurations with zero or one VAT field.
 - Live UI verification remains pending.
+
+
+## Checkout audit update — classic subaccount VAT writes
+
+- Classic checkout billing-field population and VIES validation now persist to the resolved parent account when shared subaccount fields are enabled, matching field defaults and the classic profile-save callback.
+- Live classic checkout verification with a logged-in subaccount remains pending.
