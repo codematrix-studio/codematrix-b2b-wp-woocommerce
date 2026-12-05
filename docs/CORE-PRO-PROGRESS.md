@@ -449,3 +449,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Price Storage AJAX hardening: общий authorizer проверяет POST nonce на scalar до WordPress nonce API; malformed nonce получает JSON 403 вместо возможного PHP 8 TypeError. Подтверждения backup/paused/downgrade и move-back принимают только точное значение `1`, а не любое truthy-значение. Текущий JS уже отправляет именно `1`, контракт сохранён. Commit: `40bbcf6dfc31d2a21e5cc44223268ac5df1ec345`. Отдельные malformed POST runtime-сценарии и миграция на стенде не запускались. Подробности: audit §17.128.
+
+
+- 2026-12-05: Price Storage persisted job-state validation: `normalize_job()` validates every numeric cursor/counter/timestamp/revision field, allowed direction/status values and string fields. Invalid persisted data is normalized to safe defaults and forces job status `error` rather than entering batch processing or causing PHP 8 type errors. Valid integer values and canonical integer strings remain supported. Commit: `ed9a96597e5f9319888ec1095e735cf9e54915a1`. CI pending; no corrupted-option runtime fixture or real migration executed. Audit §17.129.
