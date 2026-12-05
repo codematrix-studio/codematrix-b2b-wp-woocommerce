@@ -6861,7 +6861,7 @@ class B2bking_Public{
 	function b2bking_checkout_vat_vies_validation($fields, $errors) {
 
 		$user_id = get_current_user_id();
-		if (apply_filters('b2bking_subaccounts_use_same_fields', true)){
+		if (is_user_logged_in() && apply_filters('b2bking_subaccounts_use_same_fields', true)){
 			$user_id = b2bking()->get_top_parent_account($user_id);
 		}
 
