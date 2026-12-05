@@ -559,7 +559,43 @@ class B2BKing_Dynamic_Rules_Pro {
         }
         $rule_discountname = sanitize_text_field(wp_unslash($_POST['rule_discountname'] ?? ''));
         $rule_show_everywhere = sanitize_text_field(wp_unslash($_POST['rule_show_everywhere'] ?? '0'));
-        $rule_conditions = sanitize_text_field(wp_unslash($_POST['rule_conditions'] ?? ''));
+        $raw_rule_conditions = wp_unslash($_POST['rule_conditions'] ?? '');
+        if (!is_scalar($raw_rule_conditions)) {
+            wp_send_json_error(esc_html__('Invalid rule conditions.', 'b2bking'));
+            wp_die();
+        }
+        $rule_conditions = sanitize_text_field((string) $raw_rule_conditions);
+
+        // Conditions are serialized as name;operator;number|... by the editor.
+        // Validate the complete structure before storing it on a published rule.
+        if ($rule_conditions !== '') {
+            $allowed_condition_names = array(
+                'cart_total_quantity',
+                'selected_products_total_quantity',
+                'cart_total_value',
+                'category_product_quantity',
+                'category_product_value',
+                'product_quantity',
+                'product_value',
+            );
+            $allowed_condition_operators = array('greater', 'equal', 'smaller');
+
+            foreach (explode('|', $rule_conditions) as $condition) {
+                $parts = explode(';', $condition);
+                if (count($parts) !== 3
+                    || !in_array($parts[0], $allowed_condition_names, true)
+                    || !in_array($parts[1], $allowed_condition_operators, true)
+                    || trim($parts[2]) === ''
+                    || !is_numeric($parts[2])
+                    || !is_finite((float) $parts[2])
+                    || (float) $parts[2] < 0
+                ) {
+                    wp_send_json_error(esc_html__('One or more rule conditions are invalid.', 'b2bking'));
+                    wp_die();
+                }
+            }
+        }
+
         $rule_priority_raw = $_POST['rule_priority'] ?? '';
         $rule_priority = ($rule_priority_raw === '' || $rule_priority_raw === null) ? '' : intval($rule_priority_raw);
 
