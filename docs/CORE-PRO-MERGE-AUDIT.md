@@ -1904,3 +1904,10 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 В commit `5fe543058a973493b8252b1c44d5b311a8bdd5c4` добавлен runtime fault-injection сценарий на отдельной временной InnoDB optimized table: два значения восстанавливаются в `postmeta`, затем UPDATE job option искусственно завершается SQL-ошибкой. Тест проверяет, что optimized rows уже удалены, legacy meta сохранена, исходный `moved` ещё не обновлён; следующий reverse pass сверяет остаток, сохраняет `moved = 2` и завершает restore без повторной вставки. Первый прогон выявил повторное подключение MyISAM adapter; в commit `3a9f0b50d694e1841de0a3b1a4eb28c6bc33d5e5` загрузка адаптера защищена проверкой `class_exists(..., false)`.
 
 На финальном commit `3a9f0b50d694e1841de0a3b1a4eb28c6bc33d5e5` Static checks run `47484982826` и WordPress/WooCommerce runtime smoke test run `47484982782` завершились успешно. Подтверждён InnoDB reverse batch и отказ сохранения job option в MySQL 8.0 CI. Реальный MyISAM postmeta restore, конкурентные удаления/изменения цен, полный start_optimize → active → start_restore цикл и восстановление на пользовательском стенде остаются непроверенными. Текущий пункт закрывает только обнаруженную потерю точности moved после committed reverse batch.
+
+
+### 17.122. Price Storage — сохранение обновлений WordPress во время restore
+
+Дополнен runtime smoke сценарий восстановления. После перевода storage в `STATE_RESTORING`, но до обработки соответствующего optimized row, тест изменяет цену через `update_post_meta()`. Проверяется, что WordPress API сразу возвращает новое значение, reverse batch не перезаписывает его старым снимком из optimized table и после завершения batch optimized row удалён. Это проверяет приоритет уже существующей legacy meta и безопасное продолжение restore при штатном изменении цены через WordPress metadata API.
+
+Изменение теста внесено в commit `1e784a92779e477aa1b85ea12e74a53b5f301885`. Результат CI для этого commit пока не получен. Тестовый optimized table создаётся как InnoDB; MyISAM путь выбирается по фактическому движку `wp_postmeta` в CI и на стенде. Проверка не покрывает прямые SQL writers и конкурентные interleavings.
