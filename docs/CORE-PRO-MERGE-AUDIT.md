@@ -2087,3 +2087,19 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 Отдельно зафиксировано поведение Dynamic Rules: fixed-price rule регистрируется позднее обычной individual/group tier pricing (priority 9999 против 999/1001) и может заменить рассчитанную цену, если правило применимо. Это отдельный явный механизм Dynamic Rules, а не групповая таблица tiers; его приоритет не менялся, поскольку продуктовая семантика намеренного fixed-price override требует отдельного решения. Runtime-проверка сочетания individual tiers, group tiers и Dynamic Rules остаётся на стенде.
 
 Никакие цены, правила или товары магазина не менялись. Автоматические тесты не добавлялись. Код: commit `bb1d1729fedb0962d2bed67b393f606c86b2b056`.
+
+
+### 11.16.21. Customer Pricing и Dynamic Rules — подтверждение приоритета fixed price (2026-12-05)
+
+Повторно проверена цепочка WooCommerce price filters в includes/class-b2bking.php, public/class-b2bking-public.php и public/class-b2bking-dynamic-rules.php.
+
+Порядок для основных price/regular-price filters:
+1. Индивидуальная fixed price — priority 999.
+2. Групповая/индивидуальная tier pricing — priority 1001.
+3. Dynamic Rules fixed price — priority 9999.
+
+Dynamic Rules fixed-price callback не выбирает минимум между полученной ценой и ценой индивидуального прайс-листа. Если найдено применимое правило, он выбирает наименьшую цену среди самих применимых fixed-price rules и присваивает её итоговому price. Следовательно, правило является явным override и может заменить individual fixed price или tier price. Это соответствует отдельному смыслу правила Fixed Price и существующему порядку регистрации; дефект приоритета не подтверждён, порядок фильтров не менялся.
+
+Отдельно обнаружено, что discount_everywhere — другой тип правила: он формирует динамическую sale price на основе regular price. Его callback зарегистрирован позднее fixed-price callback (priority 9999/99999 в зависимости от hook path), поэтому скидка этого типа может рассчитываться поверх цены, уже изменённой fixed-price rule. Cart-level percentage discount, ранее проверенный в §17.132, применяется отдельным fee-механизмом и не является тем же самым, что скидка на карточке товара.
+
+Вывод: подтверждённая семантика fixed-price rule — override; автоматическое изменение приоритета было бы рискованным и могло бы сломать явно заданные правила. Наложение fixed price + discount_everywhere и совместное отображение individual tiers + fixed-price rule остаются отдельными сценариями ручной проверки на стенде. Данные магазина не менялись, новые тесты не добавлялись. Runtime smoke для Customer Pricing commit bb1d1729fedb0962d2bed67b393f606c86b2b056: run 47491716912 завершился успешно; это CI smoke, а не браузерная проверка storefront.
