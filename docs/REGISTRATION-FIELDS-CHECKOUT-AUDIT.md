@@ -157,3 +157,8 @@ Source review of `admin/class-b2bking-admin.php` confirms the panel builds its e
 The panel resolves the displayed field title first and falls back to the configured field label. Checkbox values are rendered from their per-option user-meta keys; the earlier checkbox editor correction preserves the option indexes on save. File fields are handled separately and are included only when their IDs are present in `b2bking_custom_fields_string` and a file value exists.
 
 **Observed limitation, not changed:** disabled or unpublished registration fields are excluded from this panel even if the customer still has historical user-meta values for them. This is the current source behavior; whether historical values should remain visible/editable after a field is disabled is a product decision, not treated as a confirmed defect in this pass. No runtime/admin-browser test was run.
+
+
+## Classic checkout: VAT secondary (BIS) value persistence
+
+Source audit found a concrete metadata-key defect in `b2bking_save_checkout_entered_billing_fields()`: when the secondary VAT value `b2bking_custom_field_{ID}bis` was present in the posted checkout data, the callback wrote it to the primary user-meta key `b2bking_custom_field_{ID}`. This could overwrite the primary VAT value and leave the secondary value unavailable to later reads. The write now targets the matching `...{ID}bis` key. The order-meta path already stores the secondary value under its own key. Code correction: `c565e6af7282309d078ddb38900548ab05988b45`. CI and a real classic-checkout runtime test are pending; this change has not yet been validated in a live checkout.
