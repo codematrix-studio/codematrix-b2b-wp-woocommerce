@@ -426,6 +426,23 @@ $store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minm
 );
 codematrix_runtime_assert( is_wp_error( $store_api_max_over_limit ), 'Store API cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
 
+$pre_add_cart = WC()->cart;
+$empty_add_cart = new class {
+	public function get_cart() {
+		return array();
+	}
+	public function get_cart_hash() {
+		return 'ci-dynamic-empty-cart';
+	}
+};
+WC()->cart = $empty_add_cart;
+$GLOBALS['b2bking_data'] = array();
+$full_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+	array(),
+	wc_get_product( $dynamic_product_id ),
+	true
+);
+codematrix_runtime_assert( isset( $full_dynamic_max_args['max_qty'] ) && 5.0 === (float) $full_dynamic_max_args['max_qty'], 'Dynamic Rules exposes the configured full maximum before add-to-cart validation' );
 $classic_add_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
@@ -449,6 +466,7 @@ $zero_max_add = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
 codematrix_runtime_assert( false === $zero_max_add, 'An explicit zero remaining dynamic maximum blocks add-to-cart instead of being treated as unlimited' );
 update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_howmuch', '5' );
 $GLOBALS['b2bking_data'] = array();
+WC()->cart = $pre_add_cart;
 
 codematrix_runtime_assert( 0 === B2bking_Globalhelper::custom_modulo( 1.5, 0.5 ), 'Required Multiple modulo accepts an exact fractional multiple' );
 codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 1.6, 0.5 ), 'Required Multiple modulo rejects a non-multiple fractional quantity' );
