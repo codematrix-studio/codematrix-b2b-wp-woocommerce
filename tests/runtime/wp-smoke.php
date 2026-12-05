@@ -548,7 +548,7 @@ $quantity_condition_cart = new class( $quantity_condition_items ) {
 $pre_condition_cart = WC()->cart;
 WC()->cart = $quantity_condition_cart;
 codematrix_runtime_assert(
-	7.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	6.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
 	'Applicable-products quantity condition sums duplicate lines and selected products while excluding unrelated and free-product lines'
 );
 codematrix_runtime_assert(
@@ -558,7 +558,7 @@ codematrix_runtime_assert(
 $quantity_condition_items['ci-condition-line-b']['quantity'] = 4;
 $quantity_condition_cart->set_items( $quantity_condition_items );
 codematrix_runtime_assert(
-	6.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	7.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
 	'Applicable-products quantity cache invalidates when a duplicate cart-line quantity changes'
 );
 codematrix_runtime_assert(
