@@ -686,3 +686,10 @@ The list-loading and display check is complete. No Group Rules records were crea
 Изменения ограничены серверной валидацией. Существующие правила и данные стенда не изменялись. Runtime-проверка сохранения корректного и отклонения некорректного payload ещё не проводилась.
 
 Дополнительно, commit `070543b323a0dc48c241605e44b77aae55546922`: убрано предварительное ограничение rolling-периода через clamp до проверки. Теперь сервер отклоняет значения меньше 1, больше 800 и нечисловой ввод, а не молча превращает их в допустимый период.
+
+
+### Customer Pricing — storefront tiers: актуальное состояние на 2026-12-05
+
+Source audit обнаружил и исправил ошибку выбора таблицы ступенчатых цен: при наличии индивидуальных tiers основной price filter и таблицы tiers на страницах simple product/variation ранее продолжали читать group tiers или B2C fallback. Теперь индивидуальная таблица выбирается первой; для процентного отображения скидки используется индивидуальная regular/sale base price. Код: `public/class-b2bking-public.php`, commit `bb1d1729fedb0962d2bed67b393f606c86b2b056`; подробности — `docs/CORE-PRO-MERGE-AUDIT.md` §11.16.20.
+
+**Runtime — NOT TESTED:** не вводить и не сохранять новые цены/tiers без отдельного разрешения. После разрешения проверить покупателя с индивидуальными tiers при одновременном наличии group tiers, сравнить simple product, variation, пороги количества в корзине и процентный режим. Дополнительно проверить отсутствие индивидуальных tiers (group/B2C fallback), individual regular-only/sale-only и активный Price Storage. Dynamic Rules fixed-price override применяется отдельным более поздним фильтром и требует отдельного решения/сценария проверки; его приоритет этим изменением не менялся. CI static checks для code commit прошли; runtime smoke workflow ещё выполняется.
