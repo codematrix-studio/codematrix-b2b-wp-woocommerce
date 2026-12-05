@@ -340,3 +340,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Checkout Blocks subaccount persistence: validation callback previously loaded fields using the resolved parent `$user_id` but saved submitted custom field and successful VIES VAT metadata to `get_current_user_id()`. Updated callback to capture/use the resolved ID for field value, VAT base/BIS values, `vat_number`, and validated status. Guest ID 0 behavior and post-order transfer unchanged. Code commit: `42b832ce5dc8609948e587ddd2ea91b54e1944be`. CI and real subaccount Blocks checkout remain pending. Details: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+- 2026-12-05: Active Checkout Blocks path received the same resolved-account persistence fix as the legacy fallback. Its validation callback previously wrote custom field and VIES VAT data to the current subaccount despite loading defaults from the parent account. It now captures and uses the resolved `$user_id` for field value, VAT base/BIS values, `vat_number`, and validated status. Code commit: `346e04f43e6599e6cf2f2abffd157ae43a14eae6`. CI and real subaccount Checkout Blocks validation remain pending. Details: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
