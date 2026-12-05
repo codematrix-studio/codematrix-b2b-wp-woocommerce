@@ -1946,3 +1946,10 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 - В `tests/runtime/wp-smoke.php` добавлен сценарий: создать legacy цену, запустить optimize, изменить цену через `update_post_meta()` до обработки forward batch, принудительно выполнить bridge queue, завершить миграцию, затем restore.
 - Проверяются актуальное значение в optimized storage до и после forward batch, а также сохранение нового значения после полного restore. Этот сценарий проверяет штатный WordPress metadata API и bridge queue; он не моделирует произвольные прямые SQL-записи и многопоточные гонки.
 - Изменение теста: `2e51eee4800b91c65dd3c321760dc2da4c0feabe`. Результат CI ожидается.
+
+
+## §17.128 — удаление цены через WordPress API во время оптимизации
+
+- В `tests/runtime/wp-smoke.php` добавлен сценарий: создать legacy customer price, запустить optimize, удалить цену через `delete_post_meta()` до forward batch, завершить optimize и restore.
+- Проверяются отсутствие значения в optimized storage сразу после удаления, отсутствие его повторного появления после forward batch и сохранение удаления после полного restore. Это штатный WordPress metadata API сценарий; прямые SQL writers и реальные параллельные процессы не моделируются.
+- Изменение теста: `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6`. Результат CI ожидается.
