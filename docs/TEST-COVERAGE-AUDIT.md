@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest code commit with expanded quantity regressions: `258db348acb9e7be0d4d945027f51791ec148e88`.
+Latest code commit with expanded quantity and shared Dynamic Rules condition regressions: `fd8bdffac77ac41769876d8ee50ad491743b2bfa`.
 
-- Static CI: [47544060180](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060180) — 114 PHP files linted, 92 standalone validation assertions passed, 35 JavaScript/JSX files parsed, 88 JSON files parsed.
-- WordPress/WooCommerce runtime CI: [47544060189](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060189) — 277 PASS assertions recorded in the runtime job; activation, runtime smoke, MyISAM Price Storage, MCP Adapter transport and reactivation steps passed.
+- Static CI: [47544385541](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544385541) — 114 PHP files linted, 92 standalone validation assertions passed, 35 JavaScript/JSX files parsed, 88 JSON files parsed.
+- WordPress/WooCommerce runtime CI: [47544385577](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544385577) — 287 PASS assertions recorded in the runtime job; activation, runtime smoke, MyISAM Price Storage, MCP Adapter transport and reactivation steps passed.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
 
 ## Coverage added for completed quantity changes
@@ -21,6 +21,7 @@ The runtime suite now exercises:
 - Product-level min/max/step metadata helpers: valid fractional values preserved; malformed, negative and non-finite stored values rejected.
 - Dynamic quantity input: fractional minimum and maximum survive without integer truncation.
 - Required Multiple modulo: exact/inexact fractional multiples and invalid zero, infinite and non-scalar inputs.
+- Shared Applicable Products Total Quantity condition evaluator: multi-product and duplicate-line aggregation, free/unrelated line exclusion, threshold boundaries, cache invalidation, malformed conditions/scope fail-closed behavior, disabled evaluator and missing-cart behavior.
 
 These are direct WordPress/WooCommerce runtime assertions. They do not establish browser form behavior, a network-level Store API request, variation end-to-end behavior, or the actual product-editor save flow.
 
@@ -90,7 +91,7 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 
 ## Next test batches
 
-1. Dynamic Rules duplicate-cart-line conditions and variation-specific quantity behavior.
+1. Dynamic Rules duplicate-cart-line consumers (discount, multiple fixed price, Required Multiple/Minimum Order) and variation-specific quantity behavior.
 2. Product/variation editor save validation and Required Multiple rule-save validation.
 3. Customer Pricing cart tiers, variation aggregation and recalculation.
 4. Group Rules synchronization, subaccount aggregation, cache and cron behavior.
