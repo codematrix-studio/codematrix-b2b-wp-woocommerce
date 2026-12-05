@@ -453,6 +453,22 @@ class B2BKing_Early_Access_Module {
     }
 
     /**
+     * Read a scalar POST value without passing arrays or objects to sanitizers.
+     * Returns null for malformed values and an empty string for missing fields.
+     */
+    private function get_post_scalar($key) {
+        if (!isset($_POST[$key])) {
+            return '';
+        }
+
+        if (!is_scalar($_POST[$key])) {
+            return null;
+        }
+
+        return (string) wp_unslash($_POST[$key]);
+    }
+
+    /**
      * Toggle feature via AJAX
      */
     public function toggle_feature() {
@@ -464,8 +480,15 @@ class B2BKing_Early_Access_Module {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feature_id = isset($_POST['feature_id']) ? sanitize_key(wp_unslash($_POST['feature_id'])) : '';
-        $enabled_raw = isset($_POST['enabled']) ? sanitize_text_field(wp_unslash($_POST['enabled'])) : '';
+        $feature_id_raw = $this->get_post_scalar('feature_id');
+        $enabled_raw = $this->get_post_scalar('enabled');
+
+        if (null === $feature_id_raw || null === $enabled_raw) {
+            wp_send_json_error(esc_html__('Invalid feature settings.', 'b2bking'));
+        }
+
+        $feature_id = sanitize_key($feature_id_raw);
+        $enabled_raw = sanitize_text_field($enabled_raw);
 
         if ('' === $feature_id || !in_array($enabled_raw, array('true', 'false'), true)) {
             wp_send_json_error(esc_html__('Invalid feature settings.', 'b2bking'));
@@ -501,7 +524,12 @@ class B2BKing_Early_Access_Module {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feature_id = isset($_POST['feature_id']) ? sanitize_key(wp_unslash($_POST['feature_id'])) : '';
+        $feature_id_raw = $this->get_post_scalar('feature_id');
+        if (null === $feature_id_raw) {
+            wp_send_json_error(esc_html__('Feature not found', 'b2bking'));
+        }
+
+        $feature_id = sanitize_key($feature_id_raw);
         $features = $this->get_early_access_features();
 
         $feature = null;
@@ -528,10 +556,19 @@ class B2BKing_Early_Access_Module {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feedback_type = isset($_POST['feedback_type']) ? sanitize_key(wp_unslash($_POST['feedback_type'])) : '';
-        $feature_id = isset($_POST['feature_id']) ? sanitize_key(wp_unslash($_POST['feature_id'])) : '';
-        $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
-        $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $feedback_type_raw = $this->get_post_scalar('feedback_type');
+        $feature_id_raw = $this->get_post_scalar('feature_id');
+        $message_raw = $this->get_post_scalar('message');
+        $email_raw = $this->get_post_scalar('email');
+
+        if (null === $feedback_type_raw || null === $feature_id_raw || null === $message_raw || null === $email_raw) {
+            wp_send_json_error(esc_html__('Please provide valid feedback details.', 'b2bking'));
+        }
+
+        $feedback_type = sanitize_key($feedback_type_raw);
+        $feature_id = sanitize_key($feature_id_raw);
+        $message = sanitize_textarea_field($message_raw);
+        $email = sanitize_email($email_raw);
 
         if (!in_array($feedback_type, array('bug', 'suggestion', 'improvement', 'praise', 'other'), true) || '' === trim($message) || strlen($message) > 5000) {
             wp_send_json_error(esc_html__('Please provide a valid feedback type and a message of no more than 5000 characters.', 'b2bking'));
