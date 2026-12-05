@@ -169,8 +169,8 @@ Source audit found a concrete metadata-key defect in `b2bking_save_checkout_ente
 Source audit found a hard-coded `return 4567` at the start of the `woocommerce_get_default_value_for_b2bking/b2bking_custom_field_{ID}` filter callback in `b2bking_custom_woocommerce_billing_fields_blocks()`. This returned the same debug value for every field and made the following `get_user_meta()` lookup unreachable. The hard-coded return was removed so the callback can return the current user's saved custom-field value again. The change is limited to this stray early return; guest checkout and Blocks field rendering still require runtime verification.
 
 - Code commit: 5a0447b03d7c2e295b2c798f6e91ed1b9cba1c9d.
-- CI for this change: pending.
-- Runtime verification with WooCommerce Checkout Blocks: pending.
+- CI: Static checks (run 431) and WordPress/WooCommerce runtime smoke test (run 117) completed successfully.
+- The smoke workflow does not execute a real Checkout Blocks order; runtime verification with Checkout Blocks remains pending.
 
 
 ## Checkout Blocks: saved defaults for B2B subaccounts
@@ -179,4 +179,5 @@ A further review of the active Blocks registration class found that the field-re
 
 - Active Blocks code commit: `6ae624a4938ebbbed0cdfc700aa55b50e04e1dd0`.
 - Legacy fallback code commit: `992042849aa1c76214703063ff248521f4206f85`.
-- CI and subaccount Checkout Blocks runtime verification: pending.
+- CI: Static checks (runs 434 and 435) completed successfully; WordPress/WooCommerce runtime smoke tests (runs 118 and 119) were still in progress at the time of this update.
+- Dedicated subaccount Checkout Blocks runtime verification remains pending.
