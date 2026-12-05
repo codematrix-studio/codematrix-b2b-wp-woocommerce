@@ -80,8 +80,7 @@ class B2bking_Price_Storage_MyISAM {
 			if ( $wpdb->last_error ) {
 				return false;
 			}
-			$copied = $wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} (post_id, meta_key, meta_value) SELECT %d, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s)", $target_id, $source_id, $regular, $sale, $tiers ) );
-			if ( false === $copied || false === $wpdb->query( 'START TRANSACTION' ) ) {
+			if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
 				return false;
 			}
 			$queries = array(
@@ -96,6 +95,14 @@ class B2bking_Price_Storage_MyISAM {
 			}
 			if ( false === $wpdb->query( 'COMMIT' ) ) {
 				$wpdb->query( 'ROLLBACK' );
+				return false;
+			}
+
+			// postmeta may use MyISAM, so keep its writes outside the InnoDB transaction.
+			// Update optimized storage first: a failed legacy-meta copy must not leave
+			// copied values behind while the old optimized target data remains active.
+			$copied = $wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} (post_id, meta_key, meta_value) SELECT %d, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s)", $target_id, $source_id, $regular, $sale, $tiers ) );
+			if ( false === $copied ) {
 				return false;
 			}
 			if ( null !== $cutoff && false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_id <= %d AND (meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s)", $target_id, $cutoff, $regular, $sale, $tiers ) ) ) {
