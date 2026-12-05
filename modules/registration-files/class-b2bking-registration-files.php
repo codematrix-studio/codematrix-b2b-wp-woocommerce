@@ -396,7 +396,8 @@ class B2bking_Registration_Files {
 		}
 		$id      = isset( $_POST['attachment_id'] ) ? absint( $_POST['attachment_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$user_id = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( ! $id || ! $user_id || ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) || ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) ) ) {
+		$raw_security = isset( $_REQUEST['security'] ) ? wp_unslash( $_REQUEST['security'] ) : '';
+		if ( ! $id || ! $user_id || ! is_scalar( $raw_security ) || ! wp_verify_nonce( (string) $raw_security, 'b2bking_security_nonce' ) || ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) ) ) {
 			wp_send_json_error();
 		}
 		$fields = array_filter( array_map( 'intval', explode( ',', (string) get_user_meta( $user_id, 'b2bking_custom_fields_string', true ) ) ) );
@@ -1699,7 +1700,10 @@ class B2bking_Registration_Files {
 	}
 
 	private static function authorize() {
-		check_ajax_referer( 'b2bking_registration_files', 'nonce' );
+		$raw_nonce = isset( $_REQUEST['nonce'] ) ? wp_unslash( $_REQUEST['nonce'] ) : '';
+		if ( ! is_scalar( $raw_nonce ) || ! wp_verify_nonce( (string) $raw_nonce, 'b2bking_registration_files' ) ) {
+			wp_send_json_error( array( 'message' => __( 'The security check failed. Please reload the page and try again.', 'b2bking' ) ), 403 );
+		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'You do not have permission to perform this action.', 'b2bking' ) ), 403 );
 		}
