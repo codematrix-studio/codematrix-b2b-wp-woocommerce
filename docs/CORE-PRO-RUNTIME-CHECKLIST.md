@@ -794,3 +794,10 @@ Source fix: `public/class-b2king-dynamic-rules.php`, commit `f35a69aab4b24a68d16
 Source fix: `public/class-b2king-dynamic-rules.php`, commit `91fda51264e46eb471afcae26dd8ca93a8f6d828`. На странице товара оставшийся `min_value/min_qty` и `max_value/max_qty` должен учитывать сумму всех уже добавленных в корзину совпадающих cart lines. Для variation quantity учитывается по действующему правилу сопоставления parent product ID или variation ID.
 
 **Runtime — NOT TESTED:** на тестовом simple product задать min/max quantity и добавить товар в корзину двумя строками с разными cart item data; проверить остаток min/max на странице товара. Повторить для variable product: одна variation двумя строками, две разные variations при ограничении на родительский товар, конкретная variation при ограничении на неё. Проверить включённый и выключенный фильтр `b2bking_adjust_minmaxstep_qty_already_in_cart`, step, значения на cart/checkout и отсутствие отрицательных/нулевых некорректных остатков. Использовать только тестовые товары.
+
+
+### Dynamic Rules — single-product quantity conditions and duplicate cart lines
+
+Source fix: `public/class-b2king-dynamic-rules.php`, commit `5596d9bafa0ad7cf212576e1a0959abbe777768b`. В single-product Discount Sale Price, dynamic price display, cart-item price display и sale badge условие `product_quantity` должно учитывать сумму всех совпадающих cart lines. `product_value` использует цену первой совпавшей строки, как и до исправления.
+
+**Runtime — NOT TESTED:** проверить каждый из четырёх путей с simple product и variation, разбитыми на две cart lines; для `product_quantity` проверить greater/equal/smaller ниже, на уровне и выше порога. Отдельно проверить `product_value` при одинаковой цене строк, затем при разных cart item prices: убедиться, что используется цена первой совпавшей строки. Проверить, что соседние товары/вариации не попадают в сумму.
