@@ -697,39 +697,45 @@ class B2bking_Price_Storage {
 
 	public static function query_customer_products( $user_id, $page, $per_page, $search = '' ) {
 		global $wpdb;
-		$user     = get_userdata( $user_id );
-		$suffixes = array( (string) absint( $user_id ) );
-		if ( $user ) {
-			$suffixes[] = $user->user_login;
+		$search_text = trim( (string) $search );
+		$where       = "p.post_type IN ('product','product_variation') AND p.post_status NOT IN ('trash','auto-draft')";
+		$join        = '';
+
+		// The CRM search must allow assigning a new customer price to any product.
+		// Only the unfiltered list is restricted to products that already have prices.
+		if ( '' !== $search_text ) {
+			$search_id = preg_match( '/^\\d+$/D', $search_text ) ? absint( $search_text ) : 0;
+			$like      = '%' . $wpdb->esc_like( $search_text ) . '%';
+			$join      = " LEFT JOIN {$wpdb->postmeta} sku ON sku.post_id = p.ID AND sku.meta_key = '_sku'";
+			$where    .= $wpdb->prepare( " AND (p.post_title LIKE %s OR sku.meta_value LIKE %s OR ( %d > 0 AND p.ID = %d ))", $like, $like, $search_id, $search_id );
+		} else {
+			$user     = get_userdata( $user_id );
+			$suffixes = array( (string) absint( $user_id ) );
+			if ( $user ) {
+				$suffixes[] = $user->user_login;
+			}
+			$suffixes = array_values( array_unique( $suffixes ) );
+			$keys     = array();
+			foreach ( $suffixes as $suffix ) {
+				$keys[] = 'b2bking_regular_price_user_' . $suffix;
+				$keys[] = 'b2bking_sale_price_user_' . $suffix;
+				$keys[] = 'b2bking_product_pricetiers_user_' . $suffix;
+			}
+			$key_in    = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+			$suffix_in = implode( ',', array_fill( 0, count( $suffixes ), '%s' ) );
+			$meta_sql  = $wpdb->prepare( "SELECT post_id AS product_id FROM {$wpdb->postmeta} WHERE meta_key IN ({$key_in}) AND meta_value != ''", $keys ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$table_sql = '';
+			if ( self::STATE_STANDARD !== self::get_state() && self::table_exists() ) {
+				$table      = self::table_name();
+				$table_sql  = $wpdb->prepare( " UNION SELECT product_id FROM {$table} WHERE customer_key IN ({$suffix_in}) AND (regular_price IS NOT NULL OR sale_price IS NOT NULL OR tiers IS NOT NULL)", $suffixes ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			}
+			$source = "({$meta_sql}{$table_sql}) priced";
+			$join  .= " INNER JOIN {$source} ON priced.product_id = p.ID";
 		}
-		$suffixes = array_values( array_unique( $suffixes ) );
-		$keys     = array();
-		foreach ( $suffixes as $suffix ) {
-			$keys[] = 'b2bking_regular_price_user_' . $suffix;
-			$keys[] = 'b2bking_sale_price_user_' . $suffix;
-			$keys[] = 'b2bking_product_pricetiers_user_' . $suffix;
-		}
-		$key_in    = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
-		$suffix_in = implode( ',', array_fill( 0, count( $suffixes ), '%s' ) );
-		$meta_sql  = $wpdb->prepare( "SELECT post_id AS product_id FROM {$wpdb->postmeta} WHERE meta_key IN ({$key_in}) AND meta_value != ''", $keys ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$table_sql = '';
-		if ( self::STATE_STANDARD !== self::get_state() && self::table_exists() ) {
-			$table = self::table_name();
-			$table_sql = $wpdb->prepare( " UNION SELECT product_id FROM {$table} WHERE customer_key IN ({$suffix_in}) AND (regular_price IS NOT NULL OR sale_price IS NOT NULL OR tiers IS NOT NULL)", $suffixes ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		}
-		$source = "({$meta_sql}{$table_sql}) priced";
-		$where  = "p.post_type IN ('product','product_variation') AND p.post_status NOT IN ('trash','auto-draft')";
-		$join   = '';
-		if ( '' !== trim( (string) $search ) ) {
-			$search_text = trim( (string) $search );
-			$search_id   = preg_match( '/^\\d+$/D', $search_text ) ? absint( $search_text ) : 0;
-			$like        = '%' . $wpdb->esc_like( $search_text ) . '%';
-			$join        = " LEFT JOIN {$wpdb->postmeta} sku ON sku.post_id = p.ID AND sku.meta_key = '_sku'";
-			$where      .= $wpdb->prepare( " AND (p.post_title LIKE %s OR sku.meta_value LIKE %s OR ( %d > 0 AND p.ID = %d ))", $like, $like, $search_id, $search_id );
-		}
-		$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p{$join} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$offset = ( max( 1, absint( $page ) ) - 1 ) * absint( $per_page );
-		$ids    = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$source} ON priced.product_id = p.ID{$join} WHERE {$where} ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ids    = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p{$join} WHERE {$where} ORDER BY p.post_title ASC, p.ID ASC LIMIT %d OFFSET %d", $per_page, $offset ) );
 		return array( 'products' => array_map( 'intval', (array) $ids ), 'total' => $total );
 	}
 
