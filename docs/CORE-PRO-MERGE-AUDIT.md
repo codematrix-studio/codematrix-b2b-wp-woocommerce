@@ -1916,3 +1916,11 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 ### 17.123. Price Storage — полный runtime цикл optimize/restore
 
 В commit `2175792a6ef036e510399745f213d4ea25f6c93a` runtime smoke дополнен сквозным сценарием на временном WooCommerce product: четыре legacy значения (regular, sale, tiers и отдельная customer identity) создаются через WordPress metadata API; `start_optimize()` запускает штатный preflight и migration job; `forward_batch()` обрабатывает batch до `STATE_ACTIVE`; optimized values сверяются с исходными; `start_restore()` запускает штатный reverse job; `reverse_batch()` выполняется до `STATE_STANDARD`; проверяются точные восстановленные значения и удаление optimized table. Это первый автоматизированный end-to-end тест штатного цикла, а не только искусственно подготовленного состояния. Тест использует фактический движок `wp_postmeta` окружения CI; если это InnoDB, он не доказывает MyISAM restore. CI для commit ожидается. Проверка конкурентных прямых SQL writers и длительной фоновой обработки остается отдельной.
+
+
+## §17.124 — корректность fixture для tier prices
+
+- CI runtime run `47485862374` на commit `2175792a6ef036e510399745f213d4ea25f6c93a` выявил FAIL только на проверке переноса tier prices; перенос regular/sale и второй customer identity до этой проверки прошёл.
+- Причина находилась в тестовом fixture: `maybe_serialize()` передавался в `add_post_meta()`, который сериализует значение повторно. Тест сравнивал optimized raw metadata с однократно сериализованным ожиданием, поэтому проверял некорректно подготовленные данные.
+- Исправлено в commit `42380a98e28238c2b9b6bd4e8fe135e598afb984`: fixture передаёт PHP-массив в `add_post_meta()`, а при сравнении raw optimized value применяется `maybe_serialize()` один раз. Код миграции не менялся.
+- Ожидается повторный runtime CI. До его результата исправление теста не считается подтверждённым. MyISAM restore и пользовательский стенд остаются отдельными проверками.
