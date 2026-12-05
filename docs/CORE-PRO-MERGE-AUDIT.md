@@ -1939,3 +1939,10 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 - Первый MyISAM runtime-прогон (`47486531894`, job `145569379542`) подтвердил прохождение всех Price Storage проверок, включая определение MyISAM, fault-injection restore и полный optimize/restore cycle. После них общий smoke script упал на независимой проверке создания пользователя для Shopify REST (`insufficient-capability test account is created`); последующие Shopify transport/reactivation шаги были пропущены.
 - Чтобы результат MyISAM не зависел от несвязанных Shopify REST сценариев, в `tests/runtime/wp-smoke.php` добавлен режим `B2BKING_PRICE_STORAGE_ONLY=1`, завершающий focused suite после Price Storage полного цикла. Workflow повторно запускает MyISAM сценарий в этом режиме.
 - Изменения: `85a13169b4b047e32f7ee9bb4747bc79e57d7f12` (runtime suite), `1fb5f1e2b3f2e98901383847807da6088985e6db` (workflow). Ожидается повторный CI. MyISAM технически прошёл все Price Storage assertions в первом прогоне, но окончательное зелёное состояние отдельного focused job ещё ожидается.
+
+
+## §17.127 — обновление цены через WordPress API во время оптимизации
+
+- В `tests/runtime/wp-smoke.php` добавлен сценарий: создать legacy цену, запустить optimize, изменить цену через `update_post_meta()` до обработки forward batch, принудительно выполнить bridge queue, завершить миграцию, затем restore.
+- Проверяются актуальное значение в optimized storage до и после forward batch, а также сохранение нового значения после полного restore. Этот сценарий проверяет штатный WordPress metadata API и bridge queue; он не моделирует произвольные прямые SQL-записи и многопоточные гонки.
+- Изменение теста: `2e51eee4800b91c65dd3c321760dc2da4c0feabe`. Результат CI ожидается.
