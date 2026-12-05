@@ -342,6 +342,86 @@ codematrix_runtime_assert( ! is_wp_error( $dynamic_user_id ), 'Dynamic Rules B2B
 update_user_meta( $dynamic_user_id, 'b2bking_b2buser', 'yes' );
 update_user_meta( $dynamic_user_id, 'b2bking_customergroup', $dynamic_group_id );
 
+$dynamic_max_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules maximum quantity',
+	)
+);
+codematrix_runtime_assert( $dynamic_max_rule_id > 0, 'Dynamic Rules maximum-quantity rule is created' );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_what', 'maximum_order' );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_quantity_value', 'quantity' );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_applies', 'product_' . $dynamic_product_id );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_howmuch', '5' );
+update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_conditions', '' );
+update_option(
+	'b2bking_have_minmax_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $dynamic_max_rule_id ) )
+);
+update_option( 'b2bking_have_minmax_rules_list_ids', (string) $dynamic_max_rule_id );
+
+$dynamic_max_cart = new WC_Cart();
+$dynamic_max_cart->set_cart_contents(
+	array(
+		'ci-max-line-a' => array(
+			'product_id'   => $dynamic_product_id,
+			'variation_id' => 0,
+			'quantity'     => 2,
+		),
+		'ci-max-line-b' => array(
+			'product_id'   => $dynamic_product_id,
+			'variation_id' => 0,
+			'quantity'     => 2,
+		),
+		'ci-max-other' => array(
+			'product_id'   => $dynamic_product_id + 1,
+			'variation_id' => 0,
+			'quantity'     => 20,
+		),
+	)
+);
+WC()->cart = $dynamic_max_cart;
+$GLOBALS['b2bking_data'] = array();
+$disable_minmax_request_cache = static function ( $enabled ) {
+	return false;
+};
+add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
+wp_set_current_user( $dynamic_user_id );
+$classic_max_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_cart_quantity(
+	true,
+	'ci-max-line-a',
+	array( 'product_id' => $dynamic_product_id, 'variation_id' => 0 ),
+	3
+);
+codematrix_runtime_assert( true === $classic_max_at_limit, 'Classic cart update accepts a replacement quantity when duplicate cart lines total exactly the dynamic maximum' );
+$classic_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_cart_quantity(
+	true,
+	'ci-max-line-a',
+	array( 'product_id' => $dynamic_product_id, 'variation_id' => 0 ),
+	4
+);
+codematrix_runtime_assert( false === $classic_max_over_limit, 'Classic cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
+
+$store_api_max_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_store_api_quantity(
+	true,
+	3,
+	wc_get_product( $dynamic_product_id ),
+	array( 'key' => 'ci-max-line-a', 'product_id' => $dynamic_product_id, 'variation_id' => 0 )
+);
+codematrix_runtime_assert( true === $store_api_max_at_limit, 'Store API cart update accepts a replacement quantity when duplicate cart lines total exactly the dynamic maximum' );
+$store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_store_api_quantity(
+	true,
+	4,
+	wc_get_product( $dynamic_product_id ),
+	array( 'key' => 'ci-max-line-a', 'product_id' => $dynamic_product_id, 'variation_id' => 0 )
+);
+codematrix_runtime_assert( is_wp_error( $store_api_max_over_limit ), 'Store API cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
+remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
+$GLOBALS['b2bking_data'] = array();
+
+
 $dynamic_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
