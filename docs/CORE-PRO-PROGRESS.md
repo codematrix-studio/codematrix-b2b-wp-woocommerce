@@ -325,3 +325,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: CI для guest Checkout Blocks VAT session-marker refinement (`8c05cb905785838b5eb7a725f926a25e800fe0ab`) завершился успешно: Static checks run 421 и WordPress/WooCommerce runtime smoke test run 115. Smoke workflow не выполняет реальный Store API checkout; гостевой сценарий с созданием аккаунта, несколькими VAT-полями и VIES требует отдельной стендовой проверки.
+
+
+- 2026-12-05: Source audit admin customer-registration panel: confirmed that its editable list includes only published/enabled fields and supported billing connections; pending-approval accounts omit fields with empty values. Field title falls back to configured label; checkbox options use per-option meta; file fields depend on `b2bking_custom_fields_string`. Disabled/unpublished fields with historical user meta are not shown in the panel. Recorded as current behavior, not changed as a defect pending a product decision. Runtime/admin-browser verification was not run.
