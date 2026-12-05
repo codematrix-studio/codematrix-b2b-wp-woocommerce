@@ -140,3 +140,8 @@ The Blocks VAT validator runs before Store API creates a guest customer. Its exi
 
 - Code commit: 950d736c7b3750425986e2fce8941818b8c2aa23.
 - CI and dedicated real Store API checkout verification are pending.
+
+
+Implementation refinement: the guest checkout-session validation marker is keyed by custom-field ID rather than stored as one scalar value. This prevents a second VAT field's validation callback from erasing the successful result for another field; the order callback consumes the per-field map once and applies status only to the matching copied field.
+
+- Refinement code commit: 8c05cb905785838b5eb7a725f926a25e800fe0ab.
