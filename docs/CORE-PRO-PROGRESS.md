@@ -184,3 +184,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - §17.124: runtime CI `47485862374` выявил ошибку проверки tier prices в сквозном тесте. Причина — двойная сериализация тестового массива (`maybe_serialize()` до `add_post_meta()`, который сериализует сам), из-за чего ожидание не совпадало с raw value. Fixture исправлен в commit `42380a98e28238c2b9b6bd4e8fe135e598afb984`: передаётся массив, expected raw value сериализуется один раз. Код миграции не менялся; повторный runtime CI ожидается.
+
+
+- §17.125: добавлен второй runtime-прогон в CI на отдельной одноразовой MySQL базе после `ALTER TABLE wp_postmeta ENGINE=MyISAM`. Он повторно выполняет весь `tests/runtime/wp-smoke.php`, включая полный Price Storage optimize/restore через MyISAM adapter. Изменение workflow: `5c5e9ede935b746a30dbaa9e972a4d9f1ade70da`. Ожидается CI; пользовательская БД не затрагивается.
