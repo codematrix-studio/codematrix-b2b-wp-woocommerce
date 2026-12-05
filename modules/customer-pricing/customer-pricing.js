@@ -235,7 +235,7 @@ jQuery(function($) {
 
 	function updateTierButton($row) {
 		var count = getTiers($row).length;
-		$row.find('.b2bking-customer-pricing-tiers-toggle').text(count ? 'Tiers (' + count + ')' : 'Tiers');
+		$row.find('.b2bking-customer-pricing-tiers-toggle').text(count ? setting('tiers_label', 'Tiers') + ' (' + count + ')' : setting('tiers_label', 'Tiers'));
 	}
 
 	function tierRowHtml(quantity, price) {
@@ -248,9 +248,9 @@ jQuery(function($) {
 	function tiersPanelHtml() {
 		return '<div class="b2bking-customer-pricing-tiers-row" style="display:none;">' +
 			'<div class="b2bking-customer-pricing-tiers">' +
-			'<div class="b2bking-customer-pricing-tier-head"><span>Min. Quantity</span><span>' + escapeHtml(decodeHtml(customerPricing.tier_value_label || 'Price')) + '</span><span></span></div>' +
+			'<div class="b2bking-customer-pricing-tier-head"><span>' + escapeHtml(setting('min_quantity_label', 'Min. Quantity')) + '</span><span>' + escapeHtml(decodeHtml(customerPricing.tier_value_label || 'Price')) + '</span><span></span></div>' +
 			'<div class="b2bking-customer-pricing-tier-list"></div>' +
-			'<button type="button" class="button button-small b2bking-customer-tier-add">Add Tier</button>' +
+			'<button type="button" class="button button-small b2bking-customer-tier-add">' + escapeHtml(setting('add_tier_label', 'Add Tier')) + '</button>' +
 			'</div></div>';
 	}
 
