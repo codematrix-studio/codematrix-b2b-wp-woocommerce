@@ -780,3 +780,10 @@ Source fix: `public/class-b2bking-dynamic-rules.php`, commit `4bde1170f944556bf7
 - [ ] Сверить цену каждой строки корзины и итог заказа.
 
 Код: `public/class-b2bking-dynamic-rules.php`, commit `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`. Ручная проверка не выполнена.
+
+
+### Dynamic Rules — Required Multiple и Minimum Order: duplicate cart lines
+
+Source fix: `public/class-b2king-dynamic-rules.php`, commit `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`. В трёх обычных Required Multiple обработчиках, двух variation quantity-фильтрах и общем quantity-number обработчике (включая Minimum Order) условие `product_quantity` должно учитывать сумму всех cart lines с совпадающим `product_id`, а не только первую строку.
+
+**Runtime — NOT TESTED:** проверить Required Multiple с условиями `product_quantity` greater/equal/smaller при двух cart lines одного товара; проверить количество ниже, ровно на уровне и выше порога. Повторить для variation-фильтров и Minimum Order. Убедиться, что разные товары не складываются вместе, категория/теговые условия не изменили поведение, сообщение/ограничение Required Multiple и блокировка оформления Minimum Order срабатывают по ожидаемому порогу. Отдельно проверить пустую корзину и корзину с одной строкой. Использовать только тестовые товары и тестовые правила.
