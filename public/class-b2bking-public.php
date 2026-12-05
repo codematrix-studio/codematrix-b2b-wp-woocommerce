@@ -7066,6 +7066,19 @@ class B2bking_Public{
 	// add custom fields to order meta
 	public static function b2bking_add_custom_fields_to_order_meta( $order_id, $rest_request = false ) {
 
+		$user_id = 0;
+		if (is_a($order_id, 'WC_Order')) {
+			$user_id = (int) $order_id->get_customer_id();
+		} else {
+			$order_for_user = wc_get_order($order_id);
+			if (is_a($order_for_user, 'WC_Order')) {
+				$user_id = (int) $order_for_user->get_customer_id();
+			}
+		}
+		if ($user_id > 0 && apply_filters('b2bking_subaccounts_use_same_fields', true)){
+			$user_id = (int) b2bking()->get_top_parent_account($user_id);
+		}
+
 		if (is_a($order_id, 'WC_Order')) {
 			$order = $order_id;
 		} else {
@@ -7117,7 +7130,7 @@ class B2bking_Public{
             ));
 		} else {
 			// if user is b2c
-			if (get_user_meta(get_current_user_id(),'b2bking_b2buser', true) !== 'yes'){
+			if (get_user_meta($user_id,'b2bking_b2buser', true) !== 'yes'){
 				array_push($array_groups_visible, array(
 	                'key' => 'b2bking_custom_field_multiple_groups',
 	                'value' => 'group_b2c',
@@ -7126,7 +7139,7 @@ class B2bking_Public{
 			} else {
 				array_push($array_groups_visible, array(
 	                'key' => 'b2bking_custom_field_multiple_groups',
-	                'value' => 'group_'.b2bking()->get_user_group(),
+	                'value' => 'group_'.b2bking()->get_user_group($user_id),
 	                'compare' => 'LIKE'
 	            ));
 	            array_push($array_groups_visible, array(
@@ -7171,8 +7184,6 @@ class B2bking_Public{
 
 		// save custom mappings
 		if (apply_filters('b2bking_show_custom_mapping_fields_billing', false)){
-
-			$user_id = $order->get_customer_id();
 
 			// build array of groups visible
 			$array_groups_visible = array(
