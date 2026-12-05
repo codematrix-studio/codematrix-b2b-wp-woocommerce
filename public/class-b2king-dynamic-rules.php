@@ -11151,7 +11151,7 @@ class B2bking_Dynamic_Rules {
 									$product_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-										if(intval($element_array[1]) === intval($cart_item['product_id'])){
+										if(intval($element_array[1]) === intval($cart_item['product_id']) || (isset($cart_item['variation_id']) && intval($element_array[1]) === intval($cart_item['variation_id']))){
 											$product_quantity += $cart_item["quantity"];// Quantity
 										}
 										}
@@ -11323,7 +11323,7 @@ class B2bking_Dynamic_Rules {
 						} else if ($applies[0] === 'product') {
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-								if(intval($current_product_id) === intval($cart_item['product_id'])){
+								if(intval($current_product_id) === intval($cart_item['product_id']) || (isset($cart_item['variation_id']) && intval($current_product_id) === intval($cart_item['variation_id']))){
 
 									if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 										continue;
@@ -11674,7 +11674,7 @@ class B2bking_Dynamic_Rules {
 												$product_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-													if(intval($element_array[1]) === intval($cart_item['product_id'])){
+													if(intval($element_array[1]) === intval($cart_item['product_id']) || (isset($cart_item['variation_id']) && intval($element_array[1]) === intval($cart_item['variation_id']))){
 														$product_quantity += $cart_item["quantity"];// Quantity
 													}
 													}
