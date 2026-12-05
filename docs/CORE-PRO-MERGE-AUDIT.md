@@ -2179,3 +2179,11 @@ Static/runtime CI ожидаются; ручная проверка на сте�
 Исправлено в `public/class-b2bking-public.php`, commit `058a54ccf74c4cda603e443438ba54ee5c3c3924`: display path сохраняет найденный variation ID в отдельной переменной, нормализует ID и при включённом `Sum Up Variations` суммирует все variations общего parent плюс строку самого parent. Frontend hover data использует ту же семантику и выставляет общий объём для каждой дочерней variation. Фильтр `b2bking_cart_item_quantity_tiers` сохранён. Алгоритм расчёта итоговой цены не менялся; исправлено отображение и передача количества для интерфейса.
 
 Static/runtime CI запущены для code commit; ручная проверка на стенде не проводилась. Новые тесты не добавлялись, товары и цены магазина не менялись.
+
+### 11.16.30. Cart quantity tiers — duplicate cart lines (2026-12-05)
+
+Проверены обычные (без `Sum Up Variations`) quantity paths. В group/B2C cart recalculation и cart-item price display поиск останавливался на первой совпавшей строке корзины (`break`), поэтому несколько cart lines одного товара/вариации не складывались и могли не достигать quantity tier threshold. Frontend hover data также перезаписывал quantity предыдущей строки тем, что пришло из следующей.
+
+Исправлено в `public/class-b2bking-public.php`, commit `2afe03de4f9c25b0a23cbf508cb8a7b5b3391d74`: обычный group/B2C cart path и cart-item display суммируют все совпадающие строки; к количеству применяется сохранённый фильтр `b2bking_cart_item_quantity_tiers`. Hover data накапливает количества duplicate lines как для variations, так и для simple products. Для `Sum Up Variations` остаётся отдельное суммирование по всем sibling variations, исправленное в §11.16.29. Приоритеты цен и сами tier thresholds не менялись.
+
+Static/runtime CI запущены; ручная проверка на стенде не проводилась. Новые тесты не добавлялись, данные магазина не менялись.
