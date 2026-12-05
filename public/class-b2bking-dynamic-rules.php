@@ -12108,7 +12108,7 @@ class B2bking_Dynamic_Rules {
 				$value = $min;
 
 				// if this is a variation, and the parent actually has a minimum that's higher than this minimum, set the starting value (not the min) to that.
-				if ($min === 1){
+				if (is_numeric($min) && (float) $min === 1.0){
 	    			$possible_parent_id = wp_get_post_parent_id($product_id);
 	    			if ($possible_parent_id !== 0){
 	    				$parentobj = wc_get_product($possible_parent_id);
