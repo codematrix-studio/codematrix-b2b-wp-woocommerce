@@ -283,6 +283,11 @@ function b2bking_register_blocks_checkout_fields() {
 					return;
 				}
 
+				// Reset the guest checkout validation marker before validating this VAT value.
+				if ( ! is_user_logged_in() && WC()->session ) {
+					WC()->session->set( 'b2bking_blocks_vat_validation', '' );
+				}
+
 				$vat_number_inputted = strtoupper( str_replace( array( '.', ' ' ), '', $field_value ) );
 
 				if ( ! empty( $vat_number_inputted ) ) {
@@ -369,6 +374,11 @@ function b2bking_register_blocks_checkout_fields() {
 				}
 
 				if ( intval( $validation->valid ) === 1 ) {
+					// The guest customer does not exist during validation; defer its status update until the order creates the account.
+					if ( ! is_user_logged_in() && WC()->session ) {
+						WC()->session->set( 'b2bking_blocks_vat_validation', 'validated_vat' );
+					}
+
 					if ( is_user_logged_in() ) {
 						$vat_field = get_posts( array(
 							'post_type'   => 'b2bking_custom_field',
@@ -417,6 +427,12 @@ add_action(
 	function ( $order ) {
 		if ( ! $order instanceof WC_Order ) {
 			return;
+		}
+
+		$vat_validation_status = '';
+		if ( WC()->session ) {
+			$vat_validation_status = WC()->session->get( 'b2bking_blocks_vat_validation', '' );
+			WC()->session->set( 'b2bking_blocks_vat_validation', '' );
 		}
 
 		$user_id = (int) $order->get_customer_id();
@@ -483,6 +499,10 @@ add_action(
 				$vat_bis     = $order->get_meta( $vat_bis_key, true );
 				if ( is_scalar( $vat_bis ) && $vat_bis !== '' ) {
 					update_user_meta( $user_id, $vat_bis_key, $vat_bis );
+				}
+
+				if ( $vat_validation_status === 'validated_vat' ) {
+					update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat' );
 				}
 			}
 		}
