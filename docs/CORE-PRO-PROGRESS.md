@@ -193,3 +193,7 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - §17.127: добавлен runtime-сценарий изменения цены через `update_post_meta()` во время `STATE_OPTIMIZING`, с принудительным flush bridge queue, последующим завершением forward migration и restore. Проверяется, что новая цена не перезаписывается старым snapshot. Commit `2e51eee`; ожидается CI.
+
+
+- §17.127: runtime-сценарий изменения цены через `update_post_meta()` во время `STATE_OPTIMIZING` прошёл полный optimize/restore на WordPress/WooCommerce runtime CI. Проверены bridge queue, сохранение нового значения после forward batch и после restore. Commit `2e51eee`; runtime run `47486744537` и static run `47486744678` — success.
+- §17.128: добавлен runtime-сценарий удаления цены через `delete_post_meta()` во время `STATE_OPTIMIZING`, с проверкой отсутствия повторного появления после forward batch и restore. Commit `dd26a15`; CI ожидается.
