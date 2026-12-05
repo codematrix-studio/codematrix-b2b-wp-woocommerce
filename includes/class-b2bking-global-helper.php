@@ -2349,18 +2349,30 @@ class B2bking_Globalhelper{
 					),
 					array(
 						'key' => 'b2bking_custom_field_billing_connection',
-						'value' => 'billing_vat',
-					),
+					'value' => 'billing_vat',
+				),
 				),
 			));
 		}
-		$field_ids = $configured_field_ids;
+
+		// When a specific field is requested, never return another VAT field's value.
 		if ($field_id !== 0){
-			array_unshift($field_ids, intval($field_id));
-			$field_ids = array_unique($field_ids);
+			$field_id = intval($field_id);
+			$vat_number = get_user_meta($user_id, 'b2bking_custom_field_'.$field_id, true);
+			if ($vat_number !== '' && $vat_number !== null){
+				return $vat_number;
+			}
+
+			// Legacy fallback is safe only when there is at most one configured VAT field.
+			if (count($configured_field_ids) > 1){
+				return '';
+			}
 		}
 
-		foreach ($field_ids as $vat_field_id){
+		foreach ($configured_field_ids as $vat_field_id){
+			if ($field_id !== 0 && intval($vat_field_id) === $field_id){
+				continue;
+			}
 			$vat_number = get_user_meta($user_id, 'b2bking_custom_field_'.$vat_field_id, true);
 			if ($vat_number !== '' && $vat_number !== null){
 				return $vat_number;
