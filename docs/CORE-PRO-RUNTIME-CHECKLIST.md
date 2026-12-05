@@ -707,3 +707,10 @@ Source audit обнаружил и исправил ошибку выбора т
 **Source audit завершён, код не менялся.** Discount Everywhere рассчитывает цену от regular-price filter chain, не от individual Sale Price. Несколько подходящих правил не складывают скидки последовательно — выбирается минимальная кандидатная цена. В корзине Dynamic Rules (priority 99999) после Customer Pricing (priority 999) устанавливает sale price через `set_price()`, поэтому может заменить индивидуальную sale/tier price. Условия `product_value` и `cart_total_value` оцениваются по цене/сумме после Customer Pricing.
 
 **Runtime — NOT TESTED:** проверить individual regular-only, sale-only, tiers вместе с Discount Everywhere; отдельно условия `product_value` и `cart_total_value`. Не менять цены/правила без разрешения. Подробности: audit §11.16.22.
+
+
+### Dynamic Rules — сравнение с существующей Sale Price
+
+**Code fix committed:** `includes/class-b2bking.php`, commit `2f69564c8cea06ff110f0b703cd765787e452691`. При включённом фильтре `b2bking_discount_rules_only_larger_than_sale_price` сравнение теперь выполняется в денежных величинах: fixed amount сравнивается как сумма, percentage переводится в сумму от regular price. Учитываются raise-price rules, фильтр значения скидки и WCCS currency conversion. Пустая Sale Price не считается существующей скидкой; нулевая Sale Price учитывается. Деление на ноль исключено.
+
+**Runtime — NOT TESTED:** проверить на тестовом товаре с Regular 100 / Sale 80: amount 15 и percentage 15% должны отсеиваться, amount 25 и percentage 25% — оставаться. Повторить на другом номинале (например, Regular 1000 / Sale 800), затем проверить raise-price и включённый WCCS при наличии. Не менять реальные цены/правила без разрешения пользователя. Автотесты не добавлялись.
