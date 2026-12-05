@@ -17,8 +17,16 @@ $b2bking_tag_label_text = $b2bking_use_brands ? esc_html__('Brand', 'b2bking') :
 		]);
 		
 		// Get rule ID from URL if editing existing rule
-		$rule_id = isset($_GET['rule_id']) ? intval($_GET['rule_id']) : 0;
+		$rule_id = isset($_GET['rule_id']) ? absint($_GET['rule_id']) : 0;
 		$is_editing = $rule_id > 0;
+		$editing_post = null;
+
+		if ($is_editing) {
+			$editing_post = get_post($rule_id);
+			if (!$editing_post || $editing_post->post_type !== 'b2bking_rule') {
+				wp_die(esc_html__('Invalid dynamic rule.', 'b2bking'));
+			}
+		}
 
 		// Get rule data if editing
 		$rule_data = array();
@@ -47,7 +55,7 @@ $b2bking_tag_label_text = $b2bking_use_brands ? esc_html__('Brand', 'b2bking') :
 			}
 			
 			$rule_data = array(
-				'name' => get_post($rule_id)->post_title,
+				'name' => $editing_post->post_title,
 				'rule_type' => get_post_meta($rule_id, 'b2bking_rule_what', true),
 				'applies_to' => $applies_to,
 				'applies_to_multiple_options' => $applies_to_multiple_options,
