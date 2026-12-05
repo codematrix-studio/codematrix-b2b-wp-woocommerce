@@ -1932,3 +1932,10 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 - Повторный прогон проверяет определение движка, выбор `B2bking_Price_Storage_MyISAM`, fault-injection сценарии и полный optimize/restore cycle с MyISAM restore path.
 - DDL выполняется только в изолированной одноразовой GitHub Actions MySQL базе; пользовательский стенд не затрагивается.
 - Результат MyISAM CI ожидается. До завершения workflow MyISAM path не считается подтверждённым.
+
+
+## §17.126 — изоляция MyISAM Price Storage runtime suite
+
+- Первый MyISAM runtime-прогон (`47486531894`, job `145569379542`) подтвердил прохождение всех Price Storage проверок, включая определение MyISAM, fault-injection restore и полный optimize/restore cycle. После них общий smoke script упал на независимой проверке создания пользователя для Shopify REST (`insufficient-capability test account is created`); последующие Shopify transport/reactivation шаги были пропущены.
+- Чтобы результат MyISAM не зависел от несвязанных Shopify REST сценариев, в `tests/runtime/wp-smoke.php` добавлен режим `B2BKING_PRICE_STORAGE_ONLY=1`, завершающий focused suite после Price Storage полного цикла. Workflow повторно запускает MyISAM сценарий в этом режиме.
+- Изменения: `85a13169b4b047e32f7ee9bb4747bc79e57d7f12` (runtime suite), `1fb5f1e2b3f2e98901383847807da6088985e6db` (workflow). Ожидается повторный CI. MyISAM технически прошёл все Price Storage assertions в первом прогоне, но окончательное зелёное состояние отдельного focused job ещё ожидается.
