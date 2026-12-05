@@ -711,7 +711,7 @@ class B2bking_Price_Storage {
 		} else {
 			$user     = get_userdata( $user_id );
 			$suffixes = array( (string) absint( $user_id ) );
-			if ( $user ) {
+			if ( $user && !( ctype_digit( (string) $user->user_login ) && (string) $user->user_login !== (string) $user->ID ) ) {
 				$suffixes[] = $user->user_login;
 			}
 			$suffixes = array_values( array_unique( $suffixes ) );
