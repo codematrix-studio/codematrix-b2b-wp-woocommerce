@@ -2316,3 +2316,11 @@ Code commit: `7f199ebcc7a925a1ce04a2048437d3d81c204161`. Статическая 
 Исправлено в `modules/price-storage/class-b2bking-price-storage-cli.php`: после проверки resumable state команда запускает существующий `$this->run()`, как и остальные CLI-команды запуска/восстановления. Теперь WP-CLI продолжает обработку синхронно и при недоступном Action Scheduler; при включённом scheduler защита lock остаётся общей.
 
 Code commit: `b9d1337c93dc06aa81dd56ddbcfc6b24631d1e9a`. Статическая проверка соответствия `optimize`/`move-back` flow выполнена; реальный WP-CLI запуск не проводился.
+
+### 17.127. Price Storage — повторная запись failure state при CAS-конфликте
+
+`run_slice()` перехватывает исключения batch processing и передаёт их в `record_failure()`. Метод ранее делал один optimistic CAS save. Если в этот момент параллельный heartbeat или другой job update менял revision, запись failure state отклонялась, а метод молча завершался: статус оставался `running`, `last_error` не фиксировался, backoff и следующий tick не назначались. Восстановление зависело только от более позднего watchdog.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`: `record_failure()` повторяет чтение актуального job и CAS-save до пяти раз, если вызван без ожидаемой revision (обычный exception path из `run_slice()`). Если вызывающая сторона передала `expected_revision` (watchdog), конфликт revision по-прежнему завершает метод без записи устаревшей ошибки — это сохраняет защиту от перезаписи более нового состояния. Backoff и `schedule_tick()` применяются только после успешного сохранения.
+
+Code commit: `c07372d9b17c4c3f573c9c51c035651c6ff35f34`. Статическая проверка обоих call paths выполнена; конкурентный runtime race не воспроизводился.
