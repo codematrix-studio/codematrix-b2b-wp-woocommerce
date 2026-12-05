@@ -1945,7 +1945,7 @@ Static checks runs `47426051117` и `47426076979`, а также WordPress/WooCo
 
 - В `tests/runtime/wp-smoke.php` добавлен сценарий: создать legacy цену, запустить optimize, изменить цену через `update_post_meta()` до обработки forward batch, принудительно выполнить bridge queue, завершить миграцию, затем restore.
 - Проверяются актуальное значение в optimized storage до и после forward batch, а также сохранение нового значения после полного restore. Этот сценарий проверяет штатный WordPress metadata API и bridge queue; он не моделирует произвольные прямые SQL-записи и многопоточные гонки.
-- Изменение теста: `2e51eee4800b91c65dd3c321760dc2da4c0feabe`. Результат CI ожидается.
+- Изменение теста: `2e51eee4800b91c65dd3c321760dc2da4c0feabe`. Результат Static checks (run 496) и WordPress/WooCommerce runtime smoke test (run 142) завершились успешно.
 
 
 ## §17.128 — удаление цены через WordPress API во время оптимизации
@@ -2333,7 +2333,7 @@ Code commit: `c07372d9b17c4c3f573c9c51c035651c6ff35f34`. Статическая 
 
 ### 11.16.42. Customer Pricing — локализация динамических JS labels (2026-12-05)
 
-Динамически создаваемые элементы Customer Pricing содержали захардкоженные английские подписи `Tiers`, `Save`, `Min. Quantity` и `Add Tier`. В результате строки, созданные JavaScript после AJAX-загрузки или добавления клиента в модальном окне, обходили WordPress gettext и не могли отображаться в переводе text domain `b2bking`. PHP теперь передаёт эти четыре переведённые строки в конфигурации `window.b2bking_customer_pricing`; JS использует их при построении панели уровней и новой строки клиента, а также при обновлении счётчика tiers. Поведение сохранения и AJAX payload не менялись. Code commits: `f4cc5daa0a2dde4f0e1627bcb367a7931484025c`, `533deb11123153e7f3fb57b7031d78152672b70`, `a8042a70dab60d5e80931cbf36595515cb18269e`. Проверка CI ожидается; фактическое отображение русского перевода зависит от наличия соответствующих переводов для text domain `b2bking`.
+Динамически создаваемые элементы Customer Pricing содержали захардкоженные английские подписи `Tiers`, `Save`, `Min. Quantity` и `Add Tier`. В результате строки, созданные JavaScript после AJAX-загрузки или добавления клиента в модальном окне, обходили WordPress gettext и не могли отображаться в переводе text domain `b2bking`. PHP теперь передаёт эти четыре переведённые строки в конфигурации `window.b2bking_customer_pricing`; JS использует их при построении панели уровней и новой строки клиента, а также при обновлении счётчика tiers. Поведение сохранения и AJAX payload не менялись. Code commits: `f4cc5daa0a2dde4f0e1627bcb367a7931484025c`, `533deb11123153e7f3fb57b7031d78152672b70`, `a8042a70dab60d5e80931cbf36595515cb18269e`. Static checks (run 492) и WordPress/WooCommerce runtime smoke test (run 140) завершились успешно. Фактическое отображение русского перевода зависит от наличия соответствующих переводов для text domain `b2bking`.
 
 
 ### 11.16.43. Customer Pricing — локализация состояния загрузки (2026-12-05)
