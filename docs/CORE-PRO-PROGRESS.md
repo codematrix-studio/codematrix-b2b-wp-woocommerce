@@ -322,3 +322,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Session marker для guest VAT validation уточнён: статус хранится по ID custom field, чтобы несколько VAT-полей не перезаписывали результат друг друга. Order callback потребляет map целиком и переносит статус только для соответствующего VAT-поля. Refinement code commit: 8c05cb905785838b5eb7a725f926a25e800fe0ab; audit commit: 0a8d55896191ae7a88a4c953785c1b8dfeb67e7e.
+
+
+- 2026-12-05: CI для guest Checkout Blocks VAT session-marker refinement (`8c05cb905785838b5eb7a725f926a25e800fe0ab`) завершился успешно: Static checks run 421 и WordPress/WooCommerce runtime smoke test run 115. Smoke workflow не выполняет реальный Store API checkout; гостевой сценарий с созданием аккаунта, несколькими VAT-полями и VIES требует отдельной стендовой проверки.
