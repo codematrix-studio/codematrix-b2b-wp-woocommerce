@@ -2461,3 +2461,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.67 Global Helper: REST request path detection
 
 В `includes/class-b2bking-global-helper.php::is_rest_api_request()` определение legacy REST endpoints (`/wc-api`, `/wp-api`, `/wc/v`, `/wp/v`) больше не собирает полный URL из `SERVER_NAME` и `SERVER_PORT`. Для определения используется уже проверенный `REQUEST_URI`: это устраняет зависимость от необязательных server-переменных и ошибочное сравнение порта `80` с не-ASCII строкой, из-за которого URL собирался некорректно. Проверки REST prefix, `REST_REQUEST`, WooCommerce consumer key/secret и фильтр `is_rest_api_request` сохранены. CI pending; ручные проверки на разных веб-серверах не выполнялись.
+
+
+### 11.16.68 Payment gateways: missing order guard
+
+В `includes/class-b2bking-invoice-gateway.php` и `includes/class-b2bking-company-approval-gateway.php` методы `process_payment()` теперь проверяют результат `wc_get_order()` до вызова `get_total()`, изменения статуса, очистки корзины и построения redirect URL. Если заказ не найден, checkout получает контролируемое error notice и `result=failure` вместо PHP fatal из обращения к методу у `false`. Штатный сценарий оплаты и статусы заказов не менялись. CI pending; негативный checkout-сценарий с несуществующим order ID вручную не воспроизводился.
