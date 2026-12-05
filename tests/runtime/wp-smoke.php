@@ -181,6 +181,45 @@ foreach ( $restore_product_ids as $product_id ) {
 delete_option( B2bking_Price_Storage::JOB_OPTION );
 B2bking_Price_Storage::reset_runtime_cache();
 
+$concurrent_product_id = wp_insert_post(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Price Storage concurrent optimize update',
+	)
+);
+codematrix_runtime_assert( $concurrent_product_id > 0, 'Price Storage concurrent-update product is created' );
+$concurrent_meta_key = 'b2bking_regular_price_user_ci-concurrent-optimize';
+add_post_meta( $concurrent_product_id, $concurrent_meta_key, '75.00', true );
+$concurrent_start = B2bking_Price_Storage_Job::start_optimize();
+codematrix_runtime_assert( ! is_wp_error( $concurrent_start ) && B2bking_Price_Storage::STATE_OPTIMIZING === B2bking_Price_Storage::get_state( true ), 'Price Storage concurrent-update scenario enters optimizing state' );
+$concurrent_update = update_post_meta( $concurrent_product_id, $concurrent_meta_key, '68.50' );
+codematrix_runtime_assert( false !== $concurrent_update, 'Price Storage accepts a WordPress API price update during optimization' );
+B2bking_Price_Storage::flush_write_queue();
+$concurrent_found = false;
+$concurrent_value = B2bking_Price_Storage::get_table_value( $concurrent_product_id, 'ci-concurrent-optimize', 'regular_price', $concurrent_found );
+codematrix_runtime_assert( $concurrent_found && '68.50' === $concurrent_value, 'Price Storage bridge writes the newer value to optimized storage during optimization' );
+$concurrent_iterations = 0;
+while ( 'complete' !== B2bking_Price_Storage_Job::get_job( true )['status'] && $concurrent_iterations < 10 ) {
+	B2bking_Price_Storage_Job::forward_batch();
+	$concurrent_iterations++;
+}
+codematrix_runtime_assert( 'complete' === B2bking_Price_Storage_Job::get_job( true )['status'] && B2bking_Price_Storage::STATE_ACTIVE === B2bking_Price_Storage::get_state( true ), 'Price Storage optimization completes after the concurrent API update' );
+$concurrent_found = false;
+$concurrent_value = B2bking_Price_Storage::get_table_value( $concurrent_product_id, 'ci-concurrent-optimize', 'regular_price', $concurrent_found );
+codematrix_runtime_assert( $concurrent_found && '68.50' === $concurrent_value, 'Price Storage forward batch does not overwrite the newer concurrent price' );
+$concurrent_restore = B2bking_Price_Storage_Job::start_restore();
+codematrix_runtime_assert( ! is_wp_error( $concurrent_restore ), 'Price Storage concurrent-update restore starts successfully' );
+$concurrent_reverse_iterations = 0;
+while ( B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true ) && $concurrent_reverse_iterations < 10 ) {
+	B2bking_Price_Storage_Job::reverse_batch();
+	$concurrent_reverse_iterations++;
+}
+codematrix_runtime_assert( B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true ) && '68.50' === get_post_meta( $concurrent_product_id, $concurrent_meta_key, true ), 'Price Storage restore preserves the concurrent optimization-time price update' );
+wp_delete_post( $concurrent_product_id, true );
+delete_option( B2bking_Price_Storage::JOB_OPTION );
+B2bking_Price_Storage::reset_runtime_cache();
+
 $cycle_product_id = wp_insert_post(
 	array(
 		'post_type'   => 'product',
