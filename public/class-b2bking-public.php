@@ -2172,6 +2172,11 @@ class B2bking_Public{
 
 						$is_b2b_user = get_user_meta( $user_id, 'b2bking_b2buser', true );
 
+						$individual_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+						$individual_sale_price = $individual_prices['sale'];
+						$individual_regular_price = $individual_prices['regular'];
+						$individual_price_tiers = b2bking()->get_user_product_tiers($product->get_id(), $user_id);
+
 						// GET ORIGINAL PRODUCT PRICE
 
 						if ( $product->is_on_sale() ) {
@@ -2200,6 +2205,16 @@ class B2bking_Public{
 						}
 						// adjust price for tax
 						$original_user_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
+
+						if (!empty($individual_price_tiers)){
+							$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $product->is_on_sale()) && $individual_sale_price !== '' ? $individual_sale_price : $individual_regular_price;
+							if ($individual_tier_base === '' && $individual_sale_price !== ''){
+								$individual_tier_base = $individual_sale_price;
+							}
+							if ($individual_tier_base !== ''){
+								$original_user_price = b2bking()->b2bking_wc_get_price_to_display($product, array('price' => $individual_tier_base));
+							}
+						}
 
 						// ORIGINAL PRODUCT PRICE END
 
@@ -2251,6 +2266,12 @@ class B2bking_Public{
 								}
 							}
 
+						}
+
+						if (!empty($individual_price_tiers)){
+							$price_tiers = b2bking()->convert_price_tiers($individual_price_tiers, $product);
+						} elseif ($individual_sale_price !== '' || $individual_regular_price !== ''){
+							$price_tiers = '';
 						}
 
 						if (!empty($price_tiers) && strlen($price_tiers) > 1 ){
@@ -2396,6 +2417,11 @@ class B2bking_Public{
 
 	        	$is_b2b_user = get_user_meta( $user_id, 'b2bking_b2buser', true );
 
+	        	$individual_prices = b2bking()->get_user_product_prices($variation->get_id(), $user_id);
+	        	$individual_sale_price = $individual_prices['sale'];
+	        	$individual_regular_price = $individual_prices['regular'];
+	        	$individual_price_tiers = b2bking()->get_user_product_tiers($variation->get_id(), $user_id);
+
 	        	// GET ORIGINAL PRODUCT PRICE
 
 	        	if ( $variation->is_on_sale() ) {
@@ -2424,6 +2450,16 @@ class B2bking_Public{
 	        	}
 	        	// adjust price for tax
 	        	$original_user_price = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $original_user_price ) ); // get sale price
+
+	        	if (!empty($individual_price_tiers)){
+	        		$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $variation->is_on_sale()) && $individual_sale_price !== '' ? $individual_sale_price : $individual_regular_price;
+	        		if ($individual_tier_base === '' && $individual_sale_price !== ''){
+	        			$individual_tier_base = $individual_sale_price;
+	        		}
+	        		if ($individual_tier_base !== ''){
+	        			$original_user_price = b2bking()->b2bking_wc_get_price_to_display($variation, array('price' => $individual_tier_base));
+	        		}
+	        	}
 
 	        	// ORIGINAL PRODUCT PRICE END
 
@@ -2475,6 +2511,12 @@ class B2bking_Public{
 						}
 					}
 
+	    		}
+
+	    		if (!empty($individual_price_tiers)){
+	    			$price_tiers = b2bking()->convert_price_tiers($individual_price_tiers, $variation);
+	    		} elseif ($individual_sale_price !== '' || $individual_regular_price !== ''){
+	    			$price_tiers = '';
 	    		}
 
 	    		if (!empty($price_tiers) && strlen($price_tiers) > 1 ){
