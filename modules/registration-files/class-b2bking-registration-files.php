@@ -136,7 +136,15 @@ class B2bking_Registration_Files {
 		$given  = $overrides;
 		$file   = ( isset( $_FILES[ $file_id ] ) && is_array( $_FILES[ $file_id ] ) ) ? $_FILES[ $file_id ] : null; // phpcs:ignore WordPress.Security
 		$simple = is_array( $overrides ) && ! array_diff( array_keys( $overrides ), array( 'test_form', 'mimes' ) ) && empty( $overrides['test_form'] );
-		$usable = $file && isset( $file['error'], $file['tmp_name'], $file['size'], $file['name'] ) && is_string( $file['tmp_name'] ) && UPLOAD_ERR_OK === (int) $file['error'] && $file['size'] > 0 && is_uploaded_file( $file['tmp_name'] );
+		$usable = $file
+			&& isset( $file['error'], $file['tmp_name'], $file['size'], $file['name'] )
+			&& is_int( $file['error'] )
+			&& is_string( $file['tmp_name'] )
+			&& is_int( $file['size'] )
+			&& $file['size'] > 0
+			&& is_string( $file['name'] )
+			&& UPLOAD_ERR_OK === $file['error']
+			&& is_uploaded_file( $file['tmp_name'] );
 
 		// Upload errors and unusual overrides go through WordPress exactly as before.
 		if ( ! self::enabled() || ! $simple || ! $usable ) {
