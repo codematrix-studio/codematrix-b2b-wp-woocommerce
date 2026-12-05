@@ -729,14 +729,41 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_id = intval($_POST['rule_id'] ?? 0);
+        $raw_rule_id = wp_unslash($_POST['rule_id'] ?? '0');
+        $rule_id = $raw_rule_id === '0' || $raw_rule_id === 0 ? 0 : $this->get_valid_group_rule_id($raw_rule_id);
+        if ($rule_id === 0 && $raw_rule_id !== '0' && $raw_rule_id !== 0) {
+            wp_send_json_error('Invalid rule ID.');
+            wp_die();
+        }
         $is_update = $rule_id > 0;
+
+        $scalar_fields = array(
+            'rule_name',
+            'rule_applies',
+            'rule_operator',
+            'rule_rolling_days',
+            'rule_source_groups',
+            'rule_target_group',
+            'rule_threshold',
+            'rule_threshold_min',
+            'rule_threshold_max',
+        );
+        foreach ($scalar_fields as $field) {
+            if (isset($_POST[$field]) && !is_scalar(wp_unslash($_POST[$field]))) {
+                wp_send_json_error('Invalid rule field value.');
+                wp_die();
+            }
+        }
+
         $rule_name = sanitize_text_field(wp_unslash($_POST['rule_name'] ?? ''));
         $rule_applies = sanitize_text_field(wp_unslash($_POST['rule_applies'] ?? ''));
         $rule_operator = sanitize_text_field(wp_unslash($_POST['rule_operator'] ?? ''));
-        $rule_threshold = floatval($_POST['rule_threshold'] ?? 0);
-        $rule_threshold_min = floatval($_POST['rule_threshold_min'] ?? 0);
-        $rule_threshold_max = floatval($_POST['rule_threshold_max'] ?? 0);
+        $raw_threshold = wp_unslash($_POST['rule_threshold'] ?? '');
+        $raw_threshold_min = wp_unslash($_POST['rule_threshold_min'] ?? '');
+        $raw_threshold_max = wp_unslash($_POST['rule_threshold_max'] ?? '');
+        $rule_threshold = is_numeric($raw_threshold) ? (float) $raw_threshold : 0.0;
+        $rule_threshold_min = is_numeric($raw_threshold_min) ? (float) $raw_threshold_min : 0.0;
+        $rule_threshold_max = is_numeric($raw_threshold_max) ? (float) $raw_threshold_max : 0.0;
         $raw_rolling_days = wp_unslash($_POST['rule_rolling_days'] ?? '');
         $rule_rolling_days = is_numeric($raw_rolling_days) ? (int) $raw_rolling_days : 0;
         $rule_source_groups = sanitize_text_field(wp_unslash($_POST['rule_source_groups'] ?? ''));
