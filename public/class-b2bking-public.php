@@ -3087,6 +3087,10 @@ class B2bking_Public{
 		if (empty($price_tiers) && $grpriceexists === 'no'){
 			$price_tiers = get_post_meta($product->get_id(), 'b2bking_product_pricetiers_group_b2c', true );
 		}
+		// Individual customer tiers take precedence over group and B2C tier tables.
+		if (!empty($user_price_tiers)){
+			$price_tiers = $user_price_tiers;
+		}
 		$price_tiers = b2bking()->convert_price_tiers($price_tiers, $product);
 
 		if (!empty($price_tiers)){
@@ -3420,6 +3424,17 @@ class B2bking_Public{
 							}
 
 							// apply percentage instead of final prices (optiinally)
+							// Individual customer tiers take precedence over group and B2C tier tables.
+							if (!empty($user_price_tiers)){
+								$price_tiers = $user_price_tiers;
+								$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $product->is_on_sale()) && $individual_meta_price !== '' ? $individual_meta_price : $individual_meta_regular_price;
+								if ($individual_tier_base === '' && $individual_meta_price !== ''){
+									$individual_tier_base = $individual_meta_price;
+								}
+								if ($individual_tier_base !== ''){
+									$original_user_price = $individual_tier_base;
+								}
+							}
 							$price_tiers = b2bking()->convert_price_tiers($price_tiers, $product);
 
 							/*
@@ -3931,6 +3946,17 @@ class B2bking_Public{
 	    			$price_tiers = get_post_meta($variation_id, 'b2bking_product_pricetiers_group_b2c', true );
 	    		}
 	    		// apply percentage instead of final prices (optiinally)
+	    		// Individual customer tiers take precedence over group and B2C tier tables.
+	    		if (!empty($user_price_tiers)){
+	    			$price_tiers = $user_price_tiers;
+	    			$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $variation->is_on_sale()) && $individual_meta_price !== '' ? $individual_meta_price : $individual_meta_regular_price;
+	    			if ($individual_tier_base === '' && $individual_meta_price !== ''){
+	    				$individual_tier_base = $individual_meta_price;
+	    			}
+	    			if ($individual_tier_base !== ''){
+	    				$original_user_price = $individual_tier_base;
+	    			}
+	    		}
 	    		$price_tiers = b2bking()->convert_price_tiers($price_tiers, $variation);
 	    			    		/*
 	    		if (!(!empty($price_tiers) && strlen($price_tiers) > 1 )){
