@@ -2446,3 +2446,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 17.128 Price Storage AJAX authorization and confirmation payloads
 
 В `modules/price-storage/class-b2bking-price-storage-admin.php` общий AJAX authorizer больше не передаёт непроверенный `$_REQUEST` nonce в `check_ajax_referer()`: nonce читается только из POST, проверяется на scalar до `wp_unslash()` и `wp_verify_nonce()`, ошибка возвращается контролируемым JSON 403. Подтверждения запуска оптимизации (`backup`, `paused`, `downgrade`) и возврата (`confirmed`) принимают только точную строку `1`; массивы/объекты и произвольные непустые значения не засчитываются как согласие. Совместимость с текущим JS сохранена: он отправляет `nonce` и все подтверждения как `1`. Отдельные malformed POST runtime-сценарии и реальный запуск миграции не выполнялись.
+
+
+### 17.129 Price Storage: persisted migration job validation
+
+`B2bking_Price_Storage_Job::normalize_job()` is applied when loading the migration job and when reading the current revision for a compare-and-swap save. Numeric cursor/counter/timestamp/revision fields accept only non-negative integers or canonical non-negative integer strings within PHP integer range. Direction/status are restricted to known values; reverse key and last error must be strings. Malformed values are replaced with safe defaults and the job is moved to `error`, preventing corrupted serialized option fields from reaching arithmetic, comparisons, or the migration runner. Valid legacy values remain compatible. CI is pending; no deliberately corrupted database option or real migration was tested manually.
