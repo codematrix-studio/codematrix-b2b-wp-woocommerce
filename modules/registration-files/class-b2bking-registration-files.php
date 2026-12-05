@@ -1149,7 +1149,21 @@ class B2bking_Registration_Files {
 	 */
 	private static function recheck_missing() {
 		global $wpdb;
-		$ids = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_b2bking_rf_skip' AND meta_value = 'missing' LIMIT 500" );
+		$cursor = max( 0, (int) get_option( 'b2king_rf_missing_cursor', 0 ) );
+		$ids    = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_b2bking_rf_skip' AND meta_value = 'missing' AND post_id > %d ORDER BY post_id ASC LIMIT 500",
+				$cursor
+			)
+		);
+		if ( empty( $ids ) && $cursor > 0 ) {
+			update_option( 'b2king_rf_missing_cursor', 0, false );
+			$ids = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_b2bking_rf_skip' AND meta_value = 'missing' ORDER BY post_id ASC LIMIT 500" );
+		}
+		if ( empty( $ids ) ) {
+			return;
+		}
+		update_option( 'b2king_rf_missing_cursor', (int) end( $ids ), false );
 		foreach ( $ids as $id ) {
 			$file = get_attached_file( $id, true );
 			if ( $file && @is_file( $file ) ) { // phpcs:ignore
