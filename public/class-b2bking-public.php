@@ -4307,16 +4307,8 @@ class B2bking_Public{
 	    	$user_name = $user->user_login;
 
 	    	// individual user pricing (meta based / customer pricelists)
-	    	$individual_meta_price = get_post_meta($product_id,'b2bking_sale_price_user_'.$user_id, true);
-	    	if ($individual_meta_price === ''){
-	    		$individual_meta_price = get_post_meta($product_id,'b2bking_sale_price_user_'.$user_name, true);
-	    	}
-	    	if ($individual_meta_price === ''){
-	    		$individual_meta_price = get_post_meta($product_id,'b2bking_regular_price_user_'.$user_id, true);
-	    	}
-	    	if ($individual_meta_price === ''){
-	    		$individual_meta_price = get_post_meta($product_id,'b2bking_regular_price_user_'.$user_name, true);
-	    	}
+	    	$individual_prices = b2bking()->get_user_product_prices($product_id, $user_id);
+	    	$individual_meta_price = $individual_prices['sale'] !== '' ? $individual_prices['sale'] : $individual_prices['regular'];
 
 	    	if ($individual_meta_price !== ''){
 	    		$individual_meta_price = b2bking()->tofloat($individual_meta_price);
@@ -4605,10 +4597,8 @@ class B2bking_Public{
 	    	}
 
 	    	// individual user pricing (meta based / customer pricelists)
-	    	$individual_meta_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-	    	if ($individual_meta_price === ''){
-	    		$individual_meta_price = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_name, true);
-	    	}
+	    	$individual_meta_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+	    	$individual_meta_price = $individual_meta_prices['regular'];
 
 	    	if ($individual_meta_price !== ''){
 	    		$individual_meta_price = b2bking()->tofloat($individual_meta_price);
@@ -4797,10 +4787,8 @@ class B2bking_Public{
 	    	$currentusergroupidnr = apply_filters('b2bking_b2b_group_for_pricing', b2bking()->get_user_group($user_id), $user_id, $product->get_id());
 
 	    	// individual user pricing (meta based / customer pricelists)
-	    	$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
-	    	if ($individual_meta_price === ''){
-	    		$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_name, true);
-	    	}
+	    	$individual_meta_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+	    	$individual_meta_price = $individual_meta_prices['sale'];
 	    	if ($individual_meta_price !== ''){
 
 	    		$individual_meta_price = b2bking()->tofloat($individual_meta_price);
@@ -5017,10 +5005,8 @@ class B2bking_Public{
 				$has_individual_meta_price = false;
 				// user price has priority over group price, check individual user prices first
 				// individual user pricing (meta based / customer pricelists)
-				$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
-				if ($individual_meta_price === ''){
-					$individual_meta_price = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_name, true);
-				}
+				$individual_meta_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+				$individual_meta_price = $individual_meta_prices['sale'];
 				if ($individual_meta_price !== ''){
 					$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
@@ -5264,10 +5250,8 @@ class B2bking_Public{
 
 				// user price has priority over group price, check individual user prices first
 				// individual user pricing (meta based / customer pricelists)
-					$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_id, true);
-					if ($individual_meta_price === ''){
-						$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_name, true);
-					}
+					$individual_meta_prices = b2bking()->get_user_product_prices($product_id_set, $user_id);
+					$individual_meta_price = $individual_meta_prices['sale'];
 
 					if ($individual_meta_price !== ''){
 						$user_price_tiers = b2bking()->get_user_product_tiers($product_id_set, $user_id);
@@ -5569,10 +5553,8 @@ class B2bking_Public{
 
 			// user price has priority over group price, check individual user prices first
 			// individual user pricing (meta based / customer pricelists)
-			$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_id, true);
-			if ($individual_meta_price === ''){
-				$individual_meta_price = get_post_meta($product_id_set,'b2bking_sale_price_user_'.$user_name, true);
-			}
+			$individual_meta_prices = b2bking()->get_user_product_prices($product_id_set, $user_id);
+			$individual_meta_price = $individual_meta_prices['sale'];
 			if ($individual_meta_price !== ''){
 				$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
