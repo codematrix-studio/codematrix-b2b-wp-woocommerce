@@ -751,3 +751,9 @@ Source fix: public/class-b2bking-public.php, commit 9b9556c2018f5a5554bb2541cb14
 Source fix: `public/class-b2bking-public.php`, commit `058a54ccf74c4cda603e443438ba54ee5c3c3924`. При включённом `Sum Up Variations` отображение tier price в cart item и frontend hover quantities должны учитывать все variations одного variable product и строку самого родителя. Вспомогательные пути не меняют итоговую цену, но должны показывать тот же quantity tier context, что и cart calculation.
 
 **Runtime — NOT TESTED:** сравнить tier quantity/цену в корзине и hover-таблице при двух разных variations, когда каждая по отдельности ниже порога, а суммарно порог достигнут; повторить с настройкой выключенной. Проверить строку родительского товара, несколько cart lines одной variation, фильтр `b2bking_cart_item_quantity_tiers`, отсутствие variation в cart context и соответствие отображаемого tier фактической цене позиции.
+
+### Customer Pricing — duplicate cart lines and tier quantity aggregation
+
+Source fix: `public/class-b2bking-public.php`, commit `2afe03de4f9c25b0a23cbf508cb8a7b5b3391d74`. Group/B2C cart recalculation, cart-item tier display and frontend hover data теперь должны складывать количества duplicate cart lines для одного товара/вариации. Quantity filter `b2bking_cart_item_quantity_tiers` должен учитываться.
+
+**Runtime — NOT TESTED:** создать допустимые WooCommerce duplicate cart lines одного simple product и одной variation (различающиеся cart item data); проверить сумму количеств до/после tier threshold, итоговую цену, cart-item price display и hover table. Повторить с `Sum Up Variations` выключенным и включённым для variable product. Проверить, что изменение количества одной строки пересчитывает сумму и что строки не суммируются между разными товарами/вариациями при выключенном `Sum Up Variations`. Не менять реальные цены/правила без разрешения пользователя.
