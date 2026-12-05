@@ -107,3 +107,15 @@ A Store API-only callback now runs after the existing order-meta handler. It che
 
 - Code commit: `315c5ce6a1b5d8e52d6d9e9598b53ad2ac2d1acc`.
 - Runtime verification remains required for guest checkout with account creation enabled, guest checkout without account creation, and logged-in checkout. The no-account guest path should not write customer user meta because no customer ID exists.
+
+
+## Confirmed correction
+
+### Guest Checkout Blocks: persist VAT custom fields
+
+The first guest-checkout persistence callback covered only fields with `billing_connection = none`. The Blocks adapter also registers VAT fields, and the order-meta handler normalizes their values and stores the canonical `vat_number` order meta. Without including VAT fields in the customer-copy step, a guest who creates an account during checkout could have a VAT number on the order but not in the new customer profile.
+
+The callback now includes enabled billing VAT fields, normalizes the copied field value, and copies the canonical order `vat_number` and any submitted VAT `bis` value when present. It does not mark VAT as validated; that status remains governed by the existing validation flow.
+
+- Code commit: `46a29a02b4ffd1444f32848c2910ab90b0967947`.
+- Runtime verification for guest VAT checkout and VIES outcomes remains outstanding.
