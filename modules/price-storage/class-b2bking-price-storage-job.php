@@ -47,6 +47,30 @@ class B2bking_Price_Storage_Job {
 		);
 	}
 
+	private static function normalize_job( $job ) {
+		$job = wp_parse_args( is_array( $job ) ? $job : array(), self::default_job() );
+		$numeric_fields = array( 'cursor', 'start_cursor', 'target', 'reverse_id', 'moved', 'kept_key', 'kept_value', 'kept_duplicate', 'heartbeat', 'failures', 'next_attempt', 'started_at', 'completed_at', 'pending', 'revision' );
+		foreach ( $numeric_fields as $field ) {
+			$value = $job[ $field ];
+			if ( is_int( $value ) && $value >= 0 ) {
+				continue;
+			}
+			if ( ! is_string( $value ) || 1 !== preg_match( '/^(?:0|[1-9][0-9]*)$/D', $value ) || false === filter_var( $value, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) ) ) {
+				$job['status'] = 'error';
+				$job['last_error'] = __( 'The saved customer price migration job contains invalid data. Automatic processing was stopped.', 'b2bking' );
+				return $job;
+			}
+			$job[ $field ] = (int) $value;
+		}
+
+		if ( ! is_string( $job['direction'] ) || ! in_array( $job['direction'], array( '', 'forward', 'reverse' ), true ) || ! is_string( $job['status'] ) || ! in_array( $job['status'], array( 'idle', 'running', 'waiting', 'paused', 'error', 'complete', 'finalizing' ), true ) || ! is_string( $job['reverse_key'] ) || ! is_string( $job['last_error'] ) ) {
+			$job['status'] = 'error';
+			$job['last_error'] = __( 'The saved customer price migration job contains invalid data. Automatic processing was stopped.', 'b2bking' );
+		}
+
+		return $job;
+	}
+
 	public static function get_job( $refresh = false ) {
 		global $wpdb;
 		if ( $refresh ) {
@@ -67,7 +91,7 @@ class B2bking_Price_Storage_Job {
 		} else {
 			$job = get_option( B2bking_Price_Storage::JOB_OPTION, array() );
 		}
-		return wp_parse_args( is_array( $job ) ? $job : array(), self::default_job() );
+		return self::normalize_job( $job );
 	}
 
 	public static function save_job( $job, $expected_revision = null ) {
@@ -88,7 +112,7 @@ class B2bking_Price_Storage_Job {
 				}
 				continue;
 			}
-			$current = wp_parse_args( (array) maybe_unserialize( $raw ), self::default_job() );
+			$current = self::normalize_job( (array) maybe_unserialize( $raw ) );
 			if ( null !== $expected_revision && (int) $current['revision'] !== (int) $expected_revision ) {
 				return false;
 			}
