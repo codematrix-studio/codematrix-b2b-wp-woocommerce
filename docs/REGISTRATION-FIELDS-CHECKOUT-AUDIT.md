@@ -148,3 +148,12 @@ Implementation refinement: the guest checkout-session validation marker is keyed
 
 
 CI result for the per-field VIES session-marker refinement (`8c05cb905785838b5eb7a725f926a25e800fe0ab`): Static checks (run 421) and WordPress/WooCommerce runtime smoke test (run 115) both completed successfully. The smoke workflow is not a real Store API checkout test; guest account creation, multiple VAT fields, and VIES outcomes still require dedicated runtime verification.
+
+
+## Administrator customer-registration panel: enabled and historical fields
+
+Source review of `admin/class-b2bking-admin.php` confirms the panel builds its editable field list from custom fields that are both published and enabled (`b2bking_custom_field_status = 1`). It further limits displayed field connections to `none`, `billing_vat`, and `custom_mapping`. For accounts awaiting approval, fields with an empty saved value are omitted. For ordinary existing accounts, enabled supported fields are included in the editor even when their current value is empty.
+
+The panel resolves the displayed field title first and falls back to the configured field label. Checkbox values are rendered from their per-option user-meta keys; the earlier checkbox editor correction preserves the option indexes on save. File fields are handled separately and are included only when their IDs are present in `b2bking_custom_fields_string` and a file value exists.
+
+**Observed limitation, not changed:** disabled or unpublished registration fields are excluded from this panel even if the customer still has historical user-meta values for them. This is the current source behavior; whether historical values should remain visible/editable after a field is disabled is a product decision, not treated as a confirmed defect in this pass. No runtime/admin-browser test was run.
