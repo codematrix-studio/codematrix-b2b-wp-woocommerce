@@ -228,3 +228,5 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - Dynamic Rules имеют три подтверждённых сценария: fixed price (§17.130), запрет покупки (§17.131), процентная скидка на корзину (§17.132). Это не означает, что остальные типы правил проверены; checkout в браузере и совместимость со сторонними fee/discount plugins остаются вне покрытия.
 
 - 2026-12-05: Customer Pricing CRM search now searches the full product catalog when a search term is entered, including with optimized Price Storage enabled. The unfiltered list remains limited to products that already have customer-specific prices. Code commit: `7b4a23f0697955d0abb1f5591da62c36339addb3`. No additional automated tests were added per the user's decision to pause test expansion; local stand verification remains pending.
+
+- 2026-12-05: Customer Pricing "Remove prices" now clears quantity tiers as well as regular and sale prices, using the shared save handler for CRM and product pricing modal. Code commit: `04b67f5a44d37d0103d22a9839ebdc9309251bd0`. No automated tests added; stand acceptance remains pending.
