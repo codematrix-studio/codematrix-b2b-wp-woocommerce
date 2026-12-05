@@ -5882,6 +5882,9 @@ class B2bking_Public{
 
 		if (is_user_logged_in()){
 			$user_id = $customer_id;
+			if (apply_filters('b2bking_subaccounts_use_same_fields', true)){
+				$user_id = b2bking()->get_top_parent_account($user_id);
+			}
 		} else {
 			$user_id = 0; 
 		}
@@ -5959,14 +5962,14 @@ class B2bking_Public{
 		        if ($is_vat){
 		        	$data = strtoupper(str_replace(array('.', ' '), '', $data));
 		        }
-		        update_user_meta( $customer_id, 'b2bking_custom_field_'.$custom_field->ID, $data);
+		        update_user_meta( $user_id, 'b2bking_custom_field_'.$custom_field->ID, $data);
 		    }
 	    	if (isset($posted['b2bking_custom_field_'.$custom_field->ID.'bis'])) {
 	            $data = sanitize_text_field( $posted['b2bking_custom_field_'.$custom_field->ID.'bis'] );
 	            if ($is_vat){
 	            	$data = strtoupper(str_replace(array('.', ' '), '', $data));
 	            }
-	            update_user_meta( $customer_id, 'b2bking_custom_field_'.$custom_field->ID.'bis', $data);
+	            update_user_meta( $user_id, 'b2bking_custom_field_'.$custom_field->ID.'bis', $data);
 	        }
 		}
 	    
