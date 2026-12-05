@@ -160,10 +160,11 @@ class B2BKing_Customer_Pricing_Module {
 
 		$page_raw = $this->get_request_scalar($_POST, 'page', '1');
 		$search_raw = $this->get_request_scalar($_POST, 'search', '');
-		if ($page_raw === null || $search_raw === null || !preg_match('/^[0-9]+$/D', $page_raw) || (int) $page_raw < 1) {
+		$validated_page = $page_raw !== null ? filter_var($page_raw, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1, 'max_range' => intdiv(PHP_INT_MAX, 20)))) : false;
+		if ($validated_page === false || $search_raw === null) {
 			wp_send_json_error(array('message' => esc_html__('Invalid customer pricing filters.', 'b2bking')));
 		}
-		$page = (int) $page_raw;
+		$page = $validated_page;
 		$search = sanitize_text_field($search_raw);
 		if (class_exists('B2bking_Price_Storage') && !B2bking_Price_Storage::is_standard()) {
 			$ids = B2bking_Price_Storage::query_customer_products($user_id, $page, 20, $search);
