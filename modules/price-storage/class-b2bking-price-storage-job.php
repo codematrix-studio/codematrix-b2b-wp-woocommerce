@@ -49,28 +49,47 @@ class B2bking_Price_Storage_Job {
 
 	private static function normalize_job( $job ) {
 		$job = wp_parse_args( is_array( $job ) ? $job : array(), self::default_job() );
+		$invalid = false;
 		$numeric_fields = array( 'cursor', 'start_cursor', 'target', 'reverse_id', 'moved', 'kept_key', 'kept_value', 'kept_duplicate', 'heartbeat', 'failures', 'next_attempt', 'started_at', 'completed_at', 'pending', 'revision' );
 		foreach ( $numeric_fields as $field ) {
 			$value = $job[ $field ];
 			if ( is_int( $value ) && $value >= 0 ) {
 				continue;
 			}
-			if ( ! is_string( $value ) || 1 !== preg_match( '/^(?:0|[1-9][0-9]*)$/D', $value ) || false === filter_var( $value, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) ) ) {
-				$job['status'] = 'error';
-				$job['last_error'] = __( 'The saved customer price migration job contains invalid data. Automatic processing was stopped.', 'b2bking' );
-				return $job;
+			if ( is_string( $value ) && 1 === preg_match( '/^(?:0|[1-9][0-9]*)$/D', $value ) ) {
+				$validated = filter_var( $value, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) );
+				if ( false !== $validated ) {
+					$job[ $field ] = $validated;
+					continue;
+				}
 			}
-			$job[ $field ] = (int) $value;
+			$job[ $field ] = 0;
+			$invalid = true;
 		}
 
-		if ( ! is_string( $job['direction'] ) || ! in_array( $job['direction'], array( '', 'forward', 'reverse' ), true ) || ! is_string( $job['status'] ) || ! in_array( $job['status'], array( 'idle', 'running', 'waiting', 'paused', 'error', 'complete', 'finalizing' ), true ) || ! is_string( $job['reverse_key'] ) || ! is_string( $job['last_error'] ) ) {
+		if ( ! is_string( $job['direction'] ) || ! in_array( $job['direction'], array( '', 'forward', 'reverse' ), true ) ) {
+			$job['direction'] = '';
+			$invalid = true;
+		}
+		if ( ! is_string( $job['status'] ) || ! in_array( $job['status'], array( 'idle', 'running', 'waiting', 'paused', 'error', 'complete', 'finalizing' ), true ) ) {
+			$job['status'] = 'error';
+			$invalid = true;
+		}
+		if ( ! is_string( $job['reverse_key'] ) ) {
+			$job['reverse_key'] = '';
+			$invalid = true;
+		}
+		if ( ! is_string( $job['last_error'] ) ) {
+			$job['last_error'] = '';
+			$invalid = true;
+		}
+		if ( $invalid ) {
 			$job['status'] = 'error';
 			$job['last_error'] = __( 'The saved customer price migration job contains invalid data. Automatic processing was stopped.', 'b2bking' );
 		}
 
 		return $job;
 	}
-
 	public static function get_job( $refresh = false ) {
 		global $wpdb;
 		if ( $refresh ) {
