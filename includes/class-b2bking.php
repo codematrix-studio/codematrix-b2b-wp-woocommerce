@@ -2932,7 +2932,7 @@ class B2bking {
 
 				foreach ($rules as $index => $rule_id){
 					$discount_type = get_post_meta($rule_id, 'b2bking_rule_what', true);
-					$howmuch = get_post_meta($rule_id, 'b2bking_rule_howmuch', true);
+					$howmuch = apply_filters('b2bking_discount_everywhere_howmuch', get_post_meta($rule_id, 'b2bking_rule_howmuch', true), $rule_id, $product_id);
 					if ($howmuch === '' || $howmuch === null || !is_numeric($howmuch)){
 						continue;
 					}
