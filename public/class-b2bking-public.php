@@ -5430,8 +5430,7 @@ class B2bking_Public{
 								$quantity_product_id = isset($cart_item_for_quantity['product_id']) ? absint($cart_item_for_quantity['product_id']) : 0;
 								$quantity_variation_id = isset($cart_item_for_quantity['variation_id']) ? absint($cart_item_for_quantity['variation_id']) : 0;
 								if ( $product_id === $quantity_product_id || $product_id === $quantity_variation_id ){
-									$quantity = $cart_item_for_quantity['quantity'];
-									break;
+									$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item_for_quantity['quantity'], $quantity_variation_id);
 								}
 							}
 						}
@@ -5699,10 +5698,13 @@ class B2bking_Public{
 					$matched_variation_id = 0;
 					if (is_object( WC()->cart )){
 					    foreach( WC()->cart->get_cart() as $quantity_cart_item ){
-					        if ( intval($product_id) === intval($quantity_cart_item['product_id']) || intval($product_id) === intval($quantity_cart_item['variation_id'])){
-					            $quantity = $quantity_cart_item['quantity'];
-					            $matched_variation_id = intval($quantity_cart_item['variation_id']);
-					            break;
+					        $quantity_product_id = isset($quantity_cart_item['product_id']) ? absint($quantity_cart_item['product_id']) : 0;
+					        $quantity_variation_id = isset($quantity_cart_item['variation_id']) ? absint($quantity_cart_item['variation_id']) : 0;
+					        if ( absint($product_id) === $quantity_product_id || absint($product_id) === $quantity_variation_id){
+					            $quantity += apply_filters('b2bking_cart_item_quantity_tiers', $quantity_cart_item['quantity'], $quantity_variation_id);
+					            if ($matched_variation_id === 0 && $quantity_variation_id !== 0){
+					                $matched_variation_id = $quantity_variation_id;
+					            }
 					        }
 					    }
 					}
@@ -19507,7 +19509,7 @@ class B2bking_Public{
 		if (is_object( WC()->cart )){
 		    foreach( WC()->cart->get_cart() as $cart_item ){
 		    	if (isset($cart_item['variation_id']) && intval($cart_item['variation_id']) !== 0){
-		    		$hoverarray[$cart_item['variation_id']] = $cart_item['quantity'];
+		    		$hoverarray[$cart_item['variation_id']] = isset($hoverarray[$cart_item['variation_id']]) ? $hoverarray[$cart_item['variation_id']] + apply_filters('b2bking_cart_item_quantity_tiers', $cart_item['quantity'], $cart_item['variation_id']) : apply_filters('b2bking_cart_item_quantity_tiers', $cart_item['quantity'], $cart_item['variation_id']);
 
 		    		// if "sum up variations" is enabled, expose the combined quantity for every sibling variation
 		    		$possible_parent_id = intval(wp_get_post_parent_id($cart_item['variation_id']));
@@ -19543,7 +19545,7 @@ class B2bking_Public{
 
 
 		    	} else {
-		    		$hoverarray[$cart_item['product_id']] = $cart_item['quantity'];
+		    		$hoverarray[$cart_item['product_id']] = isset($hoverarray[$cart_item['product_id']]) ? $hoverarray[$cart_item['product_id']] + apply_filters('b2bking_cart_item_quantity_tiers', $cart_item['quantity'], 0) : apply_filters('b2bking_cart_item_quantity_tiers', $cart_item['quantity'], 0);
 		    	}
 		    }
 		}
