@@ -2471,3 +2471,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.69 Shopify REST: проверка ограничений выборок и совместимости API
 
 Проверен `includes/components/class-b2bking-shopify-rest.php`. REST endpoints закрыты capability check `manage_woocommerce` (с сохранённым фильтром), входные `shop`, `product_id` и `page` проверяются до использования в meta query и пагинации. Выборка основных товаров ограничена 100 записями на страницу, номер страницы ограничен диапазоном 1–10000. Дополнительная выборка вариаций и список `group_ids` в status endpoint намеренно возвращают полный набор для выбранной страницы/установки: произвольный лимит изменил бы контракт Shopify mapping/status и мог бы скрыть существующие связи. По этой проверке изменение исходников не требуется; отдельные внешние Shopify API вызовы не выполнялись.
+
+
+### 11.16.70 DataTables: явный порядок загрузки зависимых скриптов
+
+В admin resources (основные B2BKing экраны и CRM Customers) DataTables и расширения подключались с пустыми dependency arrays. Это оставляло порядок выполнения jQuery-плагина, Buttons, HTML5 export, Print/ColVis, JSZip и PDFMake зависимым от очередности enqueue. В `admin/class-b2bking-admin.php` объявлены зависимости: DataTables → `jquery`; Buttons → DataTables; HTML5 export → Buttons + JSZip + VFS fonts; Print/ColVis → Buttons; VFS fonts → PDFMake. В `public/class-b2bking-public.php` DataTables также явно зависит от `jquery`. URL, handles и условия загрузки сохранены. Изменения: `5abc02bbc205ba4a37d82250673b7a4439b647ad`, `9ca0dc7bf41dddb595018f1509f6519a3975928f`. Static checks admin commit успешны; остальные CI workflow на момент записи выполняются. Проверка реальных экспортных кнопок в браузере не проводилась.
