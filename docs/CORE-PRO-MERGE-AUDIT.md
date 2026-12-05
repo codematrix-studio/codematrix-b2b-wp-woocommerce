@@ -2187,3 +2187,11 @@ Static/runtime CI запущены для code commit; ручная провер
 Исправлено в `public/class-b2bking-public.php`, commit `2afe03de4f9c25b0a23cbf508cb8a7b5b3391d74`: обычный group/B2C cart path и cart-item display суммируют все совпадающие строки; к количеству применяется сохранённый фильтр `b2bking_cart_item_quantity_tiers`. Hover data накапливает количества duplicate lines как для variations, так и для simple products. Для `Sum Up Variations` остаётся отдельное суммирование по всем sibling variations, исправленное в §11.16.29. Приоритеты цен и сами tier thresholds не менялись.
 
 Static/runtime CI запущены; ручная проверка на стенде не проводилась. Новые тесты не добавлялись, данные магазина не менялись.
+
+### 11.16.31. Dynamic Rules — cart discount nested item collision and duplicate quantities (2026-12-05)
+
+В `public/class-b2bking-dynamic-rules.php`, в обработчике `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart()`, найден дефект во вложенном обходе корзины: внутренний цикл повторно использовал `$cart_item`, переменную внешнего цикла. После внутреннего обхода внешний обработчик мог работать уже с другой строкой корзины и применить dynamic-rule sale price не к той позиции. В этом же поиске `product_quantity` учитывалась только первая совпавшая cart line. Аналогичный first-match дефект был в проверке `product_quantity` для product entries внутри multiple rule.
+
+Исправлено commit `7a03e9bc0660e9e9abccc721cbeb288df8548fbd`: внутренний цикл использует `$matching_cart_item`, не затрагивая внешнюю `$cart_item`; количество суммируется по всем совпавшим строкам. В multiple rule product quantity также накапливается по всем совпадениям. Unit price для product-value условия сохраняется с первой найденной строки, так как проверка сравнивает цену товара, а не сумму цен строк. Типы правил, приоритеты и алгоритм выбора скидки не менялись.
+
+Static/runtime CI запущены; runtime smoke pending. Ручная проверка стенда не проводилась. Новые тесты не добавлялись, реальные правила и цены не менялись.
