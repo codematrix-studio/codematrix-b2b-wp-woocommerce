@@ -2246,3 +2246,8 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 Исправлено в `public/class-b2king-dynamic-rules.php`, commit `5596d9bafa0ad7cf212576e1a0959abbe777768b`: `$item_quantity` суммирует все совпадающие строки. `$item_price` по-прежнему берётся из первой совпавшей строки, чтобы не менять существующую семантику условий `product_value`; сопоставление по `product_id`/ `variation_id` сохранено.
 
 Static checks и WordPress/WooCommerce runtime smoke test запущены; результат ожидается. Ручная проверка стенда не проводилась. Новые тесты не добавлялись.
+
+
+### 11.16.37. Dynamic Rules — Required Multiple: variation-specific cart matching (2026-12-05)
+
+В variation-specific обработчике Required Multiple условия для отдельного товара сравнивали ID правила только с `cart_item['product_id']`. Для правила, назначенного конкретной вариации, этот ID не совпадает: WooCommerce хранит родительский товар в `product_id`, а ID выбранной вариации — в `variation_id`. Поэтому количество вариации могло не попадать в `product_quantity` и в расчёт применимости product rule. Исправлено в трёх сравнениях внутри `b2bking_dynamic_rule_required_multiple_quantity_variation()`: учитываются и родительский `product_id`, и заданный `variation_id`. Parent-product path оставлен без изменений, чтобы правило на родительский товар продолжало учитывать его вариации как прежде. Code commit: pending. Runtime-проверка конкретной вариации и parent-product режима на стенде не проводилась.
