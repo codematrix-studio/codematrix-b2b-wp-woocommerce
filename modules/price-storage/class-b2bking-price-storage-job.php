@@ -838,24 +838,29 @@ class B2bking_Price_Storage_Job {
 	}
 
 	private static function record_failure( $error, $expected_revision = null ) {
-		$job = self::get_job( true );
-		if ( null !== $expected_revision && (int) $job['revision'] !== (int) $expected_revision ) {
-			return;
-		}
-		if ( ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
-			return;
-		}
-		$revision = $job['revision'];
-		$job['failures']++;
-		$job['last_error']   = $error instanceof Throwable ? $error->getMessage() : (string) $error;
-		$job['heartbeat']    = time();
-		$job['next_attempt'] = time() + min( pow( 2, $job['failures'] ), 60 ) * MINUTE_IN_SECONDS;
-		$job['status']       = $job['failures'] >= 5 ? 'error' : 'waiting';
-		if ( ! self::save_job( $job, $revision ) ) {
-			return;
-		}
-		if ( 'error' !== $job['status'] ) {
-			self::schedule_tick();
+		for ( $attempt = 0; $attempt < 5; $attempt++ ) {
+			$job = self::get_job( true );
+			if ( null !== $expected_revision && (int) $job['revision'] !== (int) $expected_revision ) {
+				return;
+			}
+			if ( ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
+				return;
+			}
+			$revision = $job['revision'];
+			$job['failures']++;
+			$job['last_error']   = $error instanceof Throwable ? $error->getMessage() : (string) $error;
+			$job['heartbeat']    = time();
+			$job['next_attempt'] = time() + min( pow( 2, $job['failures'] ), 60 ) * MINUTE_IN_SECONDS;
+			$job['status']       = $job['failures'] >= 5 ? 'error' : 'waiting';
+			if ( self::save_job( $job, $revision ) ) {
+				if ( 'error' !== $job['status'] ) {
+					self::schedule_tick();
+				}
+				return;
+			}
+			if ( null !== $expected_revision ) {
+				return;
+			}
 		}
 	}
 
