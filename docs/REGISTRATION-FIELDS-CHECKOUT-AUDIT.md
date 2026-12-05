@@ -171,3 +171,12 @@ Source audit found a hard-coded `return 4567` at the start of the `woocommerce_g
 - Code commit: 5a0447b03d7c2e295b2c798f6e91ed1b9cba1c9d.
 - CI for this change: pending.
 - Runtime verification with WooCommerce Checkout Blocks: pending.
+
+
+## Checkout Blocks: saved defaults for B2B subaccounts
+
+A further review of the active Blocks registration class found that the field-registration routine resolves `$user_id` to the top-level account when `b2bking_subaccounts_use_same_fields` is enabled, and uses that resolved ID to load the field value. However, the `woocommerce_get_default_value_for_...` callback independently used `get_current_user_id()`, so editable fields could be prefilled from the subaccount instead of the same top-level account used by the rest of the registration routine. Both the active Blocks implementation and the legacy Blocks fallback now capture and use the already-resolved `$user_id` in that default-value callback. This change affects default-value lookup only; submitted-value ownership and write behavior were not changed.
+
+- Active Blocks code commit: `6ae624a4938ebbbed0cdfc700aa55b50e04e1dd0`.
+- Legacy fallback code commit: `992042849aa1c76214703063ff248521f4206f85`.
+- CI and subaccount Checkout Blocks runtime verification: pending.
