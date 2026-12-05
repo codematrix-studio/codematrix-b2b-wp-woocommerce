@@ -2070,3 +2070,20 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 Исправлено в public/class-b2bking-public.php: все найденные чтения индивидуальных regular/sale prices переведены на общий b2bking()->get_user_product_prices(). Сохранены исходные правила выбора sale/regular в каждом сценарии, валютные преобразования, tax display, проверки наличия individual tiers и приоритет индивидуальной цены над групповой. Совместный участок percentage-tier conversion в includes/class-b2bking-global-helper.php исправлен отдельно в §11.16.18.
 
 Статическая повторная проверка файла public/class-b2bking-public.php не обнаруживает прямых ссылок на b2bking_regular_price_user_* или b2bking_sale_price_user_* вне общего lookup; изменения охватили 3 парных блока, 1 bundle block, 1 regular-only block и 4 sale-only блока, а затем ещё 3 парных и 4 regular-only блока. Это source audit, а не доказательство всех runtime price paths. На стенде остаётся проверить индивидуальные regular-only и sale prices, индивидуальные tiers, variable products, cart recalculation и поведение при активном Price Storage. Данные магазина не менялись, новые тесты не добавлялись.
+
+
+### 11.16.20. Customer Pricing — применение индивидуальных ступенчатых цен (2026-12-05)
+
+В основном WooCommerce price filter `b2bking_tiered_pricing_fixed_price()` код уже загружал индивидуальные tiers через `get_user_product_tiers()` и учитывал их наличие при выборе ветки расчёта, но фактический источник `$price_tiers` оставался групповым `b2bking_product_pricetiers_group_*`; при отсутствии групповых ступеней подставлялась B2C-таблица. В результате наличие индивидуальных tiers не означало, что именно они применяются. Аналогичная ошибка была в таблицах ступенчатых цен на странице simple product и variation: проверялось наличие индивидуальных tiers, но отображалась групповая/B2C таблица.
+
+Исправлено в `public/class-b2bking-public.php`:
+
+- в расчёте цены корзины/товара индивидуальная таблица tiers теперь подставляется после группового/B2C fallback и до `convert_price_tiers()`, то есть имеет приоритет как источник ступенчатых условий;
+- таблица tiers для simple product и variation также использует индивидуальную таблицу, если она задана;
+- при индивидуальных tiers базовая цена для отображения процентной скидки берётся из индивидуальной sale price, когда это соответствует настройке sale-reference, иначе из индивидуальной regular price; при отсутствии выбранной базы используется доступная индивидуальная цена.
+
+Сохранена существующая проверка, которая не ухудшает уже более низкую цену: tier price применяется по прежнему сравнению с текущей ценой. Групповые и B2C tiers продолжают использоваться как fallback при отсутствии индивидуальной таблицы. Статический анализ подтвердил три обновлённых участка: основной price filter, таблица simple product и таблица variation.
+
+Отдельно зафиксировано поведение Dynamic Rules: fixed-price rule регистрируется позднее обычной individual/group tier pricing (priority 9999 против 999/1001) и может заменить рассчитанную цену, если правило применимо. Это отдельный явный механизм Dynamic Rules, а не групповая таблица tiers; его приоритет не менялся, поскольку продуктовая семантика намеренного fixed-price override требует отдельного решения. Runtime-проверка сочетания individual tiers, group tiers и Dynamic Rules остаётся на стенде.
+
+Никакие цены, правила или товары магазина не менялись. Автоматические тесты не добавлялись. Код: commit `bb1d1729fedb0962d2bed67b393f606c86b2b056`.
