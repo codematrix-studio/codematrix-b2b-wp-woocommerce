@@ -179,5 +179,5 @@ A further review of the active Blocks registration class found that the field-re
 
 - Active Blocks code commit: `6ae624a4938ebbbed0cdfc700aa55b50e04e1dd0`.
 - Legacy fallback code commit: `992042849aa1c76214703063ff248521f4206f85`.
-- CI: Static checks (runs 434 and 435) completed successfully; WordPress/WooCommerce runtime smoke tests (runs 118 and 119) were still in progress at the time of this update.
+- CI: Static checks (runs 434 and 435) and WordPress/WooCommerce runtime smoke tests (runs 118 and 119) completed successfully.
 - Dedicated subaccount Checkout Blocks runtime verification remains pending.
