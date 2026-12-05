@@ -550,11 +550,16 @@ class B2BKing_Group_Rules_Pro {
             wp_die();
         }
 
-        $rule_id = intval($_POST['rule_id']);
-        $enabled = $_POST['enabled'] === '1';
+        $raw_enabled = wp_unslash($_POST['enabled'] ?? '');
+        if (!is_string($raw_enabled) || !in_array($raw_enabled, array('1', '0'), true)) {
+            wp_send_json_error('Invalid status value.');
+            wp_die();
+        }
+        $enabled = $raw_enabled === '1';
+        $rule_id = $this->get_valid_group_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
 
         // Verify the post exists and is a group rule
-        $post = get_post($rule_id);
+        $post = $rule_id > 0 ? get_post($rule_id) : null;
         if (!$post || $post->post_type !== 'b2bking_grule') {
             wp_send_json_error('Invalid rule.');
             wp_die();
@@ -592,7 +597,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_id = intval($_POST['rule_id'] ?? 0);
+        $rule_id = $this->get_valid_group_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
         
         if ($rule_id <= 0) {
             wp_send_json_error('Invalid rule ID');
@@ -636,34 +641,43 @@ class B2BKing_Group_Rules_Pro {
             wp_die();
         }
 
-        $order = $_POST['order'] ?? [];
-        
+        $order = wp_unslash($_POST['order'] ?? array());
+
         if (!is_array($order)) {
             wp_send_json_error('Invalid order data.');
             wp_die();
         }
 
-        // Pagination-safe redistribution: we don't trust the client-supplied
-        // new_order values (they come from the visible page's visual index
-        // starting at 1, which would collide across pages and cross-contaminate
-        // menu_order values). Instead we take the set of current menu_order
-        // values for the rules being reordered, sort them ascending, and
-        // reassign them to the rules in the order the client sent them. This
-        // keeps each page's value range self-contained.
-        global $wpdb;
+        // Validate the full submitted list before changing any menu_order.
         $ordered_rule_ids = array();
+        $seen_rule_ids = array();
         $existing_orders = array();
         foreach ($order as $item) {
-            $rule_id = intval($item['rule_id'] ?? 0);
-            if ($rule_id <= 0) {
-                continue;
+            if (!is_array($item) || !array_key_exists('rule_id', $item)) {
+                wp_send_json_error('Invalid order item.');
+                wp_die();
             }
+
+            $rule_id = $this->get_valid_group_rule_id($item['rule_id']);
+            if ($rule_id <= 0 || isset($seen_rule_ids[$rule_id])) {
+                wp_send_json_error('Invalid or duplicate rule ID.');
+                wp_die();
+            }
+
             $post = get_post($rule_id);
-            if ($post && $post->post_type === 'b2bking_grule') {
-                $ordered_rule_ids[] = $rule_id;
-                $existing_orders[] = (int) $post->menu_order;
+            if (!$post || $post->post_type !== 'b2bking_grule') {
+                wp_send_json_error('Invalid rule.');
+                wp_die();
             }
+
+            $seen_rule_ids[$rule_id] = true;
+            $ordered_rule_ids[] = $rule_id;
+            $existing_orders[] = (int) $post->menu_order;
         }
+
+        // Pagination-safe redistribution: ignore client-supplied visual indexes
+        // and reuse the existing menu_order range for this page.
+        global $wpdb;
         sort($existing_orders);
         // If the DB already contains duplicate menu_order values for these
         // rules (legacy bug: old drag code assigned "index + 1" per page, so
@@ -965,6 +979,55 @@ class B2BKing_Group_Rules_Pro {
     }
     
     /**
+     * Parse a positive Group Rules post ID without lossy numeric coercion.
+     *
+     * @param mixed $raw_rule_id Untrusted request value.
+     * @return int Valid positive ID, or 0 when invalid.
+     */
+    private function get_valid_group_rule_id($raw_rule_id) {
+        if (is_int($raw_rule_id)) {
+            return $raw_rule_id > 0 ? $raw_rule_id : 0;
+        }
+
+        if (!is_string($raw_rule_id) || !preg_match('/^[1-9][0-9]*$/D', $raw_rule_id)) {
+            return 0;
+        }
+
+        $rule_id = filter_var($raw_rule_id, FILTER_VALIDATE_INT, array(
+            'options' => array('min_range' => 1)
+        ));
+
+        return $rule_id === false ? 0 : $rule_id;
+    }
+
+    /**
+     * Return unique IDs that belong to Group Rules posts only.
+     *
+     * @param mixed $raw_rule_ids Untrusted request value.
+     * @return array
+     */
+    private function get_valid_bulk_group_rule_ids($raw_rule_ids) {
+        if (!is_array($raw_rule_ids)) {
+            return array();
+        }
+
+        $valid_rule_ids = array();
+        foreach ($raw_rule_ids as $raw_rule_id) {
+            $rule_id = $this->get_valid_group_rule_id($raw_rule_id);
+            if ($rule_id <= 0 || isset($valid_rule_ids[$rule_id])) {
+                continue;
+            }
+
+            $post = get_post($rule_id);
+            if ($post && $post->post_type === 'b2bking_grule') {
+                $valid_rule_ids[$rule_id] = $rule_id;
+            }
+        }
+
+        return array_values($valid_rule_ids);
+    }
+
+    /**
      * AJAX: Bulk enable rules
      */
     public function ajax_bulk_enable() {
@@ -978,7 +1041,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : array();
+        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
 
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1015,7 +1078,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : array();
+        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
 
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1052,7 +1115,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : array();
+        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
 
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
