@@ -700,3 +700,10 @@ Source audit обнаружил и исправил ошибку выбора т
 **Source audit завершён; дефект приоритета не подтверждён.** Цепочка фильтров: individual fixed price (999) → tier pricing (1001) → Dynamic Rules fixed price (9999). Применимое Dynamic Rules Fixed Price является явным override и заменяет рассчитанную индивидуальную/ступенчатую цену; внутри набора применимых fixed-price rules выбирается минимальная. Отдельный discount_everywhere может сформировать sale price поверх этой regular price. Cart-level percentage fee — отдельный механизм.
 
 **Runtime — NOT TESTED:** на стенде проверить комбинации individual tiers + Dynamic Rules fixed price и fixed price + discount_everywhere; убедиться, что итоговая цена и отображение sale price соответствуют настроенным правилам. Ничего не менять и не сохранять без разрешения пользователя. Детали: audit §11.16.21.
+
+
+### Customer Pricing + Discount Everywhere — уточнение source audit
+
+**Source audit завершён, код не менялся.** Discount Everywhere рассчитывает цену от regular-price filter chain, не от individual Sale Price. Несколько подходящих правил не складывают скидки последовательно — выбирается минимальная кандидатная цена. В корзине Dynamic Rules (priority 99999) после Customer Pricing (priority 999) устанавливает sale price через `set_price()`, поэтому может заменить индивидуальную sale/tier price. Условия `product_value` и `cart_total_value` оцениваются по цене/сумме после Customer Pricing.
+
+**Runtime — NOT TESTED:** проверить individual regular-only, sale-only, tiers вместе с Discount Everywhere; отдельно условия `product_value` и `cart_total_value`. Не менять цены/правила без разрешения. Подробности: audit §11.16.22.
