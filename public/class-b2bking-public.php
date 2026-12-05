@@ -7198,7 +7198,7 @@ class B2bking_Public{
 	            ));
 			} else {
 				// if user is b2c
-				if (get_user_meta(get_current_user_id(),'b2bking_b2buser', true) !== 'yes'){
+				if (get_user_meta($user_id,'b2bking_b2buser', true) !== 'yes'){
 					array_push($array_groups_visible, array(
 		                'key' => 'b2bking_custom_field_multiple_groups',
 		                'value' => 'group_b2c',
@@ -7207,7 +7207,7 @@ class B2bking_Public{
 				} else {
 					array_push($array_groups_visible, array(
 		                'key' => 'b2bking_custom_field_multiple_groups',
-		                'value' => 'group_'.b2bking()->get_user_group(),
+		                'value' => 'group_'.b2bking()->get_user_group($user_id),
 		                'compare' => 'LIKE'
 		            ));
 		            array_push($array_groups_visible, array(
