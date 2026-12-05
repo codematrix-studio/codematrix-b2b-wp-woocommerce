@@ -535,7 +535,33 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_id = intval($_POST['rule_id'] ?? 0);
+        // All ordinary save fields are scalar. Reject nested request data before
+        // passing values to WordPress sanitizers or numeric conversion functions.
+        $scalar_fields = array(
+            'rule_id', 'rule_name', 'rule_what', 'rule_howmuch', 'rule_discountname',
+            'rule_show_everywhere', 'rule_priority', 'rule_paymentmethod',
+            'rule_paymentmethod_minmax', 'rule_paymentmethod_percentamount',
+            'rule_paymentmethod_discountsurcharge', 'rule_paymentmethod_name',
+            'rule_shippingmethod', 'rule_quantity_value', 'rule_currency',
+            'rule_countries', 'rule_requires', 'rule_showtax', 'rule_tax_shipping',
+            'rule_tax_shipping_rate', 'rule_taxname', 'rule_tax_taxable',
+            'rule_per_product',
+        );
+        foreach ($scalar_fields as $field) {
+            if (isset($_POST[$field]) && !is_scalar(wp_unslash($_POST[$field]))) {
+                wp_send_json_error(esc_html__('Invalid rule field value.', 'b2bking'));
+                wp_die();
+            }
+        }
+
+        $raw_rule_id = wp_unslash($_POST['rule_id'] ?? '0');
+        if (!preg_match('/^(0|[1-9][0-9]*)$/', (string) $raw_rule_id)
+            || filter_var($raw_rule_id, FILTER_VALIDATE_INT, array('options' => array('min_range' => 0))) === false
+        ) {
+            wp_send_json_error(esc_html__('Invalid rule ID.', 'b2bking'));
+            wp_die();
+        }
+        $rule_id = (int) $raw_rule_id;
         $rule_name = sanitize_text_field(wp_unslash($_POST['rule_name'] ?? ''));
         $rule_what = sanitize_text_field(wp_unslash($_POST['rule_what'] ?? ''));
         $raw_rule_applies = wp_unslash($_POST['rule_applies'] ?? '');
@@ -1013,8 +1039,16 @@ class B2BKing_Dynamic_Rules_Pro {
         
         
         // Handle price tiers data (for tiered_price rule type)
-        $price_tiers_quantity = isset($_POST['rule_price_tiers_quantity']) && is_array($_POST['rule_price_tiers_quantity']) ? $_POST['rule_price_tiers_quantity'] : array();
-        $price_tiers_price = isset($_POST['rule_price_tiers_price']) && is_array($_POST['rule_price_tiers_price']) ? $_POST['rule_price_tiers_price'] : array();
+        $price_tiers_quantity = isset($_POST['rule_price_tiers_quantity']) && is_array($_POST['rule_price_tiers_quantity']) ? wp_unslash($_POST['rule_price_tiers_quantity']) : array();
+        $price_tiers_price = isset($_POST['rule_price_tiers_price']) && is_array($_POST['rule_price_tiers_price']) ? wp_unslash($_POST['rule_price_tiers_price']) : array();
+        foreach (array($price_tiers_quantity, $price_tiers_price) as $tier_values) {
+            foreach ($tier_values as $tier_value) {
+                if (!is_scalar($tier_value)) {
+                    wp_send_json_error(esc_html__('Invalid price tier data.', 'b2bking'));
+                    wp_die();
+                }
+            }
+        }
         
         if (!empty($price_tiers_quantity) && !empty($price_tiers_price) && count($price_tiers_quantity) === count($price_tiers_price)) {
             $pricetiersstring = '';
@@ -1040,8 +1074,16 @@ class B2BKing_Dynamic_Rules_Pro {
         }
         
         // Handle info table rows data (for info_table rule type)
-        $info_table_rows_label = isset($_POST['rule_info_table_rows_label']) && is_array($_POST['rule_info_table_rows_label']) ? $_POST['rule_info_table_rows_label'] : array();
-        $info_table_rows_text = isset($_POST['rule_info_table_rows_text']) && is_array($_POST['rule_info_table_rows_text']) ? $_POST['rule_info_table_rows_text'] : array();
+        $info_table_rows_label = isset($_POST['rule_info_table_rows_label']) && is_array($_POST['rule_info_table_rows_label']) ? wp_unslash($_POST['rule_info_table_rows_label']) : array();
+        $info_table_rows_text = isset($_POST['rule_info_table_rows_text']) && is_array($_POST['rule_info_table_rows_text']) ? wp_unslash($_POST['rule_info_table_rows_text']) : array();
+        foreach (array($info_table_rows_label, $info_table_rows_text) as $row_values) {
+            foreach ($row_values as $row_value) {
+                if (!is_scalar($row_value)) {
+                    wp_send_json_error(esc_html__('Invalid information table data.', 'b2bking'));
+                    wp_die();
+                }
+            }
+        }
         
         if (!empty($info_table_rows_label) && !empty($info_table_rows_text) && count($info_table_rows_label) === count($info_table_rows_text)) {
             $customrowsstring = '';
