@@ -218,3 +218,11 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - В том же runtime job успешно прошли Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
 - Подробности и границы покрытия внесены в `docs/CORE-PRO-MERGE-AUDIT.md`, §17.131 (commit `da1e46c9d87d3c3a6f0622f8873ca33d27da7098`).
 - Dynamic Rules теперь имеют два подтверждённых функциональных сценария: fixed price и запрет покупки. Остальные правила не считаются проверенными. Следующий разумный сценарий — скидка в корзине, проверяющая не только цену товара, но и расчёт итогов WooCommerce.
+
+
+## Последнее подтверждение — Dynamic Rules cart discount
+
+- Runtime CI подтвердил применение процентной скидки на корзину: B2B-корзина с subtotal 200.00 получила fee `CI B2B cart discount` в размере `-20.00` (10%); B2C-корзина вне целевой группы не получила эту скидку.
+- Тестовый commit: `b1c5f00dd78a1464a32547c87bf44e8f7616c6da`; Static run `47490222332` (job `145581016353`) и WordPress/WooCommerce runtime run `47490222380` (job `145581016505`) — success.
+- В runtime job также успешно прошли Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
+- Dynamic Rules имеют три подтверждённых сценария: fixed price (§17.130), запрет покупки (§17.131), процентная скидка на корзину (§17.132). Это не означает, что остальные типы правил проверены; checkout в браузере и совместимость со сторонними fee/discount plugins остаются вне покрытия.
