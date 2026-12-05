@@ -200,3 +200,12 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - §17.128: сценарий удаления customer-specific price через `delete_post_meta()` во время `STATE_OPTIMIZING` прошёл полный optimize/restore на WordPress/WooCommerce runtime CI. Проверены отсутствие значения в optimized storage сразу после удаления, отсутствие его повторного появления после forward batch и сохранение удаления после restore. Commit `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6`; Static run `47487834962` и runtime run `47487835011` — success. Runtime job `145573496649` также завершил отдельный MyISAM Price Storage прогон, MCP Adapter HTTP transport и deactivate/reactivate.
+
+
+## Последнее подтверждение — Dynamic Rules fixed price
+
+- Runtime CI подтвердил фактическое применение `fixed_price` callback: B2B-покупатель из целевой группы получает `42.50` вместо базовой `100.00`; B2C-покупатель вне группы остаётся на `100.00`.
+- Тестовый commit: `b1384140eab872d717b720658f78628b51a14575`; Static run `47489335045`, WordPress/WooCommerce runtime run `47489335056`, job `145578225496` — success.
+- В том же runtime job успешно завершились Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
+- Подробности и границы покрытия внесены в `docs/CORE-PRO-MERGE-AUDIT.md`, §17.130 (документационный commit `eae9844d909ee6b2719e2655660e579c93aaa840`).
+- Это не означает, что все Dynamic Rules проверены: пока подтверждён только fixed price для конкретного товара и B2B-группы. Следующий функциональный сценарий — проверка другого реального правила с отличающимся поведением, без повторения уже пройденного fixed-price теста.
