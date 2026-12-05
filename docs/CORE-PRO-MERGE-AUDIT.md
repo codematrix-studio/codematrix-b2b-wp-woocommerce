@@ -2039,3 +2039,14 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 Источник контракта WooCommerce: https://woocommerce.github.io/code-reference/files/woocommerce-includes-admin-importers-class-wc-product-csv-importer-controller.html (конструктор контроллера читает `update_existing` из request; метод `get_next_step_link()` сохраняет этот же параметр между шагами).
 
 Это исправляет предвыбор режима обновления, но не заменяет ручную проверку полного CSV round-trip на стенде. Импорт не запускался, товары и цены не менялись; автоматические тесты не добавлялись по решению пользователя.
+
+
+### 11.16.17. Customer Pricing — CSV-формат ступенчатых цен и пустые значения (2026-12-05)
+
+Проверен source-level путь экспорта и штатного WooCommerce CSV import для трёх индивидуальных полей: regular price, sale price и quantity tiers.
+
+Экспорт использует get_user_product_prices() и get_user_product_tiers(). Ступенчатые цены в B2BKing хранятся не PHP-сериализованным массивом, а plain-text строкой вида 10:95;20:85;, поэтому соответствуют ограничению штатного WooCommerce CSV importer на текстовые custom meta.
+
+При разборе CSV WooCommerce формирует meta_data entry и для пустого значения. При сохранении товара WooCommerce удаляет custom meta, если новое значение — пустая строка. Для Price Storage предусмотрен woocommerce_product_import_pre_insert_product_object hook: он удаляет из объекта только no-op значения, уже совпадающие с оптимизированным хранилищем; изменённые и пустые значения остаются для штатного сохранения/удаления, а мост Price Storage обрабатывает изменения meta.
+
+По результатам чтения исходного кода отдельный дефект сериализации tiers или обработки пустой ячейки не подтверждён; дополнительное изменение кода не вносилось. Это source-level вывод, не подтверждение полного runtime round-trip. На стенде остаётся проверить три случая: обновление regular/sale, обновление tiers и очистку всех трёх полей пустыми ячейками при включённом Price Storage. Импорт не запускался, данные товаров не менялись, новые тесты не добавлялись.
