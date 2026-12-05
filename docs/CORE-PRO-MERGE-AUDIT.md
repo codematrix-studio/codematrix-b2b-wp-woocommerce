@@ -2292,3 +2292,11 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 Исправлено в `modules/price-storage/class-b2bking-price-storage.php`: в catch для текущего blog context после записи ошибки вызываются `B2bking_Price_Storage_Job::mark_pending()` и `schedule_tick()`. Это помечает незавершённую работу именно для текущего сайта (включая временный `switch_to_blog()` context) до восстановления исходного blog context; последующий forward scan повторно подберёт оставшиеся legacy rows. Успешная обработка очереди и штатный overflow path не менялись.
 
 Code commit: `5a4fe892cb991df1d56e4b8048322beb4df0fd2f`. Статическая проверка связи с `mark_pending()`, watchdog и Action Scheduler выполнена. Реальный сбой bridge sync и повторный перенос на WordPress стенде не воспроизводились; production миграцию не запускать ради проверки.
+
+### 17.124. Price Storage — конкурентная запись pending marker
+
+Восстановление очереди после bridge sync failure использует `mark_pending()`. В исходной реализации метод читал job revision один раз и вызывал `save_job($job, $revision)` без проверки результата. При конкурентном обновлении job (например, heartbeat или batch progress) compare-and-swap мог отклонить запись, а pending marker терялся без повторной попытки. Это ослабляло гарантию повторного сканирования из §17.123.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`: `mark_pending()` повторяет чтение актуальной job revision и CAS-save до пяти раз; watchdog планируется только после успешного сохранения. Метод возвращает `true/false` по результату записи. Существующая семантика pending counter и перевод `complete` в `running` сохранены.
+
+Code commit: `2d0263f708fb552cf258ea370dbfa479aa5b47af`. Статическая проверка optimistic revision flow выполнена; конкурентный runtime сценарий не воспроизводился на стенде.
