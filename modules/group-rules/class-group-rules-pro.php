@@ -765,7 +765,21 @@ class B2BKing_Group_Rules_Pro {
         $rule_threshold_min = is_numeric($raw_threshold_min) ? (float) $raw_threshold_min : 0.0;
         $rule_threshold_max = is_numeric($raw_threshold_max) ? (float) $raw_threshold_max : 0.0;
         $raw_rolling_days = wp_unslash($_POST['rule_rolling_days'] ?? '');
-        $rule_rolling_days = is_numeric($raw_rolling_days) ? (int) $raw_rolling_days : 0;
+        // The rolling-period field is an integer day count, not an arbitrary
+        // numeric value. Reject decimals, exponent notation and overflow
+        // instead of silently truncating them with an integer cast.
+        if ($raw_rolling_days === '' || $raw_rolling_days === null) {
+            $rule_rolling_days = 0;
+        } else {
+            $validated_rolling_days = filter_var($raw_rolling_days, FILTER_VALIDATE_INT, array(
+                'options' => array('min_range' => 0, 'max_range' => self::ORDER_INDEX_MAX_DAYS)
+            ));
+            if ($validated_rolling_days === false) {
+                wp_send_json_error('Invalid rolling period.');
+                wp_die();
+            }
+            $rule_rolling_days = $validated_rolling_days;
+        }
         $rule_source_groups = sanitize_text_field(wp_unslash($_POST['rule_source_groups'] ?? ''));
         $raw_source_group_ids = wp_unslash($_POST['rule_source_group_ids'] ?? array());
         $rule_target_group = sanitize_text_field(wp_unslash($_POST['rule_target_group'] ?? ''));
