@@ -8370,14 +8370,14 @@ class B2bking_Dynamic_Rules {
 									// take parent minimum and apply to child
 									// check that parent has a minimum set as meta (otherwise it's via rule)
 									$meta_min = b2bking()->get_product_meta_min($parent_id, $current_product_id);
-									if (intval($meta_min) > 0){
+									if ($meta_min !== false){
 										if (isset($computed_rules['minimum_order']['quantity']['product_'.$parent_id])){
 											$computed_rules['minimum_order']['quantity']['product_'.$current_product_id] = $computed_rules['minimum_order']['quantity']['product_'.$parent_id];
 										}
 									}
 									// check that parent has a maximum set as meta (otherwise it's via rule)
 									$meta_max = b2bking()->get_product_meta_max($parent_id, $current_product_id);
-									if (intval($meta_max) > 0){
+									if ($meta_max !== false){
 										if (isset($computed_rules['maximum_order']['quantity']['product_'.$parent_id])){
 											$computed_rules['maximum_order']['quantity']['product_'.$current_product_id] = $computed_rules['maximum_order']['quantity']['product_'.$parent_id];
 										}
