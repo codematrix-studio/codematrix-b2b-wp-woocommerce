@@ -161,4 +161,13 @@ The panel resolves the displayed field title first and falls back to the configu
 
 ## Classic checkout: VAT secondary (BIS) value persistence
 
-Source audit found a concrete metadata-key defect in `b2bking_save_checkout_entered_billing_fields()`: when the secondary VAT value `b2bking_custom_field_{ID}bis` was present in the posted checkout data, the callback wrote it to the primary user-meta key `b2bking_custom_field_{ID}`. This could overwrite the primary VAT value and leave the secondary value unavailable to later reads. The write now targets the matching `...{ID}bis` key. The order-meta path already stores the secondary value under its own key. Code correction: `c565e6af7282309d078ddb38900548ab05988b45`. CI and a real classic-checkout runtime test are pending; this change has not yet been validated in a live checkout.
+Source audit found a concrete metadata-key defect in `b2bking_save_checkout_entered_billing_fields()`: when the secondary VAT value `b2bking_custom_field_{ID}bis` was present in the posted checkout data, the callback wrote it to the primary user-meta key `b2bking_custom_field_{ID}`. This could overwrite the primary VAT value and leave the secondary value unavailable to later reads. The write now targets the matching `...{ID}bis` key. The order-meta path already stores the secondary value under its own key. Code correction: `c565e6af7282309d078ddb38900548ab05988b45`. Static checks (run 428) and WordPress/WooCommerce runtime smoke test (run 116) completed successfully. The smoke workflow is not a real classic checkout test; live checkout validation remains pending.
+
+
+## Checkout Blocks: restore saved customer values as default field values
+
+Source audit found a hard-coded `return 4567` at the start of the `woocommerce_get_default_value_for_b2bking/b2bking_custom_field_{ID}` filter callback in `b2bking_custom_woocommerce_billing_fields_blocks()`. This returned the same debug value for every field and made the following `get_user_meta()` lookup unreachable. The hard-coded return was removed so the callback can return the current user's saved custom-field value again. The change is limited to this stray early return; guest checkout and Blocks field rendering still require runtime verification.
+
+- Code commit: 5a0447b03d7c2e295b2c798f6e91ed1b9cba1c9d.
+- CI for this change: pending.
+- Runtime verification with WooCommerce Checkout Blocks: pending.
