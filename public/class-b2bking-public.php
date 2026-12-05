@@ -6409,9 +6409,8 @@ class B2bking_Public{
 					}
 				}
 
-			    add_filter( 'woocommerce_get_default_value_for_b2bking/b2bking_custom_field_'.$custom_field->ID, function ( $value, $group, $wc_object ) use ($custom_field) {
+			    add_filter( 'woocommerce_get_default_value_for_b2bking/b2bking_custom_field_'.$custom_field->ID, function ( $value, $group, $wc_object ) use ($custom_field, $user_id) {
 	
-		    		$user_id = get_current_user_id();
 		    		$value = get_user_meta ($user_id, 'b2bking_custom_field_'.$custom_field->ID, true);
 
 		    		if ($value === NULL){
