@@ -132,3 +132,11 @@ A follow-up source review found that the callback added for VAT persistence stil
 
 - Code commit: e999ae0b0a1f7a55f2bfd21883c969310af0b243.
 - Runtime verification remains outstanding.
+
+
+## Guest Checkout Blocks: persist VIES status for newly created customers
+
+The Blocks VAT validator runs before Store API creates a guest customer. Its existing success branch only writes `b2bking_user_vat_status` when a user is already logged in, so a guest who passes the same validation could receive the VAT number in the new profile without the corresponding `validated_vat` status. The validator now stores a short-lived checkout-session marker only when its existing validation result is accepted; the post-order customer-copy callback consumes and clears that marker and writes the status for the newly created customer when a VAT field was actually copied. The marker is reset before each guest VAT validation, and is consumed even if the order has no customer ID. The existing handling of accepted VIES service timeouts is preserved because the current validator treats those outcomes as accepted (`valid = 1`).
+
+- Code commit: 950d736c7b3750425986e2fce8941818b8c2aa23.
+- CI and dedicated real Store API checkout verification are pending.
