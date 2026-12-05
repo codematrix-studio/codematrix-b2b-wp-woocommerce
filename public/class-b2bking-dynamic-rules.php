@@ -12634,6 +12634,8 @@ class B2bking_Dynamic_Rules {
 
 			$required_multiple_rules = b2bking()->get_rules_apply_priority($required_multiple_rules); // apply rule priority
 
+			// Apply complete-scope conditions before the legacy per-product checks.
+			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules($required_multiple_rules);
 
 			foreach ($required_multiple_rules as $required_multiple_rule){
 
