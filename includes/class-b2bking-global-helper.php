@@ -2468,6 +2468,18 @@ class B2bking_Globalhelper{
 	}
 
 	public static function custom_modulo($nr1, $nr2){
+		// Invalid quantity steps must never reach division (legacy rules may predate
+		// the stricter validation in the PRO editor).
+		if (!is_numeric($nr1) || !is_numeric($nr2)){
+			return 1;
+		}
+
+		$nr1 = (float) $nr1;
+		$nr2 = (float) $nr2;
+		if (!is_finite($nr1) || !is_finite($nr2) || $nr2 <= 0){
+			return 1;
+		}
+
 		$evenlyDivisable = abs(($nr1 / $nr2) - round($nr1 / $nr2, 0)) < 0.00001;
 
 		if ($evenlyDivisable){
