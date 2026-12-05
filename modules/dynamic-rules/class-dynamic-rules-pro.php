@@ -538,8 +538,14 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_id = intval($_POST['rule_id'] ?? 0);
         $rule_name = sanitize_text_field(wp_unslash($_POST['rule_name'] ?? ''));
         $rule_what = sanitize_text_field(wp_unslash($_POST['rule_what'] ?? ''));
-        $rule_applies = sanitize_text_field(wp_unslash($_POST['rule_applies'] ?? ''));
-        $rule_applies_options = sanitize_text_field(wp_unslash($_POST['rule_applies_options'] ?? ''));
+        $raw_rule_applies = wp_unslash($_POST['rule_applies'] ?? '');
+        $raw_rule_applies_options = wp_unslash($_POST['rule_applies_options'] ?? '');
+        if (!is_scalar($raw_rule_applies) || !is_scalar($raw_rule_applies_options)) {
+            wp_send_json_error(esc_html__('Invalid rule application settings.', 'b2bking'));
+            wp_die();
+        }
+        $rule_applies = sanitize_text_field((string) $raw_rule_applies);
+        $rule_applies_options = sanitize_text_field((string) $raw_rule_applies_options);
         $raw_rule_who = wp_unslash($_POST['rule_who'] ?? '');
         $raw_rule_who_options = wp_unslash($_POST['rule_who_multiple_options'] ?? '');
         if (!is_scalar($raw_rule_who) || !is_scalar($raw_rule_who_options)) {
@@ -679,6 +685,61 @@ class B2BKing_Dynamic_Rules_Pro {
 
         if (!in_array($rule_what, $allowed_rule_types, true)) {
             wp_send_json_error(esc_html__('Select a valid dynamic rule type.', 'b2bking'));
+            wp_die();
+        }
+
+        // Validate the rule target before any published rule or metadata is written.
+        $allowed_rule_targets = array(
+            'cart_total',
+            'multiple_options',
+            'excluding_multiple_options',
+            'one_time',
+        );
+        if (!in_array($rule_applies, $allowed_rule_targets, true)) {
+            wp_send_json_error(esc_html__('Select a valid rule application target.', 'b2bking'));
+            wp_die();
+        }
+
+        if (in_array($rule_applies, array('multiple_options', 'excluding_multiple_options'), true)) {
+            $selected_targets = array_map('trim', explode(',', $rule_applies_options));
+            $tag_taxonomy = apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag');
+            $seen_targets = array();
+            if ($rule_applies_options === '' || count($selected_targets) !== count(array_filter($selected_targets))) {
+                wp_send_json_error(esc_html__('Select at least one valid product, category, or tag.', 'b2bking'));
+                wp_die();
+            }
+
+            foreach ($selected_targets as $selected_target) {
+                if (isset($seen_targets[$selected_target])) {
+                    wp_send_json_error(esc_html__('Duplicate rule targets are not allowed.', 'b2bking'));
+                    wp_die();
+                }
+                $seen_targets[$selected_target] = true;
+
+                if (!preg_match('/^(product|category|tag)_([1-9][0-9]*)$/', $selected_target, $target_parts)) {
+                    wp_send_json_error(esc_html__('One or more selected rule targets are invalid.', 'b2bking'));
+                    wp_die();
+                }
+
+                $target_id = (int) $target_parts[2];
+                if ($target_parts[1] === 'product') {
+                    $target_product = wc_get_product($target_id);
+                    $target_is_valid = $target_product instanceof WC_Product;
+                } elseif ($target_parts[1] === 'category') {
+                    $target_term = get_term($target_id, 'product_cat');
+                    $target_is_valid = $target_term && !is_wp_error($target_term);
+                } else {
+                    $target_term = get_term($target_id, $tag_taxonomy);
+                    $target_is_valid = $target_term && !is_wp_error($target_term);
+                }
+
+                if (!$target_is_valid) {
+                    wp_send_json_error(esc_html__('One or more selected products, categories, or tags do not exist.', 'b2bking'));
+                    wp_die();
+                }
+            }
+        } elseif ($rule_applies_options !== '') {
+            wp_send_json_error(esc_html__('Unexpected item selections for this rule target.', 'b2bking'));
             wp_die();
         }
 
