@@ -1580,10 +1580,10 @@ class B2BKing_Group_Rules_Pro {
 	 * Detect the active WooCommerce order storage without duplicating HPOS API checks.
 	 */
 	private static function is_hpos_enabled(){
-		$class = '\\Automattic\\WooCommerce\\Utilities\\OrderUtil';
+		$class = 'Automattic\\WooCommerce\\Utilities\\OrderUtil';
 		return class_exists($class)
 			&& method_exists($class, 'custom_orders_table_usage_is_enabled')
-			&& \\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled();
+			&& $class::custom_orders_table_usage_is_enabled();
 	}
 
 	private static function get_persisted_order_customer_id($order_id){
