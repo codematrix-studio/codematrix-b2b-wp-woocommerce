@@ -370,3 +370,9 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 - Classic checkout billing-field population and VIES validation now persist to the resolved parent account when shared subaccount fields are enabled, matching field defaults and the classic profile-save callback.
 - Live classic checkout verification with a logged-in subaccount remains pending.
+
+
+## Checkout audit update — custom mapping persistence
+
+- The shared order-meta callback now resolves the order customer to the parent account when shared subaccount fields are enabled. Custom-mapping field-group visibility and user-meta writes use the same resolved account ID.
+- Guest orders without a customer account remain unchanged. Live subaccount custom-mapping checkout verification remains pending.
