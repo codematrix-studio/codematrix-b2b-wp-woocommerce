@@ -192,7 +192,7 @@ codematrix_runtime_assert( $cycle_product_id > 0, 'Price Storage full-cycle prod
 $cycle_meta = array(
 	'b2bking_regular_price_user_ci-cycle-a'      => '125.50',
 	'b2bking_sale_price_user_ci-cycle-a'         => '110.25',
-	'b2bking_product_pricetiers_user_ci-cycle-a' => maybe_serialize( array( array( 'min' => 2, 'price' => '100.00' ) ) ),
+	'b2bking_product_pricetiers_user_ci-cycle-a' => array( array( 'min' => 2, 'price' => '100.00' ) ),
 	'b2bking_regular_price_user_ci-cycle-b'      => '250.00',
 );
 foreach ( $cycle_meta as $meta_key => $meta_value ) {
@@ -216,7 +216,7 @@ $cycle_sale = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cyc
 codematrix_runtime_assert( $cycle_found && '110.25' === $cycle_sale, 'Price Storage full migration moves sale price into optimized storage' );
 $cycle_found = false;
 $cycle_tiers = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cycle-a', 'tiers', $cycle_found );
-codematrix_runtime_assert( $cycle_found && $cycle_meta['b2bking_product_pricetiers_user_ci-cycle-a'] === $cycle_tiers, 'Price Storage full migration moves tier prices into optimized storage' );
+codematrix_runtime_assert( $cycle_found && maybe_serialize( $cycle_meta['b2bking_product_pricetiers_user_ci-cycle-a'] ) === $cycle_tiers, 'Price Storage full migration moves tier prices into optimized storage' );
 $cycle_found = false;
 $cycle_regular_b = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cycle-b', 'regular_price', $cycle_found );
 codematrix_runtime_assert( $cycle_found && '250.00' === $cycle_regular_b, 'Price Storage full migration preserves a second customer price identity' );
