@@ -47,7 +47,7 @@ class B2BKing_Group_Rules_Pro {
         // CPT order storage restores via wp_untrash_post(); HPOS has its own
         // WooCommerce lifecycle hook. Register only the active storage path.
         $hpos_enabled = class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
-            method_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil', 'custom_orders_table_usage_is_enabled') &&
+            method_exists('\Automattic\WooCommerce\Utilities\OrderUtil', 'custom_orders_table_usage_is_enabled') &&
             \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
         if ($hpos_enabled) {
             add_action('woocommerce_untrash_order', array($this, 'on_order_untrashed'), 10, 1);
