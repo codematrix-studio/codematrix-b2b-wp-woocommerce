@@ -226,3 +226,5 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - Тестовый commit: `b1c5f00dd78a1464a32547c87bf44e8f7616c6da`; Static run `47490222332` (job `145581016353`) и WordPress/WooCommerce runtime run `47490222380` (job `145581016505`) — success.
 - В runtime job также успешно прошли Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
 - Dynamic Rules имеют три подтверждённых сценария: fixed price (§17.130), запрет покупки (§17.131), процентная скидка на корзину (§17.132). Это не означает, что остальные типы правил проверены; checkout в браузере и совместимость со сторонними fee/discount plugins остаются вне покрытия.
+
+- 2026-12-05: Customer Pricing CRM search now searches the full product catalog when a search term is entered, including with optimized Price Storage enabled. The unfiltered list remains limited to products that already have customer-specific prices. Code commit: `7b4a23f0697955d0abb1f5591da62c36339addb3`. No additional automated tests were added per the user's decision to pause test expansion; local stand verification remains pending.
