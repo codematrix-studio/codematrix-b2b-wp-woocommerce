@@ -46,7 +46,7 @@ class B2BKing_Group_Rules_Pro {
 
         // CPT order storage restores via wp_untrash_post(); HPOS has its own
         // WooCommerce lifecycle hook. Register only the active storage path.
-        $hpos_enabled = class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
+        $hpos_enabled = class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
             method_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil', 'custom_orders_table_usage_is_enabled') &&
             \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
         if ($hpos_enabled) {
@@ -1581,7 +1581,7 @@ class B2BKing_Group_Rules_Pro {
 	private static function get_persisted_order_customer_id($order_id){
 		global $wpdb;
 
-		if (class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
+		if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
 			\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
 			return absint($wpdb->get_var($wpdb->prepare(
 				"SELECT customer_id FROM {$wpdb->prefix}wc_orders WHERE id = %d",
@@ -2334,7 +2334,7 @@ class B2BKing_Group_Rules_Pro {
 			$customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
 			$status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
-			if (class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') &&
+			if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
 				\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
 				$row = $wpdb->get_row($wpdb->prepare(
 					"SELECT
