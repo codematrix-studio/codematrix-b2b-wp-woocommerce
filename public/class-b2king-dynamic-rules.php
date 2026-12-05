@@ -2694,9 +2694,10 @@ class B2bking_Dynamic_Rules {
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
 									if(intval($current_product_id) === intval($cart_item['product_id']) || intval($current_product_id) === intval($cart_item['variation_id'])){
-										$item_quantity = $cart_item['quantity'];
-										$item_price = $cart_item['data']->get_price();
-										break;
+										if ($item_quantity === 0) {
+											$item_price = $cart_item['data']->get_price();
+										}
+										$item_quantity += $cart_item['quantity'];
 									}
 								}
 							}
@@ -3341,9 +3342,10 @@ class B2bking_Dynamic_Rules {
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
 									if(intval($current_product_id) === intval($cart_item['product_id']) || intval($current_product_id) === intval($cart_item['variation_id'])){
-										$item_quantity = $cart_item['quantity'];
-										$item_price = $cart_item['data']->get_price();
-										break;
+										if ($item_quantity === 0) {
+											$item_price = $cart_item['data']->get_price();
+										}
+										$item_quantity += $cart_item['quantity'];
 									}
 								}
 							}
@@ -4596,9 +4598,10 @@ class B2bking_Dynamic_Rules {
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
 									if(intval($current_product_id) === intval($cart_item['product_id']) || intval($current_product_id) === intval($cart_item['variation_id'])){
-										$item_quantity = $cart_item['quantity'];
-										$item_price = $cart_item['data']->get_price();
-										break;
+										if ($item_quantity === 0) {
+											$item_price = $cart_item['data']->get_price();
+										}
+										$item_quantity += $cart_item['quantity'];
 									}
 								}
 							}
@@ -5151,9 +5154,10 @@ class B2bking_Dynamic_Rules {
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
 									if(intval($current_product_id) === intval($cart_item['product_id']) || intval($current_product_id) === intval($cart_item['variation_id'])){
-										$item_quantity = $cart_item['quantity'];
-										$item_price = $cart_item['data']->get_price();
-										break;
+										if ($item_quantity === 0) {
+											$item_price = $cart_item['data']->get_price();
+										}
+										$item_quantity += $cart_item['quantity'];
 									}
 								}
 							}
