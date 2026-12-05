@@ -213,3 +213,10 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - Classic checkout profile persistence now applies the same parent-account resolution and writes field/BIS metadata to the resolved profile ID (rather than always writing to the order customer ID).
 - This prevents a subaccount checkout from splitting shared custom-field values between the parent profile and the subaccount profile. Order metadata remains attached to the order/customer as before.
 - Live checkout verification for a logged-in subaccount remains pending.
+
+
+## VAT value lookup isolation
+
+- Updated get_user_vat_number(): when callers request a specific VAT field ID, the helper no longer falls through to another configured VAT field if that field is empty.
+- For multiple configured VAT fields, an empty requested field now returns empty instead of borrowing another field's VAT value or the shared legacy vat_number. Legacy fallback remains available when zero or one VAT field is configured.
+- This prevents one company's/registration field's VAT number from appearing in a different VAT field. Live UI verification remains pending.
