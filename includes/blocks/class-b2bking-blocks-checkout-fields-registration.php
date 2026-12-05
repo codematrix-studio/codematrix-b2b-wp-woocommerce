@@ -402,3 +402,57 @@ add_action(
 	20,
 	1
 );
+
+// Guest accounts are created by the Store API after field validation. Copy non-mapped
+// B2BKing fields from the processed order to that newly created customer.
+add_action(
+	'woocommerce_store_api_checkout_order_processed',
+	function ( $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$user_id = (int) $order->get_customer_id();
+		if ( $user_id <= 0 ) {
+			return;
+		}
+
+		$custom_fields = get_posts(
+			array(
+				'post_type'   => 'b2bking_custom_field',
+				'post_status' => 'publish',
+				'numberposts' => -1,
+				'fields'      => 'ids',
+				'meta_query'  => array(
+					'relation' => 'AND',
+					array(
+						'key'   => 'b2bking_custom_field_status',
+						'value' => 1,
+					),
+				array(
+						'key'   => 'b2bking_custom_field_billing_connection',
+						'value' => 'none',
+					),
+				array(
+						'key'   => 'b2bking_custom_field_add_to_billing',
+						'value' => 1,
+					),
+				),
+			)
+		);
+
+		foreach ( $custom_fields as $field_id ) {
+			$meta_key = 'b2bking_custom_field_' . (int) $field_id;
+			if ( ! $order->meta_exists( $meta_key ) ) {
+				continue;
+			}
+
+			$value = $order->get_meta( $meta_key, true );
+			if ( is_scalar( $value ) ) {
+				update_user_meta( $user_id, $meta_key, $value );
+			}
+		}
+	},
+	21,
+	1
+);
