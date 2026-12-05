@@ -191,8 +191,28 @@ final class B2bking_Dynamic_Rule_Conditions {
 	 */
 	private static function has_supported_scope( $rule_id ) {
 		$applies = (string) get_post_meta( $rule_id, 'b2bking_rule_applies', true );
-		return in_array( $applies, array( 'cart_total', 'one_time', 'multiple_options', 'excluding_multiple_options' ), true )
-			|| (bool) preg_match( '/^(product|category|tag)_\d+$/', $applies );
+
+		if ( in_array( $applies, array( 'cart_total', 'one_time' ), true ) ) {
+			return true;
+		}
+
+		if ( in_array( $applies, array( 'multiple_options', 'excluding_multiple_options' ), true ) ) {
+			$raw_selectors = get_post_meta( $rule_id, 'b2bking_rule_applies_multiple_options', true );
+			if ( ! is_string( $raw_selectors ) || '' === trim( $raw_selectors ) ) {
+				return false;
+			}
+
+			$selectors = array_map( 'trim', explode( ',', $raw_selectors ) );
+			foreach ( $selectors as $selector ) {
+				if ( ! preg_match( '/^(product|category|tag)_([1-9][0-9]*)$/', $selector ) ) {
+					return false;
+				}
+			}
+
+			return ! empty( $selectors );
+		}
+
+		return (bool) preg_match( '/^(product|category|tag)_[1-9][0-9]*$/', $applies );
 	}
 
 	/**
