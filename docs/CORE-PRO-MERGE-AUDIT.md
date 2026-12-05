@@ -2275,3 +2275,12 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 Выполнен механический проход по всем прямым присваиваниям вида `$item_qty = $cart_item['quantity']` в `public/class-b2king-dynamic-rules.php`. В обработчиках суммирования cart quantity каждое такое локальное значение передаётся в соответствующий аккумулятор (`+=` для количества товаров/категории); само по себе присваивание здесь не означает потерю предыдущей cart line. Единственное отдельное присваивание `$product_quantity = $cart_item['quantity']` около строки 408 находится во внешнем проходе по текущей cart line: переменная описывает именно текущую позицию и затем используется для её индивидуальной обработки, поэтому заменять его на накопление нельзя.
 
 В этом узком проходе нового дефекта duplicate-line aggregation не выявлено. Это статический поиск по прямым присваиваниям, а не доказательство отсутствия всех возможных ошибок количества; проверки условий, matching и runtime сценарии ведутся отдельно.
+
+
+### 17.122. Price Storage — восстановление paused/error job из admin UI
+
+Статический проход `modules/price-storage/price-storage.js` выявил недоступный recovery path: `isRunning()` ориентируется на storage state, но кнопка возобновления показывалась только для `optimizing + error`. При `paused` (в том числе после WP-CLI pause) интерфейс продолжал показывать миграцию, скрывал кнопку действия и не запускал browser runner; для reverse restore в `moving-back` UI также не давал штатного Resume. Серверный AJAX `resume` уже поддерживал оба направления и статусы, поэтому проблема была в связке интерфейса с существующим endpoint.
+
+Исправлено: UI явно показывает `Paused` или `Needs attention`, предлагает `Resume` для `paused/error` в обоих состояниях `optimizing` и `moving-back`, вызывает существующий `resume` AJAX endpoint и скрывает конфликтующие действия просмотра/повторного restore. Обычный активный процесс и кнопка Switch back в `high-performance` не менялись.
+
+Изменён `modules/price-storage/price-storage.js`, code commit `291816da6fb3c6b8fe80210afcd245aee2551802`. Статическая проверка ветвления и соответствия существующему AJAX endpoint выполнена; реальное нажатие Resume для forward/reverse job и browser polling остаётся NOT TESTED на локальном WordPress. Не запускать миграцию на production ради проверки.
