@@ -70,7 +70,7 @@ class B2bking_Price_Storage_CLI {
 		if ( ! in_array( $status['state'], array( B2bking_Price_Storage::STATE_OPTIMIZING, B2bking_Price_Storage::STATE_RESTORING ), true ) || ! in_array( $status['job']['status'], array( 'running', 'waiting', 'finalizing' ), true ) ) {
 			WP_CLI::error( 'There is no resumable customer price storage job.' );
 		}
-		WP_CLI::success( 'Customer price storage job resumed.' );
+		$this->run();
 	}
 
 	/** Process batches continuously until the job finishes or pauses. */
