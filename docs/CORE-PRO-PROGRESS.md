@@ -288,3 +288,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Dynamic Rules Required Multiple / Minimum Order: в шести обработчиках исправлено неполное `product_quantity` при duplicate cart lines. Обновлены три обычных Required Multiple пути, два variation-фильтра и общий quantity-number путь (включая Minimum Order). Теперь суммируются все строки с совпадающим `product_id`; критерии сопоставления и пороговые условия сохранены. Code commit: `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.34.
+
+
+- 2026-12-05: Dynamic Rules min/max quantity fields: исправлено перезаписывание уже добавленного в корзину количества в четырёх местах двух обработчиков — обычные товары и вариации, min и max. Теперь остаток min/max рассчитывается от суммы совпадающих cart lines; критерии сопоставления ID, фильтр и step-логика сохранены. Code commit: `91fda51264e46eb471afcae26dd8ca93a8f6d828`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.35.
