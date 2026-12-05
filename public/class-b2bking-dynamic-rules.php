@@ -395,6 +395,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			$discount_rules_excluding = b2bking()->filter_check_rules_apply_current_user($discount_rules_excluding);
+			$discount_rules_excluding = B2bking_Dynamic_Rule_Conditions::filter_rules( $discount_rules_excluding );
 
 
 			// foreach item in cart, check if any rule applies
@@ -762,6 +763,7 @@ class B2bking_Dynamic_Rules {
 				// possible issue with %LIKE% with similar user or group IDs, e.g. user_16 getting a rule of user_1 incorrectly
 				// to fix this, instead of making a larger query, check all rules that they indeed apply to the current user
 				$total_cart_rules = b2bking()->filter_check_rules_apply_current_user($total_cart_rules);
+				$total_cart_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $total_cart_rules );
 
 
 				b2bking()->set_global_data('b2bking_total_cart_rules', $total_cart_rules, false, get_current_user_id());
@@ -959,6 +961,7 @@ class B2bking_Dynamic_Rules {
 
 
 				$category_discount_rules = b2bking()->filter_check_rules_apply_current_user($category_discount_rules);
+				$category_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $category_discount_rules );
 
 				b2bking()->set_global_data('b2bking_category_discount_rules', $category_discount_rules, false, get_current_user_id());
 			}
@@ -1199,6 +1202,7 @@ class B2bking_Dynamic_Rules {
 				
 
 				$product_discount_rules = b2bking()->filter_check_rules_apply_current_user($product_discount_rules);
+				$product_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $product_discount_rules );
 
 
 				b2bking()->set_global_data('b2bking_product_discount_rules', $product_discount_rules, false, get_current_user_id());
@@ -1432,6 +1436,7 @@ class B2bking_Dynamic_Rules {
 				}
 
 				$multiselect_discount_rules = b2bking()->filter_check_rules_apply_current_user($multiselect_discount_rules);
+				$multiselect_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $multiselect_discount_rules );
 
 				b2bking()->set_global_data('b2bking_multiselect_discount_rules', $multiselect_discount_rules,false, get_current_user_id());
 
