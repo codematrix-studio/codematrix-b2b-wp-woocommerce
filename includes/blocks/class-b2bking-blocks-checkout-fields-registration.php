@@ -437,9 +437,16 @@ add_action(
 						'value' => 1,
 					),
 				array(
+					'relation' => 'OR',
+					array(
 						'key'   => 'b2bking_custom_field_billing_connection',
 						'value' => 'none',
 					),
+					array(
+						'key'   => 'b2bking_custom_field_billing_connection',
+						'value' => 'billing_vat',
+					),
+				),
 				array(
 						'key'   => 'b2bking_custom_field_add_to_billing',
 						'value' => 1,
