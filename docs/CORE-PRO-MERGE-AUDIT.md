@@ -2436,3 +2436,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.64. Early Access — безопасная проверка AJAX nonce (2026-12-05)
 
 Три AJAX-обработчика Early Access повторяли одну схему: `sanitize_text_field(wp_unslash($_POST[...]))` перед `wp_verify_nonce()`. Массив/объект в `nonce` или `security` мог вызвать TypeError до контролируемого отказа. Проверка вынесена в общий `verify_ajax_nonce()`: оба поддерживаемых nonce-поля снимаются с slashes, проверяются на scalar и только затем передаются в `wp_verify_nonce()`. Сохранена совместимость с обоими существующими nonce action names. Изменение: `35bac110b59371897955092ac378dfe3e06075b4`. Отдельные malformed nonce POST-сценарии не запускались.
+
+
+### 11.16.65 Early Access AJAX: scalar POST fields
+
+В `modules/early-access/access.php` добавлен общий `get_post_scalar()`: отсутствующее поле возвращает пустую строку, массивы/объекты — `null`, скалярное значение сначала unslash-ится и приводится к строке. До вызова WordPress sanitizers обработчики toggle, feature info и feedback отклоняют malformed поля. После проверки применяются прежние sanitizers; allowlist feature IDs, строгие `true/false` для toggle, типы feedback и существующая бизнес-логика сохранены. JS-контракт не менялся. Отдельные malformed POST runtime-сценарии и ручная проверка формы не выполнялись.
