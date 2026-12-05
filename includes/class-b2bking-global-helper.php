@@ -1715,7 +1715,7 @@ class B2bking_Globalhelper{
 
 		$have = apply_filters('b2bking_product_step_value', $have, $product_id, $user_id);
 
-		if (!is_numeric($have)){
+		if (!is_numeric($have) || !is_finite((float) $have) || (float) $have <= 0){
 			return false;
 		}
 
