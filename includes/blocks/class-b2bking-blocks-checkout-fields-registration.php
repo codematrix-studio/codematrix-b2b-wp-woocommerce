@@ -94,9 +94,16 @@ function b2bking_register_blocks_checkout_fields() {
 				array(
 					'relation' => 'OR',
 					array(
+					'relation' => 'OR',
+					array(
 						'key'   => 'b2bking_custom_field_billing_connection',
 						'value' => 'none',
 					),
+					array(
+						'key'   => 'b2bking_custom_field_billing_connection',
+						'value' => 'billing_vat',
+					),
+				),
 					array(
 						'key'   => 'b2bking_custom_field_billing_connection',
 						'value' => 'billing_vat',
@@ -448,8 +455,28 @@ add_action(
 			}
 
 			$value = $order->get_meta( $meta_key, true );
-			if ( is_scalar( $value ) ) {
-				update_user_meta( $user_id, $meta_key, $value );
+			if ( ! is_scalar( $value ) ) {
+				continue;
+			}
+
+			$billing_connection = get_post_meta( $field_id, 'b2bking_custom_field_billing_connection', true );
+			if ( $billing_connection === 'billing_vat' ) {
+				$value = strtoupper( str_replace( array( '.', ' ' ), '', sanitize_text_field( $value ) ) );
+			}
+
+			update_user_meta( $user_id, $meta_key, $value );
+
+			if ( $billing_connection === 'billing_vat' ) {
+				$vat_number = $order->get_meta( 'vat_number', true );
+				if ( is_scalar( $vat_number ) && $vat_number !== '' ) {
+					update_user_meta( $user_id, 'vat_number', $vat_number );
+				}
+
+				$vat_bis_key = $meta_key . 'bis';
+				$vat_bis     = $order->get_meta( $vat_bis_key, true );
+				if ( is_scalar( $vat_bis ) && $vat_bis !== '' ) {
+					update_user_meta( $user_id, $vat_bis_key, $vat_bis );
+				}
 			}
 		}
 	},
