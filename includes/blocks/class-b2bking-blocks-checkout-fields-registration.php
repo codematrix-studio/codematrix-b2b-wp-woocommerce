@@ -435,6 +435,11 @@ add_action(
 			return;
 		}
 
+		// Keep profile persistence consistent with checkout field loading and validation for shared subaccounts.
+		if ( apply_filters( 'b2bking_subaccounts_use_same_fields', true ) ) {
+			$user_id = (int) b2bking()->get_top_parent_account( $user_id );
+		}
+
 		$custom_fields = get_posts(
 			array(
 				'post_type'   => 'b2bking_custom_field',
