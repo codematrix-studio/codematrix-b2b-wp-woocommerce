@@ -331,3 +331,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Исправлено сохранение второго VAT/BIS значения в классическом checkout: `b2bking_save_checkout_entered_billing_fields()` записывал POST-поле `...{ID}bis` в основной user-meta ключ, перезаписывая основной VAT. Теперь используется отдельный ключ `...{ID}bis`. Коммит: `c565e6af7282309d078ddb38900548ab05988b45`. CI и реальный classic checkout ещё не проверены.
+
+
+- 2026-12-05: Checkout Blocks custom-field default lookup: в callback `woocommerce_get_default_value_for_b2bking/b2bking_custom_field_{ID}` найден посторонний ранний `return 4567`, из-за которого чтение сохранённого значения через `get_user_meta()` было недостижимо. Удалён только этот ранний возврат; callback снова может вернуть сохранённое значение текущего пользователя. Code commit: `5a0447b03d7c2e295b2c798f6e91ed1b9cba1c9d`. CI и runtime-проверка Checkout Blocks ожидаются. Подробности: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
