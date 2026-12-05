@@ -787,3 +787,10 @@ Source fix: `public/class-b2bking-dynamic-rules.php`, commit `4bde1170f944556bf7
 Source fix: `public/class-b2king-dynamic-rules.php`, commit `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`. В трёх обычных Required Multiple обработчиках, двух variation quantity-фильтрах и общем quantity-number обработчике (включая Minimum Order) условие `product_quantity` должно учитывать сумму всех cart lines с совпадающим `product_id`, а не только первую строку.
 
 **Runtime — NOT TESTED:** проверить Required Multiple с условиями `product_quantity` greater/equal/smaller при двух cart lines одного товара; проверить количество ниже, ровно на уровне и выше порога. Повторить для variation-фильтров и Minimum Order. Убедиться, что разные товары не складываются вместе, категория/теговые условия не изменили поведение, сообщение/ограничение Required Multiple и блокировка оформления Minimum Order срабатывают по ожидаемому порогу. Отдельно проверить пустую корзину и корзину с одной строкой. Использовать только тестовые товары и тестовые правила.
+
+
+### Dynamic Rules — min/max quantity field with duplicate cart lines
+
+Source fix: `public/class-b2king-dynamic-rules.php`, commit `91fda51264e46eb471afcae26dd8ca93a8f6d828`. На странице товара оставшийся `min_value/min_qty` и `max_value/max_qty` должен учитывать сумму всех уже добавленных в корзину совпадающих cart lines. Для variation quantity учитывается по действующему правилу сопоставления parent product ID или variation ID.
+
+**Runtime — NOT TESTED:** на тестовом simple product задать min/max quantity и добавить товар в корзину двумя строками с разными cart item data; проверить остаток min/max на странице товара. Повторить для variable product: одна variation двумя строками, две разные variations при ограничении на родительский товар, конкретная variation при ограничении на неё. Проверить включённый и выключенный фильтр `b2bking_adjust_minmaxstep_qty_already_in_cart`, step, значения на cart/checkout и отсутствие отрицательных/нулевых некорректных остатков. Использовать только тестовые товары.
