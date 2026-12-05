@@ -79,6 +79,14 @@ jobs:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
 
+      - name: Exercise Price Storage with MyISAM postmeta
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" db query "ALTER TABLE wp_postmeta ENGINE=MyISAM"
+          php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
+
       - name: Run MCP Adapter HTTP transport tests
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
