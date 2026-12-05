@@ -2431,3 +2431,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.63. Registration Files — проверка структуры PHP upload payload (2026-12-05)
 
 Защищённый upload path проверял наличие ключей `error/tmp_name/size/name`, но не типы всех значений: например, массив в `name` мог дойти до приведения к строке, а нестандартные `error/size` — пройти часть сравнений. Теперь оптимизированный путь принимает только стандартную структуру PHP `$_FILES`: integer для `error` и `size`, string для `tmp_name` и `name`, успешный upload status, положительный размер и подтверждение `is_uploaded_file()`. Нестандартная структура идёт по штатному WordPress upload path, а не в собственное защищённое хранилище. Изменение: `db69d8c145dc265006e69662647da42e32039a8a`. Отдельные malformed `$_FILES` runtime-сценарии не запускались.
+
+
+### 11.16.64. Early Access — безопасная проверка AJAX nonce (2026-12-05)
+
+Три AJAX-обработчика Early Access повторяли одну схему: `sanitize_text_field(wp_unslash($_POST[...]))` перед `wp_verify_nonce()`. Массив/объект в `nonce` или `security` мог вызвать TypeError до контролируемого отказа. Проверка вынесена в общий `verify_ajax_nonce()`: оба поддерживаемых nonce-поля снимаются с slashes, проверяются на scalar и только затем передаются в `wp_verify_nonce()`. Сохранена совместимость с обоими существующими nonce action names. Изменение: `35bac110b59371897955092ac378dfe3e06075b4`. Отдельные malformed nonce POST-сценарии не запускались.
