@@ -2634,29 +2634,14 @@ class B2bking_Globalhelper{
 	    	$is_rest_api_request = true;
 	    }
 
-	    // get current URL
-        $pageURL = 'http';
-        if (isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] == "on") {
-            $pageURL .= "s";
-        }
-        $pageURL .= "://";
-        if ($_SERVER["SERVER_PORT"] != "۸۰") {
-            $pageURL .= $_SERVER["SERVER_NAME"] . ":" . $_SERVER["SERVER_PORT"] . $_SERVER["REQUEST_URI"];
-        } else {
-            $pageURL .= $_SERVER["SERVER_NAME"] . $_SERVER["REQUEST_URI"];
-        }
-	    
-	    if (strpos($pageURL, '/wc-api') !== false) {
-	        $is_rest_api_request = true;
-	    }
-	    if (strpos($pageURL, '/wp-api') !== false) {
-	        $is_rest_api_request = true;
-	    }
-	    if (strpos($pageURL, '/wc/v') !== false) {
-	        $is_rest_api_request = true;
-	    }
-	    if (strpos($pageURL, '/wp/v') !== false) {
-	        $is_rest_api_request = true;
+	    // REQUEST_URI already contains the request path; host and port are not needed
+	    // to detect REST endpoints and may be absent in non-standard server setups.
+	    $request_uri = is_string( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
+	    foreach ( array( '/wc-api', '/wp-api', '/wc/v', '/wp/v' ) as $rest_path ) {
+	        if ( false !== strpos( $request_uri, $rest_path ) ) {
+	            $is_rest_api_request = true;
+	            break;
+	        }
 	    }
 
 	   
