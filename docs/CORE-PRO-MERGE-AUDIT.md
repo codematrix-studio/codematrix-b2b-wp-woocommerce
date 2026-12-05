@@ -2228,3 +2228,12 @@ Static/runtime CI и ручная проверка стенда ожидаютс
 Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`: во всех шести ветках количество суммируется по всем cart lines с совпадающим `product_id`; ранний выход из цикла удалён. Существующая модель сопоставления product ID, фильтрация правил, приоритеты и пороговые сравнения не менялись. Ветка quantity-number охватывает Required Multiple и Minimum Order.
 
 Static checks и WordPress/WooCommerce runtime smoke test запущены; результат ожидается. Ручная проверка стенда не проводилась. Новые тесты не добавлялись, реальные настройки правил и корзины магазина не менялись.
+
+
+### 11.16.35. Dynamic Rules — min/max quantity field and duplicate cart lines (2026-12-05)
+
+В `b2bking_dynamic_minmax_order_amount_quantity()` и `b2bking_dynamic_minmax_order_amount_quantity_variation()` уже добавлен учёт количества товара, находящегося в корзине, при расчёте остатка `min_value/min_qty` и `max_value/max_qty` на странице товара. Однако при нескольких совпадающих cart lines переменная `$itemqty` перезаписывалась количеством очередной строки. В результате оставшийся минимум/максимум зависел от одной строки, а не от фактического количества в корзине.
+
+Исправлено в `public/class-b2king-dynamic-rules.php`, commit `91fda51264e46eb471afcae26dd8ca93a8f6d828`: четыре присваивания заменены на суммирование. Для обычного товара сохранено сопоставление по `product_id`; для вариаций сохранено сопоставление по `product_id` или `variation_id`. Фильтр `b2bking_adjust_minmaxstep_qty_already_in_cart`, min/max расчёты и step-округление не менялись.
+
+Static checks и WordPress/WooCommerce runtime smoke test запущены; результат ожидается. Ручная проверка стенда не проводилась. Новые тесты не добавлялись.
