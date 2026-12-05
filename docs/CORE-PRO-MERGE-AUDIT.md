@@ -2210,3 +2210,12 @@ CI запущен; ручная проверка стенда не провод�
 Source audit обнаружил дополнительный дефект в multiple Fixed Price rule. Количество для элемента `product_ID` суммировалось по `cart_item['product_id']`, но не учитывало `cart_item['variation_id']`. Поэтому правило, нацеленное на конкретную вариацию, могло видеть нулевое количество, хотя вариация находилась в корзине. Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`: quantity aggregation сопоставляет ID элемента правила как с ID родительского товара, так и с ID вариации. Для обычного товара поведение не меняется.
 
 Runtime — NOT TESTED: проверить multiple Fixed Price rule для конкретной variation: количество ниже/равно/выше порога, две cart lines одной variation и соседняя variation того же variable product, которая не должна ошибочно увеличивать quantity вариации-цели. Также повторить для правила, нацеленного на родительский variable product.
+
+
+### 11.16.33. Dynamic Rules — multiple product conditions and duplicate cart lines (2026-12-05)
+
+В пяти обработчиках multiple Dynamic Rules для BOGO, Discount Sale Price, отображения dynamic price на странице товара, отображения цены строки корзины и sale badge условие `product_quantity` брало количество только из первой совпавшей cart line. При нескольких строках одного товара/вариации условие могло оцениваться по неполному количеству.
+
+Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `7d400e1d8b89f5edf4c0b4da340f625429acae0f`: во всех пяти путях количество суммируется по всем совпавшим строкам корзины. Сопоставление product ID и variation ID сохранено. Cart recalculation path, который уже суммировал совпадения, не менялся. Другие типы условий, правила приоритета и алгоритмы расчёта скидок не затрагивались.
+
+Static/runtime CI и ручная проверка стенда ожидаются. Новые тесты не добавлялись; реальные правила и цены магазина не менялись.
