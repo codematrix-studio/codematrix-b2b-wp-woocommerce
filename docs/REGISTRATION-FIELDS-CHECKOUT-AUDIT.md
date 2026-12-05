@@ -41,7 +41,7 @@ Choices without a colon continue to use the same text for both label and value.
 ### Open questions for the next pass
 
 - Compare custom billing connections and `custom_mapping` writes between classic checkout and Blocks, including whether WooCommerce's own additional-checkout-field storage fully covers each mapping contract.
-- Trace guest checkout account creation timing: confirm that values written during Blocks validation are ultimately associated with the newly created customer, not user ID zero.
+- Source-level guest account timing is now traced: Blocks validation runs before Store API customer processing, and the new post-processing callback copies order values only after a customer ID exists. Dedicated checkout runtime scenarios remain untested.
 - Verify how disabled fields, historical values, and field labels/types are represented in the admin customer-registration panel.
 - Review file upload return handling at every registration call site, including `WP_Error` results, without changing the dedicated Registration Files security implementation until the complete flow is understood.
 - Exercise text, textarea, checkbox, select, radio, file, VAT, country/state, and custom billing mappings on a real classic and Blocks checkout.
@@ -119,3 +119,6 @@ The callback now includes enabled billing VAT fields, normalizes the copied fiel
 
 - Code commit: `46a29a02b4ffd1444f32848c2910ab90b0967947`.
 - Runtime verification for guest VAT checkout and VIES outcomes remains outstanding.
+
+
+The guest Checkout Blocks persistence correction (including VAT) passed the repository's Static checks and WordPress/WooCommerce runtime smoke workflows on commit `46a29a02b4ffd1444f32848c2910ab90b0967947`. The generic runtime smoke workflow does not submit real checkout orders, so guest/account/VAT behavior still requires dedicated runtime coverage.
