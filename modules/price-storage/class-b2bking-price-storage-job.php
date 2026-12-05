@@ -599,6 +599,16 @@ class B2bking_Price_Storage_Job {
 			return false;
 		}
 		$revision = $job['revision'];
+		$remaining_values = self::table_value_count();
+		$restored_values  = max( 0, min( (int) $job['target'], (int) $job['target'] - $remaining_values ) );
+		if ( $restored_values > (int) $job['moved'] ) {
+			$job['moved'] = $restored_values;
+			$saved = self::save_job( $job, $revision );
+			if ( ! $saved ) {
+				return false;
+			}
+			$revision = $saved['revision'];
+		}
 		$limit = max( 10, (int) apply_filters( 'b2bking_price_storage_restore_batch_rows', 500 ) );
 		$table = B2bking_Price_Storage::table_name();
 		require_once __DIR__ . '/class-b2bking-price-storage-myisam.php';
