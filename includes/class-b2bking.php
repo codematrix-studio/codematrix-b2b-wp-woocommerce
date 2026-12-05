@@ -10741,7 +10741,7 @@ class B2bking {
 		    	            			
 		    	            			$max = 999999;
 		    	            			if (isset($args['max_value'])){
-		    	            				if (!empty($args['max_value'])){
+		    	            				if (is_numeric($args['max_value']) && is_finite((float) $args['max_value'])){
 		    	            					$max = $args['max_value'];
 		    	            				}
 		    	            			}
@@ -10995,7 +10995,7 @@ class B2bking {
     	            			
     	            			$max = 999999;
     	            			if (isset($args['max_value'])){
-    	            				if (!empty($args['max_value'])){
+    	            				if (is_numeric($args['max_value']) && is_finite((float) $args['max_value'])){
     	            					$max = $args['max_value'];
     	            				}
     	            			}
@@ -11220,7 +11220,7 @@ class B2bking {
 	            			
 	            			$max = 999999;
 	            			if (isset($args['max_value'])){
-	            				if (!empty($args['max_value'])){
+	            				if (is_numeric($args['max_value']) && is_finite((float) $args['max_value'])){
 	            					$max = $args['max_value'];
 	            				}
 	            			}
@@ -11879,7 +11879,7 @@ class B2bking {
 	            			
 	            			$max = 999999;
 	            			if (isset($args['max_value'])){
-	            				if (!empty($args['max_value'])){
+	            				if (is_numeric($args['max_value']) && is_finite((float) $args['max_value'])){
 	            					$max = $args['max_value'];
 	            				}
 	            			}
