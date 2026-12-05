@@ -92,7 +92,7 @@
 
 		var state = current.state || 'standard';
 		var running = isRunning(current);
-		var failed = running && current.job && current.job.status === 'error';
+		var resumable = running && current.job && ['error', 'paused'].indexOf(current.job.status) !== -1;
 		var relevant = !!cfg.canRun && (running || state === 'high-performance' || !!cfg.recommended);
 		section.hidden = !relevant;
 		if (!relevant) {
@@ -104,7 +104,10 @@
 			? 'Customer prices are stored in a dedicated table, so product pages load faster.' + learnMore
 			: 'Your store has a large number of customer prices. Optimizing moves them to a dedicated table, so product pages load faster.' + learnMore;
 
-		if (running) {
+		if (resumable) {
+			var recoveryLabel = current.job.status === 'paused' ? 'Paused' : 'Needs attention';
+			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-run">' + recoveryLabel + '</span>';
+		} else if (running) {
 			var label = state === 'optimizing' ? 'Optimizing' : 'Switching back';
 			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-run">' + label + '&hellip; ' + Math.floor(Number(current.progress || 0)) + '%</span>';
 		} else if (state === 'high-performance') {
@@ -112,9 +115,15 @@
 		} else {
 			el('b2bps-status').innerHTML = '<span class="b2bps-pill">Standard</span>';
 		}
-		el('b2bps-optimize').hidden = state === 'high-performance' || state === 'moving-back' || (running && !failed);
-		el('b2bps-view').hidden = !running;
-		el('b2bps-back').hidden = state === 'moving-back' ? !failed : (running || state !== 'high-performance');
+		var optimizeButton = el('b2bps-optimize');
+		optimizeButton.hidden = state === 'high-performance' || (running && !resumable);
+		Array.prototype.forEach.call(optimizeButton.childNodes, function (node) {
+			if (node.nodeType === 3) {
+				node.nodeValue = resumable ? ' Resume' : ' Optimize';
+			}
+		});
+		el('b2bps-view').hidden = !running || resumable;
+		el('b2bps-back').hidden = state === 'moving-back' ? true : (running || state !== 'high-performance');
 	}
 
 	function renderProgress() {
@@ -310,7 +319,7 @@
 		document.body.appendChild(modal);
 
 		el('b2bps-optimize').addEventListener('click', function () {
-			if (current.state === 'optimizing' && current.job && current.job.status === 'error') {
+			if (['optimizing', 'moving-back'].indexOf(current.state) !== -1 && current.job && ['error', 'paused'].indexOf(current.job.status) !== -1) {
 				request('resume').then(function (status) {
 					applyStatus(status);
 					openModal('progress');
