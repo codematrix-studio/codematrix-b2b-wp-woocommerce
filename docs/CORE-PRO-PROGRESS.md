@@ -10,3 +10,6 @@
 
 
 - 2026-12-05: DataTables script dependency order: в admin и frontend для DataTables явно объявлена зависимость от WordPress `jquery`; Buttons — от DataTables; HTML5 export — от Buttons, JSZip и PDFMake VFS fonts; Print/ColVis — от Buttons; VFS fonts — от PDFMake. Это позволяет WordPress Scripts API гарантировать порядок загрузки вместо случайной зависимости от порядка enqueue. Изменения: `5abc02bbc205ba4a37d82250673b7a4439b647ad`, `9ca0dc7bf41dddb595018f1509f6519a3975928f`. Оба workflow (Static checks и WordPress/WooCommerce runtime smoke test) завершились успешно для обоих commit. Проверка реальных кнопок экспорта в браузере не проводилась. Проверка реальных кнопок экспорта в браузере не проводилась.
+
+
+- 2026-12-05: Group Rules PRO — исправлено определение HPOS в трёх местах. В `class_exists()` передавалось некорректное имя `OrderUtil` с двойными обратными слешами, из-за чего проверки не находили класс WooCommerce и выбирали legacy CPT path даже при включённом HPOS. Теперь используется корректный FQCN; существующая четвёртая корректная проверка не менялась. Commit: `a7b53bf461b92d121986aaedaa573ed5671a894e`.
