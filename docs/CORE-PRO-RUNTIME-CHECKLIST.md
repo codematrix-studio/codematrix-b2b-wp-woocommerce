@@ -847,3 +847,19 @@ The following previously completed quantity changes now have WordPress/WooCommer
 **Evidence:** static CI [47544060180](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060180) and full WordPress/WooCommerce runtime CI [47544060189](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060189) passed on commit `258db348acb9e7be0d4d945027f51791ec148e88`. Runtime job recorded 277 PASS assertions. The test environment is disposable CI WordPress/WooCommerce with MySQL; no production/test-site customer records were changed.
 
 **Still NOT TESTED by this block:** browser-submitted classic cart form, external Store API HTTP request (the quantity callback is invoked directly), variable-product/variation quantity paths, Required Multiple rule-editor save path, duplicate-cart-line Required Multiple/Minimum Order conditions, and the duplicate-cart-line Dynamic Rules scenarios listed above. Product-level metadata tests call the helper methods with persisted test metadata; they do not submit the real product editor form. Do not mark the broader Dynamic Rules or product-editor acceptance scenarios complete based on these assertions.
+
+
+### Shared Dynamic Rules condition evaluator — automated runtime coverage (2026-12-05)
+
+- [x] Multi-product Applies To scope sums quantities across selected products and duplicate cart lines.
+- [x] Unrelated product lines and free-product child lines are excluded.
+- [x] A rule passes at the exact configured threshold and fails after a cart-line quantity change moves the total above it.
+- [x] Request-local quantity cache invalidates when cart composition/quantity changes.
+- [x] Malformed non-numeric thresholds and non-string condition metadata fail closed.
+- [x] Invalid multi-select selectors fail closed.
+- [x] Disabling the evaluator does not make a conditional rule unconditional.
+- [x] A cart-dependent condition fails closed when no cart is available.
+
+**Evidence:** runtime workflow [47544385577](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544385577), commit `fd8bdffac77ac41769876d8ee50ad491743b2bfa`; all 287 runtime PASS assertions passed.
+
+**Still NOT TESTED:** category/tag scope against real WooCommerce term assignments, variable-product/variation scope, excluding-multiple-options behavior, all rule consumers that invoke the shared evaluator, and a browser-driven cart update. These require separate targeted scenarios.
