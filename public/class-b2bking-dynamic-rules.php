@@ -8690,13 +8690,10 @@ class B2bking_Dynamic_Rules {
 							$args['min_value'] = $smallest_minimum;
 							$args['min_qty'] = $smallest_minimum; 
 							$args['input_value'] = $smallest_minimum;
-							if (isset($args['step']) && $args['step']!==1){
-								// find the smallest qty above the minimum that also follows step
-								$step = $args['step'];
-								$stepfinal = $step;
-								while ($stepfinal < $smallest_minimum ) {
-									$stepfinal += $step;
-								}
+							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
+								// Align the minimum mathematically; avoid an unbounded increment loop.
+								$step = (float) $args['step'];
+								$stepfinal = ceil(($smallest_minimum / $step) - 0.000000000001) * $step;
 
 								$args['input_value'] = $stepfinal;
 								$args['min_value'] = $stepfinal;
@@ -8737,14 +8734,10 @@ class B2bking_Dynamic_Rules {
 							$args['max_value'] = $largest_maximum;
 							$args['max_qty'] = $largest_maximum;
 
-							if (isset($args['step']) && $args['step']!==1){
-								// find the largest qty above the minimum that also follows step
-								$step = $args['step'];
-								$stepfinal = $step;
-								while ($stepfinal <= $largest_maximum ) {
-									$stepfinal += $step;
-								}
-								$stepfinal -= $step;
+							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
+								// Align the maximum mathematically; avoid an unbounded increment loop.
+								$step = (float) $args['step'];
+								$stepfinal = ($largest_maximum >= $step) ? floor(($largest_maximum / $step) + 0.000000000001) * $step : 0;
 
 								$args['max_value'] = $stepfinal;
 								$args['max_qty'] = $stepfinal; 
@@ -9138,13 +9131,10 @@ class B2bking_Dynamic_Rules {
 							$args['min_value'] = $smallest_minimum;
 							$args['min_qty'] = $smallest_minimum; 
 							$args['input_value'] = $smallest_minimum;
-							if (isset($args['step']) && $args['step']!==1){
-								// find the smallest qty above the minimum that also follows step
-								$step = $args['step'];
-								$stepfinal = $step;
-								while ($stepfinal < $smallest_minimum ) {
-									$stepfinal += $step;
-								}
+							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
+								// Align the minimum mathematically; avoid an unbounded increment loop.
+								$step = (float) $args['step'];
+								$stepfinal = ceil(($smallest_minimum / $step) - 0.000000000001) * $step;
 
 								$args['input_value'] = $stepfinal;
 								$args['min_value'] = $stepfinal;
@@ -9181,14 +9171,10 @@ class B2bking_Dynamic_Rules {
 							$args['max_value'] = $largest_maximum;
 							$args['max_qty'] = $largest_maximum; 
 
-							if (isset($args['step']) && $args['step']!==1){
-								// find the smallest qty above the minimum that also follows step
-								$step = $args['step'];
-								$stepfinal = $step;
-								while ($stepfinal <= $largest_maximum ) {
-									$stepfinal += $step;
-								}
-								$stepfinal -= $step;
+							if (isset($args['step']) && is_numeric($args['step']) && is_finite((float) $args['step']) && (float) $args['step'] > 0 && (float) $args['step'] !== 1.0){
+								// Align the maximum mathematically; avoid an unbounded increment loop.
+								$step = (float) $args['step'];
+								$stepfinal = ($largest_maximum >= $step) ? floor(($largest_maximum / $step) + 0.000000000001) * $step : 0;
 
 								$args['input_value'] = $stepfinal;
 								$args['max_value'] = $stepfinal;
