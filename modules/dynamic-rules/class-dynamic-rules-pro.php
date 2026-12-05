@@ -203,7 +203,8 @@ class B2BKing_Dynamic_Rules_Pro {
         }
 
         // Verify nonce
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
