@@ -8538,7 +8538,48 @@ class B2bking_Dynamic_Rules {
 			return $passed;
 		}
 
-		public static function b2bking_dynamic_minmax_order_amount_quantity( $args, $product ) {
+		/**
+		 * Validate quantity changes made through the WooCommerce Store API (Cart and Checkout Blocks).
+		 * WooCommerce 11.2+ uses this filter instead of the classic cart validation hook.
+		 */
+		public static function b2bking_validate_dynamic_minmax_store_api_quantity( $valid, $quantity, $product, $cart_item ) {
+
+			if (is_wp_error($valid) || !is_numeric($quantity) || !is_finite((float) $quantity) || (float) $quantity <= 0){
+				return $valid;
+			}
+
+			if (!is_a($product, 'WC_Product') || !is_array($cart_item)){
+				return $valid;
+			}
+
+			$variation_id = isset($cart_item['variation_id']) ? absint($cart_item['variation_id']) : 0;
+			if ($variation_id){
+				$parent_product = wc_get_product($product->get_parent_id());
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
+			} else {
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product, true);
+			}
+
+			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
+				return $valid;
+			}
+
+			$maximum_quantity = (float) $args['max_qty'];
+			if ((float) $quantity > $maximum_quantity){
+				return new WP_Error(
+					'b2bking_dynamic_max_quantity',
+					sprintf(
+						esc_html__('The maximum quantity for %1$s is %2$s.', 'b2bking'),
+						$product->get_name(),
+						wc_format_localized_decimal($maximum_quantity)
+					)
+				);
+			}
+
+			return $valid;
+		}
+
+		public static function b2bking_dynamic_minmax_order_amount_quantity( $args, $product, $force_full_max = false ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $args;
@@ -8572,7 +8613,7 @@ class B2bking_Dynamic_Rules {
 			if (apply_filters('b2bking_dynamic_rule_request_cache_enabled', true, $product) && apply_filters('b2bking_dynamic_rule_minmax_request_cache_enabled', true, $product)){
 				$cache_cart = WC()->cart;
 				$cart_hash = (did_action('wp_loaded') && is_object($cache_cart)) ? $cache_cart->get_cart_hash() : '';
-				$cache_key = current_filter().'|'.$product_id.'|'.wp_json_encode($args).'|'.$cart_hash.'|'.$cache_user_id.'|'.$cache_user_group.'|'.get_woocommerce_currency().'|'.intval(is_cart()).'|'.intval(is_checkout()).'|'.intval(b2bking()->is_side_cart());
+				$cache_key = current_filter().'|'.$product_id.'|'.wp_json_encode($args).'|'.$cart_hash.'|'.$cache_user_id.'|'.$cache_user_group.'|'.get_woocommerce_currency().'|'.intval(is_cart()).'|'.intval(is_checkout()).'|'.intval(b2bking()->is_side_cart()).'|'.intval($force_full_max);
 
 				if (array_key_exists($cache_key, $b2bking_minmax_quantity_cache)){
 					global $b2bking_minmaxstep_args;
@@ -8751,7 +8792,7 @@ class B2bking_Dynamic_Rules {
 
 			if ($smallest_minimum !== 'none'){
 
-				if ( is_cart() || is_checkout() || b2bking()->is_side_cart() ) {
+				if ( $force_full_max || is_cart() || is_checkout() || b2bking()->is_side_cart() ) {
 					$args['min_value'] = $smallest_minimum;
 					$args['min_qty'] = $smallest_minimum; 
 				} else {
@@ -8857,7 +8898,7 @@ class B2bking_Dynamic_Rules {
 			return $args;
 		}
 
-		public static function b2bking_dynamic_minmax_order_amount_quantity_variation( $args, $instance, $product ) {
+		public static function b2bking_dynamic_minmax_order_amount_quantity_variation( $args, $instance, $product, $force_full_max = false ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $args;
@@ -8889,7 +8930,7 @@ class B2bking_Dynamic_Rules {
 			if (apply_filters('b2bking_dynamic_rule_request_cache_enabled', true, $product) && apply_filters('b2bking_dynamic_rule_minmax_request_cache_enabled', true, $product)){
 				$cache_cart = WC()->cart;
 				$cart_hash = (did_action('wp_loaded') && is_object($cache_cart)) ? $cache_cart->get_cart_hash() : '';
-				$cache_key = current_filter().'|'.$product_id.'|'.wp_json_encode($args).'|'.$cart_hash.'|'.$cache_user_id.'|'.$cache_user_group.'|'.get_woocommerce_currency().'|'.intval(is_cart()).'|'.intval(is_checkout()).'|'.intval(b2bking()->is_side_cart());
+				$cache_key = current_filter().'|'.$product_id.'|'.wp_json_encode($args).'|'.$cart_hash.'|'.$cache_user_id.'|'.$cache_user_group.'|'.get_woocommerce_currency().'|'.intval(is_cart()).'|'.intval(is_checkout()).'|'.intval(b2bking()->is_side_cart()).'|'.intval($force_full_max);
 
 				if (array_key_exists($cache_key, $b2bking_minmax_quantity_variation_cache)){
 					return $b2bking_minmax_quantity_variation_cache[$cache_key];
@@ -9203,7 +9244,7 @@ class B2bking_Dynamic_Rules {
 
 			if ($smallest_minimum !== 'none'){
 
-				if ( is_cart() || is_checkout() || b2bking()->is_side_cart()) {
+				if ( $force_full_max || is_cart() || is_checkout() || b2bking()->is_side_cart()) {
 					$args['min_value'] = $smallest_minimum;
 					$args['min_qty'] = $smallest_minimum; 
 				} else {
