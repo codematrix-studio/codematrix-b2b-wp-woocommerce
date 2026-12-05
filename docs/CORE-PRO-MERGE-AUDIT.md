@@ -2256,3 +2256,15 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 ### 11.16.38. Dynamic Rules — AJAX Required Multiple quantity: variation cart matching (2026-12-05)
 
 В `b2bking_dynamic_rule_required_multiple_quantity_number()` ID товара, переданный в `woocommerce_add_to_cart_quantity`, может быть ID конкретной вариации (`WC_Product_Variation`). Два product-specific прохода по корзине сравнивали его только с `cart_item['product_id']`, то есть с ID родителя вариативного товара. Из-за этого AJAX quantity/minimum-order rule, назначенное конкретной вариации, могло не учитывать уже находящиеся в корзине единицы этой вариации. Оба сравнения теперь учитывают также `cart_item['variation_id']`; parent product matching сохранён. Ограничение исходного кода для variable parent product и фильтр `b2bking_ajax_qty_variable_variation_separately` не менялись. Code commit: `e618731acd4651e06a964ddcc8539baa41bb7f6c`. Runtime-проверка AJAX add-to-cart на стенде не проводилась.
+
+
+### 11.16.39. Dynamic Rules — контроль оставшихся variation matching путей (2026-12-05)
+
+После исправлений Required Multiple и AJAX quantity проверены оставшиеся связанные обработчики в `public/class-b2king-dynamic-rules.php`:
+
+- Обычный `b2bking_dynamic_rule_required_multiple_quantity()` и его parent-product fallback используют `$current_parentproduct_id` и сопоставляют его с `cart_item['product_id']`. Это намеренная проверка правила для родительского товара; автоматически добавлять туда `variation_id` нельзя, иначе можно изменить область действия parent-product rules.
+- Variation-specific `b2bking_dynamic_rule_required_multiple_quantity_variation()` проверяет как `product_id`, так и `variation_id` в product-specific условиях и в расчёте количества для конкретного товара. Parent fallback остаётся отдельным режимом.
+- `b2bking_dynamic_rule_required_multiple_quantity_number()` получает ID объекта WooCommerce; при передаче variation ID учитывает и parent `product_id`, и конкретный `variation_id`. Суммирование уже добавленного количества сохранено.
+- Min/max quantity разделены на обычный обработчик и variation-specific обработчик. В variation-specific cart matching учитываются оба ID; обычный обработчик оставляет parent/product matching. Четыре quantity accumulation участка из §11.16.35 уже суммируют cart lines.
+
+В рамках этого прохода дополнительный подтверждённый дефект не найден. Код не менялся: массово расширять product_id-only сравнения без подтверждения их parent-product семантики было бы рискованно. Runtime сценарии для вариаций остаются NOT TESTED и перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`. Проверка ограничена указанными обработчиками файла; это не заявление о полном аудите всех Dynamic Rules.
