@@ -815,3 +815,16 @@ Source fix: `public/class-b2king-dynamic-rules.php`, commit `5596d9bafa0ad7cf212
 - [ ] При AJAX add-to-cart для конкретной вариации правило Required Multiple учитывает уже добавленные cart lines по `variation_id`.
 - [ ] Проверить дублирующиеся cart lines одной вариации: их количество должно суммироваться.
 - [ ] Убедиться, что фильтр `b2bking_ajax_qty_variable_variation_separately` и поведение для parent variable product не изменились.
+
+
+### Dynamic Rules — aggregate maximum during cart quantity updates
+
+Automated WordPress/WooCommerce runtime smoke coverage (CI run [47543399462](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47543399462)):
+
+- [x] Classic cart-update validator accepts a replacement quantity when duplicate cart lines together equal the configured maximum.
+- [x] Classic cart-update validator rejects a replacement quantity when duplicate cart lines exceed the configured maximum.
+- [x] Store API validator accepts a replacement quantity when duplicate cart lines together equal the configured maximum.
+- [x] Store API validator rejects a replacement quantity when duplicate cart lines exceed the configured maximum.
+- [x] An unrelated product line with a larger quantity is present in the fixture and is not included in the target product total.
+
+The CI test invokes both validation callbacks directly in a real disposable WordPress/WooCommerce installation. It does not simulate a browser cart form submission or an external Store API HTTP request. Variable-product/variation cart-update flows and manual storefront verification remain **NOT TESTED**.
