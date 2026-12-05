@@ -69,7 +69,7 @@ class B2BKing_Customer_Pricing_Module {
 			'user_id' => $user_id,
 			'security' => wp_create_nonce('b2bking_security_nonce'),
 		), admin_url('admin-ajax.php'));
-		$import_url = add_query_arg('b2bking_update_existing', '1', admin_url('edit.php?post_type=product&page=product_importer'));
+		$import_url = add_query_arg('update_existing', '1', admin_url('edit.php?post_type=product&page=product_importer'));
 		$docs_url = 'https://b2bkingplugin.com/docs/customer-price-lists/';
 		?>
 		<div class="b2bking-crm-tab-pane<?php echo $active_tab === 'pricing' ? ' active' : ''; ?>" data-tab="pricing">
