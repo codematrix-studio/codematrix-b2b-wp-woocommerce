@@ -46,9 +46,7 @@ class B2BKing_Group_Rules_Pro {
 
         // CPT order storage restores via wp_untrash_post(); HPOS has its own
         // WooCommerce lifecycle hook. Register only the active storage path.
-        $hpos_enabled = class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
-            method_exists('\Automattic\WooCommerce\Utilities\OrderUtil', 'custom_orders_table_usage_is_enabled') &&
-            \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+        $hpos_enabled = self::is_hpos_enabled();
         if ($hpos_enabled) {
             add_action('woocommerce_untrash_order', array($this, 'on_order_untrashed'), 10, 1);
         } else {
@@ -1578,11 +1576,20 @@ class B2BKing_Group_Rules_Pro {
 	 * Read the persisted owner before an order update, without depending on a
 	 * potentially already-mutated WC_Order object or the active storage mode.
 	 */
+	/**
+	 * Detect the active WooCommerce order storage without duplicating HPOS API checks.
+	 */
+	private static function is_hpos_enabled(){
+		$class = '\\Automattic\\WooCommerce\\Utilities\\OrderUtil';
+		return class_exists($class)
+			&& method_exists($class, 'custom_orders_table_usage_is_enabled')
+			&& \\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled();
+	}
+
 	private static function get_persisted_order_customer_id($order_id){
 		global $wpdb;
 
-		if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
-			\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+		if (self::is_hpos_enabled()) {
 			return absint($wpdb->get_var($wpdb->prepare(
 				"SELECT customer_id FROM {$wpdb->prefix}wc_orders WHERE id = %d",
 				(int) $order_id
@@ -2036,8 +2043,7 @@ class B2BKing_Group_Rules_Pro {
         $customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
         $status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
-        if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
-            \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+        if (self::is_hpos_enabled()) {
 
             // HPOS
             $row = $wpdb->get_row($wpdb->prepare(
@@ -2334,8 +2340,7 @@ class B2BKing_Group_Rules_Pro {
 			$customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
 			$status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
-			if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') &&
-				\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+			if (self::is_hpos_enabled()) {
 				$row = $wpdb->get_row($wpdb->prepare(
 					"SELECT
 						COALESCE(SUM(total_amount), 0) AS incl_tax,
