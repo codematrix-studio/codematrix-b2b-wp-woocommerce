@@ -2476,3 +2476,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.70 DataTables: явный порядок загрузки зависимых скриптов
 
 В admin resources (основные B2BKing экраны и CRM Customers) DataTables и расширения подключались с пустыми dependency arrays. Это оставляло порядок выполнения jQuery-плагина, Buttons, HTML5 export, Print/ColVis, JSZip и PDFMake зависимым от очередности enqueue. В `admin/class-b2bking-admin.php` объявлены зависимости: DataTables → `jquery`; Buttons → DataTables; HTML5 export → Buttons + JSZip + VFS fonts; Print/ColVis → Buttons; VFS fonts → PDFMake. В `public/class-b2bking-public.php` DataTables также явно зависит от `jquery`. URL, handles и условия загрузки сохранены. Изменения: `5abc02bbc205ba4a37d82250673b7a4439b647ad`, `9ca0dc7bf41dddb595018f1509f6519a3975928f`. Оба workflow (Static checks и WordPress/WooCommerce runtime smoke test) завершились успешно для обоих commit. Проверка реальных экспортных кнопок в браузере не проводилась.
+
+
+### 11.16.71 Group Rules PRO: корректное определение HPOS
+
+В `modules/group-rules/class-group-rules-pro.php` три проверки `class_exists()` передавали имя `Automattic\\WooCommerce\\Utilities\\OrderUtil` с двойными ведущими и разделительными обратными слешами в PHP-строке. Такое имя класса не совпадает с реальным FQCN WooCommerce, поэтому HPOS detection в этих ветках всегда возвращал false: код выбирал legacy CPT path даже при включённом HPOS. Исправлены все три строки на корректное имя класса с одиночными разделителями. Четвёртая проверка в том же файле уже использовала корректное имя и не менялась. Изменение: `a7b53bf461b92d121986aaedaa573ed5671a894e`.
