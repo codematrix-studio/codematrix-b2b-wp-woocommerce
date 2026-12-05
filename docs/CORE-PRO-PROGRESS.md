@@ -190,3 +190,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - §17.126: первый MyISAM прогон выполнил и прошёл все Price Storage проверки, включая полный цикл, но общий smoke завершился позже на несвязанном Shopify REST тесте создания пользователя. Добавлен режим `B2BKING_PRICE_STORAGE_ONLY=1` и отдельный focused повтор MyISAM сценария. Коммиты `85a1316` и `1fb5f1e`; ожидается CI.
+
+
+- §17.127: добавлен runtime-сценарий изменения цены через `update_post_meta()` во время `STATE_OPTIMIZING`, с принудительным flush bridge queue, последующим завершением forward migration и restore. Проверяется, что новая цена не перезаписывается старым snapshot. Commit `2e51eee`; ожидается CI.
