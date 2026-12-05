@@ -540,8 +540,14 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_what = sanitize_text_field(wp_unslash($_POST['rule_what'] ?? ''));
         $rule_applies = sanitize_text_field(wp_unslash($_POST['rule_applies'] ?? ''));
         $rule_applies_options = sanitize_text_field(wp_unslash($_POST['rule_applies_options'] ?? ''));
-        $rule_who = sanitize_text_field(wp_unslash($_POST['rule_who'] ?? ''));
-        $rule_who_options = sanitize_text_field(wp_unslash($_POST['rule_who_multiple_options'] ?? ''));
+        $raw_rule_who = wp_unslash($_POST['rule_who'] ?? '');
+        $raw_rule_who_options = wp_unslash($_POST['rule_who_multiple_options'] ?? '');
+        if (!is_scalar($raw_rule_who) || !is_scalar($raw_rule_who_options)) {
+            wp_send_json_error(esc_html__('Invalid rule audience.', 'b2bking'));
+            wp_die();
+        }
+        $rule_who = sanitize_text_field((string) $raw_rule_who);
+        $rule_who_options = sanitize_text_field((string) $raw_rule_who_options);
         $raw_rule_howmuch = wp_unslash($_POST['rule_howmuch'] ?? '');
         $rule_howmuch = is_scalar($raw_rule_howmuch) ? (float) $raw_rule_howmuch : 0;
         $price_rule_types = array('discount_amount', 'discount_percentage', 'raise_price', 'fixed_price');
@@ -655,6 +661,67 @@ class B2BKing_Dynamic_Rules_Pro {
         if (!in_array($rule_what, $allowed_rule_types, true)) {
             wp_send_json_error(esc_html__('Select a valid dynamic rule type.', 'b2bking'));
             wp_die();
+        }
+
+        // Validate audience selectors against the user types and published
+        // customer groups exposed by the editor. Specific user IDs use user_<ID>.
+        $allowed_audiences = array(
+            'all_registered',
+            'everyone_registered_b2b',
+            'everyone_registered_b2c',
+            'user_0',
+            'multiple_options',
+            'specific_users',
+        );
+        $is_valid_group_audience = static function ($value) {
+            if (!preg_match('/^group_([1-9][0-9]*)$/', $value, $matches)) {
+                return false;
+            }
+            $group = get_post((int) $matches[1]);
+            return $group && $group->post_type === 'b2bking_group' && $group->post_status === 'publish';
+        };
+
+        $valid_rule_who = in_array($rule_who, $allowed_audiences, true)
+            || $is_valid_group_audience($rule_who);
+        if (!$valid_rule_who) {
+            wp_send_json_error(esc_html__('Select a valid customer audience.', 'b2bking'));
+            wp_die();
+        }
+
+        if ($rule_who === 'multiple_options' && $rule_who_options !== '') {
+            $allowed_multiple_audiences = array(
+                'all_registered',
+                'everyone_registered_b2b',
+                'everyone_registered_b2c',
+                'user_0',
+            );
+            $selected_audiences = explode(',', $rule_who_options);
+            foreach ($selected_audiences as $selected_audience) {
+                if (!in_array($selected_audience, $allowed_multiple_audiences, true)
+                    && !$is_valid_group_audience($selected_audience)
+                ) {
+                    wp_send_json_error(esc_html__('One or more selected customer groups are invalid.', 'b2bking'));
+                    wp_die();
+                }
+            }
+            if (count($selected_audiences) !== count(array_unique($selected_audiences))) {
+                wp_send_json_error(esc_html__('Duplicate customer audiences are not allowed.', 'b2bking'));
+                wp_die();
+            }
+        } elseif ($rule_who === 'specific_users' && $rule_who_options !== '') {
+            $selected_users = explode(',', $rule_who_options);
+            foreach ($selected_users as $selected_user) {
+                if (!preg_match('/^user_([1-9][0-9]*)$/', $selected_user, $matches)
+                    || !get_user_by('ID', (int) $matches[1])
+                ) {
+                    wp_send_json_error(esc_html__('One or more selected users are invalid.', 'b2bking'));
+                    wp_die();
+                }
+            }
+            if (count($selected_users) !== count(array_unique($selected_users))) {
+                wp_send_json_error(esc_html__('Duplicate users are not allowed.', 'b2bking'));
+                wp_die();
+            }
         }
 
         // Minimum server-side validation. The rule post gets post_status=publish
