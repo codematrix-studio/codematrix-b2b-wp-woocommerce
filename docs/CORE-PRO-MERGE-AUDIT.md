@@ -1978,3 +1978,12 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 Подтверждено: B2B-покупатель из целевой группы получает `false` (товар нельзя купить); B2C-контрольный покупатель получает `true` (товар остаётся доступным). Тест также удаляет созданные rule/product/users и очищает options.
 
 Тестовый commit: `c632080f489cf2819e0e9856582a251b498d658e`. Runtime CI run `47490009094`, job `145580350760` — success; Static CI run `47490009089` — success. В runtime job также успешно завершились Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Покрытие пока относится только к правилу запрета покупки для конкретного товара и группы; другие типы Dynamic Rules и пользовательский стенд требуют отдельной проверки.
+
+
+## §17.132 — Dynamic Rules: процентная скидка на корзину
+
+В `tests/runtime/wp-smoke.php` добавлен runtime-сценарий реального callback `B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount`. Тест создаёт опубликованное правило `discount_percentage` для `cart_total`, ограниченное конкретной B2B-группой, формирует корзину из двух единиц товара с базовой ценой 100.00 и вызывает callback под контекстом B2B- и B2C-пользователей.
+
+Подтверждено: для B2B-корзины callback добавляет fee `CI B2B cart discount` в размере `-20.00` (10% от subtotal 200.00); для B2C-контрольной корзины такая скидка не добавляется. Это подтверждает применение процентного cart-total правила и ограничение по группе на уровне WooCommerce cart fee. Тест вызывает callback напрямую и проверяет созданный fee; он не является полным браузерным checkout-тестом и не подтверждает совместимость со всеми сторонними fee/discount plugins.
+
+Тестовый commit: `b1c5f00dd78a1464a32547c87bf44e8f7616c6da`. Static CI run `47490222332`, job `145581016353` — success; WordPress/WooCommerce runtime run `47490222380`, job `145581016505` — success. В runtime job также успешно завершились Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Пользовательский стенд не проверен.
