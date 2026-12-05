@@ -378,11 +378,16 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_die();
         }
 
-        $enabled = strval($_POST['enabled'] ?? ''); // true or false
-        $rule_id = intval($_POST['rule_id'] ?? 0);
+        $raw_enabled = wp_unslash($_POST['enabled'] ?? '');
+        if (!is_string($raw_enabled) || !in_array($raw_enabled, array('true', 'false'), true)) {
+            wp_send_json_error('Invalid status value.');
+            wp_die();
+        }
+        $enabled = $raw_enabled;
+        $rule_id = $this->get_valid_dynamic_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
 
         // Verify the post exists and is a dynamic rule
-        $post = get_post($rule_id);
+        $post = $rule_id > 0 ? get_post($rule_id) : null;
         if (!$post || $post->post_type !== 'b2bking_rule') {
             wp_send_json_error('Invalid rule.');
             wp_die();
@@ -421,8 +426,8 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_id = intval($_POST['rule_id'] ?? 0);
-        
+        $rule_id = $this->get_valid_dynamic_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
+
         if ($rule_id <= 0) {
             wp_send_json_error('Invalid rule ID');
             wp_die();
@@ -1170,6 +1175,28 @@ class B2BKing_Dynamic_Rules_Pro {
         ));
     }
     
+    /**
+     * Parse a positive Dynamic Rules post ID without lossy numeric coercion.
+     *
+     * @param mixed $raw_rule_id Untrusted request value.
+     * @return int Valid positive ID, or 0 when invalid.
+     */
+    private function get_valid_dynamic_rule_id($raw_rule_id) {
+        if (is_int($raw_rule_id)) {
+            return $raw_rule_id > 0 ? $raw_rule_id : 0;
+        }
+
+        if (!is_string($raw_rule_id) || !preg_match('/^[1-9][0-9]*$/D', $raw_rule_id)) {
+            return 0;
+        }
+
+        $rule_id = filter_var($raw_rule_id, FILTER_VALIDATE_INT, array(
+            'options' => array('min_range' => 1)
+        ));
+
+        return $rule_id === false ? 0 : $rule_id;
+    }
+
     /**
      * Return unique IDs that belong to Dynamic Rules posts only.
      * Bulk AJAX requests must never mutate unrelated WordPress content.
