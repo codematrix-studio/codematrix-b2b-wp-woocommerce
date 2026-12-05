@@ -8,10 +8,10 @@
 
 | Показатель | Количество | Пояснение |
 |---|---:|---|
-| Закрытые пункты журнала §17 | **90** | §17.1–§17.37, §17.39–§17.91; выполнены статические проверки и/или исправления, ограничения runtime указаны в каждом пункте |
-| Активные пункты | **1** | Продолжение MCP abilities: завершить оставшиеся MCP write handlers (группы, registration roles/fields, pricing rules) и Shopify REST integration boundaries |
+| Закрытые пункты журнала §17 | **Не пересчитано** | Значение 90 устарело: после него появились §17.92–§17.121 и дополнительные runtime-проверки. Не использовать старое число как итоговый счётчик |
+| Активные блоки | **Несколько** | Приёмка оставшихся сценариев Core/PRO, Price Storage, Group Rules, Customer Pricing, Dynamic Rules, Registration Files и внешних интеграций; точный объём ещё не инвентаризирован |
 | Открытые дефекты, уже подтверждённые и ожидающие исправления | **0** | Дефект точности moved после committed reverse batch исправлен и проверен в §17.121 |
-| Незакрытые пограничные сценарии / решения | **1** | Registration Files shared attachment ID (§17.38–§17.39); коллизия numeric user_login с canonical user ID исправлена (§17.83) |
+| Незакрытые пограничные сценарии / решения | **Не пересчитано** | Помимо Registration Files остаются непроверенные runtime-сценарии, перечисленные в `CORE-PRO-RUNTIME-CHECKLIST.md` и в разделах Price Storage ниже |
 | Ещё не инвентаризированный объём | **Не определён** | Полный перечень всех оставшихся проверок Core/PRO ещё не составлен, поэтому общее число оставшихся пунктов пока неизвестно |
 
 **Важно:** 90 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
@@ -27,16 +27,9 @@
 
 ## Активная работа
 
-### A-06. MCP abilities и Shopify REST integrations
+### Текущие приёмочные блоки
 
-Проверить:
-1. Регистрацию abilities/routes и условия доступности API.
-2. Capability, authentication, read/write separation и фильтры отключения.
-3. Валидацию входных схем, лимиты batch operations и защиту от массовых изменений.
-4. Безопасность операций с пользователями, группами, registration fields, customer prices, rules и product visibility.
-5. Shopify REST response shape, pagination, mapping lookups и WooCommerce dependency.
-
-Не выполнять write abilities и не менять реальные данные; только статический аудит и read-only checks.
+MCP abilities и Shopify REST уже имеют успешные отдельные runtime-проверки (§17.93–§17.107), но это не означает полной совместимости со сторонними MCP-клиентами или реальным Shopify-магазином. Остаточные сценарии сверять по runtime checklist. Отдельно остаются непроверенными реальные пользовательские потоки модулей и Price Storage migration/restore.
 
 ## Правила ведения счётчика
 
@@ -178,3 +171,8 @@
 
 
 - §17.121: reverse restore сверяет moved с target минус фактический остаток значений в optimized table до следующего batch. Runtime fault injection на MySQL 8.0 подтвердил committed restore + отказ UPDATE job option + восстановление moved=2 на следующем запуске без повторного переноса. Duplicate include MyISAM adapter устранён. Финальные Static checks run 47484982826 и WordPress/WooCommerce runtime smoke run 47484982782 — success. Полный цикл миграции, MyISAM postmeta restore, конкурентные interleavings и пользовательский стенд остаются непроверенными.
+
+
+## Что означает текущий статус
+
+Плагин **не объявляется полностью исправленным или готовым к релизу**. Успешные Static CI и WordPress/WooCommerce runtime smoke подтверждают только те проверки, которые реально входят в workflow. В частности, Price Storage fault-injection на MySQL 8.0 прошёл, но полный цикл миграции/восстановления, MyISAM restore и конкурентные изменения цен не проверены. Также не закрыты пользовательские сценарии Group Rules, фактическое применение Dynamic Rules, Customer Pricing save/import/export/storefront, Registration Files upload/download и другие пункты раздела 11 runtime checklist. Проверки не повторять без причины: выполнять только сценарии, которые закрывают конкретный незакрытый пункт.
