@@ -181,6 +181,62 @@ foreach ( $restore_product_ids as $product_id ) {
 delete_option( B2bking_Price_Storage::JOB_OPTION );
 B2bking_Price_Storage::reset_runtime_cache();
 
+$cycle_product_id = wp_insert_post(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Price Storage full cycle',
+	)
+);
+codematrix_runtime_assert( $cycle_product_id > 0, 'Price Storage full-cycle product is created' );
+$cycle_meta = array(
+	'b2bking_regular_price_user_ci-cycle-a'      => '125.50',
+	'b2bking_sale_price_user_ci-cycle-a'         => '110.25',
+	'b2bking_product_pricetiers_user_ci-cycle-a' => maybe_serialize( array( array( 'min' => 2, 'price' => '100.00' ) ) ),
+	'b2bking_regular_price_user_ci-cycle-b'      => '250.00',
+);
+foreach ( $cycle_meta as $meta_key => $meta_value ) {
+	$added = add_post_meta( $cycle_product_id, $meta_key, $meta_value, true );
+	codematrix_runtime_assert( $added, 'Price Storage full-cycle legacy metadata is inserted: ' . $meta_key );
+}
+$cycle_start = B2bking_Price_Storage_Job::start_optimize();
+codematrix_runtime_assert( ! is_wp_error( $cycle_start ), 'Price Storage full migration starts successfully' );
+$forward_iterations = 0;
+while ( 'complete' !== B2bking_Price_Storage_Job::get_job( true )['status'] && $forward_iterations < 10 ) {
+	B2bking_Price_Storage_Job::forward_batch();
+	$forward_iterations++;
+}
+$forward_job = B2bking_Price_Storage_Job::get_job( true );
+codematrix_runtime_assert( 'complete' === $forward_job['status'] && B2bking_Price_Storage::STATE_ACTIVE === B2bking_Price_Storage::get_state( true ), 'Price Storage forward migration completes and activates optimized storage' );
+$cycle_found = false;
+$cycle_regular = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cycle-a', 'regular_price', $cycle_found );
+codematrix_runtime_assert( $cycle_found && '125.50' === $cycle_regular, 'Price Storage full migration moves regular price into optimized storage' );
+$cycle_found = false;
+$cycle_sale = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cycle-a', 'sale_price', $cycle_found );
+codematrix_runtime_assert( $cycle_found && '110.25' === $cycle_sale, 'Price Storage full migration moves sale price into optimized storage' );
+$cycle_found = false;
+$cycle_tiers = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cycle-a', 'tiers', $cycle_found );
+codematrix_runtime_assert( $cycle_found && $cycle_meta['b2bking_product_pricetiers_user_ci-cycle-a'] === $cycle_tiers, 'Price Storage full migration moves tier prices into optimized storage' );
+$cycle_found = false;
+$cycle_regular_b = B2bking_Price_Storage::get_table_value( $cycle_product_id, 'ci-cycle-b', 'regular_price', $cycle_found );
+codematrix_runtime_assert( $cycle_found && '250.00' === $cycle_regular_b, 'Price Storage full migration preserves a second customer price identity' );
+$cycle_restore = B2bking_Price_Storage_Job::start_restore();
+codematrix_runtime_assert( ! is_wp_error( $cycle_restore ), 'Price Storage full restore starts successfully' );
+$reverse_iterations = 0;
+while ( B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true ) && $reverse_iterations < 10 ) {
+	B2bking_Price_Storage_Job::reverse_batch();
+	$reverse_iterations++;
+}
+$cycle_restore_job = B2bking_Price_Storage_Job::get_job( true );
+codematrix_runtime_assert( B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true ) && 'complete' === $cycle_restore_job['status'], 'Price Storage full restore completes and returns to standard storage' );
+codematrix_runtime_assert( ! B2bking_Price_Storage::table_exists( true ), 'Price Storage full restore removes the optimized table after all rows are restored' );
+foreach ( $cycle_meta as $meta_key => $meta_value ) {
+	codematrix_runtime_assert( $meta_value === get_post_meta( $cycle_product_id, $meta_key, true ), 'Price Storage full restore returns the exact legacy value: ' . $meta_key );
+}
+wp_delete_post( $cycle_product_id, true );
+delete_option( B2bking_Price_Storage::JOB_OPTION );
+B2bking_Price_Storage::reset_runtime_cache();
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
