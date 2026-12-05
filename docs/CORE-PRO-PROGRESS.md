@@ -300,3 +300,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Dynamic Rules AJAX Required Multiple quantity: в `b2bking_dynamic_rule_required_multiple_quantity_number()` два product-specific cart matching условия теперь проверяют `variation_id` наряду с `product_id`. Исправляет подсчёт существующего количества для конкретной вариации в AJAX quantity/minimum-order path; правила родительского variable product и существующий filter behavior не менялись. Code commit: `e618731acd4651e06a964ddcc8539baa41bb7f6c`; runtime AJAX проверка на стенде не проводилась. Подробности: audit §11.16.38.
+
+
+- 2026-12-05: Продолжен bounded audit variation matching в Dynamic Rules после commit `e618731a`. Проверены обычный и variation-specific Required Multiple, AJAX quantity-number, parent fallback и оба min/max quantity обработчика. Оставшиеся `product_id`-only сравнения в parent-product ветках сохранены намеренно; variation-specific ветки уже учитывают `variation_id`. Дополнительный подтверждённый дефект не найден, код не менялся. CI для `e618731a`: Static checks и WordPress/WooCommerce runtime smoke test — success. Ручная проверка стенда по-прежнему NOT TESTED. Подробности: audit §11.16.39.
