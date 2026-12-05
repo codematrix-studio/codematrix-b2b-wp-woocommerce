@@ -763,3 +763,9 @@ Source fix: `public/class-b2bking-public.php`, commit `2afe03de4f9c25b0a23cbf508
 Source fix: `public/class-b2bking-dynamic-rules.php`, commit `7a03e9bc0660e9e9abccc721cbeb288df8548fbd`. В обработчике cart discount вложенный обход не должен менять внешнюю текущую cart line. `product_quantity` для обычного и multiple product rule должен учитывать сумму всех строк того же товара/variation.
 
 **Runtime — NOT TESTED:** настроить discount-everywhere rule с условиями `product_quantity` (greater/equal/smaller) и проверить несколько cart lines одного товара; убедиться, что скидка применяется к правильной строке и количество учитывается суммарно. Повторить с multiple rule, где product включён в список; проверить две разные позиции в корзине, чтобы скидка одной не меняла цену другой. Сверить cart totals, item prices и скидочную строку.
+
+### Dynamic Rules — fixed price multiple rule quantity aggregation
+
+Source fix: `public/class-b2bking-dynamic-rules.php`, commit `4bde1170f944556bf77f64d2423346b9cb028d5b`. Multiple fixed-price rule product condition `product_quantity` должен учитывать все cart lines одного product ID.
+
+**Runtime — NOT TESTED:** создать fixed-price multiple rule с product quantity threshold; проверить две cart lines одного продукта, суммарное количество ниже/равно/выше порога и применённую фиксированную цену. Убедиться, что другие продукты не попадают в сумму.
