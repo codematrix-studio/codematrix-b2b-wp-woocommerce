@@ -251,10 +251,10 @@ function b2bking_register_blocks_checkout_fields() {
 		// Pre-populate field with the value saved to user meta.
 		add_filter(
 			'woocommerce_get_default_value_for_b2bking/b2bking_custom_field_' . $custom_field->ID,
-			function ( $value, $group, $wc_object ) use ( $custom_field, $billing_connection ) {
-				$saved = get_user_meta( get_current_user_id(), 'b2bking_custom_field_' . $custom_field->ID, true );
+			function ( $value, $group, $wc_object ) use ( $custom_field, $billing_connection, $user_id ) {
+				$saved = get_user_meta( $user_id, 'b2bking_custom_field_' . $custom_field->ID, true );
 				if ( $billing_connection === 'billing_vat' ) {
-					$saved = b2bking()->get_user_vat_number( get_current_user_id(), $custom_field->ID );
+					$saved = b2bking()->get_user_vat_number( $user_id, $custom_field->ID );
 				}
 				return ( $saved !== null && $saved !== '' ) ? $saved : $value;
 			},
