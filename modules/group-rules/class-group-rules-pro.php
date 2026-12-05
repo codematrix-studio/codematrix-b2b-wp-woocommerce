@@ -295,15 +295,39 @@ class B2BKing_Group_Rules_Pro {
             wp_die();
         }
 
-        $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
-        $source_group_filter = sanitize_text_field(wp_unslash($_POST['source_group_filter'] ?? ''));
-        $target_group_filter = sanitize_text_field(wp_unslash($_POST['target_group_filter'] ?? ''));
-        $condition_filter = sanitize_text_field(wp_unslash($_POST['condition_filter'] ?? ''));
-        $status_filter = sanitize_text_field(wp_unslash($_POST['status_filter'] ?? ''));
-        
-        // Pagination parameters
-        $page = max(1, intval($_POST['page'] ?? 1));
-        $per_page = max(1, min(100, intval($_POST['per_page'] ?? 20))); // Limit to 100 items per page
+        $filter_fields = array(
+            'search',
+            'source_group_filter',
+            'target_group_filter',
+            'condition_filter',
+            'status_filter',
+        );
+        $filters = array();
+        foreach ($filter_fields as $field) {
+            $raw_value = wp_unslash($_POST[$field] ?? '');
+            if (!is_scalar($raw_value)) {
+                wp_send_json_error('Invalid filter value.');
+                wp_die();
+            }
+            $filters[$field] = sanitize_text_field((string) $raw_value);
+        }
+
+        $search = $filters['search'];
+        $source_group_filter = $filters['source_group_filter'];
+        $target_group_filter = $filters['target_group_filter'];
+        $condition_filter = $filters['condition_filter'];
+        $status_filter = $filters['status_filter'];
+
+        // Pagination parameters must be positive whole numbers. Keep the
+        // existing per-page cap to avoid unbounded response sizes.
+        $raw_page = wp_unslash($_POST['page'] ?? '1');
+        $raw_per_page = wp_unslash($_POST['per_page'] ?? '20');
+        $page = filter_var($raw_page, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+        $per_page = filter_var($raw_per_page, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1, 'max_range' => 100)));
+        if ($page === false || $per_page === false) {
+            wp_send_json_error('Invalid pagination values.');
+            wp_die();
+        }
 
         // Get all group rules ordered by menu_order (first get total count)
         $args = [
