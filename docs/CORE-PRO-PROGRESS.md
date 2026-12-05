@@ -316,3 +316,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Follow-up audit обнаружил, что предыдущая правка Guest Checkout Blocks фактически не включила VAT в выборку полей: callback содержал VAT-copy ветку, но meta_query выбирал только billing_connection = none. Исправлен запрос: теперь он выбирает none ИЛИ billing_vat, сохраняя фильтры enabled/published/add_to_billing. Это делает ранее добавленную VAT-ветку достижимой. Code commit: e999ae0b0a1f7a55f2bfd21883c969310af0b243; audit commit: 7da813fabf71b4256020c7a65668568973eb49ac. Реальный guest checkout/VIES на стенде не проверялся.
+
+
+- 2026-12-05: Guest Checkout Blocks VAT follow-up: VIES validation выполняется до создания гостевого аккаунта, поэтому успешная ветка не могла записать `b2bking_user_vat_status` в профиль. Добавлен session marker только для принятого результата существующей VAT validation; callback после создания заказа потребляет и очищает marker и переносит `validated_vat` в профиль только вместе с реально сохранённым VAT-полем. Marker сбрасывается перед новой guest VAT validation и очищается при обработке заказа даже без customer ID. Существующая семантика accepted VIES timeout сохранена. Code commit: 950d736c7b3750425986e2fce8941818b8c2aa23; audit commit: 12ab2c1e1f251132d88b3bbd204918f2cd8e8af4. CI и реальная Store API проверка ожидаются.
