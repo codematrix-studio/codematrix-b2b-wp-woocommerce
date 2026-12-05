@@ -874,6 +874,35 @@ class B2BKing_Dynamic_Rules_Pro {
     }
     
     /**
+     * Return unique IDs that belong to Dynamic Rules posts only.
+     * Bulk AJAX requests must never mutate unrelated WordPress content.
+     */
+    private function get_valid_bulk_rule_ids($raw_rule_ids) {
+        if (!is_array($raw_rule_ids)) {
+            return array();
+        }
+
+        $valid_rule_ids = array();
+        foreach ($raw_rule_ids as $raw_rule_id) {
+            if (!is_scalar($raw_rule_id)) {
+                continue;
+            }
+
+            $rule_id = absint($raw_rule_id);
+            if ($rule_id <= 0 || isset($valid_rule_ids[$rule_id])) {
+                continue;
+            }
+
+            $rule = get_post($rule_id);
+            if ($rule && $rule->post_type === 'b2bking_rule') {
+                $valid_rule_ids[$rule_id] = $rule_id;
+            }
+        }
+
+        return array_values($valid_rule_ids);
+    }
+
+    /**
      * AJAX: Bulk enable rules
      */
     public function ajax_bulk_enable() {
@@ -886,7 +915,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : array();
+        $rule_ids = $this->get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -919,7 +948,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : array();
+        $rule_ids = $this->get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -953,7 +982,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : array();
+        $rule_ids = $this->get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
