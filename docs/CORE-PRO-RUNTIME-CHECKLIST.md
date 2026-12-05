@@ -769,3 +769,14 @@ Source fix: `public/class-b2bking-dynamic-rules.php`, commit `7a03e9bc0660e9e9ab
 Source fix: `public/class-b2bking-dynamic-rules.php`, commit `4bde1170f944556bf77f64d2423346b9cb028d5b`. Multiple fixed-price rule product condition `product_quantity` должен учитывать все cart lines одного product ID.
 
 **Runtime — NOT TESTED:** создать fixed-price multiple rule с product quantity threshold; проверить две cart lines одного продукта, суммарное количество ниже/равно/выше порога и применённую фиксированную цену. Убедиться, что другие продукты не попадают в сумму.
+
+
+### Dynamic Rules — multiple Fixed Price для конкретной вариации
+
+- [ ] Создать тестовое multiple Fixed Price rule, нацеленное на конкретную variation.
+- [ ] Проверить суммарное количество двух cart lines этой variation ниже, ровно на уровне и выше порога.
+- [ ] Добавить другую variation того же variable product и убедиться, что её количество не засчитывается в условие конкретной variation.
+- [ ] Проверить multiple rule, нацеленное на родительский variable product: quantity variations суммируется в соответствии с текущим поведением.
+- [ ] Сверить цену каждой строки корзины и итог заказа.
+
+Код: `public/class-b2bking-dynamic-rules.php`, commit `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`. Ручная проверка не выполнена.
