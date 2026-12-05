@@ -611,7 +611,9 @@ class B2bking_Price_Storage_Job {
 		}
 		$limit = max( 10, (int) apply_filters( 'b2bking_price_storage_restore_batch_rows', 500 ) );
 		$table = B2bking_Price_Storage::table_name();
-		require_once __DIR__ . '/class-b2bking-price-storage-myisam.php';
+		if ( ! class_exists( 'B2bking_Price_Storage_MyISAM', false ) ) {
+			require_once __DIR__ . '/class-b2bking-price-storage-myisam.php';
+		}
 		$myisam = B2bking_Price_Storage_MyISAM::applies();
 		if ( ! B2bking_Price_Storage::table_exists( true ) ) {
 			$job['status']       = 'complete';
