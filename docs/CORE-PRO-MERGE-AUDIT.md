@@ -2300,3 +2300,11 @@ Code commit: `5a4fe892cb991df1d56e4b8048322beb4df0fd2f`. Статическая 
 Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`: `mark_pending()` повторяет чтение актуальной job revision и CAS-save до пяти раз; watchdog планируется только после успешного сохранения. Метод возвращает `true/false` по результату записи. Существующая семантика pending counter и перевод `complete` в `running` сохранены.
 
 Code commit: `2d0263f708fb552cf258ea370dbfa479aa5b47af`. Статическая проверка optimistic revision flow выполнена; конкурентный runtime сценарий не воспроизводился на стенде.
+
+### 17.125. Price Storage — Multisite bridge queue overflow context
+
+В `flush_write_queue()` очередь хранится отдельно по `blog_id`, а обработка выполняется через `switch_to_blog()`. При достижении общего лимита или временного бюджета прежний код прерывал внешний цикл, восстанавливал исходный blog context и только после этого вызывал `mark_pending()`. Если overflow возникал на другом сайте сети, повторный проход ставился исходному сайту; очереди текущего и последующих сайтов очищались без собственных pending markers.
+
+Исправлено в `modules/price-storage/class-b2bking-price-storage.php`: pending marker и tick теперь выставляются внутри текущего blog context сразу после остановки обработки его очереди. Внешний цикл больше не прерывается на первом overflow: последующие сайты с оставшимися элементами также получают собственные pending markers, а их batch processing корректно пропускается из-за уже исчерпанного общего лимита/бюджета. Ошибочный sync path из §17.123 также продолжает помечать текущий сайт до `restore_current_blog()`.
+
+Code commit: `7f199ebcc7a925a1ce04a2048437d3d81c204161`. Статическая проверка порядка `switch_to_blog()` → `mark_pending()` → `restore_current_blog()` выполнена; реальный Multisite overflow runtime сценарий не запускался.
