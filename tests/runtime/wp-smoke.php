@@ -220,6 +220,44 @@ wp_delete_post( $concurrent_product_id, true );
 delete_option( B2bking_Price_Storage::JOB_OPTION );
 B2bking_Price_Storage::reset_runtime_cache();
 
+$delete_product_id = wp_insert_post(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Price Storage concurrent optimize delete',
+	)
+);
+codematrix_runtime_assert( $delete_product_id > 0, 'Price Storage concurrent-delete product is created' );
+$delete_meta_key = 'b2bking_regular_price_user_ci-concurrent-delete';
+add_post_meta( $delete_product_id, $delete_meta_key, '84.00', true );
+$delete_start = B2bking_Price_Storage_Job::start_optimize();
+codematrix_runtime_assert( ! is_wp_error( $delete_start ) && B2bking_Price_Storage::STATE_OPTIMIZING === B2bking_Price_Storage::get_state( true ), 'Price Storage concurrent-delete scenario enters optimizing state' );
+$delete_result = delete_post_meta( $delete_product_id, $delete_meta_key );
+codematrix_runtime_assert( $delete_result && ! metadata_exists( 'post', $delete_product_id, $delete_meta_key ), 'Price Storage deletes legacy price through the WordPress metadata API during optimization' );
+$delete_found = false;
+B2bking_Price_Storage::get_table_value( $delete_product_id, 'ci-concurrent-delete', 'regular_price', $delete_found );
+codematrix_runtime_assert( ! $delete_found, 'Price Storage concurrent delete leaves no optimized price value' );
+$delete_iterations = 0;
+while ( 'complete' !== B2bking_Price_Storage_Job::get_job( true )['status'] && $delete_iterations < 10 ) {
+	B2bking_Price_Storage_Job::forward_batch();
+	$delete_iterations++;
+}
+codematrix_runtime_assert( 'complete' === B2bking_Price_Storage_Job::get_job( true )['status'] && B2bking_Price_Storage::STATE_ACTIVE === B2bking_Price_Storage::get_state( true ), 'Price Storage optimization completes after the concurrent price deletion' );
+$delete_found = false;
+B2bking_Price_Storage::get_table_value( $delete_product_id, 'ci-concurrent-delete', 'regular_price', $delete_found );
+codematrix_runtime_assert( ! $delete_found && ! metadata_exists( 'post', $delete_product_id, $delete_meta_key ), 'Price Storage forward batch does not resurrect the concurrently deleted price' );
+$delete_restore = B2bking_Price_Storage_Job::start_restore();
+codematrix_runtime_assert( ! is_wp_error( $delete_restore ), 'Price Storage concurrent-delete restore starts successfully' );
+$delete_reverse_iterations = 0;
+while ( B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true ) && $delete_reverse_iterations < 10 ) {
+	B2bking_Price_Storage_Job::reverse_batch();
+	$delete_reverse_iterations++;
+}
+codematrix_runtime_assert( B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true ) && ! metadata_exists( 'post', $delete_product_id, $delete_meta_key ), 'Price Storage restore preserves the concurrent price deletion' );
+wp_delete_post( $delete_product_id, true );
+delete_option( B2bking_Price_Storage::JOB_OPTION );
+B2bking_Price_Storage::reset_runtime_cache();
+
 $cycle_product_id = wp_insert_post(
 	array(
 		'post_type'   => 'product',
