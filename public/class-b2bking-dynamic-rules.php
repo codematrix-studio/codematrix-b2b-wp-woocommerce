@@ -8493,6 +8493,51 @@ class B2bking_Dynamic_Rules {
 			return $passed;
 		}
 
+		/**
+		 * Enforce dynamic maximum quantities when an existing cart line is updated.
+		 */
+		public static function b2bking_validate_dynamic_minmax_cart_quantity( $passed, $cart_item_key, $cart_item, $quantity ) {
+
+			if (!$passed || !is_array($cart_item) || !is_numeric($quantity) || !is_finite((float) $quantity)){
+				return $passed;
+			}
+
+			$product_id = isset($cart_item['product_id']) ? absint($cart_item['product_id']) : 0;
+			$variation_id = isset($cart_item['variation_id']) ? absint($cart_item['variation_id']) : 0;
+			$product_to_check = $variation_id ? wc_get_product($variation_id) : wc_get_product($product_id);
+			if (!$product_to_check){
+				return $passed;
+			}
+
+			if ($variation_id){
+				$parent_product = wc_get_product($product_to_check->get_parent_id());
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check);
+			} else {
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product_to_check);
+			}
+
+			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
+				return $passed;
+			}
+
+			$maximum_quantity = (float) $args['max_qty'];
+			if ((float) $quantity > $maximum_quantity){
+				$notice_text = sprintf(
+					esc_html__('The maximum quantity for %1$s is %2$s.', 'b2bking'),
+					$product_to_check->get_name(),
+					wc_format_localized_decimal($maximum_quantity)
+				);
+
+				if (!b2bking()->has_notice($notice_text)){
+					wc_add_notice($notice_text, 'error');
+				}
+
+				return false;
+			}
+
+			return $passed;
+		}
+
 		public static function b2bking_dynamic_minmax_order_amount_quantity( $args, $product ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
