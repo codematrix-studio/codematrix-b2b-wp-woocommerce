@@ -7,3 +7,6 @@
 
 
 - 2026-12-05: Invoice Payment и Company Approval gateways: `process_payment()` теперь обрабатывает случай, когда `wc_get_order()` не вернул заказ, до обращения к методам объекта. Покупатель получает контролируемое checkout error notice и `result=failure`, вместо PHP fatal. Штатные сценарии не менялись. Commits: `646ce15bc1d63a74d90b5a7976d7aa72f3034274`, `00008b99511f2c31a061d5ff57ae1fa9db6e5867`. Оба CI workflow завершились успешно (Static checks и WordPress/WooCommerce runtime smoke test); invalid order ID отдельно вручную не проверялся. Audit §11.16.68.
+
+
+- 2026-12-05: DataTables script dependency order: в admin и frontend для DataTables явно объявлена зависимость от WordPress `jquery`; Buttons — от DataTables; HTML5 export — от Buttons, JSZip и PDFMake VFS fonts; Print/ColVis — от Buttons; VFS fonts — от PDFMake. Это позволяет WordPress Scripts API гарантировать порядок загрузки вместо случайной зависимости от порядка enqueue. Изменения: `5abc02bbc205ba4a37d82250673b7a4439b647ad`, `9ca0dc7bf41dddb595018f1509f6519a3975928f`. Static checks для admin commit успешны; runtime smoke test и проверки второго commit выполняются. Проверка реальных кнопок экспорта в браузере не проводилась.
