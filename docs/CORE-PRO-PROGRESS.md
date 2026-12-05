@@ -303,3 +303,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Продолжен bounded audit variation matching в Dynamic Rules после commit `e618731a`. Проверены обычный и variation-specific Required Multiple, AJAX quantity-number, parent fallback и оба min/max quantity обработчика. Оставшиеся `product_id`-only сравнения в parent-product ветках сохранены намеренно; variation-specific ветки уже учитывают `variation_id`. Дополнительный подтверждённый дефект не найден, код не менялся. CI для `e618731a`: Static checks и WordPress/WooCommerce runtime smoke test — success. Ручная проверка стенда по-прежнему NOT TESTED. Подробности: audit §11.16.39.
+
+
+- 2026-12-05: Дополнительно проверены прямые присваивания cart quantity по всему `public/class-b2king-dynamic-rules.php`. В найденных aggregation paths локальный `$item_qty` добавляется в соответствующие аккумуляторы; отдельное присваивание `$product_quantity` в начале файла относится к текущей внешней cart line и не должно суммироваться. Новых подтверждённых duplicate-line дефектов этим статическим проходом не найдено; код не менялся. Подробности: audit §11.16.40.
