@@ -1,0 +1,98 @@
+# Test coverage audit — completed implementation
+
+**Audit date:** 2026-12-05  
+**Branch:** `main`  
+**Scope:** implementation already present in the unified Core + PRO plugin, including the recent hardening work. This is a coverage audit, not a claim of full product acceptance.
+
+## Verified automated baseline
+
+Latest code commit with expanded quantity regressions: `258db348acb9e7be0d4d945027f51791ec148e88`.
+
+- Static CI: [47544060180](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060180) — 114 PHP files linted, 92 standalone validation assertions passed, 35 JavaScript/JSX files parsed, 88 JSON files parsed.
+- WordPress/WooCommerce runtime CI: [47544060189](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544060189) — 277 PASS assertions recorded in the runtime job; activation, runtime smoke, MyISAM Price Storage, MCP Adapter transport and reactivation steps passed.
+- Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
+
+## Coverage added for completed quantity changes
+
+The runtime suite now exercises:
+
+- Dynamic maximum quantity on add-to-cart: exact limit accepted, above-limit rejected, explicit zero maximum blocks purchase.
+- Classic cart updates and Store API quantity callbacks: exact aggregate limit accepted and over-limit rejected across duplicate cart lines; unrelated product quantity excluded.
+- Product-level min/max/step metadata helpers: valid fractional values preserved; malformed, negative and non-finite stored values rejected.
+- Dynamic quantity input: fractional minimum and maximum survive without integer truncation.
+- Required Multiple modulo: exact/inexact fractional multiples and invalid zero, infinite and non-scalar inputs.
+
+These are direct WordPress/WooCommerce runtime assertions. They do not establish browser form behavior, a network-level Store API request, variation end-to-end behavior, or the actual product-editor save flow.
+
+## Completed implementation with remaining automated coverage gaps
+
+### Dynamic Rules and quantity handling
+
+The following completed source changes still need dedicated runtime regression scenarios:
+
+1. Duplicate cart lines in cart-discount conditions (`product_quantity`, regular and multiple-product rules), including verifying that discounts affect the correct cart line only.
+2. Multiple Fixed Price quantity conditions across duplicate cart lines, including a rule targeting one specific variation versus its parent variable product.
+3. Required Multiple and Minimum Order `product_quantity` conditions across duplicate cart lines; greater/equal/smaller boundaries, unrelated products, category/tag scopes, and variations.
+4. Required Multiple variation-specific matching, including AJAX add-to-cart and the `b2bking_ajax_qty_variable_variation_separately` behavior.
+5. Min/max quantity fields with duplicate cart lines: simple product, variable parent, same variation in multiple lines, distinct variations, and `b2bking_adjust_minmaxstep_qty_already_in_cart` on/off.
+6. Single-product Discount Sale Price, dynamic price display, cart-item price display and sale badge conditions using duplicate cart lines; verify `product_quantity` aggregation and first-matching-line `product_value` behavior.
+7. Product-editor save callback for min/max/step: empty clearing, zero, valid fractional values, arrays/objects, negative, malformed and non-finite inputs; verify invalid submissions do not overwrite prior metadata.
+8. PRO Required Multiple rule save callback: valid integer/fractional steps accepted; empty, non-numeric, zero, negative and non-finite steps rejected without overwriting saved metadata.
+9. Floating-point min/max alignment boundaries: exact multiples, values just below/above a step boundary, tiny positive steps and very large ratios.
+10. Variation quantity tests for inherited parent minimum, fractional minimum/step, zero maximum, and classic/Store API cart updates.
+
+### Customer Pricing
+
+The source hardening and selected helper-level regression tests do not yet constitute storefront acceptance. Dedicated runtime tests remain for:
+
+- Individual regular-only, sale-only and regular+sale prices with individual quantity tiers.
+- Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off.
+- Duplicate cart lines and different variations crossing tier thresholds; correct per-line price assignment.
+- Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard.
+- Cart-item tier labels and frontend hover tier data matching the actual calculated price.
+- Active price under range for simple and variable products, percentage tiers and sale-reference settings.
+- Dynamic Rules fixed-price/discount precedence over individual tiers and existing Sale Price.
+- CSV import/export and bulk WooCommerce importer behavior. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
+
+### Group Rules
+
+The source fixes are not yet backed by a complete runtime suite. Add isolated WordPress tests for:
+
+- Legacy and PRO editor synchronization, including preserving disabled state, thresholds/operators and multiple source groups.
+- AJAX mutation scope: authorized save/delete succeeds; unrelated post IDs, unauthorized users and malformed requests are rejected.
+- Parent/subaccount order aggregation for recent-history rebuild and all-time thresholds.
+- Empty order-index initialization, date-condition cache invalidation and first/last order updates.
+- Persistent Object Cache invalidation (Redis/Memcached-compatible integration fixture, not only direct options-table behavior).
+- Cron event lifecycle when the optional module is disabled or WooCommerce is unavailable.
+- HPOS detection and order queries under both legacy posts storage and HPOS.
+
+### Integration, admin and lifecycle
+
+Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
+
+- Classic payment gateway registration and checkout; each enabled gateway's missing-order guard; supported Checkout Blocks registration and test checkout.
+- Activation without WooCommerce, welcome redirect/first-run behavior, onboarding notices and MCP status.
+- User profile admin asset scope after the DataTables/Chartist refinement; verify required CRM assets load and unrelated dashboard assets do not.
+- WPML product/variation metadata synchronization in a real WPML/WCML test matrix.
+- Registration custom-field persistence through submission and approval, including billing-linked fields.
+- Customer Pricing editing, tiers save/delete, CSV import/export and storefront application.
+- Real browser checks for admin UI, frontend quantity inputs, cart/checkout, console errors and missing assets.
+- External Store API HTTP request and authenticated MCP client transport. Current MCP runtime suite exercises WordPress REST dispatch in-process and must not be described as an external network test.
+
+## Execution rules
+
+- Add a regression test for each completed fix, not only syntax checks.
+- Prefer real disposable WordPress/WooCommerce runtime tests for hooks, metadata, orders, carts and integrations; use isolated unit tests for pure validators and parsers.
+- Use only CI fixtures/test records. Never change the user's real prices, rules, customers, orders or production data for test setup.
+- Compare inherited behavior against `reference-core` and `reference-pro` where relevant; do not alter the reference branches.
+- A test is **PASS** only after the relevant workflow ran successfully. Mark unexecuted scenarios **NOT TESTED**; never infer runtime coverage from source inspection or PHP lint.
+- Keep this audit and `docs/CORE-PRO-RUNTIME-CHECKLIST.md` synchronized as tests are added.
+
+## Next test batches
+
+1. Dynamic Rules duplicate-cart-line conditions and variation-specific quantity behavior.
+2. Product/variation editor save validation and Required Multiple rule-save validation.
+3. Customer Pricing cart tiers, variation aggregation and recalculation.
+4. Group Rules synchronization, subaccount aggregation, cache and cron behavior.
+5. Payment gateways, registration persistence, WPML and admin asset scope.
+
