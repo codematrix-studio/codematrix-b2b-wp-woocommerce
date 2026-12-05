@@ -8538,9 +8538,9 @@ class B2bking_Dynamic_Rules {
 
 			if ($variation_id){
 				$parent_product = wc_get_product($product_to_check->get_parent_id());
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check);
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check, true);
 			} else {
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product_to_check);
+				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product_to_check, true);
 			}
 
 			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
