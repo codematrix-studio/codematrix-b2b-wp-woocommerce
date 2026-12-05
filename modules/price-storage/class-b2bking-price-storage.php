@@ -402,6 +402,9 @@ class B2bking_Price_Storage {
 				}
 			} catch ( Throwable $error ) {
 				B2bking_Price_Storage_Job::record_runtime_error( $error->getMessage() );
+				// The remaining queue entries are discarded below; rescan this site's legacy rows.
+				B2bking_Price_Storage_Job::mark_pending();
+				B2bking_Price_Storage_Job::schedule_tick();
 			} finally {
 				if ( $switched && get_current_blog_id() !== $current ) {
 					restore_current_blog();
