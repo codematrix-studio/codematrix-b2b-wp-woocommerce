@@ -8842,7 +8842,7 @@ class B2bking_Dynamic_Rules {
 
 			if ($largest_maximum !== 'none'){
 
-				if (is_cart() || is_checkout() || b2bking()->is_side_cart()){
+				if ($force_full_max || is_cart() || is_checkout() || b2bking()->is_side_cart()){
 					$args['max_value'] = $largest_maximum;
 					$args['max_qty'] = $largest_maximum; 
 				} else {
@@ -9293,7 +9293,7 @@ class B2bking_Dynamic_Rules {
 
 			if ($largest_maximum !== 'none'){
 
-				if (is_cart() || is_checkout() || b2bking()->is_side_cart()){
+				if ($force_full_max || is_cart() || is_checkout() || b2bking()->is_side_cart()){
 					$args['max_value'] = $largest_maximum;
 					$args['max_qty'] = $largest_maximum; 
 				} else {
