@@ -602,8 +602,18 @@ class B2BKing_Dynamic_Rules_Pro {
             }
         }
 
-        $rule_priority_raw = $_POST['rule_priority'] ?? '';
-        $rule_priority = ($rule_priority_raw === '' || $rule_priority_raw === null) ? '' : intval($rule_priority_raw);
+        $rule_priority_raw = wp_unslash($_POST['rule_priority'] ?? '');
+        if ($rule_priority_raw === '' || $rule_priority_raw === null) {
+            $rule_priority = '';
+        } elseif (!is_scalar($rule_priority_raw)
+            || !preg_match('/^(0|[1-9][0-9]*)$/', (string) $rule_priority_raw)
+            || filter_var($rule_priority_raw, FILTER_VALIDATE_INT, array('options' => array('min_range' => 0))) === false
+        ) {
+            wp_send_json_error(esc_html__('Rule priority must be a non-negative whole number.', 'b2bking'));
+            wp_die();
+        } else {
+            $rule_priority = (int) $rule_priority_raw;
+        }
 
         // Payment method related fields
         $rule_paymentmethod = sanitize_text_field(wp_unslash($_POST['rule_paymentmethod'] ?? ''));
@@ -616,7 +626,16 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_shippingmethod = sanitize_text_field(wp_unslash($_POST['rule_shippingmethod'] ?? ''));
 
         // Other fields
-        $rule_quantity_value = sanitize_text_field(wp_unslash($_POST['rule_quantity_value'] ?? ''));
+        $raw_rule_quantity_value = wp_unslash($_POST['rule_quantity_value'] ?? '');
+        if (!is_scalar($raw_rule_quantity_value)) {
+            wp_send_json_error(esc_html__('Invalid quantity rule setting.', 'b2bking'));
+            wp_die();
+        }
+        $rule_quantity_value = sanitize_text_field((string) $raw_rule_quantity_value);
+        if ($rule_quantity_value !== '' && !in_array($rule_quantity_value, array('quantity', 'value'), true)) {
+            wp_send_json_error(esc_html__('Select a valid quantity rule setting.', 'b2bking'));
+            wp_die();
+        }
         $rule_currency = sanitize_text_field(wp_unslash($_POST['rule_currency'] ?? ''));
         $rule_countries = sanitize_text_field(wp_unslash($_POST['rule_countries'] ?? ''));
         $rule_requires = sanitize_text_field(wp_unslash($_POST['rule_requires'] ?? ''));
