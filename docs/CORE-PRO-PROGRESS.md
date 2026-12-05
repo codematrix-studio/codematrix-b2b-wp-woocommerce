@@ -350,3 +350,10 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - Corrected VIES success persistence in active Blocks, legacy Blocks fallback, and classic checkout: write to the VAT field currently being validated (and its bis key), not the first configured VAT field.
 - Retained the existing shared vat_number and b2bking_user_vat_status compatibility updates.
 - Live checkout verification with multiple VAT fields remains pending; CI smoke tests are not treated as a substitute.
+
+
+## Checkout audit update — shared subaccount persistence
+
+- Aligned Blocks order-to-profile transfer and classic checkout profile persistence with the existing shared-fields policy: resolve subaccounts to the top-level account when b2bking_subaccounts_use_same_fields is enabled.
+- Classic custom-field and BIS writes now use the resolved profile ID. Order metadata is unchanged.
+- Live checkout verification for a logged-in subaccount remains pending.
