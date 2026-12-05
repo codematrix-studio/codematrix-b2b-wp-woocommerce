@@ -2106,16 +2106,9 @@ class B2bking_Globalhelper{
 			}
 
 			if (!empty($user_tiers)){
-				$individual_price_sale = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user_id, true);
-				$individual_price_reg = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user_id, true);
-				if (($individual_price_sale === '' || $individual_price_reg === '') && ($user = get_userdata($user_id))) {
-					if ($individual_price_sale === '') {
-						$individual_price_sale = get_post_meta($product->get_id(),'b2bking_sale_price_user_'.$user->user_login, true);
-					}
-					if ($individual_price_reg === '') {
-						$individual_price_reg = get_post_meta($product->get_id(),'b2bking_regular_price_user_'.$user->user_login, true);
-					}
-				}
+				$individual_prices = b2bking()->get_user_product_prices($product->get_id(), $user_id);
+				$individual_price_sale = $individual_prices['sale'];
+				$individual_price_reg = $individual_prices['regular'];
 				if ($individual_price_sale !== '') {
 					$original_user_price = $individual_price_sale;
 				} else if ($individual_price_reg !== '') {
