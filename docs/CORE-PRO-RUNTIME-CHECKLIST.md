@@ -726,3 +726,10 @@ Source fix committed: `public/class-b2bking-public.php`, commit `5f406427e661f7a
 Source fix: `public/class-b2bking-public.php`, commit `4041904759db1ad1d5ec0dd2b046b932430c7d43`. Individual tiers are now evaluated in cart recalculation whether or not an individual Sale Price is set. Previously the tier check was nested under the Sale Price branch, so a regular-only customer price could bypass its individual quantity tiers.
 
 **Runtime — NOT TESTED:** проверить B2B-покупателя с individual regular price + tiers без individual sale price; quantity ниже и выше каждого порога; individual sale-only + tiers; regular+sale+tiers; simple product и variation; включённый Price Storage. Сравнить цену карточки товара и корзины, проверить сброс/пересчёт при изменении количества. Не менять реальные цены и не сохранять данные без отдельного разрешения пользователя.
+
+
+### Customer Pricing — individual cart tiers across variations
+
+Source fix: `public/class-b2bking-public.php`, commit `c78d0f4bb2ace42467ba5be9d7cef3624757b447`. При включённом `Sum Up Variations` индивидуальные tiers теперь должны использовать сумму количеств всех вариаций одного variable product; при выключенной настройке — количество конкретной вариации. В сумму также включается cart line самого родительского товара, если такая строка присутствует. ID нормализуются перед сравнением.
+
+**Runtime — NOT TESTED:** на тестовом variable product задать индивидуальные tiers и проверить две разные вариации, количества которых по отдельности ниже порога, но вместе достигают его; затем проверить каждую вариацию отдельно при выключенной настройке. Дополнительно проверить несколько cart lines одной вариации, строку родительского товара (если допустима WooCommerce), фильтр изменения tier quantity, regular-only и sale-based individual pricing. Не менять реальные цены и не сохранять данные без отдельного разрешения пользователя.
