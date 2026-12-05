@@ -446,3 +446,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Early Access AJAX POST hardening: toggle, get-feature-info и submit-feedback теперь проверяют scalar-типы всех входных полей до wp_unslash()/санитизации. Добавлен общий `get_post_scalar()`; массивы/объекты отклоняются контролируемым JSON error, корректные строковые значения и существующий JS payload сохранены. Commit: `43a527f923e993c47de81c02e56a489c07a4b49c`. Отдельные malformed POST runtime-сценарии не запускались. Подробности: audit §11.16.65.
+
+
+- 2026-12-05: Price Storage AJAX hardening: общий authorizer проверяет POST nonce на scalar до WordPress nonce API; malformed nonce получает JSON 403 вместо возможного PHP 8 TypeError. Подтверждения backup/paused/downgrade и move-back принимают только точное значение `1`, а не любое truthy-значение. Текущий JS уже отправляет именно `1`, контракт сохранён. Commit: `40bbcf6dfc31d2a21e5cc44223268ac5df1ec345`. Отдельные malformed POST runtime-сценарии и миграция на стенде не запускались. Подробности: audit §17.128.
