@@ -5224,13 +5224,20 @@ class B2bking_Public{
 		    return;
 		}
 
-		// Skip duplicate calculations, but allow item/quantity changes in the same request.
-		static $priced_quantities = null;
-		$quantities = array_map(function($item){ return $item['quantity']; }, $cart->cart_contents);
-		if ($priced_quantities === $quantities){
-		    return;
+		// Skip duplicate calculations only when cart line identities and quantities are unchanged.
+		static $priced_cart_state = null;
+		$cart_state = array();
+		foreach ( $cart->cart_contents as $cart_item_key => $cart_item ) {
+			$cart_state[ $cart_item_key ] = array(
+				'product_id'   => isset( $cart_item['product_id'] ) ? absint( $cart_item['product_id'] ) : 0,
+				'variation_id' => isset( $cart_item['variation_id'] ) ? absint( $cart_item['variation_id'] ) : 0,
+				'quantity'     => isset( $cart_item['quantity'] ) ? (string) $cart_item['quantity'] : '',
+			);
 		}
-		$priced_quantities = $quantities;
+		if ( $priced_cart_state === $cart_state ) {
+			return;
+		}
+		$priced_cart_state = $cart_state;
 
 		// Get current user
     	$user_id = get_current_user_id();
