@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           php wp-cli.phar --path="$WP_PATH" db query "ALTER TABLE wp_postmeta ENGINE=MyISAM"
-          php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
+          B2BKING_PRICE_STORAGE_ONLY=1 php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
 
       - name: Run MCP Adapter HTTP transport tests
         env:
