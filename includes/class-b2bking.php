@@ -2913,24 +2913,53 @@ class B2bking {
 
 		$rules = $results[0];
 
-	    if ($rule_type == 'discount_everywhere'){
-	        // calculate discount percentage of rule
-	        $regular_price = get_post_meta($product_id,'_regular_price', true);
-	        $sale_price = get_post_meta($product_id,'_sale_price', true);
-	        if (!empty($sale_price)){
-	        	$discount = (1-($sale_price/$regular_price))*100;
+		if ($rule_type === 'discount_everywhere'){
+			$regular_price = get_post_meta($product_id, '_regular_price', true);
+			$sale_price = get_post_meta($product_id, '_sale_price', true);
 
-	        	// remove all rules with lower discount than this
-	        	foreach ($rules as $index => $rule_id){
-	        		$howmuch = floatval(get_post_meta($rule_id,'b2bking_rule_howmuch', true));
-	        		if ($howmuch < $discount){
-	        			unset($rules[$index]);
-	        		}
-	        	}
-	        }
-	    }
-	    
-	    return array($rules, $results[1]);
+			$regular_price = b2bking()->tofloat($regular_price);
+			$sale_price = b2bking()->tofloat($sale_price);
+
+			if ($sale_price !== '' && $regular_price > 0){
+				// Compare monetary discounts, not unlike units (amount versus percentage).
+				if (defined('WCCS_VERSION')){
+					$regular_price = b2bking()->get_woocs_price($regular_price);
+					$sale_price = b2bking()->get_woocs_price($sale_price);
+				}
+
+				$existing_discount_amount = $regular_price - $sale_price;
+
+				foreach ($rules as $index => $rule_id){
+					$discount_type = get_post_meta($rule_id, 'b2bking_rule_what', true);
+					$howmuch = get_post_meta($rule_id, 'b2bking_rule_howmuch', true);
+					if ($howmuch === '' || $howmuch === null || !is_numeric($howmuch)){
+						continue;
+					}
+
+					$howmuch = floatval($howmuch);
+					if ($discount_type === 'discount_amount'){
+						if (defined('WCCS_VERSION')){
+							$howmuch = b2bking()->get_woocs_price($howmuch);
+						}
+						$rule_discount_amount = $howmuch;
+					} elseif ($discount_type === 'discount_percentage'){
+						$rule_discount_amount = $regular_price * ($howmuch / 100);
+						if (get_post_meta($rule_id, 'b2bking_rule_raise_price', true) === 'yes'){
+							$rule_discount_amount *= -1;
+						}
+					} else {
+						continue;
+					}
+
+					// Keep only rules whose actual price reduction is at least as large as the existing sale reduction.
+					if ($rule_discount_amount < $existing_discount_amount){
+						unset($rules[$index]);
+					}
+				}
+			}
+		}
+
+		return array($rules, $results[1]);
 
 	}
 
