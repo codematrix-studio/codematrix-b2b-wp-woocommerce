@@ -5300,55 +5300,56 @@ class B2bking_Public{
 				// individual user pricing (meta based / customer pricelists)
 					$individual_meta_prices = b2bking()->get_user_product_prices($product_id_set, $user_id);
 					$individual_meta_price = $individual_meta_prices['sale'];
+					$user_price_tiers = b2bking()->get_user_product_tiers($product_id_set, $user_id);
 
-					if ($individual_meta_price !== ''){
-						$user_price_tiers = b2bking()->get_user_product_tiers($product_id_set, $user_id);
-						if (!empty($user_price_tiers)){
-							$user_tier_applies = 'no';
-							$quantity = 0;
-							foreach( WC()->cart->get_cart() as $cart_item_tier ){
-								if ( $product_id_set === $cart_item_tier['product_id'] || $product_id_set === $cart_item_tier['variation_id']){
-									$quantity = $cart_item_tier['quantity'];
-									break;
-								}
-							}
-
-							$possible_parent_id = wp_get_post_parent_id(isset($cart_item['variation_id']) ? $cart_item['variation_id'] : 0);
-							$sum_up_variations = 'no';
-							if ($possible_parent_id !== 0){
-								$sum_up_variations = get_post_meta( $possible_parent_id, 'b2bking_tiered_sum_up_variations', true );
-							}
-							if ($sum_up_variations === 'yes' && $possible_parent_id !== 0){
-								$quantity = 0;
-								foreach( WC()->cart->get_cart() as $cart_item_tier ){
-									if ($cart_item_tier['variation_id'] === $cart_item['variation_id']){
-										$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item_tier['quantity'], $cart_item_tier['variation_id']);
-									} else {
-										if ($cart_item_tier['product_id'] === $possible_parent_id){
-											$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item_tier['quantity'], $cart_item_tier['variation_id']);
-										}
-									}
-								}
-							}
-
-							if ($quantity !== 0){
-								foreach(array_filter(explode(';', $user_price_tiers)) as $tier){
-									$tier_values = explode(':', $tier);
-									if (count($tier_values) > 1){
-										if ($tier_values[0] <= $quantity && !empty($tier_values[0])){
-											$user_tier_applies = 'yes';
-											break;
-										}
-									}
-								}
-							}
-
-							if ($user_tier_applies === 'yes'){
-								b2bking()->set_global_data('custom_set_price', false, $product_id_set, $user_id);
-								continue;
+					// Evaluate individual quantity tiers regardless of whether the customer has a separate sale price.
+					if (!empty($user_price_tiers)){
+						$user_tier_applies = 'no';
+						$quantity = 0;
+						foreach( WC()->cart->get_cart() as $cart_item_tier ){
+							if ( $product_id_set === $cart_item_tier['product_id'] || $product_id_set === $cart_item_tier['variation_id']){
+								$quantity = $cart_item_tier['quantity'];
+								break;
 							}
 						}
 
+						$possible_parent_id = wp_get_post_parent_id(isset($cart_item['variation_id']) ? $cart_item['variation_id'] : 0);
+						$sum_up_variations = 'no';
+						if ($possible_parent_id !== 0){
+							$sum_up_variations = get_post_meta( $possible_parent_id, 'b2bking_tiered_sum_up_variations', true );
+						}
+						if ($sum_up_variations === 'yes' && $possible_parent_id !== 0){
+							$quantity = 0;
+							foreach( WC()->cart->get_cart() as $cart_item_tier ){
+								if ($cart_item_tier['variation_id'] === $cart_item['variation_id']){
+									$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item_tier['quantity'], $cart_item_tier['variation_id']);
+								} else {
+									if ($cart_item_tier['product_id'] === $possible_parent_id){
+										$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item_tier['quantity'], $cart_item_tier['variation_id']);
+									}
+								}
+							}
+						}
+
+						if ($quantity !== 0){
+							foreach(array_filter(explode(';', $user_price_tiers)) as $tier){
+								$tier_values = explode(':', $tier);
+								if (count($tier_values) > 1){
+									if ($tier_values[0] <= $quantity && !empty($tier_values[0])){
+										$user_tier_applies = 'yes';
+										break;
+									}
+								}
+							}
+						}
+
+						if ($user_tier_applies === 'yes'){
+							b2bking()->set_global_data('custom_set_price', false, $product_id_set, $user_id);
+							continue;
+						}
+					}
+
+					if ($individual_meta_price !== ''){
 						$individual_meta_price = b2bking()->tofloat($individual_meta_price);
 
 						if (apply_filters('b2bking_apply_wcml_currency', true)){
