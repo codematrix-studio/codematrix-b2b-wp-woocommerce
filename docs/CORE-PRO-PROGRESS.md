@@ -179,3 +179,5 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - §17.122: runtime smoke расширен сценарием обновления цены через `update_post_meta()` во время `STATE_RESTORING`, до обработки optimized row. Проверяется немедленное чтение нового значения, отсутствие перезаписи старым optimized snapshot и удаление обработанной optimized row. Commit `1e784a92779e477aa1b85ea12e74a53b5f301885`; CI result ожидается. Прямые SQL writers и конкурентные interleavings остаются вне покрытия.
+
+- §17.123: добавлен сквозной runtime smoke полного `start_optimize()` → `forward_batch()` → `STATE_ACTIVE` → `start_restore()` → `reverse_batch()` → `STATE_STANDARD` на тестовом WooCommerce product. Проверяются перенос regular/sale/tiers и второй customer identity, точные значения после восстановления и удаление optimized table. Commit `2175792a6ef036e510399745f213d4ea25f6c93a`; CI ожидается. Фактический движок `wp_postmeta` определяется окружением CI; InnoDB прогон не заменяет MyISAM restore. Прямые SQL writers и длительная фоновая обработка остаются открытыми.
