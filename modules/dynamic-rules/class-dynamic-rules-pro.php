@@ -859,7 +859,12 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_die();
         }
 
-        if ($rule_who === 'multiple_options' && $rule_who_options !== '') {
+        if ($rule_who === 'multiple_options') {
+            if (trim($rule_who_options) === '') {
+                wp_send_json_error(esc_html__('Select at least one customer audience.', 'b2bking'));
+                wp_die();
+            }
+
             $allowed_multiple_audiences = array(
                 'all_registered',
                 'everyone_registered_b2b',
@@ -879,7 +884,12 @@ class B2BKing_Dynamic_Rules_Pro {
                 wp_send_json_error(esc_html__('Duplicate customer audiences are not allowed.', 'b2bking'));
                 wp_die();
             }
-        } elseif ($rule_who === 'specific_users' && $rule_who_options !== '') {
+        } elseif ($rule_who === 'specific_users') {
+            if (trim($rule_who_options) === '') {
+                wp_send_json_error(esc_html__('Select at least one customer.', 'b2bking'));
+                wp_die();
+            }
+
             $selected_users = explode(',', $rule_who_options);
             foreach ($selected_users as $selected_user) {
                 if (!preg_match('/^user_([1-9][0-9]*)$/', $selected_user, $matches)
