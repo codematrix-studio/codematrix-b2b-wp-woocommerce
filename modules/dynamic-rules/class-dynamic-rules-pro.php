@@ -1001,10 +1001,9 @@ class B2BKing_Dynamic_Rules_Pro {
                         if (!empty($multiple_element)) {
                             $multiple_appliestemp = explode('_', $multiple_element);
                             if ($multiple_appliestemp[0] === 'category' || $multiple_appliestemp[0] === 'tag') {
-                                // Get all products in that category and its subcategories
-                                require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-                                $categories_list = B2bking_Admin::b2bking_get_all_categories_and_children($multiple_appliestemp[1]);
-                                $products_list = B2bking_Admin::b2bking_get_all_products_in_category_list($categories_list);
+                                // Expand only the selected taxonomy term, not an unrelated
+                                // category/tag that happens to have the same numeric term ID.
+                                $products_list = $this->get_products_for_scope_term($multiple_appliestemp[0], (int) $multiple_appliestemp[1]);
                                 foreach ($products_list as $prod_id) {
                                     $rule_per_product_string .= 'product_' . $prod_id . ',';
                                 }
@@ -1020,10 +1019,9 @@ class B2BKing_Dynamic_Rules_Pro {
                     // Handle category, tag, or product
                     $appliestemp = explode('_', $original_applies);
                     if ($appliestemp[0] === 'category' || $appliestemp[0] === 'tag') {
-                        // Get all products in that category and its subcategories
-                        require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-                        $categories_list = B2bking_Admin::b2bking_get_all_categories_and_children($appliestemp[1]);
-                        $products_list = B2bking_Admin::b2bking_get_all_products_in_category_list($categories_list);
+                        // Expand only the selected taxonomy term, not an unrelated
+                        // category/tag that happens to have the same numeric term ID.
+                        $products_list = $this->get_products_for_scope_term($appliestemp[0], (int) $appliestemp[1]);
                         foreach ($products_list as $prod_id) {
                             $rule_per_product_string .= 'product_' . $prod_id . ',';
                         }
@@ -1903,6 +1901,47 @@ class B2BKing_Dynamic_Rules_Pro {
         }
 
         return esc_html__('Value', 'b2bking');
+    }
+
+    /**
+     * Get products assigned to one selected category or tag.
+     *
+     * Keep the taxonomy type attached to the term ID: product categories and
+     * product tags can share numeric IDs and must not expand into each other.
+     */
+    private function get_products_for_scope_term($term_type, $term_id) {
+        if (!in_array($term_type, array('category', 'tag'), true) || $term_id <= 0) {
+            return array();
+        }
+
+        $taxonomy = 'category' === $term_type
+            ? 'product_cat'
+            : apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag');
+
+        $term_ids = array($term_id);
+        if ('category' === $term_type) {
+            $children = get_term_children($term_id, $taxonomy);
+            if (!is_wp_error($children) && is_array($children)) {
+                $term_ids = array_merge($term_ids, $children);
+            }
+        }
+
+        $products = get_posts(array(
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'tax_query'      => array(
+                array(
+                    'taxonomy' => $taxonomy,
+                    'field'    => 'term_id',
+                    'terms'    => array_map('intval', array_unique($term_ids)),
+                    'operator' => 'IN',
+                ),
+            ),
+        ));
+
+        return is_array($products) ? array_map('intval', $products) : array();
     }
 
     /**
