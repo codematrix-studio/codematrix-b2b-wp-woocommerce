@@ -232,3 +232,5 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - 2026-12-05: Customer Pricing "Remove prices" now clears quantity tiers as well as regular and sale prices, using the shared save handler for CRM and product pricing modal. Code commit: `04b67f5a44d37d0103d22a9839ebdc9309251bd0`. No automated tests added; stand acceptance remains pending.
 
 - 2026-12-05: Customer Pricing product lists no longer include ambiguous numeric legacy login suffixes that can collide with another customer's canonical user ID. Fixed in standard and Price Storage query paths. Commits: `009bc862a35d30cfc8cb486904773e4215de2273`, `fbf645c2ea2714e925d918b20d33ffa48f838875`. No new tests added; stand acceptance pending.
+
+- 2026-12-05: Customer Pricing import link now passes WooCommerce's `update_existing=1` parameter instead of the ignored `b2bking_update_existing`, preselecting the built-in importer's update mode. Code commit: `13e9abd8bc6868b1a142ef171446c620608bf518`. CSV import was not run; round-trip stand verification remains pending.
