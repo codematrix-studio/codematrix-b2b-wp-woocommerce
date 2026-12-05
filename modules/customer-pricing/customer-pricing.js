@@ -113,6 +113,8 @@ jQuery(function($) {
 		var $row = $(this).closest('[data-product-id][data-user-id]');
 		var $status = $row.find('.b2bking-customer-price-status');
 		$row.find('.b2bking-customer-regular, .b2bking-customer-sale').val('');
+		$row.next('.b2bking-customer-pricing-tiers-row').find('.b2bking-customer-pricing-tier-list').empty();
+		updateTierButton($row);
 		saveCustomerPrice($row, $status).done(function(response) {
 			if (response && response.success && !getTiers($row).length) {
 				$row.next('.b2bking-customer-pricing-tiers-row').remove();
