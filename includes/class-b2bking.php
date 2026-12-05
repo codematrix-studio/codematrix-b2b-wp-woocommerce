@@ -1759,6 +1759,23 @@ class B2bking {
 
 	function b2bking_set_max_blocks_cart($max, $product, $cart_item){
 
+		if (is_a($product, 'WC_Product') && is_array($cart_item)){
+			$variation_id = isset($cart_item['variation_id']) ? absint($cart_item['variation_id']) : 0;
+			if ($variation_id){
+				$parent_product = wc_get_product($product->get_parent_id());
+				$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
+			} else {
+				$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(array(), $product, true);
+			}
+
+			if (isset($values['max_qty']) && is_numeric($values['max_qty']) && is_finite((float) $values['max_qty'])){
+				return $values['max_qty'];
+			}
+
+			// Do not keep applying a stale dynamic maximum from a previously saved cart.
+			return $max;
+		}
+
 		if (isset($cart_item['blocks_max_qty'])){
 			$max = $cart_item['blocks_max_qty'];
 		}
