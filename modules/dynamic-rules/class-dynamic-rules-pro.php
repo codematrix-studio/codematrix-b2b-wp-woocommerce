@@ -742,6 +742,10 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_taxname = sanitize_text_field(wp_unslash($_POST['rule_taxname'] ?? ''));
         $rule_tax_taxable = sanitize_text_field(wp_unslash($_POST['rule_tax_taxable'] ?? ''));
         $rule_per_product = sanitize_text_field(wp_unslash($_POST['rule_per_product'] ?? '0'));
+        if (!in_array($rule_per_product, array('0', '1'), true)) {
+            wp_send_json_error(esc_html__('Invalid per-product rule setting.', 'b2bking'));
+            wp_die();
+        }
 
         // The editor exposes a fixed set of rule types. Do not trust the
         // submitted value: an arbitrary type would otherwise be stored on a
