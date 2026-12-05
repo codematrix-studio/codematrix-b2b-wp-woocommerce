@@ -757,3 +757,9 @@ Source fix: `public/class-b2bking-public.php`, commit `058a54ccf74c4cda603e44343
 Source fix: `public/class-b2bking-public.php`, commit `2afe03de4f9c25b0a23cbf508cb8a7b5b3391d74`. Group/B2C cart recalculation, cart-item tier display and frontend hover data теперь должны складывать количества duplicate cart lines для одного товара/вариации. Quantity filter `b2bking_cart_item_quantity_tiers` должен учитываться.
 
 **Runtime — NOT TESTED:** создать допустимые WooCommerce duplicate cart lines одного simple product и одной variation (различающиеся cart item data); проверить сумму количеств до/после tier threshold, итоговую цену, cart-item price display и hover table. Повторить с `Sum Up Variations` выключенным и включённым для variable product. Проверить, что изменение количества одной строки пересчитывает сумму и что строки не суммируются между разными товарами/вариациями при выключенном `Sum Up Variations`. Не менять реальные цены/правила без разрешения пользователя.
+
+### Dynamic Rules — cart discount with duplicate cart lines
+
+Source fix: `public/class-b2bking-dynamic-rules.php`, commit `7a03e9bc0660e9e9abccc721cbeb288df8548fbd`. В обработчике cart discount вложенный обход не должен менять внешнюю текущую cart line. `product_quantity` для обычного и multiple product rule должен учитывать сумму всех строк того же товара/variation.
+
+**Runtime — NOT TESTED:** настроить discount-everywhere rule с условиями `product_quantity` (greater/equal/smaller) и проверить несколько cart lines одного товара; убедиться, что скидка применяется к правильной строке и количество учитывается суммарно. Повторить с multiple rule, где product включён в список; проверить две разные позиции в корзине, чтобы скидка одной не меняла цену другой. Сверить cart totals, item prices и скидочную строку.
