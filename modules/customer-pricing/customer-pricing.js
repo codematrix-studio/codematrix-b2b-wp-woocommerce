@@ -311,7 +311,7 @@ jQuery(function($) {
 				'<span>' + escapeHtml(e.params.data.text) + '</span>' +
 				'<input type="text" class="b2bking-customer-regular short wc_input_price">' +
 				'<input type="text" class="b2bking-customer-sale short wc_input_price">' +
-				'<span class="b2bking-customer-pricing-actions"><button type="button" class="button button-small b2bking-customer-pricing-tiers-toggle">Tiers</button><button type="button" class="button button-small b2bking-customer-price-save">Save</button>' +
+				'<span class="b2bking-customer-pricing-actions"><button type="button" class="button button-small b2bking-customer-pricing-tiers-toggle">' + escapeHtml(setting('tiers_label', 'Tiers')) + '</button><button type="button" class="button button-small b2bking-customer-price-save">' + escapeHtml(setting('save_label', 'Save')) + '</button>' +
 				'<button type="button" class="button button-small b2bking-customer-price-clear" title="' + escapeHtml(customerPricing.remove_prices || 'Remove prices') + '" aria-label="' + escapeHtml(customerPricing.remove_prices || 'Remove prices') + '">&times;</button>' +
 				'<span class="b2bking-customer-price-status"></span></span></div>';
 			$('.b2bking-product-pricing-head').after(row + tiersPanelHtml());
