@@ -2237,3 +2237,12 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 Исправлено в `public/class-b2king-dynamic-rules.php`, commit `91fda51264e46eb471afcae26dd8ca93a8f6d828`: четыре присваивания заменены на суммирование. Для обычного товара сохранено сопоставление по `product_id`; для вариаций сохранено сопоставление по `product_id` или `variation_id`. Фильтр `b2bking_adjust_minmaxstep_qty_already_in_cart`, min/max расчёты и step-округление не менялись.
 
 Static checks и WordPress/WooCommerce runtime smoke test запущены; результат ожидается. Ручная проверка стенда не проводилась. Новые тесты не добавлялись.
+
+
+### 11.16.36. Dynamic Rules — single-product quantity conditions and duplicate cart lines (2026-12-05)
+
+В четырёх одиночных product-rule путях — Discount Sale Price, dynamic price display, cart-item dynamic price display и sale badge — условие `product_quantity` использовало количество только первой совпавшей cart line. Это отличалось от уже исправленных multiple-rule веток и приводило к неполному quantity при нескольких строках одного товара/вариации.
+
+Исправлено в `public/class-b2king-dynamic-rules.php`, commit `5596d9bafa0ad7cf212576e1a0959abbe777768b`: `$item_quantity` суммирует все совпадающие строки. `$item_price` по-прежнему берётся из первой совпавшей строки, чтобы не менять существующую семантику условий `product_value`; сопоставление по `product_id`/ `variation_id` сохранено.
+
+Static checks и WordPress/WooCommerce runtime smoke test запущены; результат ожидается. Ручная проверка стенда не проводилась. Новые тесты не добавлялись.
