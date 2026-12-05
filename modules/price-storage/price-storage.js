@@ -1,4 +1,4 @@
-(function ($) {
+(function () {
 	'use strict';
 
 	var cfg = window.b2bkingPriceStorage || {};
@@ -14,17 +14,34 @@
 	}
 
 	function request(action, data) {
-		return $.post(cfg.ajaxUrl, $.extend({
+		var payload = Object.assign({
 			action: 'b2bking_price_storage_' + action,
 			nonce: cfg.nonce
-		}, data || {})).then(function (response) {
-			if (!response || !response.success) {
-				return $.Deferred().reject((response && response.data && response.data.message) || cfg.failedMessage).promise();
-			}
-			return response.data;
-		}, function (xhr) {
-			var message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
-			return $.Deferred().reject(message || cfg.failedMessage).promise();
+		}, data || {});
+		var body = new URLSearchParams();
+
+		Object.keys(payload).forEach(function (key) {
+			body.append(key, payload[key]);
+		});
+
+		return fetch(cfg.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+			},
+			body: body.toString()
+		}).then(function (response) {
+			return response.json().catch(function () {
+				throw cfg.failedMessage;
+			}).then(function (result) {
+				if (!response.ok || !result || !result.success) {
+					throw (result && result.data && result.data.message) || cfg.failedMessage;
+				}
+				return result.data;
+			});
+		}).catch(function (error) {
+			throw (typeof error === 'string' ? error : (error && error.message)) || cfg.failedMessage;
 		});
 	}
 
@@ -192,7 +209,7 @@
 	}
 
 	function refresh() {
-		request('status').done(applyStatus);
+		request('status').then(applyStatus).catch(function () {});
 	}
 
 	function startPolling() {
@@ -231,7 +248,7 @@
 			browserRunner = false;
 			return;
 		}
-		request('run_step').done(function (status) {
+		request('run_step').then(function (status) {
 			applyStatus(status);
 			if (status.lock && status.lock.locked) {
 				browserRunner = false;
@@ -242,7 +259,7 @@
 			} else {
 				browserRunner = false;
 			}
-		}).fail(function () {
+		}).catch(function () {
 			browserRunner = false;
 		});
 	}
@@ -282,7 +299,7 @@
 		});
 	}
 
-	$(function () {
+	function initialize() {
 		setupNotice();
 
 		var root = el('b2bps');
@@ -294,14 +311,14 @@
 
 		el('b2bps-optimize').addEventListener('click', function () {
 			if (current.state === 'optimizing' && current.job && current.job.status === 'error') {
-				request('resume').done(function (status) {
+				request('resume').then(function (status) {
 					applyStatus(status);
 					openModal('progress');
-				}).fail(showError);
+				}).catch(showError);
 				return;
 			}
 			openModal('checking');
-			request('analyze').done(function (analysis) {
+			request('analyze').then(function (analysis) {
 				var compatible = analysis.scan_ok !== false && analysis.collation_ok && analysis.innodb_ok && analysis.postmeta_supported;
 				if (!compatible) {
 					showError(analysis.scan_error || 'The database does not meet the storage pre-flight requirements.');
@@ -312,7 +329,7 @@
 				cfg.recommended = !!analysis.recommended;
 				el('b2bps-count').textContent = totalLabel;
 				showStep('confirm');
-			}).fail(showError);
+			}).catch(showError);
 		});
 
 		el('b2bps-view').addEventListener('click', function () {
@@ -333,20 +350,20 @@
 			if (go) {
 				go.disabled = true;
 				if (go.getAttribute('data-go') === 'restore') {
-					request('move_back', {confirmed: 1}).done(function (status) {
+					request('move_back', {confirmed: 1}).then(function (status) {
 						go.disabled = false;
 						applyStatus(status);
 						openModal('progress');
-					}).fail(function (message) {
+					}).catch(function (message) {
 						go.disabled = false;
 						showError(message);
 					});
 				} else {
-					request('optimize', {backup: 1, paused: 1, downgrade: 1}).done(function (status) {
+					request('optimize', {backup: 1, paused: 1, downgrade: 1}).then(function (status) {
 						go.disabled = false;
 						applyStatus(status);
 						openModal('progress');
-					}).fail(function (message) {
+					}).catch(function (message) {
 						go.disabled = false;
 						showError(message);
 					});
@@ -374,5 +391,11 @@
 		});
 
 		applyStatus(current);
-	});
-})(jQuery);
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initialize, {once: true});
+	} else {
+		initialize();
+	}
+})();
