@@ -334,3 +334,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-05: Checkout Blocks custom-field default lookup: в callback `woocommerce_get_default_value_for_b2bking/b2bking_custom_field_{ID}` найден посторонний ранний `return 4567`, из-за которого чтение сохранённого значения через `get_user_meta()` было недостижимо. Удалён только этот ранний возврат; callback снова может вернуть сохранённое значение текущего пользователя. Code commit: `5a0447b03d7c2e295b2c798f6e91ed1b9cba1c9d`. CI и runtime-проверка Checkout Blocks ожидаются. Подробности: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+- 2026-12-05: Checkout Blocks subaccount defaults: обнаружено расхождение между resolved `$user_id` (top-level account при `b2bking_subaccounts_use_same_fields`) и callback default-value, который повторно читал `get_current_user_id()`. Из-за этого редактируемые поля могли подставлять значения subaccount вместо родительского аккаунта. Active Blocks callback и legacy fallback теперь используют захваченный resolved `$user_id`; логика записи отправленных значений не менялась. Code commits: `6ae624a4938ebbbed0cdfc700aa55b50e04e1dd0`, `992042849aa1c76214703063ff248521f4206f85`. CI и runtime-проверка subaccount checkout ожидаются. Подробности: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
