@@ -6376,7 +6376,7 @@ class B2bking_Public{
 
 			    $field_arrayname = 'b2bking_custom_field_'.$custom_field->ID;
 
-			    update_user_meta(get_current_user_id(), $field_arrayname, $field_value);
+			    update_user_meta($user_id, $field_arrayname, $field_value);
 
 			    $field_arrayname = apply_filters('b2bking_billing_field_name', $field_arrayname, $billing_connection);
 			    $fields[$field_arrayname] = $field_array;
@@ -6860,6 +6860,11 @@ class B2bking_Public{
 
 	function b2bking_checkout_vat_vies_validation($fields, $errors) {
 
+		$user_id = get_current_user_id();
+		if (apply_filters('b2bking_subaccounts_use_same_fields', true)){
+			$user_id = b2bking()->get_top_parent_account($user_id);
+		}
+
 		// first add js-based validation in checkout
 		if (isset($_POST['b2bking_js_based_invalid'])){
 			$val = sanitize_text_field($_POST['b2bking_js_based_invalid']);
@@ -7002,10 +7007,10 @@ class B2bking_Public{
 							$vat_field_id = isset( $_POST['b2bking_custom_billing_vat_field_number'] ) ? absint( $_POST['b2bking_custom_billing_vat_field_number'] ) : 0;
 							if (is_user_logged_in() && $vat_field_id > 0){
 								// Update the VAT field selected for validation, not the first configured VAT field.
-								update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field_id, $vat_number_inputted);
-								update_user_meta( get_current_user_id(), 'b2bking_custom_field_'.$vat_field_id.'bis', $vat_number_inputted);
-								update_user_meta( get_current_user_id(), 'vat_number', $vat_number_inputted);
-								update_user_meta( get_current_user_id(), 'b2bking_user_vat_status', 'validated_vat');
+								update_user_meta( $user_id, 'b2bking_custom_field_'.$vat_field_id, $vat_number_inputted);
+								update_user_meta( $user_id, 'b2bking_custom_field_'.$vat_field_id.'bis', $vat_number_inputted);
+								update_user_meta( $user_id, 'vat_number', $vat_number_inputted);
+								update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat');
 							}
 						} else {
 							$errors->add( 'validation', esc_html__('VAT Number is Invalid.', 'b2bking').' '.$error_details );
