@@ -467,6 +467,7 @@ class B2bking {
 	            					add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity_variation'), 100, 3 );
 	            					// Enforce computed maximums on every add-to-cart path, including AJAX order forms.
 	            					add_filter( 'woocommerce_add_to_cart_validation', array('B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_quantity'), 100, 6 );
+	            					add_filter( 'woocommerce_update_cart_validation', array('B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_cart_quantity'), 100, 4 );
 
 	            					$haveminmaxstep = 'yes';
 
