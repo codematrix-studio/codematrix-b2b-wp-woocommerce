@@ -5966,7 +5966,7 @@ class B2bking_Public{
 	            if ($is_vat){
 	            	$data = strtoupper(str_replace(array('.', ' '), '', $data));
 	            }
-	            update_user_meta( $customer_id, 'b2bking_custom_field_'.$custom_field->ID, $data);
+	            update_user_meta( $customer_id, 'b2bking_custom_field_'.$custom_field->ID.'bis', $data);
 	        }
 		}
 	    
