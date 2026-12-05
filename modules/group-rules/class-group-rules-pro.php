@@ -289,7 +289,8 @@ class B2BKing_Group_Rules_Pro {
         }
 
         // Verify nonce
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -519,7 +520,8 @@ class B2BKing_Group_Rules_Pro {
         }
 
         // Verify nonce
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -556,7 +558,8 @@ class B2BKing_Group_Rules_Pro {
      * AJAX: Delete rule
      */
     public function ajax_delete_rule() {
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -603,7 +606,8 @@ class B2BKing_Group_Rules_Pro {
         }
 
         // Verify nonce
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -677,7 +681,8 @@ class B2BKing_Group_Rules_Pro {
      * AJAX: Save rule
      */
     public function ajax_save_rule() {
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -939,7 +944,8 @@ class B2BKing_Group_Rules_Pro {
      * AJAX: Bulk enable rules
      */
     public function ajax_bulk_enable() {
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -975,7 +981,8 @@ class B2BKing_Group_Rules_Pro {
      * AJAX: Bulk disable rules
      */
     public function ajax_bulk_disable() {
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
@@ -1011,7 +1018,8 @@ class B2BKing_Group_Rules_Pro {
      * AJAX: Bulk delete rules
      */
     public function ajax_bulk_delete() {
-        if (!wp_verify_nonce(wp_unslash($_POST['nonce'] ?? ''), 'b2bking_security_nonce')) {
+        $raw_nonce = wp_unslash($_POST['nonce'] ?? '');
+        if (!is_scalar($raw_nonce) || !wp_verify_nonce((string) $raw_nonce, 'b2bking_security_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
