@@ -2426,3 +2426,8 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.62. Registration Files — безопасная проверка nonce в AJAX (2026-12-05)
 
 Два обработчика Registration Files передавали значения из запроса непосредственно в nonce API WordPress: общий `authorize()` использовал `check_ajax_referer()`, а CRM-удаление — его же с параметром `stop=false`. Массив вместо строки мог попасть в `wp_verify_nonce()` и вызвать TypeError на PHP 8. Теперь оба обработчика снимают slashes, проверяют `is_scalar()` и только затем вызывают `wp_verify_nonce()`. При неверном nonce возвращается контролируемый JSON-ответ 403; capability checks и дальнейшая логика не изменены. Изменение: `048f93307aafa3f99464ecbb3e6cecf2a889bb7d`. Отдельные malformed nonce POST-сценарии не запускались.
+
+
+### 11.16.63. Registration Files — проверка структуры PHP upload payload (2026-12-05)
+
+Защищённый upload path проверял наличие ключей `error/tmp_name/size/name`, но не типы всех значений: например, массив в `name` мог дойти до приведения к строке, а нестандартные `error/size` — пройти часть сравнений. Теперь оптимизированный путь принимает только стандартную структуру PHP `$_FILES`: integer для `error` и `size`, string для `tmp_name` и `name`, успешный upload status, положительный размер и подтверждение `is_uploaded_file()`. Нестандартная структура идёт по штатному WordPress upload path, а не в собственное защищённое хранилище. Изменение: `db69d8c145dc265006e69662647da42e32039a8a`. Отдельные malformed `$_FILES` runtime-сценарии не запускались.
