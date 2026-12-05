@@ -783,6 +783,20 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_die();
         }
 
+        // Minimum/maximum order rules require an explicit comparison basis and a positive limit.
+        if (in_array($rule_what, array('minimum_order', 'maximum_order'), true)) {
+            if (!in_array($rule_quantity_value, array('quantity', 'value'), true)
+                || !is_scalar($raw_rule_howmuch)
+                || trim((string) $raw_rule_howmuch) === ''
+                || !is_numeric($raw_rule_howmuch)
+                || !is_finite((float) $raw_rule_howmuch)
+                || (float) $raw_rule_howmuch <= 0
+            ) {
+                wp_send_json_error(esc_html__('Minimum and maximum order rules require a valid positive limit and a quantity or value basis.', 'b2bking'));
+                wp_die();
+            }
+        }
+
         // Validate the rule target before any published rule or metadata is written.
         $allowed_rule_targets = array(
             'cart_total',
