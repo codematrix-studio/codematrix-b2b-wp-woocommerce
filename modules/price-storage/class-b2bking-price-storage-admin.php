@@ -175,8 +175,21 @@ class B2bking_Price_Storage_Admin {
 		<?php
 	}
 
+	private static function get_post_scalar( $key ) {
+		if ( ! isset( $_POST[ $key ] ) ) {
+			return '';
+		}
+		if ( ! is_scalar( $_POST[ $key ] ) ) {
+			return null;
+		}
+		return (string) wp_unslash( $_POST[ $key ] );
+	}
+
 	private static function authorize( $write = false ) {
-		check_ajax_referer( 'b2bking_price_storage', 'nonce' );
+		$nonce = self::get_post_scalar( 'nonce' );
+		if ( null === $nonce || '' === $nonce || ! wp_verify_nonce( $nonce, 'b2bking_price_storage' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'b2bking' ) ), 403 );
+		}
 		$capability = $write ? 'manage_options' : apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' );
 		if ( ! current_user_can( $capability ) ) {
 			wp_send_json_error( array( 'message' => __( 'You do not have permission to perform this action.', 'b2bking' ) ), 403 );
@@ -214,7 +227,7 @@ class B2bking_Price_Storage_Admin {
 		self::authorize( true );
 		$analysis = B2bking_Price_Storage_Job::analyze();
 		if ( $analysis['count'] > 0 ) {
-			$confirmed = ! empty( $_POST['backup'] ) && ! empty( $_POST['paused'] ) && ! empty( $_POST['downgrade'] );
+			$confirmed = '1' === self::get_post_scalar( 'backup' ) && '1' === self::get_post_scalar( 'paused' ) && '1' === self::get_post_scalar( 'downgrade' );
 			if ( ! $confirmed ) {
 				wp_send_json_error( array( 'message' => __( 'Confirm the backup, paused integrations and downgrade warning before optimizing.', 'b2bking' ) ) );
 			}
@@ -234,7 +247,7 @@ class B2bking_Price_Storage_Admin {
 
 	public static function ajax_move_back() {
 		self::authorize( true );
-		if ( empty( $_POST['confirmed'] ) ) {
+		if ( '1' !== self::get_post_scalar( 'confirmed' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Confirm that you want to switch back to standard storage.', 'b2bking' ) ) );
 		}
 		$job = B2bking_Price_Storage_Job::get_job( true );
