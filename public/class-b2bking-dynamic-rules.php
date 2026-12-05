@@ -9408,6 +9408,9 @@ class B2bking_Dynamic_Rules {
 							}
 							
 							$howmuch = get_post_meta($required_multiple_rule, 'b2bking_rule_howmuch', true);
+							if ($type === 'required_multiple' && (!is_numeric($howmuch) || !is_finite((float) $howmuch) || (float) $howmuch <= 0)){
+								continue;
+							}
 
 							$applies = explode('_',get_post_meta($required_multiple_rule, 'b2bking_rule_applies', true));
 							$rule_multiple_options = get_post_meta($required_multiple_rule, 'b2bking_rule_applies_multiple_options', true);
@@ -9996,6 +9999,9 @@ class B2bking_Dynamic_Rules {
 				}
 
 				$howmuch = get_post_meta($required_multiple_rule, 'b2bking_rule_howmuch', true);
+				if ($type === 'required_multiple' && (!is_numeric($howmuch) || !is_finite((float) $howmuch) || (float) $howmuch <= 0)){
+					continue;
+				}
 				$applies = explode('_',get_post_meta($required_multiple_rule, 'b2bking_rule_applies', true));
 				$rule_multiple_options = get_post_meta($required_multiple_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
@@ -10517,6 +10523,9 @@ class B2bking_Dynamic_Rules {
 							}
 
 							$howmuch = get_post_meta($required_multiple_rule, 'b2bking_rule_howmuch', true);
+							if ($type === 'required_multiple' && (!is_numeric($howmuch) || !is_finite((float) $howmuch) || (float) $howmuch <= 0)){
+								continue;
+							}
 
 							$applies = explode('_',get_post_meta($required_multiple_rule, 'b2bking_rule_applies', true));
 							$rule_multiple_options = get_post_meta($required_multiple_rule, 'b2bking_rule_applies_multiple_options', true);
@@ -11123,6 +11132,9 @@ class B2bking_Dynamic_Rules {
 				}
 
 				$howmuch = get_post_meta($required_multiple_rule, 'b2bking_rule_howmuch', true);
+				if ($type === 'required_multiple' && (!is_numeric($howmuch) || !is_finite((float) $howmuch) || (float) $howmuch <= 0)){
+					continue;
+				}
 
 				$applies = explode('_',get_post_meta($required_multiple_rule, 'b2bking_rule_applies', true));
 				$rule_multiple_options = get_post_meta($required_multiple_rule, 'b2bking_rule_applies_multiple_options', true);
@@ -11647,6 +11659,9 @@ class B2bking_Dynamic_Rules {
 							}
 							
 							$howmuch = get_post_meta($required_multiple_rule, 'b2bking_rule_howmuch', true);
+							if ($type === 'required_multiple' && (!is_numeric($howmuch) || !is_finite((float) $howmuch) || (float) $howmuch <= 0)){
+								continue;
+							}
 
 							$applies = explode('_',get_post_meta($required_multiple_rule, 'b2bking_rule_applies', true));
 							$rule_multiple_options = get_post_meta($required_multiple_rule, 'b2bking_rule_applies_multiple_options', true);
@@ -12208,6 +12223,9 @@ class B2bking_Dynamic_Rules {
 					}
 
 					$howmuch = get_post_meta($required_multiple_rule, 'b2bking_rule_howmuch', true);
+					if ($type === 'required_multiple' && (!is_numeric($howmuch) || !is_finite((float) $howmuch) || (float) $howmuch <= 0)){
+						continue;
+					}
 					$applies = explode('_',get_post_meta($required_multiple_rule, 'b2bking_rule_applies', true));
 					$rule_multiple_options = get_post_meta($required_multiple_rule, 'b2bking_rule_applies_multiple_options', true);
 					$rule_multiple_options_array = explode(',',$rule_multiple_options);
