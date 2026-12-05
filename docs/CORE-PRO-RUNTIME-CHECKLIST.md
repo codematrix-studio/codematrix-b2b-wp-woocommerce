@@ -745,3 +745,9 @@ Source fix: `public/class-b2bking-public.php`, commit `49fb8abdbfa0ea207a8093997
 Source fix: public/class-b2bking-public.php, commit 9b9556c2018f5a5554bb2541cb146fce41ad322e. В group/B2C cart tier calculation внутренняя итерация больше не меняет текущую строку внешнего цикла. При Sum Up Variations должны учитываться все вариации одного variable product.
 
 **Runtime — NOT TESTED:** проверить корзину с двумя разными вариациями, количества которых вместе достигают group tier threshold; повторить с настройкой выключенной. Проверить несколько cart lines одной вариации с разными cart item keys/дополнительными данными и убедиться, что цена устанавливается каждой правильной строке. Проверить простой товар и compatibility с subscriptions, если используется. Не менять реальные цены/правила без разрешения пользователя.
+
+### Customer Pricing — cart tier quantity display and hover data
+
+Source fix: `public/class-b2bking-public.php`, commit `058a54ccf74c4cda603e443438ba54ee5c3c3924`. При включённом `Sum Up Variations` отображение tier price в cart item и frontend hover quantities должны учитывать все variations одного variable product и строку самого родителя. Вспомогательные пути не меняют итоговую цену, но должны показывать тот же quantity tier context, что и cart calculation.
+
+**Runtime — NOT TESTED:** сравнить tier quantity/цену в корзине и hover-таблице при двух разных variations, когда каждая по отдельности ниже порога, а суммарно порог достигнут; повторить с настройкой выключенной. Проверить строку родительского товара, несколько cart lines одной variation, фильтр `b2bking_cart_item_quantity_tiers`, отсутствие variation в cart context и соответствие отображаемого tier фактической цене позиции.
