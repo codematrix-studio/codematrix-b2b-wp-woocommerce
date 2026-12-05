@@ -1150,11 +1150,20 @@ class B2BKing_Dynamic_Rules_Pro {
 
         $valid_rule_ids = array();
         foreach ($raw_rule_ids as $raw_rule_id) {
-            if (!is_scalar($raw_rule_id)) {
+            if (is_int($raw_rule_id)) {
+                $rule_id = $raw_rule_id;
+            } elseif (is_string($raw_rule_id) && preg_match('/^[1-9][0-9]*$/D', $raw_rule_id)) {
+                $validated_rule_id = filter_var($raw_rule_id, FILTER_VALIDATE_INT, array(
+                    'options' => array('min_range' => 1)
+                ));
+                if ($validated_rule_id === false) {
+                    continue;
+                }
+                $rule_id = $validated_rule_id;
+            } else {
                 continue;
             }
 
-            $rule_id = absint($raw_rule_id);
             if ($rule_id <= 0 || isset($valid_rule_ids[$rule_id])) {
                 continue;
             }
