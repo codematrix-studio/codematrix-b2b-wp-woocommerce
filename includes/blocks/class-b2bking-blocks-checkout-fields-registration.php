@@ -265,7 +265,7 @@ function b2bking_register_blocks_checkout_fields() {
 		// Save submitted value to user meta and run VAT/VIES validation.
 		add_action(
 			'woocommerce_blocks_validate_location_address_fields',
-			function ( \WP_Error $errors, $fields, $group ) use ( $custom_field ) {
+			function ( \WP_Error $errors, $fields, $group ) use ( $custom_field, $user_id ) {
 
 				$field_key = 'b2bking/b2bking_custom_field_' . $custom_field->ID;
 				if ( $group !== 'billing' || ! isset( $fields[ $field_key ] ) ) {
@@ -277,7 +277,7 @@ function b2bking_register_blocks_checkout_fields() {
 				if ( $billing_connection === 'billing_vat' ) {
 					$field_value = strtoupper( str_replace( array( '.', ' ' ), '', sanitize_text_field( $field_value ) ) );
 				}
-				update_user_meta( get_current_user_id(), 'b2bking_custom_field_' . $custom_field->ID, $field_value );
+				update_user_meta( $user_id, 'b2bking_custom_field_' . $custom_field->ID, $field_value );
 
 				if ( $billing_connection !== 'billing_vat' ) {
 					return;
@@ -398,10 +398,10 @@ function b2bking_register_blocks_checkout_fields() {
 							),
 						) );
 						if ( ! empty( $vat_field ) ) {
-							update_user_meta( get_current_user_id(), 'b2bking_custom_field_' . $vat_field[0], $vat_number_inputted );
-							update_user_meta( get_current_user_id(), 'b2bking_custom_field_' . $vat_field[0] . 'bis', $vat_number_inputted );
-							update_user_meta( get_current_user_id(), 'vat_number', $vat_number_inputted );
-							update_user_meta( get_current_user_id(), 'b2bking_user_vat_status', 'validated_vat' );
+							update_user_meta( $user_id, 'b2bking_custom_field_' . $vat_field[0], $vat_number_inputted );
+							update_user_meta( $user_id, 'b2bking_custom_field_' . $vat_field[0] . 'bis', $vat_number_inputted );
+							update_user_meta( $user_id, 'vat_number', $vat_number_inputted );
+							update_user_meta( $user_id, 'b2bking_user_vat_status', 'validated_vat' );
 						}
 					}
 				} else {
