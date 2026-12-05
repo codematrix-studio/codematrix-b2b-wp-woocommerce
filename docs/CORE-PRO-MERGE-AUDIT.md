@@ -2059,3 +2059,14 @@ Static checks run `47487834962` и WordPress/WooCommerce runtime smoke run `4748
 Исправлено в includes/class-b2bking-global-helper.php: пересчёт tiers теперь получает regular/sale через b2bking()->get_user_product_prices(). Используется единый путь чтения canonical user ID, безопасного legacy fallback и Price Storage compatibility; приоритет sale над regular сохранён.
 
 Статическая проверка: в этом участке больше нет прямого чтения индивидуальных price meta и самостоятельного legacy fallback. Приоритет sale → regular не изменён. Runtime-проверка процентных tiers с индивидуальной ценой и активным Price Storage остаётся обязательной на стенде; цены и правила магазина не меняли. Автоматические тесты не добавлялись по решению пользователя.
+
+
+### 11.16.19. Customer Pricing — единый lookup в storefront и cart pricing (2026-12-05)
+
+Продолжение проверки выявило повторяющиеся прямые чтения individual regular/sale price в public/class-b2bking-public.php. Они использовались в нескольких связанных сценариях: решение о применении group tiers на странице товара, вывод таблицы tiers для simple product и variation, fixed-price bundle, regular/sale price filters, price HTML, а также применение индивидуальной цены и проверка regular price при пересчёте cart items.
+
+Во всех найденных местах код самостоятельно собирал meta keys с canonical user ID и затем без проверки переходил к user_login. Это дублировало legacy fallback, обходило защиту от неоднозначного числового логина и создавало риск, что разные части storefront будут по-разному определять индивидуальную цену одного покупателя.
+
+Исправлено в public/class-b2bking-public.php: все найденные чтения индивидуальных regular/sale prices переведены на общий b2bking()->get_user_product_prices(). Сохранены исходные правила выбора sale/regular в каждом сценарии, валютные преобразования, tax display, проверки наличия individual tiers и приоритет индивидуальной цены над групповой. Совместный участок percentage-tier conversion в includes/class-b2bking-global-helper.php исправлен отдельно в §11.16.18.
+
+Статическая повторная проверка файла public/class-b2bking-public.php не обнаруживает прямых ссылок на b2bking_regular_price_user_* или b2bking_sale_price_user_* вне общего lookup; изменения охватили 3 парных блока, 1 bundle block, 1 regular-only block и 4 sale-only блока, а затем ещё 3 парных и 4 regular-only блока. Это source audit, а не доказательство всех runtime price paths. На стенде остаётся проверить индивидуальные regular-only и sale prices, индивидуальные tiers, variable products, cart recalculation и поведение при активном Price Storage. Данные магазина не менялись, новые тесты не добавлялись.
