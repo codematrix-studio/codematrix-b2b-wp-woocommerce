@@ -2481,3 +2481,10 @@ AJAX save Group Rules передавал текстовые поля напря�
 ### 11.16.71 Group Rules PRO: корректное определение HPOS
 
 В `modules/group-rules/class-group-rules-pro.php` три проверки `class_exists()` и одна проверка `method_exists()` передавали имя `Automattic\\WooCommerce\\Utilities\\OrderUtil` с двойными обратными слешами в PHP-строке. Такое имя не совпадало с реальным FQCN WooCommerce, поэтому HPOS detection всегда возвращал false: код выбирал legacy CPT path даже при включённом HPOS. Все четыре проверки приведены к корректному имени класса с одиночными разделителями. Изменения: `a7b53bf461b92d121986aaedaa573ed5671a894e`, `73f45504308bc9f44b62fe6f0bf76336af01902b`.
+
+
+### 11.16.72 Dynamic Rules — full maximum in classic cart-update validation (2026-12-05)
+
+The classic cart-update validator compares the proposed replacement quantity plus all matching duplicate cart lines against the product's configured maximum. It must therefore obtain the full rule maximum, not a remaining quantity adjusted for the current cart. The validator previously relied on request-context checks inside the shared quantity calculator (is_cart()/is_checkout()) to decide whether to subtract cart quantities. It now passes force_full_max=true for both simple products and variations, making the validator's contract explicit and consistent with the Store API callback. The aggregate helper remains responsible for excluding the current line and summing the other matching lines. The original reference-pro quantity-calculation methods were not modified.
+
+Automated WordPress/WooCommerce smoke tests directly invoke both classic and Store API validators: exact aggregate maximum is accepted; a value above the maximum is rejected. The fixture also includes an unrelated product with a larger quantity, which must not affect the target total. Static CI and runtime CI both passed (runs 47543399378 and 47543399462). Browser-driven classic cart submission, external Store API HTTP requests and variation-specific end-to-end cart updates remain untested.
