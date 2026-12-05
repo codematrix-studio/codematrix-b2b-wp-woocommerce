@@ -720,3 +720,9 @@ Source audit обнаружил и исправил ошибку выбора т
 Source fix committed: `public/class-b2bking-public.php`, commit `5f406427e661f7ad0c7ac4ff2276474e314e6dd7`. Два callbacks (`b2bking_active_price_under_range()` для simple и `b2bking_active_price_under_range_variation()` для variation) теперь учитывают индивидуальные tiers и индивидуальную базовую цену. Если индивидуальная фиксированная цена задана без индивидуальных tiers, групповые/B2C tiers не используются для active-price display. При отсутствии индивидуальных данных остаётся group/B2C fallback.
 
 **Runtime — NOT TESTED:** проверить simple и variable product: индивидуальные tiers; индивидуальная regular-only и sale-only без tiers; одновременные индивидуальные и групповые tiers; отсутствие индивидуальных данных с group/B2C fallback; процентные tiers с настройкой sale-reference. Проверить, что active price under range совпадает с выбранной таблицей и фактической ценой. Не сохранять изменения на стенде без разрешения пользователя.
+
+### Customer Pricing — cart quantity tiers with individual regular-only price
+
+Source fix: `public/class-b2bking-public.php`, commit `4041904759db1ad1d5ec0dd2b046b932430c7d43`. Individual tiers are now evaluated in cart recalculation whether or not an individual Sale Price is set. Previously the tier check was nested under the Sale Price branch, so a regular-only customer price could bypass its individual quantity tiers.
+
+**Runtime — NOT TESTED:** проверить B2B-покупателя с individual regular price + tiers без individual sale price; quantity ниже и выше каждого порога; individual sale-only + tiers; regular+sale+tiers; simple product и variation; включённый Price Storage. Сравнить цену карточки товара и корзины, проверить сброс/пересчёт при изменении количества. Не менять реальные цены и не сохранять данные без отдельного разрешения пользователя.
