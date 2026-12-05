@@ -275,3 +275,10 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 ### Dynamic Rules — multiple Fixed Price: variation matching
 
 Исправлен source-дефект: multiple Fixed Price rule теперь учитывает cart line конкретной вариации через `variation_id`, а не только родительский `product_id`. Code commit: `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`. Runtime-проверка на стенде не выполнена; сценарии внесены в `CORE-PRO-RUNTIME-CHECKLIST.md`.
+
+
+## Параллельная модернизация JavaScript — 2026-12-05
+
+- `modules/price-storage/price-storage.js` переведён с jQuery на нативные DOM API, `fetch`, `URLSearchParams` и Promise. Удалены jQuery-обёртка, `$.post`, `$.Deferred` и jQuery DOM-ready.
+- Для `b2bking-price-storage` снята зависимость enqueue от `jquery`: этот файл больше не использует jQuery.
+- Это первый точечный участок параллельной модернизации; сторонние библиотеки и остальные модули не затрагивались. Проверка CI для коммита модернизации ожидается; runtime на пользовательском стенде не заявляется.
