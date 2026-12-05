@@ -2324,3 +2324,8 @@ Code commit: `b9d1337c93dc06aa81dd56ddbcfc6b24631d1e9a`. Статическая 
 Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`: `record_failure()` повторяет чтение актуального job и CAS-save до пяти раз, если вызван без ожидаемой revision (обычный exception path из `run_slice()`). Если вызывающая сторона передала `expected_revision` (watchdog), конфликт revision по-прежнему завершает метод без записи устаревшей ошибки — это сохраняет защиту от перезаписи более нового состояния. Backoff и `schedule_tick()` применяются только после успешного сохранения.
 
 Code commit: `c07372d9b17c4c3f573c9c51c035651c6ff35f34`. Статическая проверка обоих call paths выполнена; конкурентный runtime race не воспроизводился.
+
+
+### 11.16.41. Customer Pricing — WooCommerce CSV importer update mode (2026-12-05)
+
+Ссылка импорта в CRM уже передаёт штатный параметр WooCommerce `update_existing=1` (§11.16.17), но Customer Pricing JavaScript продолжал проверять только старый `b2bking_update_existing=1`. Поэтому собственный обработчик не отмечал checkbox `#woocommerce-importer-update-existing` при переходе по актуальной ссылке. Исправлено в `modules/customer-pricing/customer-pricing.js`, commit `bdea927ff06b7f85055fc828e30bc01e9096231b`: обработчик распознаёт штатный `update_existing=1` и сохраняет совместимость со старым параметром. Связанные PHP import URL и селектор WooCommerce checkbox не менялись. Runtime-проверка перехода на экран импортера и состояния checkbox остаётся pending; CSV импорт не запускался.
