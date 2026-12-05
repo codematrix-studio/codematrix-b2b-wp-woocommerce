@@ -281,4 +281,4 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 - `modules/price-storage/price-storage.js` переведён с jQuery на нативные DOM API, `fetch`, `URLSearchParams` и Promise. Удалены jQuery-обёртка, `$.post`, `$.Deferred` и jQuery DOM-ready.
 - Для `b2bking-price-storage` снята зависимость enqueue от `jquery`: этот файл больше не использует jQuery.
-- Это первый точечный участок параллельной модернизации; сторонние библиотеки и остальные модули не затрагивались. Проверка CI для коммита модернизации ожидается; runtime на пользовательском стенде не заявляется.
+- Это первый точечный участок параллельной модернизации; сторонние библиотеки и остальные модули не затрагивались. Для коммитов `cf6bc978` (нативный JS) и `3e2c3cbd` (снятие jQuery enqueue dependency) Static checks и WordPress/WooCommerce runtime smoke test завершились успешно. Документационный коммит `997f73ca` прошёл Static checks. Runtime на пользовательском стенде отдельно не заявляется.
