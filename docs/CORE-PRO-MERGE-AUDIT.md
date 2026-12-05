@@ -2203,3 +2203,10 @@ Static/runtime CI запущены; runtime smoke pending. Ручная пров
 Исправлено commit `4bde1170f944556bf77f64d2423346b9cb028d5b`: внутренний цикл использует отдельную переменную `$fixed_price_cart_item`, суммирует количество всех строк с тем же `product_id`; существующий критерий сопоставления product ID сохранён. Пороговые условия и приоритет fixed-price rules не менялись.
 
 CI запущен; ручная проверка стенда не проводилась. Новые тесты не добавлялись.
+
+
+### Dynamic Rules — multiple Fixed Price: variation cart matching
+
+Source audit обнаружил дополнительный дефект в multiple Fixed Price rule. Количество для элемента `product_ID` суммировалось по `cart_item['product_id']`, но не учитывало `cart_item['variation_id']`. Поэтому правило, нацеленное на конкретную вариацию, могло видеть нулевое количество, хотя вариация находилась в корзине. Исправлено в `public/class-b2bking-dynamic-rules.php`, commit `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`: quantity aggregation сопоставляет ID элемента правила как с ID родительского товара, так и с ID вариации. Для обычного товара поведение не меняется.
+
+Runtime — NOT TESTED: проверить multiple Fixed Price rule для конкретной variation: количество ниже/равно/выше порога, две cart lines одной variation и соседняя variation того же variable product, которая не должна ошибочно увеличивать quantity вариации-цели. Также повторить для правила, нацеленного на родительский variable product.
