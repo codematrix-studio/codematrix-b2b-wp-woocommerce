@@ -136,6 +136,8 @@ foreach ( array( 'ci-restore-fault-a', 'ci-restore-fault-b' ) as $index => $cust
 	codematrix_runtime_assert( 1 === $inserted, 'Price Storage restore fault-injection optimized row is inserted' );
 }
 B2bking_Price_Storage::set_state( B2bking_Price_Storage::STATE_RESTORING );
+$restore_update = update_post_meta( $restore_product_ids[1], 'b2bking_regular_price_user_ci-restore-fault-b', '999' );
+codematrix_runtime_assert( false !== $restore_update && '999' === get_post_meta( $restore_product_ids[1], 'b2bking_regular_price_user_ci-restore-fault-b', true ), 'Price Storage restore keeps a newer WordPress metadata API write visible before its optimized row is processed' );
 $restore_job = B2bking_Price_Storage_Job::default_job();
 $restore_job['direction'] = 'reverse';
 $restore_job['status'] = 'running';
@@ -164,6 +166,11 @@ $restored_meta_count = (int) $wpdb->get_var(
 	)
 );
 codematrix_runtime_assert( 0 === $remaining_restore_rows && 0 === (int) $stale_restore_job['moved'] && 2 === $restored_meta_count, 'Price Storage committed restore survives a job-option save failure without duplicate source rows' );
+$restored_values = array(
+	get_post_meta( $restore_product_ids[0], 'b2bking_regular_price_user_ci-restore-fault-a', true ),
+	get_post_meta( $restore_product_ids[1], 'b2bking_regular_price_user_ci-restore-fault-b', true ),
+);
+codematrix_runtime_assert( array( '100', '999' ) === $restored_values, 'Price Storage restore preserves the newer legacy value instead of overwriting it with the optimized snapshot' );
 $second_restore_batch = B2bking_Price_Storage_Job::reverse_batch();
 $reconciled_restore_job = B2bking_Price_Storage_Job::get_job( true );
 codematrix_runtime_assert( false === $second_restore_batch && 2 === (int) $reconciled_restore_job['moved'], 'Price Storage next reverse pass reconciles moved from the actual remaining value count' );
