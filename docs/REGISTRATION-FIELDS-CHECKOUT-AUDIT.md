@@ -198,3 +198,10 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - Active implementation code commit: `346e04f43e6599e6cf2f2abffd157ae43a14eae6`.
 - Legacy fallback code commit: `42b832ce5dc8609948e587ddd2ea91b54e1944be`.
 - CI and actual subaccount Blocks checkout verification: pending.
+
+
+## Multiple VAT fields — VIES persistence
+
+- Fixed the active WooCommerce Blocks validator, the legacy Blocks fallback, and the classic checkout VIES validator: a successful validation now writes the value and BIS value to the field ID being validated, rather than querying all VAT fields and writing to the first result (vat_field[0]).
+- The shared compatibility meta (vat_number) and b2bking_user_vat_status are still updated as before. With multiple VAT fields, the shared vat_number remains a single legacy value; each custom field retains its own value under its field-specific meta key.
+- This is a code-path correction. A live checkout with two separately configured VAT fields is still required for runtime verification.
