@@ -282,3 +282,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 - `modules/price-storage/price-storage.js` переведён с jQuery на нативные DOM API, `fetch`, `URLSearchParams` и Promise. Удалены jQuery-обёртка, `$.post`, `$.Deferred` и jQuery DOM-ready.
 - Для `b2bking-price-storage` снята зависимость enqueue от `jquery`: этот файл больше не использует jQuery.
 - Это первый точечный участок параллельной модернизации; сторонние библиотеки и остальные модули не затрагивались. Для коммитов `cf6bc978` (нативный JS) и `3e2c3cbd` (снятие jQuery enqueue dependency) Static checks и WordPress/WooCommerce runtime smoke test завершились успешно. Документационный коммит `997f73ca` прошёл Static checks. Runtime на пользовательском стенде отдельно не заявляется.
+
+
+- 2026-12-05: Dynamic Rules multiple-product conditions: исправлено неполное количество при duplicate cart lines в пяти обработчиках — BOGO, Discount Sale Price, dynamic price display, cart-item price display и sale badge. Теперь `product_quantity` суммирует все строки, совпадающие по product ID или variation ID. Уже корректный cart recalculation path не менялся. Code commit: `7d400e1d8b89f5edf4c0b4da340f625429acae0f`. CI и ручная проверка стенда pending; новые тесты не добавлялись. Подробности: audit §11.16.33.
