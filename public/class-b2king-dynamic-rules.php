@@ -12232,7 +12232,7 @@ class B2bking_Dynamic_Rules {
 										$product_quantity = 0;
 										if(is_object($cart)) {
 											foreach($cart->get_cart() as $cart_item){
-											if(intval($element_array[1]) === intval($cart_item['product_id'])){
+											if(intval($element_array[1]) === intval($cart_item['product_id']) || (isset($cart_item['variation_id']) && intval($element_array[1]) === intval($cart_item['variation_id']))){
 												$product_quantity += $cart_item["quantity"];// Quantity
 											}
 											}
@@ -12399,7 +12399,7 @@ class B2bking_Dynamic_Rules {
 							} else if ($applies[0] === 'product') {
 								if(is_object($cart)) {
 									foreach($cart->get_cart() as $cart_item){
-									if(intval($current_product_id) === intval($cart_item['product_id'])){
+									if(intval($current_product_id) === intval($cart_item['product_id']) || (isset($cart_item['variation_id']) && intval($current_product_id) === intval($cart_item['variation_id']))){
 										$item_qty = $cart_item["quantity"];// Quantity
 										if (isset($cart_item['line_total'])){
 											$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
