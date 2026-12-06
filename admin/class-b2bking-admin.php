@@ -1309,8 +1309,27 @@ class B2bking_Admin{
 							// if page not "Add new", get selected options
 							$selected_options = array();
 							if( get_current_screen()->action !== 'add'){
-					        	$selected_options_string = get_post_meta($post->ID, 'b2bking_rule_agents_who_multiple_options', true);
-					        	$selected_options = explode(',', $selected_options_string);
+				        	$selected_options_value = get_post_meta($post->ID, 'b2bking_rule_agents_who_multiple_options', true);
+				        	if (is_array($selected_options_value)) {
+				        		$selected_options = array();
+				        		foreach ($selected_options_value as $selected_option_value) {
+				        			if (!is_scalar($selected_option_value)) {
+				        				continue;
+				        			}
+				        			$selected_option_value = trim((string) $selected_option_value);
+				        			if ($selected_option_value === '') {
+				        				continue;
+				        			}
+				        			if (strpos($selected_option_value, 'group_') !== 0) {
+				        				$selected_option_value = 'group_' . $selected_option_value;
+				        			}
+				        			$selected_options[] = $selected_option_value;
+				        		}
+				        	} else {
+				        		$selected_options = $selected_options_value !== ''
+				        			? array_map('trim', explode(',', (string) $selected_options_value))
+				        			: array();
+				        	}
 					        }
 							?>
 							<optgroup label="<?php esc_attr_e('B2B Groups', 'b2bking'); ?>">
