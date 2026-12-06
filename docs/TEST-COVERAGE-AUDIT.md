@@ -171,3 +171,8 @@ Static CI #891 (47618210835) and Runtime CI #316 passed; the complete runtime wo
 - Runtime CI #316 (47618210861): regular-only simple product at quantity 5 applies tier 42.50; quantity 4 preserves regular 50.00 and does not fall back to group sale; regular-only variation at quantity 5 applies tier 42.50. 420 PASS / 0 FAIL.
 - Runtime CI #318 (47618546780): sale-only simple product at quantity 5 applies tier 42.50; quantity 4 applies fixed individual Sale Price 45.00. Regular+Sale variation at quantity 5 applies tier 42.50. 423 PASS / 0 FAIL.
 - Static CI #893 (47618546763) — SUCCESS. These runs verify the cart recalculation path and custom-price marker behavior, not browser cart interaction or Price Storage integration. Sale-only variation, regular+sale simple product and Price Storage integration remain NOT TESTED.
+
+
+### Customer Pricing + Dynamic Rules Fixed Price override (2026-12-06)
+
+Runtime CI #319 (47618955706) passed a combined price-filter assertion. The fixture applies individual Regular Price 50.00 and individual tier 42.50 at quantity 5, confirms Customer Pricing marks the tier result as active, then enables an applicable Dynamic Rules Fixed Price rule of 30.00. The final WooCommerce product price is 30.00, confirming the documented later-filter override. Static CI #895 (47618955671) and Runtime CI #319 passed; 424 PASS / 0 FAIL. Fixed Price + Discount Everywhere overlap remains NOT TESTED.

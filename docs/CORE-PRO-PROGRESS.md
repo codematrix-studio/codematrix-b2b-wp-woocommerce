@@ -157,7 +157,7 @@ Customer Pricing: базовые cart-tier, regular-only individual tiers для
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый CI на 2026-12-06: Static CI #893 (47618546763) — SUCCESS; WordPress/WooCommerce Runtime CI #318 (47618546780) — SUCCESS, 423 PASS и 0 FAIL. #318 добавил sale-only и regular+sale individual quantity-tier сценарии. Предыдущие подтверждённые результаты: regular-only cart tiers #316 — 420 PASS / 0 FAIL; active-price-under-range #315 — 417 PASS / 0 FAIL; Group Rules #309 — 412 PASS / 0 FAIL; bulk-order #308 — SUCCESS.
+- Последний подтверждённый CI на 2026-12-06: Static CI #895 (47618955671) — SUCCESS; WordPress/WooCommerce Runtime CI #319 (47618955706) — SUCCESS, 424 PASS и 0 FAIL. #319 подтвердил Dynamic Rules Fixed Price override поверх individual tier price. Предыдущие подтверждённые результаты: sale-only/regular+sale tiers #318 — 423 PASS / 0 FAIL; regular-only cart tiers #316 — 420 PASS / 0 FAIL; active-price-under-range #315 — 417 PASS / 0 FAIL; Group Rules #309 — 412 PASS / 0 FAIL.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -468,3 +468,5 @@ Customer Pricing: базовые cart-tier, regular-only individual tiers для
 - 2026-12-06: Для исправления regular-only Customer Pricing cart tiers (commit 4041904759db1ad1d5ec0dd2b046b932430c7d43) добавлены runtime assertions: simple product при quantity 5 применяет individual tier 42.50 и сбрасывает stale custom-price marker; при quantity 4 сохраняет individual regular 50.00 и не переходит на group sale; variation при quantity 5 применяет individual tier 42.50. Static CI #891 (47618210835) и Runtime CI #316 (47618210861) прошли; 420 PASS / 0 FAIL. Sale-only и regular+sale combinations остаются непроверенными.
 
 - 2026-12-06: Расширена проверка режимов individual customer price list. Sale-only simple product: при quantity 5 применяется tier 42.50, при quantity 4 устанавливается individual Sale Price 45.00. Regular+Sale variation: при quantity 5 применяется tier 42.50. Static CI #893 (47618546763) и Runtime CI #318 (47618546780) прошли; 423 PASS / 0 FAIL. В совокупности с #316 подтверждены regular-only, sale-only и regular+sale ветви.
+
+- 2026-12-06: Runtime CI #319 (47618955706) проверил приоритет Dynamic Rules Fixed Price: individual regular/tier filters сначала рассчитывают 42.50, затем применимое Fixed Price rule заменяет результат на 30.00. Static CI #895 (47618955671) и Runtime CI #319 прошли; 424 PASS / 0 FAIL. Приоритеты фильтров не менялись. Комбинация Fixed Price + Discount Everywhere остаётся непроверенной.
