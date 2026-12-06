@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `056861afb53780653278d657b0df10b230517266`; Static CI #970 и Runtime CI #358 прошли (469 PASS / 0 FAIL). Quantity filter identity подтверждён и для duplicate simple lines, и для Sum Up Variations с parent product cart line. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `8b003aafa316a6f67386ce3fc47712a12e05a4f2`; Static CI #978 прошёл: 95 PHP validation tests, 4 JS helper tests и все JS syntax checks. Fractional bulk-order tier quantity calculation обновлён в source и minified scripts. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
 
 
 
@@ -1364,3 +1364,10 @@ Runtime CI #355 (47626857476) reuses the disposable variable product and child v
 Runtime CI #358 (47627283458) creates a disposable cart with variation A quantity 2, variation B quantity 3 and a parent-product cart line quantity 1, with Sum Up Variations enabled. The `b2bking_cart_item_quantity_tiers` filter receives the original `variation_id` and `product_id` in both passes for all three lines. The aggregation branch now includes the third product-ID argument for sibling and parent lines. The test verifies seven filter calls and the resulting individual tier price of 42.50 at combined quantity 6.
 
 **CI:** Static #970 (47627283430) — SUCCESS; Runtime #358 (47627283458) — SUCCESS, 469 PASS / 0 FAIL.
+
+
+## 51. Bulk-order fractional tier quantity calculations (2026-12-06)
+
+The shared `tiered-pricing-utils.js` exposes `sumQuantities()` using `parseQuantity()` for each value and rounding the final sum to eight decimal places. The bulk-order form uses it for form quantity + product cart quantity + optional total-cart quantity + Sum Up Variations quantity in both tier calculation passes. Tier minimums, form quantities and stock-limit cart quantities use `parseQuantity()` instead of integer parsing. The source and minified storefront scripts are kept in sync.
+
+**CI:** Static #978 (47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and all tracked JavaScript syntax checks passed. Browser storefront interaction remains NOT TESTED.
