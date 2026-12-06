@@ -1511,6 +1511,8 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 **Source correction:** при включённой защите (`b2bking_protect_registration_files`, default `true`) `handle_upload()` больше не переключается на обычный `media_handle_upload()` при недоступности storage/key/backend, недостатке дискового места, исчерпании PHP backend budget или ошибке создания защищённой копии. Возвращается `WP_Error`; причины логируются в WooCommerce logger. Прямой checkout AJAX bypass при отсутствии `b2bking_registration_file` закрыт. Обычная Media Library остаётся только при явном opt-out filter.
 
+**Automated regression assertions added to `tests/runtime/wp-smoke.php`:** malformed/non-HTTP upload payload must return `WP_Error` without invoking the WordPress upload prefilter; explicit public-storage opt-out must pass preflight. These assertions do not cover a real browser upload or a valid HTTP upload failing during encryption/write.
+
 **Frontend handling updated in source and production minified bundle:** quote upload JSON/network errors are displayed and stop quote submission; checkout upload JSON/network errors are not treated as an attachment ID, and stale upload cookies are cleared when the file input changes. Browser acceptance is still **NOT TESTED**.
 
 **Runtime / browser acceptance: NOT TESTED.** На локальном Herd необходимо проверить:
