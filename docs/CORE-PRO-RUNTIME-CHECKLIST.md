@@ -1149,3 +1149,11 @@ The fixture now creates and indexes only its own temporary multi-select rule, in
 
 **Fixture correction:** `626410f0ea5074b86563bd75c14b758b8e9eadaf`  
 **Runtime CI:** pending; the corrected assertions remain NOT VERIFIED until the new workflow completes.
+
+
+## Required Multiple standard-rule save callback correction (2026-12-06)
+
+Runtime run #276 reached the Required Multiple save test and failed its first positive-integer assertion. Inspection showed the earlier validation had been placed in `b2bking_save_group_rules_metaboxes()`, while the test and standard `b2bking_rule` posts use `b2bking_save_rules_metaboxes()`. The standard-rule callback read `rule_what` from POST but still read `rule_howmuch` only through `filter_input()`, which is unavailable for the in-process CLI test. Moved the finite-positive-scalar validation and POST fallback into the standard-rule callback and removed the misplaced Required Multiple validation from the group-rule callback.
+
+**Correction:** `4cd5d7038c67bb36acb4440eabc028654eb4889c`  
+**Runtime CI:** pending; integer/fractional acceptance and invalid-input preservation remain unverified.
