@@ -2076,6 +2076,72 @@ wp_delete_post( $customer_pricing_quantity_filter_product_id, true );
 $GLOBALS['b2bking_data'] = array();
 
 /*
+ * Sum Up Variations must preserve both variation and parent product IDs for
+ * every cart line passed to the quantity-tier filter, including parent lines.
+ */
+$customer_pricing_quantity_filter_sum_previous_setting = get_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', true );
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
+$customer_pricing_quantity_filter_sum_cart = new WC_Cart();
+$customer_pricing_quantity_filter_sum_cart->cart_contents = array(
+	'ci-customer-quantity-filter-sum-a' => array(
+		'key' => 'ci-customer-quantity-filter-sum-a',
+		'product_id' => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['a'],
+		'quantity' => 2,
+		'data' => clone wc_get_product( $customer_pricing_variations['a'] ),
+		'variation' => array(),
+	),
+	'ci-customer-quantity-filter-sum-b' => array(
+		'key' => 'ci-customer-quantity-filter-sum-b',
+		'product_id' => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['b'],
+		'quantity' => 3,
+		'data' => clone wc_get_product( $customer_pricing_variations['b'] ),
+		'variation' => array(),
+	),
+	'ci-customer-quantity-filter-sum-parent' => array(
+		'key' => 'ci-customer-quantity-filter-sum-parent',
+		'product_id' => $customer_pricing_parent_id,
+		'variation_id' => 0,
+		'quantity' => 1,
+		'data' => clone wc_get_product( $customer_pricing_parent_id ),
+	),
+);
+$customer_pricing_quantity_filter_sum_previous_cart = WC()->cart;
+$customer_pricing_quantity_filter_sum_calls = array();
+$customer_pricing_quantity_filter_sum_capture = static function ( $quantity, $variation_id = 0, $product_id = 0 ) use ( &$customer_pricing_quantity_filter_sum_calls ) {
+	$customer_pricing_quantity_filter_sum_calls[] = array( absint( $variation_id ), absint( $product_id ) );
+	return $quantity;
+};
+WC()->cart = $customer_pricing_quantity_filter_sum_cart;
+$GLOBALS['b2bking_data'] = array();
+add_filter( 'b2bking_cart_item_quantity_tiers', $customer_pricing_quantity_filter_sum_capture, PHP_INT_MAX, 3 );
+$customer_pricing_quantity_filter_sum_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'100.00',
+	wc_get_product( $customer_pricing_variations['a'] )
+);
+remove_filter( 'b2bking_cart_item_quantity_tiers', $customer_pricing_quantity_filter_sum_capture, PHP_INT_MAX );
+$customer_pricing_quantity_filter_sum_args_valid = 7 === count( $customer_pricing_quantity_filter_sum_calls );
+foreach ( $customer_pricing_quantity_filter_sum_calls as $customer_pricing_quantity_filter_sum_call ) {
+	if ( $customer_pricing_parent_id !== $customer_pricing_quantity_filter_sum_call[1] ) {
+		$customer_pricing_quantity_filter_sum_args_valid = false;
+		break;
+	}
+}
+codematrix_runtime_assert(
+	42.5 === (float) $customer_pricing_quantity_filter_sum_price
+	&& $customer_pricing_quantity_filter_sum_args_valid,
+	'Customer Pricing Sum Up Variations preserves variation and parent product IDs for all quantity filter calls'
+);
+WC()->cart = $customer_pricing_quantity_filter_sum_previous_cart;
+if ( '' === $customer_pricing_quantity_filter_sum_previous_setting ) {
+	delete_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations' );
+} else {
+	update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', $customer_pricing_quantity_filter_sum_previous_setting );
+}
+$GLOBALS['b2bking_data'] = array();
+
+/*
  * The tier-table discount percentage must use the configured individual
  * sale-price or regular-price reference when customer-specific tiers apply.
  */
