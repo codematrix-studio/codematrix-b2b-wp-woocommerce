@@ -2123,7 +2123,13 @@ class B2bking_Mcp {
 		$methods = array();
 
 		if ( apply_filters( 'b2bking_use_zone_shipping_control', true ) ) {
-			foreach ( WC_Shipping_Zones::get_zones() as $zone ) {
+			$zones         = WC_Shipping_Zones::get_zones();
+			$default_zone  = new WC_Shipping_Zone( 0 );
+			$zones[0]      = array(
+				'zone_name'       => __( 'Rest of the world', 'woocommerce' ),
+				'shipping_methods' => $default_zone->get_shipping_methods(),
+			);
+			foreach ( $zones as $zone ) {
 				foreach ( $zone['shipping_methods'] as $method ) {
 					$methods[ $method->id . ':' . $method->instance_id ] = array(
 						'suffix'    => $method->id . $method->instance_id,
