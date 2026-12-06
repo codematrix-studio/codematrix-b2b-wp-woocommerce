@@ -489,6 +489,31 @@ codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 2, 0 ), 'R
 codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 2, INF ), 'Required Multiple modulo safely rejects an infinite step' );
 codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( array( 2 ), 1 ), 'Required Multiple modulo safely rejects a non-scalar quantity' );
 
+$ajax_variable_quantity_product = new WC_Product_Variable();
+$ajax_variable_quantity_product->set_name( 'CI variable product for AJAX quantity filter' );
+$ajax_variable_quantity_product->set_status( 'publish' );
+$ajax_variable_quantity_product_id = $ajax_variable_quantity_product->save();
+codematrix_runtime_assert( $ajax_variable_quantity_product_id > 0, 'Variable product fixture for AJAX quantity filter is created' );
+$ajax_variable_quantity_args = static function ( $args, $product ) use ( $ajax_variable_quantity_product_id ) {
+	if ( is_a( $product, 'WC_Product' ) && $product->get_id() === $ajax_variable_quantity_product_id ) {
+		$args['min_value'] = 2.5;
+		$args['step'] = 0.5;
+	}
+	return $args;
+};
+add_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999, 2 );
+$ajax_variable_filter_default = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
+codematrix_runtime_assert( 1 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled by default' );
+$ajax_variable_filter_disabled = static function () {
+	return false;
+};
+add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled );
+$ajax_variable_filter_legacy = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
+remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled );
+remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
+codematrix_runtime_assert( 2.5 === (float) $ajax_variable_filter_legacy, 'AJAX Required Multiple quantity applies the variable-parent minimum when variation-specific handling is disabled' );
+wp_delete_post( $ajax_variable_quantity_product_id, true );
+
 $quantity_meta_product = new WC_Product_Simple();
 $quantity_meta_product->set_name( 'CI product-level quantity metadata' );
 $quantity_meta_product->set_status( 'publish' );
