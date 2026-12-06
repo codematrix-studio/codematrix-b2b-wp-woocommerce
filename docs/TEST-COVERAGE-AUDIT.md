@@ -1,3 +1,5 @@
+> **Актуализация 2026-12-06.** Главная сводка состояния находится в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md), а методика и текущие CI runs — в [TESTING.md](TESTING.md). Последний подтверждённый по числу assertions полный runtime baseline: #358, run 47627283458, 469 PASS / 0 FAIL. Более поздний Runtime CI run 47627778748 также завершился SUCCESS, но число assertions для него здесь не подтверждено. Не переносить число 469 на более поздний запуск. Ниже сохранена подробная история покрытия; старые формулировки и результаты относятся к своим датам и CI runs.
+
 # Test coverage audit — completed implementation
 
 **Audit date:** 2026-12-06  
