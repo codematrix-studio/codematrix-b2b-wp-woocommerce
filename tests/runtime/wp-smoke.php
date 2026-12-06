@@ -1393,193 +1393,6 @@ codematrix_runtime_assert( $customer_pricing_import_group_prices_match, 'Custome
 codematrix_runtime_assert( $customer_pricing_export_matches_import, 'B2B price-list CSV export reproduces imported product and group price data' );
 
 
-/*
- * Exercise WooCommerce's native product CSV importer with the exact custom
- * Meta: columns emitted by the Customer Pricing export.
- */
-$customer_pricing_native_import_previous_user = get_current_user_id();
-$customer_pricing_native_import_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
-$customer_pricing_native_import_admin_id = ! empty( $customer_pricing_native_import_admin_ids ) ? (int) $customer_pricing_native_import_admin_ids[0] : 1;
-wp_set_current_user( $customer_pricing_native_import_admin_id );
-$customer_pricing_native_import_product = new WC_Product_Simple();
-$customer_pricing_native_import_product->set_name( 'CI Customer Pricing native CSV import' );
-$customer_pricing_native_import_product->set_status( 'publish' );
-$customer_pricing_native_import_product->set_sku( 'ci-customer-pricing-native-' . $dynamic_product_id );
-$customer_pricing_native_import_product_id = $customer_pricing_native_import_product->save();
-$customer_pricing_native_import_sku = $customer_pricing_native_import_product->get_sku();
-$customer_pricing_native_import_meta_keys = array(
-	'regular' => 'b2bking_regular_price_user_' . $dynamic_user_id,
-	'sale' => 'b2bking_sale_price_user_' . $dynamic_user_id,
-	'tiers' => 'b2bking_product_pricetiers_user_' . $dynamic_user_id,
-);
-$customer_pricing_native_import_header = array(
-	'ID',
-	'SKU',
-	'Name',
-	'Meta: ' . $customer_pricing_native_import_meta_keys['regular'],
-	'Meta: ' . $customer_pricing_native_import_meta_keys['sale'],
-	'Meta: ' . $customer_pricing_native_import_meta_keys['tiers'],
-);
-$customer_pricing_native_import_mapping = array(
-	'ID' => 'id',
-	'SKU' => 'sku',
-	'Name' => 'name',
-	$customer_pricing_native_import_header[3] => 'meta:' . $customer_pricing_native_import_meta_keys['regular'],
-	$customer_pricing_native_import_header[4] => 'meta:' . $customer_pricing_native_import_meta_keys['sale'],
-	$customer_pricing_native_import_header[5] => 'meta:' . $customer_pricing_native_import_meta_keys['tiers'],
-);
-$customer_pricing_native_import_files = array();
-$customer_pricing_native_import_results = array();
-$customer_pricing_native_import_error = '';
-$customer_pricing_native_import_updated_by_id = false;
-$customer_pricing_native_import_updated_by_sku = false;
-$customer_pricing_native_import_cleared_blank_meta = false;
-try {
-	if ( ! class_exists( 'WP_Importer' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-importer.php';
-	}
-	if ( ! class_exists( 'WC_Product_CSV_Importer' ) && defined( 'WC_ABSPATH' ) ) {
-		require_once WC_ABSPATH . 'includes/import/class-wc-product-csv-importer.php';
-	}
-	if ( ! class_exists( 'WC_Product_CSV_Importer' ) || $customer_pricing_native_import_product_id <= 0 ) {
-		throw new RuntimeException( 'WooCommerce native CSV importer or its disposable product fixture is unavailable.' );
-	}
-	$customer_pricing_native_import_upload = wp_upload_dir();
-	if ( ! empty( $customer_pricing_native_import_upload['error'] ) || empty( $customer_pricing_native_import_upload['basedir'] ) ) {
-		throw new RuntimeException( 'WordPress upload directory is unavailable for the native importer fixture.' );
-	}
-	$customer_pricing_native_import_write_csv = static function ( $row ) use ( $customer_pricing_native_import_upload, $customer_pricing_native_import_header, &$customer_pricing_native_import_files ) {
-		$file = trailingslashit( $customer_pricing_native_import_upload['basedir'] ) . 'codematrix-customer-pricing-' . wp_generate_password( 12, false, false ) . '.csv';
-		$stream = fopen( $file, 'w' );
-		if ( false === $stream ) {
-			throw new RuntimeException( 'Could not create a native Customer Pricing CSV fixture.' );
-		}
-		fputcsv( $stream, $customer_pricing_native_import_header );
-		fputcsv( $stream, $row );
-		fclose( $stream );
-		$customer_pricing_native_import_files[] = $file;
-		return $file;
-	};
-	$customer_pricing_native_import_run = static function ( $file ) use ( $customer_pricing_native_import_mapping ) {
-		$importer = new WC_Product_CSV_Importer(
-			$file,
-			array(
-				'mapping' => $customer_pricing_native_import_mapping,
-				'parse' => true,
-				'update_existing' => true,
-				'prevent_timeouts' => false,
-			)
-		);
-		return $importer->import();
-	};
-
-	$customer_pricing_native_import_by_id_file = $customer_pricing_native_import_write_csv(
-		array(
-			(string) $customer_pricing_native_import_product_id,
-			$customer_pricing_native_import_sku,
-			'CI Customer Pricing native CSV import',
-			'77.00',
-			'66.00',
-			'1:55.00;5:50.00;',
-		)
-	);
-	$customer_pricing_native_import_results['id'] = $customer_pricing_native_import_run( $customer_pricing_native_import_by_id_file );
-	$customer_pricing_native_import_id_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
-	$customer_pricing_native_import_id_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
-	$customer_pricing_native_import_updated_by_id = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['id']['updated'] ?? array(), true )
-		&& empty( $customer_pricing_native_import_results['id']['failed'] )
-		&& '77.00' === (string) $customer_pricing_native_import_id_prices['regular']
-		&& '66.00' === (string) $customer_pricing_native_import_id_prices['sale']
-		&& '1:55.00;5:50.00;' === (string) $customer_pricing_native_import_id_tiers;
-
-	$customer_pricing_native_import_by_sku_file = $customer_pricing_native_import_write_csv(
-		array(
-			'',
-			$customer_pricing_native_import_sku,
-			'CI Customer Pricing native CSV import',
-			'88.00',
-			'77.00',
-			'2:60.00;5:55.00;',
-		)
-	);
-	$customer_pricing_native_import_results['sku'] = $customer_pricing_native_import_run( $customer_pricing_native_import_by_sku_file );
-	$customer_pricing_native_import_sku_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
-	$customer_pricing_native_import_sku_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
-	$customer_pricing_native_import_updated_by_sku = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['sku']['updated'] ?? array(), true )
-		&& empty( $customer_pricing_native_import_results['sku']['failed'] )
-		&& '88.00' === (string) $customer_pricing_native_import_sku_prices['regular']
-		&& '77.00' === (string) $customer_pricing_native_import_sku_prices['sale']
-		&& '2:60.00;5:55.00;' === (string) $customer_pricing_native_import_sku_tiers;
-
-	$customer_pricing_native_import_clear_file = $customer_pricing_native_import_write_csv(
-		array(
-			'',
-			$customer_pricing_native_import_sku,
-			'CI Customer Pricing native CSV import',
-			'',
-			'',
-			'',
-		)
-	);
-	$customer_pricing_native_import_results['clear'] = $customer_pricing_native_import_run( $customer_pricing_native_import_clear_file );
-	$customer_pricing_native_import_cleared_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
-	$customer_pricing_native_import_cleared_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
-	$customer_pricing_native_import_cleared_blank_meta = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['clear']['updated'] ?? array(), true )
-		&& empty( $customer_pricing_native_import_results['clear']['failed'] )
-		&& '' === (string) $customer_pricing_native_import_cleared_prices['regular']
-		&& '' === (string) $customer_pricing_native_import_cleared_prices['sale']
-		&& '' === (string) $customer_pricing_native_import_cleared_tiers
-		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'], true )
-		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'], true )
-		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'], true );
-if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
-	echo 'Customer Pricing native WooCommerce importer blank-cell diagnostic: ' . wp_json_encode(
-		array(
-			'import_result' => array(
-				'updated' => $customer_pricing_native_import_results['clear']['updated'] ?? array(),
-				'failed' => array_map( static function ( $error ) {
-					return is_wp_error( $error ) ? $error->get_error_message() : (string) $error;
-				}, $customer_pricing_native_import_results['clear']['failed'] ?? array() ),
-			),
-			'helper_prices' => $customer_pricing_native_import_cleared_prices,
-			'helper_tiers' => $customer_pricing_native_import_cleared_tiers,
-			'meta' => array(
-				'regular' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'], true ),
-				'sale' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'], true ),
-				'tiers' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'], true ),
-			),
-		)
-	) . "\n";
-}
-} catch ( Throwable $exception ) {
-	$customer_pricing_native_import_error = $exception->getMessage();
-} finally {
-	foreach ( $customer_pricing_native_import_files as $file ) {
-		if ( file_exists( $file ) ) {
-			unlink( $file );
-		}
-	}
-	if ( $customer_pricing_native_import_product_id > 0 ) {
-		wp_delete_post( $customer_pricing_native_import_product_id, true );
-	}
-	wp_set_current_user( $customer_pricing_native_import_previous_user );
-	b2bking()->clear_caches_transients();
-}
-if ( '' !== $customer_pricing_native_import_error ) {
-	echo 'Customer Pricing native WooCommerce importer diagnostic: ' . $customer_pricing_native_import_error . "\n";
-}
-codematrix_runtime_assert(
-	$customer_pricing_native_import_updated_by_id,
-	'Native WooCommerce CSV importer updates Customer Pricing regular, sale and tier metadata by product ID'
-);
-codematrix_runtime_assert(
-	$customer_pricing_native_import_updated_by_sku,
-	'Native WooCommerce CSV importer updates Customer Pricing regular, sale and tier metadata by matching SKU'
-);
-codematrix_runtime_assert(
-	$customer_pricing_native_import_cleared_blank_meta,
-	'Native WooCommerce CSV importer clears Customer Pricing regular, sale and tier metadata from blank cells'
-);
 
 
 /*
@@ -4682,5 +4495,195 @@ $invalid_page_request->set_param( 'shop', 'ci-example-shop' );
 $invalid_page_request->set_param( 'page', '2abc' );
 $invalid_page_response = rest_do_request( $invalid_page_request );
 codematrix_runtime_assert( 400 === $invalid_page_response->get_status(), 'malformed Shopify page parameter is rejected' );
+
+/*
+ * Exercise WooCommerce's native product CSV importer with the exact custom
+ * Meta: columns emitted by the Customer Pricing export. Keep this at the end:
+ * the importer defines B2BKING_WOO_IMPORT_RUNNING for the remainder of the request.
+ */
+$customer_pricing_native_import_previous_user = get_current_user_id();
+$customer_pricing_native_import_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+$customer_pricing_native_import_admin_id = ! empty( $customer_pricing_native_import_admin_ids ) ? (int) $customer_pricing_native_import_admin_ids[0] : 1;
+wp_set_current_user( $customer_pricing_native_import_admin_id );
+$customer_pricing_native_import_product = new WC_Product_Simple();
+$customer_pricing_native_import_product->set_name( 'CI Customer Pricing native CSV import' );
+$customer_pricing_native_import_product->set_status( 'publish' );
+$customer_pricing_native_import_product->set_sku( 'ci-customer-pricing-native-' . $dynamic_product_id );
+$customer_pricing_native_import_product_id = $customer_pricing_native_import_product->save();
+$customer_pricing_native_import_sku = $customer_pricing_native_import_product->get_sku();
+$customer_pricing_native_import_meta_keys = array(
+	'regular' => 'b2bking_regular_price_user_' . $dynamic_user_id,
+	'sale' => 'b2bking_sale_price_user_' . $dynamic_user_id,
+	'tiers' => 'b2bking_product_pricetiers_user_' . $dynamic_user_id,
+);
+$customer_pricing_native_import_header = array(
+	'ID',
+	'SKU',
+	'Name',
+	'Meta: ' . $customer_pricing_native_import_meta_keys['regular'],
+	'Meta: ' . $customer_pricing_native_import_meta_keys['sale'],
+	'Meta: ' . $customer_pricing_native_import_meta_keys['tiers'],
+);
+$customer_pricing_native_import_mapping = array(
+	'ID' => 'id',
+	'SKU' => 'sku',
+	'Name' => 'name',
+	$customer_pricing_native_import_header[3] => 'meta:' . $customer_pricing_native_import_meta_keys['regular'],
+	$customer_pricing_native_import_header[4] => 'meta:' . $customer_pricing_native_import_meta_keys['sale'],
+	$customer_pricing_native_import_header[5] => 'meta:' . $customer_pricing_native_import_meta_keys['tiers'],
+);
+$customer_pricing_native_import_files = array();
+$customer_pricing_native_import_results = array();
+$customer_pricing_native_import_error = '';
+$customer_pricing_native_import_updated_by_id = false;
+$customer_pricing_native_import_updated_by_sku = false;
+$customer_pricing_native_import_cleared_blank_meta = false;
+try {
+	if ( ! class_exists( 'WP_Importer' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-importer.php';
+	}
+	if ( ! class_exists( 'WC_Product_CSV_Importer' ) && defined( 'WC_ABSPATH' ) ) {
+		require_once WC_ABSPATH . 'includes/import/class-wc-product-csv-importer.php';
+	}
+	if ( ! class_exists( 'WC_Product_CSV_Importer' ) || $customer_pricing_native_import_product_id <= 0 ) {
+		throw new RuntimeException( 'WooCommerce native CSV importer or its disposable product fixture is unavailable.' );
+	}
+	$customer_pricing_native_import_upload = wp_upload_dir();
+	if ( ! empty( $customer_pricing_native_import_upload['error'] ) || empty( $customer_pricing_native_import_upload['basedir'] ) ) {
+		throw new RuntimeException( 'WordPress upload directory is unavailable for the native importer fixture.' );
+	}
+	$customer_pricing_native_import_write_csv = static function ( $row ) use ( $customer_pricing_native_import_upload, $customer_pricing_native_import_header, &$customer_pricing_native_import_files ) {
+		$file = trailingslashit( $customer_pricing_native_import_upload['basedir'] ) . 'codematrix-customer-pricing-' . wp_generate_password( 12, false, false ) . '.csv';
+		$stream = fopen( $file, 'w' );
+		if ( false === $stream ) {
+			throw new RuntimeException( 'Could not create a native Customer Pricing CSV fixture.' );
+		}
+		fputcsv( $stream, $customer_pricing_native_import_header );
+		fputcsv( $stream, $row );
+		fclose( $stream );
+		$customer_pricing_native_import_files[] = $file;
+		return $file;
+	};
+	$customer_pricing_native_import_run = static function ( $file ) use ( $customer_pricing_native_import_mapping ) {
+		$importer = new WC_Product_CSV_Importer(
+			$file,
+			array(
+				'mapping' => $customer_pricing_native_import_mapping,
+				'parse' => true,
+				'update_existing' => true,
+				'prevent_timeouts' => false,
+			)
+		);
+		return $importer->import();
+	};
+
+	$customer_pricing_native_import_by_id_file = $customer_pricing_native_import_write_csv(
+		array(
+			(string) $customer_pricing_native_import_product_id,
+			$customer_pricing_native_import_sku,
+			'CI Customer Pricing native CSV import',
+			'77.00',
+			'66.00',
+			'1:55.00;5:50.00;',
+		)
+	);
+	$customer_pricing_native_import_results['id'] = $customer_pricing_native_import_run( $customer_pricing_native_import_by_id_file );
+	$customer_pricing_native_import_id_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_id_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_updated_by_id = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['id']['updated'] ?? array(), true )
+		&& empty( $customer_pricing_native_import_results['id']['failed'] )
+		&& '77.00' === (string) $customer_pricing_native_import_id_prices['regular']
+		&& '66.00' === (string) $customer_pricing_native_import_id_prices['sale']
+		&& '1:55.00;5:50.00;' === (string) $customer_pricing_native_import_id_tiers;
+
+	$customer_pricing_native_import_by_sku_file = $customer_pricing_native_import_write_csv(
+		array(
+			'',
+			$customer_pricing_native_import_sku,
+			'CI Customer Pricing native CSV import',
+			'88.00',
+			'77.00',
+			'2:60.00;5:55.00;',
+		)
+	);
+	$customer_pricing_native_import_results['sku'] = $customer_pricing_native_import_run( $customer_pricing_native_import_by_sku_file );
+	$customer_pricing_native_import_sku_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_sku_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_updated_by_sku = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['sku']['updated'] ?? array(), true )
+		&& empty( $customer_pricing_native_import_results['sku']['failed'] )
+		&& '88.00' === (string) $customer_pricing_native_import_sku_prices['regular']
+		&& '77.00' === (string) $customer_pricing_native_import_sku_prices['sale']
+		&& '2:60.00;5:55.00;' === (string) $customer_pricing_native_import_sku_tiers;
+
+	$customer_pricing_native_import_clear_file = $customer_pricing_native_import_write_csv(
+		array(
+			'',
+			$customer_pricing_native_import_sku,
+			'CI Customer Pricing native CSV import',
+			'',
+			'',
+			'',
+		)
+	);
+	$customer_pricing_native_import_results['clear'] = $customer_pricing_native_import_run( $customer_pricing_native_import_clear_file );
+	$customer_pricing_native_import_cleared_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_cleared_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_cleared_blank_meta = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['clear']['updated'] ?? array(), true )
+		&& empty( $customer_pricing_native_import_results['clear']['failed'] )
+		&& '' === (string) $customer_pricing_native_import_cleared_prices['regular']
+		&& '' === (string) $customer_pricing_native_import_cleared_prices['sale']
+		&& '' === (string) $customer_pricing_native_import_cleared_tiers
+		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'], true )
+		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'], true )
+		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'], true );
+if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
+	echo 'Customer Pricing native WooCommerce importer blank-cell diagnostic: ' . wp_json_encode(
+		array(
+			'import_result' => array(
+				'updated' => $customer_pricing_native_import_results['clear']['updated'] ?? array(),
+				'failed' => array_map( static function ( $error ) {
+					return is_wp_error( $error ) ? $error->get_error_message() : (string) $error;
+				}, $customer_pricing_native_import_results['clear']['failed'] ?? array() ),
+			),
+			'helper_prices' => $customer_pricing_native_import_cleared_prices,
+			'helper_tiers' => $customer_pricing_native_import_cleared_tiers,
+			'meta' => array(
+				'regular' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'], true ),
+				'sale' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'], true ),
+				'tiers' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'], true ),
+			),
+		)
+	) . "\n";
+}
+} catch ( Throwable $exception ) {
+	$customer_pricing_native_import_error = $exception->getMessage();
+} finally {
+	foreach ( $customer_pricing_native_import_files as $file ) {
+		if ( file_exists( $file ) ) {
+			unlink( $file );
+		}
+	}
+	if ( $customer_pricing_native_import_product_id > 0 ) {
+		wp_delete_post( $customer_pricing_native_import_product_id, true );
+	}
+	wp_set_current_user( $customer_pricing_native_import_previous_user );
+	b2bking()->clear_caches_transients();
+}
+if ( '' !== $customer_pricing_native_import_error ) {
+	echo 'Customer Pricing native WooCommerce importer diagnostic: ' . $customer_pricing_native_import_error . "\n";
+}
+codematrix_runtime_assert(
+	$customer_pricing_native_import_updated_by_id,
+	'Native WooCommerce CSV importer updates Customer Pricing regular, sale and tier metadata by product ID'
+);
+codematrix_runtime_assert(
+	$customer_pricing_native_import_updated_by_sku,
+	'Native WooCommerce CSV importer updates Customer Pricing regular, sale and tier metadata by matching SKU'
+);
+codematrix_runtime_assert(
+	$customer_pricing_native_import_cleared_blank_meta,
+	'Native WooCommerce CSV importer clears Customer Pricing regular, sale and tier metadata from blank cells'
+);
+
 
 echo 'WordPress/WooCommerce runtime smoke tests passed.' . PHP_EOL;
