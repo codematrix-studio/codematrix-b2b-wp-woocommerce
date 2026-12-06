@@ -12268,7 +12268,7 @@ class B2bking_Public{
 		            	foreach ($offerprods as $offerprod){
 
 		            		$prodd = explode(';', $offerprod)[0];
-		            		$qty = intval(explode(';', $offerprod)[1]);
+		            		$qty = floatval(explode(';', $offerprod)[1]);
 		            		$prodid = explode('_', $prodd);
 
 		            		if (isset($prodid[1])){
