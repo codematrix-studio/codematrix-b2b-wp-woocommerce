@@ -804,6 +804,98 @@ foreach ( $dynamic_b2c_fees as $dynamic_fee ) {
 	}
 }
 codematrix_runtime_assert( false === $dynamic_b2c_discount_found, 'Dynamic Rules cart-total discount is not applied outside the selected B2B group' );
+// Product discount conditions must aggregate quantities across duplicate cart lines
+// for the targeted product, without counting unrelated cart items.
+$duplicate_discount_product = new WC_Product_Simple();
+$duplicate_discount_product->set_name( 'CI Dynamic Rules duplicate-line discount product' );
+$duplicate_discount_product->set_status( 'publish' );
+$duplicate_discount_product->set_regular_price( '20.00' );
+$duplicate_discount_product->set_price( '20.00' );
+$duplicate_discount_product_id = $duplicate_discount_product->save();
+$duplicate_discount_unrelated = new WC_Product_Simple();
+$duplicate_discount_unrelated->set_name( 'CI Dynamic Rules unrelated discount product' );
+$duplicate_discount_unrelated->set_status( 'publish' );
+$duplicate_discount_unrelated->set_regular_price( '7.00' );
+$duplicate_discount_unrelated->set_price( '7.00' );
+$duplicate_discount_unrelated_id = $duplicate_discount_unrelated->save();
+codematrix_runtime_assert(
+	$duplicate_discount_product_id > 0 && $duplicate_discount_unrelated_id > 0,
+	'Dynamic Rules duplicate-line product-discount fixtures are created'
+);
+$duplicate_product_discount_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules duplicate-line product discount',
+	)
+);
+codematrix_runtime_assert(
+	$duplicate_product_discount_rule_id > 0,
+	'Dynamic Rules duplicate-line product-discount rule is created'
+);
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_what', 'discount_percentage' );
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_applies', 'product_' . $duplicate_discount_product_id );
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_howmuch', '10' );
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_discountname', 'CI Duplicate-line product discount' );
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+$previous_discount_rule_ids = get_option( 'b2bking_have_discount_rules_list_ids', '' );
+$discount_rule_ids_with_product = array_filter(
+	array_map( 'absint', explode( ',', (string) $previous_discount_rule_ids ) )
+);
+$discount_rule_ids_with_product[] = $duplicate_product_discount_rule_id;
+update_option( 'b2bking_have_discount_rules_list_ids', implode( ',', array_unique( $discount_rule_ids_with_product ) ) );
+$pre_duplicate_product_discount_cart = WC()->cart;
+$duplicate_product_discount_cart = new WC_Cart();
+codematrix_runtime_assert(
+	$duplicate_product_discount_cart->add_to_cart( $duplicate_discount_product_id, 2, 0, array(), array( 'ci_duplicate_line' => 'first' ) )
+	&& $duplicate_product_discount_cart->add_to_cart( $duplicate_discount_product_id, 3, 0, array(), array( 'ci_duplicate_line' => 'second' ) )
+	&& $duplicate_product_discount_cart->add_to_cart( $duplicate_discount_unrelated_id, 10 ),
+	'Dynamic Rules product-discount cart contains duplicate target lines and an unrelated product line'
+);
+WC()->cart = $duplicate_product_discount_cart;
+$duplicate_product_discount_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_user_id );
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $duplicate_product_discount_cart );
+$duplicate_product_discount_fee = null;
+foreach ( $duplicate_product_discount_cart->get_fees() as $dynamic_fee ) {
+	if ( 'CI Duplicate-line product discount' === $dynamic_fee->name ) {
+		$duplicate_product_discount_fee = (float) $dynamic_fee->amount;
+		break;
+	}
+}
+codematrix_runtime_assert(
+	-10.0 === $duplicate_product_discount_fee,
+	'Product discount condition aggregates target quantities 2 + 3 across duplicate cart lines and excludes the unrelated product subtotal'
+);
+update_post_meta( $duplicate_product_discount_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;6' );
+$duplicate_product_discount_negative_cart = new WC_Cart();
+$duplicate_product_discount_negative_cart->add_to_cart( $duplicate_discount_product_id, 2, 0, array(), array( 'ci_duplicate_line' => 'first' ) );
+$duplicate_product_discount_negative_cart->add_to_cart( $duplicate_discount_product_id, 3, 0, array(), array( 'ci_duplicate_line' => 'second' ) );
+WC()->cart = $duplicate_product_discount_negative_cart;
+$duplicate_product_discount_negative_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $duplicate_product_discount_negative_cart );
+$duplicate_product_discount_unexpected = false;
+foreach ( $duplicate_product_discount_negative_cart->get_fees() as $dynamic_fee ) {
+	if ( 'CI Duplicate-line product discount' === $dynamic_fee->name ) {
+		$duplicate_product_discount_unexpected = true;
+		break;
+	}
+}
+codematrix_runtime_assert(
+	false === $duplicate_product_discount_unexpected,
+	'Product discount condition rejects a duplicate-line aggregate below the configured exact threshold'
+);
+update_option( 'b2bking_have_discount_rules_list_ids', $previous_discount_rule_ids );
+WC()->cart = $pre_duplicate_product_discount_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $dynamic_user_id );
+wp_delete_post( $duplicate_product_discount_rule_id, true );
+wp_delete_post( $duplicate_discount_product_id, true );
+wp_delete_post( $duplicate_discount_unrelated_id, true );
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
