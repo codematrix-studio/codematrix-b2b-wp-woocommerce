@@ -37,13 +37,14 @@ The test harness stubs WordPress functions to test pure validators, capability c
 
 ## Latest verified CI run
 
-- Commit: `1ed574676b03b7be023ac6f5d85f5939815b3aba`
+- Commit: `3484a4a789d1797cf1155bf7f668ffa0277f6188`
 - Result: success.
 - PHP files: 114 (includes the test harness and runtime scripts).
 - JavaScript/JSX files: 35.
 - JSON files: 88.
 - Standalone validation assertions: 92.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47594107596
+- Static run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744466
+- WordPress/WooCommerce runtime run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744437 — success, 331 PASS assertions and zero FAIL assertions.
 
 ## What these checks do not prove
 
