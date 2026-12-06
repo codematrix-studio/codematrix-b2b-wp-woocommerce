@@ -1045,6 +1045,8 @@ foreach ( array( 'a', 'b' ) as $variation_suffix ) {
 	codematrix_runtime_assert( $tiers_saved, 'Customer Pricing individual tier is saved for variation ' . $variation_suffix );
 }
 
+remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
+
 /*
  * Complete the remaining regular/sale tier combinations:
  * - simple product with individual regular + sale prices;
@@ -1155,6 +1157,7 @@ codematrix_runtime_assert(
 	'Customer Pricing sale-only variation applies individual sale below threshold and individual tier price at threshold'
 );
 B2bking_Globalhelper::set_user_product_prices( $customer_pricing_sale_only_variation_id, $dynamic_user_id, '', '' );
+add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
 
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
 	$cart = new WC_Cart();
