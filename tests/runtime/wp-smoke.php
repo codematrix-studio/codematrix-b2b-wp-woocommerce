@@ -2067,15 +2067,15 @@ update_post_meta( $minmax_rule_id, 'b2bking_rule_what', 'minimum_order' );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_quantity_value', 'quantity' );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '6' );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_applies', 'cart_total' );
+$previous_minmax_cart = WC()->cart;
+$previous_minmax_user = get_current_user_id();
 $minmax_cart = new WC_Cart();
+WC()->cart = $minmax_cart;
 codematrix_runtime_assert(
 	$minmax_cart->add_to_cart( $dynamic_product_id, 2, 0, array(), array( 'ci_minmax_line' => 'first' ) )
 	&& $minmax_cart->add_to_cart( $dynamic_product_id, 3, 0, array(), array( 'ci_minmax_line' => 'second' ) ),
 	'Minimum Order fixture contains duplicate cart lines with quantities 2 and 3'
 );
-$previous_minmax_cart = WC()->cart;
-$previous_minmax_user = get_current_user_id();
-WC()->cart = $minmax_cart;
 $minmax_cart->calculate_totals();
 wp_set_current_user( $dynamic_user_id );
 $disable_minmax_request_cache = static function( $enabled ) {
