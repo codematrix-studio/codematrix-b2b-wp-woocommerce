@@ -6752,7 +6752,7 @@ class B2bking_Dynamic_Rules {
 						} else if ($applies[0] === 'product') {
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-									if(intval($current_product_id) === intval($cart_item['product_id']) or intval($current_product_id) === intval($cart_item['variation_id']) or intval($wpml_original_id) === intval($cart_item['variation_id']) or intval($wpml_original_id) === intval($cart_item['product_id'])){
+									if ( intval( $current_product_id ) === intval( $cart_item['product_id'] ) || intval( $current_product_id ) === intval( $cart_item['variation_id'] ) || ( $wpml_original_id > 0 && intval( $wpml_original_id ) === intval( $cart_item['variation_id'] ) ) || ( $wpml_original_id > 0 && intval( $wpml_original_id ) === intval( $cart_item['product_id'] ) ) ) {
 										$item_qty = $cart_item["quantity"];// Quantity
 										if (isset($cart_item['line_total'])){
 											$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
