@@ -5,13 +5,17 @@ const adminUser = process.env.WP_ADMIN_USER || 'admin';
 const adminPassword = process.env.WP_ADMIN_PASSWORD || 'ci-test-password';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(`${baseUrl}/wp-login.php`);
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_login').fill(adminUser);
   await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(/wp-admin/),
-    page.locator('#wp-submit').click(),
-  ]);
+  await page.locator('#wp-submit').click();
+  await page.waitForLoadState('domcontentloaded');
+  if (!/wp-admin/.test(page.url())) {
+    const loginError = await page.locator('#login_error').textContent().catch(() => '');
+    throw new Error(`WordPress admin login did not redirect. URL: ${page.url()}. Login message: ${loginError}. Page title: ${await page.title()}`);
+  }
 });
 
 test('Dynamic Rules list loads over AJAX and supports search, filters, views and pagination', async ({ page }) => {
