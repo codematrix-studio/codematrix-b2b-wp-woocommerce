@@ -4,7 +4,7 @@ const b2bking_invoice_content = () => {
     return window.wp.htmlEntities.decodeEntities( b2bking_settings_invoice.description || '' );
 };
 const B2bking_Invoice_Block_Gateway = {
-    name: 'b2bking',
+    name: 'b2bking-invoice-gateway',
     label: b2bking_invoice_label,
     content: Object( window.wp.element.createElement )( b2bking_invoice_content, null ),
     edit: Object( window.wp.element.createElement )( b2bking_invoice_content, null ),
