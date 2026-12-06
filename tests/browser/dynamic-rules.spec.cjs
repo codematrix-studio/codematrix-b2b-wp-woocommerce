@@ -30,6 +30,8 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
 
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
   await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await page.locator('#filter_toggle').click();
+  await expect(page.locator('.b2bking_rulespro_filters')).toHaveClass(/show-filters/);
   await ajaxResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
   const totalRules = Number(await page.locator('#pagination_total').textContent());
@@ -50,12 +52,30 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   ).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 25');
 
+  const clearSearchResponse = page.waitForResponse(response =>
+    response.url().includes('/wp-admin/admin-ajax.php') &&
+    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
+    response.status() === 200
+  );
   await page.locator('#clear_filters').click();
+  await clearSearchResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
 
+  const statusFilterResponse = page.waitForResponse(response =>
+    response.url().includes('/wp-admin/admin-ajax.php') &&
+    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
+    response.status() === 200
+  );
   await page.locator('#status_filter').selectOption('enabled');
+  await statusFilterResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture');
+  const clearStatusResponse = page.waitForResponse(response =>
+    response.url().includes('/wp-admin/admin-ajax.php') &&
+    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
+    response.status() === 200
+  );
   await page.locator('#clear_filters').click();
+  await clearStatusResponse;
 
   await page.locator('.b2bking_dynamic_rules_pro_view_btn[data-view="list"]').click();
   await expect(page.locator('#rules_list')).toHaveClass(/active/);
@@ -84,8 +104,14 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
   await expect(page.locator('#b2bking_rule_name_pro')).toBeVisible({ timeout: 5000 });
   const ruleTypeSelect = page.locator('#b2bking_rule_select_what_pro');
   await expect(ruleTypeSelect).toHaveCount(1);
-  await ruleTypeSelect.selectOption('discount_percentage');
+  const ruleTypeDropdown = page.locator('.b2bking-custom-rule-type-dropdown');
+  const ruleTypeButton = ruleTypeDropdown.locator('.b2bking-custom-dropdown-button');
+  await expect(ruleTypeButton).toBeVisible();
+  await ruleTypeButton.click();
+  await expect(page.locator('.b2bking-custom-dropdown-list')).toBeVisible();
+  await page.locator('.b2bking-custom-dropdown-option[data-value="discount_percentage"]').click();
   await expect(ruleTypeSelect).toHaveValue('discount_percentage');
+  await expect(ruleTypeButton).toContainText('Discount (Percentage)');
 
   await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
