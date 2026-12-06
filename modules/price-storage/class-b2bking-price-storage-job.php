@@ -48,8 +48,8 @@ class B2bking_Price_Storage_Job {
 	}
 
 	private static function normalize_job( $job ) {
-		$job = wp_parse_args( is_array( $job ) ? $job : array(), self::default_job() );
-		$invalid = false;
+		$invalid = ! is_array( $job );
+		$job = wp_parse_args( $invalid ? array() : $job, self::default_job() );
 		$numeric_fields = array( 'cursor', 'start_cursor', 'target', 'reverse_id', 'moved', 'kept_key', 'kept_value', 'kept_duplicate', 'heartbeat', 'failures', 'next_attempt', 'started_at', 'completed_at', 'pending', 'revision' );
 		foreach ( $numeric_fields as $field ) {
 			$value = $job[ $field ];
@@ -131,7 +131,11 @@ class B2bking_Price_Storage_Job {
 				}
 				continue;
 			}
-			$current = self::normalize_job( (array) maybe_unserialize( $raw ) );
+			$current_raw = maybe_unserialize( $raw );
+			if ( ! is_array( $current_raw ) ) {
+				return false;
+			}
+			$current = self::normalize_job( $current_raw );
 			if ( null !== $expected_revision && (int) $current['revision'] !== (int) $expected_revision ) {
 				return false;
 			}
