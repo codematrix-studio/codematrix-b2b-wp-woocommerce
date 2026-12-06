@@ -1048,8 +1048,16 @@ foreach ( array( 'a', 'b' ) as $variation_suffix ) {
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
 	$cart = new WC_Cart();
 	$cart->cart_contents = array(
-		'ci-customer-tier-' . $line_suffix . '-a' => array(
-			'key'          => 'ci-customer-tier-' . $line_suffix . '-a',
+		'ci-customer-tier-' . $line_suffix . '-a-one' => array(
+			'key'          => 'ci-customer-tier-' . $line_suffix . '-a-one',
+			'product_id'   => $GLOBALS['customer_pricing_parent_id'],
+			'variation_id' => $customer_pricing_variations['a'],
+			'quantity'     => 2,
+			'data'         => wc_get_product( $customer_pricing_variations['a'] ),
+			'variation'    => array(),
+		),
+		'ci-customer-tier-' . $line_suffix . '-a-two' => array(
+			'key'          => 'ci-customer-tier-' . $line_suffix . '-a-two',
 			'product_id'   => $GLOBALS['customer_pricing_parent_id'],
 			'variation_id' => $customer_pricing_variations['a'],
 			'quantity'     => 3,
@@ -1075,9 +1083,10 @@ update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_no_sum_cart );
 codematrix_runtime_assert(
-	30.0 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-a' ]['data']->get_price()
+	42.5 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-a-one' ]['data']->get_price()
+	&& 42.5 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-a-two' ]['data']->get_price()
 	&& 30.0 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-b' ]['data']->get_price(),
-	'Customer Pricing does not combine quantities across variations when sum-up is disabled'
+	'Customer Pricing aggregates duplicate lines of the same variation to its individual tier without counting a sibling variation when sum-up is disabled'
 );
 
 $customer_pricing_sum_cart = $make_customer_pricing_variation_cart( 'sum' );
@@ -1091,9 +1100,11 @@ $customer_pricing_aggregated_tier_price = $customer_pricing_public->b2bking_tier
 );
 $customer_pricing_sum_a = (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-a' ]['data']->get_price();
 $customer_pricing_sum_b = (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-b' ]['data']->get_price();
+$customer_pricing_sum_a_duplicate = (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-a-one' ]['data']->get_price();
+$customer_pricing_sum_b_duplicate = (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-a-two' ]['data']->get_price();
 codematrix_runtime_assert(
-	42.5 === $customer_pricing_sum_a && 42.5 === $customer_pricing_sum_b,
-	'Customer Pricing cart callback applies the individual tier price to both variations at combined quantity 5 (actual: ' . $customer_pricing_sum_a . ', ' . $customer_pricing_sum_b . ')'
+	42.5 === $customer_pricing_sum_a && 42.5 === $customer_pricing_sum_a_duplicate && 42.5 === $customer_pricing_sum_b,
+	'Customer Pricing applies the combined variable-product tier to every duplicate and sibling variation line when sum-up is enabled (actual: ' . $customer_pricing_sum_a . ', ' . $customer_pricing_sum_a_duplicate . ', ' . $customer_pricing_sum_b . ')'
 );
 codematrix_runtime_assert(
 	42.5 === (float) $customer_pricing_aggregated_tier_price,

@@ -47,9 +47,9 @@ The following completed source changes still need dedicated runtime regression s
 The source hardening and selected helper-level regression tests do not yet constitute storefront acceptance. Dedicated runtime tests remain for:
 
 - Individual regular-only, sale-only and regular+sale prices with individual quantity tiers.
-- Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off.
-- Duplicate cart lines and different variations crossing tier thresholds; correct per-line price assignment.
+- Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
 - Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard.
+- Cart-item tier labels and frontend hover tier data matching the actual calculated price.
 - Cart-item tier labels and frontend hover tier data matching the actual calculated price.
 - Active price under range for simple and variable products, percentage tiers and sale-reference settings.
 - Dynamic Rules fixed-price/discount precedence over individual tiers and existing Sale Price.
@@ -91,7 +91,7 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 
 ## Next test batches
 
-1. Customer Pricing cart tiers: regular/sale/individual prices, group and B2C fallback, variation aggregation, per-line prices and recalculation state.
+1. Customer Pricing remaining cart behavior: cart composition/recalculation state, cart-item tier labels, frontend hover data and active price under range.
 2. Group Rules synchronization, AJAX authorization, subaccount order aggregation, cache invalidation, cron lifecycle and HPOS.
 3. Payment gateways, registration persistence, WPML product/variation metadata and admin asset scope.
 4. Browser-level admin/storefront/cart/checkout checks and external Store API/MCP client transport.
