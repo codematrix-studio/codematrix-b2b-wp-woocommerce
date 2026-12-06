@@ -367,3 +367,14 @@ Runtime regression assertions verify:
 - with maximum only, aligned maximum 0.8 does not replace the caller's initial input value 1.
 
 **CI:** Runtime #389 ([47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999)) — SUCCESS, 486 PASS / 0 FAIL log lines across the complete workflow; Static #1072 ([47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016)) — SUCCESS, commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`. Browser rendering and real variation selection remain NOT TESTED.
+
+
+### Simple-product min/max decimal boundaries — Runtime CI #390 / Static CI #1077 (2026-12-06)
+
+The non-variation `b2bking_dynamic_minmax_order_amount_quantity()` callback now has a disposable simple-product runtime fixture parallel to the variation-specific fixture. It verifies:
+
+- Minimum `0.30000000000000004`, maximum `0.8999999999999999`, step `0.1` resolve to approximately 0.3 and 0.9; the initial input remains at the minimum.
+- Minimum `0.31`, maximum `0.89`, step `0.1` align inward to 0.4 and 0.8; the initial input remains 0.4.
+- With maximum only, aligned maximum 0.8 does not replace the supplied initial input value 1.
+
+This complements the variation-specific checks and closes the static/runtime coverage gap for decimal alignment in both PHP callbacks. **CI:** Runtime #390 ([47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252)) — SUCCESS, 490 PASS / 0 FAIL log lines across the complete workflow; Static #1077 ([47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144)) — SUCCESS, commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`. Browser rendering and production callback registration remain NOT TESTED.
