@@ -980,6 +980,19 @@ codematrix_runtime_assert(
 );
 
 delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+$customer_pricing_regular_only_saved = B2bking_Globalhelper::set_user_product_prices(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	'50.00',
+	''
+);
+$customer_pricing_regular_only_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+codematrix_runtime_assert(
+	true === $customer_pricing_regular_only_saved
+	&& '50.00' === (string) $customer_pricing_regular_only_prices['regular']
+	&& '' === (string) $customer_pricing_regular_only_prices['sale'],
+	'Customer Pricing regular-only fixture stores the expected individual price data'
+);
 $customer_pricing_regular_only_cart = new WC_Cart();
 $customer_pricing_regular_only_product = clone wc_get_product( $dynamic_product_id );
 $customer_pricing_regular_only_product->set_price( '100.00' );
@@ -995,9 +1008,10 @@ $customer_pricing_regular_only_cart->cart_contents = array(
 WC()->cart = $customer_pricing_regular_only_cart;
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_only_cart );
+$customer_pricing_regular_only_cart_price = (float) $customer_pricing_regular_only_cart->cart_contents['ci-customer-individual-regular-only']['data']->get_price();
 codematrix_runtime_assert(
-	100.0 === (float) $customer_pricing_regular_only_cart->cart_contents['ci-customer-individual-regular-only']['data']->get_price(),
-	'Customer Pricing does not apply a B2B group sale price when the customer has only an individual regular price'
+	100.0 === $customer_pricing_regular_only_cart_price,
+	'Customer Pricing does not apply a B2B group sale price when the customer has only an individual regular price (actual: ' . $customer_pricing_regular_only_cart_price . ')'
 );
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 
