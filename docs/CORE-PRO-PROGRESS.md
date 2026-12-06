@@ -3,21 +3,21 @@
 **Актуально на:** 2026-12-06  
 **Рабочая ветка:** `main`  
 **Текущий main:** HEAD ветки `main` (проверяемый commit всегда указывается рядом с конкретным CI run).  
-**Последний успешный Runtime CI:** [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748), commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`  
+**Последний успешный Runtime CI:** [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) (#365), SUCCESS на commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`; runtime smoke, Price Storage/MyISAM, MCP Adapter HTTP и deactivate/reactivate завершились успешно.  
 **Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
-**Последний Static CI:** [47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179) (#1001), SUCCESS на commit `ceab1a58bcbace4d884112f9f3c346a0431a06ed`.
+**Последний Static CI:** [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) (#1009), SUCCESS на том же commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
 
 ## Текущий статус
 
 Объединение Core и PRO в один самостоятельный плагин выполнено. Текущий этап — исправление ошибок, проверка интегрированных функций и устранение технических рисков. Общий числовой счётчик готовности не используется: конечный набор приёмочных сценариев ещё не зафиксирован, а статические, runtime и browser-проверки имеют разные границы.
 
-Более поздний Runtime CI run 47627778748 завершился успешно, но число assertions из доступного результата не подтверждено. Число 469 относится только к Runtime CI #358 и не переносится на последующие запуски.
+Runtime CI #365 завершился успешно на `db5d731cbd9e2cdc7d7c79f874316708654509d4`. Число assertions для этого запуска не фиксируется: доступный job result подтверждает успешное завершение всех шагов, но не содержит итогового счётчика. 469 PASS / 0 FAIL относится только к Runtime CI #358.
 
 ## Состояние по областям
 
 | Область | Подтверждено | Остаётся |
 |---|---|---|
-| **Dynamic Rules / quantity** | Runtime assertions для add-to-cart, classic cart update, Store API quantity callbacks, fractional metadata, Required Multiple, product/category/tag scopes, multi-product и variation-specific aggregation, duplicate cart lines и границ условий; подробности — в coverage audit. | AJAX variation add-to-cart; поведение `b2bking_ajax_qty_variable_variation_separately`; floating-point min/max/step alignment boundaries; end-to-end variation quantity flow через classic cart и Store API; браузерная проверка. |
+| **Dynamic Rules / quantity** | Runtime assertions для add-to-cart, classic cart update, Store API quantity callbacks, fractional metadata, Required Multiple, product/category/tag scopes, multi-product и variation-specific aggregation, duplicate cart lines и границ условий; подробности — в coverage audit. | AJAX variation add-to-cart; end-to-end AJAX variation add-to-cart; floating-point min/max/step alignment boundaries; end-to-end variation quantity flow через classic cart и Store API; браузерная проверка. |
 | **Customer Pricing** | Индивидуальные цены и tiers, Sum Up Variations, duplicate lines, regular/sale modes, Dynamic Rules precedence, Price Storage, CRM AJAX, CSV handlers и native WooCommerce importer — конкретные CI runs перечислены в coverage audit. | Реальный browser storefront/admin acceptance; Save All concurrency; большие и многоэтапные CSV; SKU conflicts; внешние интеграции. |
 | **Group Rules** | Evaluator, order lifecycle, periodic batch, daily throttle и parent/subaccount order aggregation покрыты runtime CI. | Browser editor; полная HPOS/classic matrix; persistent object cache и дополнительные lifecycle-сценарии. |
 | **Bulk-order** | Fractional-safe quantity aggregation и decimal tier thresholds в source и minified JS; Static CI #978. | Browser interaction и реальный storefront пересчёт tier price. |
