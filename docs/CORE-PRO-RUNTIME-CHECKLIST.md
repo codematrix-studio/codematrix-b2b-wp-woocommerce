@@ -881,3 +881,20 @@ The runtime suite now verifies the shared Applicable Products Total Quantity con
 **WordPress/WooCommerce runtime CI:** [47590119699](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590119699) — success, 292 PASS assertions, zero FAIL assertions.
 
 This does not cover Required Multiple or Minimum Order variation behavior, variation AJAX add-to-cart, or browser-driven cart updates; those remain NOT TESTED.
+
+
+## 13. Product-specific Dynamic Rules discount regression (2026-12-06)
+
+The runtime suite now creates disposable target and unrelated products plus a B2B product-discount rule:
+
+- Two cart lines for the same target product (quantities 2 and 3) satisfy `product_quantity;equal;5`.
+- The discount amount is calculated from the target product's line totals only; an unrelated product with its own subtotal is not included.
+- Changing the threshold to 6 prevents the discount from being applied.
+- The test restores the previous discount-rule ID option, cart object and current user so following BOGO coverage runs in its original context.
+
+**Test commit:** `c492dfc8144fbbc2e227d3c86721deec18aee4c4`  
+**Test-isolation correction:** `b1c4bf6808c94f18854d9141c26697754f98298c`  
+**Static CI:** [47590470118](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590470118) — success  
+**WordPress/WooCommerce runtime CI:** [47590470169](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590470169) — success, 297 PASS assertions, zero FAIL assertions.
+
+Category/tag and multiple-product cart-discount conditions, Multiple Fixed Price, Required Multiple and Minimum Order duplicate-line consumers remain NOT TESTED.
