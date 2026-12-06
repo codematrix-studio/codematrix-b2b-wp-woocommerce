@@ -3588,21 +3588,21 @@ $GLOBALS['b2bking_data'] = array();
 $required_multiple_greater_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_greater_pass['step'] ) && 4.0 === (float) $required_multiple_greater_pass['step'],
-	'Required Multiple greater condition passes when aggregate quantity 5.2 is above threshold 4'
+	'Required Multiple greater condition passes when aggregate quantity 5.2 is above threshold 5.1'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.2' );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_greater_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	! isset( $required_multiple_greater_boundary['step'] ),
-	'Required Multiple greater condition rejects an aggregate quantity equal to threshold 5'
+	'Required Multiple greater condition rejects an aggregate quantity equal to threshold 5.2'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.3' );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_smaller_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_smaller_pass['step'] ) && 4.0 === (float) $required_multiple_smaller_pass['step'],
-	'Required Multiple smaller condition passes when aggregate quantity 5 is below threshold 6'
+	'Required Multiple smaller condition passes when aggregate quantity 5.2 is below threshold 5.3'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.2' );
 $GLOBALS['b2bking_data'] = array();
@@ -3610,7 +3610,7 @@ $required_multiple_smaller_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rul
 remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10 );
 codematrix_runtime_assert(
 	! isset( $required_multiple_smaller_boundary['step'] ),
-	'Required Multiple smaller condition rejects an aggregate quantity equal to threshold 5'
+	'Required Multiple smaller condition rejects an aggregate quantity equal to threshold 5.2'
 );
 update_option( 'b2bking_have_required_multiple_rules_list_ids', $previous_required_multiple_rule_ids );
 update_option( 'b2bking_have_required_multiple_rules_list_ids_elements', $previous_required_multiple_rule_elements );
