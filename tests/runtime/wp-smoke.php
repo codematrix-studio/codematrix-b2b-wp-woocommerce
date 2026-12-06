@@ -1099,15 +1099,15 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 		'ci-minmax-scope-line-a' => array(
 			'product_id'   => $dynamic_product_id,
 			'variation_id' => 0,
-			'quantity'     => 2,
-			'line_total'   => 200,
+			'quantity'     => 2.1,
+			'line_total'   => 210,
 			'line_tax'     => 0,
 		),
 		'ci-minmax-scope-line-b' => array(
 			'product_id'   => $dynamic_product_id,
 			'variation_id' => 0,
-			'quantity'     => 3,
-			'line_total'   => 300,
+			'quantity'     => 3.1,
+			'line_total'   => 310,
 			'line_tax'     => 0,
 		),
 	);
@@ -1129,7 +1129,7 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	);
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_what', 'minimum_order' );
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_quantity_value', 'quantity' );
-	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '6' );
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.5' );
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_applies', 'multiple_options' );
 	update_post_meta(
 		$minmax_scoped_rule_id,
@@ -1144,15 +1144,15 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	$scoped_minimum_notices = wc_get_notices( 'error' );
 	codematrix_runtime_assert(
 		count( $scoped_minimum_notices ) >= 3,
-		'Minimum Order product, category and tag scopes each reject matching quantity 5 below minimum 6'
+		'Minimum Order product, category and tag scopes reject fractional quantity 5.2 below minimum 5.5'
 	);
 	wc_clear_notices();
-	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5' );
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.2' );
 	$GLOBALS['b2bking_data'] = array();
 	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		empty( wc_get_notices( 'error' ) ),
-		'Minimum Order product, category and tag scopes accept the exact minimum boundary of 5'
+		'Minimum Order product, category and tag scopes accept the fractional minimum boundary of 5.2'
 	);
 
 	wp_delete_post( $minmax_scoped_rule_id, true );
@@ -4469,9 +4469,9 @@ $previous_minmax_user = get_current_user_id();
 $minmax_cart = new WC_Cart();
 WC()->cart = $minmax_cart;
 codematrix_runtime_assert(
-	$minmax_cart->add_to_cart( $dynamic_product_id, 2, 0, array(), array( 'ci_minmax_line' => 'first' ) )
-	&& $minmax_cart->add_to_cart( $dynamic_product_id, 3, 0, array(), array( 'ci_minmax_line' => 'second' ) ),
-	'Minimum Order fixture contains duplicate cart lines with quantities 2 and 3'
+	$minmax_cart->add_to_cart( $dynamic_product_id, 2.1, 0, array(), array( 'ci_minmax_line' => 'first' ) )
+	&& $minmax_cart->add_to_cart( $dynamic_product_id, 3.1, 0, array(), array( 'ci_minmax_line' => 'second' ) ),
+	'Minimum Order fixture contains duplicate cart lines with fractional quantities 2.1 and 3.1'
 );
 $minmax_cart->calculate_totals();
 $minmax_product_data = wc_get_product( $dynamic_product_id );
@@ -4490,15 +4490,15 @@ B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
 $minimum_quantity_notices = wc_get_notices( 'error' );
 codematrix_runtime_assert(
 	! empty( $minimum_quantity_notices ),
-	'Minimum Order cart-total quantity rejects a cart total of 5 when the minimum is 6'
+	'Minimum Order cart-total quantity rejects fractional cart total 5.2 when the minimum is 5.5'
 );
 wc_clear_notices();
-update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5' );
+update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.2' );
 $GLOBALS['b2bking_data'] = array();
 B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	empty( wc_get_notices( 'error' ) ),
-	'Minimum Order cart-total quantity accepts the exact minimum boundary of 5'
+	'Minimum Order cart-total quantity accepts the fractional minimum boundary of 5.2'
 );
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 remove_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_minmax_request_cache );
