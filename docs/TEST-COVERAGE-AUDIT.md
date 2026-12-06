@@ -434,3 +434,14 @@ The runtime fixture creates a simple product with a known SKU, writes a CSV row 
 This verifies the handler's CSV parsing and WooCommerce cart integration in the CI runtime. It does not replace a browser-driven file-upload acceptance test on the storefront.
 
 **CI:** Runtime #404 ([47660611378](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660611378)) — SUCCESS, 497 PASS / 0 FAIL log lines across the complete workflow; Static #1114 ([47660610868](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660610868)) — SUCCESS, commit `4ef54a5521d9a09c8742c5f87d4683680d1519ef`.
+
+
+### Fractional quantity in Offer Details stock validation — Runtime CI #406 / Static CI #1119 (2026-12-06)
+
+The Offer Details format stores product quantity in the second semicolon-separated field. The frontend already renders this value and uses it in subtotal calculations without integer conversion. The stock-availability check was inconsistent: it applied `intval()`, so an offer quantity of `2.5` was compared as `2` against managed stock.
+
+The check now uses `floatval()`. The runtime fixture creates a simple product with managed stock quantity `2`, creates a published Offer Details record for `2.5` units, invokes the actual `b2bking_offers_shortcode_content()` renderer with a scoped query override, and asserts that the rendered output contains `Insufficient stock`. Fixture posts and the prior current user are cleaned up/restored.
+
+This covers the frontend offer-rendering stock boundary in WordPress/WooCommerce runtime. It does not replace browser acceptance of the complete offer UI.
+
+**CI:** Runtime #406 ([47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250)) — runtime assertions 500 PASS / 0 FAIL log lines; all runtime steps including deactivate/reactivate completed successfully. Static #1119 ([47661897359](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897359)) — SUCCESS, commit `9d45a0bc60abcc1225d33f2ad0b8a637ea5de633`.
