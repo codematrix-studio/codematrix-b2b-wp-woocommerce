@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit: `f1365ccf4dcd2da7c5c26c359b2304d70103a40b`.
+Latest verified code/test commit: `98623c1cc48b0cc7b65ae2a9d6460690c9b1f06c`.
 
-- Static CI #957: [47626219417](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626219417) — SUCCESS.
-- WordPress/WooCommerce Runtime CI #351: [47626219380](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626219380) — SUCCESS, 464 PASS / 0 FAIL. Verifies stable `b2bking_cart_item_quantity_tiers` filter identity arguments across duplicate-line aggregation and the resulting individual tier price.
+- Static CI #964: [47626857496](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626857496) — SUCCESS.
+- WordPress/WooCommerce Runtime CI #355: [47626857476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626857476) — SUCCESS, 467 PASS / 0 FAIL. Verifies native WooCommerce importer updates variation Customer Pricing metadata by ID and SKU while optimized Price Storage is ACTIVE, then restores values to standard `postmeta`.
 - Tier-table sale-reference percentage coverage: Runtime CI #349 — SUCCESS.
 - Native WooCommerce importer variation ID/SKU coverage remains verified by Runtime CI #348.
 - Native importer base-product, blank-cell clearing and active optimized Price Storage coverage: Runtime CI #346–#347 — SUCCESS.
@@ -57,7 +57,7 @@ The source hardening and automated regression tests provide broad PHP/runtime co
 - The `b2bking_cart_item_quantity_tiers` filter now receives consistent variation/product identity arguments in both quantity passes when duplicate simple-product cart lines are aggregated; Runtime CI #351 verifies four filter calls and the resulting individual tier price.
 - Active-price-under-range, variation tax context, fractional quantity ranges and tier helper use in both public scripts are covered by #315, #326 and #331. Browser variation selection and responsive rendering remain NOT TESTED.
 - Dynamic Rules Fixed Price precedence and Discount Everywhere post-pricing conditions are covered by #319–#321.
-- Optimized Price Storage read/write, sale-price deletion, tier deletion, cart recalculation and restore are covered by #323–#327. CRM/modal AJAX writes and clears while optimized storage is active are covered by #342.
+- Optimized Price Storage read/write, sale-price deletion, tier deletion, cart recalculation and restore are covered by #323–#327. CRM/modal AJAX writes and clears while optimized storage is active are covered by #342. Native WooCommerce importer updates simple products in ACTIVE state (#347) and variation by ID/SKU with reverse restore (#355).
 - CRM/modal AJAX save/clear, duplicate-tier rejection, invalid nonce and capability denial are covered by #340–#343. Browser Save/Save All/delete interaction and concurrent Save All requests remain NOT TESTED.
 - Custom Customer Pricing CSV import/export handlers are covered by #339. Native WooCommerce `WC_Product_CSV_Importer` covers base product ID/SKU updates and blank-cell clearing (#346), active optimized Price Storage writes/restore (#347), and variation ID/SKU updates (#348). Browser upload/mapping/download, SKU conflicts, large files and multi-batch resume remain NOT TESTED.
 
@@ -299,3 +299,10 @@ The cart-tier pricing path first visits each cart line and then performs a secon
 A disposable simple product is added twice (quantities 2 and 3) with an individual tier at quantity 5. Runtime CI #351 verifies that all four filter invocations receive variation ID 0 and the same product ID, and that the calculated price remains 42.50.
 
 **CI:** Static #957 (47626219417) — SUCCESS; Runtime #351 (47626219380) — SUCCESS, 464 PASS / 0 FAIL.
+
+
+### Native WooCommerce importer variation ID/SKU with optimized Price Storage — Runtime CI #355 / Static CI #964 (2026-12-06)
+
+The existing disposable variable product and child variation are imported again after Price Storage reaches `STATE_ACTIVE`. The importer updates the variation by ID to Regular 73.00, Sale 63.00 and tiers `3:57.00;6:52.00;`, then by SKU to Regular 74.00, Sale 64.00 and tiers `4:58.00;7:53.00;`. After each import the write queue is flushed, product/read caches are cleared, helper getters return the new values and the corresponding Customer Pricing meta keys remain absent from ordinary `postmeta`. Reverse migration restores the final variation values to standard `postmeta`.
+
+**CI:** Static #964 (47626857496) — SUCCESS; Runtime #355 (47626857476) — SUCCESS, 467 PASS / 0 FAIL.
