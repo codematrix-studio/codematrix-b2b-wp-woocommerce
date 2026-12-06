@@ -1483,7 +1483,8 @@ Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smalle
 В `public/assets/js/public.js` и production `public/assets/js/public.min.js` заменён `parseInt()` на `parseFloat()` для:
 - Riode theme quantity plus/minus stepper — исходное дробное количество больше не усекается перед `stepUp()` / `stepDown()`;
 - bulk-order form min/max enforcement — дробные value/min/max сравниваются без потери десятичной части.
+- bulk-order add-to-cart zero-quantity guard, cream multiselect zero check, selected-quantity aggregation и проверка количества для подсчёта выбранных subtotal — дробные значения не округляются к нулю.
 
 `force_step_1` оставлен целочисленным по назначению настройки.
 
-**CI:** Static #1101 ([47659572724](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659572724)) — SUCCESS на commit `14db912ce6ae0541463d840c0e68edecd3f9d841`. Реальные клики по степперу в Riode и ручной ввод в bulk-order форме необходимо проверить в браузере; это не закрыто CI.
+**CI:** Static #1106 ([47659774691](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774691)) — SUCCESS на commit `87092b886d559b4f8d0a5c87ab2e80bae2e19a62`. Реальные клики по степперу в Riode и ручной ввод в bulk-order форме необходимо проверить в браузере; это не закрыто CI.
