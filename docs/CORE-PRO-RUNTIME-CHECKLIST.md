@@ -1069,3 +1069,16 @@ Added disposable WordPress/WooCommerce fixtures for a multi-select Required Mult
 **Test commit:** `f7e36e3b0d6238f76e1f99737d42ac8fb1399113`  
 **CI:** NOT VERIFIED — no workflow run is currently associated with this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
 
+
+
+## 24. Minimum Order cart-total quantity boundary regression (2026-12-06)
+
+Added an isolated WordPress/WooCommerce runtime fixture for a group-scoped Minimum Order rule applying to the whole cart:
+
+- The same product is split across two cart lines with quantities 2 and 3.
+- A minimum total quantity of 6 must add an error notice.
+- The exact boundary of 5 must not add an error notice.
+- The test disables only the Dynamic Rules request cache during the two metadata variants, restores the prior rule-index option, cart, user and notices, and deletes the disposable rule.
+
+**Test commit:** `ae1ce5bd5228619f7ee37e362a849d32cb30c049`  
+**CI:** NOT VERIFIED — no workflow result has been checked for this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
