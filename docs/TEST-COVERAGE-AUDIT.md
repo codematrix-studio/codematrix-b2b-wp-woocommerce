@@ -477,3 +477,22 @@ The preceding Runtime CI #489 failed because the first version of the test assum
 Runtime #490 completed every workflow step successfully: WordPress/WooCommerce smoke, browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1272 passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
 
 **Boundaries:** this verifies cart-total discount continuity into checkout order review. It does not submit/place an order, validate payment gateway processing, prove Store API end-to-end behavior, or cover variable-product/variation storefront quantity behavior. Those remain **NOT TESTED**.
+
+
+## Dynamic Rules Store API end-to-end browser acceptance — Runtime CI #496 / Static CI #1280 (2026-12-07)
+
+**CI:** Runtime [47700789167](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47700789167) — SUCCESS; Static [47700789184](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47700789184) — SUCCESS. Both workflows ran against commit `960356de8a2ee70e4d9ac172ec178f251453665d`.
+
+The Playwright browser acceptance now continues from the published 15% cart-total discount on a simple product through checkout order review and Store API cart operations. The checkout assertion verifies subtotal, negative `Total Cart Discount` fee and final total. The Store API scenario uses the same authenticated browser session and performs:
+- `GET /wc/store/v1/cart`: reads the cart and locates the seeded simple product;
+- `POST /wc/store/v1/cart/remove-item`: removes the cart line and verifies the cart becomes empty;
+- `POST /wc/store/v1/cart/add-item`: re-adds the product; the endpoint correctly returns HTTP `201 Created`;
+- verifies the returned cart item quantity, `Total Cart Discount` fee and `totals.total_price` calculation.
+
+In the CI fixture, the item line total is 90.00, the 15% cart-total discount fee is −13.50 and the resulting total is 76.50. This is an end-to-end Store API cart acceptance for the tested simple-product/cart-total-rule path. It does not prove every Store API endpoint, quantity update behavior, variable-product/variation behavior, checkout order submission or payment gateway processing.
+
+The first test version expected HTTP 200 from `add-item`; trace output showed the successful WooCommerce response is HTTP 201 Created. The test assertion was corrected to the documented/observed creation status. A separate earlier failure was caused by the checkout form being hydrated after navigation; the browser test now waits for either the Blocks or classic checkout form before selecting its assertions. No production plugin behavior or defaults were changed for these test-fixture corrections.
+
+Runtime #496 completed all workflow steps successfully: WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1280 passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
+
+**Still NOT TESTED:** variable-product/variation storefront quantity flow; Store API quantity update and broader endpoint matrix; order placement and payment gateway processing; local Herd acceptance.
