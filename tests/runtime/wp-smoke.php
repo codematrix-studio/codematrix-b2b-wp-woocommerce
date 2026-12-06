@@ -1766,6 +1766,109 @@ delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dyn
 $GLOBALS['b2bking_data'] = array();
 WC()->cart = $customer_pricing_discount_everywhere_previous_cart;
 
+/*
+ * Discount Everywhere product_value and cart_total_value conditions must see
+ * the cart prices after Customer Pricing has updated the line items.
+ */
+$customer_pricing_conditions_previous_cart = WC()->cart;
+$customer_pricing_conditions_previous_ids = get_option( 'b2bking_have_discount_everywhere_rules_list_ids', '' );
+$customer_pricing_conditions_previous_elements = get_option( 'b2bking_have_discount_everywhere_rules_list_ids_elements', array() );
+$customer_pricing_conditions_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules post-Customer-Pricing conditions',
+	)
+);
+codematrix_runtime_assert( $customer_pricing_conditions_rule_id > 0, 'Dynamic Rules post-Customer-Pricing condition fixture is created' );
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_what', 'discount_percentage' );
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_applies', 'product_' . $dynamic_product_id );
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_howmuch', '20' );
+update_option(
+	'b2bking_have_discount_everywhere_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $customer_pricing_conditions_rule_id ) )
+);
+update_option( 'b2bking_have_discount_everywhere_rules_list_ids', (string) $customer_pricing_conditions_rule_id );
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers( $dynamic_product_id, $dynamic_user_id, array() );
+$customer_pricing_condition_price_filter = array( $customer_pricing_public, 'b2bking_individual_pricing_fixed_price' );
+$customer_pricing_condition_tier_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+add_filter( 'woocommerce_product_get_price', $customer_pricing_condition_price_filter, 999, 2 );
+add_filter( 'woocommerce_product_get_price', $customer_pricing_condition_tier_filter, 1001, 2 );
+add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_condition_price_filter, 999, 2 );
+add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_condition_tier_filter, 1001, 2 );
+remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
+
+$customer_pricing_product_value_cart = new WC_Cart();
+$customer_pricing_product_value_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_product_value_product->set_price( '100.00' );
+$customer_pricing_product_value_cart->cart_contents = array(
+	'ci-customer-product-value-after-pricing' => array(
+		'key'          => 'ci-customer-product-value-after-pricing',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 1,
+		'data'         => $customer_pricing_product_value_product,
+	),
+);
+WC()->cart = $customer_pricing_product_value_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_product_value_cart );
+$customer_pricing_product_value_after_pricing = (float) $customer_pricing_product_value_cart->cart_contents['ci-customer-product-value-after-pricing']['data']->get_price();
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'product_value;smaller;60' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_product_value_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+	'',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	50.0 === $customer_pricing_product_value_after_pricing
+	&& 40.0 === (float) $customer_pricing_product_value_discount,
+	'Discount Everywhere product_value condition sees the individual 50.00 cart price after Customer Pricing and applies the 20 percent discount'
+);
+
+$customer_pricing_cart_total_cart = new WC_Cart();
+$customer_pricing_cart_total_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_cart_total_product->set_price( '100.00' );
+$customer_pricing_cart_total_cart->cart_contents = array(
+	'ci-customer-cart-total-after-pricing' => array(
+		'key'          => 'ci-customer-cart-total-after-pricing',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 2,
+		'data'         => $customer_pricing_cart_total_product,
+	),
+);
+WC()->cart = $customer_pricing_cart_total_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_cart_total_cart );
+$customer_pricing_cart_total_after_pricing = B2bking_Dynamic_Rules::b2bking_dynamic_rule_get_cart_total_value( $customer_pricing_cart_total_cart );
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'cart_total_value;smaller;150' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+	'',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	100.0 === (float) $customer_pricing_cart_total_after_pricing
+	&& 40.0 === (float) $customer_pricing_cart_total_discount,
+	'Discount Everywhere cart_total_value condition sees the 100.00 cart total after Customer Pricing and applies the 20 percent discount'
+);
+
+remove_filter( 'woocommerce_product_get_price', $customer_pricing_condition_price_filter, 999 );
+remove_filter( 'woocommerce_product_get_price', $customer_pricing_condition_tier_filter, 1001 );
+remove_filter( 'woocommerce_product_get_regular_price', $customer_pricing_condition_price_filter, 999 );
+remove_filter( 'woocommerce_product_get_regular_price', $customer_pricing_condition_tier_filter, 1001 );
+add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
+update_option( 'b2bking_have_discount_everywhere_rules_list_ids', $customer_pricing_conditions_previous_ids );
+update_option( 'b2bking_have_discount_everywhere_rules_list_ids_elements', $customer_pricing_conditions_previous_elements );
+wp_delete_post( $customer_pricing_conditions_rule_id, true );
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+WC()->cart = $customer_pricing_conditions_previous_cart;
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
