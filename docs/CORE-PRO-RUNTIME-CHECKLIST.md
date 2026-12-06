@@ -1622,11 +1622,15 @@ The assertions inspect the registered WordPress hooks after normal plugin activa
 
 ## 74. Dynamic Rules PRO — real admin-ajax HTTP transport (2026-12-06)
 
-**Automated network test:** PASS — Runtime CI #452 ([47678894887](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678894887)) on commit `ed9d11ee6ae157f80268f12d61094ef9cee69edc`; Static CI #1211 ([47678895042](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678895042)) also passed. The workflow starts a disposable PHP HTTP server and submits actual POST requests to `/wp-admin/admin-ajax.php`:
-- authenticated administrator + valid WordPress auth cookie + valid `b2bking_security_nonce`: `b2bking_dynamic_rules_pro_load_rules` returns a successful JSON payload with the rules array and pagination data;
-- authenticated administrator + invalid nonce: the endpoint returns a JSON error;
-- anonymous request: the admin-only action is not dispatched (WordPress returns `0`).
+**Automated network test:** PASS — Runtime CI #454 ([47679240660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47679240660)) on commit `8d0956d02154f79d50a3d22c36e9d84248c49d10`; Static CI #1215 ([47679240653](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47679240653)) also passed. The workflow starts a disposable PHP HTTP server and submits actual POST requests to `/wp-admin/admin-ajax.php` using an administrator auth cookie and WordPress nonce. A disposable `b2bking_rule` post is created and cleaned up by the test.
 
-The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all three HTTP assertions passed.
+Verified actions:
+- `b2bking_dynamic_rules_pro_load_rules`: returns a successful paginated JSON response containing the fixture rule;
+- `b2bking_dynamic_rules_pro_toggle_status`: changes the fixture from draft to publish and back to draft; WordPress post status is read back after each HTTP request;
+- `b2bking_dynamic_rules_pro_delete_rule`: returns success and the fixture post is confirmed absent from WordPress storage;
+- invalid nonce is rejected with a JSON error;
+- anonymous request is not dispatched (WordPress returns `0`).
 
-**Still NOT TESTED:** HTTP save/edit/toggle/reorder/bulk AJAX actions, real browser interaction in the list/editor, frontend application of a published rule, and full variation quantity flow through classic cart and Store API. The current network test covers the list-loading endpoint and its authentication boundary only.
+The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, the load/toggle/delete and security-boundary assertions all passed.
+
+**Still NOT TESTED:** HTTP save-rule, update-order and bulk enable/disable/delete actions; real browser interaction in the list/editor; frontend application of a published rule; and full variation quantity flow through classic cart and Store API. The current network test covers list loading, status toggle, deletion and authentication boundaries only.
