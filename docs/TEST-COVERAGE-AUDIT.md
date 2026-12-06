@@ -52,7 +52,7 @@ The source hardening and selected helper-level regression tests do not yet const
 - Cart-item tier labels matching the actual calculated price.
 - Frontend localized tier quantities: duplicate variation lines, sibling isolation, and Sum Up Variations aggregation now have dedicated runtime assertions; initial runtime exposed a fixture option-state issue, corrected in the follow-up commit.
 - Cart-item display callback preserves the already-calculated price when an individual customer tier applies; Runtime CI #307 passed.
-- Active price under range for simple and variable products, percentage tiers and sale-reference settings.
+- Percentage tiers and sale-reference settings for active price under range; basic individual-tier/fixed-price/fallback behavior for simple and variable products now has runtime coverage.
 - Dynamic Rules fixed-price/discount precedence over individual tiers and existing Sale Price.
 - CSV import/export and bulk WooCommerce importer behavior. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
 
@@ -137,14 +137,14 @@ The runtime fixture now creates a parent B2B customer with a completed order of 
 
 ### Consolidated verification — 2026-12-06
 
-- **Customer Pricing:** Runtime CI #307 (47615967842) — SUCCESS, 407 PASS / 0 FAIL. Verified duplicate cart lines of one variation, sibling isolation with Sum Up Variations disabled, combined parent quantity when enabled, frontend cart_quantities localization, display callback preservation of an already calculated individual-tier price, variation identity changes, cart-line replacement at unchanged total quantity, and unchanged-cart recalculation guard. This does not verify browser hover/table rendering or active-price-under-range.
+- **Customer Pricing:** Runtime CI #307 (47615967842) — SUCCESS, 407 PASS / 0 FAIL. Verified duplicate cart lines of one variation, sibling isolation with Sum Up Variations disabled, combined parent quantity when enabled, frontend cart_quantities localization, display callback preservation of an already calculated individual-tier price, variation identity changes, cart-line replacement at unchanged total quantity, and unchanged-cart recalculation guard. This does not verify browser hover/table rendering; active-price-under-range is covered separately in Runtime CI #315.
 - **Bulk-order tier quantity:** Static CI #879 (47616316107) — SUCCESS; Runtime CI #308 (47616245691) — SUCCESS. A standalone regression guard confirms both JS passes add the global cart quantity to the accumulated product quantity and neither pass overwrites it. Actual browser interaction remains NOT TESTED.
 - **Group Rules:** Runtime CI #308 verifies evaluator, order-status hook, scheduled periodic batch and daily throttle. Runtime CI #309 (47616559457) verifies parent/subaccount order aggregation and account-equivalence off behavior; 412 PASS / 0 FAIL in the complete runtime job. Static CI #880 (47616559433) — SUCCESS. Browser editor and HPOS/classic matrix remain NOT TESTED.
 
 
 ### Active price under range — dedicated runtime verification (2026-12-06)
 
-Runtime CI #314 (47617731633) passed five assertions for the previously modified active-price-under-range callbacks:
+Runtime CI #315 (47617906329) passed five assertions for the previously modified active-price-under-range callbacks:
 
 - Simple product: an individual tier price (42.50) is displayed instead of the group tier price.
 - Simple product: an individual fixed price without individual tiers suppresses the group tier table for this active-price output.
@@ -152,4 +152,4 @@ Runtime CI #314 (47617731633) passed five assertions for the previously modified
 - Variation: the individual tier price (42.50) is displayed and the original availability HTML is preserved.
 - Variation: an individual fixed price without tiers suppresses group tiers while preserving availability HTML.
 
-Static CI #888 (47617731570) and Runtime CI #314 passed; the complete runtime workflow recorded 417 PASS / 0 FAIL. Browser rendering, variation selection in a real product page, hover/table interaction and responsive layout remain NOT TESTED.
+Static CI #889 (47617906288) and Runtime CI #315 passed; the complete runtime workflow recorded 417 PASS / 0 FAIL. The same assertions also passed in the immediately preceding Runtime CI #314 before test-log cleanup. Browser rendering, variation selection in a real product page, hover/table interaction and responsive layout remain NOT TESTED.

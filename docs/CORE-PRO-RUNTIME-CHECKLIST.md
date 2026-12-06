@@ -721,7 +721,7 @@ Source audit обнаружил и исправил ошибку выбора т
 
 Source fix committed: `public/class-b2bking-public.php`, commit `5f406427e661f7ad0c7ac4ff2276474e314e6dd7`. Два callbacks (`b2bking_active_price_under_range()` для simple и `b2bking_active_price_under_range_variation()` для variation) теперь учитывают индивидуальные tiers и индивидуальную базовую цену. Если индивидуальная фиксированная цена задана без индивидуальных tiers, групповые/B2C tiers не используются для active-price display. При отсутствии индивидуальных данных остаётся group/B2C fallback.
 
-**Runtime — NOT TESTED:** проверить simple и variable product: индивидуальные tiers; индивидуальная regular-only и sale-only без tiers; одновременные индивидуальные и групповые tiers; отсутствие индивидуальных данных с group/B2C fallback; процентные tiers с настройкой sale-reference. Проверить, что active price under range совпадает с выбранной таблицей и фактической ценой. Не сохранять изменения на стенде без разрешения пользователя.
+**Runtime — PARTIAL PASS:** Runtime CI #315 (47617906329) проверил simple и variation callbacks: индивидуальные tiers, индивидуальная фиксированная цена без tiers (групповая таблица скрывается), group-tier fallback при отсутствии индивидуальных данных и сохранение availability_html для variation. Полный runtime workflow: 417 PASS / 0 FAIL. Остались NOT TESTED: sale-only и regular+sale сочетания, percentage tiers, переключение sale-reference filter, фактический browser rendering/variation selection. Не сохранять изменения на стенде без разрешения пользователя.
 
 ### Customer Pricing — cart quantity tiers with individual regular-only price
 
@@ -1215,6 +1215,6 @@ Runtime CI #309 (47616559457) passed the disposable fixture with a parent B2B cu
 
 ## 31. Customer Pricing active price under range — simple and variation callbacks (2026-12-06)
 
-Runtime CI #314 (47617731633) passed five dedicated assertions. The simple-product callback displays the individual tier price instead of the group tier, suppresses the group tier table when an individual fixed price exists without individual tiers, and restores the group-tier fallback (35.00) when individual pricing is absent. The variation callback displays its individual tier price (42.50), preserves the original availability HTML, and suppresses group tiers for an individual fixed price without tiers.
+Runtime CI #315 (47617906329) passed five dedicated assertions. The simple-product callback displays the individual tier price instead of the group tier, suppresses the group tier table when an individual fixed price exists without individual tiers, and restores the group-tier fallback (35.00) when individual pricing is absent. The variation callback displays its individual tier price (42.50), preserves the original availability HTML, and suppresses group tiers for an individual fixed price without tiers.
 
-**CI:** Static #888 (47617731570) — SUCCESS; Runtime #314 — SUCCESS, 417 PASS / 0 FAIL. The existing source fix is verified; no production callback code changed in this test batch. Browser product-page rendering, real variation selection, hover/table interaction and responsive layout remain NOT TESTED.
+**CI:** Static #889 (47617906288) — SUCCESS; Runtime #315 — SUCCESS, 417 PASS / 0 FAIL. The existing source fix is verified; no production callback code changed in this test batch. Browser product-page rendering, real variation selection, hover/table interaction and responsive layout remain NOT TESTED.
