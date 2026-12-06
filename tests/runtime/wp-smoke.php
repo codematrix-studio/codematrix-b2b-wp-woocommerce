@@ -2514,6 +2514,72 @@ $_REQUEST = $previous_rule_save_request;
 wp_delete_post( $required_multiple_save_rule_id, true );
 $product_settings_admin->b2bking_calculate_rule_numbers_database();
 
+/*
+ * Group Rules PRO: exercise the real order-triggered group transition.
+ * Use an isolated customer, target group, published rule and paid WooCommerce order.
+ */
+codematrix_runtime_assert(
+	class_exists( 'B2BKing_Group_Rules_Pro' ),
+	'Group Rules PRO runtime class is loaded by the plugin bootstrap'
+);
+$group_rules_customer_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_group_rules_customer',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-group-rules-customer@example.test',
+		'role'       => 'customer',
+	)
+);
+codematrix_runtime_assert( ! is_wp_error( $group_rules_customer_id ), 'Group Rules customer is created' );
+$group_rules_source_group_id = $dynamic_group_id;
+$group_rules_target_group_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_group',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Group Rules target group',
+	)
+);
+codematrix_runtime_assert( $group_rules_target_group_id > 0, 'Group Rules target group is created' );
+update_user_meta( $group_rules_customer_id, 'b2bking_b2buser', 'yes' );
+update_user_meta( $group_rules_customer_id, 'b2bking_customergroup', $group_rules_source_group_id );
+$group_rules_order = new WC_Order();
+$group_rules_order->set_customer_id( $group_rules_customer_id );
+$group_rules_order->set_status( 'completed' );
+$group_rules_order->set_total( 150 );
+$group_rules_order->set_currency( get_woocommerce_currency() );
+$group_rules_order_id = $group_rules_order->save();
+codematrix_runtime_assert( $group_rules_order_id > 0, 'Group Rules qualifying completed order is saved' );
+$group_rules_order = wc_get_order( $group_rules_order_id );
+$group_rules_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_grule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Group Rules lifetime spend promotion',
+	)
+);
+codematrix_runtime_assert( $group_rules_rule_id > 0, 'Group Rules PRO rule is created as a published Group Rule record' );
+update_post_meta( $group_rules_rule_id, 'b2bking_post_status_enabled', 1 );
+update_post_meta( $group_rules_rule_id, 'b2bking_rule_source_groups', 'all_groups' );
+update_post_meta( $group_rules_rule_id, 'b2bking_rule_applies', 'total_spent' );
+update_post_meta( $group_rules_rule_id, 'b2bking_rule_operator', 'greater_equal' );
+update_post_meta( $group_rules_rule_id, 'b2bking_rule_threshold', '100' );
+update_post_meta( $group_rules_rule_id, 'b2bking_rule_target_group', 'group_' . $group_rules_target_group_id );
+delete_transient( 'b2bking_grpro_rules_all' );
+$GLOBALS['b2bking_data'] = array();
+$group_rules_changed = B2BKing_Group_Rules_Pro::apply_group_rules_pro_on_order( $group_rules_order );
+codematrix_runtime_assert(
+	true === $group_rules_changed
+	&& (string) $group_rules_target_group_id === (string) get_user_meta( $group_rules_customer_id, 'b2bking_customergroup', true ),
+	'Group Rules applies a qualifying completed-order lifetime-spend rule and moves the B2B customer to its target group'
+);
+delete_transient( 'b2bking_grpro_rules_all' );
+$group_rules_order->delete( true );
+wp_delete_post( $group_rules_rule_id, true );
+wp_delete_post( $group_rules_target_group_id, true );
+wp_delete_user( $group_rules_customer_id );
+
+__noop = null;
+
 WC()->cart = null;
 
 

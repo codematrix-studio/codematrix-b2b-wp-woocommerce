@@ -1,111 +1,415 @@
-- 2026-12-06: Added pending runtime fixtures for Required Multiple multi-select category/tag scopes: two matching products (2 + 3), unrelated product (10), threshold 5 pass and threshold 6 reject. Commit: `f7e36e3b0d6238f76e1f99737d42ac8fb1399113`. No workflow run is associated with this commit yet; do not count as verified coverage.
+# CodeMatrix B2B — счётчик технического аудита Core / PRO
 
-- 2026-12-06: Price Storage migration job — `normalize_job()` теперь распознаёт не-массивную запись как повреждённую и возвращает `error` вместо тихого idle/default; `save_job()` отказывается перезаписывать scalar option. Добавлены runtime smoke assertions для cached read, refresh read и отказа сохранения поверх malformed scalar option. Commits: `9280e87447c7d3e55854f1628708d6ef15a720b3`, `daa537c6d7b80cea138cf0bd8377d513a5d37a6e`. CI pending.
+Дата актуализации: 2026-12-05  
+Рабочая ветка: `main`  
+Основной журнал: `docs/CORE-PRO-MERGE-AUDIT.md`
+
+## Текущий счётчик
+
+| Показатель | Количество | Пояснение |
+|---|---:|---|
+| Закрытые пункты журнала §17 | **Не пересчитано** | Значение 90 устарело: после него появились §17.92–§17.121 и дополнительные runtime-проверки. Не использовать старое число как итоговый счётчик |
+| Активные блоки | **Несколько** | Приёмка оставшихся сценариев Core/PRO, Price Storage, Group Rules, Customer Pricing, Dynamic Rules, Registration Files и внешних интеграций; точный объём ещё не инвентаризирован |
+| Открытые дефекты, уже подтверждённые и ожидающие исправления | **0** | Дефект точности moved после committed reverse batch исправлен и проверен в §17.121 |
+| Незакрытые пограничные сценарии / решения | **Не пересчитано** | Помимо Registration Files остаются непроверенные runtime-сценарии, перечисленные в `CORE-PRO-RUNTIME-CHECKLIST.md` и в разделах Price Storage ниже |
+| Ещё не инвентаризированный объём | **Не определён** | Полный перечень всех оставшихся проверок Core/PRO ещё не составлен, поэтому общее число оставшихся пунктов пока неизвестно |
+
+**Важно:** 90 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
+
+## Завершённые статические блоки
+
+- **Group Rules:** сверены сохранённые/legacy значения, редактор, операторы, пороги, периоды, фильтрация и evaluator. Runtime-переход группы не проверен: нет подходящего тестового B2B-покупателя.
+- **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
+- **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Runtime migration/restore не запускались; не включать на production до тестов.
+- **Customer Pricing / Customer Price Lists:** завершён статический аудит CRM, AJAX, save/clear, CSV, tiers, WPML и storefront conversion (§17.52–§17.68). Runtime save/delete/import/export не запускались.
+- **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
+- **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.
+
+## Активная работа
+
+### Текущие приёмочные блоки
+
+MCP abilities и Shopify REST уже имеют успешные отдельные runtime-проверки (§17.93–§17.107), но это не означает полной совместимости со сторонними MCP-клиентами или реальным Shopify-магазином. Остаточные сценарии сверять по runtime checklist. Отдельно остаются непроверенными реальные пользовательские потоки модулей и Price Storage migration/restore.
+
+## Правила ведения счётчика
+
+- Закрытый пункт увеличивает «Закрытые» только после проверки изменения и синхронизации документации.
+- Подтверждённая проблема, требующая исправления, получает отдельную запись и учитывается как открытая.
+- Новая находка не маскируется внутри старого пункта: добавляется отдельной строкой/подпунктом с собственным статусом.
+- Runtime-проверка отмечается отдельно от статического аудита. Статически закрытый пункт не считается runtime-проверенным автоматически.
+- После завершения текущего блока составляется следующий конечный список работ. До этого «сколько осталось всего» не заявляется как точное число.
+- Нейминг и массовое переименование не входят в текущий технический счётчик: они остаются отложенными до завершения технической подготовки.
+
+## История счётчика
+
+| Дата | Закрыто | Активно | Открытые подтверждённые дефекты | Примечание |
+|---|---:|---:|---:|---|
+| 2026-12-04 | 15 | 1 | 0 | Добавлен §17.15: выровнен учёт дочерних заказов между HPOS/classic и индексом |
+| 2026-12-04 | 16 | 1 | 0 | Добавлен §17.16: календарные периоды и расчёты дат переведены на timezone WordPress |
+| 2026-12-04 | 17 | 1 | 0 | Добавлен §17.17: окно построения дневного индекса ограничено ровно 800 календарными датами |
+| 2026-12-04 | 18 | 1 | 0 | Добавлен §17.18: исправлены нулевые пороги, between и семантика legacy total-spent |
+| 2026-12-04 | 19 | 1 | 0 | Добавлен §17.19: legacy fallback ограничен точно представимыми операторами |
+| 2026-12-04 | 20 | 1 | 0 | Добавлен §17.20: legacy-фильтры списка синхронизированы с evaluator |
+| 2026-12-04 | 21 | 1 | 0 | Добавлен §17.21: проверены даты первой/последней покупки и null guard |
+| 2026-12-04 | 22 | 1 | 0 | Добавлен §17.22: исправлен previous year и timezone в legacy monthly/yearly fallback |
+| 2026-12-04 | 23 | 1 | 0 | Добавлен §17.23: предпросмотр сумм использует валюту магазина |
+| 2026-12-04 | 24 | 1 | 0 | Добавлен §17.24: количество заказов и дни требуют целочисленных порогов |
+| 2026-12-04 | 25 | 1 | 0 | Добавлен §17.25: подтверждён порядок загрузки PRO и снятия legacy status hooks |
+| 2026-12-04 | 26 | 1 | 0 | Добавлен §17.26: удалён повторно вставленный хвост Group Rules класса |
+| 2026-12-04 | 27 | 1 | 0 | Добавлен §17.27: all-time Total Spent выровнен с WooCommerce paid statuses и legacy filters |
+| 2026-12-04 | 28 | 1 | 0 | Добавлен §17.28: после прямого изменения menu_order очищается WordPress post/query cache |
+| 2026-12-04 | 29 | 1 | 0 | Добавлен §17.29: multiple_options сохраняется в legacy-совместимом формате и читается как массив/строка |
+| 2026-12-04 | 30 | 1 | 0 | Добавлен §17.30: индекс Group Rules инвалидируется по lifecycle hooks WooCommerce |
+| 2026-12-04 | 31 | 1 | 0 | Добавлен §17.31: legacy monthly/yearly fallback использует общий source-group resolver |
+| 2026-12-04 | 32 | 1 | 0 | Добавлен §17.32: версия order index и cache keys принудительно мигрируют прежние данные |
+| 2026-12-04 | 33 | 1 | 0 | Добавлен §17.33: список правил распознаёт числовые legacy target group ID |
+| 2026-12-04 | 34 | 1 | 0 | Добавлен §17.34: версия и transient keys учитывают parent-account equivalence scope |
+| 2026-12-04 | 35 | 1 | 0 | Добавлен §17.35: построение дневного индекса выполняется пакетами по 200 заказов |
+| 2026-12-04 | 36 | 1 | 0 | Добавлен §17.36: lifecycle hooks совместимы с WooCommerce 5–7 и HPOS/CPT |
+| 2026-12-04 | 37 | 1 | 0 | §17.37: завершена сверка legacy condition/operator compatibility; начат Registration Files (§17.38) |
+| 2026-12-04 | 38 | 1 | 0 | §17.39: завершён статический аудит Registration Files; один пограничный сценарий остаётся открытым |
+| 2026-12-04 | 39 | 1 | 0 | §17.40: добавлен полный schema preflight Price Storage |
+| 2026-12-04 | 40 | 1 | 0 | §17.41: исправлен lifecycle Action Scheduler watchdog |
+| 2026-12-04 | 41 | 1 | 0 | §17.42: preflight прекращается при SQL-ошибке проверки таблицы |
+| 2026-12-04 | 42 | 1 | 0 | §17.43: согласованы сохранение job и переключение storage state |
+| 2026-12-04 | 43 | 1 | 0 | §17.44: watchdog восстанавливает terminal state после неудачного CAS |
+| 2026-12-04 | 44 | 1 | 0 | §17.45: пустой legacy meta больше не очищает непустое optimized значение при гонке |
+| 2026-12-04 | 45 | 1 | 0 | §17.46: WP-CLI проверяет фактический результат pause/resume/recheck |
+| 2026-12-04 | 46 | 1 | 0 | §17.47: поиск по ID срабатывает только для полностью числового запроса |
+| 2026-12-04 | 47 | 1 | 0 | §17.48: terminal job больше не вызывает бесконечный цикл WP-CLI |
+| 2026-12-04 | 48 | 1 | 0 | §17.49: malformed lock option может быть безопасно перехвачен |
+| 2026-12-04 | 49 | 1 | 0 | §17.50: background mode подтверждается реальными scheduled actions |
+| 2026-12-04 | 50 | 1 | 0 | §17.51: статический аудит Price Storage закрыт; следующий блок Customer Pricing |
+| 2026-12-04 | 51 | 1 | 0 | §17.52: исправлен ID-поиск в legacy Customer Pricing mode |
+| 2026-12-04 | 52 | 1 | 0 | §17.53: canonical customer price write подтверждается до удаления legacy key |
+| 2026-12-04 | 53 | 1 | 0 | §17.54: bulk-save ждёт завершения всех AJAX запросов |
+| 2026-12-04 | 54 | 1 | 0 | §17.55: запрещены дублирующиеся tier quantities |
+| 2026-12-04 | 55 | 1 | 0 | §17.56: tier validation синхронизирована с percentage/flat mode |
+| 2026-12-04 | 56 | 1 | 0 | §17.57: tier labels, positive min и SQL null guards синхронизированы |
+| 2026-12-04 | 57 | 1 | 0 | §17.58: локализованная tier label нормализована |
+| 2026-12-04 | 58 | 1 | 0 | §17.59: обработаны ошибки и устаревшие ответы CRM search |
+| 2026-12-04 | 59 | 1 | 0 | §17.60: частично заполненные tiers доходят до server validation |
+| 2026-12-04 | 60 | 1 | 0 | §17.61: caches очищаются и после частично неудачного save |
+| 2026-12-04 | 61 | 1 | 0 | §17.62: tier parser фильтрует malformed/imported значения |
+| 2026-12-04 | 62 | 1 | 0 | §17.63: некорректные tiers больше не блокируют dynamic tier fallback |
+| 2026-12-04 | 63 | 1 | 0 | §17.64: product lists безопасно обрабатывают SQL null results |
+| 2026-12-04 | 64 | 1 | 0 | §17.65: numeric legacy login suffix теперь имеет fallback к login lookup; collision отмечена как edge case |
+| 2026-12-04 | 65 | 1 | 0 | §17.66: product pricing modal показывает ошибку вместо бесконечного Loading |
+| 2026-12-04 | 66 | 1 | 0 | §17.67: save/clear callbacks защищены от malformed response |
+| 2026-12-04 | 67 | 1 | 0 | §17.68: статический аудит Customer Pricing закрыт; следующий блок Early Access |
+| 2026-12-04 | 68 | 1 | 0 | §17.69: Early Access feature toggle ограничен whitelist и проверяет сохранение option |
+| 2026-12-04 | 69 | 1 | 0 | §17.70: feedback validation/capability и privacy disclosure исправлены |
+| 2026-12-04 | 70 | 1 | 0 | §17.71: toggle lock держится до AJAX complete, response guards добавлены |
+| 2026-12-04 | 71 | 1 | 0 | §17.72: Early Access статический аудит закрыт; следующий Core/PRO bootstrap |
+| 2026-12-04 | 72 | 1 | 0 | §17.73: duplicate activation handler стал per-file closure |
+| 2026-12-04 | 73 | 1 | 0 | §17.74: Shopify REST routes gated by WooCommerce and backend capability filter |
+| 2026-12-04 | 74 | 1 | 0 | §17.75: Core/PRO bootstrap static audit closed; next MCP/REST integrations |
+
+### MCP / Shopify REST — уточнение статуса
+
+- В `resolve_user()` исправлена строгая проверка ровно одного customer identifier, переполнения ID и email, который менялся бы при sanitization (§17.77).
+- В Customer Pricing/MCP устранена коллизия числового `user_login` с canonical user-ID storage: ambiguous legacy keys больше не читаются/удаляются, SQL listing не ищет по такому suffix (§17.83).
+- MCP `update_group()` теперь проверяет сохранение названия и явно сообщает уже выполненные изменения, если последующий credit_limit save завершается ошибкой (§17.84).
+- Добавлены standalone tests для customer resolution. Реальный MCP Abilities API, capability matrix и REST runtime остаются непроверенными; A-06 остаётся активным.
+
+- Добавлены изолированные тесты MCP permission callbacks: базовые права чтения/записи, глобальный запрет записи, права на конкретного пользователя, редактирование товаров для customer-specific pricing и list_users.
 
 
-
-- 2026-12-05: Customer Pricing request hardening: общий AJAX nonce validator проверяет scalar POST nonce до `wp_verify_nonce()`; AJAX ID, поиск, пагинация и price inputs проверяются на корректные типы до преобразования/санитизации. Для страницы списка добавлена верхняя граница, исключающая переполнение offset. CSV export отдельно валидирует GET nonce и customer ID. JS-контракт не менялся. Commits: `3aafce0429a086ab4e47df39ce78592859c551a6`, `d00c888b06dbcc980932f927bc26458e035d791b`. Оба CI workflow завершились успешно (Static checks и WordPress/WooCommerce runtime smoke test); malformed request и CSV export вручную не тестировались. Audit §11.16.66.
-
-
-- 2026-12-05: Global Helper REST request detection: legacy endpoint detection now checks `REQUEST_URI` directly instead of reconstructing a URL from host/port server variables. This removes the incorrect non-ASCII port comparison and avoids depending on optional `SERVER_NAME`/`SERVER_PORT`. Existing REST prefix, `REST_REQUEST`, WooCommerce credentials and filter checks remain unchanged. Commit: `f62a9a1ece8a1f56012d8ee03879007c4ece2053`. Оба CI workflow завершились успешно (Static checks и WordPress/WooCommerce runtime smoke test); cross-server manual checks не выполнялись. Audit §11.16.67.
+- Исправлены object-level permissions в MCP dynamic rules: целевые товары/категории проверяются на edit capability, изменение статуса правила — на право редактировать само правило (§17.80).
+- Статически просмотрен Shopify REST: только GET, WooCommerce/backend capability gate, валидация параметров и bounded pagination; runtime REST ещё не тестировался.
+- CI run 47358674953 успешно прошёл на commit e53ab19fda774acd67110ef44d4fa8563a803d1e: PHP, 60 standalone assertions, JS/JSX, JSON.
 
 
-- 2026-12-05: Invoice Payment и Company Approval gateways: `process_payment()` теперь обрабатывает случай, когда `wc_get_order()` не вернул заказ, до обращения к методам объекта. Покупатель получает контролируемое checkout error notice и `result=failure`, вместо PHP fatal. Штатные сценарии не менялись. Commits: `646ce15bc1d63a74d90b5a7976d7aa72f3034274`, `00008b99511f2c31a061d5ff57ae1fa9db6e5867`. Оба CI workflow завершились успешно (Static checks и WordPress/WooCommerce runtime smoke test); invalid order ID отдельно вручную не проверялся. Audit §11.16.68.
+- MCP configuration CPT capabilities выровнены с WordPress/WooCommerce: создание требует publish_products, обновление существующих групп/ролей/полей — edit_post; добавлены 6 assertions, всего 66 (§17.81).
+- set-payment-shipping-methods теперь проверяет edit_post целевой группы при изменении её payment/shipping meta; CI для этого последнего изменения ожидается.
 
 
-- 2026-12-05: DataTables script dependency order: в admin и frontend для DataTables явно объявлена зависимость от WordPress `jquery`; Buttons — от DataTables; HTML5 export — от Buttons, JSZip и PDFMake VFS fonts; Print/ColVis — от Buttons; VFS fonts — от PDFMake. Это позволяет WordPress Scripts API гарантировать порядок загрузки вместо случайной зависимости от порядка enqueue. Изменения: `5abc02bbc205ba4a37d82250673b7a4439b647ad`, `9ca0dc7bf41dddb595018f1509f6519a3975928f`. Оба workflow (Static checks и WordPress/WooCommerce runtime smoke test) завершились успешно для обоих commit. Проверка реальных кнопок экспорта в браузере не проводилась. Проверка реальных кнопок экспорта в браузере не проводилась.
+- create-group теперь заранее проверяет edit_terms taxonomy, если при включённом visibility control автоматически выдаёт группе доступ ко всем категориям; добавлены 2 assertions, всего 68 (§17.82).
+- CI run 47364753485 успешно прошёл на commit 8c22f2e731ad9fdbec572a0ae7b622365dc4cf31: 74 standalone assertions (0 failures), 110 PHP, 35 JavaScript/JSX и 88 JSON files.
+
+| 2026-12-04 | 82 | 1 | 0 | §17.83: устранена коллизия numeric user_login с canonical user-ID customer pricing keys; добавлены regression tests |
+
+| 2026-12-04 | 83 | 1 | 0 | §17.84: update_group подтверждает сохранение названия и возвращает partial_changes при сбое credit_limit |
+| 2026-12-04 | 84 | 1 | 0 | §17.85: assign_customer_group проверяет фактическую группу subaccounts двух уровней; CI success |
+| 2026-12-04 | 85 | 1 | 0 | §17.86: MCP проверяет сохранение visibility meta в WPML-переводах; CI success, runtime WPML не проверен |
+| 2026-12-04 | 86 | 1 | 0 | §17.87: create_group проверяет выдачу видимости всем категориям; добавлены 4 regression assertions, CI success |
+| 2026-12-04 | 87 | 1 | 0 | §17.88: create_pricing_rule проверяет CPT record перед публикацией; CI success |
+| 2026-12-04 | 88 | 1 | 0 | §17.89: set_group_prices подтверждает фактическое удаление пустых meta keys; CI success |
+| 2026-12-04 | 89 | 1 | 0 | §17.90: синхронизация WordPress role при создании/переименовании группы подтверждается; добавлены 3 assertions, CI success |
+| 2026-12-04 | 90 | 1 | 0 | §17.91: update_store_configuration проверяет создание visibility meta для всех категорий; добавлены 4 assertions, CI success |
+
+| 2026-12-04 | 91 | 1 | 0 | §17.92: статически проверены MCP payment/shipping, visibility, customer/group pricing write paths; runtime проверки остаются открытыми |
+| 2026-12-04 | 92 | 1 | 0 | §17.93: первый WordPress/WooCommerce runtime smoke прошёл; 30 assertions, activation/reactivation и Shopify REST checks |
+| 2026-12-04 | 93 | 1 | 0 | §17.94: WordPress Abilities API зарегистрировал B2BKing abilities; guide execution и read/write permissions прошли runtime |
+| 2026-12-04 | 94 | 1 | 0 | §17.95: MCP Adapter HTTP transport, discovery, admin read/write и Subscriber write denial прошли runtime; 62 assertions всего |
+| 2026-12-04 | 95 | 1 | 0 | §17.96: MCP customer-price write по email, read-back и отказ для неизвестного user_id прошли runtime; 65 assertions всего |
+| 2026-12-04 | 96 | 1 | 0 | §17.97: set-visibility записал category term meta через MCP; 68 runtime assertions всего |
+| 2026-12-04 | 97 | 1 | 0 | §17.98: update-store-configuration меняет allowlisted option через MCP и восстанавливает исходное значение; 72 runtime assertions всего |
+| 2026-12-04 | 98 | 1 | 0 | §17.99: guest payment-method restriction меняется и восстанавливается через MCP; 77 runtime assertions всего |
+| 2026-12-04 | 99 | 1 | 0 | §17.100: assign-customer-group, create-pricing-rule и set-rule-status прошли MCP runtime; 86 assertions всего |
+| 2026-12-04 | 100 | 1 | 0 | §17.101: group assignment/removal через MCP подтверждены для parent → child → grandchild; 91 runtime assertions всего |
+| 2026-12-04 | 101 | 1 | 0 | §17.102: прямое изменение группы subaccount отклоняется через MCP; 93 runtime assertions всего |
+| 2026-12-04 | 102 | 1 | 0 | §17.103: guest flat-rate shipping restriction переключается и восстанавливается через MCP; 99 runtime assertions всего |
+| 2026-12-04 | 103 | 1 | 0 | §17.104: group-specific payment и shipping restrictions меняются и восстанавливаются через MCP; 109 runtime assertions всего |
+| 2026-12-04 | 104 | 1 | 0 | §17.105: WooCommerce checkout filters удаляют запрещённые group payment/shipping methods; 111 runtime assertions всего |
+| 2026-12-04 | 105 | 1 | 0 | §17.106: individual/group price precedence и 10% dynamic cart discount подтверждены через WooCommerce runtime; 116 assertions всего |
+| 2026-12-04 | 106 | 1 | 0 | §17.107: Shopify REST filters/pagination, MCP network HTTP с Application Password и общий runtime 116 assertions подтверждены; static checks success |
+
+## Последнее подтверждённое изменение
+
+- §17.107: latest run 47387311340 — 116 runtime assertions, success; static run 47387311270 — success. Дополнительно подтверждены Shopify REST shop isolation/variation filtering/opaque product ID/pagination, а также MCP HTTP transport через curl и одноразовый WordPress Application Password: anonymous initialize denied, authenticated session, tools/list, ability discovery и отзыв пароля. Shopify live account, сторонний MCP SDK, browser checkout/payment capture и WPML translation runtime остаются вне покрытия.
 
 
-- 2026-12-05: Group Rules PRO — исправлено определение HPOS в трёх местах. В `class_exists()` передавалось некорректное имя `OrderUtil` с двойными обратными слешами, из-за чего проверки не находили класс WooCommerce и выбирали legacy CPT path даже при включённом HPOS. Теперь используется корректный FQCN; существующая четвёртая корректная проверка не менялась. Commit: `a7b53bf461b92d121986aaedaa573ed5671a894e`.
+## Текущая работа вне закрытого счётчика
 
-- 2026-12-05: Дополнительно исправлена проверка `method_exists()` в том же HPOS detection: она также содержала двойные обратные слеши в имени класса и после исправления `class_exists()` всё ещё блокировала бы HPOS path. Теперь все четыре проверки `OrderUtil` в Group Rules PRO используют корректный FQCN. Commit: `73f45504308bc9f44b62fe6f0bf76336af01902b`.
+- Dynamic Rules metadata persistence (§17.108): реализация внесена в commit `049cece`; Static checks и WordPress/WooCommerce runtime smoke test прошли. В commit `b27c339` добавлены standalone regression tests на успешную запись и rollback при отказе; Static checks run 47414543000 прошёл успешно (PHP syntax, standalone validation tests, JS/JSX и JSON). Пункт не добавлен к закрытым до прохождения тестов и последующей проверки сценариев на стенде. Best-effort восстановление не является транзакцией БД.
 
-- 2026-12-05: Group Rules PRO — HPOS detection вынесено в единый `is_hpos_enabled()` и используется во всех четырёх местах: регистрация lifecycle hooks, чтение прежнего владельца заказа, расчёт lifetime order count/spend. Это исключает расхождение проверок и повторное появление ошибки с некорректным FQCN. Commit: `16fb595fd0db851a309357f3ba88f3adcda5b481`.
-
-- 2026-12-05: Dynamic Rules PRO — серверное сохранение больше не принимает пустой список для аудиторий `multiple_options` и `specific_users`. Ранее `specific_users` с пустым списком проходил проверку и сохранялся как `multiple_options` без выбранных пользователей; теперь оба режима требуют хотя бы один выбор до публикации правила. Commit: `d122c57a194a323b951c630548b29a041b4652c6`.
-
-- 2026-12-05: Dynamic Rules — evaluator `Applicable Products Total Quantity` теперь отклоняет правило при повреждённой сериализации собственного условия. Ранее распознанное условие с неверным числом частей пропускалось, из-за чего правило могло примениться без проверки условия; теперь такая запись получает заведомо неподдерживаемый оператор и проверка завершается отказом. Остальные типы условий по-прежнему обрабатываются своими механизмами. Commit: `73e92495e631f692804cbddf4d20309c5d0201a0`.
-
-- 2026-12-05: Dynamic Rules — тот же evaluator `Applicable Products Total Quantity` теперь также закрывается при повреждённом типе метаполя `b2bking_rule_conditions` (например, массив вместо ожидаемой строки). Отсутствующее/пустое поле остаётся допустимым для правил без этого условия; некорректный непустой тип блокирует применение правила. Commit: `ed00e850c8f1dc819368d205d9cf0780f76b8345`.
-
-- 2026-12-05: Dynamic Rules — evaluator условия `Applicable Products Total Quantity` подключён к корзинным наборам правил скидок: исключающие скидки, скидка на корзину, категорийные, товарные и мультивыборные скидки. Ранее эти ветки старого движка не вызывали общий evaluator, поэтому новое условие редактора могло игнорироваться. Существующие проверки старых типов условий не менялись. Commit: `2494245403a5ee05133ef3119500ed2f6f13dee1`.
-
-- 2026-12-05: Dynamic Rules — evaluator `Applicable Products Total Quantity` проверяет структуру области применения до подсчёта корзины. Для `multiple_options` и `excluding_multiple_options` обязательны непустые селекторы формата `product_ID`, `category_ID` или `tag_ID` с положительным ID; одиночные области также требуют положительный ID. Повреждённая/пустая область теперь блокирует условное правило, в том числе при пороге `0`. Commit: `19790f8cd8f7a3b82f81c706351dba5db8583a94`.
-
-- 2026-12-05: Dynamic Rules PRO — исправлено расширение области `Minimum / Maximum / Required Multiple applies to each individual product`. Ранее общий legacy helper объединял `product_cat` и `product_tag` и получал только числовые ID, поэтому категория и метка с одинаковым ID могли ошибочно расширять правило товарами друг друга. PRO теперь выбирает taxonomy по типу исходного селектора; дочерние термины раскрываются только для категорий, а метки остаются в своей taxonomy. WPML-переводы полученного списка продуктов по-прежнему обрабатываются последующим общим шагом. Commit: `aa1a523f7bea1c917a99de111a342ab830608971`.
-
-- 2026-12-05: Dynamic Rules PRO — серверное поле `rule_per_product` теперь принимает только точные значения `0` и `1`. Массивы/объекты отсекаются общей scalar-проверкой POST, произвольные строки и числовые варианты больше не сохраняются как состояние переключателя. Commit: `749949ce817208e428f0e88b82b5e384d7a0bce0`.
-
-- 2026-12-05: Dynamic Rules — общий evaluator условия `Applicable Products Total Quantity` подключён к обработчику `Required Multiple`. Редактор разрешал задавать это условие для Required Multiple, но legacy-обработчик проверял только прежние типы условий и пропускал новое. Теперь полный список правил Required Multiple фильтруется общим evaluator до legacy-проверок отдельных товаров/категорий; расчёт кратности и существующие условия остаются в прежнем обработчике. Commit: `6a26ed86aff7eb7609ccff4bb39e0e995f7d8180`.
+- Price Storage batch/bridge/lock/restore/job error handling (§17.109–§17.121): `move_rows()` fail-closed при duplicate lookup; `move_identity()` проверяет оба SELECT; forward/reverse batch не трактуют не-массивный SELECT как пустую выборку; heartbeat подтверждает владение lock и останавливает runner при его потере; restore отклоняет SQL-ошибку, пустой и неподдерживаемый движок `wp_postmeta`; batch runner фиксирует ошибки по актуальной revision и не перезаписывает паузу/завершение задания; `save_job()` прекращает запись при SQL-ошибках чтения/обновления option; `get_job(true)` больше не превращает SQL-ошибку или повреждённый option в ложный `idle`, а возвращает временное fail-closed состояние `error` (§17.116); `table_exists()` прекращает выполнение при SQL-ошибке `SHOW TABLES`, чтобы restore не принял её за отсутствие optimized table (§17.117); `get_table_value()` не кеширует пустую цену при SQL-ошибке чтения optimized table (§17.118); `get_config()` не подменяет SQL-ошибку/повреждённый или неизвестный state на `standard` (§17.119). В runtime smoke добавлены SQL fault injection чтения job, проверки существования таблицы, чтения optimized price и чтения storage config через query filter. Коммиты `2bcb1cb`, `f3d829b`, `cffa94a`, `144876f`, `e1237e4`, `b7a4c91`, `947fed9`, `b5505b9`, `212d459`, `3e1da88`, `f7a7b2f`, `7037b28`, `425b9c9`, `152a288`, `f530965`, `d4bd370`, `0e1034f`, `a31b836`, `f48c273`, `2d1a909`. Первый runtime запуск выявил повторное подключение уже загруженного класса; тест исправлен в `152a288`. Для §17.116 Static checks run 47425433286 и runtime smoke run 47425433281 прошли успешно; §17.117: Static runs 47425587020/47425610279 и runtime runs 47425587098/47425609890 — success; §17.118: Static runs 47425735013/47425757331 и runtime runs 47425734809/47425757235 — success; §17.119: Static runs 47426051117/47426076979 и runtime runs 47426051183/47426076981 — success; ранее Static checks run 47422237867 и WordPress/WooCommerce runtime smoke test run 47422237754 прошли. Runtime smoke не выполняет сам Price Storage migration; искусственные SQL/lock failures, конкурентные runner, stale-revision fault injection, `save_job()` SQL fault injection, реальный MyISAM restore и DB migration/restore runtime пока не проверены. §17.120: подтверждено окно между commit reverse batch и save_job(): при сбое сохранения курсора уже обработанные строки не повторяются, но moved/progress остаются заниженными; обычные WordPress meta writes/deletes в STATE_RESTORING статически прослежены без подтверждённой потери обновления. Fault injection save_job после committed batch и повторный запуск проверены в §17.121; конкурентные runtime-сценарии и MyISAM restore остаются открытыми.
 
 
-- 2026-12-05: Dynamic Rules — общий evaluator `Applicable Products Total Quantity` подключён также к двум активным обработчикам шага количества: для обычных товаров и для вариаций (`b2bking_dynamic_rule_required_multiple_quantity` и `..._variation`). Ранее он был подключён только к общему обработчику кратности корзины; эти два обработчика независимо собирают правила и вычисляют `step/min_qty`, поэтому новое условие могло игнорироваться на карточке товара и в интерфейсе вариаций. Фильтрация выполняется после приоритета и до прежних проверок условий/расчёта шага. Commit: `6a46b1a57f292e33231033287559e3aa6edadabb`.
-
-- 2026-12-05: Dynamic Rules PRO — серверная валидация `Minimum Order` и `Maximum Order` приведена в соответствие с обязательными полями редактора. Ранее endpoint допускал пустую/неизвестную основу (`quantity` или `value`) и нечисловой, бесконечный либо нулевой/отрицательный лимит, который затем приводился к `float` и мог попасть в расчёт Core. Теперь до записи метаданных обязательны допустимая основа и конечный положительный числовой лимит. UI и формат сохранённых метаданных не менялись. Commit: `dfb043237eeec9129e696187224f1526c6f58243`.
-
-- 2026-12-05: Dynamic Rules PRO — серверное сохранение `Required Multiple` теперь требует конечный положительный числовой шаг. Ранее пустое, нечисловое, бесконечное, нулевое или отрицательное значение приводилось к `float` и могло попасть в Core, где используется как шаг/делитель кратности. Проверка выполняется до записи метаданных; допустимые дробные шаги и существующий формат хранения сохранены. Commit: `a37b8501c36356a2b34a3721a4f20efd8f0fe6ec`.
-
-- 2026-12-05: Core quantity modulo — `custom_modulo()` теперь проверяет оба аргумента до деления: значения должны быть числовыми и конечными, шаг делителя — строго положительным. Некорректный шаг возвращает результат «не кратно», не вызывая division-by-zero/TypeError. Это защищает не только новые PRO-правила (для них уже есть валидация сохранения), но и старые правила, созданные через legacy UI или с повреждёнными метаданными. Корректный расчёт и допуск дробных шагов сохранены. Commit: `d53f4dfdfca0b6b1b63d3ab0ff850c1f2eec6125`.
-
-- 2026-12-05: Core Required Multiple notices — обработка удалённых/недоступных товаров и терминов больше не обращается к свойствам `false`/`WP_Error`. Название категории/тега получается с проверкой результата `get_term()` и безопасным резервным обозначением; при формировании списка товаров проверяется `wc_get_product()` и предусмотрен fallback по ID. Это предотвращает PHP fatal при устаревших правилах, ссылающихся на удалённые категории, теги или товары. Расчёт кратности не менялся. Commit: `6ac3c23f3febe855e42bf16ba2d1834b5d4bc448`.
-
-- 2026-12-05: Core product-level quantity step — `get_product_meta_step()` теперь возвращает значение только для положительного конечного числа. Нулевые, отрицательные, нечисловые и бесконечные значения из метаданных или фильтра `b2bking_product_step_value` считаются отсутствующим шагом. Это не позволяет некорректному шагу попадать в расчёт ограничений и кратности; валидные целые и дробные значения сохраняются. Commit: `42a2091bc5a911b3db1d869730c6cdf4db67b27f`.
-
-- 2026-12-05: Core product-level minimum quantity — `get_product_meta_min()` приведён к той же проверке диапазона, что уже используется для максимального количества: принимаются только положительные конечные числовые значения. Некорректные значения из метаданных или фильтра `b2bking_product_min_value` не попадают в расчёт минимального заказа. Дробные значения остаются допустимыми. Commit: `9ebd0de6215b91b9b84c1aeb65a4f7f953059aaa`.
-
-- 2026-12-05: Admin save для индивидуальных min/max/step товара — вместо прямого сохранения `sanitize_text_field()` введена общая локальная функция сохранения числовых настроек. Пустое поле по-прежнему очищает значение; разрешены ноль (как отсутствие ограничения в текущей модели), положительные целые и дробные числа. Массивы/объекты, отрицательные, нечисловые и не конечные значения не перезаписывают ранее сохранённые настройки. Обработаны поля B2C и все группы покупателей. Commit: `f466ae8f8f392669bc0b5c0718fe6d637503e40d`.
-- 2026-12-05: Повторно сверена фактическая реализация `get_product_meta_step()` в `main`: итоговая проверка фильтра `b2bking_product_step_value` теперь отклоняет нечисловые, не конечные, нулевые и отрицательные значения. Это важно, поскольку значение шага может поступать не только из метаданных, но и через фильтр. Commit: `9018fc5af4f8a75f879d5233079decffd5dc865b`.
-- 2026-12-05: Core min/max quantity on variations — перенос ограничений родительского товара на вариации больше не отбрасывает положительные дробные значения. Ранее `intval()` превращал, например, `0.5` в `0`, из-за чего минимальное или максимальное количество не попадало в проверку корзины. Проверка теперь использует контракт helper-функций: значение применяется, если оно не равно `false` (helper уже отсекает нечисловые, неположительные и не конечные значения). Целые значения и приоритеты правил не меняются.
-- 2026-12-05: Fractional minimum quantities in product inputs — в обычном и вариационном обработчиках минимального количества порог корректировки после вычета уже добавленного количества изменён с `< 1` на `<= 0`. Положительный дробный остаток (например, `0.5` или `0.25`) теперь сохраняется, а нулевой/отрицательный остаток по-прежнему поднимается до 1, чтобы поле количества не получало недопустимый ноль. Не меняет расчёт минимумов в корзине/checkout.
-- 2026-12-05: Parent minimum for variation add-to-cart — проверка отсутствия собственного минимума вариации больше не зависит от строгого совпадения типа PHP. WooCommerce может вернуть `1`, `1.0` или `'1'`; все три числовые формы теперь корректно запускают прежний fallback на минимум родительского товара. Собственный минимум вариации выше единицы по-прежнему имеет приоритет. Изменён только числовой guard обработчика `b2bking_dynamic_rule_required_multiple_quantity_number()`.
-- 2026-12-05: Fractional min/step in add-to-cart quantity adjustment — в `b2bking_dynamic_rule_required_multiple_quantity_number()` проверки минимального количества и шага больше не подменяют положительные дробные значения единицей. Сохранены проверки числового конечного положительного значения; некорректные и неположительные значения по-прежнему используют безопасное значение `1`. Это синхронизирует обработчик добавления в корзину с уже поддерживаемыми дробными min/step в полях количества.
-
-- 2026-12-05: Core min/max quantity input — четыре цикла выравнивания минимального и максимального количества по `step` заменены прямыми расчётами через `ceil()`/`floor()`. Ранее при очень маленьком положительном шаге число итераций могло стать огромным, а нечисловое или неположительное значение из внешнего WooCommerce-фильтра могло нарушить арифметику. Теперь вычисление выполняется за постоянное число операций и запускается только для конечного положительного числового шага; значение `step="any"` и другие некорректные для арифметики варианты не преобразуются. Сохранено округление минимума вверх и максимума вниз по сетке шага. Commit: `247efd84ddfd99dced153dbdff1cbcbd5f9146a5`.
-
-- 2026-12-05: Core Required Multiple legacy metadata — шесть обработчиков, которые читают `b2bking_rule_howmuch` для правил `required_multiple`, теперь повторно проверяют значение перед расчётом. Пустые, нечисловые, бесконечные, нулевые и отрицательные значения из старых/повреждённых метаданных пропускаются, а не превращаются через `floatval()` в нулевой или некорректный `step` для WooCommerce. Валидация применяется только к `required_multiple`; обработка `minimum_order` не менялась. Положительные целые и дробные шаги сохранены. Commit: `98ae5e351a9cc733fd90553b6b8680467ea8378c`.
-- 2026-12-05: Core min/max quantity input — уточнено выравнивание четырёх расчётов по `step` в обычном и вариационном обработчиках. Абсолютный допуск `1e-12` мог сдвинуть результат через границу шага: минимум — ниже требуемого значения, максимум — выше допустимого. Теперь отношение лимита к шагу сначала проверяется на близость к целому с машинным допуском `PHP_FLOAT_EPSILON`, и только затем округляется `ceil()`/`floor()`. Это устраняет ложное округление на точных кратных значениях, не маскируя реальные дробные остатки. Commit: `193fcad894bc8c1e2f394236f6aacf8d68ec3e51`.
-- 2026-12-05: Core quantity limits in order forms — четыре обработчика каталога/форм заказа больше не считают `max_value = 0` отсутствующим значением. Ранее `!empty()` заменял явный нулевой остаточный лимит на fallback `999999`; это позволяло интерфейсу предлагать дополнительное количество, когда максимальный заказ уже исчерпан или остаток меньше обязательного шага. Теперь лимит принимается при конечном числовом значении, включая `0`; пустые и некорректные значения сохраняют прежний fallback. Серверная проверка максимума в корзине не изменялась. Сверено с `reference-pro`: исходные четыре проверки были унаследованы из оригинального PRO. Commit: `a1476776b7b95599fda23ea63e2c485b72f3e6bf`.
-- 2026-12-05: Core server-side dynamic maximum quantity — добавлена проверка `woocommerce_add_to_cart_validation` для ограничений `maximum_order` по количеству. Проверка использует тот же расчёт динамических правил и остатка в корзине, что и поля количества; для вариаций вызывается вариационный обработчик. Поэтому лимит применяется не только к HTML-атрибуту `max` и проверке корзины перед оформлением, но и при стандартном добавлении товара и AJAX-формах массового заказа, которые вызывают `WC()->cart->add_to_cart()`. Явный остаток `0` также блокирует добавление. При отсутствии числового максимума поведение не меняется. Сверено с `reference-pro`: вычислители min/max являются исходной логикой PRO; серверная проверка добавления добавлена в `main`. Файлы: `includes/class-b2bking.php`, `public/class-b2bking-dynamic-rules.php`. Commits: `d7bfd16a7de3981fecae0e42203cb963b83af0b8`, `8f179a8201cb79bfdc7d4f414c700b3f9963cbb9`.
-- 2026-12-05: Core cart quantity update validation — добавлена серверная проверка `woocommerce_update_cart_validation` для изменения количества уже добавленной позиции. Проверяется итоговое количество строки корзины относительно динамического `max_qty`; обработчик учитывает вариации и использует существующие вычислители min/max. Это закрывает отдельный путь обхода через изменение количества в корзине, который не проходит через `woocommerce_add_to_cart_validation`. Сверено с `reference-pro`: вычислители min/max унаследованы от PRO, отдельной проверки `woocommerce_update_cart_validation` в оригинальном PRO нет. Файлы: `includes/class-b2bking.php`, `public/class-b2bking-dynamic-rules.php`. Commits: `6b931862b89ec3bc8486b9d37f53ac916befaf80`, `c267c20207e7afbc479bed43e11ea7848405f3bd`.
-- 2026-12-05: WooCommerce Store API / Cart & Checkout Blocks — классический `woocommerce_update_cart_validation` не применяется к Store API. Добавлен `woocommerce_store_api_cart_item_quantity_validation` с возвратом `WP_Error` для превышения динамического максимума (WooCommerce 11.2+). Чтобы встроенная проверка Store API не отклоняла допустимое количество по устаревшему или рассчитанному как остаток значению, вычислители min/max получили необязательный режим полного лимита; он учитывается в ключе request-cache. В `add_custom_cart_item_data()` теперь сохраняются полные min/max для строки корзины, включая вариации. Фильтр `woocommerce_store_api_product_quantity_maximum` пересчитывает актуальный полный максимум по текущим правилам, а не доверяет устаревшему значению из сессии. Сверено с `reference-pro`: Store API validation filter в оригинале отсутствует. Изменения в `includes/class-b2bking.php` и `public/class-b2bking-dynamic-rules.php`. Commits: `9d1dfecfa1e443bfcb130a4943ed8a7902d63444`, `b06c74b9832ee136be84ef80264c4d13e13743fe`, `789dd9f7ab7fa4f817f9b4ab19c345e19764ea06`, `75cd43888d333ebd99a691cf47bf53b02f6ed9a2`.
-- 2026-12-05: Min/max quantity calculation across multiple cart lines — в четырёх циклах regular/variation min/max расчёта исправлено накопление количества уже добавленного товара: вместо перезаписи `$itemqty` последней найденной строкой теперь суммируются количества всех совпадающих строк. Это важно для корзины с разными cart item data, где один товар может присутствовать в нескольких строках: остаток лимита больше не рассчитывается только по последней строке. Условия сопоставления товаров не менялись. В `reference-pro` обнаружено то же исходное поведение с перезаписью. Файл: `public/class-b2bking-dynamic-rules.php`. Commit: `a0e135d57771674993b7e431578ba8fc3303c3d2`.
-- 2026-12-05: Aggregate dynamic maximum validation for cart updates — классическая корзина и WooCommerce Store API теперь проверяют суммарное количество одинакового товара/вариации во всех строках корзины, а не только количество изменяемой строки. При подсчёте текущая строка исключается и заменяется новым запрошенным количеством; это закрывает обход максимума через несколько cart lines. Для Store API используется `cart_item['key']`, присутствующий в cart item WooCommerce. Изменения: `public/class-b2bking-dynamic-rules.php`. Commit: `59dbe4002cbee78ce41ec4a9c1f91738bdde76de`.
-
-- 2026-12-06: Minimum Order cart-total quantity regression — в runtime smoke добавлен изолированный сценарий для группового правила минимального количества заказа: один товар разделён на две строки корзины (2 + 3), порог 6 должен блокировать оформление, точная граница 5 — проходить без ошибки. Проверка временно отключает request cache, восстанавливает индекс правил/корзину/пользователя и удаляет тестовое правило. Тест и документы обновлены; сценарий подтверждён в полном WordPress/WooCommerce runtime CI run #268. Файл: `tests/runtime/wp-smoke.php`. Commit: `ae1ce5bd5228619f7ee37e362a849d32cb30c049`.
-
-- 2026-12-06: CI follow-up for Minimum Order smoke test — run #267 подтвердил PASS всех трёх новых Minimum Order assertions, но завершился FAIL после них: smoke test повторно объявил уже загруженный класс `B2bking_Price_Storage`. Добавлена проверка `class_exists(..., false)` перед подключением обоих классов Price Storage. Commit: `2a37986b824b7753f9c8c9f43d94ed05fcca6f23`. Повторный CI run #268 завершился SUCCESS: runtime smoke, Price Storage MyISAM, MCP Adapter HTTP transport и деактивация/повторная активация прошли.
-
-- 2026-12-06: Minimum Order product/category/tag scopes — расширен runtime smoke: одноразовое правило multi-select проверяет товар, категорию и тег на одном товаре, разбитом на две строки корзины (2 + 3). Для каждого scope количество 5 должно отклоняться при минимуме 6 и приниматься при точной границе 5. Правило, индекс и термины удаляются/восстанавливаются. CI ожидается; PASS пока не засчитывается. Commit: `24727c14a6e933e5f913c006871417fe89320665`.
-
-- 2026-12-06: Product editor min/max/step save validation — в runtime smoke добавлен прямой вызов `B2bking_Admin::b2bking_individual_product_pricing_data_save()` на одноразовом товаре. Проверяются дробное значение, ноль, очистка пустым значением, сохранение при отсутствии поля и отказ перезаписывать метаданные массивом, отрицательным, некорректным и не конечным числом. POST/REQUEST, activation options и метаданные восстанавливаются. CI ожидается. Commit: `8dcb48393f4610ee2412a0bbe9970227f58bb27a`.
-
-- 2026-12-06: Minimum Order scope fixture correction — CI run #269 показал, что изолированная корзина была заполнена до присвоения `WC()->cart`, из-за чего данные товара в cart item оказались null для product/category/tag evaluator. Исправлен порядок: предыдущая корзина сохраняется, тестовая устанавливается глобально до `add_to_cart()`, после теста предыдущая восстанавливается. CI исправленного коммита ожидается. Commit: `d403239d66b83a9bb825cb161dbbe8edd4d67536`.
-
-- 2026-12-06: Required Multiple rule-save validation — в `b2bking_save_rules_metaboxes()` добавлена проверка шага только для правил `required_multiple`: принимаются конечные положительные числовые скаляры, включая дробные значения; пустые, нечисловые, нулевые, отрицательные, не конечные и массивы не перезаписывают ранее сохранённый `b2bking_rule_howmuch`. Для чтения двух целевых полей добавлен fallback на `$_POST`, если `filter_input()` недоступен (в частности, при CLI runtime-тестировании). Добавлен runtime smoke с вызовом реального callback. Source commit: `7403ad2ed0eeebc182622cb318987591d0508449`; test commit: `6d2107d994ddd87274dbfe6601e6e5e5194b7039`. CI ожидается.
-
-- 2026-12-06: Minimum Order scoped cart fixture — предыдущая корректировка порядка присвоения `WC()->cart` не устранила null в поле cart item `data`. В тестовой корзине теперь явно загружается товар через `wc_get_product()`, проверяется объект `WC_Product` и его клон назначается каждой строке корзины перед вызовом scoped evaluator. CI ожидается. Commit: `c5be9149f0cab59cd0ec7e0d6906ab794acffd8c`.
-
-- 2026-12-06: Minimum Order evaluator cleanup — runtime run #274 снова остановился на обращении к `$cart_item['data']->get_price()` в product scope. Проверка функции показала, что все четыре присваивания `$item_price` внутри `b2bking_dynamic_minmax_order_amount()` нигде далее не используются. Удалены эти лишние обращения в product/category/tag/multiple ветках; подсчёт количества и суммы по line totals не менялся. Source commit: `a909a70e3532a6ecca566cd272a9616ac4b04b01`. CI ожидается.
+- §17.120: reverse batch может зафиксировать восстановление строк до сохранения курсора и счётчика. При последующем отказе save_job() данные не должны дублироваться/теряться при повторе, но moved/progress становятся неточными. Подтверждённый открытый дефект точности; требуется fault-injection test и решение по восстановлению счётчика. Общий WordPress metadata API во время restore статически проверен; прямые SQL writers и конкурентные interleavings не проверены.
 
 
-- 2026-12-06: Minimum Order product/category/tag test fixture isolation — runtime run #275 прошёл проверки сохранения настроек товара и предшествующие сценарии, но остановился на общей проверке трёх scope. Причина в тесте: блок использовал переменные индекса правила, объявленные ниже по файлу, и наследовал корзину другого сценария. Исправлено: собственный временный индекс правила, отдельная корзина с двумя строками одного товара (2 + 3), явный B2B-пользователь и восстановление прежнего индекса/корзины/пользователя. Production evaluator по этой ошибке не менялся. Commit: `626410f0ea5074b86563bd75c14b758b8e9eadaf`. Runtime CI ожидается.
+- §17.121: reverse restore сверяет moved с target минус фактический остаток значений в optimized table до следующего batch. Runtime fault injection на MySQL 8.0 подтвердил committed restore + отказ UPDATE job option + восстановление moved=2 на следующем запуске без повторного переноса. Duplicate include MyISAM adapter устранён. Финальные Static checks run 47484982826 и WordPress/WooCommerce runtime smoke run 47484982782 — success. Полный цикл миграции, MyISAM postmeta restore, конкурентные interleavings и пользовательский стенд остаются непроверенными.
 
 
-- 2026-12-06: Required Multiple save callback target corrected — run #276 выявил, что проверка вызывала стандартный `b2bking_save_rules_metaboxes()`, а предыдущая валидация была добавлена в отдельный обработчик групповых правил `b2bking_save_group_rules_metaboxes()`. Перенёс проверку конечного положительного шага и fallback чтения `$_POST` в обработчик стандартного `b2bking_rule`; лишнюю валидацию из обработчика групповых правил убрал. Commit: `4cd5d7038c67bb36acb4440eabc028654eb4889c`. Runtime CI ожидается.
+## Что означает текущий статус
+
+Плагин **не объявляется полностью исправленным или готовым к релизу**. Успешные Static CI и WordPress/WooCommerce runtime smoke подтверждают только те проверки, которые реально входят в workflow. В частности, Price Storage fault-injection на MySQL 8.0 прошёл, но полный цикл миграции/восстановления, MyISAM restore и конкурентные изменения цен не проверены. Также не закрыты пользовательские сценарии Group Rules, фактическое применение Dynamic Rules, Customer Pricing save/import/export/storefront, Registration Files upload/download и другие пункты раздела 11 runtime checklist. Проверки не повторять без причины: выполнять только сценарии, которые закрывают конкретный незакрытый пункт.
 
 
-- 2026-12-06: Minimum Order scope assertions — runtime run #276 подтвердил оба сценария для product/category/tag: количество 5 отклоняется при минимуме 6, точная граница 5 принимается. Общий runtime job #276 остановился позже на отдельной проверке сохранения Required Multiple; полный прогон пока не PASS.
+- §17.122: runtime smoke расширен сценарием обновления цены через `update_post_meta()` во время `STATE_RESTORING`, до обработки optimized row. Проверяется немедленное чтение нового значения, отсутствие перезаписи старым optimized snapshot и удаление обработанной optimized row. Commit `1e784a92779e477aa1b85ea12e74a53b5f301885`; CI result ожидается. Прямые SQL writers и конкурентные interleavings остаются вне покрытия.
+
+- §17.123: добавлен сквозной runtime smoke полного `start_optimize()` → `forward_batch()` → `STATE_ACTIVE` → `start_restore()` → `reverse_batch()` → `STATE_STANDARD` на тестовом WooCommerce product. Проверяются перенос regular/sale/tiers и второй customer identity, точные значения после восстановления и удаление optimized table. Commit `2175792a6ef036e510399745f213d4ea25f6c93a`; CI ожидается. Фактический движок `wp_postmeta` определяется окружением CI; InnoDB прогон не заменяет MyISAM restore. Прямые SQL writers и длительная фоновая обработка остаются открытыми.
 
 
-- Уточнение по Required Multiple: первая корректировка снова затронула одноимённое чтение поля в раннем обработчике групповых правил; run #277 не проверяет стандартный callback. В commit `f91d1bf59ced6bd33455ab711bccfe6d4dba16ec` целевой участок выбран явно внутри `b2bking_save_rules_metaboxes()`, групповой обработчик восстановлен. Ожидается новый runtime CI.
+- §17.124: runtime CI `47485862374` выявил ошибку проверки tier prices в сквозном тесте. Причина — двойная сериализация тестового массива (`maybe_serialize()` до `add_post_meta()`, который сериализует сам), из-за чего ожидание не совпадало с raw value. Fixture исправлен в commit `42380a98e28238c2b9b6bd4e8fe135e598afb984`: передаётся массив, expected raw value сериализуется один раз. Код миграции не менялся; повторный runtime CI ожидается.
 
 
-- 2026-12-06: Full technical runtime verification — после переноса валидации в правильный стандартный callback b2bking_save_rules_metaboxes() полный runtime run #278 завершился SUCCESS. PASS: WordPress/WooCommerce runtime smoke (включая Minimum Order product/category/tag, сохранение min/max/step товара и Required Multiple integer/fractional/invalid), Price Storage на MyISAM postmeta, MCP Adapter HTTP transport, деактивация/повторная активация. Static checks также PASS. Runtime: [47600862166](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862166); static: [47600862161](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862161).
+- §17.125: добавлен второй runtime-прогон в CI на отдельной одноразовой MySQL базе после `ALTER TABLE wp_postmeta ENGINE=MyISAM`. Он повторно выполняет весь `tests/runtime/wp-smoke.php`, включая полный Price Storage optimize/restore через MyISAM adapter. Изменение workflow: `5c5e9ede935b746a30dbaa9e972a4d9f1ade70da`. Ожидается CI; пользовательская БД не затрагивается.
 
 
-- 2026-12-06: Customer Pricing — added runtime assertions for individual regular/sale price precedence over B2B group prices, prevention of mixing an individual regular price with a group sale price, fallback to group prices when individual prices are absent, and normalized individual quantity-tier metadata round-trip. Tests invoke the actual B2bking_Public price callbacks with isolated cart/user fixtures. Initial test commit e1a789039a6973af5b07b459a5fbf7de42ec50a3: static run #841 PASS; runtime run #279 reached the new tier assertion and failed because the expected decimal string omitted WooCommerce's configured two decimal places. Corrected expected normalized tier value to 5:42.50;10:39.90; in commit f0f4feaaa74eb0aadd80aa197e5a5c051a270d12. Awaiting the corrected runtime run; no production pricing code was changed.
+- §17.126: первый MyISAM прогон выполнил и прошёл все Price Storage проверки, включая полный цикл, но общий smoke завершился позже на несвязанном Shopify REST тесте создания пользователя. Добавлен режим `B2BKING_PRICE_STORAGE_ONLY=1` и отдельный focused повтор MyISAM сценария. Коммиты `85a1316` и `1fb5f1e`; ожидается CI.
 
-- 2026-12-06: Customer Pricing direct cart application — added runtime coverage for an individual customer sale price overriding the B2B group sale price in the cart, and for an individual regular-only price preventing fallback to the group sale price. The individual sale-price cart assertion passed in runtime #284. The regular-only cart assertion failed; the fixture originally wrote raw user meta and did not prove that the helper returned the intended regular-only price. The fixture was changed to use `B2bking_Globalhelper::set_user_product_prices()` and now explicitly asserts the stored regular/sale values before invoking the cart callback; the failing assertion now reports its actual cart price. This is a test-fixture diagnosis step, not evidence of a production defect. Runtime #284: [47603823073](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47603823073) failed at the regular-only cart assertion. Static #851: [47603823165](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47603823165) PASS. Corrected static run #852: [47604065014](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47604065014) PASS. Corrected runtime #285: [47604065034](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47604065034) remains in progress during container initialization.
-- 2026-12-06: Customer Pricing variation quantity tiers — added runtime fixtures with two variations and individual tier threshold 5. With `b2bking_tiered_sum_up_variations = no`, quantities 3 and 2 remain separate and the group sale price is used for each variation. With the setting enabled, the cart callback recognizes combined quantity 5 and the tier-pricing callback returns the individual tier price 42.50. The test uses actual `B2bking_Public` callbacks and WooCommerce variation/cart objects; production code was not changed. Runtime run #281 confirmed the no-sum case, then the combined-case assertion failed because the test expected untouched base prices (100.00), while the actual cart callback correctly applied 42.50 to both variation lines. The test expectation was corrected to 42.50; no production code change was needed. Corrected runtime run #283 completed SUCCESS: individual regular/sale precedence, no mixed individual/group price, group fallback, normalized tier round-trip, variation quantities isolated when sum-up is disabled, and combined quantity 5 applying 42.50 to both variation lines. Static run #848 also completed SUCCESS. The same runtime job additionally passed the full WordPress/WooCommerce smoke suite, Price Storage on MyISAM postmeta, MCP Adapter HTTP transport, and plugin deactivation/reactivation. Runtime: [47603509733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47603509733); static: [47603509315](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47603509315). No production pricing code was changed.
-- 2026-12-06: Customer Pricing runtime #285/#286 diagnosis: the regular-only cart assertion was contaminated by the still-active Dynamic Rules fixed-price filter (`woocommerce_product_get_price`) from the preceding Dynamic Rules scenario. The observed `42.50` matched that active rule, not the group-sale fallback under test. The runtime fixture now temporarily removes that test filter only around the regular-only Customer Pricing cart assertion and restores it immediately afterward. This isolates the scenarios without changing production pricing behavior. Runtime rerun pending.
-- Follow-up runtime #286: after isolating the Dynamic Rules test filter, the regular-only Customer Pricing cart scenario returned 50.00. This is the correct individual regular price, not a production defect. The assertion incorrectly expected the untouched base price 100.00; corrected its expected value to 50.00 and clarified the assertion. Production pricing code remains unchanged. Runtime rerun pending.
+
+- §17.127: добавлен runtime-сценарий изменения цены через `update_post_meta()` во время `STATE_OPTIMIZING`, с принудительным flush bridge queue, последующим завершением forward migration и restore. Проверяется, что новая цена не перезаписывается старым snapshot. Commit `2e51eee`; ожидается CI.
+
+
+- §17.127: runtime-сценарий изменения цены через `update_post_meta()` во время `STATE_OPTIMIZING` прошёл полный optimize/restore на WordPress/WooCommerce runtime CI. Проверены bridge queue, сохранение нового значения после forward batch и после restore. Commit `2e51eee`; runtime run `47486744537` и static run `47486744678` — success.
+- §17.128: добавлен runtime-сценарий удаления цены через `delete_post_meta()` во время `STATE_OPTIMIZING`, с проверкой отсутствия повторного появления после forward batch и restore. Commit `dd26a15`; CI ожидается.
+
+
+- §17.128: сценарий удаления customer-specific price через `delete_post_meta()` во время `STATE_OPTIMIZING` прошёл полный optimize/restore на WordPress/WooCommerce runtime CI. Проверены отсутствие значения в optimized storage сразу после удаления, отсутствие его повторного появления после forward batch и сохранение удаления после restore. Commit `dd26a150f7d2ef47bab11d501f4a4f9e61a5edf6`; Static run `47487834962` и runtime run `47487835011` — success. Runtime job `145573496649` также завершил отдельный MyISAM Price Storage прогон, MCP Adapter HTTP transport и deactivate/reactivate.
+
+
+## Последнее подтверждение — Dynamic Rules fixed price
+
+- Runtime CI подтвердил фактическое применение `fixed_price` callback: B2B-покупатель из целевой группы получает `42.50` вместо базовой `100.00`; B2C-покупатель вне группы остаётся на `100.00`.
+- Тестовый commit: `b1384140eab872d717b720658f78628b51a14575`; Static run `47489335045`, WordPress/WooCommerce runtime run `47489335056`, job `145578225496` — success.
+- В том же runtime job успешно завершились Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
+- Подробности и границы покрытия внесены в `docs/CORE-PRO-MERGE-AUDIT.md`, §17.130 (документационный commit `eae9844d909ee6b2719e2655660e579c93aaa840`).
+- Это не означает, что все Dynamic Rules проверены: пока подтверждён только fixed price для конкретного товара и B2B-группы. Следующий функциональный сценарий — проверка другого реального правила с отличающимся поведением, без повторения уже пройденного fixed-price теста.
+
+
+## Последнее подтверждение — Dynamic Rules unpurchasable
+
+- Runtime CI подтвердил фактическую работу запрета покупки через WooCommerce `is_purchasable()`: B2B-покупатель целевой группы не может купить товар; B2C-покупатель вне группы может.
+- Тестовый commit: `c632080f489cf2819e0e9856582a251b498d658e`; Static run `47490009089` и Runtime run `47490009094` (job `145580350760`) — success.
+- В том же runtime job успешно прошли Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
+- Подробности и границы покрытия внесены в `docs/CORE-PRO-MERGE-AUDIT.md`, §17.131 (commit `da1e46c9d87d3c3a6f0622f8873ca33d27da7098`).
+- Dynamic Rules теперь имеют два подтверждённых функциональных сценария: fixed price и запрет покупки. Остальные правила не считаются проверенными. Следующий разумный сценарий — скидка в корзине, проверяющая не только цену товара, но и расчёт итогов WooCommerce.
+
+
+## Последнее подтверждение — Dynamic Rules cart discount
+
+- Runtime CI подтвердил применение процентной скидки на корзину: B2B-корзина с subtotal 200.00 получила fee `CI B2B cart discount` в размере `-20.00` (10%); B2C-корзина вне целевой группы не получила эту скидку.
+- Тестовый commit: `b1c5f00dd78a1464a32547c87bf44e8f7616c6da`; Static run `47490222332` (job `145581016353`) и WordPress/WooCommerce runtime run `47490222380` (job `145581016505`) — success.
+- В runtime job также успешно прошли Price Storage InnoDB/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate.
+- Dynamic Rules имеют три подтверждённых сценария: fixed price (§17.130), запрет покупки (§17.131), процентная скидка на корзину (§17.132). Это не означает, что остальные типы правил проверены; checkout в браузере и совместимость со сторонними fee/discount plugins остаются вне покрытия.
+
+- 2026-12-05: Customer Pricing CRM search now searches the full product catalog when a search term is entered, including with optimized Price Storage enabled. The unfiltered list remains limited to products that already have customer-specific prices. Code commit: `7b4a23f0697955d0abb1f5591da62c36339addb3`. No additional automated tests were added per the user's decision to pause test expansion; local stand verification remains pending.
+
+- 2026-12-05: Customer Pricing "Remove prices" now clears quantity tiers as well as regular and sale prices, using the shared save handler for CRM and product pricing modal. Code commit: `04b67f5a44d37d0103d22a9839ebdc9309251bd0`. No automated tests added; stand acceptance remains pending.
+
+- 2026-12-05: Customer Pricing product lists no longer include ambiguous numeric legacy login suffixes that can collide with another customer's canonical user ID. Fixed in standard and Price Storage query paths. Commits: `009bc862a35d30cfc8cb486904773e4215de2273`, `fbf645c2ea2714e925d918b20d33ffa48f838875`. No new tests added; stand acceptance pending.
+
+- 2026-12-05: Customer Pricing import link now passes WooCommerce's `update_existing=1` parameter instead of the ignored `b2bking_update_existing`, preselecting the built-in importer's update mode. Code commit: `13e9abd8bc6868b1a142ef171446c620608bf518`. CSV import was not run; round-trip stand verification remains pending.
+
+- 2026-12-05: Source audit of Customer Pricing CSV round-trip found no confirmed defect in tier serialization or empty-cell deletion. Tier values are plain text (quantity:price;), not PHP-serialized data; WooCommerce importer maps blank custom-meta cells and its product data store deletes empty-string meta, while the Price Storage bridge handles meta changes. Full regular/sale/tier update and clear scenarios still require stand verification; no import was run and no tests were added. Details: docs/CORE-PRO-MERGE-AUDIT.md §11.16.17.
+
+- 2026-12-05: Percentage tier conversion now gets the customer's individual sale/regular base price through the shared get_user_product_prices() lookup instead of duplicating raw meta reads and legacy-login fallback. This preserves the canonical user-ID collision guard and Price Storage compatibility. Code commit: 02cb5a57b38657156142ea43cc480133317b49dc. Runtime verification with individual percentage tiers and active Price Storage remains pending; no tests added. Details: docs/CORE-PRO-MERGE-AUDIT.md §11.16.18.
+
+- 2026-12-05: Storefront and cart pricing paths in public/class-b2bking-public.php now use the shared get_user_product_prices() lookup instead of direct per-user meta reads and duplicated user_login fallback. Covered tier-table suppression/display (including variations), bundle pricing, regular/sale price filters, price HTML, and cart item recalculation. Storefront code commit: 8aedf34024040c1b799c900072f00987fd4ec623; related percentage-tier base-price fix: 02cb5a57b38657156142ea43cc480133317b49dc. Runtime validation of customer prices, tiers, variations, cart recalculation and active Price Storage remains pending; no tests added. Details: docs/CORE-PRO-MERGE-AUDIT.md §§11.16.18–11.16.19.
+
+- 2026-12-05: Fixed individual customer tier source selection in the primary storefront/cart price filter and both simple-product/variation tier tables. The code had detected customer tiers but still read group tiers (or B2C fallback); it now uses the customer-specific tier table and the individual regular/sale base as the percentage-discount reference. Existing lowest-price comparison and group/B2C fallback are preserved. Code commit: bb1d1729fedb0962d2bed67b393f606c86b2b056. Dynamic Rules fixed-price override runs later by design and remains a separate precedence question; stand validation remains pending. No tests added. Details: docs/CORE-PRO-MERGE-AUDIT.md §11.16.20.
+
+
+- 2026-12-05: Проверен приоритет Customer Pricing и Dynamic Rules. Individual fixed price выполняется на priority 999, tier pricing — 1001, Dynamic Rules fixed price — 9999; применимое правило Fixed Price намеренно заменяет ранее рассчитанную цену, выбирая минимум среди самих применимых fixed-price rules. Это ожидаемый override, код не менялся. Отдельный тип discount_everywhere может формировать динамическую sale price поверх уже изменённой regular price; cart percentage fee — отдельный механизм. Runtime smoke Customer Pricing commit bb1d1729fedb0962d2bed67b393f606c86b2b056, run 47491716912 — success. Ручная проверка сочетаний на стенде остаётся открытой. Подробности: docs/CORE-PRO-MERGE-AUDIT.md §11.16.21.
+
+
+- 2026-12-05: Углублён source audit Discount Everywhere. На витрине скидка рассчитывается от `$product->get_regular_price()` после regular-price filters (individual/group/tier/fixed-price), а не от individual Sale Price; среди нескольких правил выбирается минимальный результат, без последовательного сложения скидок. В корзине Dynamic Rules после Customer Pricing получает вычисленный `$product->get_sale_price()` и устанавливает его через `set_price()`, поэтому применимое правило может заменить individual sale/tier price. Это override, а не двойное арифметическое применение скидок. Условия product_value/cart_total_value оцениваются по cart price/subtotal после Customer Pricing. Дефект не подтверждён: приоритет индивидуальной договорной цены относительно Discount Everywhere требует продуктового решения. Код не менялся, тесты не добавлялись, стендовая матрица остаётся открытой. Подробности: docs/CORE-PRO-MERGE-AUDIT.md §11.16.22.
+
+
+- 2026-12-05: Исправлено сравнение Dynamic Rules Discount Everywhere с существующей Sale Price при включённом фильтре b2bking_discount_rules_only_larger_than_sale_price. Раньше fixed amount сравнивался напрямую с процентом существующей скидки. Теперь сравниваются денежные величины: amount остаётся суммой, percentage рассчитывается от Regular Price; учтены raise-price rules, пользовательский фильтр howmuch, WCCS currency conversion, пустая/нулевая Sale Price и защита от деления на ноль. Code commit: 2f69564c8cea06ff110f0b703cd765787e452691. Новые тесты не добавлялись; runtime проверка с включённым фильтром остаётся pending. Подробности: docs/CORE-PRO-MERGE-AUDIT.md §11.16.23.
+
+- 2026-12-05: В `public/class-b2bking-public.php` исправлены два дополнительных storefront callbacks `b2bking_active_price_under_range()` и `b2bking_active_price_under_range_variation()`: теперь активная цена под диапазоном использует индивидуальные tiers и индивидуальную базовую цену покупателя; при индивидуальной фиксированной цене без индивидуальных tiers не показывает group/B2C tier context. Без индивидуальных данных сохранён group/B2C fallback. Code commit: `5f406427e661f7ad0c7ac4ff2276474e314e6dd7`. Runtime на стенде pending, новые тесты не добавлялись. Подробности: audit §11.16.24.
+
+- 2026-12-05: Исправлен cart recalculation path для individual regular-only + quantity tiers. Проверка individual tiers раньше выполнялась только при наличии individual Sale Price; при regular-only прайс-листе ветка пропускала tiers и отключала group/tier fallback. Теперь individual tiers проверяются независимо от наличия Sale Price, сохраняя прежнюю обработку fixed Sale Price и regular-only. Code commit: `4041904759db1ad1d5ec0dd2b046b932430c7d43`. Runtime CI / стендовая проверка ожидаются; новые тесты не добавлялись. Подробности: audit §11.16.25.
+
+
+- 2026-12-05: Исправлено суммирование индивидуальных cart quantity tiers при включённой настройке `Sum Up Variations`. Раньше individual cart path складывал количество только одинаковой вариации; теперь учитываются все вариации одного родительского variable product и строка самого родителя. При выключенной настройке сохраняется расчёт по конкретному product/variation; ID нормализуются перед сравнением. Code commit: `c78d0f4bb2ace42467ba5be9d7cef3624757b447`. Изменён только individual cart tiers path; group-tier path не менялся. CI и ручная проверка стенда ожидаются, новые тесты не добавлялись. Подробности: audit §11.16.26.
+
+- 2026-12-05: Исправлена защита от повторного пересчёта корзины в `b2bking_individual_pricing_discount_display_dynamic_price_in_cart()`. Раньше она сравнивала только количества строк; теперь учитывает cart item key, product ID, variation ID и quantity, поэтому замена товара/вариации при прежнем количестве не блокирует новый pricing pass. Code commit: `49fb8abdbfa0ea207a8093997428f461c746eb5c`. CI и ручная проверка стенда ожидаются; новые тесты не добавлялись. Подробности: audit §11.16.27.
+
+- 2026-12-05: Исправлен group/B2C cart tier path: внутренний цикл больше не перезаписывает $cart_item внешнего цикла, поэтому set_price() и subscription compatibility используют исходную текущую строку корзины. При Sum Up Variations количество теперь суммируется по всем вариациям одного variable product и строкам родительского товара, ID нормализуются. Code commit: 9b9556c2018f5a5554bb2541cb146fce41ad322e. CI и ручная проверка стенда ожидаются; новые тесты не добавлялись. Подробности: audit §11.16.28.
+
+- 2026-12-05: Исправлены вспомогательные cart tier quantity paths: отображение цены позиции в корзине и frontend hover data теперь учитывают все sibling variations при включённом `Sum Up Variations`, а также строку родительского товара. В display path убрано повторное использование `$cart_item` и небезопасная зависимость от последней найденной строки; ID нормализуются. Фильтр `b2bking_cart_item_quantity_tiers` сохранён. Итоговая цена не менялась — исправлены отображение и передача количества в интерфейс. Code commit: `058a54ccf74c4cda603e443438ba54ee5c3c3924`. Static/runtime CI запущены; ручная проверка стенда pending, новые тесты не добавлялись. Подробности: audit §11.16.29.
+
+- 2026-12-05: Исправлена обработка duplicate cart lines в quantity tiers. Group/B2C cart recalculation и cart-item tier display теперь складывают количества всех совпадающих строк вместо использования только первой; frontend hover data больше не перезаписывает количество предыдущей строки. Фильтр `b2bking_cart_item_quantity_tiers` применяется в этих путях. Code commit: `2afe03de4f9c25b0a23cbf508cb8a7b5b3391d74`. Static/runtime CI запущены; ручная проверка стенда pending, новые тесты не добавлялись. Подробности: audit §11.16.30.
+
+- 2026-12-05: Dynamic Rules cart discount: исправлен конфликт переменной во вложенном обходе корзины — внутренний цикл больше не перезаписывает `$cart_item` внешней позиции, поэтому sale price не должен назначаться другой строке. Для `product_quantity` в обычном и multiple product rule суммируются все совпадающие cart lines. Commit: `7a03e9bc0660e9e9abccc721cbeb288df8548fbd`. CI запущен; runtime smoke pending, ручная проверка стенда pending. Новые тесты не добавлялись. Подробности: audit §11.16.31.
+
+- 2026-12-05: Dynamic Rules fixed-price multiple product: исправлено использование только первой cart line при условии `product_quantity`; теперь суммируются все строки с тем же product ID. Commit: `4bde1170f944556bf77f64d2423346b9cb028d5b`. CI запущен, ручная проверка стенда pending. Подробности: audit §11.16.32.
+
+
+### Dynamic Rules — multiple Fixed Price: variation matching
+
+Исправлен source-дефект: multiple Fixed Price rule теперь учитывает cart line конкретной вариации через `variation_id`, а не только родительский `product_id`. Code commit: `cf68b13cd9ca55b8993ac93b0ba5df5dbf188e21`. Runtime-проверка на стенде не выполнена; сценарии внесены в `CORE-PRO-RUNTIME-CHECKLIST.md`.
+
+
+## Параллельная модернизация JavaScript — 2026-12-05
+
+- `modules/price-storage/price-storage.js` переведён с jQuery на нативные DOM API, `fetch`, `URLSearchParams` и Promise. Удалены jQuery-обёртка, `$.post`, `$.Deferred` и jQuery DOM-ready.
+- Для `b2bking-price-storage` снята зависимость enqueue от `jquery`: этот файл больше не использует jQuery.
+- Это первый точечный участок параллельной модернизации; сторонние библиотеки и остальные модули не затрагивались. Для коммитов `cf6bc978` (нативный JS) и `3e2c3cbd` (снятие jQuery enqueue dependency) Static checks и WordPress/WooCommerce runtime smoke test завершились успешно. Документационный коммит `997f73ca` прошёл Static checks. Runtime на пользовательском стенде отдельно не заявляется.
+
+
+- 2026-12-05: Dynamic Rules multiple-product conditions: исправлено неполное количество при duplicate cart lines в пяти обработчиках — BOGO, Discount Sale Price, dynamic price display, cart-item price display и sale badge. Теперь `product_quantity` суммирует все строки, совпадающие по product ID или variation ID. Уже корректный cart recalculation path не менялся. Code commit: `7d400e1d8b89f5edf4c0b4da340f625429acae0f`. CI и ручная проверка стенда pending; новые тесты не добавлялись. Подробности: audit §11.16.33.
+
+
+- 2026-12-05: Dynamic Rules Required Multiple / Minimum Order: в шести обработчиках исправлено неполное `product_quantity` при duplicate cart lines. Обновлены три обычных Required Multiple пути, два variation-фильтра и общий quantity-number путь (включая Minimum Order). Теперь суммируются все строки с совпадающим `product_id`; критерии сопоставления и пороговые условия сохранены. Code commit: `f35a69aab4b24a68d1648efa7d0d88ed8e706f24`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.34.
+
+
+- 2026-12-05: Dynamic Rules min/max quantity fields: исправлено перезаписывание уже добавленного в корзину количества в четырёх местах двух обработчиков — обычные товары и вариации, min и max. Теперь остаток min/max рассчитывается от суммы совпадающих cart lines; критерии сопоставления ID, фильтр и step-логика сохранены. Code commit: `91fda51264e46eb471afcae26dd8ca93a8f6d828`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.35.
+
+
+- 2026-12-05: Dynamic Rules single-product conditions: в четырёх путях (Discount Sale Price, dynamic price display, cart-item display, sale badge) исправлено использование только первой cart line для `product_quantity`. Теперь quantity суммируется по всем совпавшим строкам; `item_price` сохраняет значение первой строки для совместимости с `product_value`. Code commit: `5596d9bafa0ad7cf212576e1a0959abbe777768b`. CI ожидается, стенд не проверялся. Подробности: audit §11.16.36.
+
+
+- 2026-12-05: Dynamic Rules Required Multiple variation matching: в variation-specific обработчике исправлены три сравнения cart line с ID товара правила. Теперь учитываются как `product_id`, так и `variation_id`, поэтому правило на конкретную вариацию видит её количество в корзине; parent-product режим сохранён. Code commit: `eb8084e6e44ae32eaedf63585db63fba5e7badbb`; runtime-проверка на стенде не проводилась. Подробности: audit §11.16.37.
+
+
+- 2026-12-05: Dynamic Rules AJAX Required Multiple quantity: в `b2bking_dynamic_rule_required_multiple_quantity_number()` два product-specific cart matching условия теперь проверяют `variation_id` наряду с `product_id`. Исправляет подсчёт существующего количества для конкретной вариации в AJAX quantity/minimum-order path; правила родительского variable product и существующий filter behavior не менялись. Code commit: `e618731acd4651e06a964ddcc8539baa41bb7f6c`; runtime AJAX проверка на стенде не проводилась. Подробности: audit §11.16.38.
+
+
+- 2026-12-05: Продолжен bounded audit variation matching в Dynamic Rules после commit `e618731a`. Проверены обычный и variation-specific Required Multiple, AJAX quantity-number, parent fallback и оба min/max quantity обработчика. Оставшиеся `product_id`-only сравнения в parent-product ветках сохранены намеренно; variation-specific ветки уже учитывают `variation_id`. Дополнительный подтверждённый дефект не найден, код не менялся. CI для `e618731a`: Static checks и WordPress/WooCommerce runtime smoke test — success. Ручная проверка стенда по-прежнему NOT TESTED. Подробности: audit §11.16.39.
+
+
+- 2026-12-05: Дополнительно проверены прямые присваивания cart quantity по всему `public/class-b2king-dynamic-rules.php`. В найденных aggregation paths локальный `$item_qty` добавляется в соответствующие аккумуляторы; отдельное присваивание `$product_quantity` в начале файла относится к текущей внешней cart line и не должно суммироваться. Новых подтверждённых duplicate-line дефектов этим статическим проходом не найдено; код не менялся. Подробности: audit §11.16.40.
+
+- 2026-12-05: Registration Files: исправлена повторная проверка записей со статусом `missing`. Ранее запрос каждый раз выбирал первые 500 записей без сортировки/курсора, поэтому постоянно недоступные первые записи могли блокировать повторную проверку всех следующих. Добавлен сохраняемый курсор по `post_id`: каждая проверка обрабатывает следующую порцию до конца очереди, затем начинает цикл заново. Проверка ограничена 500 записями за вызов; логика обработки и снятия статуса `missing` для появившихся файлов не менялась. Code commit: `4e5d537d0cfc92bd7b16ccbb844d368c074501bd`. Runtime-проверка на стенде не проводилась.
+
+- 2026-12-05: Checkout Blocks guest checkout: добавлено сохранение включённых billing custom fields с `billing_connection = none` в user meta созданного покупателя. Валидация Blocks выполняется до создания/привязки гостевого аккаунта, поэтому прежняя запись через `get_current_user_id()` не сохраняла значения для гостя. Новый Store API callback с priority 21 переносит только присутствующие в заказе значения после штатного обработчика order meta и только при наличии customer ID. Custom mapping и classic checkout не менялись. Code commit: `315c5ce6a1b5d8e52d6d9e9598b53ad2ac2d1acc`. Runtime-проверка гостевого и авторизованного checkout не проводилась.
+
+
+- 2026-12-05: Checkout Blocks guest checkout: расширено исправление сохранения полей профиля — теперь callback после Store API переносит не только поля с `billing_connection = none`, но и VAT-поля. Значение VAT нормализуется; дополнительно копируются канонический `vat_number` и `bis`-метаданные, если они присутствуют в заказе. Статус VAT validation искусственно не выставляется. Code commit: `46a29a02b4ffd1444f32848c2910ab90b0967947`. Static checks и WordPress/WooCommerce runtime smoke CI — success. Smoke workflow не создаёт реальные checkout-заказы; отдельная проверка гостевого checkout/VAT/VIES на стенде не проводилась.
+
+
+- 2026-12-05: Follow-up audit обнаружил, что предыдущая правка Guest Checkout Blocks фактически не включила VAT в выборку полей: callback содержал VAT-copy ветку, но meta_query выбирал только billing_connection = none. Исправлен запрос: теперь он выбирает none ИЛИ billing_vat, сохраняя фильтры enabled/published/add_to_billing. Это делает ранее добавленную VAT-ветку достижимой. Code commit: e999ae0b0a1f7a55f2bfd21883c969310af0b243; audit commit: 7da813fabf71b4256020c7a65668568973eb49ac. Реальный guest checkout/VIES на стенде не проверялся.
+
+
+- 2026-12-05: Guest Checkout Blocks VAT follow-up: VIES validation выполняется до создания гостевого аккаунта, поэтому успешная ветка не могла записать `b2bking_user_vat_status` в профиль. Добавлен session marker только для принятого результата существующей VAT validation; callback после создания заказа потребляет и очищает marker и переносит `validated_vat` в профиль только вместе с реально сохранённым VAT-полем. Marker сбрасывается перед новой guest VAT validation и очищается при обработке заказа даже без customer ID. Существующая семантика accepted VIES timeout сохранена. Code commit: 950d736c7b3750425986e2fce8941818b8c2aa23; audit commit: 12ab2c1e1f251132d88b3bbd204918f2cd8e8af4. CI и реальная Store API проверка ожидаются.
+
+
+- 2026-12-05: Session marker для guest VAT validation уточнён: статус хранится по ID custom field, чтобы несколько VAT-полей не перезаписывали результат друг друга. Order callback потребляет map целиком и переносит статус только для соответствующего VAT-поля. Refinement code commit: 8c05cb905785838b5eb7a725f926a25e800fe0ab; audit commit: 0a8d55896191ae7a88a4c953785c1b8dfeb67e7e.
+
+
+- 2026-12-05: CI для guest Checkout Blocks VAT session-marker refinement (`8c05cb905785838b5eb7a725f926a25e800fe0ab`) завершился успешно: Static checks run 421 и WordPress/WooCommerce runtime smoke test run 115. Smoke workflow не выполняет реальный Store API checkout; гостевой сценарий с созданием аккаунта, несколькими VAT-полями и VIES требует отдельной стендовой проверки.
+
+
+- 2026-12-05: Source audit admin customer-registration panel: confirmed that its editable list includes only published/enabled fields and supported billing connections; pending-approval accounts omit fields with empty values. Field title falls back to configured label; checkbox options use per-option meta; file fields depend on `b2bking_custom_fields_string`. Disabled/unpublished fields with historical user meta are not shown in the panel. Recorded as current behavior, not changed as a defect pending a product decision. Runtime/admin-browser verification was not run.
+
+
+- 2026-12-05: Исправлено сохранение второго VAT/BIS значения в классическом checkout: `b2bking_save_checkout_entered_billing_fields()` записывал POST-поле `...{ID}bis` в основной user-meta ключ, перезаписывая основной VAT. Теперь используется отдельный ключ `...{ID}bis`. Коммит: `c565e6af7282309d078ddb38900548ab05988b45`. CI и реальный classic checkout ещё не проверены.
+
+
+- 2026-12-05: Checkout Blocks custom-field default lookup: в callback `woocommerce_get_default_value_for_b2bking/b2bking_custom_field_{ID}` найден посторонний ранний `return 4567`, из-за которого чтение сохранённого значения через `get_user_meta()` было недостижимо. Удалён только этот ранний возврат; callback снова может вернуть сохранённое значение текущего пользователя. Code commit: `5a0447b03d7c2e295b2c798f6e91ed1b9cba1c9d`. Static checks (run 431) и WordPress/WooCommerce runtime smoke test (run 117) — success; smoke test не выполняет реальный Checkout Blocks заказ, стендовая проверка остаётся pending. Подробности: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+- 2026-12-05: Checkout Blocks subaccount defaults: обнаружено расхождение между resolved `$user_id` (top-level account при `b2bking_subaccounts_use_same_fields`) и callback default-value, который повторно читал `get_current_user_id()`. Из-за этого редактируемые поля могли подставлять значения subaccount вместо родительского аккаунта. Active Blocks callback и legacy fallback теперь используют захваченный resolved `$user_id`; логика записи отправленных значений не менялась. Code commits: `6ae624a4938ebbbed0cdfc700aa55b50e04e1dd0`, `992042849aa1c76214703063ff248521f4206f85`. Static checks (runs 434 и 435) и WordPress/WooCommerce runtime smoke tests (runs 118 и 119) — success. Стендовая проверка subaccount checkout остаётся pending. Подробности: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+- 2026-12-05: Checkout Blocks subaccount persistence: validation callback previously loaded fields using the resolved parent `$user_id` but saved submitted custom field and successful VIES VAT metadata to `get_current_user_id()`. Updated callback to capture/use the resolved ID for field value, VAT base/BIS values, `vat_number`, and validated status. Guest ID 0 behavior and post-order transfer unchanged. Code commit: `42b832ce5dc8609948e587ddd2ea91b54e1944be`. CI and real subaccount Blocks checkout remain pending. Details: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+- 2026-12-05: Active Checkout Blocks path received the same resolved-account persistence fix as the legacy fallback. Its validation callback previously wrote custom field and VIES VAT data to the current subaccount despite loading defaults from the parent account. It now captures and uses the resolved `$user_id` for field value, VAT base/BIS values, `vat_number`, and validated status. Code commit: `346e04f43e6599e6cf2f2abffd157ae43a14eae6`. CI and real subaccount Checkout Blocks validation remain pending. Details: `docs/REGISTRATION-FIELDS-CHECKOUT-AUDIT.md`.
+
+
+## Checkout audit update — multiple VAT fields
+
+- Corrected VIES success persistence in active Blocks, legacy Blocks fallback, and classic checkout: write to the VAT field currently being validated (and its bis key), not the first configured VAT field.
+- Retained the existing shared vat_number and b2bking_user_vat_status compatibility updates.
+- Live checkout verification with multiple VAT fields remains pending; CI smoke tests are not treated as a substitute.
+
+
+## Checkout audit update — shared subaccount persistence
+
+- Aligned Blocks order-to-profile transfer and classic checkout profile persistence with the existing shared-fields policy: resolve subaccounts to the top-level account when b2bking_subaccounts_use_same_fields is enabled.
+- Classic custom-field and BIS writes now use the resolved profile ID. Order metadata is unchanged.
+- Live checkout verification for a logged-in subaccount remains pending.
+
+
+## Checkout audit update — VAT field lookup isolation
+
+- The shared VAT helper now returns only the requested field's value when a field ID is supplied. With multiple configured VAT fields, an empty field no longer falls through to another VAT field or shared legacy VAT metadata.
+- Legacy generic fallback remains for configurations with zero or one VAT field.
+- Live UI verification remains pending.
+
+
+## Checkout audit update — classic subaccount VAT writes
+
+- Classic checkout billing-field population and VIES validation now persist to the resolved parent account when shared subaccount fields are enabled, matching field defaults and the classic profile-save callback.
+- Live classic checkout verification with a logged-in subaccount remains pending.
+
+
+- 2026-12-05: Dynamic Rules cart-update maximum validation: classic woocommerce_update_cart_validation now requests the full computed maximum explicitly before comparing it with the aggregate quantity across duplicate cart lines. This removes dependence on is_cart()/is_checkout() request detection and keeps the calculation consistent with the Store API validator; simple and variation paths both pass force_full_max=true. Runtime smoke coverage now verifies exact-limit acceptance and over-limit rejection for both callbacks, while including an unrelated product line. Static checks and the full WordPress/WooCommerce runtime workflow passed (Static run 47543399378; runtime run 47543399462, 258 PASS log assertions). Source commit: 875163bfad2caa28f7ecdb8bac1e82ce5e4af29e; runtime fixture and test commits: 5e969b2eb4a6b00f530de7f369c47a3d3699259b, e393642f7b42010c58387a4eb6a42a80a8fbc478, 5519145456929a17106664e320504f2093f3eba2. The original reference-pro quantity calculation methods were not changed. Real browser/HTTP cart-update and variation-specific runtime scenarios remain untested.
+
+
+- 2026-12-05: Expanded automated regression coverage for already-completed Dynamic Rules quantity hardening. Added runtime assertions for add-to-cart maximum boundaries and explicit zero maximum, product-level fractional min/max/step metadata helpers, malformed/negative/non-finite metadata rejection, quantity-input fractional values, and Required Multiple modulo safety for fractional, zero, infinite and non-scalar inputs. Together with the existing duplicate-line classic cart and Store API tests, the runtime workflow now records 277 PASS assertions. Static run: 47544060180; WordPress/WooCommerce runtime run: 47544060189; code/test commit: 258db348acb9e7be0d4d945027f51791ec148e88. A broader completed-work coverage audit is recorded in docs/TEST-COVERAGE-AUDIT.md. Important remaining gaps include duplicate-cart-line Required Multiple/Minimum Order and other Dynamic Rules conditions, variation end-to-end flows, Customer Pricing tiers, Group Rules lifecycle/cache/HPOS, payment checkout, WPML and admin/browser runtime behavior. These remain NOT TESTED until dedicated workflows pass.
+
+
+- 2026-12-05: Added runtime regression coverage for the shared Dynamic Rules Applicable Products Total Quantity condition evaluator. Tests cover multi-product Applies To scope, duplicate cart lines, unrelated/free line exclusion, exact threshold pass and changed-cart fail, cache invalidation, malformed/non-string condition metadata, invalid selectors, disabled evaluator and missing cart. Full WordPress/WooCommerce runtime workflow passed with 287 PASS assertions (run 47544385577); static checks passed (run 47544385541). Code/test commit: fd8bdffac77ac41769876d8ee50ad491743b2bfa. Broader coverage audit: docs/TEST-COVERAGE-AUDIT.md. Remaining duplicate-cart-line Dynamic Rules consumers, variation end-to-end behavior, Customer Pricing, Group Rules, gateways, WPML and browser/admin workflows remain NOT TESTED.
+
+
+- 2026-12-06: Added runtime regression tests for shared Dynamic Rules Applicable Products Total Quantity parent/variation scopes. The parent selector includes simple parent and child variation cart lines; a variation selector aggregates duplicate lines for that variation and excludes sibling variations/unrelated products. The first runtime run exposed a real cache-key defect: Applies To metadata was absent from the request-local quantity cache fingerprint. Fixed by including both Applies To and multi-select selector metadata in the cache key. Static CI run 47590119649 and WordPress/WooCommerce runtime run 47590119699 passed; runtime recorded 292 PASS assertions and zero FAIL assertions. Test commit: 5c71082cacd1f70328d70789e4a27f358ceb9498; cache fix commit: abdc4686fb1660a823173bdc50261c25b080ef46. Required Multiple/Minimum Order variation flows, AJAX variation add-to-cart and browser cart behavior remain NOT TESTED.
+
+
+- 2026-12-06: Added runtime coverage for product-specific Dynamic Rules discounts across duplicate cart lines. A target product's quantities 2 + 3 satisfy the exact threshold 5; the percentage fee is calculated from the target product subtotal only and excludes an unrelated product line. A threshold of 6 correctly prevents the discount. The initial test exposed a test-isolation issue: it left the B2B user active, changing the existing BOGO cart's price calculation context. Corrected by restoring the pre-test user and cart; BOGO regression then passed unchanged. Static CI run 47590470118 and WordPress/WooCommerce runtime run 47590470169 passed; runtime recorded 297 PASS assertions and zero FAIL assertions. Test commit: c492dfc8144fbbc2e227d3c86721deec18aee4c4; test-isolation correction: b1c4bf6808c94f18854d9141c26697754f98298c. Category/tag and multiple-product discount conditions, Multiple Fixed Price, Required Multiple and Minimum Order duplicate-line consumers remain NOT TESTED.
+
+
+- 2026-12-06: Added default-path runtime coverage for simple-product Dynamic Rules fixed-price conditions across duplicate cart lines. Two target lines (2 + 3) meet the exact quantity threshold 5; an unrelated simple product with quantity 10 must not be counted. The test exposed a source defect: a zero WPML original-product ID matched every simple cart line's zero variation_id. Guarded WPML fallback matching with a positive-ID check in public/class-b2bking-dynamic-rules.php. Re-ran the normal price-filter path without disabling the request cache. Static CI 47591532793 and runtime CI 47591532813 passed; runtime recorded 301 PASS assertions and zero FAIL assertions. Source fix: 42ab4caf953c44795bd8533a93e33ae217a8c3a1; final test commit: 4f81b31a3219a31ba809f88f0da38f6fe77479ae. Multi-product fixed-price rules and variation-specific fixed-price matching remain NOT TESTED.
+
+
+- 2026-12-06: Added Required Multiple runtime coverage for a multi-product Applies To rule with duplicate lines for one selected simple product (2 + 3) and an unrelated product line (10). The exact product_quantity threshold 5 returns the configured step 4. The test exposed that both multiple-product code paths used only the first matching cart line and broke out of the loop. Updated both paths to aggregate all matching line quantities. Static CI 47591882642 and runtime CI 47591882606 passed; runtime recorded 305 PASS assertions and zero FAIL assertions. Commit: bc6309ec34e811b0de9cdeed9da327bf14b1c172. Required Multiple category/tag and variation matching, Minimum Order conditions, AJAX variation add-to-cart and browser cart updates remain NOT TESTED.
+
+
+- 2026-12-06: Added Required Multiple variation-specific runtime coverage. The rule targets variation A; two duplicate lines (2 + 3) satisfy the exact threshold 5, while sibling variation B (4) and an unrelated simple product are excluded. A threshold 9 negative check confirms sibling exclusion. Source fix updates all three Required Multiple multi-product product-quantity loops to match both cart product_id and variation_id and to aggregate every matching line. The first full run confirmed both variation assertions but exposed that a synthetic WC_Cart fixture leaked incomplete cart rows into WooCommerce session processing; replaced it with an isolated cart adapter. Static CI 47592453585 and runtime CI 47592453525 passed; runtime recorded 309 PASS assertions and zero FAIL assertions. Source fix: b310627206f09424d5d71909aaa3a72c7a0f6e85; final test commit: 8cbc8cbcb8d441c2791664e30c3928045255207a. AJAX variation add-to-cart, parent-variable inheritance, category/tag scopes, Minimum Order conditions and browser cart updates remain NOT TESTED.
+
+
+- 2026-12-06: Added fixed-price variable-parent and variation-specific runtime regressions. A parent rule aggregates all child variation lines (2 + 3 + 4 = 9) and excludes an unrelated simple product. A variation-A rule aggregates only its duplicate lines (2 + 3 = 5), excludes sibling variation B, and rejects a threshold of 9. Tests use an isolated cart adapter and disable the request cache only for this matching-specific test. Static CI 47592680721 and runtime CI 47592680715 passed; runtime recorded 314 PASS assertions and zero FAIL assertions. Commit: 18c6b2c5f26d0860d31f431a3852c907b893e07a. Multi-product Applies To fixed-price rules remain NOT TESTED.
+
+
+- 2026-12-06: Added multiple-options fixed-price per-product quantity regression. The rule selects products A and B; duplicate lines for A (2 + 3) satisfy the exact threshold 5 and receive the fixed price, while selected product B (quantity 4) and an unrelated product (quantity 100) do not. Static CI 47592881721 and runtime CI 47592881766 passed; runtime recorded 319 PASS assertions and zero FAIL assertions. Commit: 37e9ea50967cb4df275541ea455a5fba5add4274. Category/tag fixed-price scopes and additional operator boundaries remain NOT TESTED.
+
+
+- 2026-12-06: Added multi-select cart-discount runtime coverage for a rule selecting products A and B. Product A's duplicate cart lines (2 + 3) reach the exact threshold 5 and receive the 10% discount; selected product B at quantity 4 and an unrelated product at quantity 100 do not. The fixture indexes the rule in the group-specific discount rule map and restores both rule-list options. Static CI 47593413829 and runtime CI 47593413941 passed; runtime recorded 323 PASS assertions and zero FAIL assertions. Commit: 825e7276f5a6b529f51145fd9d7679d2ae3e4226. Category/tag discount scopes and greater/smaller operator boundaries remain NOT TESTED.
+
+
+- 2026-12-06: Added category/tag multi-select cart-discount runtime coverage. The category rule aggregates duplicate product A lines (2 + 3) and product B quantity 4 to scoped quantity 9, excludes an unrelated product, and applies 10%; the tag rule applies 5% to the same scoped subtotal. The regression exposed that the category/tag loop marked a product as discounted after its first cart line, skipping later duplicate lines. Updated the implementation to aggregate duplicate cart lines per product within the current taxonomy scope before marking the product as discounted for later selected taxonomy elements. Static CI 47593933108 and runtime CI 47593933055 passed; runtime recorded 327 PASS assertions and zero FAIL assertions. Source fix: 65b45a0b5e91adb66de94b0155137ca206751979; final test commit: ed06d78ecd09eb9f3c478f1c886bf785bd1fd209. Greater/smaller operator boundary matrices remain NOT TESTED.
+
+
+- 2026-12-06: Added Required Multiple strict greater/smaller boundary assertions using duplicate selected-product lines totaling 5 and an unrelated product line. greater 4 passes; greater 5 fails at equality; smaller 6 passes; smaller 5 fails at equality. Request cache is disabled only during repeated condition-metadata mutations. Static CI 47594107596 and runtime CI 47594107612 passed; runtime recorded 331 PASS assertions and zero FAIL assertions. Commit: 1ed574676b03b7be023ac6f5d85f5939815b3aba. Required Multiple category/tag scopes and Minimum Order conditions remain NOT TESTED.
+
+
+- 2026-12-06: Added an isolated Required Multiple multi-product runtime fixture. Two selected-product cart lines (2 + 3) meet the exact product_quantity threshold 5 and return step 4; an unrelated product line (quantity 10) is excluded. The same fixture checks strict greater/smaller boundaries at and around 5. The complete runtime suite also revalidated variation-specific Required Multiple aggregation and sibling-variation exclusion. Static CI 47596744466 and runtime CI 47596744437 passed; runtime recorded 331 PASS assertions and zero FAIL assertions. Test commit: 3484a4a789d1797cf1155bf7f668ffa0277f6188. Required Multiple category/tag scopes, Minimum Order conditions, AJAX variation add-to-cart and browser-driven cart updates remain NOT TESTED.
+- 2026-12-06: Added a focused Group Rules PRO runtime scenario to `tests/runtime/wp-smoke.php`: a real completed WooCommerce order with lifetime spend above a published rule threshold must move an isolated B2B customer into the target group. The checklist explicitly limits the claim to this order-triggered transition; status-change recalculation, cron batches, subaccount aggregation and browser editor flow remain unverified. First CI execution pending.
