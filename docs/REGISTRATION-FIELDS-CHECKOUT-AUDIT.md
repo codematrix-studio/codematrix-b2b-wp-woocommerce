@@ -3,7 +3,7 @@
 **Branch:** `main`  
 **Initial audit:** 2026-12-04  
 **Last updated:** 2026-12-06  
-**Method:** Source review only. No live WordPress/WooCommerce checkout, browser, file upload, or database fault-injection test was run.
+**Initial method:** source review. Later addenda include selected WordPress/WooCommerce Runtime CI fault-injection for Registration Files and migration recovery (see the dated entries and [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md)). These automated checks do not constitute live checkout/browser acceptance, real user upload/download acceptance, or verification of the shared-attachment scenario described in §19–20.
 
 ## Confirmed correction
 
