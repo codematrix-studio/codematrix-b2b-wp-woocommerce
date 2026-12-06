@@ -128,3 +128,8 @@ The first two test batches above are now covered by the current runtime suite. R
 
 
 - 2026-12-06 follow-up: Frontend fixture now explicitly sets Sum Up Variations to `no` before testing isolated quantities. Added a cart-item display assertion for individual customer tiers. Runtime CI pending.
+
+
+### Group Rules subaccount order aggregation — runtime regression coverage (2026-12-06)
+
+The runtime fixture now creates a parent B2B customer with a completed order of 150 and a linked subaccount with a completed order of 75. A Group Rule threshold of 200 must promote the parent, proving the evaluator aggregates both customers' paid orders. The same fixture verifies that the rebuilt all-time and daily order indexes include both orders (count 2, total 225), while disabling parent-account equivalence limits the account ID set to the parent. CI for this expanded fixture is pending; do not mark it PASS until the new runtime run succeeds.

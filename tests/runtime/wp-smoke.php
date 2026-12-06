@@ -2729,7 +2729,29 @@ update_post_meta( $group_rules_rule_id, 'b2bking_post_status_enabled', 1 );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_source_groups', 'all_groups' );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_applies', 'total_spent' );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_operator', 'greater_equal' );
-update_post_meta( $group_rules_rule_id, 'b2bking_rule_threshold', '100' );
+$group_rules_subaccount_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_group_rules_subaccount',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-group-rules-subaccount@example.test',
+		'role'       => 'customer',
+	)
+);
+codematrix_runtime_assert( ! is_wp_error( $group_rules_subaccount_id ), 'Group Rules subaccount is created' );
+update_user_meta( $group_rules_subaccount_id, 'b2bking_b2buser', 'yes' );
+$group_rules_previous_subaccounts = get_user_meta( $group_rules_customer_id, 'b2bking_subaccounts_list', true );
+$group_rules_had_subaccounts = metadata_exists( 'user', $group_rules_customer_id, 'b2bking_subaccounts_list' );
+$group_rules_previous_equivalence = get_option( 'b2bking_enable_parent_account_equivalence', false );
+update_option( 'b2bking_enable_parent_account_equivalence', 'yes' );
+update_user_meta( $group_rules_customer_id, 'b2bking_subaccounts_list', (string) $group_rules_subaccount_id );
+$group_rules_subaccount_order = new WC_Order();
+$group_rules_subaccount_order->set_customer_id( $group_rules_subaccount_id );
+$group_rules_subaccount_order->set_status( 'completed' );
+$group_rules_subaccount_order->set_total( 75 );
+$group_rules_subaccount_order->set_currency( get_woocommerce_currency() );
+$group_rules_subaccount_order_id = $group_rules_subaccount_order->save();
+codematrix_runtime_assert( $group_rules_subaccount_order_id > 0, 'Group Rules subaccount qualifying completed order is saved' );
+update_post_meta( $group_rules_rule_id, 'b2bking_rule_threshold', '200' );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_target_group', 'group_' . $group_rules_target_group_id );
 delete_transient( 'b2bking_grpro_rules_all' );
 $GLOBALS['b2bking_data'] = array();
@@ -2787,10 +2809,56 @@ codematrix_runtime_assert(
  if ( $group_rules_had_periodic_marker ) { update_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run', $group_rules_old_periodic_marker ); }
  else { delete_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run' ); }
 delete_transient( 'b2bking_grpro_rules_all' );
-$group_rules_order->delete( true );
+// Verify the parent account's rebuilt order index includes completed subaccount orders.
+$group_rules_previous_order_index = get_user_meta( $group_rules_customer_id, 'b2bking_user_order_info', true );
+$group_rules_had_order_index = metadata_exists( 'user', $group_rules_customer_id, 'b2bking_user_order_info' );
+delete_user_meta( $group_rules_customer_id, 'b2bking_user_order_info' );
+$group_rules_ensure_index = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'ensure_order_index_recent_days' );
+$group_rules_ensure_index->setAccessible( true );
+$group_rules_order_index = $group_rules_ensure_index->invoke( null, $group_rules_customer_id );
+$group_rules_today_key = current_datetime()->format( 'Ymd' );
+codematrix_runtime_assert(
+	2 === (int) $group_rules_order_index['all']['c']
+	&& 225.0 === (float) $group_rules_order_index['all']['a'],
+	'Group Rules all-time order index includes parent and subaccount completed orders'
+);
+codematrix_runtime_assert(
+	isset( $group_rules_order_index['days'][ $group_rules_today_key ] )
+	&& 2 === (int) $group_rules_order_index['days'][ $group_rules_today_key ]['c']
+	&& 225.0 === (float) $group_rules_order_index['days'][ $group_rules_today_key ]['a'],
+	'Group Rules recent order index includes parent and subaccount orders in the daily aggregate'
+);
+$group_rules_get_account_ids = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'get_account_customer_ids' );
+$group_rules_get_account_ids->setAccessible( true );
+update_option( 'b2bking_enable_parent_account_equivalence', 'no' );
+$group_rules_individual_customer_ids = $group_rules_get_account_ids->invoke( null, $group_rules_customer_id );
+codematrix_runtime_assert(
+	array( (int) $group_rules_customer_id ) === $group_rules_individual_customer_ids,
+	'Group Rules excludes subaccount orders when parent-account equivalence is disabled'
+);
+update_option( 'b2bking_enable_parent_account_equivalence', 'yes' );
+if ( $group_rules_had_order_index ) {
+	update_user_meta( $group_rules_customer_id, 'b2bking_user_order_info', $group_rules_previous_order_index );
+} else {
+	delete_user_meta( $group_rules_customer_id, 'b2bking_user_order_info' );
+}
+if ( $group_rules_had_subaccounts ) {
+	update_user_meta( $group_rules_customer_id, 'b2bking_subaccounts_list', $group_rules_previous_subaccounts );
+} else {
+	delete_user_meta( $group_rules_customer_id, 'b2bking_subaccounts_list' );
+}
+if ( false === $group_rules_previous_equivalence ) {
+	delete_option( 'b2bking_enable_parent_account_equivalence' );
+} else {
+	update_option( 'b2bking_enable_parent_account_equivalence', $group_rules_previous_equivalence );
+}
+
+$group_rules_subaccount_order->delete( true );
+ $group_rules_order->delete( true );
 wp_delete_post( $group_rules_rule_id, true );
 wp_delete_post( $group_rules_target_group_id, true );
-wp_delete_user( $group_rules_customer_id );
+wp_delete_user( $group_rules_subaccount_id );
+ wp_delete_user( $group_rules_customer_id );
 
 
 WC()->cart = null;

@@ -1180,3 +1180,8 @@ The corrected standard-rule callback and isolated scope fixtures are now verifie
 **Static checks:** [47600862161](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862161) — PASS.
 
 The earlier #275–#277 failures remain documented as test-fixture/callback-target debugging history; run #278 is the successful verification of the corrected main branch.
+
+
+### Group Rules CI verification update (2026-12-06)
+
+The direct evaluator, registered order-status hook, scheduled periodic batch, and per-customer daily throttle assertions completed successfully in Runtime CI run 47616245691 (commit adf7921485f60c32434b1dfa96b576843b0f2887). Static CI run 47616316107 also passed. Subaccount aggregation is covered by a new expanded fixture and remains pending its own Runtime CI result.
