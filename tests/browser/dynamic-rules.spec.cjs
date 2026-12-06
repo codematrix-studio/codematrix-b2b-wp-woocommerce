@@ -395,10 +395,11 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   let checkoutFeeAmount;
   let checkoutOrderTotal;
 
-  const blockCheckoutForm = page.locator('form.wc-block-checkout__form');
-  if (await blockCheckoutForm.count()) {
-    // WooCommerce block checkout uses a page-ID URL on plain-permalink CI sites.
-    await expect(blockCheckoutForm).toBeVisible();
+  const blockCheckout = page.locator('.wp-block-woocommerce-checkout.wc-block-checkout');
+  if (await blockCheckout.count()) {
+    // WooCommerce renders the checkout block as a DIV container, not a form
+    // with a stable checkout-specific class. Plain-permalink CI uses a page-ID URL.
+    await expect(blockCheckout).toBeVisible();
     const subtotalValue = page.locator(
       '.wp-block-woocommerce-checkout-order-summary-subtotal-block .wc-block-components-totals-item__value'
     );
