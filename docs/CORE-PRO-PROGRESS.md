@@ -21,7 +21,7 @@
 - **Group Rules:** статический аудит дополнен runtime-проверками перехода группы по заказу, order-status hook, периодического batch и агрегации оплаченных заказов parent + subaccount (Runtime CI #308–#309). Не проверены browser editor flow и полная матрица HPOS/classic.
 - **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
 - **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Автоматические runtime-сценарии полного optimize/restore и MyISAM-проверки прошли CI; production migration, конкурентные изменения и реальная длительная фоновая обработка не проверены.
-- **Customer Pricing / Customer Price Lists:** статический аудит CRM/AJAX/CSV дополнен runtime-проверками индивидуальных tiers на duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (Runtime CI #307). Save/delete/import/export, active-price-under-range и реальный browser hover/display остаются непроверенными.
+- **Customer Pricing / Customer Price Lists:** статический аудит CRM/AJAX/CSV дополнен runtime-проверками индивидуальных tiers на duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (Runtime CI #307). Save/delete/import/export и реальный browser hover/table/display остаются непроверенными; active-price-under-range прошёл отдельные simple/variation runtime tests (Runtime CI #314).
 - **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
 - **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.
 
@@ -29,7 +29,7 @@
 
 ### Текущие приёмочные блоки
 
-Customer Pricing: базовые runtime-сценарии cart-tier и frontend quantity data прошли; остаются active-price-under-range, пользовательские save/import/export и браузерная проверка витрины. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
+Customer Pricing: базовые cart-tier, frontend quantity data и active-price-under-range callbacks для simple/variation прошли runtime smoke; остаются пользовательские save/import/export и браузерная проверка hover/table/display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
 
 ## Правила ведения счётчика
 
@@ -157,7 +157,7 @@ Customer Pricing: базовые runtime-сценарии cart-tier и frontend 
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый CI на 2026-12-06: Static CI #880 (47616559433) — SUCCESS; WordPress/WooCommerce Runtime CI #309 (47616559457) — SUCCESS, 412 PASS и 0 FAIL. На #309 дополнительно проверена агрегация заказов parent + subaccount в Group Rules. Более ранние подтверждённые результаты: Customer Pricing #307 — 407 PASS / 0 FAIL; bulk-order runtime #308 — SUCCESS; Static CI #879 — SUCCESS.
+- Последний подтверждённый CI на 2026-12-06: Static CI #888 (47617731570) — SUCCESS; WordPress/WooCommerce Runtime CI #314 (47617731633) — SUCCESS, 417 PASS и 0 FAIL. #314 включает отдельные проверки active-price-under-range для simple product и variation. Предыдущие подтверждённые результаты: Group Rules #309 — 412 PASS / 0 FAIL; Customer Pricing cart-tier #307 — 407 PASS / 0 FAIL; bulk-order #308 — SUCCESS.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -459,3 +459,6 @@ Customer Pricing: базовые runtime-сценарии cart-tier и frontend 
 - Bulk-order tier quantity: исправлен второй проход в public/assets/js/public.js: общее количество корзины прибавляется к уже накопленному количеству товара. Static CI #879 (47616316107) и Runtime CI #308 (47616245691) — SUCCESS. Standalone guard проверяет обе формулы; реальное browser interaction не запускалось.
 - Group Rules: Runtime CI #308 проверил evaluator, зарегистрированный order-status handler, periodic batch и daily throttle. Runtime CI #309 (47616559457) добавил parent + subaccount: общий all-time и daily index включает два completed orders на сумму 225; при отключённой parent-account equivalence subaccount исключается. Static CI #880 (47616559433) и Runtime CI #309 — SUCCESS; 412 PASS / 0 FAIL.
 - Предыдущие записи с пометкой pending для этих конкретных сценариев являются историей до завершения CI и заменяются результатами этого раздела. Не распространять эти результаты на браузерную проверку или полную приёмку соответствующих модулей.
+
+
+- 2026-12-06: Добавлены пять runtime assertions для active price under range. Для simple product проверены индивидуальная tier price 42.50 вместо group tier, подавление group tiers при индивидуальной фиксированной цене без tiers и возврат к group tier 35.00 без индивидуальных данных. Для variation проверены индивидуальная tier price 42.50, подавление group tiers при индивидуальной фиксированной цене и сохранение исходного availability_html. Static CI #888 (47617731570) и Runtime CI #314 (47617731633) прошли; runtime suite — 417 PASS / 0 FAIL. Browser rendering остаётся NOT TESTED.

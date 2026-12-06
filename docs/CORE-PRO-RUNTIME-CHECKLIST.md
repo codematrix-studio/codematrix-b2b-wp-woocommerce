@@ -1211,3 +1211,10 @@ The standalone static regression test asserts that the additive expression exist
 Runtime CI #309 (47616559457) passed the disposable fixture with a parent B2B customer and linked subaccount. Their completed orders (150 + 75) are both included in the parent's all-time and daily order indexes (2 orders / 225), allowing the configured threshold of 200 to be met. With parent-account equivalence disabled, the account ID resolver returns only the parent account. The same current runtime suite retains the previously verified evaluator, order-status hook, periodic batch and daily throttle assertions.
 
 **CI:** Static #880 (47616559433) — SUCCESS; Runtime #309 — SUCCESS, 412 PASS / 0 FAIL. Browser editor and HPOS/classic storage matrix remain NOT TESTED.
+
+
+## 31. Customer Pricing active price under range — simple and variation callbacks (2026-12-06)
+
+Runtime CI #314 (47617731633) passed five dedicated assertions. The simple-product callback displays the individual tier price instead of the group tier, suppresses the group tier table when an individual fixed price exists without individual tiers, and restores the group-tier fallback (35.00) when individual pricing is absent. The variation callback displays its individual tier price (42.50), preserves the original availability HTML, and suppresses group tiers for an individual fixed price without tiers.
+
+**CI:** Static #888 (47617731570) — SUCCESS; Runtime #314 — SUCCESS, 417 PASS / 0 FAIL. The existing source fix is verified; no production callback code changed in this test batch. Browser product-page rendering, real variation selection, hover/table interaction and responsive layout remain NOT TESTED.
