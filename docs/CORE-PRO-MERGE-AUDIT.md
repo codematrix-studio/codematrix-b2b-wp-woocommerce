@@ -2277,7 +2277,7 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 В этом узком проходе нового дефекта duplicate-line aggregation не выявлено. Это статический поиск по прямым присваиваниям, а не доказательство отсутствия всех возможных ошибок количества; проверки условий, matching и runtime сценарии ведутся отдельно.
 
 
-### 17.134. Price Storage — восстановление paused/error job из admin UI
+### 17.133. Price Storage — восстановление paused/error job из admin UI
 
 Статический проход `modules/price-storage/price-storage.js` выявил недоступный recovery path: `isRunning()` ориентируется на storage state, но кнопка возобновления показывалась только для `optimizing + error`. При `paused` (в том числе после WP-CLI pause) интерфейс продолжал показывать миграцию, скрывал кнопку действия и не запускал browser runner; для reverse restore в `moving-back` UI также не давал штатного Resume. Серверный AJAX `resume` уже поддерживал оба направления и статусы, поэтому проблема была в связке интерфейса с существующим endpoint.
 
@@ -2285,7 +2285,7 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 
 Изменён `modules/price-storage/price-storage.js`, code commit `291816da6fb3c6b8fe80210afcd245aee2551802`. Статическая проверка ветвления и соответствия существующему AJAX endpoint выполнена; реальное нажатие Resume для forward/reverse job и browser polling остаётся NOT TESTED на локальном WordPress. Не запускать миграцию на production ради проверки.
 
-### 17.135. Price Storage — повторный проход после ошибки bridge queue
+### 17.134. Price Storage — повторный проход после ошибки bridge queue
 
 В `B2bking_Price_Storage::flush_write_queue()` исключение из `move_identity()` перехватывалось и записывалось через `record_runtime_error()`, после чего выполнение продолжалось. В конце метода вся статическая очередь очищалась. При этом для оставшихся legacy meta rows не выставлялся `pending` и не запускался повторный проход. Поскольку legacy meta остаётся источником чтения до успешного переноса, непосредственной потери цены не происходило, но миграция могла оставить часть данных в старом хранилище без автоматического повторного сканирования.
 
@@ -2293,23 +2293,23 @@ Static checks и WordPress/WooCommerce runtime smoke test запущены; ре
 
 Code commit: `5a4fe892cb991df1d56e4b8048322beb4df0fd2f`. Статическая проверка связи с `mark_pending()`, watchdog и Action Scheduler выполнена. Реальный сбой bridge sync и повторный перенос на WordPress стенде не воспроизводились; production миграцию не запускать ради проверки.
 
-### 17.136. Price Storage — конкурентная запись pending marker
+### 17.135. Price Storage — конкурентная запись pending marker
 
-Восстановление очереди после bridge sync failure использует `mark_pending()`. В исходной реализации метод читал job revision один раз и вызывал `save_job($job, $revision)` без проверки результата. При конкурентном обновлении job (например, heartbeat или batch progress) compare-and-swap мог отклонить запись, а pending marker терялся без повторной попытки. Это ослабляло гарантию повторного сканирования из §17.135.
+Восстановление очереди после bridge sync failure использует `mark_pending()`. В исходной реализации метод читал job revision один раз и вызывал `save_job($job, $revision)` без проверки результата. При конкурентном обновлении job (например, heartbeat или batch progress) compare-and-swap мог отклонить запись, а pending marker терялся без повторной попытки. Это ослабляло гарантию повторного сканирования из §17.134.
 
 Исправлено в `modules/price-storage/class-b2bking-price-storage-job.php`: `mark_pending()` повторяет чтение актуальной job revision и CAS-save до пяти раз; watchdog планируется только после успешного сохранения. Метод возвращает `true/false` по результату записи. Существующая семантика pending counter и перевод `complete` в `running` сохранены.
 
 Code commit: `2d0263f708fb552cf258ea370dbfa479aa5b47af`. Статическая проверка optimistic revision flow выполнена; конкурентный runtime сценарий не воспроизводился на стенде.
 
-### 17.137. Price Storage — Multisite bridge queue overflow context
+### 17.136. Price Storage — Multisite bridge queue overflow context
 
 В `flush_write_queue()` очередь хранится отдельно по `blog_id`, а обработка выполняется через `switch_to_blog()`. При достижении общего лимита или временного бюджета прежний код прерывал внешний цикл, восстанавливал исходный blog context и только после этого вызывал `mark_pending()`. Если overflow возникал на другом сайте сети, повторный проход ставился исходному сайту; очереди текущего и последующих сайтов очищались без собственных pending markers.
 
-Исправлено в `modules/price-storage/class-b2bking-price-storage.php`: pending marker и tick теперь выставляются внутри текущего blog context сразу после остановки обработки его очереди. Внешний цикл больше не прерывается на первом overflow: последующие сайты с оставшимися элементами также получают собственные pending markers, а их batch processing корректно пропускается из-за уже исчерпанного общего лимита/бюджета. Ошибочный sync path из §17.135 также продолжает помечать текущий сайт до `restore_current_blog()`.
+Исправлено в `modules/price-storage/class-b2bking-price-storage.php`: pending marker и tick теперь выставляются внутри текущего blog context сразу после остановки обработки его очереди. Внешний цикл больше не прерывается на первом overflow: последующие сайты с оставшимися элементами также получают собственные pending markers, а их batch processing корректно пропускается из-за уже исчерпанного общего лимита/бюджета. Ошибочный sync path из §17.134 также продолжает помечать текущий сайт до `restore_current_blog()`.
 
 Code commit: `7f199ebcc7a925a1ce04a2048437d3d81c204161`. Статическая проверка порядка `switch_to_blog()` → `mark_pending()` → `restore_current_blog()` выполнена; реальный Multisite overflow runtime сценарий не запускался.
 
-### 17.138. Price Storage — WP-CLI resume без Action Scheduler
+### 17.137. Price Storage — WP-CLI resume без Action Scheduler
 
 Команда `wp b2bking price-storage resume` вызывала `B2bking_Price_Storage_Job::resume()`, проверяла новое состояние и завершалась сообщением об успехе. В отличие от `optimize` и `move-back`, она не вызывала CLI batch loop `run()`. Если Action Scheduler отключён фильтром или недоступен, `schedule_tick()` не запускает обработку, а browser runner не участвует в CLI-сеансе: команда сообщала об успешном resume, но сама не продвигала миграцию.
 
@@ -2317,7 +2317,7 @@ Code commit: `7f199ebcc7a925a1ce04a2048437d3d81c204161`. Статическая 
 
 Code commit: `b9d1337c93dc06aa81dd56ddbcfc6b24631d1e9a`. Статическая проверка соответствия `optimize`/`move-back` flow выполнена; реальный WP-CLI запуск не проводился.
 
-### 17.139. Price Storage — повторная запись failure state при CAS-конфликте
+### 17.138. Price Storage — повторная запись failure state при CAS-конфликте
 
 `run_slice()` перехватывает исключения batch processing и передаёт их в `record_failure()`. Метод ранее делал один optimistic CAS save. Если в этот момент параллельный heartbeat или другой job update менял revision, запись failure state отклонялась, а метод молча завершался: статус оставался `running`, `last_error` не фиксировался, backoff и следующий tick не назначались. Восстановление зависело только от более позднего watchdog.
 
@@ -2443,12 +2443,12 @@ AJAX save Group Rules передавал текстовые поля напря�
 В `modules/early-access/access.php` добавлен общий `get_post_scalar()`: отсутствующее поле возвращает пустую строку, массивы/объекты — `null`, скалярное значение сначала unslash-ится и приводится к строке. До вызова WordPress sanitizers обработчики toggle, feature info и feedback отклоняют malformed поля. После проверки применяются прежние sanitizers; allowlist feature IDs, строгие `true/false` для toggle, типы feedback и существующая бизнес-логика сохранены. JS-контракт не менялся. Отдельные malformed POST runtime-сценарии и ручная проверка формы не выполнялись.
 
 
-### 17.140 Price Storage AJAX authorization and confirmation payloads
+### 17.139 Price Storage AJAX authorization and confirmation payloads
 
 В `modules/price-storage/class-b2bking-price-storage-admin.php` общий AJAX authorizer больше не передаёт непроверенный `$_REQUEST` nonce в `check_ajax_referer()`: nonce читается только из POST, проверяется на scalar до `wp_unslash()` и `wp_verify_nonce()`, ошибка возвращается контролируемым JSON 403. Подтверждения запуска оптимизации (`backup`, `paused`, `downgrade`) и возврата (`confirmed`) принимают только точную строку `1`; массивы/объекты и произвольные непустые значения не засчитываются как согласие. Совместимость с текущим JS сохранена: он отправляет `nonce` и все подтверждения как `1`. Отдельные malformed POST runtime-сценарии и реальный запуск миграции не выполнялись.
 
 
-### 17.141 Price Storage: persisted migration job validation
+### 17.140 Price Storage: persisted migration job validation
 
 `B2bking_Price_Storage_Job::normalize_job()` is applied when loading the migration job and when reading the current revision for a compare-and-swap save. Numeric cursor/counter/timestamp/revision fields accept only non-negative integers or canonical non-negative integer strings within PHP integer range. Direction/status are restricted to known values; reverse key and last error must be strings. Malformed values are replaced with safe defaults and the job is moved to `error`, preventing corrupted serialized option fields from reaching arithmetic, comparisons, or the migration runner. Valid legacy values remain compatible. CI is pending; no deliberately corrupted database option or real migration was tested manually.
 
@@ -2493,19 +2493,19 @@ The classic cart-update validator compares the proposed replacement quantity plu
 Automated WordPress/WooCommerce smoke tests directly invoke both classic and Store API validators: exact aggregate maximum is accepted; a value above the maximum is rejected. The fixture also includes an unrelated product with a larger quantity, which must not affect the target total. Static CI and runtime CI both passed (runs 47543399378 and 47543399462). Browser-driven classic cart submission, external Store API HTTP requests and variation-specific end-to-end cart updates remain untested.
 
 
-### 17.142 Customer Pricing — duplicate variation lines, cart identity and frontend tier data (2026-12-06)
+### 17.141 Customer Pricing — duplicate variation lines, cart identity and frontend tier data (2026-12-06)
 
 Runtime CI #307 (47615967842) passed the disposable cart fixture. Two cart lines for variation A (2 + 3) are aggregated to quantity 5, while sibling variation B remains at quantity 2 when Sum Up Variations is disabled. With the option enabled, the parent-level quantity 7 is exposed for both child variations and the individual tier price is applied to all relevant lines. The test captures b2bking_frontend_data and verifies the cart_quantities map in both modes. It also verifies that the cart-item display callback leaves the already calculated individual-tier price unchanged.
 
 Additional assertions prove recalculation when a variation changes under the same cart key/quantity, when one variation is removed and replaced by another at unchanged total cart quantity, and prove that an unchanged cart does not trigger a duplicate recalculation. Runtime CI #307 completed with 407 PASS / 0 FAIL; Static CI #877 passed. These tests do not prove actual browser hover/table rendering, active-price-under-range behavior, or CRM save/delete/import/export.
 
-### 17.143 Bulk-order form — preserve accumulated product quantity in tier calculation (2026-12-06)
+### 17.142 Bulk-order form — preserve accumulated product quantity in tier calculation (2026-12-06)
 
 In public/assets/js/public.js, the second pass of the bulk-order tier calculation previously used the current row quantity as the base when adding cart_quantities_cartqty. This discarded the product-specific quantity accumulated by the earlier calculation pass. The expression now adds the global cart quantity to the current accumulated totalQuantity, matching the first pass.
 
 The standalone regression guard checks that the additive expression appears in both passes and the old overwrite expression appears zero times. Static CI #879 (47616316107) and Runtime CI #308 (47616245691) passed. This is not a browser-driven bulk-order verification; real frontend interaction remains NOT TESTED.
 
-### 17.144 Group Rules — parent/subaccount order aggregation runtime coverage (2026-12-06)
+### 17.143 Group Rules — parent/subaccount order aggregation runtime coverage (2026-12-06)
 
 The runtime fixture creates a parent B2B customer and a linked subaccount with completed orders of 150 and 75. With parent-account equivalence enabled, the parent Group Rules order index includes both orders in all-time and daily aggregates (count 2, amount 225), satisfying a threshold of 200. With equivalence disabled, the account ID resolver returns only the parent. Runtime CI #309 (47616559457) passed; the full job recorded 412 PASS / 0 FAIL. Static CI #880 (47616559433) passed. This does not verify the browser editor or the full HPOS/classic storage matrix.
 
@@ -2520,7 +2520,7 @@ The runtime fixture creates a parent B2B customer and a linked subaccount with c
 4. Cart recalculation применяет новую tier price 40.00. Затем helper удаляет individual Sale Price при active state; optimized read возвращает regular 55.00 и пустую sale.
 5. Reverse restore возвращает regular 55.00, пустую sale и tiers 3:40.00 в postmeta, переводит storage в standard state и удаляет optimized table.
 
-Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Customer Pricing custom CSV import/export handlers subsequently passed Runtime CI #339 (§17.145); browser admin/storefront UI, native WooCommerce importer end-to-end, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями. Удаление individual tier meta при optimized state закрыто Runtime CI #327.
+Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Customer Pricing custom CSV import/export handlers subsequently passed Runtime CI #339 (§17.144); browser admin/storefront UI, native WooCommerce importer end-to-end, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями. Удаление individual tier meta при optimized state закрыто Runtime CI #327.
 
 
 ### 11.16.74. Customer Pricing — optimized tier deletion and fractional storefront ranges (2026-12-06)
@@ -2535,7 +2535,7 @@ Runtime CI #327 (47620818322) проверил удаление individual quant
 Runtime CI #334 (47622080567) добавил две изолированные cart-проверки: simple product с individual Regular 50.00 + Sale 45.00 + tier 42.50 и variation только с individual Sale 45.00 + tier 42.50. В обоих случаях ниже порога применяется 45.00, на пороге — 42.50. Тесты временно снимают Dynamic Rules fixed-price фильтр, чтобы его совпадающая цена не маскировала Customer Pricing. 444 PASS / 0 FAIL; Static CI #927 (47622080583) — SUCCESS.
 
 
-### 17.145 Customer Pricing — custom CSV import/export runtime round-trip (2026-12-06)
+### 17.144 Customer Pricing — custom CSV import/export runtime round-trip (2026-12-06)
 
 Runtime CI #339 (47622869912) добавил disposable fixture для custom Customer Pricing CSV handlers. Импорт вызывается через `B2bking_Admin::b2bking_save_price_import()` с временным CSV-файлом, валидным nonce и administrator user. Проверены успешный ответ и redirect, а также записанные значения: product Regular Price 77.00, Sale Price 66.00, B2C tiers `1:55.00;5:50.00;`, group Regular Price 60.00, Sale Price 55.00 и group tiers `1:50.00;5:45.00;`.
 
@@ -2544,40 +2544,40 @@ Runtime CI #339 (47622869912) добавил disposable fixture для custom Cu
 Static CI #933 (47622869924) и Runtime CI #339 завершились SUCCESS; runtime workflow — 449 PASS / 0 FAIL. Проверены именно custom B2BKing import/export handlers. Browser upload/download, стандартный WooCommerce importer end-to-end, SKU/variation matching, blank-cell clearing, большие CSV, Price Storage optimized-mode import bridge и CRM/modal Save/Save All/delete остаются NOT TESTED. Данные реального магазина не менялись.
 
 
-### 17.146 Customer Pricing — CRM/modal AJAX save and clear (2026-12-06)
+### 17.145 Customer Pricing — CRM/modal AJAX save and clear (2026-12-06)
 
 `B2BKing_Customer_Pricing_Module::save_price()` обслуживает оба AJAX endpoint: `b2bking_crm_pricing_save` и `b2bking_product_customer_price_save`. Runtime CI #340 (47623312545) вызвал общий handler через оба action name на disposable product/customer fixture. CRM save записал regular 77.50, sale 66.25 и tiers `2:70.00;5:65.00;`; дублирующий minimum quantity был отклонён до записи, исходные значения сохранились. Product-modal endpoint с пустыми regular/sale и пустым tier list удалил все индивидуальные значения. Запрос с неверным nonce был отклонён и не создал metadata. Исходные canonical и legacy meta keys, caches и current user восстановлены.
 
 Static CI #935 (47623312524) и Runtime CI #340 завершились SUCCESS; runtime — 453 PASS / 0 FAIL. Это проверка PHP handler через simulated AJAX dispatch, не browser UI. Capability denial, Save All concurrency, optimized Price Storage AJAX writes и storefront остаются NOT TESTED.
 
 
-### 17.147 Customer Pricing — AJAX save/delete при active Price Storage (2026-12-06)
+### 17.146 Customer Pricing — AJAX save/delete при active Price Storage (2026-12-06)
 
-Runtime CI #342 (47623689137) расширил §17.146: Customer Pricing shared AJAX handler вызывается при `B2bking_Price_Storage::STATE_ACTIVE`. CRM action сохраняет Regular 55.00, Sale 45.00 и tiers `3:40.00;`; после bridge flush optimized table содержит эти значения, а managed postmeta rows отсутствуют. Перед cart callback fixture переключает current user обратно на целевого B2B customer; корзина применяет новую tier price 40.00. Product-modal action очищает Sale Price, сохраняя Regular 55.00 и tier; следующий вызов modal action удаляет tier, сохраняя Regular. Reverse restore переносит итоговые значения обратно в standard postmeta.
+Runtime CI #342 (47623689137) расширил §17.145: Customer Pricing shared AJAX handler вызывается при `B2bking_Price_Storage::STATE_ACTIVE`. CRM action сохраняет Regular 55.00, Sale 45.00 и tiers `3:40.00;`; после bridge flush optimized table содержит эти значения, а managed postmeta rows отсутствуют. Перед cart callback fixture переключает current user обратно на целевого B2B customer; корзина применяет новую tier price 40.00. Product-modal action очищает Sale Price, сохраняя Regular 55.00 и tier; следующий вызов modal action удаляет tier, сохраняя Regular. Reverse restore переносит итоговые значения обратно в standard postmeta.
 
 Static CI #938 (47623689123) и Runtime CI #342 завершились SUCCESS; 453 PASS / 0 FAIL. Первый прогон #341 выявил ошибку тестового контекста (admin вместо customer при cart recalculation); в #342 fixture исправлен, production code не менялся. Capability-denial, Save All concurrency, CSV import при optimized state и browser UI остаются NOT TESTED.
 
 
-### 17.148 Customer Pricing — проверка capability независимо от nonce (2026-12-06)
+### 17.147 Customer Pricing — проверка capability независимо от nonce (2026-12-06)
 
 Runtime CI #343 (47623932098) вызывает `b2bking_crm_pricing_save` от имени disposable B2B customer с ролью WordPress `customer`. Nonce `b2bking_security_nonce` создан для текущего customer и валиден, product/customer IDs и значения цены/tiers корректны, но у пользователя отсутствует `manage_woocommerce`. Handler возвращает JSON error; regular, sale и tier metadata не создаются. Тем самым проверка отделяет nonce validation от capability gate. Static CI #940 (47623932078) и Runtime CI #343 завершились SUCCESS; 454 PASS / 0 FAIL.
 
 
-### 17.149 Customer Pricing — native WooCommerce CSV importer engine (2026-12-06)
+### 17.148 Customer Pricing — native WooCommerce CSV importer engine (2026-12-06)
 
 Runtime CI #346 (47624700716) instantiates `WC_Product_CSV_Importer` using the same `Meta:` columns emitted by the B2BKing customer price-list export. The first update-existing row matches a disposable product by ID and writes Regular 77.00, Sale 66.00 and tiers `1:55.00;5:50.00;`. The next row leaves ID blank and matches the same product by SKU, updating values to Regular 88.00, Sale 77.00 and tiers `2:60.00;5:55.00;`. A third row with blank values clears the effective individual prices and tiers; the Customer Pricing helper getters return empty values. The product and temporary CSV files are removed.
 
 Static CI #944 (47624700718) and Runtime CI #346 passed; 457 PASS / 0 FAIL. This confirms the WooCommerce importer engine path but not its browser upload/mapping wizard or complete controller flow. The test is intentionally placed at the end of the runtime script because WooCommerce fires `woocommerce_product_import_before_import`, and B2BKing defines request-wide `B2BKING_WOO_IMPORT_RUNNING` to prevent product-admin save callbacks during import. Variation import, SKU conflict, large/multi-batch CSV and optimized Price Storage import remain NOT TESTED.
 
 
-### 17.150 Customer Pricing — native importer при active optimized Price Storage (2026-12-06)
+### 17.149 Customer Pricing — native importer при active optimized Price Storage (2026-12-06)
 
 Runtime CI #347 (47625014250) проверяет native `WC_Product_CSV_Importer` не только в standard storage, но и после миграции Price Storage в STATE_ACTIVE. Импортированная строка обновляет Regular 99.00, Sale 88.00 и tiers `3:77.00;`. После bridge flush helper getters читают эти значения из optimized table, а managed Regular/Sale/tier rows отсутствуют в `wp_postmeta`. Reverse restore возвращает те же значения в standard metadata и удаляет optimized table. Предыдущая конфигурация и job option Price Storage сохраняются и восстанавливаются; fixture product и CSV files удаляются.
 
 Static CI #946 (47625014215) и Runtime CI #347 завершились SUCCESS; 459 PASS / 0 FAIL. Native importer ID/SKU/blank-cell сценарии подтверждены #346. Variation import, SKU conflicts и large/multi-batch CSV остаются NOT TESTED.
 
 
-### 17.151. Закрытие legacy edge case: один attachment ID в Registration и Purchase Order
+### 17.150. Закрытие legacy edge case: один attachment ID в Registration и Purchase Order
 
 В §17.38–§17.39 было зафиксировано, что один legacy attachment ID может одновременно использоваться в registration file field и в `po_document_attachment_id`. Ранее миграция выбирала registration-кандидат первым и сохраняла `_b2bking_rf_shared` пустым, из-за чего PO-ссылка после миграции становилась доступна только менеджерам.
 
@@ -2590,7 +2590,7 @@ Static CI #946 (47625014215) и Runtime CI #347 завершились SUCCESS; 
 Решение сохраняет один зашифрованный файл и оба исходных назначения, не превращая обычные registration files в публичные ссылки. Runtime-проверка на classic и HPOS заказах с общим ID ещё не выполнялась.
 
 
-## 17.152. Решение по legacy-путям классовых файлов
+## 17.151. Решение по legacy-путям классовых файлов
 
 Повторная проверка показала:
 - штатный bootstrap подключает канонические файлы `admin/class-b2bking-admin.php` и `public/class-b2bking-dynamic-rules.php`;
