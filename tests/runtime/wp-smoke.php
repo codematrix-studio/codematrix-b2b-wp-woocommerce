@@ -1529,9 +1529,28 @@ try {
 		&& '' === (string) $customer_pricing_native_import_cleared_prices['regular']
 		&& '' === (string) $customer_pricing_native_import_cleared_prices['sale']
 		&& '' === (string) $customer_pricing_native_import_cleared_tiers
-		&& ! metadata_exists( 'post', $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'] )
-		&& ! metadata_exists( 'post', $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'] )
-		&& ! metadata_exists( 'post', $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'] );
+		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'], true )
+		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'], true )
+		&& '' === (string) get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'], true );
+if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
+	echo 'Customer Pricing native WooCommerce importer blank-cell diagnostic: ' . wp_json_encode(
+		array(
+			'import_result' => array(
+				'updated' => $customer_pricing_native_import_results['clear']['updated'] ?? array(),
+				'failed' => array_map( static function ( $error ) {
+					return is_wp_error( $error ) ? $error->get_error_message() : (string) $error;
+				}, $customer_pricing_native_import_results['clear']['failed'] ?? array() ),
+			),
+			'helper_prices' => $customer_pricing_native_import_cleared_prices,
+			'helper_tiers' => $customer_pricing_native_import_cleared_tiers,
+			'meta' => array(
+				'regular' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['regular'], true ),
+				'sale' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['sale'], true ),
+				'tiers' => get_post_meta( $customer_pricing_native_import_product_id, $customer_pricing_native_import_meta_keys['tiers'], true ),
+			),
+		)
+	) . "\n";
+}
 } catch ( Throwable $exception ) {
 	$customer_pricing_native_import_error = $exception->getMessage();
 } finally {
