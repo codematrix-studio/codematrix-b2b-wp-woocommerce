@@ -6,12 +6,12 @@
 
 ## Verified automated baseline
 
-- Latest Static CI: [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) (#1009) — SUCCESS on commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
-- Latest successful Runtime CI: [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) (#365) — SUCCESS on the same commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`. All workflow steps passed, including runtime smoke, MyISAM Price Storage, MCP Adapter HTTP transport and deactivation/reactivation. Final assertion count was not exposed.
+- Latest Static CI: [47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341) (#1014) — SUCCESS on commit `4b7e220744ad8815876510c44edef9d70c38b783`.
+- Latest successful Runtime CI: [47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) (#366) — SUCCESS on the same commit `4b7e220744ad8815876510c44edef9d70c38b783`. All workflow steps passed, including runtime smoke, MyISAM Price Storage, MCP Adapter HTTP transport and deactivation/reactivation. Final assertion count was not exposed.
 - Last Runtime CI with a documented assertion count: #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.
 - Static CI #978: [47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and tracked JavaScript syntax checks passed.
 
-Do not reuse the 469 assertion count for Runtime #365. The 469 PASS / 0 FAIL count belongs only to Runtime #358. Each result belongs to its exact workflow run and commit.
+Do not reuse the 469 assertion count for Runtime #366. The 469 PASS / 0 FAIL count belongs only to Runtime #358. Each result belongs to its exact workflow run and commit.
 
 ## Coverage added for completed quantity changes
 
