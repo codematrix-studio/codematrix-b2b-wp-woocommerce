@@ -482,7 +482,13 @@ class B2bking_Registration_Files {
 		// A file ID may be shared by more than one customer or referenced by an order.
 		// Delete the physical record only after the current user's reference has been removed
 		// and no remaining registration-field or Purchase Order reference uses this ID.
-		if ( ! self::in_use( $id ) ) {
+		try {
+			$in_use = self::in_use( $id );
+		} catch ( Throwable $error ) {
+			self::log( 'A registration file was retained because its remaining references could not be checked.' );
+			wp_send_json_error();
+		}
+		if ( ! $in_use ) {
 			if ( self::record( $id ) ) {
 				wp_delete_post( $id, true );
 			} elseif ( 'attachment' === get_post_type( $id ) && ! wp_get_post_parent_id( $id ) ) {
@@ -521,44 +527,53 @@ class B2bking_Registration_Files {
 		global $wpdb;
 		$id   = (string) absint( $id );
 		$keys = self::field_keys(); // Only file fields: other fields can hold any number (postcodes, phone numbers).
-		if ( $keys && $wpdb->get_var( $wpdb->prepare( "SELECT umeta_id FROM {$wpdb->usermeta} WHERE meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ') AND meta_value = %s LIMIT 1', array_merge( $keys, array( $id ) ) ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
-			return true;
+		if ( $keys ) {
+			$reference = $wpdb->get_var( $wpdb->prepare( "SELECT umeta_id FROM {$wpdb->usermeta} WHERE meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ') AND meta_value = %s LIMIT 1', array_merge( $keys, array( $id ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( __( 'Registration file references could not be checked.', 'b2bking' ) );
+			}
+			if ( $reference ) {
+				return true;
+			}
 		}
 		return self::is_po_reference( $id );
 	}
-
-	/**
-	 * Whether this attachment ID is referenced by a Purchase Order in classic or HPOS storage.
-	 */
 	private static function is_po_reference( $id ) {
 		global $wpdb;
 		$id = (string) absint( $id );
 		if ( '' === $id || '0' === $id ) {
 			return false;
 		}
-		if ( $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key = 'po_document_attachment_id' AND meta_value = %s LIMIT 1", $id ) ) ) {
+		$classic_reference = $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key = 'po_document_attachment_id' AND meta_value = %s LIMIT 1", $id ) );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'Purchase Order file references could not be checked.', 'b2bking' ) );
+		}
+		if ( $classic_reference ) {
 			return true;
 		}
 		$orders = self::orders_meta_table();
-		return $orders && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$orders} WHERE meta_key = 'po_document_attachment_id' AND meta_value = %s LIMIT 1", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( ! $orders ) {
+			return false;
+		}
+		$hpos_reference = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$orders} WHERE meta_key = 'po_document_attachment_id' AND meta_value = %s LIMIT 1", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQLInterpolatedNotPrepared
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'HPOS Purchase Order file references could not be checked.', 'b2bking' ) );
+		}
+		return (bool) $hpos_reference;
 	}
-
-	/**
-	 * WooCommerce's HPOS order meta table, when it exists.
-	 */
 	private static function orders_meta_table() {
 		global $wpdb;
 		static $table = null;
 		if ( null === $table ) {
 			$name  = $wpdb->prefix . 'wc_orders_meta';
-			$table = $name === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $name ) ) ) ? $name : '';
+			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $name ) ) );
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( __( 'The Purchase Order storage table could not be checked.', 'b2bking' ) );
+			}
+			$table = $name === $found ? $name : '';
 		}
 		return $table;
 	}
-
-	/**
-	 * Signed-link key for a shared file. Tied to the file's stored path, so it stops working when the file is deleted.
-	 */
 	private static function share_key( $id ) {
 		$key = self::site_key();
 		return $key ? substr( hash_hmac( 'sha256', 'b2bking-shared-file|' . absint( $id ) . '|' . get_post_meta( $id, '_b2bking_rf_path', true ), $key ), 0, 32 ) : '';
@@ -1190,6 +1205,9 @@ class B2bking_Registration_Files {
 	private static function field_keys() {
 		global $wpdb;
 		$fields = $wpdb->get_results( "SELECT p.ID AS id, m.meta_value AS type FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'b2bking_custom_field_field_type' WHERE p.post_type = 'b2bking_custom_field'" );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'Registration field references could not be checked.', 'b2bking' ) );
+		}
 		$files  = array();
 		$others = array();
 		foreach ( (array) $fields as $field ) {
@@ -1210,10 +1228,6 @@ class B2bking_Registration_Files {
 		}
 		return array_values( array_unique( $keys ) );
 	}
-
-	/**
-	 * Files reported as missing are offered again once they exist (for example after a staging database was copied to production).
-	 */
 	private static function recheck_missing() {
 		global $wpdb;
 		$cursor = max( 0, (int) get_option( 'b2king_rf_missing_cursor', 0 ) );
