@@ -954,3 +954,24 @@ The source fix in `public/class-b2bking-dynamic-rules.php` now matches selected 
 **WordPress/WooCommerce runtime CI:** [47592453525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592453525) — success, 309 PASS assertions, zero FAIL assertions.
 
 Required Multiple AJAX variation add-to-cart, parent-variable inheritance, category/tag scopes, Minimum Order conditions and browser cart updates remain NOT TESTED.
+
+
+## 17. Fixed-price variable-parent and variation-specific regression (2026-12-06)
+
+The runtime suite now uses an isolated cart adapter containing:
+
+- Two lines for variation A (quantities 2 and 3)
+- One sibling variation B line (quantity 4)
+- One unrelated simple-product line (quantity 100)
+
+It verifies three cases:
+
+- A fixed-price rule targeting the variable parent aggregates all child variation lines (2 + 3 + 4 = 9), excludes the unrelated product, and applies the parent fixed price.
+- A rule targeting variation A aggregates only its duplicate lines (2 + 3 = 5), excluding sibling variation B and the unrelated product.
+- Raising variation A's threshold to 9 does not apply the rule, proving sibling variation B is not counted.
+
+**Test commit:** `18c6b2c5f26d0860d31f431a3852c907b893e07a`  
+**Static CI:** [47592680721](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592680721) — success  
+**WordPress/WooCommerce runtime CI:** [47592680715](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592680715) — success, 314 PASS assertions, zero FAIL assertions.
+
+Multi-product Applies To fixed-price rules remain NOT TESTED.
