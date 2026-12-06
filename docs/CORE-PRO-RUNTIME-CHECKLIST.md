@@ -1489,3 +1489,11 @@ Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smalle
 
 **CI:** Static #1106 ([47659774691](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774691)) — SUCCESS на commit `87092b886d559b4f8d0a5c87ab2e80bae2e19a62`. Реальные клики по степперу в Riode и ручной ввод в bulk-order форме необходимо проверить в браузере; это не закрыто CI.
 Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774694)) — SUCCESS, 494 PASS / 0 FAIL по полному workflow; JS handlers в браузере этим прогоном не исполнялись.
+
+
+## 61. Fractional quantities in CSV Quick Order (2026-12-06)
+
+**Automated runtime:** PASS — Runtime CI #404 ([47660611378](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660611378)). The in-process fixture uploads a CSV row for a known SKU with quantity `2.5`, invokes the public CSV Quick Order handler and verifies that the WooCommerce cart quantity remains `2.5`. Static CI #1114 ([47660610868](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660610868)) also passed.
+
+**Browser acceptance:** NOT TESTED — on the local Herd site, open the Bulk Order / CSV Quick Order form, upload a CSV containing a product SKU and a fractional quantity, and confirm the cart line retains the exact quantity and displays the correct subtotal.
+
