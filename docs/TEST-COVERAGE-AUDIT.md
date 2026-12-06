@@ -407,3 +407,12 @@ The Required Multiple runtime fixture now uses two separate selected-product car
 This directly exercises the Required Multiple quantity-condition evaluator. Other repeated Dynamic Rules handlers were updated consistently by source pattern; their individual browser/admin flows are not thereby considered separately accepted. Browser editing and storefront checkout remain NOT TESTED.
 
 **CI:** Runtime #396 ([47658951621](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951621)) — SUCCESS, 494 PASS / 0 FAIL log lines across the complete workflow; Static #1091 ([47658951579](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951579)) — SUCCESS, commit `00e9217e45275814df7f2997ea26ee0e13b754c7`.
+
+
+### Decimal Dynamic Rules value thresholds — Runtime CI #398 / Static CI #1096 (2026-12-06)
+
+A source audit found 39 monetary/value comparisons that truncated configured thresholds through `intval($condition_details[2])` (cart totals, product/category totals and order-total calculation bases). These comparisons now preserve decimal currency values; equality compares normalized floats. Three additional comparisons of filtered cart quantity now preserve fractional thresholds as well. The remaining 14 uses of `intval($condition_details[2])` in this file are zero/nonzero validation checks, not threshold comparisons.
+
+The Customer Pricing / Discount Everywhere runtime fixture configures `cart_total_value;smaller;100.5` while the post-pricing cart total is 100.00. The rule now correctly applies the 20% discount. Before the fix, integer truncation changed the threshold to 100 and the strict smaller-than condition did not pass.
+
+**CI:** Runtime #398 ([47659244139](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244139)) — SUCCESS, 494 PASS / 0 FAIL log lines across the complete workflow; Static #1096 ([47659244154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244154)) — SUCCESS, commit `8af9f96fe91a7a0828053fa146f916e655c4200b`.
