@@ -2,7 +2,7 @@
 
 Дата актуализации: 2026-12-06  
 Рабочая ветка: `main`  
-Последний подтверждённый code/test commit: `9961bcc5ba0be35974d23a7ed62b94f1049c0ec7`  
+Последний подтверждённый code/test commit: `f1365ccf4dcd2da7c5c26c359b2304d70103a40b`  
 Основной журнал: `docs/CORE-PRO-MERGE-AUDIT.md`
 
 ## Текущий статус
@@ -11,7 +11,7 @@
 
 | Блок | Подтверждено | Остаётся |
 |---|---|---|
-| **Customer Pricing** | Расчёт индивидуальных цен и tiers, duplicate cart lines, Sum Up Variations, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale ветви, Dynamic Rules precedence/conditions; Price Storage read/write/delete/restore; variation tax context; дробные диапазоны; CRM/modal AJAX save/clear и capability denial; custom CSV import/export; native WooCommerce CSV importer по product ID/SKU, очистка пустыми ячейками, active Price Storage и variation ID/SKU и discount reference в tier table — Runtime CI #307, #315–#321, #323–#327, #331, #334, #339–#343, #346–#349 | Browser storefront hover/table/cart display and variation switching; browser CRM/modal Save/Save All/delete and CSV upload/download; Save All concurrency; SKU conflict, large and multi-batch CSV; full real-browser acceptance |
+| **Customer Pricing** | Расчёт индивидуальных цен и tiers, duplicate cart lines, Sum Up Variations, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale ветви, Dynamic Rules precedence/conditions; Price Storage read/write/delete/restore; variation tax context; дробные диапазоны; CRM/modal AJAX save/clear и capability denial; custom CSV import/export; native WooCommerce CSV importer по product ID/SKU, очистка пустыми ячейками, active Price Storage и variation ID/SKU, discount reference в tier table и стабильный контракт quantity filter при duplicate-line aggregation — Runtime CI #307, #315–#321, #323–#327, #331, #334, #339–#343, #346–#351 | Browser storefront hover/table/cart display and variation switching; browser CRM/modal Save/Save All/delete and CSV upload/download; Save All concurrency; SKU conflict, large and multi-batch CSV; full real-browser acceptance |
 | **Group Rules** | Evaluator, order-status hook, periodic batch/daily throttle, parent + subaccount order aggregation — Runtime CI #308–#309 | Browser editor flow; полная HPOS/classic matrix; persistent object cache и дополнительные lifecycle-сценарии |
 | **Bulk-order** | Аддитивный расчёт количества в обоих JS-проходах подтверждён Static CI #879 и Runtime CI #308 | Реальное browser interaction и пересчёт tier price на странице |
 | **Price Storage** | Статический аудит и disposable runtime проверки migration/restore, MyISAM, Customer Pricing bridge и изменений при STATE_ACTIVE | Production migration не выполнялась; не проверены длительная фоновая обработка и конкурентная нагрузка на реальной БД |
@@ -21,10 +21,10 @@
 
 ## Последняя подтверждённая проверка
 
-- **Static CI #952** — [run 47625955480](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625955480), SUCCESS.
-- **WordPress/WooCommerce Runtime CI #349** — [run 47625955463](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625955463), SUCCESS; 463 PASS / 0 FAIL.
-- Коммит `9961bcc5ba0be35974d23a7ed62b94f1049c0ec7` добавил две runtime-проверки процента скидки в таблице tiers: 50% от индивидуальной Sale Price 80.00 при включённом sale reference и 60% от индивидуальной Regular Price 100.00 при отключённом sale reference; цена tier — 40.00.
-- Предыдущий Runtime CI #348 подтвердил native WooCommerce CSV importer variation ID/SKU. Все эти проверки выполняются на disposable fixtures; browser storefront/admin acceptance остаётся отдельным этапом.
+- **Static CI #957** — [run 47626219417](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626219417), SUCCESS.
+- **WordPress/WooCommerce Runtime CI #351** — [run 47626219380](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626219380), SUCCESS; 464 PASS / 0 FAIL.
+- Коммиты `4c9b3a8b1da133cda14e53209070542f5e6f4248` и `f1365ccf4dcd2da7c5c26c359b2304d70103a40b` исправили и покрыли контракт фильтра `b2bking_cart_item_quantity_tiers`: при агрегации duplicate simple-product cart lines теперь передаются исходные `variation_id` и `product_id`, как и в первичном проходе. Runtime проверяет обе строки и итоговую individual tier price 42.50.
+- Runtime CI #349 подтвердил tier-table discount reference; #348 — native WooCommerce CSV importer variation ID/SKU. Проверки выполняются на disposable fixtures; browser storefront/admin acceptance остаётся отдельным этапом.
 
 ## Активные приёмочные блоки
 
@@ -514,3 +514,6 @@
 
 
 - 2026-12-06: Runtime CI #349 (47625955463) подтвердил discount percentage в Customer Pricing tier table: при sale-reference enabled скидка считается от индивидуальной Sale Price 80.00 (50% для tier 40.00); при sale-reference disabled — от Regular Price 100.00 (60%). Static CI #952 (47625955480) и Runtime CI #349 завершились SUCCESS; 463 PASS / 0 FAIL. Browser hover/table interaction по-прежнему не проверялись.
+
+
+- 2026-12-06: Runtime CI #351 (47626219380) подтвердил исправление аргументов фильтра `b2bking_cart_item_quantity_tiers` при суммировании duplicate simple-product cart lines: фильтр получает `variation_id = 0` и исходный `product_id` как в первичном, так и в агрегирующем проходе; итоговая individual tier price остаётся 42.50. Static CI #957 (47626219417) и Runtime CI #351 завершились SUCCESS; 464 PASS / 0 FAIL.
