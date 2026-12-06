@@ -1522,6 +1522,20 @@ $customer_pricing_save_invalid_nonce_rejected = isset( $customer_pricing_save_in
 	&& '' === (string) b2bking()->get_user_product_prices( $dynamic_product_id, $dynamic_user_id )['regular']
 	&& '' === (string) b2bking()->get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
 
+
+$customer_pricing_save_admin_user = get_current_user_id();
+wp_set_current_user( $dynamic_user_id );
+$customer_pricing_save_customer_nonce = wp_create_nonce( 'b2bking_security_nonce' );
+$customer_pricing_save_capability_payload = $customer_pricing_save_valid_payload;
+$customer_pricing_save_capability_payload['security'] = $customer_pricing_save_customer_nonce;
+$customer_pricing_save_capability_result = $customer_pricing_run_save_action( 'wp_ajax_b2bking_crm_pricing_save', $customer_pricing_save_capability_payload );
+$customer_pricing_save_capability_rejected = ! current_user_can( 'manage_woocommerce' )
+	&& isset( $customer_pricing_save_capability_result['response']['success'] )
+	&& false === $customer_pricing_save_capability_result['response']['success']
+	&& '' === (string) b2bking()->get_user_product_prices( $dynamic_product_id, $dynamic_user_id )['regular']
+	&& '' === (string) b2bking()->get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+wp_set_current_user( $customer_pricing_save_admin_user );
+
 foreach ( $customer_pricing_save_original_meta as $meta_key => $original ) {
 	if ( $original['exists'] ) {
 		update_post_meta( $dynamic_product_id, $meta_key, $original['value'] );
@@ -1551,6 +1565,10 @@ codematrix_runtime_assert(
 codematrix_runtime_assert(
 	$customer_pricing_save_invalid_nonce_rejected,
 	'Customer Pricing rejects an invalid AJAX nonce without writing customer prices or tiers'
+);
+codematrix_runtime_assert(
+	$customer_pricing_save_capability_rejected,
+	'Customer Pricing rejects a valid-nonce AJAX save from a customer without manage_woocommerce capability'
 );
 
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
