@@ -4540,6 +4540,10 @@ $customer_pricing_native_import_updated_by_sku = false;
 $customer_pricing_native_import_cleared_blank_meta = false;
 $customer_pricing_native_import_storage_updated = false;
 $customer_pricing_native_import_storage_restored = false;
+$customer_pricing_native_import_variation_parent_id = 0;
+$customer_pricing_native_import_variation_id = 0;
+$customer_pricing_native_import_variation_updated_by_id = false;
+$customer_pricing_native_import_variation_updated_by_sku = false;
 $customer_pricing_native_import_storage_previous_config = array();
 $customer_pricing_native_import_storage_missing_job = '__codematrix_native_import_storage_job_missing__';
 $customer_pricing_native_import_storage_previous_job = $customer_pricing_native_import_storage_missing_job;
@@ -4660,6 +4664,106 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		)
 	) . "\n";
 }
+
+
+	/*
+	 * Existing variation rows need their parent reference as well as the
+	 * variation ID/SKU when using WooCommerce's native CSV importer.
+	 */
+	$customer_pricing_native_import_variation_parent = new WC_Product_Variable();
+	$customer_pricing_native_import_variation_parent->set_name( 'CI Customer Pricing variation importer parent' );
+	$customer_pricing_native_import_variation_parent->set_status( 'publish' );
+	$customer_pricing_native_import_variation_parent_id = $customer_pricing_native_import_variation_parent->save();
+	$customer_pricing_native_import_variation = new WC_Product_Variation();
+	$customer_pricing_native_import_variation->set_parent_id( $customer_pricing_native_import_variation_parent_id );
+	$customer_pricing_native_import_variation->set_sku( 'ci-customer-pricing-variation-' . $dynamic_product_id );
+	$customer_pricing_native_import_variation->set_regular_price( '10.00' );
+	$customer_pricing_native_import_variation_id = $customer_pricing_native_import_variation->save();
+	if ( $customer_pricing_native_import_variation_parent_id <= 0 || $customer_pricing_native_import_variation_id <= 0 ) {
+		throw new RuntimeException( 'Could not create the disposable variable product/variation fixture.' );
+	}
+	$customer_pricing_native_import_variation_sku = $customer_pricing_native_import_variation->get_sku();
+	$customer_pricing_native_import_variation_header = array(
+		'ID',
+		'SKU',
+		'Name',
+		'Parent',
+		'Meta: ' . $customer_pricing_native_import_meta_keys['regular'],
+		'Meta: ' . $customer_pricing_native_import_meta_keys['sale'],
+		'Meta: ' . $customer_pricing_native_import_meta_keys['tiers'],
+	);
+	$customer_pricing_native_import_variation_mapping = array(
+		'ID' => 'id',
+		'SKU' => 'sku',
+		'Name' => 'name',
+		'Parent' => 'parent_id',
+		$customer_pricing_native_import_variation_header[4] => 'meta:' . $customer_pricing_native_import_meta_keys['regular'],
+		$customer_pricing_native_import_variation_header[5] => 'meta:' . $customer_pricing_native_import_meta_keys['sale'],
+		$customer_pricing_native_import_variation_header[6] => 'meta:' . $customer_pricing_native_import_meta_keys['tiers'],
+	);
+	$customer_pricing_native_import_write_variation_csv = static function ( $row ) use ( $customer_pricing_native_import_upload, $customer_pricing_native_import_variation_header, &$customer_pricing_native_import_files ) {
+		$file = trailingslashit( $customer_pricing_native_import_upload['basedir'] ) . 'codematrix-customer-pricing-variation-' . wp_generate_password( 12, false, false ) . '.csv';
+		$stream = fopen( $file, 'w' );
+		if ( false === $stream ) {
+			throw new RuntimeException( 'Could not create a native Customer Pricing variation CSV fixture.' );
+		}
+		fputcsv( $stream, $customer_pricing_native_import_variation_header );
+		fputcsv( $stream, $row );
+		fclose( $stream );
+		$customer_pricing_native_import_files[] = $file;
+		return $file;
+	};
+	$customer_pricing_native_import_run_variation = static function ( $file ) use ( $customer_pricing_native_import_variation_mapping ) {
+		$importer = new WC_Product_CSV_Importer(
+			$file,
+			array(
+				'mapping' => $customer_pricing_native_import_variation_mapping,
+				'parse' => true,
+				'update_existing' => true,
+				'prevent_timeouts' => false,
+			)
+		);
+		return $importer->import();
+	};
+	$customer_pricing_native_import_variation_by_id_file = $customer_pricing_native_import_write_variation_csv(
+		array(
+			(string) $customer_pricing_native_import_variation_id,
+			$customer_pricing_native_import_variation_sku,
+			'CI Customer Pricing variation importer',
+			'id:' . $customer_pricing_native_import_variation_parent_id,
+			'71.00',
+			'61.00',
+			'1:55.00;4:50.00;',
+		)
+	);
+	$customer_pricing_native_import_results['variation_id'] = $customer_pricing_native_import_run_variation( $customer_pricing_native_import_variation_by_id_file );
+	$customer_pricing_native_import_variation_id_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_variation_id, $dynamic_user_id );
+	$customer_pricing_native_import_variation_id_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_variation_id, $dynamic_user_id );
+	$customer_pricing_native_import_variation_updated_by_id = in_array( $customer_pricing_native_import_variation_id, $customer_pricing_native_import_results['variation_id']['updated'] ?? array(), true )
+		&& empty( $customer_pricing_native_import_results['variation_id']['failed'] )
+		&& '71.00' === (string) $customer_pricing_native_import_variation_id_prices['regular']
+		&& '61.00' === (string) $customer_pricing_native_import_variation_id_prices['sale']
+		&& '1:55.00;4:50.00;' === (string) $customer_pricing_native_import_variation_id_tiers;
+
+	$customer_pricing_native_import_variation_by_sku_file = $customer_pricing_native_import_write_variation_csv(
+		array(
+			'',
+			$customer_pricing_native_import_variation_sku,
+			'CI Customer Pricing variation importer',
+			'id:' . $customer_pricing_native_import_variation_parent_id,
+			'72.00',
+			'62.00',
+			'2:56.00;5:51.00;',
+		)
+	);
+	$customer_pricing_native_import_results['variation_sku'] = $customer_pricing_native_import_run_variation( $customer_pricing_native_import_variation_by_sku_file );
+	$customer_pricing_native_import_variation_sku_prices = b2bking()->get_user_product_prices( $customer_pricing_native_import_variation_id, $dynamic_user_id );
+	$customer_pricing_native_import_variation_sku_tiers = b2bking()->get_user_product_tiers( $customer_pricing_native_import_variation_id, $dynamic_user_id );
+	$customer_pricing_native_import_variation_updated_by_sku = in_array( $customer_pricing_native_import_variation_id, $customer_pricing_native_import_results['variation_sku']['updated'] ?? array(), true )
+		&& empty( $customer_pricing_native_import_results['variation_sku']['failed'] )
+		&& '72.00' === (string) $customer_pricing_native_import_variation_sku_prices['regular']
+		&& '62.00' === (string) $customer_pricing_native_import_variation_sku_prices['sale']
+		&& '2:56.00;5:51.00;' === (string) $customer_pricing_native_import_variation_sku_tiers;
 
 
 	/*
@@ -4802,6 +4906,12 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 			unlink( $file );
 		}
 	}
+	if ( $customer_pricing_native_import_variation_id > 0 ) {
+		wp_delete_post( $customer_pricing_native_import_variation_id, true );
+	}
+	if ( $customer_pricing_native_import_variation_parent_id > 0 ) {
+		wp_delete_post( $customer_pricing_native_import_variation_parent_id, true );
+	}
 	if ( $customer_pricing_native_import_product_id > 0 ) {
 		wp_delete_post( $customer_pricing_native_import_product_id, true );
 	}
@@ -4822,6 +4932,14 @@ codematrix_runtime_assert(
 codematrix_runtime_assert(
 	$customer_pricing_native_import_cleared_blank_meta,
 	'Native WooCommerce CSV importer clears Customer Pricing regular, sale and tier metadata from blank cells'
+);
+codematrix_runtime_assert(
+	$customer_pricing_native_import_variation_updated_by_id,
+	'Native WooCommerce CSV importer updates Customer Pricing regular, sale and tier metadata on a variation by ID'
+);
+codematrix_runtime_assert(
+	$customer_pricing_native_import_variation_updated_by_sku,
+	'Native WooCommerce CSV importer updates Customer Pricing regular, sale and tier metadata on a variation by SKU'
 );
 codematrix_runtime_assert(
 	$customer_pricing_native_import_storage_updated,
