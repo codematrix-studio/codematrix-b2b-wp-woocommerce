@@ -15,6 +15,7 @@ on:
       - 'b2bking.php'
       - 'uninstall.php'
       - 'tests/runtime/**'
+      - 'tests/browser/**'
       - '.github/workflows/wp-runtime-smoke.yml'
 
 jobs:
