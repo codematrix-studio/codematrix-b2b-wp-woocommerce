@@ -1,4 +1,4 @@
-# Test coverage audit — completed implementation
+# Test coverage audit
 
 **Актуально на:** 2026-12-06  
 **Ветка:** `main`  
