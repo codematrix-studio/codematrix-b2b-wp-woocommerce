@@ -1482,9 +1482,16 @@ update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_conditions',
 $pre_multiselect_cart_discount_cart = WC()->cart;
 $pre_multiselect_cart_discount_user_id = get_current_user_id();
 $previous_multiselect_discount_rule_ids = get_option( 'b2bking_have_discount_rules_list_ids', '' );
+$previous_multiselect_discount_rule_elements = get_option( 'b2bking_have_discount_rules_list_ids_elements', array() );
 $multiselect_discount_rule_ids_for_test = array_filter( array_map( 'absint', explode( ',', (string) $previous_multiselect_discount_rule_ids ) ) );
 $multiselect_discount_rule_ids_for_test[] = $multiselect_cart_discount_rule_id;
 update_option( 'b2bking_have_discount_rules_list_ids', implode( ',', array_unique( $multiselect_discount_rule_ids_for_test ) ) );
+$multiselect_discount_rule_elements_for_test = is_array( $previous_multiselect_discount_rule_elements ) ? $previous_multiselect_discount_rule_elements : array();
+$multiselect_discount_group_key = 'group_' . $dynamic_group_id;
+$multiselect_discount_group_rule_ids = isset( $multiselect_discount_rule_elements_for_test[ $multiselect_discount_group_key ] ) ? $multiselect_discount_rule_elements_for_test[ $multiselect_discount_group_key ] : array();
+$multiselect_discount_group_rule_ids[] = $multiselect_cart_discount_rule_id;
+$multiselect_discount_rule_elements_for_test[ $multiselect_discount_group_key ] = array_values( array_unique( $multiselect_discount_group_rule_ids ) );
+update_option( 'b2bking_have_discount_rules_list_ids_elements', $multiselect_discount_rule_elements_for_test );
 $multiselect_cart_discount_cart = new WC_Cart();
 WC()->cart = $multiselect_cart_discount_cart;
 wp_set_current_user( $dynamic_user_id );
@@ -1521,6 +1528,7 @@ codematrix_runtime_assert(
 	'Multi-select cart discount aggregates product A duplicate lines to 5, excludes selected product B at 4, and excludes the unrelated product; expected fees: ' . wp_json_encode( $multiselect_cart_discount_fees ) . '; all fees: ' . wp_json_encode( $multiselect_cart_discount_all_fees ) . '; applicable A: ' . wp_json_encode( $multiselect_cart_discount_applicable_a ) . '; applicable B: ' . wp_json_encode( $multiselect_cart_discount_applicable_b ) . '; multiselect rules: ' . wp_json_encode( $multiselect_cart_discount_rules )
 );
 update_option( 'b2bking_have_discount_rules_list_ids', $previous_multiselect_discount_rule_ids );
+update_option( 'b2bking_have_discount_rules_list_ids_elements', $previous_multiselect_discount_rule_elements );
 WC()->cart = $pre_multiselect_cart_discount_cart;
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $pre_multiselect_cart_discount_user_id );
