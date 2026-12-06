@@ -484,6 +484,9 @@ $GLOBALS['b2bking_data'] = array();
 WC()->cart = $pre_add_cart;
 
 codematrix_runtime_assert( 0 === B2bking_Globalhelper::custom_modulo( 1.5, 0.5 ), 'Required Multiple modulo accepts an exact fractional multiple' );
+codematrix_runtime_assert( 0 === B2bking_Globalhelper::custom_modulo( 0.5000049, 0.5 ), 'Required Multiple modulo accepts a fractional ratio just inside the floating-point tolerance' );
+codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 0.5000051, 0.5 ), 'Required Multiple modulo rejects a fractional ratio just outside the floating-point tolerance' );
+codematrix_runtime_assert( 0 === B2bking_Globalhelper::custom_modulo( 0.3, 0.1 ), 'Required Multiple modulo accepts decimal quantities affected by binary floating-point representation' );
 codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 1.6, 0.5 ), 'Required Multiple modulo rejects a non-multiple fractional quantity' );
 codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 2, 0 ), 'Required Multiple modulo safely rejects a zero step without division' );
 codematrix_runtime_assert( 1 === B2bking_Globalhelper::custom_modulo( 2, INF ), 'Required Multiple modulo safely rejects an infinite step' );
