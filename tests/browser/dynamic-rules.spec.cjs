@@ -36,8 +36,19 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   expect(totalRules).toBeGreaterThanOrEqual(25);
   await expect(page.locator('#pagination_next')).toBeEnabled();
 
+  const searchResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/wp-admin/admin-ajax.php') &&
+    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
+    response.request().postData()?.includes('CM+Browser+Fixture+25') &&
+    response.status() === 200
+  );
   await page.locator('#rule_search').fill('CM Browser Fixture 25');
-  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(1);
+  const searchResponse = await searchResponsePromise;
+  const searchPayload = await searchResponse.json();
+  await expect(
+    page.locator('.b2bking_dynamic_rules_pro_rule_card'),
+    `Search response payload: ${JSON.stringify(searchPayload)}`
+  ).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 25');
 
   await page.locator('#clear_filters').click();
@@ -64,13 +75,14 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
   await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
-  await page.locator('.b2bking_rulespro_add_rule_btn').click();
-
-  await expect(page).toHaveURL(/page=b2bking_dynamic_rule_pro_editor/);
-  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_main_container')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Create New Dynamic Rule' })).toBeVisible();
-  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_form')).toBeVisible();
-  await expect(page.locator('#b2bking_rule_name_pro')).toBeVisible();
+  const addRuleButton = page.locator('.b2bking_rulespro_add_rule_btn');
+  await expect(addRuleButton).toBeVisible({ timeout: 5000 });
+  await addRuleButton.click();
+  await expect(page).toHaveURL(/page=b2bking_dynamic_rule_pro_editor/, { timeout: 5000 });
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_main_container')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole('heading', { name: 'Create New Dynamic Rule' })).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_form')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#b2bking_rule_name_pro')).toBeVisible({ timeout: 5000 });
   const ruleTypeSelect = page.locator('#b2bking_rule_select_what_pro');
   await expect(ruleTypeSelect).toHaveCount(1);
   await ruleTypeSelect.selectOption('discount_percentage');
