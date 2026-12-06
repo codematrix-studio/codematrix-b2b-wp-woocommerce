@@ -1488,3 +1488,4 @@ Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smalle
 `force_step_1` оставлен целочисленным по назначению настройки.
 
 **CI:** Static #1106 ([47659774691](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774691)) — SUCCESS на commit `87092b886d559b4f8d0a5c87ab2e80bae2e19a62`. Реальные клики по степперу в Riode и ручной ввод в bulk-order форме необходимо проверить в браузере; это не закрыто CI.
+Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774694)) — SUCCESS, 494 PASS / 0 FAIL по полному workflow; JS handlers в браузере этим прогоном не исполнялись.
