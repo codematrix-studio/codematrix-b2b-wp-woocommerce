@@ -2196,6 +2196,49 @@ if ( $had_product_quantity_meta ) {
 }
 wp_delete_post( $product_settings_id, true );
 
+
+ // Required Multiple rule save accepts finite positive integer/fractional steps
+ // and leaves the previously saved value untouched for invalid submissions.
+$required_multiple_save_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Required Multiple rule save validation',
+	)
+);
+codematrix_runtime_assert( $required_multiple_save_rule_id > 0, 'Required Multiple rule-save fixture is created' );
+$previous_rule_save_post = $_POST;
+$previous_rule_save_request = $_REQUEST;
+$_POST = array(
+	'b2bking_rule_select_what'    => 'required_multiple',
+	'b2bking_rule_select_howmuch' => '4',
+);
+$product_settings_admin->b2bking_save_rules_metaboxes( $required_multiple_save_rule_id );
+codematrix_runtime_assert(
+	'4' === get_post_meta( $required_multiple_save_rule_id, 'b2bking_rule_howmuch', true ),
+	'Required Multiple rule save accepts a positive integer step'
+);
+$_POST['b2bking_rule_select_howmuch'] = '0.5';
+$product_settings_admin->b2bking_save_rules_metaboxes( $required_multiple_save_rule_id );
+codematrix_runtime_assert(
+	'0.5' === get_post_meta( $required_multiple_save_rule_id, 'b2bking_rule_howmuch', true ),
+	'Required Multiple rule save accepts a positive fractional step'
+);
+
+foreach ( array( '', 'not-a-number', '0', '-1', '1e309', array( '2' ) ) as $invalid_required_multiple_step ) {
+	update_post_meta( $required_multiple_save_rule_id, 'b2bking_rule_howmuch', '2.75' );
+	$_POST['b2bking_rule_select_howmuch'] = $invalid_required_multiple_step;
+	$product_settings_admin->b2bking_save_rules_metaboxes( $required_multiple_save_rule_id );
+	codematrix_runtime_assert(
+		'2.75' === get_post_meta( $required_multiple_save_rule_id, 'b2bking_rule_howmuch', true ),
+		'Required Multiple rule save preserves the prior step for invalid input ' . ( is_array( $invalid_required_multiple_step ) ? 'array' : (string) $invalid_required_multiple_step )
+	);
+}
+$_POST = $previous_rule_save_post;
+$_REQUEST = $previous_rule_save_request;
+wp_delete_post( $required_multiple_save_rule_id, true );
+$product_settings_admin->b2bking_calculate_rule_numbers_database();
+
 WC()->cart = null;
 
 
