@@ -1267,6 +1267,159 @@ codematrix_runtime_assert(
 
 
 
+
+/*
+ * Active price under range must use the individual customer's tier table and
+ * must not show group tiers when an individual fixed price has no tiers.
+ */
+$customer_pricing_previous_post = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+$customer_pricing_previous_wp_query = isset( $GLOBALS['wp_query'] ) ? $GLOBALS['wp_query'] : null;
+$customer_pricing_tier_price_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+add_filter( 'woocommerce_product_get_price', $customer_pricing_tier_price_filter, 1001, 2 );
+add_filter( 'woocommerce_product_variation_get_price', $customer_pricing_tier_price_filter, 1001, 2 );
+add_filter( 'disable_multirun_check_tables', '__return_true' );
+remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
+
+update_post_meta( $dynamic_product_id, 'b2bking_show_pricing_table', 'yes' );
+update_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:35;' );
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_active_simple_cart = new WC_Cart();
+$customer_pricing_active_simple_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_active_simple_product->set_price( '100.00' );
+$customer_pricing_active_simple_cart->cart_contents = array(
+	'ci-customer-active-range-simple' => array(
+		'key'          => 'ci-customer-active-range-simple',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_active_simple_product,
+	),
+);
+WC()->cart = $customer_pricing_active_simple_cart;
+$GLOBALS['post'] = get_post( $dynamic_product_id );
+$GLOBALS['wp_query'] = new WP_Query();
+$GLOBALS['wp_query']->queried_object_id = $dynamic_product_id;
+$GLOBALS['b2bking_data'] = array();
+ob_start();
+$customer_pricing_public->b2bking_active_price_under_range();
+$customer_pricing_simple_active_html = ob_get_clean();
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_simple_active_html, 'b2bking_tiered_active_price' )
+	&& false !== strpos( $customer_pricing_simple_active_html, wc_price( 42.5 ) )
+	&& false === strpos( $customer_pricing_simple_active_html, wc_price( 35 ) ),
+	'Customer Pricing simple-product active price under range uses the individual tier price instead of the group tier price'
+);
+
+B2bking_Globalhelper::set_user_product_tiers( $dynamic_product_id, $dynamic_user_id, array() );
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '55.00', '' );
+$GLOBALS['b2bking_data'] = array();
+ob_start();
+$customer_pricing_public->b2bking_active_price_under_range();
+$customer_pricing_simple_fixed_html = ob_get_clean();
+codematrix_runtime_assert(
+	false === strpos( $customer_pricing_simple_fixed_html, 'b2bking_tiered_active_price' ),
+	'Customer Pricing simple-product active price under range hides group tiers when only an individual fixed price exists'
+);
+
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '', '' );
+$GLOBALS['b2bking_data'] = array();
+ob_start();
+$customer_pricing_public->b2bking_active_price_under_range();
+$customer_pricing_simple_fallback_html = ob_get_clean();
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_simple_fallback_html, 'b2bking_tiered_active_price' )
+	&& false !== strpos( $customer_pricing_simple_fallback_html, wc_price( 35 ) ),
+	'Customer Pricing simple-product active price under range retains the group-tier fallback when individual pricing is absent'
+);
+
+$customer_pricing_active_variation_id = $customer_pricing_variations['a'];
+update_post_meta( $customer_pricing_parent_id, 'b2bking_show_pricing_table', 'yes' );
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
+update_post_meta( $customer_pricing_active_variation_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id, '40.00' );
+update_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:35;' );
+B2bking_Globalhelper::set_user_product_prices( $customer_pricing_active_variation_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$customer_pricing_active_variation_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_active_variation_cart = new WC_Cart();
+$customer_pricing_active_variation_product = clone wc_get_product( $customer_pricing_active_variation_id );
+$customer_pricing_active_variation_product->set_price( '100.00' );
+$customer_pricing_active_variation_cart->cart_contents = array(
+	'ci-customer-active-range-variation' => array(
+		'key'          => 'ci-customer-active-range-variation',
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_active_variation_id,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_active_variation_product,
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_active_variation_cart;
+$GLOBALS['post'] = get_post( $customer_pricing_parent_id );
+$GLOBALS['wp_query'] = new WP_Query();
+$GLOBALS['wp_query']->queried_object_id = $customer_pricing_parent_id;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_variation_data = array( 'availability_html' => '<p class="stock in-stock">In stock</p>' );
+$customer_pricing_variation_result = $customer_pricing_public->b2bking_active_price_under_range_variation(
+	$customer_pricing_variation_data,
+	wc_get_product( $customer_pricing_parent_id ),
+	wc_get_product( $customer_pricing_active_variation_id )
+);
+codematrix_runtime_assert(
+	isset( $customer_pricing_variation_result['availability_html'] )
+	&& false !== strpos( $customer_pricing_variation_result['availability_html'], 'b2bking_tiered_active_price' )
+	&& false !== strpos( $customer_pricing_variation_result['availability_html'], wc_price( 42.5 ) )
+	&& false !== strpos( $customer_pricing_variation_result['availability_html'], 'In stock' ),
+	'Customer Pricing variation active price under range uses the individual tier and preserves availability HTML'
+);
+
+B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_active_variation_id, $dynamic_user_id, array() );
+B2bking_Globalhelper::set_user_product_prices( $customer_pricing_active_variation_id, $dynamic_user_id, '55.00', '' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_variation_fixed_result = $customer_pricing_public->b2bking_active_price_under_range_variation(
+	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
+	wc_get_product( $customer_pricing_parent_id ),
+	wc_get_product( $customer_pricing_active_variation_id )
+);
+codematrix_runtime_assert(
+	isset( $customer_pricing_variation_fixed_result['availability_html'] )
+	&& false === strpos( $customer_pricing_variation_fixed_result['availability_html'], 'b2bking_tiered_active_price' )
+	&& false !== strpos( $customer_pricing_variation_fixed_result['availability_html'], 'In stock' ),
+	'Customer Pricing variation active price under range hides group tiers for an individual fixed price and preserves availability HTML'
+);
+
+remove_filter( 'woocommerce_product_get_price', $customer_pricing_tier_price_filter, 1001 );
+remove_filter( 'woocommerce_product_variation_get_price', $customer_pricing_tier_price_filter, 1001 );
+remove_filter( 'disable_multirun_check_tables', '__return_true' );
+add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
+delete_post_meta( $dynamic_product_id, 'b2bking_show_pricing_table' );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_parent_id, 'b2bking_show_pricing_table' );
+delete_post_meta( $customer_pricing_active_variation_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id );
+delete_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
+delete_post_meta( $customer_pricing_active_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+if ( null !== $customer_pricing_previous_post ) {
+	$GLOBALS['post'] = $customer_pricing_previous_post;
+} else {
+	unset( $GLOBALS['post'] );
+}
+if ( null !== $customer_pricing_previous_wp_query ) {
+	$GLOBALS['wp_query'] = $customer_pricing_previous_wp_query;
+} else {
+	unset( $GLOBALS['wp_query'] );
+}
+$GLOBALS['b2bking_data'] = array();
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
