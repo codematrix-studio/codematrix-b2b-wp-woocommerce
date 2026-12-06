@@ -1534,3 +1534,29 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 **CI:** Runtime #420 ([47668956470](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47668956470)) and Runtime #423 ([47669151425](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669151425)) — SUCCESS; Static #1159 ([47668956492](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47668956492)) and Static #1162 ([47669151356](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669151356)) — SUCCESS. Runtime #423 and Static #1162 use the same final source commit `d0e469937e5b32f3e6de5e9a8e714124d199779f`.
 
 **Browser acceptance:** NOT TESTED — on Herd, test anonymous checkout upload success; then force a failed upload and confirm Place order becomes available again, no file ID cookie is set, and the protected record is removed. Also test missing/blocked cookie response and verify the user sees a retryable error.
+
+## 66. Registration Files — animated companions and shared thumbnail cleanup (2026-12-06)
+
+**Source corrections:** migration cleanup now includes WordPress attachment metadata keys `animated_video` and `animated_video_poster`. Shared thumbnails are checked against other `_wp_attachment_metadata` rows before the fallback cleanup list includes them; this preserves thumbnails that WordPress intentionally leaves in place when another attachment references them. A database error during the reference check stops cleanup rather than guessing.
+
+**Regression checks:** runtime assertions verify both animated companion paths are included and a thumbnail referenced by another post is excluded from the cleanup list.
+
+**CI:** Runtime #429 ([47669835312](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669835312)) — SUCCESS; Static #1170 ([47669835342](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669835342)) — SUCCESS on source/test commit `943588c12890cc16cf092b15f1de7fe213dc6269`.
+
+**Browser acceptance:** NOT TESTED — actual migration of media attachments with animated companions/shared thumbnails on Herd remains outstanding.
+
+## 67. Price Storage — empty legacy metadata must clear stale optimized value (2026-12-06)
+
+**Source correction:** `bulk_clear_empty()` now clears the optimized column for the matching product/customer key whenever the authoritative legacy metadata row is empty. The previous `IS NULL OR = ''` condition left a non-empty stale table value untouched, then deleted the empty legacy row; after deletion the stale value became visible again through `default_post_metadata`.
+
+**Regression check:** runtime fixture seeds optimized `regular_price = 33.00`, adds an empty legacy regular-price meta row for the same product/customer key, runs `move_identity()`, and asserts both the legacy row and optimized value are absent.
+
+**CI:** Runtime #427 ([47669663186](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669663186)) — SUCCESS; Static #1168 ([47669663157](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669663157)) — SUCCESS on source/test commit `7cea14341f8bbe5630153362fc686f10d930e6c1`.
+
+## 68. Price Storage — truthful interrupted-migration error state (2026-12-06)
+
+**UI correction:** the error dialog no longer claims that nothing changed when the storage state indicates an active, optimized, or restoring migration. It now explains that some prices may already have moved and remain available through the compatibility layer. In standard state, it asks the administrator to check the current status before retrying instead of making an unverified claim.
+
+**CI:** Runtime #432 ([47669915188](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669915188)) — SUCCESS; Static #1173 ([47669915241](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669915241)) — SUCCESS on source commit `bbe0612f7852d8138d340e284f6edb47be9bde03`.
+
+**Browser acceptance:** NOT TESTED — verify the error dialog in standard, optimizing, high-performance and moving-back states.
