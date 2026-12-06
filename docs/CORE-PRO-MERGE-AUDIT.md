@@ -2626,7 +2626,7 @@ Static CI #946 (47625014215) и Runtime CI #347 завершились SUCCESS; 
 - удалены оба fail-open fallback внутри `store_upload()` — после `ready() === false` и после неудачного `create()` публичный attachment больше не создаётся;
 - нестандартные upload overrides и некорректный upload при включённой защите завершаются `WP_Error`, а не обходят защищённое хранилище;
 - AJAX загрузчик регистрации/checkout/PO больше не вызывает `media_handle_upload()` напрямую, если параметр `b2bking_registration_file` отсутствует: используется `handle_upload()` с контекстом `registration` по умолчанию;
-- причины отказа записываются в WooCommerce logger с source `b2bking-registration-files`; пользователю возвращается безопасное общее сообщение без раскрытия внутренней конфигурации.
+- причины отказа записываются в WooCommerce logger с source `b2bking-registration-files`; `handle_upload()` возвращает `WP_Error` с безопасным общим сообщением, а checkout AJAX сериализует его через `wp_send_json_error()`. Отображение этой ошибки в PO/quote frontend и обработка отказа в регистрационной форме ещё требуют отдельной browser-проверки.
 
 Изменения в `main`: `7ec895a` (fail-closed storage), `418175e` (закрыт прямой AJAX bypass). Явное отключение защиты через filter сохранено как осознанный opt-out и по-прежнему допускает обычную Media Library.
 
