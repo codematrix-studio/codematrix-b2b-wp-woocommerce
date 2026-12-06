@@ -3726,7 +3726,6 @@ class B2bking {
 
 		if ( is_wp_error( $attachment_id ) ) {
 			wp_send_json_error( $attachment_id->get_error_message() );
-			wp_die();
 		}
 
 		echo intval( $attachment_id );
