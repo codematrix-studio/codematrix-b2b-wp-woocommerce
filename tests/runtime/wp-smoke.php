@@ -38,6 +38,71 @@ codematrix_runtime_assert( $runtime_default_shipping_found, 'MCP payment/shippin
 
 codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
 
+$runtime_reference_fault_check = static function ( $needle, $replacement, $callback, $message ) {
+	$filter = static function ( $query ) use ( $needle, $replacement ) {
+		return false !== strpos( $query, $needle ) ? $replacement : $query;
+	};
+	$thrown = false;
+	add_filter( 'query', $filter );
+	try {
+		try {
+			$callback();
+		} catch ( Throwable $error ) {
+			$thrown = true;
+		}
+	} finally {
+		remove_filter( 'query', $filter );
+	}
+	codematrix_runtime_assert( $thrown, $message );
+};
+
+$runtime_field_keys_method = new ReflectionMethod( 'B2bking_Registration_Files', 'field_keys' );
+$runtime_field_keys_method->setAccessible( true );
+$runtime_reference_fault_check(
+	'SELECT p.ID AS id',
+	'SELECT ID FROM codematrix_missing_registration_fields',
+	static function () use ( $runtime_field_keys_method ) {
+		$runtime_field_keys_method->invoke( null );
+	},
+	'Registration Files refuses to treat a failed registration-field lookup as no references'
+);
+
+$runtime_reference_field_id = wp_insert_post( array( 'post_type' => 'b2bking_custom_field', 'post_status' => 'publish', 'post_title' => 'Runtime file reference field' ) );
+update_post_meta( $runtime_reference_field_id, 'b2bking_custom_field_field_type', 'file' );
+$runtime_in_use_method = new ReflectionMethod( 'B2bking_Registration_Files', 'in_use' );
+$runtime_in_use_method->setAccessible( true );
+$runtime_reference_fault_check(
+	'SELECT umeta_id FROM',
+	'SELECT umeta_id FROM codematrix_missing_registration_usermeta',
+	static function () use ( $runtime_in_use_method ) {
+		$runtime_in_use_method->invoke( null, 987654321 );
+	},
+	'Registration Files refuses deletion when customer-reference lookup fails'
+);
+wp_delete_post( $runtime_reference_field_id, true );
+
+$runtime_po_reference_method = new ReflectionMethod( 'B2bking_Registration_Files', 'is_po_reference' );
+$runtime_po_reference_method->setAccessible( true );
+$runtime_reference_fault_check(
+	'SELECT meta_id FROM',
+	'SELECT meta_id FROM codematrix_missing_registration_postmeta',
+	static function () use ( $runtime_po_reference_method ) {
+		$runtime_po_reference_method->invoke( null, 987654321 );
+	},
+	'Registration Files refuses deletion when classic Purchase Order reference lookup fails'
+);
+
+$runtime_orders_table_method = new ReflectionMethod( 'B2bking_Registration_Files', 'orders_meta_table' );
+$runtime_orders_table_method->setAccessible( true );
+$runtime_reference_fault_check(
+	'SHOW TABLES LIKE',
+	'SELECT * FROM codematrix_missing_orders_meta_table',
+	static function () use ( $runtime_orders_table_method ) {
+		$runtime_orders_table_method->invoke( null );
+	},
+	'Registration Files refuses deletion when HPOS storage-table detection fails'
+);
+
 $runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'plain_copies' );
 $runtime_plain_copies_method->setAccessible( true );
 $runtime_companion_file = trailingslashit( wp_upload_dir()['basedir'] ) . '2026/12/source.jpg';
