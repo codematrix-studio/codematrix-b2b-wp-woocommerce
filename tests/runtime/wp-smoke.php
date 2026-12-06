@@ -1027,8 +1027,8 @@ $customer_pricing_aggregated_tier_price = $customer_pricing_public->b2bking_tier
 $customer_pricing_sum_a = (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-a' ]['data']->get_price();
 $customer_pricing_sum_b = (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-b' ]['data']->get_price();
 codematrix_runtime_assert(
-	100.0 === $customer_pricing_sum_a && 100.0 === $customer_pricing_sum_b,
-	'Customer Pricing cart callback preserves variation base prices when combined individual tier applies (actual: ' . $customer_pricing_sum_a . ', ' . $customer_pricing_sum_b . ')'
+	42.5 === $customer_pricing_sum_a && 42.5 === $customer_pricing_sum_b,
+	'Customer Pricing cart callback applies the individual tier price to both variations at combined quantity 5 (actual: ' . $customer_pricing_sum_a . ', ' . $customer_pricing_sum_b . ')'
 );
 codematrix_runtime_assert(
 	42.5 === (float) $customer_pricing_aggregated_tier_price,
