@@ -967,6 +967,78 @@ wp_delete_post( $duplicate_fixed_price_rule_id, true );
 wp_delete_post( $duplicate_fixed_price_product_id, true );
 wp_delete_post( $duplicate_fixed_price_unrelated_id, true );
 
+// Required Multiple multiple-product conditions must sum duplicate lines for
+// the selected product, rather than using only the first matching cart line.
+$duplicate_required_multiple_product = new WC_Product_Simple();
+$duplicate_required_multiple_product->set_name( 'CI Required Multiple duplicate-line product' );
+$duplicate_required_multiple_product->set_status( 'publish' );
+$duplicate_required_multiple_product->set_regular_price( '30.00' );
+$duplicate_required_multiple_product->set_price( '30.00' );
+$duplicate_required_multiple_product_id = $duplicate_required_multiple_product->save();
+$duplicate_required_multiple_unrelated = new WC_Product_Simple();
+$duplicate_required_multiple_unrelated->set_name( 'CI Required Multiple unrelated product' );
+$duplicate_required_multiple_unrelated->set_status( 'publish' );
+$duplicate_required_multiple_unrelated->set_regular_price( '8.00' );
+$duplicate_required_multiple_unrelated->set_price( '8.00' );
+$duplicate_required_multiple_unrelated_id = $duplicate_required_multiple_unrelated->save();
+codematrix_runtime_assert(
+	$duplicate_required_multiple_product_id > 0 && $duplicate_required_multiple_unrelated_id > 0,
+	'Required Multiple duplicate-line fixtures are created'
+);
+$duplicate_required_multiple_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Required Multiple duplicate-line quantity condition',
+	)
+);
+codematrix_runtime_assert(
+	$duplicate_required_multiple_rule_id > 0,
+	'Required Multiple duplicate-line rule is created'
+);
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_what', 'required_multiple' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $duplicate_required_multiple_product_id );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_howmuch', '4' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+$previous_required_multiple_rule_ids = get_option( 'b2bking_have_required_multiple_rules_list_ids', '' );
+$previous_required_multiple_rule_elements = get_option( 'b2bking_have_required_multiple_rules_list_ids_elements', array() );
+update_option( 'b2bking_have_required_multiple_rules_list_ids', (string) $duplicate_required_multiple_rule_id );
+update_option(
+	'b2bking_have_required_multiple_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $duplicate_required_multiple_rule_id ) )
+);
+$pre_duplicate_required_multiple_cart = WC()->cart;
+$pre_duplicate_required_multiple_user_id = get_current_user_id();
+$duplicate_required_multiple_cart = new WC_Cart();
+WC()->cart = $duplicate_required_multiple_cart;
+wp_set_current_user( $dynamic_user_id );
+codematrix_runtime_assert(
+	$duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_product_id, 2, 0, array(), array( 'ci_required_line' => 'first' ) )
+	&& $duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_product_id, 3, 0, array(), array( 'ci_required_line' => 'second' ) )
+	&& $duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_unrelated_id, 10 ),
+	'Required Multiple cart contains duplicate selected-product lines and an unrelated product line'
+);
+$duplicate_required_multiple_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+$duplicate_required_multiple_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+	array(),
+	wc_get_product( $duplicate_required_multiple_product_id )
+);
+codematrix_runtime_assert(
+	isset( $duplicate_required_multiple_result['step'] ) && 4.0 === (float) $duplicate_required_multiple_result['step'],
+	'Required Multiple condition aggregates selected-product quantities 2 + 3 across duplicate cart lines and excludes the unrelated product'
+);
+update_option( 'b2bking_have_required_multiple_rules_list_ids', $previous_required_multiple_rule_ids );
+update_option( 'b2bking_have_required_multiple_rules_list_ids_elements', $previous_required_multiple_rule_elements );
+WC()->cart = $pre_duplicate_required_multiple_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $pre_duplicate_required_multiple_user_id );
+wp_delete_post( $duplicate_required_multiple_rule_id, true );
+wp_delete_post( $duplicate_required_multiple_product_id, true );
+wp_delete_post( $duplicate_required_multiple_unrelated_id, true );
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
