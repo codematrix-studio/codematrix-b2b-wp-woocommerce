@@ -38,6 +38,24 @@ codematrix_runtime_assert( $runtime_default_shipping_found, 'MCP payment/shippin
 
 codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
 
+$runtime_reference_fault_check = static function ( $needle, $replacement, $callback, $message ) {
+	$filter = static function ( $query ) use ( $needle, $replacement ) {
+		return false !== strpos( $query, $needle ) ? $replacement : $query;
+	};
+	$thrown = false;
+	add_filter( 'query', $filter );
+	try {
+		try {
+			$callback();
+		} catch ( Throwable $error ) {
+			$thrown = true;
+		}
+	} finally {
+		remove_filter( 'query', $filter );
+	}
+	codematrix_runtime_assert( $thrown, $message );
+};
+
 $runtime_query_int_method = new ReflectionMethod( 'B2bking_Registration_Files', 'query_int' );
 $runtime_query_int_method->setAccessible( true );
 $runtime_reference_fault_check(
@@ -76,24 +94,6 @@ if ( file_exists( $runtime_shared_source_path ) ) {
 	unlink( $runtime_shared_source_path );
 }
 
-
-$runtime_reference_fault_check = static function ( $needle, $replacement, $callback, $message ) {
-	$filter = static function ( $query ) use ( $needle, $replacement ) {
-		return false !== strpos( $query, $needle ) ? $replacement : $query;
-	};
-	$thrown = false;
-	add_filter( 'query', $filter );
-	try {
-		try {
-			$callback();
-		} catch ( Throwable $error ) {
-			$thrown = true;
-		}
-	} finally {
-		remove_filter( 'query', $filter );
-	}
-	codematrix_runtime_assert( $thrown, $message );
-};
 
 $runtime_field_keys_method = new ReflectionMethod( 'B2bking_Registration_Files', 'field_keys' );
 $runtime_field_keys_method->setAccessible( true );
