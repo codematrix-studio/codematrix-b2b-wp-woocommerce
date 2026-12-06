@@ -6,7 +6,7 @@
 
 ## Счётчик выполнения
 
-Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). Общее число закрытых и оставшихся пунктов не публикуется до пересчёта полного конечного списка. Не использовать исторические значения счётчика как актуальный итог; сверять конкретные пункты и ограничения по журналу и `CORE-PRO-PROGRESS.md`. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); отдельным открытым legacy edge case остаётся общий attachment ID Registration Files (§17.38–§17.39). Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
+Текущий статус, число закрытых и активных пунктов, правила подсчёта и история прогресса ведутся отдельно в [`docs/CORE-PRO-PROGRESS.md`](CORE-PRO-PROGRESS.md). Общее число закрытых и оставшихся пунктов не публикуется до пересчёта полного конечного списка. Не использовать исторические значения счётчика как актуальный итог; сверять конкретные пункты и ограничения по журналу и `CORE-PRO-PROGRESS.md`. Коллизия числового user_login с canonical user ID подтверждена и исправлена (§17.83); legacy edge case с общим attachment ID Registration Files закрыт в §17.84. Общий остаток пока не определён: полный перечень оставшихся проверок ещё не инвентаризирован.
 
 ## 1. Контрольные источники
 
@@ -2577,3 +2577,16 @@ Static CI #944 (47624700718) and Runtime CI #346 passed; 457 PASS / 0 FAIL. This
 Runtime CI #347 (47625014250) проверяет native `WC_Product_CSV_Importer` не только в standard storage, но и после миграции Price Storage в STATE_ACTIVE. Импортированная строка обновляет Regular 99.00, Sale 88.00 и tiers `3:77.00;`. После bridge flush helper getters читают эти значения из optimized table, а managed Regular/Sale/tier rows отсутствуют в `wp_postmeta`. Reverse restore возвращает те же значения в standard metadata и удаляет optimized table. Предыдущая конфигурация и job option Price Storage сохраняются и восстанавливаются; fixture product и CSV files удаляются.
 
 Static CI #946 (47625014215) и Runtime CI #347 завершились SUCCESS; 459 PASS / 0 FAIL. Native importer ID/SKU/blank-cell сценарии подтверждены #346. Variation import, SKU conflicts и large/multi-batch CSV остаются NOT TESTED.
+
+
+### 17.84. Закрытие legacy edge case: один attachment ID в Registration и Purchase Order
+
+В §17.38–§17.39 было зафиксировано, что один legacy attachment ID может одновременно использоваться в registration file field и в `po_document_attachment_id`. Ранее миграция выбирала registration-кандидат первым и сохраняла `_b2bking_rf_shared` пустым, из-за чего PO-ссылка после миграции становилась доступна только менеджерам.
+
+Исправление:
+- при обработке registration-кандидата проверяется наличие ссылки на этот ID в classic order postmeta и HPOS `wc_orders_meta`;
+- такой файл мигрируется в контексте `shared`: Registration File продолжает использовать manager-only `download_url()`, а PO `file_url()` получает signed link;
+- `claim()` сохраняет возможность повторного использования shared-записи в registration field, не открывая обычные PO-only записи;
+- legacy count объединяет registration и PO кандидатов через `UNION`/distinct, поэтому общий ID учитывается один раз.
+
+Решение сохраняет один зашифрованный файл и оба исходных назначения, не превращая обычные registration files в публичные ссылки. Runtime-проверка на classic и HPOS заказах с общим ID ещё не выполнялась.

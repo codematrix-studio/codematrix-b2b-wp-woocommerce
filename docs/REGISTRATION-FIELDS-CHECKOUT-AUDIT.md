@@ -243,3 +243,15 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 Исправление: после очистки метаданных текущего клиента вызывается существующая проверка `in_use()`. Защищённая запись или обычный attachment удаляется физически только если оставшихся ссылок в registration file fields и Purchase Order metadata больше нет. Если ссылка остаётся, файл сохраняется.
 
 Это исправление защищает данные при разделяемом ID. Runtime-проверка сценария с двумя клиентами и общей ссылкой ещё не выполнялась.
+
+
+## 20. Миграция одного legacy attachment ID для Registration и Purchase Order
+
+Закрыт edge case из CORE-PRO-MERGE-AUDIT §17.38–§17.39. Если один legacy attachment ID одновременно указан в registration file field и `po_document_attachment_id`, миграция теперь определяет PO-ссылку и использует контекст `shared`. В результате:
+- запись шифруется один раз и сохраняет оба исходных назначения;
+- Registration Files по-прежнему используют manager-only download URL;
+- PO получает signed shared URL;
+- повторная регистрация может принять shared record;
+- общий ID считается в migration total один раз, а не два.
+
+Проверки на реальной базе с общим ID и на обоих типах order storage ещё не запускались.

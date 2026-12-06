@@ -253,8 +253,9 @@ class B2bking_Registration_Files {
 		if ( ! $post || ( ! $record && ( 'attachment' !== $post->post_type || $post->post_parent ) ) ) {
 			return 0;
 		}
-		// Records from before upload contexts existed are registration files. Quote files are never accepted here.
-		if ( $record && ( get_post_meta( $id, '_b2bking_rf_context', true ) ?: 'registration' ) !== $context ) {
+		// A legacy file shared by registration and a PO keeps both existing references valid.
+		$stored_context = $record ? ( get_post_meta( $id, '_b2bking_rf_context', true ) ?: 'registration' ) : '';
+		if ( $record && $stored_context !== $context && !( 'registration' === $context && 'shared' === $stored_context ) ) {
 			return 0;
 		}
 		if ( $user_id && (int) $post->post_author === $user_id ) {
@@ -488,6 +489,18 @@ class B2bking_Registration_Files {
 		$keys = self::field_keys(); // Only file fields: other fields can hold any number (postcodes, phone numbers).
 		if ( $keys && $wpdb->get_var( $wpdb->prepare( "SELECT umeta_id FROM {$wpdb->usermeta} WHERE meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ') AND meta_value = %s LIMIT 1', array_merge( $keys, array( $id ) ) ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
 			return true;
+		}
+		return self::is_po_reference( $id );
+	}
+
+	/**
+	 * Whether this attachment ID is referenced by a Purchase Order in classic or HPOS storage.
+	 */
+	private static function is_po_reference( $id ) {
+		global $wpdb;
+		$id = (string) absint( $id );
+		if ( '' === $id || '0' === $id ) {
+			return false;
 		}
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key = 'po_document_attachment_id' AND meta_value = %s LIMIT 1", $id ) ) ) {
 			return true;
@@ -1046,7 +1059,13 @@ class B2bking_Registration_Files {
 		$count = $refresh ? false : get_transient( self::COUNT_CACHE );
 		if ( false === $count ) {
 			self::recheck_missing();
-			$count = self::query_int( self::candidate_sql( 'COUNT(DISTINCT p.ID)', '' ) ) + self::query_int( self::order_sql( 'COUNT(*)', '' ) ) + self::query_int( self::pending_sql( 'COUNT(*)', '' ) );
+			$registration_sql = self::candidate_sql( 'p.ID', '' );
+			$po_sql           = self::order_sql( 'x.ID', '' );
+			$legacy_sql       = array_filter( array( $registration_sql, $po_sql ) );
+			$legacy_count     = $legacy_sql
+				? self::query_int( 'SELECT COUNT(DISTINCT legacy.ID) FROM (' . implode( ' UNION ', $legacy_sql ) . ') legacy' )
+				: 0;
+			$count = $legacy_count + self::query_int( self::pending_sql( 'COUNT(*)', '' ) );
 			set_transient( self::COUNT_CACHE, $count, HOUR_IN_SECONDS );
 		}
 		return (int) $count;
@@ -1319,6 +1338,10 @@ class B2bking_Registration_Files {
 		}
 		$id      = self::query_int( self::candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
 		$context = 'registration';
+		if ( $id && self::is_po_reference( $id ) ) {
+			// One legacy attachment can serve both a private registration field and a shared PO link.
+			$context = 'shared';
+		}
 		if ( ! $id ) {
 			$id      = self::query_int( self::order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
 			$context = 'po';
@@ -1404,7 +1427,7 @@ class B2bking_Registration_Files {
 		update_post_meta( $id, '_b2bking_rf_name', self::display_name( wp_basename( $source ) ) );
 		update_post_meta( $id, '_b2bking_rf_size', $stored );
 		update_post_meta( $id, '_b2bking_rf_context', $context );
-		update_post_meta( $id, '_b2bking_rf_shared', 'po' === $context ? 1 : '' );
+		update_post_meta( $id, '_b2bking_rf_shared', in_array( $context, array( 'po', 'shared' ), true ) ? 1 : '' );
 		update_post_meta(
 			$id,
 			'_b2bking_rf_cleanup',
