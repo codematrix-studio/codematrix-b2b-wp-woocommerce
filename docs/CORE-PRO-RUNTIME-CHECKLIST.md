@@ -1511,6 +1511,8 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 **Source correction:** при включённой защите (`b2bking_protect_registration_files`, default `true`) `handle_upload()` больше не переключается на обычный `media_handle_upload()` при недоступности storage/key/backend, недостатке дискового места, исчерпании PHP backend budget или ошибке создания защищённой копии. Возвращается `WP_Error`; причины логируются в WooCommerce logger. Прямой checkout AJAX bypass при отсутствии `b2bking_registration_file` закрыт. Обычная Media Library остаётся только при явном opt-out filter.
 
+**Frontend handling updated in source and production minified bundle:** quote upload JSON/network errors are displayed and stop quote submission; checkout upload JSON/network errors are not treated as an attachment ID, and stale upload cookies are cleared when the file input changes. Browser acceptance is still **NOT TESTED**.
+
 **Runtime / browser acceptance: NOT TESTED.** На локальном Herd необходимо проверить:
 - успешную загрузку одиночного и множественного Registration File; ID должен ссылаться на private `b2bking_reg_file`, а не на `attachment`;
 - успешную загрузку Purchase Order и quote; signed URL должен открывать только соответствующий защищённый файл;
