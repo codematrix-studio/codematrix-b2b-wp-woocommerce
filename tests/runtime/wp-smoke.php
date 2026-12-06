@@ -4538,6 +4538,11 @@ $customer_pricing_native_import_error = '';
 $customer_pricing_native_import_updated_by_id = false;
 $customer_pricing_native_import_updated_by_sku = false;
 $customer_pricing_native_import_cleared_blank_meta = false;
+$customer_pricing_native_import_storage_updated = false;
+$customer_pricing_native_import_storage_restored = false;
+$customer_pricing_native_import_storage_previous_config = array();
+$customer_pricing_native_import_storage_missing_job = '__codematrix_native_import_storage_job_missing__';
+$customer_pricing_native_import_storage_previous_job = $customer_pricing_native_import_storage_missing_job;
 try {
 	if ( ! class_exists( 'WP_Importer' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-importer.php';
@@ -4655,9 +4660,143 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		)
 	) . "\n";
 }
+
+
+	/*
+	 * Repeat the native importer write while Price Storage is already active.
+	 * This exercises WooCommerce's update_metadata_by_mid path through the bridge.
+	 */
+	$customer_pricing_native_import_storage_previous_config = B2bking_Price_Storage::get_config( true );
+	$customer_pricing_native_import_storage_missing_job = '__codematrix_native_import_storage_job_missing__';
+	$customer_pricing_native_import_storage_previous_job = get_option( B2bking_Price_Storage::JOB_OPTION, $customer_pricing_native_import_storage_missing_job );
+	if ( B2bking_Price_Storage::STATE_STANDARD !== B2bking_Price_Storage::get_state( true ) ) {
+		throw new RuntimeException( 'Native Customer Pricing importer Price Storage fixture did not start in standard state.' );
+	}
+	$customer_pricing_native_import_storage_seed_prices = B2bking_Globalhelper::set_user_product_prices(
+		$customer_pricing_native_import_product_id,
+		$dynamic_user_id,
+		'50.00',
+		'45.00'
+	);
+	$customer_pricing_native_import_storage_seed_tiers = B2bking_Globalhelper::set_user_product_tiers(
+		$customer_pricing_native_import_product_id,
+		$dynamic_user_id,
+		array( array( 'quantity' => '5', 'price' => '42.50' ) )
+	);
+	if ( ! $customer_pricing_native_import_storage_seed_prices || ! $customer_pricing_native_import_storage_seed_tiers ) {
+		throw new RuntimeException( 'Could not seed Customer Pricing values before native importer Price Storage migration.' );
+	}
+	$customer_pricing_native_import_storage_start = B2bking_Price_Storage_Job::start_optimize();
+	if ( is_wp_error( $customer_pricing_native_import_storage_start ) ) {
+		throw new RuntimeException( $customer_pricing_native_import_storage_start->get_error_message() );
+	}
+	$customer_pricing_native_import_storage_forward_iterations = 0;
+	while (
+		'complete' !== B2bking_Price_Storage_Job::get_job( true )['status']
+		&& $customer_pricing_native_import_storage_forward_iterations < 50
+	) {
+		B2bking_Price_Storage_Job::forward_batch();
+		$customer_pricing_native_import_storage_forward_iterations++;
+	}
+	if (
+		'complete' !== B2bking_Price_Storage_Job::get_job( true )['status']
+		|| B2bking_Price_Storage::STATE_ACTIVE !== B2bking_Price_Storage::get_state( true )
+		|| ! B2bking_Price_Storage::table_exists( true )
+	) {
+		throw new RuntimeException( 'Native Customer Pricing importer Price Storage migration did not reach active state.' );
+	}
+	$customer_pricing_native_import_storage_file = $customer_pricing_native_import_write_csv(
+		array(
+			(string) $customer_pricing_native_import_product_id,
+			$customer_pricing_native_import_sku,
+			'CI Customer Pricing native CSV import',
+			'99.00',
+			'88.00',
+			'3:77.00;',
+		)
+	);
+	$customer_pricing_native_import_results['optimized'] = $customer_pricing_native_import_run( $customer_pricing_native_import_storage_file );
+	B2bking_Price_Storage::flush_write_queue();
+	clean_post_cache( $customer_pricing_native_import_product_id );
+	B2bking_Price_Storage::clear_read_cache( $customer_pricing_native_import_product_id );
+	$customer_pricing_native_import_storage_prices = B2bking_Globalhelper::get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_storage_tiers = B2bking_Globalhelper::get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_storage_meta_count = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key IN (%s, %s, %s)",
+			$customer_pricing_native_import_product_id,
+			$customer_pricing_native_import_meta_keys['regular'],
+			$customer_pricing_native_import_meta_keys['sale'],
+			$customer_pricing_native_import_meta_keys['tiers']
+		)
+	);
+	$customer_pricing_native_import_storage_updated = in_array( $customer_pricing_native_import_product_id, $customer_pricing_native_import_results['optimized']['updated'] ?? array(), true )
+		&& empty( $customer_pricing_native_import_results['optimized']['failed'] )
+		&& '99.00' === (string) $customer_pricing_native_import_storage_prices['regular']
+		&& '88.00' === (string) $customer_pricing_native_import_storage_prices['sale']
+		&& '3:77.00;' === (string) $customer_pricing_native_import_storage_tiers
+		&& 0 === (int) $customer_pricing_native_import_storage_meta_count;
+
+	$customer_pricing_native_import_storage_restore = B2bking_Price_Storage_Job::start_restore();
+	if ( is_wp_error( $customer_pricing_native_import_storage_restore ) ) {
+		throw new RuntimeException( $customer_pricing_native_import_storage_restore->get_error_message() );
+	}
+	$customer_pricing_native_import_storage_reverse_iterations = 0;
+	while (
+		B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true )
+		&& $customer_pricing_native_import_storage_reverse_iterations < 50
+	) {
+		B2bking_Price_Storage_Job::reverse_batch();
+		$customer_pricing_native_import_storage_reverse_iterations++;
+	}
+	clean_post_cache( $customer_pricing_native_import_product_id );
+	B2bking_Price_Storage::clear_read_cache( $customer_pricing_native_import_product_id );
+	$customer_pricing_native_import_storage_restored_prices = B2bking_Globalhelper::get_user_product_prices( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_storage_restored_tiers = B2bking_Globalhelper::get_user_product_tiers( $customer_pricing_native_import_product_id, $dynamic_user_id );
+	$customer_pricing_native_import_storage_restored = B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true )
+		&& ! B2bking_Price_Storage::table_exists( true )
+		&& '99.00' === (string) $customer_pricing_native_import_storage_restored_prices['regular']
+		&& '88.00' === (string) $customer_pricing_native_import_storage_restored_prices['sale']
+		&& '3:77.00;' === (string) $customer_pricing_native_import_storage_restored_tiers;
 } catch ( Throwable $exception ) {
 	$customer_pricing_native_import_error = $exception->getMessage();
 } finally {
+	if ( class_exists( 'B2bking_Price_Storage' ) ) {
+		$customer_pricing_native_import_storage_state = B2bking_Price_Storage::get_state( true );
+		if ( B2bking_Price_Storage::STATE_OPTIMIZING === $customer_pricing_native_import_storage_state ) {
+			$customer_pricing_native_import_cleanup_iterations = 0;
+			while (
+				B2bking_Price_Storage::STATE_OPTIMIZING === B2bking_Price_Storage::get_state( true )
+				&& $customer_pricing_native_import_cleanup_iterations < 50
+			) {
+				B2bking_Price_Storage_Job::forward_batch();
+				$customer_pricing_native_import_cleanup_iterations++;
+			}
+			$customer_pricing_native_import_storage_state = B2bking_Price_Storage::get_state( true );
+		}
+		if ( B2bking_Price_Storage::STATE_ACTIVE === $customer_pricing_native_import_storage_state ) {
+			$customer_pricing_native_import_cleanup_restore = B2bking_Price_Storage_Job::start_restore();
+			if ( ! is_wp_error( $customer_pricing_native_import_cleanup_restore ) ) {
+				$customer_pricing_native_import_cleanup_iterations = 0;
+				while (
+					B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true )
+					&& $customer_pricing_native_import_cleanup_iterations < 50
+				) {
+					B2bking_Price_Storage_Job::reverse_batch();
+					$customer_pricing_native_import_cleanup_iterations++;
+				}
+			}
+		}
+		if ( is_array( $customer_pricing_native_import_storage_previous_config ) && $customer_pricing_native_import_storage_previous_config ) {
+			if ( $customer_pricing_native_import_storage_missing_job === $customer_pricing_native_import_storage_previous_job ) {
+				delete_option( B2bking_Price_Storage::JOB_OPTION );
+			} else {
+				update_option( B2bking_Price_Storage::JOB_OPTION, $customer_pricing_native_import_storage_previous_job );
+			}
+			update_option( B2bking_Price_Storage::OPTION, $customer_pricing_native_import_storage_previous_config );
+			B2bking_Price_Storage::reset_runtime_cache();
+		}
+	}
 	foreach ( $customer_pricing_native_import_files as $file ) {
 		if ( file_exists( $file ) ) {
 			unlink( $file );
@@ -4683,6 +4822,14 @@ codematrix_runtime_assert(
 codematrix_runtime_assert(
 	$customer_pricing_native_import_cleared_blank_meta,
 	'Native WooCommerce CSV importer clears Customer Pricing regular, sale and tier metadata from blank cells'
+);
+codematrix_runtime_assert(
+	$customer_pricing_native_import_storage_updated,
+	'Native WooCommerce CSV importer writes Customer Pricing values through active optimized Price Storage'
+);
+codematrix_runtime_assert(
+	$customer_pricing_native_import_storage_restored,
+	'Native WooCommerce CSV importer Price Storage restore preserves imported regular, sale and tier values'
 );
 
 
