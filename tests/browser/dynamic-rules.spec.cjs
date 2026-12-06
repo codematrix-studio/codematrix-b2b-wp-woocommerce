@@ -14,6 +14,16 @@ function matchesRulesAjax(response, expected = {}) {
     Object.entries(expected).every(([key, value]) => params.get(key) === value);
 }
 
+function matchesRuleSave(response, expected = {}) {
+  const requestBody = response.request().postData() || '';
+  const params = new URLSearchParams(requestBody);
+
+  return response.url().includes('/wp-admin/admin-ajax.php') &&
+    params.get('action') === 'b2bking_dynamic_rules_pro_save_rule' &&
+    response.status() === 200 &&
+    Object.entries(expected).every(([key, value]) => params.get(key) === value);
+}
+
 test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
@@ -120,5 +130,80 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
 
   await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
+
+test('Create and update a Dynamic Rule through the browser editor', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  const addRuleButton = page.locator('.b2bking_rulespro_add_rule_btn');
+  await expect(addRuleButton).toBeVisible();
+  await addRuleButton.click();
+  await expect(page).toHaveURL(/page=b2bking_dynamic_rule_pro_editor/);
+
+  const ruleName = 'CM Browser UI Save Test';
+  const updatedRuleName = 'CM Browser UI Updated Test';
+
+  await page.locator('#b2bking_rule_name_pro').fill(ruleName);
+
+  const ruleTypeSelect = page.locator('#b2bking_rule_select_what_pro');
+  const ruleTypeButton = page.locator('.b2bking-custom-rule-type-dropdown .b2bking-custom-dropdown-button');
+  await ruleTypeButton.click();
+  await page.locator('.b2bking-custom-dropdown-option[data-value="discount_percentage"]').click();
+  await expect(ruleTypeSelect).toHaveValue('discount_percentage');
+  await expect(page.locator('#how-much-card')).toBeVisible();
+
+  await page.locator('.applies-option[data-applies="cart_total"]').click();
+  await expect(page.locator('#b2bking_rule_select_applies_pro')).toHaveValue('cart_total');
+  await page.locator('#b2bking_rule_select_who_pro').selectOption('all_registered');
+  await page.locator('#b2bking_rule_select_howmuch_pro').fill('10');
+
+  const createResponsePromise = page.waitForResponse(response =>
+    matchesRuleSave(response, { rule_name: ruleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered' })
+  );
+  await page.locator('#b2bking_dynamic_rule_pro_editor_save_top').click();
+  const createResponse = await createResponsePromise;
+  const createPayload = await createResponse.json();
+  expect(createPayload.success, JSON.stringify(createPayload)).toBe(true);
+  const ruleId = String(createPayload.data.rule_id);
+  expect(Number(ruleId)).toBeGreaterThan(0);
+
+  await expect(page).toHaveURL(new RegExp(`[?&]rule_id=${ruleId}(?:&|$)`));
+  await expect(page.getByRole('heading', { name: 'Edit Dynamic Rule' })).toBeVisible();
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_save_top .btn-text')).toHaveText('Update Rule');
+
+  await page.locator('#b2bking_rule_name_pro').fill(updatedRuleName);
+  const updateResponsePromise = page.waitForResponse(response =>
+    matchesRuleSave(response, { rule_id: ruleId, rule_name: updatedRuleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered' })
+  );
+  await page.locator('#b2bking_dynamic_rule_pro_editor_save_top').click();
+  const updateResponse = await updateResponsePromise;
+  const updatePayload = await updateResponse.json();
+  expect(updatePayload.success, JSON.stringify(updatePayload)).toBe(true);
+  expect(String(updatePayload.data.rule_id)).toBe(ruleId);
+
+  await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue(updatedRuleName);
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_save_top .btn-text')).toHaveText('Update Rule');
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await page.locator('#filter_toggle').click();
+  await expect(page.locator('.b2bking_rulespro_filters')).toHaveClass(/show-filters/);
+
+  const listSearchResponsePromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: updatedRuleName })
+  );
+  await page.locator('#rule_search').fill(updatedRuleName);
+  const listSearchResponse = await listSearchResponsePromise;
+  const listPayload = await listSearchResponse.json();
+  expect(listPayload.success, JSON.stringify(listPayload)).toBe(true);
+  await expect(
+    page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: updatedRuleName })
+  ).toHaveCount(1);
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
