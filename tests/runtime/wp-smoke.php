@@ -993,6 +993,7 @@ codematrix_runtime_assert(
 	&& '' === (string) $customer_pricing_regular_only_prices['sale'],
 	'Customer Pricing regular-only fixture stores the expected individual price data'
 );
+remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
 $customer_pricing_regular_only_cart = new WC_Cart();
 $customer_pricing_regular_only_product = clone wc_get_product( $dynamic_product_id );
 $customer_pricing_regular_only_product->set_price( '100.00' );
@@ -1009,6 +1010,7 @@ WC()->cart = $customer_pricing_regular_only_cart;
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_only_cart );
 $customer_pricing_regular_only_cart_price = (float) $customer_pricing_regular_only_cart->cart_contents['ci-customer-individual-regular-only']['data']->get_price();
+add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
 codematrix_runtime_assert(
 	100.0 === $customer_pricing_regular_only_cart_price,
 	'Customer Pricing does not apply a B2B group sale price when the customer has only an individual regular price (actual: ' . $customer_pricing_regular_only_cart_price . ')'
