@@ -26,6 +26,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 
 - исправлено удаление Registration Files из CRM: общий attachment ID не удаляется, пока на него остаются ссылки из других профилей или Purchase Order.
 - закрыт legacy migration edge case, когда один attachment ID одновременно используется регистрационным полем и Purchase Order: миграция сохраняет оба назначения и shared-доступ для PO.
+- выявлен security trade-off в Registration Files: при недоступности encryption backend или ошибке записи upload переходит на обычный публичный Media Library attachment. Это зафиксировано как открытое решение в §17.152 аудита; поведение пока не менялось, поскольку fail-closed вариант может блокировать регистрацию/загрузку документов.
 
 Нейминг и массовое переименование остаются отложенными до завершения технической подготовки.
 
@@ -38,7 +39,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 | **Group Rules** | Evaluator, order lifecycle, periodic batch, daily throttle и parent/subaccount order aggregation покрыты runtime CI. | Browser editor; полная HPOS/classic matrix; persistent object cache и дополнительные lifecycle-сценарии. |
 | **Bulk-order** | Fractional-safe quantity aggregation и decimal tier thresholds в source и minified JS; Static CI #978. | Browser interaction и реальный storefront пересчёт tier price. |
 | **Price Storage** | Disposable runtime migration/restore, MyISAM, Customer Pricing bridge и обновления при активном storage покрыты указанными CI. | Production migration, длительная фоновая обработка и конкурентная нагрузка на реальной БД. |
-| **Registration Files / checkout** | Статический аудит хранения, доступа, migration и checkout persistence; отдельные исправления документированы в профильных аудитах. | Runtime upload/download/migration, live checkout, Blocks и subaccount browser acceptance. |
+| **Registration Files / checkout** | Статический аудит хранения, доступа, migration и checkout persistence; отдельные исправления документированы в профильных аудитах. | Решить fail-open fallback для upload при сбое шифрования (§17.152); runtime upload/download/migration, live checkout, Blocks и subaccount browser acceptance. |
 | **Core/PRO bootstrap, admin** | Удалена отдельная Core dependency; runtime activation/reactivation и ряд административных интеграций проверены в CI. После первоначального удаления legacy-path shim пользователь выполнил поверхностную проверку стенда и не заметил видимых поломок (точный объём не зафиксирован); после их восстановления проверка ещё не проводилась. | Полный browser admin acceptance, WooCommerce-off/third-party plugin matrix и воспроизводимая локальная приёмка с зафиксированными версиями/commit. |
 | **MCP / Shopify** | Избранные REST permissions, Abilities API, MCP Adapter transport и WooCommerce operations покрыты runtime. | Живой Shopify account; сторонний MCP SDK/client compatibility; полный набор mutating abilities и внешние интеграции. |
 
