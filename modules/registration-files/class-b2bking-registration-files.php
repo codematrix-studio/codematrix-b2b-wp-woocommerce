@@ -145,9 +145,13 @@ class B2bking_Registration_Files {
 		// An anonymous checkout upload is tied to this browser, so only it can use the file ID it gets back (see claim()).
 		if ( is_int( $id ) && $id && ! get_current_user_id() && 'quote' !== $context ) {
 			$uploader = self::uploader_hash( true );
-			if ( '' !== $uploader ) {
-				update_post_meta( $id, '_b2bking_rf_uploader', $uploader );
+			if ( '' === $uploader ) {
+				// Without a browser token, the guest cannot claim this file on the next request.
+				wp_delete_post( $id, true );
+				self::log( 'An anonymous protected upload was rejected because its browser session cookie could not be set.' );
+				return new WP_Error( 'b2bking_protected_upload_session', __( 'The secure upload session could not be started. Please reload the page and try again.', 'b2bking' ) );
 			}
+			update_post_meta( $id, '_b2bking_rf_uploader', $uploader );
 			if ( self::record( $id ) ) {
 				self::schedule_cleanup();
 			}
@@ -378,7 +382,9 @@ class B2bking_Registration_Files {
 			if ( '' === $token ) {
 				return '';
 			}
-			setcookie( $name, $token, array( 'expires' => time() + 2 * DAY_IN_SECONDS, 'path' => COOKIEPATH ? COOKIEPATH : '/', 'domain' => COOKIE_DOMAIN, 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) );
+			if ( ! setcookie( $name, $token, array( 'expires' => time() + 2 * DAY_IN_SECONDS, 'path' => COOKIEPATH ? COOKIEPATH : '/', 'domain' => COOKIE_DOMAIN, 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) ) ) {
+				return '';
+			}
 			$_COOKIE[ $name ] = $token;
 		}
 		return hash( 'sha256', 'b2bking-uploader|' . $token );
