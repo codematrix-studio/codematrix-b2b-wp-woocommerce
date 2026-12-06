@@ -975,3 +975,20 @@ It verifies three cases:
 **WordPress/WooCommerce runtime CI:** [47592680715](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592680715) — success, 314 PASS assertions, zero FAIL assertions.
 
 Multi-product Applies To fixed-price rules remain NOT TESTED.
+
+
+## 18. Multiple-options fixed-price per-product quantity regression (2026-12-06)
+
+The runtime suite verifies a fixed-price rule whose Applies To scope contains two selected simple products:
+
+- Product A appears in two cart lines (quantities 2 and 3); its aggregate reaches the exact threshold 5 and receives the configured fixed price.
+- Product B is also selected by the rule but has quantity 4; it must not receive the fixed price just because product A reached 5.
+- An unrelated product with quantity 100 is outside the rule scope and must not receive the fixed price.
+
+The test uses an isolated cart adapter and disables only the request cache for this focused matching test.
+
+**Test commit:** `37e9ea50967cb4df275541ea455a5fba5add4274`  
+**Static CI:** [47592881721](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592881721) — success  
+**WordPress/WooCommerce runtime CI:** [47592881766](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592881766) — success, 319 PASS assertions, zero FAIL assertions.
+
+Category/tag fixed-price scopes and additional operator boundaries remain NOT TESTED.
