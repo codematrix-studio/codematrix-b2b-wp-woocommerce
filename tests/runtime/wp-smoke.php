@@ -1869,6 +1869,113 @@ delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_use
 $GLOBALS['b2bking_data'] = array();
 WC()->cart = $customer_pricing_conditions_previous_cart;
 
+/*
+ * Customer Pricing must read regular prices and tiers from the optimized
+ * Price Storage table after the legacy postmeta rows have been migrated.
+ */
+$customer_pricing_storage_previous_cart = WC()->cart;
+$customer_pricing_storage_previous_config = B2bking_Price_Storage::get_config( true );
+$customer_pricing_storage_missing_job = '__codematrix_customer_pricing_storage_job_missing__';
+$customer_pricing_storage_previous_job = get_option( B2bking_Price_Storage::JOB_OPTION, $customer_pricing_storage_missing_job );
+codematrix_runtime_assert(
+	B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true ),
+	'Customer Pricing Price Storage integration starts from standard metadata storage'
+);
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_storage_start = B2bking_Price_Storage_Job::start_optimize();
+codematrix_runtime_assert( ! is_wp_error( $customer_pricing_storage_start ), 'Customer Pricing Price Storage optimization starts successfully' );
+$customer_pricing_storage_forward_iterations = 0;
+while (
+	'complete' !== B2bking_Price_Storage_Job::get_job( true )['status']
+	&& $customer_pricing_storage_forward_iterations < 50
+) {
+	B2bking_Price_Storage_Job::forward_batch();
+	$customer_pricing_storage_forward_iterations++;
+}
+$customer_pricing_storage_forward_job = B2bking_Price_Storage_Job::get_job( true );
+codematrix_runtime_assert(
+	'complete' === $customer_pricing_storage_forward_job['status']
+	&& B2bking_Price_Storage::STATE_ACTIVE === B2bking_Price_Storage::get_state( true )
+	&& B2bking_Price_Storage::table_exists( true ),
+	'Customer Pricing Price Storage optimization completes and activates the optimized table'
+);
+clean_post_cache( $dynamic_product_id );
+B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
+$customer_pricing_storage_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+codematrix_runtime_assert(
+	isset( $customer_pricing_storage_prices['regular'] )
+	&& '50.00' === (string) $customer_pricing_storage_prices['regular']
+	&& ! empty( $customer_pricing_storage_tiers )
+	&& '42.50' === (string) $customer_pricing_storage_tiers[0]['price'],
+	'Customer Pricing reads individual regular price and quantity tiers from optimized Price Storage after migration'
+);
+$customer_pricing_storage_cart = new WC_Cart();
+$customer_pricing_storage_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_storage_product->set_price( '50.00' );
+$customer_pricing_storage_cart->cart_contents = array(
+	'ci-customer-price-storage-tier' => array(
+		'key'          => 'ci-customer-price-storage-tier',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_storage_product,
+	),
+);
+WC()->cart = $customer_pricing_storage_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_storage_cart );
+$customer_pricing_storage_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'50.00',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	false === $customer_pricing_storage_marker
+	&& 42.5 === (float) $customer_pricing_storage_price,
+	'Customer Pricing cart recalculation applies the individual tier read from optimized Price Storage'
+);
+$customer_pricing_storage_restore = B2bking_Price_Storage_Job::start_restore();
+codematrix_runtime_assert( ! is_wp_error( $customer_pricing_storage_restore ), 'Customer Pricing Price Storage restore starts successfully' );
+$customer_pricing_storage_reverse_iterations = 0;
+while (
+	B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true )
+	&& $customer_pricing_storage_reverse_iterations < 50
+) {
+	B2bking_Price_Storage_Job::reverse_batch();
+	$customer_pricing_storage_reverse_iterations++;
+}
+clean_post_cache( $dynamic_product_id );
+B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
+$customer_pricing_storage_restored_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_restored_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+codematrix_runtime_assert(
+	B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true )
+	&& ! B2bking_Price_Storage::table_exists( true )
+	&& isset( $customer_pricing_storage_restored_prices['regular'] )
+	&& '50.00' === (string) $customer_pricing_storage_restored_prices['regular']
+	&& ! empty( $customer_pricing_storage_restored_tiers )
+	&& '42.50' === (string) $customer_pricing_storage_restored_tiers[0]['price'],
+	'Customer Pricing Price Storage restore returns individual regular price and tiers to standard postmeta'
+);
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+B2bking_Price_Storage::reset_runtime_cache();
+if ( $customer_pricing_storage_missing_job === $customer_pricing_storage_previous_job ) {
+	delete_option( B2bking_Price_Storage::JOB_OPTION );
+} else {
+	update_option( B2bking_Price_Storage::JOB_OPTION, $customer_pricing_storage_previous_job );
+}
+update_option( B2bking_Price_Storage::OPTION, $customer_pricing_storage_previous_config );
+B2bking_Price_Storage::reset_runtime_cache();
+$GLOBALS['b2bking_data'] = array();
+WC()->cart = $customer_pricing_storage_previous_cart;
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
