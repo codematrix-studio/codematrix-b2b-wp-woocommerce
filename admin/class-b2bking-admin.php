@@ -15643,7 +15643,7 @@ class B2bking_Admin{
 				// Dashboard
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 				wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
-				wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
+				wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), array('chartist'), false, true);
 			}
 
 			// The shared script and its localized data are required by CRM Hub on
@@ -15692,7 +15692,11 @@ class B2bking_Admin{
 			
 			// Enqueue color picker
 			wp_enqueue_style( 'wp-color-picker' );
-			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $deps = array('wp-color-picker'), $ver = B2BKING_VERSION, $in_footer =true);
+			$global_admin_dependencies = array('wp-color-picker');
+			if ( $is_b2bking_admin_screen ) {
+				$global_admin_dependencies[] = 'chartist-plugin-tooltip';
+			}
+			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
 			'collapse_all' => __( 'Collapse all', 'b2bking' ),
