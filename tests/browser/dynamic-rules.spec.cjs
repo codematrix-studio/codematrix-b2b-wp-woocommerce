@@ -55,8 +55,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
     `Search response payload: ${JSON.stringify(searchPayload)}`
   ).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 25');
-  // The admin page can enqueue the Dynamic Rules script through both the normal
-  // WordPress queue and its late loader. Let all overlapping search requests finish
+  // Wait for overlapping search requests observed in the browser trace to finish
   // before issuing the next filter action.
   await page.waitForLoadState('networkidle');
   await expect(page.locator('body')).not.toHaveClass(/loading/);
