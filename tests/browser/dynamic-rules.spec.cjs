@@ -24,6 +24,15 @@ function matchesRuleSave(response, expected = {}) {
     Object.entries(expected).every(([key, value]) => params.get(key) === value);
 }
 
+function matchesBulkAction(response, action) {
+  const requestBody = response.request().postData() || '';
+  const params = new URLSearchParams(requestBody);
+
+  return response.url().includes('/wp-admin/admin-ajax.php') &&
+    params.get('action') === action &&
+    response.status() === 200;
+}
+
 test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
@@ -204,6 +213,91 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await expect(
     page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: updatedRuleName })
   ).toHaveCount(1);
+
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
+
+test('Bulk enable, disable and delete Dynamic Rules through the browser list', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
+
+  const fixtureNames = ['CM Browser Fixture 02', 'CM Browser Fixture 04'];
+  const fixtureCards = fixtureNames.map(name =>
+    page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: name })
+  );
+  for (const card of fixtureCards) {
+    await expect(card).toHaveCount(1);
+  }
+
+  const bulkToolbar = page.locator('#b2bking_dynamic_rules_pro_bulk_toolbar');
+  await page.locator('#bulk_actions').click();
+  await expect(bulkToolbar).toBeVisible();
+
+  for (const card of fixtureCards) {
+    await card.locator('.b2bking_dynamic_rules_pro_rule_checkbox').check();
+  }
+  await expect(page.locator('#bulk_enable_rules')).toBeEnabled();
+
+  const enableResponsePromise = page.waitForResponse(response =>
+    matchesBulkAction(response, 'b2bking_dynamic_rules_pro_bulk_enable')
+  );
+  await page.locator('#bulk_enable_rules').click();
+  const enableResponse = await enableResponsePromise;
+  const enablePayload = await enableResponse.json();
+  expect(enablePayload.success, JSON.stringify(enablePayload)).toBe(true);
+  for (const card of fixtureCards) {
+    await expect(card).toHaveClass(/enabled/);
+  }
+  await expect(bulkToolbar).toBeHidden();
+
+  await page.locator('#bulk_actions').click();
+  await expect(bulkToolbar).toBeVisible();
+  for (const card of fixtureCards) {
+    await card.locator('.b2bking_dynamic_rules_pro_rule_checkbox').check();
+  }
+
+  const disableResponsePromise = page.waitForResponse(response =>
+    matchesBulkAction(response, 'b2bking_dynamic_rules_pro_bulk_disable')
+  );
+  await page.locator('#bulk_disable_rules').click();
+  const disableResponse = await disableResponsePromise;
+  const disablePayload = await disableResponse.json();
+  expect(disablePayload.success, JSON.stringify(disablePayload)).toBe(true);
+  for (const card of fixtureCards) {
+    await expect(card).not.toHaveClass(/enabled/);
+  }
+  await expect(bulkToolbar).toBeHidden();
+
+  await page.locator('#bulk_actions').click();
+  await expect(bulkToolbar).toBeVisible();
+  for (const card of fixtureCards) {
+    await card.locator('.b2bking_dynamic_rules_pro_rule_checkbox').check();
+  }
+
+  page.once('dialog', dialog => dialog.accept());
+  const deleteResponsePromise = page.waitForResponse(response =>
+    matchesBulkAction(response, 'b2bking_dynamic_rules_pro_bulk_delete')
+  );
+  await page.locator('#bulk_delete_rules').click();
+  const deleteResponse = await deleteResponsePromise;
+  const deletePayload = await deleteResponse.json();
+  expect(deletePayload.success, JSON.stringify(deletePayload)).toBe(true);
+
+  const listReloadPromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: '' })
+  );
+  await listReloadPromise;
+  await expect(
+    page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: 'CM Browser Fixture 02' })
+  ).toHaveCount(0);
+  await expect(
+    page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: 'CM Browser Fixture 04' })
+  ).toHaveCount(0);
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
