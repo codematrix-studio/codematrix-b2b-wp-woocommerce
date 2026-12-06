@@ -795,19 +795,19 @@ class B2bking_Dynamic_Rules {
 							case 'cart_total_quantity':
 								switch ($condition_details[1]){
 									case 'greater':
-										if (! (apply_filters('b2bking_cart_discount_total_qty', $cart->cart_contents_count) > intval($condition_details[2]))){
+										if (! (apply_filters('b2bking_cart_discount_total_qty', $cart->cart_contents_count) > floatval($condition_details[2]))){
 											$passconditions = 'no';
 											break 3;
 										}
 									break;
 									case 'equal':
-										if (! (apply_filters('b2bking_cart_discount_total_qty', $cart->cart_contents_count) === intval($condition_details[2]))){
+										if (! (floatval(apply_filters('b2bking_cart_discount_total_qty', $cart->cart_contents_count)) === floatval($condition_details[2]))){
 											$passconditions = 'no';
 											break 3;
 										}
 									break;
 									case 'smaller':
-										if (! (apply_filters('b2bking_cart_discount_total_qty', $cart->cart_contents_count) < intval($condition_details[2]))){
+										if (! (apply_filters('b2bking_cart_discount_total_qty', $cart->cart_contents_count) < floatval($condition_details[2]))){
 											$passconditions = 'no';
 											break 3;
 										}
@@ -2051,19 +2051,19 @@ class B2bking_Dynamic_Rules {
 											case 'cart_total_value':
 												switch ($condition_details[1]){
 													case 'greater':
-														if (! ($cart->cart_contents_total > intval($condition_details[2]))){
+														if (! ($cart->cart_contents_total > floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'equal':
-														if (! ($cart->cart_contents_total === intval($condition_details[2]))){
+														if (! (floatval($cart->cart_contents_total) === floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'smaller':
-														if (! ($cart->cart_contents_total < intval($condition_details[2]))){
+														if (! ($cart->cart_contents_total < floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
@@ -2727,19 +2727,19 @@ class B2bking_Dynamic_Rules {
 									case 'cart_total_value':
 										switch ($condition_details[1]){
 											case 'greater':
-												if (! ($cart_total_value > intval($condition_details[2]))){
+												if (! ($cart_total_value > floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'equal':
-												if (! ($cart_total_value === intval($condition_details[2]))){
+												if (! (floatval($cart_total_value) === floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'smaller':
-												if (! ($cart_total_value < intval($condition_details[2]))){
+												if (! ($cart_total_value < floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
@@ -3369,19 +3369,19 @@ class B2bking_Dynamic_Rules {
 									case 'cart_total_value':
 										switch ($condition_details[1]){
 											case 'greater':
-												if (! ($cart_total_value > intval($condition_details[2]))){
+												if (! ($cart_total_value > floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'equal':
-												if (! ($cart_total_value === intval($condition_details[2]))){
+												if (! (floatval($cart_total_value) === floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'smaller':
-												if (! ($cart_total_value < intval($condition_details[2]))){
+												if (! ($cart_total_value < floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
@@ -4024,19 +4024,19 @@ class B2bking_Dynamic_Rules {
 											case 'cart_total_value':
 												switch ($condition_details[1]){
 													case 'greater':
-														if (! ($cart_total_value > intval($condition_details[2]))){
+														if (! ($cart_total_value > floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'equal':
-														if (! ($cart_total_value === intval($condition_details[2]))){
+														if (! (floatval($cart_total_value) === floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'smaller':
-														if (! ($cart_total_value < intval($condition_details[2]))){
+														if (! ($cart_total_value < floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
@@ -4624,19 +4624,19 @@ class B2bking_Dynamic_Rules {
 									case 'cart_total_value':
 										switch ($condition_details[1]){
 											case 'greater':
-												if (! ($cart_total_value > intval($condition_details[2]))){
+												if (! ($cart_total_value > floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'equal':
-												if (! ($cart_total_value === intval($condition_details[2]))){
+												if (! (floatval($cart_total_value) === floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'smaller':
-												if (! ($cart_total_value < intval($condition_details[2]))){
+												if (! ($cart_total_value < floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
@@ -5178,19 +5178,19 @@ class B2bking_Dynamic_Rules {
 									case 'cart_total_value':
 										switch ($condition_details[1]){
 											case 'greater':
-												if (! ($cart_total_value > intval($condition_details[2]))){
+												if (! ($cart_total_value > floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'equal':
-												if (! ($cart_total_value === intval($condition_details[2]))){
+												if (! (floatval($cart_total_value) === floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
 											break;
 											case 'smaller':
-												if (! ($cart_total_value < intval($condition_details[2]))){
+												if (! ($cart_total_value < floatval($condition_details[2]))){
 													$passconditions = 'no';
 													break 3;
 												}
@@ -5839,19 +5839,19 @@ class B2bking_Dynamic_Rules {
 										case 'category_product_value':
 											switch ($condition_details[1]){
 												case 'greater':
-													if (! ($category_products_value > intval($condition_details[2]))){
+													if (! ($category_products_value > floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
 												break;
 												case 'equal':
-													if (! ($category_products_value === intval($condition_details[2]))){
+													if (! (floatval($category_products_value) === floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
 												break;
 												case 'smaller':
-													if (! ($category_products_value < intval($condition_details[2]))){
+													if (! ($category_products_value < floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
@@ -5885,19 +5885,19 @@ class B2bking_Dynamic_Rules {
 										case 'cart_total_value':
 											switch ($condition_details[1]){
 												case 'greater':
-													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) > intval($condition_details[2]))){
+													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) > floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
 												break;
 												case 'equal':
-													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) === intval($condition_details[2]))){
+													if (! (floatval(apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total)) === floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
 												break;
 												case 'smaller':
-													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) < intval($condition_details[2]))){
+													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) < floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
@@ -5989,19 +5989,19 @@ class B2bking_Dynamic_Rules {
 											case 'product_value':
 												switch ($condition_details[1]){
 													case 'greater':
-														if (! ($products_value > intval($condition_details[2]))){
+														if (! ($products_value > floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'equal':
-														if (! ($products_value === intval($condition_details[2]))){
+														if (! (floatval($products_value) === floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
 													break;
 													case 'smaller':
-														if (! ($products_value < intval($condition_details[2]))){
+														if (! ($products_value < floatval($condition_details[2]))){
 															$passconditions = 'no';
 															break 3;
 														}
@@ -6035,19 +6035,19 @@ class B2bking_Dynamic_Rules {
 										case 'cart_total_value':
 											switch ($condition_details[1]){
 												case 'greater':
-													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) > intval($condition_details[2]))){
+													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) > floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
 												break;
 												case 'equal':
-													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) === intval($condition_details[2]))){
+													if (! (floatval(apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total)) === floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
 												break;
 												case 'smaller':
-													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) < intval($condition_details[2]))){
+													if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) < floatval($condition_details[2]))){
 														$passconditions = 'no';
 														break 3;
 													}
@@ -6213,19 +6213,19 @@ class B2bking_Dynamic_Rules {
 								case 'product_value':
 									switch ($condition_details[1]){
 										case 'greater':
-											if (! ($products_value > intval($condition_details[2]))){
+											if (! ($products_value > floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
 										break;
 										case 'equal':
-											if (! ($products_value === intval($condition_details[2]))){
+											if (! (floatval($products_value) === floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
 										break;
 										case 'smaller':
-											if (! ($products_value < intval($condition_details[2]))){
+											if (! ($products_value < floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
@@ -6259,19 +6259,19 @@ class B2bking_Dynamic_Rules {
 								case 'category_product_value':
 									switch ($condition_details[1]){
 										case 'greater':
-											if (! ($category_products_value > intval($condition_details[2]))){
+											if (! ($category_products_value > floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
 										break;
 										case 'equal':
-											if (! ($category_products_value === intval($condition_details[2]))){
+											if (! (floatval($category_products_value) === floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
 										break;
 										case 'smaller':
-											if (! ($category_products_value < intval($condition_details[2]))){
+											if (! ($category_products_value < floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
@@ -6305,19 +6305,19 @@ class B2bking_Dynamic_Rules {
 								case 'cart_total_value':
 									switch ($condition_details[1]){
 										case 'greater':
-											if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) > intval($condition_details[2]))){
+											if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) > floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
 										break;
 										case 'equal':
-											if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) === intval($condition_details[2]))){
+											if (! (floatval(apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total)) === floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
 										break;
 										case 'smaller':
-											if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) < intval($condition_details[2]))){
+											if (! (apply_filters('b2bking_addtax_order_total_calculation_basis', WC()->cart->cart_contents_total) < floatval($condition_details[2]))){
 												$passconditions = 'no';
 												break 3;
 											}
