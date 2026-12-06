@@ -395,17 +395,27 @@ check_result( 'Customer price save preserves another user canonical regular pric
 check_result( 'Customer tier save succeeds without touching ambiguous legacy keys', true, B2bking_Globalhelper::set_user_product_tiers( 55, 12, array( array( 'quantity' => '2', 'price' => '80' ) ) ) );
 check_result( 'Customer tier save preserves another user canonical tiers', '5:800;', $GLOBALS['test_post_meta'][55]['b2bking_product_pricetiers_user_34'] );
 
-// Bulk-order tier totals must preserve the product-specific cart quantity when adding the global cart quantity.
-$public_js = file_get_contents( dirname( __DIR__, 2 ) . '/public/assets/js/public.js' );
+// Bulk-order tier totals must preserve fractional form, cart and variation quantities in both calculation passes.
+$public_js         = file_get_contents( dirname( __DIR__, 2 ) . '/public/assets/js/public.js' );
+$bulk_totals_start = strpos( $public_js, 'function calculateBulkOrderTotals(){' );
+$bulk_totals_end   = strpos( $public_js, 'function orderformaddmultiple(', $bulk_totals_start );
+$bulk_totals_js    = false !== $bulk_totals_start && false !== $bulk_totals_end
+	? substr( $public_js, $bulk_totals_start, $bulk_totals_end - $bulk_totals_start )
+	: '';
 check_result(
-	'Bulk-order tier calculation adds global cart quantity in both passes',
+	'Bulk-order tier calculation adds global cart quantity in both passes without integer truncation',
 	2,
-	substr_count( $public_js, 'totalQuantity = parseInt(totalQuantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);' )
+	substr_count( $bulk_totals_js, 'totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);' )
 );
 check_result(
-	'Bulk-order tier calculation never overwrites product quantity with global cart quantity',
+	'Bulk-order tier calculation parses fractional tier thresholds in both passes',
+	2,
+	substr_count( $bulk_totals_js, 'tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);' )
+);
+check_result(
+	'Bulk-order tier calculation does not truncate cart quantities with parseInt',
 	0,
-	substr_count( $public_js, 'totalQuantity = parseInt(quantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);' )
+	substr_count( $bulk_totals_js, 'parseInt(b2bking_display_settings.cart_quantities' )
 );
 
 fwrite( STDOUT, sprintf( "Executed %d validation tests; %d failed.%s", $tests, $failed, PHP_EOL ) );
