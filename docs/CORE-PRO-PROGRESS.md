@@ -2,7 +2,7 @@
 
 Дата актуализации: 2026-12-06  
 Рабочая ветка: `main`  
-Последний подтверждённый code/test commit: `056861afb53780653278d657b0df10b230517266`  
+Последний подтверждённый code/test commit: `8b003aafa316a6f67386ce3fc47712a12e05a4f2`  
 Основной журнал: `docs/CORE-PRO-MERGE-AUDIT.md`
 
 ## Текущий статус
@@ -13,7 +13,7 @@
 |---|---|---|
 | **Customer Pricing** | Расчёт индивидуальных цен и tiers, duplicate cart lines, Sum Up Variations, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale ветви, Dynamic Rules precedence/conditions; Price Storage read/write/delete/restore; variation tax context; дробные диапазоны; CRM/modal AJAX save/clear и capability denial; custom CSV import/export; native WooCommerce CSV importer по product ID/SKU, очистка пустыми ячейками, active Price Storage и variation ID/SKU, discount reference в tier table, стабильный контракт quantity filter для duplicate simple lines и Sum Up Variations (variation + parent cart lines), native importer variation ID/SKU при активном Price Storage с reverse restore — Runtime CI #307, #315–#321, #323–#327, #331, #334, #339–#343, #346–#358 | Browser storefront hover/table/cart display and variation switching; browser CRM/modal Save/Save All/delete and CSV upload/download; Save All concurrency; SKU conflict, large and multi-batch CSV; full real-browser acceptance |
 | **Group Rules** | Evaluator, order-status hook, periodic batch/daily throttle, parent + subaccount order aggregation — Runtime CI #308–#309 | Browser editor flow; полная HPOS/classic matrix; persistent object cache и дополнительные lifecycle-сценарии |
-| **Bulk-order** | Аддитивный расчёт количества в обоих JS-проходах подтверждён Static CI #879 и Runtime CI #308 | Реальное browser interaction и пересчёт tier price на странице |
+| **Bulk-order** | Аддитивный расчёт количества в обоих JS-проходах; fractional-safe form/cart/variation summation, decimal tier thresholds и stock-limit quantity — Static CI #978 (95 PHP validations + 4 JS tests) | Реальное browser interaction и пересчёт tier price на странице |
 | **Price Storage** | Статический аудит и disposable runtime проверки migration/restore, MyISAM, Customer Pricing bridge и изменений при STATE_ACTIVE | Production migration не выполнялась; не проверены длительная фоновая обработка и конкурентная нагрузка на реальной БД |
 | **Registration Files** | Статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции | Runtime upload/download/migration; отдельное решение по общему legacy attachment ID |
 | **Early Access / Core-PRO bootstrap** | Статический аудит feature toggles, feedback endpoint, nonce/capability, bootstrap и регистрации Shopify REST routes | Runtime toggle/feedback, duplicate-plugin, WooCommerce-off и полный REST/browser smoke |
@@ -21,10 +21,10 @@
 
 ## Последняя подтверждённая проверка
 
-- **Static CI #970** — [run 47627283430](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283430), SUCCESS.
+- **Static CI #978** — [run 47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758), SUCCESS: 95 PHP validation tests passed, 4 JS helper tests passed, all tracked JS syntax checks passed.
 - **WordPress/WooCommerce Runtime CI #358** — [run 47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), SUCCESS; 469 PASS / 0 FAIL.
-- Коммиты `8cbca373dada50fab4963f21ba934b5f905b5a0f` и `a496773233f0f3f7975dd0cfa4f002e477abe3e9` исправили и покрыли второй путь агрегации `Sum Up Variations`: фильтр `b2bking_cart_item_quantity_tiers` теперь получает и `variation_id`, и исходный `product_id` для вариаций и parent product cart line. Runtime проверяет 7 вызовов и итоговую individual tier price 42.50.
-- Runtime CI #355 подтвердил native importer variation ID/SKU при ACTIVE Price Storage и reverse restore; #351 — duplicate simple-line filter arguments; #349 — tier-table discount reference. Проверки выполняются на disposable fixtures; browser storefront/admin acceptance остаётся отдельным этапом.
+- Commits `fa7666113c9b36407e232eabcbbc31d784494710` through `8b003aafa316a6f67386ce3fc47712a12e05a4f2` added shared `sumQuantities()` and replaced integer truncation in bulk-order form/cart/sum-up quantity calculations and decimal tier thresholds. Both source and minified storefront scripts were updated; JS tests cover fractional summation and verify both shipped scripts use the helper.
+- Runtime CI #358/#355/#351 continue to cover PHP quantity-filter, Price Storage importer and cart aggregation scenarios. Browser storefront/admin acceptance remains separate.
 
 ## Активные приёмочные блоки
 
@@ -523,3 +523,6 @@
 
 
 - 2026-12-06: Runtime CI #358 (47627283458) подтвердил quantity filter contract для Sum Up Variations при корзине из двух вариаций и parent product line: 7 вызовов фильтра содержат исходные variation/product IDs, а итоговая индивидуальная ступень — 42.50 при суммарном количестве 6. Static CI #970 (47627283430) и Runtime CI #358 завершились SUCCESS; 469 PASS / 0 FAIL.
+
+
+- 2026-12-06: Static CI #978 (47627884758) verifies fractional-safe bulk-order quantity calculation. Shared `sumQuantities()` is used for form, cart and Sum Up Variations quantities; tier thresholds and stock limits use `parseQuantity()`; both source and minified storefront scripts are updated. Result: 95 PHP validation tests passed, 4 JS helper tests passed, all tracked JS syntax checks passed. Browser interaction remains NOT TESTED.
