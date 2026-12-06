@@ -954,10 +954,18 @@ WC()->cart = $duplicate_fixed_price_cart;
 $duplicate_fixed_price_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 $duplicate_fixed_price_applicable_rules = b2bking()->get_applicable_rules( 'fixed_price', $duplicate_fixed_price_product_id );
+$duplicate_fixed_price_cart_lines = array();
+foreach ( $duplicate_fixed_price_cart->get_cart() as $fixed_price_cart_item ) {
+	$duplicate_fixed_price_cart_lines[] = array(
+		'product_id'   => isset( $fixed_price_cart_item['product_id'] ) ? $fixed_price_cart_item['product_id'] : null,
+		'variation_id' => isset( $fixed_price_cart_item['variation_id'] ) ? $fixed_price_cart_item['variation_id'] : null,
+		'quantity'     => isset( $fixed_price_cart_item['quantity'] ) ? $fixed_price_cart_item['quantity'] : null,
+	);
+}
 $duplicate_fixed_price_result = wc_get_product( $duplicate_fixed_price_product_id )->get_price();
 codematrix_runtime_assert(
 	55.0 === (float) $duplicate_fixed_price_result,
-	'Fixed-price condition aggregates target quantities 2 + 3 across duplicate cart lines and excludes the unrelated product; actual price: ' . var_export( $duplicate_fixed_price_result, true ) . '; applicable rules: ' . wp_json_encode( $duplicate_fixed_price_applicable_rules )
+	'Fixed-price condition aggregates target quantities 2 + 3 across duplicate cart lines and excludes the unrelated product; actual price: ' . var_export( $duplicate_fixed_price_result, true ) . '; target product: ' . $duplicate_fixed_price_product_id . '; user/group: ' . get_current_user_id() . '/' . b2bking()->get_user_group( get_current_user_id() ) . '; condition: ' . get_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_conditions', true ) . '; cart lines: ' . wp_json_encode( $duplicate_fixed_price_cart_lines ) . '; applicable rules: ' . wp_json_encode( $duplicate_fixed_price_applicable_rules )
 );
 update_option( 'b2bking_have_fixed_price_rules_list_ids', $previous_fixed_rule_ids );
 update_option( 'b2bking_have_fixed_price_rules_list_ids_elements', $previous_fixed_rule_elements );
