@@ -1341,10 +1341,20 @@ $GLOBALS['b2bking_data'] = array();
 ob_start();
 $customer_pricing_public->b2bking_active_price_under_range();
 $customer_pricing_simple_fallback_html = ob_get_clean();
+$customer_pricing_simple_fallback_debug = array(
+	'html'        => $customer_pricing_simple_fallback_html,
+	'query_id'    => b2bking()->safe_get_queried_object_id(),
+	'user_prices' => B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id ),
+	'user_tiers'  => B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id ),
+	'group_tiers' => get_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, true ),
+	'group_price' => get_post_meta( $dynamic_product_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id, true ),
+	'cart_qty'    => $customer_pricing_active_simple_cart->cart_contents['ci-customer-active-range-simple']['quantity'],
+	'active_price'=> wc_get_product( $dynamic_product_id )->get_price(),
+);
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_simple_fallback_html, 'b2bking_tiered_active_price' )
 	&& false !== strpos( $customer_pricing_simple_fallback_html, wc_price( 35 ) ),
-	'Customer Pricing simple-product active price under range retains the group-tier fallback when individual pricing is absent'
+	'Customer Pricing simple-product active price under range retains the group-tier fallback when individual pricing is absent (debug: ' . wp_json_encode( $customer_pricing_simple_fallback_debug ) . ')'
 );
 
 $customer_pricing_active_variation_id = $customer_pricing_variations['a'];
