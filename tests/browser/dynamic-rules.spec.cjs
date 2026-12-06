@@ -172,7 +172,7 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await page.locator('#b2bking_rule_select_howmuch_pro').fill('10');
 
   const createResponsePromise = page.waitForResponse(response =>
-    matchesRuleSave(response, { rule_name: ruleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered', rule_show_everywhere: '0' })
+    matchesRuleSave(response, { rule_name: ruleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered' })
   );
   await page.locator('#b2bking_dynamic_rule_pro_editor_save_top').click();
   const createResponse = await createResponsePromise;
@@ -339,7 +339,7 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await expect(ruleTypeSelect).toHaveValue('discount_percentage');
   const showEverywhere = page.locator('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
   await expect(showEverywhere).toBeChecked();
-  await showEverywhere.uncheck();
+  await page.locator('#discount_saleprice_field_container').click();
   await expect(showEverywhere).not.toBeChecked();
 
   await page.locator('.applies-option[data-applies="cart_total"]').click();
@@ -348,7 +348,7 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await page.locator('#b2bking_rule_select_howmuch_pro').fill('15');
 
   const saveResponsePromise = page.waitForResponse(response =>
-    matchesRuleSave(response, { rule_name: ruleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered' })
+    matchesRuleSave(response, { rule_name: ruleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered', rule_show_everywhere: '0' })
   );
   await page.locator('#b2bking_dynamic_rule_pro_editor_save_top').click();
   const saveResponse = await saveResponsePromise;
