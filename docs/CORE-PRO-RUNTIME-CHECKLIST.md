@@ -2,10 +2,10 @@
 
 **Target:** current `main` after Core dependency removal  
 **Актуально на:** 2026-12-06  
-**Текущий main:** `ceab1a58bcbace4d884112f9f3c346a0431a06ed`  
-**Последний успешный Runtime CI:** [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS на commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`; число assertions для этого запуска не подтверждено.  
+**Текущий main на момент последней CI-проверки:** `db5d731cbd9e2cdc7d7c79f874316708654509d4`  
+**Последний успешный Runtime CI:** [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) (#365) — SUCCESS на commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`. Runtime smoke, Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate завершились успешно; итоговый assertion count не подтверждён.  
 **Последний runtime run с документированным счётчиком:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
-**Последний Static CI:** [47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179) (#1001) — SUCCESS на текущем main `ceab1a58bcbace4d884112f9f3c346a0431a06ed`.
+**Последний Static CI:** [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) (#1009) — SUCCESS на том же commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
 
@@ -1374,3 +1374,14 @@ Runtime CI #358 (47627283458) creates a disposable cart with variation A quantit
 The shared `tiered-pricing-utils.js` exposes `sumQuantities()` using `parseQuantity()` for each value and rounding the final sum to eight decimal places. The bulk-order form uses it for form quantity + product cart quantity + optional total-cart quantity + Sum Up Variations quantity in both tier calculation passes. Tier minimums, form quantities and stock-limit cart quantities use `parseQuantity()` instead of integer parsing. The source and minified storefront scripts are kept in sync.
 
 **CI:** Static #978 (47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and all tracked JavaScript syntax checks passed. Browser storefront interaction remains NOT TESTED.
+
+
+## 12. Automated Runtime CI — 2026-12-06
+
+**Commit:** `db5d731cbd9e2cdc7d7c79f874316708654509d4`  
+**Runtime CI #365:** [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) — SUCCESS.  
+**Static CI #1009:** [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) — SUCCESS.
+
+Runtime workflow steps all passed: WordPress/WooCommerce/plugin installation, WordPress runtime smoke tests, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. The runtime smoke includes both branches of `b2bking_ajax_qty_variable_variation_separately` for the variable-product quantity helper. This verifies the direct helper behavior, not an end-to-end browser AJAX variation add-to-cart flow.
+
+This CI result does not replace the outstanding browser/admin/storefront acceptance and local Herd re-test of the current commit.
