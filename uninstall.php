@@ -45,12 +45,18 @@ if (!$keep_data_setting) {
 		delete_site_option( 'b2bking_addon_updates' );
 	}
 
-	// clear all custom posts
+	// Delete all plugin records, including unpublished and trashed posts.
 	$post_types = array('b2bking_custom_role', 'b2bking_custom_field', 'b2bking_group', 'b2bking_rule', 'b2bking_offer', 'b2bking_conversation');
-	foreach ($post_types as $type){
-		$allposts= get_posts( array('post_type'=> $type,'numberposts'=>-1) );
-		foreach ($allposts as $eachpost) {
-			wp_delete_post( $eachpost->ID, true );
+	$plugin_post_statuses = array('publish', 'future', 'draft', 'pending', 'private', 'trash', 'auto-draft');
+	foreach ($post_types as $type) {
+		$allposts = get_posts(array(
+			'post_type'      => $type,
+			'post_status'    => $plugin_post_statuses,
+			'numberposts'    => -1,
+			'fields'         => 'ids',
+		));
+		foreach ($allposts as $post_id) {
+			wp_delete_post(absint($post_id), true);
 		}
 	}
 
