@@ -1433,3 +1433,13 @@ Runtime assertions:
 - при одном maximum 0.8 исходное `input_value = 1` сохраняется.
 
 **CI:** Runtime #389 ([47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999)) — SUCCESS, 486 PASS / 0 FAIL строк логов всего workflow; Static #1072 ([47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016)) — SUCCESS на commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`. Реальная браузерная проверка поля количества остаётся NOT TESTED.
+
+
+## 57. Simple-product min/max decimal boundaries (2026-12-06)
+
+Добавлен disposable simple-product fixture для `b2bking_dynamic_minmax_order_amount_quantity()`:
+- min `0.30000000000000004`, max `0.8999999999999999`, step `0.1`: границы сохраняются около 0.3 / 0.9, начальное количество остаётся на minimum;
+- min `0.31`, max `0.89`, step `0.1`: границы выравниваются внутрь до 0.4 / 0.8, начальное количество остаётся 0.4;
+- при одном maximum 0.8 исходное input value 1 не подменяется максимумом.
+
+**CI:** Runtime #390 ([47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252)) — SUCCESS, 490 PASS / 0 FAIL строк логов всего workflow; Static #1077 ([47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144)) — SUCCESS на commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`. Вместе с §55–56 это покрывает оба PHP callback, но не заменяет browser acceptance.
