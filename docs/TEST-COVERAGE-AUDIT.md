@@ -423,3 +423,14 @@ The Customer Pricing / Discount Everywhere runtime fixture configures `cart_tota
 The public storefront script used `parseInt()` in the Riode theme plus/minus stepper and in bulk-order form min/max enforcement. These paths could truncate a fractional current quantity or fractional min/max boundary. Both source `public/assets/js/public.js` and production-enqueued `public/assets/js/public.min.js` now use `parseFloat()` for those quantity values. The same correction covers the bulk-order add-to-cart zero-quantity guard, cream multiselect zero check, selected-quantity aggregation and selected-line subtotal eligibility. The separate `force_step_1` setting intentionally retains integer parsing because it explicitly forces whole-number quantities.
 
 **CI:** Static #1106 ([47659774691](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774691)) — SUCCESS, commit `87092b886d559b4f8d0a5c87ab2e80bae2e19a62`; PHP, JavaScript/JSX and JSON syntax checks plus standalone validations passed. This is not browser acceptance: real Riode theme behavior, bulk-order input clamping and theme compatibility remain NOT TESTED. Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774694)) — SUCCESS, 494 PASS / 0 FAIL across the complete workflow; it validates the PHP/runtime suite, not browser execution of these JavaScript handlers.
+
+
+### Fractional quantity in public CSV Quick Order — Runtime CI #404 / Static CI #1114 (2026-12-06)
+
+A source audit found that the public CSV Quick Order handler used `intval($qty)` both to decide whether a CSV row had a nonzero quantity and when calling `WC()->cart->add_to_cart()`. This discarded decimal quantities and skipped values between zero and one. Both operations now use `floatval($qty)`.
+
+The runtime fixture creates a simple product with a known SKU, writes a CSV row with quantity `2.5`, sets the upload request globals, invokes `B2bking_Public::b2bking_handle_file_upload()` in-process, and asserts that the WooCommerce cart contains quantity `2.5`. The test restores request globals and the original cart and removes its temporary file and product.
+
+This verifies the handler's CSV parsing and WooCommerce cart integration in the CI runtime. It does not replace a browser-driven file-upload acceptance test on the storefront.
+
+**CI:** Runtime #404 ([47660611378](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660611378)) — SUCCESS, 497 PASS / 0 FAIL log lines across the complete workflow; Static #1114 ([47660610868](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660610868)) — SUCCESS, commit `4ef54a5521d9a09c8742c5f87d4683680d1519ef`.
