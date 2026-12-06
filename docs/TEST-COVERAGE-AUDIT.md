@@ -48,14 +48,14 @@ The following completed source changes still need dedicated runtime regression s
 
 The source hardening and selected regression tests do not yet constitute storefront acceptance. Remaining dedicated runtime tests include:
 
-- Individual regular-only tiers are covered for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316. Sale-only tiers are covered for simple product (threshold reached and below threshold), and regular+sale tiers are covered for variation at threshold in Runtime CI #318. Remaining combinations: sale-only variation, regular+sale simple product and Price Storage integration.
+- Individual regular-only tiers are covered for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316. Sale-only tiers are covered for simple product (threshold reached and below threshold), and regular+sale tiers are covered for variation at threshold in Runtime CI #318. Remaining combinations: sale-only variation and regular+sale simple product; Customer Pricing + Price Storage optimized-mode integration is covered by #323/#325.
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
 - Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #304 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. Runtime CI #305 passed the unchanged-cart guard regression.
 - Cart-item tier labels matching the actual calculated price.
 - Frontend localized tier quantities: duplicate variation lines, sibling isolation, and Sum Up Variations aggregation now have dedicated runtime assertions; initial runtime exposed a fixture option-state issue, corrected in the follow-up commit.
 - Cart-item display callback preserves the already-calculated price when an individual customer tier applies; Runtime CI #307 passed.
 - Percentage tiers and sale-reference settings for active price under range; basic individual-tier/fixed-price/fallback behavior for simple and variable products now has runtime coverage.
-- Dynamic Rules Fixed Price overriding an individual tier price is covered in Runtime CI #319 (424 PASS / 0 FAIL). Fixed Price + Discount Everywhere overlap, individual Sale Price interactions and Price Storage integration remain NOT TESTED.
+- Dynamic Rules Fixed Price overriding an individual tier price is covered in Runtime CI #319 (424 PASS / 0 FAIL). Fixed Price + Discount Everywhere overlap and individual Sale Price interactions are covered by #320; Customer Pricing + Price Storage optimized-mode read/write/sale-delete/cart/restore is covered by #323/#325.
 - CSV import/export and bulk WooCommerce importer behavior. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
 
 ### Group Rules
@@ -165,14 +165,14 @@ Runtime CI #316 (47618210861) passed three assertions for the cart recalculation
 - Simple product, quantity 4: below the tier threshold, the individual regular price 50.00 remains in control; the group sale price does not replace it and the existing custom-price marker is preserved.
 - Variation, quantity 5: the individual regular-only price list applies its individual tier price 42.50.
 
-Static CI #891 (47618210835) and Runtime CI #316 passed; the complete runtime workflow recorded 420 PASS / 0 FAIL. Individual sale-only and regular+sale tier combinations, variation below-threshold behavior, Price Storage integration and browser cart interaction remain NOT TESTED.
+Static CI #891 (47618210835) and Runtime CI #316 passed; the complete runtime workflow recorded 420 PASS / 0 FAIL. Sale-only variation, regular+sale simple product, variation below-threshold behavior and browser cart interaction remain NOT TESTED; Customer Pricing + Price Storage optimized-mode integration is covered by #323/#325.
 
 
 ### Customer Pricing price-mode tier matrix — regular-only, sale-only and regular+sale (2026-12-06)
 
 - Runtime CI #316 (47618210861): regular-only simple product at quantity 5 applies tier 42.50; quantity 4 preserves regular 50.00 and does not fall back to group sale; regular-only variation at quantity 5 applies tier 42.50. 420 PASS / 0 FAIL.
 - Runtime CI #318 (47618546780): sale-only simple product at quantity 5 applies tier 42.50; quantity 4 applies fixed individual Sale Price 45.00. Regular+Sale variation at quantity 5 applies tier 42.50. 423 PASS / 0 FAIL.
-- Static CI #893 (47618546763) — SUCCESS. These runs verify the cart recalculation path and custom-price marker behavior, not browser cart interaction or Price Storage integration. Sale-only variation, regular+sale simple product and Price Storage integration remain NOT TESTED.
+- Static CI #893 (47618546763) — SUCCESS. These runs verify the cart recalculation path and custom-price marker behavior, not browser cart interaction or Price Storage integration. Sale-only variation and regular+sale simple product remain NOT TESTED; Customer Pricing + Price Storage optimized-mode integration is covered by #323/#325.
 
 
 ### Customer Pricing + Dynamic Rules Fixed Price override (2026-12-06)
@@ -187,7 +187,7 @@ Runtime CI #319 (47618955706) verifies that an individual Customer Pricing tier 
 
 ### Dynamic Rules Fixed Price + Discount Everywhere (2026-12-06)
 
-Runtime CI #320 (47619348514) passed the combined rule fixture. Individual Regular Price 50.00 and tier price 42.50 are calculated first; Dynamic Rules Fixed Price replaces the regular-price filter-chain result with 30.00. Discount Everywhere then applies 20% to that regular-price base and returns 24.00. This confirms the documented base-price chain and the intentional sale-price override. Static CI #897 (47619348566) and Runtime CI #320 passed; 426 PASS / 0 FAIL. Conditions product_value/cart_total_value are now covered by Runtime CI #321: product_value sees 50.00 after Customer Pricing, cart_total_value sees 100.00 for two units at 50.00; both pass their configured thresholds and produce 40.00 after 20% discount. Price Storage integration remains NOT TESTED.
+Runtime CI #320 (47619348514) passed the combined rule fixture. Individual Regular Price 50.00 and tier price 42.50 are calculated first; Dynamic Rules Fixed Price replaces the regular-price filter-chain result with 30.00. Discount Everywhere then applies 20% to that regular-price base and returns 24.00. This confirms the documented base-price chain and the intentional sale-price override. Static CI #897 (47619348566) and Runtime CI #320 passed; 426 PASS / 0 FAIL. Conditions product_value/cart_total_value are now covered by Runtime CI #321: product_value sees 50.00 after Customer Pricing, cart_total_value sees 100.00 for two units at 50.00; both pass their configured thresholds and produce 40.00 after 20% discount. Customer Pricing + Price Storage optimized-mode integration is covered by Runtime CI #323/#325.
 
 
 ### Discount Everywhere conditions after Customer Pricing (2026-12-06)
@@ -197,9 +197,16 @@ Runtime CI #321 (47619624571) passed two assertions against isolated Discount Ev
 - product_value;smaller;60: the cart line is repriced by Customer Pricing from 100.00 to 50.00; the condition passes and the 20% discount produces 40.00.
 - cart_total_value;smaller;150: two units are repriced to 50.00 each; the condition sees a cart total of 100.00, passes and produces 40.00.
 
-Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing write operations while optimized mode is already active, additional condition operators and browser sale-price rendering remain NOT TESTED.
+Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing write/update and sale-price deletion while optimized mode is already active are covered by Runtime CI #325. Deleting tier metadata while optimized, additional condition operators and browser sale-price rendering remain NOT TESTED.
 
 
 ### Customer Pricing + optimized Price Storage — Runtime CI #323 (2026-12-06)
 
 Runtime CI #323 (47620005786) passed the optimized storage integration fixture: optimize/migration activates the table; Customer Pricing reads individual regular price 50.00 and tier string `5:42.50;`; cart tier recalculation returns 42.50; restore returns both values to standard postmeta. Static CI #908 and Runtime CI #323 passed; 436 PASS / 0 FAIL. The first attempt (#322) failed only because the test expected an array while the helper returns the native tier string; the assertion was corrected in #323. Optimized-mode write operations and browser rendering remain NOT TESTED.
+
+
+### Customer Pricing + optimized Price Storage — Runtime CI #325 (2026-12-06)
+
+Runtime CI #325 (47620461036) extends #323 with write and delete operations while Price Storage is already active. The fixture writes Regular Price 55.00, Sale Price 45.00 and tier 3:40.00 through the Customer Pricing helpers, flushes the bridge queue, verifies the values are readable from the optimized table and confirms the corresponding managed postmeta rows are absent. Cart recalculation then applies the newly written tier price 40.00. The helper subsequently clears the individual Sale Price while optimized storage is active; the optimized read returns regular 55.00 and empty sale. Reverse restore returns regular 55.00, empty sale and tier 3:40.00 to standard postmeta.
+
+Static CI #913 (47620461086) and Runtime CI #325 passed; the full runtime workflow recorded 439 PASS / 0 FAIL. Deleting tier metadata while optimized, Customer Pricing admin CRUD/CSV round-trip and browser storefront rendering remain NOT TESTED.

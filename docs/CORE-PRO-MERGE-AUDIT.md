@@ -2514,11 +2514,12 @@ The runtime fixture creates a parent B2B customer and a linked subaccount with c
 
 ### 11.16.27. Customer Pricing — интеграция с Price Storage optimized state (2026-12-06)
 
-В disposable WordPress/WooCommerce runtime fixture проверена не только миграция Price Storage отдельно, но и чтение/применение Customer Pricing после перехода в optimized state:
+В disposable WordPress/WooCommerce runtime fixture проверена полная связка Customer Pricing с Price Storage:
 
 1. В standard postmeta записаны individual Regular Price 50.00 и tier string 5:42.50; запускается Price Storage optimize job и forward batches до STATE_ACTIVE.
-2. После миграции Customer Pricing helpers возвращают individual regular price и tiers из optimized table, без чтения legacy postmeta.
-3. Cart recalculation использует прочитанные из optimized table tiers и применяет индивидуальную цену 42.50 при quantity 5.
-4. Reverse restore возвращает regular price и tier string в postmeta, переводит storage в standard state и удаляет optimized table.
+2. После миграции Customer Pricing helpers читают individual regular price и tiers из optimized table; cart recalculation применяет индивидуальную цену 42.50.
+3. Пока storage уже optimized, Customer Pricing helpers обновляют Regular Price на 55.00, Sale Price на 45.00 и tiers на 3:40.00. После flush bridge queue новые значения читаются из optimized table, а соответствующие managed rows отсутствуют в wp_postmeta.
+4. Cart recalculation применяет новую tier price 40.00. Затем helper удаляет individual Sale Price при active state; optimized read возвращает regular 55.00 и пустую sale.
+5. Reverse restore возвращает regular 55.00, пустую sale и tiers 3:40.00 в postmeta, переводит storage в standard state и удаляет optimized table.
 
-Static CI #908 (47620005766) и WordPress/WooCommerce Runtime CI #323 (47620005786) — SUCCESS; полный runtime workflow — 436 PASS / 0 FAIL. Данные реального магазина не менялись. Customer Pricing writes while storage is already optimized, browser admin/storefront UI, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями.
+Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Удаление tier meta при optimized state, Customer Pricing admin CSV round-trip, browser admin/storefront UI, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями.
