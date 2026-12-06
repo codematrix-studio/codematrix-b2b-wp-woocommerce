@@ -1244,6 +1244,8 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'category_' . (int) $required_multiple_category_term['term_id'] );
 		$enable_required_multiple_parent_scope = static function () { return true; };
 		add_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_scope );
+		$disable_required_multiple_taxonomy_request_cache = static function ( $enabled, $product ) { return false; };
+		add_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_taxonomy_request_cache, 10, 2 );
 		$prime_required_multiple_taxonomy_rule = static function ( $rule_id, $product_id ) {
 			$GLOBALS['b2bking_data'] = array();
 			b2bking()->set_global_data( 'b2bking_required_multiple_rules_apply', array( $rule_id ), $product_id );
@@ -1290,6 +1292,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			'Required Multiple tag scope rejects aggregate quantity below threshold 6'
 		);
 	}
+	remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_taxonomy_request_cache, 10 );
 	remove_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_scope );
 	update_option( 'b2bking_have_required_multiple_rules_list_ids', $required_multiple_taxonomy_rule_ids_previous );
 	update_option( 'b2bking_have_required_multiple_rules_list_ids_elements', $required_multiple_taxonomy_rule_elements_previous );
