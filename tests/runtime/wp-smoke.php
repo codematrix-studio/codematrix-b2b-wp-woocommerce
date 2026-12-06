@@ -1514,7 +1514,7 @@ $customer_pricing_regular_variation_cart->cart_contents = array(
 WC()->cart = $customer_pricing_regular_variation_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-variation-sentinel', $customer_pricing_regular_variation_id, $dynamic_user_id );
-$customer_pricing_regular_variation_public = $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_variation_cart );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_variation_cart );
 $customer_pricing_regular_variation_marker = b2bking()->get_global_data( 'custom_set_price', $customer_pricing_regular_variation_id, $dynamic_user_id );
 $customer_pricing_regular_variation_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
 	'50.00',

@@ -2145,7 +2145,7 @@ Source audit не подтвердил последовательного double
 
 Исправлено в `public/class-b2bking-public.php`, commit `4041904759db1ad1d5ec0dd2b046b932430c7d43`: чтение и проверка индивидуальных tiers вынесены перед веткой наличия индивидуальной Sale Price. Порог количества теперь оценивается для regular-only и sale-based индивидуальных прайс-листов. Если индивидуальный tier применим, обработчик сохраняет существующий путь `custom_set_price = false` и не перезаписывает цену фиксированной Sale Price; если tier не применим, прежняя обработка individual Sale Price / regular-only сохраняется.
 
-Исправление ограничено cart quantity-tier branch. Подтверждение поведения на реальном WooCommerce cart runtime и сочетаний с Price Storage/variations остаётся обязательным. Статический diff проверен; CI ожидается. Новые тесты не добавлялись, данные магазина не менялись.
+Исправление ограничено cart quantity-tier branch. Dedicated runtime tests добавлены в tests/runtime/wp-smoke.php: simple product при quantity 5 применяет individual tier 42.50; при quantity 4 сохраняет individual regular 50.00 без group-sale fallback и сохраняет прежний custom-price marker; variation при quantity 5 применяет individual tier 42.50. Static CI #891 (47618210835) и Runtime CI #316 (47618210861) — SUCCESS, 420 PASS / 0 FAIL. Individual sale-only и regular+sale tier combinations, variation ниже порога и Price Storage integration остаются NOT TESTED.
 
 
 ### 11.16.26. Customer Pricing — суммирование индивидуальных tiers по всем вариациям (2026-12-05)

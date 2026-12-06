@@ -29,7 +29,7 @@
 
 ### Текущие приёмочные блоки
 
-Customer Pricing: базовые cart-tier, frontend quantity data и active-price-under-range callbacks для simple/variation прошли runtime smoke; остаются пользовательские save/import/export и браузерная проверка hover/table/display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
+Customer Pricing: базовые cart-tier, regular-only individual tiers для simple/variation, frontend quantity data и active-price-under-range callbacks прошли runtime smoke; остаются sale-only/regular+sale tier combinations, пользовательские save/import/export и браузерная проверка hover/table/display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
 
 ## Правила ведения счётчика
 
@@ -157,7 +157,7 @@ Customer Pricing: базовые cart-tier, frontend quantity data и active-pri
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый CI на 2026-12-06: Static CI #889 (47617906288) — SUCCESS; WordPress/WooCommerce Runtime CI #315 (47617906329) — SUCCESS, 417 PASS и 0 FAIL. #315 повторно подтвердил пять active-price-under-range assertions после удаления диагностического шума из тестов. Предыдущие подтверждённые результаты: Group Rules #309 — 412 PASS / 0 FAIL; Customer Pricing cart-tier #307 — 407 PASS / 0 FAIL; bulk-order #308 — SUCCESS.
+- Последний подтверждённый CI на 2026-12-06: Static CI #891 (47618210835) — SUCCESS; WordPress/WooCommerce Runtime CI #316 (47618210861) — SUCCESS, 420 PASS и 0 FAIL. #316 добавил regular-only individual quantity tiers для simple product и variation. Предыдущие подтверждённые результаты: active-price-under-range #315 — 417 PASS / 0 FAIL; Group Rules #309 — 412 PASS / 0 FAIL; Customer Pricing cart-tier #307 — 407 PASS / 0 FAIL; bulk-order #308 — SUCCESS.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -464,3 +464,5 @@ Customer Pricing: базовые cart-tier, frontend quantity data и active-pri
 - 2026-12-06: Добавлены пять runtime assertions для active price under range. Для simple product проверены индивидуальная tier price 42.50 вместо group tier, подавление group tiers при индивидуальной фиксированной цене без tiers и возврат к group tier 35.00 без индивидуальных данных. Для variation проверены индивидуальная tier price 42.50, подавление group tiers при индивидуальной фиксированной цене и сохранение исходного availability_html. Static CI #888 (47617731570) и Runtime CI #314 (47617731633) прошли; runtime suite — 417 PASS / 0 FAIL. Browser rendering остаётся NOT TESTED.
 
 - 2026-12-06: После удаления диагностических массивов из runtime assertions повторно выполнены Static CI #889 (47617906288) и Runtime CI #315 (47617906329): оба SUCCESS; runtime — 417 PASS / 0 FAIL. Пять проверок active-price-under-range simple/variation повторно прошли.
+
+- 2026-12-06: Для исправления regular-only Customer Pricing cart tiers (commit 4041904759db1ad1d5ec0dd2b046b932430c7d43) добавлены runtime assertions: simple product при quantity 5 применяет individual tier 42.50 и сбрасывает stale custom-price marker; при quantity 4 сохраняет individual regular 50.00 и не переходит на group sale; variation при quantity 5 применяет individual tier 42.50. Static CI #891 (47618210835) и Runtime CI #316 (47618210861) прошли; 420 PASS / 0 FAIL. Sale-only и regular+sale combinations остаются непроверенными.

@@ -44,9 +44,9 @@ The following completed source changes still need dedicated runtime regression s
 
 ### Customer Pricing
 
-The source hardening and selected helper-level regression tests do not yet constitute storefront acceptance. Dedicated runtime tests remain for:
+The source hardening and selected regression tests do not yet constitute storefront acceptance. Remaining dedicated runtime tests include:
 
-- Individual regular-only, sale-only and regular+sale prices with individual quantity tiers.
+- Individual regular-only quantity tiers now have runtime coverage for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316; individual sale-only and regular+sale tier combinations remain NOT TESTED.
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
 - Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #304 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. Runtime CI #305 passed the unchanged-cart guard regression.
 - Cart-item tier labels matching the actual calculated price.
@@ -153,3 +153,14 @@ Runtime CI #315 (47617906329) passed five assertions for the previously modified
 - Variation: an individual fixed price without tiers suppresses group tiers while preserving availability HTML.
 
 Static CI #889 (47617906288) and Runtime CI #315 passed; the complete runtime workflow recorded 417 PASS / 0 FAIL. The same assertions also passed in the immediately preceding Runtime CI #314 before test-log cleanup. Browser rendering, variation selection in a real product page, hover/table interaction and responsive layout remain NOT TESTED.
+
+
+### Individual regular-only cart tiers — dedicated runtime verification (2026-12-06)
+
+Runtime CI #316 (47618210861) passed three assertions for the cart recalculation fix in commit 4041904759db1ad1d5ec0dd2b046b932430c7d43:
+
+- Simple product, quantity 5: the individual regular-only price list applies its individual tier price 42.50 and clears the stale custom-price marker so the tier-price callback can own the result.
+- Simple product, quantity 4: below the tier threshold, the individual regular price 50.00 remains in control; the group sale price does not replace it and the existing custom-price marker is preserved.
+- Variation, quantity 5: the individual regular-only price list applies its individual tier price 42.50.
+
+Static CI #891 (47618210835) and Runtime CI #316 passed; the complete runtime workflow recorded 420 PASS / 0 FAIL. Individual sale-only and regular+sale tier combinations, variation below-threshold behavior, Price Storage integration and browser cart interaction remain NOT TESTED.

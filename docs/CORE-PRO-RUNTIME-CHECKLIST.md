@@ -727,7 +727,7 @@ Source fix committed: `public/class-b2bking-public.php`, commit `5f406427e661f7a
 
 Source fix: `public/class-b2bking-public.php`, commit `4041904759db1ad1d5ec0dd2b046b932430c7d43`. Individual tiers are now evaluated in cart recalculation whether or not an individual Sale Price is set. Previously the tier check was nested under the Sale Price branch, so a regular-only customer price could bypass its individual quantity tiers.
 
-**Runtime — NOT TESTED:** проверить B2B-покупателя с individual regular price + tiers без individual sale price; quantity ниже и выше каждого порога; individual sale-only + tiers; regular+sale+tiers; simple product и variation; включённый Price Storage. Сравнить цену карточки товара и корзины, проверить сброс/пересчёт при изменении количества. Не менять реальные цены и не сохранять данные без отдельного разрешения пользователя.
+**Runtime — PARTIAL PASS:** Runtime CI #316 (47618210861) проверил individual regular-only + tiers: simple product при quantity 5 применяет tier 42.50; при quantity 4 сохраняет regular price 50.00 и не падает обратно на group sale; variation при quantity 5 применяет tier 42.50. Полный runtime workflow — 420 PASS / 0 FAIL. Остались NOT TESTED: variation ниже порога; individual sale-only + tiers; regular+sale+tiers; включённый Price Storage; browser cart interaction и пересчёт после изменения количества. Не менять реальные цены и не сохранять данные без отдельного разрешения пользователя.
 
 
 ### Customer Pricing — individual cart tiers across variations
@@ -1218,3 +1218,10 @@ Runtime CI #309 (47616559457) passed the disposable fixture with a parent B2B cu
 Runtime CI #315 (47617906329) passed five dedicated assertions. The simple-product callback displays the individual tier price instead of the group tier, suppresses the group tier table when an individual fixed price exists without individual tiers, and restores the group-tier fallback (35.00) when individual pricing is absent. The variation callback displays its individual tier price (42.50), preserves the original availability HTML, and suppresses group tiers for an individual fixed price without tiers.
 
 **CI:** Static #889 (47617906288) — SUCCESS; Runtime #315 — SUCCESS, 417 PASS / 0 FAIL. The existing source fix is verified; no production callback code changed in this test batch. Browser product-page rendering, real variation selection, hover/table interaction and responsive layout remain NOT TESTED.
+
+
+## 32. Customer Pricing individual regular-only tiers in cart (2026-12-06)
+
+Runtime CI #316 (47618210861) passed three assertions for the regular-only individual pricing path. Simple product at quantity 5 applies the individual tier price 42.50 and clears the stale custom-price marker. At quantity 4, below the first tier, the individual regular price 50.00 remains in control, the group sale price does not replace it, and the prior custom-price marker is preserved. A variation at quantity 5 also applies its individual regular-only tier price 42.50.
+
+**CI:** Static #891 (47618210835) — SUCCESS; Runtime #316 — SUCCESS, 420 PASS / 0 FAIL. Individual sale-only/regular+sale tiers, variation below threshold, Price Storage integration and browser cart interaction remain NOT TESTED.
