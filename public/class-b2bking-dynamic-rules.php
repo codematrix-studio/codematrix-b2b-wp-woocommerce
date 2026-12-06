@@ -7858,7 +7858,7 @@ class B2bking_Dynamic_Rules {
 
 							if ($minimum_maximum === 'minimum_order'){
 
-								if ( ( WC()->cart->cart_contents_count + $offer_quantity_total ) < intval($howmuch) ) {
+								if ( ( WC()->cart->cart_contents_count + $offer_quantity_total ) < $howmuch ) {
 									$error = 1;
 									
 									$notice_text = sprintf( esc_html__('Your current order quantity total is %s — you must have an order with a minimum quantity of %s to place your order ','b2bking') , 
@@ -7875,7 +7875,7 @@ class B2bking_Dynamic_Rules {
 									}
 								}
 							} else if ($minimum_maximum === 'maximum_order'){
-								if ( ( WC()->cart->cart_contents_count + $offer_quantity_total ) > intval($howmuch) ) {
+								if ( ( WC()->cart->cart_contents_count + $offer_quantity_total ) > $howmuch ) {
 									$error = 1;
 
 									$notice_text = sprintf( esc_html__('Your current order quantity total is %s — the maximum total quantity you can order is %s ','b2bking') , 
@@ -7964,7 +7964,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									}
 								} else if ($quantity_value === 'quantity'){
 									if ($minimum_maximum === 'minimum_order'){
-										if ( $category_products_number < intval($howmuch) ) {
+										if ( $category_products_number < $howmuch ) {
 											$error = 1;
 											
 											$notice_text = sprintf( esc_html__('Your current order quantity total of products in category %s is %s — the minimum quantity you can order is %s ','b2bking') , 
@@ -7982,7 +7982,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 											}
 										}
 									} else if ($minimum_maximum === 'maximum_order'){
-										if ( $category_products_number > intval($howmuch) ) {
+										if ( $category_products_number > $howmuch ) {
 											$error = 1;
 											
 											$notice_text = sprintf( esc_html__('Your current order quantity total of products in category %s is %s — the maximum quantity you can order is %s ','b2bking') , 
@@ -8067,7 +8067,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									}
 								} else if ($quantity_value === 'quantity'){
 									if ($minimum_maximum === 'minimum_order'){
-										if ( $product_number < intval($howmuch) ) {
+										if ( $product_number < $howmuch ) {
 											$error = 1;
 											
 											$notice_text = sprintf( esc_html__('Your current order quantity total of %s is %s — the minimum quantity you can order is %s ','b2bking') , 
@@ -8085,7 +8085,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 											}
 										}
 									} else if ($minimum_maximum === 'maximum_order'){
-										if ( $product_number > intval($howmuch) ) {
+										if ( $product_number > $howmuch ) {
 											$error = 1;
 										
 											$notice_text = sprintf( esc_html__('Your current order quantity total of %s is %s — the maximum quantity you can order is %s ','b2bking') , 
@@ -8179,7 +8179,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 											}
 										} else if ($quantity_value === 'quantity'){
 											if ($minimum_maximum === 'minimum_order'){
-												if ( $category_products_number < intval($howmuch) ) {
+												if ( $category_products_number < $howmuch ) {
 													$error = 1;
 													
 													$notice_text = sprintf( esc_html__('Your current order quantity total of products in category %s is %s — the minimum quantity you can order is %s ','b2bking') , 
@@ -8197,7 +8197,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 													}
 												}
 											} else if ($minimum_maximum === 'maximum_order'){
-												if ( $category_products_number > intval($howmuch) ) {
+												if ( $category_products_number > $howmuch ) {
 													$error = 1;
 
 													$notice_text = sprintf( esc_html__('Your current order quantity total of products in category %s is %s — the maximum quantity you can order is %s ','b2bking') , 
@@ -8282,7 +8282,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 											}
 										} else if ($quantity_value === 'quantity'){
 											if ($minimum_maximum === 'minimum_order'){
-												if ( $product_number < intval($howmuch) ) {
+												if ( $product_number < $howmuch ) {
 													$error = 1;
 													
 													$notice_text = sprintf( esc_html__('Your current order quantity total of %s is %s — the minimum quantity you can order is %s ','b2bking') , 
@@ -8300,7 +8300,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 													}
 												}
 											} else if ($minimum_maximum === 'maximum_order'){
-												if ( $product_number > intval($howmuch) ) {
+												if ( $product_number > $howmuch ) {
 													$error = 1;
 													
 													$notice_text = sprintf( esc_html__('Your current order quantity total of %s is %s — the maximum quantity you can order is %s ','b2bking') , 
