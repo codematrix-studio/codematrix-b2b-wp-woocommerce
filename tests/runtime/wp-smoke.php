@@ -1278,18 +1278,29 @@ try {
 	}
 	b2bking()->clear_caches_transients();
 }
-codematrix_runtime_assert(
-	'' === $customer_pricing_import_exception
+$customer_pricing_import_success = '' === $customer_pricing_import_exception
 	&& false !== strpos( $customer_pricing_import_output, 'Import successful' )
-	&& false !== strpos( $customer_pricing_import_redirect, 'message=importsuccess' )
-	&& '77.00' === $customer_pricing_imported_values['regular']
-	&& '66.00' === $customer_pricing_imported_values['sale']
-	&& '1:55.00;5:50.00;' === $customer_pricing_imported_values['b2c_tiers']
-	&& '60.00' === $customer_pricing_imported_values['group_regular']
+	&& false !== strpos( $customer_pricing_import_redirect, 'message=importsuccess' );
+$customer_pricing_import_product_prices_match = '77.00' === $customer_pricing_imported_values['regular']
+	&& '66.00' === $customer_pricing_imported_values['sale'];
+$customer_pricing_import_b2c_tiers_match = '1:55.00;5:50.00;' === $customer_pricing_imported_values['b2c_tiers'];
+$customer_pricing_import_group_prices_match = '60.00' === $customer_pricing_imported_values['group_regular']
 	&& '55.00' === $customer_pricing_imported_values['group_sale']
-	&& '1:50.00;5:45.00;' === $customer_pricing_imported_values['group_tiers'],
-	'Customer Pricing admin CSV import updates product and group regular/sale/tier prices and redirects successfully'
-);
+	&& '1:50.00;5:45.00;' === $customer_pricing_imported_values['group_tiers'];
+if ( ! $customer_pricing_import_success || ! $customer_pricing_import_product_prices_match || ! $customer_pricing_import_b2c_tiers_match || ! $customer_pricing_import_group_prices_match ) {
+	echo 'Customer Pricing CSV import diagnostic: ' . wp_json_encode(
+		array(
+			'exception' => $customer_pricing_import_exception,
+			'output' => $customer_pricing_import_output,
+			'redirect' => $customer_pricing_import_redirect,
+			'imported_values' => $customer_pricing_imported_values,
+		)
+	) . "\n";
+}
+codematrix_runtime_assert( $customer_pricing_import_success, 'Customer Pricing admin CSV import validates nonce/capability, reports success and redirects' );
+codematrix_runtime_assert( $customer_pricing_import_product_prices_match, 'Customer Pricing admin CSV import updates product Regular and Sale Price' );
+codematrix_runtime_assert( $customer_pricing_import_b2c_tiers_match, 'Customer Pricing admin CSV import updates B2C tier prices' );
+codematrix_runtime_assert( $customer_pricing_import_group_prices_match, 'Customer Pricing admin CSV import updates group Regular, Sale and tier prices' );
 
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
 	$cart = new WC_Cart();
