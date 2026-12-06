@@ -7913,9 +7913,7 @@ class B2bking_Dynamic_Rules {
 										continue;
 									}
 									// if product is part of bundle, ignore
-
-									$item_price = $cart_item['data']->get_price(); 
-									$item_qty = $cart_item["quantity"];// Quantity
+$item_qty = $cart_item["quantity"];// Quantity
 									$item_line_total = $cart_item["line_total"]+$cart_item['line_tax']; // Item total price (price x quantity)
 									$category_products_number += $item_qty; // ctotal number of items in cart
 									$category_products_value += $item_line_total; // calculated total items amount
@@ -8018,8 +8016,7 @@ class B2bking_Dynamic_Rules {
 								if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 									continue;
 								}
-								$item_price = $cart_item['data']->get_price(); 
-								$item_qty = $cart_item["quantity"];// Quantity
+$item_qty = $cart_item["quantity"];// Quantity
 								$item_line_total = $cart_item["line_total"]+$cart_item['line_tax']; // Item total price (price x quantity)
 								$product_number += $item_qty; // ctotal number of items in cart
 								$product_value += $item_line_total; // calculated total items amount
@@ -8131,9 +8128,7 @@ class B2bking_Dynamic_Rules {
 										if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 											continue;
 										}
-
-										$item_price = $cart_item['data']->get_price(); 
-										$item_qty = $cart_item["quantity"];// Quantity
+$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = $cart_item["line_total"]+$cart_item['line_tax']; // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
 										$category_products_value += $item_line_total; // calculated total items amount
@@ -8236,9 +8231,7 @@ class B2bking_Dynamic_Rules {
 										if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 											continue;
 										}
-
-										$item_price = $cart_item['data']->get_price(); 
-										$item_qty = $cart_item["quantity"];// Quantity
+$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = $cart_item["line_total"]+$cart_item['line_tax']; // Item total price (price x quantity)
 										$product_number += $item_qty; // ctotal number of items in cart
 										$product_value += $item_line_total; // calculated total items amount
