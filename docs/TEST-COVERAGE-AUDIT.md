@@ -91,11 +91,12 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 
 ## Next test batches
 
-1. Dynamic Rules duplicate-cart-line consumers (discount, multiple fixed price, Required Multiple/Minimum Order) and variation-specific quantity behavior.
-2. Product/variation editor save validation and Required Multiple rule-save validation.
-3. Customer Pricing cart tiers, variation aggregation and recalculation.
-4. Group Rules synchronization, subaccount aggregation, cache and cron behavior.
-5. Payment gateways, registration persistence, WPML and admin asset scope.
+1. Customer Pricing cart tiers: regular/sale/individual prices, group and B2C fallback, variation aggregation, per-line prices and recalculation state.
+2. Group Rules synchronization, AJAX authorization, subaccount order aggregation, cache invalidation, cron lifecycle and HPOS.
+3. Payment gateways, registration persistence, WPML product/variation metadata and admin asset scope.
+4. Browser-level admin/storefront/cart/checkout checks and external Store API/MCP client transport.
+
+Dynamic Rules duplicate-line consumers, variation-specific quantity behavior, Minimum Order product/category/tag scopes, product editor min/max/step saving and Required Multiple standard-rule saving are covered by the successful runtime run #278.
 
 
 
