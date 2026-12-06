@@ -4619,7 +4619,6 @@ codematrix_runtime_assert( 400 === $invalid_page_response->get_status(), 'malfor
  * Meta: columns emitted by the Customer Pricing export. Keep this at the end:
  * the importer defines B2BKING_WOO_IMPORT_RUNNING for the remainder of the request.
  */
-$customer_pricing_native_import_stage = 'native importer setup';
 $customer_pricing_native_import_previous_user = get_current_user_id();
 $customer_pricing_native_import_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 $customer_pricing_native_import_admin_id = ! empty( $customer_pricing_native_import_admin_ids ) ? (int) $customer_pricing_native_import_admin_ids[0] : 1;
@@ -4963,8 +4962,7 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		&& '3:77.00;' === (string) $customer_pricing_native_import_storage_tiers
 		&& 0 === (int) $customer_pricing_native_import_storage_meta_count;
 
-	$customer_pricing_native_import_stage = 'native variation optimized ID CSV creation';
-	$customer_pricing_native_import_variation_storage_by_id_file = $customer_pricing_native_import_variation_write_csv(
+	$customer_pricing_native_import_variation_storage_by_id_file = $customer_pricing_native_import_write_variation_csv(
 		array(
 			(string) $customer_pricing_native_import_variation_id,
 			$customer_pricing_native_import_variation_sku,
@@ -4975,9 +4973,7 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 			'3:57.00;6:52.00;',
 		)
 	);
-	$customer_pricing_native_import_stage = 'native variation optimized ID import';
 	$customer_pricing_native_import_results['variation_optimized_id'] = $customer_pricing_native_import_run_variation( $customer_pricing_native_import_variation_storage_by_id_file );
-	$customer_pricing_native_import_stage = 'native variation optimized ID flush';
 	B2bking_Price_Storage::flush_write_queue();
 	clean_post_cache( $customer_pricing_native_import_variation_id );
 	B2bking_Price_Storage::clear_read_cache( $customer_pricing_native_import_variation_id );
@@ -4999,8 +4995,7 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		&& '3:57.00;6:52.00;' === (string) $customer_pricing_native_import_variation_storage_id_tiers
 		&& 0 === (int) $customer_pricing_native_import_variation_storage_id_meta_count;
 
-	$customer_pricing_native_import_stage = 'native variation optimized SKU CSV creation';
-	$customer_pricing_native_import_variation_storage_by_sku_file = $customer_pricing_native_import_variation_write_csv(
+	$customer_pricing_native_import_variation_storage_by_sku_file = $customer_pricing_native_import_write_variation_csv(
 		array(
 			'',
 			$customer_pricing_native_import_variation_sku,
@@ -5011,7 +5006,6 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 			'4:58.00;7:53.00;',
 		)
 	);
-	$customer_pricing_native_import_stage = 'native variation optimized SKU import';
 	$customer_pricing_native_import_results['variation_optimized_sku'] = $customer_pricing_native_import_run_variation( $customer_pricing_native_import_variation_storage_by_sku_file );
 	B2bking_Price_Storage::flush_write_queue();
 	clean_post_cache( $customer_pricing_native_import_variation_id );
@@ -5034,12 +5028,10 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		&& '4:58.00;7:53.00;' === (string) $customer_pricing_native_import_variation_storage_sku_tiers
 		&& 0 === (int) $customer_pricing_native_import_variation_storage_sku_meta_count;
 
-	$customer_pricing_native_import_stage = 'native importer Price Storage restore start';
 	$customer_pricing_native_import_storage_restore = B2bking_Price_Storage_Job::start_restore();
 	if ( is_wp_error( $customer_pricing_native_import_storage_restore ) ) {
 		throw new RuntimeException( $customer_pricing_native_import_storage_restore->get_error_message() );
 	}
-	$customer_pricing_native_import_stage = 'native importer Price Storage reverse restore';
 	$customer_pricing_native_import_storage_reverse_iterations = 0;
 	while (
 		B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true )
@@ -5059,7 +5051,6 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		&& '3:77.00;' === (string) $customer_pricing_native_import_storage_restored_tiers;
 	clean_post_cache( $customer_pricing_native_import_variation_id );
 	B2bking_Price_Storage::clear_read_cache( $customer_pricing_native_import_variation_id );
-	$customer_pricing_native_import_stage = 'native variation restored value read';
 	$customer_pricing_native_import_variation_storage_restored_prices = B2bking_Globalhelper::get_user_product_prices( $customer_pricing_native_import_variation_id, $dynamic_user_id );
 	$customer_pricing_native_import_variation_storage_restored_tiers = B2bking_Globalhelper::get_user_product_tiers( $customer_pricing_native_import_variation_id, $dynamic_user_id );
 	$customer_pricing_native_import_variation_storage_restored = B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true )
@@ -5068,7 +5059,7 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		&& '64.00' === (string) $customer_pricing_native_import_variation_storage_restored_prices['sale']
 		&& '4:58.00;7:53.00;' === (string) $customer_pricing_native_import_variation_storage_restored_tiers;
 } catch ( Throwable $exception ) {
-	$customer_pricing_native_import_error = $customer_pricing_native_import_stage . ': ' . $exception->getMessage() . "\n" . $exception->getTraceAsString();
+	$customer_pricing_native_import_error = $exception->getMessage();
 } finally {
 	if ( class_exists( 'B2bking_Price_Storage' ) ) {
 		$customer_pricing_native_import_storage_state = B2bking_Price_Storage::get_state( true );
