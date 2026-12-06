@@ -344,3 +344,13 @@ A disposable variable parent and child variation are submitted to the actual `WC
 A disposable variable parent with two child variations is used to call `b2bking_dynamic_minmax_order_amount_quantity_variation()` for variation A. Product-level B2C metadata configures variation A minimum 4.25 and maximum 12.75 with step 0.25. The cart contains two separate lines for variation A (1.25 + 0.75), a sibling variation line (5), a parent-only line (7), and an unrelated product line (9). The callback returns remaining min 2.25 and max 10.75, proving that only the two matching variation-A lines are subtracted and that fractional boundaries are preserved.
 
 **CI:** Runtime #386 ([47657310734](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310734)) — SUCCESS; Static #1063 ([47657310778](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310778)) — SUCCESS, commit `919a8e2327854b180bac84276831ea8ba04725e4`. This directly exercises the PHP callback in the disposable WordPress/WooCommerce runtime. Browser rendering, real variation selection and cart/checkout interaction remain NOT TESTED.
+
+
+### Variation min/max floating-point boundaries — Runtime CI #387 / Static CI #1067 (2026-12-06)
+
+The variation-specific min/max runtime fixture now covers both floating-point noise at mathematically exact decimal boundaries and values genuinely between step boundaries:
+
+- Minimum `0.30000000000000004`, maximum `0.8999999999999999`, step `0.1` resolve to approximately 0.3 and 0.9 (within the assertion tolerance), rather than incorrectly shifting to adjacent steps.
+- Minimum `0.31`, maximum `0.89`, step `0.1` are aligned inward to 0.4 and 0.8 respectively.
+
+**CI:** Runtime #387 ([47657621583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621583)) — SUCCESS, 485 PASS / 0 FAIL log lines across the complete workflow; Static #1067 ([47657621576](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621576)) — SUCCESS, commit `bf8c6913b50a30ba88d1e2cbe198260c4ed1238c`. The log-line count includes runtime smoke, MyISAM, MCP transport and reactivation output; it is not an isolated count for these min/max assertions.
