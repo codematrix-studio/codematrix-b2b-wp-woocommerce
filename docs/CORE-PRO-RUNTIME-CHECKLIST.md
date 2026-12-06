@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `4228192376b806c851a18e4a5982f2bb2ccb1631`; Static CI #948 и Runtime CI #348 прошли. Customer Pricing native importer coverage теперь включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `9961bcc5ba0be35974d23a7ed62b94f1049c0ec7`; Static CI #952 и Runtime CI #349 прошли (463 PASS / 0 FAIL). Дополнительно проверена процентная скидка в tier table от индивидуальной Sale Price или Regular Price в зависимости от sale-reference setting. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
 
 
 
@@ -1336,3 +1336,10 @@ Runtime CI #347 (47625014250) continues the native importer fixture from §44. I
 Runtime CI #348 (47625295754) creates a disposable variable product and child variation, then invokes `WC_Product_CSV_Importer` with explicit mappings for the variation ID, SKU, parent reference and Customer Pricing `Meta:` columns. The first CSV row updates the variation by ID to Regular 71.00, Sale 61.00 and tiers `1:55.00;4:50.00;`. A second row with an empty ID updates the same variation by SKU to Regular 72.00, Sale 62.00 and tiers `2:56.00;5:51.00;`. Assertions check updated IDs, no failed rows and the effective values returned by Customer Pricing getters. The temporary CSV files, variation and parent product are removed.
 
 **CI:** Static #948 — SUCCESS; Runtime #348 — SUCCESS. This is importer-engine coverage only. Browser upload/mapping, SKU conflict handling, large/multi-batch files and full storefront use remain NOT TESTED.
+
+
+## 47. Customer Pricing tier-table discount reference (2026-12-06)
+
+Runtime CI #349 (47625955463) creates a disposable simple product with Regular Price 100.00, Sale Price 80.00 and an individual tier price of 40.00. With `b2bking_tiered_table_discount_uses_sale_price` enabled, the rendered table shows a 50% discount against the individual sale price. With the filter disabled, it shows 60% against the individual regular price. The test restores the previous discount-table option, clears customer price metadata and deletes the disposable product.
+
+**CI:** Static #952 (47625955480) — SUCCESS; Runtime #349 (47625955463) — SUCCESS, 463 PASS / 0 FAIL. This verifies server-rendered table HTML, not browser hover, responsive layout or live variation switching.
