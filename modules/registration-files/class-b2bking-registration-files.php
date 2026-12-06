@@ -1122,7 +1122,14 @@ class B2bking_Registration_Files {
 
 	private static function query_int( $sql ) {
 		global $wpdb;
-		return '' === $sql ? 0 : (int) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( '' === $sql ) {
+			return 0;
+		}
+		$value = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'The Registration Files migration could not query its next batch.', 'b2bking' ) );
+		}
+		return (int) $value;
 	}
 
 	/**
@@ -1436,7 +1443,11 @@ class B2bking_Registration_Files {
 			return self::skip( $id, 'missing' );
 		}
 		// Another attachment (for example a WPML duplicate or a product image) uses the same file: leave both untouched.
-		if ( $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s AND post_id <> %d LIMIT 1", get_post_meta( $id, '_wp_attached_file', true ), $id ) ) ) {
+		$shared_file = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s AND post_id <> %d LIMIT 1", get_post_meta( $id, '_wp_attached_file', true ), $id ) );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'Shared attachment references could not be checked before migration.', 'b2bking' ) );
+		}
+		if ( $shared_file ) {
 			return self::skip( $id, 'other' );
 		}
 		clearstatcache( true, $source );
