@@ -1911,8 +1911,7 @@ $customer_pricing_storage_tiers = B2bking_Globalhelper::get_user_product_tiers( 
 codematrix_runtime_assert(
 	isset( $customer_pricing_storage_prices['regular'] )
 	&& '50.00' === (string) $customer_pricing_storage_prices['regular']
-	&& ! empty( $customer_pricing_storage_tiers )
-	&& '42.50' === (string) $customer_pricing_storage_tiers[0]['price'],
+	&& '5:42.50;' === (string) $customer_pricing_storage_tiers,
 	'Customer Pricing reads individual regular price and quantity tiers from optimized Price Storage after migration'
 );
 $customer_pricing_storage_cart = new WC_Cart();
@@ -1959,8 +1958,7 @@ codematrix_runtime_assert(
 	&& ! B2bking_Price_Storage::table_exists( true )
 	&& isset( $customer_pricing_storage_restored_prices['regular'] )
 	&& '50.00' === (string) $customer_pricing_storage_restored_prices['regular']
-	&& ! empty( $customer_pricing_storage_restored_tiers )
-	&& '42.50' === (string) $customer_pricing_storage_restored_tiers[0]['price'],
+	&& '5:42.50;' === (string) $customer_pricing_storage_restored_tiers,
 	'Customer Pricing Price Storage restore returns individual regular price and tiers to standard postmeta'
 );
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
