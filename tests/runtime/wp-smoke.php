@@ -601,6 +601,78 @@ codematrix_runtime_assert(
 	'Applicable-products quantity condition fails closed when no cart is available'
 );
 WC()->cart = $pre_condition_cart;
+
+// Variation-aware Applies To matching must distinguish the parent product from
+// one specific variation while still aggregating duplicate lines of that variation.
+$variation_scope_parent_id = wp_insert_post(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules variation scope parent',
+	)
+);
+$variation_scope_a_id = wp_insert_post(
+	array(
+		'post_type'   => 'product_variation',
+		'post_status' => 'publish',
+		'post_parent' => $variation_scope_parent_id,
+		'post_title'  => 'CI Dynamic Rules variation scope A',
+	)
+);
+$variation_scope_b_id = wp_insert_post(
+	array(
+		'post_type'   => 'product_variation',
+		'post_status' => 'publish',
+		'post_parent' => $variation_scope_parent_id,
+		'post_title'  => 'CI Dynamic Rules variation scope B',
+	)
+);
+codematrix_runtime_assert(
+	$variation_scope_parent_id > 0 && $variation_scope_a_id > 0 && $variation_scope_b_id > 0,
+	'Dynamic Rules variation-scope parent and variation fixtures are created'
+);
+$variation_scope_items = array(
+	'ci-variation-parent-line' => array( 'product_id' => $variation_scope_parent_id, 'variation_id' => 0, 'quantity' => 1 ),
+	'ci-variation-a-line-one' => array( 'product_id' => $variation_scope_parent_id, 'variation_id' => $variation_scope_a_id, 'quantity' => 2 ),
+	'ci-variation-a-line-two' => array( 'product_id' => $variation_scope_parent_id, 'variation_id' => $variation_scope_a_id, 'quantity' => 3 ),
+	'ci-variation-b-line' => array( 'product_id' => $variation_scope_parent_id, 'variation_id' => $variation_scope_b_id, 'quantity' => 4 ),
+	'ci-variation-unrelated-line' => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 100 ),
+);
+$variation_scope_cart = new class( $variation_scope_items ) {
+	private $items;
+	public function __construct( $items ) {
+		$this->items = $items;
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+};
+WC()->cart = $variation_scope_cart;
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_applies', 'product_' . $variation_scope_parent_id );
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;10' );
+codematrix_runtime_assert(
+	10.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	'Parent-product Applies To scope includes its simple cart line and all child variation lines'
+);
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_applies', 'product_' . $variation_scope_a_id );
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;5' );
+codematrix_runtime_assert(
+	5.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $quantity_condition_rule_id ),
+	'Variation-specific Applies To scope aggregates duplicate lines for that variation only'
+);
+codematrix_runtime_assert(
+	array( $quantity_condition_rule_id ) === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Variation-specific quantity condition passes at the exact aggregate threshold'
+);
+update_post_meta( $quantity_condition_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;equal;6' );
+codematrix_runtime_assert(
+	array() === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $quantity_condition_rule_id ) ),
+	'Variation-specific quantity condition excludes sibling variations and unrelated products'
+);
+WC()->cart = $pre_condition_cart;
+wp_delete_post( $variation_scope_a_id, true );
+wp_delete_post( $variation_scope_b_id, true );
+wp_delete_post( $variation_scope_parent_id, true );
 wp_delete_post( $quantity_condition_rule_id, true );
 
 update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_product_minmax_setting );
