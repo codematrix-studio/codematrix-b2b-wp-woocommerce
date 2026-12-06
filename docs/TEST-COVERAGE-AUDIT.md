@@ -354,3 +354,16 @@ The variation-specific min/max runtime fixture now covers both floating-point no
 - Minimum `0.31`, maximum `0.89`, step `0.1` are aligned inward to 0.4 and 0.8 respectively.
 
 **CI:** Runtime #387 ([47657621583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621583)) — SUCCESS, 485 PASS / 0 FAIL log lines across the complete workflow; Static #1067 ([47657621576](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621576)) — SUCCESS, commit `bf8c6913b50a30ba88d1e2cbe198260c4ed1238c`. The log-line count includes runtime smoke, MyISAM, MCP transport and reactivation output; it is not an isolated count for these min/max assertions.
+
+
+### Variation quantity input default with a configured maximum — Runtime CI #389 / Static CI #1072 (2026-12-06)
+
+Source review found that the variation-specific min/max callback assigned the aligned maximum to `input_value`. With minimum 2.25 and maximum 10.75, the product page would therefore initially display 10.75 rather than the minimum. The maximum-alignment branch now updates only `max_value` / `max_qty`; it no longer overwrites the input value selected by minimum handling or the default supplied by WooCommerce.
+
+Runtime regression assertions verify:
+- minimum 2.25 and maximum 10.75 keep initial `input_value` at 2.25;
+- decimal boundary minimum 0.3 / maximum 0.9 keep initial value at 0.3;
+- non-aligned minimum 0.31 / maximum 0.89 align to 0.4 / 0.8 and initial value remains 0.4;
+- with maximum only, aligned maximum 0.8 does not replace the caller's initial input value 1.
+
+**CI:** Runtime #389 ([47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999)) — SUCCESS, 486 PASS / 0 FAIL log lines across the complete workflow; Static #1072 ([47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016)) — SUCCESS, commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`. Browser rendering and real variation selection remain NOT TESTED.
