@@ -323,9 +323,15 @@ final class B2bking_Dynamic_Rule_Conditions {
 			return false;
 		}
 
-		$fingerprint = array();
+		// Scope metadata is part of the result: a rule can be retargeted during
+		// the same request while the cart remains unchanged.
+		$fingerprint = array(
+			'applies'          => (string) get_post_meta( $rule_id, 'b2bking_rule_applies', true ),
+			'applies_selectors' => get_post_meta( $rule_id, 'b2bking_rule_applies_multiple_options', true ),
+			'cart_items'       => array(),
+		);
 		foreach ( $cart_items as $cart_item_key => $cart_item ) {
-			$fingerprint[] = array(
+			$fingerprint['cart_items'][] = array(
 				'key'          => (string) $cart_item_key,
 				'product_id'   => isset( $cart_item['product_id'] ) ? absint( $cart_item['product_id'] ) : 0,
 				'variation_id' => isset( $cart_item['variation_id'] ) ? absint( $cart_item['variation_id'] ) : 0,
