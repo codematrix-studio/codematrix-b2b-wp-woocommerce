@@ -1168,6 +1168,153 @@ wp_delete_post( $required_multiple_variation_a_id, true );
 wp_delete_post( $required_multiple_variation_b_id, true );
 wp_delete_post( $required_multiple_variation_parent_id, true );
 
+// Fixed-price rules must distinguish a variable parent from one selected
+// variation while aggregating duplicate lines for the matching scope only.
+$fixed_price_variation_parent_id = wp_insert_post(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Fixed Price variable parent',
+	)
+);
+wp_set_object_terms( $fixed_price_variation_parent_id, 'variable', 'product_type' );
+$fixed_price_variation_a_id = wp_insert_post(
+	array(
+		'post_type'   => 'product_variation',
+		'post_status' => 'publish',
+		'post_parent' => $fixed_price_variation_parent_id,
+		'post_title'  => 'CI Fixed Price variation A',
+	)
+);
+$fixed_price_variation_b_id = wp_insert_post(
+	array(
+		'post_type'   => 'product_variation',
+		'post_status' => 'publish',
+		'post_parent' => $fixed_price_variation_parent_id,
+		'post_title'  => 'CI Fixed Price variation B',
+	)
+);
+$fixed_price_variation_unrelated = new WC_Product_Simple();
+$fixed_price_variation_unrelated->set_name( 'CI Fixed Price unrelated variation-scope product' );
+$fixed_price_variation_unrelated->set_status( 'publish' );
+$fixed_price_variation_unrelated->set_regular_price( '7.00' );
+$fixed_price_variation_unrelated->set_price( '7.00' );
+$fixed_price_variation_unrelated_id = $fixed_price_variation_unrelated->save();
+$fixed_price_variation_parent = wc_get_product( $fixed_price_variation_parent_id );
+$fixed_price_variation_a = wc_get_product( $fixed_price_variation_a_id );
+codematrix_runtime_assert(
+	$fixed_price_variation_parent_id > 0
+	&& $fixed_price_variation_a_id > 0
+	&& $fixed_price_variation_b_id > 0
+	&& $fixed_price_variation_unrelated_id > 0
+	&& is_a( $fixed_price_variation_parent, 'WC_Product_Variable' )
+	&& is_a( $fixed_price_variation_a, 'WC_Product_Variation' ),
+	'Fixed-price parent, variations and unrelated product fixtures are created'
+);
+$fixed_price_parent_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Fixed Price variable parent quantity rule',
+	)
+);
+$fixed_price_variation_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Fixed Price variation-specific quantity rule',
+	)
+);
+codematrix_runtime_assert(
+	$fixed_price_parent_rule_id > 0 && $fixed_price_variation_rule_id > 0,
+	'Fixed-price parent and variation-specific rules are created'
+);
+foreach ( array( $fixed_price_parent_rule_id, $fixed_price_variation_rule_id ) as $fixed_price_rule_id ) {
+	update_post_meta( $fixed_price_rule_id, 'b2bking_rule_what', 'fixed_price' );
+	update_post_meta( $fixed_price_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+}
+update_post_meta( $fixed_price_parent_rule_id, 'b2bking_rule_applies', 'product_' . $fixed_price_variation_parent_id );
+update_post_meta( $fixed_price_parent_rule_id, 'b2bking_rule_howmuch', '40.00' );
+update_post_meta( $fixed_price_parent_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
+update_post_meta( $fixed_price_variation_rule_id, 'b2bking_rule_applies', 'product_' . $fixed_price_variation_a_id );
+update_post_meta( $fixed_price_variation_rule_id, 'b2bking_rule_howmuch', '55.00' );
+update_post_meta( $fixed_price_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+$pre_fixed_price_variation_cart = WC()->cart;
+$pre_fixed_price_variation_user_id = get_current_user_id();
+$previous_fixed_price_variation_rule_ids = get_option( 'b2bking_have_fixed_price_rules_list_ids', '' );
+$previous_fixed_price_variation_rule_elements = get_option( 'b2bking_have_fixed_price_rules_list_ids_elements', array() );
+$fixed_price_variation_cart_items = array(
+	'ci-fixed-variation-a-one' => array( 'product_id' => $fixed_price_variation_parent_id, 'variation_id' => $fixed_price_variation_a_id, 'quantity' => 2, 'line_total' => 60 ),
+	'ci-fixed-variation-a-two' => array( 'product_id' => $fixed_price_variation_parent_id, 'variation_id' => $fixed_price_variation_a_id, 'quantity' => 3, 'line_total' => 90 ),
+	'ci-fixed-variation-b' => array( 'product_id' => $fixed_price_variation_parent_id, 'variation_id' => $fixed_price_variation_b_id, 'quantity' => 4, 'line_total' => 120 ),
+	'ci-fixed-variation-unrelated' => array( 'product_id' => $fixed_price_variation_unrelated_id, 'variation_id' => 0, 'quantity' => 100, 'line_total' => 700 ),
+);
+$fixed_price_variation_cart = new class( $fixed_price_variation_cart_items ) {
+	private $items;
+	public function __construct( $items ) {
+		$this->items = $items;
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+};
+WC()->cart = $fixed_price_variation_cart;
+wp_set_current_user( $dynamic_user_id );
+$disable_fixed_price_variation_request_cache = static function ( $enabled, $product ) {
+	return false;
+};
+add_filter( 'b2bking_dynamic_rule_price_request_cache_enabled', $disable_fixed_price_variation_request_cache, 10, 2 );
+update_option( 'b2bking_have_fixed_price_rules_list_ids', (string) $fixed_price_parent_rule_id );
+update_option(
+	'b2bking_have_fixed_price_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $fixed_price_parent_rule_id ) )
+);
+$GLOBALS['b2bking_data'] = array();
+$fixed_price_parent_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+	100.0,
+	$fixed_price_variation_parent
+);
+codematrix_runtime_assert(
+	40.0 === (float) $fixed_price_parent_result,
+	'Fixed-price parent rule aggregates all child variation lines 2 + 3 + 4 and excludes the unrelated simple product'
+);
+update_option( 'b2bking_have_fixed_price_rules_list_ids', (string) $fixed_price_variation_rule_id );
+update_option(
+	'b2bking_have_fixed_price_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $fixed_price_variation_rule_id ) )
+);
+$GLOBALS['b2bking_data'] = array();
+$fixed_price_variation_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+	100.0,
+	$fixed_price_variation_a
+);
+codematrix_runtime_assert(
+	55.0 === (float) $fixed_price_variation_result,
+	'Fixed-price variation rule aggregates duplicate variation A lines and excludes sibling variation B and unrelated products'
+);
+update_post_meta( $fixed_price_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
+$GLOBALS['b2bking_data'] = array();
+$fixed_price_variation_negative_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+	100.0,
+	$fixed_price_variation_a
+);
+remove_filter( 'b2bking_dynamic_rule_price_request_cache_enabled', $disable_fixed_price_variation_request_cache, 10 );
+codematrix_runtime_assert(
+	100.0 === (float) $fixed_price_variation_negative_result,
+	'Fixed-price variation rule does not count sibling variation B toward variation A quantity'
+);
+update_option( 'b2bking_have_fixed_price_rules_list_ids', $previous_fixed_price_variation_rule_ids );
+update_option( 'b2bking_have_fixed_price_rules_list_ids_elements', $previous_fixed_price_variation_rule_elements );
+WC()->cart = $pre_fixed_price_variation_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $pre_fixed_price_variation_user_id );
+wp_delete_post( $fixed_price_parent_rule_id, true );
+wp_delete_post( $fixed_price_variation_rule_id, true );
+wp_delete_post( $fixed_price_variation_a_id, true );
+wp_delete_post( $fixed_price_variation_b_id, true );
+wp_delete_post( $fixed_price_variation_parent_id, true );
+wp_delete_post( $fixed_price_variation_unrelated_id, true );
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
