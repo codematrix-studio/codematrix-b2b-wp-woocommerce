@@ -1066,6 +1066,6 @@ Required Multiple category/tag scopes, Minimum Order conditions, AJAX variation 
 
 Added disposable WordPress/WooCommerce fixtures for a multi-select Required Multiple rule scoped to one product category and one product tag. Each case uses two matching products with quantities 2 and 3 plus an unrelated product with quantity 10. Assertions check that the category/tag aggregate reaches 5, excludes the unrelated product, and rejects the configured threshold 6.
 
-**Test commit:** `9a1e613c3148ef9ba70a9d3aceb1141de6e44711`  
+**Test commit:** `f7e36e3b0d6238f76e1f99737d42ac8fb1399113`  
 **CI:** NOT VERIFIED — no workflow run is currently associated with this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
 
