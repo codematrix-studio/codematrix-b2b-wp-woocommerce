@@ -400,3 +400,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-06: Added multiple-options fixed-price per-product quantity regression. The rule selects products A and B; duplicate lines for A (2 + 3) satisfy the exact threshold 5 and receive the fixed price, while selected product B (quantity 4) and an unrelated product (quantity 100) do not. Static CI 47592881721 and runtime CI 47592881766 passed; runtime recorded 319 PASS assertions and zero FAIL assertions. Commit: 37e9ea50967cb4df275541ea455a5fba5add4274. Category/tag fixed-price scopes and additional operator boundaries remain NOT TESTED.
+
+
+- 2026-12-06: Added multi-select cart-discount runtime coverage for a rule selecting products A and B. Product A's duplicate cart lines (2 + 3) reach the exact threshold 5 and receive the 10% discount; selected product B at quantity 4 and an unrelated product at quantity 100 do not. The fixture indexes the rule in the group-specific discount rule map and restores both rule-list options. Static CI 47593413829 and runtime CI 47593413941 passed; runtime recorded 323 PASS assertions and zero FAIL assertions. Commit: 825e7276f5a6b529f51145fd9d7679d2ae3e4226. Category/tag discount scopes and greater/smaller operator boundaries remain NOT TESTED.
