@@ -390,6 +390,11 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await expect(checkoutButton).toBeVisible();
   await checkoutButton.click();
   await expect(page.locator('body')).toHaveClass(/woocommerce-checkout/);
+  // Blocks can hydrate after the checkout document is navigated. Wait for either
+  // supported checkout form before selecting the markup-specific assertions.
+  await page.waitForFunction(() => document.querySelector(
+    'form.wc-block-components-form.wc-block-checkout__form, form.checkout'
+  ));
 
   let checkoutSubtotal;
   let checkoutFeeAmount;
