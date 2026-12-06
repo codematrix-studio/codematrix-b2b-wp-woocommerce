@@ -393,3 +393,17 @@ Runtime coverage uses duplicate lines with quantities 2.1 and 3.1 (aggregate 5.2
 The fixture verifies duplicate-line aggregation and fractional comparisons in the in-process WordPress/WooCommerce runtime. Browser-driven rule editing and checkout acceptance remain separate NOT TESTED items.
 
 **CI:** Runtime #393 ([47658498614](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498614)) — SUCCESS, 494 PASS / 0 FAIL log lines across the complete workflow; Static #1084 ([47658498661](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498661)) — SUCCESS, commit `81adf539341a4a0935d036e6362b37e16407d113`.
+
+
+### Fractional Dynamic Rules quantity conditions — Runtime CI #396 / Static CI #1091 (2026-12-06)
+
+A source audit found 405 comparisons in Dynamic Rules quantity conditions that truncated configured thresholds through `intval($condition_details[2])`. The affected values are cart quantity totals, item/product quantities, category/tag quantities and selected-product/category quantity aggregates. These comparisons now preserve the configured numeric threshold; equality compares normalized numeric values on both sides.
+
+The Required Multiple runtime fixture now uses two separate selected-product cart lines with quantities 2.1 and 3.1 (aggregate 5.2), plus an unrelated product. It verifies:
+- `product_quantity;equal;5.2` matches the aggregate;
+- `greater;5.1` passes and `greater;5.2` rejects the equality boundary;
+- `smaller;5.3` passes and `smaller;5.2` rejects the equality boundary.
+
+This directly exercises the Required Multiple quantity-condition evaluator. Other repeated Dynamic Rules handlers were updated consistently by source pattern; their individual browser/admin flows are not thereby considered separately accepted. Browser editing and storefront checkout remain NOT TESTED.
+
+**CI:** Runtime #396 ([47658951621](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951621)) — SUCCESS, 494 PASS / 0 FAIL log lines across the complete workflow; Static #1091 ([47658951579](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951579)) — SUCCESS, commit `00e9217e45275814df7f2997ea26ee0e13b754c7`.
