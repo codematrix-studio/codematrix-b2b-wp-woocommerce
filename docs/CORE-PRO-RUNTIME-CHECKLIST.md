@@ -1099,3 +1099,17 @@ Extended the isolated Minimum Order cart fixture with a second group-scoped rule
 
 **Test commit:** `24727c14a6e933e5f913c006871417fe89320665`  
 **CI:** pending; do not count these new assertions as PASS until the runtime workflow succeeds.
+
+
+## 26. Product editor min/max/step save validation (2026-12-06)
+
+Added direct runtime coverage for the product editor's `b2bking_individual_product_pricing_data_save()` callback using a disposable product:
+
+- Valid fractional minimum (`1.25`) and explicit zero are saved.
+- Negative, malformed, non-finite (`1e309`) and array values do not overwrite the previous saved value.
+- An explicit empty value clears the setting.
+- An omitted field preserves the saved value.
+- The test restores the prior POST/REQUEST globals, min/max activation options and product metadata, then deletes the fixture.
+
+**Test commit:** `8dcb48393f4610ee2412a0bbe9970227f58bb27a`  
+**CI:** pending; do not count these assertions as PASS until the runtime workflow succeeds.
