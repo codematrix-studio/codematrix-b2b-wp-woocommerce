@@ -22,6 +22,65 @@ codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST
 codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is loaded' );
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
+/*
+ * Verify Dynamic Rules quantity callbacks were registered during the normal
+ * plugin bootstrap. Calling the handlers directly does not prove that
+ * WooCommerce requests can reach them.
+ */
+$runtime_dynamic_rules_status = get_option( 'b2bking_plugin_status_setting', 'b2b' );
+$runtime_dynamic_rules_enabled = 'b2b' === $runtime_dynamic_rules_status
+	|| ( 'hybrid' === $runtime_dynamic_rules_status && 'yes' === get_user_meta( get_current_user_id(), 'b2bking_b2buser', true ) );
+$runtime_dynamic_minmax_enabled = $runtime_dynamic_rules_enabled
+	&& 0 === intval( get_option( 'b2bking_disable_dynamic_rule_minmax_setting', 0 ) )
+	&& ( 'yes' === get_option( 'b2bking_have_minmax_rules', 'yes' ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) )
+	&& ( 'yes' === b2bking()->b2bking_user_is_in_list( get_option( 'b2bking_have_minmax_rules_list', 'yes' ) ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) );
+$runtime_dynamic_required_multiple_enabled = $runtime_dynamic_rules_enabled
+	&& 0 === intval( get_option( 'b2bking_disable_dynamic_rule_requiredmultiple_setting', 0 ) )
+	&& ( 'yes' === get_option( 'b2bking_have_required_multiple_rules', 'yes' ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) )
+	&& ( 'yes' === b2bking()->b2bking_user_is_in_list( get_option( 'b2bking_have_required_multiple_rules_list', 'yes' ) ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) );
+
+if ( $runtime_dynamic_minmax_enabled ) {
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_add_to_cart_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_quantity' ) ),
+		'Dynamic Rules min/max add-to-cart validation callback is registered during plugin bootstrap'
+	);
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_update_cart_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_cart_quantity' ) ),
+		'Dynamic Rules min/max cart-update validation callback is registered during plugin bootstrap'
+	);
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_store_api_quantity' ) ),
+		'Dynamic Rules min/max Store API validation callback is registered during plugin bootstrap'
+	);
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity' ) ),
+		'Dynamic Rules min/max quantity-input callback is registered during plugin bootstrap'
+	);
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity_variation' ) ),
+		'Dynamic Rules min/max variation callback is registered during plugin bootstrap'
+	);
+}
+
+if ( $runtime_dynamic_required_multiple_enabled ) {
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity' ) ),
+		'Dynamic Rules Required Multiple quantity-input callback is registered during plugin bootstrap'
+	);
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation' ) ),
+		'Dynamic Rules Required Multiple variation callback is registered during plugin bootstrap'
+	);
+}
+
+if ( $runtime_dynamic_minmax_enabled || $runtime_dynamic_required_multiple_enabled ) {
+	codematrix_runtime_assert(
+		false !== has_filter( 'woocommerce_add_to_cart_quantity', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' ) ),
+		'Dynamic Rules quantity normalization callback is registered during plugin bootstrap'
+	);
+}
+
+
 $runtime_default_shipping_zone = new WC_Shipping_Zone( 0 );
 $runtime_default_shipping_instance = $runtime_default_shipping_zone->add_shipping_method( 'flat_rate' );
 $runtime_shipping_methods_method = new ReflectionMethod( 'B2bking_Mcp', 'shipping_methods' );
