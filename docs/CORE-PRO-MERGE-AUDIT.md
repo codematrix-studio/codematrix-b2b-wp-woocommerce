@@ -2491,3 +2491,20 @@ AJAX save Group Rules передавал текстовые поля напря�
 The classic cart-update validator compares the proposed replacement quantity plus all matching duplicate cart lines against the product's configured maximum. It must therefore obtain the full rule maximum, not a remaining quantity adjusted for the current cart. The validator previously relied on request-context checks inside the shared quantity calculator (is_cart()/is_checkout()) to decide whether to subtract cart quantities. It now passes force_full_max=true for both simple products and variations, making the validator's contract explicit and consistent with the Store API callback. The aggregate helper remains responsible for excluding the current line and summing the other matching lines. The original reference-pro quantity-calculation methods were not modified.
 
 Automated WordPress/WooCommerce smoke tests directly invoke both classic and Store API validators: exact aggregate maximum is accepted; a value above the maximum is rejected. The fixture also includes an unrelated product with a larger quantity, which must not affect the target total. Static CI and runtime CI both passed (runs 47543399378 and 47543399462). Browser-driven classic cart submission, external Store API HTTP requests and variation-specific end-to-end cart updates remain untested.
+
+
+### 17.131 Customer Pricing — duplicate variation lines, cart identity and frontend tier data (2026-12-06)
+
+Runtime CI #307 (47615967842) passed the disposable cart fixture. Two cart lines for variation A (2 + 3) are aggregated to quantity 5, while sibling variation B remains at quantity 2 when Sum Up Variations is disabled. With the option enabled, the parent-level quantity 7 is exposed for both child variations and the individual tier price is applied to all relevant lines. The test captures b2bking_frontend_data and verifies the cart_quantities map in both modes. It also verifies that the cart-item display callback leaves the already calculated individual-tier price unchanged.
+
+Additional assertions prove recalculation when a variation changes under the same cart key/quantity, when one variation is removed and replaced by another at unchanged total cart quantity, and prove that an unchanged cart does not trigger a duplicate recalculation. Runtime CI #307 completed with 407 PASS / 0 FAIL; Static CI #877 passed. These tests do not prove actual browser hover/table rendering, active-price-under-range behavior, or CRM save/delete/import/export.
+
+### 17.132 Bulk-order form — preserve accumulated product quantity in tier calculation (2026-12-06)
+
+In public/assets/js/public.js, the second pass of the bulk-order tier calculation previously used the current row quantity as the base when adding cart_quantities_cartqty. This discarded the product-specific quantity accumulated by the earlier calculation pass. The expression now adds the global cart quantity to the current accumulated totalQuantity, matching the first pass.
+
+The standalone regression guard checks that the additive expression appears in both passes and the old overwrite expression appears zero times. Static CI #879 (47616316107) and Runtime CI #308 (47616245691) passed. This is not a browser-driven bulk-order verification; real frontend interaction remains NOT TESTED.
+
+### 17.133 Group Rules — parent/subaccount order aggregation runtime coverage (2026-12-06)
+
+The runtime fixture creates a parent B2B customer and a linked subaccount with completed orders of 150 and 75. With parent-account equivalence enabled, the parent Group Rules order index includes both orders in all-time and daily aggregates (count 2, amount 225), satisfying a threshold of 200. With equivalence disabled, the account ID resolver returns only the parent. Runtime CI #309 (47616559457) passed; the full job recorded 412 PASS / 0 FAIL. Static CI #880 (47616559433) passed. This does not verify the browser editor or the full HPOS/classic storage matrix.

@@ -1,6 +1,6 @@
 # CodeMatrix B2B — счётчик технического аудита Core / PRO
 
-Дата актуализации: 2026-12-05  
+Дата актуализации: 2026-12-06  
 Рабочая ветка: `main`  
 Основной журнал: `docs/CORE-PRO-MERGE-AUDIT.md`
 
@@ -9,8 +9,8 @@
 | Показатель | Количество | Пояснение |
 |---|---:|---|
 | Закрытые пункты журнала §17 | **Не пересчитано** | Значение 90 устарело: после него появились §17.92–§17.121 и дополнительные runtime-проверки. Не использовать старое число как итоговый счётчик |
-| Активные блоки | **Несколько** | Приёмка оставшихся сценариев Core/PRO, Price Storage, Group Rules, Customer Pricing, Dynamic Rules, Registration Files и внешних интеграций; точный объём ещё не инвентаризирован |
-| Открытые дефекты, уже подтверждённые и ожидающие исправления | **0** | Дефект точности moved после committed reverse batch исправлен и проверен в §17.121 |
+| Активные блоки | **Несколько** | Остаточные runtime- и browser-сценарии Customer Pricing, Group Rules, checkout/admin UI, WPML и Price Storage; полный объём ещё не инвентаризирован |
+| Открытые подтверждённые дефекты, ожидающие исправления | **Не пересчитано** | Последние изменения Customer Pricing, bulk-order и Group Rules прошли CI; это не заменяет полный пересмотр всех ранее зарегистрированных пунктов |
 | Незакрытые пограничные сценарии / решения | **Не пересчитано** | Помимо Registration Files остаются непроверенные runtime-сценарии, перечисленные в `CORE-PRO-RUNTIME-CHECKLIST.md` и в разделах Price Storage ниже |
 | Ещё не инвентаризированный объём | **Не определён** | Полный перечень всех оставшихся проверок Core/PRO ещё не составлен, поэтому общее число оставшихся пунктов пока неизвестно |
 
@@ -18,10 +18,10 @@
 
 ## Завершённые статические блоки
 
-- **Group Rules:** сверены сохранённые/legacy значения, редактор, операторы, пороги, периоды, фильтрация и evaluator. Runtime-переход группы не проверен: нет подходящего тестового B2B-покупателя.
+- **Group Rules:** статический аудит дополнен runtime-проверками перехода группы по заказу, order-status hook, периодического batch и агрегации оплаченных заказов parent + subaccount (Runtime CI #307–#309). Не проверены browser editor flow и полная матрица HPOS/classic.
 - **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
 - **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Runtime migration/restore не запускались; не включать на production до тестов.
-- **Customer Pricing / Customer Price Lists:** завершён статический аудит CRM, AJAX, save/clear, CSV, tiers, WPML и storefront conversion (§17.52–§17.68). Runtime save/delete/import/export не запускались.
+- **Customer Pricing / Customer Price Lists:** статический аудит CRM/AJAX/CSV дополнен runtime-проверками индивидуальных tiers на duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (Runtime CI #307). Save/delete/import/export, active-price-under-range и реальный browser hover/display остаются непроверенными.
 - **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
 - **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.
 
@@ -29,7 +29,7 @@
 
 ### Текущие приёмочные блоки
 
-MCP abilities и Shopify REST уже имеют успешные отдельные runtime-проверки (§17.93–§17.107), но это не означает полной совместимости со сторонними MCP-клиентами или реальным Shopify-магазином. Остаточные сценарии сверять по runtime checklist. Отдельно остаются непроверенными реальные пользовательские потоки модулей и Price Storage migration/restore.
+Customer Pricing: базовые runtime-сценарии cart-tier и frontend quantity data прошли; остаются active-price-under-range, пользовательские save/import/export и браузерная проверка витрины. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
 
 ## Правила ведения счётчика
 
@@ -157,7 +157,7 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 ## Последнее подтверждённое изменение
 
-- §17.107: latest run 47387311340 — 116 runtime assertions, success; static run 47387311270 — success. Дополнительно подтверждены Shopify REST shop isolation/variation filtering/opaque product ID/pagination, а также MCP HTTP transport через curl и одноразовый WordPress Application Password: anonymous initialize denied, authenticated session, tools/list, ability discovery и отзыв пароля. Shopify live account, сторонний MCP SDK, browser checkout/payment capture и WPML translation runtime остаются вне покрытия.
+- Последний подтверждённый CI на 2026-12-06: Static CI #880 (47616559433) — SUCCESS; WordPress/WooCommerce Runtime CI #309 (47616559457) — SUCCESS, 412 PASS и 0 FAIL. На #309 дополнительно проверена агрегация заказов parent + subaccount в Group Rules. Более ранние подтверждённые результаты: Customer Pricing #307 — 407 PASS / 0 FAIL; bulk-order runtime #308 — SUCCESS; Static CI #879 — SUCCESS.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -175,7 +175,7 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 ## Что означает текущий статус
 
-Плагин **не объявляется полностью исправленным или готовым к релизу**. Успешные Static CI и WordPress/WooCommerce runtime smoke подтверждают только те проверки, которые реально входят в workflow. В частности, Price Storage fault-injection на MySQL 8.0 прошёл, но полный цикл миграции/восстановления, MyISAM restore и конкурентные изменения цен не проверены. Также не закрыты пользовательские сценарии Group Rules, фактическое применение Dynamic Rules, Customer Pricing save/import/export/storefront, Registration Files upload/download и другие пункты раздела 11 runtime checklist. Проверки не повторять без причины: выполнять только сценарии, которые закрывают конкретный незакрытый пункт.
+Плагин **не объявляется полностью исправленным или готовым к релизу**. Static CI и WordPress/WooCommerce runtime smoke подтверждают только покрытые workflow сценарии. Price Storage fault-injection на MySQL 8.0 прошёл, но полный цикл миграции/восстановления, MyISAM restore и конкурентные изменения цен остаются вне полного покрытия. Для Group Rules подтверждены evaluator, status hook, cron batch и parent/subaccount aggregation, но browser editor и HPOS/classic matrix не проверены. Для Customer Pricing подтверждены отдельные cart-tier сценарии, но save/import/export, active-price-under-range и browser storefront остаются открытыми. Registration Files upload/download и другие пункты runtime checklist также не закрыты. Проверки не повторять без причины: выполнять только сценарии, которые закрывают конкретный незакрытый пункт.
 
 
 - §17.122: runtime smoke расширен сценарием обновления цены через `update_post_meta()` во время `STATE_RESTORING`, до обработки optimized row. Проверяется немедленное чтение нового значения, отсутствие перезаписи старым optimized snapshot и удаление обработанной optimized row. Commit `1e784a92779e477aa1b85ea12e74a53b5f301885`; CI result ожидается. Прямые SQL writers и конкурентные interleavings остаются вне покрытия.
@@ -451,3 +451,11 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-06 follow-up: Добавлены standalone regression assertions для двух проходов bulk-order tier calculation: оба обязаны прибавлять общее количество корзины к уже рассчитанному количеству товара; перезаписывающая формула запрещена. Static CI для тестового guard ожидается.
+
+
+## Актуализация статусов CI — 2026-12-06
+
+- Customer Pricing: Runtime CI #307 (47615967842) — SUCCESS, 407 PASS / 0 FAIL. Проверены duplicate variation lines, режимы Sum Up Variations, frontend quantity map, сохранение уже рассчитанной цены в display callback, смена variation при неизменном cart key/quantity, замена cart line и unchanged-cart guard. Browser hover/table rendering и active-price-under-range не проверялись.
+- Bulk-order tier quantity: исправлен второй проход в public/assets/js/public.js: общее количество корзины прибавляется к уже накопленному количеству товара. Static CI #879 (47616316107) и Runtime CI #308 (47616245691) — SUCCESS. Standalone guard проверяет обе формулы; реальное browser interaction не запускалось.
+- Group Rules: Runtime CI #308 проверил evaluator, зарегистрированный order-status handler, periodic batch и daily throttle. Runtime CI #309 (47616559457) добавил parent + subaccount: общий all-time и daily index включает два completed orders на сумму 225; при отключённой parent-account equivalence subaccount исключается. Static CI #880 (47616559433) и Runtime CI #309 — SUCCESS; 412 PASS / 0 FAIL.
+- Предыдущие записи с пометкой pending для этих конкретных сценариев являются историей до завершения CI и заменяются результатами этого раздела. Не распространять эти результаты на браузерную проверку или полную приёмку соответствующих модулей.

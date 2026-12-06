@@ -1185,3 +1185,36 @@ The earlier #275–#277 failures remain documented as test-fixture/callback-targ
 ### Group Rules CI verification update (2026-12-06)
 
 The direct evaluator, registered order-status hook, scheduled periodic batch, and per-customer daily throttle assertions completed successfully in Runtime CI run 47616245691 (commit adf7921485f60c32434b1dfa96b576843b0f2887). Static CI run 47616316107 also passed. Subaccount aggregation is covered by a new expanded fixture and remains pending its own Runtime CI result.
+
+
+## 28. Customer Pricing tier/cart runtime regression batch (2026-12-06)
+
+Runtime CI #307 (47615967842) passed. The disposable fixture verifies:
+
+- Duplicate cart lines for variation A (2 + 3) aggregate to 5; sibling variation B remains isolated at 2 when Sum Up Variations is disabled.
+- With Sum Up Variations enabled, the parent-level quantity 7 is exposed for both child variations and the individual tier is applied to all relevant cart lines.
+- b2bking_frontend_data exposes the matching cart_quantities map in both modes.
+- The cart-item display callback does not replace a price already calculated by an individual customer tier.
+- A cart line changing variation A to B under the same key and quantity triggers recalculation; removing A and adding B under a new key at the same total quantity also triggers recalculation.
+- Repeating the callback with unchanged cart identities and quantities preserves the existing custom-price marker, confirming the unchanged-cart guard.
+
+**CI:** Runtime #307 SUCCESS, 407 PASS / 0 FAIL. Static CI #877 for the fixture commit also passed. Browser hover/table rendering, active-price-under-range, tier label correctness in a real browser, and Customer Pricing save/delete/import/export remain NOT TESTED.
+
+## 29. Bulk-order tier quantity aggregation (2026-12-06)
+
+In public/assets/js/public.js, the second pass previously replaced the accumulated product quantity with the current row quantity before adding cart_quantities_cartqty. It now adds the global cart quantity to the accumulated totalQuantity, matching the first pass.
+
+The standalone static regression test asserts that the additive expression exists in both passes and that the overwrite expression does not exist. Static CI #879 (47616316107) and WordPress/WooCommerce Runtime CI #308 (47616245691) passed. This validates source/static guard and the overall runtime workflow, not a real browser bulk-order interaction; that remains NOT TESTED.
+
+## 30. Group Rules parent/subaccount aggregation (2026-12-06)
+
+Runtime CI #309 (47616559457) passed the disposable fixture with a parent B2B customer and linked subaccount. Their completed orders (150 + 75) are both included in the parent's all-time and daily order indexes (2 orders / 225), allowing the configured threshold of 200 to be met. With parent-account equivalence disabled, the account ID resolver returns only the parent account. The same current runtime suite retains the previously verified evaluator, order-status hook, periodic batch and daily throttle assertions.
+
+**CI:** Static #880 (47616559433) — SUCCESS; Runtime #309 — SUCCESS, 412 PASS / 0 FAIL. Browser editor and HPOS/classic storage matrix remain NOT TESTED.
+
+
+## Runtime verification update — Customer Pricing, bulk-order and Group Rules (2026-12-06)
+
+- Customer Pricing Runtime CI #307 (47615967842) — SUCCESS, 407 PASS / 0 FAIL. Verified duplicate variation-line aggregation, Sum Up Variations on/off, localized frontend quantity map, cart-item display callback preservation, cart identity/replacement recalculation and unchanged-cart guard. Browser hover/table rendering, active-price-under-range and CRM save/delete/import/export remain NOT TESTED.
+- Bulk-order Static CI #879 (47616316107) and Runtime CI #308 (47616245691) — SUCCESS. Both JavaScript calculation passes now add the global cart quantity to the accumulated product quantity. Static regression assertions reject the previous overwrite expression. Real browser bulk-order interaction remains NOT TESTED.
+- Group Rules Runtime CI #308 — SUCCESS for direct evaluator, order-status hook, periodic batch and daily throttle. Runtime CI #309 (47616559457) — SUCCESS for parent/subaccount aggregation (2 completed orders, total 225) and exclusion of subaccount orders when parent-account equivalence is disabled. Static CI #880 (47616559433) — SUCCESS. Browser editor and full HPOS/classic matrix remain NOT TESTED.

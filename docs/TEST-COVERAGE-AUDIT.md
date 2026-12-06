@@ -92,9 +92,9 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 
 ## Next test batches
 
-1. Customer Pricing remaining cart behavior: cart composition/recalculation state, cart-item tier labels, frontend hover data and active price under range.
-2. Group Rules synchronization, AJAX authorization, subaccount order aggregation, cache invalidation, cron lifecycle and HPOS.
-3. Payment gateways, registration persistence, WPML product/variation metadata and admin asset scope.
+1. Customer Pricing: active-price-under-range, cart-item tier labels and actual browser hover/table rendering; separately verify save/delete/import/export on the disposable stand.
+2. Group Rules: cache invalidation and HPOS/classic storage matrix; browser editor flow. Evaluator, order-status hook, periodic batch and parent/subaccount aggregation already have runtime coverage.
+3. Payment gateways in a real browser checkout, registration persistence, WPML product/variation metadata and admin asset scope.
 4. Browser-level admin/storefront/cart/checkout checks and external Store API/MCP client transport.
 
 Dynamic Rules duplicate-line consumers, variation-specific quantity behavior, Minimum Order product/category/tag scopes, product editor min/max/step saving and Required Multiple standard-rule saving are covered by the successful runtime run #278.
@@ -121,7 +121,7 @@ The first correction attempt still matched the group-rule handler; run #277 does
 
 Run #278 completed successfully. This verifies the corrected Minimum Order product/category/tag scopes, product editor min/max/step save validation, Required Multiple standard-rule save validation, Price Storage MyISAM coverage, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. Static checks also passed. The corresponding earlier failed runs are retained above as debugging history, not as current blockers.
 
-The first two test batches above are now covered by the current runtime suite. Remaining next batches begin with Customer Pricing cart tiers, variation aggregation and recalculation, followed by Group Rules synchronization/cache/cron and the integration/admin/lifecycle matrix.
+The Customer Pricing cart-tier aggregation/recalculation batch and the principal Group Rules evaluator/order lifecycle batch now have runtime coverage. The remaining work is narrowed to the gaps listed in Next test batches; successful CI smoke assertions do not imply browser or external-service coverage.
 
 
 - 2026-12-06: Added runtime assertions for frontend tier quantity localization. The test captures the data passed through `b2bking_frontend_data` and verifies variation A quantity 5 / sibling B quantity 2 when Sum Up Variations is off, then quantity 7 for both children when enabled. Static/runtime CI pending.
@@ -132,4 +132,11 @@ The first two test batches above are now covered by the current runtime suite. R
 
 ### Group Rules subaccount order aggregation — runtime regression coverage (2026-12-06)
 
-The runtime fixture now creates a parent B2B customer with a completed order of 150 and a linked subaccount with a completed order of 75. A Group Rule threshold of 200 must promote the parent, proving the evaluator aggregates both customers' paid orders. The same fixture verifies that the rebuilt all-time and daily order indexes include both orders (count 2, total 225), while disabling parent-account equivalence limits the account ID set to the parent. CI for this expanded fixture is pending; do not mark it PASS until the new runtime run succeeds.
+The runtime fixture now creates a parent B2B customer with a completed order of 150 and a linked subaccount with a completed order of 75. A Group Rule threshold of 200 must promote the parent, proving the evaluator aggregates both customers' paid orders. The same fixture verifies that the rebuilt all-time and daily order indexes include both orders (count 2, total 225), while disabling parent-account equivalence limits the account ID set to the parent. Runtime CI #309 (run 47616559457) passed the expanded fixture: parent + subaccount completed orders are both included in all-time and daily totals (2 orders / 225), and the subaccount is excluded when parent-account equivalence is disabled. Static CI #880 also passed.
+
+
+### Consolidated verification — 2026-12-06
+
+- **Customer Pricing:** Runtime CI #307 (47615967842) — SUCCESS, 407 PASS / 0 FAIL. Verified duplicate cart lines of one variation, sibling isolation with Sum Up Variations disabled, combined parent quantity when enabled, frontend cart_quantities localization, display callback preservation of an already calculated individual-tier price, variation identity changes, cart-line replacement at unchanged total quantity, and unchanged-cart recalculation guard. This does not verify browser hover/table rendering or active-price-under-range.
+- **Bulk-order tier quantity:** Static CI #879 (47616316107) — SUCCESS; Runtime CI #308 (47616245691) — SUCCESS. A standalone regression guard confirms both JS passes add the global cart quantity to the accumulated product quantity and neither pass overwrites it. Actual browser interaction remains NOT TESTED.
+- **Group Rules:** Runtime CI #308 verifies evaluator, order-status hook, scheduled periodic batch and daily throttle. Runtime CI #309 (47616559457) verifies parent/subaccount order aggregation and account-equivalence off behavior; 412 PASS / 0 FAIL in the complete runtime job. Static CI #880 (47616559433) — SUCCESS. Browser editor and HPOS/classic matrix remain NOT TESTED.
