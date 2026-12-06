@@ -1337,6 +1337,7 @@ codematrix_runtime_assert(
 );
 
 B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '', '' );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
 $customer_pricing_public->b2bking_active_price_under_range();
