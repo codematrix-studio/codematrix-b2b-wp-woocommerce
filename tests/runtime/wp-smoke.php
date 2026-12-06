@@ -1234,6 +1234,10 @@ add_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, -999999, 2
 $customer_pricing_import_output = '';
 $customer_pricing_import_exception = '';
 $customer_pricing_imported_values = array();
+$customer_pricing_export_stdout = '';
+$customer_pricing_export_stderr = '';
+$customer_pricing_export_exit_code = -1;
+$customer_pricing_export_error = '';
 try {
 	if ( ! class_exists( 'B2bking_Admin' ) || function_exists( 'error_handler' ) ) {
 		throw new RuntimeException( 'B2bking_Admin is unavailable or its import error handler name is already occupied.' );
@@ -1252,6 +1256,48 @@ try {
 		'group_sale' => get_post_meta( $customer_pricing_import_product_id, 'b2bking_sale_product_price_group_' . $customer_pricing_import_group_id, true ),
 		'group_tiers' => get_post_meta( $customer_pricing_import_product_id, 'b2bking_product_pricetiers_group_' . $customer_pricing_import_group_id, true ),
 	);
+
+	// The export handler exits after streaming CSV, so exercise it in a child PHP process.
+	try {
+		if ( ! function_exists( 'proc_open' ) ) {
+			throw new RuntimeException( 'proc_open is unavailable in the runtime environment.' );
+		}
+		$customer_pricing_export_child_file = tempnam( sys_get_temp_dir(), 'b2bking-price-export-' );
+		$customer_pricing_export_child_code = "<?php\n";
+		$customer_pricing_export_child_code .= "define( 'WP_ADMIN', true );\n";
+		$customer_pricing_export_child_code .= "define( 'DOING_AJAX', true );\n";
+		$customer_pricing_export_child_code .= "\$_SERVER['PHP_SELF'] = '/wp-admin/admin-ajax.php';\n";
+		$customer_pricing_export_child_code .= "\$_SERVER['SCRIPT_NAME'] = '/wp-admin/admin-ajax.php';\n";
+		$customer_pricing_export_child_code .= 'require_once ' . var_export( ABSPATH . 'wp-load.php', true ) . ";\n";
+		$customer_pricing_export_child_code .= 'wp_set_current_user( ' . (int) $customer_pricing_import_admin_id . " );\n";
+		$customer_pricing_export_child_code .= "\$_REQUEST['security'] = wp_create_nonce( 'b2bking_security_nonce' );\n";
+		$customer_pricing_export_child_code .= "do_action( 'wp_ajax_b2bkingdownloadpricelist' );\n";
+		file_put_contents( $customer_pricing_export_child_file, $customer_pricing_export_child_code );
+		$customer_pricing_export_process = proc_open(
+			escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $customer_pricing_export_child_file ),
+			array(
+				0 => array( 'pipe', 'r' ),
+				1 => array( 'pipe', 'w' ),
+				2 => array( 'pipe', 'w' ),
+			),
+			$customer_pricing_export_pipes,
+			ABSPATH
+		);
+		if ( ! is_resource( $customer_pricing_export_process ) ) {
+			throw new RuntimeException( 'Could not start the CSV export child process.' );
+		}
+		fclose( $customer_pricing_export_pipes[0] );
+		$customer_pricing_export_stdout = stream_get_contents( $customer_pricing_export_pipes[1] );
+		$customer_pricing_export_stderr = stream_get_contents( $customer_pricing_export_pipes[2] );
+		fclose( $customer_pricing_export_pipes[1] );
+		fclose( $customer_pricing_export_pipes[2] );
+		$customer_pricing_export_exit_code = proc_close( $customer_pricing_export_process );
+		if ( file_exists( $customer_pricing_export_child_file ) ) {
+			unlink( $customer_pricing_export_child_file );
+		}
+	} catch ( Throwable $export_exception ) {
+		$customer_pricing_export_error = $export_exception->getMessage();
+	}
 } catch ( Throwable $exception ) {
 	if ( ob_get_level() > 0 ) {
 		$customer_pricing_import_output = ob_get_clean();
@@ -1287,7 +1333,50 @@ $customer_pricing_import_b2c_tiers_match = '1:55.00;5:50.00;' === $customer_pric
 $customer_pricing_import_group_prices_match = '60.00' === $customer_pricing_imported_values['group_regular']
 	&& '55.00' === $customer_pricing_imported_values['group_sale']
 	&& '1:50.00;5:45.00;' === $customer_pricing_imported_values['group_tiers'];
-if ( ! $customer_pricing_import_success || ! $customer_pricing_import_product_prices_match || ! $customer_pricing_import_b2c_tiers_match || ! $customer_pricing_import_group_prices_match ) {
+
+$customer_pricing_export_rows = array();
+foreach ( preg_split( '/\\r\\n|\\r|\\n/', trim( $customer_pricing_export_stdout ) ) as $export_line ) {
+	if ( '' !== trim( $export_line ) ) {
+		$export_row = str_getcsv( $export_line );
+		if ( isset( $export_row[0] ) ) {
+			$export_row[0] = preg_replace( '/^\\xEF\\xBB\\xBF/', '', $export_row[0] );
+		}
+		$customer_pricing_export_rows[] = $export_row;
+	}
+}
+$customer_pricing_export_header = array();
+$customer_pricing_export_product_row = array();
+foreach ( $customer_pricing_export_rows as $export_row ) {
+	if ( isset( $export_row[0] ) && 0 === strpos( $export_row[0], 'Product or Variation ID' ) ) {
+		$customer_pricing_export_header = $export_row;
+	}
+	if ( isset( $export_row[0] ) && 0 === strpos( $export_row[0], (string) $customer_pricing_import_product_id . ':' ) ) {
+		$customer_pricing_export_product_row = $export_row;
+	}
+}
+$customer_pricing_export_group_columns = array( 'regular' => -1, 'sale' => -1, 'tiers' => -1 );
+foreach ( $customer_pricing_export_header as $column_index => $column_name ) {
+	if ( 0 === strpos( $column_name, (string) $customer_pricing_import_group_id . ': ' ) ) {
+		if ( preg_match( '/Regular Price$/', $column_name ) ) {
+			$customer_pricing_export_group_columns['regular'] = $column_index;
+		} elseif ( preg_match( '/Sale Price$/', $column_name ) ) {
+			$customer_pricing_export_group_columns['sale'] = $column_index;
+		} elseif ( preg_match( '/Tiered Price$/', $column_name ) ) {
+			$customer_pricing_export_group_columns['tiers'] = $column_index;
+		}
+	}
+}
+$customer_pricing_export_matches_import = 0 === $customer_pricing_export_exit_code
+	&& '' === $customer_pricing_export_error
+	&& ! empty( $customer_pricing_export_header )
+	&& ! empty( $customer_pricing_export_product_row )
+	&& '77.00' === ( $customer_pricing_export_product_row[1] ?? '' )
+	&& '66.00' === ( $customer_pricing_export_product_row[2] ?? '' )
+	&& '1:55.00;5:50.00;' === ( $customer_pricing_export_product_row[3] ?? '' )
+	&& '60.00' === ( $customer_pricing_export_product_row[ $customer_pricing_export_group_columns['regular'] ] ?? '' )
+	&& '55.00' === ( $customer_pricing_export_product_row[ $customer_pricing_export_group_columns['sale'] ] ?? '' )
+	&& '1:50.00;5:45.00;' === ( $customer_pricing_export_product_row[ $customer_pricing_export_group_columns['tiers'] ] ?? '' );
+if ( ! $customer_pricing_import_success || ! $customer_pricing_import_product_prices_match || ! $customer_pricing_import_b2c_tiers_match || ! $customer_pricing_import_group_prices_match || ! $customer_pricing_export_matches_import ) {
 	echo 'Customer Pricing CSV import diagnostic: ' . wp_json_encode(
 		array(
 			'exception' => $customer_pricing_import_exception,
@@ -1301,6 +1390,7 @@ codematrix_runtime_assert( $customer_pricing_import_success, 'Customer Pricing a
 codematrix_runtime_assert( $customer_pricing_import_product_prices_match, 'Customer Pricing admin CSV import updates product Regular and Sale Price' );
 codematrix_runtime_assert( $customer_pricing_import_b2c_tiers_match, 'Customer Pricing admin CSV import updates B2C tier prices' );
 codematrix_runtime_assert( $customer_pricing_import_group_prices_match, 'Customer Pricing admin CSV import updates group Regular, Sale and tier prices' );
+codematrix_runtime_assert( $customer_pricing_export_matches_import, 'B2B price-list CSV export reproduces imported product and group price data' );
 
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
 	$cart = new WC_Cart();
