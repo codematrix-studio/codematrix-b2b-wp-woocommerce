@@ -952,6 +952,94 @@ codematrix_runtime_assert(
 	true === $individual_tiers_saved && '5:42.50;10:39.90;' === $individual_tiers,
 	'Customer Pricing stores and retrieves normalized individual quantity tiers'
 );
+/*
+ * Individual quantity tiers in cart: variation quantities are isolated by
+ * default and are aggregated only when the variable parent enables the option.
+ */
+$customer_pricing_variable = new WC_Product_Variable();
+$customer_pricing_variable->set_name( 'CI Customer Pricing variable product' );
+$customer_pricing_variable->set_status( 'publish' );
+$customer_pricing_parent_id = $customer_pricing_variable->save();
+codematrix_runtime_assert( $customer_pricing_parent_id > 0, 'Customer Pricing variable parent fixture is created' );
+
+$customer_pricing_variations = array();
+foreach ( array( 'a', 'b' ) as $variation_suffix ) {
+	$customer_pricing_variation = new WC_Product_Variation();
+	$customer_pricing_variation->set_parent_id( $customer_pricing_parent_id );
+	$customer_pricing_variation->set_regular_price( '100.00' );
+	$customer_pricing_variation->set_price( '100.00' );
+	$customer_pricing_variation_id = $customer_pricing_variation->save();
+	codematrix_runtime_assert( $customer_pricing_variation_id > 0, 'Customer Pricing variation ' . $variation_suffix . ' fixture is created' );
+	$customer_pricing_variations[ $variation_suffix ] = $customer_pricing_variation_id;
+	update_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '30.00' );
+	$tiers_saved = B2bking_Globalhelper::set_user_product_tiers(
+		$customer_pricing_variation_id,
+		$dynamic_user_id,
+		array( array( 'quantity' => '5', 'price' => '42.50' ) )
+	);
+	codematrix_runtime_assert( $tiers_saved, 'Customer Pricing individual tier is saved for variation ' . $variation_suffix );
+}
+
+$make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
+	$cart = new WC_Cart();
+	$cart->cart_contents = array(
+		'ci-customer-tier-' . $line_suffix . '-a' => array(
+			'key'          => 'ci-customer-tier-' . $line_suffix . '-a',
+			'product_id'   => $GLOBALS['customer_pricing_parent_id'],
+			'variation_id' => $customer_pricing_variations['a'],
+			'quantity'     => 3,
+			'data'         => wc_get_product( $customer_pricing_variations['a'] ),
+			'variation'    => array(),
+		),
+		'ci-customer-tier-' . $line_suffix . '-b' => array(
+			'key'          => 'ci-customer-tier-' . $line_suffix . '-b',
+			'product_id'   => $GLOBALS['customer_pricing_parent_id'],
+			'variation_id' => $customer_pricing_variations['b'],
+			'quantity'     => 2,
+			'data'         => wc_get_product( $customer_pricing_variations['b'] ),
+			'variation'    => array(),
+		),
+	);
+	return $cart;
+};
+
+$GLOBALS['customer_pricing_parent_id'] = $customer_pricing_parent_id;
+$customer_pricing_no_sum_cart = $make_customer_pricing_variation_cart( 'no-sum' );
+WC()->cart = $customer_pricing_no_sum_cart;
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_no_sum_cart );
+codematrix_runtime_assert(
+	30.0 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-a' ]['data']->get_price()
+	&& 30.0 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-b' ]['data']->get_price(),
+	'Customer Pricing does not combine quantities across variations when sum-up is disabled'
+);
+
+$customer_pricing_sum_cart = $make_customer_pricing_variation_cart( 'sum' );
+WC()->cart = $customer_pricing_sum_cart;
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sum_cart );
+$customer_pricing_aggregated_tier_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'100.00',
+	wc_get_product( $customer_pricing_variations['a'] )
+);
+codematrix_runtime_assert(
+	100.0 === (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-a' ]['data']->get_price()
+	&& 100.0 === (float) $customer_pricing_sum_cart->cart_contents[ 'ci-customer-tier-sum-b' ]['data']->get_price()
+	&& 42.5 === (float) $customer_pricing_aggregated_tier_price,
+	'Customer Pricing aggregates quantities across variations and applies the individual tier at combined quantity 5'
+);
+
+foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
+	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
+	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+	wp_delete_post( $customer_pricing_variation_id, true );
+}
+delete_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations' );
+wp_delete_post( $customer_pricing_parent_id, true );
+unset( $GLOBALS['customer_pricing_parent_id'] );
+
 delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id );
 delete_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
