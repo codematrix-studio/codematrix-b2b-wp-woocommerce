@@ -2,6 +2,26 @@
 
 Дата актуализации: 2026-12-06  
 Рабочая ветка: `main`  
+Последний проверенный main commit: `da3440327c6f68350457f6de26723fb0bbe9091a`  
+Последний подтверждённый code/test commit в сводке: `8b003aafa316a6f67386ce3fc47712a12e05a4f2`  
+Основной журнал: [CORE-PRO-MERGE-AUDIT.md](CORE-PRO-MERGE-AUDIT.md)  
+Индекс документации: [DOCS-INDEX.md](DOCS-INDEX.md)
+
+## Текущий статус
+
+Точный общий счётчик закрытых пунктов и остаточных работ не публикуется: аудит и runtime-проверки ведутся разными сериями, а полный конечный перечень приёмочных сценариев ещё не зафиксирован. Исторические записи ниже сохранены как журнал, а не как текущая оценка готовности.
+
+Последние доступные CI:
+- Static CI run [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223) — SUCCESS на текущем main commit.
+- Runtime CI run [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS на code/test commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`; число assertions для этого запуска не подтверждено.
+- Последний runtime run с документированным числом: #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL.
+
+## Области и границы покрытия
+
+# CodeMatrix B2B — сводный статус технической подготовки Core / PRO
+
+Дата актуализации: 2026-12-06  
+Рабочая ветка: `main`  
 Последний подтверждённый code/test commit: `8b003aafa316a6f67386ce3fc47712a12e05a4f2`  
 Основной журнал: `docs/CORE-PRO-MERGE-AUDIT.md`
 
