@@ -24,6 +24,21 @@ codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file
 
 codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
 
+$runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'plain_copies' );
+$runtime_plain_copies_method->setAccessible( true );
+$runtime_companion_file = trailingslashit( wp_upload_dir()['basedir'] ) . '2026/12/source.jpg';
+$runtime_companion_paths = $runtime_plain_copies_method->invoke(
+	null,
+	$runtime_companion_file,
+	array(
+		'animated_video'        => 'source.mp4',
+		'animated_video_poster' => 'source-poster.jpg',
+	),
+	false
+);
+codematrix_runtime_assert( in_array( path_join( dirname( $runtime_companion_file ), 'source.mp4' ), $runtime_companion_paths, true ), 'Registration Files migration cleanup includes animated video companions' );
+codematrix_runtime_assert( in_array( path_join( dirname( $runtime_companion_file ), 'source-poster.jpg' ), $runtime_companion_paths, true ), 'Registration Files migration cleanup includes animated video poster companions' );
+
 add_filter( 'b2bking_protect_registration_files', '__return_true', PHP_INT_MAX );
 $runtime_upload_key = 'codematrix_runtime_untrusted_upload';
 $_FILES[ $runtime_upload_key ] = array(
