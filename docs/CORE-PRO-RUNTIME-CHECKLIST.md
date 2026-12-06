@@ -1320,3 +1320,10 @@ Runtime CI #343 (47623932098) invokes `b2bking_crm_pricing_save` as the disposab
 Runtime CI #346 (47624700716) uses `WC_Product_CSV_Importer` directly with `update_existing=true`, `parse=true` and explicit mapping for the exact B2BKing CSV export headers. A disposable product with a unique SKU is updated by ID: Regular 77.00, Sale 66.00, B2C tiers `1:55.00;5:50.00;`. A second row leaves ID blank but supplies the same SKU and updates that product to Regular 88.00, Sale 77.00 and tiers `2:60.00;5:55.00;`. A third row leaves all three B2B meta cells blank; Customer Pricing helper getters then return empty regular, sale and tiers. The test removes the temporary product and CSV files.
 
 **CI:** Runtime #346 — SUCCESS, 457 PASS / 0 FAIL; Static #944 — SUCCESS. This is importer-engine coverage, not the browser upload/mapping wizard or full admin controller flow. Variation import, SKU conflicts, large/multi-batch files and Price Storage optimized-state CSV import remain NOT TESTED. The test runs last because WooCommerce's before-import hook sets the request-wide `B2BKING_WOO_IMPORT_RUNNING` flag.
+
+
+## 45. Native WooCommerce importer with active optimized Price Storage (2026-12-06)
+
+Runtime CI #347 (47625014250) continues the native importer fixture from §44. It seeds individual Regular 50.00, Sale 45.00 and tier `5:42.50;` in standard storage, migrates Price Storage to STATE_ACTIVE, then imports a CSV row for the existing product with Regular 99.00, Sale 88.00 and tier `3:77.00;`. After bridge queue flush, Customer Pricing getters return the new values from optimized storage and the managed Regular/Sale/tier postmeta rows are absent. The test starts reverse restore and verifies the same values in standard storage with the optimized table removed. The fixture saves/restores the previous Price Storage config/job options and deletes its temporary product/files.
+
+**CI:** Runtime #347 — SUCCESS, 459 PASS / 0 FAIL; Static #946 — SUCCESS. Variation import, SKU conflicts, large/multi-batch CSV and browser upload/mapping remain NOT TESTED.

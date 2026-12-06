@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `c916466a2f53832f5f57ff2e6e87d40b4aee665c`.
+Latest verified code/test commit for this audit: `eecf671b3e95107047582bc7446108d706e2f557`.
 
-- Static CI #944: [47624700718](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47624700718) — SUCCESS.
-- WordPress/WooCommerce runtime CI #346: [47624700716](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47624700716) — SUCCESS, 457 PASS assertions and zero FAIL assertions. Adds native WooCommerce CSV importer engine coverage for Customer Pricing Meta columns.
+- Static CI #946: [47625014215](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625014215) — SUCCESS.
+- WordPress/WooCommerce runtime CI #347: [47625014250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625014250) — SUCCESS, 459 PASS assertions and zero FAIL assertions. Adds native importer write/bridge/restore coverage while Price Storage is already active.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -264,4 +264,11 @@ Static CI #940 (47623932078) and Runtime CI #343 (47623932098) passed; 454 PASS 
 
 Runtime CI #346 instantiates WooCommerce's `WC_Product_CSV_Importer` with explicit column mapping matching the B2BKing export headers: `ID`, `SKU`, `Name`, and `Meta: b2bking_regular_price_user_{user}`, `Meta: b2bking_sale_price_user_{user}`, `Meta: b2bking_product_pricetiers_user_{user}`. With `update_existing=true`, the importer updates a disposable product by ID and writes Regular 77.00, Sale 66.00 and tiers `1:55.00;5:50.00;`. A second CSV row with blank ID and the same SKU updates that same product by SKU to Regular 88.00, Sale 77.00 and tiers `2:60.00;5:55.00;`. A third row with blank values clears the effective individual Regular/Sale/tier values; the Customer Pricing getters return empty values. The disposable product and temporary upload files are removed.
 
-Static CI #944 (47624700718) and Runtime CI #346 (47624700716) passed; 457 PASS / 0 FAIL. This exercises the WooCommerce importer engine with the custom Meta columns, not the browser upload/mapping wizard or the complete admin controller flow. SKU conflict, variation import, large files, multi-batch resume and Price Storage optimized-state CSV import remain NOT TESTED. The importer scenario runs at the end of the runtime script because WooCommerce fires `woocommerce_product_import_before_import`, which sets the request-wide `B2BKING_WOO_IMPORT_RUNNING` flag.
+Static CI #944 (47624700718) and Runtime CI #346 (47624700716) passed; 457 PASS / 0 FAIL. This exercises the WooCommerce importer engine with the custom Meta columns, not the browser upload/mapping wizard or the complete admin controller flow. SKU conflict, variation import, large files and multi-batch resume remain NOT TESTED. Native importer writes with active optimized Price Storage and reverse restore are covered by Runtime CI #347. The importer scenario runs at the end of the runtime script because WooCommerce fires `woocommerce_product_import_before_import`, which sets the request-wide `B2BKING_WOO_IMPORT_RUNNING` flag.
+
+
+### Native WooCommerce CSV importer with active Price Storage — Runtime CI #347 / Static CI #946 (2026-12-06)
+
+Runtime CI #347 extends the native importer engine scenario from #346. After seeding individual Customer Pricing values, the fixture migrates Price Storage to STATE_ACTIVE. A native WooCommerce CSV import updates Regular 99.00, Sale 88.00 and tiers `3:77.00;` for the existing product. After `B2bking_Price_Storage::flush_write_queue()`, Customer Pricing getters return the new values from the optimized table and the corresponding managed `wp_postmeta` rows are absent. Reverse restore returns the same Regular/Sale/tier values to standard postmeta and removes the optimized table.
+
+Static CI #946 (47625014215) and Runtime CI #347 (47625014250) passed; 459 PASS / 0 FAIL. The test runs at the end of the runtime script because the WooCommerce importer defines the request-wide B2BKing import flag. Variation import, SKU conflict handling and large/multi-batch CSV remain NOT TESTED.
