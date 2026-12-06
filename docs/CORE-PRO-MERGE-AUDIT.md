@@ -2626,3 +2626,14 @@ Static CI #946 (47625014215) и Runtime CI #347 завершились SUCCESS; 
 3. отдельный безопасный fallback, если его можно реализовать без публичного файла.
 
 **Подтверждено статически:** ветви fallback, обычная выдача `wp_get_attachment_url()` для незащищённого attachment, случайный префикс имени и ограничения attachment-page/REST guards. Прямой HTTP-запрос к URL на локальном стенде не выполнялся. Runtime и browser проверки не запускались.
+
+
+## 17.153. Dynamic Rules — variation quantity input default при заданном максимуме
+
+Статический проход variation-specific метода `b2bking_dynamic_minmax_order_amount_quantity_variation()` выявил, что ветка выравнивания `maximum_order` присваивала рассчитанный максимум в `$args['input_value']`. При одновременных minimum 2.25 и maximum 10.75 это заменяло начальное количество 2.25 на 10.75; при одном maximum 0.8 начальное значение 1 также подменялось максимумом.
+
+Исправлено в `public/class-b2bking-dynamic-rules.php`: ветка maximum теперь меняет только `max_value` и `max_qty`. Она не перезаписывает `input_value`, которое остаётся рассчитанным minimum или значением, переданным WooCommerce.
+
+Добавлены runtime assertions для комбинации min/max, decimal step boundaries, невыравненных значений и случая maximum-only.
+
+**CI:** Runtime #389 ([47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999)) — SUCCESS, 486 PASS / 0 FAIL log lines across the workflow; Static #1072 ([47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016)) — SUCCESS на commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`. Стендовый browser acceptance остаётся NOT TESTED.
