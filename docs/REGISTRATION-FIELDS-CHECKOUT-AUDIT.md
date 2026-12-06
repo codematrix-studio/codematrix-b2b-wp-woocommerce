@@ -1,7 +1,8 @@
 # Registration fields and Checkout audit
 
 **Branch:** `main`  
-**Audit date:** 2026-12-04  
+**Initial audit:** 2026-12-04  
+**Last updated:** 2026-12-06  
 **Method:** Source review only. No live WordPress/WooCommerce checkout, browser, file upload, or database fault-injection test was run.
 
 ## Confirmed correction
