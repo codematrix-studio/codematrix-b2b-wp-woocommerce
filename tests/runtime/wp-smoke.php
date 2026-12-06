@@ -1419,6 +1419,121 @@ if ( null !== $customer_pricing_previous_wp_query ) {
 }
 $GLOBALS['b2bking_data'] = array();
 
+
+/*
+ * Individual regular-only price lists must still use their quantity tiers in
+ * cart recalculation. Below the first threshold, the individual regular price
+ * remains in control and group sale pricing must not replace it.
+ */
+update_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '30.00' );
+update_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:35;' );
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_regular_tier_cart = new WC_Cart();
+$customer_pricing_regular_tier_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_regular_tier_product->set_price( '50.00' );
+$customer_pricing_regular_tier_cart->cart_contents = array(
+	'ci-customer-regular-tier-reached' => array(
+		'key'          => 'ci-customer-regular-tier-reached',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_regular_tier_product,
+	),
+);
+WC()->cart = $customer_pricing_regular_tier_cart;
+$GLOBALS['b2bking_data'] = array();
+b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-tier-sentinel', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_tier_cart );
+$customer_pricing_regular_tier_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_regular_tier_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'50.00',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	false === $customer_pricing_regular_tier_marker
+	&& 42.5 === (float) $customer_pricing_regular_tier_price,
+	'Customer Pricing applies an individual quantity tier for a regular-only price list when cart quantity reaches the threshold'
+);
+
+$customer_pricing_regular_below_cart = new WC_Cart();
+$customer_pricing_regular_below_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_regular_below_product->set_price( '50.00' );
+$customer_pricing_regular_below_cart->cart_contents = array(
+	'ci-customer-regular-tier-below' => array(
+		'key'          => 'ci-customer-regular-tier-below',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 4,
+		'data'         => $customer_pricing_regular_below_product,
+	),
+);
+WC()->cart = $customer_pricing_regular_below_cart;
+$GLOBALS['b2bking_data'] = array();
+b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-below-sentinel', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_below_cart );
+$customer_pricing_regular_below_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_regular_below_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'50.00',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	'ci-regular-only-below-sentinel' === $customer_pricing_regular_below_marker
+	&& 50.0 === (float) $customer_pricing_regular_below_price,
+	'Customer Pricing keeps the individual regular price below its tier threshold without falling back to the group sale price'
+);
+
+$customer_pricing_regular_variation_id = $customer_pricing_variations['a'];
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
+update_post_meta( $customer_pricing_regular_variation_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id, '40.00' );
+update_post_meta( $customer_pricing_regular_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '30.00' );
+update_post_meta( $customer_pricing_regular_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:35;' );
+B2bking_Globalhelper::set_user_product_prices( $customer_pricing_regular_variation_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$customer_pricing_regular_variation_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_regular_variation_cart = new WC_Cart();
+$customer_pricing_regular_variation_product = clone wc_get_product( $customer_pricing_regular_variation_id );
+$customer_pricing_regular_variation_product->set_price( '50.00' );
+$customer_pricing_regular_variation_cart->cart_contents = array(
+	'ci-customer-regular-tier-variation' => array(
+		'key'          => 'ci-customer-regular-tier-variation',
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_regular_variation_id,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_regular_variation_product,
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_regular_variation_cart;
+$GLOBALS['b2bking_data'] = array();
+b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-variation-sentinel', $customer_pricing_regular_variation_id, $dynamic_user_id );
+$customer_pricing_regular_variation_public = $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_variation_cart );
+$customer_pricing_regular_variation_marker = b2bking()->get_global_data( 'custom_set_price', $customer_pricing_regular_variation_id, $dynamic_user_id );
+$customer_pricing_regular_variation_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'50.00',
+	wc_get_product( $customer_pricing_regular_variation_id )
+);
+codematrix_runtime_assert(
+	false === $customer_pricing_regular_variation_marker
+	&& 42.5 === (float) $customer_pricing_regular_variation_price,
+	'Customer Pricing applies an individual quantity tier for a regular-only variation price list when its quantity reaches the threshold'
+);
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
+delete_post_meta( $customer_pricing_regular_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_regular_variation_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id );
+delete_post_meta( $customer_pricing_regular_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
+$GLOBALS['b2bking_data'] = array();
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
