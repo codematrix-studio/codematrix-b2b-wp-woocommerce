@@ -4214,8 +4214,14 @@
 				var rangeText = jQuery(this).find('td:nth-child(1)').data('range').toString();
 				var values = rangeText.replace(' – ', ' - ').split(' - ');
 				var useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity) === 1;
+				var upperValueText = values.length === 2 ? values[1].trim() : '';
+				var exclusiveUpper = upperValueText.charAt(0) === '<';
 				var setqty = values.length === 2
-					? window.B2bkingTieredPricingUtils.parseQuantity(useLowestQuantity ? values[0] : values[1], 1)
+					? (useLowestQuantity
+						? window.B2bkingTieredPricingUtils.parseQuantity(values[0], 1)
+						: (exclusiveUpper
+							? window.B2bkingTieredPricingUtils.parseQuantity(upperValueText.slice(1), 1) - 0.000001
+							: window.B2bkingTieredPricingUtils.parseQuantity(upperValueText, 1)))
 					: window.B2bkingTieredPricingUtils.parseQuantity(rangeText.split('+')[0], 1);
 
 				var min = window.B2bkingTieredPricingUtils.parseQuantity($('input[name=quantity]').attr('min'), 1);

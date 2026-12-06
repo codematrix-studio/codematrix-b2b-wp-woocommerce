@@ -1410,7 +1410,7 @@ $customer_pricing_tax_variation->save();
 B2bking_Globalhelper::set_user_product_prices( $customer_pricing_active_variation_id, $dynamic_user_id, '', '' );
 B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_active_variation_id, $dynamic_user_id, array() );
 update_post_meta( $customer_pricing_parent_id, 'b2bking_show_pricing_table', 'yes' );
-update_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:35.00;10:30.00;' );
+update_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '1:35.00;5:30.00;' );
 $customer_pricing_tax_context_ids = array();
 $customer_pricing_capture_tax_context = static function ( $price, $quantity, $tax_product ) use ( &$customer_pricing_tax_context_ids ) {
 	if ( is_object( $tax_product ) && method_exists( $tax_product, 'get_id' ) ) {
@@ -1418,6 +1418,14 @@ $customer_pricing_capture_tax_context = static function ( $price, $quantity, $ta
 	}
 	return $price;
 };
+$customer_pricing_quantity_args_filter = static function ( $args, $quantity_product ) use ( $customer_pricing_active_variation_id ) {
+	if ( is_object( $quantity_product ) && $customer_pricing_active_variation_id === $quantity_product->get_id() ) {
+		$args['min_value'] = 1;
+		$args['step'] = '0.5';
+	}
+	return $args;
+};
+add_filter( 'woocommerce_quantity_input_args', $customer_pricing_quantity_args_filter, PHP_INT_MAX, 2 );
 add_filter( 'woocommerce_get_price_excluding_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 add_filter( 'woocommerce_get_price_including_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 $customer_pricing_variation_table_result = $customer_pricing_public->b2bking_show_tiered_pricing_table_variation(
@@ -1431,15 +1439,17 @@ $customer_pricing_variation_table_result = $customer_pricing_public->b2bking_sho
 codematrix_runtime_assert(
 	isset( $customer_pricing_variation_table_result['availability_html'] )
 	&& false !== strpos( $customer_pricing_variation_table_result['availability_html'], 'b2bking_tiered_price_table' )
+	&& false !== strpos( $customer_pricing_variation_table_result['availability_html'], 'data-range="1 - 4.5"' )
 	&& in_array( $customer_pricing_active_variation_id, $customer_pricing_tax_context_ids, true )
 	&& ! in_array( $customer_pricing_parent_id, $customer_pricing_tax_context_ids, true ),
 	'Customer Pricing variation tier table converts tier prices with the variation tax class rather than the parent product tax class'
 );
+remove_filter( 'woocommerce_quantity_input_args', $customer_pricing_quantity_args_filter, PHP_INT_MAX );
 remove_filter( 'woocommerce_get_price_excluding_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX );
 remove_filter( 'woocommerce_get_price_including_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX );
 delete_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
 
-update_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_b2c', '5:35.00;10:30.00;' );
+update_post_meta( $customer_pricing_active_variation_id, 'b2bking_product_pricetiers_group_b2c', '1:35.00;5:30.00;' );
 $customer_pricing_tax_context_ids = array();
 add_filter( 'woocommerce_get_price_excluding_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 add_filter( 'woocommerce_get_price_including_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );

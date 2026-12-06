@@ -18,6 +18,9 @@ test('tier range matching supports fractional cart plus form quantities', () => 
 	assert.equal(utils.matchesRange(totalQuantity, '1'), true);
 	assert.equal(utils.matchesRange(1.5, '1 - 4'), true);
 	assert.equal(utils.matchesRange(4.5, '1 - 4'), false);
+	assert.equal(utils.matchesRange(4.5, '1 - 4.5'), true);
+	assert.equal(utils.matchesRange(4.5, '1 - < 5'), true);
+	assert.equal(utils.matchesRange(5, '1 - < 5'), false);
 	assert.equal(utils.matchesRange(4.5, '4+'), true);
 });
 
@@ -35,4 +38,7 @@ test('development and production storefront scripts use the shared tier helpers'
 	assert.match(source, /B2bkingTieredPricingUtils\.parseQuantity/);
 	assert.match(minified, /B2bkingTieredPricingUtils\.matchesRange/);
 	assert.match(minified, /B2bkingTieredPricingUtils\.parseQuantity/);
+	const publicPhp = fs.readFileSync(path.join(root, 'public/class-b2bking-public.php'), 'utf8');
+	assert.match(publicPhp, /b2bking_get_tiered_quantity_grid\( \$product \)/);
+	assert.match(publicPhp, /b2bking_get_tiered_quantity_grid\( \$variation \)/);
 });

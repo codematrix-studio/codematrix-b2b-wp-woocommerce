@@ -25,8 +25,12 @@
 		}
 		var values = normalized.split(' - ');
 		if (values.length === 2) {
-			return value + 1e-8 >= parseQuantity(values[0], 0)
-				&& value <= parseQuantity(values[1], 0) + 1e-8;
+			var lower = parseQuantity(values[0], 0);
+			var upperText = values[1].trim();
+			if (upperText.charAt(0) === '<') {
+				return value + 1e-8 >= lower && value < parseQuantity(upperText.slice(1), 0);
+			}
+			return value + 1e-8 >= lower && value <= parseQuantity(upperText, 0) + 1e-8;
 		}
 		return Math.abs(value - parseQuantity(normalized, 0)) < 1e-8;
 	}
