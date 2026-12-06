@@ -2,10 +2,10 @@
 
 **Target:** current `main` after Core dependency removal  
 **Актуально на:** 2026-12-06  
-**Текущий main на момент последней CI-проверки:** `4b7e220744ad8815876510c44edef9d70c38b783`  
-**Последний успешный Runtime CI:** [47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) (#366) — SUCCESS на commit `4b7e220744ad8815876510c44edef9d70c38b783`. Runtime smoke, Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate завершились успешно; итоговый assertion count не подтверждён.  
+**Текущий main на момент последней CI-проверки:** `c94dc83fa76ecc39ab787bc0734f0c807adfe8`  
+**Последний успешный Runtime CI:** [47639912556](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912556) (#368) — SUCCESS на commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`. Runtime smoke включает WooCommerce cart API quantity filter для variable variation в двух режимах; Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate также прошли. Итоговый assertion count не подтверждён.  
 **Последний runtime run с документированным счётчиком:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
-**Последний Static CI:** [47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341) (#1014) — SUCCESS на том же commit `4b7e220744ad8815876510c44edef9d70c38b783`.
+**Последний Static CI:** [47639912499](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912499) (#1022) — SUCCESS на том же commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
 
@@ -1385,3 +1385,10 @@ The shared `tiered-pricing-utils.js` exposes `sumQuantities()` using `parseQuant
 Runtime workflow steps all passed: WordPress/WooCommerce/plugin installation, WordPress runtime smoke tests, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. The runtime smoke includes both branches of `b2bking_ajax_qty_variable_variation_separately` for the variable-product quantity helper and fractional modulo tolerance tests just inside/outside the `0.00001` ratio boundary, plus decimal `0.3 / 0.1`. This verifies the direct helper behavior, not an end-to-end browser AJAX variation add-to-cart flow.
 
 This CI result does not replace the outstanding browser/admin/storefront acceptance and local Herd re-test of the current commit.
+
+
+## 52. Required Multiple variable variation quantity through WooCommerce cart API (2026-12-06)
+
+A disposable variable parent and child variation are added through `WC_Cart::add_to_cart()`, the same WooCommerce cart API used by the AJAX add-to-cart handler. The test registers the B2BKing quantity callback on `woocommerce_add_to_cart_quantity` and supplies a parent `woocommerce_quantity_input_args` fixture with minimum 2.5 and step 0.5. With `b2bking_ajax_qty_variable_variation_separately` enabled, quantity 1 remains 1; with it disabled, the cart item is added at quantity 2.5. The cart is isolated per scenario and the fixture/filter state is restored.
+
+**CI:** Runtime #368 ([47639912556](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912556)) — SUCCESS; Static #1022 ([47639912499](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912499)) — SUCCESS, commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`. This verifies the WooCommerce cart API/filter path, not the complete `WC_AJAX::add_to_cart` handler, bootstrap-time production callback registration, network request or browser interaction. Those remain NOT TESTED.
