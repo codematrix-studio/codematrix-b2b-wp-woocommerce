@@ -397,3 +397,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-06: Added fixed-price variable-parent and variation-specific runtime regressions. A parent rule aggregates all child variation lines (2 + 3 + 4 = 9) and excludes an unrelated simple product. A variation-A rule aggregates only its duplicate lines (2 + 3 = 5), excludes sibling variation B, and rejects a threshold of 9. Tests use an isolated cart adapter and disable the request cache only for this matching-specific test. Static CI 47592680721 and runtime CI 47592680715 passed; runtime recorded 314 PASS assertions and zero FAIL assertions. Commit: 18c6b2c5f26d0860d31f431a3852c907b893e07a. Multi-product Applies To fixed-price rules remain NOT TESTED.
+
+
+- 2026-12-06: Added multiple-options fixed-price per-product quantity regression. The rule selects products A and B; duplicate lines for A (2 + 3) satisfy the exact threshold 5 and receive the fixed price, while selected product B (quantity 4) and an unrelated product (quantity 100) do not. Static CI 47592881721 and runtime CI 47592881766 passed; runtime recorded 319 PASS assertions and zero FAIL assertions. Commit: 37e9ea50967cb4df275541ea455a5fba5add4274. Category/tag fixed-price scopes and additional operator boundaries remain NOT TESTED.
