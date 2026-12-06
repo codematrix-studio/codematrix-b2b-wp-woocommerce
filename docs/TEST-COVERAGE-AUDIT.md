@@ -6,11 +6,11 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`.
+Latest verified code/test commit for this audit: `2eedfdfef89db03afd5a57d90a5a3972fa4a686c`.
 
-- Static CI #905: [47619624504](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619624504) — SUCCESS.
-- WordPress/WooCommerce runtime CI #321: [47619624571](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619624571) — SUCCESS, 429 PASS assertions and zero FAIL assertions.
-- Current documentation HEAD `cbecf25da033fb352e0c16fae2a3a9e327139b9f` passed Static CI #906: [47619812103](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619812103) — SUCCESS; runtime was not rerun because only documentation changed.
+- Static CI #908: [47620005766](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620005766) — SUCCESS.
+- WordPress/WooCommerce runtime CI #323: [47620005786](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620005786) — SUCCESS, 436 PASS assertions and zero FAIL assertions.
+- Current documentation HEAD `1a7ab4747d67a1062746765927f3c4bc5de34d75` passed Static CI #909: [47620056233](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620056233) — SUCCESS; runtime was not rerun because only documentation changed.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
 
 ## Coverage added for completed quantity changes
@@ -197,4 +197,9 @@ Runtime CI #321 (47619624571) passed two assertions against isolated Discount Ev
 - product_value;smaller;60: the cart line is repriced by Customer Pricing from 100.00 to 50.00; the condition passes and the 20% discount produces 40.00.
 - cart_total_value;smaller;150: two units are repriced to 50.00 each; the condition sees a cart total of 100.00, passes and produces 40.00.
 
-Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Price Storage optimized-mode integration, additional condition operators and browser sale-price rendering remain NOT TESTED.
+Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing write operations while optimized mode is already active, additional condition operators and browser sale-price rendering remain NOT TESTED.
+
+
+### Customer Pricing + optimized Price Storage — Runtime CI #323 (2026-12-06)
+
+Runtime CI #323 (47620005786) passed the optimized storage integration fixture: optimize/migration activates the table; Customer Pricing reads individual regular price 50.00 and tier string `5:42.50;`; cart tier recalculation returns 42.50; restore returns both values to standard postmeta. Static CI #908 and Runtime CI #323 passed; 436 PASS / 0 FAIL. The first attempt (#322) failed only because the test expected an array while the helper returns the native tier string; the assertion was corrected in #323. Optimized-mode write operations and browser rendering remain NOT TESTED.

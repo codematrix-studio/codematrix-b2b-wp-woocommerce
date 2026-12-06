@@ -29,7 +29,7 @@
 
 ### Текущие приёмочные блоки
 
-Customer Pricing: duplicate-line aggregation, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale выбранные комбинации, Dynamic Rules Fixed Price override и Discount Everywhere conditions после Customer Pricing прошли runtime smoke (#307, #315, #316, #318–#321); остаются save/delete/import/export, Price Storage optimized-mode integration и браузерная проверка hover/table/cart display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
+Customer Pricing: duplicate-line aggregation, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale комбинации, Dynamic Rules Fixed Price/Discount Everywhere и post-pricing conditions прошли runtime smoke (#307, #315, #316, #318–#321); чтение individual regular price/tiers из optimized Price Storage, cart tier recalculation и restore прошли #323. Остаются save/delete/import/export, write-path Customer Pricing при уже активном optimized storage и браузерная проверка hover/table/cart display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
 
 ## Правила ведения счётчика
 
@@ -157,7 +157,7 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый code/test commit на 2026-12-06: `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`; Runtime CI #321 (47619624571) — SUCCESS, 429 PASS / 0 FAIL; Static CI #905 (47619624504) — SUCCESS. Документационный HEAD `cbecf25da033fb352e0c16fae2a3a9e327139b9f` прошёл Static CI #906 (47619812103) — SUCCESS. #321 подтвердил Discount Everywhere conditions product_value и cart_total_value после Customer Pricing. Предыдущие подтверждённые результаты: Fixed Price + Discount Everywhere #320 — 426 PASS / 0 FAIL; fixed-price override #319 — 424 PASS / 0 FAIL; sale-only/regular+sale tiers #318 — 423 PASS / 0 FAIL; regular-only cart tiers #316 — 420 PASS / 0 FAIL.
+- Последний подтверждённый code/test commit на 2026-12-06: `2eedfdfef89db03afd5a57d90a5a3972fa4a686c`; Runtime CI #323 (47620005786) — SUCCESS, 436 PASS / 0 FAIL; Static CI #908 (47620005766) — SUCCESS. Документационный HEAD `1a7ab4747d67a1062746765927f3c4bc5de34d75` прошёл Static CI #909 (47620056233) — SUCCESS. #323 подтвердил Customer Pricing чтение regular price и tiers из optimized Price Storage после migration, применение individual tier в cart callback и восстановление значений в postmeta. Предыдущие результаты: post-pricing conditions #321 — 429 PASS; Fixed Price + Discount Everywhere #320 — 426 PASS; fixed-price override #319 — 424 PASS.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -476,4 +476,7 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 
 Последний code/test commit: `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`; Runtime CI #321 (47619624571) — SUCCESS, 429 PASS / 0 FAIL; Static CI #905 (47619624504) — SUCCESS. Текущий documentation HEAD `cbecf25da033fb352e0c16fae2a3a9e327139b9f` прошёл Static CI #906 (47619812103) — SUCCESS. Runtime не запускался повторно после документационных изменений.
 
-Исторические записи со статусом pending выше сохраняются как журнал хода работ; если последующий раздел явно сообщает успешный прогон, именно последующий результат является текущим статусом. Следующий технический пробел в Customer Pricing — интеграция с Price Storage optimized state; браузерная проверка hover/table/cart display также не выполнена.
+Исторические записи со статусом pending выше сохраняются как журнал хода работ; если последующий раздел явно сообщает успешный прогон, именно последующий результат является текущим статусом. Следующий технический пробел в Customer Pricing — write-path при уже активном optimized Price Storage и browser-проверка hover/table/cart display. Runtime #323 проверил migration → optimized reads/cart tier → restore, но не запись новых individual prices в уже активную optimized таблицу.
+
+
+- 2026-12-06: Runtime CI #323 (47620005786) подтвердил Customer Pricing + Price Storage: после optimize/migration читаются individual regular price 50.00 и tier `5:42.50;`, cart tier callback возвращает 42.50, restore возвращает те же данные в standard postmeta. Static CI #908 (47620005766) и Runtime CI #323 прошли; 436 PASS / 0 FAIL. Первоначальный #322 завершился на ошибочном ожидании массива вместо нативной строки tiers; тест исправлен, код плагина не менялся.

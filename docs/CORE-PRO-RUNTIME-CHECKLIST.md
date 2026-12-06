@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`; на нём Runtime CI #321 прошёл (429 PASS / 0 FAIL), Static CI #905 также прошёл. Текущий документационный `main`: `cbecf25da033fb352e0c16fae2a3a9e327139b9f`, Static CI #906 — SUCCESS. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `2eedfdfef89db03afd5a57d90a5a3972fa4a686c`; на нём Runtime CI #323 прошёл (436 PASS / 0 FAIL), Static CI #908 также прошёл. Текущий документационный `main`: `1a7ab4747d67a1062746765927f3c4bc5de34d75`, Static CI #909 — SUCCESS. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -1245,4 +1245,11 @@ Runtime CI #319 (47618955706) verifies the filter precedence using disposable pr
 
 Runtime CI #321 (47619624571) passed two dedicated assertions. For product_value;smaller;60, Customer Pricing first changes the cart line from 100.00 to 50.00; the condition passes and the 20% Discount Everywhere rule returns 40.00. For cart_total_value;smaller;150, two units at 50.00 produce a post-pricing cart total of 100.00; the condition passes and the discount returns 40.00.
 
-**CI:** Static #905 (47619624504) — SUCCESS; Runtime #321 — SUCCESS, 429 PASS / 0 FAIL. Price Storage optimized-mode integration, additional condition operators and browser sale-price rendering remain NOT TESTED.
+**CI:** Static #905 (47619624504) — SUCCESS; Runtime #321 — SUCCESS, 429 PASS / 0 FAIL. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing writes while optimized storage is already active, additional Discount Everywhere operators and browser sale-price rendering remain NOT TESTED.
+
+
+## 36. Customer Pricing with optimized Price Storage (2026-12-06)
+
+Runtime CI #323 (47620005786) verifies the Customer Pricing integration across the Price Storage lifecycle. The fixture starts in standard postmeta mode, saves individual regular price 50.00 and tier `5:42.50;`, runs optimize/migration, confirms the optimized table is active, reads the same individual price and native tier string through Customer Pricing helpers, verifies cart recalculation returns tier price 42.50, then restores storage and confirms both values are back in postmeta.
+
+**CI:** Static #908 (47620005766) — SUCCESS; Runtime #323 — SUCCESS, 436 PASS / 0 FAIL. This covers migration → optimized read/cart-tier → restore. Customer Pricing write operations while optimized mode is already active, production data migration, concurrent writes and browser rendering remain NOT TESTED.
