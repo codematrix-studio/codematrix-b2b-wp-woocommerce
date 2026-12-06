@@ -320,8 +320,10 @@ The shared tier utility now exposes `sumQuantities()`, which parses each input t
 **CI:** Static #978 (47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and all tracked JavaScript syntax checks passed. This is code/unit/static coverage, not a browser interaction test.
 
 
-### Dynamic Rules variable-product AJAX quantity helper — Runtime CI #365 (2026-12-06)
+### Dynamic Rules variable-product AJAX quantity helper and fractional modulo tolerance — Runtime CI #365–#366 (2026-12-06)
 
 A disposable variable product is passed through `B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number()` with a `woocommerce_quantity_input_args` fixture setting parent minimum 2.5 and step 0.5. With `b2bking_ajax_qty_variable_variation_separately` enabled, the helper leaves quantity 1 unchanged; with the filter disabled, it applies the parent minimum 2.5. The test explicitly controls the filter value and confirms the fixture resolves to WooCommerce product type `variable`. The initial failed attempts exposed a strict PHP type assertion in the test (`1` compared with `1.0`); correcting the expected literal fixed the test without a production-code change.
 
-**CI:** Static #1009 ([47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644)) — SUCCESS; Runtime #365 ([47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660)) — SUCCESS. This verifies the helper's two filter branches, not the full AJAX variation add-to-cart request or browser cart interaction.
+The follow-up adds three `custom_modulo()` boundary assertions: a ratio just inside the `0.00001` tolerance is accepted, one just outside is rejected, and decimal `0.3 / 0.1` is accepted despite binary floating-point representation.
+
+**CI:** Static #1014 ([47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341)) — SUCCESS; Runtime #366 ([47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223)) — SUCCESS. This verifies the helper's two filter branches and modulo tolerance boundaries, not the full AJAX variation add-to-cart request or browser cart interaction.
