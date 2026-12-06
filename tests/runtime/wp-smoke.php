@@ -1159,6 +1159,142 @@ wp_delete_post( $duplicate_required_multiple_rule_id, true );
 wp_delete_post( $duplicate_required_multiple_product_id, true );
 wp_delete_post( $duplicate_required_multiple_unrelated_id, true );
 
+// Required Multiple category/tag scopes must aggregate every matching cart line
+// and must not count unrelated products.
+$required_multiple_category_term = wp_insert_term( 'CI Required Multiple category', 'product_cat' );
+$required_multiple_tag_term = wp_insert_term( 'CI Required Multiple tag', 'product_tag' );
+$required_multiple_taxonomy_product_a = new WC_Product_Simple();
+$required_multiple_taxonomy_product_a->set_name( 'CI Required Multiple taxonomy product A' );
+$required_multiple_taxonomy_product_a->set_status( 'publish' );
+$required_multiple_taxonomy_product_a->set_regular_price( '12.00' );
+$required_multiple_taxonomy_product_a->set_price( '12.00' );
+$required_multiple_taxonomy_product_a_id = $required_multiple_taxonomy_product_a->save();
+$required_multiple_taxonomy_product_b = new WC_Product_Simple();
+$required_multiple_taxonomy_product_b->set_name( 'CI Required Multiple taxonomy product B' );
+$required_multiple_taxonomy_product_b->set_status( 'publish' );
+$required_multiple_taxonomy_product_b->set_regular_price( '14.00' );
+$required_multiple_taxonomy_product_b->set_price( '14.00' );
+$required_multiple_taxonomy_product_b_id = $required_multiple_taxonomy_product_b->save();
+$required_multiple_taxonomy_unrelated = new WC_Product_Simple();
+$required_multiple_taxonomy_unrelated->set_name( 'CI Required Multiple taxonomy unrelated product' );
+$required_multiple_taxonomy_unrelated->set_status( 'publish' );
+$required_multiple_taxonomy_unrelated->set_regular_price( '8.00' );
+$required_multiple_taxonomy_unrelated->set_price( '8.00' );
+$required_multiple_taxonomy_unrelated_id = $required_multiple_taxonomy_unrelated->save();
+$required_multiple_taxonomy_fixture_ok = is_array( $required_multiple_category_term )
+	&& ! is_wp_error( $required_multiple_category_term )
+	&& is_array( $required_multiple_tag_term )
+	&& ! is_wp_error( $required_multiple_tag_term )
+	&& $required_multiple_taxonomy_product_a_id > 0
+	&& $required_multiple_taxonomy_product_b_id > 0
+	&& $required_multiple_taxonomy_unrelated_id > 0;
+codematrix_runtime_assert(
+	$required_multiple_taxonomy_fixture_ok,
+	'Required Multiple category/tag fixtures are created'
+);
+if ( $required_multiple_taxonomy_fixture_ok ) {
+	wp_set_object_terms( $required_multiple_taxonomy_product_a_id, array( (int) $required_multiple_category_term['term_id'] ), 'product_cat' );
+	wp_set_object_terms( $required_multiple_taxonomy_product_b_id, array( (int) $required_multiple_category_term['term_id'] ), 'product_cat' );
+	wp_set_object_terms( $required_multiple_taxonomy_product_a_id, array( (int) $required_multiple_tag_term['term_id'] ), 'product_tag' );
+	wp_set_object_terms( $required_multiple_taxonomy_product_b_id, array( (int) $required_multiple_tag_term['term_id'] ), 'product_tag' );
+	$required_multiple_taxonomy_cart_previous = WC()->cart;
+	$required_multiple_taxonomy_user_previous = get_current_user_id();
+	$required_multiple_taxonomy_cart = new WC_Cart();
+	WC()->cart = $required_multiple_taxonomy_cart;
+	wp_set_current_user( $dynamic_user_id );
+	$required_multiple_taxonomy_cart_ok = $required_multiple_taxonomy_cart->add_to_cart( $required_multiple_taxonomy_product_a_id, 2 )
+		&& $required_multiple_taxonomy_cart->add_to_cart( $required_multiple_taxonomy_product_b_id, 3 )
+		&& $required_multiple_taxonomy_cart->add_to_cart( $required_multiple_taxonomy_unrelated_id, 10 );
+	codematrix_runtime_assert(
+		$required_multiple_taxonomy_cart_ok,
+		'Required Multiple category/tag cart contains two matching products and an unrelated product'
+	);
+	$required_multiple_taxonomy_cart->calculate_totals();
+	$required_multiple_taxonomy_rule_ids_previous = get_option( 'b2bking_have_required_multiple_rules_list_ids', '' );
+	$required_multiple_taxonomy_rule_elements_previous = get_option( 'b2bking_have_required_multiple_rules_list_ids_elements', array() );
+	$required_multiple_taxonomy_rule_id = wp_insert_post(
+		array(
+			'post_type'   => 'b2bking_rule',
+			'post_status' => 'publish',
+			'post_title'  => 'CI Required Multiple category/tag quantity scope',
+		)
+	);
+	codematrix_runtime_assert(
+		$required_multiple_taxonomy_rule_id > 0,
+		'Required Multiple category/tag rule is created'
+	);
+	if ( $required_multiple_taxonomy_rule_id > 0 && $required_multiple_taxonomy_cart_ok ) {
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_what', 'required_multiple' );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_howmuch', '4' );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;5' );
+		update_option( 'b2bking_have_required_multiple_rules_list_ids', (string) $required_multiple_taxonomy_rule_id );
+		update_option(
+			'b2bking_have_required_multiple_rules_list_ids_elements',
+			array( 'group_' . $dynamic_group_id => array( $required_multiple_taxonomy_rule_id ) )
+		);
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'category_' . (int) $required_multiple_category_term['term_id'] );
+		$GLOBALS['b2bking_data'] = array();
+		$required_multiple_category_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+			array(),
+			wc_get_product( $required_multiple_taxonomy_product_a_id )
+		);
+		codematrix_runtime_assert(
+			isset( $required_multiple_category_result['step'] ) && 4.0 === (float) $required_multiple_category_result['step'],
+			'Required Multiple category scope aggregates matching products 2 + 3 and excludes unrelated quantity 10'
+		);
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
+		$GLOBALS['b2bking_data'] = array();
+		$required_multiple_category_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+			array(),
+			wc_get_product( $required_multiple_taxonomy_product_a_id )
+		);
+		codematrix_runtime_assert(
+			! isset( $required_multiple_category_boundary['step'] ),
+			'Required Multiple category scope rejects aggregate quantity below threshold 6'
+		);
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'tag_' . (int) $required_multiple_tag_term['term_id'] );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;5' );
+		$GLOBALS['b2bking_data'] = array();
+		$required_multiple_tag_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+			array(),
+			wc_get_product( $required_multiple_taxonomy_product_a_id )
+		);
+		codematrix_runtime_assert(
+			isset( $required_multiple_tag_result['step'] ) && 4.0 === (float) $required_multiple_tag_result['step'],
+			'Required Multiple tag scope aggregates matching products 2 + 3 and excludes unrelated quantity 10'
+		);
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
+		$GLOBALS['b2bking_data'] = array();
+		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+			array(),
+			wc_get_product( $required_multiple_taxonomy_product_a_id )
+		);
+		codematrix_runtime_assert(
+			! isset( $required_multiple_tag_boundary['step'] ),
+			'Required Multiple tag scope rejects aggregate quantity below threshold 6'
+		);
+	}
+	update_option( 'b2bking_have_required_multiple_rules_list_ids', $required_multiple_taxonomy_rule_ids_previous );
+	update_option( 'b2bking_have_required_multiple_rules_list_ids_elements', $required_multiple_taxonomy_rule_elements_previous );
+	WC()->cart = $required_multiple_taxonomy_cart_previous;
+	$GLOBALS['b2bking_data'] = array();
+	wp_set_current_user( $required_multiple_taxonomy_user_previous );
+	if ( ! empty( $required_multiple_taxonomy_rule_id ) ) {
+		wp_delete_post( $required_multiple_taxonomy_rule_id, true );
+	}
+	wp_delete_post( $required_multiple_taxonomy_product_a_id, true );
+	wp_delete_post( $required_multiple_taxonomy_product_b_id, true );
+	wp_delete_post( $required_multiple_taxonomy_unrelated_id, true );
+	if ( is_array( $required_multiple_category_term ) && ! is_wp_error( $required_multiple_category_term ) ) {
+		wp_delete_term( (int) $required_multiple_category_term['term_id'], 'product_cat' );
+	}
+	if ( is_array( $required_multiple_tag_term ) && ! is_wp_error( $required_multiple_tag_term ) ) {
+		wp_delete_term( (int) $required_multiple_tag_term['term_id'], 'product_tag' );
+	}
+}
+
 // Required Multiple variation-specific matching must use variation_id and aggregate
 // duplicate lines for that variation without counting its sibling variation.
 $required_multiple_variation_parent_id = wp_insert_post(
