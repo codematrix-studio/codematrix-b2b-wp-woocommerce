@@ -1501,37 +1501,43 @@ class B2bking_Dynamic_Rules {
 						$number_products = 0;
 						$total_price_products = 0;
 
-						// Calculate number of products in cart of this category AND total price of these products
-						if(is_object($cart)) {
-							foreach($cart->get_cart() as $cart_item_key => $cart_item){
-
-								if (isset($cart_item['b2bking_is_offer_child'])){
+						// Aggregate duplicate cart lines for each product before marking it
+						// as discounted by this rule's category/tag scope.
+						$products_in_current_scope = array();
+						if ( is_object( $cart ) ) {
+							foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+								if ( isset( $cart_item['b2bking_is_offer_child'] ) ) {
 									continue;
 								}
 
-								if (!in_array($multiselect_discount_rule, $multiselect_priority_rules[$cart_item_key], true)){
+								if ( ! in_array( $multiselect_discount_rule, $multiselect_priority_rules[ $cart_item_key ], true ) ) {
 									continue;
 								}
 
-								// if not already discounted
-								if (!isset($cart_item['variation_id'])){
-									$cart_item['variation_id'] = 0;
+								$cart_item_variation_id = isset( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : 0;
+								$cart_product_key = $cart_item['product_id'] . ' ' . $cart_item_variation_id;
+								if ( in_array( $cart_product_key, $products_discounted, true ) ) {
+									continue;
 								}
-								if (!in_array($cart_item['product_id'].' '.$cart_item['variation_id'], $products_discounted)){
-									if(b2bking()->b2bking_has_taxonomy($category_id, $taxonomy_name, $cart_item['product_id'])){
 
-										// already discounted
-										array_push($products_discounted, $cart_item['product_id'].' '.$cart_item['variation_id']);
-
-										$item_price = $cart_item['data']->get_price(); 
-										$item_qty = $cart_item["quantity"];// Quantity
-										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
-										$number_products += $item_qty; // ctotal number of items in cart
-										$total_price_products += $item_line_total; // calculated total items amount
+								if ( b2bking()->b2bking_has_taxonomy( $category_id, $taxonomy_name, $cart_item['product_id'] ) ) {
+									if ( ! isset( $products_in_current_scope[ $cart_product_key ] ) ) {
+										$products_in_current_scope[ $cart_product_key ] = array(
+											'quantity'   => 0,
+											'line_total' => 0,
+										);
 									}
+
+									$products_in_current_scope[ $cart_product_key ]['quantity'] += $cart_item['quantity'];
+									$products_in_current_scope[ $cart_product_key ]['line_total'] += apply_filters( 'b2bking_line_total_rules', $cart_item['line_total'], $cart_item );
 								}
-								
 							}
+						}
+
+						foreach ( $products_in_current_scope as $cart_product_key => $product_totals ) {
+							$products_discounted[] = $cart_product_key;
+							$number_products += $product_totals['quantity'];
+							$total_price_products += $product_totals['line_total'];
 						}
 
 						// Check discount conditions
