@@ -416,3 +416,10 @@ A source audit found 39 monetary/value comparisons that truncated configured thr
 The Customer Pricing / Discount Everywhere runtime fixture configures `cart_total_value;smaller;100.5` while the post-pricing cart total is 100.00. The rule now correctly applies the 20% discount. Before the fix, integer truncation changed the threshold to 100 and the strict smaller-than condition did not pass.
 
 **CI:** Runtime #398 ([47659244139](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244139)) — SUCCESS, 494 PASS / 0 FAIL log lines across the complete workflow; Static #1096 ([47659244154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244154)) — SUCCESS, commit `8af9f96fe91a7a0828053fa146f916e655c4200b`.
+
+
+### Fractional quantity parsing in public inputs — Static CI #1101 (2026-12-06)
+
+The public storefront script used `parseInt()` in the Riode theme plus/minus stepper and in bulk-order form min/max enforcement. These paths could truncate a fractional current quantity or fractional min/max boundary. Both source `public/assets/js/public.js` and production-enqueued `public/assets/js/public.min.js` now use `parseFloat()` for those quantity values. The separate `force_step_1` setting intentionally retains integer parsing because it explicitly forces whole-number quantities.
+
+**CI:** Static #1101 ([47659572724](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659572724)) — SUCCESS, commit `14db912ce6ae0541463d840c0e68edecd3f9d841`; PHP, JavaScript/JSX and JSON syntax checks plus standalone validations passed. This is not browser acceptance: real Riode theme behavior, bulk-order input clamping and theme compatibility remain NOT TESTED.
