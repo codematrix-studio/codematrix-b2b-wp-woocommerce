@@ -1443,3 +1443,15 @@ Runtime assertions:
 - при одном maximum 0.8 исходное input value 1 не подменяется максимумом.
 
 **CI:** Runtime #390 ([47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252)) — SUCCESS, 490 PASS / 0 FAIL строк логов всего workflow; Static #1077 ([47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144)) — SUCCESS на commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`. Вместе с §55–56 это покрывает оба PHP callback, но не заменяет browser acceptance.
+
+
+## 57. Fractional Dynamic Rules min/max quantity thresholds (2026-12-06)
+
+В `public/class-b2bking-dynamic-rules.php` устранены десять сравнений, которые теряли дробную часть порога через `intval($howmuch)`. Теперь проверка использует исходное числовое значение порога.
+
+Runtime fixture содержит две строки одного товара с количеством 2.1 и 3.1 (итого 5.2) и проверяет:
+- Minimum Order для cart total: 5.2 отклоняется при минимуме 5.5 и проходит при минимуме 5.2;
+- Maximum Order для cart total: 5.2 проходит при максимуме 5.5 и отклоняется при максимуме 5.1;
+- те же четыре граничных сценария для product/category/tag scopes (одна multiple-options rule проверяет все три области).
+
+**CI:** Runtime #393 ([47658498614](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498614)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1084 ([47658498661](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498661)) — SUCCESS на commit `81adf539341a4a0935d036e6362b37e16407d113`. Ручная проверка редактора правил и browser checkout остаются отдельными пунктами приёмки.
