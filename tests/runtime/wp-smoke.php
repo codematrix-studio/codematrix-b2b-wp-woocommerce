@@ -967,10 +967,17 @@ $disable_fixed_price_request_cache = static function ( $enabled, $product ) {
 };
 add_filter( 'b2bking_dynamic_rule_price_request_cache_enabled', $disable_fixed_price_request_cache, 10, 2 );
 $duplicate_fixed_price_result = wc_get_product( $duplicate_fixed_price_product_id )->get_price();
+$duplicate_fixed_price_direct_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price( 100.0, wc_get_product( $duplicate_fixed_price_product_id ) );
 remove_filter( 'b2bking_dynamic_rule_price_request_cache_enabled', $disable_fixed_price_request_cache, 10 );
+$duplicate_fixed_price_quantity_types = array_map(
+	static function ( $fixed_price_cart_item ) {
+		return gettype( $fixed_price_cart_item['quantity'] );
+	},
+	$duplicate_fixed_price_cart->get_cart()
+);
 codematrix_runtime_assert(
-	55.0 === (float) $duplicate_fixed_price_result,
-	'Fixed-price condition aggregates target quantities 2 + 3 across duplicate cart lines and excludes the unrelated product; actual price: ' . var_export( $duplicate_fixed_price_result, true ) . '; target product: ' . $duplicate_fixed_price_product_id . '; user/group: ' . get_current_user_id() . '/' . b2bking()->get_user_group( get_current_user_id() ) . '; condition: ' . get_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_conditions', true ) . '; cart lines: ' . wp_json_encode( $duplicate_fixed_price_cart_lines ) . '; applicable rules: ' . wp_json_encode( $duplicate_fixed_price_applicable_rules )
+	55.0 === (float) $duplicate_fixed_price_result && 55.0 === (float) $duplicate_fixed_price_direct_result,
+	'Fixed-price condition aggregates target quantities 2 + 3 across duplicate cart lines and excludes the unrelated product; hook price: ' . var_export( $duplicate_fixed_price_result, true ) . '; direct price: ' . var_export( $duplicate_fixed_price_direct_result, true ) . '; target product: ' . $duplicate_fixed_price_product_id . '; user/group: ' . get_current_user_id() . '/' . b2bking()->get_user_group( get_current_user_id() ) . '; condition: ' . get_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_conditions', true ) . '; threshold conversion: ' . var_export( b2bking()->get_woocs_price( 5 ), true ) . '; custom set price: ' . var_export( b2bking()->get_global_data( 'custom_set_price', $duplicate_fixed_price_product_id, get_current_user_id() ), true ) . '; cart lines: ' . wp_json_encode( $duplicate_fixed_price_cart_lines ) . '; quantity types: ' . wp_json_encode( $duplicate_fixed_price_quantity_types ) . '; applicable rules: ' . wp_json_encode( $duplicate_fixed_price_applicable_rules )
 );
 update_option( 'b2bking_have_fixed_price_rules_list_ids', $previous_fixed_rule_ids );
 update_option( 'b2bking_have_fixed_price_rules_list_ids_elements', $previous_fixed_rule_elements );
