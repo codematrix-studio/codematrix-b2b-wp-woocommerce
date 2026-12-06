@@ -64,7 +64,7 @@ Legacy-path shim-файлы временно удалялись коммитам
 
 
 
-## 75. Dynamic Rules — browser acceptance списка и базового редактора (2026-12-06)
+## 75. Dynamic Rules — browser acceptance списка и UI create/update (2026-12-06)
 
 **Automated browser acceptance:** PASS — Runtime CI #474 ([47685584223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47685584223)) на commit `db17bf8f7e43bbd994343b095f34a8ce4b086407`; Static CI #1248 ([47685584176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47685584176)) также SUCCESS на том же commit.
 
