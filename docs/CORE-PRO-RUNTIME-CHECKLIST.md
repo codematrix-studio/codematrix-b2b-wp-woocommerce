@@ -2,10 +2,10 @@
 
 **Target:** current `main` after Core dependency removal  
 **Актуально на:** 2026-12-06  
-**Текущий main:** `da3440327c6f68350457f6de26723fb0bbe9091a`  
+**Текущий main:** `ceab1a58bcbace4d884112f9f3c346a0431a06ed`  
 **Последний успешный Runtime CI:** [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS на commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`; число assertions для этого запуска не подтверждено.  
 **Последний runtime run с документированным счётчиком:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
-**Последний Static CI:** [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223) — SUCCESS на текущем main.
+**Последний Static CI:** [47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179) (#1001) — SUCCESS на текущем main `ceab1a58bcbace4d884112f9f3c346a0431a06ed`.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
 
