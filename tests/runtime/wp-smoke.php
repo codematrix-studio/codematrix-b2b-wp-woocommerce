@@ -2536,17 +2536,23 @@ codematrix_runtime_assert(
  * Individual customer price-list writes made while optimized storage is
  * already active must be bridged into the table and remain readable there.
  */
-$customer_pricing_storage_write_prices = B2bking_Globalhelper::set_user_product_prices(
-	$dynamic_product_id,
-	$dynamic_user_id,
-	'55.00',
-	'45.00'
+$customer_pricing_storage_ajax_previous_user = get_current_user_id();
+wp_set_current_user( $customer_pricing_import_admin_id );
+$customer_pricing_storage_ajax_nonce = wp_create_nonce( 'b2bking_security_nonce' );
+$customer_pricing_storage_write_result = $customer_pricing_run_save_action(
+	'wp_ajax_b2bking_crm_pricing_save',
+	array(
+		'security' => $customer_pricing_storage_ajax_nonce,
+		'product_id' => $dynamic_product_id,
+		'user_id' => $dynamic_user_id,
+		'regular' => '55.00',
+		'sale' => '45.00',
+		'tiers_present' => '1',
+		'tiers' => array( array( 'quantity' => '3', 'price' => '40.00' ) ),
+	)
 );
-$customer_pricing_storage_write_tiers = B2bking_Globalhelper::set_user_product_tiers(
-	$dynamic_product_id,
-	$dynamic_user_id,
-	array( array( 'quantity' => '3', 'price' => '40.00' ) )
-);
+$customer_pricing_storage_write_success = isset( $customer_pricing_storage_write_result['response']['success'] )
+	&& true === $customer_pricing_storage_write_result['response']['success'];
 B2bking_Price_Storage::flush_write_queue();
 clean_post_cache( $dynamic_product_id );
 B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
@@ -2562,8 +2568,7 @@ $customer_pricing_storage_raw_meta_count = $wpdb->get_var(
 	)
 );
 codematrix_runtime_assert(
-	$customer_pricing_storage_write_prices
-	&& $customer_pricing_storage_write_tiers
+	$customer_pricing_storage_write_success
 	&& '55.00' === (string) $customer_pricing_storage_written_prices['regular']
 	&& '45.00' === (string) $customer_pricing_storage_written_prices['sale']
 	&& '3:40.00;' === (string) $customer_pricing_storage_written_tiers
@@ -2595,21 +2600,44 @@ codematrix_runtime_assert(
 	&& 40.0 === (float) $customer_pricing_storage_write_price,
 	'Customer Pricing cart recalculation uses a tier written after optimized Price Storage was activated'
 );
-B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '55.00', '' );
+$customer_pricing_storage_sale_delete_result = $customer_pricing_run_save_action(
+	'wp_ajax_b2bking_product_customer_price_save',
+	array(
+		'security' => $customer_pricing_storage_ajax_nonce,
+		'product_id' => $dynamic_product_id,
+		'user_id' => $dynamic_user_id,
+		'regular' => '55.00',
+		'sale' => '',
+		'tiers_present' => '1',
+		'tiers' => array( array( 'quantity' => '3', 'price' => '40.00' ) ),
+	)
+);
+$customer_pricing_storage_sale_delete_success = isset( $customer_pricing_storage_sale_delete_result['response']['success'] )
+	&& true === $customer_pricing_storage_sale_delete_result['response']['success'];
 B2bking_Price_Storage::flush_write_queue();
 clean_post_cache( $dynamic_product_id );
 B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
 $customer_pricing_storage_deleted_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
 codematrix_runtime_assert(
-	'55.00' === (string) $customer_pricing_storage_deleted_prices['regular']
+	$customer_pricing_storage_sale_delete_success
+	&& '55.00' === (string) $customer_pricing_storage_deleted_prices['regular']
 	&& '' === (string) $customer_pricing_storage_deleted_prices['sale'],
 	'Customer Pricing removes an individual sale price from optimized Price Storage while preserving the regular price'
 );
-$customer_pricing_storage_delete_tiers = B2bking_Globalhelper::set_user_product_tiers(
-	$dynamic_product_id,
-	$dynamic_user_id,
-	array()
+$customer_pricing_storage_tier_delete_result = $customer_pricing_run_save_action(
+	'wp_ajax_b2bking_product_customer_price_save',
+	array(
+		'security' => $customer_pricing_storage_ajax_nonce,
+		'product_id' => $dynamic_product_id,
+		'user_id' => $dynamic_user_id,
+		'regular' => '55.00',
+		'sale' => '',
+		'tiers_present' => '1',
+		'tiers' => array(),
+	)
 );
+$customer_pricing_storage_delete_tiers = isset( $customer_pricing_storage_tier_delete_result['response']['success'] )
+	&& true === $customer_pricing_storage_tier_delete_result['response']['success'];
 clean_post_cache( $dynamic_product_id );
 B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
 $customer_pricing_storage_deleted_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
@@ -2633,6 +2661,7 @@ $customer_pricing_storage_restore_tiers = B2bking_Globalhelper::set_user_product
 	array( array( 'quantity' => '3', 'price' => '40.00' ) )
 );
 B2bking_Price_Storage::flush_write_queue();
+wp_set_current_user( $customer_pricing_storage_ajax_previous_user );
 clean_post_cache( $dynamic_product_id );
 B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
 $customer_pricing_storage_restore = B2bking_Price_Storage_Job::start_restore();
