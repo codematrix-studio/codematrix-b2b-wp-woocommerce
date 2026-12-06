@@ -6,7 +6,7 @@
 
 ## CI workflow
 
-**Последняя общая проверка:** Runtime CI #369 ([47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994)) и Static CI #1024 ([47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954)) — оба SUCCESS на commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
+**Актуальные успешные CI и tested commit:** ведутся централизованно в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Не фиксировать здесь отдельные run IDs: они быстро устаревают, а Runtime и Static workflows могут проверять разные commits.
 
 - Static checks: `.github/workflows/php-lint.yml`.
 - WordPress/WooCommerce runtime smoke: `.github/workflows/wp-runtime-smoke.yml`.
