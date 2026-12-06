@@ -1860,6 +1860,34 @@ delete_option( 'b2bking_have_unpurchasable_rules_list_ids' );
 delete_option( 'b2bking_have_discount_rules_list_ids' );
 $GLOBALS['b2bking_data'] = array();
 
+// A scalar/corrupt migration-job option must fail closed in both cached and
+// database-refresh reads, and a save must not overwrite the malformed record.
+require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage.php';
+require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-job.php';
+$price_storage_job_option = B2bking_Price_Storage::JOB_OPTION;
+$missing_price_storage_job = '__codematrix_price_storage_job_missing__';
+$previous_price_storage_job = get_option( $price_storage_job_option, $missing_price_storage_job );
+update_option( $price_storage_job_option, 'malformed-job-record' );
+$malformed_cached_job = B2bking_Price_Storage_Job::get_job();
+codematrix_runtime_assert(
+	'error' === $malformed_cached_job['status'] && '' !== $malformed_cached_job['last_error'],
+	'Price Storage cached job read rejects a non-array option'
+);
+$malformed_refreshed_job = B2bking_Price_Storage_Job::get_job( true );
+codematrix_runtime_assert(
+	'error' === $malformed_refreshed_job['status'] && '' !== $malformed_refreshed_job['last_error'],
+	'Price Storage database-refresh job read rejects a non-array option'
+);
+codematrix_runtime_assert(
+	false === B2bking_Price_Storage_Job::save_job( B2bking_Price_Storage_Job::default_job() ),
+	'Price Storage job save does not overwrite a malformed non-array option'
+);
+if ( $missing_price_storage_job === $previous_price_storage_job ) {
+	delete_option( $price_storage_job_option );
+} else {
+	update_option( $price_storage_job_option, $previous_price_storage_job );
+}
+
 $server = rest_get_server();
 $routes = $server->get_routes();
 codematrix_runtime_assert( isset( $routes['/wc/v3/b2bking/status'] ), 'Shopify status REST route is registered' );
