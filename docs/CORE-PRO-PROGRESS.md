@@ -29,7 +29,7 @@
 
 ### Текущие приёмочные блоки
 
-Customer Pricing: duplicate-line aggregation, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale выбранные комбинации и Dynamic Rules Fixed Price override прошли runtime smoke (#307, #315, #316, #318, #319); остаются save/delete/import/export, отдельные неохваченные комбинации, Price Storage integration и браузерная проверка hover/table/cart display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
+Customer Pricing: duplicate-line aggregation, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale выбранные комбинации, Dynamic Rules Fixed Price override и Discount Everywhere conditions после Customer Pricing прошли runtime smoke (#307, #315, #316, #318–#321); остаются save/delete/import/export, Price Storage optimized-mode integration и браузерная проверка hover/table/cart display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
 
 ## Правила ведения счётчика
 
@@ -157,7 +157,7 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый CI на 2026-12-06: Static CI #905 (47619624504) — SUCCESS; WordPress/WooCommerce Runtime CI #321 (47619624571) — SUCCESS, 429 PASS и 0 FAIL. #321 подтвердил Discount Everywhere conditions product_value и cart_total_value после Customer Pricing. Предыдущие подтверждённые результаты: Fixed Price + Discount Everywhere #320 — 426 PASS / 0 FAIL; fixed-price override #319 — 424 PASS / 0 FAIL; sale-only/regular+sale tiers #318 — 423 PASS / 0 FAIL; regular-only cart tiers #316 — 420 PASS / 0 FAIL.
+- Последний подтверждённый code/test commit на 2026-12-06: `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`; Runtime CI #321 (47619624571) — SUCCESS, 429 PASS / 0 FAIL; Static CI #905 (47619624504) — SUCCESS. Документационный HEAD `cbecf25da033fb352e0c16fae2a3a9e327139b9f` прошёл Static CI #906 (47619812103) — SUCCESS. #321 подтвердил Discount Everywhere conditions product_value и cart_total_value после Customer Pricing. Предыдущие подтверждённые результаты: Fixed Price + Discount Everywhere #320 — 426 PASS / 0 FAIL; fixed-price override #319 — 424 PASS / 0 FAIL; sale-only/regular+sale tiers #318 — 423 PASS / 0 FAIL; regular-only cart tiers #316 — 420 PASS / 0 FAIL.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -474,10 +474,6 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 
 ## Последняя синхронизация CI — 2026-12-06
 
-- Кодовый/test commit `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`: Static CI #895 (47618955671) и Runtime CI #319 (47618955706) — SUCCESS; runtime 424 PASS / 0 FAIL. Проверен override индивидуальной tier price правилом Dynamic Rules Fixed Price.
-- Документационный commit `e1167ac7d130b8faeabf341bf2c9bf0374caedce`: Static CI run 47619181233 — SUCCESS. Runtime не запускался повторно, поскольку commit содержит только документацию.
-- Исторические записи со статусом pending выше сохраняются как журнал хода работ; если последующий раздел явно сообщает успешный прогон, именно последующий результат является текущим статусом.
+Последний code/test commit: `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`; Runtime CI #321 (47619624571) — SUCCESS, 429 PASS / 0 FAIL; Static CI #905 (47619624504) — SUCCESS. Текущий documentation HEAD `cbecf25da033fb352e0c16fae2a3a9e327139b9f` прошёл Static CI #906 (47619812103) — SUCCESS. Runtime не запускался повторно после документационных изменений.
 
-- 2026-12-06: Runtime CI #320 (47619348514) проверил Fixed Price + Discount Everywhere: регулярная цена после цепочки individual price/tier + Dynamic Rules Fixed Price равна 30.00; правило Discount Everywhere со скидкой 20% рассчитывает sale price 24.00. Static CI #897 (47619348566) и Runtime CI #320 прошли; 426 PASS / 0 FAIL. Условия product_value/cart_total_value проверяются следующим отдельным набором.
-
-- 2026-12-06: Runtime CI #321 (47619624571) проверил Discount Everywhere conditions после Customer Pricing. product_value видит индивидуальную цену строки 50.00 (условие <60 проходит); cart_total_value видит сумму 100.00 для двух единиц по 50.00 (условие <150 проходит). В обоих случаях скидка 20% даёт 40.00. Static CI #905 (47619624504) и Runtime CI #321 прошли; 429 PASS / 0 FAIL. Следующий пробел — интеграция Customer Pricing с Price Storage в optimized state.
+Исторические записи со статусом pending выше сохраняются как журнал хода работ; если последующий раздел явно сообщает успешный прогон, именно последующий результат является текущим статусом. Следующий технический пробел в Customer Pricing — интеграция с Price Storage optimized state; браузерная проверка hover/table/cart display также не выполнена.

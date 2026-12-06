@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`; на нём Runtime CI #319 прошёл (424 PASS / 0 FAIL). Текущий `main` после документационной синхронизации: `e1167ac7d130b8faeabf341bf2c9bf0374caedce`. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`; на нём Runtime CI #321 прошёл (429 PASS / 0 FAIL), Static CI #905 также прошёл. Текущий документационный `main`: `cbecf25da033fb352e0c16fae2a3a9e327139b9f`, Static CI #906 — SUCCESS. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -1238,10 +1238,10 @@ Runtime CI #318 (47618546780) passed three assertions. A sale-only simple produc
 
 Runtime CI #319 (47618955706) verifies the filter precedence using disposable product/customer fixtures: Customer Pricing calculates an individual tier price of 42.50 at quantity 5; an applicable Dynamic Rules Fixed Price rule then overrides the final WooCommerce product price to 30.00. The existing filter order is intentional and was not changed in this test batch.
 
-**CI:** Static #895 (47618955671) — SUCCESS; Runtime #319 — SUCCESS, 424 PASS / 0 FAIL. The overlap of Fixed Price with Discount Everywhere, sale-price interactions and browser storefront rendering remain NOT TESTED.
+**CI:** Static #895 (47618955671) — SUCCESS; Runtime #319 — SUCCESS, 424 PASS / 0 FAIL. At the time of #319 the overlap with Discount Everywhere was not yet tested; Runtime #320 later covered it. Other sale-price interactions and browser storefront rendering remain NOT TESTED.
 
 
-## 34. Discount Everywhere conditions after Customer Pricing (2026-12-06)
+## 35. Discount Everywhere conditions after Customer Pricing (2026-12-06)
 
 Runtime CI #321 (47619624571) passed two dedicated assertions. For product_value;smaller;60, Customer Pricing first changes the cart line from 100.00 to 50.00; the condition passes and the 20% Discount Everywhere rule returns 40.00. For cart_total_value;smaller;150, two units at 50.00 produce a post-pricing cart total of 100.00; the condition passes and the discount returns 40.00.
 

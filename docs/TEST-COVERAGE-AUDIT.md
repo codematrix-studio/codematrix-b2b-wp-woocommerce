@@ -6,11 +6,11 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`.
+Latest verified code/test commit for this audit: `bc62ea203e678ffd5b3f2f3b8ddc5b99bc8d021e`.
 
-- Static CI: [47618955671](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47618955671) — SUCCESS.
-- WordPress/WooCommerce runtime CI: [47618955706](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47618955706) — SUCCESS, 424 PASS assertions and zero FAIL assertions.
-- The later documentation-only commit `e1167ac7d130b8faeabf341bf2c9bf0374caedce` also passed Static CI run [47619181233](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619181233); runtime was not rerun because no code/tests changed.
+- Static CI #905: [47619624504](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619624504) — SUCCESS.
+- WordPress/WooCommerce runtime CI #321: [47619624571](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619624571) — SUCCESS, 429 PASS assertions and zero FAIL assertions.
+- Current documentation HEAD `cbecf25da033fb352e0c16fae2a3a9e327139b9f` passed Static CI #906: [47619812103](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619812103) — SUCCESS; runtime was not rerun because only documentation changed.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
 
 ## Coverage added for completed quantity changes
