@@ -889,6 +889,77 @@ wp_set_current_user( $dynamic_user_id );
 $dynamic_b2b_price = wc_get_product( $dynamic_product_id )->get_price();
 codematrix_runtime_assert( 42.5 === (float) $dynamic_b2b_price, 'Dynamic Rules fixed-price rule changes the eligible B2B customer product price from 100.00 to 42.50' );
 
+/*
+ * Customer Pricing: individual customer prices must take precedence over the
+ * customer's B2B group prices. Exercise the actual public price callbacks,
+ * not only the metadata accessors.
+ */
+if ( ! class_exists( 'B2bking_Public' ) ) {
+	require_once B2BKING_DIR . 'public/class-b2bking-public.php';
+}
+$customer_pricing_public = ( new ReflectionClass( 'B2bking_Public' ) )->newInstanceWithoutConstructor();
+$customer_pricing_cart = new WC_Cart();
+$previous_customer_pricing_cart = WC()->cart;
+$previous_customer_pricing_user = get_current_user_id();
+WC()->cart = $customer_pricing_cart;
+wp_set_current_user( $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+
+update_post_meta( $dynamic_product_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id, '40.00' );
+update_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '30.00' );
+update_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id, '50.00' );
+update_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '45.00' );
+
+$customer_pricing_product = wc_get_product( $dynamic_product_id );
+$individual_regular_price = $customer_pricing_public->b2bking_individual_pricing_fixed_price( '100.00', $customer_pricing_product );
+$individual_sale_price = $customer_pricing_public->b2bking_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
+codematrix_runtime_assert(
+	50.0 === (float) $individual_regular_price,
+	'Customer Pricing individual regular price takes precedence over the B2B group regular price'
+);
+codematrix_runtime_assert(
+	45.0 === (float) $individual_sale_price,
+	'Customer Pricing individual sale price takes precedence over the B2B group sale price'
+);
+
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+$individual_regular_without_sale = $customer_pricing_public->b2bking_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
+codematrix_runtime_assert(
+	30.0 === (float) $individual_regular_without_sale,
+	'Customer Pricing does not combine an individual regular price with a B2B group sale price'
+);
+
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+$group_regular_fallback = $customer_pricing_public->b2bking_individual_pricing_fixed_price( '100.00', $customer_pricing_product );
+$group_sale_fallback = $customer_pricing_public->b2bking_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
+codematrix_runtime_assert(
+	40.0 === (float) $group_regular_fallback && 30.0 === (float) $group_sale_fallback,
+	'Customer Pricing falls back to B2B group regular and sale prices when individual prices are absent'
+);
+
+$individual_tiers_saved = B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array(
+		array( 'quantity' => '5', 'price' => '42.50' ),
+		array( 'quantity' => '10', 'price' => '39.90' ),
+	)
+);
+$individual_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+codematrix_runtime_assert(
+	true === $individual_tiers_saved && '5:42.5;10:39.9;' === $individual_tiers,
+	'Customer Pricing stores and retrieves normalized individual quantity tiers'
+);
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
+$GLOBALS['b2bking_data'] = array();
+WC()->cart = $previous_customer_pricing_cart;
+wp_set_current_user( $previous_customer_pricing_user );
+
+
 $dynamic_b2c_user_id = wp_insert_user(
 	array(
 		'user_login' => 'ci_dynamic_rules_b2c',
