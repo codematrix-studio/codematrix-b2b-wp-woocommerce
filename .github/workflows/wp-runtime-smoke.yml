@@ -96,6 +96,8 @@ jobs:
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-browser-seed.php
 
       - name: Run Dynamic Rules browser acceptance tests
+        id: browser_acceptance
+        continue-on-error: true
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
           WP_BASE_URL: http://127.0.0.1:8080
@@ -115,7 +117,19 @@ jobs:
             sleep 1
           done
           test "$SERVER_READY" = "1"
-          npx playwright test tests/browser/dynamic-rules.spec.cjs --reporter=line
+          npx playwright test tests/browser/dynamic-rules.spec.cjs --reporter=line --trace=retain-on-failure
+
+      - name: Upload Dynamic Rules browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dynamic-rules-browser-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+            ${{ runner.temp }}/wp-browser-server.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Clean up Dynamic Rules browser fixtures
         if: always()
@@ -329,3 +343,14 @@ jobs:
           php wp-cli.phar --path="$WP_PATH" plugin deactivate codematrix-b2b/b2bking.php
           php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
           php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-reactivation-smoke.php
+
+
+      - name: Fail runtime workflow if browser acceptance failed
+        if: always()
+        env:
+          BROWSER_OUTCOME: ${{ steps.browser_acceptance.outcome }}
+        run: |
+          if [ "$BROWSER_OUTCOME" != "success" ]; then
+            echo "Dynamic Rules browser acceptance failed; see uploaded diagnostics artifact."
+            exit 1
+          fi
