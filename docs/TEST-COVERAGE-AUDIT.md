@@ -6,10 +6,11 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit: `4228192376b806c851a18e4a5982f2bb2ccb1631`.
+Latest verified code/test commit: `9961bcc5ba0be35974d23a7ed62b94f1049c0ec7`.
 
-- Static CI #948: [47625295753](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625295753) — SUCCESS.
-- WordPress/WooCommerce Runtime CI #348: [47625295754](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625295754) — SUCCESS. Adds native WooCommerce importer coverage for variation Customer Pricing metadata by variation ID and SKU.
+- Static CI #952: [47625955480](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625955480) — SUCCESS.
+- WordPress/WooCommerce Runtime CI #349: [47625955463](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625955463) — SUCCESS, 463 PASS / 0 FAIL. Verifies tier-table discount percentage against individual Sale Price (sale-reference enabled) and Regular Price (disabled).
+- Native WooCommerce importer variation ID/SKU coverage remains verified by Runtime CI #348.
 - Native importer base-product, blank-cell clearing and active optimized Price Storage coverage: Runtime CI #346–#347 — SUCCESS.
 - Customer Pricing CRM/modal AJAX save/clear, capability denial, optimized storage integration and custom CSV import/export: Runtime CI #339–#343 — SUCCESS.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -96,7 +97,7 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 
 ## Next test batches
 
-1. Customer Pricing: browser hover/table/variation/cart rendering; browser CRM/modal Save/Save All/delete and CSV upload/download. PHP handlers and native importer engine (including product/variation ID/SKU, blank-cell clearing and optimized storage) have runtime coverage.
+1. Customer Pricing: browser hover/table/variation/cart rendering; browser CRM/modal Save/Save All/delete and CSV upload/download. PHP handlers, tier-table sale-reference calculation and native importer engine (including product/variation ID/SKU, blank-cell clearing and optimized storage) have runtime coverage.
 2. Group Rules: cache invalidation and HPOS/classic storage matrix; browser editor flow. Evaluator, order-status hook, periodic batch and parent/subaccount aggregation already have runtime coverage.
 3. Payment gateways in a real browser checkout, registration persistence, WPML product/variation metadata and admin asset scope.
 4. Browser-level admin/storefront/cart/checkout checks and external Store API/MCP client transport.
@@ -280,3 +281,10 @@ Static CI #946 (47625014215) and Runtime CI #347 (47625014250) passed; 459 PASS 
 Runtime CI #348 (47625295754) extends the native importer fixture to a disposable variable product and one child variation. With explicit mapping for `ID`, `SKU`, `Name`, `Parent` and the three Customer Pricing `Meta:` columns, the importer updates the variation by ID to Regular 71.00, Sale 61.00 and tiers `1:55.00;4:50.00;`. A second row with a blank ID updates the same variation by SKU to Regular 72.00, Sale 62.00 and tiers `2:56.00;5:51.00;`. The test checks the importer's updated IDs, absence of failed rows and values returned by Customer Pricing getters; disposable variation, parent product and CSV files are removed.
 
 **CI:** Static #948 (47625295753) — SUCCESS; Runtime #348 (47625295754) — SUCCESS. This covers importer-engine variation updates, not browser upload/mapping, SKU conflicts, large files or multi-batch resume.
+
+
+### Customer Pricing tier-table discount reference — Runtime CI #349 / Static CI #952 (2026-12-06)
+
+A disposable simple product has Regular Price 100.00, Sale Price 80.00 and an individual tier price of 40.00. With `b2bking_tiered_table_discount_uses_sale_price` enabled, the rendered tier-table discount is 50%; with the filter disabled, the discount is 60%. This verifies that the visible percentage uses the configured individual sale/regular reference rather than a group or B2C base.
+
+**CI:** Static #952 (47625955480) — SUCCESS; Runtime #349 (47625955463) — SUCCESS, 463 PASS / 0 FAIL. The test captures server-rendered HTML; browser hover, responsive layout and live variation switching remain NOT TESTED.
