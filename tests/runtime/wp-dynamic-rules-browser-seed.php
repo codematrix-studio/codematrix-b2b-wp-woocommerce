@@ -66,6 +66,53 @@ if (!$product_id) {
     exit(1);
 }
 
+// Create a deterministic variable product with two selectable Size variations.
+$existing_variable = get_page_by_path('cm-browser-variable-product', OBJECT, 'product');
+if ($existing_variable) {
+    wp_delete_post($existing_variable->ID, true);
+}
+
+$variable_product = new WC_Product_Variable();
+$variable_product->set_name('CM Browser Variable Storefront Product');
+$variable_product->set_slug('cm-browser-variable-product');
+$variable_product->set_status('publish');
+$variable_product->set_catalog_visibility('visible');
+$variable_product->set_tax_status('none');
+$size_attribute = new WC_Product_Attribute();
+$size_attribute->set_id(0);
+$size_attribute->set_name('Size');
+$size_attribute->set_options(array('Small', 'Large'));
+$size_attribute->set_position(0);
+$size_attribute->set_visible(true);
+$size_attribute->set_variation(true);
+$variable_product->set_attributes(array($size_attribute));
+$variable_product_id = $variable_product->save();
+
+if (!$variable_product_id) {
+    fwrite(STDERR, 'Could not create CM Browser variable storefront product' . PHP_EOL);
+    exit(1);
+}
+
+$variable_ids = array();
+foreach (array('small' => '10.00', 'large' => '12.00') as $size => $price) {
+    $variation = new WC_Product_Variation();
+    $variation->set_parent_id($variable_product_id);
+    $variation->set_status('publish');
+    $variation->set_attributes(array('size' => $size));
+    $variation->set_regular_price($price);
+    $variation->set_price($price);
+    $variation->set_stock_status('instock');
+    $variable_id = $variation->save();
+    if (!$variable_id) {
+        fwrite(STDERR, 'Could not create CM Browser variable variation: ' . $size . PHP_EOL);
+        exit(1);
+    }
+    $variable_ids[] = $variable_id;
+}
+$variable_product->set_children($variable_ids);
+$variable_product->save();
+wc_delete_product_transients($variable_product_id);
+
 $existing_cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
 if ($existing_cart_page) {
     wp_delete_post($existing_cart_page->ID, true);
