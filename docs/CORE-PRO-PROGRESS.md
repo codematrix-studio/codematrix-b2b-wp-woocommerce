@@ -61,6 +61,27 @@ Legacy-path shim-файлы временно удалялись коммитам
 | **Core/PRO bootstrap, admin** | Удалена отдельная Core dependency; runtime activation/reactivation и ряд административных интеграций проверены в CI. Историческое поверхностное наблюдение было сделано только на промежуточном состоянии без legacy-path shim и не считается проверкой текущего `main`; после восстановления shim ручная browser-проверка остаётся NOT TESTED. | Полный browser admin acceptance, WooCommerce-off/third-party plugin matrix и воспроизводимая локальная приёмка с зафиксированными версиями/commit. |
 | **MCP / Shopify** | Избранные REST permissions, Abilities API, MCP Adapter transport и WooCommerce operations покрыты runtime. | Живой Shopify account; сторонний MCP SDK/client compatibility; полный набор mutating abilities и внешние интеграции. |
 
+
+
+
+## 75. Dynamic Rules — browser acceptance списка и базового редактора (2026-12-06)
+
+**Automated browser acceptance:** PASS — Runtime CI #472 ([47684807707](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807707)) на commit `7ad59d34932ca67fd92f4ed858acc6eb1da65276`; Static CI #1242 ([47684807602](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807602)) также SUCCESS на том же commit.
+
+Playwright запускает реальный Chromium против disposable WordPress + WooCommerce сайта, авторизуется administrator session и использует временные Dynamic Rules fixtures (25 записей, чередование publish/draft). Проверены:
+- первичная загрузка списка через зарегистрированный admin-ajax action;
+- поиск уникального fixture по названию;
+- раскрытие панели фильтров, очистка поиска и фильтр Enabled;
+- переключение Grid/List;
+- переход на вторую страницу пагинации;
+- переход Add New Rule в editor;
+- видимый custom dropdown типа правила, выбор Discount (Percentage), обновление скрытого form select;
+- ввод названия правила и отсутствие uncaught browser JavaScript errors.
+
+Тесты синхронизируются с реальными AJAX responses и завершением loading state; временные fixtures очищаются независимо от результата browser test. В CI отдельно продолжают проходить HTTP Dynamic Rules regression, Price Storage MyISAM, MCP Adapter HTTP и deactivate/reactivate. Production code в этом browser-test проходе не менялся.
+
+**Still NOT TESTED:** создание/сохранение нового правила через UI, редактирование и сохранение существующего правила через UI, удаление/массовые действия через UI, storefront application опубликованного правила, cart/checkout и variable-product/variation quantity flow. Browser smoke списка и базового редактора не считается полной функциональной приёмкой Dynamic Rules.
+
 ## Ближайшая последовательность
 
 1. Проверить создание, сохранение и редактирование Dynamic Rules через реальный браузерный интерфейс; HTTP save/update/bulk endpoints уже подтверждены Runtime #458, а list/editor smoke — Runtime #472.
@@ -86,22 +107,3 @@ Legacy-path shim-файлы временно удалялись коммитам
 - [Coverage audit](TEST-COVERAGE-AUDIT.md)
 - [Testing guide](TESTING.md)
 - [Merge audit](CORE-PRO-MERGE-AUDIT.md)
-
-
-## 75. Dynamic Rules — browser acceptance списка и базового редактора (2026-12-06)
-
-**Automated browser acceptance:** PASS — Runtime CI #472 ([47684807707](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807707)) на commit `7ad59d34932ca67fd92f4ed858acc6eb1da65276`; Static CI #1242 ([47684807602](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807602)) также SUCCESS на том же commit.
-
-Playwright запускает реальный Chromium против disposable WordPress + WooCommerce сайта, авторизуется administrator session и использует временные Dynamic Rules fixtures (25 записей, чередование publish/draft). Проверены:
-- первичная загрузка списка через зарегистрированный admin-ajax action;
-- поиск уникального fixture по названию;
-- раскрытие панели фильтров, очистка поиска и фильтр Enabled;
-- переключение Grid/List;
-- переход на вторую страницу пагинации;
-- переход Add New Rule в editor;
-- видимый custom dropdown типа правила, выбор Discount (Percentage), обновление скрытого form select;
-- ввод названия правила и отсутствие uncaught browser JavaScript errors.
-
-Тесты синхронизируются с реальными AJAX responses и завершением loading state; временные fixtures очищаются независимо от результата browser test. В CI отдельно продолжают проходить HTTP Dynamic Rules regression, Price Storage MyISAM, MCP Adapter HTTP и deactivate/reactivate. Production code в этом browser-test проходе не менялся.
-
-**Still NOT TESTED:** создание/сохранение нового правила через UI, редактирование и сохранение существующего правила через UI, удаление/массовые действия через UI, storefront application опубликованного правила, cart/checkout и variable-product/variation quantity flow. Browser smoke списка и базового редактора не считается полной функциональной приёмкой Dynamic Rules.
