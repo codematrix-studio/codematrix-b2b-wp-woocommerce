@@ -2004,6 +2004,16 @@ codematrix_runtime_assert(
 	&& 40.0 === (float) $customer_pricing_storage_write_price,
 	'Customer Pricing cart recalculation uses a tier written after optimized Price Storage was activated'
 );
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '55.00', '' );
+B2bking_Price_Storage::flush_write_queue();
+clean_post_cache( $dynamic_product_id );
+B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
+$customer_pricing_storage_deleted_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+codematrix_runtime_assert(
+	'55.00' === (string) $customer_pricing_storage_deleted_prices['regular']
+	&& '' === (string) $customer_pricing_storage_deleted_prices['sale'],
+	'Customer Pricing removes an individual sale price from optimized Price Storage while preserving the regular price'
+);
 $customer_pricing_storage_restore = B2bking_Price_Storage_Job::start_restore();
 codematrix_runtime_assert( ! is_wp_error( $customer_pricing_storage_restore ), 'Customer Pricing Price Storage restore starts successfully' );
 $customer_pricing_storage_reverse_iterations = 0;
@@ -2023,11 +2033,12 @@ codematrix_runtime_assert(
 	&& ! B2bking_Price_Storage::table_exists( true )
 	&& isset( $customer_pricing_storage_restored_prices['regular'] )
 	&& '55.00' === (string) $customer_pricing_storage_restored_prices['regular']
-	&& '45.00' === (string) $customer_pricing_storage_restored_prices['sale']
+	&& '' === (string) $customer_pricing_storage_restored_prices['sale']
 	&& '3:40.00;' === (string) $customer_pricing_storage_restored_tiers,
 	'Customer Pricing Price Storage restore returns individual regular price and tiers to standard postmeta'
 );
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
 delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 B2bking_Price_Storage::reset_runtime_cache();
 if ( $customer_pricing_storage_missing_job === $customer_pricing_storage_previous_job ) {
