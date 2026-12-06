@@ -1497,7 +1497,7 @@ class B2bking_Registration_Files {
 		$uploads = wp_get_upload_dir();
 		wp_delete_attachment_files( $id, $meta, ( is_array( $backup ) && $backup && ! empty( $meta['file'] ) ) ? $backup : false, $cleanup['file'] );
 		$left = false;
-		foreach ( self::plain_copies( $cleanup['file'], $meta, $backup ) as $path ) {
+		foreach ( self::plain_copies( $id, $cleanup['file'], $meta, $backup ) as $path ) {
 			clearstatcache( true, $path );
 			if ( @file_exists( $path ) ) { // phpcs:ignore
 				wp_delete_file_from_directory( $path, $uploads['basedir'] );
@@ -1512,10 +1512,28 @@ class B2bking_Registration_Files {
 		return true;
 	}
 
-	private static function plain_copies( $file, $meta, $backup ) {
+	private static function plain_copies( $post_id, $file, $meta, $backup ) {
 		$dir   = dirname( $file );
 		$paths = array( $file );
-		foreach ( array( 'original_image', 'source_image', 'thumb', 'animated_video', 'animated_video_poster' ) as $key ) {
+
+		// WordPress deliberately preserves a thumbnail that another attachment references.
+		if ( ! empty( $meta['thumb'] ) && is_string( $meta['thumb'] ) ) {
+			global $wpdb;
+			$shared = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attachment_metadata' AND meta_value LIKE %s AND post_id <> %d LIMIT 1",
+					'%' . $wpdb->esc_like( $meta['thumb'] ) . '%',
+					$post_id
+				)
+			);
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( $wpdb->last_error );
+			}
+			if ( ! $shared ) {
+				$paths[] = path_join( $dir, wp_basename( $meta['thumb'] ) );
+			}
+		}
+		foreach ( array( 'original_image', 'source_image', 'animated_video', 'animated_video_poster' ) as $key ) {
 			if ( ! empty( $meta[ $key ] ) && is_string( $meta[ $key ] ) ) {
 				$paths[] = path_join( $dir, wp_basename( $meta[ $key ] ) );
 			}
