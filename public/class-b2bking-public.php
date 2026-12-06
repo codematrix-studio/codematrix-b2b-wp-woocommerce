@@ -2490,12 +2490,12 @@ class B2bking_Public{
 
 						if (!empty($user_price)){
 							// adjust price for tax
-							$user_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $user_price ) ); // get sale price
+							$user_price = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $user_price ) ); // get sale price
 							foreach ($price_tiers_array as $tier_group){
 								if (empty($tier_group)) {continue;}
 
 								$tier_price=explode(':',$tier_group)[1];
-								$tier_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_price ) );
+								$tier_price = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $tier_price ) );
 								if (b2bking()->tofloat($tier_price) <= $user_price){
 									$have_better_price = 'yes';
 									break;
@@ -4024,10 +4024,10 @@ class B2bking_Public{
 
 						if (!empty($user_price)){
 							// adjust price for tax
-							$user_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $user_price ) ); // get sale price
+							$user_price = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $user_price ) ); // get sale price
 							foreach ($price_tiers_array as $tier_group){
 								$tier_price=explode(':',$tier_group)[1];
-								$tier_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_price ) );
+								$tier_price = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $tier_price ) );
 								if (b2bking()->tofloat($tier_price) <= $user_price){
 									$have_better_price = 'yes';
 									break;
@@ -4108,7 +4108,7 @@ class B2bking_Public{
 
 	    							<?php 
 	    							// adjust price for tax
-	    							$tier_values[1] = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); // get sale price
+	    							$tier_values[1] = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $tier_values[1] ) ); // get sale price
 
 	    							if (intval(get_option( 'b2bking_show_discount_in_table_setting', 0 )) === 1){
 	    								?>
@@ -4148,7 +4148,7 @@ class B2bking_Public{
 	    							if ($previous_tier !== 'no'){
 
 	    								// adjust price for tax
-	    								$previous_value = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $previous_value ) ); // get sale price
+	    								$previous_value = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
 
 	    								// check that tier price is better than group price, else don't show tier
 	    								$show_row = 'yes';
@@ -4238,7 +4238,7 @@ class B2bking_Public{
 
 	    									<?php 
 	    									// adjust price for tax
-	    									$previous_value = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $previous_value ) ); // get sale price
+	    									$previous_value = b2bking()->b2bking_wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
 
 	    									if (intval(get_option( 'b2bking_show_discount_in_table_setting', 0 )) === 1){
 	    										?>
