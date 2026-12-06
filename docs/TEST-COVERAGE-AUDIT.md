@@ -6,9 +6,9 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit: `056861afb53780653278d657b0df10b230517266`.
+Latest verified code/test commit: `8b003aafa316a6f67386ce3fc47712a12e05a4f2`.
 
-- Static CI #970: [47627283430](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283430) — SUCCESS.
+- Static CI #978: [47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and tracked JavaScript syntax checks passed.
 - WordPress/WooCommerce Runtime CI #358: [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — SUCCESS, 469 PASS / 0 FAIL. Verifies quantity filter argument identity for Sum Up Variations across two variation lines and a parent product line.
 - Tier-table sale-reference percentage coverage: Runtime CI #349 — SUCCESS.
 - Native WooCommerce importer variation ID/SKU coverage remains verified by Runtime CI #348.
@@ -55,6 +55,7 @@ The source hardening and automated regression tests provide broad PHP/runtime co
 - Individual tiers versus group/B2C fallback, `Sum Up Variations`, duplicate cart lines, cart identity/replacement and unchanged-cart guard are covered (#302, #304, #305, #307).
 - Frontend localized tier quantities and cart-item display callback preservation are covered by #307. Browser hover/table rendering and actual storefront interaction remain NOT TESTED.
 - The `b2bking_cart_item_quantity_tiers` filter receives consistent variation/product identity arguments in both quantity passes for duplicate simple-product lines (#351) and Sum Up Variations across two child variations plus a parent product cart line (#358). The latter verifies seven calls and the resulting individual tier price.
+- Bulk-order quantity totals now preserve fractional form/cart/sum-up quantities and decimal tier thresholds via shared `sumQuantities()` / `parseQuantity()` helpers; both public.js and public.min.js use the helpers. Static CI #978 runs the helper arithmetic tests and checks both shipped scripts.
 - Active-price-under-range, variation tax context, fractional quantity ranges and tier helper use in both public scripts are covered by #315, #326 and #331. Browser variation selection and responsive rendering remain NOT TESTED.
 - Dynamic Rules Fixed Price precedence and Discount Everywhere post-pricing conditions are covered by #319–#321.
 - Optimized Price Storage read/write, sale-price deletion, tier deletion, cart recalculation and restore are covered by #323–#327. CRM/modal AJAX writes and clears while optimized storage is active are covered by #342. Native WooCommerce importer updates simple products in ACTIVE state (#347) and variation by ID/SKU with reverse restore (#355).
@@ -313,3 +314,10 @@ The existing disposable variable product and child variation are imported again 
 A disposable cart contains variation A (quantity 2), variation B (quantity 3) and a parent-product cart line (quantity 1), with Sum Up Variations enabled. The tier callback must receive the original `variation_id` and `product_id` for every line in both the initial and aggregation passes. The aggregation path now supplies the third `product_id` argument for the parent/sibling branch as well. Runtime verifies seven calls (A, B and parent IDs preserved) and the resulting individual tier price 42.50 at combined quantity 6.
 
 **CI:** Static #970 (47627283430) — SUCCESS; Runtime #358 (47627283458) — SUCCESS, 469 PASS / 0 FAIL.
+
+
+### Bulk-order fractional tier quantities — Static CI #978 (2026-12-06)
+
+The shared tier utility now exposes `sumQuantities()`, which parses each input through `parseQuantity()` and normalizes floating-point noise to eight decimal places. The bulk-order form uses it for form + cart + Sum Up Variations quantities in both calculation passes; fractional tier thresholds use `parseQuantity()` rather than `parseInt()`. The stock-limit handler also preserves decimal cart quantities. Both `public.js` and `public.min.js` were updated.
+
+**CI:** Static #978 (47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and all tracked JavaScript syntax checks passed. This is code/unit/static coverage, not a browser interaction test.
