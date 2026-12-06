@@ -1618,3 +1618,15 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 The assertions inspect the registered WordPress hooks after normal plugin activation; they do not call the handlers directly. No production callback-registration defect was demonstrated or changed in this step. The checks are skipped only in the dedicated `B2BKING_PRICE_STORAGE_ONLY=1` focused Price Storage pass, where Dynamic Rules bootstrap helpers are intentionally not loaded. Runtime #448 completed all steps successfully, including MyISAM, MCP Adapter HTTP and deactivation/reactivation; Static CI #1205 ([47678263620](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678263620)) also passed.
 
 **Still NOT TESTED:** actual HTTP request to `wp-admin/admin-ajax.php` for Dynamic Rules, browser interaction in the rule list/editor, and full storefront variation flow through classic cart and Store API. A successful in-process callback or hook-registration assertion does not close these network/browser scenarios.
+
+
+## 74. Dynamic Rules PRO — real admin-ajax HTTP transport (2026-12-06)
+
+**Automated network test:** PASS — Runtime CI #452 ([47678894887](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678894887)) on commit `ed9d11ee6ae157f80268f12d61094ef9cee69edc`; Static CI #1211 ([47678895042](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678895042)) also passed. The workflow starts a disposable PHP HTTP server and submits actual POST requests to `/wp-admin/admin-ajax.php`:
+- authenticated administrator + valid WordPress auth cookie + valid `b2bking_security_nonce`: `b2bking_dynamic_rules_pro_load_rules` returns a successful JSON payload with the rules array and pagination data;
+- authenticated administrator + invalid nonce: the endpoint returns a JSON error;
+- anonymous request: the admin-only action is not dispatched (WordPress returns `0`).
+
+The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all three HTTP assertions passed.
+
+**Still NOT TESTED:** HTTP save/edit/toggle/reorder/bulk AJAX actions, real browser interaction in the list/editor, frontend application of a published rule, and full variation quantity flow through classic cart and Store API. The current network test covers the list-loading endpoint and its authentication boundary only.
