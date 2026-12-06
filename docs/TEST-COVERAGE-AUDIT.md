@@ -107,3 +107,6 @@ Run #275 failed at the combined product/category/tag assertion after earlier run
 ### Required Multiple standard-rule save validation follow-up (2026-12-06)
 
 Run #276 showed the test was invoking the standard rule callback, but the previous validation had been added to the separate group-rule callback. The standard `b2bking_rule` save path now has the finite positive scalar validation and CLI-safe POST fallback. Re-run CI before counting the runtime assertions as PASS.
+
+
+Run #276 individually confirmed the Minimum Order product/category/tag assertions (reject 5 below 6 and accept exact boundary 5). The complete runtime job did not pass because it stopped later in the Required Multiple save test; retain the overall suite as incomplete until that follow-up and the remaining job steps pass.
