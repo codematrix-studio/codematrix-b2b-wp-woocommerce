@@ -898,3 +898,22 @@ The runtime suite now creates disposable target and unrelated products plus a B2
 **WordPress/WooCommerce runtime CI:** [47590470169](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590470169) — success, 297 PASS assertions, zero FAIL assertions.
 
 Category/tag and multiple-product cart-discount conditions, Multiple Fixed Price, Required Multiple and Minimum Order duplicate-line consumers remain NOT TESTED.
+
+
+## 14. Fixed-price quantity matching regression (2026-12-06)
+
+The runtime suite verifies a simple-product fixed-price rule using the normal WooCommerce product-price filter and the default request cache:
+
+- Two separate cart lines for the target product (quantities 2 and 3) satisfy `product_quantity;equal;5`.
+- An unrelated simple product with quantity 10 must not contribute to the target product's quantity.
+- The rule applies the configured fixed price of 55.00 to the target product.
+- The test creates a real WooCommerce cart before adding items, preserving the normal global cart context.
+
+The test exposed a source defect in `public/class-b2bking-dynamic-rules.php`: when WPML had no original product ID, `$wpml_original_id` was zero, but the cart matching expression compared it to every simple line's zero `variation_id`. The code now performs WPML fallback matching only when the original product ID is greater than zero. The unrelated simple product is therefore excluded from the target product quantity.
+
+**Source fix:** `42ab4caf953c44795bd8533a93e33ae217a8c3a1`  
+**Final test commit:** `4f81b31a3219a31ba809f88f0da38f6fe77479ae`  
+**Static CI:** [47591532793](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47591532793) — success  
+**WordPress/WooCommerce runtime CI:** [47591532813](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47591532813) — success, 301 PASS assertions, zero FAIL assertions.
+
+Multi-product fixed-price rules and variation-specific fixed-price matching remain NOT TESTED.
