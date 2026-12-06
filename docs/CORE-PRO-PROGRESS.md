@@ -98,3 +98,6 @@
 
 
 - Уточнение по Required Multiple: первая корректировка снова затронула одноимённое чтение поля в раннем обработчике групповых правил; run #277 не проверяет стандартный callback. В commit `f91d1bf59ced6bd33455ab711bccfe6d4dba16ec` целевой участок выбран явно внутри `b2bking_save_rules_metaboxes()`, групповой обработчик восстановлен. Ожидается новый runtime CI.
+
+
+- 2026-12-06: Full technical runtime verification — после переноса валидации в правильный стандартный callback b2bking_save_rules_metaboxes() полный runtime run #278 завершился SUCCESS. PASS: WordPress/WooCommerce runtime smoke (включая Minimum Order product/category/tag, сохранение min/max/step товара и Required Multiple integer/fractional/invalid), Price Storage на MyISAM postmeta, MCP Adapter HTTP transport, деактивация/повторная активация. Static checks также PASS. Runtime: [47600862166](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862166); static: [47600862161](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862161).
