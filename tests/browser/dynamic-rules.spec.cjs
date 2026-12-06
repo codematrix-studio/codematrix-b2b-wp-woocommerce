@@ -356,7 +356,7 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await expect(page.locator('form.cart')).toBeVisible();
   await expect(page.locator('.single_add_to_cart_button')).toBeVisible();
   await page.locator('.single_add_to_cart_button').click();
-  await expect(page.locator('.woocommerce-message')).toContainText('has been added to your cart');
+  await expect(page.getByRole('alert')).toContainText('has been added to your cart');
 
   await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
   await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
