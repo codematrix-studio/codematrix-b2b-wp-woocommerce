@@ -157,7 +157,7 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый CI на 2026-12-06: Static CI #895 (47618955671) — SUCCESS; WordPress/WooCommerce Runtime CI #319 (47618955706) — SUCCESS, 424 PASS и 0 FAIL. #319 подтвердил Dynamic Rules Fixed Price override поверх individual tier price. Предыдущие подтверждённые результаты: sale-only/regular+sale tiers #318 — 423 PASS / 0 FAIL; regular-only cart tiers #316 — 420 PASS / 0 FAIL; active-price-under-range #315 — 417 PASS / 0 FAIL; Group Rules #309 — 412 PASS / 0 FAIL.
+- Последний подтверждённый CI на 2026-12-06: Static CI #897 (47619348566) — SUCCESS; WordPress/WooCommerce Runtime CI #320 (47619348514) — SUCCESS, 426 PASS и 0 FAIL. #320 подтвердил совместную работу Dynamic Rules Fixed Price + Discount Everywhere (30.00 → 24.00). Предыдущие подтверждённые результаты: fixed-price override #319 — 424 PASS / 0 FAIL; sale-only/regular+sale tiers #318 — 423 PASS / 0 FAIL; regular-only cart tiers #316 — 420 PASS / 0 FAIL; active-price-under-range #315 — 417 PASS / 0 FAIL.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -477,3 +477,5 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 - Кодовый/test commit `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`: Static CI #895 (47618955671) и Runtime CI #319 (47618955706) — SUCCESS; runtime 424 PASS / 0 FAIL. Проверен override индивидуальной tier price правилом Dynamic Rules Fixed Price.
 - Документационный commit `e1167ac7d130b8faeabf341bf2c9bf0374caedce`: Static CI run 47619181233 — SUCCESS. Runtime не запускался повторно, поскольку commit содержит только документацию.
 - Исторические записи со статусом pending выше сохраняются как журнал хода работ; если последующий раздел явно сообщает успешный прогон, именно последующий результат является текущим статусом.
+
+- 2026-12-06: Runtime CI #320 (47619348514) проверил Fixed Price + Discount Everywhere: регулярная цена после цепочки individual price/tier + Dynamic Rules Fixed Price равна 30.00; правило Discount Everywhere со скидкой 20% рассчитывает sale price 24.00. Static CI #897 (47619348566) и Runtime CI #320 прошли; 426 PASS / 0 FAIL. Условия product_value/cart_total_value проверяются следующим отдельным набором.

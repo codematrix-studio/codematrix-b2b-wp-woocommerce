@@ -177,9 +177,14 @@ Static CI #891 (47618210835) and Runtime CI #316 passed; the complete runtime wo
 
 ### Customer Pricing + Dynamic Rules Fixed Price override (2026-12-06)
 
-Runtime CI #319 (47618955706) passed a combined price-filter assertion. The fixture applies individual Regular Price 50.00 and individual tier 42.50 at quantity 5, confirms Customer Pricing marks the tier result as active, then enables an applicable Dynamic Rules Fixed Price rule of 30.00. The final WooCommerce product price is 30.00, confirming the documented later-filter override. Static CI #895 (47618955671) and Runtime CI #319 passed; 424 PASS / 0 FAIL. Fixed Price + Discount Everywhere overlap remains NOT TESTED.
+Runtime CI #319 (47618955706) passed a combined price-filter assertion. The fixture applies individual Regular Price 50.00 and individual tier 42.50 at quantity 5, confirms Customer Pricing marks the tier result as active, then enables an applicable Dynamic Rules Fixed Price rule of 30.00. The final WooCommerce product price is 30.00, confirming the documented later-filter override. Static CI #895 (47618955671) and Runtime CI #319 passed; 424 PASS / 0 FAIL. Fixed Price + Discount Everywhere base-price overlap is covered by Runtime CI #320 (30.00 → 24.00); product_value/cart_total_value conditions remain NOT TESTED.
 
 
 ### Dynamic Rules Fixed Price override — Runtime CI #319 (2026-12-06)
 
 Runtime CI #319 (47618955706) verifies that an individual Customer Pricing tier price (42.50) is calculated first and then replaced by an applicable Dynamic Rules Fixed Price rule (30.00). Static CI #895 (47618955671) and Runtime CI #319 passed; 424 PASS / 0 FAIL. This is an isolated runtime assertion, not a browser display test. Fixed Price + Discount Everywhere overlap remains NOT TESTED.
+
+
+### Dynamic Rules Fixed Price + Discount Everywhere (2026-12-06)
+
+Runtime CI #320 (47619348514) passed the combined rule fixture. Individual Regular Price 50.00 and tier price 42.50 are calculated first; Dynamic Rules Fixed Price replaces the regular-price filter-chain result with 30.00. Discount Everywhere then applies 20% to that regular-price base and returns 24.00. This confirms the documented base-price chain and the intentional sale-price override. Static CI #897 (47619348566) and Runtime CI #320 passed; 426 PASS / 0 FAIL. Conditions product_value/cart_total_value remain NOT TESTED.
