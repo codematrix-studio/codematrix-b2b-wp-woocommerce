@@ -283,14 +283,13 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   const deleteResponsePromise = page.waitForResponse(response =>
     matchesBulkAction(response, 'b2bking_dynamic_rules_pro_bulk_delete')
   );
+  const listReloadPromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: '' })
+  );
   await page.locator('#bulk_delete_rules').click();
   const deleteResponse = await deleteResponsePromise;
   const deletePayload = await deleteResponse.json();
   expect(deletePayload.success, JSON.stringify(deletePayload)).toBe(true);
-
-  const listReloadPromise = page.waitForResponse(response =>
-    matchesRulesAjax(response, { search: '' })
-  );
   await listReloadPromise;
   await expect(
     page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: 'CM Browser Fixture 02' })
