@@ -12,8 +12,10 @@ test('tier quantity parsing preserves fractional and localized decimal values', 
 	assert.equal(utils.parseQuantity('', 7), 7);
 });
 
-test('tier range matching supports fractional cart plus form quantities', () => {
-	const totalQuantity = utils.parseQuantity('0.5', 0) + utils.parseQuantity('0.5', 0);
+test('fractional cart, form and variation quantities are summed without truncation', () => {
+	assert.equal(utils.sumQuantities('0.5', '0.25', '0.25'), 1);
+	assert.equal(utils.sumQuantities('1,5', '0,25', '0.25'), 2);
+	const totalQuantity = utils.sumQuantities('0.5', '0.5');
 	assert.equal(totalQuantity, 1);
 	assert.equal(utils.matchesRange(totalQuantity, '1'), true);
 	assert.equal(utils.matchesRange(1.5, '1 - 4'), true);
