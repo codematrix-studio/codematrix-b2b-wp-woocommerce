@@ -1139,3 +1139,13 @@ Runtime run #274 still failed in the product-scope branch at an unused `$cart_it
 
 **Source fix:** `a909a70e3532a6ecca566cd272a9616ac4b04b01`  
 **CI:** pending.
+
+
+## Minimum Order scoped test fixture isolation (2026-12-06)
+
+Runtime run #275 passed the product editor save-validation assertions and the preceding Dynamic Rules scenarios, then failed the combined Minimum Order product/category/tag assertion. Inspection found that this test block ran before the later cart-total fixture declared `$minmax_rule_id`, `$minmax_rule_option` and `$minmax_group_key`; it also inherited another test's cart. The scope test therefore did not install an independent applicable rule index/cart. This was a test-fixture ordering/isolation defect, not evidence of a production evaluator failure.
+
+The fixture now creates and indexes only its own temporary multi-select rule, installs a dedicated cart with the same product split across quantities 2 + 3, sets the intended B2B test user, and restores the previous rule index, cart, user and global data after assertions.
+
+**Fixture correction:** `626410f0ea5074b86563bd75c14b758b8e9eadaf`  
+**Runtime CI:** pending; the corrected assertions remain NOT VERIFIED until the new workflow completes.
