@@ -19193,7 +19193,8 @@ class B2bking_Public{
 		$user_data_current_user_id = b2bking()->get_top_parent_account($user_data_current_user_id);
 
 		// scripts and styles already registered by default
-		wp_enqueue_script('jquery'); 
+		wp_enqueue_script('jquery');
+		wp_enqueue_script('b2bking_tiered_pricing_utils', plugins_url('assets/js/tiered-pricing-utils.js', __FILE__), array(), B2BKING_VERSION, true);
 
 		wp_enqueue_script( 'jquery-ui' );
 		wp_enqueue_script( 'jquery-ui-datepicker' );
@@ -19240,7 +19241,7 @@ class B2bking_Public{
 	    */
 
 		if (B2BKING_FILE_RELEASE === 'DEV'){
-			wp_enqueue_script('b2bking_public_script', plugins_url('assets/js/public.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
+			wp_enqueue_script('b2bking_public_script', plugins_url('assets/js/public.js', __FILE__), $deps = array('jquery', 'b2bking_tiered_pricing_utils'), $ver = B2BKING_VERSION, $in_footer =true);
 			wp_enqueue_style('b2bking_main_style', plugins_url('../includes/assets/css/style.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 
 			if (is_account_page() || b2bking()->is_marketplace_dashboard()){
@@ -19248,7 +19249,7 @@ class B2bking_Public{
 			}
 
 		} else {
-			wp_enqueue_script('b2bking_public_script', plugins_url('assets/js/public.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
+			wp_enqueue_script('b2bking_public_script', plugins_url('assets/js/public.min.js', __FILE__), $deps = array('jquery', 'b2bking_tiered_pricing_utils'), $ver = B2BKING_VERSION, $in_footer =true);
 			wp_enqueue_style('b2bking_main_style', plugins_url('../includes/assets/css/style.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 
 			if (is_account_page() || b2bking()->is_marketplace_dashboard()){

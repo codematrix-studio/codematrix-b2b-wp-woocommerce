@@ -4211,141 +4211,87 @@
 		// table is clickable, allow clicking ranges to set qty
 		if (parseInt(b2bking_display_settings.table_is_clickable) === 1){
 			jQuery('body').on('click', '.b2bking_tiered_price_table tbody tr', function(){
-				var rangetext = jQuery(this).find('td:nth-child(1)').data('range').toString();
-				let values = rangetext.replace(' – ', ' - ').split(' - ');
+				var rangeText = jQuery(this).find('td:nth-child(1)').data('range').toString();
+				var values = rangeText.replace(' – ', ' - ').split(' - ');
+				var useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity) === 1;
+				var setqty = values.length === 2
+					? window.B2bkingTieredPricingUtils.parseQuantity(useLowestQuantity ? values[0] : values[1], 1)
+					: window.B2bkingTieredPricingUtils.parseQuantity(rangeText.split('+')[0], 1);
 
-				if (values.length === 2){
-					var setqty = parseInt(values[1]);
-					if (parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity) === 1){
-						setqty = parseInt(values[0]);
-					}
-				} else {
-					// is of form 456+
-					var setqty = parseInt(rangetext.split('+')[0]);
+				var min = window.B2bkingTieredPricingUtils.parseQuantity($('input[name=quantity]').attr('min'), 1);
+				var max = window.B2bkingTieredPricingUtils.parseQuantity($('input[name=quantity]').attr('max'), 999999999);
+				var stepAttribute = $('input[name=quantity]').attr('step');
+				var step = stepAttribute === 'any' ? 0 : window.B2bkingTieredPricingUtils.parseQuantity(stepAttribute, 1);
+
+				if (step > 0){
+					var direction = values.length === 2 && !useLowestQuantity ? 'floor' : 'ceil';
+					setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);
 				}
 
-				// apply min, max, step values
-				var min = $('input[name=quantity]').attr('min');
-				var max = $('input[name=quantity]').attr('max');
-				var step = $('input[name=quantity]').attr('step');
-
-				if (max === undefined || max === '') {
-					max = 999999999;
-				}
-				if (min === undefined || min === '') {
-					min = 1;
-				}
-
-				setqty = setqty > parseFloat( max ) ? max : setqty;
-				setqty = setqty < parseFloat( min ) ? min : setqty;
-
-				// if there is a step
-				if (step !== undefined && step !== ''){
-					let difference = setqty%step;
-					let difmin = 0;
-					let difmax = 0; 
-
-					// if current qty does not step
-					if (parseInt(difference) !== 0) {
-
-						// get difmin and difmax = numbers to substract or increase to reach step
-						if ((setqty - difference) % step === 0){
-							difmin = difference;
-							difmax = step - difmin;
-						} else {
-							difmax = difference;
-							difmin = step - difmax
-						}
-
-						// change it
-						// if adding difference doesn't go over max, add it, else substract it
-						//setqty = ((setqty + difmax) < parseFloat( max )) ? setqty+difmax : setqty-difmin;
-
-						// above is old algorithm. Here, since we get the max range value, we always want to substract it
-						// EXCEPT when in the situation where there's a range in form of '40+', only 1 number, then we go up
-						if (values.length === 2){
-							setqty = setqty-difmin;
-						} else {
-							setqty = setqty+difmax;
-						}
-					}
-				}
-
-
-				$('input[name=quantity]').val(setqty);
-				$('input[name=quantity]').trigger('input').trigger('change');
+				setqty = Math.min(max, Math.max(min, setqty));
+				setqty = Number(setqty.toFixed(8));
+				$('input[name=quantity]').val(setqty).trigger('input').trigger('change');
 			});
 		}
 
-		
 		function setHoverColorTable(quantity = 'no'){
 
-			// remove all colors from table
 			$('.b2bking_has_color').removeClass('b2bking_has_color');
-			// get product id from table
-			if ($('.b2bking_shop_table').attr('class') !== undefined){
-				var classList = $('.b2bking_shop_table').attr('class').split(/\s+/);
+			var tableClass = $('.b2bking_shop_table').attr('class');
+			if (tableClass !== undefined){
 				var productid = 0;
-				$.each(classList, function(index, item) {
-					// foreach line if it has selected class, get selected product ID 
-				    if (item.includes('b2bking_productid_')) {
-				    	productid = parseInt(item.split('_')[2]);
-				    }
+				$.each(tableClass.split(/\s+/), function(index, item) {
+					if (item.includes('b2bking_productid_')) {
+						productid = parseInt(item.split('_')[2]);
+					}
 				});
-				// get input quantity
-				if ($('input[name=quantity]').val() !== undefined){
-					var inputQuantity = parseInt($('input[name=quantity]').val());
-				} else if ($('select[name=quantity]').val() !== undefined){
-					var inputQuantity = parseInt($('select[name=quantity]').val());
-				}
-				if (quantity !== 'no'){
-					if (typeof inputQuantity !== 'undefined') {
-						inputQuantity = parseInt(quantity);
-					} else {
-						var inputQuantity = parseInt(quantity);
+
+				var inputQuantity = 0;
+				var inputValue = $('input[name=quantity]').val();
+				if (inputValue !== undefined){
+					inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(inputValue, 0);
+				} else {
+					var selectValue = $('select[name=quantity]').val();
+					if (selectValue !== undefined){
+						inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(selectValue, 0);
 					}
 				}
-				// get cart item quantity
+				if (quantity !== 'no'){
+					inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantity, 0);
+				}
 
 				var cartQuantity = 0;
 				if (parseInt(b2bking_display_settings.add_cart_quantity_tiered_table) === 1){
-
 					if (b2bking_display_settings.cart_quantities[productid] !== undefined){
-						cartQuantity = parseInt(b2bking_display_settings.cart_quantities[productid]);
+						cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productid], 0);
 					}
-					if (parseInt(b2bking_display_settings.cart_quantities_cartqty) !== 0){
-						cartQuantity = parseInt(b2bking_display_settings.cart_quantities_cartqty);
+					var totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+					if (totalCartQuantity !== 0){
+						cartQuantity = totalCartQuantity;
 					}
 				}
 
-
-				// calculate total quantity of the item
 				var totalQuantity = inputQuantity + cartQuantity;
-
 				var setOriginalPrice = false;
 
-				// go through all ranges and check quantity. 
-				// first set it to original price
 				var originalPriceAttempt = b2bkingGetRangePriceText($('.summary .b2bking_tiered_range_replaced').first());
 				if (originalPriceAttempt){
-				    $('.b2bking_tiered_active_price').text(originalPriceAttempt);
-				    setOriginalPrice = true;
+					$('.b2bking_tiered_active_price').text(originalPriceAttempt);
+					setOriginalPrice = true;
 				} else {
-				    var originalPriceAttempt2 = b2bkingGetRangePriceText($('.b2bking_tiered_range_replaced').first());
-				    if (originalPriceAttempt2){
-				        $('.b2bking_tiered_active_price').text(originalPriceAttempt2);
-				        setOriginalPrice = true;
-				    }
-				}
-				
-				// check if there is displayed a specific variation price (under the range)
-				var variation_price = b2bkingGetRangePriceText($('.woocommerce-variation-price .price').first());
-				if (variation_price){
-				    $('.b2bking_tiered_active_price').text(variation_price);
-				    setOriginalPrice = true;
+					var originalPriceAttempt2 = b2bkingGetRangePriceText($('.b2bking_tiered_range_replaced').first());
+					if (originalPriceAttempt2){
+						$('.b2bking_tiered_active_price').text(originalPriceAttempt2);
+						setOriginalPrice = true;
+					}
 				}
 
-				// if exists a specific productid of the page
+				var variation_price = b2bkingGetRangePriceText($('.woocommerce-variation-price .price').first());
+				if (variation_price){
+					$('.b2bking_tiered_active_price').text(variation_price);
+					setOriginalPrice = true;
+				}
+
 				if (parseInt(b2bking_display_settings.productid) !== 0){
 					var rangereplaced = jQuery('.b2bking_tiered_price_range_replaced_' + b2bking_display_settings.productid + ':first').text().replace(' – ', ' - ').split(' - ')[1];
 					if (rangereplaced !== undefined && rangereplaced !== ''){
@@ -4354,7 +4300,6 @@
 					}
 				}
 
-				// if failed to set original,  try b2bking_tiered_range_original_price key
 				if (!setOriginalPrice){
 					var original_price_display = $('.b2bking_tiered_range_original_price_display').val();
 					if (original_price_display !== ''){
@@ -4362,95 +4307,33 @@
 					}
 				}
 
-				let totalpricevalue2 = $('.b2bking_tiered_range_original_price').val() * inputQuantity;
-				if (!$.isNumeric( totalpricevalue2 )){
+				var totalpricevalue2 = $('.b2bking_tiered_range_original_price').val() * inputQuantity;
+				if (!$.isNumeric(totalpricevalue2)){
 					totalpricevalue2 = 0;
 				}
-				
-				$('.b2bking_tiered_total_price').html(totalpricevalue2.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
+				$('.b2bking_tiered_total_price').html(totalpricevalue2.toFixed(b2bking_display_settings.woo_price_decimals) + ' <span class="b2bking_total_price_currency_symbol">' + b2bking_display_settings.currency_symbol + '</span>');
 
-				$('.b2bking_shop_table.b2bking_productid_'+productid+' tr td:nth-child(1)').each(function(){
-					let rangeText = $(this).data('range').toString();
-					let values = rangeText.replace(' – ', ' - ').split(' - ');
-
-					if (values.length === 2){
-						// is of form 123 - 456
-						let first = parseInt(values[0]);
-						let second = parseInt(values[1]);
-						if (totalQuantity >= first && totalQuantity <= second){
-							// set color
-							$(this).parent().find('td').addClass('b2bking_has_color');
-							if (parseInt(b2bking_display_settings.is_enabled_discount_table) === 1){
-								let textuse = $(this).parent().find('td:nth-child(3) ins').text();
-								if ($.trim(textuse) === ''){
-									textuse = $(this).parent().find('td:nth-child(3)').text();
-								}
-								$('.b2bking_tiered_active_price').text(textuse);
-								let totalpricevalue = $(this).parent().find('td:nth-child(3) .b2bking_hidden_tier_value').val()*inputQuantity;
-								$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
-							} else {
-								let textuse = $(this).parent().find('td:nth-child(2) ins').text();
-								if ($.trim(textuse) === ''){
-									textuse = $(this).parent().find('td:nth-child(2)').text();
-								}
-								$('.b2bking_tiered_active_price').text(textuse);
-								let totalpricevalue = $(this).parent().find('td:nth-child(2) .b2bking_hidden_tier_value').val()*inputQuantity;
-								$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
-
-							}
-						}
-					} else if (!rangeText.includes('+')){
-						// exception if the user enters 1 as a quantity in the table
-						if (totalQuantity === parseInt(rangeText)){
-							$(this).parent().find('td').addClass('b2bking_has_color');
-							if (parseInt(b2bking_display_settings.is_enabled_discount_table) === 1){
-								let textuse = $(this).parent().find('td:nth-child(3) ins').text();
-								if ($.trim(textuse) === ''){
-									textuse = $(this).parent().find('td:nth-child(3)').text();
-								}
-								$('.b2bking_tiered_active_price').text(textuse);
-								let totalpricevalue = $(this).parent().find('td:nth-child(3) .b2bking_hidden_tier_value').val()*inputQuantity;
-								$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
-							} else {
-								let textuse = $(this).parent().find('td:nth-child(2) ins').text();
-								if ($.trim(textuse) === ''){
-									textuse = $(this).parent().find('td:nth-child(2)').text();
-								}
-
-								$('.b2bking_tiered_active_price').text(textuse);
-								let totalpricevalue = $(this).parent().find('td:nth-child(2) .b2bking_hidden_tier_value').val()*inputQuantity;
-								$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
-							}
-						}
-					} else {
-						// is of form 456+
-						let valuePlus = parseInt(rangeText.split('+')[0]);
-						if (totalQuantity >= valuePlus){
-							// set color
-							$(this).parent().find('td').addClass('b2bking_has_color');
-							if (parseInt(b2bking_display_settings.is_enabled_discount_table) === 1){
-								let textuse = $(this).parent().find('td:nth-child(3) ins').text();
-								if ($.trim(textuse) === ''){
-									textuse = $(this).parent().find('td:nth-child(3)').text();
-								}
-								$('.b2bking_tiered_active_price').text(textuse);
-								let totalpricevalue = $(this).parent().find('td:nth-child(3) .b2bking_hidden_tier_value').val()*inputQuantity;
-								$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
-							} else {
-								let textuse = $(this).parent().find('td:nth-child(2) ins').text();
-								if ($.trim(textuse) === ''){
-									textuse = $(this).parent().find('td:nth-child(2)').text();
-								}
-								$('.b2bking_tiered_active_price').text(textuse);
-								let totalpricevalue = $(this).parent().find('td:nth-child(2) .b2bking_hidden_tier_value').val()*inputQuantity;
-								$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals)+' <span class="b2bking_total_price_currency_symbol">'+b2bking_display_settings.currency_symbol)+'</span>';
-							}
-						}
+				$('.b2bking_shop_table.b2bking_productid_' + productid + ' tr td:nth-child(1)').each(function(){
+					var rangeText = $(this).data('range').toString();
+					if (!window.B2bkingTieredPricingUtils.matchesRange(totalQuantity, rangeText)){
+						return;
 					}
+
+					$(this).parent().find('td').addClass('b2bking_has_color');
+					var priceColumn = parseInt(b2bking_display_settings.is_enabled_discount_table) === 1 ? 3 : 2;
+					var priceCell = $(this).parent().find('td:nth-child(' + priceColumn + ')');
+					var textuse = priceCell.find('ins').text();
+					if ($.trim(textuse) === ''){
+						textuse = priceCell.text();
+					}
+					$('.b2bking_tiered_active_price').text(textuse);
+
+					var totalpricevalue = priceCell.find('.b2bking_hidden_tier_value').val() * inputQuantity;
+					$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals) + ' <span class="b2bking_total_price_currency_symbol">' + b2bking_display_settings.currency_symbol + '</span>');
 				});
 
 				if (parseInt(b2bking_display_settings.tiered_active_price_overwrite_range) === 1){
-					let activeprice = $('.b2bking_tiered_active_price').text();
+					var activeprice = $('.b2bking_tiered_active_price').text();
 					if ($.trim(activeprice) !== ''){
 						$('.b2bking_tiered_active_price').css('display','none');
 						$('.b2bking_tiered_range_replaced').css('display','none');
@@ -4461,7 +4344,7 @@
 					}
 				}
 
-				$( document.body ).trigger( 'b2bking_set_hover_finish' ); 
+				$(document.body).trigger('b2bking_set_hover_finish');
 			}
 		}
 

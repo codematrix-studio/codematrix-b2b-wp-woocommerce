@@ -1,0 +1,53 @@
+(function (root, factory) {
+	if (typeof module === 'object' && module.exports) {
+		module.exports = factory();
+	} else {
+		root.B2bkingTieredPricingUtils = factory();
+	}
+})(typeof window !== 'undefined' ? window : this, function () {
+	'use strict';
+
+	function parseQuantity(value, fallback) {
+		var defaultValue = typeof fallback === 'number' && isFinite(fallback) ? fallback : 0;
+		if (value === null || typeof value === 'undefined' || String(value).trim() === '') {
+			return defaultValue;
+		}
+		var parsed = Number(String(value).trim().replace(',', '.'));
+		return isFinite(parsed) ? parsed : defaultValue;
+	}
+
+	function matchesRange(quantity, rangeText) {
+		var value = parseQuantity(quantity, 0);
+		var normalized = String(rangeText).replace(' – ', ' - ').trim();
+		var plusPosition = normalized.indexOf('+');
+		if (plusPosition !== -1) {
+			return value + 1e-8 >= parseQuantity(normalized.slice(0, plusPosition), 0);
+		}
+		var values = normalized.split(' - ');
+		if (values.length === 2) {
+			return value + 1e-8 >= parseQuantity(values[0], 0)
+				&& value <= parseQuantity(values[1], 0) + 1e-8;
+		}
+		return Math.abs(value - parseQuantity(normalized, 0)) < 1e-8;
+	}
+
+	function alignQuantity(value, min, step, direction) {
+		var quantity = parseQuantity(value, 0);
+		var minimum = parseQuantity(min, 1);
+		var increment = parseQuantity(step, 1);
+		if (increment <= 0) {
+			return quantity;
+		}
+		var offset = (quantity - minimum) / increment;
+		var steps = direction === 'floor'
+			? Math.floor(offset + 1e-8)
+			: Math.ceil(offset - 1e-8);
+		return Number((minimum + steps * increment).toFixed(8));
+	}
+
+	return {
+		parseQuantity: parseQuantity,
+		matchesRange: matchesRange,
+		alignQuantity: alignQuantity
+	};
+});
