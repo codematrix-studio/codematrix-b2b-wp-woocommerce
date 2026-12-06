@@ -6,10 +6,11 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit: `9961bcc5ba0be35974d23a7ed62b94f1049c0ec7`.
+Latest verified code/test commit: `f1365ccf4dcd2da7c5c26c359b2304d70103a40b`.
 
-- Static CI #952: [47625955480](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625955480) — SUCCESS.
-- WordPress/WooCommerce Runtime CI #349: [47625955463](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625955463) — SUCCESS, 463 PASS / 0 FAIL. Verifies tier-table discount percentage against individual Sale Price (sale-reference enabled) and Regular Price (disabled).
+- Static CI #957: [47626219417](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626219417) — SUCCESS.
+- WordPress/WooCommerce Runtime CI #351: [47626219380](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626219380) — SUCCESS, 464 PASS / 0 FAIL. Verifies stable `b2bking_cart_item_quantity_tiers` filter identity arguments across duplicate-line aggregation and the resulting individual tier price.
+- Tier-table sale-reference percentage coverage: Runtime CI #349 — SUCCESS.
 - Native WooCommerce importer variation ID/SKU coverage remains verified by Runtime CI #348.
 - Native importer base-product, blank-cell clearing and active optimized Price Storage coverage: Runtime CI #346–#347 — SUCCESS.
 - Customer Pricing CRM/modal AJAX save/clear, capability denial, optimized storage integration and custom CSV import/export: Runtime CI #339–#343 — SUCCESS.
@@ -53,6 +54,7 @@ The source hardening and automated regression tests provide broad PHP/runtime co
 - Individual regular-only, sale-only and regular+sale tiers are covered across simple products and variations (#316, #318, #334).
 - Individual tiers versus group/B2C fallback, `Sum Up Variations`, duplicate cart lines, cart identity/replacement and unchanged-cart guard are covered (#302, #304, #305, #307).
 - Frontend localized tier quantities and cart-item display callback preservation are covered by #307. Browser hover/table rendering and actual storefront interaction remain NOT TESTED.
+- The `b2bking_cart_item_quantity_tiers` filter now receives consistent variation/product identity arguments in both quantity passes when duplicate simple-product cart lines are aggregated; Runtime CI #351 verifies four filter calls and the resulting individual tier price.
 - Active-price-under-range, variation tax context, fractional quantity ranges and tier helper use in both public scripts are covered by #315, #326 and #331. Browser variation selection and responsive rendering remain NOT TESTED.
 - Dynamic Rules Fixed Price precedence and Discount Everywhere post-pricing conditions are covered by #319–#321.
 - Optimized Price Storage read/write, sale-price deletion, tier deletion, cart recalculation and restore are covered by #323–#327. CRM/modal AJAX writes and clears while optimized storage is active are covered by #342.
@@ -288,3 +290,12 @@ Runtime CI #348 (47625295754) extends the native importer fixture to a disposabl
 A disposable simple product has Regular Price 100.00, Sale Price 80.00 and an individual tier price of 40.00. With `b2bking_tiered_table_discount_uses_sale_price` enabled, the rendered tier-table discount is 50%; with the filter disabled, the discount is 60%. This verifies that the visible percentage uses the configured individual sale/regular reference rather than a group or B2C base.
 
 **CI:** Static #952 (47625955480) — SUCCESS; Runtime #349 (47625955463) — SUCCESS, 463 PASS / 0 FAIL. The test captures server-rendered HTML; browser hover, responsive layout and live variation switching remain NOT TESTED.
+
+
+### Customer Pricing quantity filter identity during duplicate-line aggregation — Runtime CI #351 / Static CI #957 (2026-12-06)
+
+The cart-tier pricing path first visits each cart line and then performs a second pass when duplicate lines must be aggregated. The second pass previously passed the product ID as the filter's second argument, whereas the first pass passed variation ID followed by product ID. This was inconsistent for extensions filtering `b2bking_cart_item_quantity_tiers`. The second pass now passes the original cart item's `variation_id` and `product_id`, preserving the filter contract.
+
+A disposable simple product is added twice (quantities 2 and 3) with an individual tier at quantity 5. Runtime CI #351 verifies that all four filter invocations receive variation ID 0 and the same product ID, and that the calculated price remains 42.50.
+
+**CI:** Static #957 (47626219417) — SUCCESS; Runtime #351 (47626219380) — SUCCESS, 464 PASS / 0 FAIL.
