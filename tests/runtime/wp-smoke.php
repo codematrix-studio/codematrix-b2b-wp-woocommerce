@@ -2974,7 +2974,7 @@ WC()->cart = $customer_pricing_cart_total_cart;
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_cart_total_cart );
 $customer_pricing_cart_total_after_pricing = B2bking_Dynamic_Rules::b2bking_dynamic_rule_get_cart_total_value( $customer_pricing_cart_total_cart );
-update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'cart_total_value;smaller;150' );
+update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'cart_total_value;smaller;100.5' );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
 	'',
@@ -2983,7 +2983,7 @@ $customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::b2bking_dynamic_r
 codematrix_runtime_assert(
 	100.0 === (float) $customer_pricing_cart_total_after_pricing
 	&& 40.0 === (float) $customer_pricing_cart_total_discount,
-	'Discount Everywhere cart_total_value condition sees the 100.00 cart total after Customer Pricing and applies the 20 percent discount'
+	'Discount Everywhere cart_total_value condition preserves the decimal threshold 100.5, sees the 100.00 cart total after Customer Pricing and applies the 20 percent discount'
 );
 
 remove_filter( 'woocommerce_product_get_price', $customer_pricing_condition_price_filter, 999 );
