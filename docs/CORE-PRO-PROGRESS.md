@@ -21,7 +21,7 @@
 - **Group Rules:** статический аудит дополнен runtime-проверками перехода группы по заказу, order-status hook, периодического batch и агрегации оплаченных заказов parent + subaccount (Runtime CI #308–#309). Не проверены browser editor flow и полная матрица HPOS/classic.
 - **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
 - **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Автоматические runtime-сценарии полного optimize/restore и MyISAM-проверки прошли CI; production migration, конкурентные изменения и реальная длительная фоновая обработка не проверены.
-- **Customer Pricing / Customer Price Lists:** статический аудит CRM/AJAX/CSV дополнен runtime-проверками индивидуальных tiers на duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (Runtime CI #307). Save/delete/import/export, sale-reference/percentage tiers и реальный browser hover/table/display остаются непроверенными; базовые active-price-under-range сценарии simple/variation прошли Runtime CI #315.
+- **Customer Pricing / Customer Price Lists:** runtime покрывает duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (#307); active-price-under-range callbacks simple/variation (#315); regular-only, sale-only и regular+sale cart-tier branches (#316/#318); override индивидуальной tier price правилом Dynamic Rules Fixed Price (#319). Остаются save/delete/import/export, sale-only variation, regular+sale simple product, Price Storage integration и реальный browser hover/table/cart display.
 - **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
 - **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.
 
@@ -29,7 +29,7 @@
 
 ### Текущие приёмочные блоки
 
-Customer Pricing: базовые cart-tier, regular-only individual tiers для simple/variation, frontend quantity data и active-price-under-range callbacks прошли runtime smoke; остаются sale-only/regular+sale tier combinations, пользовательские save/import/export и браузерная проверка hover/table/display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
+Customer Pricing: duplicate-line aggregation, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale выбранные комбинации и Dynamic Rules Fixed Price override прошли runtime smoke (#307, #315, #316, #318, #319); остаются save/delete/import/export, отдельные неохваченные комбинации, Price Storage integration и браузерная проверка hover/table/cart display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
 
 ## Правила ведения счётчика
 
@@ -470,3 +470,10 @@ Customer Pricing: базовые cart-tier, regular-only individual tiers для
 - 2026-12-06: Расширена проверка режимов individual customer price list. Sale-only simple product: при quantity 5 применяется tier 42.50, при quantity 4 устанавливается individual Sale Price 45.00. Regular+Sale variation: при quantity 5 применяется tier 42.50. Static CI #893 (47618546763) и Runtime CI #318 (47618546780) прошли; 423 PASS / 0 FAIL. В совокупности с #316 подтверждены regular-only, sale-only и regular+sale ветви.
 
 - 2026-12-06: Runtime CI #319 (47618955706) проверил приоритет Dynamic Rules Fixed Price: individual regular/tier filters сначала рассчитывают 42.50, затем применимое Fixed Price rule заменяет результат на 30.00. Static CI #895 (47618955671) и Runtime CI #319 прошли; 424 PASS / 0 FAIL. Приоритеты фильтров не менялись. Комбинация Fixed Price + Discount Everywhere остаётся непроверенной.
+
+
+## Последняя синхронизация CI — 2026-12-06
+
+- Кодовый/test commit `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`: Static CI #895 (47618955671) и Runtime CI #319 (47618955706) — SUCCESS; runtime 424 PASS / 0 FAIL. Проверен override индивидуальной tier price правилом Dynamic Rules Fixed Price.
+- Документационный commit `e1167ac7d130b8faeabf341bf2c9bf0374caedce`: Static CI run 47619181233 — SUCCESS. Runtime не запускался повторно, поскольку commit содержит только документацию.
+- Исторические записи со статусом pending выше сохраняются как журнал хода работ; если последующий раздел явно сообщает успешный прогон, именно последующий результат является текущим статусом.
