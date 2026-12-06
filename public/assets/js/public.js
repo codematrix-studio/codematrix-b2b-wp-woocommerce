@@ -89,7 +89,7 @@
 			//e.preventDefault();
 			let input = $(this).parent().find('input');
 			let currentval = $(input).val();
-			$(input).val(parseInt(currentval)-1);
+			$(input).val(parseFloat(currentval)-1);
 
 			input[0].stepUp(1);
 			$(input).trigger('input');
@@ -99,7 +99,7 @@
 			//e.preventDefault();
 			let input = $(this).parent().find('input');
 			let currentval = $(input).val();
-			$(input).val(parseInt(currentval)+1);
+			$(input).val(parseFloat(currentval)+1);
 
 			input[0].stepDown(1);
 			$(input).trigger('input');
@@ -1749,9 +1749,9 @@
 		/* Disallow entering numbers directly based on min max */
 		if (parseInt(b2bking_display_settings.form_enforce_qty) === 1){
 			$('body').on('input', '.b2bking_bulkorder_form_container_content_line_qty_indigo', function(e){
-			    let v = parseInt($(this).val());
-			    let min = parseInt($(this).attr('min'));
-			    let max = parseInt($(this).attr('max'));
+			    let v = parseFloat($(this).val());
+			    let min = parseFloat($(this).attr('min'));
+			    let max = parseFloat($(this).attr('max'));
 
 			    if (v < min){
 			        $(this).val(min);
