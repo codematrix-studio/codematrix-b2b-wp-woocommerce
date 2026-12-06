@@ -361,7 +361,7 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
   await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
   const parseMoney = value => {
-    const matches = String(value).replace(/,/g, '').match(/-?\\d+(?:\\.\\d+)?/g);
+    const matches = String(value).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/g);
     return matches ? Number(matches[matches.length - 1]) : NaN;
   };
   const subtotal = parseMoney(await page.locator('.cart_totals tr.cart-subtotal .woocommerce-Price-amount').textContent());
