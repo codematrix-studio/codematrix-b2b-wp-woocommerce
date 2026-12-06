@@ -97,3 +97,8 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 4. Group Rules synchronization, subaccount aggregation, cache and cron behavior.
 5. Payment gateways, registration persistence, WPML and admin asset scope.
 
+
+
+### Minimum Order scope fixture follow-up (2026-12-06)
+
+Run #275 failed at the combined product/category/tag assertion after earlier runtime assertions passed. The scope test had referenced rule-index variables declared later in the smoke file and inherited a cart from a different test, so it was not isolated. The test now owns its temporary rule index and 2 + 3 cart fixture and restores all prior state. The corrected product/category/tag assertions are **NOT TESTED / pending CI** until the new runtime run succeeds.
