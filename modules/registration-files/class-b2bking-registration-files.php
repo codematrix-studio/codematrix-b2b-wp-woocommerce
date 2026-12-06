@@ -86,6 +86,29 @@ class B2bking_Registration_Files {
 		return (bool) apply_filters( 'b2bking_protect_registration_files', true );
 	}
 
+	/**
+	 * Check protected storage before a registration form creates the customer.
+	 *
+	 * @param int $size Total bytes submitted by the registration form.
+	 * @return bool
+	 */
+	public static function can_accept_upload( $size ) {
+		if ( ! self::enabled() ) {
+			return true;
+		}
+		$size = max( 0, (int) $size );
+		if ( ! self::ready( $size, false ) ) {
+			self::log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
+			return false;
+		}
+		if ( 'php' === self::backend() && self::$slow + $size > self::SLOW_LIMIT ) {
+			self::$reason = 'slow_backend_budget';
+			self::log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
+			return false;
+		}
+		return true;
+	}
+
 	public static function register_post_type() {
 		register_post_type(
 			self::POST_TYPE,
