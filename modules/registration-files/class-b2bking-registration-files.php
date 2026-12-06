@@ -146,15 +146,20 @@ class B2bking_Registration_Files {
 			&& UPLOAD_ERR_OK === $file['error']
 			&& is_uploaded_file( $file['tmp_name'] );
 
-		// Upload errors and unusual overrides go through WordPress exactly as before.
-		if ( ! self::enabled() || ! $simple || ! $usable ) {
+		// A deliberate opt-out is the only path that stores new files in the public Media Library.
+		if ( ! self::enabled() ) {
 			return media_handle_upload( $file_id, $post_id, array(), $given );
 		}
-		// A host that can't protect this file right now keeps a standard upload, which the Registration Files tool then counts as not protected yet.
+		if ( ! $simple ) {
+			self::log( 'A protected file upload was rejected because it used unsupported upload overrides.' );
+			return new WP_Error( 'b2bking_protected_upload_unsupported', __( 'This file cannot be uploaded securely with the current upload settings. Please contact the site administrator.', 'b2bking' ) );
+		}
+		if ( ! $usable ) {
+			return new WP_Error( 'b2bking_protected_upload_invalid', __( 'The file could not be uploaded securely. Please select the file again and retry.', 'b2bking' ) );
+		}
 		if ( ! self::ready( (int) $file['size'], true ) ) {
-			self::log( 'A registration file was saved as a standard upload (reason: ' . self::$reason . ').' );
-			delete_transient( self::COUNT_CACHE );
-			return media_handle_upload( $file_id, $post_id, array(), $given );
+			self::log( 'A protected file upload was rejected (context: ' . sanitize_key( $context ) . '; reason: ' . self::$reason . ').' );
+			return new WP_Error( 'b2bking_protected_upload_unavailable', __( 'The file could not be stored securely. Please try again later or contact the site administrator.', 'b2bking' ) );
 		}
 
 		// Same checks as _wp_handle_upload(), so the prefilter runs once and upload security plugins keep working.
@@ -188,11 +193,10 @@ class B2bking_Registration_Files {
 			return $id;
 		}
 
-		// A write or database error after validation: registration continues with a standard upload,
-		// which the Registration Files tool then counts as not protected yet.
-		self::log( 'A registration file was saved as a standard upload because its protected copy could not be written.' );
-		delete_transient( self::COUNT_CACHE );
-		return media_handle_upload( $file_id, $post_id, array(), $given );
+		// Never downgrade a protected upload to a public Media Library attachment.
+		self::$reason = 'protected_write_failed';
+		self::log( 'A protected file upload was rejected (context: ' . sanitize_key( $context ) . '; reason: ' . self::$reason . ').' );
+		return new WP_Error( 'b2bking_protected_upload_failed', __( 'The file could not be stored securely. Please try again later or contact the site administrator.', 'b2bking' ) );
 	}
 
 	/**
@@ -698,7 +702,7 @@ class B2bking_Registration_Files {
 			}
 			if ( ! $stored && $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s LIMIT 1", self::POST_TYPE ) ) ) {
 				// Protected files exist but their key is gone (for example a partial database restore). A new key could
-				// never open them, so stop and tell the admin instead. New uploads are saved as standard files meanwhile.
+				// never open them, so stop and tell the admin. New protected uploads are rejected until the key is restored.
 				if ( ! get_option( self::KEY_MISSING ) ) {
 					update_option( self::KEY_MISSING, 1, true );
 					self::log( 'The registration files key is missing while protected files exist.' );
