@@ -329,7 +329,14 @@ $dynamic_product->set_price( '100.00' );
 $dynamic_product_id = $dynamic_product->save();
 codematrix_runtime_assert( $dynamic_product_id > 0, 'Dynamic Rules fixed-price product is created' );
 
-$dynamic_group_id = 987654;
+$dynamic_group_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_group',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules B2B Group',
+	)
+);
+codematrix_runtime_assert( $dynamic_group_id > 0, 'Dynamic Rules B2B test group is created' );
 $dynamic_user_id = wp_insert_user(
 	array(
 		'user_login' => 'ci_dynamic_rules_b2b',
@@ -1843,6 +1850,7 @@ wp_delete_post( $dynamic_rule_id, true );
 wp_delete_post( $unpurchase_rule_id, true );
 wp_delete_post( $cart_discount_rule_id, true );
 wp_delete_post( $dynamic_product_id, true );
+wp_delete_post( $dynamic_group_id, true );
 wp_delete_user( $dynamic_user_id );
 wp_delete_user( $dynamic_b2c_user_id );
 delete_option( 'b2bking_have_fixed_price_rules_list_ids_elements' );
