@@ -1157,3 +1157,6 @@ Runtime run #276 reached the Required Multiple save test and failed its first po
 
 **Correction:** `4cd5d7038c67bb36acb4440eabc028654eb4889c`  
 **Runtime CI:** pending; integer/fractional acceptance and invalid-input preservation remain unverified.
+
+
+**Run #276 assertion-level result:** both new product/category/tag assertions passed: all three scopes rejected quantity 5 below 6, and all three accepted the exact boundary 5. The overall runtime job still failed later at the separate Required Multiple save assertion; this does not invalidate the already reported scope assertions.
