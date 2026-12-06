@@ -1622,15 +1622,18 @@ The assertions inspect the registered WordPress hooks after normal plugin activa
 
 ## 74. Dynamic Rules PRO — real admin-ajax HTTP transport (2026-12-06)
 
-**Automated network test:** PASS — Runtime CI #454 ([47679240660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47679240660)) on commit `8d0956d02154f79d50a3d22c36e9d84248c49d10`; Static CI #1215 ([47679240653](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47679240653)) also passed. The workflow starts a disposable PHP HTTP server and submits actual POST requests to `/wp-admin/admin-ajax.php` using an administrator auth cookie and WordPress nonce. A disposable `b2bking_rule` post is created and cleaned up by the test.
+**Automated network test:** PASS — Runtime CI #457 ([47679531425](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47679531425)) on commit `951815a4e332552ffa9aa030c37e1cb1df405636`; Static CI #1220 ([47679531428](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47679531428)) also passed. The workflow starts a disposable PHP HTTP server and submits actual POST requests to `/wp-admin/admin-ajax.php` using an administrator auth cookie and WordPress nonce. Two disposable `b2bking_rule` posts are created and cleaned up by the test.
 
 Verified actions:
-- `b2bking_dynamic_rules_pro_load_rules`: returns a successful paginated JSON response containing the fixture rule;
-- `b2bking_dynamic_rules_pro_toggle_status`: changes the fixture from draft to publish and back to draft; WordPress post status is read back after each HTTP request;
-- `b2bking_dynamic_rules_pro_delete_rule`: returns success and the fixture post is confirmed absent from WordPress storage;
+- `b2bking_dynamic_rules_pro_load_rules`: returns both fixtures in a successful paginated JSON response;
+- `b2bking_dynamic_rules_pro_update_order`: accepts the submitted order and persists the expected `menu_order` values, verified by reading both posts back from WordPress;
+- `b2bking_dynamic_rules_pro_toggle_status`: changes the first fixture from draft to publish and back to draft; post status is read back after each HTTP request;
+- `b2bking_dynamic_rules_pro_bulk_enable` and `b2bking_dynamic_rules_pro_bulk_disable`: change both fixtures' statuses; both values are read back;
+- `b2bking_dynamic_rules_pro_delete_rule`: returns success and the first fixture is confirmed absent;
+- `b2bking_dynamic_rules_pro_bulk_delete`: returns success and the second fixture is confirmed absent;
 - invalid nonce is rejected with a JSON error;
 - anonymous request is not dispatched (WordPress returns `0`).
 
-The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, the load/toggle/delete and security-boundary assertions all passed.
+The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all list/order/toggle/delete/bulk and security-boundary assertions passed.
 
-**Still NOT TESTED:** HTTP save-rule, update-order and bulk enable/disable/delete actions; real browser interaction in the list/editor; frontend application of a published rule; and full variation quantity flow through classic cart and Store API. The current network test covers list loading, status toggle, deletion and authentication boundaries only.
+**Still NOT TESTED:** HTTP save-rule action, real browser interaction in the list/editor, frontend application of a published rule, and full variation quantity flow through classic cart and Store API. The current network test covers list loading, order update, status toggle, single/bulk deletion and authentication boundaries only.
