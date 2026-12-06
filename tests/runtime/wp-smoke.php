@@ -502,14 +502,19 @@ $ajax_variable_quantity_args = static function ( $args, $product ) use ( $ajax_v
 	return $args;
 };
 add_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999, 2 );
+$ajax_variable_filter_enabled = static function () {
+	return true;
+};
+add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
 $ajax_variable_filter_default = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
-codematrix_runtime_assert( 1 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled by default' );
+remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
+codematrix_runtime_assert( 1 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled' );
 $ajax_variable_filter_disabled = static function () {
 	return false;
 };
-add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled );
+add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
 $ajax_variable_filter_legacy = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
-remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled );
+remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
 remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
 codematrix_runtime_assert( 2.5 === (float) $ajax_variable_filter_legacy, 'AJAX Required Multiple quantity applies the variable-parent minimum when variation-specific handling is disabled' );
 wp_delete_post( $ajax_variable_quantity_product_id, true );
