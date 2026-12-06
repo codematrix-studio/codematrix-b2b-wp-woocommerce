@@ -5,13 +5,13 @@
 **Текущий main:** HEAD ветки `main` (проверяемый commit всегда указывается рядом с конкретным CI run).  
 **Последний успешный Runtime CI:** [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748), commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`  
 **Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
-**Последний Static CI:** [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223), SUCCESS на текущем main.
+**Последний Static CI:** [47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179) (#1001), SUCCESS на commit `ceab1a58bcbace4d884112f9f3c346a0431a06ed`.
 
 ## Текущий статус
 
 Объединение Core и PRO в один самостоятельный плагин выполнено. Текущий этап — исправление ошибок, проверка интегрированных функций и устранение технических рисков. Общий числовой счётчик готовности не используется: конечный набор приёмочных сценариев ещё не зафиксирован, а статические, runtime и browser-проверки имеют разные границы.
 
-Более поздний Runtime CI #? run 47627778748 завершился успешно, но число assertions из доступного результата не подтверждено. Число 469 относится только к Runtime CI #358 и не переносится на последующие запуски.
+Более поздний Runtime CI run 47627778748 завершился успешно, но число assertions из доступного результата не подтверждено. Число 469 относится только к Runtime CI #358 и не переносится на последующие запуски.
 
 ## Состояние по областям
 
