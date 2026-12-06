@@ -1505,3 +1505,18 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 **Browser acceptance:** NOT TESTED — on the local Herd site, open an individual offer with a fractional product quantity greater than the product's available stock and confirm that the product row displays the insufficient-stock state and that the offer cannot be purchased.
 
+
+
+## 63. Registration Files — fail-closed upload policy (2026-12-06)
+
+**Source correction:** при включённой защите (`b2bking_protect_registration_files`, default `true`) `handle_upload()` больше не переключается на обычный `media_handle_upload()` при недоступности storage/key/backend, недостатке дискового места, исчерпании PHP backend budget или ошибке создания защищённой копии. Возвращается `WP_Error`; причины логируются в WooCommerce logger. Прямой checkout AJAX bypass при отсутствии `b2bking_registration_file` закрыт. Обычная Media Library остаётся только при явном opt-out filter.
+
+**Runtime / browser acceptance: NOT TESTED.** На локальном Herd необходимо проверить:
+- успешную загрузку одиночного и множественного Registration File; ID должен ссылаться на private `b2bking_reg_file`, а не на `attachment`;
+- успешную загрузку Purchase Order и quote; signed URL должен открывать только соответствующий защищённый файл;
+- отсутствие контекста `b2bking_registration_file` в checkout AJAX — файл всё равно должен проходить через защищённое хранилище;
+- каждый отказ: недоступный storage/backend, отсутствующий ключ при существующих protected records, недостаток места, pure-PHP budget, ошибка записи/создания записи; клиент получает ошибку, обычный attachment и публичный URL не создаются;
+- явный `b2bking_protect_registration_files = false` оставляет ожидаемый legacy/public Media Library путь;
+- WooCommerce log содержит диагностическую причину отказа без содержимого файла и персональных данных.
+
+**CI:** после изменений отдельный Runtime/Static workflow ещё не подтверждён. Результат успешных предыдущих CI не переносится на новые commits. Прямой HTTP-запрос к URL uploads и browser checkout/registration сценарии не запускались.
