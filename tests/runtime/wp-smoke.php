@@ -2079,6 +2079,12 @@ $GLOBALS['b2bking_data'] = array();
  * Sum Up Variations must preserve both variation and parent product IDs for
  * every cart line passed to the quantity-tier filter, including parent lines.
  */
+$customer_pricing_quantity_filter_sum_tiers_saved = B2bking_Globalhelper::set_user_product_tiers(
+	$customer_pricing_variations['a'],
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+codematrix_runtime_assert( $customer_pricing_quantity_filter_sum_tiers_saved, 'Customer Pricing Sum Up Variations individual tier fixture is saved' );
 $customer_pricing_quantity_filter_sum_previous_setting = get_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', true );
 update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
 $customer_pricing_quantity_filter_sum_cart = new WC_Cart();
@@ -2131,9 +2137,10 @@ foreach ( $customer_pricing_quantity_filter_sum_calls as $customer_pricing_quant
 codematrix_runtime_assert(
 	42.5 === (float) $customer_pricing_quantity_filter_sum_price
 	&& $customer_pricing_quantity_filter_sum_args_valid,
-	'Customer Pricing Sum Up Variations preserves variation and parent product IDs for all quantity filter calls'
+	'Customer Pricing Sum Up Variations preserves variation and parent product IDs for all quantity filter calls (price=' . var_export( $customer_pricing_quantity_filter_sum_price, true ) . ', calls=' . wp_json_encode( $customer_pricing_quantity_filter_sum_calls ) . ')'
 );
 WC()->cart = $customer_pricing_quantity_filter_sum_previous_cart;
+B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_variations['a'], $dynamic_user_id, array() );
 if ( '' === $customer_pricing_quantity_filter_sum_previous_setting ) {
 	delete_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations' );
 } else {
