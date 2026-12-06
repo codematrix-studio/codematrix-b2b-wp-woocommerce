@@ -378,3 +378,18 @@ The non-variation `b2bking_dynamic_minmax_order_amount_quantity()` callback now 
 - With maximum only, aligned maximum 0.8 does not replace the supplied initial input value 1.
 
 This complements the variation-specific checks and closes the static/runtime coverage gap for decimal alignment in both PHP callbacks. **CI:** Runtime #390 ([47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252)) — SUCCESS, 490 PASS / 0 FAIL log lines across the complete workflow; Static #1077 ([47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144)) — SUCCESS, commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`. Browser rendering and production callback registration remain NOT TESTED.
+
+
+### Fractional Dynamic Rules min/max quantity thresholds — Runtime CI #393 / Static CI #1084 (2026-12-06)
+
+Source review found ten cart quantity comparisons that cast the configured `$howmuch` threshold through `intval()`. This discarded fractional thresholds even though the rule value is parsed as a float and cart quantity aggregation can be fractional. The comparisons now use the parsed numeric threshold directly.
+
+Runtime coverage uses duplicate lines with quantities 2.1 and 3.1 (aggregate 5.2):
+- Cart-total Minimum Order: 5.2 is rejected against 5.5 and accepted at 5.2.
+- Cart-total Maximum Order: 5.2 is accepted below 5.5 and rejected above 5.1.
+- Product, category and tag Minimum Order scopes: 5.2 is rejected against 5.5 and accepted at 5.2.
+- Product, category and tag Maximum Order scopes: 5.2 is accepted below 5.5 and rejected above 5.1.
+
+The fixture verifies duplicate-line aggregation and fractional comparisons in the in-process WordPress/WooCommerce runtime. Browser-driven rule editing and checkout acceptance remain separate NOT TESTED items.
+
+**CI:** Runtime #393 ([47658498614](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498614)) — SUCCESS, 494 PASS / 0 FAIL log lines across the complete workflow; Static #1084 ([47658498661](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498661)) — SUCCESS, commit `81adf539341a4a0935d036e6362b37e16407d113`.
