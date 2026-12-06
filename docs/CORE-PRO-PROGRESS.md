@@ -1,35 +1,40 @@
-# CodeMatrix B2B — счётчик технического аудита Core / PRO
+# CodeMatrix B2B — сводный статус технической подготовки Core / PRO
 
 Дата актуализации: 2026-12-06  
 Рабочая ветка: `main`  
+Последний подтверждённый code/test commit: `4228192376b806c851a18e4a5982f2bb2ccb1631`  
 Основной журнал: `docs/CORE-PRO-MERGE-AUDIT.md`
 
-## Текущий счётчик
+## Текущий статус
 
-| Показатель | Количество | Пояснение |
-|---|---:|---|
-| Закрытые пункты журнала §17 | **Не пересчитано** | Значение 90 устарело: после него появились §17.92–§17.121 и дополнительные runtime-проверки. Не использовать старое число как итоговый счётчик |
-| Активные блоки | **Несколько** | Остаточные runtime- и browser-сценарии Customer Pricing, Group Rules, checkout/admin UI, WPML и Price Storage; полный объём ещё не инвентаризирован |
-| Открытые подтверждённые дефекты, ожидающие исправления | **Не пересчитано** | Последние изменения Customer Pricing, bulk-order и Group Rules прошли CI; это не заменяет полный пересмотр всех ранее зарегистрированных пунктов |
-| Незакрытые пограничные сценарии / решения | **Не пересчитано** | Помимо Registration Files остаются непроверенные runtime-сценарии, перечисленные в `CORE-PRO-RUNTIME-CHECKLIST.md` и в разделах Price Storage ниже |
-| Ещё не инвентаризированный объём | **Не определён** | Полный перечень всех оставшихся проверок Core/PRO ещё не составлен, поэтому общее число оставшихся пунктов пока неизвестно |
+Точный общий счётчик закрытых пунктов и остаточных работ не публикуется: аудит и runtime-проверки ведутся разными сериями, а полный конечный перечень приёмочных сценариев ещё не зафиксирован. Старое значение «90» не является актуальным итогом и удалено из текущей сводки. Исторические записи ниже сохранены как журнал, а не как текущая оценка готовности.
 
-**Важно:** 90 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
+| Блок | Подтверждено | Остаётся |
+|---|---|---|
+| **Customer Pricing** | Расчёт индивидуальных цен и tiers, duplicate cart lines, Sum Up Variations, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale ветви, Dynamic Rules precedence/conditions; Price Storage read/write/delete/restore; variation tax context; дробные диапазоны; CRM/modal AJAX save/clear и capability denial; custom CSV import/export; native WooCommerce CSV importer по product ID/SKU, очистка пустыми ячейками, active Price Storage и variation ID/SKU — Runtime CI #307, #315–#321, #323–#327, #331, #334, #339–#343, #346–#348 | Browser storefront hover/table/cart display; браузерные CRM/modal Save/Save All/delete и CSV upload/download; Save All concurrency; SKU conflict, большие и многоэтапные CSV; полноценная приёмка на реальном браузере |
+| **Group Rules** | Evaluator, order-status hook, periodic batch/daily throttle, parent + subaccount order aggregation — Runtime CI #308–#309 | Browser editor flow; полная HPOS/classic matrix; persistent object cache и дополнительные lifecycle-сценарии |
+| **Bulk-order** | Аддитивный расчёт количества в обоих JS-проходах подтверждён Static CI #879 и Runtime CI #308 | Реальное browser interaction и пересчёт tier price на странице |
+| **Price Storage** | Статический аудит и disposable runtime проверки migration/restore, MyISAM, Customer Pricing bridge и изменений при STATE_ACTIVE | Production migration не выполнялась; не проверены длительная фоновая обработка и конкурентная нагрузка на реальной БД |
+| **Registration Files** | Статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции | Runtime upload/download/migration; отдельное решение по общему legacy attachment ID |
+| **Early Access / Core-PRO bootstrap** | Статический аудит feature toggles, feedback endpoint, nonce/capability, bootstrap и регистрации Shopify REST routes | Runtime toggle/feedback, duplicate-plugin, WooCommerce-off и полный REST/browser smoke |
+| **Общая приёмка** | Автоматические Static/Runtime CI на disposable WordPress/WooCommerce fixtures | Локальный Herd и ручная браузерная приёмка не заменяются CI; WPML, сторонние плагины, checkout/admin UI и внешние сетевые сценарии требуют отдельных проверок |
 
-## Проверенные блоки (статический аудит и runtime там, где он указан)
+## Последняя подтверждённая проверка
 
-- **Group Rules:** статический аудит дополнен runtime-проверками перехода группы по заказу, order-status hook, периодического batch и агрегации оплаченных заказов parent + subaccount (Runtime CI #308–#309). Не проверены browser editor flow и полная матрица HPOS/classic.
-- **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
-- **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Автоматические runtime-сценарии полного optimize/restore и MyISAM-проверки прошли CI; production migration, конкурентные изменения и реальная длительная фоновая обработка не проверены.
-- **Customer Pricing / Customer Price Lists:** runtime покрывает duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (#307); active-price-under-range callbacks simple/variation (#315); regular-only, sale-only и regular+sale cart-tier branches (#316/#318); Dynamic Rules precedence/conditions (#319–#321); Price Storage optimized-mode read/write/sale-delete/tier-delete/cart/restore (#323–#327); variation tax context (#326); fractional tier-table range/frontend quantity math (#331); regular+sale simple и sale-only variation combinations (#334); custom CSV import/export round-trip для product regular/sale, B2C tiers и group regular/sale/tiers (#339). Остаются WooCommerce native importer end-to-end, empty-cell clearing, SKU/variation/large-file cases, Price Storage optimized-state import и реальный browser hover/table/cart display.
-- **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
-- **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.
+- **Static CI #948** — [run 47625295753](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625295753), SUCCESS.
+- **WordPress/WooCommerce Runtime CI #348** — [run 47625295754](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47625295754), SUCCESS.
+- Коммит `4228192376b806c851a18e4a5982f2bb2ccb1631` добавил native WooCommerce CSV importer проверки для variation: обновление индивидуальных Regular/Sale/tier metadata по variation ID и по SKU. Предыдущие тесты #346–#347 уже покрывали простой товар, пустые ячейки и импорт при активном optimized Price Storage.
+- Это runtime-проверки движка импортёра с disposable fixtures, а не браузерного upload/mapping wizard или полного пользовательского сценария импорта.
 
-## Активная работа
+## Активные приёмочные блоки
 
-### Текущие приёмочные блоки
+1. **Customer Pricing storefront:** реальный hover, таблица ступенчатых цен, переключение вариаций, активная цена под таблицей, корзина и изменение количества.
+2. **Customer Pricing admin:** браузерные CRM/modal Save, Save All, удаление, CSV upload/download и конкурентные запросы.
+3. **CSV edge cases:** конфликт SKU, большие файлы, многоэтапная загрузка; native importer variation ID/SKU уже покрыт #348.
+4. **Group Rules:** browser editor, HPOS/classic, persistent object cache.
+5. **Общая приёмка:** checkout/payment gateways, registration persistence, WPML, admin assets, внешние Store API/MCP запросы и локальный Herd.
 
-Customer Pricing: duplicate-line aggregation, frontend quantity map, active-price-under-range, regular-only/sale-only/regular+sale комбинации, Dynamic Rules Fixed Price/Discount Everywhere и post-pricing conditions прошли runtime smoke (#307, #315, #316, #318–#321); Price Storage read/write/sale-delete/tier-delete/cart/restore прошли #323–#327; variation tax context — #326; fractional quantity helpers and step-aware tier-table ranges — #331. Остаются admin save/delete/import/export и браузерная проверка hover/table/cart display. Group Rules: evaluator, status hook, cron batch и parent/subaccount aggregation прошли runtime smoke; остаются browser editor и HPOS/classic matrix. Bulk-order: исправленная аддитивная формула прошла Static и Runtime CI, но браузерный пересчёт не проверен. Остальные остаточные сценарии сверять по CORE-PRO-RUNTIME-CHECKLIST.md; успешный smoke не означает готовность к релизу.
+Успешный smoke test закрывает только конкретные assertions, перечисленные в журнале. Он не означает полную готовность блока или продукта к релизу.
 
 ## Правила ведения счётчика
 
@@ -503,3 +508,6 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 - 2026-12-06: Runtime CI #346 (47624700716) проверил стандартный `WC_Product_CSV_Importer` с custom `Meta:` columns, соответствующими CSV export B2BKing. Импорт обновил product Regular/Sale Price и B2C tiers по существующему product ID; повторный импорт с пустым ID обновил тот же товар по SKU; третья строка с пустыми Regular/Sale/tiers ячейками очистила effective individual values. Runtime #346 — SUCCESS, 457 PASS / 0 FAIL; Static CI #944 (47624700718) — SUCCESS. Importer test расположен в конце runtime suite, поскольку WooCommerce hook устанавливает `B2BKING_WOO_IMPORT_RUNNING` на остаток запроса и блокирует обычный product-admin save callback.
 
 - 2026-12-06: Runtime CI #347 (47625014250) расширил native WooCommerce importer test: после перевода Price Storage в STATE_ACTIVE importer обновил Regular 99.00, Sale 88.00 и tiers `3:77.00;` через `WC_Product_CSV_Importer`; bridge flush записал значения в optimized table без managed postmeta rows; reverse restore вернул те же значения в standard storage. Runtime #347 — SUCCESS, 459 PASS / 0 FAIL; Static CI #946 (47625014215) — SUCCESS.
+
+
+- 2026-12-06: Runtime CI #348 (47625295754) добавил native WooCommerce CSV importer проверки для Customer Pricing на variation. На disposable variable product importer обновляет Regular/Sale/tier metadata по variation ID (71.00 / 61.00 / `1:55.00;4:50.00;`) и повторно по SKU (72.00 / 62.00 / `2:56.00;5:51.00;`). Static CI #948 (47625295753) и Runtime CI #348 завершились SUCCESS. Это не покрывает browser upload/mapping wizard, SKU conflict handling или большие/multi-batch CSV.
