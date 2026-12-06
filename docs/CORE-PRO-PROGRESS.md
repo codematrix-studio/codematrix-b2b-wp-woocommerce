@@ -2,9 +2,9 @@
 
 **Актуально на:** 2026-12-06  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999) (#389), SUCCESS на commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`; проверены исправление начального количества при variation maximum, decimal min/max/step boundaries, основной smoke, MyISAM Price Storage, MCP Adapter HTTP и deactivate/reactivate.  
-**Последний Runtime CI с подсчётом логов:** #389, [47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999), 486 PASS / 0 FAIL по строкам workflow log (runtime smoke, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
-**Последний Static CI:** [47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016) (#1072), SUCCESS на том же commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`.
+**Последний успешный Runtime CI:** [47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252) (#390), SUCCESS на commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`; проверены variation-specific и simple-product min/max/step boundaries, начальное количество, основной smoke, MyISAM Price Storage, MCP Adapter HTTP и deactivate/reactivate.  
+**Последний Runtime CI с подсчётом логов:** #390, [47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252), 490 PASS / 0 FAIL по строкам workflow log (runtime smoke, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
+**Последний Static CI:** [47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144) (#1077), SUCCESS на том же commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`.
 
 После этих CI-прогонов legacy-path shim-файлы были удалены коммитами `dd410b2` и `b287763`. Пользователь сообщил о поверхностной ручной проверке стенда после удаления: при беглом переключении по интерфейсу видимых поломок не заметил. Позднее старые пути восстановлены корректными shim-файлами в коммитах `f715442` и `63acebe`; они подключают актуальные канонические реализации. CI и ручная проверка после восстановления shim-файлов не запускались.
 
@@ -37,7 +37,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 
 | Область | Подтверждено | Остаётся |
 |---|---|---|
-| **Dynamic Rules / quantity** | Runtime assertions для add-to-cart, classic cart update, Store API quantity callbacks, Required Multiple scopes и aggregation; `WC_AJAX::add_to_cart()` handler проверен для variable variation в обоих режимах parent minimum с проверкой JSON fragments/cart hash и количества в корзине. | Bootstrap-time регистрация production callback; реальный HTTP AJAX request и browser interaction; floating-point min/max/step alignment для non-variation callback; end-to-end variation quantity flow через classic cart и Store API. |
+| **Dynamic Rules / quantity** | Runtime assertions для add-to-cart, classic cart update, Store API quantity callbacks, Required Multiple scopes и aggregation; `WC_AJAX::add_to_cart()` handler проверен для variable variation в обоих режимах parent minimum с проверкой JSON fragments/cart hash и количества в корзине. | Bootstrap-time регистрация production callback; реальный HTTP AJAX request и browser interaction; end-to-end variation quantity flow через classic cart и Store API. |
 | **Customer Pricing** | Индивидуальные цены и tiers, Sum Up Variations, duplicate lines, regular/sale modes, Dynamic Rules precedence, Price Storage, CRM AJAX, CSV handlers и native WooCommerce importer — конкретные CI runs перечислены в coverage audit. | Реальный browser storefront/admin acceptance; Save All concurrency; большие и многоэтапные CSV; SKU conflicts; внешние интеграции. |
 | **Group Rules** | Evaluator, order lifecycle, periodic batch, daily throttle и parent/subaccount order aggregation покрыты runtime CI. | Browser editor; полная HPOS/classic matrix; persistent object cache и дополнительные lifecycle-сценарии. |
 | **Bulk-order** | Fractional-safe quantity aggregation и decimal tier thresholds в source и minified JS; Static CI #978. | Browser interaction и реальный storefront пересчёт tier price. |
@@ -48,7 +48,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 
 ## Ближайшая последовательность
 
-1. Закрыть оставшиеся Dynamic Rules variation/AJAX и floating-point сценарии.
+1. Закрыть оставшиеся Dynamic Rules bootstrap/network AJAX и browser variation сценарии; simple-product и variation-specific min/max decimal alignment теперь покрыты runtime.
 2. Выполнить отдельную browser-приёмку Dynamic Rules editor, product page, cart и checkout.
 3. Продолжить закрытие Customer Pricing, Group Rules, checkout и admin UI пробелов.
 4. Провести локальную проверку на Herd и совместимость на согласованных версиях WordPress/WooCommerce.
