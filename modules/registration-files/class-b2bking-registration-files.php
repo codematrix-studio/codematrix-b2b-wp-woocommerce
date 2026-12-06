@@ -255,7 +255,8 @@ class B2bking_Registration_Files {
 		}
 		// A legacy file shared by registration and a PO keeps both existing references valid.
 		$stored_context = $record ? ( get_post_meta( $id, '_b2bking_rf_context', true ) ?: 'registration' ) : '';
-		if ( $record && $stored_context !== $context && !( 'registration' === $context && 'shared' === $stored_context ) ) {
+		$shared_context_allowed = 'shared' === $stored_context && in_array( $context, array( 'registration', 'po' ), true );
+		if ( $record && $stored_context !== $context && ! $shared_context_allowed ) {
 			return 0;
 		}
 		if ( $user_id && (int) $post->post_author === $user_id ) {
