@@ -235,6 +235,7 @@ Disposable WordPress + WooCommerce CI site, administrator browser session, Chrom
 The browser fixture seed and cleanup run in CI; cleanup executes even when the browser test fails and removes both list fixtures and the rule created by the UI test. Runtime workflow also passed the existing Dynamic Rules HTTP AJAX regression, Price Storage MyISAM, MCP Adapter HTTP transport and plugin deactivate/reactivate stages.
 
 **Still NOT TESTED:** UI delete/bulk actions, published rule application on storefront, classic cart/checkout, and variable-product/variation quantity flow. Browser create/update verifies the editor AJAX save flow and updated list entry, but it does not prove end-to-end rule functionality.
+
 ### 11.8. Group Rules — runtime status
 
 **Status: NOT TESTED.** The save/publish sequence above is Dynamic Rules, not Group Rules, and must not be counted as Group Rules evidence.
@@ -1657,4 +1658,4 @@ Verified actions:
 
 The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all list/save/order/toggle/delete/bulk and security-boundary assertions passed.
 
-**Scope of this HTTP-only test:** it does not cover browser-driven interaction or storefront behavior. List/editor browser smoke was subsequently verified in §11.7.1. Still NOT TESTED: UI create/save/update/delete and bulk actions, published rule application on storefront, and full variation quantity flow through classic cart and Store API.
+**Scope of this HTTP-only test:** it does not cover browser-driven interaction or storefront behavior. List/editor browser smoke was subsequently verified in §11.7.1. Still NOT TESTED: UI delete/bulk actions, published rule application on storefront, and full variation quantity flow through classic cart and Store API.
