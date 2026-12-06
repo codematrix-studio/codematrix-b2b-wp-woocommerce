@@ -187,4 +187,14 @@ Runtime CI #319 (47618955706) verifies that an individual Customer Pricing tier 
 
 ### Dynamic Rules Fixed Price + Discount Everywhere (2026-12-06)
 
-Runtime CI #320 (47619348514) passed the combined rule fixture. Individual Regular Price 50.00 and tier price 42.50 are calculated first; Dynamic Rules Fixed Price replaces the regular-price filter-chain result with 30.00. Discount Everywhere then applies 20% to that regular-price base and returns 24.00. This confirms the documented base-price chain and the intentional sale-price override. Static CI #897 (47619348566) and Runtime CI #320 passed; 426 PASS / 0 FAIL. Conditions product_value/cart_total_value remain NOT TESTED.
+Runtime CI #320 (47619348514) passed the combined rule fixture. Individual Regular Price 50.00 and tier price 42.50 are calculated first; Dynamic Rules Fixed Price replaces the regular-price filter-chain result with 30.00. Discount Everywhere then applies 20% to that regular-price base and returns 24.00. This confirms the documented base-price chain and the intentional sale-price override. Static CI #897 (47619348566) and Runtime CI #320 passed; 426 PASS / 0 FAIL. Conditions product_value/cart_total_value are now covered by Runtime CI #321: product_value sees 50.00 after Customer Pricing, cart_total_value sees 100.00 for two units at 50.00; both pass their configured thresholds and produce 40.00 after 20% discount. Price Storage integration remains NOT TESTED.
+
+
+### Discount Everywhere conditions after Customer Pricing (2026-12-06)
+
+Runtime CI #321 (47619624571) passed two assertions against isolated Discount Everywhere rules:
+
+- product_value;smaller;60: the cart line is repriced by Customer Pricing from 100.00 to 50.00; the condition passes and the 20% discount produces 40.00.
+- cart_total_value;smaller;150: two units are repriced to 50.00 each; the condition sees a cart total of 100.00, passes and produces 40.00.
+
+Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Price Storage optimized-mode integration, additional condition operators and browser sale-price rendering remain NOT TESTED.

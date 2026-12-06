@@ -701,14 +701,14 @@ Source audit обнаружил и исправил ошибку выбора т
 
 **Source audit завершён; дефект приоритета не подтверждён.** Цепочка фильтров: individual fixed price (999) → tier pricing (1001) → Dynamic Rules fixed price (9999). Применимое Dynamic Rules Fixed Price является явным override и заменяет рассчитанную индивидуальную/ступенчатую цену; внутри набора применимых fixed-price rules выбирается минимальная. Отдельный discount_everywhere может сформировать sale price поверх этой regular price. Cart-level percentage fee — отдельный механизм.
 
-**Runtime — PARTIAL PASS:** Runtime CI #319 (47618955706) подтвердил, что Customer Pricing сначала рассчитывает individual tier 42.50, после чего применимое Dynamic Rules Fixed Price rule заменяет итог на 30.00. Static CI #895 также прошёл. Приоритеты фильтров не менялись. Осталось NOT TESTED: Discount Everywhere conditions product_value/cart_total_value, browser storefront display and real product sale-price rendering. Детали: audit §11.16.21. На реальном стенде ничего не менять и не сохранять без отдельного разрешения пользователя.
+**Runtime — PARTIAL PASS:** Runtime CI #319 (47618955706) подтвердил, что Customer Pricing сначала рассчитывает individual tier 42.50, после чего применимое Dynamic Rules Fixed Price rule заменяет итог на 30.00. Static CI #895 также прошёл. Приоритеты фильтров не менялись. Осталось NOT TESTED: Customer Pricing + Price Storage optimized-mode integration, additional Discount Everywhere condition operators, browser storefront display and real product sale-price rendering. Детали: audit §11.16.21. На реальном стенде ничего не менять и не сохранять без отдельного разрешения пользователя.
 
 
 ### Customer Pricing + Discount Everywhere — уточнение source audit
 
 **Source audit завершён, код не менялся.** Discount Everywhere рассчитывает цену от regular-price filter chain, не от individual Sale Price. Несколько подходящих правил не складывают скидки последовательно — выбирается минимальная кандидатная цена. В корзине Dynamic Rules (priority 99999) после Customer Pricing (priority 999) устанавливает sale price через `set_price()`, поэтому может заменить индивидуальную sale/tier price. Условия `product_value` и `cart_total_value` оцениваются по цене/сумме после Customer Pricing.
 
-**Runtime — PARTIAL PASS:** Runtime CI #320 подтвердил Fixed Price + Discount Everywhere: fixed-price regular base 30.00, затем 20% discount produces 24.00. Остались NOT TESTED: условия `product_value` и `cart_total_value` после Customer Pricing, браузерное отображение sale price и real cart application. Не менять цены/правила на реальном стенде без разрешения. Подробности: audit §11.16.22.
+**Runtime — PARTIAL PASS:** Runtime CI #320 подтвердил Fixed Price + Discount Everywhere: fixed-price regular base 30.00, затем 20% discount produces 24.00. Runtime CI #321 подтвердил, что product_value и cart_total_value оцениваются после Customer Pricing (50.00 per item; 100.00 cart total). Остались NOT TESTED: Customer Pricing + Price Storage optimized-mode integration, дополнительные condition operators, browser sale-price display и real cart application. Не менять цены/правила на реальном стенде без разрешения. Подробности: audit §11.16.22.
 
 
 ### Dynamic Rules — сравнение с существующей Sale Price
@@ -1239,3 +1239,10 @@ Runtime CI #318 (47618546780) passed three assertions. A sale-only simple produc
 Runtime CI #319 (47618955706) verifies the filter precedence using disposable product/customer fixtures: Customer Pricing calculates an individual tier price of 42.50 at quantity 5; an applicable Dynamic Rules Fixed Price rule then overrides the final WooCommerce product price to 30.00. The existing filter order is intentional and was not changed in this test batch.
 
 **CI:** Static #895 (47618955671) — SUCCESS; Runtime #319 — SUCCESS, 424 PASS / 0 FAIL. The overlap of Fixed Price with Discount Everywhere, sale-price interactions and browser storefront rendering remain NOT TESTED.
+
+
+## 34. Discount Everywhere conditions after Customer Pricing (2026-12-06)
+
+Runtime CI #321 (47619624571) passed two dedicated assertions. For product_value;smaller;60, Customer Pricing first changes the cart line from 100.00 to 50.00; the condition passes and the 20% Discount Everywhere rule returns 40.00. For cart_total_value;smaller;150, two units at 50.00 produce a post-pricing cart total of 100.00; the condition passes and the discount returns 40.00.
+
+**CI:** Static #905 (47619624504) — SUCCESS; Runtime #321 — SUCCESS, 429 PASS / 0 FAIL. Price Storage optimized-mode integration, additional condition operators and browser sale-price rendering remain NOT TESTED.
