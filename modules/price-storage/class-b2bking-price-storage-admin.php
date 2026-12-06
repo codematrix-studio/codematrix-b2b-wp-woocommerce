@@ -153,8 +153,8 @@ class B2bking_Price_Storage_Admin {
 
 					<div class="b2bps-step" data-step="error">
 						<div class="b2bps-icon b2bps-icon-err">!</div>
-						<h2>Couldn't optimize. Nothing was changed.</h2>
-						<p>Your host may need to allow creating database tables. All prices are exactly as before.</p>
+						<h2 id="b2bps-error-title">Couldn't optimize. Nothing was changed.</h2>
+						<p id="b2bps-error-description">Your host may need to allow creating database tables. All prices are exactly as before.</p>
 						<code id="b2bps-error"></code>
 						<div class="b2bps-actions">
 							<button type="button" class="b2bps-btn b2bps-btn-ghost" data-close>Close</button>
