@@ -1623,6 +1623,8 @@ class B2bking_Public{
 				<script>
 					jQuery(document).ready(function(){
 						jQuery('input[type="file"].b2bking_custom_registration_field').change( function() {
+							var fieldid = jQuery(this).attr('id');
+							document.cookie = encodeURIComponent(fieldid) + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
 							if ( this.files.length ) {
 								const file = this.files[0];
 								const formData = new FormData();
@@ -1630,8 +1632,6 @@ class B2bking_Public{
 								formData.append( 'file', file );
 								formData.append( 'security', b2bking_display_settings.security); 
 								formData.append( 'b2bking_registration_file', 1 );
-
-								var fieldid = jQuery(this).attr('id');
 
 								jQuery('#place_order').prop('disabled', true);
 								jQuery.ajax({
@@ -1642,12 +1642,25 @@ class B2bking_Public{
 								   enctype: 'multipart/form-data',
 								   processData: false,
 								   success: function ( response ) {
-								   		let attachmentid = response;
+								   		if ( response && typeof response === 'object' && response.success === false ) {
+								   			alert( response.data || 'The file could not be uploaded securely. Please try again.' );
+								   			return;
+								   		}
+								   		let attachmentid = parseInt( response, 10 );
+								   		if ( ! attachmentid || attachmentid < 1 ) {
+								   			alert( 'The file could not be uploaded securely. Please try again.' );
+								   			return;
+								   		}
 								   		createCookie(fieldid, attachmentid, false);
 								   		jQuery('#place_order').prop('disabled', false);
-
+								   },
+								   error: function () {
+								   		alert( 'The file could not be uploaded securely. Please try again.' );
 								   }
 								});
+							} else {
+								jQuery('#place_order').prop('disabled', false);
+							}
 							}
 						});
 
