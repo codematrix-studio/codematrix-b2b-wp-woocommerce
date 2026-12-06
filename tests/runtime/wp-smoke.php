@@ -2077,6 +2077,11 @@ codematrix_runtime_assert(
 	'Minimum Order fixture contains duplicate cart lines with quantities 2 and 3'
 );
 $minmax_cart->calculate_totals();
+$minmax_product_data = wc_get_product( $dynamic_product_id );
+codematrix_runtime_assert( $minmax_product_data instanceof WC_Product, 'Minimum Order fixture product data can be loaded' );
+foreach ( array_keys( $minmax_cart->cart_contents ) as $minmax_cart_item_key ) {
+	$minmax_cart->cart_contents[ $minmax_cart_item_key ]['data'] = clone $minmax_product_data;
+}
 wp_set_current_user( $dynamic_user_id );
 $disable_minmax_request_cache = static function( $enabled ) {
 	return false;
