@@ -1403,3 +1403,14 @@ A disposable variable parent and child variation are submitted to the actual `WC
 Пользователь сообщил, что после удаления `admin/class-b2king-admin.php` и `public/class-b2king-dynamic-rules.php` поверхностно переключился по стенду и визуально всё выглядит целым.
 
 **Результат:** предварительное наблюдение без замеченных визуальных поломок. Точные страницы, действия, версии WordPress/WooCommerce/PHP и commit на стенде не зафиксированы. Поэтому результат не закрывает отдельные пункты checklist и не получает статус `PASS`; полная ручная приёмка и CI на состоянии после удаления shim остаются не выполнены.
+
+
+## 55. Variation-specific product min/max with duplicate cart lines (2026-12-06)
+
+Добавлен runtime fixture для `b2bking_dynamic_minmax_order_amount_quantity_variation()`:
+- создан disposable variable parent и две child variations;
+- для variation A заданы product-level B2C minimum 4.25, maximum 12.75 и передан step 0.25;
+- в корзине находятся две отдельные строки variation A с количеством 1.25 и 0.75, строка sibling variation B с количеством 5, parent-only line с количеством 7 и unrelated product с количеством 9;
+- callback возвращает остаточный minimum 2.25 и maximum 10.75: учитываются только две строки выбранной variation A, дробные границы сохраняются.
+
+**CI:** Runtime #386 ([47657310734](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310734)) — SUCCESS; Static #1063 ([47657310778](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310778)) — SUCCESS на commit `919a8e2327854b180bac84276831ea8ba04725e4`. Это runtime-вызов PHP callback, не browser acceptance. Реальный выбор вариации на витрине и поведение корзины/checkout остаются NOT TESTED.
