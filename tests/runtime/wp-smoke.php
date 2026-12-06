@@ -1431,6 +1431,97 @@ wp_delete_post( $multiple_fixed_price_product_a_id, true );
 wp_delete_post( $multiple_fixed_price_product_b_id, true );
 wp_delete_post( $multiple_fixed_price_unrelated_id, true );
 
+// Multi-select cart discounts must evaluate product_quantity per selected
+// product, aggregating duplicate target lines without discounting other items.
+$multiselect_cart_discount_product_a = new WC_Product_Simple();
+$multiselect_cart_discount_product_a->set_name( 'CI Multi-select cart discount product A' );
+$multiselect_cart_discount_product_a->set_status( 'publish' );
+$multiselect_cart_discount_product_a->set_regular_price( '20.00' );
+$multiselect_cart_discount_product_a->set_price( '20.00' );
+$multiselect_cart_discount_product_a_id = $multiselect_cart_discount_product_a->save();
+$multiselect_cart_discount_product_b = new WC_Product_Simple();
+$multiselect_cart_discount_product_b->set_name( 'CI Multi-select cart discount product B' );
+$multiselect_cart_discount_product_b->set_status( 'publish' );
+$multiselect_cart_discount_product_b->set_regular_price( '35.00' );
+$multiselect_cart_discount_product_b->set_price( '35.00' );
+$multiselect_cart_discount_product_b_id = $multiselect_cart_discount_product_b->save();
+$multiselect_cart_discount_unrelated = new WC_Product_Simple();
+$multiselect_cart_discount_unrelated->set_name( 'CI Multi-select cart discount unrelated product' );
+$multiselect_cart_discount_unrelated->set_status( 'publish' );
+$multiselect_cart_discount_unrelated->set_regular_price( '9.00' );
+$multiselect_cart_discount_unrelated->set_price( '9.00' );
+$multiselect_cart_discount_unrelated_id = $multiselect_cart_discount_unrelated->save();
+codematrix_runtime_assert(
+	$multiselect_cart_discount_product_a_id > 0
+	&& $multiselect_cart_discount_product_b_id > 0
+	&& $multiselect_cart_discount_unrelated_id > 0,
+	'Multi-select cart discount selected and unrelated product fixtures are created'
+);
+$multiselect_cart_discount_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Multi-select cart discount quantity condition',
+	)
+);
+codematrix_runtime_assert(
+	$multiselect_cart_discount_rule_id > 0,
+	'Multi-select cart discount rule is created'
+);
+update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_what', 'discount_percentage' );
+update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+update_post_meta(
+	$multiselect_cart_discount_rule_id,
+	'b2bking_rule_applies_multiple_options',
+	'product_' . $multiselect_cart_discount_product_a_id . ',product_' . $multiselect_cart_discount_product_b_id
+);
+update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_howmuch', '10' );
+update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_discountname', 'CI Multi-select cart discount' );
+update_post_meta( $multiselect_cart_discount_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+$pre_multiselect_cart_discount_cart = WC()->cart;
+$pre_multiselect_cart_discount_user_id = get_current_user_id();
+$previous_multiselect_discount_rule_ids = get_option( 'b2bking_have_discount_rules_list_ids', '' );
+$multiselect_discount_rule_ids_for_test = array_filter( array_map( 'absint', explode( ',', (string) $previous_multiselect_discount_rule_ids ) ) );
+$multiselect_discount_rule_ids_for_test[] = $multiselect_cart_discount_rule_id;
+update_option( 'b2bking_have_discount_rules_list_ids', implode( ',', array_unique( $multiselect_discount_rule_ids_for_test ) ) );
+$multiselect_cart_discount_cart = new WC_Cart();
+WC()->cart = $multiselect_cart_discount_cart;
+wp_set_current_user( $dynamic_user_id );
+codematrix_runtime_assert(
+	$multiselect_cart_discount_cart->add_to_cart( $multiselect_cart_discount_product_a_id, 2, 0, array(), array( 'ci_multi_discount_line' => 'a-one' ) )
+	&& $multiselect_cart_discount_cart->add_to_cart( $multiselect_cart_discount_product_a_id, 3, 0, array(), array( 'ci_multi_discount_line' => 'a-two' ) )
+	&& $multiselect_cart_discount_cart->add_to_cart( $multiselect_cart_discount_product_b_id, 4 )
+	&& $multiselect_cart_discount_cart->add_to_cart( $multiselect_cart_discount_unrelated_id, 100 ),
+	'Multi-select cart discount cart contains duplicate product A lines, selected product B and an unrelated product'
+);
+$multiselect_cart_discount_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $multiselect_cart_discount_cart );
+$multiselect_cart_discount_fees = array();
+foreach ( $multiselect_cart_discount_cart->get_fees() as $dynamic_fee ) {
+	if ( 0 === strpos( $dynamic_fee->name, 'CI Multi-select cart discount' ) ) {
+		$multiselect_cart_discount_fees[] = array(
+			'name'   => $dynamic_fee->name,
+			'amount' => (float) $dynamic_fee->amount,
+		);
+	}
+}
+codematrix_runtime_assert(
+	1 === count( $multiselect_cart_discount_fees )
+	&& 'CI Multi-select cart discount CI Multi-select cart discount product A' === $multiselect_cart_discount_fees[0]['name']
+	&& -10.0 === $multiselect_cart_discount_fees[0]['amount'],
+	'Multi-select cart discount aggregates product A duplicate lines to 5, excludes selected product B at 4, and excludes the unrelated product'
+);
+update_option( 'b2bking_have_discount_rules_list_ids', $previous_multiselect_discount_rule_ids );
+WC()->cart = $pre_multiselect_cart_discount_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $pre_multiselect_cart_discount_user_id );
+wp_delete_post( $multiselect_cart_discount_rule_id, true );
+wp_delete_post( $multiselect_cart_discount_product_a_id, true );
+wp_delete_post( $multiselect_cart_discount_product_b_id, true );
+wp_delete_post( $multiselect_cart_discount_unrelated_id, true );
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
