@@ -1117,10 +1117,10 @@ class B2bking_Admin{
 	public static function b2bking_register_post_type_group_rules() {
 		// Build labels and arguments
 	    $labels = array(
-	        'name'                  => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
+	        'name'                  => esc_html__( 'Group Rules', 'b2bking' ),
 	        'singular_name'         => esc_html__( 'Rule', 'b2bking' ),
-	        'all_items'             => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
-	        'menu_name'             => esc_html__( 'Group Rules (Legacy)', 'b2bking' ),
+	        'all_items'             => esc_html__( 'Group Rules', 'b2bking' ),
+	        'menu_name'             => esc_html__( 'Group Rules', 'b2bking' ),
 	        'add_new'               => esc_html__( 'Create new rule', 'b2bking' ),
 	        'add_new_item'          => esc_html__( 'Create new rule', 'b2bking' ),
 	        'edit'                  => esc_html__( 'Edit', 'b2bking' ),
@@ -1144,7 +1144,7 @@ class B2bking_Admin{
 	    );
 	    $args = array(
 	        'label'                 => esc_html__( 'Group Rules', 'b2bking' ),
-	        'description'           => esc_html__( 'Legacy WordPress editor for Group Rules. Kept available during PRO development.', 'b2bking' ),
+	        'description'           => esc_html__( 'This is where you can create group rules', 'b2bking' ),
 	        'labels'                => $labels,
 	        'supports'              => array( 'title'),
 	        'hierarchical'          => false,
@@ -1192,8 +1192,26 @@ class B2bking_Admin{
 
 			function b2bking_grule_details_metabox_content(){
 				global $post;
+
+				// Старый редактор не поддерживает расширенные условия PRO.
+				$legacy_conditions = array(
+					'order_value_total',
+					'order_value_yearly_higher',
+					'order_value_yearly_lower',
+					'order_value_monthly_higher',
+					'order_value_monthly_lower',
+				);
+				$current_condition = get_post_meta($post->ID, 'b2bking_rule_applies', true);
+				$current_operator = get_post_meta($post->ID, 'b2bking_rule_operator', true);
+				$legacy_operator = (strpos($current_condition, '_lower') !== false) ? 'less' : 'greater';
+				$unsupported_operator = !empty($current_operator) && $current_operator !== $legacy_operator;
+				if ((!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) || $unsupported_operator) {
+					echo '<p>' . esc_html__('Это правило использует настройки, которые не поддерживаются старым редактором. Откройте его в редакторе PRO: сохранение здесь заблокировано, чтобы не повредить настройки.', 'b2bking') . '</p>';
+					return;
+				}
 				?>
 				<div class="b2bking_commission_rule_metabox_content_container">
+					<?php wp_nonce_field('b2bking_save_group_rule', 'b2bking_group_rule_nonce'); ?>
 					<div class="b2bking_rule_select_container">
 						<div class="b2bking_rule_label"><?php esc_html_e('Rule type:','b2bking'); ?></div>
 						<select id="b2bking_rule_select_what" name="b2bking_rule_select_what">
@@ -1291,27 +1309,8 @@ class B2bking_Admin{
 							// if page not "Add new", get selected options
 							$selected_options = array();
 							if( get_current_screen()->action !== 'add'){
-					        	$selected_options_value = get_post_meta($post->ID, 'b2bking_rule_agents_who_multiple_options', true);
-					        	if (is_array($selected_options_value)) {
-					        		$selected_options = array();
-					        		foreach ($selected_options_value as $selected_option_value) {
-					        			if (!is_scalar($selected_option_value)) {
-					        				continue;
-					        			}
-					        			$selected_option_value = trim((string) $selected_option_value);
-					        			if ($selected_option_value === '') {
-					        				continue;
-					        			}
-					        			if (strpos($selected_option_value, 'group_') !== 0) {
-					        				$selected_option_value = 'group_' . $selected_option_value;
-					        			}
-					        			$selected_options[] = $selected_option_value;
-					        		}
-					        	} else {
-					        		$selected_options = $selected_options_value !== ''
-					        			? array_map('trim', explode(',', (string) $selected_options_value))
-					        			: array();
-					        	}
+					        	$selected_options_string = get_post_meta($post->ID, 'b2bking_rule_agents_who_multiple_options', true);
+					        	$selected_options = explode(',', $selected_options_string);
 					        }
 							?>
 							<optgroup label="<?php esc_attr_e('B2B Groups', 'b2bking'); ?>">
@@ -1344,6 +1343,20 @@ class B2bking_Admin{
 
 		// Save Rules Metabox Content
 		function b2bking_save_group_rules_metaboxes($post_id){
+			// Обрабатываем только отправку собственной формы Legacy.
+			if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+				return;
+			}
+			if (wp_is_post_revision($post_id)) {
+				return;
+			}
+			if (!isset($_POST['b2bking_group_rule_nonce']) || !wp_verify_nonce(wp_unslash($_POST['b2bking_group_rule_nonce']), 'b2bking_save_group_rule')) {
+				return;
+			}
+			if (!current_user_can('edit_post', $post_id)) {
+				return;
+			}
+
 			if (isset($_POST['_inline_edit'])){
 				if (1 === 1){
 				    return;
@@ -1354,6 +1367,9 @@ class B2bking_Admin{
 			}
 
 			$postobj = get_post($post_id);
+			if (!$postobj || $postobj->post_type !== 'b2bking_grule') {
+				return;
+			}
 			if ( $postobj->post_status === 'trash' ) {
 		        return;
 		    }
@@ -1365,11 +1381,29 @@ class B2bking_Admin{
 
 			if (get_post_type($post_id) === 'b2bking_grule'){
 
+				// Не позволяем старому редактору изменять метаданные правил с условиями PRO.
+				$legacy_conditions = array(
+					'order_value_total',
+					'order_value_yearly_higher',
+					'order_value_yearly_lower',
+					'order_value_monthly_higher',
+					'order_value_monthly_lower',
+				);
+				$current_condition = get_post_meta($post_id, 'b2bking_rule_applies', true);
+				$current_operator = get_post_meta($post_id, 'b2bking_rule_operator', true);
+				$legacy_operator = (strpos($current_condition, '_lower') !== false) ? 'less' : 'greater';
+				$unsupported_operator = !empty($current_operator) && $current_operator !== $legacy_operator;
+				if ((!empty($current_condition) && !in_array($current_condition, $legacy_conditions, true)) || $unsupported_operator) {
+					return;
+				}
+
 				
 				b2bking()->clear_caches_transients();
 
-				// set it to enabled
-				update_post_meta($post_id,'b2bking_post_status_enabled', 1);
+				// Для нового правила задаём включённое состояние; существующий статус сохраняем.
+				if (!metadata_exists('post', $post_id, 'b2bking_post_status_enabled')) {
+					update_post_meta($post_id, 'b2bking_post_status_enabled', 1);
+				}
 
 				$rule_what = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_what'));
 				$rule_applies = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_applies'));
@@ -1452,7 +1486,42 @@ class B2bking_Admin{
 					// remove last comma
 					$options_string = substr($options_string, 0, -1);
 					update_post_meta( $post_id, 'b2bking_rule_agents_who_multiple_options', $options_string);
+				} else {
+					update_post_meta($post_id, 'b2bking_rule_agents_who_multiple_options', '');
 				}
+
+				// Синхронизируем общие поля со схемой PRO, чтобы оба редактора
+				// и обработчик правил использовали одинаковые значения.
+				if ($rule_applies !== NULL && $rule_applies !== '') {
+					$operator = (strpos($rule_applies, '_lower') !== false) ? 'less' : 'greater';
+					update_post_meta($post_id, 'b2bking_rule_operator', $operator);
+					update_post_meta($post_id, 'b2bking_rule_threshold_min', '');
+					update_post_meta($post_id, 'b2bking_rule_threshold_max', '');
+					update_post_meta($post_id, 'b2bking_rule_rolling_days', 0);
+				}
+				if ($rule_howmuch !== NULL) {
+					update_post_meta($post_id, 'b2bking_rule_threshold', $rule_howmuch);
+				}
+				if ($rule_who !== NULL) {
+					update_post_meta($post_id, 'b2bking_rule_target_group', $rule_who);
+				}
+				if ($rule_agents_who !== NULL) {
+					$source_groups = $rule_agents_who;
+					if ($rule_agents_who === 'multiple_options') {
+						$source_groups = get_post_meta($post_id, 'b2bking_rule_agents_who_multiple_options', true);
+						if ($source_groups === '') {
+							$source_groups = 'multiple_options';
+						}
+				}
+					update_post_meta($post_id, 'b2bking_rule_source_groups', $source_groups);
+				}
+
+				// Сохраняем выключенное состояние при редактировании через Legacy.
+				$enabled = (int) get_post_meta($post_id, 'b2bking_post_status_enabled', true) === 1 ? 1 : 0;
+				update_post_meta($post_id, 'b2bking_rule_enabled', $enabled);
+
+				// Обновляем список правил PRO после изменения метаданных.
+				delete_transient('b2bking_grpro_rules_all');
 
 			}
 		}
