@@ -1194,6 +1194,33 @@ codematrix_runtime_assert(
 	&& 41.25 === $customer_pricing_replacement_second_price,
 	'Customer Pricing recalculates after removing variation A and adding variation B at the same total quantity (actual: ' . $customer_pricing_replacement_second_price . ')'
 );
+/*
+ * Repeating the pricing callback for an unchanged cart must preserve the
+ * current-request custom-price marker rather than recalculating the line.
+ */
+$customer_pricing_unchanged_key = 'ci-customer-tier-unchanged';
+$customer_pricing_unchanged_cart = new WC_Cart();
+$customer_pricing_unchanged_cart->cart_contents = array(
+	$customer_pricing_unchanged_key => array(
+		'key'          => $customer_pricing_unchanged_key,
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['a'],
+		'quantity'     => 5,
+		'data'         => wc_get_product( $customer_pricing_variations['a'] ),
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_unchanged_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_unchanged_cart );
+b2bking()->set_global_data( 'custom_set_price', 'ci-unchanged-cart-sentinel', $customer_pricing_variations['a'], $dynamic_user_id );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_unchanged_cart );
+$customer_pricing_unchanged_marker = b2bking()->get_global_data( 'custom_set_price', $customer_pricing_variations['a'], $dynamic_user_id );
+codematrix_runtime_assert(
+	'ci-unchanged-cart-sentinel' === $customer_pricing_unchanged_marker,
+	'Customer Pricing skips duplicate recalculation when cart line identities and quantities are unchanged'
+);
+
 
 
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
