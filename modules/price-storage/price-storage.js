@@ -147,12 +147,12 @@
 		if (el('b2bps-error-title')) {
 			el('b2bps-error-title').textContent = interrupted
 				? 'Migration stopped. Customer prices remain available.'
-				: "Couldn't optimize. Nothing was changed.";
+				: 'Could not complete the operation.';
 		}
 		if (el('b2bps-error-description')) {
 			el('b2bps-error-description').textContent = interrupted
 				? 'Some prices may already have moved. The compatibility layer keeps prices available. Review the error before resuming or switching back to standard storage.'
-				: 'Your host may need to allow creating database tables. All prices are exactly as before.';
+				: 'No active migration is shown. Check the current storage status before retrying.';
 		}
 		if (el('b2bps-error')) {
 			el('b2bps-error').textContent = message || cfg.failedMessage;
