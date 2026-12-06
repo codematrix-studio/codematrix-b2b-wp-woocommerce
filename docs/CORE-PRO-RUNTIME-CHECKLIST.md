@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `98623c1cc48b0cc7b65ae2a9d6460690c9b1f06c`; Static CI #964 и Runtime CI #355 прошли (467 PASS / 0 FAIL). Native importer variation ID/SKU проверен при активном optimized Price Storage с reverse restore. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `056861afb53780653278d657b0df10b230517266`; Static CI #970 и Runtime CI #358 прошли (469 PASS / 0 FAIL). Quantity filter identity подтверждён и для duplicate simple lines, и для Sum Up Variations с parent product cart line. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
 
 
 
@@ -1357,3 +1357,10 @@ Runtime CI #351 (47626219380) creates a disposable simple product with an indivi
 Runtime CI #355 (47626857476) reuses the disposable variable product and child variation after Price Storage reaches `STATE_ACTIVE`. The native importer updates the variation by ID to Regular 73.00, Sale 63.00 and tiers `3:57.00;6:52.00;`, then by SKU to Regular 74.00, Sale 64.00 and tiers `4:58.00;7:53.00;`. After each import the write queue is flushed, product/read caches are cleared, Customer Pricing getters return the updated values, and the three Customer Pricing meta keys remain absent from ordinary `postmeta`. Reverse migration restores the final variation values to standard `postmeta`.
 
 **CI:** Static #964 (47626857496) — SUCCESS; Runtime #355 (47626857476) — SUCCESS, 467 PASS / 0 FAIL.
+
+
+## 50. Customer Pricing Sum Up Variations quantity-filter identity (2026-12-06)
+
+Runtime CI #358 (47627283458) creates a disposable cart with variation A quantity 2, variation B quantity 3 and a parent-product cart line quantity 1, with Sum Up Variations enabled. The `b2bking_cart_item_quantity_tiers` filter receives the original `variation_id` and `product_id` in both passes for all three lines. The aggregation branch now includes the third product-ID argument for sibling and parent lines. The test verifies seven filter calls and the resulting individual tier price of 42.50 at combined quantity 6.
+
+**CI:** Static #970 (47627283430) — SUCCESS; Runtime #358 (47627283458) — SUCCESS, 469 PASS / 0 FAIL.
