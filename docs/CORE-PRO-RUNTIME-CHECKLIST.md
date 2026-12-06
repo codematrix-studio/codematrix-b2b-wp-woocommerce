@@ -1420,3 +1420,16 @@ A disposable variable parent and child variation are submitted to the actual `WC
 - min `0.31`, max `0.89`, step `0.1` выравниваются внутрь диапазона до 0.4 и 0.8.
 
 **Повторная CI-проверка:** Runtime #387 ([47657621583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621583)) — SUCCESS, 485 PASS / 0 FAIL строк логов всего workflow; Static #1067 ([47657621576](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621576)) — SUCCESS на commit `bf8c6913b50a30ba88d1e2cbe198260c4ed1238c`.
+
+
+## 56. Variation-specific maximum must not replace the initial quantity (2026-12-06)
+
+В `b2bking_dynamic_minmax_order_amount_quantity_variation()` удалено присваивание выровненного максимума в `input_value`. Максимум изменяет только `max_value` / `max_qty`; начальное количество остаётся рассчитанным minimum либо исходным значением WooCommerce.
+
+Runtime assertions:
+- minimum 2.25 / maximum 10.75: initial `input_value` остаётся 2.25;
+- decimal boundaries 0.3 / 0.9: initial value остаётся 0.3;
+- values 0.31 / 0.89 при step 0.1 выравниваются до 0.4 / 0.8, initial value — 0.4;
+- при одном maximum 0.8 исходное `input_value = 1` сохраняется.
+
+**CI:** Runtime #389 ([47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999)) — SUCCESS, 486 PASS / 0 FAIL строк логов всего workflow; Static #1072 ([47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016)) — SUCCESS на commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`. Реальная браузерная проверка поля количества остаётся NOT TESTED.
