@@ -2087,6 +2087,36 @@ codematrix_runtime_assert(
 	&& '' === (string) $customer_pricing_storage_deleted_prices['sale'],
 	'Customer Pricing removes an individual sale price from optimized Price Storage while preserving the regular price'
 );
+$customer_pricing_storage_delete_tiers = B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array()
+);
+clean_post_cache( $dynamic_product_id );
+B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
+$customer_pricing_storage_deleted_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_tier_meta_count = $wpdb->get_var(
+	$wpdb->prepare(
+		"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s",
+		$dynamic_product_id,
+		'b2bking_product_pricetiers_user_' . $dynamic_user_id
+	)
+);
+codematrix_runtime_assert(
+	$customer_pricing_storage_delete_tiers
+	&& '' === (string) $customer_pricing_storage_deleted_tiers
+	&& '55.00' === (string) $customer_pricing_storage_deleted_prices['regular']
+	&& 0 === (int) $customer_pricing_storage_tier_meta_count,
+	'Customer Pricing removes individual quantity tiers from optimized Price Storage without disturbing the regular price'
+);
+$customer_pricing_storage_restore_tiers = B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '3', 'price' => '40.00' ) )
+);
+B2bking_Price_Storage::flush_write_queue();
+clean_post_cache( $dynamic_product_id );
+B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
 $customer_pricing_storage_restore = B2bking_Price_Storage_Job::start_restore();
 codematrix_runtime_assert( ! is_wp_error( $customer_pricing_storage_restore ), 'Customer Pricing Price Storage restore starts successfully' );
 $customer_pricing_storage_reverse_iterations = 0;
