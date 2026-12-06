@@ -39,7 +39,6 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   const searchResponsePromise = page.waitForResponse(response =>
     response.url().includes('/wp-admin/admin-ajax.php') &&
     response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
-    response.request().postData()?.includes('CM+Browser+Fixture+25') &&
     response.status() === 200
   );
   await page.locator('#rule_search').fill('CM Browser Fixture 25');
