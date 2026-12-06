@@ -6,7 +6,7 @@
 
 ## Verified automated baseline
 
-- Latest Static CI: [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223) — SUCCESS on current main commit `da3440327c6f68350457f6de26723fb0bbe9091a`.
+- Latest Static CI: [47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179) (#1001) — SUCCESS on current main commit `ceab1a58bcbace4d884112f9f3c346a0431a06ed`.
 - Latest successful Runtime CI: [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS on `9757ff744cb1f8793661de3a9c7e74a25c8c680f`. Assertion count is not stated because it was not confirmed in the available run result.
 - Last Runtime CI with a documented assertion count: #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.
 - Static CI #978: [47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and tracked JavaScript syntax checks passed.
