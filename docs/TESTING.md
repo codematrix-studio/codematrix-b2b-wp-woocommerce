@@ -6,7 +6,7 @@
 
 ## CI workflow
 
-**Последняя общая проверка:** Runtime CI #368 ([47639912556](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912556)) и Static CI #1022 ([47639912499](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912499)) — оба SUCCESS на commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`.
+**Последняя общая проверка:** Runtime CI #369 ([47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994)) и Static CI #1024 ([47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954)) — оба SUCCESS на commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
 
 - Static checks: `.github/workflows/php-lint.yml`.
 - WordPress/WooCommerce runtime smoke: `.github/workflows/wp-runtime-smoke.yml`.
@@ -39,7 +39,7 @@ Workflow создаёт временное окружение WordPress + WooCom
 - операции с B2B-группами, клиентами, ценами, категориями и настройками с проверкой прав и read-back;
 - распространение группы на дочерние аккаунты;
 - реальные WooCommerce payment/shipping filters;
-- Dynamic Rules: add-to-cart, classic cart update, Store API quantity callbacks, quantity metadata, Required Multiple и отдельные условия/области применения; WooCommerce cart API для variable variation проверяет оба режима Required Multiple parent minimum;
+- Dynamic Rules: add-to-cart, classic cart update, Store API quantity callbacks, quantity metadata, Required Multiple и отдельные условия/области применения; `WC_AJAX::add_to_cart()` для variable variation проверяет оба режима Required Multiple parent minimum и JSON fragments/cart hash;
 - Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage;
 - Price Storage migration/restore и отдельный MyISAM сценарий;
 - деактивация и повторная активация плагина.
@@ -48,9 +48,9 @@ Workflow создаёт временное окружение WordPress + WooCom
 
 ## Последние проверенные запуски
 
-- **Static CI #1022:** [run 47639912499](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912499) — SUCCESS, commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`. PHP syntax, standalone validation, tiered-pricing Node tests, tracked JavaScript/JSX syntax and tracked JSON validation completed successfully.
-- **Runtime CI #368:** [run 47639912556](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912556) — SUCCESS, same commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`. All workflow steps passed: WordPress/WooCommerce/plugin installation, runtime smoke, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport and plugin deactivation/reactivation. Runtime smoke exercises the B2BKing quantity callback through `WC_Cart::add_to_cart()` for a variable variation with the variation-specific setting enabled and disabled; the fractional modulo tolerance boundary tests remain covered by Runtime #366.
-- Assertion count for Runtime #368 is not stated because the available completed job result did not expose a final count. Runtime CI #358 ([47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458)) remains the last run with a documented count: 469 PASS / 0 FAIL. Do not transfer that count to #368.
+- **Static CI #1024:** [run 47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) — SUCCESS, commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. PHP syntax, standalone validation, tiered-pricing Node tests, tracked JavaScript/JSX syntax and tracked JSON validation completed successfully.
+- **Runtime CI #369:** [run 47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994) — SUCCESS, same commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. All workflow steps passed: WordPress/WooCommerce/plugin installation, runtime smoke, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport and plugin deactivation/reactivation. Runtime smoke invokes `WC_AJAX::add_to_cart()` for a variable variation in both variation-specific setting modes and verifies JSON fragments/cart hash plus the resulting cart quantity; fractional modulo tolerance boundaries remain covered by Runtime #366.
+- Assertion count for Runtime #369 is not stated because the available completed job result did not expose a final count. Runtime CI #358 ([47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458)) remains the last run with a documented count: 469 PASS / 0 FAIL. Do not transfer that count to #369.
 
 These results apply to the tested commit only. Browser acceptance and local Herd testing remain separate. Subsequent documentation-only commits trigger their own static checks; runtime is not automatically re-run for documentation-only changes.
 

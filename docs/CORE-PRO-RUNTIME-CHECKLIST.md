@@ -2,10 +2,10 @@
 
 **Target:** current `main` after Core dependency removal  
 **Актуально на:** 2026-12-06  
-**Текущий main на момент последней CI-проверки:** `c94dc83fa76ecc39ab787bc0734f0c807adfe8`  
-**Последний успешный Runtime CI:** [47639912556](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912556) (#368) — SUCCESS на commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`. Runtime smoke включает WooCommerce cart API quantity filter для variable variation в двух режимах; Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate также прошли. Итоговый assertion count не подтверждён.  
+**Текущий main на момент последней CI-проверки:** `eda5b9e479c6e84a3df99692498019d0dbd92cbd`  
+**Последний успешный Runtime CI:** [47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994) (#369) — SUCCESS на commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. Runtime smoke вызывает `WC_AJAX::add_to_cart()` для variable variation в двух режимах; Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate также прошли. Итоговый assertion count не подтверждён.  
 **Последний runtime run с документированным счётчиком:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
-**Последний Static CI:** [47639912499](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912499) (#1022) — SUCCESS на том же commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`.
+**Последний Static CI:** [47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) (#1024) — SUCCESS на том же commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
 
@@ -1392,3 +1392,10 @@ This CI result does not replace the outstanding browser/admin/storefront accepta
 A disposable variable parent and child variation are added through `WC_Cart::add_to_cart()`, the same WooCommerce cart API used by the AJAX add-to-cart handler. The test registers the B2BKing quantity callback on `woocommerce_add_to_cart_quantity` and supplies a parent `woocommerce_quantity_input_args` fixture with minimum 2.5 and step 0.5. With `b2bking_ajax_qty_variable_variation_separately` enabled, quantity 1 remains 1; with it disabled, the cart item is added at quantity 2.5. The cart is isolated per scenario and the fixture/filter state is restored.
 
 **CI:** Runtime #368 ([47639912556](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912556)) — SUCCESS; Static #1022 ([47639912499](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47639912499)) — SUCCESS, commit `c94dc83fa76ecc39ab787bc0734f0c807adfe8`. This verifies the WooCommerce cart API/filter path, not the complete `WC_AJAX::add_to_cart` handler, bootstrap-time production callback registration, network request or browser interaction. Those remain NOT TESTED.
+
+
+## 53. Required Multiple variable variation through WooCommerce AJAX handler (2026-12-06)
+
+A disposable variable parent and child variation are submitted to the actual `WC_AJAX::add_to_cart()` handler using the variation ID and quantity 1. The test intercepts WordPress's normal AJAX JSON termination with a scoped `wp_die_ajax_handler`, captures and decodes the handler response, and verifies that the response contains cart fragments and a cart hash. It also inspects the resulting cart item quantity. With `b2bking_ajax_qty_variable_variation_separately` enabled, quantity 1 remains 1; with it disabled, the variable-parent minimum 2.5 is applied. The B2BKing production callback is explicitly attached by the fixture, and temporary POST/filter/cart state is restored.
+
+**CI:** Runtime #369 ([47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994)) — SUCCESS; Static #1024 ([47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954)) — SUCCESS, commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. This exercises the WooCommerce AJAX handler in-process, not a network-level HTTP request or browser variation selection. It also does not verify B2BKing's conditional callback registration during plugin bootstrap. Those remain NOT TESTED.
