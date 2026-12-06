@@ -1163,3 +1163,18 @@ Runtime run #276 reached the Required Multiple save test and failed its first po
 
 
 **Patch-location clarification:** the first follow-up edit still matched the earlier group-rule callback because both handlers contain the same field read; run #277 therefore still tests the misplaced version and is not a verification run for the standard-rule fix. The latest commit explicitly targets the assignment inside `b2bking_save_rules_metaboxes()` and restores the group-rule handler's original read. Commit: `f91d1bf59ced6bd33455ab711bccfe6d4dba16ec`. Await the new runtime run.
+
+
+## Runtime verification result — run #278 (2026-12-06)
+
+The corrected standard-rule callback and isolated scope fixtures are now verified. Full WordPress/WooCommerce runtime run #278 completed successfully:
+
+- WordPress runtime smoke tests — PASS, including Minimum Order product/category/tag scopes, product editor min/max/step saving, and Required Multiple standard-rule saving (integer/fractional acceptance and invalid-value preservation).
+- Price Storage with MyISAM postmeta — PASS.
+- MCP Adapter HTTP transport tests — PASS.
+- Plugin deactivation/reactivation — PASS.
+
+**Runtime run:** [47600862166](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862166)  
+**Static checks:** [47600862161](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862161) — PASS.
+
+The earlier #275–#277 failures remain documented as test-fixture/callback-target debugging history; run #278 is the successful verification of the corrected main branch.
