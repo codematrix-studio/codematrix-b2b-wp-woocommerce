@@ -1679,7 +1679,7 @@
 				        ]
 				    }, {
 				        low: 0,
-				        high: Math.max(commissiontotal,salestotal),
+				        high: Math.max(0, Math.max.apply(null, commissiontotal.concat(salestotal))),
 
 				        showArea: true,
 				        fullWidth: true,
@@ -1703,7 +1703,7 @@
 				        ]
 				    }, {
 				        low: 0,
-				        high: Math.max(ordernumbers),
+				        high: Math.max(0, Math.max.apply(null, ordernumbers)),
 
 				        showArea: true,
 				        fullWidth: true,
@@ -1837,7 +1837,7 @@
 		        ]
 		    }, {
 		        low: 0,
-		        high: Math.max(seriesdrawb2c, seriesdrawb2b),
+		        high: Math.max(0, Math.max.apply(null, seriesdrawb2c.concat(seriesdrawb2b))),
 
 		        showArea: true,
 		        fullWidth: true,
