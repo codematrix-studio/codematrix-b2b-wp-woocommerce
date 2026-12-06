@@ -46,13 +46,9 @@ Workflow создаёт временное окружение WordPress + WooCom
 
 Список выше — обзор существующих областей, а не утверждение, что каждый возможный сценарий каждой функции уже покрыт.
 
-## Последние проверенные запуски
+## Где смотреть результаты CI
 
-- **Static CI #1024:** [run 47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) — SUCCESS, commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. PHP syntax, standalone validation, tiered-pricing Node tests, tracked JavaScript/JSX syntax and tracked JSON validation completed successfully.
-- **Runtime CI #369:** [run 47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994) — SUCCESS, same commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. All workflow steps passed: WordPress/WooCommerce/plugin installation, runtime smoke, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport and plugin deactivation/reactivation. Runtime smoke invokes `WC_AJAX::add_to_cart()` for a variable variation in both variation-specific setting modes and verifies JSON fragments/cart hash plus the resulting cart quantity; fractional modulo tolerance boundaries remain covered by Runtime #366.
-- Assertion count for Runtime #369 is not stated because the available completed job result did not expose a final count. Runtime CI #358 ([47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458)) remains the last run with a documented count: 469 PASS / 0 FAIL. Do not transfer that count to #369.
-
-These results apply to the tested commit only. Browser acceptance and local Herd testing remain separate. Subsequent documentation-only commits trigger their own static checks; runtime is not automatically re-run for documentation-only changes.
+Текущие успешные workflow, точные run IDs, tested commit и ограничения последнего прогона указаны в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Проверки по отдельным сценариям и исторические assertion counts приведены в [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md). Этот документ описывает состав workflow и не дублирует меняющиеся CI-статусы.
 
 ## Что CI не доказывает
 
