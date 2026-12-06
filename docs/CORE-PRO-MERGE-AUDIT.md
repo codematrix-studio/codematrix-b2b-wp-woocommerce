@@ -2,7 +2,7 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #342 (453 PASS / 0 FAIL), включая Customer Pricing AJAX save/delete при active optimized Price Storage; Static CI #938 на том же code/test commit прошёл. CRM/modal save/clear, duplicate-tier rejection и invalid nonce подтверждены #340; custom CSV import/export round-trip — #339; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
+**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #343 (454 PASS / 0 FAIL), включая Customer Pricing AJAX capability denial; Static CI #940 на том же code/test commit прошёл. AJAX save/delete при active optimized Price Storage — #342; CRM/modal save/clear, duplicate-tier rejection и invalid nonce — #340; custom CSV import/export round-trip — #339; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
 
 ## Счётчик выполнения
 
@@ -2558,3 +2558,8 @@ Static CI #935 (47623312524) и Runtime CI #340 завершились SUCCESS; 
 Runtime CI #342 (47623689137) расширил §17.137: Customer Pricing shared AJAX handler вызывается при `B2bking_Price_Storage::STATE_ACTIVE`. CRM action сохраняет Regular 55.00, Sale 45.00 и tiers `3:40.00;`; после bridge flush optimized table содержит эти значения, а managed postmeta rows отсутствуют. Перед cart callback fixture переключает current user обратно на целевого B2B customer; корзина применяет новую tier price 40.00. Product-modal action очищает Sale Price, сохраняя Regular 55.00 и tier; следующий вызов modal action удаляет tier, сохраняя Regular. Reverse restore переносит итоговые значения обратно в standard postmeta.
 
 Static CI #938 (47623689123) и Runtime CI #342 завершились SUCCESS; 453 PASS / 0 FAIL. Первый прогон #341 выявил ошибку тестового контекста (admin вместо customer при cart recalculation); в #342 fixture исправлен, production code не менялся. Capability-denial, Save All concurrency, CSV import при optimized state и browser UI остаются NOT TESTED.
+
+
+### 17.139 Customer Pricing — проверка capability независимо от nonce (2026-12-06)
+
+Runtime CI #343 (47623932098) вызывает `b2bking_crm_pricing_save` от имени disposable B2B customer с ролью WordPress `customer`. Nonce `b2bking_security_nonce` создан для текущего customer и валиден, product/customer IDs и значения цены/tiers корректны, но у пользователя отсутствует `manage_woocommerce`. Handler возвращает JSON error; regular, sale и tier metadata не создаются. Тем самым проверка отделяет nonce validation от capability gate. Static CI #940 (47623932078) и Runtime CI #343 завершились SUCCESS; 454 PASS / 0 FAIL.

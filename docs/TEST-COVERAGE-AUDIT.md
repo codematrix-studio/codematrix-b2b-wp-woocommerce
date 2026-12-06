@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `5aebbc2e768f8ced8ce51b7783e3b7ed31ee11d0`.
+Latest verified code/test commit for this audit: `398f78b5920e2fbeee1cad3873d3e4a10e6d4b53`.
 
-- Static CI #938: [47623689123](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623689123) — SUCCESS.
-- WordPress/WooCommerce runtime CI #342: [47623689137](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623689137) — SUCCESS, 453 PASS assertions and zero FAIL assertions. Includes Customer Pricing AJAX save/delete while Price Storage is already optimized.
+- Static CI #940: [47623932078](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623932078) — SUCCESS.
+- WordPress/WooCommerce runtime CI #343: [47623932098](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623932098) — SUCCESS, 454 PASS assertions and zero FAIL assertions. Includes Customer Pricing capability-denial coverage in addition to optimized Price Storage AJAX writes/deletes.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -251,3 +251,10 @@ Static CI #935 (47623312524) and Runtime CI #340 (47623312545) passed; 453 PASS 
 Runtime CI #342 extends the direct-helper Price Storage coverage (#323–#327) to the actual shared Customer Pricing AJAX handler. With Price Storage in STATE_ACTIVE, an administrator AJAX save writes Regular 55.00, Sale 45.00 and tier `3:40.00;`; after bridge flush the optimized table returns these values and managed postmeta rows are absent. The test switches back to the target customer before cart recalculation and verifies the 40.00 individual tier is applied. The product-modal AJAX action then clears Sale Price while preserving Regular 55.00 and the tier, and a second modal action clears the tier while preserving Regular Price. Reverse restore returns the final state to standard postmeta.
 
 Static CI #938 (47623689123) and Runtime CI #342 (47623689137) passed; 453 PASS / 0 FAIL. The first attempt (#341) failed because the fixture left the current user as administrator during the customer cart calculation; #342 corrected the test context. This was a test-fixture issue, not a production code change. Capability-denial, Save All concurrency, CSV import under optimized state and browser UI remain NOT TESTED.
+
+
+### Customer Pricing AJAX capability denial — Runtime CI #343 / Static CI #940 (2026-12-06)
+
+Runtime CI #343 calls the CRM save action as the disposable B2B customer. The request carries a valid nonce created for that same user, but the user does not have `manage_woocommerce`; the handler returns a JSON error and does not create regular price, sale price or tier metadata. This complements the invalid-nonce assertion from #340 and verifies the capability gate independently from nonce validation.
+
+Static CI #940 (47623932078) and Runtime CI #343 (47623932098) passed; 454 PASS / 0 FAIL. This verifies server-side authorization, not browser UI. Save All concurrency, native WooCommerce importer end-to-end and storefront application remain NOT TESTED.

@@ -1305,4 +1305,11 @@ Runtime CI #340 (47623312545) invokes the shared `B2BKing_Customer_Pricing_Modul
 
 Runtime CI #342 (47623689137) exercises the same `save_price()` AJAX handler while Price Storage is already in STATE_ACTIVE. The CRM save action writes Regular 55.00, Sale 45.00 and tier `3:40.00;`; after `flush_write_queue()` the optimized table returns all three values and the managed user-price postmeta rows are absent. The fixture restores the target customer as the current user before invoking the real cart pricing callback; the cart applies the newly written 40.00 tier. The product-modal action then clears Sale Price while retaining Regular 55.00 and the tier, and a second product-modal action clears the tier while retaining Regular Price. Reverse Price Storage restore returns Regular 55.00, empty Sale Price and the tier to standard postmeta.
 
-**CI:** Runtime #342 — SUCCESS, 453 PASS / 0 FAIL; Static #938 — SUCCESS. The first attempt #341 failed because the test ran customer cart calculation under the admin identity; this was corrected in #342. No production code change was required. Capability-denial, Save All concurrency, CSV import under optimized state and browser storefront interaction remain NOT TESTED.
+**CI:** Runtime #342 — SUCCESS, 453 PASS / 0 FAIL; Static #938 — SUCCESS. The first attempt #341 failed because the test ran customer cart calculation under the admin identity; this was corrected in #342. No production code change was required. Runtime #343 subsequently verified valid-nonce rejection for a user without `manage_woocommerce`. Save All concurrency, CSV import under optimized state and browser storefront interaction remain NOT TESTED.
+
+
+## 43. Customer Pricing AJAX capability boundary (2026-12-06)
+
+Runtime CI #343 (47623932098) invokes `b2bking_crm_pricing_save` as the disposable B2B customer (WordPress role `customer`). The test generates a valid `b2bking_security_nonce` while that customer is current, then submits valid product/customer IDs and otherwise valid price/tier values. Because the user lacks `manage_woocommerce`, `save_price()` returns a JSON error and does not write regular, sale or tier metadata. The test restores the previous current user after the request.
+
+**CI:** Runtime #343 — SUCCESS, 454 PASS / 0 FAIL; Static #940 — SUCCESS. Invalid nonce rejection is separately covered by #340. This does not exercise browser permissions or capability overrides supplied by third-party filters.
