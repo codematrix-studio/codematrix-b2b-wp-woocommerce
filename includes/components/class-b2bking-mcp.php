@@ -1960,7 +1960,7 @@ class B2bking_Mcp {
 			'audience'         => $audience['label'],
 			'payment_methods'  => $payment,
 			'shipping_methods' => $shipping,
-			'note'             => __( 'A method is offered only when it is enabled in WooCommerce, allowed for the audience and (for shipping) available in the customer\'s zone. Users with individual overrides in their wp-admin profile ignore these settings.', 'b2bking' ),
+			'note'             => __( 'The allowed flag reports only the B2BKing audience restriction. A method must also be enabled in WooCommerce and, for shipping, available in the customer\'s zone at checkout. This response lists configured shipping-zone instances; it cannot determine a customer\'s zone without an address. Users with individual overrides in their wp-admin profile ignore these settings.', 'b2bking' ),
 		);
 	}
 
