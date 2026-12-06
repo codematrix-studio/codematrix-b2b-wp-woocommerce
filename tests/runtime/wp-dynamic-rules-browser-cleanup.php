@@ -18,4 +18,27 @@ foreach ($fixtures as $fixture) {
         wp_delete_post($fixture->ID, true);
     }
 }
-echo "Removed Dynamic Rules browser fixtures" . PHP_EOL;
+
+$product = get_page_by_path('cm-browser-storefront-product', OBJECT, 'product');
+if ($product) {
+    wp_delete_post($product->ID, true);
+}
+
+$cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
+if ($cart_page) {
+    wp_delete_post($cart_page->ID, true);
+}
+
+$original_cart_page_id = get_option('cm_browser_original_cart_page_id', '__missing__');
+if ($original_cart_page_id !== '__missing__') {
+    update_option('woocommerce_cart_page_id', (int) $original_cart_page_id);
+    delete_option('cm_browser_original_cart_page_id');
+}
+
+$original_cart_redirect = get_option('cm_browser_original_cart_redirect_after_add', '__missing__');
+if ($original_cart_redirect !== '__missing__') {
+    update_option('woocommerce_cart_redirect_after_add', $original_cart_redirect);
+    delete_option('cm_browser_original_cart_redirect_after_add');
+}
+
+echo "Removed Dynamic Rules browser fixtures and restored WooCommerce cart options" . PHP_EOL;
