@@ -1641,25 +1641,25 @@ class B2bking_Public{
 								   contentType: false,
 								   enctype: 'multipart/form-data',
 								   processData: false,
-								   success: function ( response ) {
-								   		if ( response && typeof response === 'object' && response.success === false ) {
-								   			alert( response.data || 'The file could not be uploaded securely. Please try again.' );
-								   			jQuery('#place_order').prop('disabled', false);
-return;
-								   		}
-								   		let attachmentid = parseInt( response, 10 );
-								   		if ( ! attachmentid || attachmentid < 1 ) {
-								   			alert( 'The file could not be uploaded securely. Please try again.' );
-								   			jQuery('#place_order').prop('disabled', false);
-return;
-								   		}
-								   		createCookie(fieldid, attachmentid, false);
-								   		jQuery('#place_order').prop('disabled', false);
-								   },
-								   error: function () {
-								   		alert( 'The file could not be uploaded securely. Please try again.' );
-								   jQuery('#place_order').prop('disabled', false);
-}
+										success: function ( response ) {
+											if ( response && typeof response === 'object' && response.success === false ) {
+												alert( response.data || 'The file could not be uploaded securely. Please try again.' );
+												jQuery('#place_order').prop('disabled', false);
+												return;
+											}
+											let attachmentid = parseInt( response, 10 );
+											if ( ! attachmentid || attachmentid < 1 ) {
+												alert( 'The file could not be uploaded securely. Please try again.' );
+												jQuery('#place_order').prop('disabled', false);
+												return;
+											}
+											createCookie(fieldid, attachmentid, false);
+											jQuery('#place_order').prop('disabled', false);
+										},
+										error: function () {
+											alert( 'The file could not be uploaded securely. Please try again.' );
+											jQuery('#place_order').prop('disabled', false);
+										}
 								});
 							} else {
 								jQuery('#place_order').prop('disabled', false);
