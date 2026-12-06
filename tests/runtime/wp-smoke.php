@@ -1315,6 +1315,122 @@ wp_delete_post( $fixed_price_variation_b_id, true );
 wp_delete_post( $fixed_price_variation_parent_id, true );
 wp_delete_post( $fixed_price_variation_unrelated_id, true );
 
+// Multiple-options fixed-price rules must evaluate quantity per selected
+// product and aggregate duplicate lines for that product only.
+$multiple_fixed_price_product_a = new WC_Product_Simple();
+$multiple_fixed_price_product_a->set_name( 'CI Multiple Fixed Price product A' );
+$multiple_fixed_price_product_a->set_status( 'publish' );
+$multiple_fixed_price_product_a->set_regular_price( '25.00' );
+$multiple_fixed_price_product_a->set_price( '25.00' );
+$multiple_fixed_price_product_a_id = $multiple_fixed_price_product_a->save();
+$multiple_fixed_price_product_b = new WC_Product_Simple();
+$multiple_fixed_price_product_b->set_name( 'CI Multiple Fixed Price product B' );
+$multiple_fixed_price_product_b->set_status( 'publish' );
+$multiple_fixed_price_product_b->set_regular_price( '35.00' );
+$multiple_fixed_price_product_b->set_price( '35.00' );
+$multiple_fixed_price_product_b_id = $multiple_fixed_price_product_b->save();
+$multiple_fixed_price_unrelated = new WC_Product_Simple();
+$multiple_fixed_price_unrelated->set_name( 'CI Multiple Fixed Price unrelated product' );
+$multiple_fixed_price_unrelated->set_status( 'publish' );
+$multiple_fixed_price_unrelated->set_regular_price( '9.00' );
+$multiple_fixed_price_unrelated->set_price( '9.00' );
+$multiple_fixed_price_unrelated_id = $multiple_fixed_price_unrelated->save();
+codematrix_runtime_assert(
+	$multiple_fixed_price_product_a_id > 0
+	&& $multiple_fixed_price_product_b_id > 0
+	&& $multiple_fixed_price_unrelated_id > 0,
+	'Multiple Fixed Price selected and unrelated product fixtures are created'
+);
+$multiple_fixed_price_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Multiple Fixed Price per-product quantity condition',
+	)
+);
+codematrix_runtime_assert(
+	$multiple_fixed_price_rule_id > 0,
+	'Multiple Fixed Price rule is created'
+);
+update_post_meta( $multiple_fixed_price_rule_id, 'b2bking_rule_what', 'fixed_price' );
+update_post_meta( $multiple_fixed_price_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+update_post_meta(
+	$multiple_fixed_price_rule_id,
+	'b2bking_rule_applies_multiple_options',
+	'product_' . $multiple_fixed_price_product_a_id . ',product_' . $multiple_fixed_price_product_b_id
+);
+update_post_meta( $multiple_fixed_price_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $multiple_fixed_price_rule_id, 'b2bking_rule_howmuch', '55.00' );
+update_post_meta( $multiple_fixed_price_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+$pre_multiple_fixed_price_cart = WC()->cart;
+$pre_multiple_fixed_price_user_id = get_current_user_id();
+$previous_multiple_fixed_price_rule_ids = get_option( 'b2bking_have_fixed_price_rules_list_ids', '' );
+$previous_multiple_fixed_price_rule_elements = get_option( 'b2bking_have_fixed_price_rules_list_ids_elements', array() );
+$multiple_fixed_price_cart_items = array(
+	'ci-multiple-fixed-a-one' => array( 'product_id' => $multiple_fixed_price_product_a_id, 'variation_id' => 0, 'quantity' => 2, 'line_total' => 50 ),
+	'ci-multiple-fixed-a-two' => array( 'product_id' => $multiple_fixed_price_product_a_id, 'variation_id' => 0, 'quantity' => 3, 'line_total' => 75 ),
+	'ci-multiple-fixed-b' => array( 'product_id' => $multiple_fixed_price_product_b_id, 'variation_id' => 0, 'quantity' => 4, 'line_total' => 140 ),
+	'ci-multiple-fixed-unrelated' => array( 'product_id' => $multiple_fixed_price_unrelated_id, 'variation_id' => 0, 'quantity' => 100, 'line_total' => 900 ),
+);
+$multiple_fixed_price_cart = new class( $multiple_fixed_price_cart_items ) {
+	private $items;
+	public $cart_contents_count = 109;
+	public function __construct( $items ) {
+		$this->items = $items;
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+};
+WC()->cart = $multiple_fixed_price_cart;
+wp_set_current_user( $dynamic_user_id );
+$disable_multiple_fixed_price_request_cache = static function ( $enabled, $product ) {
+	return false;
+};
+add_filter( 'b2bking_dynamic_rule_price_request_cache_enabled', $disable_multiple_fixed_price_request_cache, 10, 2 );
+update_option( 'b2bking_have_fixed_price_rules_list_ids', (string) $multiple_fixed_price_rule_id );
+update_option(
+	'b2bking_have_fixed_price_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $multiple_fixed_price_rule_id ) )
+);
+$GLOBALS['b2bking_data'] = array();
+$multiple_fixed_price_product_a_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+	100.0,
+	wc_get_product( $multiple_fixed_price_product_a_id )
+);
+codematrix_runtime_assert(
+	55.0 === (float) $multiple_fixed_price_product_a_result,
+	'Multiple Fixed Price rule applies to product A when its duplicate cart lines total 2 + 3 = 5'
+);
+$GLOBALS['b2bking_data'] = array();
+$multiple_fixed_price_product_b_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+	100.0,
+	wc_get_product( $multiple_fixed_price_product_b_id )
+);
+codematrix_runtime_assert(
+	100.0 === (float) $multiple_fixed_price_product_b_result,
+	'Multiple Fixed Price rule does not apply to product B when its own quantity is 4, despite product A reaching 5'
+);
+$GLOBALS['b2bking_data'] = array();
+$multiple_fixed_price_unrelated_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+	100.0,
+	wc_get_product( $multiple_fixed_price_unrelated_id )
+);
+remove_filter( 'b2bking_dynamic_rule_price_request_cache_enabled', $disable_multiple_fixed_price_request_cache, 10 );
+codematrix_runtime_assert(
+	100.0 === (float) $multiple_fixed_price_unrelated_result,
+	'Multiple Fixed Price rule does not apply to an unrelated product outside its selected-products scope'
+);
+update_option( 'b2bking_have_fixed_price_rules_list_ids', $previous_multiple_fixed_price_rule_ids );
+update_option( 'b2bking_have_fixed_price_rules_list_ids_elements', $previous_multiple_fixed_price_rule_elements );
+WC()->cart = $pre_multiple_fixed_price_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $pre_multiple_fixed_price_user_id );
+wp_delete_post( $multiple_fixed_price_rule_id, true );
+wp_delete_post( $multiple_fixed_price_product_a_id, true );
+wp_delete_post( $multiple_fixed_price_product_b_id, true );
+wp_delete_post( $multiple_fixed_price_unrelated_id, true );
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
