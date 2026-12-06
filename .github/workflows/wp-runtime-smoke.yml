@@ -85,13 +85,17 @@ jobs:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: |
           set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" option update b2bking_early_access_dynamic_rules yes
           php -S 127.0.0.1:8080 -t "$WP_PATH" > "$RUNNER_TEMP/wp-server.log" 2>&1 &
+          SERVER_READY=0
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/wp-login.php >/dev/null; then
+              SERVER_READY=1
               break
             fi
             sleep 1
           done
+          test "$SERVER_READY" = "1"
           AUTH_JSON=$(php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-http-auth.php)
           AUTH_COOKIE=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["cookie"] ?? "";' <<< "$AUTH_JSON")
           NONCE=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["nonce"] ?? "";' <<< "$AUTH_JSON")
