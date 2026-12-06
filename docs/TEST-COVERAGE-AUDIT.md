@@ -48,7 +48,7 @@ The source hardening and selected helper-level regression tests do not yet const
 
 - Individual regular-only, sale-only and regular+sale prices with individual quantity tiers.
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
-- Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard.
+- Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. A runtime regression now changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated; CI pending.
 - Cart-item tier labels and frontend hover tier data matching the actual calculated price.
 - Cart-item tier labels and frontend hover tier data matching the actual calculated price.
 - Active price under range for simple and variable products, percentage tiers and sale-reference settings.

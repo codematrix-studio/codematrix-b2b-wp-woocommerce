@@ -1110,6 +1110,48 @@ codematrix_runtime_assert(
 	'Customer Pricing applies the individual variation tier at combined quantity 5 (actual: ' . $customer_pricing_aggregated_tier_price . ')'
 );
 
+/*
+ * Repricing must detect a changed variation identity even when the cart line
+ * key and quantity remain unchanged.
+ */
+$customer_pricing_identity_tiers_saved = B2bking_Globalhelper::set_user_product_tiers(
+	$customer_pricing_variations['b'],
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '41.25' ) )
+);
+codematrix_runtime_assert( $customer_pricing_identity_tiers_saved, 'Customer Pricing alternate variation tier is saved for cart identity regression' );
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
+$customer_pricing_identity_key = 'ci-customer-tier-identity';
+$customer_pricing_identity_cart = new WC_Cart();
+$customer_pricing_identity_cart->cart_contents = array(
+	$customer_pricing_identity_key => array(
+		'key'          => $customer_pricing_identity_key,
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['a'],
+		'quantity'     => 5,
+		'data'         => wc_get_product( $customer_pricing_variations['a'] ),
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_identity_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_identity_cart );
+$customer_pricing_identity_first_price = (float) $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data']->get_price();
+codematrix_runtime_assert( 42.5 === $customer_pricing_identity_first_price, 'Customer Pricing applies variation A tier before cart-line identity changes' );
+
+$customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['variation_id'] = $customer_pricing_variations['b'];
+$customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data'] = wc_get_product( $customer_pricing_variations['b'] );
+$customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data']->set_price( '100.00' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_identity_cart );
+$customer_pricing_identity_second_price = (float) $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data']->get_price();
+codematrix_runtime_assert(
+	$customer_pricing_identity_key === array_key_first( $customer_pricing_identity_cart->cart_contents )
+	&& 5 === (int) $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['quantity']
+	&& 41.25 === $customer_pricing_identity_second_price,
+	'Customer Pricing recalculates a cart line when its variation changes without changing the line key or quantity (actual: ' . $customer_pricing_identity_second_price . ')'
+);
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
