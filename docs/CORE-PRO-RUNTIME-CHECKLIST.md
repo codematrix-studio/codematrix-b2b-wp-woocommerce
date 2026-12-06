@@ -216,6 +216,22 @@ The following checklist areas have not yet been confirmed in this session:
 
 **Scope:** user-reported observations from local Herd. Exact tested commit and WordPress/WooCommerce/PHP versions were not recorded.
 
+
+#### 11.7.1. Dynamic Rules — automated browser acceptance (2026-12-06)
+
+**Browser acceptance: PASS — Runtime CI #472** ([47684807707](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807707)), commit `7ad59d34932ca67fd92f4ed858acc6eb1da65276`. **Static CI #1242** ([47684807602](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807602)) passed on the same commit.
+
+Disposable WordPress + WooCommerce CI site, administrator browser session, Chromium and 25 temporary Dynamic Rules fixtures. Verified through the browser UI:
+- list initial load and real registered admin-ajax response;
+- search for a unique fixture, clear filters, and Enabled status filter;
+- Grid/List view switching and second-page pagination;
+- Add New Rule navigation and editor form initialization;
+- visible custom rule-type dropdown selection and rule-name input;
+- no uncaught browser JavaScript errors.
+
+The browser fixture seed and cleanup run in CI; cleanup executes even when the browser test fails. Runtime workflow also passed the existing Dynamic Rules HTTP AJAX regression, Price Storage MyISAM, MCP Adapter HTTP transport and plugin deactivate/reactivate stages.
+
+**Still NOT TESTED:** UI create/save, edit/update, UI delete/bulk actions, published rule application on storefront, classic cart/checkout, and variable-product/variation quantity flow. The browser smoke above verifies list behavior and basic editor interaction only; it does not prove end-to-end rule functionality.
 ### 11.8. Group Rules — runtime status
 
 **Status: NOT TESTED.** The save/publish sequence above is Dynamic Rules, not Group Rules, and must not be counted as Group Rules evidence.
