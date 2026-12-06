@@ -35,4 +35,57 @@ for ($index = 1; $index <= 25; $index++) {
     update_post_meta($rule_id, 'b2bking_rule_howmuch', '10');
     update_post_meta($rule_id, 'b2bking_post_status_enabled', $index % 2 === 0 ? 0 : 1);
 }
-echo "Seeded 25 Dynamic Rules browser fixtures" . PHP_EOL;
+
+// Create a deterministic classic-cart product and shortcode page for storefront acceptance.
+if (get_option('cm_browser_original_cart_page_id', '__missing__') === '__missing__') {
+    add_option('cm_browser_original_cart_page_id', (int) get_option('woocommerce_cart_page_id', 0));
+    add_option('cm_browser_original_cart_redirect_after_add', get_option('woocommerce_cart_redirect_after_add', 'no'));
+}
+
+$existing_product = get_page_by_path('cm-browser-storefront-product', OBJECT, 'product');
+if ($existing_product) {
+    wp_delete_post($existing_product->ID, true);
+}
+
+$product = new WC_Product_Simple();
+$product->set_name('CM Browser Storefront Product');
+$product->set_slug('cm-browser-storefront-product');
+$product->set_status('publish');
+$product->set_catalog_visibility('visible');
+$product->set_virtual(true);
+$product->set_sold_individually(true);
+$product->set_regular_price('100');
+$product->set_price('100');
+$product->set_tax_status('none');
+$product->set_stock_status('instock');
+$product->set_manage_stock(false);
+$product_id = $product->save();
+
+if (!$product_id) {
+    fwrite(STDERR, 'Could not create CM Browser storefront product' . PHP_EOL);
+    exit(1);
+}
+
+$existing_cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
+if ($existing_cart_page) {
+    wp_delete_post($existing_cart_page->ID, true);
+}
+
+$cart_page_id = wp_insert_post(array(
+    'post_type' => 'page',
+    'post_status' => 'publish',
+    'post_title' => 'CM Browser Cart Test',
+    'post_name' => 'cm-browser-cart-test',
+    'post_content' => '[woocommerce_cart]',
+), true);
+
+if (is_wp_error($cart_page_id)) {
+    fwrite(STDERR, 'Could not create CM Browser cart page: ' . $cart_page_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+
+update_option('woocommerce_cart_page_id', (int) $cart_page_id);
+update_option('woocommerce_cart_redirect_after_add', 'no');
+wc_delete_product_transients($product_id);
+
+echo "Seeded 25 Dynamic Rules fixtures, storefront product and classic cart page" . PHP_EOL;
