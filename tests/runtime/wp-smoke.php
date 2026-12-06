@@ -1262,7 +1262,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_category_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
-			wc_get_product( $required_multiple_taxonomy_product_a_id )
+			$required_multiple_taxonomy_parent
 		);
 		codematrix_runtime_assert(
 			! isset( $required_multiple_category_boundary['step'] ),
@@ -1273,7 +1273,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_tag_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
-			wc_get_product( $required_multiple_taxonomy_product_a_id )
+			$required_multiple_taxonomy_parent
 		);
 		codematrix_runtime_assert(
 			isset( $required_multiple_tag_result['step'] ) && 4.0 === (float) $required_multiple_tag_result['step'],
@@ -1283,7 +1283,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
-			wc_get_product( $required_multiple_taxonomy_product_a_id )
+			$required_multiple_taxonomy_parent
 		);
 		codematrix_runtime_assert(
 			! isset( $required_multiple_tag_boundary['step'] ),
