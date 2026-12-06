@@ -1,3 +1,5 @@
+- 2026-12-06: Added pending runtime fixtures for Required Multiple multi-select category/tag scopes: two matching products (2 + 3), unrelated product (10), threshold 5 pass and threshold 6 reject. Commit: `9a1e613c3148ef9ba70a9d3aceb1141de6e44711`. No workflow run is associated with this commit yet; do not count as verified coverage.
+
 - 2026-12-06: Price Storage migration job — `normalize_job()` теперь распознаёт не-массивную запись как повреждённую и возвращает `error` вместо тихого idle/default; `save_job()` отказывается перезаписывать scalar option. Добавлены runtime smoke assertions для cached read, refresh read и отказа сохранения поверх malformed scalar option. Commits: `9280e87447c7d3e55854f1628708d6ef15a720b3`, `daa537c6d7b80cea138cf0bd8377d513a5d37a6e`. CI pending.
 
 
