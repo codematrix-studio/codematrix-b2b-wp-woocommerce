@@ -9616,9 +9616,8 @@ class B2bking_Dynamic_Rules {
 												$product_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-														if(intval($element_array[1]) === intval($cart_item['product_id'])){
-															$product_quantity = $cart_item["quantity"];// Quantity
-															break;
+														if ( intval( $element_array[1] ) === intval( $cart_item['product_id'] ) || intval( $element_array[1] ) === intval( $cart_item['variation_id'] ) ) {
+															$product_quantity += $cart_item["quantity"];// Aggregate duplicate cart lines
 														}
 													}
 												}
@@ -10206,7 +10205,7 @@ class B2bking_Dynamic_Rules {
 									$product_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-										if(intval($element_array[1]) === intval($cart_item['product_id'])){
+										if ( intval( $element_array[1] ) === intval( $cart_item['product_id'] ) || intval( $element_array[1] ) === intval( $cart_item['variation_id'] ) ) {
 											$product_quantity += $cart_item["quantity"];// Aggregate duplicate cart lines
 										}
 										}
@@ -10730,7 +10729,7 @@ class B2bking_Dynamic_Rules {
 												$product_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-													if(intval($element_array[1]) === intval($cart_item['product_id'])){
+													if ( intval( $element_array[1] ) === intval( $cart_item['product_id'] ) || intval( $element_array[1] ) === intval( $cart_item['variation_id'] ) ) {
 														$product_quantity = $cart_item["quantity"];// Quantity
 														break;
 													}
