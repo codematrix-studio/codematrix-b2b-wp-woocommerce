@@ -9356,7 +9356,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 								}
 								$stepfinal = ($largest_maximum >= $step) ? floor($step_ratio) * $step : 0;
 
-								$args['input_value'] = $stepfinal;
+								// Keep the minimum/default input value; a maximum must not become the initial quantity.
 								$args['max_value'] = $stepfinal;
 								$args['max_qty'] = $stepfinal; 
 							}
