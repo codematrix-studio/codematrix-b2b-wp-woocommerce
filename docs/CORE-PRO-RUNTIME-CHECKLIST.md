@@ -935,3 +935,22 @@ The regression exposed that both Required Multiple multiple-product code paths s
 **WordPress/WooCommerce runtime CI:** [47591882606](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47591882606) — success, 305 PASS assertions, zero FAIL assertions.
 
 Required Multiple category/tag and variation matching, Minimum Order quantity conditions, AJAX variation add-to-cart and browser-driven cart updates remain NOT TESTED.
+
+
+## 16. Required Multiple variation-specific condition regression (2026-12-06)
+
+The runtime suite verifies a Required Multiple multi-product rule targeting one specific variation:
+
+- The cart contains two lines for variation A (quantities 2 and 3), one sibling variation B line (quantity 4), and an unrelated simple-product line.
+- The `product_quantity;equal;5` condition applies the configured step only to variation A.
+- A second threshold check at 9 confirms that sibling variation B is not included in variation A's quantity.
+- The fixture uses an isolated cart adapter rather than mutating a real `WC_Cart` session, so synthetic variation rows cannot leak into subsequent WooCommerce checkout/BOGO tests.
+
+The source fix in `public/class-b2bking-dynamic-rules.php` now matches selected products against both cart `product_id` and `variation_id`, and aggregates all matching rows in every Required Multiple multi-product branch.
+
+**Source fix:** `b310627206f09424d5d71909aaa3a72c7a0f6e85`  
+**Final isolated test commit:** `8cbc8cbcb8d441c2791664e30c3928045255207a`  
+**Static CI:** [47592453585](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592453585) — success  
+**WordPress/WooCommerce runtime CI:** [47592453525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592453525) — success, 309 PASS assertions, zero FAIL assertions.
+
+Required Multiple AJAX variation add-to-cart, parent-variable inheritance, category/tag scopes, Minimum Order conditions and browser cart updates remain NOT TESTED.
