@@ -3550,7 +3550,7 @@ update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies', 
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $duplicate_required_multiple_product_id );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_howmuch', '4' );
-update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5.2' );
 $previous_required_multiple_rule_ids = get_option( 'b2bking_have_required_multiple_rules_list_ids', '' );
 $previous_required_multiple_rule_elements = get_option( 'b2bking_have_required_multiple_rules_list_ids_elements', array() );
 update_option( 'b2bking_have_required_multiple_rules_list_ids', (string) $duplicate_required_multiple_rule_id );
@@ -3564,8 +3564,8 @@ $duplicate_required_multiple_cart = new WC_Cart();
 WC()->cart = $duplicate_required_multiple_cart;
 wp_set_current_user( $dynamic_user_id );
 codematrix_runtime_assert(
-	$duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_product_id, 2, 0, array(), array( 'ci_required_line' => 'first' ) )
-	&& $duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_product_id, 3, 0, array(), array( 'ci_required_line' => 'second' ) )
+	$duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_product_id, 2.1, 0, array(), array( 'ci_required_line' => 'first' ) )
+	&& $duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_product_id, 3.1, 0, array(), array( 'ci_required_line' => 'second' ) )
 	&& $duplicate_required_multiple_cart->add_to_cart( $duplicate_required_multiple_unrelated_id, 10 ),
 	'Required Multiple cart contains duplicate selected-product lines and an unrelated product line'
 );
@@ -3577,34 +3577,34 @@ $duplicate_required_multiple_result = B2bking_Dynamic_Rules::b2bking_dynamic_rul
 );
 codematrix_runtime_assert(
 	isset( $duplicate_required_multiple_result['step'] ) && 4.0 === (float) $duplicate_required_multiple_result['step'],
-	'Required Multiple condition aggregates selected-product quantities 2 + 3 across duplicate cart lines and excludes the unrelated product; actual result: ' . var_export( $duplicate_required_multiple_result, true ) . '; applies: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies', true ) . '; options: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies_multiple_options', true ) . '; conditions: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', true ) . '; product ID: ' . $duplicate_required_multiple_product_id . '; group: ' . b2bking()->get_user_group( get_current_user_id() )
+	'Required Multiple condition aggregates selected-product fractional quantities 2.1 + 3.1 across duplicate cart lines and excludes the unrelated product; actual result: ' . var_export( $duplicate_required_multiple_result, true ) . '; applies: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies', true ) . '; options: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies_multiple_options', true ) . '; conditions: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', true ) . '; product ID: ' . $duplicate_required_multiple_product_id . '; group: ' . b2bking()->get_user_group( get_current_user_id() )
 );
 $disable_required_multiple_operator_cache = static function ( $enabled, $product ) {
 	return false;
 };
 add_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10, 2 );
-update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;4' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.1' );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_greater_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_greater_pass['step'] ) && 4.0 === (float) $required_multiple_greater_pass['step'],
-	'Required Multiple greater condition passes when aggregate quantity 5 is above threshold 4'
+	'Required Multiple greater condition passes when aggregate quantity 5.2 is above threshold 4'
 );
-update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.2' );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_greater_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	! isset( $required_multiple_greater_boundary['step'] ),
 	'Required Multiple greater condition rejects an aggregate quantity equal to threshold 5'
 );
-update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;6' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.3' );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_smaller_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_smaller_pass['step'] ) && 4.0 === (float) $required_multiple_smaller_pass['step'],
 	'Required Multiple smaller condition passes when aggregate quantity 5 is below threshold 6'
 );
-update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5' );
+update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.2' );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_smaller_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10 );
