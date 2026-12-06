@@ -3,15 +3,15 @@
 **Актуально на:** 2026-12-06  
 **Рабочая ветка:** `main`  
 **Текущий main:** HEAD ветки `main` (проверяемый commit всегда указывается рядом с конкретным CI run).  
-**Последний успешный Runtime CI:** [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) (#365), SUCCESS на commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`; runtime smoke, Price Storage/MyISAM, MCP Adapter HTTP и deactivate/reactivate завершились успешно.  
+**Последний успешный Runtime CI:** [47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) (#366), SUCCESS на commit `4b7e220744ad8815876510c44edef9d70c38b783`; runtime smoke (включая fractional modulo tolerance), Price Storage/MyISAM, MCP Adapter HTTP и deactivate/reactivate завершились успешно.  
 **Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
-**Последний Static CI:** [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) (#1009), SUCCESS на том же commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
+**Последний Static CI:** [47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341) (#1014), SUCCESS на том же commit `4b7e220744ad8815876510c44edef9d70c38b783`.
 
 ## Текущий статус
 
 Объединение Core и PRO в один самостоятельный плагин выполнено. Текущий этап — исправление ошибок, проверка интегрированных функций и устранение технических рисков. Общий числовой счётчик готовности не используется: конечный набор приёмочных сценариев ещё не зафиксирован, а статические, runtime и browser-проверки имеют разные границы.
 
-Runtime CI #365 завершился успешно на `db5d731cbd9e2cdc7d7c79f874316708654509d4`. Число assertions для этого запуска не фиксируется: доступный job result подтверждает успешное завершение всех шагов, но не содержит итогового счётчика. 469 PASS / 0 FAIL относится только к Runtime CI #358.
+Runtime CI #366 завершился успешно на `4b7e220744ad8815876510c44edef9d70c38b783`. Число assertions для этого запуска не фиксируется: доступный job result подтверждает успешное завершение всех шагов, но не содержит итогового счётчика. 469 PASS / 0 FAIL относится только к Runtime CI #358.
 
 ## Состояние по областям
 
