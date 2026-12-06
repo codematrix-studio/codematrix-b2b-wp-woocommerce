@@ -506,9 +506,13 @@ $ajax_variable_filter_enabled = static function () {
 	return true;
 };
 add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
+$ajax_variable_filter_value = apply_filters( 'b2bking_ajax_qty_variable_variation_separately', true );
+$ajax_variable_product_type = wc_get_product( $ajax_variable_quantity_product_id )->get_type();
+codematrix_runtime_assert( true === $ajax_variable_filter_value, 'AJAX variation-specific quantity filter is explicitly enabled for the isolated test' );
+codematrix_runtime_assert( 'variable' === $ajax_variable_product_type, 'AJAX quantity fixture resolves to a variable WooCommerce product type' );
 $ajax_variable_filter_default = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
 remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
-codematrix_runtime_assert( 1 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled' );
+codematrix_runtime_assert( 1 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled; actual: ' . wp_json_encode( $ajax_variable_filter_default ) );
 $ajax_variable_filter_disabled = static function () {
 	return false;
 };
