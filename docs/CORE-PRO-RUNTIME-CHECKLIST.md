@@ -1476,3 +1476,14 @@ Runtime fixture Required Multiple: две строки выбранного то
 Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smaller;100.5` при фактической сумме корзины 100.00. Условие проходит, 20% скидка применяется; прежнее усечение порога до 100 не позволяло пройти сравнению «меньше».
 
 **CI:** Runtime #398 ([47659244139](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244139)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1096 ([47659244154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244154)) — SUCCESS на commit `8af9f96fe91a7a0828053fa146f916e655c4200b`.
+
+
+## 60. Fractional quantity parsing in public inputs (2026-12-06)
+
+В `public/assets/js/public.js` и production `public/assets/js/public.min.js` заменён `parseInt()` на `parseFloat()` для:
+- Riode theme quantity plus/minus stepper — исходное дробное количество больше не усекается перед `stepUp()` / `stepDown()`;
+- bulk-order form min/max enforcement — дробные value/min/max сравниваются без потери десятичной части.
+
+`force_step_1` оставлен целочисленным по назначению настройки.
+
+**CI:** Static #1101 ([47659572724](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659572724)) — SUCCESS на commit `14db912ce6ae0541463d840c0e68edecd3f9d841`. Реальные клики по степперу в Riode и ручной ввод в bulk-order форме необходимо проверить в браузере; это не закрыто CI.
