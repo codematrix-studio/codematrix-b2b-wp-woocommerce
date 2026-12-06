@@ -232,7 +232,7 @@ Required runtime checks remain:
 
 **Scope:** no Group Rules-specific runtime result is claimed from the save/publish messages in this sequence.
 
-**Automated runtime coverage added (2026-12-06):** the WordPress/WooCommerce smoke suite now creates an isolated B2B customer, a published target group, a completed WooCommerce order and a published PRO Group Rule (`total_spent >= 100`), then invokes the public order evaluator and asserts the customer's actual group changes. This is a focused order-triggered transition check; the first CI execution is pending. It does not yet verify status-change recalculation, periodic cron batches, subaccount aggregation, or the browser editor flow.
+**Automated runtime coverage (2026-12-06):** the WordPress/WooCommerce smoke suite creates an isolated B2B customer, a published target group, a completed WooCommerce order and a published PRO Group Rule (`total_spent >= 100`). It verifies three distinct execution paths: direct order evaluator, the registered `woocommerce_order_status_changed` hook, and the scheduled periodic batch callback with a one-user batch. The periodic assertions also check the per-customer daily throttle marker. CI run 47605183401 passed the original order-evaluator scenario; the expanded status-change and cron assertions are pending their own CI run. Subaccount aggregation and the browser editor flow remain NOT TESTED.
 
 
 #### Group Rules source audit — static only (2026-12-04)

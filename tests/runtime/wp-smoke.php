@@ -2572,6 +2572,53 @@ codematrix_runtime_assert(
 	&& (string) $group_rules_target_group_id === (string) get_user_meta( $group_rules_customer_id, 'b2bking_customergroup', true ),
 	'Group Rules applies a qualifying completed-order lifetime-spend rule and moves the B2B customer to its target group'
 );
+
+ // Exercise the registered order-status lifecycle hook, not just the public evaluator.
+ update_user_meta( $group_rules_customer_id, 'b2bking_customergroup', $group_rules_source_group_id );
+ delete_transient( 'b2bking_grpro_rules_all' );
+ $GLOBALS['b2bking_data'] = array();
+ do_action( 'woocommerce_order_status_changed', $group_rules_order_id, 'processing', 'completed', $group_rules_order );
+ codematrix_runtime_assert(
+     (string) $group_rules_target_group_id === (string) get_user_meta( $group_rules_customer_id, 'b2bking_customergroup', true ),
+     'Group Rules registered order-status handler recalculates and promotes a qualifying B2B customer'
+ );
+
+ // Exercise the real scheduled batch callback with an isolated one-user batch.
+ $group_rules_batch_users = get_users( array(
+     'number' => 500, 'offset' => 0, 'fields' => 'ID',
+     'meta_key' => 'b2bking_b2buser', 'meta_value' => 'yes',
+     'orderby' => 'ID', 'order' => 'ASC',
+ ) );
+ $group_rules_customer_offset = array_search( (int) $group_rules_customer_id, array_map( 'intval', $group_rules_batch_users ), true );
+ codematrix_runtime_assert( false !== $group_rules_customer_offset, 'Group Rules cron fixture customer is present in the B2B batch query' );
+ $group_rules_old_offset = get_option( 'b2bking_grpro_cron_offset', null );
+ $group_rules_old_full_sweep = get_option( 'b2bking_grpro_cron_last_full_sweep', null );
+ $group_rules_had_periodic_marker = metadata_exists( 'user', $group_rules_customer_id, 'b2bking_grpro_last_periodic_run' );
+ $group_rules_old_periodic_marker = get_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run', true );
+ update_option( 'b2bking_grpro_cron_offset', (int) $group_rules_customer_offset );
+ update_option( 'b2bking_grpro_cron_last_full_sweep', '' );
+ delete_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run' );
+ update_user_meta( $group_rules_customer_id, 'b2bking_customergroup', $group_rules_source_group_id );
+ delete_transient( 'b2bking_grpro_rules_all' );
+ $GLOBALS['b2bking_data'] = array();
+ $group_rules_batch_size_filter = function() { return 1; };
+ add_filter( 'b2bking_grpro_cron_batch_size', $group_rules_batch_size_filter );
+ B2BKing_Group_Rules_Pro::get_instance()->run_periodic_cron_batch();
+ remove_filter( 'b2bking_grpro_cron_batch_size', $group_rules_batch_size_filter );
+ codematrix_runtime_assert(
+     (string) $group_rules_target_group_id === (string) get_user_meta( $group_rules_customer_id, 'b2bking_customergroup', true ),
+     'Group Rules scheduled periodic batch evaluates the eligible B2B customer and applies the target group'
+ );
+ codematrix_runtime_assert(
+     get_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run', true ) === current_datetime()->format( 'Ymd' ),
+     'Group Rules periodic batch records the per-customer daily throttle'
+ );
+ if ( null === $group_rules_old_offset ) { delete_option( 'b2bking_grpro_cron_offset' ); }
+ else { update_option( 'b2bking_grpro_cron_offset', $group_rules_old_offset ); }
+ if ( null === $group_rules_old_full_sweep ) { delete_option( 'b2bking_grpro_cron_last_full_sweep' ); }
+ else { update_option( 'b2bking_grpro_cron_last_full_sweep', $group_rules_old_full_sweep ); }
+ if ( $group_rules_had_periodic_marker ) { update_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run', $group_rules_old_periodic_marker ); }
+ else { delete_user_meta( $group_rules_customer_id, 'b2bking_grpro_last_periodic_run' ); }
 delete_transient( 'b2bking_grpro_rules_all' );
 $group_rules_order->delete( true );
 wp_delete_post( $group_rules_rule_id, true );
