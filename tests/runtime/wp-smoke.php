@@ -2578,7 +2578,6 @@ wp_delete_post( $group_rules_rule_id, true );
 wp_delete_post( $group_rules_target_group_id, true );
 wp_delete_user( $group_rules_customer_id );
 
-__noop = null;
 
 WC()->cart = null;
 
