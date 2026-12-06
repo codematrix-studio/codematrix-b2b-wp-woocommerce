@@ -1228,9 +1228,9 @@ $_FILES = array(
 $customer_pricing_import_redirect = '';
 $customer_pricing_capture_import_redirect = static function ( $location, $status ) use ( &$customer_pricing_import_redirect ) {
 	$customer_pricing_import_redirect = $location;
-	return false;
+	return $location;
 };
-add_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, PHP_INT_MAX, 2 );
+add_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, -999999, 2 );
 $customer_pricing_import_output = '';
 $customer_pricing_import_exception = '';
 $customer_pricing_imported_values = array();
@@ -1258,7 +1258,7 @@ try {
 	}
 	$customer_pricing_import_exception = $exception->getMessage();
 } finally {
-	remove_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, PHP_INT_MAX );
+	remove_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, -999999 );
 	$_POST = $customer_pricing_import_previous_post;
 	$_FILES = $customer_pricing_import_previous_files;
 	wp_set_current_user( $customer_pricing_import_previous_user );
