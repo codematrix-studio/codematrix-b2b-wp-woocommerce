@@ -540,7 +540,17 @@ codematrix_runtime_assert(
 	&& '1.25' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, true )
 	&& '7.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, true )
 	&& '0.375' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, true ),
-	'Product editor save callback persists zero and valid fractional B2C/group quantity settings'
+	'Product editor save callback persists zero and valid fractional B2C/group quantity settings; actual: ' . wp_json_encode( array(
+		'b2c_min' => get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true ),
+		'b2c_max' => get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true ),
+		'b2c_step' => get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_b2c', true ),
+		'group_min' => get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, true ),
+		'group_max' => get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, true ),
+		'group_step' => get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, true ),
+		'groups' => wp_list_pluck( get_posts( array( 'post_type' => 'b2bking_group', 'post_status' => 'publish', 'numberposts' => -1 ) ), 'ID' ),
+		'post_id' => $quantity_meta_product_id,
+		'request' => $_POST,
+	) )
 );
 $_POST = array(
 	'b2bking_quantity_product_min_b2c' => '-2',
