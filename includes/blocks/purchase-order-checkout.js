@@ -38,6 +38,7 @@ const Content = ({ eventRegistration, emitResponse }) => {
     const [isHighlighted, setIsHighlighted] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
     const fileInputRef = useRef(null);
+    const uploadRequestRef = useRef(0);
     const { onPaymentProcessing } = eventRegistration;
 
     useEffect(() => {
@@ -71,6 +72,7 @@ const Content = ({ eventRegistration, emitResponse }) => {
 
     function uploadFile(file) {
         if (!file) return;
+        const uploadRequest = ++uploadRequestRef.current;
         setSelectedFile(file.name);
         setAttachmentId('');
         var formData = new FormData();
@@ -80,7 +82,15 @@ const Content = ({ eventRegistration, emitResponse }) => {
         formData.append('file', file);
         fetch(b2bking_po_settings.ajaxurl, { method: 'POST', body: formData })
             .then(function(r) { return r.text(); })
-            .then(function(id) { if (parseInt(id) > 0) setAttachmentId(id.trim()); });
+            .then(function(id) {
+                // Ignore stale replies when another file was selected or the current upload was removed.
+                if (uploadRequest !== uploadRequestRef.current) return;
+                var parsedId = parseInt(id, 10);
+                if (parsedId > 0) setAttachmentId(String(parsedId));
+            })
+            .catch(function() {
+                if (uploadRequest === uploadRequestRef.current) setAttachmentId('');
+            });
     }
 
     function handleDragOver(e) {
@@ -110,6 +120,7 @@ const Content = ({ eventRegistration, emitResponse }) => {
 
     function handleRemove(e) {
         e.stopPropagation();
+        uploadRequestRef.current++;
         setSelectedFile(null);
         setAttachmentId('');
         if (fileInputRef.current) fileInputRef.current.value = '';
