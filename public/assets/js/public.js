@@ -2427,7 +2427,7 @@
 		    					}
 
 		    					if (parseInt(b2bking_display_settings.cart_quantities_cartqty) !== 0){
-		    						totalQuantity = parseInt(quantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);
+		    						totalQuantity = parseInt(totalQuantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);
 		    					}
 
 		    					// additionally, get sum up variations quantity (other variations of the same product)
