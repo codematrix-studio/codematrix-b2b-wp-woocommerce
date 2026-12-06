@@ -1252,7 +1252,7 @@ Runtime CI #321 (47619624571) passed two dedicated assertions. For product_value
 
 Runtime CI #323 (47620005786) verifies Customer Pricing read/cart-tier/restore across the Price Storage lifecycle. Runtime CI #325 (47620461036) extends it: while optimized storage is active, Customer Pricing helpers update regular 55.00, sale 45.00 and tiers 3:40.00; bridge flush moves the new values into the optimized table and removes managed postmeta rows; cart recalculation applies 40.00; a subsequent helper call deletes Sale Price while preserving Regular Price; reverse restore returns regular 55.00, empty sale and tiers 3:40.00 to postmeta.
 
-**CI:** Static #908 (47620005766) — SUCCESS; Runtime #323 — SUCCESS, 436 PASS / 0 FAIL. This covers migration → optimized read/cart-tier → restore. Customer Pricing write operations while optimized mode is already active, production data migration, concurrent writes and browser rendering remain NOT TESTED.
+**CI:** Static #913 (47620461086) — SUCCESS; Runtime #325 (47620461036) — SUCCESS, 439 PASS / 0 FAIL. Runtime #323 covered migration → optimized read/cart-tier → restore; #324 added active-state writes and cart recalculation (438 PASS); #325 added sale-price deletion while preserving regular price and verified restore. Tier-meta deletion while optimized, production data migration, concurrent writes and browser rendering remain NOT TESTED.
 
 
 ## 37. Variation-specific tax context for tier table and active price (2026-12-06)

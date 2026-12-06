@@ -203,7 +203,7 @@ Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workfl
 
 ### Customer Pricing + optimized Price Storage — Runtime CI #323 (2026-12-06)
 
-Runtime CI #323 (47620005786) passed the optimized storage integration fixture: optimize/migration activates the table; Customer Pricing reads individual regular price 50.00 and tier string `5:42.50;`; cart tier recalculation returns 42.50; restore returns both values to standard postmeta. Static CI #908 and Runtime CI #323 passed; 436 PASS / 0 FAIL. The first attempt (#322) failed only because the test expected an array while the helper returns the native tier string; the assertion was corrected in #323. Optimized-mode write operations and browser rendering remain NOT TESTED.
+Runtime CI #323 (47620005786) passed the optimized storage integration fixture: optimize/migration activates the table; Customer Pricing reads individual regular price 50.00 and tier string `5:42.50;`; cart tier recalculation returns 42.50; restore returns both values to standard postmeta. Static CI #908 and Runtime CI #323 passed; 436 PASS / 0 FAIL. The first attempt (#322) failed only because the test expected an array while the helper returns the native tier string; the assertion was corrected in #323. Active optimized-mode writes and sale-price deletion were subsequently covered by #324/#325; tier-meta deletion and browser rendering remain NOT TESTED.
 
 
 ### Customer Pricing + optimized Price Storage — Runtime CI #325 (2026-12-06)
