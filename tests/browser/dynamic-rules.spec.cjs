@@ -535,7 +535,8 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   });
 
   expect(storeApiResult.stage, JSON.stringify(storeApiResult)).toBe('add-item');
-  expect(storeApiResult.status, JSON.stringify(storeApiResult)).toBe(200);
+  // Store API add-item returns 201 Created when it inserts a new cart line.
+  expect(storeApiResult.status, JSON.stringify(storeApiResult)).toBe(201);
   expect(storeApiResult.body.items).toHaveLength(1);
   expect(storeApiResult.body.items[0].name).toBe('CM Browser Storefront Product');
   expect(storeApiResult.body.items[0].quantity).toBe(1);
