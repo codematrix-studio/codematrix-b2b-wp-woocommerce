@@ -181,6 +181,51 @@ codematrix_runtime_assert(
 );
 wp_delete_post( $runtime_registration_field_id, true );
 
+
+$runtime_registration_uploads = wp_upload_dir();
+$runtime_interrupted_source = trailingslashit( $runtime_registration_uploads['basedir'] ) . 'codematrix-runtime-interrupted-original.txt';
+$runtime_interrupted_token = str_repeat( 'a', 32 );
+$runtime_interrupted_relative = 'b2bking-protected/' . $runtime_interrupted_token . '.bin';
+$runtime_interrupted_stage = trailingslashit( $runtime_registration_uploads['basedir'] ) . $runtime_interrupted_relative;
+wp_mkdir_p( dirname( $runtime_interrupted_stage ) );
+file_put_contents( $runtime_interrupted_source, 'original source remains intact' );
+file_put_contents( $runtime_interrupted_stage, 'partial encrypted staging copy' );
+$runtime_interrupted_attachment = wp_insert_post(
+	array(
+		'post_type'      => 'attachment',
+		'post_status'    => 'inherit',
+		'post_title'     => 'CodeMatrix interrupted migration fixture',
+		'post_mime_type' => 'text/plain',
+	),
+	true
+);
+update_post_meta( $runtime_interrupted_attachment, '_wp_attached_file', 'codematrix-runtime-interrupted-original.txt' );
+update_post_meta( $runtime_interrupted_attachment, '_b2bking_rf_path', $runtime_interrupted_relative );
+$runtime_registration_dir_property = new ReflectionProperty( 'B2bking_Registration_Files', 'dir' );
+$runtime_registration_dir_property->setAccessible( true );
+$runtime_previous_registration_dir = $runtime_registration_dir_property->getValue();
+$runtime_registration_dir_property->setValue( null, '/dev/null' );
+$runtime_process_method = new ReflectionMethod( 'B2bking_Registration_Files', 'process' );
+$runtime_process_method->setAccessible( true );
+$runtime_interrupted_result = $runtime_process_method->invoke( null, $runtime_interrupted_attachment, 'runtime-lock-token' );
+$runtime_registration_dir_property->setValue( null, $runtime_previous_registration_dir );
+codematrix_runtime_assert(
+	'other' === $runtime_interrupted_result
+	&& ! file_exists( $runtime_interrupted_stage )
+	&& file_exists( $runtime_interrupted_source )
+	&& 'original source remains intact' === file_get_contents( $runtime_interrupted_source )
+	&& 'attachment' === get_post_type( $runtime_interrupted_attachment )
+	&& '' === get_post_meta( $runtime_interrupted_attachment, '_b2bking_rf_path', true ),
+	'Registration Files recovers an interrupted staging copy and preserves the original when encrypted storage cannot be written'
+);
+wp_delete_post( $runtime_interrupted_attachment, true );
+if ( file_exists( $runtime_interrupted_source ) ) {
+	unlink( $runtime_interrupted_source );
+}
+if ( file_exists( $runtime_interrupted_stage ) ) {
+	unlink( $runtime_interrupted_stage );
+}
+
 $runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'plain_copies' );
 $runtime_plain_copies_method->setAccessible( true );
 $runtime_companion_file = trailingslashit( wp_upload_dir()['basedir'] ) . '2026/12/source.jpg';
