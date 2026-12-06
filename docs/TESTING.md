@@ -35,16 +35,12 @@ The PHP validation harness is intentionally standalone and does not boot WordPre
 
 The test harness stubs WordPress functions to test pure validators, capability callbacks and isolated customer-pricing, term-meta and role-option persistence helpers. It does not boot WordPress or WooCommerce and does not test real database engines, REST authentication, the Abilities API dispatcher, WooCommerce hooks or storefront pricing.
 
-## Latest verified CI run
+## Latest verified CI runs
 
-- Commit: `3484a4a789d1797cf1155bf7f668ffa0277f6188`
-- Result: success.
-- PHP files: 114 (includes the test harness and runtime scripts).
-- JavaScript/JSX files: 35.
-- JSON files: 88.
-- Standalone validation assertions: 92.
-- Static run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744466
-- WordPress/WooCommerce runtime run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744437 — success, 331 PASS assertions and zero FAIL assertions.
+- Latest code/test commit: `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`.
+- Static CI #895: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47618955671 — SUCCESS.
+- WordPress/WooCommerce Runtime CI #319: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47618955706 — SUCCESS, 424 PASS assertions and zero FAIL assertions.
+- Documentation-only commit `e1167ac7d130b8faeabf341bf2c9bf0374caedce` passed Static CI run https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47619181233. Runtime was not rerun for documentation-only changes.
 
 ## What these checks do not prove
 
