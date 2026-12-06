@@ -2013,6 +2013,69 @@ delete_post_meta( $dynamic_product_id, 'b2bking_show_pricing_table' );
 delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
 
 /*
+ * The cart-item quantity filter receives the same variation/product identity
+ * arguments when duplicate cart lines are aggregated as it does per line.
+ */
+$customer_pricing_quantity_filter_product = new WC_Product_Simple();
+$customer_pricing_quantity_filter_product->set_name( 'CI Customer Pricing quantity filter arguments' );
+$customer_pricing_quantity_filter_product->set_status( 'publish' );
+$customer_pricing_quantity_filter_product->set_regular_price( '100.00' );
+$customer_pricing_quantity_filter_product->set_price( '100.00' );
+$customer_pricing_quantity_filter_product_id = $customer_pricing_quantity_filter_product->save();
+B2bking_Globalhelper::set_user_product_tiers(
+	$customer_pricing_quantity_filter_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_quantity_filter_cart = new WC_Cart();
+$customer_pricing_quantity_filter_cart->cart_contents = array(
+	'ci-customer-quantity-filter-one' => array(
+		'key' => 'ci-customer-quantity-filter-one',
+		'product_id' => $customer_pricing_quantity_filter_product_id,
+		'variation_id' => 0,
+		'quantity' => 2,
+		'data' => clone wc_get_product( $customer_pricing_quantity_filter_product_id ),
+	),
+	'ci-customer-quantity-filter-two' => array(
+		'key' => 'ci-customer-quantity-filter-two',
+		'product_id' => $customer_pricing_quantity_filter_product_id,
+		'variation_id' => 0,
+		'quantity' => 3,
+		'data' => clone wc_get_product( $customer_pricing_quantity_filter_product_id ),
+	),
+);
+$customer_pricing_quantity_filter_previous_cart = WC()->cart;
+$customer_pricing_quantity_filter_calls = array();
+$customer_pricing_quantity_filter_capture = static function ( $quantity, $variation_id = 0, $product_id = 0 ) use ( &$customer_pricing_quantity_filter_calls ) {
+	$customer_pricing_quantity_filter_calls[] = array( absint( $variation_id ), absint( $product_id ) );
+	return $quantity;
+};
+WC()->cart = $customer_pricing_quantity_filter_cart;
+$GLOBALS['b2bking_data'] = array();
+add_filter( 'b2bking_cart_item_quantity_tiers', $customer_pricing_quantity_filter_capture, PHP_INT_MAX, 3 );
+$customer_pricing_quantity_filter_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'100.00',
+	wc_get_product( $customer_pricing_quantity_filter_product_id )
+);
+remove_filter( 'b2bking_cart_item_quantity_tiers', $customer_pricing_quantity_filter_capture, PHP_INT_MAX );
+$customer_pricing_quantity_filter_args_valid = 4 === count( $customer_pricing_quantity_filter_calls );
+foreach ( $customer_pricing_quantity_filter_calls as $customer_pricing_quantity_filter_call ) {
+	if ( 0 !== $customer_pricing_quantity_filter_call[0] || $customer_pricing_quantity_filter_product_id !== $customer_pricing_quantity_filter_call[1] ) {
+		$customer_pricing_quantity_filter_args_valid = false;
+		break;
+	}
+}
+codematrix_runtime_assert(
+	42.5 === (float) $customer_pricing_quantity_filter_price
+	&& $customer_pricing_quantity_filter_args_valid,
+	'Customer Pricing preserves variation ID and product ID filter arguments when aggregating duplicate simple-product cart lines'
+);
+WC()->cart = $customer_pricing_quantity_filter_previous_cart;
+B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_quantity_filter_product_id, $dynamic_user_id, array() );
+wp_delete_post( $customer_pricing_quantity_filter_product_id, true );
+$GLOBALS['b2bking_data'] = array();
+
+/*
  * The tier-table discount percentage must use the configured individual
  * sale-price or regular-price reference when customer-specific tiers apply.
  */
