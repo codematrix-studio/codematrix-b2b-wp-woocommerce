@@ -1414,3 +1414,9 @@ A disposable variable parent and child variation are submitted to the actual `WC
 - callback возвращает остаточный minimum 2.25 и maximum 10.75: учитываются только две строки выбранной variation A, дробные границы сохраняются.
 
 **CI:** Runtime #386 ([47657310734](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310734)) — SUCCESS; Static #1063 ([47657310778](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310778)) — SUCCESS на commit `919a8e2327854b180bac84276831ea8ba04725e4`. Это runtime-вызов PHP callback, не browser acceptance. Реальный выбор вариации на витрине и поведение корзины/checkout остаются NOT TESTED.
+
+Дополнительно проверены дробные границы step:
+- min `0.30000000000000004`, max `0.8999999999999999`, step `0.1` сохраняют математические границы 0.3 и 0.9 в пределах допуска;
+- min `0.31`, max `0.89`, step `0.1` выравниваются внутрь диапазона до 0.4 и 0.8.
+
+**Повторная CI-проверка:** Runtime #387 ([47657621583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621583)) — SUCCESS, 485 PASS / 0 FAIL строк логов всего workflow; Static #1067 ([47657621576](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621576)) — SUCCESS на commit `bf8c6913b50a30ba88d1e2cbe198260c4ed1238c`.
