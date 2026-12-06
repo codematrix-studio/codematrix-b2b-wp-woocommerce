@@ -525,6 +525,7 @@ remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_
 remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
 codematrix_runtime_assert( 2.5 === (float) $ajax_variable_filter_legacy, 'AJAX Required Multiple quantity applies the variable-parent minimum when variation-specific handling is disabled' );
 // Exercise the same WooCommerce cart API called by its AJAX add-to-cart handler.
+add_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999, 2 );
 $ajax_variable_quantity_variation = new WC_Product_Variation();
 $ajax_variable_quantity_variation->set_parent_id( $ajax_variable_quantity_product_id );
 $ajax_variable_quantity_variation->set_status( 'publish' );
@@ -585,6 +586,7 @@ codematrix_runtime_assert(
 	'WooCommerce cart add-to-cart applies the variable-parent minimum when variation-specific handling is disabled; actual: ' . wp_json_encode( $ajax_variable_legacy_quantity )
 );
 wp_delete_post( $ajax_variable_quantity_variation_id, true );
+remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
 wp_delete_post( $ajax_variable_quantity_product_id, true );
 
 $quantity_meta_product = new WC_Product_Simple();
