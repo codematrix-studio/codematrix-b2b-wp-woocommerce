@@ -1091,3 +1091,11 @@ The Minimum Order assertions in runtime run #267 all passed. The job then failed
 **Guard commit:** `2a37986b824b7753f9c8c9f43d94ed05fcca6f23`  
 **Static CI:** [47599615730](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47599615730) — success.  
 **WordPress/WooCommerce runtime CI:** [47599615716](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47599615716) — success, run #268. The guarded class includes resolved the duplicate declaration; the complete runtime job passed.
+
+
+## 25. Minimum Order product/category/tag quantity scopes (2026-12-06)
+
+Extended the isolated Minimum Order cart fixture with a second group-scoped rule using multi-select Applies To entries for one product, its category and its tag. The same product is split across two cart lines (2 + 3). The test expects all three scopes to reject quantity 5 when the minimum is 6, then accept the exact minimum boundary 5. It restores the original rule index and removes the temporary rule and taxonomy terms.
+
+**Test commit:** `24727c14a6e933e5f913c006871417fe89320665`  
+**CI:** pending; do not count these new assertions as PASS until the runtime workflow succeeds.
