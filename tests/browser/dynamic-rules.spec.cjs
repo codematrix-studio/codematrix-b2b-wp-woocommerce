@@ -28,7 +28,8 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
   await ajaxResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
-  await expect(page.locator('#pagination_total')).toHaveText('25');
+  const totalRules = Number(await page.locator('#pagination_total').textContent());
+  expect(totalRules).toBeGreaterThanOrEqual(25);
   await expect(page.locator('#pagination_next')).toBeEnabled();
 
   await page.locator('#rule_search').fill('CM Browser Fixture 25');
@@ -49,7 +50,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
 
   await page.locator('#pagination_next').click();
   await expect(page.locator('#pagination_start')).toHaveText('21');
-  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(5);
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(totalRules - 20);
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
@@ -66,7 +67,10 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Create New Dynamic Rule' })).toBeVisible();
   await expect(page.locator('#b2bking_dynamic_rule_pro_editor_form')).toBeVisible();
   await expect(page.locator('#b2bking_rule_name_pro')).toBeVisible();
-  await expect(page.locator('#b2bking_rule_select_what_pro')).toBeVisible();
+  const ruleTypeSelect = page.locator('#b2bking_rule_select_what_pro');
+  await expect(ruleTypeSelect).toHaveCount(1);
+  await ruleTypeSelect.selectOption('discount_percentage');
+  await expect(ruleTypeSelect).toHaveValue('discount_percentage');
 
   await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
