@@ -1026,3 +1026,21 @@ The regression exposed that the category/tag loop marked a product as discounted
 **WordPress/WooCommerce runtime CI:** [47593933055](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593933055) — success, 327 PASS assertions, zero FAIL assertions.
 
 Greater/smaller operator boundary matrices remain NOT TESTED.
+
+
+## 21. Required Multiple greater/smaller quantity boundaries (2026-12-06)
+
+Using the existing duplicate-line cart (selected product quantities 2 + 3 = 5; unrelated product quantity 10), the runtime suite now verifies strict comparison boundaries:
+
+- `greater;4` passes and returns the configured step.
+- `greater;5` fails at equality.
+- `smaller;6` passes and returns the configured step.
+- `smaller;5` fails at equality.
+
+The request cache is disabled only for these repeated condition mutations so each assertion evaluates the current rule metadata rather than a previous result.
+
+**Test commit:** `1ed574676b03b7be023ac6f5d85f5939815b3aba`  
+**Static CI:** [47594107596](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47594107596) — success  
+**WordPress/WooCommerce runtime CI:** [47594107612](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47594107612) — success, 331 PASS assertions, zero FAIL assertions.
+
+Required Multiple category/tag scopes and Minimum Order conditions remain NOT TESTED.
