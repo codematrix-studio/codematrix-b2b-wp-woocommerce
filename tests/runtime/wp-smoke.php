@@ -1098,14 +1098,32 @@ update_option(
 );
 $pre_required_multiple_variation_cart = WC()->cart;
 $pre_required_multiple_variation_user_id = get_current_user_id();
-$required_multiple_variation_cart = new WC_Cart();
-$required_multiple_variation_cart->cart_contents = array(
+$required_multiple_variation_cart_items = array(
 	'ci-required-variation-a-one' => array( 'product_id' => $required_multiple_variation_parent_id, 'variation_id' => $required_multiple_variation_a_id, 'quantity' => 2, 'line_total' => 60 ),
 	'ci-required-variation-a-two' => array( 'product_id' => $required_multiple_variation_parent_id, 'variation_id' => $required_multiple_variation_a_id, 'quantity' => 3, 'line_total' => 90 ),
 	'ci-required-variation-b' => array( 'product_id' => $required_multiple_variation_parent_id, 'variation_id' => $required_multiple_variation_b_id, 'quantity' => 4, 'line_total' => 120 ),
 	'ci-required-variation-unrelated' => array( 'product_id' => $duplicate_required_multiple_unrelated_id, 'variation_id' => 0, 'quantity' => 100, 'line_total' => 800 ),
 );
-$required_multiple_variation_cart->cart_contents_count = 109;
+$required_multiple_variation_cart = new class( $required_multiple_variation_cart_items ) {
+	private $items;
+	public $cart_contents_count = 0;
+	public function __construct( $items ) {
+		$this->items = $items;
+		foreach ( $items as $item ) {
+			$this->cart_contents_count += (float) $item['quantity'];
+		}
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+	public function set_cart_items( $items ) {
+		$this->items = $items;
+		$this->cart_contents_count = 0;
+		foreach ( $items as $item ) {
+			$this->cart_contents_count += (float) $item['quantity'];
+		}
+	}
+};
 WC()->cart = $required_multiple_variation_cart;
 wp_set_current_user( $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
@@ -1122,12 +1140,14 @@ codematrix_runtime_assert(
 	'Required Multiple variation-specific condition aggregates duplicate lines for variation A and excludes its sibling variation'
 );
 update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
-$required_multiple_variation_cart->cart_contents['ci-required-variation-unrelated-extra'] = array(
+$required_multiple_variation_cart_items = $required_multiple_variation_cart->get_cart();
+$required_multiple_variation_cart_items['ci-required-variation-unrelated-extra'] = array(
 	'product_id'   => $duplicate_required_multiple_unrelated_id,
 	'variation_id' => 0,
 	'quantity'     => 1,
 	'line_total'   => 8,
 );
+$required_multiple_variation_cart->set_cart_items( $required_multiple_variation_cart_items );
 $GLOBALS['b2bking_data'] = array();
 $required_multiple_variation_negative_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 	array(),
