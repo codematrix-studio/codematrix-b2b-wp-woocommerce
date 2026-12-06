@@ -1154,6 +1154,21 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 		empty( wc_get_notices( 'error' ) ),
 		'Minimum Order product, category and tag scopes accept the fractional minimum boundary of 5.2'
 	);
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_what', 'maximum_order' );
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.5' );
+	$GLOBALS['b2bking_data'] = array();
+	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	codematrix_runtime_assert(
+		empty( wc_get_notices( 'error' ) ),
+		'Maximum Order product, category and tag scopes accept fractional quantity 5.2 below maximum 5.5'
+	);
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.1' );
+	$GLOBALS['b2bking_data'] = array();
+	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	codematrix_runtime_assert(
+		! empty( wc_get_notices( 'error' ) ),
+		'Maximum Order product, category and tag scopes reject fractional quantity 5.2 above maximum 5.1'
+	);
 
 	wp_delete_post( $minmax_scoped_rule_id, true );
 	if ( '__codematrix_missing__' === $previous_scoped_minmax_rule_index ) {
@@ -4499,6 +4514,21 @@ B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	empty( wc_get_notices( 'error' ) ),
 	'Minimum Order cart-total quantity accepts the fractional minimum boundary of 5.2'
+);
+update_post_meta( $minmax_rule_id, 'b2bking_rule_what', 'maximum_order' );
+update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.5' );
+$GLOBALS['b2bking_data'] = array();
+B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+codematrix_runtime_assert(
+	empty( wc_get_notices( 'error' ) ),
+	'Maximum Order cart-total quantity accepts fractional cart total 5.2 below maximum 5.5'
+);
+update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.1' );
+$GLOBALS['b2bking_data'] = array();
+B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+codematrix_runtime_assert(
+	! empty( wc_get_notices( 'error' ) ),
+	'Maximum Order cart-total quantity rejects fractional cart total 5.2 above maximum 5.1'
 );
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 remove_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_minmax_request_cache );
