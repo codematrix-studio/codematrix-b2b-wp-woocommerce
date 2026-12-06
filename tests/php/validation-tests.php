@@ -395,5 +395,18 @@ check_result( 'Customer price save preserves another user canonical regular pric
 check_result( 'Customer tier save succeeds without touching ambiguous legacy keys', true, B2bking_Globalhelper::set_user_product_tiers( 55, 12, array( array( 'quantity' => '2', 'price' => '80' ) ) ) );
 check_result( 'Customer tier save preserves another user canonical tiers', '5:800;', $GLOBALS['test_post_meta'][55]['b2bking_product_pricetiers_user_34'] );
 
+// Bulk-order tier totals must preserve the product-specific cart quantity when adding the global cart quantity.
+$public_js = file_get_contents( dirname( __DIR__, 2 ) . '/public/assets/js/public.js' );
+check_result(
+	'Bulk-order tier calculation adds global cart quantity in both passes',
+	2,
+	substr_count( $public_js, 'totalQuantity = parseInt(totalQuantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);' )
+);
+check_result(
+	'Bulk-order tier calculation never overwrites product quantity with global cart quantity',
+	0,
+	substr_count( $public_js, 'totalQuantity = parseInt(quantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);' )
+);
+
 fwrite( STDOUT, sprintf( "Executed %d validation tests; %d failed.%s", $tests, $failed, PHP_EOL ) );
 exit( 0 === $failed ? 0 : 1 );
