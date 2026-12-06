@@ -943,6 +943,7 @@ update_option(
 $pre_duplicate_fixed_price_cart = WC()->cart;
 $pre_duplicate_fixed_price_user_id = get_current_user_id();
 $duplicate_fixed_price_cart = new WC_Cart();
+WC()->cart = $duplicate_fixed_price_cart;
 wp_set_current_user( $dynamic_user_id );
 codematrix_runtime_assert(
 	$duplicate_fixed_price_cart->add_to_cart( $duplicate_fixed_price_product_id, 2, 0, array(), array( 'ci_fixed_line' => 'first' ) )
@@ -950,7 +951,6 @@ codematrix_runtime_assert(
 	&& $duplicate_fixed_price_cart->add_to_cart( $duplicate_fixed_price_unrelated_id, 10 ),
 	'Dynamic Rules fixed-price cart contains duplicate target lines and an unrelated product line'
 );
-WC()->cart = $duplicate_fixed_price_cart;
 $duplicate_fixed_price_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 $duplicate_fixed_price_applicable_rules = b2bking()->get_applicable_rules( 'fixed_price', $duplicate_fixed_price_product_id );
