@@ -426,3 +426,5 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-06: Purchase Order Checkout Blocks now prevents checkout submission while a selected document is still uploading, including optional-document uploads. Failed HTTP/AJAX responses and invalid attachment IDs are surfaced as a localized error; the selected file must upload successfully before it can be submitted. Removing/replacing a file clears the state and stale responses remain ignored. Static/runtime CI pending; full browser checkout remains unverified.
+
+- 2026-12-06: Company Approval gateway hardening: the method is now available only to logged-in subaccounts with a valid, distinct parent account. Payment processing revalidates the parent before changing order status or emptying the cart, and fails with a localized checkout notice if the relationship is missing/invalid. This closes the mismatch between the gateway's documented subaccount-only purpose and the inherited COD availability behavior. Static/runtime CI pending; no full browser checkout claim.

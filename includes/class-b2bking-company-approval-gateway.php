@@ -53,10 +53,39 @@ class B2BKing_Approval_Gateway extends WC_Gateway_COD {
        );
     }
 
+    /**
+     * This method is only intended for a subaccount linked to a valid parent account.
+     */
+    public function is_available() {
+        if ( ! parent::is_available() ) {
+            return false;
+        }
+
+        $user_id = get_current_user_id();
+        if ( ! $user_id ) {
+            return false;
+        }
+
+        $parent_user_id = absint( get_user_meta( $user_id, 'b2bking_account_parent', true ) );
+        if ( ! $parent_user_id || $parent_user_id === $user_id ) {
+            return false;
+        }
+
+        $parent_user = get_user_by( 'id', $parent_user_id );
+        return $parent_user && is_email( $parent_user->user_email );
+    }
+
     function process_payment( $order_id ) {
       $order = wc_get_order( $order_id );
       if ( ! $order ) {
           wc_add_notice( esc_html__( 'The order could not be found. Please try again.', 'b2bking' ), 'error' );
+          return array( 'result' => 'failure' );
+      }
+
+      $parent_user_id = absint( get_user_meta( get_current_user_id(), 'b2bking_account_parent', true ) );
+      $parent_user = $parent_user_id ? get_user_by( 'id', $parent_user_id ) : false;
+      if ( ! $parent_user || ! is_email( $parent_user->user_email ) ) {
+          wc_add_notice( esc_html__( 'This payment method is available only to subaccounts with a valid parent account.', 'b2bking' ), 'error' );
           return array( 'result' => 'failure' );
       }
 
@@ -66,12 +95,12 @@ class B2BKing_Approval_Gateway extends WC_Gateway_COD {
           $order->payment_complete();
       }
 
-      // Remove cart.
-      WC()->cart->empty_cart();
+      // Remove cart only after the parent account has been validated.
+      if ( WC()->cart ) {
+          WC()->cart->empty_cart();
+      }
 
-      // Fire message to parent account
-      $parent_user_id = get_user_meta(get_current_user_id(),'b2bking_account_parent', true);
-      $parent_user = new WP_User($parent_user_id);
+      // Fire message to the validated parent account.
       $currentuser = wp_get_current_user();
       $currentname = $currentuser->first_name.' '.$currentuser->last_name;
 
