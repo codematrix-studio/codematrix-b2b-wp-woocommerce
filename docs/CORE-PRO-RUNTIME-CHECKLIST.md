@@ -441,9 +441,9 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - пустое состояние до загрузки/поиска товаров — PASS как отображение исходного состояния;
 - поиск товара и отображение найденного результата — PASS (пользователь подтвердил работу); пагинация отдельно не проверялась;
 - редактирование/сохранение/удаление цен и tiers — NOT TESTED на момент этой записи; раскрытие редактора tiers подтверждено в §11.16.2;
-- CSV export/import и фактическое применение индивидуальных цен на витрине — NOT TESTED.
+- Custom CSV import/export handlers are covered by Runtime CI #339; browser upload/download, native WooCommerce importer end-to-end and actual storefront application remain NOT TESTED.
 
-**Актуальное состояние:** поиск существующего товара и отображение найденной строки уже подтверждены пользователем; повторять эту проверку не требуется. Дальше работа ведётся по исходникам и конкретным найденным дефектам, без дополнительных действий на стенде.
+**Актуальное состояние:** поиск существующего товара и отображение найденной строки уже подтверждены пользователем; custom CSV import/export handlers дополнительно прошли disposable runtime round-trip (#339, §40). CRM/modal save/delete и browser storefront ещё не проверены; повторять поиск товара не требуется.
 
 **Важно:** сравнение файлов модуля Customer Pricing с `reference-pro` в §11.12 — это только source parity audit. Оно не является runtime-подтверждением Customer Price Lists. Не считать наличие вкладки доказательством работы механизма индивидуальных цен.
 
@@ -503,7 +503,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - ввод/добавление/удаление уровней, сохранение цен и tiers, применение цен на витрине — NOT TESTED;
 - CSV export/import — NOT TESTED.
 
-**Дальнейшая работа:** не тратить время на повторный поиск и дополнительные проверки отображения. Сохранение/удаление цен и tiers, CSV import/export и применение индивидуальных цен на витрине остаются неподтверждёнными; не запускать эти действия без отдельного разрешения. Исправление отчётности об ошибках сохранения зафиксировано в source code, но его runtime-проверка не проводилась.
+**Дальнейшая работа:** не тратить время на повторный поиск и дополнительные проверки отображения. Сохранение/удаление цен и tiers и применение индивидуальных цен на витрине остаются неподтверждёнными; custom CSV handler import/export round-trip subsequently passed Runtime CI #339 (§40). Browser flow and native WooCommerce importer remain open. Исправление отчётности об ошибках сохранения зафиксировано в source code, но его runtime-проверка не проводилась.
 
 
 #### 11.16.3. Customer Pricing — валидация числовых значений (2026-12-04)
@@ -550,7 +550,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - CSV использует формат WooCommerce `Meta: <meta_key>` для трёх ключей индивидуальных цен. В штатном импорте это пользовательские метаданные товара; сопоставление товара выполняется по ID/SKU согласно возможностям импортёра.
 - Price Storage bridge подписан на `added_post_meta` и `updated_post_meta`, распознаёт эти три ключа и ставит изменения в очередь; очередь переносит значения в альтернативную таблицу при `shutdown`. Поэтому стандартный importer проходит через штатный мост хранения, а не требует отдельного обработчика CSV.
 
-**Ограничения и статус:** CSV export/import не запускались. Совместимость подтверждена статическим чтением кода и механизма bridge; фактическое поведение Woo importer, обновление существующего товара по ID/SKU, большие файлы и завершение фонового переноса в Optimized mode остаются NOT TESTED. Никакие файлы/цены/товары на стенде не менялись.
+**Ограничения и статус на дату source audit:** CSV export/import ещё не запускались. Позднее custom B2BKing CSV import/export handlers прошли disposable round-trip в Runtime CI #339 (§40): проверены ID-based product row и product/group regular/sale/tier values. Browser upload/download, native WooCommerce importer end-to-end, SKU/variation matching, blank-cell clearing, large files и Price Storage optimized-mode import bridge остаются NOT TESTED. Никакие live товары/цены не менялись.
 
 
 #### 11.16.6. Customer Pricing — нулевые индивидуальные цены (2026-12-04)
@@ -1284,4 +1284,11 @@ Runtime CI #334 (47622080567) добавил два cart-сценария, ко�
 - Simple product: individual Regular 50.00 + Sale 45.00 + tier 42.50. При quantity ниже порога цена 45.00, при quantity 5 — 42.50.
 - Variation: individual Sale 45.00 без individual Regular + tier 42.50. При quantity ниже порога цена 45.00, при quantity 5 — 42.50.
 
-Перед проверкой Dynamic Rules fixed-price filter снимается и после теста возвращается, чтобы одинаковая фиксированная цена не давала ложноположительный результат. Runtime CI #334 — 444 PASS / 0 FAIL; Static CI #927 — SUCCESS. Customer Pricing admin save/delete/import/export и browser storefront UI остаются NOT TESTED.
+Перед проверкой Dynamic Rules fixed-price filter снимается и после теста возвращается, чтобы одинаковая фиксированная цена не давала ложноположительный результат. Runtime CI #334 — 444 PASS / 0 FAIL; Static CI #927 — SUCCESS. Customer Pricing CRM/modal admin save/delete и browser storefront UI остаются NOT TESTED; custom CSV handler import/export round-trip subsequently passed Runtime CI #339 (§40).
+
+
+## 40. Customer Pricing custom CSV import/export round-trip (2026-12-06)
+
+Runtime CI #339 (47622869912) invokes the B2BKing admin CSV import handler using a temporary CSV file and disposable product/group fixture. It verifies a successful import response and redirect, then checks product Regular Price 77.00, Sale Price 66.00, B2C tiers `1:55.00;5:50.00;`, group Regular Price 60.00, group Sale Price 55.00 and group tiers `1:50.00;5:45.00;`. It then launches the protected export AJAX action in a child PHP process and parses the resulting CSV, confirming the same product and group values are exported in the expected columns. The test restores all modified product metadata in `finally` and removes its temporary files.
+
+**CI:** Runtime #339 — SUCCESS, 449 PASS / 0 FAIL; Static #933 — SUCCESS. This covers the custom B2BKing CSV handlers, not browser upload/download or the standard WooCommerce importer end-to-end. CRM/modal save/delete, blank-cell clearing, SKU/variation matching, large files, optimized Price Storage import bridge and browser storefront application remain NOT TESTED.

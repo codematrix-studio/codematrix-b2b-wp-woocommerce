@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `41aea98005b7f6dbff3cdd6faaf14aac5ac8b1ab`.
+Latest verified code/test commit for this audit: `30c6bb364fb137227a61834221b551ac2398bb48`.
 
-- Static CI #927: [47622080583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622080583) — SUCCESS.
-- WordPress/WooCommerce runtime CI #334: [47622080567](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622080567) — SUCCESS, 444 PASS assertions and zero FAIL assertions.
+- Static CI #933: [47622869924](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622869924) — SUCCESS.
+- WordPress/WooCommerce runtime CI #339: [47622869912](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622869912) — SUCCESS, 449 PASS assertions and zero FAIL assertions. Includes Customer Pricing custom CSV import/export round-trip.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -49,7 +49,7 @@ The following completed source changes still need dedicated runtime regression s
 
 The source hardening and selected regression tests do not yet constitute storefront acceptance. Remaining dedicated runtime tests include:
 
-- Individual regular-only tiers are covered for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316. Sale-only tiers are covered for simple product (threshold reached and below threshold), and regular+sale tiers are covered for variation at threshold in Runtime CI #318. Remaining combinations: sale-only variation and regular+sale simple product; Customer Pricing + Price Storage optimized-mode integration is covered by #323/#325.
+- Individual regular-only tiers are covered for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316. Sale-only tiers are covered for simple product (threshold reached and below threshold), and regular+sale tiers are covered for variation at threshold in Runtime CI #318. Remaining combinations were closed by Runtime CI #334: sale-only variation and regular+sale simple product. Customer Pricing + Price Storage optimized-mode integration is covered by #323–#327.
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
 - Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #304 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. Runtime CI #305 passed the unchanged-cart guard regression.
 - Cart-item tier labels matching the actual calculated price.
@@ -57,7 +57,7 @@ The source hardening and selected regression tests do not yet constitute storefr
 - Cart-item display callback preserves the already-calculated price when an individual customer tier applies; Runtime CI #307 passed.
 - Percentage tiers and sale-reference settings for active price under range; basic individual-tier/fixed-price/fallback behavior for simple and variable products now has runtime coverage.
 - Dynamic Rules Fixed Price overriding an individual tier price is covered in Runtime CI #319 (424 PASS / 0 FAIL). Fixed Price + Discount Everywhere overlap and individual Sale Price interactions are covered by #320; Customer Pricing + Price Storage optimized-mode read/write/sale-delete/cart/restore is covered by #323/#325.
-- CSV import/export and bulk WooCommerce importer behavior. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
+- Customer Pricing custom CSV import/export handlers have a disposable-fixture round-trip in Runtime CI #339 (449 PASS / 0 FAIL): product Regular/Sale Price, B2C tiers and group Regular/Sale/tiers are imported and exported consistently. Still NOT TESTED: the browser upload/download flow, native WooCommerce importer end-to-end, SKU/variation matching, blank-cell clearing, large files and optimized Price Storage import bridge. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
 
 ### Group Rules
 
@@ -80,7 +80,7 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 - User profile admin asset scope after the DataTables/Chartist refinement; verify required CRM assets load and unrelated dashboard assets do not.
 - WPML product/variation metadata synchronization in a real WPML/WCML test matrix.
 - Registration custom-field persistence through submission and approval, including billing-linked fields.
-- Customer Pricing editing, tiers save/delete, CSV import/export and storefront application.
+- Customer Pricing CRM/modal editing and tiers save/delete, native WooCommerce importer end-to-end and storefront application. The custom CSV import/export handler round-trip is covered by Runtime CI #339.
 - Real browser checks for admin UI, frontend quantity inputs, cart/checkout, console errors and missing assets.
 - External Store API HTTP request and authenticated MCP client transport. Current MCP runtime suite exercises WordPress REST dispatch in-process and must not be described as an external network test.
 
@@ -230,3 +230,10 @@ Runtime CI #331 (47621540489) verifies that a variation with WooCommerce min 1 a
 ### Remaining regular/sale tier combinations — Runtime CI #334 (2026-12-06)
 
 Runtime CI #334 verifies simple product individual Regular + Sale + tier and sale-only variation + tier through the cart pricing callback. Below threshold the individual Sale Price 45.00 applies; at quantity 5 the individual tier price 42.50 applies. Dynamic Rules fixed-price is temporarily removed during these assertions to avoid masking Customer Pricing. Static CI #927 and Runtime CI #334 passed; 444 PASS / 0 FAIL.
+
+
+### Customer Pricing custom CSV import/export round-trip — Runtime CI #339 / Static CI #933 (2026-12-06)
+
+Runtime CI #339 (47622869912) invokes the B2BKing admin CSV import handler with a disposable product and B2B group. It verifies the successful response/redirect and imported values: product Regular 77.00, Sale 66.00, B2C tiers `1:55.00;5:50.00;`, group Regular 60.00, Sale 55.00 and group tiers `1:50.00;5:45.00;`. It then invokes the protected CSV export AJAX action in a child PHP process and verifies that the exported product row contains the same values in the corresponding group columns. Fixture metadata is restored in a finally block.
+
+Static CI #933 (47622869924) and Runtime CI #339 passed; 449 PASS / 0 FAIL. This verifies the custom import/export handlers, not the browser upload/download flow or the standard WooCommerce importer end-to-end. Blank-cell clearing, SKU/variation matching, large files and Price Storage optimized-state import remain NOT TESTED.

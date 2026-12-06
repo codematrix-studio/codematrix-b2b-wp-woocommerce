@@ -2,7 +2,7 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #334 (444 PASS / 0 FAIL), включая optimized Price Storage tier deletion, variation tax context, step-aware fractional tier-table ranges и regular+sale simple / sale-only variation tier combinations. Static CI #927 на code/test commit прошёл; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
+**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #339 (449 PASS / 0 FAIL), включая custom Customer Pricing CSV import/export round-trip; Static CI #933 на том же code/test commit прошёл; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
 
 ## Счётчик выполнения
 
@@ -2522,7 +2522,7 @@ The runtime fixture creates a parent B2B customer and a linked subaccount with c
 4. Cart recalculation применяет новую tier price 40.00. Затем helper удаляет individual Sale Price при active state; optimized read возвращает regular 55.00 и пустую sale.
 5. Reverse restore возвращает regular 55.00, пустую sale и tiers 3:40.00 в postmeta, переводит storage в standard state и удаляет optimized table.
 
-Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Customer Pricing admin CSV round-trip, browser admin/storefront UI, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями. Удаление individual tier meta при optimized state закрыто Runtime CI #327.
+Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Customer Pricing custom CSV import/export handlers subsequently passed Runtime CI #339 (§17.136); browser admin/storefront UI, native WooCommerce importer end-to-end, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями. Удаление individual tier meta при optimized state закрыто Runtime CI #327.
 
 
 ### 11.16.28. Customer Pricing — optimized tier deletion and fractional storefront ranges (2026-12-06)
@@ -2535,3 +2535,12 @@ Runtime CI #327 (47620818322) проверил удаление individual quant
 ### 11.16.29. Customer Pricing — remaining regular/sale tier combinations (2026-12-06)
 
 Runtime CI #334 (47622080567) добавил две изолированные cart-проверки: simple product с individual Regular 50.00 + Sale 45.00 + tier 42.50 и variation только с individual Sale 45.00 + tier 42.50. В обоих случаях ниже порога применяется 45.00, на пороге — 42.50. Тесты временно снимают Dynamic Rules fixed-price фильтр, чтобы его совпадающая цена не маскировала Customer Pricing. 444 PASS / 0 FAIL; Static CI #927 (47622080583) — SUCCESS.
+
+
+### 17.136 Customer Pricing — custom CSV import/export runtime round-trip (2026-12-06)
+
+Runtime CI #339 (47622869912) добавил disposable fixture для custom Customer Pricing CSV handlers. Импорт вызывается через `B2bking_Admin::b2bking_save_price_import()` с временным CSV-файлом, валидным nonce и administrator user. Проверены успешный ответ и redirect, а также записанные значения: product Regular Price 77.00, Sale Price 66.00, B2C tiers `1:55.00;5:50.00;`, group Regular Price 60.00, Sale Price 55.00 и group tiers `1:50.00;5:45.00;`.
+
+Затем в отдельном PHP child process вызывается защищённый export AJAX action `wp_ajax_b2bkingdownloadpricelist` с administrator user и nonce. Выход разбирается как CSV; проверяются product row, product regular/sale/tiers и все три group columns, значения совпадают с импортированными. Fixture сохраняет исходные meta и восстанавливает их в `finally`; временные файлы удаляются.
+
+Static CI #933 (47622869924) и Runtime CI #339 завершились SUCCESS; runtime workflow — 449 PASS / 0 FAIL. Проверены именно custom B2BKing import/export handlers. Browser upload/download, стандартный WooCommerce importer end-to-end, SKU/variation matching, blank-cell clearing, большие CSV, Price Storage optimized-mode import bridge и CRM/modal Save/Save All/delete остаются NOT TESTED. Данные реального магазина не менялись.
