@@ -1302,8 +1302,7 @@ $customer_pricing_active_simple_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_active_simple_cart;
 $GLOBALS['post'] = get_post( $dynamic_product_id );
-$GLOBALS['wp_query'] = new WP_Query();
-$GLOBALS['wp_query']->queried_object_id = $dynamic_product_id;
+$GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $dynamic_product_id ) );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
 $customer_pricing_public->b2bking_active_price_under_range();
@@ -1374,8 +1373,7 @@ $customer_pricing_active_variation_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_active_variation_cart;
 $GLOBALS['post'] = get_post( $customer_pricing_parent_id );
-$GLOBALS['wp_query'] = new WP_Query();
-$GLOBALS['wp_query']->queried_object_id = $customer_pricing_parent_id;
+$GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $customer_pricing_parent_id ) );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_variation_data = array( 'availability_html' => '<p class="stock in-stock">In stock</p>' );
 $customer_pricing_variation_result = $customer_pricing_public->b2bking_active_price_under_range_variation(
