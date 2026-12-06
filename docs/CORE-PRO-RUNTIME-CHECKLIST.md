@@ -2,7 +2,9 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `41aea98005b7f6dbff3cdd6faaf14aac5ac8b1ab`; на нём Runtime CI #334 прошёл (444 PASS / 0 FAIL), Static CI #927 также прошёл. Runtime #327 закрыл optimized tier deletion; #331 добавил step-aware fractional tier-table coverage; #334 закрыл regular+sale simple и sale-only variation tier combinations. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `4228192376b806c851a18e4a5982f2bb2ccb1631`; Static CI #948 и Runtime CI #348 прошли. Customer Pricing native importer coverage теперь включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
+
+
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -1327,3 +1329,10 @@ Runtime CI #346 (47624700716) uses `WC_Product_CSV_Importer` directly with `upda
 Runtime CI #347 (47625014250) continues the native importer fixture from §44. It seeds individual Regular 50.00, Sale 45.00 and tier `5:42.50;` in standard storage, migrates Price Storage to STATE_ACTIVE, then imports a CSV row for the existing product with Regular 99.00, Sale 88.00 and tier `3:77.00;`. After bridge queue flush, Customer Pricing getters return the new values from optimized storage and the managed Regular/Sale/tier postmeta rows are absent. The test starts reverse restore and verifies the same values in standard storage with the optimized table removed. The fixture saves/restores the previous Price Storage config/job options and deletes its temporary product/files.
 
 **CI:** Runtime #347 — SUCCESS, 459 PASS / 0 FAIL; Static #946 — SUCCESS. Variation import, SKU conflicts, large/multi-batch CSV and browser upload/mapping remain NOT TESTED.
+
+
+## 46. Native WooCommerce importer — Customer Pricing variation metadata (2026-12-06)
+
+Runtime CI #348 (47625295754) creates a disposable variable product and child variation, then invokes `WC_Product_CSV_Importer` with explicit mappings for the variation ID, SKU, parent reference and Customer Pricing `Meta:` columns. The first CSV row updates the variation by ID to Regular 71.00, Sale 61.00 and tiers `1:55.00;4:50.00;`. A second row with an empty ID updates the same variation by SKU to Regular 72.00, Sale 62.00 and tiers `2:56.00;5:51.00;`. Assertions check updated IDs, no failed rows and the effective values returned by Customer Pricing getters. The temporary CSV files, variation and parent product are removed.
+
+**CI:** Static #948 — SUCCESS; Runtime #348 — SUCCESS. This is importer-engine coverage only. Browser upload/mapping, SKU conflict handling, large/multi-batch files and full storefront use remain NOT TESTED.
