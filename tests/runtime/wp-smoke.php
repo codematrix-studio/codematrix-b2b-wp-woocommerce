@@ -1392,6 +1392,167 @@ codematrix_runtime_assert( $customer_pricing_import_b2c_tiers_match, 'Customer P
 codematrix_runtime_assert( $customer_pricing_import_group_prices_match, 'Customer Pricing admin CSV import updates group Regular, Sale and tier prices' );
 codematrix_runtime_assert( $customer_pricing_export_matches_import, 'B2B price-list CSV export reproduces imported product and group price data' );
 
+
+/*
+ * Exercise the CRM and product-modal AJAX save handler with a disposable
+ * product/customer pair. The same handler serves both admin entry points.
+ */
+if ( ! class_exists( 'B2BKing_Customer_Pricing_Module' ) ) {
+	require_once B2BKING_DIR . 'modules/customer-pricing/class-customer-pricing.php';
+}
+$customer_pricing_save_module = ( new ReflectionClass( 'B2BKing_Customer_Pricing_Module' ) )->newInstanceWithoutConstructor();
+$customer_pricing_save_user = get_userdata( $dynamic_user_id );
+$customer_pricing_save_meta_keys = array(
+	'b2bking_regular_price_user_' . $dynamic_user_id,
+	'b2bking_sale_price_user_' . $dynamic_user_id,
+	'b2bking_product_pricetiers_user_' . $dynamic_user_id,
+);
+if ( $customer_pricing_save_user ) {
+	$customer_pricing_save_meta_keys[] = 'b2bking_regular_price_user_' . $customer_pricing_save_user->user_login;
+	$customer_pricing_save_meta_keys[] = 'b2bking_sale_price_user_' . $customer_pricing_save_user->user_login;
+	$customer_pricing_save_meta_keys[] = 'b2bking_product_pricetiers_user_' . $customer_pricing_save_user->user_login;
+}
+$customer_pricing_save_meta_keys = array_values( array_unique( $customer_pricing_save_meta_keys ) );
+$customer_pricing_save_original_meta = array();
+foreach ( $customer_pricing_save_meta_keys as $meta_key ) {
+	$customer_pricing_save_original_meta[ $meta_key ] = array(
+		'exists' => metadata_exists( 'post', $dynamic_product_id, $meta_key ),
+		'value' => get_post_meta( $dynamic_product_id, $meta_key, true ),
+	);
+}
+$customer_pricing_save_previous_user = get_current_user_id();
+wp_set_current_user( $customer_pricing_import_admin_id );
+$customer_pricing_run_save_action = static function ( $action, $payload ) use ( $customer_pricing_save_module ) {
+	$previous_post = $_POST;
+	$_POST = $payload;
+	$body = '';
+	$termination = '';
+	$die_handler = static function () {
+		throw new RuntimeException( 'codematrix_customer_pricing_json_response' );
+	};
+	$die_handler_filter = static function () use ( $die_handler ) {
+		return $die_handler;
+	};
+	add_filter( 'wp_doing_ajax', '__return_true' );
+	add_filter( 'wp_die_ajax_handler', $die_handler_filter );
+	add_action( $action, array( $customer_pricing_save_module, 'save_price' ) );
+	ob_start();
+	try {
+		do_action( $action );
+	} catch ( Throwable $exception ) {
+		$termination = $exception->getMessage();
+	} finally {
+		$body = ob_get_clean();
+		remove_action( $action, array( $customer_pricing_save_module, 'save_price' ) );
+		remove_filter( 'wp_die_ajax_handler', $die_handler_filter );
+		remove_filter( 'wp_doing_ajax', '__return_true' );
+		$_POST = $previous_post;
+	}
+	return array(
+		'response' => json_decode( $body, true ),
+		'termination' => $termination,
+		'body' => $body,
+	);
+};
+$customer_pricing_save_nonce = wp_create_nonce( 'b2bking_security_nonce' );
+$customer_pricing_save_valid_payload = array(
+	'security' => $customer_pricing_save_nonce,
+	'product_id' => $dynamic_product_id,
+	'user_id' => $dynamic_user_id,
+	'regular' => '77.50',
+	'sale' => '66.25',
+	'tiers_present' => '1',
+	'tiers' => array(
+		array( 'quantity' => '2', 'price' => '70.00' ),
+		array( 'quantity' => '5', 'price' => '65.00' ),
+	),
+);
+$customer_pricing_save_valid_result = $customer_pricing_run_save_action( 'wp_ajax_b2bking_crm_pricing_save', $customer_pricing_save_valid_payload );
+$customer_pricing_save_valid_prices = b2bking()->get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_save_valid_tiers = b2bking()->get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_save_valid = isset( $customer_pricing_save_valid_result['response']['success'] )
+	&& true === $customer_pricing_save_valid_result['response']['success']
+	&& 'codematrix_customer_pricing_json_response' === $customer_pricing_save_valid_result['termination']
+	&& '77.50' === (string) $customer_pricing_save_valid_prices['regular']
+	&& '66.25' === (string) $customer_pricing_save_valid_prices['sale']
+	&& '2:70.00;5:65.00;' === (string) $customer_pricing_save_valid_tiers;
+
+$customer_pricing_save_invalid_payload = $customer_pricing_save_valid_payload;
+$customer_pricing_save_invalid_payload['regular'] = '999.00';
+$customer_pricing_save_invalid_payload['sale'] = '888.00';
+$customer_pricing_save_invalid_payload['tiers'] = array(
+	array( 'quantity' => '2', 'price' => '60.00' ),
+	array( 'quantity' => '2', 'price' => '55.00' ),
+);
+$customer_pricing_save_invalid_result = $customer_pricing_run_save_action( 'wp_ajax_b2bking_crm_pricing_save', $customer_pricing_save_invalid_payload );
+$customer_pricing_save_after_invalid_prices = b2bking()->get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_save_after_invalid_tiers = b2bking()->get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_save_invalid_rejected = isset( $customer_pricing_save_invalid_result['response']['success'] )
+	&& false === $customer_pricing_save_invalid_result['response']['success']
+	&& '77.50' === (string) $customer_pricing_save_after_invalid_prices['regular']
+	&& '66.25' === (string) $customer_pricing_save_after_invalid_prices['sale']
+	&& '2:70.00;5:65.00;' === (string) $customer_pricing_save_after_invalid_tiers;
+
+$customer_pricing_save_delete_payload = array(
+	'security' => $customer_pricing_save_nonce,
+	'product_id' => $dynamic_product_id,
+	'user_id' => $dynamic_user_id,
+	'regular' => '',
+	'sale' => '',
+	'tiers_present' => '1',
+	'tiers' => array(),
+);
+$customer_pricing_save_delete_result = $customer_pricing_run_save_action( 'wp_ajax_b2bking_product_customer_price_save', $customer_pricing_save_delete_payload );
+$customer_pricing_save_deleted_prices = b2bking()->get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_save_deleted_tiers = b2bking()->get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_save_deleted = isset( $customer_pricing_save_delete_result['response']['success'] )
+	&& true === $customer_pricing_save_delete_result['response']['success']
+	&& '' === (string) $customer_pricing_save_deleted_prices['regular']
+	&& '' === (string) $customer_pricing_save_deleted_prices['sale']
+	&& '' === (string) $customer_pricing_save_deleted_tiers
+	&& ! metadata_exists( 'post', $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id )
+	&& ! metadata_exists( 'post', $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id )
+	&& ! metadata_exists( 'post', $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+
+$customer_pricing_save_invalid_nonce_payload = $customer_pricing_save_valid_payload;
+$customer_pricing_save_invalid_nonce_payload['security'] = 'invalid-nonce';
+$customer_pricing_save_invalid_nonce_result = $customer_pricing_run_save_action( 'wp_ajax_b2bking_crm_pricing_save', $customer_pricing_save_invalid_nonce_payload );
+$customer_pricing_save_invalid_nonce_rejected = isset( $customer_pricing_save_invalid_nonce_result['response']['success'] )
+	&& false === $customer_pricing_save_invalid_nonce_result['response']['success']
+	&& '' === (string) b2bking()->get_user_product_prices( $dynamic_product_id, $dynamic_user_id )['regular']
+	&& '' === (string) b2bking()->get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+
+foreach ( $customer_pricing_save_original_meta as $meta_key => $original ) {
+	if ( $original['exists'] ) {
+		update_post_meta( $dynamic_product_id, $meta_key, $original['value'] );
+	} else {
+		delete_post_meta( $dynamic_product_id, $meta_key );
+	}
+}
+clean_post_cache( $dynamic_product_id );
+if ( function_exists( 'wc_delete_product_transients' ) ) {
+	wc_delete_product_transients( $dynamic_product_id );
+}
+b2bking()->clear_caches_transients();
+wp_set_current_user( $customer_pricing_save_previous_user );
+
+codematrix_runtime_assert(
+	$customer_pricing_save_valid,
+	'Customer Pricing CRM AJAX save persists regular, sale and normalized individual tiers'
+);
+codematrix_runtime_assert(
+	$customer_pricing_save_invalid_rejected,
+	'Customer Pricing rejects duplicate tier quantities without partially changing existing prices or tiers'
+);
+codematrix_runtime_assert(
+	$customer_pricing_save_deleted,
+	'Customer Pricing product-modal AJAX save clears individual regular, sale and tier prices'
+);
+codematrix_runtime_assert(
+	$customer_pricing_save_invalid_nonce_rejected,
+	'Customer Pricing rejects an invalid AJAX nonce without writing customer prices or tiers'
+);
+
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
 	$cart = new WC_Cart();
 	$cart->cart_contents = array(
