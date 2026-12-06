@@ -2,10 +2,12 @@
 
 **Актуально на:** 2026-12-06  
 **Рабочая ветка:** `main`  
-**Текущий main:** HEAD ветки `main` (проверяемый commit всегда указывается рядом с конкретным CI run).  
+**Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
 **Последний успешный Runtime CI:** [47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994) (#369), SUCCESS на commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`; runtime smoke вызывает `WC_AJAX::add_to_cart()` для variable variation в обоих режимах Required Multiple и проверяет JSON fragments/cart hash и итоговое количество. Price Storage/MyISAM, MCP Adapter HTTP и deactivate/reactivate также прошли.  
 **Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
 **Последний Static CI:** [47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) (#1024), SUCCESS на том же commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
+
+После этого CI в `main` удалены два временных legacy-path shim-файла (`dd410b2`, `b287763`). Повторный CI на состоянии после этих удалений не запускался. Пользователь сообщил о поверхностной ручной проверке стенда после удаления: при беглом переключении по интерфейсу видимых поломок не заметил. Конкретные страницы, сценарии, версии окружения и проверенный commit не зафиксированы; это наблюдение, а не полная приёмка.
 
 ## Текущий статус
 
@@ -38,7 +40,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 | **Bulk-order** | Fractional-safe quantity aggregation и decimal tier thresholds в source и minified JS; Static CI #978. | Browser interaction и реальный storefront пересчёт tier price. |
 | **Price Storage** | Disposable runtime migration/restore, MyISAM, Customer Pricing bridge и обновления при активном storage покрыты указанными CI. | Production migration, длительная фоновая обработка и конкурентная нагрузка на реальной БД. |
 | **Registration Files / checkout** | Статический аудит хранения, доступа, migration и checkout persistence; отдельные исправления документированы в профильных аудитах. | Runtime upload/download/migration, live checkout, Blocks и subaccount browser acceptance. |
-| **Core/PRO bootstrap, admin** | Удалена отдельная Core dependency; runtime activation/reactivation и ряд административных интеграций проверены в CI. | Полный browser admin acceptance, WooCommerce-off/third-party plugin matrix и локальный Herd. |
+| **Core/PRO bootstrap, admin** | Удалена отдельная Core dependency; runtime activation/reactivation и ряд административных интеграций проверены в CI. После удаления legacy-path shim пользователь выполнил поверхностную проверку стенда и не заметил видимых поломок (точный объём не зафиксирован). | Полный browser admin acceptance, WooCommerce-off/third-party plugin matrix и воспроизводимая локальная приёмка с зафиксированными версиями/commit. |
 | **MCP / Shopify** | Избранные REST permissions, Abilities API, MCP Adapter transport и WooCommerce operations покрыты runtime. | Живой Shopify account; сторонний MCP SDK/client compatibility; полный набор mutating abilities и внешние интеграции. |
 
 ## Ближайшая последовательность
