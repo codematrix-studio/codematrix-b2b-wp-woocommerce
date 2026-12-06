@@ -1,3 +1,5 @@
+- 2026-12-06: Price Storage migration job — `normalize_job()` теперь распознаёт не-массивную запись как повреждённую и возвращает `error` вместо тихого idle/default; `save_job()` отказывается перезаписывать scalar option. Добавлены runtime smoke assertions для cached read, refresh read и отказа сохранения поверх malformed scalar option. Commits: `9280e87447c7d3e55854f1628708d6ef15a720b3`, `daa537c6d7b80cea138cf0bd8377d513a5d37a6e`. CI pending.
+
 
 
 - 2026-12-05: Customer Pricing request hardening: общий AJAX nonce validator проверяет scalar POST nonce до `wp_verify_nonce()`; AJAX ID, поиск, пагинация и price inputs проверяются на корректные типы до преобразования/санитизации. Для страницы списка добавлена верхняя граница, исключающая переполнение offset. CSV export отдельно валидирует GET nonce и customer ID. JS-контракт не менялся. Commits: `3aafce0429a086ab4e47df39ce78592859c551a6`, `d00c888b06dbcc980932f927bc26458e035d791b`. Оба CI workflow завершились успешно (Static checks и WordPress/WooCommerce runtime smoke test); malformed request и CSV export вручную не тестировались. Audit §11.16.66.
