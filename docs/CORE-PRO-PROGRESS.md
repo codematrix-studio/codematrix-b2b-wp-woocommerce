@@ -2,9 +2,9 @@
 
 **Актуально на:** 2026-12-06  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47657310734](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310734) (#386), SUCCESS на commit `919a8e2327854b180bac84276831ea8ba04725e4`; добавлена runtime-проверка variation-specific min/max с duplicate cart lines и дробными значениями. Основной smoke, MyISAM Price Storage, MCP Adapter HTTP и deactivate/reactivate также прошли.  
-**Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
-**Последний Static CI:** [47657310778](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657310778) (#1063), SUCCESS на том же commit `919a8e2327854b180bac84276831ea8ba04725e4`.
+**Последний успешный Runtime CI:** [47657621583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621583) (#387), SUCCESS на commit `bf8c6913b50a30ba88d1e2cbe198260c4ed1238c`; дополнительно проверены floating-point границы min/max/step для вариаций. Основной smoke, MyISAM Price Storage, MCP Adapter HTTP и deactivate/reactivate также прошли.  
+**Последний Runtime CI с подсчётом логов:** #387, [47657621583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621583), 485 PASS / 0 FAIL по строкам workflow log (runtime smoke, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
+**Последний Static CI:** [47657621576](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657621576) (#1067), SUCCESS на том же commit `bf8c6913b50a30ba88d1e2cbe198260c4ed1238c`.
 
 После этих CI-прогонов legacy-path shim-файлы были удалены коммитами `dd410b2` и `b287763`. Пользователь сообщил о поверхностной ручной проверке стенда после удаления: при беглом переключении по интерфейсу видимых поломок не заметил. Позднее старые пути восстановлены корректными shim-файлами в коммитах `f715442` и `63acebe`; они подключают актуальные канонические реализации. CI и ручная проверка после восстановления shim-файлов не запускались.
 
@@ -27,6 +27,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 - исправлено удаление Registration Files из CRM: общий attachment ID не удаляется, пока на него остаются ссылки из других профилей или Purchase Order.
 - закрыт legacy migration edge case, когда один attachment ID одновременно используется регистрационным полем и Purchase Order: миграция сохраняет оба назначения и shared-доступ для PO.
 - добавлена и успешно выполнена runtime-проверка variation-specific min/max: две строки одной вариации суммируются, sibling variation, parent line и unrelated product исключаются; дробные min/max `2.25` / `10.75` при step `0.25` подтверждены Runtime CI #386. Browser-проверка поля количества остаётся NOT TESTED.
+- в той же вариационной ветке проверены decimal floating-point границы: `0.30000000000000004` и `0.8999999999999999` при step `0.1` корректно нормализуются к математическим границам `0.3` / `0.9`; невыравненные `0.31` / `0.89` округляются внутрь допустимого диапазона до `0.4` / `0.8`. Runtime CI #387 и Static CI #1067 прошли.
 - выявлен security trade-off в Registration Files: при недоступности encryption backend или ошибке записи upload переходит на обычный публичный Media Library attachment. Это зафиксировано как открытое решение в §17.152 аудита; поведение пока не менялось, поскольку fail-closed вариант может блокировать регистрацию/загрузку документов.
 
 Нейминг и массовое переименование остаются отложенными до завершения технической подготовки.
