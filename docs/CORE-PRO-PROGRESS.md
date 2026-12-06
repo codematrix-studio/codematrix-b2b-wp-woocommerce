@@ -2,7 +2,7 @@
 
 **Актуально на:** 2026-12-06  
 **Рабочая ветка:** `main`  
-**Текущий main commit:** `da3440327c6f68350457f6de26723fb0bbe9091a`  
+**Текущий main:** HEAD ветки `main` (проверяемый commit всегда указывается рядом с конкретным CI run).  
 **Последний успешный Runtime CI:** [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748), commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`  
 **Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
 **Последний Static CI:** [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223), SUCCESS на текущем main.
