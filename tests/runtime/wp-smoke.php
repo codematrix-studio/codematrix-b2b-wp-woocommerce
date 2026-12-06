@@ -22,6 +22,7 @@ codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST
 codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is loaded' );
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
+if ( '1' !== getenv( 'B2BKING_PRICE_STORAGE_ONLY' ) ) {
 /*
  * Verify Dynamic Rules quantity callbacks were registered during the normal
  * plugin bootstrap. Calling the handlers directly does not prove that
@@ -78,6 +79,8 @@ if ( $runtime_dynamic_minmax_enabled || $runtime_dynamic_required_multiple_enabl
 		false !== has_filter( 'woocommerce_add_to_cart_quantity', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' ) ),
 		'Dynamic Rules quantity normalization callback is registered during plugin bootstrap'
 	);
+}
+
 }
 
 
