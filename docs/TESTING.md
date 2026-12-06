@@ -6,6 +6,8 @@
 
 ## CI workflow
 
+**Последняя подтверждённая проверка документационного commit:** Static CI #1001 ([47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179)) — SUCCESS на `ceab1a58bcbace4d884112f9f3c346a0431a06ed`. Этот результат подтверждает прохождение static checks на данном commit; он не является Runtime или browser acceptance.
+
 - Static checks: `.github/workflows/php-lint.yml`.
 - WordPress/WooCommerce runtime smoke: `.github/workflows/wp-runtime-smoke.yml`.
 
