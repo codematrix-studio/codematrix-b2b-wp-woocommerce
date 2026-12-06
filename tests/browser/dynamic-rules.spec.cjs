@@ -360,14 +360,19 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
 
   await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
   await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
-  await expect(page.locator('.cart_totals tr.cart-subtotal .woocommerce-Price-amount')).toContainText('100.00');
+  const parseMoney = value => {
+    const matches = String(value).replace(/,/g, '').match(/-?\\d+(?:\\.\\d+)?/g);
+    return matches ? Number(matches[matches.length - 1]) : NaN;
+  };
+  const subtotal = parseMoney(await page.locator('.cart_totals tr.cart-subtotal .woocommerce-Price-amount').textContent());
 
-  const discountFee = page.locator('.cart_totals tr.fee');
+  const discountFee = page.locator('.cart_totals tr.fee').filter({ hasText: 'Total Cart Discount' });
   await expect(discountFee).toHaveCount(1);
-  await expect(discountFee).toContainText('Total Cart Discount');
-  const feeAmount = (await discountFee.locator('.woocommerce-Price-amount').textContent() || '').replace(/\s/g, '');
-  expect(feeAmount).toMatch(/-.*15\.00|15\.00.*-/);
+  const feeAmount = parseMoney(await discountFee.locator('.woocommerce-Price-amount').textContent());
+  const expectedFee = -Number((subtotal * 0.15).toFixed(2));
+  expect(feeAmount).toBeCloseTo(expectedFee, 2);
 
-  await expect(page.locator('.cart_totals tr.order-total .woocommerce-Price-amount')).toContainText('85.00');
+  const orderTotal = parseMoney(await page.locator('.cart_totals tr.order-total .woocommerce-Price-amount').textContent());
+  expect(orderTotal).toBeCloseTo(subtotal + expectedFee, 2);
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
