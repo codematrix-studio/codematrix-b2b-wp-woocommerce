@@ -2832,7 +2832,7 @@
 				}
 
 				// cancel if qty = 0
-				if (parseInt($(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val()) === 0){
+				if (parseFloat($(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val()) === 0){
 					return;
 				}
 
@@ -3207,7 +3207,7 @@
 
 			// cream multiselect checkbox
 			jQuery(document).on('input', '.b2bking_bulkorder_form_container_content_line_qty_cream', function(){
-				let value = parseInt(jQuery(this).val());
+				let value = parseFloat(jQuery(this).val());
 				if (value === 0){
 					jQuery(this).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
 				} else {
@@ -3242,7 +3242,7 @@
 				var total = 0;
 				jQuery('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
-						total += parseInt(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+						total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
 						// add row color
 						jQuery(this).parent().parent().parent().addClass('b2bking_multiselected_row');
 					} else {
@@ -3258,7 +3258,7 @@
 				jQuery('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
 						// make sure to not count something with qty === 0, 
-						let qty = parseInt(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+						let qty = parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
 						if (qty > 0){
 							total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));
 						}
