@@ -4,6 +4,16 @@ const baseUrl = process.env.WP_BASE_URL || 'http://127.0.0.1:8080';
 const adminUser = process.env.WP_ADMIN_USER || 'admin';
 const adminPassword = process.env.WP_ADMIN_PASSWORD || 'ci-test-password';
 
+function matchesRulesAjax(response, expected = {}) {
+  const requestBody = response.request().postData() || '';
+  const params = new URLSearchParams(requestBody);
+
+  return response.url().includes('/wp-admin/admin-ajax.php') &&
+    params.get('action') === 'b2bking_dynamic_rules_pro_load_rules' &&
+    response.status() === 200 &&
+    Object.entries(expected).every(([key, value]) => params.get(key) === value);
+}
+
 test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
@@ -22,11 +32,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const ajaxResponse = page.waitForResponse(response =>
-    response.url().includes('/wp-admin/admin-ajax.php') &&
-    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
-    response.status() === 200
-  );
+  const ajaxResponse = page.waitForResponse(response => matchesRulesAjax(response, { search: '' }));
 
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
   await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
@@ -39,9 +45,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   await expect(page.locator('#pagination_next')).toBeEnabled();
 
   const searchResponsePromise = page.waitForResponse(response =>
-    response.url().includes('/wp-admin/admin-ajax.php') &&
-    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
-    response.status() === 200
+    matchesRulesAjax(response, { search: 'CM Browser Fixture 25' })
   );
   await page.locator('#rule_search').fill('CM Browser Fixture 25');
   const searchResponse = await searchResponsePromise;
@@ -51,28 +55,25 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
     `Search response payload: ${JSON.stringify(searchPayload)}`
   ).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 25');
+  // The admin page can enqueue the Dynamic Rules script through both the normal
+  // WordPress queue and its late loader. Let all overlapping search requests finish
+  // before issuing the next filter action.
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
 
-  const clearSearchResponse = page.waitForResponse(response =>
-    response.url().includes('/wp-admin/admin-ajax.php') &&
-    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
-    response.status() === 200
-  );
+  const clearSearchResponse = page.waitForResponse(response => matchesRulesAjax(response, { search: '' }));
   await page.locator('#clear_filters').click();
   await clearSearchResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
 
   const statusFilterResponse = page.waitForResponse(response =>
-    response.url().includes('/wp-admin/admin-ajax.php') &&
-    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
-    response.status() === 200
+    matchesRulesAjax(response, { search: '', status_filter: 'enabled' })
   );
   await page.locator('#status_filter').selectOption('enabled');
   await statusFilterResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture');
   const clearStatusResponse = page.waitForResponse(response =>
-    response.url().includes('/wp-admin/admin-ajax.php') &&
-    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
-    response.status() === 200
+    matchesRulesAjax(response, { search: '', status_filter: '' })
   );
   await page.locator('#clear_filters').click();
   await clearStatusResponse;
