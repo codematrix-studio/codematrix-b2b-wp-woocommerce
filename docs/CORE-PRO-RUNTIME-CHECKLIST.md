@@ -1121,3 +1121,12 @@ Runtime run #269 reached the new product/category/tag fixture but failed because
 
 **Correction commit:** `d403239d66b83a9bb825cb161dbbe8edd4d67536`  
 **CI:** pending.
+
+
+## 27. Required Multiple rule-save quantity validation (2026-12-06)
+
+The rule editor save callback now validates `required_multiple` steps as finite positive numeric scalars. Invalid or omitted values do not overwrite the previously saved `b2bking_rule_howmuch`; valid integer and fractional steps remain accepted. The runtime fixture invokes the real admin save callback against a disposable rule and checks integer 4, fractional 0.5, and rejection/preservation for empty, non-numeric, zero, negative, non-finite and array inputs.
+
+**Source fix:** `7403ad2ed0eeebc182622cb318987591d0508449`  
+**Test commit:** `6d2107d994ddd87274dbfe6601e6e5e5194b7039`  
+**CI:** pending; do not count these new assertions as PASS until the runtime workflow succeeds.
