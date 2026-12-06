@@ -10207,8 +10207,7 @@ class B2bking_Dynamic_Rules {
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
 										if(intval($element_array[1]) === intval($cart_item['product_id'])){
-											$product_quantity = $cart_item["quantity"];// Quantity
-											break;
+											$product_quantity += $cart_item["quantity"];// Aggregate duplicate cart lines
 										}
 										}
 									}
@@ -11341,8 +11340,7 @@ class B2bking_Dynamic_Rules {
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
 										if(intval($element_array[1]) === intval($cart_item['product_id'])){
-											$product_quantity = $cart_item["quantity"];// Quantity
-											break;
+											$product_quantity += $cart_item["quantity"];// Aggregate duplicate cart lines
 										}
 										}
 									}
