@@ -802,6 +802,39 @@ codematrix_runtime_assert(
 	&& 10.75 === (float) $variation_minmax_args['max_value'],
 	'Variation-specific min/max quantity subtracts duplicate matching variation lines only and preserves fractional boundaries; actual: ' . wp_json_encode( $variation_minmax_args )
 );
+
+$empty_variation_minmax_cart = new class {
+	public function get_cart() {
+		return array();
+	}
+};
+WC()->cart = $empty_variation_minmax_cart;
+update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '0.30000000000000004' );
+update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '0.8999999999999999' );
+$variation_minmax_decimal_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+	array( 'step' => '0.1' ),
+	wc_get_product( $minmax_variation_parent_id ),
+	wc_get_product( $minmax_variation_a_id )
+);
+codematrix_runtime_assert(
+	isset( $variation_minmax_decimal_boundary_args['min_value'], $variation_minmax_decimal_boundary_args['max_value'] )
+	&& abs( (float) $variation_minmax_decimal_boundary_args['min_value'] - 0.3 ) < 0.000000001
+	&& abs( (float) $variation_minmax_decimal_boundary_args['max_value'] - 0.9 ) < 0.000000001,
+	'Variation-specific min/max alignment tolerates binary floating-point noise at exact decimal step boundaries; actual: ' . wp_json_encode( $variation_minmax_decimal_boundary_args )
+);
+update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '0.31' );
+update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '0.89' );
+$variation_minmax_off_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+	array( 'step' => '0.1' ),
+	wc_get_product( $minmax_variation_parent_id ),
+	wc_get_product( $minmax_variation_a_id )
+);
+codematrix_runtime_assert(
+	isset( $variation_minmax_off_boundary_args['min_value'], $variation_minmax_off_boundary_args['max_value'] )
+	&& 0.4 === (float) $variation_minmax_off_boundary_args['min_value']
+	&& 0.8 === (float) $variation_minmax_off_boundary_args['max_value'],
+	'Variation-specific min/max alignment rounds non-aligned minimum upward and maximum downward to valid decimal steps; actual: ' . wp_json_encode( $variation_minmax_off_boundary_args )
+);
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_variation_minmax_cache );
 remove_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_variation_minmax_cache );
 WC()->cart = $previous_variation_minmax_cart;
