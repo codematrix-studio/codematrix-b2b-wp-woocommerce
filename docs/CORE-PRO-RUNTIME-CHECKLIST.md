@@ -992,3 +992,19 @@ The test uses an isolated cart adapter and disables only the request cache for t
 **WordPress/WooCommerce runtime CI:** [47592881766](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47592881766) — success, 319 PASS assertions, zero FAIL assertions.
 
 Category/tag fixed-price scopes and additional operator boundaries remain NOT TESTED.
+
+
+## 19. Multi-select cart-discount quantity regression (2026-12-06)
+
+The runtime suite verifies a discount rule with two selected simple products:
+
+- Product A appears in two separate cart lines (quantities 2 and 3); its aggregate reaches the exact threshold 5 and receives the configured 10% discount.
+- Product B is also selected but has quantity 4; it must not receive a discount merely because product A reached the threshold.
+- An unrelated product with quantity 100 is outside the rule's selected-products scope and must not receive the discount.
+- The test registers the rule in both the discount rule ID list and the group-specific rule index, then restores both options.
+
+**Test commit:** `825e7276f5a6b529f51145fd9d7679d2ae3e4226`  
+**Static CI:** [47593413829](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593413829) — success  
+**WordPress/WooCommerce runtime CI:** [47593413941](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593413941) — success, 323 PASS assertions, zero FAIL assertions.
+
+Category/tag discount scopes and greater/smaller operator boundaries remain NOT TESTED.
