@@ -1378,7 +1378,22 @@ class B2bking_Admin{
 				$rule_who = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_who'));
 				$rule_agents_who = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_agents_who'));
 
-				$rule_howmuch = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_howmuch'));
+				$rule_howmuch_input = filter_input(INPUT_POST, 'b2bking_rule_select_howmuch');
+			if ($rule_howmuch_input === NULL && isset($_POST['b2bking_rule_select_howmuch'])) {
+				$rule_howmuch_input = wp_unslash($_POST['b2bking_rule_select_howmuch']);
+			}
+			$rule_howmuch = is_scalar($rule_howmuch_input) ? sanitize_text_field((string) $rule_howmuch_input) : NULL;
+
+			// Required Multiple needs a finite positive quantity step. Invalid or omitted
+			// submissions must not replace a previously saved rule value.
+			if ($rule_what === 'required_multiple' && (
+				!is_scalar($rule_howmuch_input)
+				|| !is_numeric($rule_howmuch_input)
+				|| !is_finite((float) $rule_howmuch_input)
+				|| (float) $rule_howmuch_input <= 0
+			)) {
+				$rule_howmuch = NULL;
+			}
 				$rule_x = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_x'));
 
 				$rule_conditions = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_conditions'));
@@ -6121,7 +6136,11 @@ class B2bking_Admin{
 		    	update_post_meta( $post_id, 'b2bking_standard_rule_priority', $b2bking_standard_rule_priority);
 		    }		    
 
-			$rule_what = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_what'));
+			$rule_what_input = filter_input(INPUT_POST, 'b2bking_rule_select_what');
+			if ($rule_what_input === NULL && isset($_POST['b2bking_rule_select_what'])) {
+				$rule_what_input = wp_unslash($_POST['b2bking_rule_select_what']);
+			}
+			$rule_what = is_scalar($rule_what_input) ? sanitize_text_field((string) $rule_what_input) : NULL;
 			$rule_applies = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_applies'));
 			$rule_who = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_who'));
 			$rule_quantity_value = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_rule_select_quantity_value'));
