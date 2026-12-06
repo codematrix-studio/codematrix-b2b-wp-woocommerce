@@ -1455,3 +1455,15 @@ Runtime fixture содержит две строки одного товара �
 - те же четыре граничных сценария для product/category/tag scopes (одна multiple-options rule проверяет все три области).
 
 **CI:** Runtime #393 ([47658498614](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498614)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1084 ([47658498661](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498661)) — SUCCESS на commit `81adf539341a4a0935d036e6362b37e16407d113`. Ручная проверка редактора правил и browser checkout остаются отдельными пунктами приёмки.
+
+
+## 58. Fractional Dynamic Rules quantity conditions (2026-12-06)
+
+Исправлены 405 сравнений quantity-порогов, ранее приводивших значение условия через `intval($condition_details[2])`. Для равенства обе стороны сравнения нормализуются через `floatval()`; greater/smaller сохраняют дробную часть порога.
+
+Runtime fixture Required Multiple: две строки выбранного товара 2.1 + 3.1 = 5.2 и отдельная строка постороннего товара. Проверки:
+- equal 5.2 — условие выполняется;
+- greater 5.1 — выполняется, greater 5.2 — не выполняется;
+- smaller 5.3 — выполняется, smaller 5.2 — не выполняется.
+
+**CI:** Runtime #396 ([47658951621](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951621)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1091 ([47658951579](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951579)) — SUCCESS на commit `00e9217e45275814df7f2997ea26ee0e13b754c7`. Browser-проверка редактирования правил и storefront checkout остаётся отдельной приёмкой.
