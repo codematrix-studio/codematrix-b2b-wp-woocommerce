@@ -110,3 +110,6 @@ Run #276 showed the test was invoking the standard rule callback, but the previo
 
 
 Run #276 individually confirmed the Minimum Order product/category/tag assertions (reject 5 below 6 and accept exact boundary 5). The complete runtime job did not pass because it stopped later in the Required Multiple save test; retain the overall suite as incomplete until that follow-up and the remaining job steps pass.
+
+
+The first correction attempt still matched the group-rule handler; run #277 does not verify the standard-rule callback. Commit `f91d1bf59ced6bd33455ab711bccfe6d4dba16ec` now explicitly patches the `b2bking_save_rules_metaboxes()` handler. Keep Required Multiple save coverage pending until its new runtime run passes.
