@@ -6,12 +6,12 @@
 
 ## Verified automated baseline
 
-- Latest Static CI: [47634487179](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47634487179) (#1001) — SUCCESS on current main commit `ceab1a58bcbace4d884112f9f3c346a0431a06ed`.
-- Latest successful Runtime CI: [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS on `9757ff744cb1f8793661de3a9c7e74a25c8c680f`. Assertion count is not stated because it was not confirmed in the available run result.
+- Latest Static CI: [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) (#1009) — SUCCESS on commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
+- Latest successful Runtime CI: [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) (#365) — SUCCESS on the same commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`. All workflow steps passed, including runtime smoke, MyISAM Price Storage, MCP Adapter HTTP transport and deactivation/reactivation. Final assertion count was not exposed.
 - Last Runtime CI with a documented assertion count: #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.
 - Static CI #978: [47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and tracked JavaScript syntax checks passed.
 
-Do not reuse the 469 assertion count for later runs. Each result belongs to its exact workflow run and commit.
+Do not reuse the 469 assertion count for Runtime #365. The 469 PASS / 0 FAIL count belongs only to Runtime #358. Each result belongs to its exact workflow run and commit.
 
 ## Coverage added for completed quantity changes
 
@@ -36,7 +36,7 @@ The following completed source changes still need dedicated runtime regression s
 2. Fixed-price quantity conditions across duplicate cart lines: simple-product matching, variable-parent aggregation, variation-specific matching and multiple-options per-product matching are now covered, including unrelated-product and sibling-variation exclusion. Category/tag fixed-price scopes and additional operator boundaries remain NOT TESTED.
 3. Required Multiple and Minimum Order `product_quantity` conditions: duplicate-line aggregation, multi-product and variation-specific matching, sibling exclusion, strict greater/smaller boundaries, product/category/tag scopes, Minimum Order cart-total and product/category/tag scopes, product-editor min/max/step saving, and standard Required Multiple rule saving are covered by successful runtime CI #278 (see verification result below). Remaining gaps include AJAX variation add-to-cart, `b2bking_ajax_qty_variable_variation_separately`, floating-point min/max alignment boundaries, and end-to-end variation quantity behavior across classic/Store API cart updates.
 
-4. Required Multiple variation-specific matching, including AJAX add-to-cart and the `b2bking_ajax_qty_variable_variation_separately` behavior. Variation-ID matching, duplicate selected-variation lines and sibling exclusion are now covered by runtime tests. AJAX variation add-to-cart and the `b2bking_ajax_qty_variable_variation_separately` behavior remain NOT TESTED.
+4. Required Multiple variation-specific matching, including AJAX add-to-cart and the `b2bking_ajax_qty_variable_variation_separately` behavior. Variation-ID matching, duplicate selected-variation lines and sibling exclusion are now covered by runtime tests. The direct variable-product helper behavior with `b2bking_ajax_qty_variable_variation_separately` enabled and disabled is now covered by Runtime CI #365. End-to-end AJAX variation add-to-cart and browser-driven variation/cart behavior remain NOT TESTED.
 5. Min/max quantity fields with duplicate cart lines: simple product, variable parent, same variation in multiple lines, distinct variations, and `b2bking_adjust_minmaxstep_qty_already_in_cart` on/off.
 6. Single-product Discount Sale Price, dynamic price display, cart-item price display and sale badge conditions using duplicate cart lines; verify `product_quantity` aggregation and first-matching-line `product_value` behavior.
 7. Product-editor save callback for min/max/step now has a disposable runtime fixture in commit `8dcb48393f4610ee2412a0bbe9970227f58bb27a`: fractional and zero values, empty clearing, omitted-field preservation, and rejection of arrays, negative, malformed and non-finite values. Runtime CI #278 passed the product-editor min/max/step save validation assertions.
@@ -318,3 +318,10 @@ A disposable cart contains variation A (quantity 2), variation B (quantity 3) an
 The shared tier utility now exposes `sumQuantities()`, which parses each input through `parseQuantity()` and normalizes floating-point noise to eight decimal places. The bulk-order form uses it for form + cart + Sum Up Variations quantities in both calculation passes; fractional tier thresholds use `parseQuantity()` rather than `parseInt()`. The stock-limit handler also preserves decimal cart quantities. Both `public.js` and `public.min.js` were updated.
 
 **CI:** Static #978 (47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and all tracked JavaScript syntax checks passed. This is code/unit/static coverage, not a browser interaction test.
+
+
+### Dynamic Rules variable-product AJAX quantity helper — Runtime CI #365 (2026-12-06)
+
+A disposable variable product is passed through `B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number()` with a `woocommerce_quantity_input_args` fixture setting parent minimum 2.5 and step 0.5. With `b2bking_ajax_qty_variable_variation_separately` enabled, the helper leaves quantity 1 unchanged; with the filter disabled, it applies the parent minimum 2.5. The test explicitly controls the filter value and confirms the fixture resolves to WooCommerce product type `variable`. The initial failed attempts exposed a strict PHP type assertion in the test (`1` compared with `1.0`); correcting the expected literal fixed the test without a production-code change.
+
+**CI:** Static #1009 ([47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644)) — SUCCESS; Runtime #365 ([47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660)) — SUCCESS. This verifies the helper's two filter branches, not the full AJAX variation add-to-cart request or browser cart interaction.
