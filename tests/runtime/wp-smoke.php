@@ -1640,12 +1640,20 @@ foreach ( $taxonomy_cart_discount_cart->get_fees() as $dynamic_fee ) {
 		$taxonomy_cart_discount_fees[ $dynamic_fee->name ] = (float) $dynamic_fee->amount;
 	}
 }
+$taxonomy_cart_discount_all_fees = array();
+foreach ( $taxonomy_cart_discount_cart->get_fees() as $dynamic_fee ) {
+	$taxonomy_cart_discount_all_fees[] = array( 'name' => $dynamic_fee->name, 'amount' => (float) $dynamic_fee->amount );
+}
+$taxonomy_cart_discount_applicable_a = b2bking()->get_applicable_rules( 'discount', $taxonomy_cart_discount_product_a_id );
+$taxonomy_cart_discount_multiselect_rules = b2bking()->get_global_data( 'b2bking_multiselect_discount_rules', false, get_current_user_id() );
+$taxonomy_cart_discount_category_terms = b2bking()->get_all_product_categories_taxonomies( $taxonomy_cart_discount_product_a_id, 'product_cat' );
+$taxonomy_cart_discount_tag_terms = b2bking()->get_all_product_categories_taxonomies( $taxonomy_cart_discount_product_a_id, 'product_tag' );
 codematrix_runtime_assert(
 	isset( $taxonomy_cart_discount_fees['CI Category Quantity Discount'] )
 	&& -24.0 === $taxonomy_cart_discount_fees['CI Category Quantity Discount']
 	&& isset( $taxonomy_cart_discount_fees['CI Tag Quantity Discount'] )
 	&& -12.0 === $taxonomy_cart_discount_fees['CI Tag Quantity Discount'],
-	'Category and tag cart discounts aggregate the scoped products 2 + 3 + 4 = 9, exclude the unrelated product, and calculate 10% and 5% fees'
+	'Category and tag cart discounts aggregate the scoped products 2 + 3 + 4 = 9, exclude the unrelated product, and calculate 10% and 5% fees; selected fees: ' . wp_json_encode( $taxonomy_cart_discount_fees ) . '; all fees: ' . wp_json_encode( $taxonomy_cart_discount_all_fees ) . '; applicable product A: ' . wp_json_encode( $taxonomy_cart_discount_applicable_a ) . '; multiselect rules: ' . wp_json_encode( $taxonomy_cart_discount_multiselect_rules ) . '; category terms: ' . wp_json_encode( $taxonomy_cart_discount_category_terms ) . '; tag terms: ' . wp_json_encode( $taxonomy_cart_discount_tag_terms )
 );
 update_option( 'b2bking_have_discount_rules_list_ids', $previous_taxonomy_discount_rule_ids );
 update_option( 'b2bking_have_discount_rules_list_ids_elements', $previous_taxonomy_discount_rule_elements );
