@@ -39,7 +39,7 @@ final class B2BKing_Credit_Gateway_Blocks extends AbstractPaymentMethodType {
             true
         );
         if( function_exists( 'wp_set_script_translations' ) ) {            
-            wp_set_script_translations( 'b2bking-credit-gateway-integration');
+            wp_set_script_translations( 'b2bking-credit-gateway-integration', 'b2bking' );
         }
         
         return [ 'b2bking-credit-gateway-integration' ];

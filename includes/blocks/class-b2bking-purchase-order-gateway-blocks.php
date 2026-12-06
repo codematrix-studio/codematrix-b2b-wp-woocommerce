@@ -43,7 +43,7 @@ final class B2BKing_Purchase_Order_Gateway_Blocks extends AbstractPaymentMethodT
             true
         );
         if( function_exists( 'wp_set_script_translations' ) ) {            
-            wp_set_script_translations( 'b2bking-purchase-order-gateway-integration');
+            wp_set_script_translations( 'b2bking-purchase-order-gateway-integration', 'b2bking' );
         }
 
         $data_to_be_passed = $this->get_payment_method_data();
