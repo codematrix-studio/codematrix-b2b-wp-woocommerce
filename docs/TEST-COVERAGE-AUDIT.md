@@ -48,9 +48,9 @@ The source hardening and selected helper-level regression tests do not yet const
 
 - Individual regular-only, sale-only and regular+sale prices with individual quantity tiers.
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
-- Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #303 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. A further assertion now checks that a repeated callback for an unchanged cart does not recalculate; its CI run is pending.
-- Cart-item tier labels and frontend hover tier data matching the actual calculated price.
-- Cart-item tier labels and frontend hover tier data matching the actual calculated price.
+- Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #304 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. Runtime CI #305 passed the unchanged-cart guard regression.
+- Cart-item tier labels matching the actual calculated price.
+- Frontend localized tier quantities: duplicate variation lines, sibling isolation, and Sum Up Variations aggregation now have dedicated runtime assertions.
 - Active price under range for simple and variable products, percentage tiers and sale-reference settings.
 - Dynamic Rules fixed-price/discount precedence over individual tiers and existing Sale Price.
 - CSV import/export and bulk WooCommerce importer behavior. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
@@ -121,3 +121,6 @@ The first correction attempt still matched the group-rule handler; run #277 does
 Run #278 completed successfully. This verifies the corrected Minimum Order product/category/tag scopes, product editor min/max/step save validation, Required Multiple standard-rule save validation, Price Storage MyISAM coverage, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. Static checks also passed. The corresponding earlier failed runs are retained above as debugging history, not as current blockers.
 
 The first two test batches above are now covered by the current runtime suite. Remaining next batches begin with Customer Pricing cart tiers, variation aggregation and recalculation, followed by Group Rules synchronization/cache/cron and the integration/admin/lifecycle matrix.
+
+
+- 2026-12-06: Added runtime assertions for frontend tier quantity localization. The test captures the data passed through `b2bking_frontend_data` and verifies variation A quantity 5 / sibling B quantity 2 when Sum Up Variations is off, then quantity 7 for both children when enabled. Static/runtime CI pending.

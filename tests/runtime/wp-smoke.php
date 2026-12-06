@@ -1111,6 +1111,38 @@ codematrix_runtime_assert(
 );
 
 /*
+ * The frontend tier table receives cart quantities through the localized
+ * public script settings. Verify that its variation map follows the same
+ * Sum Up Variations rules as the cart pricing calculation.
+ */
+$customer_pricing_frontend_data = array();
+$customer_pricing_capture_frontend_data = static function ( $data ) use ( &$customer_pricing_frontend_data ) {
+	$customer_pricing_frontend_data = $data;
+	return $data;
+};
+add_filter( 'b2bking_frontend_data', $customer_pricing_capture_frontend_data, PHP_INT_MAX );
+$customer_pricing_public->enqueue_public_resources();
+remove_filter( 'b2bking_frontend_data', $customer_pricing_capture_frontend_data, PHP_INT_MAX );
+$customer_pricing_hover_quantities = isset( $customer_pricing_frontend_data['cart_quantities'] ) ? $customer_pricing_frontend_data['cart_quantities'] : array();
+codematrix_runtime_assert(
+	5 === (int) $customer_pricing_hover_quantities[ $customer_pricing_variations['a'] ]
+	&& 2 === (int) $customer_pricing_hover_quantities[ $customer_pricing_variations['b'] ],
+	'Customer Pricing frontend tier data aggregates duplicate lines by variation and excludes sibling variations when sum-up is disabled'
+);
+
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
+$customer_pricing_frontend_data = array();
+add_filter( 'b2bking_frontend_data', $customer_pricing_capture_frontend_data, PHP_INT_MAX );
+$customer_pricing_public->enqueue_public_resources();
+remove_filter( 'b2bking_frontend_data', $customer_pricing_capture_frontend_data, PHP_INT_MAX );
+$customer_pricing_hover_quantities = isset( $customer_pricing_frontend_data['cart_quantities'] ) ? $customer_pricing_frontend_data['cart_quantities'] : array();
+codematrix_runtime_assert(
+	7 === (int) $customer_pricing_hover_quantities[ $customer_pricing_variations['a'] ]
+	&& 7 === (int) $customer_pricing_hover_quantities[ $customer_pricing_variations['b'] ],
+	'Customer Pricing frontend tier data exposes the combined parent quantity for every sibling variation when sum-up is enabled'
+);
+
+/*
  * Repricing must detect a changed variation identity even when the cart line
  * key and quantity remain unchanged.
  */
