@@ -219,7 +219,7 @@ The following checklist areas have not yet been confirmed in this session:
 
 #### 11.7.1. Dynamic Rules — automated browser acceptance (2026-12-06)
 
-**Browser acceptance: PASS — Runtime CI #474** ([47685584223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47685584223)), commit `db17bf8f7e43bbd994343b095f34a8ce4b086407`. **Static CI #1248** ([47685584176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47685584176)) passed on the same commit.
+**Browser acceptance: PASS — Runtime CI #476** ([47686225976](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686225976)), commit `6dda9b81c748da25fd46965dda20128fdea271e8`. **Static CI #1254** ([47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049)) passed on the same commit.
 
 Disposable WordPress + WooCommerce CI site, administrator browser session, Chromium and 25 temporary Dynamic Rules fixtures. Verified through the browser UI:
 - list initial load and real registered admin-ajax response;
@@ -230,11 +230,13 @@ Disposable WordPress + WooCommerce CI site, administrator browser session, Chrom
 - create a Discount (Percentage) rule through the editor and receive the saved rule ID;
 - verify the editor transitions to Edit mode, change the title and save the same rule ID again;
 - return to the list and find the updated title;
+- select two temporary rules, bulk enable and bulk disable them, and verify the visual states;
+- bulk delete the selected rules, confirm the dialog, and verify that both cards disappear after the list reload;
 - no uncaught browser JavaScript errors.
 
-The browser fixture seed and cleanup run in CI; cleanup executes even when the browser test fails and removes both list fixtures and the rule created by the UI test. Runtime workflow also passed the existing Dynamic Rules HTTP AJAX regression, Price Storage MyISAM, MCP Adapter HTTP transport and plugin deactivate/reactivate stages.
+The browser fixture seed and cleanup run in CI; cleanup executes even when the browser test fails and removes list fixtures and the rule created by the UI test. Runtime workflow also passed the existing Dynamic Rules HTTP AJAX regression, Price Storage MyISAM, MCP Adapter HTTP transport and plugin deactivate/reactivate stages.
 
-**Still NOT TESTED:** UI delete/bulk actions, published rule application on storefront, classic cart/checkout, and variable-product/variation quantity flow. Browser create/update verifies the editor AJAX save flow and updated list entry, but it does not prove end-to-end rule functionality.
+**Still NOT TESTED:** individual UI delete, published rule application on storefront, classic cart/checkout, and variable-product/variation quantity flow. Bulk enable/disable/delete are verified, but this does not prove end-to-end rule functionality.
 
 ### 11.8. Group Rules — runtime status
 
@@ -1658,4 +1660,4 @@ Verified actions:
 
 The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all list/save/order/toggle/delete/bulk and security-boundary assertions passed.
 
-**Scope of this HTTP-only test:** it does not cover browser-driven interaction or storefront behavior. List/editor browser smoke was subsequently verified in §11.7.1. Still NOT TESTED: UI delete/bulk actions, published rule application on storefront, and full variation quantity flow through classic cart and Store API.
+**Scope of this HTTP-only test:** it does not cover browser-driven interaction or storefront behavior. List/editor browser smoke was subsequently verified in §11.7.1. Still NOT TESTED: individual UI delete, published rule application on storefront, and full variation quantity flow through classic cart and Store API.
