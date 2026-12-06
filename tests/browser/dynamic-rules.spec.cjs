@@ -437,5 +437,94 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   expect(checkoutFeeAmount).toBeCloseTo(-Number((checkoutSubtotal * 0.15).toFixed(2)), 2);
   expect(checkoutOrderTotal).toBeCloseTo(checkoutSubtotal + checkoutFeeAmount, 2);
   expect(checkoutOrderTotal).toBeCloseTo(orderTotal, 2);
+
+  // Exercise the Store API cart lifecycle in the same browser session:
+  // read the cart, remove its item, add it back through the public Cart API,
+  // and verify that the Dynamic Rules fee is present in the returned cart.
+  const storeApiResult = await page.evaluate(async () => {
+    const getCart = async () => {
+      const response = await fetch('/wp-json/wc/store/v1/cart', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const body = await response.json();
+      return {
+        status: response.status,
+        body,
+        cartToken: response.headers.get('Cart-Token'),
+        nonce: response.headers.get('Nonce'),
+      };
+    };
+    const authHeaders = cart => {
+      if (cart.cartToken) {
+        return { 'Cart-Token': cart.cartToken };
+      }
+      if (cart.nonce) {
+        return { Nonce: cart.nonce };
+      }
+      return null;
+    };
+
+    const initial = await getCart();
+    if (initial.status !== 200 || !Array.isArray(initial.body.items)) {
+      return { stage: 'get-initial-cart', status: initial.status, body: initial.body };
+    }
+    const item = initial.body.items.find(entry => entry.name === 'CM Browser Storefront Product');
+    const initialHeaders = authHeaders(initial);
+    if (!item || !initialHeaders) {
+      return {
+        stage: 'find-item-or-cart-token',
+        status: initial.status,
+        hasItem: Boolean(item),
+        hasCartToken: Boolean(initial.cartToken),
+        hasNonce: Boolean(initial.nonce),
+      };
+    }
+
+    const removeResponse = await fetch(
+      '/wp-json/wc/store/v1/cart/remove-item?key=' + encodeURIComponent(item.key),
+      { method: 'POST', credentials: 'same-origin', headers: initialHeaders }
+    );
+    const removeBody = await removeResponse.json();
+    if (!removeResponse.ok) {
+      return { stage: 'remove-item', status: removeResponse.status, body: removeBody };
+    }
+
+    const emptyCart = await getCart();
+    if (emptyCart.status !== 200 || emptyCart.body.items.length !== 0) {
+      return { stage: 'verify-empty-cart', status: emptyCart.status, body: emptyCart.body };
+    }
+    const addHeaders = authHeaders(emptyCart);
+    if (!addHeaders) {
+      return { stage: 'get-add-token', status: emptyCart.status, body: emptyCart.body };
+    }
+
+    const addResponse = await fetch(
+      '/wp-json/wc/store/v1/cart/add-item?id=' + encodeURIComponent(item.id) + '&quantity=1',
+      { method: 'POST', credentials: 'same-origin', headers: addHeaders }
+    );
+    const addBody = await addResponse.json();
+    return {
+      stage: 'add-item',
+      status: addResponse.status,
+      body: addBody,
+    };
+  });
+
+  expect(storeApiResult.stage, JSON.stringify(storeApiResult)).toBe('add-item');
+  expect(storeApiResult.status, JSON.stringify(storeApiResult)).toBe(200);
+  expect(storeApiResult.body.items).toHaveLength(1);
+  expect(storeApiResult.body.items[0].name).toBe('CM Browser Storefront Product');
+  expect(storeApiResult.body.items[0].quantity).toBe(1);
+  const storeApiDiscountFee = storeApiResult.body.fees.find(
+    fee => fee.name === 'Total Cart Discount'
+  );
+  expect(storeApiDiscountFee, JSON.stringify(storeApiResult.body.fees)).toBeTruthy();
+
+  const storeApiLineTotal = Number(storeApiResult.body.items[0].totals.line_total);
+  const storeApiExpectedFee = -Math.round(storeApiLineTotal * 0.15);
+  expect(Number(storeApiResult.body.totals.total_fees)).toBe(storeApiExpectedFee);
+  expect(Number(storeApiResult.body.totals.total_price)).toBe(storeApiLineTotal + storeApiExpectedFee);
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
