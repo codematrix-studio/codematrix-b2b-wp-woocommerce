@@ -38,8 +38,8 @@ final class B2BKing_Invoice_Gateway_Blocks extends AbstractPaymentMethodType {
             null,
             true
         );
-        if( function_exists( 'wp_set_script_translations' ) ) {            
-            wp_set_script_translations( 'b2bking-invoice-gateway-integration');
+        if ( function_exists( 'wp_set_script_translations' ) ) {
+            wp_set_script_translations( 'b2bking-invoice-gateway-integration', 'b2bking' );
         }
         
         return [ 'b2bking-invoice-gateway-integration' ];
@@ -57,8 +57,13 @@ final class B2BKing_Invoice_Gateway_Blocks extends AbstractPaymentMethodType {
     }
 
     public function get_supported_features() {
-        $payment_gateways = WC()->payment_gateways->payment_gateways();
-        return $payment_gateways[ $this->name ]->supports;
+        // Use the initialized gateway as the source of truth. The registry may not
+        // contain this method yet while WooCommerce is initializing checkout blocks.
+        if ( ! $this->gateway || ! isset( $this->gateway->supports ) || ! is_array( $this->gateway->supports ) ) {
+            return [];
+        }
+
+        return $this->gateway->supports;
     }
 }
 ?>
