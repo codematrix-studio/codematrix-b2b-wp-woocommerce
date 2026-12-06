@@ -105,7 +105,8 @@ jobs:
           test -n "$NONCE"
           test -n "$RULE_ID"
           test -n "$RULE_ID_2"
-          trap 'php wp-cli.phar --path="$WP_PATH" post delete "$RULE_ID" "$RULE_ID_2" --force >/dev/null 2>&1 || true' EXIT
+          SAVED_RULE_ID=""
+          trap 'php wp-cli.phar --path="$WP_PATH" post delete "$RULE_ID" "$RULE_ID_2" --force >/dev/null 2>&1 || true; if [ -n "${SAVED_RULE_ID:-}" ]; then php wp-cli.phar --path="$WP_PATH" post delete "$SAVED_RULE_ID" --force >/dev/null 2>&1 || true; fi' EXIT
           curl -sS -H "Cookie: $AUTH_COOKIE" \
             --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \
             --data-urlencode "nonce=$NONCE" \
@@ -131,6 +132,69 @@ jobs:
           test "$(php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID_2" --field=menu_order)" = "10"
           test "$(php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID" --field=menu_order)" = "20"
           echo "PASS: Dynamic Rules update-order persists the submitted order"
+          curl -sS -H "Cookie: $AUTH_COOKIE" \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_save_rule" \
+            --data-urlencode "nonce=$NONCE" \
+            --data-urlencode "rule_id=0" \
+            --data-urlencode "rule_name=CodeMatrix Dynamic Rules HTTP saved fixture" \
+            --data-urlencode "rule_what=discount_percentage" \
+            --data-urlencode "rule_howmuch=12.5" \
+            --data-urlencode "rule_applies=cart_total" \
+            --data-urlencode "rule_applies_options=" \
+            --data-urlencode "rule_who=all_registered" \
+            --data-urlencode "rule_who_multiple_options=" \
+            --data-urlencode "rule_discountname=" \
+            --data-urlencode "rule_show_everywhere=0" \
+            --data-urlencode "rule_conditions=" \
+            --data-urlencode "rule_priority=0" \
+            --data-urlencode "rule_quantity_value=quantity" \
+            --data-urlencode "rule_per_product=0" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
+            -o "$RUNNER_TEMP/dynamic-rules-save-create.json"
+          php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"]) || empty($d["data"]["rule_id"])) { fwrite(STDERR, "Dynamic Rules save/create failed: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules save-rule HTTP action creates a rule".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-save-create.json"
+          SAVED_RULE_ID=$(php -r '$d=json_decode(file_get_contents($argv[1]), true); echo (int) ($d["data"]["rule_id"] ?? 0);' "$RUNNER_TEMP/dynamic-rules-save-create.json")
+          test "$SAVED_RULE_ID" -gt 0
+          test "$(php wp-cli.phar --path="$WP_PATH" post get "$SAVED_RULE_ID" --field=post_status)" = "publish"
+          test "$(php wp-cli.phar --path="$WP_PATH" post get "$SAVED_RULE_ID" --field=post_title)" = "CodeMatrix Dynamic Rules HTTP saved fixture"
+          test "$(php wp-cli.phar --path="$WP_PATH" post meta get "$SAVED_RULE_ID" b2bking_rule_what)" = "discount_percentage"
+          test "$(php wp-cli.phar --path="$WP_PATH" post meta get "$SAVED_RULE_ID" b2bking_rule_howmuch)" = "12.5"
+          echo "PASS: Dynamic Rules save-rule creates and persists the expected post and rule metadata"
+          curl -sS -H "Cookie: $AUTH_COOKIE" \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_save_rule" \
+            --data-urlencode "nonce=$NONCE" \
+            --data-urlencode "rule_id=$SAVED_RULE_ID" \
+            --data-urlencode "rule_name=CodeMatrix Dynamic Rules HTTP updated fixture" \
+            --data-urlencode "rule_what=discount_percentage" \
+            --data-urlencode "rule_howmuch=15" \
+            --data-urlencode "rule_applies=cart_total" \
+            --data-urlencode "rule_applies_options=" \
+            --data-urlencode "rule_who=all_registered" \
+            --data-urlencode "rule_who_multiple_options=" \
+            --data-urlencode "rule_discountname=" \
+            --data-urlencode "rule_show_everywhere=0" \
+            --data-urlencode "rule_conditions=" \
+            --data-urlencode "rule_priority=0" \
+            --data-urlencode "rule_quantity_value=quantity" \
+            --data-urlencode "rule_per_product=0" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
+            -o "$RUNNER_TEMP/dynamic-rules-save-update.json"
+          php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"]) || (int) ($d["data"]["rule_id"] ?? 0) !== (int) $argv[2]) { fwrite(STDERR, "Dynamic Rules save/update failed: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules save-rule HTTP action updates an existing rule".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-save-update.json" "$SAVED_RULE_ID"
+          test "$(php wp-cli.phar --path="$WP_PATH" post get "$SAVED_RULE_ID" --field=post_title)" = "CodeMatrix Dynamic Rules HTTP updated fixture"
+          test "$(php wp-cli.phar --path="$WP_PATH" post meta get "$SAVED_RULE_ID" b2bking_rule_howmuch)" = "15"
+          curl -sS -H "Cookie: $AUTH_COOKIE" \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_save_rule" \
+            --data-urlencode "nonce=$NONCE" \
+            --data-urlencode "rule_id=$SAVED_RULE_ID" \
+            --data-urlencode "rule_name=Should not persist" \
+            --data-urlencode "rule_what=discount_percentage" \
+            --data-urlencode "rule_howmuch[]=999" \
+            --data-urlencode "rule_applies=cart_total" \
+            --data-urlencode "rule_who=all_registered" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
+            -o "$RUNNER_TEMP/dynamic-rules-save-invalid.json"
+          php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || !empty($d["success"])) { fwrite(STDERR, "Nested save field was not rejected: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules save-rule rejects nested scalar field input over HTTP".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-save-invalid.json"
+          test "$(php wp-cli.phar --path="$WP_PATH" post get "$SAVED_RULE_ID" --field=post_title)" = "CodeMatrix Dynamic Rules HTTP updated fixture"
+          test "$(php wp-cli.phar --path="$WP_PATH" post meta get "$SAVED_RULE_ID" b2bking_rule_howmuch)" = "15"
           curl -sS -H "Cookie: $AUTH_COOKIE" \
             --data-urlencode "action=b2bking_dynamic_rules_pro_toggle_status" \
             --data-urlencode "nonce=$NONCE" \
