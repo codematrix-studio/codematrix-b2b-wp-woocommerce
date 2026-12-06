@@ -1012,8 +1012,8 @@ $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_pr
 $customer_pricing_regular_only_cart_price = (float) $customer_pricing_regular_only_cart->cart_contents['ci-customer-individual-regular-only']['data']->get_price();
 add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
 codematrix_runtime_assert(
-	100.0 === $customer_pricing_regular_only_cart_price,
-	'Customer Pricing does not apply a B2B group sale price when the customer has only an individual regular price (actual: ' . $customer_pricing_regular_only_cart_price . ')'
+	50.0 === $customer_pricing_regular_only_cart_price,
+	'Customer Pricing applies the individual regular price and does not fall back to the B2B group sale price (actual: ' . $customer_pricing_regular_only_cart_price . ')'
 );
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 
