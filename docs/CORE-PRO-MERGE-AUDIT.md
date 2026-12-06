@@ -2148,6 +2148,8 @@ Source audit не подтвердил последовательного double
 Исправление ограничено cart quantity-tier branch. Dedicated runtime tests добавлены в tests/runtime/wp-smoke.php: simple product при quantity 5 применяет individual tier 42.50; при quantity 4 сохраняет individual regular 50.00 без group-sale fallback и сохраняет прежний custom-price marker; variation при quantity 5 применяет individual tier 42.50. Static CI #891 (47618210835) и Runtime CI #316 (47618210861) — SUCCESS, 420 PASS / 0 FAIL. Individual sale-only и regular+sale tier combinations, variation ниже порога и Price Storage integration остаются NOT TESTED.
 
 
+
+Follow-up runtime coverage (2026-12-06): Runtime CI #316 (47618210861) additionally verified regular-only individual tiers on simple product and variation, including the below-threshold regular-price fallback. Runtime CI #318 (47618546780) verified sale-only simple product tiers at and below threshold, plus regular+sale tiers on a variation. Static CI #893 (47618546763) and Runtime CI #318 passed; 423 PASS / 0 FAIL. Sale-only variation, regular+sale simple product and Price Storage integration remain NOT TESTED.
 ### 11.16.26. Customer Pricing — суммирование индивидуальных tiers по всем вариациям (2026-12-05)
 
 Проверка настройки товара `Sum Up Variations` подтвердила её точную семантику в описании админки: ступенчатая цена применяется к variable product целиком, а количество должно быть суммой всех вариаций в корзине. В новом individual cart tiers path обнаружено несоответствие: при включённой настройке цикл суммировал только строки с тем же `variation_id` (плюс родительский товар), то есть соседние вариации не попадали в общий порог. Кроме того, сравнение ID выполнялось строго, без нормализации типов.

@@ -46,7 +46,7 @@ The following completed source changes still need dedicated runtime regression s
 
 The source hardening and selected regression tests do not yet constitute storefront acceptance. Remaining dedicated runtime tests include:
 
-- Individual regular-only quantity tiers now have runtime coverage for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316; individual sale-only and regular+sale tier combinations remain NOT TESTED.
+- Individual regular-only tiers are covered for simple product (threshold reached and below threshold) and variation (threshold reached) in Runtime CI #316. Sale-only tiers are covered for simple product (threshold reached and below threshold), and regular+sale tiers are covered for variation at threshold in Runtime CI #318. Remaining combinations: sale-only variation, regular+sale simple product and Price Storage integration.
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
 - Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #304 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. Runtime CI #305 passed the unchanged-cart guard regression.
 - Cart-item tier labels matching the actual calculated price.
@@ -164,3 +164,10 @@ Runtime CI #316 (47618210861) passed three assertions for the cart recalculation
 - Variation, quantity 5: the individual regular-only price list applies its individual tier price 42.50.
 
 Static CI #891 (47618210835) and Runtime CI #316 passed; the complete runtime workflow recorded 420 PASS / 0 FAIL. Individual sale-only and regular+sale tier combinations, variation below-threshold behavior, Price Storage integration and browser cart interaction remain NOT TESTED.
+
+
+### Customer Pricing price-mode tier matrix — regular-only, sale-only and regular+sale (2026-12-06)
+
+- Runtime CI #316 (47618210861): regular-only simple product at quantity 5 applies tier 42.50; quantity 4 preserves regular 50.00 and does not fall back to group sale; regular-only variation at quantity 5 applies tier 42.50. 420 PASS / 0 FAIL.
+- Runtime CI #318 (47618546780): sale-only simple product at quantity 5 applies tier 42.50; quantity 4 applies fixed individual Sale Price 45.00. Regular+Sale variation at quantity 5 applies tier 42.50. 423 PASS / 0 FAIL.
+- Static CI #893 (47618546763) — SUCCESS. These runs verify the cart recalculation path and custom-price marker behavior, not browser cart interaction or Price Storage integration. Sale-only variation, regular+sale simple product and Price Storage integration remain NOT TESTED.

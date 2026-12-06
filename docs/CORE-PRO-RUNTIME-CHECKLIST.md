@@ -1220,8 +1220,15 @@ Runtime CI #315 (47617906329) passed five dedicated assertions. The simple-produ
 **CI:** Static #889 (47617906288) — SUCCESS; Runtime #315 — SUCCESS, 417 PASS / 0 FAIL. The existing source fix is verified; no production callback code changed in this test batch. Browser product-page rendering, real variation selection, hover/table interaction and responsive layout remain NOT TESTED.
 
 
-## 32. Customer Pricing individual regular-only tiers in cart (2026-12-06)
+## 32. Customer Pricing regular-only, sale-only and regular+sale tiers in cart (2026-12-06)
 
 Runtime CI #316 (47618210861) passed three assertions for the regular-only individual pricing path. Simple product at quantity 5 applies the individual tier price 42.50 and clears the stale custom-price marker. At quantity 4, below the first tier, the individual regular price 50.00 remains in control, the group sale price does not replace it, and the prior custom-price marker is preserved. A variation at quantity 5 also applies its individual regular-only tier price 42.50.
 
-**CI:** Static #891 (47618210835) — SUCCESS; Runtime #316 — SUCCESS, 420 PASS / 0 FAIL. Individual sale-only/regular+sale tiers, variation below threshold, Price Storage integration and browser cart interaction remain NOT TESTED.
+**CI:** Static #893 (47618546763) — SUCCESS; Runtime #318 — SUCCESS, 423 PASS / 0 FAIL. Together, Runtime #316 and #318 cover regular-only simple/variation, sale-only simple and regular+sale variation. Sale-only variation, regular+sale simple product, variation below threshold, Price Storage integration and browser cart interaction remain NOT TESTED.
+
+
+## 33. Customer Pricing sale-only and regular+sale quantity tiers (2026-12-06)
+
+Runtime CI #318 (47618546780) passed three assertions. A sale-only simple product applies individual tier 42.50 at quantity 5; below the threshold (quantity 4), it applies the fixed individual Sale Price 45.00. A variation with both individual Regular Price 50.00 and Sale Price 45.00 applies the individual tier 42.50 at quantity 5. The cart recalculation callback marks the tier as owner of the final price before the fixed sale-price branch can override it.
+
+**CI:** Static #893 (47618546763) — SUCCESS; Runtime #318 — SUCCESS, 423 PASS / 0 FAIL. Sale-only variation, regular+sale simple product, Price Storage integration and browser cart interaction remain NOT TESTED.

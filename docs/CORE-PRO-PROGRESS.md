@@ -157,7 +157,7 @@ Customer Pricing: базовые cart-tier, regular-only individual tiers для
 
 ## Последнее подтверждённое изменение
 
-- Последний подтверждённый CI на 2026-12-06: Static CI #891 (47618210835) — SUCCESS; WordPress/WooCommerce Runtime CI #316 (47618210861) — SUCCESS, 420 PASS и 0 FAIL. #316 добавил regular-only individual quantity tiers для simple product и variation. Предыдущие подтверждённые результаты: active-price-under-range #315 — 417 PASS / 0 FAIL; Group Rules #309 — 412 PASS / 0 FAIL; Customer Pricing cart-tier #307 — 407 PASS / 0 FAIL; bulk-order #308 — SUCCESS.
+- Последний подтверждённый CI на 2026-12-06: Static CI #893 (47618546763) — SUCCESS; WordPress/WooCommerce Runtime CI #318 (47618546780) — SUCCESS, 423 PASS и 0 FAIL. #318 добавил sale-only и regular+sale individual quantity-tier сценарии. Предыдущие подтверждённые результаты: regular-only cart tiers #316 — 420 PASS / 0 FAIL; active-price-under-range #315 — 417 PASS / 0 FAIL; Group Rules #309 — 412 PASS / 0 FAIL; bulk-order #308 — SUCCESS.
 
 
 ## Текущая работа вне закрытого счётчика
@@ -466,3 +466,5 @@ Customer Pricing: базовые cart-tier, regular-only individual tiers для
 - 2026-12-06: После удаления диагностических массивов из runtime assertions повторно выполнены Static CI #889 (47617906288) и Runtime CI #315 (47617906329): оба SUCCESS; runtime — 417 PASS / 0 FAIL. Пять проверок active-price-under-range simple/variation повторно прошли.
 
 - 2026-12-06: Для исправления regular-only Customer Pricing cart tiers (commit 4041904759db1ad1d5ec0dd2b046b932430c7d43) добавлены runtime assertions: simple product при quantity 5 применяет individual tier 42.50 и сбрасывает stale custom-price marker; при quantity 4 сохраняет individual regular 50.00 и не переходит на group sale; variation при quantity 5 применяет individual tier 42.50. Static CI #891 (47618210835) и Runtime CI #316 (47618210861) прошли; 420 PASS / 0 FAIL. Sale-only и regular+sale combinations остаются непроверенными.
+
+- 2026-12-06: Расширена проверка режимов individual customer price list. Sale-only simple product: при quantity 5 применяется tier 42.50, при quantity 4 устанавливается individual Sale Price 45.00. Regular+Sale variation: при quantity 5 применяется tier 42.50. Static CI #893 (47618546763) и Runtime CI #318 (47618546780) прошли; 423 PASS / 0 FAIL. В совокупности с #316 подтверждены regular-only, sale-only и regular+sale ветви.
