@@ -2,10 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Актуально на:** 2026-12-06  
-**Текущий main на момент последней CI-проверки:** `eda5b9e479c6e84a3df99692498019d0dbd92cbd`  
-**Последний успешный Runtime CI:** [47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994) (#369) — SUCCESS на commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. Runtime smoke вызывает `WC_AJAX::add_to_cart()` для variable variation в двух режимах; Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate также прошли. Итоговый assertion count не подтверждён.  
-**Последний runtime run с документированным счётчиком:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
-**Последний Static CI:** [47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) (#1024) — SUCCESS на том же commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
+**Назначение:** ручной/runtime checklist и журнал пользовательских проверок. Текущие CI run IDs, tested commit и границы автоматического покрытия ведутся централизованно в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md) и [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md). Не считать текущий HEAD автоматически проверенным последним CI.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
 
@@ -1376,7 +1373,7 @@ The shared `tiered-pricing-utils.js` exposes `sumQuantities()` using `parseQuant
 **CI:** Static #978 (47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and all tracked JavaScript syntax checks passed. Browser storefront interaction remains NOT TESTED.
 
 
-## 12. Automated Runtime CI — 2026-12-06
+## Automated Runtime CI update — 2026-12-06
 
 **Commit:** `4b7e220744ad8815876510c44edef9d70c38b783`  
 **Runtime CI #366:** [47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) — SUCCESS.  
@@ -1399,3 +1396,10 @@ A disposable variable parent and child variation are added through `WC_Cart::add
 A disposable variable parent and child variation are submitted to the actual `WC_AJAX::add_to_cart()` handler using the variation ID and quantity 1. The test intercepts WordPress's normal AJAX JSON termination with a scoped `wp_die_ajax_handler`, captures and decodes the handler response, and verifies that the response contains cart fragments and a cart hash. It also inspects the resulting cart item quantity. With `b2bking_ajax_qty_variable_variation_separately` enabled, quantity 1 remains 1; with it disabled, the variable-parent minimum 2.5 is applied. The B2BKing production callback is explicitly attached by the fixture, and temporary POST/filter/cart state is restored.
 
 **CI:** Runtime #369 ([47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994)) — SUCCESS; Static #1024 ([47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954)) — SUCCESS, commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. This exercises the WooCommerce AJAX handler in-process, not a network-level HTTP request or browser variation selection. It also does not verify B2BKing's conditional callback registration during plugin bootstrap. Those remain NOT TESTED.
+
+
+## 54. Поверхностная ручная проверка после удаления legacy-path shim (2026-12-06)
+
+Пользователь сообщил, что после удаления `admin/class-b2king-admin.php` и `public/class-b2king-dynamic-rules.php` поверхностно переключился по стенду и визуально всё выглядит целым.
+
+**Результат:** предварительное наблюдение без замеченных визуальных поломок. Точные страницы, действия, версии WordPress/WooCommerce/PHP и commit на стенде не зафиксированы. Поэтому результат не закрывает отдельные пункты checklist и не получает статус `PASS`; полная ручная приёмка и CI на состоянии после удаления shim остаются не выполнены.
