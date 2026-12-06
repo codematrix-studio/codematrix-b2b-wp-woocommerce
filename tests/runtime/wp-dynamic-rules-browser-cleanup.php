@@ -24,6 +24,21 @@ if ($product) {
     wp_delete_post($product->ID, true);
 }
 
+$variable_product = get_page_by_path('cm-browser-variable-product', OBJECT, 'product');
+if ($variable_product) {
+    $variation_ids = get_posts(array(
+        'post_parent' => $variable_product->ID,
+        'post_type' => 'product_variation',
+        'post_status' => array('publish', 'private', 'trash'),
+        'numberposts' => -1,
+        'fields' => 'ids',
+    ));
+    foreach ($variation_ids as $variation_id) {
+        wp_delete_post($variation_id, true);
+    }
+    wp_delete_post($variable_product->ID, true);
+}
+
 $cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
 if ($cart_page) {
     wp_delete_post($cart_page->ID, true);
