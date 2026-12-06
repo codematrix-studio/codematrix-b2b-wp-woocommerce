@@ -63,6 +63,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   const clearSearchResponse = page.waitForResponse(response => matchesRulesAjax(response, { search: '' }));
   await page.locator('#clear_filters').click();
   await clearSearchResponse;
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
 
   const statusFilterResponse = page.waitForResponse(response =>
@@ -70,6 +71,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   );
   await page.locator('#status_filter').selectOption('enabled');
   await statusFilterResponse;
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
   await expect(
     page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: 'CM Browser Fixture 25' })
   ).toHaveCount(1);
@@ -78,6 +80,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   );
   await page.locator('#clear_filters').click();
   await clearStatusResponse;
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
 
   await page.locator('.b2bking_dynamic_rules_pro_view_btn[data-view="list"]').click();
   await expect(page.locator('#rules_list')).toHaveClass(/active/);
