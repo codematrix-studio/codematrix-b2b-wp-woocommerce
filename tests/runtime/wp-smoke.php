@@ -949,7 +949,7 @@ $individual_tiers_saved = B2bking_Globalhelper::set_user_product_tiers(
 );
 $individual_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
 codematrix_runtime_assert(
-	true === $individual_tiers_saved && '5:42.5;10:39.9;' === $individual_tiers,
+	true === $individual_tiers_saved && '5:42.50;10:39.90;' === $individual_tiers,
 	'Customer Pricing stores and retrieves normalized individual quantity tiers'
 );
 delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
