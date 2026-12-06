@@ -1,6 +1,19 @@
 # Core + PRO single-plugin runtime checklist
 
 **Target:** current `main` after Core dependency removal  
+**Актуализация:** 2026-12-06  
+**Текущий main:** `da3440327c6f68350457f6de26723fb0bbe9091a`  
+**Последний подтверждённый runtime run:** [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS на commit `9757ff744cb1f8793661de3a9c7e74a25c8c680f`; число assertions для этого запуска не подтверждено.  
+**Последний run с документированным счётчиком:** Runtime CI #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
+**Static CI:** [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223) — SUCCESS на текущем main.
+
+Это чек-лист приёмки самостоятельного плагина на WordPress/WooCommerce. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
+
+> Подробная сводка: [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Покрытие и ограничения тестов: [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md) и [TESTING.md](TESTING.md).
+
+# Core + PRO single-plugin runtime checklist
+
+**Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
 **Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `8b003aafa316a6f67386ce3fc47712a12e05a4f2`; Static CI #978 прошёл: 95 PHP validation tests, 4 JS helper tests и все JS syntax checks. Fractional bulk-order tier quantity calculation обновлён в source и minified scripts. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
 
