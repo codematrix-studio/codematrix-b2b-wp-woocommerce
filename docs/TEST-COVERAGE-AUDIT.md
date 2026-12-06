@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `58316319bb67af95fb44a8f92bd8877954abbb73`.
+Latest verified code/test commit for this audit: `41aea98005b7f6dbff3cdd6faaf14aac5ac8b1ab`.
 
-- Static CI #922: [47621540451](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540451) — SUCCESS.
-- WordPress/WooCommerce runtime CI #331: [47621540489](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540489) — SUCCESS, 442 PASS assertions and zero FAIL assertions.
+- Static CI #927: [47622080583](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622080583) — SUCCESS.
+- WordPress/WooCommerce runtime CI #334: [47622080567](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622080567) — SUCCESS, 444 PASS assertions and zero FAIL assertions.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -225,3 +225,8 @@ Runtime CI #327 (47620818322) verifies that `set_user_product_tiers(..., array()
 ### Fractional tier table ranges and storefront helper — Runtime CI #331 / Static CI #922 (2026-12-06)
 
 Runtime CI #331 (47621540489) verifies that a variation with WooCommerce min 1 and step 0.5 renders the tier interval as `data-range="1 - 4.5"` for thresholds 1 and 5, while retaining variation-specific tax context. Static CI #922 (47621540451) runs four Node tests covering decimal parsing (including decimal comma), fractional cart + form quantity range matching, min-anchored step alignment and the use of the shared helper by both `public.js` and `public.min.js`. The helper also supports exclusive upper ranges for `step=any`. 442 PASS / 0 FAIL in Runtime CI; four Node tests passed. Actual browser storefront rendering remains NOT TESTED.
+
+
+### Remaining regular/sale tier combinations — Runtime CI #334 (2026-12-06)
+
+Runtime CI #334 verifies simple product individual Regular + Sale + tier and sale-only variation + tier through the cart pricing callback. Below threshold the individual Sale Price 45.00 applies; at quantity 5 the individual tier price 42.50 applies. Dynamic Rules fixed-price is temporarily removed during these assertions to avoid masking Customer Pricing. Static CI #927 and Runtime CI #334 passed; 444 PASS / 0 FAIL.

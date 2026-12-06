@@ -65,9 +65,9 @@ Runtime scripts:
 
 Latest verified CI baseline (2026-12-06):
 
-- Latest code/test commit: `58316319bb67af95fb44a8f92bd8877954abbb73`.
-- Runtime CI #331: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540489 — SUCCESS, 442 PASS assertions and zero FAIL assertions. Includes variation tax-context and step-aware fractional tier-table range checks.
-- Static CI #922: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540451 — SUCCESS; four Node tests passed for the shared tiered-pricing helper.
+- Latest code/test commit: `41aea98005b7f6dbff3cdd6faaf14aac5ac8b1ab`.
+- Runtime CI #334: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622080567 — SUCCESS, 444 PASS assertions and zero FAIL assertions. Includes regular+sale simple and sale-only variation tier cart scenarios.
+- Static CI #927: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47622080583 — SUCCESS; four Node tests passed for the shared tiered-pricing helper.
 - Optimized Price Storage: write #324 (438 PASS), sale deletion #325 (439 PASS), tier deletion #327 (442 PASS), all successful.
 - Standalone validation: 94 assertions, zero failures. Browser storefront interaction remains outside this runtime suite.
 
