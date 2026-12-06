@@ -1467,3 +1467,12 @@ Runtime fixture Required Multiple: две строки выбранного то
 - smaller 5.3 — выполняется, smaller 5.2 — не выполняется.
 
 **CI:** Runtime #396 ([47658951621](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951621)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1091 ([47658951579](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951579)) — SUCCESS на commit `00e9217e45275814df7f2997ea26ee0e13b754c7`. Browser-проверка редактирования правил и storefront checkout остаётся отдельной приёмкой.
+
+
+## 59. Decimal Dynamic Rules value thresholds (2026-12-06)
+
+Исправлены 39 денежных сравнений, ранее приводивших пороги через `intval($condition_details[2])`: cart total, product/category totals и order-total calculation bases теперь сохраняют десятичную часть. Ещё три сравнения filtered cart quantity также используют дробные значения. Оставшиеся 14 вызовов `intval($condition_details[2])` — проверки на ноль, не сравнения порогов.
+
+Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smaller;100.5` при фактической сумме корзины 100.00. Условие проходит, 20% скидка применяется; прежнее усечение порога до 100 не позволяло пройти сравнению «меньше».
+
+**CI:** Runtime #398 ([47659244139](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244139)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1096 ([47659244154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244154)) — SUCCESS на commit `8af9f96fe91a7a0828053fa146f916e655c4200b`.
