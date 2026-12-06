@@ -7491,7 +7491,7 @@ class B2bking {
 				add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
 		        $attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, array( 'test_form' => false ), 'quote' );
 		        if ( is_wp_error( $attachment_id ) ) {
-		        	echo '';
+		        	wp_send_json_error( $attachment_id->get_error_message() );
 		        	exit();
 		        }
 		        // Set attachment author as the user who uploaded it
