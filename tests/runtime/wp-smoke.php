@@ -1292,8 +1292,12 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			'Required Multiple tag scope rejects aggregate quantity below threshold 6'
 		);
 	}
-	remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_taxonomy_request_cache, 10 );
-	remove_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_scope );
+	if ( isset( $disable_required_multiple_taxonomy_request_cache ) ) {
+		remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_taxonomy_request_cache, 10 );
+	}
+	if ( isset( $enable_required_multiple_parent_scope ) ) {
+		remove_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_scope );
+	}
 	update_option( 'b2bking_have_required_multiple_rules_list_ids', $required_multiple_taxonomy_rule_ids_previous );
 	update_option( 'b2bking_have_required_multiple_rules_list_ids_elements', $required_multiple_taxonomy_rule_elements_previous );
 	WC()->cart = $required_multiple_taxonomy_cart_previous;
