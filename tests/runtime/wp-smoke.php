@@ -1115,6 +1115,7 @@ codematrix_runtime_assert(
  * public script settings. Verify that its variation map follows the same
  * Sum Up Variations rules as the cart pricing calculation.
  */
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
 $customer_pricing_frontend_data = array();
 $customer_pricing_capture_frontend_data = static function ( $data ) use ( &$customer_pricing_frontend_data ) {
 	$customer_pricing_frontend_data = $data;
@@ -1128,6 +1129,17 @@ codematrix_runtime_assert(
 	5 === (int) $customer_pricing_hover_quantities[ $customer_pricing_variations['a'] ]
 	&& 2 === (int) $customer_pricing_hover_quantities[ $customer_pricing_variations['b'] ],
 	'Customer Pricing frontend tier data aggregates duplicate lines by variation and excludes sibling variations when sum-up is disabled'
+);
+
+$customer_pricing_display_cart_item = $customer_pricing_no_sum_cart->cart_contents['ci-customer-tier-no-sum-a-one'];
+$customer_pricing_display_price = $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item(
+	'<span class="amount">$100.00</span>',
+	$customer_pricing_display_cart_item,
+	'ci-customer-tier-no-sum-a-one'
+);
+codematrix_runtime_assert(
+	'<span class="amount">$100.00</span>' === $customer_pricing_display_price,
+	'Customer Pricing leaves the cart item display price unchanged when an individual quantity tier owns the calculated price'
 );
 
 update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );

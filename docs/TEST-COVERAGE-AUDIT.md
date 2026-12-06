@@ -50,7 +50,8 @@ The source hardening and selected helper-level regression tests do not yet const
 - Individual tiers versus group/B2C fallback and `Sum Up Variations` on/off; duplicate lines of one variation now verify aggregation and per-line price assignment, while sibling variations are excluded or included according to the setting.
 - Cart composition changes where product/variation identity changes but quantity does not; removal/addition with the same quantity; unchanged-cart duplicate recalculation guard. Runtime CI #302 passed the regression that changes the variation ID on the same cart-line key while keeping quantity at 5 and verifies that the distinct tier price is recalculated. Runtime CI #304 passed a second scenario that removes variation A and adds variation B under a new key while preserving total quantity 5. Runtime CI #305 passed the unchanged-cart guard regression.
 - Cart-item tier labels matching the actual calculated price.
-- Frontend localized tier quantities: duplicate variation lines, sibling isolation, and Sum Up Variations aggregation now have dedicated runtime assertions.
+- Frontend localized tier quantities: duplicate variation lines, sibling isolation, and Sum Up Variations aggregation now have dedicated runtime assertions; initial runtime exposed a fixture option-state issue, corrected in the follow-up commit.
+- Cart-item display callback preserves the already-calculated price when an individual customer tier applies; runtime CI pending.
 - Active price under range for simple and variable products, percentage tiers and sale-reference settings.
 - Dynamic Rules fixed-price/discount precedence over individual tiers and existing Sale Price.
 - CSV import/export and bulk WooCommerce importer behavior. Do not run these against real customer data or overwrite live prices; use disposable fixtures and explicit test permission.
@@ -124,3 +125,6 @@ The first two test batches above are now covered by the current runtime suite. R
 
 
 - 2026-12-06: Added runtime assertions for frontend tier quantity localization. The test captures the data passed through `b2bking_frontend_data` and verifies variation A quantity 5 / sibling B quantity 2 when Sum Up Variations is off, then quantity 7 for both children when enabled. Static/runtime CI pending.
+
+
+- 2026-12-06 follow-up: Frontend fixture now explicitly sets Sum Up Variations to `no` before testing isolated quantities. Added a cart-item display assertion for individual customer tiers. Runtime CI pending.
