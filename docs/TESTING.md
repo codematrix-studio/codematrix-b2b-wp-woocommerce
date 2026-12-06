@@ -65,10 +65,10 @@ Runtime scripts:
 
 Latest verified CI baseline (2026-12-06):
 
-- Latest code/test commit: `c4e13de9b68b5031e9a938eb516ac1723eaa93a2`.
-- Runtime CI #340: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623312545 — SUCCESS, 453 PASS assertions and zero FAIL assertions. Includes Customer Pricing CRM/modal AJAX save/clear, duplicate-tier rejection and invalid nonce rejection.
-- Static CI #935: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623312524 — SUCCESS; four Node tests passed for the shared tiered-pricing helper.
-- Optimized Price Storage: write #324 (438 PASS), sale deletion #325 (439 PASS), tier deletion #327 (442 PASS), all successful. Customer Pricing custom CSV import/export handler round-trip passed in #339; CRM/modal AJAX save/clear passed in #340. Browser Save/Save All/delete, upload/download and native WooCommerce importer end-to-end remain untested.
+- Latest code/test commit: `5aebbc2e768f8ced8ce51b7783e3b7ed31ee11d0`.
+- Runtime CI #342: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623689137 — SUCCESS, 453 PASS assertions and zero FAIL assertions. Includes Customer Pricing AJAX save/delete while Price Storage is already optimized, followed by customer-context cart recalculation and reverse restore.
+- Static CI #938: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623689123 — SUCCESS; four Node tests passed for the shared tiered-pricing helper.
+- Optimized Price Storage: write #324 (438 PASS), sale deletion #325 (439 PASS), tier deletion #327 (442 PASS), all successful. Customer Pricing custom CSV import/export handler round-trip passed in #339; CRM/modal AJAX save/clear passed in #340; the same handler's optimized Price Storage write/delete path passed in #342. Browser Save/Save All/delete, upload/download and native WooCommerce importer end-to-end remain untested.
 - Standalone validation: 94 assertions, zero failures. Browser storefront interaction remains outside this runtime suite.
 
 The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.

@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `c4e13de9b68b5031e9a938eb516ac1723eaa93a2`.
+Latest verified code/test commit for this audit: `5aebbc2e768f8ced8ce51b7783e3b7ed31ee11d0`.
 
-- Static CI #935: [47623312524](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623312524) — SUCCESS.
-- WordPress/WooCommerce runtime CI #340: [47623312545](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623312545) — SUCCESS, 453 PASS assertions and zero FAIL assertions. Includes Customer Pricing CRM/modal AJAX save/delete and nonce rejection.
+- Static CI #938: [47623689123](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623689123) — SUCCESS.
+- WordPress/WooCommerce runtime CI #342: [47623689137](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623689137) — SUCCESS, 453 PASS assertions and zero FAIL assertions. Includes Customer Pricing AJAX save/delete while Price Storage is already optimized.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -244,3 +244,10 @@ Static CI #933 (47622869924) and Runtime CI #339 passed; 449 PASS / 0 FAIL. This
 Runtime CI #340 exercises the shared `B2BKing_Customer_Pricing_Module::save_price()` handler through both registered action names. The CRM action saves Regular 77.50, Sale 66.25 and normalized tiers `2:70.00;5:65.00;`. A request with duplicate minimum quantities is rejected before either prices or tiers are changed. The product-modal action then clears Regular, Sale and tiers using empty values and an empty tier list. A request with an invalid nonce is rejected without creating customer-price metadata. The disposable product's original canonical and legacy user meta values are restored after the test.
 
 Static CI #935 (47623312524) and Runtime CI #340 (47623312545) passed; 453 PASS / 0 FAIL. The test invokes the PHP handler through simulated AJAX dispatch; it does not drive the browser UI. Capability-denial, Save All concurrency, optimized Price Storage AJAX writes, native WooCommerce importer end-to-end and storefront application remain NOT TESTED.
+
+
+### Customer Pricing AJAX writes through optimized Price Storage — Runtime CI #342 / Static CI #938 (2026-12-06)
+
+Runtime CI #342 extends the direct-helper Price Storage coverage (#323–#327) to the actual shared Customer Pricing AJAX handler. With Price Storage in STATE_ACTIVE, an administrator AJAX save writes Regular 55.00, Sale 45.00 and tier `3:40.00;`; after bridge flush the optimized table returns these values and managed postmeta rows are absent. The test switches back to the target customer before cart recalculation and verifies the 40.00 individual tier is applied. The product-modal AJAX action then clears Sale Price while preserving Regular 55.00 and the tier, and a second modal action clears the tier while preserving Regular Price. Reverse restore returns the final state to standard postmeta.
+
+Static CI #938 (47623689123) and Runtime CI #342 (47623689137) passed; 453 PASS / 0 FAIL. The first attempt (#341) failed because the fixture left the current user as administrator during the customer cart calculation; #342 corrected the test context. This was a test-fixture issue, not a production code change. Capability-denial, Save All concurrency, CSV import under optimized state and browser UI remain NOT TESTED.
