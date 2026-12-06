@@ -22,6 +22,35 @@ codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST
 codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is loaded' );
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
+codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
+
+add_filter( 'b2bking_protect_registration_files', '__return_true', PHP_INT_MAX );
+$runtime_upload_key = 'codematrix_runtime_untrusted_upload';
+$_FILES[ $runtime_upload_key ] = array(
+	'name'     => 'codematrix-runtime-untrusted.txt',
+	'type'     => 'text/plain',
+	'tmp_name' => sys_get_temp_dir() . '/codematrix-runtime-not-an-upload.txt',
+	'error'    => UPLOAD_ERR_OK,
+	'size'     => 16,
+);
+$runtime_prefilter_calls = 0;
+$runtime_upload_prefilter = static function ( $file ) use ( &$runtime_prefilter_calls ) {
+	++$runtime_prefilter_calls;
+	return $file;
+};
+add_filter( 'wp_handle_upload_prefilter', $runtime_upload_prefilter, PHP_INT_MAX );
+$runtime_protected_upload = B2bking_Registration_Files::handle_upload( $runtime_upload_key, 0, array( 'test_form' => false ), 'registration' );
+remove_filter( 'wp_handle_upload_prefilter', $runtime_upload_prefilter, PHP_INT_MAX );
+remove_filter( 'b2bking_protect_registration_files', '__return_true', PHP_INT_MAX );
+unset( $_FILES[ $runtime_upload_key ] );
+codematrix_runtime_assert( is_wp_error( $runtime_protected_upload ), 'Protected Registration Files rejects a non-HTTP upload payload' );
+codematrix_runtime_assert( 0 === $runtime_prefilter_calls, 'Rejected protected upload never falls through to the WordPress Media Library handler' );
+
+add_filter( 'b2bking_protect_registration_files', '__return_false', PHP_INT_MAX );
+$runtime_public_opt_out = B2bking_Registration_Files::can_accept_upload( 16 );
+remove_filter( 'b2bking_protect_registration_files', '__return_false', PHP_INT_MAX );
+codematrix_runtime_assert( true === $runtime_public_opt_out, 'Registration Files preflight preserves the explicit public-storage opt-out' );
+
 require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-myisam.php';
 global $wpdb;
 $postmeta_engine = $wpdb->get_var(
