@@ -440,7 +440,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - Pricing tab и её начальная разметка — PASS;
 - пустое состояние до загрузки/поиска товаров — PASS как отображение исходного состояния;
 - поиск товара и отображение найденного результата — PASS (пользователь подтвердил работу); пагинация отдельно не проверялась;
-- редактирование/сохранение/удаление цен и tiers — NOT TESTED на момент этой записи; раскрытие редактора tiers подтверждено в §11.16.2;
+- редактирование/сохранение/удаление цен и tiers — NOT TESTED на момент этой записи; позднее общий AJAX save/clear handler проверен Runtime CI #340 (§41); раскрытие редактора tiers подтверждено в §11.16.2;
 - Custom CSV import/export handlers are covered by Runtime CI #339; browser upload/download, native WooCommerce importer end-to-end and actual storefront application remain NOT TESTED.
 
 **Актуальное состояние:** поиск существующего товара и отображение найденной строки уже подтверждены пользователем; custom CSV import/export handlers дополнительно прошли disposable runtime round-trip (#339, §40). CRM/modal save/delete и browser storefront ещё не проверены; повторять поиск товара не требуется.
@@ -503,7 +503,7 @@ Code commits: `801b42b`, `6745375`, `40023ff`. Static verification only; no plug
 - ввод/добавление/удаление уровней, сохранение цен и tiers, применение цен на витрине — NOT TESTED;
 - CSV export/import — NOT TESTED.
 
-**Дальнейшая работа:** не тратить время на повторный поиск и дополнительные проверки отображения. Сохранение/удаление цен и tiers и применение индивидуальных цен на витрине остаются неподтверждёнными; custom CSV handler import/export round-trip subsequently passed Runtime CI #339 (§40). Browser flow and native WooCommerce importer remain open. Исправление отчётности об ошибках сохранения зафиксировано в source code, но его runtime-проверка не проводилась.
+**Дальнейшая работа:** не тратить время на повторный поиск и дополнительные проверки отображения. CRM/modal AJAX save/delete handler subsequently passed Runtime CI #340 (§41); browser Save/Save All/delete flow and storefront application remain unverified. Custom CSV handler import/export round-trip passed Runtime CI #339 (§40); native WooCommerce importer remains open. Исправление отчётности об ошибках сохранения зафиксировано в source code, но его runtime-проверка не проводилась.
 
 
 #### 11.16.3. Customer Pricing — валидация числовых значений (2026-12-04)
@@ -1284,7 +1284,7 @@ Runtime CI #334 (47622080567) добавил два cart-сценария, ко�
 - Simple product: individual Regular 50.00 + Sale 45.00 + tier 42.50. При quantity ниже порога цена 45.00, при quantity 5 — 42.50.
 - Variation: individual Sale 45.00 без individual Regular + tier 42.50. При quantity ниже порога цена 45.00, при quantity 5 — 42.50.
 
-Перед проверкой Dynamic Rules fixed-price filter снимается и после теста возвращается, чтобы одинаковая фиксированная цена не давала ложноположительный результат. Runtime CI #334 — 444 PASS / 0 FAIL; Static CI #927 — SUCCESS. Customer Pricing CRM/modal admin save/delete и browser storefront UI остаются NOT TESTED; custom CSV handler import/export round-trip subsequently passed Runtime CI #339 (§40).
+Перед проверкой Dynamic Rules fixed-price filter снимается и после теста возвращается, чтобы одинаковая фиксированная цена не давала ложноположительный результат. Runtime CI #334 — 444 PASS / 0 FAIL; Static CI #927 — SUCCESS. Customer Pricing CRM/modal PHP AJAX save/delete handler passed Runtime CI #340 (§41); browser admin interaction and browser storefront UI remain NOT TESTED. Custom CSV handler import/export round-trip passed Runtime CI #339 (§40).
 
 
 ## 40. Customer Pricing custom CSV import/export round-trip (2026-12-06)
@@ -1292,3 +1292,10 @@ Runtime CI #334 (47622080567) добавил два cart-сценария, ко�
 Runtime CI #339 (47622869912) invokes the B2BKing admin CSV import handler using a temporary CSV file and disposable product/group fixture. It verifies a successful import response and redirect, then checks product Regular Price 77.00, Sale Price 66.00, B2C tiers `1:55.00;5:50.00;`, group Regular Price 60.00, group Sale Price 55.00 and group tiers `1:50.00;5:45.00;`. It then launches the protected export AJAX action in a child PHP process and parses the resulting CSV, confirming the same product and group values are exported in the expected columns. The test restores all modified product metadata in `finally` and removes its temporary files.
 
 **CI:** Runtime #339 — SUCCESS, 449 PASS / 0 FAIL; Static #933 — SUCCESS. This covers the custom B2BKing CSV handlers, not browser upload/download or the standard WooCommerce importer end-to-end. CRM/modal save/delete, blank-cell clearing, SKU/variation matching, large files, optimized Price Storage import bridge and browser storefront application remain NOT TESTED.
+
+
+## 41. Customer Pricing CRM/modal AJAX save and clear (2026-12-06)
+
+Runtime CI #340 (47623312545) invokes the shared `B2BKing_Customer_Pricing_Module::save_price()` method through the CRM and product-modal AJAX action names, using an administrator user, valid nonce and disposable product/customer. The CRM request writes Regular 77.50, Sale 66.25 and tiers `2:70.00;5:65.00;`. A second request containing duplicate minimum quantities is rejected and leaves the previously saved regular/sale/tier values unchanged. The product-modal request sends blank regular/sale values and an empty tier list; the handler removes all three individual values. A final request with an invalid nonce is rejected without recreating prices or tiers. The test restores original canonical and legacy user meta values, product caches and current user.
+
+**CI:** Runtime #340 — SUCCESS, 453 PASS / 0 FAIL; Static #935 — SUCCESS. This is PHP handler/runtime coverage, not a browser interaction test. Capability-denial, Save All concurrent requests, optimized Price Storage AJAX write path, native WooCommerce importer end-to-end and storefront rendering remain NOT TESTED.
