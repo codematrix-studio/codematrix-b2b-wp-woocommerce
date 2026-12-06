@@ -2,7 +2,7 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #323 (436 PASS / 0 FAIL), включая Customer Pricing read/cart-tier/restore через optimized Price Storage. Static CI #909 на текущем документационном HEAD также прошёл. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
+**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #326 (441 PASS / 0 FAIL), включая Customer Pricing optimized-storage read/write/delete/restore и variation tax context для tier table/active-price fallback. Static CI #914 на code/test commit прошёл. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
 
 ## Счётчик выполнения
 

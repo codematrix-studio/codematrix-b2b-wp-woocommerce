@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `2eedfdfef89db03afd5a57d90a5a3972fa4a686c`; на нём Runtime CI #323 прошёл (436 PASS / 0 FAIL), Static CI #908 также прошёл. Текущий документационный `main`: `1a7ab4747d67a1062746765927f3c4bc5de34d75`, Static CI #909 — SUCCESS. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `4e2b53dad5cbda5a6772b3fb4de0b8fd02892616`; на нём Runtime CI #326 прошёл (441 PASS / 0 FAIL), Static CI #914 также прошёл. Runtime #324/#325 дополнили Price Storage write/delete coverage. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -1253,3 +1253,12 @@ Runtime CI #321 (47619624571) passed two dedicated assertions. For product_value
 Runtime CI #323 (47620005786) verifies Customer Pricing read/cart-tier/restore across the Price Storage lifecycle. Runtime CI #325 (47620461036) extends it: while optimized storage is active, Customer Pricing helpers update regular 55.00, sale 45.00 and tiers 3:40.00; bridge flush moves the new values into the optimized table and removes managed postmeta rows; cart recalculation applies 40.00; a subsequent helper call deletes Sale Price while preserving Regular Price; reverse restore returns regular 55.00, empty sale and tiers 3:40.00 to postmeta.
 
 **CI:** Static #908 (47620005766) — SUCCESS; Runtime #323 — SUCCESS, 436 PASS / 0 FAIL. This covers migration → optimized read/cart-tier → restore. Customer Pricing write operations while optimized mode is already active, production data migration, concurrent writes and browser rendering remain NOT TESTED.
+
+
+## 37. Variation-specific tax context for tier table and active price (2026-12-06)
+
+Source review found that variation tier-table rows and the B2C fallback comparison in the variation active-price callback passed the parent variable product to `b2bking_wc_get_price_to_display()`. The variation may have its own tax class, so using the parent object can apply the wrong tax context. The calls now pass `$variation` in both paths.
+
+Runtime CI #326 (47620568084) creates a variable product with standard tax class and a variation with `reduced-rate`, captures WooCommerce's including/excluding-tax conversion filters, and verifies that both the rendered variation tier table and active-price fallback pass the variation object—not the parent—to tax conversion.
+
+**CI:** Static #914 (47620568145) — SUCCESS; Runtime #326 — SUCCESS, 441 PASS / 0 FAIL. The test verifies the product context passed into tax conversion; it does not verify final amounts against configured tax rates or browser rendering.

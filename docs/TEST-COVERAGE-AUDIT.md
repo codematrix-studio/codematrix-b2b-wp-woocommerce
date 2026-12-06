@@ -6,11 +6,12 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `2eedfdfef89db03afd5a57d90a5a3972fa4a686c`.
+Latest verified code/test commit for this audit: `4e2b53dad5cbda5a6772b3fb4de0b8fd02892616`.
 
-- Static CI #908: [47620005766](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620005766) — SUCCESS.
-- WordPress/WooCommerce runtime CI #323: [47620005786](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620005786) — SUCCESS, 436 PASS assertions and zero FAIL assertions.
-- Current documentation HEAD `1a7ab4747d67a1062746765927f3c4bc5de34d75` passed Static CI #909: [47620056233](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620056233) — SUCCESS; runtime was not rerun because only documentation changed.
+- Static CI #914: [47620568145](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568145) — SUCCESS.
+- WordPress/WooCommerce runtime CI #326: [47620568084](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568084) — SUCCESS, 441 PASS assertions and zero FAIL assertions.
+- Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
+- Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
 
 ## Coverage added for completed quantity changes
@@ -210,3 +211,8 @@ Runtime CI #323 (47620005786) passed the optimized storage integration fixture: 
 Runtime CI #325 (47620461036) extends #323 with write and delete operations while Price Storage is already active. The fixture writes Regular Price 55.00, Sale Price 45.00 and tier 3:40.00 through the Customer Pricing helpers, flushes the bridge queue, verifies the values are readable from the optimized table and confirms the corresponding managed postmeta rows are absent. Cart recalculation then applies the newly written tier price 40.00. The helper subsequently clears the individual Sale Price while optimized storage is active; the optimized read returns regular 55.00 and empty sale. Reverse restore returns regular 55.00, empty sale and tier 3:40.00 to standard postmeta.
 
 Static CI #913 (47620461086) and Runtime CI #325 passed; the full runtime workflow recorded 439 PASS / 0 FAIL. Deleting tier metadata while optimized, Customer Pricing admin CRUD/CSV round-trip and browser storefront rendering remain NOT TESTED.
+
+
+### Variation tax context — Runtime CI #326 (2026-12-06)
+
+Runtime CI #326 (47620568084) verifies that the variation tier table and variation active-price B2C fallback use the variation object for WooCommerce tax conversion rather than the parent variable product. The fixture assigns different tax classes to parent and variation and captures both including/excluding-tax filters. Static CI #914 and Runtime CI #326 passed; 441 PASS / 0 FAIL. This validates the object context, not the final tax amount under configured rates or storefront rendering.

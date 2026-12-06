@@ -480,3 +480,8 @@ Customer Pricing: duplicate-line aggregation, frontend quantity map, active-pric
 
 
 - 2026-12-06: Runtime CI #323 (47620005786) подтвердил Customer Pricing read/cart-tier/restore в optimized Price Storage. Runtime CI #325 (47620461036) дополнил сценарий: при active state helper записал regular 55.00, sale 45.00 и tiers 3:40.00 в optimized table; bridge flush удалил raw postmeta, cart recalculation применил 40.00, затем helper удалил sale price из optimized table, сохранив regular 55.00. Reverse restore вернул regular 55.00, sale empty и tiers 3:40.00 в postmeta. Static CI #913 (47620461086) и Runtime CI #325 прошли; 439 PASS / 0 FAIL.
+
+
+- 2026-12-06: Runtime CI #324 (47620306771) подтвердил Customer Pricing writes while optimized: setters записывают regular 55.00, sale 45.00 и tier 3:40.00; write queue переносит значения в optimized table и удаляет bridge postmeta; cart recalculation использует новую tier price 40.00. 438 PASS / 0 FAIL.
+- 2026-12-06: Runtime CI #325 (47620461036) подтвердил удаление individual sale price из optimized Price Storage при сохранении regular price 55.00. 439 PASS / 0 FAIL.
+- 2026-12-06: Runtime CI #326 (47620568084) подтвердил variation tax context в tier table и active-price B2C fallback; оба пути используют WC_Product_Variation, а не родительский variable product. Static CI #914 (47620568145) и Runtime CI #326 прошли; 441 PASS / 0 FAIL.

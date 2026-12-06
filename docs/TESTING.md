@@ -64,10 +64,10 @@ Runtime scripts:
 
 Latest verified CI baseline (2026-12-06):
 
-- Latest code/test commit: `2eedfdfef89db03afd5a57d90a5a3972fa4a686c`.
-- Runtime CI #323: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620005786 — SUCCESS, 436 PASS assertions and zero FAIL assertions. Includes Customer Pricing reads and applies individual tier pricing from optimized Price Storage after migration, then restores the values to postmeta.
-- Static CI #908: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620005766 — SUCCESS.
-- Current documentation HEAD `1a7ab4747d67a1062746765927f3c4bc5de34d75`: Static CI #909 https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620056233 — SUCCESS.
-- Standalone validation: 94 assertions, zero failures. Runtime was not rerun for the documentation-only commit.
+- Latest code/test commit: `4e2b53dad5cbda5a6772b3fb4de0b8fd02892616`.
+- Runtime CI #326: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568084 — SUCCESS, 441 PASS assertions and zero FAIL assertions. Includes variation tax-context checks for tier-table rendering and active-price fallback.
+- Static CI #914: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568145 — SUCCESS.
+- Price Storage Customer Pricing write #324: 438 PASS / 0 FAIL; sale-price deletion #325: 439 PASS / 0 FAIL.
+- Standalone validation: 94 assertions, zero failures. Browser storefront interaction remains outside this runtime suite.
 
 The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.
