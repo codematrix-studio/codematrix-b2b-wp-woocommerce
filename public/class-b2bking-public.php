@@ -8493,6 +8493,23 @@ class B2bking_Public{
 		            	)
 			    	]);
 
+		// Fail validation before customer creation when protected storage is unavailable.
+		$total_protected_upload_size = 0;
+		foreach ( $file_upload_fields as $file_upload_field ) {
+			$file_key = 'b2bking_custom_field_' . $file_upload_field->ID;
+			if ( isset( $_FILES[ $file_key ]['size'] ) ) {
+				$sizes = is_array( $_FILES[ $file_key ]['size'] ) ? $_FILES[ $file_key ]['size'] : array( $_FILES[ $file_key ]['size'] );
+				foreach ( $sizes as $size ) {
+					if ( is_numeric( $size ) ) {
+						$total_protected_upload_size += max( 0, (int) $size );
+					}
+				}
+			}
+		}
+		if ( $total_protected_upload_size > 0 && ! B2bking_Registration_Files::can_accept_upload( $total_protected_upload_size ) ) {
+			$errors->add( 'username_error', esc_html__( 'Secure file storage is currently unavailable. Please try again later or contact the site administrator.', 'b2bking' ) );
+		}
+
 		foreach($file_upload_fields as $file_upload_field){
 			// get field and check if set
 			$field_value = sanitize_text_field(filter_input(INPUT_POST, 'b2bking_custom_field_'.$file_upload_field->ID)); 
