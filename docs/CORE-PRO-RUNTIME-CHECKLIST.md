@@ -863,3 +863,21 @@ The following previously completed quantity changes now have WordPress/WooCommer
 **Evidence:** runtime workflow [47544385577](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544385577), commit `fd8bdffac77ac41769876d8ee50ad491743b2bfa`; all 287 runtime PASS assertions passed.
 
 **Still NOT TESTED:** category/tag scope against real WooCommerce term assignments, variable-product/variation scope, excluding-multiple-options behavior, all rule consumers that invoke the shared evaluator, and a browser-driven cart update. These require separate targeted scenarios.
+
+
+## 12. Automated Dynamic Rules variation-scope regression (2026-12-06)
+
+The runtime suite now verifies the shared Applicable Products Total Quantity condition evaluator against a parent product and two child variation IDs:
+
+- Parent-product Applies To includes a simple parent cart line and all child variation lines.
+- Variation-specific Applies To aggregates duplicate cart lines for the selected variation only.
+- Sibling variations and unrelated products are excluded.
+- Exact-threshold pass and a changed threshold fail are both asserted.
+- The regression exposed a request-cache defect: the cache key previously omitted Applies To metadata, so retargeting the same rule within one request could reuse the prior scope's total. The key now includes both the Applies To value and its multi-select selector metadata.
+
+**Code/test commit:** `5c71082cacd1f70328d70789e4a27f358ceb9498`  
+**Cache fix commit:** `abdc4686fb1660a823173bdc50261c25b080ef46`  
+**Static CI:** [47590119649](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590119649) — success  
+**WordPress/WooCommerce runtime CI:** [47590119699](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590119699) — success, 292 PASS assertions, zero FAIL assertions.
+
+This does not cover Required Multiple or Minimum Order variation behavior, variation AJAX add-to-cart, or browser-driven cart updates; those remain NOT TESTED.
