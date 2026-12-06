@@ -142,6 +142,45 @@ $runtime_reference_fault_check(
 	'Registration Files refuses deletion when HPOS storage-table detection fails'
 );
 
+$runtime_registration_field_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_custom_field',
+		'post_status' => 'publish',
+		'post_title'  => 'Original runtime field label',
+	),
+	true
+);
+update_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_label', 'Original runtime field label' );
+update_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_type', 'text' );
+update_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_placeholder', 'Original placeholder' );
+$runtime_update_registration_field = new ReflectionMethod( 'B2bking_Mcp', 'update_registration_field' );
+$runtime_update_registration_field->setAccessible( true );
+$runtime_registration_meta_fault = static function ( $query ) {
+	if ( false !== strpos( $query, 'UPDATE ' . $GLOBALS['wpdb']->postmeta ) && false !== strpos( $query, "meta_key = 'b2bking_custom_field_field_placeholder'" ) && false !== strpos( $query, 'Changed placeholder' ) ) {
+		return 'UPDATE codematrix_missing_registration_field_meta SET meta_value = 1';
+	}
+	return $query;
+};
+add_filter( 'query', $runtime_registration_meta_fault );
+$runtime_registration_field_result = $runtime_update_registration_field->invoke(
+	null,
+	array(
+		'field_id'    => $runtime_registration_field_id,
+		'label'       => 'Changed field label',
+		'placeholder' => 'Changed placeholder',
+	)
+);
+remove_filter( 'query', $runtime_registration_meta_fault );
+$runtime_registration_field_error_data = is_wp_error( $runtime_registration_field_result ) ? $runtime_registration_field_result->get_error_data() : array();
+codematrix_runtime_assert(
+	is_wp_error( $runtime_registration_field_result )
+	&& 'Original runtime field label' === get_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_label', true )
+	&& 'Original placeholder' === get_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_placeholder', true )
+	&& empty( $runtime_registration_field_error_data['unrestored_meta'] ),
+	'MCP registration-field update restores earlier metadata after a later metadata write fails'
+);
+wp_delete_post( $runtime_registration_field_id, true );
+
 $runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'plain_copies' );
 $runtime_plain_copies_method->setAccessible( true );
 $runtime_companion_file = trailingslashit( wp_upload_dir()['basedir'] ) . '2026/12/source.jpg';
@@ -5135,6 +5174,28 @@ codematrix_runtime_assert( $subscriber_response->get_status() >= 400, 'subscribe
 $admin = get_user_by( 'login', 'admin' );
 codematrix_runtime_assert( $admin instanceof WP_User, 'CI administrator account exists' );
 wp_set_current_user( $admin->ID );
+
+add_role( 'codematrix_runtime_shop_manager', 'CodeMatrix Runtime Shop Manager', array( 'read' => true, 'codematrix_manage_shop_api' => true ) );
+$runtime_custom_cap_user = wp_insert_user(
+	array(
+		'user_login' => 'ci_custom_cap_manager',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-custom-cap-manager@example.test',
+		'role'       => 'codematrix_runtime_shop_manager',
+	)
+);
+$runtime_custom_cap_filter = static function () {
+	return 'codematrix_manage_shop_api';
+};
+add_filter( 'b2bking_backend_capability_needed', $runtime_custom_cap_filter );
+wp_set_current_user( $runtime_custom_cap_user );
+$custom_cap_request = new WP_REST_Request( 'GET', '/wc/v3/b2bking/status' );
+$custom_cap_response = rest_do_request( $custom_cap_request );
+remove_filter( 'b2bking_backend_capability_needed', $runtime_custom_cap_filter );
+wp_set_current_user( $admin->ID );
+codematrix_runtime_assert( 200 === $custom_cap_response->get_status(), 'Shopify REST permission callback honors the configured B2BKing backend capability' );
+wp_delete_user( $runtime_custom_cap_user );
+remove_role( 'codematrix_runtime_shop_manager' );
 
 codematrix_runtime_assert( function_exists( 'wp_get_abilities' ) && function_exists( 'wp_get_ability' ) && function_exists( 'wp_has_ability_category' ), 'WordPress Abilities API is available' );
 $registered_abilities = wp_get_abilities( array( 'namespace' => 'b2bking' ) );
