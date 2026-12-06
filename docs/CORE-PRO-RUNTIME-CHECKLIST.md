@@ -1160,3 +1160,6 @@ Runtime run #276 reached the Required Multiple save test and failed its first po
 
 
 **Run #276 assertion-level result:** both new product/category/tag assertions passed: all three scopes rejected quantity 5 below 6, and all three accepted the exact boundary 5. The overall runtime job still failed later at the separate Required Multiple save assertion; this does not invalidate the already reported scope assertions.
+
+
+**Patch-location clarification:** the first follow-up edit still matched the earlier group-rule callback because both handlers contain the same field read; run #277 therefore still tests the misplaced version and is not a verification run for the standard-rule fix. The latest commit explicitly targets the assignment inside `b2bking_save_rules_metaboxes()` and restores the group-rule handler's original read. Commit: `f91d1bf59ced6bd33455ab711bccfe6d4dba16ec`. Await the new runtime run.
