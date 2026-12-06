@@ -1241,10 +1241,15 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			'b2bking_have_required_multiple_rules_list_ids_elements',
 			array( 'group_' . $dynamic_group_id => array( $required_multiple_taxonomy_rule_id ) )
 		);
-		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $required_multiple_taxonomy_parent_id . ',category_' . (int) $required_multiple_category_term['term_id'] );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'category_' . (int) $required_multiple_category_term['term_id'] );
 		$enable_required_multiple_parent_scope = static function () { return true; };
 		add_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_scope );
-		$GLOBALS['b2bking_data'] = array();
+		$prime_required_multiple_taxonomy_rule = static function ( $rule_id, $product_id ) {
+			$GLOBALS['b2bking_data'] = array();
+			b2bking()->set_global_data( 'b2bking_required_multiple_rules_apply', array( $rule_id ), $product_id );
+			b2bking()->set_global_data( 'b2bking_required_multiple', array( $rule_id ), $product_id, get_current_user_id() );
+		};
+		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_category_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
@@ -1254,7 +1259,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			'Required Multiple category scope aggregates matching products 2 + 3 and excludes unrelated quantity 10'
 		);
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
-		$GLOBALS['b2bking_data'] = array();
+		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_category_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
 			wc_get_product( $required_multiple_taxonomy_product_a_id )
@@ -1263,9 +1268,9 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			! isset( $required_multiple_category_boundary['step'] ),
 			'Required Multiple category scope rejects aggregate quantity below threshold 6'
 		);
-		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $required_multiple_taxonomy_parent_id . ',tag_' . (int) $required_multiple_tag_term['term_id'] );
+		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'tag_' . (int) $required_multiple_tag_term['term_id'] );
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;5' );
-		$GLOBALS['b2bking_data'] = array();
+		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_tag_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
 			wc_get_product( $required_multiple_taxonomy_product_a_id )
@@ -1275,7 +1280,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			'Required Multiple tag scope aggregates matching products 2 + 3 and excludes unrelated quantity 10'
 		);
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
-		$GLOBALS['b2bking_data'] = array();
+		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
 		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
 			array(),
 			wc_get_product( $required_multiple_taxonomy_product_a_id )
