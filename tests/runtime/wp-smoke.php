@@ -5626,4 +5626,60 @@ codematrix_runtime_assert(
 	'CSV Quick Order preserves a fractional quantity of 2.5 in the WooCommerce cart; actual: ' . wp_json_encode( $quickorder_quantity )
 );
 
+// Verify fractional offer quantities are compared against managed stock without integer truncation.
+$offer_stock_product = new WC_Product_Simple();
+$offer_stock_product->set_name( 'CI Offer fractional stock quantity' );
+$offer_stock_product->set_status( 'publish' );
+$offer_stock_product->set_manage_stock( true );
+$offer_stock_product->set_stock_quantity( 2 );
+$offer_stock_product->set_regular_price( '10.00' );
+$offer_stock_product->set_price( '10.00' );
+$offer_stock_product_id = $offer_stock_product->save();
+codematrix_runtime_assert( $offer_stock_product_id > 0, 'Offer fractional-stock product is created with stock quantity 2' );
+
+$offer_stock_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_offer',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Offer fractional stock boundary',
+	)
+);
+codematrix_runtime_assert( $offer_stock_id > 0, 'Offer fractional-stock fixture is created' );
+update_post_meta( $offer_stock_id, 'b2bking_offer_details', 'product_' . $offer_stock_product_id . ';2.5;10.00' );
+update_post_meta( $offer_stock_id, 'b2bking_post_status_enabled', '1' );
+
+$offer_previous_user = get_current_user_id();
+$offer_test_user = get_users( array( 'number' => 1, 'fields' => 'ID' ) );
+$offer_test_user_id = empty( $offer_test_user ) ? 0 : (int) $offer_test_user[0];
+$offer_shortcode_output = '';
+$offer_shortcode_error = '';
+if ( $offer_test_user_id > 0 ) {
+	wp_set_current_user( $offer_test_user_id );
+	$offer_query_override = static function ( $args ) use ( $offer_stock_id ) {
+		return array(
+			'post_type'      => 'b2bking_offer',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'p'              => $offer_stock_id,
+		);
+	};
+	add_filter( 'b2bking_offers_args', $offer_query_override );
+	try {
+		$offer_reflection = new ReflectionClass( 'B2bking_Public' );
+		$offer_public = $offer_reflection->newInstanceWithoutConstructor();
+		$offer_shortcode_output = $offer_public->b2bking_offers_shortcode_content( array( 'id' => 'none' ) );
+	} catch ( Throwable $error ) {
+		$offer_shortcode_error = $error->getMessage();
+	} finally {
+		remove_filter( 'b2bking_offers_args', $offer_query_override );
+		wp_set_current_user( $offer_previous_user );
+	}
+}
+wp_delete_post( $offer_stock_id, true );
+wp_delete_post( $offer_stock_product_id, true );
+codematrix_runtime_assert(
+	'' === $offer_shortcode_error && false !== strpos( $offer_shortcode_output, 'Insufficient stock' ),
+	'Offer rendering flags 2.5 requested units as insufficient when managed stock is 2; error: ' . $offer_shortcode_error
+);
+
 echo 'WordPress/WooCommerce runtime smoke tests passed.' . PHP_EOL;
