@@ -102,3 +102,8 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 ### Minimum Order scope fixture follow-up (2026-12-06)
 
 Run #275 failed at the combined product/category/tag assertion after earlier runtime assertions passed. The scope test had referenced rule-index variables declared later in the smoke file and inherited a cart from a different test, so it was not isolated. The test now owns its temporary rule index and 2 + 3 cart fixture and restores all prior state. The corrected product/category/tag assertions are **NOT TESTED / pending CI** until the new runtime run succeeds.
+
+
+### Required Multiple standard-rule save validation follow-up (2026-12-06)
+
+Run #276 showed the test was invoking the standard rule callback, but the previous validation had been added to the separate group-rule callback. The standard `b2bking_rule` save path now has the finite positive scalar validation and CLI-safe POST fallback. Re-run CI before counting the runtime assertions as PASS.
