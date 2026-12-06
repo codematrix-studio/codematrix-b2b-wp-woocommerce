@@ -113,3 +113,10 @@ Run #276 individually confirmed the Minimum Order product/category/tag assertion
 
 
 The first correction attempt still matched the group-rule handler; run #277 does not verify the standard-rule callback. Commit `f91d1bf59ced6bd33455ab711bccfe6d4dba16ec` now explicitly patches the `b2bking_save_rules_metaboxes()` handler. Keep Required Multiple save coverage pending until its new runtime run passes.
+
+
+### Verification result — runtime run #278 (2026-12-06)
+
+Run #278 completed successfully. This verifies the corrected Minimum Order product/category/tag scopes, product editor min/max/step save validation, Required Multiple standard-rule save validation, Price Storage MyISAM coverage, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. Static checks also passed. The corresponding earlier failed runs are retained above as debugging history, not as current blockers.
+
+The first two test batches above are now covered by the current runtime suite. Remaining next batches begin with Customer Pricing cart tiers, variation aggregation and recalculation, followed by Group Rules synchronization/cache/cron and the integration/admin/lifecycle matrix.
