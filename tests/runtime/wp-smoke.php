@@ -2554,6 +2554,8 @@ $customer_pricing_storage_write_result = $customer_pricing_run_save_action(
 $customer_pricing_storage_write_success = isset( $customer_pricing_storage_write_result['response']['success'] )
 	&& true === $customer_pricing_storage_write_result['response']['success'];
 B2bking_Price_Storage::flush_write_queue();
+// The cart calculation below must run as the target customer, not the admin who saved the prices.
+wp_set_current_user( $customer_pricing_storage_ajax_previous_user );
 clean_post_cache( $dynamic_product_id );
 B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
 $customer_pricing_storage_written_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
@@ -2600,6 +2602,7 @@ codematrix_runtime_assert(
 	&& 40.0 === (float) $customer_pricing_storage_write_price,
 	'Customer Pricing cart recalculation uses a tier written after optimized Price Storage was activated'
 );
+wp_set_current_user( $customer_pricing_import_admin_id );
 $customer_pricing_storage_sale_delete_result = $customer_pricing_run_save_action(
 	'wp_ajax_b2bking_product_customer_price_save',
 	array(
