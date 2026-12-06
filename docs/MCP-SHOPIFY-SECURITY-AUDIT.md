@@ -1,12 +1,12 @@
 # MCP and Shopify REST Security Audit
 
 **Branch:** `main`  
-**Audit date:** 2026-12-04  
+**Audit snapshot date:** 2026-12-04  
 **Scope:** `includes/components/class-b2bking-mcp.php` and `includes/components/class-b2bking-shopify-rest.php`
 
 ## Status
 
-This audit began with source-level review and now includes a disposable WordPress/WooCommerce runtime workflow. As of 2026-12-04, selected Shopify REST routes, WordPress Abilities API permissions, MCP Adapter HTTP/session behavior, MCP write abilities, WooCommerce pricing, payment and shipping filters, and plugin activation/reactivation have been exercised in GitHub Actions. The latest runtime run (47387311340) passed 116 assertions. A separate shell-based HTTP smoke test uses curl over a real TCP socket and a one-use WordPress Application Password to initialize an MCP session, list tools, discover B2BKing abilities, and revoke the credential. This is not a third-party MCP SDK/client compatibility test, a live Shopify account connection, or a browser checkout.
+This audit began with source-level review and now includes a disposable WordPress/WooCommerce runtime workflow. This document records the MCP/Shopify security audit scope and the specific historical CI evidence available when this audit snapshot was written. It is not the current overall CI status. For current repository-wide Static/Runtime runs and their verified limits, see `docs/TESTING.md` and `docs/CORE-PRO-PROGRESS.md`. The 2026-12-04 run [47387311340](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47387311340) passed 116 assertions for the scenarios listed in this audit; do not treat that count as the latest whole-repository runtime count. A separate shell-based HTTP smoke test uses curl over a real TCP socket and a one-use WordPress Application Password to initialize an MCP session, list tools, discover B2BKing abilities, and revoke the credential. This is not a third-party MCP SDK/client compatibility test, a live Shopify account connection, or a browser checkout.
 
 ## Исправленные проблемы MCP
 
