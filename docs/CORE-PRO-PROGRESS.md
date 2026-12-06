@@ -16,11 +16,11 @@
 
 **Важно:** 90 — это число закрытых записей аудита, а не процент готовности всего плагина. Нельзя вычислять процент завершения, пока не составлен полный конечный перечень работ.
 
-## Завершённые статические блоки
+## Проверенные блоки (статический аудит и runtime там, где он указан)
 
-- **Group Rules:** статический аудит дополнен runtime-проверками перехода группы по заказу, order-status hook, периодического batch и агрегации оплаченных заказов parent + subaccount (Runtime CI #307–#309). Не проверены browser editor flow и полная матрица HPOS/classic.
+- **Group Rules:** статический аудит дополнен runtime-проверками перехода группы по заказу, order-status hook, периодического batch и агрегации оплаченных заказов parent + subaccount (Runtime CI #308–#309). Не проверены browser editor flow и полная матрица HPOS/classic.
 - **Registration Files:** завершена статическая проверка защищённой загрузки, доступа, CRM, shared URL и миграции. Один пограничный сценарий с общим legacy attachment ID остаётся на отдельное решение (§17.38–§17.39). Runtime upload/download/migration не запускались.
-- **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Runtime migration/restore не запускались; не включать на production до тестов.
+- **Price Storage:** завершён статический аудит таблицы, bridge, миграции/restore, InnoDB/MyISAM, WPML, browser runner, Action Scheduler, admin AJAX и WP-CLI (§17.40–§17.51). Автоматические runtime-сценарии полного optimize/restore и MyISAM-проверки прошли CI; production migration, конкурентные изменения и реальная длительная фоновая обработка не проверены.
 - **Customer Pricing / Customer Price Lists:** статический аудит CRM/AJAX/CSV дополнен runtime-проверками индивидуальных tiers на duplicate variation lines, Sum Up Variations, cart identity/replacement, unchanged-cart guard, frontend quantity map и cart-item display callback (Runtime CI #307). Save/delete/import/export, active-price-under-range и реальный browser hover/display остаются непроверенными.
 - **Early Access:** завершён статический аудит feature toggles, feedback endpoint, nonce/capability, option verification, JS concurrency и bootstrap integration (§17.69–§17.72). Runtime toggles/feedback не запускались.
 - **Core/PRO bootstrap:** проверены главный файл плагина, init order, WooCommerce gates, module self-init, Admin/Public constructors, master Early Access switch и Shopify REST route registration (§17.73–§17.75). Runtime duplicate-plugin/WooCommerce-off/REST сценарии не запускались.

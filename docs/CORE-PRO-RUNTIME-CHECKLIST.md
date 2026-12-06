@@ -1211,10 +1211,3 @@ The standalone static regression test asserts that the additive expression exist
 Runtime CI #309 (47616559457) passed the disposable fixture with a parent B2B customer and linked subaccount. Their completed orders (150 + 75) are both included in the parent's all-time and daily order indexes (2 orders / 225), allowing the configured threshold of 200 to be met. With parent-account equivalence disabled, the account ID resolver returns only the parent account. The same current runtime suite retains the previously verified evaluator, order-status hook, periodic batch and daily throttle assertions.
 
 **CI:** Static #880 (47616559433) — SUCCESS; Runtime #309 — SUCCESS, 412 PASS / 0 FAIL. Browser editor and HPOS/classic storage matrix remain NOT TESTED.
-
-
-## Runtime verification update — Customer Pricing, bulk-order and Group Rules (2026-12-06)
-
-- Customer Pricing Runtime CI #307 (47615967842) — SUCCESS, 407 PASS / 0 FAIL. Verified duplicate variation-line aggregation, Sum Up Variations on/off, localized frontend quantity map, cart-item display callback preservation, cart identity/replacement recalculation and unchanged-cart guard. Browser hover/table rendering, active-price-under-range and CRM save/delete/import/export remain NOT TESTED.
-- Bulk-order Static CI #879 (47616316107) and Runtime CI #308 (47616245691) — SUCCESS. Both JavaScript calculation passes now add the global cart quantity to the accumulated product quantity. Static regression assertions reject the previous overwrite expression. Real browser bulk-order interaction remains NOT TESTED.
-- Group Rules Runtime CI #308 — SUCCESS for direct evaluator, order-status hook, periodic batch and daily throttle. Runtime CI #309 (47616559457) — SUCCESS for parent/subaccount aggregation (2 completed orders, total 225) and exclusion of subaccount orders when parent-account equivalence is disabled. Static CI #880 (47616559433) — SUCCESS. Browser editor and full HPOS/classic matrix remain NOT TESTED.
