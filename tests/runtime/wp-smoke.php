@@ -2083,8 +2083,12 @@ $GLOBALS['b2bking_data'] = array();
 
 // A scalar/corrupt migration-job option must fail closed in both cached and
 // database-refresh reads, and a save must not overwrite the malformed record.
-require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage.php';
-require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-job.php';
+if ( ! class_exists( 'B2bking_Price_Storage', false ) ) {
+	require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage.php';
+}
+if ( ! class_exists( 'B2bking_Price_Storage_Job', false ) ) {
+	require_once dirname( __DIR__, 2 ) . '/modules/price-storage/class-b2bking-price-storage-job.php';
+}
 $price_storage_job_option = B2bking_Price_Storage::JOB_OPTION;
 $missing_price_storage_job = '__codematrix_price_storage_job_missing__';
 $previous_price_storage_job = get_option( $price_storage_job_option, $missing_price_storage_job );
