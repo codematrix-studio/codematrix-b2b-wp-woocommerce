@@ -73,8 +73,13 @@ final class B2BKing_Purchase_Order_Gateway_Blocks extends AbstractPaymentMethodT
         return $values;
     }
     public function get_supported_features() {
-        $payment_gateways = WC()->payment_gateways->payment_gateways();
-        return $payment_gateways[ $this->name ]->supports;
+        // Use the initialized gateway directly; the global registry may not
+        // contain it yet during checkout-block initialization.
+        if ( ! $this->gateway || ! isset( $this->gateway->supports ) || ! is_array( $this->gateway->supports ) ) {
+            return [];
+        }
+
+        return $this->gateway->supports;
     }
 
 }
