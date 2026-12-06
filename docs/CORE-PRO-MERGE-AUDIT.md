@@ -2637,3 +2637,15 @@ Static CI #946 (47625014215) и Runtime CI #347 завершились SUCCESS; 
 Добавлены runtime assertions для комбинации min/max, decimal step boundaries, невыравненных значений и случая maximum-only.
 
 **CI:** Runtime #389 ([47657914999](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657914999)) — SUCCESS, 486 PASS / 0 FAIL log lines across the workflow; Static #1072 ([47657915016](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47657915016)) — SUCCESS на commit `d11d69ac5889b902cdd2ab18d5c7060fa711ab3b`. Стендовый browser acceptance остаётся NOT TESTED.
+
+
+## 17.154. Dynamic Rules — decimal min/max alignment для simple products
+
+После variation-specific проверки выполнен отдельный runtime проход по non-variation callback `b2bking_dynamic_minmax_order_amount_quantity()`. Для disposable simple product проверены точные decimal boundaries с binary floating-point noise, невыравненные значения и maximum-only сценарий:
+- min 0.30000000000000004 / max 0.8999999999999999 / step 0.1 дают математические границы 0.3 / 0.9 и initial input на minimum;
+- min 0.31 / max 0.89 / step 0.1 выравниваются внутрь до 0.4 / 0.8;
+- при одном maximum 0.8 переданный initial input 1 сохраняется.
+
+**Код не менялся:** проверка подтвердила ожидаемое поведение non-variation callback. Runtime fixture добавлен в `tests/runtime/wp-smoke.php`.
+
+**CI:** Runtime #390 ([47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252)) — SUCCESS, 490 PASS / 0 FAIL log lines across the workflow; Static #1077 ([47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144)) — SUCCESS на commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`.
