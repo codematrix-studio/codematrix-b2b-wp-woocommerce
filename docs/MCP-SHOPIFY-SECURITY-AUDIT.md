@@ -352,3 +352,32 @@ The WordPress/WooCommerce runtime suite reports 116 passing assertions. In addit
 The network smoke test in `tests/runtime/mcp-network-smoke.sh` uses a disposable administrator's one-use Application Password and real HTTP requests to WordPress REST and the MCP endpoint. It verifies REST reachability, Application Password authentication, denial of anonymous MCP initialization, authenticated MCP initialization/session creation, initialized notification, tool listing, ability discovery, and revocation of the temporary password. The credential is created and revoked within the disposable CI installation.
 
 The Shopify tests exercise the plugin's REST routes against controlled local test data. They do not authenticate to or exchange data with a live Shopify store. The MCP network smoke test uses curl rather than a third-party MCP SDK. Browser checkout/payment capture and WPML runtime translation propagation are not covered by this run.
+
+
+## Registration Files reference-query failures fail closed (2026-12-06)
+
+- Found a data-loss risk in CRM file deletion: `field_keys()`, the customer-reference lookup in `in_use()`, classic Purchase Order lookup in `is_po_reference()`, and HPOS table detection treated SQL errors like an empty result. The CRM handler could therefore delete a file without completing all reference checks.
+- These lookups now throw on database errors. `crm_remove()` catches the failure, logs a warning and returns an AJAX error without deleting the protected record or attachment. The same fail-closed behavior also protects the scheduled anonymous-upload cleanup path.
+- Runtime fault injection replaces each lookup with a missing-table query and verifies that all four methods throw instead of reporting no references.
+- Runtime #437 ([47672833250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47672833250)) — SUCCESS; Static #1182 ([47672833337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47672833337)) — SUCCESS.
+
+## Registration Files migration query and interrupted-write recovery (2026-12-06)
+
+- `query_int()` now throws on SQL errors. A failed pending/candidate/order lookup can no longer be converted to ID `0` and interpreted as a completed migration.
+- The shared-original-attachment lookup in `process()` now checks `$wpdb->last_error` and stops before migrating/deleting an original file if reference detection fails.
+- Runtime fault injection verifies both failure paths. A filesystem fixture also simulates a previous staged encrypted copy followed by an unavailable destination (`/dev/null`): the stale staged copy is discarded, the failed new copy is cleaned up, and the original attachment/file remains intact.
+- Runtime #440 ([47673342324](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673342324)) and Runtime #445 ([47674269294](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674269294)) — SUCCESS; Static #1185 ([47673342306](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673342306)) and Static #1190 ([47674269322](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674269322)) — SUCCESS.
+- This is controlled fault injection, not a browser acceptance test of real uploads or a long-running migration on the user's Herd site.
+
+## MCP write-failure and permission runtime checks (2026-12-06)
+
+- `update_registration_field()` and `update_registration_role()` already implement best-effort rollback of attempted metadata/post changes. Runtime fault injection now forces a metadata write failure in each handler and verifies that previous metadata and post fields are restored. This confirms the implemented rollback path for those operations; it is not a database transaction and cannot reverse arbitrary WordPress hook side effects.
+- `create_group()` intentionally does not delete the newly created group when a later credit-limit write fails. The error returns the new `group_id` and states that the group was created but the credit limit could not be verified. Runtime fault injection confirms this partial-state contract; it does not claim rollback.
+- The Shopify REST permission callback was exercised with a custom role/capability supplied by `b2bking_backend_capability_needed`; the custom-capability user was authorized. Default anonymous and Subscriber denial tests remain in place.
+- Runtime #441 ([47673446251](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673446251)), Runtime #444 ([47674100395](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674100395)), and Runtime #446 ([47674339374](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674339374)) — SUCCESS; Static #1186 ([47673446242](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673446242)), Static #1189 ([47674100337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674100337)), and Static #1191 ([47674339346](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674339346)) — SUCCESS.
+
+## Shopify sync contract decisions still open
+
+- The mappings endpoint uses `post_status => any` for parent products and variations. It therefore returns mapped draft/private catalog records to an authenticated user with the configured B2BKing backend capability. The endpoint does not return a separate publication-state field.
+- The route registration guard explicitly requires WooCommerce (`WC_PLUGIN_FILE` and `WC()`); source review confirms it returns without registering routes when WooCommerce is inactive. A separate WooCommerce-inactive runtime installation was not run.
+- Do not change the draft/private behavior until the intended synchronization contract is confirmed. A live Shopify store/app and the external consumer are not available in this CI environment.
