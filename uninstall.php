@@ -12,6 +12,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // Check if Keep Data and Settings on Uninstall option is activated. If activated, do not erase data and settings
 $keep_data_setting = boolval(apply_filters('b2bking_keepdata_uninstall', get_option( 'b2bking_keepdata_setting', 1 )));
 
+// Read legacy license identifiers before the plugin options are removed.
+$legacy_license_email = get_option('b2bking_license_email_setting', '');
+$legacy_license_key = get_option('b2bking_license_key_setting', '');
+
 // If "keep data" option is NOT activated
 if (!$keep_data_setting) {
 
@@ -22,8 +26,20 @@ if (!$keep_data_setting) {
 	    delete_option( $option->option_name );
 	}
 
-	// Remove legacy license options that do not use the b2bking_ prefix.
-	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE 'pluginactivation_%'" );
+	// Remove only this plugin's legacy activation options. The generic
+	// pluginactivation_ prefix is shared and must not be deleted globally.
+	if (
+		is_string($legacy_license_email) && '' !== $legacy_license_email &&
+		is_string($legacy_license_key) && '' !== $legacy_license_key
+	) {
+		$legacy_activation_prefix = 'pluginactivation_' . $legacy_license_email . '_' . $legacy_license_key . '_';
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like($legacy_activation_prefix) . '%'
+			)
+		);
+	}
 	delete_transient( 'b2bking_use_fallback_updates' );
 	if ( is_multisite() ) {
 		delete_site_option( 'b2bking_addon_updates' );
