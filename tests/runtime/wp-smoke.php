@@ -5574,4 +5574,56 @@ codematrix_runtime_assert(
 );
 
 
+// Exercise the public CSV Quick Order handler with a fractional quantity.
+$quickorder_product = new WC_Product_Simple();
+$quickorder_product->set_name( 'CI CSV Quick Order fractional quantity' );
+$quickorder_product->set_status( 'publish' );
+$quickorder_product->set_sku( 'ci-quick-order-fractional' );
+$quickorder_product->set_regular_price( '10.00' );
+$quickorder_product->set_price( '10.00' );
+$quickorder_product_id = $quickorder_product->save();
+codematrix_runtime_assert( $quickorder_product_id > 0, 'CSV Quick Order fractional-quantity product is created' );
+
+$quickorder_csv_path = tempnam( sys_get_temp_dir(), 'cm-quickorder-' );
+codematrix_runtime_assert( false !== $quickorder_csv_path, 'CSV Quick Order temporary upload file is created' );
+file_put_contents( $quickorder_csv_path, "ci-quick-order-fractional;2.5\n" );
+
+$quickorder_previous_cart = WC()->cart;
+$quickorder_cart = new WC_Cart();
+WC()->cart = $quickorder_cart;
+$quickorder_previous_post = $_POST;
+$quickorder_previous_files = $_FILES;
+$_POST['b2bking_submit_csvorder'] = '1';
+$_FILES['b2bking_csvorder'] = array(
+	'name'     => 'quick-order.csv',
+	'type'     => 'text/csv',
+	'tmp_name' => $quickorder_csv_path,
+	'error'    => UPLOAD_ERR_OK,
+	'size'     => filesize( $quickorder_csv_path ),
+);
+
+try {
+	$quickorder_reflection = new ReflectionClass( 'B2bking_Public' );
+	$quickorder_public = $quickorder_reflection->newInstanceWithoutConstructor();
+	$quickorder_public->b2bking_handle_file_upload();
+	$quickorder_items = $quickorder_cart->get_cart();
+	$quickorder_item = empty( $quickorder_items ) ? array() : reset( $quickorder_items );
+	$quickorder_quantity = $quickorder_item['quantity'] ?? null;
+} finally {
+	$_POST = $quickorder_previous_post;
+	$_FILES = $quickorder_previous_files;
+	WC()->cart = $quickorder_previous_cart;
+	if ( file_exists( $quickorder_csv_path ) ) {
+		unlink( $quickorder_csv_path );
+	}
+	wp_delete_post( $quickorder_product_id, true );
+	if ( function_exists( 'wc_clear_notices' ) ) {
+		wc_clear_notices();
+	}
+}
+codematrix_runtime_assert(
+	2.5 === (float) $quickorder_quantity,
+	'CSV Quick Order preserves a fractional quantity of 2.5 in the WooCommerce cart; actual: ' . wp_json_encode( $quickorder_quantity )
+);
+
 echo 'WordPress/WooCommerce runtime smoke tests passed.' . PHP_EOL;
