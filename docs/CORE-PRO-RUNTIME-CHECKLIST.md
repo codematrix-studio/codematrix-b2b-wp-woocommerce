@@ -1567,6 +1567,39 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 **Static CI:** #1178 ([47670494171](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47670494171)) — SUCCESS on source commit `493f6f31d797ca7a34df801aa638187a96201c2f`.
 
-**Runtime CI:** run #? was still in progress when this note was written; do not mark runtime PASS until its final result is confirmed.
+**Runtime CI:** #435 ([47670494114](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47670494114)) — SUCCESS. The MCP shipping-method semantics runtime workflow completed successfully.
 
 **Acceptance:** NOT TESTED — verify the returned audience restrictions against actual checkout with customers in two different shipping zones, and confirm that a method listed as allowed but outside the customer's zone is not presented at checkout.
+
+## 70. Registration Files — fail-closed reference checks and migration recovery (2026-12-06)
+
+**Source corrections:**
+- CRM file deletion now fails closed when SQL reference checks fail in registration-field discovery, customer usermeta, classic Purchase Order meta, or HPOS table detection. The file record/attachment is retained and the AJAX request returns an error rather than assuming that no references exist.
+- Migration batch queries now throw on SQL errors instead of returning ID `0` and being mistaken for end-of-work. The shared-original-attachment lookup also stops migration on a database error.
+- When an interrupted migration left a staged encrypted copy, the next processing attempt discards the stale stage. A failed write to the new encrypted destination leaves the original attachment/file intact and clears the new staged metadata.
+
+**Regression checks:** SQL fault injection covers all four deletion-reference lookups, migration batch query failure, and shared-original lookup failure. A filesystem fault fixture verifies interrupted-stage cleanup and preservation of the original source file.
+
+**CI:** Runtime #437 ([47672833250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47672833250)), #440 ([47673342324](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673342324)), and #445 ([47674269294](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674269294)) — SUCCESS. Static #1182 ([47672833337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47672833337)), #1185 ([47673342306](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673342306)), and #1190 ([47674269322](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674269322)) — SUCCESS.
+
+**Acceptance:** NOT TESTED — real upload/download, a long-running migration, and actual media conversion with shared attachments remain to be exercised on Herd.
+
+## 71. MCP — runtime failure-injection for rollback and partial-state contracts (2026-12-06)
+
+**Regression checks:**
+- Injected a registration-field metadata write failure; the previous field metadata was restored.
+- Injected a registration-role metadata write failure; previous metadata and post title were restored.
+- Injected a group credit-limit write failure after group creation; the MCP ability returned a persistence error with the created `group_id`. The group is deliberately not auto-deleted; callers can inspect and repair the partial state.
+- Exercised the Shopify REST permission callback with a custom role and the custom capability returned by `b2bking_backend_capability_needed`.
+
+**CI:** Runtime #441 ([47673446251](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673446251)), #444 ([47674100395](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674100395)), and #446 ([47674339374](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674339374)) — SUCCESS. Static #1186 ([47673446242](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47673446242)), #1189 ([47674100337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674100337)), and #1191 ([47674339346](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47674339346)) — SUCCESS.
+
+**Boundary:** Rollback remains best-effort, not a database transaction; WordPress hook side effects and failures in the rollback itself are not fully reversible.
+
+## 72. Shopify REST — sync policy decision remains open (2026-12-06)
+
+**Source review:** `register_routes()` returns without registering Shopify REST routes when WooCommerce is unavailable. The permission callback honors the configured B2BKing backend capability; its custom-capability path is covered by Runtime #441.
+
+**Unresolved behavior:** the mappings endpoint uses `post_status => any` for products and variations, so mapped draft/private records can be returned. The endpoint does not return a publication-state field. No behavior change is made until the intended Shopify sync policy is confirmed.
+
+**NOT TESTED:** separate runtime installation with WooCommerce inactive; live Shopify app/credentials; real sync of draft/private catalog records.
