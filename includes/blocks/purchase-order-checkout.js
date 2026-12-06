@@ -37,6 +37,8 @@ const Content = ({ eventRegistration, emitResponse }) => {
     const [attachmentId, setAttachmentId] = useState('');
     const [isHighlighted, setIsHighlighted] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadError, setUploadError] = useState('');
     const fileInputRef = useRef(null);
     const uploadRequestRef = useRef(0);
     const { onPaymentProcessing } = eventRegistration;
@@ -47,6 +49,15 @@ const Content = ({ eventRegistration, emitResponse }) => {
                 return {
                     type: emitResponse.responseTypes.ERROR,
                     message: __('Please enter your PO Number.', 'b2bking'),
+                };
+            }
+
+            if (selectedFile && (isUploading || !attachmentId)) {
+                return {
+                    type: emitResponse.responseTypes.ERROR,
+                    message: isUploading
+                        ? __('Please wait until the PO document upload is complete.', 'b2bking')
+                        : __('The PO document could not be uploaded. Please try again.', 'b2bking'),
                 };
             }
 
@@ -68,28 +79,41 @@ const Content = ({ eventRegistration, emitResponse }) => {
         });
 
         return () => unsubscribe();
-    }, [poNumber, attachmentId, emitResponse.responseTypes, onPaymentProcessing]);
+    }, [poNumber, attachmentId, selectedFile, isUploading, emitResponse.responseTypes, onPaymentProcessing]);
 
     function uploadFile(file) {
         if (!file) return;
         const uploadRequest = ++uploadRequestRef.current;
         setSelectedFile(file.name);
         setAttachmentId('');
+        setIsUploading(true);
+        setUploadError('');
         var formData = new FormData();
         formData.append('action', 'b2bking_checkout_ajax_file_upload');
         formData.append('b2bking_registration_file', 'po');
         formData.append('security', b2bking_po_settings.security);
         formData.append('file', file);
         fetch(b2bking_po_settings.ajaxurl, { method: 'POST', body: formData })
-            .then(function(r) { return r.text(); })
+            .then(function(r) {
+                if (!r.ok) throw new Error('Upload request failed');
+                return r.text();
+            })
             .then(function(id) {
                 // Ignore stale replies when another file was selected or the current upload was removed.
                 if (uploadRequest !== uploadRequestRef.current) return;
                 var parsedId = parseInt(id, 10);
-                if (parsedId > 0) setAttachmentId(String(parsedId));
+                if (parsedId > 0) {
+                    setAttachmentId(String(parsedId));
+                } else {
+                    setUploadError(__('The PO document could not be uploaded. Please try again.', 'b2bking'));
+                }
+                setIsUploading(false);
             })
             .catch(function() {
-                if (uploadRequest === uploadRequestRef.current) setAttachmentId('');
+                if (uploadRequest !== uploadRequestRef.current) return;
+                setAttachmentId('');
+                setIsUploading(false);
+                setUploadError(__('The PO document could not be uploaded. Please try again.', 'b2bking'));
             });
     }
 
@@ -123,6 +147,8 @@ const Content = ({ eventRegistration, emitResponse }) => {
         uploadRequestRef.current++;
         setSelectedFile(null);
         setAttachmentId('');
+        setIsUploading(false);
+        setUploadError('');
         if (fileInputRef.current) fileInputRef.current.value = '';
     }
 
@@ -168,7 +194,9 @@ const Content = ({ eventRegistration, emitResponse }) => {
                 style: { display: 'none' }
             }),
             fileList
-        )
+        ),
+        isUploading ? createElement('p', { className: 'b2bking-po-upload-status', role: 'status' }, __('Uploading PO document…', 'b2bking')) : null,
+        uploadError ? createElement('p', { className: 'woocommerce-error', role: 'alert' }, uploadError) : null
     ) : null;
 
     return createElement(

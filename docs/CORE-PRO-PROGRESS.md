@@ -423,3 +423,6 @@ MCP abilities и Shopify REST уже имеют успешные отдельн�
 
 
 - 2026-12-06: Hardened Purchase Order Checkout Blocks document uploads against asynchronous response races. Selecting a replacement file or removing the current file invalidates older upload requests, so a late AJAX response cannot attach a stale document ID to the order. Upload network failures leave the required-document validation unsatisfied. Static/runtime CI results are pending; this is a targeted client-side reliability fix, not a claim of full browser checkout verification.
+
+
+- 2026-12-06: Purchase Order Checkout Blocks now prevents checkout submission while a selected document is still uploading, including optional-document uploads. Failed HTTP/AJAX responses and invalid attachment IDs are surfaced as a localized error; the selected file must upload successfully before it can be submitted. Removing/replacing a file clears the state and stale responses remain ignored. Static/runtime CI pending; full browser checkout remains unverified.
