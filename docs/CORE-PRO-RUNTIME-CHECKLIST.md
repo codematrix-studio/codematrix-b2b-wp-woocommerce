@@ -1082,3 +1082,11 @@ Added an isolated WordPress/WooCommerce runtime fixture for a group-scoped Minim
 
 **Test commit:** `ae1ce5bd5228619f7ee37e362a849d32cb30c049`  
 **CI:** NOT VERIFIED — no workflow result has been checked for this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
+
+
+## Runtime follow-up: Price Storage class loading guard (2026-12-06)
+
+The Minimum Order assertions in runtime run #267 all passed. The job then failed after the smoke script attempted to include `B2bking_Price_Storage` and `B2bking_Price_Storage_Job` a second time, although the plugin had already loaded the classes. The smoke test now checks `class_exists(..., false)` before including either file.
+
+**Guard commit:** `2a37986b824b7753f9c8c9f43d94ed05fcca6f23`  
+**CI rerun:** pending; do not mark the overall runtime job green yet.
