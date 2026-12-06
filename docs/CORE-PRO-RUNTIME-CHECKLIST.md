@@ -1008,3 +1008,21 @@ The runtime suite verifies a discount rule with two selected simple products:
 **WordPress/WooCommerce runtime CI:** [47593413941](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593413941) — success, 323 PASS assertions, zero FAIL assertions.
 
 Category/tag discount scopes and greater/smaller operator boundaries remain NOT TESTED.
+
+
+## 20. Category/tag multi-select cart-discount duplicate-line regression (2026-12-06)
+
+The runtime suite verifies two separate multi-select discount rules:
+
+- A category rule applies to two products in the same product category; product A is split across two cart lines (2 + 3), product B contributes 4, and an unrelated product is excluded. The scoped total is 9 and the configured 10% discount is applied.
+- A tag rule uses the same product/cart scope and applies its configured 5% discount to the scoped total.
+- Both fees are asserted by their rule-specific names and exact amounts.
+
+The regression exposed that the category/tag loop marked a product as discounted after its first cart line. Later lines for the same `product_id + variation_id` were skipped, so duplicate-line quantities and subtotals were understated. The implementation now aggregates all duplicate lines for a product within the current taxonomy scope, then marks that product as discounted for subsequent selected taxonomy elements. This preserves the existing protection against discounting one product more than once across overlapping selected categories/tags.
+
+**Source fix:** `65b45a0b5e91adb66de94b0155137ca206751979`  
+**Final test commit:** `ed06d78ecd09eb9f3c478f1c886bf785bd1fd209`  
+**Static CI:** [47593933108](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593933108) — success  
+**WordPress/WooCommerce runtime CI:** [47593933055](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593933055) — success, 327 PASS assertions, zero FAIL assertions.
+
+Greater/smaller operator boundary matrices remain NOT TESTED.
