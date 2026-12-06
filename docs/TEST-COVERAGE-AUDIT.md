@@ -38,7 +38,7 @@ The following completed source changes still need dedicated runtime regression s
 5. Min/max quantity fields with duplicate cart lines: simple product, variable parent, same variation in multiple lines, distinct variations, and `b2bking_adjust_minmaxstep_qty_already_in_cart` on/off.
 6. Single-product Discount Sale Price, dynamic price display, cart-item price display and sale badge conditions using duplicate cart lines; verify `product_quantity` aggregation and first-matching-line `product_value` behavior.
 7. Product-editor save callback for min/max/step now has a disposable runtime fixture in commit `8dcb48393f4610ee2412a0bbe9970227f58bb27a`: fractional and zero values, empty clearing, omitted-field preservation, and rejection of arrays, negative, malformed and non-finite values. **CI is pending for this test commit; do not count it as PASS yet.**
-8. PRO Required Multiple rule save callback: valid integer/fractional steps accepted; empty, non-numeric, zero, negative and non-finite steps rejected without overwriting saved metadata.
+8. PRO Required Multiple rule save now validates a finite positive integer/fractional step and preserves existing metadata for empty, non-numeric, zero, negative, non-finite and array inputs. Runtime coverage was added in commit `6d2107d994ddd87274dbfe6601e6e5e5194b7039`; CI is pending.
 9. Floating-point min/max alignment boundaries: exact multiples, values just below/above a step boundary, tiny positive steps and very large ratios.
 10. Variation quantity tests for inherited parent minimum, fractional minimum/step, zero maximum, and classic/Store API cart updates.
 
