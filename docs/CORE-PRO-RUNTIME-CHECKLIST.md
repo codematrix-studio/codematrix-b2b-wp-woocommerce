@@ -1131,3 +1131,11 @@ The rule editor save callback now validates `required_multiple` steps as finite 
 **Source fix:** `7403ad2ed0eeebc182622cb318987591d0508449`  
 **Test commit:** `6d2107d994ddd87274dbfe6601e6e5e5194b7039`  
 **CI:** pending; do not count these new assertions as PASS until the runtime workflow succeeds.
+
+
+## Minimum Order quantity evaluator cleanup (2026-12-06)
+
+Runtime run #274 still failed in the product-scope branch at an unused `$cart_item['data']->get_price()` read. Inspection confirmed that all four `$item_price` assignments inside `b2bking_dynamic_minmax_order_amount()` were never read later in the function. Removed these dead dereferences from product and taxonomy quantity evaluation; quantity checks continue to use cart quantities, and value checks continue to use line totals/tax.
+
+**Source fix:** `a909a70e3532a6ecca566cd272a9616ac4b04b01`  
+**CI:** pending.
