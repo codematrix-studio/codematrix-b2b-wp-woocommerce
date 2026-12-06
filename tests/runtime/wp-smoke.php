@@ -734,6 +734,88 @@ codematrix_runtime_assert(
 $_POST = $previous_product_save_post;
 $_REQUEST = $previous_product_save_request;
 
+
+/*
+ * Variation-specific min/max product settings must subtract only the matching variation
+ * from duplicate cart lines, not sibling variations or the parent product's other lines.
+ */
+$minmax_variation_parent = new WC_Product_Variable();
+$minmax_variation_parent->set_name( 'CI variation-specific min/max parent' );
+$minmax_variation_parent->set_status( 'publish' );
+$minmax_variation_parent_id = $minmax_variation_parent->save();
+$minmax_variation_a = new WC_Product_Variation();
+$minmax_variation_a->set_parent_id( $minmax_variation_parent_id );
+$minmax_variation_a->set_status( 'publish' );
+$minmax_variation_a->set_regular_price( '10.00' );
+$minmax_variation_a->set_price( '10.00' );
+$minmax_variation_a_id = $minmax_variation_a->save();
+$minmax_variation_b = new WC_Product_Variation();
+$minmax_variation_b->set_parent_id( $minmax_variation_parent_id );
+$minmax_variation_b->set_status( 'publish' );
+$minmax_variation_b->set_regular_price( '10.00' );
+$minmax_variation_b->set_price( '10.00' );
+$minmax_variation_b_id = $minmax_variation_b->save();
+codematrix_runtime_assert(
+	$minmax_variation_parent_id > 0 && $minmax_variation_a_id > 0 && $minmax_variation_b_id > 0,
+	'Variation-specific min/max fixture parent and variations are created'
+);
+$previous_variation_minmax_setting = get_option( 'b2bking_disable_product_level_minmaxstep_setting', '__codematrix_missing__' );
+update_option( 'b2bking_disable_product_level_minmaxstep_setting', 0 );
+update_post_meta( $minmax_variation_parent_id, 'b2bking_quantity_product_min_b2c', '2.0' );
+update_post_meta( $minmax_variation_parent_id, 'b2bking_quantity_product_max_b2c', '20.0' );
+update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '4.25' );
+update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '12.75' );
+$minmax_variation_cart_items = array(
+	'ci-minmax-variation-a1' => array( 'product_id' => $minmax_variation_parent_id, 'variation_id' => $minmax_variation_a_id, 'quantity' => 1.25 ),
+	'ci-minmax-variation-a2' => array( 'product_id' => $minmax_variation_parent_id, 'variation_id' => $minmax_variation_a_id, 'quantity' => 0.75 ),
+	'ci-minmax-variation-b'  => array( 'product_id' => $minmax_variation_parent_id, 'variation_id' => $minmax_variation_b_id, 'quantity' => 5.0 ),
+	'ci-minmax-parent-line'  => array( 'product_id' => $minmax_variation_parent_id, 'variation_id' => 0, 'quantity' => 7.0 ),
+	'ci-minmax-unrelated'    => array( 'product_id' => $dynamic_product_id, 'variation_id' => 0, 'quantity' => 9.0 ),
+);
+$previous_variation_minmax_cart = WC()->cart;
+$previous_variation_minmax_user = get_current_user_id();
+$variation_minmax_cart = new class( $minmax_variation_cart_items ) {
+	private $items;
+	public function __construct( $items ) {
+		$this->items = $items;
+	}
+	public function get_cart() {
+		return $this->items;
+	}
+};
+WC()->cart = $variation_minmax_cart;
+wp_set_current_user( 0 );
+$GLOBALS['b2bking_data'] = array();
+$disable_variation_minmax_cache = static function () {
+	return false;
+};
+add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_variation_minmax_cache );
+add_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_variation_minmax_cache );
+$variation_minmax_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+	array( 'step' => '0.25' ),
+	wc_get_product( $minmax_variation_parent_id ),
+	wc_get_product( $minmax_variation_a_id )
+);
+codematrix_runtime_assert(
+	isset( $variation_minmax_args['min_value'], $variation_minmax_args['max_value'] )
+	&& 2.25 === (float) $variation_minmax_args['min_value']
+	&& 10.75 === (float) $variation_minmax_args['max_value'],
+	'Variation-specific min/max quantity subtracts duplicate matching variation lines only and preserves fractional boundaries; actual: ' . wp_json_encode( $variation_minmax_args )
+);
+remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_variation_minmax_cache );
+remove_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_variation_minmax_cache );
+WC()->cart = $previous_variation_minmax_cart;
+wp_set_current_user( $previous_variation_minmax_user );
+if ( '__codematrix_missing__' === $previous_variation_minmax_setting ) {
+	delete_option( 'b2bking_disable_product_level_minmaxstep_setting' );
+} else {
+	update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_variation_minmax_setting );
+}
+$GLOBALS['b2bking_data'] = array();
+wp_delete_post( $minmax_variation_a_id, true );
+wp_delete_post( $minmax_variation_b_id, true );
+wp_delete_post( $minmax_variation_parent_id, true );
+
 $quantity_condition_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
