@@ -1637,6 +1637,56 @@ delete_post_meta( $customer_pricing_regular_variation_id, 'b2bking_regular_produ
 delete_post_meta( $customer_pricing_regular_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
 $GLOBALS['b2bking_data'] = array();
 
+/*
+ * Dynamic Rules Fixed Price is an explicit later override: the individual
+ * tier price is calculated first, then an applicable fixed-price rule replaces it.
+ */
+$customer_pricing_dynamic_override_previous_cart = WC()->cart;
+$customer_pricing_dynamic_override_cart = new WC_Cart();
+$customer_pricing_dynamic_override_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_dynamic_override_product->set_price( '50.00' );
+$customer_pricing_dynamic_override_cart->cart_contents = array(
+	'ci-customer-dynamic-fixed-override' => array(
+		'key'          => 'ci-customer-dynamic-fixed-override',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_dynamic_override_product,
+	),
+);
+WC()->cart = $customer_pricing_dynamic_override_cart;
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_dynamic_override_cart );
+$customer_pricing_dynamic_override_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_individual_fixed_filter = array( $customer_pricing_public, 'b2bking_individual_pricing_fixed_price' );
+$customer_pricing_dynamic_tier_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+add_filter( 'woocommerce_product_get_price', $customer_pricing_individual_fixed_filter, 999, 2 );
+add_filter( 'woocommerce_product_get_price', $customer_pricing_dynamic_tier_filter, 1001, 2 );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_howmuch', '30.00' );
+remove_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999 );
+$customer_pricing_individual_tier_result = wc_get_product( $dynamic_product_id )->get_price();
+add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
+$customer_pricing_dynamic_override_result = wc_get_product( $dynamic_product_id )->get_price();
+codematrix_runtime_assert(
+	false === $customer_pricing_dynamic_override_marker
+	&& 42.5 === (float) $customer_pricing_individual_tier_result
+	&& 30.0 === (float) $customer_pricing_dynamic_override_result,
+	'Dynamic Rules fixed-price rule explicitly overrides the individual customer tier price after Customer Pricing calculates it'
+);
+remove_filter( 'woocommerce_product_get_price', $customer_pricing_individual_fixed_filter, 999 );
+remove_filter( 'woocommerce_product_get_price', $customer_pricing_dynamic_tier_filter, 1001 );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_howmuch', '42.50' );
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+WC()->cart = $customer_pricing_dynamic_override_previous_cart;
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
