@@ -1661,7 +1661,6 @@ class B2bking_Public{
 							} else {
 								jQuery('#place_order').prop('disabled', false);
 							}
-							}
 						});
 
 						function createCookie(name, value, days) {
