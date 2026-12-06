@@ -22,6 +22,20 @@ codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST
 codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is loaded' );
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
+$runtime_default_shipping_zone = new WC_Shipping_Zone( 0 );
+$runtime_default_shipping_instance = $runtime_default_shipping_zone->add_shipping_method( 'flat_rate' );
+$runtime_shipping_methods_method = new ReflectionMethod( 'B2bking_Mcp', 'shipping_methods' );
+$runtime_shipping_methods_method->setAccessible( true );
+$runtime_shipping_methods = $runtime_shipping_methods_method->invoke( null );
+$runtime_default_shipping_key = 'flat_rate:' . $runtime_default_shipping_instance;
+$runtime_default_shipping_found = $runtime_default_shipping_instance > 0
+	&& isset( $runtime_shipping_methods[ $runtime_default_shipping_key ] )
+	&& 'Rest of the world' === $runtime_shipping_methods[ $runtime_default_shipping_key ]['zone'];
+if ( $runtime_default_shipping_instance > 0 ) {
+	$runtime_default_shipping_zone->delete_shipping_method( $runtime_default_shipping_instance );
+}
+codematrix_runtime_assert( $runtime_default_shipping_found, 'MCP payment/shipping methods include the WooCommerce Rest of the world zone' );
+
 codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
 
 $runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'plain_copies' );
