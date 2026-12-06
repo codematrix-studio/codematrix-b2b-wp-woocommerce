@@ -1,7 +1,8 @@
 # MCP and Shopify REST Security Audit
 
 **Branch:** `main`  
-**Audit snapshot date:** 2026-12-04  
+**Initial audit snapshot:** 2026-12-04  
+**Subsequent addenda through:** 2026-12-06  
 **Scope:** `includes/components/class-b2bking-mcp.php` and `includes/components/class-b2bking-shopify-rest.php`
 
 ## Status
