@@ -1,6 +1,6 @@
 # Test coverage audit
 
-**Актуально на:** 2026-12-06  
+**Актуально на:** 2026-12-07  
 **Ветка:** `main`  
 **Scope:** automated coverage of the unified Core + PRO plugin. This document is not a claim of full product acceptance.
 
@@ -460,3 +460,20 @@ The Playwright suite in `tests/browser/dynamic-rules.spec.cjs` now verifies:
 The runtime job completed all steps: WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules HTTP actions, MyISAM Price Storage, MCP Adapter HTTP transport and deactivate/reactivate. The latest static job passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
 
 **Boundaries:** this confirms one simple-product / classic-cart discount path and the tested admin-list interactions. It does not confirm checkout, Store API end-to-end, variable-product/variation quantity behavior, or broad compatibility with third-party themes and plugins. Those remain **NOT TESTED**.
+
+
+## Dynamic Rules checkout order-review acceptance — Runtime CI #490 / Static CI #1272 (2026-12-07)
+
+**CI:** Runtime [47697136667](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47697136667) — SUCCESS; Static [47697136696](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47697136696) — SUCCESS. Both workflows ran against commit `56e0987eaee082ff6dbd2cfa13cd05095c153d7d`.
+
+The Playwright Dynamic Rules storefront test now continues from the verified classic cart into checkout and checks that the published 15% cart-total discount remains present in the order review. It verifies the checkout subtotal, negative `Total Cart Discount` amount and final total, including equality between the checkout total and the previously asserted cart total.
+
+The test supports both WooCommerce checkout implementations:
+- WooCommerce Blocks: `form.wc-block-checkout__form` and the checkout order-summary totals components;
+- classic shortcode checkout: `form.checkout` and `#order_review`.
+
+The preceding Runtime CI #489 failed because the first version of the test assumed a `/checkout/` URL and classic checkout markup. The CI site uses plain permalinks and WooCommerce Blocks; the diagnostic snapshot showed the checkout at `?page_id=7` and the expected discount already present. The test was corrected to detect the actual checkout form and assert the matching order-summary selectors. No production plugin code or production defaults were changed to resolve this test-fixture mismatch.
+
+Runtime #490 completed every workflow step successfully: WordPress/WooCommerce smoke, browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1272 passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
+
+**Boundaries:** this verifies cart-total discount continuity into checkout order review. It does not submit/place an order, validate payment gateway processing, prove Store API end-to-end behavior, or cover variable-product/variation storefront quantity behavior. Those remain **NOT TESTED**.
