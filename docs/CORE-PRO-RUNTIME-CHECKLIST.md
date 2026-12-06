@@ -1445,7 +1445,7 @@ Runtime assertions:
 **CI:** Runtime #390 ([47658172252](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172252)) — SUCCESS, 490 PASS / 0 FAIL строк логов всего workflow; Static #1077 ([47658172144](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658172144)) — SUCCESS на commit `e15a2d98bb979223a1f3931f556a6406ee7980ac`. Вместе с §55–56 это покрывает оба PHP callback, но не заменяет browser acceptance.
 
 
-## 57. Fractional Dynamic Rules min/max quantity thresholds (2026-12-06)
+## 58. Fractional Dynamic Rules min/max quantity thresholds (2026-12-06)
 
 В `public/class-b2bking-dynamic-rules.php` устранены десять сравнений, которые теряли дробную часть порога через `intval($howmuch)`. Теперь проверка использует исходное числовое значение порога.
 
@@ -1457,7 +1457,7 @@ Runtime fixture содержит две строки одного товара �
 **CI:** Runtime #393 ([47658498614](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498614)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1084 ([47658498661](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658498661)) — SUCCESS на commit `81adf539341a4a0935d036e6362b37e16407d113`. Ручная проверка редактора правил и browser checkout остаются отдельными пунктами приёмки.
 
 
-## 58. Fractional Dynamic Rules quantity conditions (2026-12-06)
+## 59. Fractional Dynamic Rules quantity conditions (2026-12-06)
 
 Исправлены 405 сравнений quantity-порогов, ранее приводивших значение условия через `intval($condition_details[2])`. Для равенства обе стороны сравнения нормализуются через `floatval()`; greater/smaller сохраняют дробную часть порога.
 
@@ -1469,7 +1469,7 @@ Runtime fixture Required Multiple: две строки выбранного то
 **CI:** Runtime #396 ([47658951621](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951621)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1091 ([47658951579](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47658951579)) — SUCCESS на commit `00e9217e45275814df7f2997ea26ee0e13b754c7`. Browser-проверка редактирования правил и storefront checkout остаётся отдельной приёмкой.
 
 
-## 59. Decimal Dynamic Rules value thresholds (2026-12-06)
+## 60. Decimal Dynamic Rules value thresholds (2026-12-06)
 
 Исправлены 39 денежных сравнений, ранее приводивших пороги через `intval($condition_details[2])`: cart total, product/category totals и order-total calculation bases теперь сохраняют десятичную часть. Ещё три сравнения filtered cart quantity также используют дробные значения. Оставшиеся 14 вызовов `intval($condition_details[2])` — проверки на ноль, не сравнения порогов.
 
@@ -1478,7 +1478,7 @@ Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smalle
 **CI:** Runtime #398 ([47659244139](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244139)) — SUCCESS, 494 PASS / 0 FAIL строк логов всего workflow; Static #1096 ([47659244154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659244154)) — SUCCESS на commit `8af9f96fe91a7a0828053fa146f916e655c4200b`.
 
 
-## 60. Fractional quantity parsing in public inputs (2026-12-06)
+## 61. Fractional quantity parsing in public inputs (2026-12-06)
 
 В `public/assets/js/public.js` и production `public/assets/js/public.min.js` заменён `parseInt()` на `parseFloat()` для:
 - Riode theme quantity plus/minus stepper — исходное дробное количество больше не усекается перед `stepUp()` / `stepDown()`;
@@ -1491,7 +1491,7 @@ Runtime fixture Customer Pricing / Discount Everywhere: `cart_total_value;smalle
 Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47659774694)) — SUCCESS, 494 PASS / 0 FAIL по полному workflow; JS handlers в браузере этим прогоном не исполнялись.
 
 
-## 61. Fractional quantities in CSV Quick Order (2026-12-06)
+## 62. Fractional quantities in CSV Quick Order (2026-12-06)
 
 **Automated runtime:** PASS — Runtime CI #404 ([47660611378](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660611378)). The in-process fixture uploads a CSV row for a known SKU with quantity `2.5`, invokes the public CSV Quick Order handler and verifies that the WooCommerce cart quantity remains `2.5`. Static CI #1114 ([47660610868](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47660610868)) also passed.
 
@@ -1499,7 +1499,7 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 
 
-## 62. Fractional quantities in Offer Details stock validation (2026-12-06)
+## 63. Fractional quantities in Offer Details stock validation (2026-12-06)
 
 **Automated runtime:** PASS — Runtime CI #406 ([47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250)). The fixture creates a product with managed stock 2 and an offer containing quantity 2.5, renders the real offers shortcode and confirms that the item is marked `Insufficient stock`. Static CI #1119 ([47661897359](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897359)) also passed.
 
@@ -1507,7 +1507,7 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 
 
-## 63. Registration Files — fail-closed upload policy (2026-12-06)
+## 64. Registration Files — fail-closed upload policy (2026-12-06)
 
 **Source correction:** при включённой защите (`b2bking_protect_registration_files`, default `true`) `handle_upload()` больше не переключается на обычный `media_handle_upload()` при недоступности storage/key/backend, недостатке дискового места, исчерпании PHP backend budget или ошибке создания защищённой копии. Возвращается `WP_Error`; причины логируются в WooCommerce logger. Прямой checkout AJAX bypass при отсутствии `b2bking_registration_file` закрыт. Обычная Media Library остаётся только при явном opt-out filter.
 
