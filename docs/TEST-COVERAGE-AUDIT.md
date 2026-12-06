@@ -1,22 +1,17 @@
-> **Актуализация 2026-12-06.** Главная сводка состояния находится в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md), а методика и текущие CI runs — в [TESTING.md](TESTING.md). Последний подтверждённый по числу assertions полный runtime baseline: #358, run 47627283458, 469 PASS / 0 FAIL. Более поздний Runtime CI run 47627778748 также завершился SUCCESS, но число assertions для него здесь не подтверждено. Не переносить число 469 на более поздний запуск. Ниже сохранена подробная история покрытия; старые формулировки и результаты относятся к своим датам и CI runs.
-
 # Test coverage audit — completed implementation
 
-**Audit date:** 2026-12-06  
-**Branch:** `main`  
-**Scope:** implementation already present in the unified Core + PRO plugin, including recent hardening and regression coverage. This is a coverage audit, not a claim of full product acceptance.
+**Актуально на:** 2026-12-06  
+**Ветка:** `main`  
+**Scope:** automated coverage of the unified Core + PRO plugin. This document is not a claim of full product acceptance.
 
 ## Verified automated baseline
 
-Latest verified code/test commit: `8b003aafa316a6f67386ce3fc47712a12e05a4f2`.
-
+- Latest Static CI: [47629620223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47629620223) — SUCCESS on current main commit `da3440327c6f68350457f6de26723fb0bbe9091a`.
+- Latest successful Runtime CI: [47627778748](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627778748) — SUCCESS on `9757ff744cb1f8793661de3a9c7e74a25c8c680f`. Assertion count is not stated because it was not confirmed in the available run result.
+- Last Runtime CI with a documented assertion count: #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.
 - Static CI #978: [47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and tracked JavaScript syntax checks passed.
-- WordPress/WooCommerce Runtime CI #358: [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — SUCCESS, 469 PASS / 0 FAIL. Verifies quantity filter argument identity for Sum Up Variations across two variation lines and a parent product line.
-- Tier-table sale-reference percentage coverage: Runtime CI #349 — SUCCESS.
-- Native WooCommerce importer variation ID/SKU coverage remains verified by Runtime CI #348.
-- Native importer base-product, blank-cell clearing and active optimized Price Storage coverage: Runtime CI #346–#347 — SUCCESS.
-- Customer Pricing CRM/modal AJAX save/clear, capability denial, optimized storage integration and custom CSV import/export: Runtime CI #339–#343 — SUCCESS.
-- Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
+
+Do not reuse the 469 assertion count for later runs. Each result belongs to its exact workflow run and commit.
 
 ## Coverage added for completed quantity changes
 
