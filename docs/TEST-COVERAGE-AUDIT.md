@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit: `98623c1cc48b0cc7b65ae2a9d6460690c9b1f06c`.
+Latest verified code/test commit: `056861afb53780653278d657b0df10b230517266`.
 
-- Static CI #964: [47626857496](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626857496) — SUCCESS.
-- WordPress/WooCommerce Runtime CI #355: [47626857476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47626857476) — SUCCESS, 467 PASS / 0 FAIL. Verifies native WooCommerce importer updates variation Customer Pricing metadata by ID and SKU while optimized Price Storage is ACTIVE, then restores values to standard `postmeta`.
+- Static CI #970: [47627283430](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283430) — SUCCESS.
+- WordPress/WooCommerce Runtime CI #358: [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — SUCCESS, 469 PASS / 0 FAIL. Verifies quantity filter argument identity for Sum Up Variations across two variation lines and a parent product line.
 - Tier-table sale-reference percentage coverage: Runtime CI #349 — SUCCESS.
 - Native WooCommerce importer variation ID/SKU coverage remains verified by Runtime CI #348.
 - Native importer base-product, blank-cell clearing and active optimized Price Storage coverage: Runtime CI #346–#347 — SUCCESS.
@@ -54,7 +54,7 @@ The source hardening and automated regression tests provide broad PHP/runtime co
 - Individual regular-only, sale-only and regular+sale tiers are covered across simple products and variations (#316, #318, #334).
 - Individual tiers versus group/B2C fallback, `Sum Up Variations`, duplicate cart lines, cart identity/replacement and unchanged-cart guard are covered (#302, #304, #305, #307).
 - Frontend localized tier quantities and cart-item display callback preservation are covered by #307. Browser hover/table rendering and actual storefront interaction remain NOT TESTED.
-- The `b2bking_cart_item_quantity_tiers` filter now receives consistent variation/product identity arguments in both quantity passes when duplicate simple-product cart lines are aggregated; Runtime CI #351 verifies four filter calls and the resulting individual tier price.
+- The `b2bking_cart_item_quantity_tiers` filter receives consistent variation/product identity arguments in both quantity passes for duplicate simple-product lines (#351) and Sum Up Variations across two child variations plus a parent product cart line (#358). The latter verifies seven calls and the resulting individual tier price.
 - Active-price-under-range, variation tax context, fractional quantity ranges and tier helper use in both public scripts are covered by #315, #326 and #331. Browser variation selection and responsive rendering remain NOT TESTED.
 - Dynamic Rules Fixed Price precedence and Discount Everywhere post-pricing conditions are covered by #319–#321.
 - Optimized Price Storage read/write, sale-price deletion, tier deletion, cart recalculation and restore are covered by #323–#327. CRM/modal AJAX writes and clears while optimized storage is active are covered by #342. Native WooCommerce importer updates simple products in ACTIVE state (#347) and variation by ID/SKU with reverse restore (#355).
@@ -306,3 +306,10 @@ A disposable simple product is added twice (quantities 2 and 3) with an individu
 The existing disposable variable product and child variation are imported again after Price Storage reaches `STATE_ACTIVE`. The importer updates the variation by ID to Regular 73.00, Sale 63.00 and tiers `3:57.00;6:52.00;`, then by SKU to Regular 74.00, Sale 64.00 and tiers `4:58.00;7:53.00;`. After each import the write queue is flushed, product/read caches are cleared, helper getters return the new values and the corresponding Customer Pricing meta keys remain absent from ordinary `postmeta`. Reverse migration restores the final variation values to standard `postmeta`.
 
 **CI:** Static #964 (47626857496) — SUCCESS; Runtime #355 (47626857476) — SUCCESS, 467 PASS / 0 FAIL.
+
+
+### Customer Pricing Sum Up Variations quantity-filter identity — Runtime CI #358 / Static CI #970 (2026-12-06)
+
+A disposable cart contains variation A (quantity 2), variation B (quantity 3) and a parent-product cart line (quantity 1), with Sum Up Variations enabled. The tier callback must receive the original `variation_id` and `product_id` for every line in both the initial and aggregation passes. The aggregation path now supplies the third `product_id` argument for the parent/sibling branch as well. Runtime verifies seven calls (A, B and parent IDs preserved) and the resulting individual tier price 42.50 at combined quantity 6.
+
+**CI:** Static #970 (47627283430) — SUCCESS; Runtime #358 (47627283458) — SUCCESS, 469 PASS / 0 FAIL.
