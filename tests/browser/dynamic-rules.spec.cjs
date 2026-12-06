@@ -70,7 +70,9 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   );
   await page.locator('#status_filter').selectOption('enabled');
   await statusFilterResponse;
-  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture');
+  await expect(
+    page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: 'CM Browser Fixture 25' })
+  ).toHaveCount(1);
   const clearStatusResponse = page.waitForResponse(response =>
     matchesRulesAjax(response, { search: '', status_filter: '' })
   );
