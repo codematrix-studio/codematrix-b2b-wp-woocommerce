@@ -1067,7 +1067,7 @@ Required Multiple category/tag scopes, Minimum Order conditions, AJAX variation 
 Added disposable WordPress/WooCommerce fixtures for a multi-select Required Multiple rule scoped to one product category and one product tag. Each case uses two matching products with quantities 2 and 3 plus an unrelated product with quantity 10. Assertions check that the category/tag aggregate reaches 5, excludes the unrelated product, and rejects the configured threshold 6.
 
 **Test commit:** `f7e36e3b0d6238f76e1f99737d42ac8fb1399113`  
-**CI:** NOT VERIFIED — no workflow run is currently associated with this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
+**WordPress/WooCommerce runtime CI:** [47599615716](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47599615716) — success, run #268. Both category and tag assertions passed.
 
 
 
@@ -1081,7 +1081,7 @@ Added an isolated WordPress/WooCommerce runtime fixture for a group-scoped Minim
 - The test disables only the Dynamic Rules request cache during the two metadata variants, restores the prior rule-index option, cart, user and notices, and deletes the disposable rule.
 
 **Test commit:** `ae1ce5bd5228619f7ee37e362a849d32cb30c049`  
-**CI:** NOT VERIFIED — no workflow result has been checked for this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
+**WordPress/WooCommerce runtime CI:** [47599615716](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47599615716) — success, run #268. All three Minimum Order assertions passed.
 
 
 ## Runtime follow-up: Price Storage class loading guard (2026-12-06)
@@ -1089,4 +1089,5 @@ Added an isolated WordPress/WooCommerce runtime fixture for a group-scoped Minim
 The Minimum Order assertions in runtime run #267 all passed. The job then failed after the smoke script attempted to include `B2bking_Price_Storage` and `B2bking_Price_Storage_Job` a second time, although the plugin had already loaded the classes. The smoke test now checks `class_exists(..., false)` before including either file.
 
 **Guard commit:** `2a37986b824b7753f9c8c9f43d94ed05fcca6f23`  
-**CI rerun:** pending; do not mark the overall runtime job green yet.
+**Static CI:** [47599615730](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47599615730) — success.  
+**WordPress/WooCommerce runtime CI:** [47599615716](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47599615716) — success, run #268. The guarded class includes resolved the duplicate declaration; the complete runtime job passed.
