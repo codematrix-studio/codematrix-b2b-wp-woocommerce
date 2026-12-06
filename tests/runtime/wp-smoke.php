@@ -764,6 +764,56 @@ wp_delete_post( $quantity_condition_rule_id, true );
 
 update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_product_minmax_setting );
 
+
+$minmax_category_term = wp_insert_term( 'CI Minimum Order category ' . wp_generate_password( 8, false ), 'product_cat' );
+$minmax_tag_term = wp_insert_term( 'CI Minimum Order tag ' . wp_generate_password( 8, false ), 'product_tag' );
+codematrix_runtime_assert(
+	! is_wp_error( $minmax_category_term ) && ! is_wp_error( $minmax_tag_term ),
+	'Minimum Order product/category/tag scope terms are created'
+);
+$minmax_category_id = ! is_wp_error( $minmax_category_term ) ? (int) $minmax_category_term['term_id'] : 0;
+$minmax_tag_id = ! is_wp_error( $minmax_tag_term ) ? (int) $minmax_tag_term['term_id'] : 0;
+if ( $minmax_category_id && $minmax_tag_id ) {
+	wp_set_object_terms( $dynamic_product_id, array( $minmax_category_id ), 'product_cat', false );
+	wp_set_object_terms( $dynamic_product_id, array( $minmax_tag_id ), 'product_tag', false );
+	$minmax_scoped_rule_id = wp_insert_post(
+		array(
+			'post_type'   => 'b2bking_rule',
+			'post_status' => 'publish',
+			'post_title'  => 'CI Minimum Order product category tag quantity',
+		)
+	);
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_what', 'minimum_order' );
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_quantity_value', 'quantity' );
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '6' );
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+	update_post_meta(
+		$minmax_scoped_rule_id,
+		'b2bking_rule_applies_multiple_options',
+		'product_' . $dynamic_product_id . ',category_' . $minmax_category_id . ',tag_' . $minmax_tag_id
+	);
+	update_option( $minmax_rule_option, array( $minmax_group_key => array( $minmax_rule_id, $minmax_scoped_rule_id ) ) );
+	$GLOBALS['b2bking_data'] = array();
+	wc_clear_notices();
+	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	$scoped_minimum_notices = wc_get_notices( 'error' );
+	codematrix_runtime_assert(
+		count( $scoped_minimum_notices ) >= 3,
+		'Minimum Order product, category and tag scopes each reject matching quantity 5 below minimum 6'
+	);
+	wc_clear_notices();
+	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5' );
+	$GLOBALS['b2bking_data'] = array();
+	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	codematrix_runtime_assert(
+		empty( wc_get_notices( 'error' ) ),
+		'Minimum Order product, category and tag scopes accept the exact minimum boundary of 5'
+	);
+	wp_delete_post( $minmax_scoped_rule_id, true );
+	wp_delete_term( $minmax_category_id, 'product_cat' );
+	wp_delete_term( $minmax_tag_id, 'product_tag' );
+}
+
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 $GLOBALS['b2bking_data'] = array();
 WC()->cart = $original_wc_cart;
