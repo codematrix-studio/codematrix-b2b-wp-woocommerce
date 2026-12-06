@@ -97,23 +97,23 @@ jobs:
           NONCE=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["nonce"] ?? "";' <<< "$AUTH_JSON")
           test -n "$AUTH_COOKIE"
           test -n "$NONCE"
-          curl -sS -H "Cookie: $AUTH_COOKIE" \\
-            --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \\
-            --data-urlencode "nonce=$NONCE" \\
-            --data-urlencode "page=1" \\
-            --data-urlencode "per_page=20" \\
-            http://127.0.0.1:8080/wp-admin/admin-ajax.php \\
+          curl -sS -H "Cookie: $AUTH_COOKIE" \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \
+            --data-urlencode "nonce=$NONCE" \
+            --data-urlencode "page=1" \
+            --data-urlencode "per_page=20" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
             -o "$RUNNER_TEMP/dynamic-rules-valid.json"
           php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"]) || !isset($d["data"]["rules"]) || !is_array($d["data"]["rules"]) || !isset($d["data"]["total_items"])) { fwrite(STDERR, "Unexpected Dynamic Rules HTTP response: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: authenticated Dynamic Rules admin-ajax HTTP request returns the paginated rules payload".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-valid.json"
-          curl -sS -H "Cookie: $AUTH_COOKIE" \\
-            --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \\
-            --data-urlencode "nonce=invalid-ci-nonce" \\
-            http://127.0.0.1:8080/wp-admin/admin-ajax.php \\
+          curl -sS -H "Cookie: $AUTH_COOKIE" \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \
+            --data-urlencode "nonce=invalid-ci-nonce" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
             -o "$RUNNER_TEMP/dynamic-rules-invalid-nonce.json"
           php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || !empty($d["success"])) { fwrite(STDERR, "Invalid nonce was not rejected: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules admin-ajax rejects an invalid nonce over HTTP".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-invalid-nonce.json"
-          curl -sS \\
-            --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \\
-            http://127.0.0.1:8080/wp-admin/admin-ajax.php \\
+          curl -sS \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_load_rules" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
             -o "$RUNNER_TEMP/dynamic-rules-anonymous.json"
           test "$(cat "$RUNNER_TEMP/dynamic-rules-anonymous.json")" = "0"
           echo "PASS: anonymous Dynamic Rules admin-ajax request is not dispatched"
