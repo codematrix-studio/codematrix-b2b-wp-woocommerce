@@ -16,6 +16,14 @@
 		return isFinite(parsed) ? parsed : defaultValue;
 	}
 
+	function sumQuantities() {
+		var total = 0;
+		for (var i = 0; i < arguments.length; i++) {
+			total += parseQuantity(arguments[i], 0);
+		}
+		return Number(total.toFixed(8));
+	}
+
 	function matchesRange(quantity, rangeText) {
 		var value = parseQuantity(quantity, 0);
 		var normalized = String(rangeText).replace(' – ', ' - ').trim();
@@ -51,6 +59,7 @@
 
 	return {
 		parseQuantity: parseQuantity,
+		sumQuantities: sumQuantities,
 		matchesRange: matchesRange,
 		alignQuantity: alignQuantity
 	};
