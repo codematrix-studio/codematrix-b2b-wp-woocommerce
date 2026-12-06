@@ -917,3 +917,21 @@ The test exposed a source defect in `public/class-b2bking-dynamic-rules.php`: wh
 **WordPress/WooCommerce runtime CI:** [47591532813](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47591532813) — success, 301 PASS assertions, zero FAIL assertions.
 
 Multi-product fixed-price rules and variation-specific fixed-price matching remain NOT TESTED.
+
+
+## 15. Required Multiple duplicate-line condition regression (2026-12-06)
+
+The runtime suite now verifies a Required Multiple rule using multi-product Applies To:
+
+- The rule selects one simple product and uses `product_quantity;equal;5`.
+- Two separate cart lines for that product (quantities 2 and 3) must be aggregated.
+- An unrelated product line (quantity 10) must not affect the selected product's condition.
+- The rule returns the configured step of 4 when the aggregate reaches the exact threshold.
+
+The regression exposed that both Required Multiple multiple-product code paths stopped after the first matching cart line. Both now accumulate quantity across all matching lines instead of assigning the first quantity and breaking.
+
+**Source/test commit:** `bc6309ec34e811b0de9cdeed9da327bf14b1c172`  
+**Static CI:** [47591882642](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47591882642) — success  
+**WordPress/WooCommerce runtime CI:** [47591882606](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47591882606) — success, 305 PASS assertions, zero FAIL assertions.
+
+Required Multiple category/tag and variation matching, Minimum Order quantity conditions, AJAX variation add-to-cart and browser-driven cart updates remain NOT TESTED.
