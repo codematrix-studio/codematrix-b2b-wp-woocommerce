@@ -1,0 +1,74 @@
+const { test, expect } = require('@playwright/test');
+
+const baseUrl = process.env.WP_BASE_URL || 'http://127.0.0.1:8080';
+const adminUser = process.env.WP_ADMIN_USER || 'admin';
+const adminPassword = process.env.WP_ADMIN_PASSWORD || 'ci-test-password';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(`${baseUrl}/wp-login.php`);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
+  await Promise.all([
+    page.waitForURL(/wp-admin/),
+    page.locator('#wp-submit').click(),
+  ]);
+});
+
+test('Dynamic Rules list loads over AJAX and supports search, filters, views and pagination', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const ajaxResponse = page.waitForResponse(response =>
+    response.url().includes('/wp-admin/admin-ajax.php') &&
+    response.request().postData()?.includes('b2bking_dynamic_rules_pro_load_rules') &&
+    response.status() === 200
+  );
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await ajaxResponse;
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
+  await expect(page.locator('#pagination_total')).toHaveText('25');
+  await expect(page.locator('#pagination_next')).toBeEnabled();
+
+  await page.locator('#rule_search').fill('CM Browser Fixture 01');
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(1);
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 01');
+
+  await page.locator('#clear_filters').click();
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
+
+  await page.locator('#status_filter').selectOption('enabled');
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture');
+  await page.locator('#clear_filters').click();
+
+  await page.locator('.b2bking_dynamic_rules_pro_view_btn[data-view="list"]').click();
+  await expect(page.locator('#rules_list')).toHaveClass(/active/);
+  await page.locator('.b2bking_dynamic_rules_pro_view_btn[data-view="grid"]').click();
+  await expect(page.locator('#rules_grid')).toHaveClass(/active/);
+
+  await page.locator('#pagination_next').click();
+  await expect(page.locator('#pagination_start')).toHaveText('21');
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(5);
+
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
+test('Add New Rule opens the editor and initializes its form', async ({ page }) => {
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await page.locator('.b2bking_rulespro_add_rule_btn').click();
+
+  await expect(page).toHaveURL(/page=b2bking_dynamic_rule_pro_editor/);
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_main_container')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create New Dynamic Rule' })).toBeVisible();
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_form')).toBeVisible();
+  await expect(page.locator('#b2bking_rule_name_pro')).toBeVisible();
+  await expect(page.locator('#b2bking_rule_select_what_pro')).toBeVisible();
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
+  await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
