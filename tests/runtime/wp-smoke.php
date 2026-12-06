@@ -1045,6 +1045,117 @@ foreach ( array( 'a', 'b' ) as $variation_suffix ) {
 	codematrix_runtime_assert( $tiers_saved, 'Customer Pricing individual tier is saved for variation ' . $variation_suffix );
 }
 
+/*
+ * Complete the remaining regular/sale tier combinations:
+ * - simple product with individual regular + sale prices;
+ * - variation with an individual sale price and no individual regular price.
+ * In both cases the sale price applies below the tier threshold and the
+ * individual tier replaces it once the threshold is reached.
+ */
+$customer_pricing_simple_sale_tier_prices_saved = B2bking_Globalhelper::set_user_product_prices(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	'50.00',
+	'45.00'
+);
+$customer_pricing_simple_sale_tiers_saved = B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_simple_sale_below_cart = new WC_Cart();
+$customer_pricing_simple_sale_below_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_simple_sale_below_product->set_price( '100.00' );
+$customer_pricing_simple_sale_below_cart->cart_contents = array(
+	'ci-customer-simple-sale-tier-below' => array(
+		'key'          => 'ci-customer-simple-sale-tier-below',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 1,
+		'data'         => $customer_pricing_simple_sale_below_product,
+	),
+);
+WC()->cart = $customer_pricing_simple_sale_below_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_simple_sale_below_cart );
+$customer_pricing_simple_sale_below_price = (float) $customer_pricing_simple_sale_below_cart->cart_contents['ci-customer-simple-sale-tier-below']['data']->get_price();
+
+$customer_pricing_simple_sale_tier_cart = new WC_Cart();
+$customer_pricing_simple_sale_tier_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_simple_sale_tier_product->set_price( '100.00' );
+$customer_pricing_simple_sale_tier_cart->cart_contents = array(
+	'ci-customer-simple-sale-tier-reached' => array(
+		'key'          => 'ci-customer-simple-sale-tier-reached',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_simple_sale_tier_product,
+	),
+);
+WC()->cart = $customer_pricing_simple_sale_tier_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_simple_sale_tier_cart );
+$customer_pricing_simple_sale_tier_price = (float) $customer_pricing_simple_sale_tier_cart->cart_contents['ci-customer-simple-sale-tier-reached']['data']->get_price();
+codematrix_runtime_assert(
+	true === $customer_pricing_simple_sale_tier_prices_saved
+	&& true === $customer_pricing_simple_sale_tiers_saved
+	&& 45.0 === $customer_pricing_simple_sale_below_price
+	&& 42.5 === $customer_pricing_simple_sale_tier_price,
+	'Customer Pricing simple product applies individual sale below threshold and individual tier price at threshold'
+);
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '', '' );
+B2bking_Globalhelper::set_user_product_tiers( $dynamic_product_id, $dynamic_user_id, array() );
+
+$customer_pricing_sale_only_variation_id = $customer_pricing_variations['a'];
+$customer_pricing_sale_only_variation_saved = B2bking_Globalhelper::set_user_product_prices(
+	$customer_pricing_sale_only_variation_id,
+	$dynamic_user_id,
+	'',
+	'45.00'
+);
+$customer_pricing_sale_only_variation_below_cart = new WC_Cart();
+$customer_pricing_sale_only_variation_below_product = clone wc_get_product( $customer_pricing_sale_only_variation_id );
+$customer_pricing_sale_only_variation_below_product->set_price( '100.00' );
+$customer_pricing_sale_only_variation_below_cart->cart_contents = array(
+	'ci-customer-sale-only-variation-below' => array(
+		'key'          => 'ci-customer-sale-only-variation-below',
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_sale_only_variation_id,
+		'quantity'     => 1,
+		'data'         => $customer_pricing_sale_only_variation_below_product,
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_sale_only_variation_below_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_sale_only_variation_below_cart );
+$customer_pricing_sale_only_variation_below_price = (float) $customer_pricing_sale_only_variation_below_cart->cart_contents['ci-customer-sale-only-variation-below']['data']->get_price();
+
+$customer_pricing_sale_only_variation_tier_cart = new WC_Cart();
+$customer_pricing_sale_only_variation_tier_product = clone wc_get_product( $customer_pricing_sale_only_variation_id );
+$customer_pricing_sale_only_variation_tier_product->set_price( '100.00' );
+$customer_pricing_sale_only_variation_tier_cart->cart_contents = array(
+	'ci-customer-sale-only-variation-tier' => array(
+		'key'          => 'ci-customer-sale-only-variation-tier',
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_sale_only_variation_id,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_sale_only_variation_tier_product,
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_sale_only_variation_tier_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_sale_only_variation_tier_cart );
+$customer_pricing_sale_only_variation_tier_price = (float) $customer_pricing_sale_only_variation_tier_cart->cart_contents['ci-customer-sale-only-variation-tier']['data']->get_price();
+codematrix_runtime_assert(
+	true === $customer_pricing_sale_only_variation_saved
+	&& 45.0 === $customer_pricing_sale_only_variation_below_price
+	&& 42.5 === $customer_pricing_sale_only_variation_tier_price,
+	'Customer Pricing sale-only variation applies individual sale below threshold and individual tier price at threshold'
+);
+B2bking_Globalhelper::set_user_product_prices( $customer_pricing_sale_only_variation_id, $dynamic_user_id, '', '' );
+
 $make_customer_pricing_variation_cart = static function ( $line_suffix ) use ( $customer_pricing_variations ) {
 	$cart = new WC_Cart();
 	$cart->cart_contents = array(
