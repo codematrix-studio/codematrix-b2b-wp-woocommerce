@@ -234,3 +234,12 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - The shared order-meta callback also persists custom-mapping checkout fields to user meta. It previously used the order customer ID directly and evaluated field-group visibility against the current subaccount.
 - It now resolves the order customer to the top-level account when shared subaccount fields are enabled, uses that same account for group visibility, and keeps that resolved ID for custom-mapping user-meta writes. Guest orders without a customer account still do not create user-meta records.
 - Live checkout verification for custom-mapping fields on a logged-in subaccount remains pending.
+
+
+## 19. Защита общих attachment ID при удалении из CRM
+
+В `B2bking_Registration_Files::crm_remove()` после удаления ID из метаданных текущего клиента запись файла удалялась без проверки оставшихся ссылок. Если один attachment ID был сохранён у нескольких клиентов или одновременно использовался в заказе как Purchase Order document, удаление из одной карточки могло удалить сам файл для остальных ссылок.
+
+Исправление: после очистки метаданных текущего клиента вызывается существующая проверка `in_use()`. Защищённая запись или обычный attachment удаляется физически только если оставшихся ссылок в registration file fields и Purchase Order metadata больше нет. Если ссылка остаётся, файл сохраняется.
+
+Это исправление защищает данные при разделяемом ID. Runtime-проверка сценария с двумя клиентами и общей ссылкой ещё не выполнялась.

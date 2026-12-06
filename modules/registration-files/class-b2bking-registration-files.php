@@ -444,10 +444,15 @@ class B2bking_Registration_Files {
 		if ( ! $found ) {
 			wp_send_json_error(); // Not one of this customer's registration files: nothing was deleted.
 		}
-		if ( self::record( $id ) ) {
-			wp_delete_post( $id, true );
-		} elseif ( 'attachment' === get_post_type( $id ) && ! wp_get_post_parent_id( $id ) ) {
-			wp_delete_attachment( $id, true );
+		// A file ID may be shared by more than one customer or referenced by an order.
+		// Delete the physical record only after the current user's reference has been removed
+		// and no remaining registration-field or Purchase Order reference uses this ID.
+		if ( ! self::in_use( $id ) ) {
+			if ( self::record( $id ) ) {
+				wp_delete_post( $id, true );
+			} elseif ( 'attachment' === get_post_type( $id ) && ! wp_get_post_parent_id( $id ) ) {
+				wp_delete_attachment( $id, true );
+			}
 		}
 		// B2BKing's own handler runs next and answers the request.
 	}
