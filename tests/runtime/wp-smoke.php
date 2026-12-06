@@ -5059,7 +5059,7 @@ if ( ! $customer_pricing_native_import_cleared_blank_meta ) {
 		&& '64.00' === (string) $customer_pricing_native_import_variation_storage_restored_prices['sale']
 		&& '4:58.00;7:53.00;' === (string) $customer_pricing_native_import_variation_storage_restored_tiers;
 } catch ( Throwable $exception ) {
-	$customer_pricing_native_import_error = $exception->getMessage();
+	$customer_pricing_native_import_error = $exception->getMessage() . "\n" . $exception->getTraceAsString();
 } finally {
 	if ( class_exists( 'B2bking_Price_Storage' ) ) {
 		$customer_pricing_native_import_storage_state = B2bking_Price_Storage::get_state( true );
