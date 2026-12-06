@@ -3078,6 +3078,29 @@ codematrix_runtime_assert(
 	&& B2bking_Price_Storage::table_exists( true ),
 	'Customer Pricing Price Storage optimization completes and activates the optimized table'
 );
+
+$customer_pricing_empty_customer_key = 'ci-empty-clears';
+$customer_pricing_empty_meta_key = 'b2bking_regular_price_user_' . $customer_pricing_empty_customer_key;
+$customer_pricing_empty_seed = $wpdb->query(
+	$wpdb->prepare(
+		'INSERT INTO ' . B2bking_Price_Storage::table_name() . ' (product_id, customer_key, regular_price) VALUES (%d, %s, %s)',
+		$dynamic_product_id,
+		$customer_pricing_empty_customer_key,
+		'33.00'
+	)
+);
+add_post_meta( $dynamic_product_id, $customer_pricing_empty_meta_key, '' );
+$customer_pricing_empty_moved = B2bking_Price_Storage_Job::move_identity( $dynamic_product_id, $customer_pricing_empty_meta_key );
+B2bking_Price_Storage::flush_write_queue();
+$customer_pricing_empty_found = false;
+B2bking_Price_Storage::get_table_value( $dynamic_product_id, $customer_pricing_empty_customer_key, 'regular_price', $customer_pricing_empty_found );
+codematrix_runtime_assert(
+	false !== $customer_pricing_empty_seed
+	&& $customer_pricing_empty_moved
+	&& ! $customer_pricing_empty_found
+	&& ! metadata_exists( 'post', $dynamic_product_id, $customer_pricing_empty_meta_key ),
+	'Price Storage migration clears an existing optimized value when the authoritative legacy meta value is empty'
+);
 clean_post_cache( $dynamic_product_id );
 B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
 $customer_pricing_storage_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
