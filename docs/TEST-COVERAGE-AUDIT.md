@@ -445,3 +445,18 @@ The check now uses `floatval()`. The runtime fixture creates a simple product wi
 This covers the frontend offer-rendering stock boundary in WordPress/WooCommerce runtime. It does not replace browser acceptance of the complete offer UI.
 
 **CI:** Runtime #406 ([47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250)) — runtime assertions 500 PASS / 0 FAIL log lines; all runtime steps including deactivate/reactivate completed successfully. Static #1119 ([47661897359](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897359)) — SUCCESS, commit `9d45a0bc60abcc1225d33f2ad0b8a637ea5de633`.
+
+## Dynamic Rules browser acceptance — individual delete and classic-cart application (2026-12-06)
+
+**CI:** Runtime [47689110682](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47689110682) — SUCCESS; Static [47689110764](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47689110764) — SUCCESS. Both workflows ran against commit `003b209b0a325e26dbdabb129b0cc17bbc4329a3`.
+
+The Playwright suite in `tests/browser/dynamic-rules.spec.cjs` now verifies:
+- individual rule deletion from the admin list, including confirmation dialog, actual AJAX response and disappearance of the selected fixture;
+- creation of a published cart-total percentage discount through the browser editor;
+- adding a simple product to the classic WooCommerce cart;
+- rendering of the negative `Total Cart Discount` fee and recalculated order total (15% of subtotal);
+- parsing formatted negative monetary values with ASCII hyphen-minus, Unicode minus and en dash.
+
+The runtime job completed all steps: WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules HTTP actions, MyISAM Price Storage, MCP Adapter HTTP transport and deactivate/reactivate. The latest static job passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
+
+**Boundaries:** this confirms one simple-product / classic-cart discount path and the tested admin-list interactions. It does not confirm checkout, Store API end-to-end, variable-product/variation quantity behavior, or broad compatibility with third-party themes and plugins. Those remain **NOT TESTED**.
