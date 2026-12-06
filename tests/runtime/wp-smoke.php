@@ -1530,6 +1530,140 @@ wp_delete_post( $multiselect_cart_discount_product_a_id, true );
 wp_delete_post( $multiselect_cart_discount_product_b_id, true );
 wp_delete_post( $multiselect_cart_discount_unrelated_id, true );
 
+// Multi-select category/tag discount conditions must aggregate all cart lines
+// in the taxonomy scope and exclude products outside that scope.
+$taxonomy_cart_discount_category = wp_insert_term(
+	'CI Dynamic Rules category',
+	'product_cat',
+	array( 'slug' => 'ci-dynamic-rules-category' )
+);
+$taxonomy_cart_discount_tag = wp_insert_term(
+	'CI Dynamic Rules tag',
+	'product_tag',
+	array( 'slug' => 'ci-dynamic-rules-tag' )
+);
+$taxonomy_cart_discount_product_a = new WC_Product_Simple();
+$taxonomy_cart_discount_product_a->set_name( 'CI Taxonomy cart discount product A' );
+$taxonomy_cart_discount_product_a->set_status( 'publish' );
+$taxonomy_cart_discount_product_a->set_regular_price( '20.00' );
+$taxonomy_cart_discount_product_a->set_price( '20.00' );
+$taxonomy_cart_discount_product_a_id = $taxonomy_cart_discount_product_a->save();
+$taxonomy_cart_discount_product_b = new WC_Product_Simple();
+$taxonomy_cart_discount_product_b->set_name( 'CI Taxonomy cart discount product B' );
+$taxonomy_cart_discount_product_b->set_status( 'publish' );
+$taxonomy_cart_discount_product_b->set_regular_price( '35.00' );
+$taxonomy_cart_discount_product_b->set_price( '35.00' );
+$taxonomy_cart_discount_product_b_id = $taxonomy_cart_discount_product_b->save();
+$taxonomy_cart_discount_unrelated = new WC_Product_Simple();
+$taxonomy_cart_discount_unrelated->set_name( 'CI Taxonomy cart discount unrelated product' );
+$taxonomy_cart_discount_unrelated->set_status( 'publish' );
+$taxonomy_cart_discount_unrelated->set_regular_price( '9.00' );
+$taxonomy_cart_discount_unrelated->set_price( '9.00' );
+$taxonomy_cart_discount_unrelated_id = $taxonomy_cart_discount_unrelated->save();
+$taxonomy_cart_discount_terms_created = ! is_wp_error( $taxonomy_cart_discount_category )
+	&& ! is_wp_error( $taxonomy_cart_discount_tag )
+	&& $taxonomy_cart_discount_product_a_id > 0
+	&& $taxonomy_cart_discount_product_b_id > 0
+	&& $taxonomy_cart_discount_unrelated_id > 0;
+if ( $taxonomy_cart_discount_terms_created ) {
+	wp_set_object_terms( $taxonomy_cart_discount_product_a_id, array( (int) $taxonomy_cart_discount_category['term_id'] ), 'product_cat' );
+	wp_set_object_terms( $taxonomy_cart_discount_product_b_id, array( (int) $taxonomy_cart_discount_category['term_id'] ), 'product_cat' );
+	wp_set_object_terms( $taxonomy_cart_discount_product_a_id, array( (int) $taxonomy_cart_discount_tag['term_id'] ), 'product_tag' );
+	wp_set_object_terms( $taxonomy_cart_discount_product_b_id, array( (int) $taxonomy_cart_discount_tag['term_id'] ), 'product_tag' );
+}
+codematrix_runtime_assert(
+	$taxonomy_cart_discount_terms_created,
+	'Category/tag cart discount terms and product fixtures are created'
+);
+$taxonomy_cart_discount_category_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Category cart discount quantity condition',
+	)
+);
+$taxonomy_cart_discount_tag_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Tag cart discount quantity condition',
+	)
+);
+codematrix_runtime_assert(
+	$taxonomy_cart_discount_category_rule_id > 0 && $taxonomy_cart_discount_tag_rule_id > 0,
+	'Category and tag cart discount rules are created'
+);
+foreach ( array( $taxonomy_cart_discount_category_rule_id, $taxonomy_cart_discount_tag_rule_id ) as $taxonomy_cart_discount_rule_id ) {
+	update_post_meta( $taxonomy_cart_discount_rule_id, 'b2bking_rule_what', 'discount_percentage' );
+	update_post_meta( $taxonomy_cart_discount_rule_id, 'b2bking_rule_applies', 'multiple_options' );
+	update_post_meta( $taxonomy_cart_discount_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+}
+update_post_meta( $taxonomy_cart_discount_category_rule_id, 'b2bking_rule_applies_multiple_options', 'category_' . (int) $taxonomy_cart_discount_category['term_id'] );
+update_post_meta( $taxonomy_cart_discount_category_rule_id, 'b2bking_rule_howmuch', '10' );
+update_post_meta( $taxonomy_cart_discount_category_rule_id, 'b2bking_rule_discountname', 'CI Category Quantity Discount' );
+update_post_meta( $taxonomy_cart_discount_category_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;9' );
+update_post_meta( $taxonomy_cart_discount_tag_rule_id, 'b2bking_rule_applies_multiple_options', 'tag_' . (int) $taxonomy_cart_discount_tag['term_id'] );
+update_post_meta( $taxonomy_cart_discount_tag_rule_id, 'b2bking_rule_howmuch', '5' );
+update_post_meta( $taxonomy_cart_discount_tag_rule_id, 'b2bking_rule_discountname', 'CI Tag Quantity Discount' );
+update_post_meta( $taxonomy_cart_discount_tag_rule_id, 'b2bking_rule_conditions', 'tag_product_quantity;equal;9' );
+$pre_taxonomy_cart_discount_cart = WC()->cart;
+$pre_taxonomy_cart_discount_user_id = get_current_user_id();
+$previous_taxonomy_discount_rule_ids = get_option( 'b2bking_have_discount_rules_list_ids', '' );
+$previous_taxonomy_discount_rule_elements = get_option( 'b2bking_have_discount_rules_list_ids_elements', array() );
+$taxonomy_discount_rule_ids_for_test = array_filter( array_map( 'absint', explode( ',', (string) $previous_taxonomy_discount_rule_ids ) ) );
+$taxonomy_discount_rule_ids_for_test[] = $taxonomy_cart_discount_category_rule_id;
+$taxonomy_discount_rule_ids_for_test[] = $taxonomy_cart_discount_tag_rule_id;
+update_option( 'b2bking_have_discount_rules_list_ids', implode( ',', array_unique( $taxonomy_discount_rule_ids_for_test ) ) );
+$taxonomy_discount_rule_elements_for_test = is_array( $previous_taxonomy_discount_rule_elements ) ? $previous_taxonomy_discount_rule_elements : array();
+$taxonomy_discount_group_key = 'group_' . $dynamic_group_id;
+$taxonomy_discount_group_rule_ids = isset( $taxonomy_discount_rule_elements_for_test[ $taxonomy_discount_group_key ] ) ? $taxonomy_discount_rule_elements_for_test[ $taxonomy_discount_group_key ] : array();
+$taxonomy_discount_group_rule_ids[] = $taxonomy_cart_discount_category_rule_id;
+$taxonomy_discount_group_rule_ids[] = $taxonomy_cart_discount_tag_rule_id;
+$taxonomy_discount_rule_elements_for_test[ $taxonomy_discount_group_key ] = array_values( array_unique( $taxonomy_discount_group_rule_ids ) );
+update_option( 'b2bking_have_discount_rules_list_ids_elements', $taxonomy_discount_rule_elements_for_test );
+$taxonomy_cart_discount_cart = new WC_Cart();
+WC()->cart = $taxonomy_cart_discount_cart;
+wp_set_current_user( $dynamic_user_id );
+codematrix_runtime_assert(
+	$taxonomy_cart_discount_cart->add_to_cart( $taxonomy_cart_discount_product_a_id, 2, 0, array(), array( 'ci_taxonomy_discount_line' => 'a-one' ) )
+	&& $taxonomy_cart_discount_cart->add_to_cart( $taxonomy_cart_discount_product_a_id, 3, 0, array(), array( 'ci_taxonomy_discount_line' => 'a-two' ) )
+	&& $taxonomy_cart_discount_cart->add_to_cart( $taxonomy_cart_discount_product_b_id, 4 )
+	&& $taxonomy_cart_discount_cart->add_to_cart( $taxonomy_cart_discount_unrelated_id, 100 ),
+	'Category/tag cart contains duplicate category/tag product lines and an unrelated product'
+);
+$taxonomy_cart_discount_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $taxonomy_cart_discount_cart );
+$taxonomy_cart_discount_fees = array();
+foreach ( $taxonomy_cart_discount_cart->get_fees() as $dynamic_fee ) {
+	if ( in_array( $dynamic_fee->name, array( 'CI Category Quantity Discount', 'CI Tag Quantity Discount' ), true ) ) {
+		$taxonomy_cart_discount_fees[ $dynamic_fee->name ] = (float) $dynamic_fee->amount;
+	}
+}
+codematrix_runtime_assert(
+	isset( $taxonomy_cart_discount_fees['CI Category Quantity Discount'] )
+	&& -24.0 === $taxonomy_cart_discount_fees['CI Category Quantity Discount']
+	&& isset( $taxonomy_cart_discount_fees['CI Tag Quantity Discount'] )
+	&& -12.0 === $taxonomy_cart_discount_fees['CI Tag Quantity Discount'],
+	'Category and tag cart discounts aggregate the scoped products 2 + 3 + 4 = 9, exclude the unrelated product, and calculate 10% and 5% fees'
+);
+update_option( 'b2bking_have_discount_rules_list_ids', $previous_taxonomy_discount_rule_ids );
+update_option( 'b2bking_have_discount_rules_list_ids_elements', $previous_taxonomy_discount_rule_elements );
+WC()->cart = $pre_taxonomy_cart_discount_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $pre_taxonomy_cart_discount_user_id );
+wp_delete_post( $taxonomy_cart_discount_category_rule_id, true );
+wp_delete_post( $taxonomy_cart_discount_tag_rule_id, true );
+wp_delete_post( $taxonomy_cart_discount_product_a_id, true );
+wp_delete_post( $taxonomy_cart_discount_product_b_id, true );
+wp_delete_post( $taxonomy_cart_discount_unrelated_id, true );
+if ( ! is_wp_error( $taxonomy_cart_discount_category ) ) {
+	wp_delete_term( (int) $taxonomy_cart_discount_category['term_id'], 'product_cat' );
+}
+if ( ! is_wp_error( $taxonomy_cart_discount_tag ) ) {
+	wp_delete_term( (int) $taxonomy_cart_discount_tag['term_id'], 'product_tag' );
+}
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
