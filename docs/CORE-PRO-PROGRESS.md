@@ -6,7 +6,7 @@
 **Последний Runtime CI с документированным числом:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458), 469 PASS / 0 FAIL  
 **Последний Static CI:** [47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) (#1024), SUCCESS на том же commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
 
-После этих CI-прогонов в `main` удалены два временных legacy-path shim-файла (`dd410b2`, `b287763`). Повторный CI на состоянии после этих удалений не запускался. Пользователь сообщил о поверхностной ручной проверке стенда после удаления: при беглом переключении по интерфейсу видимых поломок не заметил. Конкретные страницы, сценарии, версии окружения и проверенный commit не зафиксированы; это наблюдение, а не полная приёмка.
+После этих CI-прогонов legacy-path shim-файлы были удалены коммитами `dd410b2` и `b287763`. Пользователь сообщил о поверхностной ручной проверке стенда после удаления: при беглом переключении по интерфейсу видимых поломок не заметил. Позднее старые пути восстановлены корректными shim-файлами в коммитах `f715442` и `63acebe`; они подключают актуальные канонические реализации. CI и ручная проверка после восстановления shim-файлов не запускались.
 
 ## Текущий статус
 
@@ -19,7 +19,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 Сначала выполняется разбор существующего исходного кода и исправление подтверждённых дефектов продукта. Не расширять тестовую матрицу и не добавлять тесты ради количества до завершения текущего прохода по исходникам. После исправлений — только необходимые точечные проверки изменённых сценариев.
 
 В рамках текущего прохода:
-- удалены два временных compatibility-shim файла `admin/class-b2king-admin.php` и `public/class-b2king-dynamic-rules.php`: штатный bootstrap использует актуальные канонические файлы, внешние потребители старых путей в доступном репозитории не обнаружены; исходные реализации сохранены в Git-истории и могут быть восстановлены при необходимости;
+- восстановлены compatibility-shim файлы `admin/class-b2king-admin.php` и `public/class-b2king-dynamic-rules.php`; каждый старый путь подключает соответствующий канонический файл `class-b2bking-*.php` через `require_once`. Внешние потребители старых путей в доступном репозитории не обнаружены, но сторонние установки недоступны для проверки. Точечная проверка содержимого и путей выполнена; CI и runtime после восстановления не запускались;
 - исправлен расчёт максимальных значений трёх Chartist-графиков и закреплён порядок загрузки Chartist/tooltip;
 - исправлена очистка legacy activation options при uninstall: общий префикс `pluginactivation_` больше не удаляется без привязки к email и ключу B2BKing.
 - uninstall теперь удаляет записи собственных CPT во всех стандартных статусах, а не только опубликованные.
@@ -39,7 +39,7 @@ Runtime CI #369 завершился успешно на `eda5b9e479c6e84a3df996
 | **Bulk-order** | Fractional-safe quantity aggregation и decimal tier thresholds в source и minified JS; Static CI #978. | Browser interaction и реальный storefront пересчёт tier price. |
 | **Price Storage** | Disposable runtime migration/restore, MyISAM, Customer Pricing bridge и обновления при активном storage покрыты указанными CI. | Production migration, длительная фоновая обработка и конкурентная нагрузка на реальной БД. |
 | **Registration Files / checkout** | Статический аудит хранения, доступа, migration и checkout persistence; отдельные исправления документированы в профильных аудитах. | Runtime upload/download/migration, live checkout, Blocks и subaccount browser acceptance. |
-| **Core/PRO bootstrap, admin** | Удалена отдельная Core dependency; runtime activation/reactivation и ряд административных интеграций проверены в CI. После удаления legacy-path shim пользователь выполнил поверхностную проверку стенда и не заметил видимых поломок (точный объём не зафиксирован). | Полный browser admin acceptance, WooCommerce-off/third-party plugin matrix и воспроизводимая локальная приёмка с зафиксированными версиями/commit. |
+| **Core/PRO bootstrap, admin** | Удалена отдельная Core dependency; runtime activation/reactivation и ряд административных интеграций проверены в CI. После первоначального удаления legacy-path shim пользователь выполнил поверхностную проверку стенда и не заметил видимых поломок (точный объём не зафиксирован); после их восстановления проверка ещё не проводилась. | Полный browser admin acceptance, WooCommerce-off/third-party plugin matrix и воспроизводимая локальная приёмка с зафиксированными версиями/commit. |
 | **MCP / Shopify** | Избранные REST permissions, Abilities API, MCP Adapter transport и WooCommerce operations покрыты runtime. | Живой Shopify account; сторонний MCP SDK/client compatibility; полный набор mutating abilities и внешние интеграции. |
 
 ## Ближайшая последовательность
