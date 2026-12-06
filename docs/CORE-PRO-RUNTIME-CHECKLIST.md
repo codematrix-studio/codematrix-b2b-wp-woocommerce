@@ -1633,7 +1633,7 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 The assertions inspect the registered WordPress hooks after normal plugin activation; they do not call the handlers directly. No production callback-registration defect was demonstrated or changed in this step. The checks are skipped only in the dedicated `B2BKING_PRICE_STORAGE_ONLY=1` focused Price Storage pass, where Dynamic Rules bootstrap helpers are intentionally not loaded. Runtime #448 completed all steps successfully, including MyISAM, MCP Adapter HTTP and deactivation/reactivation; Static CI #1205 ([47678263620](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678263620)) also passed.
 
-**Still NOT TESTED:** actual HTTP request to `wp-admin/admin-ajax.php` for Dynamic Rules, browser interaction in the rule list/editor, and full storefront variation flow through classic cart and Store API. A successful in-process callback or hook-registration assertion does not close these network/browser scenarios.
+At the time of Runtime #448, the real admin-ajax HTTP request and browser interaction had not yet been tested. The HTTP path was subsequently verified in §74 and list/editor browser smoke in §11.7.1. Full storefront variation flow through classic cart and Store API remains NOT TESTED.
 
 
 ## 74. Dynamic Rules PRO — real admin-ajax HTTP transport (2026-12-06)
@@ -1654,4 +1654,4 @@ Verified actions:
 
 The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all list/save/order/toggle/delete/bulk and security-boundary assertions passed.
 
-**Still NOT TESTED:** real browser interaction in the list/editor, frontend application of a published rule, and full variation quantity flow through classic cart and Store API. The current network test covers the full registered admin AJAX action set except browser-driven interaction and storefront behavior.
+**Scope of this HTTP-only test:** it does not cover browser-driven interaction or storefront behavior. List/editor browser smoke was subsequently verified in §11.7.1. Still NOT TESTED: UI create/save/update/delete and bulk actions, published rule application on storefront, and full variation quantity flow through classic cart and Store API.
