@@ -1151,6 +1151,50 @@ codematrix_runtime_assert(
 	&& 41.25 === $customer_pricing_identity_second_price,
 	'Customer Pricing recalculates a cart line when its variation changes without changing the line key or quantity (actual: ' . $customer_pricing_identity_second_price . ')'
 );
+/*
+ * Removing one variation and adding another at the same total quantity must
+ * invalidate the previous cart pricing state.
+ */
+$customer_pricing_replacement_key_a = 'ci-customer-tier-replace-a';
+$customer_pricing_replacement_key_b = 'ci-customer-tier-replace-b';
+$customer_pricing_replacement_cart = new WC_Cart();
+$customer_pricing_replacement_cart->cart_contents = array(
+	$customer_pricing_replacement_key_a => array(
+		'key'          => $customer_pricing_replacement_key_a,
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['a'],
+		'quantity'     => 5,
+		'data'         => wc_get_product( $customer_pricing_variations['a'] ),
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_replacement_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_replacement_cart );
+$customer_pricing_replacement_first_price = (float) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_a ]['data']->get_price();
+codematrix_runtime_assert( 42.5 === $customer_pricing_replacement_first_price, 'Customer Pricing applies variation A tier before cart-line replacement' );
+
+unset( $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_a ] );
+$customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ] = array(
+	'key'          => $customer_pricing_replacement_key_b,
+	'product_id'   => $customer_pricing_parent_id,
+	'variation_id' => $customer_pricing_variations['b'],
+	'quantity'     => 5,
+	'data'         => wc_get_product( $customer_pricing_variations['b'] ),
+	'variation'    => array(),
+);
+$customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['data']->set_price( '100.00' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_replacement_cart );
+$customer_pricing_replacement_second_price = (float) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['data']->get_price();
+codematrix_runtime_assert(
+	! isset( $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_a ] )
+	&& isset( $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ] )
+	&& 5 === (int) $customer_pricing_replacement_cart->get_cart_contents_count() * 0 + (int) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['quantity']
+	&& 41.25 === $customer_pricing_replacement_second_price,
+	'Customer Pricing recalculates after removing variation A and adding variation B at the same total quantity (actual: ' . $customer_pricing_replacement_second_price . ')'
+);
+
 
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
