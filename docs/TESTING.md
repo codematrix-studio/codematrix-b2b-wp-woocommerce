@@ -37,13 +37,13 @@ The test harness stubs WordPress functions to test pure validators, capability c
 
 ## Latest verified CI run
 
-- Commit: `ed06d78ecd09eb9f3c478f1c886bf785bd1fd209`
+- Commit: `1ed574676b03b7be023ac6f5d85f5939815b3aba`
 - Result: success.
 - PHP files: 114 (includes the test harness and runtime scripts).
 - JavaScript/JSX files: 35.
 - JSON files: 88.
 - Standalone validation assertions: 92.
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593933108
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47594107596
 
 ## What these checks do not prove
 
@@ -67,9 +67,9 @@ Runtime scripts:
 
 Latest runtime run:
 
-- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47593933055
-- Result: success; 327 PASS assertions and zero FAIL assertions were recorded in the runtime job. Coverage includes Dynamic Rules parent/variation Applies To matching, duplicate variation lines, scope-aware cache invalidation, product-specific, multi-select, category and tag cart-discount quantity aggregation, fixed-price simple-product, variable-parent, variation-specific and multiple-options per-product matching, Required Multiple duplicate-line quantity aggregation for simple products and variations, add-to-cart/cart-update quantity validation, product-level fractional quantity metadata, Required Multiple modulo guards, MyISAM Price Storage, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
-- Commit: `ed06d78ecd09eb9f3c478f1c886bf785bd1fd209`.
+- Run: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47594107612
+- Result: success; 331 PASS assertions and zero FAIL assertions were recorded in the runtime job. Coverage includes Dynamic Rules parent/variation Applies To matching, duplicate variation lines, scope-aware cache invalidation, product-specific, multi-select, category and tag cart-discount quantity aggregation, fixed-price simple-product, variable-parent, variation-specific and multiple-options per-product matching, Required Multiple duplicate-line aggregation for simple products and variations plus greater/smaller strict-boundary checks, add-to-cart/cart-update quantity validation, product-level fractional quantity metadata, Required Multiple modulo guards, MyISAM Price Storage, Shopify REST, WordPress Abilities API, MCP Adapter HTTP transport, and reactivation.
+- Commit: `1ed574676b03b7be023ac6f5d85f5939815b3aba`.
 - Environment: WordPress 7.1.5, WooCommerce 11.3.1, MCP Adapter 0.7.2, PHP 8.2.36, MySQL 8.0.46.
 
 The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.
