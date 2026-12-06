@@ -511,6 +511,76 @@ codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_min(
 codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_max( $quantity_meta_product_id ), 'Product-level maximum helper rejects negative stored metadata' );
 codematrix_runtime_assert( false === B2bking_Globalhelper::get_product_meta_step( $quantity_meta_product_id ), 'Product-level step helper rejects non-finite stored metadata' );
 
+// Exercise the real product-editor save callback, not only the metadata readers.
+codematrix_runtime_assert( class_exists( 'B2bking_Admin' ), 'Product editor save callback class is loaded' );
+$admin_reflection = new ReflectionClass( 'B2bking_Admin' );
+$admin_save_instance = $admin_reflection->newInstanceWithoutConstructor();
+$previous_product_save_post = $_POST;
+$previous_product_save_request = $_REQUEST;
+$_REQUEST = array();
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', '1.0' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', '4.0' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_b2c', '0.5' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, '1.5' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, '6.0' );
+update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, '0.25' );
+$_POST = array(
+	'b2bking_quantity_product_min_b2c' => '0',
+	'b2bking_quantity_product_max_b2c' => '5.5',
+	'b2bking_quantity_product_step_b2c' => '0.125',
+	'b2bking_quantity_product_min_' . $dynamic_group_id => '1.25',
+	'b2bking_quantity_product_max_' . $dynamic_group_id => '7.5',
+	'b2bking_quantity_product_step_' . $dynamic_group_id => '0.375',
+);
+$admin_save_instance->b2bking_individual_product_pricing_data_save( $quantity_meta_product_id );
+codematrix_runtime_assert(
+	'0' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true )
+	&& '5.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true )
+	&& '0.125' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_b2c', true )
+	&& '1.25' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, true )
+	&& '7.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, true )
+	&& '0.375' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, true ),
+	'Product editor save callback persists zero and valid fractional B2C/group quantity settings'
+);
+$_POST = array(
+	'b2bking_quantity_product_min_b2c' => '-2',
+	'b2bking_quantity_product_max_b2c' => 'INF',
+	'b2bking_quantity_product_step_b2c' => array( '0.25' ),
+	'b2bking_quantity_product_min_' . $dynamic_group_id => 'not-a-number',
+	'b2bking_quantity_product_max_' . $dynamic_group_id => 'NAN',
+	'b2bking_quantity_product_step_' . $dynamic_group_id => '-0.5',
+);
+$admin_save_instance->b2bking_individual_product_pricing_data_save( $quantity_meta_product_id );
+codematrix_runtime_assert(
+	'0' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true )
+	&& '5.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true )
+	&& '0.125' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_b2c', true )
+	&& '1.25' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, true )
+	&& '7.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, true )
+	&& '0.375' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, true ),
+	'Product editor save callback rejects malformed, negative, non-finite and non-scalar quantity values without overwriting saved metadata'
+);
+$_POST = array(
+	'b2bking_quantity_product_min_b2c' => '',
+	'b2bking_quantity_product_max_b2c' => '',
+	'b2bking_quantity_product_step_b2c' => '',
+	'b2bking_quantity_product_min_' . $dynamic_group_id => '',
+	'b2bking_quantity_product_max_' . $dynamic_group_id => '',
+	'b2bking_quantity_product_step_' . $dynamic_group_id => '',
+);
+$admin_save_instance->b2bking_individual_product_pricing_data_save( $quantity_meta_product_id );
+codematrix_runtime_assert(
+	'' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true )
+	&& '' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true )
+	&& '' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_b2c', true )
+	&& '' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_' . $dynamic_group_id, true )
+	&& '' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_' . $dynamic_group_id, true )
+	&& '' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . $dynamic_group_id, true ),
+	'Product editor save callback clears B2C and group quantity settings when submitted values are empty'
+);
+$_POST = $previous_product_save_post;
+$_REQUEST = $previous_product_save_request;
+
 $quantity_condition_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
