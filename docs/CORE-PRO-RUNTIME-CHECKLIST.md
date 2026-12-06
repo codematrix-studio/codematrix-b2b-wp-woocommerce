@@ -219,7 +219,7 @@ The following checklist areas have not yet been confirmed in this session:
 
 #### 11.7.1. Dynamic Rules — automated browser acceptance (2026-12-06)
 
-**Browser acceptance: PASS — Runtime CI #472** ([47684807707](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807707)), commit `7ad59d34932ca67fd92f4ed858acc6eb1da65276`. **Static CI #1242** ([47684807602](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47684807602)) passed on the same commit.
+**Browser acceptance: PASS — Runtime CI #474** ([47685584223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47685584223)), commit `db17bf8f7e43bbd994343b095f34a8ce4b086407`. **Static CI #1248** ([47685584176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47685584176)) passed on the same commit.
 
 Disposable WordPress + WooCommerce CI site, administrator browser session, Chromium and 25 temporary Dynamic Rules fixtures. Verified through the browser UI:
 - list initial load and real registered admin-ajax response;
@@ -227,11 +227,14 @@ Disposable WordPress + WooCommerce CI site, administrator browser session, Chrom
 - Grid/List view switching and second-page pagination;
 - Add New Rule navigation and editor form initialization;
 - visible custom rule-type dropdown selection and rule-name input;
+- create a Discount (Percentage) rule through the editor and receive the saved rule ID;
+- verify the editor transitions to Edit mode, change the title and save the same rule ID again;
+- return to the list and find the updated title;
 - no uncaught browser JavaScript errors.
 
-The browser fixture seed and cleanup run in CI; cleanup executes even when the browser test fails. Runtime workflow also passed the existing Dynamic Rules HTTP AJAX regression, Price Storage MyISAM, MCP Adapter HTTP transport and plugin deactivate/reactivate stages.
+The browser fixture seed and cleanup run in CI; cleanup executes even when the browser test fails and removes both list fixtures and the rule created by the UI test. Runtime workflow also passed the existing Dynamic Rules HTTP AJAX regression, Price Storage MyISAM, MCP Adapter HTTP transport and plugin deactivate/reactivate stages.
 
-**Still NOT TESTED:** UI create/save, edit/update, UI delete/bulk actions, published rule application on storefront, classic cart/checkout, and variable-product/variation quantity flow. The browser smoke above verifies list behavior and basic editor interaction only; it does not prove end-to-end rule functionality.
+**Still NOT TESTED:** UI delete/bulk actions, published rule application on storefront, classic cart/checkout, and variable-product/variation quantity flow. Browser create/update verifies the editor AJAX save flow and updated list entry, but it does not prove end-to-end rule functionality.
 ### 11.8. Group Rules — runtime status
 
 **Status: NOT TESTED.** The save/publish sequence above is Dynamic Rules, not Group Rules, and must not be counted as Group Rules evidence.
