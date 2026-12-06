@@ -321,6 +321,45 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
 });
 
 
+
+test('Select and add a variable-product variation through the storefront', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-variable-product`);
+  const variationForm = page.locator('form.variations_form');
+  await expect(variationForm).toBeVisible();
+  await expect(variationForm.locator('select[name="attribute_size"]')).toBeVisible();
+
+  const addToCart = variationForm.locator('.single_add_to_cart_button');
+  await expect(addToCart).toBeDisabled();
+  await variationForm.locator('select[name="attribute_size"]').selectOption('small');
+
+  const variationId = variationForm.locator('input.variation_id');
+  await expect(variationId).not.toHaveValue('0');
+  await expect(variationId).not.toHaveValue('');
+  await expect(addToCart).toBeEnabled();
+
+  const quantity = variationForm.locator('input.qty');
+  await quantity.fill('2');
+  await expect(quantity).toHaveValue('2');
+
+  await addToCart.click();
+  await expect(page.getByRole('alert')).toContainText('has been added to your cart');
+
+  await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
+  await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
+  const variationCartRow = page.locator('tr.cart_item').filter({
+    hasText: 'CM Browser Variable Storefront Product',
+  });
+  await expect(variationCartRow).toHaveCount(1);
+  await expect(variationCartRow).toContainText('Size:');
+  await expect(variationCartRow).toContainText('Small');
+  await expect(variationCartRow.locator('input.qty')).toHaveValue('2');
+
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
 test('Apply a published cart-total Dynamic Rule on the classic storefront cart', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
