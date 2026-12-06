@@ -524,6 +524,67 @@ $ajax_variable_filter_legacy = B2bking_Dynamic_Rules::b2bking_dynamic_rule_requi
 remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
 remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
 codematrix_runtime_assert( 2.5 === (float) $ajax_variable_filter_legacy, 'AJAX Required Multiple quantity applies the variable-parent minimum when variation-specific handling is disabled' );
+// Exercise the same WooCommerce cart API called by its AJAX add-to-cart handler.
+$ajax_variable_quantity_variation = new WC_Product_Variation();
+$ajax_variable_quantity_variation->set_parent_id( $ajax_variable_quantity_product_id );
+$ajax_variable_quantity_variation->set_status( 'publish' );
+$ajax_variable_quantity_variation->set_regular_price( '10.00' );
+$ajax_variable_quantity_variation->set_price( '10.00' );
+$ajax_variable_quantity_variation->set_stock_status( 'instock' );
+$ajax_variable_quantity_variation_id = $ajax_variable_quantity_variation->save();
+codematrix_runtime_assert( $ajax_variable_quantity_variation_id > 0, 'Variable product variation fixture for WooCommerce cart integration is created' );
+
+$ajax_variable_quantity_callback = array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' );
+add_filter( 'woocommerce_add_to_cart_quantity', $ajax_variable_quantity_callback, 10, 2 );
+$ajax_variable_disable_cache = static function () {
+	return false;
+};
+add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $ajax_variable_disable_cache );
+$ajax_variable_previous_cart = WC()->cart;
+
+$ajax_variable_filter_enabled = static function () {
+	return true;
+};
+add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
+$ajax_variable_enabled_cart = new WC_Cart();
+WC()->cart = $ajax_variable_enabled_cart;
+$ajax_variable_enabled_added = $ajax_variable_enabled_cart->add_to_cart(
+	$ajax_variable_quantity_product_id,
+	1,
+	$ajax_variable_quantity_variation_id,
+	array()
+);
+$ajax_variable_enabled_items = $ajax_variable_enabled_cart->get_cart();
+$ajax_variable_enabled_quantity = empty( $ajax_variable_enabled_items ) ? null : reset( $ajax_variable_enabled_items )['quantity'];
+remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
+codematrix_runtime_assert(
+	false !== $ajax_variable_enabled_added && 1.0 === (float) $ajax_variable_enabled_quantity,
+	'WooCommerce cart add-to-cart preserves quantity 1 when variation-specific handling is enabled; actual: ' . wp_json_encode( $ajax_variable_enabled_quantity )
+);
+
+$ajax_variable_filter_disabled = static function () {
+	return false;
+};
+add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
+$ajax_variable_legacy_cart = new WC_Cart();
+WC()->cart = $ajax_variable_legacy_cart;
+$ajax_variable_legacy_added = $ajax_variable_legacy_cart->add_to_cart(
+	$ajax_variable_quantity_product_id,
+	1,
+	$ajax_variable_quantity_variation_id,
+	array()
+);
+$ajax_variable_legacy_items = $ajax_variable_legacy_cart->get_cart();
+$ajax_variable_legacy_quantity = empty( $ajax_variable_legacy_items ) ? null : reset( $ajax_variable_legacy_items )['quantity'];
+remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
+remove_filter( 'woocommerce_add_to_cart_quantity', $ajax_variable_quantity_callback, 10 );
+remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $ajax_variable_disable_cache );
+WC()->cart = $ajax_variable_previous_cart;
+codematrix_runtime_assert(
+	false !== $ajax_variable_legacy_added && 2.5 === (float) $ajax_variable_legacy_quantity,
+	'WooCommerce cart add-to-cart applies the variable-parent minimum when variation-specific handling is disabled; actual: ' . wp_json_encode( $ajax_variable_legacy_quantity )
+);
+wp_delete_post( $ajax_variable_quantity_variation_id, true );
 wp_delete_post( $ajax_variable_quantity_product_id, true );
 
 $quantity_meta_product = new WC_Product_Simple();
