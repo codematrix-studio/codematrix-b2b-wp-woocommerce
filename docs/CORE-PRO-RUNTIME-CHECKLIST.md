@@ -1061,3 +1061,11 @@ An additional real WordPress/WooCommerce runtime fixture revalidates the multi-p
 **WordPress/WooCommerce runtime CI:** [47596744437](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744437) — success, 331 PASS assertions, zero FAIL assertions.
 
 Required Multiple category/tag scopes, Minimum Order conditions, AJAX variation add-to-cart and browser-driven cart updates remain NOT TESTED.
+
+## 23. Required Multiple category/tag scope regression (2026-12-06)
+
+Added disposable WordPress/WooCommerce fixtures for a multi-select Required Multiple rule scoped to one product category and one product tag. Each case uses two matching products with quantities 2 and 3 plus an unrelated product with quantity 10. Assertions check that the category/tag aggregate reaches 5, excludes the unrelated product, and rejects the configured threshold 6.
+
+**Test commit:** `9a1e613c3148ef9ba70a9d3aceb1141de6e44711`  
+**CI:** NOT VERIFIED — no workflow run is currently associated with this commit. Do not count these assertions as PASS until the runtime workflow succeeds.
+
