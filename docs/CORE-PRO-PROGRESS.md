@@ -1,8 +1,8 @@
 # CodeMatrix B2B — сводный статус технической подготовки Core / PRO
 
-**Актуально на:** 2026-12-06  
+**Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47689110682](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47689110682), SUCCESS на текущем `main` commit `003b209b0a325e26dbdabb129b0cc17bbc4329a3`. Все runtime steps прошли, включая WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules HTTP/network regression, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Browser acceptance теперь включает индивидуальное удаление правила и применение опубликованного cart-total Dynamic Rule к простому товару с проверкой отрицательной fee-строки и итоговой суммы корзины. **Последний успешный Static CI:** [47689110764](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47689110764), SUCCESS на том же commit: PHP syntax, standalone validation, Node tests, JS/JSX syntax и JSON validation. Production defaults не менялись. Checkout и variable-product/variation storefront flow остаются NOT TESTED.
+**Последний успешный Runtime CI:** [47697136667](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47697136667) (#490), SUCCESS на commit `56e0987eaee082ff6dbd2cfa13cd05095c153d7d`. Все runtime steps прошли: WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules HTTP/network regression, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Browser acceptance теперь проверяет опубликованную cart-total скидку на простом товаре в classic cart и её перенос в checkout order review как для WooCommerce Blocks, так и для classic checkout; проверяются строка скидки и итоговая сумма. **Последний успешный Static CI:** [47697136696](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47697136696) (#1272), SUCCESS на том же commit: PHP syntax, standalone validation, Node tests, JS/JSX syntax и JSON validation. Production defaults не менялись. Store API end-to-end и variable-product/variation storefront flow остаются NOT TESTED.
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
 
@@ -88,12 +88,12 @@ Playwright запускает реальный Chromium против disposable 
 
 Тесты синхронизируются с реальными AJAX responses и завершением loading state; временные fixtures и созданное UI-тестом правило очищаются независимо от результата browser test. В CI отдельно продолжают проходить HTTP Dynamic Rules regression, Price Storage MyISAM, MCP Adapter HTTP и deactivate/reactivate. Последний тестовый коммит `003b209b` исправил разбор отрицательной суммы в browser assertion для разных типографских знаков минуса; production code в этом проходе не менялся.
 
-**Still NOT TESTED:** checkout, Store API end-to-end и variable-product/variation storefront quantity flow. Текущий browser acceptance покрывает individual UI delete и только конкретный classic-cart сценарий простого товара с cart-total скидкой; это не является полной функциональной приёмкой Dynamic Rules.
+**Browser acceptance PASS (Runtime CI #490):** checkout order review теперь проверен после classic-cart сценария. Тест подтверждает сохранение cart-total fee при переходе в WooCommerce Blocks checkout и сверяет subtotal, отрицательную скидку и итог с корзиной; ветка classic checkout также поддерживается тестом. Это не завершение заказа и не проверка платёжного шлюза. **Still NOT TESTED:** Store API end-to-end и variable-product/variation storefront quantity flow.
 
 ## Ближайшая последовательность
 
-1. Проверить checkout и Store API end-to-end, затем variable-product/variation quantity flow; individual UI delete и простой classic-cart cart-total сценарий уже подтверждены Runtime CI `47689110682`.
-2. Расширить browser-приёмку на variable products/variations, checkout и Store API; текущий простой product + classic cart сценарий уже проверен.
+1. Проверить Store API end-to-end для Dynamic Rules, включая реальные cart/checkout requests и применение правил.
+2. Расширить browser-приёмку на variable products/variations и variation-specific quantity behavior; checkout order review и простой product + classic cart уже проверены.
 3. Продолжить закрытие Customer Pricing, Group Rules, checkout и admin UI пробелов.
 4. Провести локальную проверку на Herd и совместимость на согласованных версиях WordPress/WooCommerce.
 5. После завершения технических блоков — очистка зависимостей, JavaScript modernization, стабилизация.
