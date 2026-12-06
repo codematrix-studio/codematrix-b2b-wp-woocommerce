@@ -3719,9 +3719,10 @@ class B2bking {
 			'mimes'     => $allowed_file_types,
 		);
 
-		// Upload the file
+		// Registration, checkout and Purchase Order uploads all use the protected-storage policy.
 		add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
-        $attachment_id = empty( $_POST['b2bking_registration_file'] ) ? media_handle_upload( 'file', 0, $overrides ) : B2bking_Registration_Files::handle_upload( 'file', 0, $overrides, sanitize_key( wp_unslash( $_POST['b2bking_registration_file'] ) ) );
+		$upload_context = isset( $_POST['b2bking_registration_file'] ) ? sanitize_key( wp_unslash( $_POST['b2bking_registration_file'] ) ) : 'registration';
+		$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, $overrides, $upload_context );
 
 		if ( is_wp_error( $attachment_id ) ) {
 			wp_send_json_error( $attachment_id->get_error_message() );
