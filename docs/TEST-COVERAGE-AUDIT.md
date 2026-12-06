@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `398f78b5920e2fbeee1cad3873d3e4a10e6d4b53`.
+Latest verified code/test commit for this audit: `c916466a2f53832f5f57ff2e6e87d40b4aee665c`.
 
-- Static CI #940: [47623932078](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623932078) — SUCCESS.
-- WordPress/WooCommerce runtime CI #343: [47623932098](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47623932098) — SUCCESS, 454 PASS assertions and zero FAIL assertions. Includes Customer Pricing capability-denial coverage in addition to optimized Price Storage AJAX writes/deletes.
+- Static CI #944: [47624700718](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47624700718) — SUCCESS.
+- WordPress/WooCommerce runtime CI #346: [47624700716](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47624700716) — SUCCESS, 457 PASS assertions and zero FAIL assertions. Adds native WooCommerce CSV importer engine coverage for Customer Pricing Meta columns.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -258,3 +258,10 @@ Static CI #938 (47623689123) and Runtime CI #342 (47623689137) passed; 453 PASS 
 Runtime CI #343 calls the CRM save action as the disposable B2B customer. The request carries a valid nonce created for that same user, but the user does not have `manage_woocommerce`; the handler returns a JSON error and does not create regular price, sale price or tier metadata. This complements the invalid-nonce assertion from #340 and verifies the capability gate independently from nonce validation.
 
 Static CI #940 (47623932078) and Runtime CI #343 (47623932098) passed; 454 PASS / 0 FAIL. This verifies server-side authorization, not browser UI. Save All concurrency, native WooCommerce importer end-to-end and storefront application remain NOT TESTED.
+
+
+### Native WooCommerce product CSV importer — Customer Pricing Meta columns (Runtime CI #346 / Static CI #944, 2026-12-06)
+
+Runtime CI #346 instantiates WooCommerce's `WC_Product_CSV_Importer` with explicit column mapping matching the B2BKing export headers: `ID`, `SKU`, `Name`, and `Meta: b2bking_regular_price_user_{user}`, `Meta: b2bking_sale_price_user_{user}`, `Meta: b2bking_product_pricetiers_user_{user}`. With `update_existing=true`, the importer updates a disposable product by ID and writes Regular 77.00, Sale 66.00 and tiers `1:55.00;5:50.00;`. A second CSV row with blank ID and the same SKU updates that same product by SKU to Regular 88.00, Sale 77.00 and tiers `2:60.00;5:55.00;`. A third row with blank values clears the effective individual Regular/Sale/tier values; the Customer Pricing getters return empty values. The disposable product and temporary upload files are removed.
+
+Static CI #944 (47624700718) and Runtime CI #346 (47624700716) passed; 457 PASS / 0 FAIL. This exercises the WooCommerce importer engine with the custom Meta columns, not the browser upload/mapping wizard or the complete admin controller flow. SKU conflict, variation import, large files, multi-batch resume and Price Storage optimized-state CSV import remain NOT TESTED. The importer scenario runs at the end of the runtime script because WooCommerce fires `woocommerce_product_import_before_import`, which sets the request-wide `B2BKING_WOO_IMPORT_RUNNING` flag.

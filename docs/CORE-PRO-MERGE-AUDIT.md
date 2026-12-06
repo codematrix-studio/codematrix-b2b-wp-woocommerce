@@ -2,7 +2,7 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #343 (454 PASS / 0 FAIL), включая Customer Pricing AJAX capability denial; Static CI #940 на том же code/test commit прошёл. AJAX save/delete при active optimized Price Storage — #342; CRM/modal save/clear, duplicate-tier rejection и invalid nonce — #340; custom CSV import/export round-trip — #339; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
+**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #346 (457 PASS / 0 FAIL), включая native WooCommerce importer engine ID/SKU/blank-cell сценарии для Customer Pricing; Static CI #944 на том же code/test commit прошёл. AJAX capability denial — #343; AJAX save/delete при active optimized Price Storage — #342; CRM/modal save/clear и invalid nonce — #340; custom CSV import/export handler — #339; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
 
 ## Счётчик выполнения
 
@@ -2563,3 +2563,10 @@ Static CI #938 (47623689123) и Runtime CI #342 завершились SUCCESS; 
 ### 17.139 Customer Pricing — проверка capability независимо от nonce (2026-12-06)
 
 Runtime CI #343 (47623932098) вызывает `b2bking_crm_pricing_save` от имени disposable B2B customer с ролью WordPress `customer`. Nonce `b2bking_security_nonce` создан для текущего customer и валиден, product/customer IDs и значения цены/tiers корректны, но у пользователя отсутствует `manage_woocommerce`. Handler возвращает JSON error; regular, sale и tier metadata не создаются. Тем самым проверка отделяет nonce validation от capability gate. Static CI #940 (47623932078) и Runtime CI #343 завершились SUCCESS; 454 PASS / 0 FAIL.
+
+
+### 17.140 Customer Pricing — native WooCommerce CSV importer engine (2026-12-06)
+
+Runtime CI #346 (47624700716) instantiates `WC_Product_CSV_Importer` using the same `Meta:` columns emitted by the B2BKing customer price-list export. The first update-existing row matches a disposable product by ID and writes Regular 77.00, Sale 66.00 and tiers `1:55.00;5:50.00;`. The next row leaves ID blank and matches the same product by SKU, updating values to Regular 88.00, Sale 77.00 and tiers `2:60.00;5:55.00;`. A third row with blank values clears the effective individual prices and tiers; the Customer Pricing helper getters return empty values. The product and temporary CSV files are removed.
+
+Static CI #944 (47624700718) and Runtime CI #346 passed; 457 PASS / 0 FAIL. This confirms the WooCommerce importer engine path but not its browser upload/mapping wizard or complete controller flow. The test is intentionally placed at the end of the runtime script because WooCommerce fires `woocommerce_product_import_before_import`, and B2BKing defines request-wide `B2BKING_WOO_IMPORT_RUNNING` to prevent product-admin save callbacks during import. Variation import, SKU conflict, large/multi-batch CSV and optimized Price Storage import remain NOT TESTED.
