@@ -1077,7 +1077,7 @@ $customer_pricing_simple_sale_below_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_simple_sale_below_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_simple_sale_below_cart );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_simple_sale_below_cart );
 $customer_pricing_simple_sale_below_price = (float) $customer_pricing_simple_sale_below_cart->cart_contents['ci-customer-simple-sale-tier-below']['data']->get_price();
 
 $customer_pricing_simple_sale_tier_cart = new WC_Cart();
@@ -1094,7 +1094,7 @@ $customer_pricing_simple_sale_tier_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_simple_sale_tier_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_simple_sale_tier_cart );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_simple_sale_tier_cart );
 $customer_pricing_simple_sale_tier_price = (float) $customer_pricing_simple_sale_tier_cart->cart_contents['ci-customer-simple-sale-tier-reached']['data']->get_price();
 codematrix_runtime_assert(
 	true === $customer_pricing_simple_sale_tier_prices_saved
@@ -1128,7 +1128,7 @@ $customer_pricing_sale_only_variation_below_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_sale_only_variation_below_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_sale_only_variation_below_cart );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_variation_below_cart );
 $customer_pricing_sale_only_variation_below_price = (float) $customer_pricing_sale_only_variation_below_cart->cart_contents['ci-customer-sale-only-variation-below']['data']->get_price();
 
 $customer_pricing_sale_only_variation_tier_cart = new WC_Cart();
@@ -1146,7 +1146,7 @@ $customer_pricing_sale_only_variation_tier_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_sale_only_variation_tier_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_dynamic_price_in_cart( $customer_pricing_sale_only_variation_tier_cart );
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_variation_tier_cart );
 $customer_pricing_sale_only_variation_tier_price = (float) $customer_pricing_sale_only_variation_tier_cart->cart_contents['ci-customer-sale-only-variation-tier']['data']->get_price();
 codematrix_runtime_assert(
 	true === $customer_pricing_sale_only_variation_saved
