@@ -319,3 +319,55 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
+
+
+test('Apply a published cart-total Dynamic Rule on the classic storefront cart', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await page.locator('.b2bking_rulespro_add_rule_btn').click();
+  await expect(page).toHaveURL(/page=b2bking_dynamic_rule_pro_editor/);
+
+  const ruleName = 'CM Browser UI Storefront Test';
+  await page.locator('#b2bking_rule_name_pro').fill(ruleName);
+
+  const ruleTypeSelect = page.locator('#b2bking_rule_select_what_pro');
+  await page.locator('.b2bking-custom-rule-type-dropdown .b2bking-custom-dropdown-button').click();
+  await page.locator('.b2bking-custom-dropdown-option[data-value="discount_percentage"]').click();
+  await expect(ruleTypeSelect).toHaveValue('discount_percentage');
+
+  await page.locator('.applies-option[data-applies="cart_total"]').click();
+  await expect(page.locator('#b2bking_rule_select_applies_pro')).toHaveValue('cart_total');
+  await page.locator('#b2bking_rule_select_who_pro').selectOption('all_registered');
+  await page.locator('#b2bking_rule_select_howmuch_pro').fill('15');
+
+  const saveResponsePromise = page.waitForResponse(response =>
+    matchesRuleSave(response, { rule_name: ruleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered' })
+  );
+  await page.locator('#b2bking_dynamic_rule_pro_editor_save_top').click();
+  const saveResponse = await saveResponsePromise;
+  const savePayload = await saveResponse.json();
+  expect(savePayload.success, JSON.stringify(savePayload)).toBe(true);
+  expect(Number(savePayload.data.rule_id)).toBeGreaterThan(0);
+
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  await expect(page.locator('form.cart')).toBeVisible();
+  await expect(page.locator('.single_add_to_cart_button')).toBeVisible();
+  await page.locator('.single_add_to_cart_button').click();
+  await expect(page.locator('.woocommerce-message')).toContainText('has been added to your cart');
+
+  await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
+  await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
+  await expect(page.locator('.cart_totals tr.cart-subtotal .woocommerce-Price-amount')).toContainText('100.00');
+
+  const discountFee = page.locator('.cart_totals tr.fee');
+  await expect(discountFee).toHaveCount(1);
+  await expect(discountFee).toContainText('Total Cart Discount');
+  const feeAmount = (await discountFee.locator('.woocommerce-Price-amount').textContent() || '').replace(/\\s/g, '');
+  expect(feeAmount).toMatch(/-.*15\\.00|15\\.00.*-/);
+
+  await expect(page.locator('.cart_totals tr.order-total .woocommerce-Price-amount')).toContainText('85.00');
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
