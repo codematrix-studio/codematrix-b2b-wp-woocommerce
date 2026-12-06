@@ -1507,11 +1507,18 @@ foreach ( $multiselect_cart_discount_cart->get_fees() as $dynamic_fee ) {
 		);
 	}
 }
+$multiselect_cart_discount_all_fees = array();
+foreach ( $multiselect_cart_discount_cart->get_fees() as $dynamic_fee ) {
+	$multiselect_cart_discount_all_fees[] = array( 'name' => $dynamic_fee->name, 'amount' => (float) $dynamic_fee->amount );
+}
+$multiselect_cart_discount_applicable_a = b2bking()->get_applicable_rules( 'discount', $multiselect_cart_discount_product_a_id );
+$multiselect_cart_discount_applicable_b = b2bking()->get_applicable_rules( 'discount', $multiselect_cart_discount_product_b_id );
+$multiselect_cart_discount_rules = b2bking()->get_global_data( 'b2bking_multiselect_discount_rules', false, get_current_user_id() );
 codematrix_runtime_assert(
 	1 === count( $multiselect_cart_discount_fees )
 	&& 'CI Multi-select cart discount CI Multi-select cart discount product A' === $multiselect_cart_discount_fees[0]['name']
 	&& -10.0 === $multiselect_cart_discount_fees[0]['amount'],
-	'Multi-select cart discount aggregates product A duplicate lines to 5, excludes selected product B at 4, and excludes the unrelated product'
+	'Multi-select cart discount aggregates product A duplicate lines to 5, excludes selected product B at 4, and excludes the unrelated product; expected fees: ' . wp_json_encode( $multiselect_cart_discount_fees ) . '; all fees: ' . wp_json_encode( $multiselect_cart_discount_all_fees ) . '; applicable A: ' . wp_json_encode( $multiselect_cart_discount_applicable_a ) . '; applicable B: ' . wp_json_encode( $multiselect_cart_discount_applicable_b ) . '; multiselect rules: ' . wp_json_encode( $multiselect_cart_discount_rules )
 );
 update_option( 'b2bking_have_discount_rules_list_ids', $previous_multiselect_discount_rule_ids );
 WC()->cart = $pre_multiselect_cart_discount_cart;
