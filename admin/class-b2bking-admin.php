@@ -1384,8 +1384,8 @@ class B2bking_Admin{
 			}
 			$rule_howmuch = is_scalar($rule_howmuch_input) ? sanitize_text_field((string) $rule_howmuch_input) : NULL;
 
-			// Required Multiple needs a finite positive quantity step. Invalid or omitted
-			// submissions must not replace a previously saved rule value.
+			// Required Multiple needs a finite positive quantity step. Invalid submissions
+			// must not replace a previously saved rule value.
 			if ($rule_what === 'required_multiple' && (
 				!is_scalar($rule_howmuch_input)
 				|| !is_numeric($rule_howmuch_input)
