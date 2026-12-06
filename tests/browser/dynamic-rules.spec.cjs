@@ -366,7 +366,7 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await expect(discountFee).toHaveCount(1);
   await expect(discountFee).toContainText('Total Cart Discount');
   const feeAmount = (await discountFee.locator('.woocommerce-Price-amount').textContent() || '').replace(/\s/g, '');
-  expect(feeAmount).toMatch(/-.*15\\.00|15\\.00.*-/);
+  expect(feeAmount).toMatch(/-.*15\.00|15\.00.*-/);
 
   await expect(page.locator('.cart_totals tr.order-total .woocommerce-Price-amount')).toContainText('85.00');
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
