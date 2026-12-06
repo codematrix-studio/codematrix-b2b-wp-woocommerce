@@ -150,18 +150,6 @@ jobs:
           php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"])) { fwrite(STDERR, "Dynamic Rules disable failed: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules toggle-status HTTP action disables a rule".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-toggle-disable.json"
           test "$(php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID" --field=post_status)" = "draft"
           curl -sS -H "Cookie: $AUTH_COOKIE" \
-            --data-urlencode "action=b2bking_dynamic_rules_pro_delete_rule" \
-            --data-urlencode "nonce=$NONCE" \
-            --data-urlencode "rule_id=$RULE_ID" \
-            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
-            -o "$RUNNER_TEMP/dynamic-rules-delete.json"
-          php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"])) { fwrite(STDERR, "Dynamic Rules delete failed: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules delete HTTP action deletes the fixture rule".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-delete.json"
-          if php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID" --field=ID >/dev/null 2>&1; then
-            echo "Dynamic Rules delete left the fixture post in place" >&2
-            exit 1
-          fi
-          echo "PASS: Dynamic Rules delete action removes the rule from WordPress storage"
-          curl -sS -H "Cookie: $AUTH_COOKIE" \
             --data-urlencode "action=b2bking_dynamic_rules_pro_bulk_enable" \
             --data-urlencode "nonce=$NONCE" \
             --data-urlencode "rule_ids[]=$RULE_ID" \
@@ -181,6 +169,18 @@ jobs:
           php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"])) { fwrite(STDERR, "Dynamic Rules bulk disable failed: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules bulk-disable HTTP action succeeds".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-bulk-disable.json"
           test "$(php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID" --field=post_status)" = "draft"
           test "$(php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID_2" --field=post_status)" = "draft"
+          curl -sS -H "Cookie: $AUTH_COOKIE" \
+            --data-urlencode "action=b2bking_dynamic_rules_pro_delete_rule" \
+            --data-urlencode "nonce=$NONCE" \
+            --data-urlencode "rule_id=$RULE_ID" \
+            http://127.0.0.1:8080/wp-admin/admin-ajax.php \
+            -o "$RUNNER_TEMP/dynamic-rules-delete.json"
+          php -r '$d=json_decode(file_get_contents($argv[1]), true); if (!is_array($d) || empty($d["success"])) { fwrite(STDERR, "Dynamic Rules delete failed: ".file_get_contents($argv[1]).PHP_EOL); exit(1); } echo "PASS: Dynamic Rules delete HTTP action deletes the fixture rule".PHP_EOL;' "$RUNNER_TEMP/dynamic-rules-delete.json"
+          if php wp-cli.phar --path="$WP_PATH" post get "$RULE_ID" --field=ID >/dev/null 2>&1; then
+            echo "Dynamic Rules delete left the fixture post in place" >&2
+            exit 1
+          fi
+          echo "PASS: Dynamic Rules delete action removes the rule from WordPress storage"
           curl -sS -H "Cookie: $AUTH_COOKIE" \
             --data-urlencode "action=b2bking_dynamic_rules_pro_bulk_delete" \
             --data-urlencode "nonce=$NONCE" \
