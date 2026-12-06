@@ -1603,3 +1603,18 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 **Unresolved behavior:** the mappings endpoint uses `post_status => any` for products and variations, so mapped draft/private records can be returned. The endpoint does not return a publication-state field. No behavior change is made until the intended Shopify sync policy is confirmed.
 
 **NOT TESTED:** separate runtime installation with WooCommerce inactive; live Shopify app/credentials; real sync of draft/private catalog records.
+
+
+## 73. Dynamic Rules — bootstrap callback registration (2026-12-06)
+
+**Automated runtime:** PASS — Runtime CI #448 ([47678263605](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678263605)) on commit `10d28d946058e1f0f75e94939ec7163951e5a369`. During the normal WordPress + WooCommerce plugin bootstrap, the smoke test verifies that the enabled Dynamic Rules quantity callbacks are registered on:
+- `woocommerce_add_to_cart_validation`;
+- `woocommerce_update_cart_validation`;
+- `woocommerce_store_api_cart_item_quantity_validation`;
+- `woocommerce_quantity_input_args`;
+- `woocommerce_available_variation`;
+- `woocommerce_add_to_cart_quantity` for Required Multiple normalization.
+
+The assertions inspect the registered WordPress hooks after normal plugin activation; they do not call the handlers directly. No production callback-registration defect was demonstrated or changed in this step. The checks are skipped only in the dedicated `B2BKING_PRICE_STORAGE_ONLY=1` focused Price Storage pass, where Dynamic Rules bootstrap helpers are intentionally not loaded. Runtime #448 completed all steps successfully, including MyISAM, MCP Adapter HTTP and deactivation/reactivation; Static CI #1205 ([47678263620](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47678263620)) also passed.
+
+**Still NOT TESTED:** actual HTTP request to `wp-admin/admin-ajax.php` for Dynamic Rules, browser interaction in the rule list/editor, and full storefront variation flow through classic cart and Store API. A successful in-process callback or hook-registration assertion does not close these network/browser scenarios.
