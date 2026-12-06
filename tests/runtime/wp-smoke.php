@@ -2013,6 +2013,61 @@ delete_post_meta( $dynamic_product_id, 'b2bking_show_pricing_table' );
 delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id );
 
 /*
+ * The tier-table discount percentage must use the configured individual
+ * sale-price or regular-price reference when customer-specific tiers apply.
+ */
+$customer_pricing_discount_table_product = new WC_Product_Simple();
+$customer_pricing_discount_table_product->set_name( 'CI Customer Pricing tier discount reference' );
+$customer_pricing_discount_table_product->set_status( 'publish' );
+$customer_pricing_discount_table_product->set_regular_price( '100.00' );
+$customer_pricing_discount_table_product->set_sale_price( '80.00' );
+$customer_pricing_discount_table_product->set_price( '80.00' );
+$customer_pricing_discount_table_product_id = $customer_pricing_discount_table_product->save();
+$customer_pricing_discount_table_previous_post = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+$customer_pricing_discount_table_previous_option = get_option( 'b2bking_show_discount_in_table_setting', '__codematrix_missing__' );
+update_post_meta( $customer_pricing_discount_table_product_id, 'b2bking_show_pricing_table', 'yes' );
+B2bking_Globalhelper::set_user_product_prices( $customer_pricing_discount_table_product_id, $dynamic_user_id, '100.00', '80.00' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$customer_pricing_discount_table_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '40.00' ) )
+);
+update_option( 'b2bking_show_discount_in_table_setting', 1 );
+$GLOBALS['post'] = get_post( $customer_pricing_discount_table_product_id );
+$GLOBALS['b2bking_data'] = array();
+add_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_true' );
+ob_start();
+$customer_pricing_discount_table_sale_reference_html = $customer_pricing_public->b2bking_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
+$customer_pricing_discount_table_sale_reference_html = ob_get_clean();
+remove_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_true' );
+add_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_false' );
+$GLOBALS['b2bking_data'] = array();
+ob_start();
+$customer_pricing_discount_table_regular_reference_html = $customer_pricing_public->b2bking_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
+$customer_pricing_discount_table_regular_reference_html = ob_get_clean();
+remove_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_false' );
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_discount_table_sale_reference_html, '50%' )
+	&& false === strpos( $customer_pricing_discount_table_sale_reference_html, '60%' ),
+	'Customer Pricing tier-table discount percentage uses the individual sale price when sale-price reference is enabled'
+);
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_discount_table_regular_reference_html, '60%' )
+	&& false === strpos( $customer_pricing_discount_table_regular_reference_html, '50%' ),
+	'Customer Pricing tier-table discount percentage uses the individual regular price when sale-price reference is disabled'
+);
+B2bking_Globalhelper::set_user_product_prices( $customer_pricing_discount_table_product_id, $dynamic_user_id, '', '' );
+B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_discount_table_product_id, $dynamic_user_id, array() );
+wp_delete_post( $customer_pricing_discount_table_product_id, true );
+if ( '__codematrix_missing__' === $customer_pricing_discount_table_previous_option ) {
+	delete_option( 'b2bking_show_discount_in_table_setting' );
+} else {
+	update_option( 'b2bking_show_discount_in_table_setting', $customer_pricing_discount_table_previous_option );
+}
+$GLOBALS['post'] = $customer_pricing_discount_table_previous_post;
+$GLOBALS['b2bking_data'] = array();
+
+/*
  * Sale-only and regular+sale individual price lists must also evaluate their
  * individual quantity tiers before applying the fixed individual sale price.
  */
