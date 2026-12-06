@@ -5197,6 +5197,46 @@ codematrix_runtime_assert( 200 === $custom_cap_response->get_status(), 'Shopify 
 wp_delete_user( $runtime_custom_cap_user );
 remove_role( 'codematrix_runtime_shop_manager' );
 
+$runtime_registration_role_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_custom_role',
+		'post_status' => 'publish',
+		'post_title'  => 'Original runtime registration role',
+	),
+	true
+);
+update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_approval', 'automatic' );
+update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_automatic_approval_group', 'none' );
+update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_status', 1 );
+$runtime_update_registration_role = new ReflectionMethod( 'B2bking_Mcp', 'update_registration_role' );
+$runtime_update_registration_role->setAccessible( true );
+$runtime_registration_role_fault = static function ( $query ) {
+	if ( false !== strpos( $query, 'UPDATE ' . $GLOBALS['wpdb']->postmeta ) && false !== strpos( $query, "meta_key = 'b2bking_custom_role_approval'" ) && false !== strpos( $query, 'manual' ) ) {
+		return 'UPDATE codematrix_missing_registration_role_meta SET meta_value = 1';
+	}
+	return $query;
+};
+add_filter( 'query', $runtime_registration_role_fault );
+$runtime_registration_role_result = $runtime_update_registration_role->invoke(
+	null,
+	array(
+		'role_id'  => $runtime_registration_role_id,
+		'name'     => 'Changed runtime registration role',
+		'approval' => 'manual',
+	)
+);
+remove_filter( 'query', $runtime_registration_role_fault );
+$runtime_registration_role_error_data = is_wp_error( $runtime_registration_role_result ) ? $runtime_registration_role_result->get_error_data() : array();
+codematrix_runtime_assert(
+	is_wp_error( $runtime_registration_role_result )
+	&& 'automatic' === get_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_approval', true )
+	&& 'Original runtime registration role' === get_post_field( 'post_title', $runtime_registration_role_id )
+	&& empty( $runtime_registration_role_error_data['unrestored_meta'] )
+	&& empty( $runtime_registration_role_error_data['unrestored_post_fields'] ),
+	'MCP registration-role update restores previous metadata and post fields after a metadata write fails'
+);
+wp_delete_post( $runtime_registration_role_id, true );
+
 codematrix_runtime_assert( function_exists( 'wp_get_abilities' ) && function_exists( 'wp_get_ability' ) && function_exists( 'wp_has_ability_category' ), 'WordPress Abilities API is available' );
 $registered_abilities = wp_get_abilities( array( 'namespace' => 'b2bking' ) );
 codematrix_runtime_assert( wp_has_ability_category( 'b2bking' ), 'B2BKing Abilities API category is registered' );
