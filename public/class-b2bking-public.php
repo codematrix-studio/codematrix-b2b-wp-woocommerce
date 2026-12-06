@@ -3180,7 +3180,7 @@ class B2bking_Public{
 					// let's add up all the quantities together
 					foreach( WC()->cart->get_cart() as $cart_item ){
 					    if ( $product_id === $cart_item['product_id'] || $product_id === $cart_item['variation_id']){
-					    	$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item['quantity'], $product_id);
+					    	$quantity += apply_filters('b2bking_cart_item_quantity_tiers', $cart_item['quantity'], $cart_item['variation_id'], $cart_item['product_id']);
 					    } else {
 					    	if ($sum_up_variations === 'yes'){
 					    		if ( $possible_parent_id === $cart_item['product_id']){
