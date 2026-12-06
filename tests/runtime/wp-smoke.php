@@ -776,6 +776,38 @@ $minmax_tag_id = ! is_wp_error( $minmax_tag_term ) ? (int) $minmax_tag_term['ter
 if ( $minmax_category_id && $minmax_tag_id ) {
 	wp_set_object_terms( $dynamic_product_id, array( $minmax_category_id ), 'product_cat', false );
 	wp_set_object_terms( $dynamic_product_id, array( $minmax_tag_id ), 'product_tag', false );
+
+	// Keep this scope test independent of the cart-total fixture declared later in this file.
+	$scoped_minmax_rule_option = 'b2bking_have_minmax_rules_list_ids_elements';
+	$previous_scoped_minmax_rule_index = get_option( $scoped_minmax_rule_option, '__codematrix_missing__' );
+	$previous_scoped_minmax_cart = WC()->cart;
+	$previous_scoped_minmax_user = get_current_user_id();
+	$scoped_minmax_group_key = 'group_' . $dynamic_group_id;
+	$scoped_minmax_cart_items = array(
+		'ci-minmax-scope-line-a' => array(
+			'product_id'   => $dynamic_product_id,
+			'variation_id' => 0,
+			'quantity'     => 2,
+			'line_total'   => 200,
+			'line_tax'     => 0,
+		),
+		'ci-minmax-scope-line-b' => array(
+			'product_id'   => $dynamic_product_id,
+			'variation_id' => 0,
+			'quantity'     => 3,
+			'line_total'   => 300,
+			'line_tax'     => 0,
+		),
+	);
+	WC()->cart = new class( $scoped_minmax_cart_items ) {
+		private $items;
+		public function __construct( $items ) {
+			$this->items = $items;
+		}
+		public function get_cart() {
+			return $this->items;
+		}
+	};
 	$minmax_scoped_rule_id = wp_insert_post(
 		array(
 			'post_type'   => 'b2bking_rule',
@@ -792,7 +824,8 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 		'b2bking_rule_applies_multiple_options',
 		'product_' . $dynamic_product_id . ',category_' . $minmax_category_id . ',tag_' . $minmax_tag_id
 	);
-	update_option( $minmax_rule_option, array( $minmax_group_key => array( $minmax_rule_id, $minmax_scoped_rule_id ) ) );
+	update_option( $scoped_minmax_rule_option, array( $scoped_minmax_group_key => array( $minmax_scoped_rule_id ) ) );
+	wp_set_current_user( $dynamic_user_id );
 	$GLOBALS['b2bking_data'] = array();
 	wc_clear_notices();
 	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
@@ -809,7 +842,16 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 		empty( wc_get_notices( 'error' ) ),
 		'Minimum Order product, category and tag scopes accept the exact minimum boundary of 5'
 	);
+
 	wp_delete_post( $minmax_scoped_rule_id, true );
+	if ( '__codematrix_missing__' === $previous_scoped_minmax_rule_index ) {
+		delete_option( $scoped_minmax_rule_option );
+	} else {
+		update_option( $scoped_minmax_rule_option, $previous_scoped_minmax_rule_index );
+	}
+	WC()->cart = $previous_scoped_minmax_cart;
+	wp_set_current_user( $previous_scoped_minmax_user );
+	$GLOBALS['b2bking_data'] = array();
 	wp_delete_term( $minmax_category_id, 'product_cat' );
 	wp_delete_term( $minmax_tag_id, 'product_tag' );
 }
