@@ -1233,6 +1233,7 @@ $customer_pricing_capture_import_redirect = static function ( $location, $status
 add_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, PHP_INT_MAX, 2 );
 $customer_pricing_import_output = '';
 $customer_pricing_import_exception = '';
+$customer_pricing_imported_values = array();
 try {
 	if ( ! class_exists( 'B2bking_Admin' ) || function_exists( 'error_handler' ) ) {
 		throw new RuntimeException( 'B2bking_Admin is unavailable or its import error handler name is already occupied.' );
@@ -1242,6 +1243,15 @@ try {
 	ob_start();
 	$customer_pricing_admin->b2bking_save_price_import();
 	$customer_pricing_import_output = ob_get_clean();
+	$customer_pricing_imported_product = wc_get_product( $customer_pricing_import_product_id );
+	$customer_pricing_imported_values = array(
+		'regular' => $customer_pricing_imported_product ? $customer_pricing_imported_product->get_regular_price( 'edit' ) : '',
+		'sale' => $customer_pricing_imported_product ? $customer_pricing_imported_product->get_sale_price( 'edit' ) : '',
+		'b2c_tiers' => get_post_meta( $customer_pricing_import_product_id, 'b2bking_product_pricetiers_group_b2c', true ),
+		'group_regular' => get_post_meta( $customer_pricing_import_product_id, 'b2bking_regular_product_price_group_' . $customer_pricing_import_group_id, true ),
+		'group_sale' => get_post_meta( $customer_pricing_import_product_id, 'b2bking_sale_product_price_group_' . $customer_pricing_import_group_id, true ),
+		'group_tiers' => get_post_meta( $customer_pricing_import_product_id, 'b2bking_product_pricetiers_group_' . $customer_pricing_import_group_id, true ),
+	);
 } catch ( Throwable $exception ) {
 	if ( ob_get_level() > 0 ) {
 		$customer_pricing_import_output = ob_get_clean();
@@ -1268,17 +1278,16 @@ try {
 	}
 	b2bking()->clear_caches_transients();
 }
-$customer_pricing_imported_product = wc_get_product( $customer_pricing_import_product_id );
 codematrix_runtime_assert(
 	'' === $customer_pricing_import_exception
 	&& false !== strpos( $customer_pricing_import_output, 'Import successful' )
 	&& false !== strpos( $customer_pricing_import_redirect, 'message=importsuccess' )
-	&& '77.00' === $customer_pricing_imported_product->get_regular_price( 'edit' )
-	&& '66.00' === $customer_pricing_imported_product->get_sale_price( 'edit' )
-	&& '1:55.00;5:50.00;' === get_post_meta( $customer_pricing_import_product_id, 'b2bking_product_pricetiers_group_b2c', true )
-	&& '60.00' === get_post_meta( $customer_pricing_import_product_id, 'b2bking_regular_product_price_group_' . $customer_pricing_import_group_id, true )
-	&& '55.00' === get_post_meta( $customer_pricing_import_product_id, 'b2bking_sale_product_price_group_' . $customer_pricing_import_group_id, true )
-	&& '1:50.00;5:45.00;' === get_post_meta( $customer_pricing_import_product_id, 'b2bking_product_pricetiers_group_' . $customer_pricing_import_group_id, true ),
+	&& '77.00' === $customer_pricing_imported_values['regular']
+	&& '66.00' === $customer_pricing_imported_values['sale']
+	&& '1:55.00;5:50.00;' === $customer_pricing_imported_values['b2c_tiers']
+	&& '60.00' === $customer_pricing_imported_values['group_regular']
+	&& '55.00' === $customer_pricing_imported_values['group_sale']
+	&& '1:50.00;5:45.00;' === $customer_pricing_imported_values['group_tiers'],
 	'Customer Pricing admin CSV import updates product and group regular/sale/tier prices and redirects successfully'
 );
 
