@@ -1515,6 +1515,7 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 **Runtime / browser acceptance: NOT TESTED.** На локальном Herd необходимо проверить:
 - успешную загрузку одиночного и множественного Registration File; ID должен ссылаться на private `b2bking_reg_file`, а не на `attachment`;
+- registration preflight: при недоступном storage/key/backend, нехватке места или pure-PHP budget регистрация отклоняется до создания customer; при имитации ошибки записи после preflight пользователь получает WooCommerce error notice;
 - успешную загрузку Purchase Order и quote; signed URL должен открывать только соответствующий защищённый файл;
 - отсутствие контекста `b2bking_registration_file` в checkout AJAX — файл всё равно должен проходить через защищённое хранилище;
 - каждый отказ: недоступный storage/backend, отсутствующий ключ при существующих protected records, недостаток места, pure-PHP budget, ошибка записи/создания записи; сервер возвращает `WP_Error`/JSON error, обычный attachment и публичный URL не создаются; отдельно проверить, что PO/quote/registration UI показывает понятную ошибку и не продолжает отправку как при успешной загрузке;
