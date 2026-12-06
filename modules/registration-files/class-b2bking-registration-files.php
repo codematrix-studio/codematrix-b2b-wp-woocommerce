@@ -1515,7 +1515,7 @@ class B2bking_Registration_Files {
 	private static function plain_copies( $file, $meta, $backup ) {
 		$dir   = dirname( $file );
 		$paths = array( $file );
-		foreach ( array( 'original_image', 'source_image', 'thumb' ) as $key ) {
+		foreach ( array( 'original_image', 'source_image', 'thumb', 'animated_video', 'animated_video_poster' ) as $key ) {
 			if ( ! empty( $meta[ $key ] ) && is_string( $meta[ $key ] ) ) {
 				$paths[] = path_join( $dir, wp_basename( $meta[ $key ] ) );
 			}
