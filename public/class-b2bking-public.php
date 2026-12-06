@@ -11917,7 +11917,7 @@ class B2bking_Public{
 		    		$qty = $line[apply_filters('b2bking_csv_qty_column_index', 1)];
 		    	}
 
-		    	if (intval($qty) === 0){
+		    	if (floatval($qty) === 0.0){
 		    		continue;
 		    	}
 
@@ -11932,9 +11932,9 @@ class B2bking_Public{
 	    			$qty = apply_filters('b2bking_quickorder_qty_added', $qty, $id);
 
 	    			if ($possible_parent_id !== 0){
-	    				$added = WC()->cart->add_to_cart( $possible_parent_id, intval($qty), $id);
+	    				$added = WC()->cart->add_to_cart( $possible_parent_id, floatval($qty), $id);
 	    			} else {
-	    				$added = WC()->cart->add_to_cart( $id, intval($qty));
+	    				$added = WC()->cart->add_to_cart( $id, floatval($qty));
 	    			}
 
 					if ($added) {
