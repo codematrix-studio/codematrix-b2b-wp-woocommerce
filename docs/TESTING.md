@@ -6,7 +6,7 @@
 
 ## CI workflow
 
-**Последняя общая проверка:** Runtime CI #365 ([47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660)) и Static CI #1009 ([47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644)) — оба SUCCESS на commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
+**Последняя общая проверка:** Runtime CI #366 ([47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223)) и Static CI #1014 ([47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341)) — оба SUCCESS на commit `4b7e220744ad8815876510c44edef9d70c38b783`.
 
 - Static checks: `.github/workflows/php-lint.yml`.
 - WordPress/WooCommerce runtime smoke: `.github/workflows/wp-runtime-smoke.yml`.
@@ -48,9 +48,9 @@ Workflow создаёт временное окружение WordPress + WooCom
 
 ## Последние проверенные запуски
 
-- **Static CI #1009:** [run 47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) — SUCCESS, commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`. PHP syntax, standalone validation, tiered-pricing Node tests, tracked JavaScript/JSX syntax and tracked JSON validation completed successfully.
-- **Runtime CI #365:** [run 47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) — SUCCESS, same commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`. All workflow steps passed: WordPress/WooCommerce/plugin installation, runtime smoke, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport and plugin deactivation/reactivation. The runtime smoke includes the variable-product AJAX quantity helper's enabled/disabled filter branches.
-- Assertion count for Runtime #365 is not stated because the available completed job result did not expose a final count. Runtime CI #358 ([47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458)) remains the last run with a documented count: 469 PASS / 0 FAIL. Do not transfer that count to #365.
+- **Static CI #1014:** [run 47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341) — SUCCESS, commit `4b7e220744ad8815876510c44edef9d70c38b783`. PHP syntax, standalone validation, tiered-pricing Node tests, tracked JavaScript/JSX syntax and tracked JSON validation completed successfully.
+- **Runtime CI #366:** [run 47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) — SUCCESS, same commit `4b7e220744ad8815876510c44edef9d70c38b783`. All workflow steps passed: WordPress/WooCommerce/plugin installation, runtime smoke, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport and plugin deactivation/reactivation. The runtime smoke includes the variable-product AJAX quantity helper's enabled/disabled filter branches and the fractional modulo tolerance boundary cases.
+- Assertion count for Runtime #366 is not stated because the available completed job result did not expose a final count. Runtime CI #358 ([47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458)) remains the last run with a documented count: 469 PASS / 0 FAIL. Do not transfer that count to #365.
 
 These results apply to the tested commit only. Browser acceptance and local Herd testing remain separate. Subsequent documentation-only commits trigger their own static checks; runtime is not automatically re-run for documentation-only changes.
 
