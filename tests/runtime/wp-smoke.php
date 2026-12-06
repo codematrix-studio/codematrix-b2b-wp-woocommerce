@@ -1687,6 +1687,85 @@ delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dyn
 $GLOBALS['b2bking_data'] = array();
 WC()->cart = $customer_pricing_dynamic_override_previous_cart;
 
+/*
+ * Discount Everywhere calculates from the regular-price filter chain. With an
+ * active Fixed Price rule, that fixed price is the base for the percentage.
+ */
+$customer_pricing_discount_everywhere_previous_cart = WC()->cart;
+$customer_pricing_discount_everywhere_previous_ids = get_option( 'b2bking_have_discount_everywhere_rules_list_ids', '' );
+$customer_pricing_discount_everywhere_previous_elements = get_option( 'b2bking_have_discount_everywhere_rules_list_ids_elements', array() );
+$customer_pricing_discount_everywhere_previous_enabled = get_option( 'b2bking_have_discount_everywhere_rules', 'yes' );
+$customer_pricing_discount_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules fixed price and Discount Everywhere',
+	)
+);
+codematrix_runtime_assert( $customer_pricing_discount_rule_id > 0, 'Dynamic Rules Discount Everywhere overlap fixture is created' );
+update_post_meta( $customer_pricing_discount_rule_id, 'b2bking_rule_what', 'discount_percentage' );
+update_post_meta( $customer_pricing_discount_rule_id, 'b2bking_rule_applies', 'product_' . $dynamic_product_id );
+update_post_meta( $customer_pricing_discount_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $customer_pricing_discount_rule_id, 'b2bking_rule_howmuch', '20' );
+update_post_meta( $customer_pricing_discount_rule_id, 'b2bking_rule_conditions', '' );
+update_option(
+	'b2bking_have_discount_everywhere_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $customer_pricing_discount_rule_id ) )
+);
+update_option( 'b2bking_have_discount_everywhere_rules_list_ids', (string) $customer_pricing_discount_rule_id );
+update_option( 'b2bking_have_discount_everywhere_rules', 'yes' );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_howmuch', '30.00' );
+B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '45.00' );
+B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '5', 'price' => '42.50' ) )
+);
+$customer_pricing_discount_everywhere_cart = new WC_Cart();
+$customer_pricing_discount_everywhere_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_discount_everywhere_product->set_price( '45.00' );
+$customer_pricing_discount_everywhere_cart->cart_contents = array(
+	'ci-customer-fixed-discount-everywhere' => array(
+		'key'          => 'ci-customer-fixed-discount-everywhere',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_discount_everywhere_product,
+	),
+);
+WC()->cart = $customer_pricing_discount_everywhere_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_discount_everywhere_cart );
+$customer_pricing_discount_regular_filter = array( $customer_pricing_public, 'b2bking_individual_pricing_fixed_price' );
+$customer_pricing_discount_tier_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_regular_filter, 999, 2 );
+add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_tier_filter, 1001, 2 );
+add_filter( 'woocommerce_product_get_regular_price', $dynamic_price_filter, 9999, 2 );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_discount_regular_base = wc_get_product( $dynamic_product_id )->get_regular_price();
+$customer_pricing_discount_sale_price = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+	'',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	30.0 === (float) $customer_pricing_discount_regular_base
+	&& 24.0 === (float) $customer_pricing_discount_sale_price,
+	'Dynamic Rules Discount Everywhere calculates 20 percent from the later Fixed Price regular-price override (30.00 to 24.00)'
+);
+remove_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_regular_filter, 999 );
+remove_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_tier_filter, 1001 );
+remove_filter( 'woocommerce_product_get_regular_price', $dynamic_price_filter, 9999 );
+update_post_meta( $dynamic_rule_id, 'b2bking_rule_howmuch', '42.50' );
+update_option( 'b2bking_have_discount_everywhere_rules_list_ids', $customer_pricing_discount_everywhere_previous_ids );
+update_option( 'b2bking_have_discount_everywhere_rules_list_ids_elements', $customer_pricing_discount_everywhere_previous_elements );
+update_option( 'b2bking_have_discount_everywhere_rules', $customer_pricing_discount_everywhere_previous_enabled );
+wp_delete_post( $customer_pricing_discount_rule_id, true );
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+WC()->cart = $customer_pricing_discount_everywhere_previous_cart;
+
 foreach ( $customer_pricing_variations as $customer_pricing_variation_id ) {
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 	delete_post_meta( $customer_pricing_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
