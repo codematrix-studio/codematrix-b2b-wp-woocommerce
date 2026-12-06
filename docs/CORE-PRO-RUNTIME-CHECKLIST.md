@@ -1113,3 +1113,11 @@ Added direct runtime coverage for the product editor's `b2bking_individual_produ
 
 **Test commit:** `8dcb48393f4610ee2412a0bbe9970227f58bb27a`  
 **CI:** pending; do not count these assertions as PASS until the runtime workflow succeeds.
+
+
+## Minimum Order scope fixture correction (2026-12-06)
+
+Runtime run #269 reached the new product/category/tag fixture but failed because its isolated `WC_Cart` was populated before assigning it to `WC()->cart`; the product cart-item data was null when the scoped Minimum Order evaluator read it. The fixture now saves the previous global cart, assigns the disposable cart to `WC()->cart` before calling `add_to_cart()`, and then restores the previous cart during cleanup.
+
+**Correction commit:** `d403239d66b83a9bb825cb161dbbe8edd4d67536`  
+**CI:** pending.
