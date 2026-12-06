@@ -531,6 +531,14 @@
 			        			    contentType: false,
 			        			    processData: false,
 			        			    success: function(response){
+			        			        if (response && typeof response === 'object' && response.success === false) {
+			        			        	quote_button_reset(response.data);
+			        			        	return;
+			        			        }
+			        			        if (typeof response !== 'string' || response.trim() === '') {
+			        			        	quote_button_reset();
+			        			        	return;
+			        			        }
 			        			        datavar[id] = response;
 			        			        if (currentnr === nroffiles){
 			        			        	// it is the last file
@@ -618,6 +626,9 @@
 	        			        			});
 			        			        }
 			        			        currentnr++;
+			        			    },
+			        			    error: function(){
+			        			        quote_button_reset();
 			        			    }
 			        			});
 			        		});
@@ -736,6 +747,11 @@
 			} else {
 				return true;
 			}
+		}
+
+		function quote_button_reset(message){
+			alert(message || 'The file could not be uploaded securely. Please try again.');
+			jQuery('#b2bking_request_custom_quote_button').prop('disabled', false).text(b2bking_display_settings.send_quote_request);
 		}
 
 		function quote_button_loader(){
