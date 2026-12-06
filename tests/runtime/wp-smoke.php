@@ -5210,8 +5210,10 @@ update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_automatic_
 update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_status', 1 );
 $runtime_update_registration_role = new ReflectionMethod( 'B2bking_Mcp', 'update_registration_role' );
 $runtime_update_registration_role->setAccessible( true );
-$runtime_registration_role_fault = static function ( $query ) {
-	if ( false !== strpos( $query, 'UPDATE ' . $GLOBALS['wpdb']->postmeta ) && false !== strpos( $query, "meta_key = 'b2bking_custom_role_approval'" ) && false !== strpos( $query, 'manual' ) ) {
+$runtime_registration_role_faulted = false;
+$runtime_registration_role_fault = static function ( $query ) use ( &$runtime_registration_role_faulted ) {
+	if ( ! $runtime_registration_role_faulted && false !== strpos( $query, 'b2bking_custom_role_approval' ) && false !== strpos( $query, 'manual' ) ) {
+		$runtime_registration_role_faulted = true;
 		return 'UPDATE codematrix_missing_registration_role_meta SET meta_value = 1';
 	}
 	return $query;
@@ -5228,10 +5230,10 @@ $runtime_registration_role_result = $runtime_update_registration_role->invoke(
 remove_filter( 'query', $runtime_registration_role_fault );
 $runtime_registration_role_error_data = is_wp_error( $runtime_registration_role_result ) ? $runtime_registration_role_result->get_error_data() : array();
 
-echo 'DEBUG registration role result: ' . ( is_wp_error( $runtime_registration_role_result ) ? $runtime_registration_role_result->get_error_code() . ' ' . $runtime_registration_role_result->get_error_message() . ' ' . wp_json_encode( $runtime_registration_role_error_data ) : wp_json_encode( $runtime_registration_role_result ) ) . ' | approval=' . get_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_approval', true ) . ' | title=' . get_post_field( 'post_title', $runtime_registration_role_id ) . PHP_EOL;
 
 codematrix_runtime_assert(
-	is_wp_error( $runtime_registration_role_result )
+	$runtime_registration_role_faulted
+	&& is_wp_error( $runtime_registration_role_result )
 	&& 'automatic' === get_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_approval', true )
 	&& 'Original runtime registration role' === get_post_field( 'post_title', $runtime_registration_role_id )
 	&& empty( $runtime_registration_role_error_data['unrestored_meta'] )
