@@ -1560,3 +1560,13 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 **CI:** Runtime #432 ([47669915188](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669915188)) — SUCCESS; Static #1173 ([47669915241](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47669915241)) — SUCCESS on source commit `bbe0612f7852d8138d340e284f6edb47be9bde03`.
 
 **Browser acceptance:** NOT TESTED — verify the error dialog in standard, optimizing, high-performance and moving-back states.
+
+## 69. MCP payment/shipping method availability semantics (2026-12-06)
+
+**Source correction:** the `get-payment-shipping-methods` response note no longer claims that the API has determined availability in a customer's shipping zone. The ability has no customer address input and lists configured shipping-zone instances. Its `allowed` flag means only the B2BKing audience restriction; checkout availability also depends on the method being enabled in WooCommerce and matching the actual customer's zone. Individual profile overrides continue to bypass these audience settings.
+
+**Static CI:** #1178 ([47670494171](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47670494171)) — SUCCESS on source commit `493f6f31d797ca7a34df801aa638187a96201c2f`.
+
+**Runtime CI:** run #? was still in progress when this note was written; do not mark runtime PASS until its final result is confirmed.
+
+**Acceptance:** NOT TESTED — verify the returned audience restrictions against actual checkout with customers in two different shipping zones, and confirm that a method listed as allowed but outside the customer's zone is not presented at checkout.
