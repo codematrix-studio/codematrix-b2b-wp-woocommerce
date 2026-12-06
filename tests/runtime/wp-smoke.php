@@ -852,6 +852,50 @@ codematrix_runtime_assert(
 	&& 1.0 === (float) $variation_max_only_args['input_value'],
 	'A variation maximum limits quantity without replacing the initial quantity with the maximum; actual: ' . wp_json_encode( $variation_max_only_args )
 );
+
+$minmax_simple_product = new WC_Product_Simple();
+$minmax_simple_product->set_name( 'CI simple product min/max step boundaries' );
+$minmax_simple_product->set_status( 'publish' );
+$minmax_simple_product_id = $minmax_simple_product->save();
+codematrix_runtime_assert( $minmax_simple_product_id > 0, 'Simple product min/max step fixture is created' );
+update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c', '0.30000000000000004' );
+update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_max_b2c', '0.8999999999999999' );
+$minmax_simple_decimal_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+	array( 'input_value' => 1, 'step' => '0.1' ),
+	wc_get_product( $minmax_simple_product_id )
+);
+codematrix_runtime_assert(
+	isset( $minmax_simple_decimal_args['min_value'], $minmax_simple_decimal_args['max_value'] )
+	&& abs( (float) $minmax_simple_decimal_args['min_value'] - 0.3 ) < 0.000000001
+	&& abs( (float) $minmax_simple_decimal_args['max_value'] - 0.9 ) < 0.000000001
+	&& abs( (float) $minmax_simple_decimal_args['input_value'] - 0.3 ) < 0.000000001,
+	'Simple-product min/max alignment tolerates decimal floating-point noise and keeps the initial value at the minimum; actual: ' . wp_json_encode( $minmax_simple_decimal_args )
+);
+update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c', '0.31' );
+update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_max_b2c', '0.89' );
+$minmax_simple_off_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+	array( 'input_value' => 1, 'step' => '0.1' ),
+	wc_get_product( $minmax_simple_product_id )
+);
+codematrix_runtime_assert(
+	isset( $minmax_simple_off_boundary_args['min_value'], $minmax_simple_off_boundary_args['max_value'] )
+	&& 0.4 === (float) $minmax_simple_off_boundary_args['min_value']
+	&& 0.8 === (float) $minmax_simple_off_boundary_args['max_value']
+	&& 0.4 === (float) $minmax_simple_off_boundary_args['input_value'],
+	'Simple-product min/max alignment rounds non-aligned limits inward and keeps the initial value at the minimum; actual: ' . wp_json_encode( $minmax_simple_off_boundary_args )
+);
+delete_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c' );
+$minmax_simple_max_only_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+	array( 'input_value' => 1, 'step' => '0.1' ),
+	wc_get_product( $minmax_simple_product_id )
+);
+codematrix_runtime_assert(
+	isset( $minmax_simple_max_only_args['max_value'] )
+	&& 0.8 === (float) $minmax_simple_max_only_args['max_value']
+	&& 1.0 === (float) $minmax_simple_max_only_args['input_value'],
+	'Simple-product maximum does not replace the initial quantity with the maximum; actual: ' . wp_json_encode( $minmax_simple_max_only_args )
+);
+wp_delete_post( $minmax_simple_product_id, true );
 remove_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_variation_minmax_cache );
 remove_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_variation_minmax_cache );
 WC()->cart = $previous_variation_minmax_cart;
