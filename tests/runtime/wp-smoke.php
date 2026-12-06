@@ -846,6 +846,7 @@ $discount_rule_ids_with_product = array_filter(
 $discount_rule_ids_with_product[] = $duplicate_product_discount_rule_id;
 update_option( 'b2bking_have_discount_rules_list_ids', implode( ',', array_unique( $discount_rule_ids_with_product ) ) );
 $pre_duplicate_product_discount_cart = WC()->cart;
+$pre_duplicate_product_discount_user_id = get_current_user_id();
 $duplicate_product_discount_cart = new WC_Cart();
 codematrix_runtime_assert(
 	$duplicate_product_discount_cart->add_to_cart( $duplicate_discount_product_id, 2, 0, array(), array( 'ci_duplicate_line' => 'first' ) )
@@ -891,7 +892,7 @@ codematrix_runtime_assert(
 update_option( 'b2bking_have_discount_rules_list_ids', $previous_discount_rule_ids );
 WC()->cart = $pre_duplicate_product_discount_cart;
 $GLOBALS['b2bking_data'] = array();
-wp_set_current_user( $dynamic_user_id );
+wp_set_current_user( $pre_duplicate_product_discount_user_id );
 wp_delete_post( $duplicate_product_discount_rule_id, true );
 wp_delete_post( $duplicate_discount_product_id, true );
 wp_delete_post( $duplicate_discount_unrelated_id, true );
