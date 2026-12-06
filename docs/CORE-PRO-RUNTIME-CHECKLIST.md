@@ -1044,3 +1044,20 @@ The request cache is disabled only for these repeated condition mutations so eac
 **WordPress/WooCommerce runtime CI:** [47594107612](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47594107612) — success, 331 PASS assertions, zero FAIL assertions.
 
 Required Multiple category/tag scopes and Minimum Order conditions remain NOT TESTED.
+
+
+## 22. Required Multiple isolated duplicate-line regression (2026-12-06)
+
+An additional real WordPress/WooCommerce runtime fixture revalidates the multi-product Required Multiple path using an isolated `WC_Cart`:
+
+- The selected product is split across two cart lines (quantities 2 and 3).
+- An unrelated simple product has quantity 10 and must not contribute to the selected product's condition.
+- The exact `product_quantity;equal;5` condition returns the configured step of 4.
+- The same fixture verifies strict operator boundaries: greater 4 passes, greater 5 fails, smaller 6 passes, and smaller 5 fails.
+- The existing variation-specific regression in the same runtime suite confirms that duplicate lines for variation A are aggregated while sibling variation B is excluded.
+
+**Test commit:** `3484a4a789d1797cf1155bf7f668ffa0277f6188`  
+**Static CI:** [47596744466](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744466) — success  
+**WordPress/WooCommerce runtime CI:** [47596744437](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47596744437) — success, 331 PASS assertions, zero FAIL assertions.
+
+Required Multiple category/tag scopes, Minimum Order conditions, AJAX variation add-to-cart and browser-driven cart updates remain NOT TESTED.
