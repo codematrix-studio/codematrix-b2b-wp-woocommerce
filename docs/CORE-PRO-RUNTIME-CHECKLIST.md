@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `f1365ccf4dcd2da7c5c26c359b2304d70103a40b`; Static CI #957 и Runtime CI #351 прошли (464 PASS / 0 FAIL). Дополнительно подтверждён стабильный контракт фильтра `b2bking_cart_item_quantity_tiers` при агрегации duplicate cart lines. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** последний подтверждённый code/test commit — `98623c1cc48b0cc7b65ae2a9d6460690c9b1f06c`; Static CI #964 и Runtime CI #355 прошли (467 PASS / 0 FAIL). Native importer variation ID/SKU проверен при активном optimized Price Storage с reverse restore. Native importer coverage включает простой товар (ID/SKU/blank cells), active optimized Price Storage и вариацию (variation ID/SKU). Результаты относятся к disposable WordPress/WooCommerce fixtures; локальный Herd и браузерная приёмка не считаются выполненными. Нейминг и массовое переименование отложены.
 
 
 
@@ -1350,3 +1350,10 @@ Runtime CI #349 (47625955463) creates a disposable simple product with Regular P
 Runtime CI #351 (47626219380) creates a disposable simple product with an individual tier at quantity 5 and adds two cart lines with quantities 2 and 3. The quantity filter capture verifies that both the initial per-line pass and the duplicate-line aggregation pass supply the same arguments: `variation_id = 0` and the original `product_id`. The second pass previously supplied `product_id` in the variation-ID position and omitted the third argument; the production call now preserves the original filter contract. The resulting tier price remains 42.50.
 
 **CI:** Static #957 (47626219417) — SUCCESS; Runtime #351 (47626219380) — SUCCESS, 464 PASS / 0 FAIL.
+
+
+## 49. Native WooCommerce importer variation ID/SKU with optimized Price Storage (2026-12-06)
+
+Runtime CI #355 (47626857476) reuses the disposable variable product and child variation after Price Storage reaches `STATE_ACTIVE`. The native importer updates the variation by ID to Regular 73.00, Sale 63.00 and tiers `3:57.00;6:52.00;`, then by SKU to Regular 74.00, Sale 64.00 and tiers `4:58.00;7:53.00;`. After each import the write queue is flushed, product/read caches are cleared, Customer Pricing getters return the updated values, and the three Customer Pricing meta keys remain absent from ordinary `postmeta`. Reverse migration restores the final variation values to standard `postmeta`.
+
+**CI:** Static #964 (47626857496) — SUCCESS; Runtime #355 (47626857476) — SUCCESS, 467 PASS / 0 FAIL.
