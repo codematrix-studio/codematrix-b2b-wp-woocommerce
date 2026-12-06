@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest code commit with expanded quantity and shared Dynamic Rules condition regressions: `fd8bdffac77ac41769876d8ee50ad491743b2bfa`.
+Latest code commit with expanded Dynamic Rules quantity, shared condition and variation-scope regressions: `abdc4686fb1660a823173bdc50261c25b080ef46`.
 
-- Static CI: [47544385541](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544385541) — 114 PHP files linted, 92 standalone validation assertions passed, 35 JavaScript/JSX files parsed, 88 JSON files parsed.
-- WordPress/WooCommerce runtime CI: [47544385577](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47544385577) — 287 PASS assertions recorded in the runtime job; activation, runtime smoke, MyISAM Price Storage, MCP Adapter transport and reactivation steps passed.
+- Static CI: [47590119649](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590119649) — 114 PHP files linted, 92 standalone validation assertions passed, 35 JavaScript/JSX files parsed, 88 JSON files parsed.
+- WordPress/WooCommerce runtime CI: [47590119699](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47590119699) — 292 PASS assertions and zero FAIL assertions; activation, runtime smoke, MyISAM Price Storage, MCP Adapter transport and reactivation steps passed.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
 
 ## Coverage added for completed quantity changes
@@ -21,9 +21,9 @@ The runtime suite now exercises:
 - Product-level min/max/step metadata helpers: valid fractional values preserved; malformed, negative and non-finite stored values rejected.
 - Dynamic quantity input: fractional minimum and maximum survive without integer truncation.
 - Required Multiple modulo: exact/inexact fractional multiples and invalid zero, infinite and non-scalar inputs.
-- Shared Applicable Products Total Quantity condition evaluator: multi-product and duplicate-line aggregation, free/unrelated line exclusion, threshold boundaries, cache invalidation, malformed conditions/scope fail-closed behavior, disabled evaluator and missing-cart behavior.
+- Shared Applicable Products Total Quantity condition evaluator: multi-product and duplicate-line aggregation, free/unrelated line exclusion, threshold boundaries, malformed conditions/scope fail-closed behavior, disabled evaluator and missing-cart behavior. Parent Applies To includes parent and child-variation cart lines; variation-specific Applies To aggregates duplicate lines for the selected variation and excludes sibling variations/unrelated products. Cache invalidation now also covers changes to Applies To and multi-select selector metadata.
 
-These are direct WordPress/WooCommerce runtime assertions. They do not establish browser form behavior, a network-level Store API request, variation end-to-end behavior, or the actual product-editor save flow.
+These are direct WordPress/WooCommerce runtime assertions. Parent-versus-variation Applies To matching and duplicate-line aggregation for the shared condition evaluator are now covered. They do not establish Required Multiple/Minimum Order variation end-to-end behavior, browser form behavior, a network-level Store API request, or the actual product-editor save flow.
 
 ## Completed implementation with remaining automated coverage gaps
 
@@ -34,7 +34,7 @@ The following completed source changes still need dedicated runtime regression s
 1. Duplicate cart lines in cart-discount conditions (`product_quantity`, regular and multiple-product rules), including verifying that discounts affect the correct cart line only.
 2. Multiple Fixed Price quantity conditions across duplicate cart lines, including a rule targeting one specific variation versus its parent variable product.
 3. Required Multiple and Minimum Order `product_quantity` conditions across duplicate cart lines; greater/equal/smaller boundaries, unrelated products, category/tag scopes, and variations.
-4. Required Multiple variation-specific matching, including AJAX add-to-cart and the `b2bking_ajax_qty_variable_variation_separately` behavior.
+4. Required Multiple variation-specific matching, including AJAX add-to-cart and the `b2bking_ajax_qty_variable_variation_separately` behavior. Shared Applicable Products Total Quantity parent/variation scope matching is covered separately; these Required Multiple flows remain NOT TESTED.
 5. Min/max quantity fields with duplicate cart lines: simple product, variable parent, same variation in multiple lines, distinct variations, and `b2bking_adjust_minmaxstep_qty_already_in_cart` on/off.
 6. Single-product Discount Sale Price, dynamic price display, cart-item price display and sale badge conditions using duplicate cart lines; verify `product_quantity` aggregation and first-matching-line `product_value` behavior.
 7. Product-editor save callback for min/max/step: empty clearing, zero, valid fractional values, arrays/objects, negative, malformed and non-finite inputs; verify invalid submissions do not overwrite prior metadata.
