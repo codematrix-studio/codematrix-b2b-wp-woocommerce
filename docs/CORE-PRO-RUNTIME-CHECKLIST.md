@@ -1398,11 +1398,11 @@ A disposable variable parent and child variation are submitted to the actual `WC
 **CI:** Runtime #369 ([47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994)) — SUCCESS; Static #1024 ([47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954)) — SUCCESS, commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. This exercises the WooCommerce AJAX handler in-process, not a network-level HTTP request or browser variation selection. It also does not verify B2BKing's conditional callback registration during plugin bootstrap. Those remain NOT TESTED.
 
 
-## 54. Поверхностная ручная проверка после удаления legacy-path shim (2026-12-06)
+## 54. Историческое наблюдение при временном удалении legacy-path shim (2026-12-06)
 
-Пользователь сообщил, что после удаления `admin/class-b2king-admin.php` и `public/class-b2king-dynamic-rules.php` поверхностно переключился по стенду и визуально всё выглядит целым.
+На промежуточном состоянии, когда `admin/class-b2king-admin.php` и `public/class-b2king-dynamic-rules.php` были удалены, пользователь сообщил о поверхностном переключении по стенду без замеченных визуальных поломок. Позднее оба legacy-path файла восстановлены как compatibility shim, подключающие канонические реализации.
 
-**Результат:** предварительное наблюдение без замеченных визуальных поломок. Точные страницы, действия, версии WordPress/WooCommerce/PHP и commit на стенде не зафиксированы. Поэтому результат не закрывает отдельные пункты checklist и не получает статус `PASS`; полная ручная приёмка и CI на состоянии после удаления shim остаются не выполнены.
+**Результат:** только историческое предварительное наблюдение на состоянии без shim. Точные страницы, действия, версии WordPress/WooCommerce/PHP и commit стенда не зафиксированы. Это наблюдение не относится к текущему состоянию `main`, не закрывает пункты checklist и не получает статус `PASS`. После восстановления shim полная ручная проверка и отдельный CI на этом состоянии не выполнялись; проверка остаётся **NOT TESTED**.
 
 
 ## 55. Variation-specific product min/max with duplicate cart lines (2026-12-06)
