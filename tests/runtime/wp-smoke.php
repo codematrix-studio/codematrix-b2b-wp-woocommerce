@@ -1504,6 +1504,7 @@ delete_post_meta( $customer_pricing_regular_sale_variation_id, 'b2bking_product_
 $GLOBALS['b2bking_data'] = array();
 
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
 delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 delete_post_meta( $customer_pricing_parent_id, 'b2bking_show_pricing_table' );
 delete_post_meta( $customer_pricing_active_variation_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id );
@@ -1939,6 +1940,70 @@ codematrix_runtime_assert(
 	&& 42.5 === (float) $customer_pricing_storage_price,
 	'Customer Pricing cart recalculation applies the individual tier read from optimized Price Storage'
 );
+
+/*
+ * Individual customer price-list writes made while optimized storage is
+ * already active must be bridged into the table and remain readable there.
+ */
+$customer_pricing_storage_write_prices = B2bking_Globalhelper::set_user_product_prices(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	'55.00',
+	'45.00'
+);
+$customer_pricing_storage_write_tiers = B2bking_Globalhelper::set_user_product_tiers(
+	$dynamic_product_id,
+	$dynamic_user_id,
+	array( array( 'quantity' => '3', 'price' => '40.00' ) )
+);
+B2bking_Price_Storage::flush_write_queue();
+clean_post_cache( $dynamic_product_id );
+B2bking_Price_Storage::clear_read_cache( $dynamic_product_id );
+$customer_pricing_storage_written_prices = B2bking_Globalhelper::get_user_product_prices( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_written_tiers = B2bking_Globalhelper::get_user_product_tiers( $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_raw_meta_count = $wpdb->get_var(
+	$wpdb->prepare(
+		"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key IN (%s, %s, %s)",
+		$dynamic_product_id,
+		'b2bking_regular_price_user_' . $dynamic_user_id,
+		'b2bking_sale_price_user_' . $dynamic_user_id,
+		'b2bking_product_pricetiers_user_' . $dynamic_user_id
+	)
+);
+codematrix_runtime_assert(
+	$customer_pricing_storage_write_prices
+	&& $customer_pricing_storage_write_tiers
+	&& '55.00' === (string) $customer_pricing_storage_written_prices['regular']
+	&& '45.00' === (string) $customer_pricing_storage_written_prices['sale']
+	&& '3:40.00;' === (string) $customer_pricing_storage_written_tiers
+	&& 0 === (int) $customer_pricing_storage_raw_meta_count,
+	'Customer Pricing writes individual prices and tiers into optimized Price Storage and removes bridged postmeta rows'
+);
+$customer_pricing_storage_write_cart = new WC_Cart();
+$customer_pricing_storage_write_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_storage_write_product->set_price( '55.00' );
+$customer_pricing_storage_write_cart->cart_contents = array(
+	'ci-customer-price-storage-write-tier' => array(
+		'key'          => 'ci-customer-price-storage-write-tier',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_storage_write_product,
+	),
+);
+WC()->cart = $customer_pricing_storage_write_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_storage_write_cart );
+$customer_pricing_storage_write_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
+$customer_pricing_storage_write_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'55.00',
+	wc_get_product( $dynamic_product_id )
+);
+codematrix_runtime_assert(
+	false === $customer_pricing_storage_write_marker
+	&& 40.0 === (float) $customer_pricing_storage_write_price,
+	'Customer Pricing cart recalculation uses a tier written after optimized Price Storage was activated'
+);
 $customer_pricing_storage_restore = B2bking_Price_Storage_Job::start_restore();
 codematrix_runtime_assert( ! is_wp_error( $customer_pricing_storage_restore ), 'Customer Pricing Price Storage restore starts successfully' );
 $customer_pricing_storage_reverse_iterations = 0;
@@ -1957,8 +2022,9 @@ codematrix_runtime_assert(
 	B2bking_Price_Storage::STATE_STANDARD === B2bking_Price_Storage::get_state( true )
 	&& ! B2bking_Price_Storage::table_exists( true )
 	&& isset( $customer_pricing_storage_restored_prices['regular'] )
-	&& '50.00' === (string) $customer_pricing_storage_restored_prices['regular']
-	&& '5:42.50;' === (string) $customer_pricing_storage_restored_tiers,
+	&& '55.00' === (string) $customer_pricing_storage_restored_prices['regular']
+	&& '45.00' === (string) $customer_pricing_storage_restored_prices['sale']
+	&& '3:40.00;' === (string) $customer_pricing_storage_restored_tiers,
 	'Customer Pricing Price Storage restore returns individual regular price and tiers to standard postmeta'
 );
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
