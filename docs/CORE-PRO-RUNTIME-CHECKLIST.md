@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуальный статус на 2026-12-04:** частичная runtime-проверка на локальном Herd выполнена; это не полный приёмочный прогон. Подтверждённые пользователем сценарии и их ограничения перечислены ниже. Последний известный исходный HEAD `main` перед документационными корректировками: `6b37b23a561cfad0a78824fb94417630513ca662`. Последующие commits `5df75a1` и `ed257cf` меняют только документацию; это не подтверждение, что локальный стенд работает именно на указанном исходном commit. Текущий исследуемый участок — вкладка Customer Pricing / Customer Price Lists у тестового покупателя, §11.16. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `a0a5c0c6c735b203588aa8c6a148a1ccfe101f1d`; на нём Runtime CI #319 прошёл (424 PASS / 0 FAIL). Текущий `main` после документационной синхронизации: `e1167ac7d130b8faeabf341bf2c9bf0374caedce`. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -1224,7 +1224,7 @@ Runtime CI #315 (47617906329) passed five dedicated assertions. The simple-produ
 
 Runtime CI #316 (47618210861) passed three assertions for the regular-only individual pricing path. Simple product at quantity 5 applies the individual tier price 42.50 and clears the stale custom-price marker. At quantity 4, below the first tier, the individual regular price 50.00 remains in control, the group sale price does not replace it, and the prior custom-price marker is preserved. A variation at quantity 5 also applies its individual regular-only tier price 42.50.
 
-**CI:** Static #893 (47618546763) — SUCCESS; Runtime #318 — SUCCESS, 423 PASS / 0 FAIL. Together, Runtime #316 and #318 cover regular-only simple/variation, sale-only simple and regular+sale variation. Sale-only variation, regular+sale simple product, variation below threshold, Price Storage integration and browser cart interaction remain NOT TESTED.
+**CI:** Runtime #316 (47618210861) — SUCCESS, 420 PASS / 0 FAIL; Static #891 (47618210835) — SUCCESS. Runtime #318 (47618546780) — SUCCESS, 423 PASS / 0 FAIL; Static #893 (47618546763) — SUCCESS. Together these runs cover regular-only simple/variation, sale-only simple (tier reached and below threshold) and regular+sale variation at threshold. Sale-only variation, regular+sale simple product, Price Storage integration and browser cart interaction remain NOT TESTED.
 
 
 ## 33. Customer Pricing sale-only and regular+sale quantity tiers (2026-12-06)
@@ -1232,3 +1232,10 @@ Runtime CI #316 (47618210861) passed three assertions for the regular-only indiv
 Runtime CI #318 (47618546780) passed three assertions. A sale-only simple product applies individual tier 42.50 at quantity 5; below the threshold (quantity 4), it applies the fixed individual Sale Price 45.00. A variation with both individual Regular Price 50.00 and Sale Price 45.00 applies the individual tier 42.50 at quantity 5. The cart recalculation callback marks the tier as owner of the final price before the fixed sale-price branch can override it.
 
 **CI:** Static #893 (47618546763) — SUCCESS; Runtime #318 — SUCCESS, 423 PASS / 0 FAIL. Sale-only variation, regular+sale simple product, Price Storage integration and browser cart interaction remain NOT TESTED.
+
+
+## 34. Customer Pricing tier override by Dynamic Rules Fixed Price (2026-12-06)
+
+Runtime CI #319 (47618955706) verifies the filter precedence using disposable product/customer fixtures: Customer Pricing calculates an individual tier price of 42.50 at quantity 5; an applicable Dynamic Rules Fixed Price rule then overrides the final WooCommerce product price to 30.00. The existing filter order is intentional and was not changed in this test batch.
+
+**CI:** Static #895 (47618955671) — SUCCESS; Runtime #319 — SUCCESS, 424 PASS / 0 FAIL. The overlap of Fixed Price with Discount Everywhere, sale-price interactions and browser storefront rendering remain NOT TESTED.
