@@ -2179,7 +2179,7 @@
 		                
 		                // Get the value of the input and add it to the total quantity
 		                if (input.length > 0) {
-		                    var quantity = parseFloat(input.val());
+		                    var quantity = window.B2bkingTieredPricingUtils.parseQuantity(input.val(), 0);
 		                    if (!isNaN(quantity)) {
 		                        totalQuantity += quantity;
 		                    }
@@ -2197,7 +2197,7 @@
 		// on product or quantity change, calculate totals
 		$('body').on('input', '.b2bking_bulkorder_form_container_content_line_qty', function(){
 			// enforce max (stock)
-			var max = parseInt($(this).attr('max'));
+			var max = window.B2bkingTieredPricingUtils.parseQuantity($(this).attr('max'), -1);
 
 
 			var textinput = $(this).parent().find('.b2bking_bulkorder_form_container_content_line_product');
@@ -2218,20 +2218,21 @@
 			    }
 			});
 
-			let totalQuantity = $(this).val();
+			let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity($(this).val(), 0);
 			var cartQuantity = 0;
 
 			if (b2bking_display_settings.cart_quantities[productID] !== undefined){
-				cartQuantity = parseInt(b2bking_display_settings.cart_quantities[productID]);
-				totalQuantity = parseInt(totalQuantity) + cartQuantity;
+				cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
+				totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 			}
 
-			if (parseInt(b2bking_display_settings.cart_quantities_cartqty) !== 0){
-				cartQuantity = parseInt(b2bking_display_settings.cart_quantities_cartqty);
-				totalQuantity = parseInt(totalQuantity) + cartQuantity;
+			var totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+			if (totalCartQuantity !== 0){
+				cartQuantity = totalCartQuantity;
+				totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
 			}
 			
-	        if (totalQuantity > max){
+	        if (max >= 0 && totalQuantity > max){
 	            $(this).val((max-cartQuantity));
 
 	            let parent = $(this).parent();
@@ -2295,7 +2296,7 @@
 				// foreach line if it has selected class, get selected product ID 
 			    if (item.includes('b2bking_selected_product_id_')) {
 			    	let productID = item.split('_')[4];
-			    	let quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
+			    	let quantity = window.B2bkingTieredPricingUtils.parseQuantity($(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(), 0);
 			    	if (quantity > 0){
 	    				let index = productID + 'B2BKINGPRICE';
 	    				let price = parseFloat(prices[index]);
@@ -2307,19 +2308,20 @@
 
 	    				if (tieredprice !== 0){
 	    					// get total quantity (form + cart)
-	    					let totalQuantity = quantity;
+	    					let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantity, 0);
 	    					if (b2bking_display_settings.cart_quantities[productID] !== undefined){
-	    						let cartQuantity = parseInt(b2bking_display_settings.cart_quantities[productID]);
-	    						totalQuantity = parseInt(quantity) + cartQuantity;
+	    						let cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
+	    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 	    					}
 
-	    					if (parseInt(b2bking_display_settings.cart_quantities_cartqty) !== 0){
-	    						totalQuantity = parseInt(totalQuantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);
+	    					let totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+	    					if (totalCartQuantity !== 0){
+	    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
 	    					}
 
 	    					// additionally, get sum up variations quantity (other variations of the same product)
 	    					let sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
-	    					totalQuantity = parseInt(totalQuantity) + parseInt(sumupvarqty);
+	    					totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, sumupvarqty);
 
 	    					// get all ranges
 	    					let ranges = tieredprice.split(';');
@@ -2328,7 +2330,7 @@
 	    					// first eliminate all quantities larger than the total quantity
 	    					$.each(ranges, function(index, item) {
 	    						let tier_values = item.split(':');
-	    						tier_values[0] = parseInt(tier_values[0]);
+	    						tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);
 
 	    						var tempvalue = tier_values[1];
 	    						if (tempvalue !== undefined){
@@ -2407,7 +2409,7 @@
 					// foreach line if it has selected class, get selected product ID 
 				    if (item.includes('b2bking_selected_product_id_')) {
 				    	let productID = item.split('_')[4];
-				    	let quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
+				    	let quantity = window.B2bkingTieredPricingUtils.parseQuantity($(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(), 0);
 				    	if (quantity > 0){
 		    				let index = productID + 'B2BKINGPRICE';
 		    				let price = parseFloat(prices[index]);
@@ -2420,19 +2422,20 @@
 		    				// if have tiered price
 		    				if (tieredprice !== 0){
 		    					// get total quantity (form + cart)
-		    					let totalQuantity = quantity;
+		    					let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantity, 0);
 		    					if (b2bking_display_settings.cart_quantities[productID] !== undefined){
-		    						let cartQuantity = parseInt(b2bking_display_settings.cart_quantities[productID]);
-		    						totalQuantity = parseInt(quantity) + cartQuantity;
+		    						let cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
+		    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 		    					}
 
-		    					if (parseInt(b2bking_display_settings.cart_quantities_cartqty) !== 0){
-		    						totalQuantity = parseInt(totalQuantity) + parseInt(b2bking_display_settings.cart_quantities_cartqty);
+		    					let totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+		    					if (totalCartQuantity !== 0){
+		    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
 		    					}
 
 		    					// additionally, get sum up variations quantity (other variations of the same product)
 		    					var sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
-		    					totalQuantity = parseInt(totalQuantity) + parseInt(sumupvarqty);
+		    					totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, sumupvarqty);
 
 		    					// get all ranges
 		    					let ranges = tieredprice.split(';');
@@ -2441,7 +2444,7 @@
 		    					// first eliminate all quantities larger than the total quantity
 		    					$.each(ranges, function(index, item) {
 		    						let tier_values = item.split(':');
-		    						tier_values[0] = parseInt(tier_values[0]);
+		    						tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);
 
 		    						var tempvalue = tier_values[1];
 		    						if (tempvalue !== undefined){
