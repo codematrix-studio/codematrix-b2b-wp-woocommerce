@@ -11,8 +11,9 @@ Runs on pushes to `main`, pull requests and manual dispatch.
 
 1. **PHP syntax:** runs `php -l` on every tracked `.php` file using PHP 8.2.
 2. **Standalone validation tests:** runs `php tests/php/validation-tests.php`.
-3. **JavaScript/JSX syntax:** parses every tracked `.js`, `.mjs` and `.cjs` file with esbuild. JSX syntax is enabled for the repository's JavaScript sources.
-4. **JSON syntax:** parses every tracked `.json` file.
+3. **Tiered pricing helper tests:** runs `node --test tests/js/tiered-pricing-utils.test.js`; covers fractional parsing, range matching, min/step alignment and source/minified script integration.
+4. **JavaScript/JSX syntax:** parses every tracked `.js`, `.mjs` and `.cjs` file with esbuild. JSX syntax is enabled for the repository's JavaScript sources.
+5. **JSON syntax:** parses every tracked `.json` file.
 
 The PHP validation harness is intentionally standalone and does not boot WordPress or WooCommerce. It covers pure input-validation helpers, selected capability callbacks and isolated customer-pricing, category-visibility and role-synchronization helpers with WordPress stubs. The separate runtime workflow installs a fresh WordPress/WooCommerce site against MySQL and runs integration smoke checks.
 
@@ -64,10 +65,10 @@ Runtime scripts:
 
 Latest verified CI baseline (2026-12-06):
 
-- Latest code/test commit: `4e2b53dad5cbda5a6772b3fb4de0b8fd02892616`.
-- Runtime CI #326: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568084 — SUCCESS, 441 PASS assertions and zero FAIL assertions. Includes variation tax-context checks for tier-table rendering and active-price fallback.
-- Static CI #914: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568145 — SUCCESS.
-- Price Storage Customer Pricing write #324: 438 PASS / 0 FAIL; sale-price deletion #325: 439 PASS / 0 FAIL.
+- Latest code/test commit: `58316319bb67af95fb44a8f92bd8877954abbb73`.
+- Runtime CI #331: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540489 — SUCCESS, 442 PASS assertions and zero FAIL assertions. Includes variation tax-context and step-aware fractional tier-table range checks.
+- Static CI #922: https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540451 — SUCCESS; four Node tests passed for the shared tiered-pricing helper.
+- Optimized Price Storage: write #324 (438 PASS), sale deletion #325 (439 PASS), tier deletion #327 (442 PASS), all successful.
 - Standalone validation: 94 assertions, zero failures. Browser storefront interaction remains outside this runtime suite.
 
 The runtime smoke test creates temporary products, variations and a subscriber in the disposable CI database. It does not connect to a real Shopify store and does not verify Shopify credentials/signatures, external MCP client/Application Password authentication over a network socket, WPML, every mutating ability, checkout, cart pricing, or the full admin UI. The MCP transport is exercised through WordPress REST dispatch in-process, including its HTTP session protocol. It is an integration smoke test, not a complete product acceptance test.

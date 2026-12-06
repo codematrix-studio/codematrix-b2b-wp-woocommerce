@@ -2,7 +2,7 @@
 
 **Цель:** получить один самостоятельный плагин CodeMatrix B2B на основе PRO 5.7.00 с необходимой функциональностью Core 5.2.80, без установки отдельного Core.
 
-**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #326 (441 PASS / 0 FAIL), включая Customer Pricing optimized-storage read/write/delete/restore и variation tax context для tier table/active-price fallback. Static CI #914 на code/test commit прошёл. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
+**Актуальный статус на 2026-12-06:** объединение Core/PRO выполнено; техническая подготовка и приёмка продолжаются. CI подтверждает отдельные статические и WordPress/WooCommerce runtime-сценарии, но не полную работоспособность продукта. Последний подтверждённый runtime batch — #331 (442 PASS / 0 FAIL), включая optimized Price Storage tier deletion, variation tax context и step-aware fractional tier-table ranges. Static CI #922 на code/test commit прошёл; Node tests проверяют общий helper для development и production scripts. Непроверенные runtime- и browser-сценарии перечислены в `docs/CORE-PRO-RUNTIME-CHECKLIST.md`; сводный статус — в `docs/CORE-PRO-PROGRESS.md`. Нейминг и массовое переименование отложены.
 
 ## Счётчик выполнения
 
@@ -2522,4 +2522,11 @@ The runtime fixture creates a parent B2B customer and a linked subaccount with c
 4. Cart recalculation применяет новую tier price 40.00. Затем helper удаляет individual Sale Price при active state; optimized read возвращает regular 55.00 и пустую sale.
 5. Reverse restore возвращает regular 55.00, пустую sale и tiers 3:40.00 в postmeta, переводит storage в standard state и удаляет optimized table.
 
-Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Удаление tier meta при optimized state, Customer Pricing admin CSV round-trip, browser admin/storefront UI, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями.
+Static CI #913 (47620461086) и WordPress/WooCommerce Runtime CI #325 (47620461036) завершились SUCCESS; полный runtime workflow — 439 PASS / 0 FAIL. Данные реального магазина не менялись. Customer Pricing admin CSV round-trip, browser admin/storefront UI, WPML/multisite и third-party compatibility остаются отдельными непроверенными сценариями. Удаление individual tier meta при optimized state закрыто Runtime CI #327.
+
+
+### 11.16.28. Customer Pricing — optimized tier deletion and fractional storefront ranges (2026-12-06)
+
+Runtime CI #327 (47620818322) проверил удаление individual quantity tiers при уже активном optimized Price Storage: tier column и bridge postmeta очищаются, regular price 55.00 остаётся доступной; затем повторная запись tiers и reverse restore сохраняют согласованное состояние. 442 PASS / 0 FAIL.
+
+Следующая проверка нашла, что storefront JS использовал `parseInt()` для количества, а PHP tier table строил конец диапазона как `next tier - 1`, игнорируя WooCommerce min/step. Добавлен общий `tiered-pricing-utils.js`, подключённый перед `public.js` и `public.min.js`; frontend сохраняет дробные количества, сравнивает inclusive/exclusive ranges и выравнивает выбранное количество по min/step. PHP table builders теперь формируют диапазоны по WooCommerce quantity args. Runtime CI #331 (47621540489) подтвердил variation range `1 - 4.5` при min 1 / step 0.5; Static CI #922 (47621540451) прошёл, включая четыре Node tests. Браузерная storefront-приёмка остаётся открытой.

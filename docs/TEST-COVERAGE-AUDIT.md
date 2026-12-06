@@ -6,10 +6,10 @@
 
 ## Verified automated baseline
 
-Latest verified code/test commit for this audit: `4e2b53dad5cbda5a6772b3fb4de0b8fd02892616`.
+Latest verified code/test commit for this audit: `58316319bb67af95fb44a8f92bd8877954abbb73`.
 
-- Static CI #914: [47620568145](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568145) — SUCCESS.
-- WordPress/WooCommerce runtime CI #326: [47620568084](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620568084) — SUCCESS, 441 PASS assertions and zero FAIL assertions.
+- Static CI #922: [47621540451](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540451) — SUCCESS.
+- WordPress/WooCommerce runtime CI #331: [47621540489](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47621540489) — SUCCESS, 442 PASS assertions and zero FAIL assertions.
 - Customer Pricing + optimized Price Storage write #324: [47620306771](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620306771) — SUCCESS, 438 PASS / 0 FAIL.
 - Optimized Price Storage sale-price deletion #325: [47620461036](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47620461036) — SUCCESS, 439 PASS / 0 FAIL.
 - Existing coverage also includes Shopify REST route permissions and pagination, Abilities API registration/authorization, MCP capability and customer resolution, category visibility persistence, role synchronization, customer-price identity handling, Price Storage migration/restore fault injection and concurrent updates, Dynamic Rules fixed price/unpurchasable/cart discount/BOGO, payment/rate restrictions, group assignment propagation, and plugin reactivation. See `docs/TESTING.md` for the exact boundaries of each suite.
@@ -198,7 +198,7 @@ Runtime CI #321 (47619624571) passed two assertions against isolated Discount Ev
 - product_value;smaller;60: the cart line is repriced by Customer Pricing from 100.00 to 50.00; the condition passes and the 20% discount produces 40.00.
 - cart_total_value;smaller;150: two units are repriced to 50.00 each; the condition sees a cart total of 100.00, passes and produces 40.00.
 
-Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing write/update and sale-price deletion while optimized mode is already active are covered by Runtime CI #325. Deleting tier metadata while optimized, additional condition operators and browser sale-price rendering remain NOT TESTED.
+Static CI #905 (47619624504) and Runtime CI #321 passed; the full runtime workflow recorded 429 PASS / 0 FAIL. This verifies post-Customer-Pricing cart values for these two conditions. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing write/update and sale-price deletion while optimized mode is already active are covered by Runtime CI #325. Deleting tier metadata while optimized was subsequently covered by Runtime CI #327; additional condition operators and browser sale-price rendering remain NOT TESTED.
 
 
 ### Customer Pricing + optimized Price Storage — Runtime CI #323 (2026-12-06)
@@ -210,9 +210,18 @@ Runtime CI #323 (47620005786) passed the optimized storage integration fixture: 
 
 Runtime CI #325 (47620461036) extends #323 with write and delete operations while Price Storage is already active. The fixture writes Regular Price 55.00, Sale Price 45.00 and tier 3:40.00 through the Customer Pricing helpers, flushes the bridge queue, verifies the values are readable from the optimized table and confirms the corresponding managed postmeta rows are absent. Cart recalculation then applies the newly written tier price 40.00. The helper subsequently clears the individual Sale Price while optimized storage is active; the optimized read returns regular 55.00 and empty sale. Reverse restore returns regular 55.00, empty sale and tier 3:40.00 to standard postmeta.
 
-Static CI #913 (47620461086) and Runtime CI #325 passed; the full runtime workflow recorded 439 PASS / 0 FAIL. Deleting tier metadata while optimized, Customer Pricing admin CRUD/CSV round-trip and browser storefront rendering remain NOT TESTED.
+Static CI #913 (47620461086) and Runtime CI #325 passed; the full runtime workflow recorded 439 PASS / 0 FAIL. Runtime #327 later covered tier metadata deletion while optimized. Customer Pricing admin CRUD/CSV round-trip and browser storefront rendering remain NOT TESTED.
 
 
 ### Variation tax context — Runtime CI #326 (2026-12-06)
 
 Runtime CI #326 (47620568084) verifies that the variation tier table and variation active-price B2C fallback use the variation object for WooCommerce tax conversion rather than the parent variable product. The fixture assigns different tax classes to parent and variation and captures both including/excluding-tax filters. Static CI #914 and Runtime CI #326 passed; 441 PASS / 0 FAIL. This validates the object context, not the final tax amount under configured rates or storefront rendering.
+
+
+### Customer Pricing optimized tier deletion — Runtime CI #327 (2026-12-06)
+
+Runtime CI #327 (47620818322) verifies that `set_user_product_tiers(..., array())` deletes individual quantity tiers from optimized Price Storage and removes the managed bridge postmeta row while preserving individual Regular Price 55.00. The test then writes the tier again and confirms reverse restore. Static CI #918 (47620818310) and Runtime CI #327 passed; 442 PASS / 0 FAIL.
+
+### Fractional tier table ranges and storefront helper — Runtime CI #331 / Static CI #922 (2026-12-06)
+
+Runtime CI #331 (47621540489) verifies that a variation with WooCommerce min 1 and step 0.5 renders the tier interval as `data-range="1 - 4.5"` for thresholds 1 and 5, while retaining variation-specific tax context. Static CI #922 (47621540451) runs four Node tests covering decimal parsing (including decimal comma), fractional cart + form quantity range matching, min-anchored step alignment and the use of the shared helper by both `public.js` and `public.min.js`. The helper also supports exclusive upper ranges for `step=any`. 442 PASS / 0 FAIL in Runtime CI; four Node tests passed. Actual browser storefront rendering remains NOT TESTED.

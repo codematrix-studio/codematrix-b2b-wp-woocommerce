@@ -2,7 +2,7 @@
 
 **Target:** current `main` after Core dependency removal  
 **Implementation commits:** `93352d0e0b949b69b6549639b671de681d5b5e54`, `02c36848311f0572fe7ed94b4ead47f4de2acfad`  
-**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `4e2b53dad5cbda5a6772b3fb4de0b8fd02892616`; на нём Runtime CI #326 прошёл (441 PASS / 0 FAIL), Static CI #914 также прошёл. Runtime #324/#325 дополнили Price Storage write/delete coverage. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
+**Актуализация на 2026-12-06:** checklist объединяет локальные пользовательские наблюдения и отдельные disposable WordPress/WooCommerce CI-проверки. Последний подтверждённый кодовый/test commit — `58316319bb67af95fb44a8f92bd8877954abbb73`; на нём Runtime CI #331 прошёл (442 PASS / 0 FAIL), Static CI #922 также прошёл. Runtime #327 закрыл optimized tier deletion; #331 добавил step-aware fractional tier-table coverage. Эти результаты не означают, что локальный Herd или браузерная приёмка выполнены на текущем HEAD. Нейминг и массовое переименование отложены.
 
 This checklist verifies that PRO 5.7.00 now runs as one plugin without a separately installed B2BKing Core 5.2.80.
 
@@ -694,7 +694,7 @@ The list-loading and display check is complete. No Group Rules records were crea
 
 Source audit обнаружил и исправил ошибку выбора таблицы ступенчатых цен: при наличии индивидуальных tiers основной price filter и таблицы tiers на страницах simple product/variation ранее продолжали читать group tiers или B2C fallback. Теперь индивидуальная таблица выбирается первой; для процентного отображения скидки используется индивидуальная regular/sale base price. Код: `public/class-b2bking-public.php`, commit `bb1d1729fedb0962d2bed67b393f606c86b2b056`; подробности — `docs/CORE-PRO-MERGE-AUDIT.md` §11.16.20.
 
-**Runtime — PARTIAL PASS:** disposable runtime fixtures подтвердили individual tiers и cart recalculation для regular-only simple/variation, sale-only simple и regular+sale variation (Runtime #316/#318); active price under range simple/variation (#315); Dynamic Rules Fixed Price override (#319), Fixed Price + Discount Everywhere (#320), post-Customer-Pricing product_value/cart_total_value conditions (#321), а также Price Storage standard → optimized → cart-tier → restore integration (#323). Latest: Static #908 — SUCCESS; Runtime #323 — SUCCESS, 436 PASS / 0 FAIL. Остались NOT TESTED: browser storefront/table/hover/variation selection, Customer Pricing save/delete/import/export, sale-only variation, regular+sale simple product, Deleting tier metadata while Price Storage is already optimized, additional Discount Everywhere operators. На реальном стенде не менять и не сохранять данные без отдельного разрешения.
+**Runtime — PARTIAL PASS:** disposable runtime fixtures подтвердили individual tiers и cart recalculation для regular-only simple/variation, sale-only simple и regular+sale variation (Runtime #316/#318); active price under range simple/variation (#315); Dynamic Rules Fixed Price override (#319), Fixed Price + Discount Everywhere (#320), post-Customer-Pricing product_value/cart_total_value conditions (#321), Price Storage read/write/sale-delete/tier-delete/cart/restore (#323–#327), variation tax context (#326) и step-aware fractional tier table (#331). Latest: Static #922 — SUCCESS; Runtime #331 — SUCCESS, 442 PASS / 0 FAIL. Остались NOT TESTED: browser storefront/table/hover/variation selection, Customer Pricing save/delete/import/export, sale-only variation, regular+sale simple product and additional Discount Everywhere operators. На реальном стенде не менять и не сохранять данные без отдельного разрешения.
 
 
 ### Customer Pricing / Dynamic Rules — приоритет fixed price
@@ -1245,14 +1245,14 @@ Runtime CI #319 (47618955706) verifies the filter precedence using disposable pr
 
 Runtime CI #321 (47619624571) passed two dedicated assertions. For product_value;smaller;60, Customer Pricing first changes the cart line from 100.00 to 50.00; the condition passes and the 20% Discount Everywhere rule returns 40.00. For cart_total_value;smaller;150, two units at 50.00 produce a post-pricing cart total of 100.00; the condition passes and the discount returns 40.00.
 
-**CI:** Static #905 (47619624504) — SUCCESS; Runtime #321 — SUCCESS, 429 PASS / 0 FAIL. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing writes and Sale Price deletion while optimized storage is already active are covered by Runtime CI #325; deleting tier metadata while optimized, additional Discount Everywhere operators and browser sale-price rendering remain NOT TESTED.
+**CI:** Static #905 (47619624504) — SUCCESS; Runtime #321 — SUCCESS, 429 PASS / 0 FAIL. Customer Pricing read/cart-tier/restore integration with optimized Price Storage is covered by Runtime CI #323. Customer Pricing writes and Sale Price deletion while optimized storage is already active are covered by Runtime CI #324/#325; deleting tier metadata while optimized is covered by Runtime CI #327. Additional Discount Everywhere operators and browser sale-price rendering remain NOT TESTED.
 
 
 ## 36. Customer Pricing with optimized Price Storage (2026-12-06)
 
 Runtime CI #323 (47620005786) verifies Customer Pricing read/cart-tier/restore across the Price Storage lifecycle. Runtime CI #325 (47620461036) extends it: while optimized storage is active, Customer Pricing helpers update regular 55.00, sale 45.00 and tiers 3:40.00; bridge flush moves the new values into the optimized table and removes managed postmeta rows; cart recalculation applies 40.00; a subsequent helper call deletes Sale Price while preserving Regular Price; reverse restore returns regular 55.00, empty sale and tiers 3:40.00 to postmeta.
 
-**CI:** Static #913 (47620461086) — SUCCESS; Runtime #325 (47620461036) — SUCCESS, 439 PASS / 0 FAIL. Runtime #323 covered migration → optimized read/cart-tier → restore; #324 added active-state writes and cart recalculation (438 PASS); #325 added sale-price deletion while preserving regular price and verified restore. Tier-meta deletion while optimized, production data migration, concurrent writes and browser rendering remain NOT TESTED.
+**CI:** Static #918 (47620818310) — SUCCESS; Runtime #327 (47620818322) — SUCCESS, 442 PASS / 0 FAIL. Runtime #323 covered migration → optimized read/cart-tier → restore; #324 added active-state writes (438 PASS); #325 added sale-price deletion while preserving regular price (439 PASS); #327 added tier-metadata deletion while preserving regular price. Production data migration, concurrent writes and browser rendering remain NOT TESTED.
 
 
 ## 37. Variation-specific tax context for tier table and active price (2026-12-06)
@@ -1262,3 +1262,16 @@ Source review found that variation tier-table rows and the B2C fallback comparis
 Runtime CI #326 (47620568084) creates a variable product with standard tax class and a variation with `reduced-rate`, captures WooCommerce's including/excluding-tax conversion filters, and verifies that both the rendered variation tier table and active-price fallback pass the variation object—not the parent—to tax conversion.
 
 **CI:** Static #914 (47620568145) — SUCCESS; Runtime #326 — SUCCESS, 441 PASS / 0 FAIL. The test verifies the product context passed into tax conversion; it does not verify final amounts against configured tax rates or browser rendering.
+
+
+## 38. Fractional quantity handling in tier-table frontend (2026-12-06)
+
+The storefront previously truncated quantity values with `parseInt()`, so fractional cart quantities and form quantities could select the wrong tier and produce an incorrect total. A shared `public/assets/js/tiered-pricing-utils.js` now parses decimal quantities, matches inclusive and exclusive ranges, and aligns clicked table quantities to the product's minimum and step. It is loaded as a dependency before both `public.js` and `public.min.js`.
+
+The PHP simple-product and variation table builders now derive displayed/data ranges from `wc_get_quantity_input_args()`:
+
+- With min 1 and step 0.5, tier thresholds 1 and 5 produce `1 - 4.5` and `5+`.
+- With `step=any`, the intermediate range is represented as an exclusive upper bound (`1 - < 5`).
+- When the next threshold is not aligned to the product step, the upper bound is calculated on the min-anchored quantity grid, not by subtracting a fixed 1 or one step blindly.
+
+Runtime CI #331 (47621540489) passed with 442 PASS / 0 FAIL and checks the variation table's `1 - 4.5` range. Static CI #922 (47621540451) passed, including four Node tests for decimal parsing, range matching, fractional step alignment and shared-helper use in source/minified scripts. This is not a browser test: actual storefront rendering and variation interaction remain NOT TESTED.
