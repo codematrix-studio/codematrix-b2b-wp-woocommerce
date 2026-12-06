@@ -443,12 +443,23 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   // read the cart, remove its item, add it back through the public Cart API,
   // and verify that the Dynamic Rules fee is present in the returned cart.
   const storeApiResult = await page.evaluate(async () => {
+    // CI installs WordPress with plain permalinks, where /wp-json/ pretty routes
+    // are not guaranteed to be rewritten. Use the canonical rest_route query.
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
     const getCart = async () => {
-      const response = await fetch('/wp-json/wc/store/v1/cart', {
+      const response = await fetch(apiUrl('cart'), {
         credentials: 'same-origin',
         cache: 'no-store',
       });
-      const body = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
       return {
         status: response.status,
         body,
@@ -483,10 +494,13 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
     }
 
     const removeResponse = await fetch(
-      '/wp-json/wc/store/v1/cart/remove-item?key=' + encodeURIComponent(item.key),
+      apiUrl('cart/remove-item', { key: item.key }),
       { method: 'POST', credentials: 'same-origin', headers: initialHeaders }
     );
-    const removeBody = await removeResponse.json();
+    const removeContentType = removeResponse.headers.get('content-type') || '';
+    const removeBody = removeContentType.includes('application/json')
+      ? await removeResponse.json()
+      : await removeResponse.text();
     if (!removeResponse.ok) {
       return { stage: 'remove-item', status: removeResponse.status, body: removeBody };
     }
@@ -501,10 +515,13 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
     }
 
     const addResponse = await fetch(
-      '/wp-json/wc/store/v1/cart/add-item?id=' + encodeURIComponent(item.id) + '&quantity=1',
+      apiUrl('cart/add-item', { id: item.id, quantity: 1 }),
       { method: 'POST', credentials: 'same-origin', headers: addHeaders }
     );
-    const addBody = await addResponse.json();
+    const addContentType = addResponse.headers.get('content-type') || '';
+    const addBody = addContentType.includes('application/json')
+      ? await addResponse.json()
+      : await addResponse.text();
     return {
       stage: 'add-item',
       status: addResponse.status,
