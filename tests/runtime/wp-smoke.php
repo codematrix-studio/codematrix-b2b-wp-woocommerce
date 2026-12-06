@@ -1028,7 +1028,7 @@ $duplicate_required_multiple_result = B2bking_Dynamic_Rules::b2bking_dynamic_rul
 );
 codematrix_runtime_assert(
 	isset( $duplicate_required_multiple_result['step'] ) && 4.0 === (float) $duplicate_required_multiple_result['step'],
-	'Required Multiple condition aggregates selected-product quantities 2 + 3 across duplicate cart lines and excludes the unrelated product'
+	'Required Multiple condition aggregates selected-product quantities 2 + 3 across duplicate cart lines and excludes the unrelated product; actual result: ' . var_export( $duplicate_required_multiple_result, true ) . '; applies: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies', true ) . '; options: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_applies_multiple_options', true ) . '; conditions: ' . get_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', true ) . '; product ID: ' . $duplicate_required_multiple_product_id . '; group: ' . b2bking()->get_user_group( get_current_user_id() )
 );
 $disable_required_multiple_operator_cache = static function ( $enabled, $product ) {
 	return false;
