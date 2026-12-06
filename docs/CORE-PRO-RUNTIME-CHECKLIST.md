@@ -2,10 +2,10 @@
 
 **Target:** current `main` after Core dependency removal  
 **Актуально на:** 2026-12-06  
-**Текущий main на момент последней CI-проверки:** `db5d731cbd9e2cdc7d7c79f874316708654509d4`  
-**Последний успешный Runtime CI:** [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) (#365) — SUCCESS на commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`. Runtime smoke, Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate завершились успешно; итоговый assertion count не подтверждён.  
+**Текущий main на момент последней CI-проверки:** `4b7e220744ad8815876510c44edef9d70c38b783`  
+**Последний успешный Runtime CI:** [47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) (#366) — SUCCESS на commit `4b7e220744ad8815876510c44edef9d70c38b783`. Runtime smoke, Price Storage/MyISAM, MCP Adapter HTTP transport и deactivate/reactivate завершились успешно; итоговый assertion count не подтверждён.  
 **Последний runtime run с документированным счётчиком:** #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.  
-**Последний Static CI:** [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) (#1009) — SUCCESS на том же commit `db5d731cbd9e2cdc7d7c79f874316708654509d4`.
+**Последний Static CI:** [47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341) (#1014) — SUCCESS на том же commit `4b7e220744ad8815876510c44edef9d70c38b783`.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
 
@@ -1378,10 +1378,10 @@ The shared `tiered-pricing-utils.js` exposes `sumQuantities()` using `parseQuant
 
 ## 12. Automated Runtime CI — 2026-12-06
 
-**Commit:** `db5d731cbd9e2cdc7d7c79f874316708654509d4`  
-**Runtime CI #365:** [47638392660](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392660) — SUCCESS.  
-**Static CI #1009:** [47638392644](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638392644) — SUCCESS.
+**Commit:** `4b7e220744ad8815876510c44edef9d70c38b783`  
+**Runtime CI #366:** [47638685223](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685223) — SUCCESS.  
+**Static CI #1014:** [47638685341](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47638685341) — SUCCESS.
 
-Runtime workflow steps all passed: WordPress/WooCommerce/plugin installation, WordPress runtime smoke tests, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. The runtime smoke includes both branches of `b2bking_ajax_qty_variable_variation_separately` for the variable-product quantity helper. This verifies the direct helper behavior, not an end-to-end browser AJAX variation add-to-cart flow.
+Runtime workflow steps all passed: WordPress/WooCommerce/plugin installation, WordPress runtime smoke tests, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport tests, and plugin deactivation/reactivation. The runtime smoke includes both branches of `b2bking_ajax_qty_variable_variation_separately` for the variable-product quantity helper and fractional modulo tolerance tests just inside/outside the `0.00001` ratio boundary, plus decimal `0.3 / 0.1`. This verifies the direct helper behavior, not an end-to-end browser AJAX variation add-to-cart flow.
 
 This CI result does not replace the outstanding browser/admin/storefront acceptance and local Herd re-test of the current commit.
