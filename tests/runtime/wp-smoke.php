@@ -1190,7 +1190,7 @@ $customer_pricing_replacement_second_price = (float) $customer_pricing_replaceme
 codematrix_runtime_assert(
 	! isset( $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_a ] )
 	&& isset( $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ] )
-	&& 5 === (int) $customer_pricing_replacement_cart->get_cart_contents_count() * 0 + (int) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['quantity']
+	&& 5 === (int) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['quantity']
 	&& 41.25 === $customer_pricing_replacement_second_price,
 	'Customer Pricing recalculates after removing variation A and adding variation B at the same total quantity (actual: ' . $customer_pricing_replacement_second_price . ')'
 );
