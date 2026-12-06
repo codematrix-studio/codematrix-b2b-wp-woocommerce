@@ -31,9 +31,9 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   await expect(page.locator('#pagination_total')).toHaveText('25');
   await expect(page.locator('#pagination_next')).toBeEnabled();
 
-  await page.locator('#rule_search').fill('CM Browser Fixture 01');
+  await page.locator('#rule_search').fill('CM Browser Fixture 25');
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(1);
-  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 01');
+  await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 25');
 
   await page.locator('#clear_filters').click();
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
@@ -55,6 +55,8 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
 });
 
 test('Add New Rule opens the editor and initializes its form', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
   await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
   await page.locator('.b2bking_rulespro_add_rule_btn').click();
@@ -66,8 +68,6 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
   await expect(page.locator('#b2bking_rule_name_pro')).toBeVisible();
   await expect(page.locator('#b2bking_rule_select_what_pro')).toBeVisible();
 
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
   await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
