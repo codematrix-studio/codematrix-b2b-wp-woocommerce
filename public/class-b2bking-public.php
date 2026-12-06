@@ -3358,7 +3358,11 @@ class B2bking_Public{
 	private static function b2bking_get_tiered_quantity_range( $lower_threshold, $upper_threshold, $grid ) {
 		$start = self::b2bking_get_tiered_quantity_start( $lower_threshold, $grid );
 		if ( ! empty( $grid['any'] ) ) {
-			return array( 'start' => $start, 'end' => (float) $upper_threshold, 'exclusive' => true );
+			$end = (float) $upper_threshold;
+			if ( $start >= $end - 1e-8 ) {
+				return false;
+			}
+			return array( 'start' => $start, 'end' => $end, 'exclusive' => true );
 		}
 		$minimum = (float) $grid['min'];
 		$step = (float) $grid['step'];
