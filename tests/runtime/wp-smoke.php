@@ -897,6 +897,76 @@ wp_delete_post( $duplicate_product_discount_rule_id, true );
 wp_delete_post( $duplicate_discount_product_id, true );
 wp_delete_post( $duplicate_discount_unrelated_id, true );
 
+// Fixed-price product rules must aggregate quantities across duplicate cart lines
+// for the product being priced, without counting unrelated products.
+$duplicate_fixed_price_product = new WC_Product_Simple();
+$duplicate_fixed_price_product->set_name( 'CI Dynamic Rules duplicate-line fixed-price product' );
+$duplicate_fixed_price_product->set_status( 'publish' );
+$duplicate_fixed_price_product->set_regular_price( '100.00' );
+$duplicate_fixed_price_product->set_price( '100.00' );
+$duplicate_fixed_price_product_id = $duplicate_fixed_price_product->save();
+$duplicate_fixed_price_unrelated = new WC_Product_Simple();
+$duplicate_fixed_price_unrelated->set_name( 'CI Dynamic Rules unrelated fixed-price product' );
+$duplicate_fixed_price_unrelated->set_status( 'publish' );
+$duplicate_fixed_price_unrelated->set_regular_price( '9.00' );
+$duplicate_fixed_price_unrelated->set_price( '9.00' );
+$duplicate_fixed_price_unrelated_id = $duplicate_fixed_price_unrelated->save();
+codematrix_runtime_assert(
+	$duplicate_fixed_price_product_id > 0 && $duplicate_fixed_price_unrelated_id > 0,
+	'Dynamic Rules duplicate-line fixed-price fixtures are created'
+);
+$duplicate_fixed_price_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Dynamic Rules duplicate-line fixed price',
+	)
+);
+codematrix_runtime_assert(
+	$duplicate_fixed_price_rule_id > 0,
+	'Dynamic Rules duplicate-line fixed-price rule is created'
+);
+update_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_what', 'fixed_price' );
+update_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_applies', 'product_' . $duplicate_fixed_price_product_id );
+update_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_who', 'group_' . $dynamic_group_id );
+update_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_howmuch', '55.00' );
+update_post_meta( $duplicate_fixed_price_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;5' );
+$previous_fixed_rule_ids = get_option( 'b2bking_have_fixed_price_rules_list_ids', '' );
+$previous_fixed_rule_elements = get_option( 'b2bking_have_fixed_price_rules_list_ids_elements', array() );
+$fixed_rule_ids_for_test = array_filter( array_map( 'absint', explode( ',', (string) $previous_fixed_rule_ids ) ) );
+$fixed_rule_ids_for_test[] = $duplicate_fixed_price_rule_id;
+update_option( 'b2bking_have_fixed_price_rules_list_ids', implode( ',', array_unique( $fixed_rule_ids_for_test ) ) );
+update_option(
+	'b2bking_have_fixed_price_rules_list_ids_elements',
+	array( 'group_' . $dynamic_group_id => array( $dynamic_rule_id, $duplicate_fixed_price_rule_id ) )
+);
+$pre_duplicate_fixed_price_cart = WC()->cart;
+$pre_duplicate_fixed_price_user_id = get_current_user_id();
+$duplicate_fixed_price_cart = new WC_Cart();
+wp_set_current_user( $dynamic_user_id );
+codematrix_runtime_assert(
+	$duplicate_fixed_price_cart->add_to_cart( $duplicate_fixed_price_product_id, 2, 0, array(), array( 'ci_fixed_line' => 'first' ) )
+	&& $duplicate_fixed_price_cart->add_to_cart( $duplicate_fixed_price_product_id, 3, 0, array(), array( 'ci_fixed_line' => 'second' ) )
+	&& $duplicate_fixed_price_cart->add_to_cart( $duplicate_fixed_price_unrelated_id, 10 ),
+	'Dynamic Rules fixed-price cart contains duplicate target lines and an unrelated product line'
+);
+WC()->cart = $duplicate_fixed_price_cart;
+$duplicate_fixed_price_cart->calculate_totals();
+$GLOBALS['b2bking_data'] = array();
+$duplicate_fixed_price_result = wc_get_product( $duplicate_fixed_price_product_id )->get_price();
+codematrix_runtime_assert(
+	55.0 === (float) $duplicate_fixed_price_result,
+	'Fixed-price condition aggregates target quantities 2 + 3 across duplicate cart lines and excludes the unrelated product'
+);
+update_option( 'b2bking_have_fixed_price_rules_list_ids', $previous_fixed_rule_ids );
+update_option( 'b2bking_have_fixed_price_rules_list_ids_elements', $previous_fixed_rule_elements );
+WC()->cart = $pre_duplicate_fixed_price_cart;
+$GLOBALS['b2bking_data'] = array();
+wp_set_current_user( $pre_duplicate_fixed_price_user_id );
+wp_delete_post( $duplicate_fixed_price_rule_id, true );
+wp_delete_post( $duplicate_fixed_price_product_id, true );
+wp_delete_post( $duplicate_fixed_price_unrelated_id, true );
+
 $bogo_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
