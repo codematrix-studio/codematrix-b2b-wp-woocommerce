@@ -6,12 +6,7 @@
 
 ## Verified automated baseline
 
-- Latest Static CI: [47640404954](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404954) (#1024) — SUCCESS on commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`.
-- Latest successful Runtime CI: [47640404994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47640404994) (#369) — SUCCESS on the same commit `eda5b9e479c6e84a3df99692498019d0dbd92cbd`. All workflow steps passed, including runtime smoke, MyISAM Price Storage, MCP Adapter HTTP transport and deactivation/reactivation. Runtime smoke invokes `WC_AJAX::add_to_cart()` for a variable variation in both setting modes and verifies JSON fragments/cart hash and resulting cart quantity. Final assertion count was not exposed.
-- Last Runtime CI with a documented assertion count: #358, [47627283458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627283458) — 469 PASS / 0 FAIL.
-- Static CI #978: [47627884758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47627884758) — SUCCESS; 95 PHP validation tests, 4 JS helper tests and tracked JavaScript syntax checks passed.
-
-Do not reuse the 469 assertion count for Runtime #366. The 469 PASS / 0 FAIL count belongs only to Runtime #358. Each result belongs to its exact workflow run and commit.
+Текущие последние успешные Static/Runtime workflow и tested commit указаны в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Ниже сохраняются доказательства по конкретным сценариям: точный workflow run, assertions и границы каждого результата. Этот аудит не является подтверждением полной приёмки продукта.
 
 ## Coverage added for completed quantity changes
 
