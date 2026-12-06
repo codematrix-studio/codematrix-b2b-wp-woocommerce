@@ -29,6 +29,7 @@ $runtime_plain_copies_method->setAccessible( true );
 $runtime_companion_file = trailingslashit( wp_upload_dir()['basedir'] ) . '2026/12/source.jpg';
 $runtime_companion_paths = $runtime_plain_copies_method->invoke(
 	null,
+	999999999,
 	$runtime_companion_file,
 	array(
 		'animated_video'        => 'source.mp4',
@@ -38,6 +39,25 @@ $runtime_companion_paths = $runtime_plain_copies_method->invoke(
 );
 codematrix_runtime_assert( in_array( path_join( dirname( $runtime_companion_file ), 'source.mp4' ), $runtime_companion_paths, true ), 'Registration Files migration cleanup includes animated video companions' );
 codematrix_runtime_assert( in_array( path_join( dirname( $runtime_companion_file ), 'source-poster.jpg' ), $runtime_companion_paths, true ), 'Registration Files migration cleanup includes animated video poster companions' );
+
+$runtime_thumb_subject_id = wp_insert_post( array( 'post_title' => 'CodeMatrix runtime thumbnail subject', 'post_status' => 'draft' ), true );
+$runtime_thumb_reference_id = wp_insert_post( array( 'post_title' => 'CodeMatrix runtime thumbnail reference', 'post_status' => 'draft' ), true );
+$runtime_shared_thumb_name = 'codematrix-runtime-shared-thumb.jpg';
+add_post_meta( $runtime_thumb_reference_id, '_wp_attachment_metadata', array( 'thumb' => $runtime_shared_thumb_name ) );
+$runtime_shared_thumb_paths = $runtime_plain_copies_method->invoke(
+	null,
+	$runtime_thumb_subject_id,
+	$runtime_companion_file,
+	array( 'thumb' => $runtime_shared_thumb_name ),
+	false
+);
+codematrix_runtime_assert(
+	! in_array( path_join( dirname( $runtime_companion_file ), $runtime_shared_thumb_name ), $runtime_shared_thumb_paths, true ),
+	'Registration Files migration cleanup preserves a thumbnail referenced by another attachment'
+);
+delete_post_meta( $runtime_thumb_reference_id, '_wp_attachment_metadata' );
+wp_delete_post( $runtime_thumb_subject_id, true );
+wp_delete_post( $runtime_thumb_reference_id, true );
 
 add_filter( 'b2bking_protect_registration_files', '__return_true', PHP_INT_MAX );
 $runtime_upload_key = 'codematrix_runtime_untrusted_upload';
