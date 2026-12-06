@@ -2137,7 +2137,7 @@ Source audit не подтвердил последовательного double
 
 Исправлено в `public/class-b2bking-public.php`, commit `5f406427e661f7ad0c7ac4ff2276474e314e6dd7`: оба callbacks читают индивидуальные regular/sale prices и tiers через `get_user_product_prices()` / `get_user_product_tiers()`. При наличии индивидуальных tiers используется таблица покупателя и соответствующая индивидуальная базовая цена согласно `b2bking_tiered_table_discount_uses_sale_price`; если индивидуальная фиксированная цена есть, но индивидуальных tiers нет, group/B2C tiers для этого вывода не используются. При отсутствии индивидуальных данных сохраняется прежний group/B2C fallback.
 
-Изменение ограничено выводом active price under range; основной расчёт цены и другие таблицы не менялись. Статическая проверка diff и CI ожидаются; runtime на стенде не проводился. Новые тесты не добавлялись.
+Изменение ограничено выводом active price under range; основной расчёт цены и другие таблицы не менялись. Static CI #331 (run 47493102987) и WordPress/WooCommerce Runtime CI #91 (run 47493102991) для commit 5f406427 завершились успешно. Однако в том runtime workflow ещё не было отдельного assertion для simple/variation callbacks active price under range: целевое runtime-поведение остаётся NOT TESTED, браузерная проверка также не проводилась. Новые тесты к исходному исправлению не добавлялись.
 
 ### 11.16.25. Customer Pricing — cart quantity tiers при individual regular-only (2026-12-05)
 
