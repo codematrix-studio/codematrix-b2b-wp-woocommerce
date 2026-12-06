@@ -2111,6 +2111,91 @@ $GLOBALS['b2bking_data'] = array();
 wp_delete_post( $minmax_rule_id, true );
 wc_clear_notices();
 
+
+ // Product editor min/max/step saving accepts finite non-negative scalars,
+ // clears explicit empty values, and preserves saved values for invalid input.
+if ( ! class_exists( 'B2bking_Admin', false ) ) {
+	require_once dirname( __DIR__, 2 ) . '/admin/class-b2bking-admin.php';
+}
+codematrix_runtime_assert(
+	class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'b2bking_individual_product_pricing_data_save' ),
+	'Product editor quantity settings save callback is available'
+);
+$product_settings_admin = ( new ReflectionClass( 'B2bking_Admin' ) )->newInstanceWithoutConstructor();
+$product_settings_id = wp_insert_post(
+	array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'post_title'  => 'CI Product quantity settings save',
+	)
+);
+codematrix_runtime_assert( $product_settings_id > 0, 'Product editor quantity settings fixture is created' );
+$product_quantity_meta_key = 'b2bking_quantity_product_min_b2c';
+$previous_product_quantity_meta = get_post_meta( $product_settings_id, $product_quantity_meta_key, true );
+$had_product_quantity_meta = metadata_exists( 'post', $product_settings_id, $product_quantity_meta_key );
+$previous_product_settings_post = $_POST;
+$previous_product_settings_request = $_REQUEST;
+$previous_minmax_force_disabled = get_option( 'b2bking_product_minmaxstep_force_disabled', '__codematrix_missing__' );
+$previous_minmax_disabled_setting = get_option( 'b2bking_disable_product_level_minmaxstep_setting', '__codematrix_missing__' );
+
+$_POST = array( $product_quantity_meta_key => '1.25' );
+$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+codematrix_runtime_assert(
+	'1.25' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
+	'Product editor saves a valid fractional minimum quantity'
+);
+
+$_POST = array( $product_quantity_meta_key => '0' );
+$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+codematrix_runtime_assert(
+	'0' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
+	'Product editor preserves an explicit zero minimum quantity'
+);
+
+foreach ( array( '-1', 'not-a-number', '1e309', array( '1.5' ) ) as $invalid_product_quantity ) {
+	update_post_meta( $product_settings_id, $product_quantity_meta_key, '3.5' );
+	$_POST = array( $product_quantity_meta_key => $invalid_product_quantity );
+	$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+	codematrix_runtime_assert(
+		'3.5' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
+		'Product editor preserves the saved minimum quantity for invalid input ' . ( is_array( $invalid_product_quantity ) ? 'array' : (string) $invalid_product_quantity )
+	);
+}
+
+$_POST = array( $product_quantity_meta_key => '' );
+$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+codematrix_runtime_assert(
+	'' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
+	'Product editor clears a minimum quantity when an explicit empty value is submitted'
+);
+
+update_post_meta( $product_settings_id, $product_quantity_meta_key, '4.25' );
+$_POST = array();
+$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+codematrix_runtime_assert(
+	'4.25' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
+	'Product editor preserves a saved minimum quantity when the field is omitted'
+);
+
+$_POST = $previous_product_settings_post;
+$_REQUEST = $previous_product_settings_request;
+if ( '__codematrix_missing__' === $previous_minmax_force_disabled ) {
+	delete_option( 'b2bking_product_minmaxstep_force_disabled' );
+} else {
+	update_option( 'b2bking_product_minmaxstep_force_disabled', $previous_minmax_force_disabled );
+}
+if ( '__codematrix_missing__' === $previous_minmax_disabled_setting ) {
+	delete_option( 'b2bking_disable_product_level_minmaxstep_setting' );
+} else {
+	update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_minmax_disabled_setting );
+}
+if ( $had_product_quantity_meta ) {
+	update_post_meta( $product_settings_id, $product_quantity_meta_key, $previous_product_quantity_meta );
+} else {
+	delete_post_meta( $product_settings_id, $product_quantity_meta_key );
+}
+wp_delete_post( $product_settings_id, true );
+
 WC()->cart = null;
 
 
