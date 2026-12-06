@@ -38,6 +38,45 @@ codematrix_runtime_assert( $runtime_default_shipping_found, 'MCP payment/shippin
 
 codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
 
+$runtime_query_int_method = new ReflectionMethod( 'B2bking_Registration_Files', 'query_int' );
+$runtime_query_int_method->setAccessible( true );
+$runtime_reference_fault_check(
+	'SELECT ID FROM codematrix_missing_registration_batch',
+	'SELECT ID FROM codematrix_missing_registration_batch',
+	static function () use ( $runtime_query_int_method ) {
+		$runtime_query_int_method->invoke( null, 'SELECT ID FROM codematrix_missing_registration_batch' );
+	},
+	'Registration Files migration does not interpret a failed batch query as completion'
+);
+
+$runtime_shared_source_path = trailingslashit( wp_upload_dir()['basedir'] ) . 'codematrix-runtime-shared-source.txt';
+file_put_contents( $runtime_shared_source_path, 'runtime fixture' );
+$runtime_shared_source_id = wp_insert_post(
+	array(
+		'post_type'      => 'attachment',
+		'post_status'    => 'inherit',
+		'post_title'     => 'CodeMatrix runtime shared source',
+		'post_mime_type' => 'text/plain',
+	),
+	true
+);
+update_post_meta( $runtime_shared_source_id, '_wp_attached_file', 'codematrix-runtime-shared-source.txt' );
+$runtime_process_method = new ReflectionMethod( 'B2bking_Registration_Files', 'process' );
+$runtime_process_method->setAccessible( true );
+$runtime_reference_fault_check(
+	'SELECT post_id FROM',
+	'SELECT post_id FROM codematrix_missing_shared_attachment_lookup',
+	static function () use ( $runtime_process_method, $runtime_shared_source_id ) {
+		$runtime_process_method->invoke( null, $runtime_shared_source_id, 'runtime-lock-token' );
+	},
+	'Registration Files migration stops when shared original-attachment references cannot be checked'
+);
+wp_delete_post( $runtime_shared_source_id, true );
+if ( file_exists( $runtime_shared_source_path ) ) {
+	unlink( $runtime_shared_source_path );
+}
+
+
 $runtime_reference_fault_check = static function ( $needle, $replacement, $callback, $message ) {
 	$filter = static function ( $query ) use ( $needle, $replacement ) {
 		return false !== strpos( $query, $needle ) ? $replacement : $query;
