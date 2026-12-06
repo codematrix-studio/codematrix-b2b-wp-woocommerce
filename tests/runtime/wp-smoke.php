@@ -953,6 +953,55 @@ codematrix_runtime_assert(
 	'Customer Pricing stores and retrieves normalized individual quantity tiers'
 );
 /*
+ * Customer Pricing cart application: individual sale prices override group
+ * sale prices, while an individual regular-only price blocks group sale fallback.
+ */
+delete_post_meta( $dynamic_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+update_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '45.00' );
+update_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id, '50.00' );
+$customer_pricing_sale_cart = new WC_Cart();
+$customer_pricing_sale_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_sale_product->set_price( '100.00' );
+$customer_pricing_sale_cart->cart_contents = array(
+	'ci-customer-individual-sale' => array(
+		'key'          => 'ci-customer-individual-sale',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 1,
+		'data'         => $customer_pricing_sale_product,
+	),
+);
+WC()->cart = $customer_pricing_sale_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_cart );
+codematrix_runtime_assert(
+	45.0 === (float) $customer_pricing_sale_cart->cart_contents['ci-customer-individual-sale']['data']->get_price(),
+	'Customer Pricing applies an individual customer sale price in the cart instead of the B2B group sale price'
+);
+
+delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+$customer_pricing_regular_only_cart = new WC_Cart();
+$customer_pricing_regular_only_product = clone wc_get_product( $dynamic_product_id );
+$customer_pricing_regular_only_product->set_price( '100.00' );
+$customer_pricing_regular_only_cart->cart_contents = array(
+	'ci-customer-individual-regular-only' => array(
+		'key'          => 'ci-customer-individual-regular-only',
+		'product_id'   => $dynamic_product_id,
+		'variation_id' => 0,
+		'quantity'     => 1,
+		'data'         => $customer_pricing_regular_only_product,
+	),
+);
+WC()->cart = $customer_pricing_regular_only_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_only_cart );
+codematrix_runtime_assert(
+	100.0 === (float) $customer_pricing_regular_only_cart->cart_contents['ci-customer-individual-regular-only']['data']->get_price(),
+	'Customer Pricing does not apply a B2B group sale price when the customer has only an individual regular price'
+);
+delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+
+/*
  * Individual quantity tiers in cart: variation quantities are isolated by
  * default and are aggregated only when the variable parent enables the option.
  */
