@@ -101,3 +101,6 @@
 
 
 - 2026-12-06: Full technical runtime verification — после переноса валидации в правильный стандартный callback b2bking_save_rules_metaboxes() полный runtime run #278 завершился SUCCESS. PASS: WordPress/WooCommerce runtime smoke (включая Minimum Order product/category/tag, сохранение min/max/step товара и Required Multiple integer/fractional/invalid), Price Storage на MyISAM postmeta, MCP Adapter HTTP transport, деактивация/повторная активация. Static checks также PASS. Runtime: [47600862166](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862166); static: [47600862161](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47600862161).
+
+
+- 2026-12-06: Customer Pricing — added runtime assertions for individual regular/sale price precedence over B2B group prices, prevention of mixing an individual regular price with a group sale price, fallback to group prices when individual prices are absent, and normalized individual quantity-tier metadata round-trip. Tests invoke the actual B2bking_Public price callbacks with isolated cart/user fixtures. Test commit: e1a789039a6973af5b07b459a5fbf7de42ec50a3. Static checks run #841 PASS; runtime run #279 is still in progress, so runtime result is not yet confirmed.
