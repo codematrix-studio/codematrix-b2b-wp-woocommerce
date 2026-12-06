@@ -92,3 +92,6 @@
 
 
 - 2026-12-06: Required Multiple save callback target corrected — run #276 выявил, что проверка вызывала стандартный `b2bking_save_rules_metaboxes()`, а предыдущая валидация была добавлена в отдельный обработчик групповых правил `b2bking_save_group_rules_metaboxes()`. Перенёс проверку конечного положительного шага и fallback чтения `$_POST` в обработчик стандартного `b2bking_rule`; лишнюю валидацию из обработчика групповых правил убрал. Commit: `4cd5d7038c67bb36acb4440eabc028654eb4889c`. Runtime CI ожидается.
+
+
+- 2026-12-06: Minimum Order scope assertions — runtime run #276 подтвердил оба сценария для product/category/tag: количество 5 отклоняется при минимуме 6, точная граница 5 принимается. Общий runtime job #276 остановился позже на отдельной проверке сохранения Required Multiple; полный прогон пока не PASS.
