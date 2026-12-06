@@ -1497,3 +1497,11 @@ Runtime #402 ([47659774694](https://github.com/codematrix-studio/codematrix-b2b-
 
 **Browser acceptance:** NOT TESTED — on the local Herd site, open the Bulk Order / CSV Quick Order form, upload a CSV containing a product SKU and a fractional quantity, and confirm the cart line retains the exact quantity and displays the correct subtotal.
 
+
+
+## 62. Fractional quantities in Offer Details stock validation (2026-12-06)
+
+**Automated runtime:** PASS — Runtime CI #406 ([47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250)). The fixture creates a product with managed stock 2 and an offer containing quantity 2.5, renders the real offers shortcode and confirms that the item is marked `Insufficient stock`. Static CI #1119 ([47661897359](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897359)) also passed.
+
+**Browser acceptance:** NOT TESTED — on the local Herd site, open an individual offer with a fractional product quantity greater than the product's available stock and confirm that the product row displays the insufficient-stock state and that the offer cannot be purchased.
+
