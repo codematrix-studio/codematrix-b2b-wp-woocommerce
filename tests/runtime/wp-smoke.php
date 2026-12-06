@@ -5287,6 +5287,39 @@ codematrix_runtime_assert(
 );
 wp_delete_post( $runtime_registration_role_id, true );
 
+
+$runtime_group_credit_faulted = false;
+$runtime_group_credit_fault = static function ( $query ) use ( &$runtime_group_credit_faulted ) {
+	if ( ! $runtime_group_credit_faulted && false !== strpos( $query, 'b2bking_group_credit_limit' ) && false !== strpos( $query, '123.45' ) ) {
+		$runtime_group_credit_faulted = true;
+		return 'INSERT INTO codematrix_missing_group_credit_limit (meta_value) VALUES (1)';
+	}
+	return $query;
+};
+add_filter( 'query', $runtime_group_credit_fault );
+$runtime_partial_group_result = B2bking_Mcp::create_group(
+	array(
+		'name'                => 'CodeMatrix Runtime Partial Persistence Group',
+		'credit_limit'        => 123.45,
+		'category_visibility' => 'none',
+	)
+);
+remove_filter( 'query', $runtime_group_credit_fault );
+$runtime_partial_group_data = is_wp_error( $runtime_partial_group_result ) ? $runtime_partial_group_result->get_error_data() : array();
+$runtime_partial_group_id = isset( $runtime_partial_group_data['group_id'] ) ? absint( $runtime_partial_group_data['group_id'] ) : 0;
+codematrix_runtime_assert(
+	$runtime_group_credit_faulted
+	&& is_wp_error( $runtime_partial_group_result )
+	&& 'b2bking_mcp_group_persistence_failed' === $runtime_partial_group_result->get_error_code()
+	&& $runtime_partial_group_id > 0
+	&& 'b2bking_group' === get_post_type( $runtime_partial_group_id )
+	&& ! metadata_exists( 'post', $runtime_partial_group_id, 'b2bking_group_credit_limit' ),
+	'MCP group creation reports the created group ID when its later credit-limit write fails'
+);
+if ( $runtime_partial_group_id ) {
+	wp_delete_post( $runtime_partial_group_id, true );
+}
+
 codematrix_runtime_assert( function_exists( 'wp_get_abilities' ) && function_exists( 'wp_get_ability' ) && function_exists( 'wp_has_ability_category' ), 'WordPress Abilities API is available' );
 $registered_abilities = wp_get_abilities( array( 'namespace' => 'b2bking' ) );
 codematrix_runtime_assert( wp_has_ability_category( 'b2bking' ), 'B2BKing Abilities API category is registered' );
