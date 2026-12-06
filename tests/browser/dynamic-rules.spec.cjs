@@ -389,21 +389,50 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   const checkoutButton = page.locator('.checkout-button');
   await expect(checkoutButton).toBeVisible();
   await checkoutButton.click();
-  await expect(page).toHaveURL(/checkout/);
-  await expect(page.locator('form.checkout')).toBeVisible();
-  await expect(page.locator('#order_review')).toBeVisible();
+  await expect(page.locator('body')).toHaveClass(/woocommerce-checkout/);
 
-  const checkoutSubtotal = parseMoney(
-    await page.locator('#order_review tr.cart-subtotal .woocommerce-Price-amount').textContent()
-  );
-  const checkoutDiscountFee = page.locator('#order_review tr.fee').filter({ hasText: 'Total Cart Discount' });
-  await expect(checkoutDiscountFee).toHaveCount(1);
-  const checkoutFeeAmount = parseMoney(
-    await checkoutDiscountFee.locator('.woocommerce-Price-amount').textContent()
-  );
-  const checkoutOrderTotal = parseMoney(
-    await page.locator('#order_review tr.order-total .woocommerce-Price-amount').textContent()
-  );
+  let checkoutSubtotal;
+  let checkoutFeeAmount;
+  let checkoutOrderTotal;
+
+  const blockCheckoutForm = page.locator('form.wc-block-checkout__form');
+  if (await blockCheckoutForm.count()) {
+    // WooCommerce block checkout uses a page-ID URL on plain-permalink CI sites.
+    await expect(blockCheckoutForm).toBeVisible();
+    const subtotalValue = page.locator(
+      '.wp-block-woocommerce-checkout-order-summary-subtotal-block .wc-block-components-totals-item__value'
+    );
+    const discountRow = page.locator('.wc-block-components-totals-fees__total-cart-discount');
+    const totalValue = page.locator(
+      '.wc-block-components-totals-footer-item .wc-block-components-totals-item__value'
+    );
+
+    await expect(subtotalValue).toBeVisible();
+    await expect(discountRow).toHaveCount(1);
+    await expect(totalValue).toBeVisible();
+
+    checkoutSubtotal = parseMoney(await subtotalValue.textContent());
+    checkoutFeeAmount = parseMoney(
+      await discountRow.locator('.wc-block-components-totals-item__value').textContent()
+    );
+    checkoutOrderTotal = parseMoney(await totalValue.textContent());
+  } else {
+    // Retain coverage for stores configured with the classic checkout shortcode.
+    await expect(page.locator('form.checkout')).toBeVisible();
+    await expect(page.locator('#order_review')).toBeVisible();
+
+    checkoutSubtotal = parseMoney(
+      await page.locator('#order_review tr.cart-subtotal .woocommerce-Price-amount').textContent()
+    );
+    const checkoutDiscountFee = page.locator('#order_review tr.fee').filter({ hasText: 'Total Cart Discount' });
+    await expect(checkoutDiscountFee).toHaveCount(1);
+    checkoutFeeAmount = parseMoney(
+      await checkoutDiscountFee.locator('.woocommerce-Price-amount').textContent()
+    );
+    checkoutOrderTotal = parseMoney(
+      await page.locator('#order_review tr.order-total .woocommerce-Price-amount').textContent()
+    );
+  }
 
   expect(checkoutFeeAmount).toBeCloseTo(-Number((checkoutSubtotal * 0.15).toFixed(2)), 2);
   expect(checkoutOrderTotal).toBeCloseTo(checkoutSubtotal + checkoutFeeAmount, 2);
