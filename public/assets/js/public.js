@@ -3968,20 +3968,43 @@
 	        });
 		});
 
-		$('#b2bking_return_agent').on('click', function(){
-			var agentid = $(this).val();
-			var agentregistered = $('#b2bking_return_agent_registered').val();
+		document.addEventListener('click', function(event){
+			if (!(event.target instanceof Element)){
+				return;
+			}
 
-			var datavar = {
-	            action: 'b2bkingswitchtoagent',
-	            security: b2bking_display_settings.security,
-	            agent: agentid,
-	            agentdate: agentregistered,
-	        };
+			var returnAgentButton = event.target.closest('#b2bking_return_agent');
+			if (!returnAgentButton){
+				return;
+			}
 
-	        $.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-	        	window.location = b2bking_display_settings.subaccountsurl;
-	        });
+			var registeredField = document.querySelector('#b2bking_return_agent_registered');
+			var datavar = new URLSearchParams({
+				action: 'b2bkingswitchtoagent',
+				security: b2bking_display_settings.security,
+				agent: returnAgentButton.value,
+				agentdate: registeredField ? registeredField.value : '',
+			});
+
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+				},
+				body: datavar.toString(),
+			})
+			.then(function(response){
+				if (!response.ok){
+					throw new Error('HTTP ' + response.status);
+				}
+				window.location = b2bking_display_settings.subaccountsurl;
+			})
+			.catch(function(error){
+				if (window.console && typeof window.console.warn === 'function'){
+					window.console.warn('B2BKing: return to agent request failed.', error);
+				}
+			});
 		});
 
 
