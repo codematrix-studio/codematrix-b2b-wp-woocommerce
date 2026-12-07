@@ -113,6 +113,22 @@ $variable_product->set_children($variable_ids);
 $variable_product->save();
 wc_delete_product_transients($variable_product_id);
 
+$existing_variable_page = get_page_by_path('cm-browser-variable-product-test', OBJECT, 'page');
+if ($existing_variable_page) {
+    wp_delete_post($existing_variable_page->ID, true);
+}
+$variable_page_id = wp_insert_post(array(
+    'post_type' => 'page',
+    'post_status' => 'publish',
+    'post_title' => 'CM Browser Variable Product Test',
+    'post_name' => 'cm-browser-variable-product-test',
+    'post_content' => '[product_page id="' . (int) $variable_product_id . '"]',
+), true);
+if (is_wp_error($variable_page_id)) {
+    fwrite(STDERR, 'Could not create CM Browser variable product page: ' . $variable_page_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+
 $existing_cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
 if ($existing_cart_page) {
     wp_delete_post($existing_cart_page->ID, true);
