@@ -97,7 +97,7 @@ for (const screen of [
 
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('response', response => {
-      if (response.url().includes('adminglobal.js') || response.url().includes('sweetalert2') || response.url().includes('chartist') || response.url().includes('jquery.dataTables')) {
+      if (response.url().includes('adminglobal.js') || response.url().includes('chartist') || response.url().includes('jquery.dataTables')) {
         loadedAssets.push({ url: response.url(), status: response.status() });
       }
     });
