@@ -95,6 +95,16 @@ jobs:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-browser-seed.php
 
+      - name: Seed CRM Hub browser fixtures
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          FIXTURE_JSON="$(php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-crm-hub-browser-seed.php)"
+          echo "CRM_FIXTURE_USER_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["user_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
+          echo "CRM_FIXTURE_GROUP_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["group_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
+          echo "CRM_FIXTURE_ATTACHMENT_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["attachment_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
+
       - name: Run Dynamic Rules browser acceptance tests
         id: browser_acceptance
         continue-on-error: true
@@ -103,6 +113,9 @@ jobs:
           WP_BASE_URL: http://127.0.0.1:8080
           WP_ADMIN_USER: admin
           WP_ADMIN_PASSWORD: ci-test-password
+          CRM_FIXTURE_USER_ID: ${{ env.CRM_FIXTURE_USER_ID }}
+          CRM_FIXTURE_GROUP_ID: ${{ env.CRM_FIXTURE_GROUP_ID }}
+          CRM_FIXTURE_ATTACHMENT_ID: ${{ env.CRM_FIXTURE_ATTACHMENT_ID }}
         run: |
           set -euo pipefail
           php -S 127.0.0.1:8080 -t "$WP_PATH" > "$RUNNER_TEMP/wp-browser-server.log" 2>&1 &
@@ -137,6 +150,11 @@ jobs:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-browser-cleanup.php
 
+      - name: Clean up CRM Hub browser fixtures
+        if: always()
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-crm-hub-browser-cleanup.php
 
       - name: Exercise Dynamic Rules admin-ajax over HTTP
         env:
