@@ -66,6 +66,12 @@ if (!$product_id) {
     exit(1);
 }
 
+// Product-level min/max/step settings are isolated and restored by cleanup.
+if (get_option('cm_browser_original_minmax_setting', '__missing__') === '__missing__') {
+    add_option('cm_browser_original_minmax_setting', get_option('b2bking_disable_product_level_minmaxstep_setting', '__missing__'));
+}
+update_option('b2bking_disable_product_level_minmaxstep_setting', 0);
+
 // Create a deterministic variable product with two selectable Size variations.
 $existing_variable = get_page_by_path('cm-browser-variable-product', OBJECT, 'product');
 if ($existing_variable) {
