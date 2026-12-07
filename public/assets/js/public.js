@@ -3444,6 +3444,8 @@
 						})
 						.catch(function(error) {
 							console.warn('CodeMatrix B2B: order-form add to cart failed.', error);
+							addCartClear = 'yes';
+							$(thisbutton).html(b2bking_display_settings.add_to_cart);
 						});
 
 				} else {
