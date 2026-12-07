@@ -1849,4 +1849,18 @@ The CI site has pretty permalinks disabled; the My Account page resolves through
 - [ ] Verify actual `wp_mail` dispatch and mail transport acceptance — not covered by this test.
 - [ ] Verify inbox delivery — not covered by this test.
 
-**Boundary:** event generation, recipient routing and message content are verified. Actual email delivery, payment completion, external gateways, nested subaccounts and local Herd acceptance remain **NOT TESTED**.
+**Boundary:** event generation, recipient routing and message content are verified. WordPress `wp_mail` invocation, recipient, subject and body are verified in §87. Actual mail transport acceptance/inbox delivery, payment completion, external gateways, nested subaccounts and local Herd acceptance remain **NOT TESTED**.
+
+
+## 87. Company Approval — WordPress wp_mail dispatch (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47792248876](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47792248876) (#586), Static CI [47792248978](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47792248978), tested commit `550a90e18f2df0468631fd48089d656cf37b58e2`. All 9 Playwright browser acceptance tests passed.
+
+- [x] Confirm the approval flow invokes WordPress `wp_mail` through WooCommerce's B2BKing new-message email class.
+- [x] Capture the `to`, subject and message arguments through `pre_wp_mail` for the disposable approval notification.
+- [x] Verify the recipient is the subaccount that owns the order.
+- [x] Verify the subject is populated and the message contains the order number and parent-approval wording.
+- [x] Short-circuit this test message to prevent external email delivery.
+- [ ] Verify SMTP/host mail transport acceptance and inbox receipt — not covered by CI.
+
+**Boundary:** WordPress mail API invocation and message data are verified; actual transport/delivery is not.
