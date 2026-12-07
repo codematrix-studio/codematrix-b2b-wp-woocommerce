@@ -136,7 +136,10 @@ foreach ($checkout_orders as $checkout_order) {
     }
 
     echo 'PASS: checkout persisted B2BKing order metadata for order ' . $checkout_order->get_id() . PHP_EOL;
-    $checkout_order->delete(true);
+    // Keep the nested approval order until its dedicated hierarchy and notification assertions below.
+    if ($checkout_email !== 'cm-browser-nested-approval-order@example.test') {
+        $checkout_order->delete(true);
+    }
 }
 
 $fixtures = get_posts(array(
