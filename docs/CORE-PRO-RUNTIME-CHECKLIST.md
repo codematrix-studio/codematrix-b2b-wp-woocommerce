@@ -1677,3 +1677,16 @@ The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` becau
 - [ ] Repeat on local Herd and supported theme/browser combinations.
 
 Runtime #516 failed in test fixture setup because the option-existence check incorrectly used `metadata_exists()`. The fixture was corrected to query the options table and preserve/restore the original option state. Runtime #517 completed all steps successfully. No production plugin code was changed for this test-harness fix.
+
+
+## 76. Required Multiple — variation-specific quantity callback (2026-12-07)
+
+**Automated runtime result:** PASS — Runtime CI [47759160899](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47759160899) (#518), Static CI [47759160889](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47759160889), both on commit `882f95926fc46e11f814570a029d054b16153f93`.
+
+- [x] Invoke the variation-specific Required Multiple quantity callback for a WooCommerce variation fixture.
+- [x] Verify variation metadata step `0.25` is returned as `step` and `min_value`.
+- [x] Restore the original product-level min/max/step option state after the fixture.
+- [ ] Verify the step is present in WooCommerce's available-variation payload.
+- [ ] Verify the active storefront theme displays and enforces the variation-specific step in browser interaction.
+
+This is a runtime callback test only. It does not close browser acceptance for variation-specific step behavior. No production plugin code changed.
