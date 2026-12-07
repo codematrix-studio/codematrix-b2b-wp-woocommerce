@@ -1798,14 +1798,27 @@
 		            orderid: orderid
 		        };
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: new URLSearchParams(datavar).toString()
+				})
+				.then(function(response){
+					if (!response.ok){
+						throw new Error('Order approval request failed: ' + response.status);
+					}
 
 					if (parseInt(b2bking_display_settings.approve_order_redirect_payment) === 0){
 						window.location.reload();
 					} else {
 						window.location = $('#b2bking_pay_now_url').val();
 					}
-
+				})
+				.catch(function(error){
+					console.warn('B2BKing order approval failed:', error);
 				});
 			}
 					
