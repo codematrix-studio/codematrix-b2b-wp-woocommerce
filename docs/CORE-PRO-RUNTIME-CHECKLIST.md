@@ -1741,3 +1741,18 @@ This is a runtime callback test only. It does not close browser acceptance for v
 - [ ] Repeat with guest checkout, shipping-required products, and local Herd.
 
 **Boundary:** this proves Store API order submission with an offline cheque gateway and persistence of the cart discount fee. It does not prove a real external payment transaction or local Herd acceptance.
+
+
+## 80. Store API checkout — B2BKing order lifecycle metadata (2026-12-07)
+
+**Automated runtime result:** PASS — Runtime CI [47771992116](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47771992116) (#536), Static CI [47771991935](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47771991935), both on commit `6e36b2d1e9e233926fb4edf76b009695e9ff487b`.
+
+- [x] Submit order through Store API using the isolated offline cheque gateway.
+- [x] Retrieve the persisted order and verify product, discount fee and final total.
+- [x] Verify `b2bking_tax_display_cart` against WooCommerce tax display setting.
+- [x] Verify `b2bking_is_b2b_order` against customer B2B marker.
+- [x] Verify `b2bking_main_account_user_id` against `find_first_parent_account()`.
+- [x] Verify `_customer_user_main` against `get_top_parent_account()`.
+- [x] Delete the disposable order after metadata assertions.
+
+**Boundary:** one registered non-B2B CI customer is covered. Subaccount orders, B2B customer/group metadata, classic checkout order submission, external payment gateway processing and local Herd acceptance remain **NOT TESTED**.
