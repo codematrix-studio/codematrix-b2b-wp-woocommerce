@@ -45,7 +45,7 @@ Workflow создаёт временное окружение WordPress + WooCom
 - CRM Hub на user-edit.php: переключение вкладок, сохранение заметок, загрузка файла из Media Library, сохранение связи после перезагрузки, скачивание/удаление файла и подтверждение регистрации клиента (browser acceptance в Runtime CI #638);
 - Legacy WooCommerce orders и HPOS wc-orders: проверка HTTP status и отсутствия B2BKing global admin JS, Chartist и DataTables;
 - Dynamic Rules: add-to-cart, classic cart update, Store API quantity callbacks, quantity metadata, Required Multiple и отдельные условия/области применения; `WC_AJAX::add_to_cart()` для variable variation проверяет оба режима Required Multiple parent minimum и JSON fragments/cart hash;
-- Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage;
+- Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage; Runtime CI проверяет individual tier на duplicate variation lines с Sum Up Variations включённым и выключенным (цена 100.00 против 42.50 при достижении порога);
 - Price Storage migration/restore и отдельный MyISAM сценарий;
 - деактивация и повторная активация плагина.
 
