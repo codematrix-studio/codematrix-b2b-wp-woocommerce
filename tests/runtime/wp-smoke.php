@@ -2796,6 +2796,62 @@ codematrix_runtime_assert(
 	&& $customer_pricing_quantity_filter_sum_args_valid,
 	'Customer Pricing Sum Up Variations preserves variation and parent product IDs for all quantity filter calls (price=' . var_export( $customer_pricing_quantity_filter_sum_price, true ) . ', calls=' . wp_json_encode( $customer_pricing_quantity_filter_sum_calls ) . ')'
 );
+
+/*
+ * Sum Up Variations must aggregate duplicate lines of the target variation
+ * and sibling variations only when the parent option is enabled.
+ */
+$customer_pricing_quantity_filter_sum_duplicate_cart = new WC_Cart();
+$customer_pricing_quantity_filter_sum_duplicate_cart->cart_contents = array(
+	'ci-customer-quantity-filter-sum-duplicate-a1' => array(
+		'key' => 'ci-customer-quantity-filter-sum-duplicate-a1',
+		'product_id' => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['a'],
+		'quantity' => 2,
+		'data' => clone wc_get_product( $customer_pricing_variations['a'] ),
+		'variation' => array(),
+	),
+	'ci-customer-quantity-filter-sum-duplicate-a2' => array(
+		'key' => 'ci-customer-quantity-filter-sum-duplicate-a2',
+		'product_id' => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['a'],
+		'quantity' => 2,
+		'data' => clone wc_get_product( $customer_pricing_variations['a'] ),
+		'variation' => array(),
+	),
+	'ci-customer-quantity-filter-sum-sibling-b' => array(
+		'key' => 'ci-customer-quantity-filter-sum-sibling-b',
+		'product_id' => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_variations['b'],
+		'quantity' => 1,
+		'data' => clone wc_get_product( $customer_pricing_variations['b'] ),
+		'variation' => array(),
+	),
+);
+$customer_pricing_quantity_filter_sum_duplicate_previous_setting = get_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', true );
+WC()->cart = $customer_pricing_quantity_filter_sum_duplicate_cart;
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_quantity_filter_sum_duplicate_disabled_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'100.00',
+	wc_get_product( $customer_pricing_variations['a'] )
+);
+update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_quantity_filter_sum_duplicate_enabled_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'100.00',
+	wc_get_product( $customer_pricing_variations['a'] )
+);
+codematrix_runtime_assert(
+	100.0 === (float) $customer_pricing_quantity_filter_sum_duplicate_disabled_price
+	&& 42.5 === (float) $customer_pricing_quantity_filter_sum_duplicate_enabled_price,
+	'Customer Pricing aggregates duplicate target-variation lines and sibling variation quantity only when Sum Up Variations is enabled (disabled=' . var_export( $customer_pricing_quantity_filter_sum_duplicate_disabled_price, true ) . ', enabled=' . var_export( $customer_pricing_quantity_filter_sum_duplicate_enabled_price, true ) . ')'
+);
+if ( '' === $customer_pricing_quantity_filter_sum_duplicate_previous_setting ) {
+	delete_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations' );
+} else {
+	update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', $customer_pricing_quantity_filter_sum_duplicate_previous_setting );
+}
 WC()->cart = $customer_pricing_quantity_filter_sum_previous_cart;
 B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_variations['a'], $dynamic_user_id, array() );
 if ( '' === $customer_pricing_quantity_filter_sum_previous_setting ) {
