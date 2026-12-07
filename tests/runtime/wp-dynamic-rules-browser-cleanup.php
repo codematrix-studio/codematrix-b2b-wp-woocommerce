@@ -20,6 +20,16 @@ foreach ($checkout_orders as $checkout_order) {
         continue;
     }
     $customer_id = (int) $checkout_order->get_customer_id();
+    if ($checkout_order->get_billing_email() === 'cm-browser-subaccount-allowed-order@example.test') {
+        $expected_subaccount_id = (int) get_option('cm_browser_allowed_subaccount_user_id', 0);
+        if ($customer_id !== $expected_subaccount_id) {
+            fwrite(STDERR, 'Allowed subaccount order customer mismatch: expected user '
+                . $expected_subaccount_id . ', received ' . $customer_id . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+        echo 'PASS: allowed subaccount order is persisted for the authenticated subaccount user ' . $customer_id . PHP_EOL;
+    }
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
     $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
     $expected_main_account_id = (int) B2bking_Globalhelper::find_first_parent_account($customer_id);
