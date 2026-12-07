@@ -12,6 +12,29 @@ $checkout_orders = wc_get_orders(array(
     'return' => 'objects',
 ));
 foreach ($checkout_orders as $checkout_order) {
+    $customer_id = (int) $checkout_order->get_customer_id();
+    $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
+    $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
+    $expected_main_account_id = (int) B2bking_Globalhelper::find_first_parent_account($customer_id);
+    $expected_customer_user_main = (int) B2bking_Globalhelper::get_top_parent_account($customer_id);
+
+    $order_meta_checks = array(
+        'b2bking_tax_display_cart' => array($expected_tax_display, (string) $checkout_order->get_meta('b2bking_tax_display_cart', true)),
+        'b2bking_is_b2b_order' => array($expected_is_b2b_order, (string) $checkout_order->get_meta('b2bking_is_b2b_order', true)),
+        'b2bking_main_account_user_id' => array($expected_main_account_id, (int) $checkout_order->get_meta('b2bking_main_account_user_id', true)),
+        '_customer_user_main' => array($expected_customer_user_main, (int) $checkout_order->get_meta('_customer_user_main', true)),
+    );
+    foreach ($order_meta_checks as $meta_key => $values) {
+        if ($values[0] !== $values[1]) {
+            fwrite(STDERR, 'Store API checkout order metadata mismatch for ' . $meta_key
+                . ': expected ' . var_export($values[0], true)
+                . ', received ' . var_export($values[1], true) . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+    }
+
+    echo 'PASS: Store API checkout persisted B2BKing order metadata for order ' . $checkout_order->get_id() . PHP_EOL;
     $checkout_order->delete(true);
 }
 
