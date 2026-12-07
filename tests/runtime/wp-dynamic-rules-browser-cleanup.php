@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 // Remove only the disposable checkout orders created by browser acceptance.
 $checkout_orders = array();
-foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test', 'cm-browser-approval-subaccount-order@example.test', 'cm-browser-approval-fractional-order@example.test') as $checkout_email) {
+foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test', 'cm-browser-approval-subaccount-order@example.test', 'cm-browser-approval-fractional-order@example.test', 'cm-browser-nested-approval-order@example.test') as $checkout_email) {
     $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
         'billing_email' => $checkout_email,
         'limit' => -1,
@@ -34,6 +34,7 @@ foreach ($checkout_orders as $checkout_order) {
         'cm-browser-subaccount-allowed-order@example.test' => (int) get_option('cm_browser_allowed_subaccount_user_id', 0),
         'cm-browser-approval-subaccount-order@example.test' => (int) get_option('cm_browser_approval_subaccount_user_id', 0),
         'cm-browser-approval-fractional-order@example.test' => (int) get_option('cm_browser_approval_subaccount_user_id', 0),
+        'cm-browser-nested-approval-order@example.test' => (int) get_option('cm_browser_nested_subaccount_user_id', 0),
     );
     $checkout_email = $checkout_order->get_billing_email();
     if (isset($subaccount_order_users[$checkout_email])) {
@@ -113,10 +114,10 @@ foreach ($checkout_orders as $checkout_order) {
     );
     if ($checkout_order->get_payment_method() === 'b2bking-approval-gateway') {
         $order_meta_checks['b2bking_order_approval_gateway'] = array('yes', (string) $checkout_order->get_meta('b2bking_order_approval_gateway', true));
-        if ($checkout_email === 'cm-browser-approval-fractional-order@example.test') {
+        if (in_array($checkout_email, array('cm-browser-approval-fractional-order@example.test', 'cm-browser-nested-approval-order@example.test'), true)) {
             $order_meta_checks['b2bking_order_approval'] = array('yes', (string) $checkout_order->get_meta('b2bking_order_approval', true));
         }
-        $expected_approval_status = $checkout_email === 'cm-browser-approval-fractional-order@example.test' ? 'pending' : 'pcompany';
+        $expected_approval_status = in_array($checkout_email, array('cm-browser-approval-fractional-order@example.test', 'cm-browser-nested-approval-order@example.test'), true) ? 'pending' : 'pcompany';
         if ($checkout_order->get_status() !== $expected_approval_status) {
             fwrite(STDERR, 'Company approval gateway order has unexpected status: expected '
                 . $expected_approval_status . ', received ' . $checkout_order->get_status() . PHP_EOL);
@@ -195,8 +196,12 @@ if (file_exists($approval_notification_capture_path)) {
 delete_option('cm_browser_approval_notification_event');
 delete_option('cm_browser_approval_wp_mail_capture');
 
-$nested_order_id = (int) get_option('cm_browser_nested_approval_order_id', 0);
-$nested_order = $nested_order_id ? wc_get_order($nested_order_id) : false;
+$nested_orders = wc_get_orders(array(
+    'billing_email' => 'cm-browser-nested-approval-order@example.test',
+    'limit' => 1,
+    'return' => 'objects',
+));
+$nested_order = $nested_orders[0] ?? false;
 $nested_user_id = (int) get_option('cm_browser_nested_subaccount_user_id', 0);
 $nested_user = $nested_user_id ? get_user_by('id', $nested_user_id) : false;
 $direct_parent_id = $nested_user ? (int) get_user_meta($nested_user_id, 'b2bking_account_parent', true) : 0;
@@ -241,7 +246,6 @@ if (strtolower((string) ($nested_notification['recipient'] ?? '')) !== strtolowe
 }
 echo 'PASS: nested Company Approval order is approved by its direct parent, rejected for the grandparent, and notifies the nested subaccount' . PHP_EOL;
 $nested_order->delete(true);
-delete_option('cm_browser_nested_approval_order_id');
 delete_option('cm_browser_nested_approval_notification_event');
 delete_option('cm_browser_nested_approval_wp_mail_capture');
 
