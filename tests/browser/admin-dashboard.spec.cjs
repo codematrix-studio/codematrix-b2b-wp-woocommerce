@@ -10,13 +10,13 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_login').fill(adminUser);
   await page.locator('#user_pass').fill(adminPassword);
+  await expect(page.locator('#user_login')).toHaveValue(adminUser);
+  await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
-  await page.waitForLoadState('domcontentloaded');
+  await page.waitForURL(/\\/wp-admin\\//, { timeout: 15000 });
 
-  if (!/wp-admin/.test(page.url())) {
-    const loginError = await page.locator('#login_error').textContent().catch(() => '');
-    throw new Error(`WordPress admin login did not redirect. URL: ${page.url()}. Login message: ${loginError}`);
-  }
+  const authCookies = await page.context().cookies(baseUrl);
+  expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
 });
 
 for (const screen of [
@@ -80,7 +80,7 @@ for (const screen of [
     );
 
     expect(loadedAssets.some(item => /adminglobal\\.js/i.test(item.url)), 'shared B2BKing admin script is loaded').toBe(true);
-    expect(loadedAssets.some(item => /sweetalert2/i.test(item.url)), 'SweetAlert2 is loaded').toBe(true);
+    expect(loadedAssets.some(item => item.url.includes('sweetalert2')), 'SweetAlert2 is loaded').toBe(true);
     expect(loadedAssets.filter(item => /adminglobal\\.js|sweetalert2/i.test(item.url)).every(item => item.status === 200)).toBe(true);
     expect(loadedAssets.some(item => /chartist|jquery\\.dataTables/i.test(item.url)), 'dashboard and DataTables libraries stay off user profile screens').toBe(false);
     expect(pageErrors, `${screen.label} uncaught browser JavaScript errors`).toEqual([]);
