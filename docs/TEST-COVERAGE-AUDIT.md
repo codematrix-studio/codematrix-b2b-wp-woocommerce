@@ -496,3 +496,22 @@ The first test version expected HTTP 200 from `add-item`; trace output showed th
 Runtime #496 completed all workflow steps successfully: WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1280 passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
 
 **Still NOT TESTED:** variable-product/variation storefront quantity flow; Store API quantity update and broader endpoint matrix; order placement and payment gateway processing; local Herd acceptance.
+
+
+## Variable product storefront variation acceptance — Runtime CI #508 / Static CI #1294 (2026-12-07)
+
+**CI:** Runtime [47754076898](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47754076898) — SUCCESS; Static [47754076973](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47754076973) — SUCCESS. Both workflows ran against commit `64febd4bd54e550bef8585e7e42f46cb31660619`.
+
+The Playwright test uses a published variable-product fixture with a custom Size attribute and `small` / `large` variations. It verifies:
+- the classic `[product_page]` shortcode page loads the variable product;
+- selecting `small` populates `variation_id`;
+- the add-to-cart button is enabled and no longer has the variation-selection-needed state;
+- quantity can be set to `2`;
+- the selected variation is added to the cart;
+- the classic cart displays the selected variation (the fixture theme renders `small` as part of the product name) and quantity `2`.
+
+Runtime #507 initially failed on two test-harness assumptions, not a demonstrated plugin defect. The diagnostic trace showed the variation was already in the cart; the assertion incorrectly required a separate `Size:` label, while the theme rendered the attribute in the product name. The subsequent Store API test also assumed the shared browser-session cart was empty. Commit `64febd4` corrected the cart assertion and explicitly removes all pre-existing cart items before the isolated Store API test. No production plugin code was changed for these corrections.
+
+Runtime #508 completed every workflow step successfully, including WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1294 passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
+
+**Boundaries:** this verifies one variable-product fixture, one selected variation (`small`), and quantity 2 through the classic cart. It does not verify a broad variation/attribute matrix, variation-specific min/max in a real browser, variable-product Store API operations, order placement, payment gateway processing, or local Herd acceptance. Those remain **NOT TESTED**.
