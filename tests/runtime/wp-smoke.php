@@ -16,6 +16,8 @@ function codematrix_runtime_assert( $condition, $message ) {
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 codematrix_runtime_assert( is_plugin_active( 'codematrix-b2b/b2bking.php' ), 'CodeMatrix B2B plugin is active' );
+codematrix_runtime_assert( ! is_plugin_active( 'b2bking-wholesale-for-woocommerce/b2bking.php' ), 'Standalone B2BKing Core plugin is not active beside the integrated CodeMatrix B2B plugin' );
+codematrix_runtime_assert( ! file_exists( WP_PLUGIN_DIR . '/b2bking-wholesale-for-woocommerce/b2bking.php' ), 'Runtime installation does not contain a separate B2BKing Core plugin directory' );
 codematrix_runtime_assert( function_exists( 'b2bking' ), 'B2BKing bootstrap function is available' );
 codematrix_runtime_assert( class_exists( 'B2bking' ), 'main B2BKing class is loaded' );
 codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST integration class is loaded' );
