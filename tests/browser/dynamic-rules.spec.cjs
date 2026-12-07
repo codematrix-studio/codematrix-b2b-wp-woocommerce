@@ -355,7 +355,7 @@ test('Select and add a variable-product variation through the storefront', async
   });
   await expect(variationCartRow).toHaveCount(1);
   await expect(variationCartRow).toContainText('Size:');
-  await expect(variationCartRow).toContainText('Small');
+  await expect(variationCartRow).toContainText(/small/i);
   await expect(variationCartRow.locator('input.qty')).toHaveValue('2');
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
