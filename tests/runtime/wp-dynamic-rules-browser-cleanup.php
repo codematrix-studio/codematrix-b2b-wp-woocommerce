@@ -218,7 +218,17 @@ if (!$nested_order || !$nested_user
     || $grandparent_id !== (int) get_option('cm_browser_subaccount_parent_user_id', 0)
     || !in_array($nested_user_id, $direct_parent_children, true)
 ) {
-    fwrite(STDERR, 'Nested Company Approval order was not approved by its direct parent or its hierarchy metadata is inconsistent' . PHP_EOL);
+    fwrite(STDERR, 'Nested Company Approval cleanup mismatch: order=' . ($nested_order ? $nested_order->get_id() : 'missing')
+        . ', status=' . ($nested_order ? $nested_order->get_status() : 'n/a')
+        . ', customer=' . ($nested_order ? $nested_order->get_customer_id() : 'n/a')
+        . ', nested_user=' . $nested_user_id
+        . ', direct_parent=' . $direct_parent_id
+        . ', expected_direct_parent=' . (int) get_option('cm_browser_subaccount_user_id', 0)
+        . ', grandparent=' . $grandparent_id
+        . ', expected_grandparent=' . (int) get_option('cm_browser_subaccount_parent_user_id', 0)
+        . ', direct_parent_children_raw=' . ($direct_parent_id ? (string) get_user_meta($direct_parent_id, 'b2bking_subaccounts_list', true) : 'n/a')
+        . ', direct_parent_children=' . wp_json_encode($direct_parent_children)
+        . PHP_EOL);
     if ($nested_order) {
         $nested_order->delete(true);
     }
