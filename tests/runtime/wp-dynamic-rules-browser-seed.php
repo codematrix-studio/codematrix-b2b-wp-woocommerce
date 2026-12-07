@@ -81,7 +81,7 @@ $variable_product->set_tax_status('none');
 $size_attribute = new WC_Product_Attribute();
 $size_attribute->set_id(0);
 $size_attribute->set_name('Size');
-$size_attribute->set_options(array('Small', 'Large'));
+$size_attribute->set_options(array('small', 'large'));
 $size_attribute->set_position(0);
 $size_attribute->set_visible(true);
 $size_attribute->set_variation(true);
