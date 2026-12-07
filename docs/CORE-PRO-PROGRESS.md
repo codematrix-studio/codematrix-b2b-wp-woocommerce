@@ -2,7 +2,7 @@
 
 **Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47830932066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932066) (#616), SUCCESS на tested commit `7a23ab2ea2cf8eed653db9dd3846788228fdecd2`. В чистом окружении WordPress без WooCommerce интегрированный плагин активируется без fatal error; bootstrap и административный класс доступны; четыре WooCommerce-зависимых модуля не загружаются; admin notice о необходимости WooCommerce выводится. В том же прогоне прошли основной runtime smoke, Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP и deactivate/reactivate. **Последний Static CI:** [47830932094](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932094), SUCCESS на том же tested commit. В чистой установке WordPress + WooCommerce проверено: интегрированный CodeMatrix B2B активен; отдельный каталог `b2bking-wholesale-for-woocommerce` отсутствует и отдельный Core не активен; `b2bking()` и класс `B2bking` загружены; deactivate/reactivate прошли. В том же Runtime CI прошли Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM и MCP Adapter HTTP. **Последний Static CI:** [47828265026](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828265026), SUCCESS на том же тестовом commit. Реальная доставка email, реальная оплата, внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
+**Последний успешный Runtime CI:** [47834787757](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787757), SUCCESS на tested commit `464e85f2856414c770e04cc946ad2412d9501556`. Runtime Smoke, все 12 Playwright browser tests (включая новые проверки Chartist на Dashboard и Reports), Dynamic Rules admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP, deactivate/reactivate и activation without WooCommerce прошли. **Последний Static CI:** [47834787601](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787601), SUCCESS на том же tested commit. Dashboard и Reports вернули HTTP 200; Chartist и tooltip plugin загружены с HTTP 200; `window.Chartist` доступен; необработанных browser JS errors нет. Реальная доставка email, реальная оплата и внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
 
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
@@ -385,3 +385,22 @@ The added assertions are test-only; production plugin code did not change. The r
 The first attempt (#614) failed in the test harness because the manually invoked `admin_notices` hook lacked the WordPress Screen API; `get_current_screen()` therefore failed. The harness now explicitly loads `wp-admin/includes/screen.php`. This was a test setup correction, not a production-code fix. Runtime #616 and Static CI both pass on the corrected commit.
 
 **Boundary:** CI confirms activation, early bootstrap/module gating and the admin notice in the disposable WordPress environment. It does not verify local Herd, every admin page, external plugin compatibility or production behavior.
+
+
+## 97. Admin Dashboard and Reports — Chartist browser acceptance (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47834787757](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787757), Static CI [47834787601](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787601), both SUCCESS on tested commit `464e85f2856414c770e04cc946ad2412d9501556`.
+
+A dedicated Playwright spec, `tests/browser/admin-dashboard.spec.cjs`, was added and included in the runtime browser suite. It logs in as the WordPress administrator and opens both `admin.php?page=b2bking_dashboard` and `admin.php?page=b2bking_reports`.
+
+- [x] Dashboard responds with HTTP 200.
+- [x] Reports responds with HTTP 200.
+- [x] Chartist and Chartist tooltip plugin requests are observed and both return HTTP 200 on each screen.
+- [x] `window.Chartist` is defined after page load.
+- [x] No uncaught browser JavaScript errors occur on either screen.
+- [x] Full Playwright browser suite passes: 12 tests total, including the 10 existing Dynamic Rules acceptance tests.
+- [x] Static CI validates the new `.cjs` test file and the complete tracked JS/JSX set.
+
+The workflow now runs the complete `tests/browser` directory rather than naming only `dynamic-rules.spec.cjs`. This verifies the previously reported Chartist loading concern on the two primary chart screens.
+
+**Boundary:** Dashboard and Reports asset loading is browser-verified in disposable CI. This does not establish manual acceptance of every admin screen, all chart data states, local Herd behavior or third-party admin plugin compatibility.
