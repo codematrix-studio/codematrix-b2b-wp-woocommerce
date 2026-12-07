@@ -731,3 +731,23 @@ Added a Playwright test for the unified B2B admin. It checks that the Dashboard 
 The same Runtime workflow passed the runtime smoke tests, Dynamic Rules browser acceptance, admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivation/reactivation and no-WooCommerce activation checks.
 
 **Boundary:** the assertion is limited to Dashboard notice/menu, Plugins screen and requests observed on those screens. It does not establish absence of all Core references on every admin page or replace local Herd/manual acceptance.
+
+
+## CRM Hub — browser acceptance for tabs, notes, files and approval — Runtime CI #638 / Static CI #1526 (2026-12-07)
+
+**CI:** Runtime [47881841493](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47881841493) — SUCCESS; Static [47881841371](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47881841371) — SUCCESS. Both ran against tested commit `89bd2b13cf7dab3de4e46ede6987777ed64652cd`.
+
+Added isolated CRM Hub browser fixtures and Playwright acceptance for the customer profile:
+
+- CRM Hub tabs switch and activate the corresponding pane.
+- Customer notes are saved through AJAX and read back after reload.
+- A fixture attachment is selected in the WordPress Media Library, associated with the customer, and verified in the Files tab after profile reload.
+- The download action returns a successful response containing the expected file URL.
+- The remove action returns success and removes the customer-file row/association.
+- The pending fixture customer is approved through the registration approval UI.
+
+The complete browser suite passes **20/20 tests**. The Runtime workflow also passes Dynamic Rules admin-ajax HTTP (valid/invalid nonce, list, ordering, create/update, status toggles, bulk actions and deletion), Price Storage with MyISAM postmeta, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce.
+
+An earlier test attempt tried to read the upload AJAX response body after the JavaScript success callback had already initiated a profile reload. The final test asserts the HTTP response and then verifies persisted file association after navigation; it no longer reads an invalidated response body. No production-code change was required for this correction.
+
+**Boundary:** these are automated disposable-CI checks. Local Herd, production file-storage/security review, broader permission edge cases and third-party compatibility remain **NOT TESTED**.
