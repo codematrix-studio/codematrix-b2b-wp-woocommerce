@@ -1703,7 +1703,23 @@
 		        });
 
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				const requestBody = new URLSearchParams(datavar);
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: requestBody.toString()
+				})
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('Subaccount creation failed with HTTP status ' + response.status);
+					}
+					return response.text();
+				})
+				.then(function(response) {
 					if (response.startsWith('error')){
 						console.log(response);
 						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountAccountError+' '+response.substring(5));
@@ -1717,7 +1733,11 @@
 						// go to subaccounts endpoint
 						window.location = b2bking_display_settings.subaccountsurl;
 					}
-				});
+				})
+				.catch(function(error) {
+					console.warn('CodeMatrix B2B: subaccount creation failed.', error);
+					$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
+				});;
 			}
 		});
 
