@@ -6304,4 +6304,27 @@ codematrix_runtime_assert(
 	'Offer rendering flags 2.5 requested units as insufficient when managed stock is 2; error: ' . $offer_shortcode_error
 );
 
+// CRM Hub must not treat comma-separated user/group IDs as substring matches.
+$crm_rules_prefix_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI CRM rule ID prefix collision',
+	)
+);
+update_post_meta( $crm_rules_prefix_rule_id, 'b2bking_rule_what', 'replace_prices_quote' );
+update_post_meta( $crm_rules_prefix_rule_id, 'b2bking_rule_who', 'multiple_options' );
+update_post_meta(
+	$crm_rules_prefix_rule_id,
+	'b2bking_rule_who_multiple_options',
+	'user_' . $dynamic_user_id . '0,group_' . $dynamic_group_id . '0'
+);
+$crm_rules_prefix_panel = B2BKing_Admin::b2bking_render_crm_panel( $dynamic_user_id, 'rules' );
+$crm_rules_prefix_false_positive = false !== strpos( $crm_rules_prefix_panel, 'CI CRM rule ID prefix collision' );
+wp_delete_post( $crm_rules_prefix_rule_id, true );
+codematrix_runtime_assert(
+	! $crm_rules_prefix_false_positive,
+	'CRM Hub excludes quote rules whose multiple-option user/group IDs only share a numeric prefix'
+);
+
 echo 'WordPress/WooCommerce runtime smoke tests passed.' . PHP_EOL;
