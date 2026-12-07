@@ -1756,3 +1756,17 @@ This is a runtime callback test only. It does not close browser acceptance for v
 - [x] Delete the disposable order after metadata assertions.
 
 **Boundary:** one registered non-B2B CI customer is covered. Subaccount orders, B2B customer/group metadata, classic checkout order submission, external payment gateway processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## 81. Classic shortcode checkout — order submission and B2BKing metadata (2026-12-07)
+
+**Automated browser result:** PASS — Runtime CI [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543), Static CI [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539), both on commit `42d02f4c`.
+
+- [x] Create a disposable page with `[woocommerce_checkout]`.
+- [x] Add the fixture product and submit the classic checkout form with the offline cheque gateway.
+- [x] Capture `wc-ajax=checkout` response before navigation and verify successful order-received redirect.
+- [x] Verify the thank-you page, product line and `Total Cart Discount` fee.
+- [x] Verify B2BKing order metadata: tax display, B2B marker, main account user ID and top-parent customer ID.
+- [x] Delete the disposable classic order and remove the temporary checkout page.
+
+**Boundary:** one registered non-B2B customer, one virtual product and offline cheque payment are covered. B2B group/subaccount orders, shipping-required products, external payment processing and local Herd acceptance remain **NOT TESTED**.
