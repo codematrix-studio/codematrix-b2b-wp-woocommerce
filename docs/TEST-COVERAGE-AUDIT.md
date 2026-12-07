@@ -766,3 +766,12 @@ Extended `tests/runtime/wp-smoke.php` with an actual price-result assertion usin
 The new runtime assertions pass. The full browser suite passes **20/20 tests**, and the complete Runtime workflow also passes Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivation/reactivation and activation without WooCommerce. Static validation passes.
 
 **Boundary:** this validates individual Customer Pricing tier application in a disposable runtime. It does not close the separate group/B2C tier calculation and frontend display scenarios, hover-table consistency, broad attribute combinations or local Herd acceptance. No production code was changed.
+
+
+## CRM Hub — exact multiple-option ID matching — Runtime CI #642 / Static CI #642 (2026-12-07)
+
+**CI:** Runtime [47890647024](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47890647024) — SUCCESS; Static [47890646817](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47890646817) — SUCCESS. Tested commit: `dcfaae8f705f4456ac989de2dedeb7ec5b03ae57`.
+
+Changed CRM Hub multiple-option targeting from substring-based `LIKE` checks to delimiter-aware `REGEXP` checks. Runtime regression fixtures verify that exact user/group tokens match while a longer identifier with the same prefix does not. Registered audience tokens are also checked as complete entries. The test fixtures are removed after the assertion.
+
+**Boundary:** this proves the listed exact-token and prefix-collision scenarios in disposable WordPress/WooCommerce CI. It is not a full audit or migration of legacy stored option values and does not cover every production database/version combination.
