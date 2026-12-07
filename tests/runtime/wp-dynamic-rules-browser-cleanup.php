@@ -195,13 +195,67 @@ if (file_exists($approval_notification_capture_path)) {
 delete_option('cm_browser_approval_notification_event');
 delete_option('cm_browser_approval_wp_mail_capture');
 
+$nested_order_id = (int) get_option('cm_browser_nested_approval_order_id', 0);
+$nested_order = $nested_order_id ? wc_get_order($nested_order_id) : false;
+$nested_user_id = (int) get_option('cm_browser_nested_subaccount_user_id', 0);
+$nested_user = $nested_user_id ? get_user_by('id', $nested_user_id) : false;
+$direct_parent_id = $nested_user ? (int) get_user_meta($nested_user_id, 'b2bking_account_parent', true) : 0;
+$grandparent_id = $direct_parent_id ? (int) get_user_meta($direct_parent_id, 'b2bking_account_parent', true) : 0;
+$direct_parent_children = $direct_parent_id
+    ? array_filter(array_map('absint', explode(',', (string) get_user_meta($direct_parent_id, 'b2bking_subaccounts_list', true))))
+    : array();
+if (!$nested_order || !$nested_user
+    || (int) $nested_order->get_customer_id() !== $nested_user_id
+    || $nested_order->get_status() !== 'pending'
+    || (string) $nested_order->get_meta('b2bking_order_approval_gateway', true) !== 'yes'
+    || (string) $nested_order->get_meta('b2bking_order_approval', true) !== 'yes'
+    || $direct_parent_id !== (int) get_option('cm_browser_subaccount_user_id', 0)
+    || $grandparent_id !== (int) get_option('cm_browser_subaccount_parent_user_id', 0)
+    || !in_array($nested_user_id, $direct_parent_children, true)
+) {
+    fwrite(STDERR, 'Nested Company Approval order was not approved by its direct parent or its hierarchy metadata is inconsistent' . PHP_EOL);
+    if ($nested_order) {
+        $nested_order->delete(true);
+    }
+    exit(1);
+}
+$nested_notification = get_option('cm_browser_nested_approval_notification_event', array());
+$nested_message = (string) ($nested_notification['message'] ?? '');
+$nested_mail = get_option('cm_browser_nested_approval_wp_mail_capture', array());
+$nested_mail_to = $nested_mail['to'] ?? array();
+$nested_mail_recipients = is_array($nested_mail_to) ? $nested_mail_to : preg_split('/[,;]/', (string) $nested_mail_to);
+$nested_mail_recipients = array_map(function ($recipient) {
+    return strtolower(sanitize_email(trim((string) $recipient)));
+}, $nested_mail_recipients);
+$nested_mail_message = html_entity_decode(wp_strip_all_tags((string) ($nested_mail['message'] ?? '')), ENT_QUOTES, get_bloginfo('charset'));
+if (strtolower((string) ($nested_notification['recipient'] ?? '')) !== strtolower($nested_user->user_email)
+    || strpos($nested_message, '#' . $nested_order->get_order_number()) === false
+    || !in_array(strtolower($nested_user->user_email), $nested_mail_recipients, true)
+    || strpos($nested_mail_message, '#' . $nested_order->get_order_number()) === false
+    || stripos($nested_mail_message, 'approved by the main account') === false
+    || empty($nested_mail['subject'])
+) {
+    fwrite(STDERR, 'Nested Company Approval notification event or wp_mail payload does not match the nested order owner and order number' . PHP_EOL);
+    $nested_order->delete(true);
+    exit(1);
+}
+echo 'PASS: nested Company Approval order is approved by its direct parent, rejected for the grandparent, and notifies the nested subaccount' . PHP_EOL;
+$nested_order->delete(true);
+delete_option('cm_browser_nested_approval_order_id');
+delete_option('cm_browser_nested_approval_notification_event');
+delete_option('cm_browser_nested_approval_wp_mail_capture');
+
 // Remove the disposable B2B parent/subaccount pair and group.
 require_once ABSPATH . 'wp-admin/includes/user.php';
 $approval_subaccount_user_id = (int) get_option('cm_browser_approval_subaccount_user_id', 0);
+$nested_subaccount_user_id = (int) get_option('cm_browser_nested_subaccount_user_id', 0);
 $subaccount_user_id = (int) get_option('cm_browser_subaccount_user_id', 0);
 $allowed_subaccount_user_id = (int) get_option('cm_browser_allowed_subaccount_user_id', 0);
 $parent_user_id = (int) get_option('cm_browser_subaccount_parent_user_id', 0);
 $subaccount_group_id = (int) get_option('cm_browser_subaccount_group_id', 0);
+if ($nested_subaccount_user_id && get_user_by('id', $nested_subaccount_user_id)) {
+    wp_delete_user($nested_subaccount_user_id);
+}
 if ($approval_subaccount_user_id && get_user_by('id', $approval_subaccount_user_id)) {
     wp_delete_user($approval_subaccount_user_id);
 }
@@ -218,6 +272,7 @@ if ($subaccount_group_id) {
     wp_delete_post($subaccount_group_id, true);
 }
 delete_option('cm_browser_approval_subaccount_user_id');
+delete_option('cm_browser_nested_subaccount_user_id');
 delete_option('cm_browser_subaccount_user_id');
 delete_option('cm_browser_allowed_subaccount_user_id');
 delete_option('cm_browser_subaccount_parent_user_id');
