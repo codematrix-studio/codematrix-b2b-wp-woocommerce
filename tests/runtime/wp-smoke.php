@@ -4248,6 +4248,21 @@ codematrix_runtime_assert(
 	&& 0.25 === (float) $required_multiple_variation_input_args['min_value'],
 	'Required Multiple variation callback exposes the variation-specific fractional step and minimum'
 );
+
+// Parent-product Required Multiple conditions must aggregate all cart lines across its variations.
+update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $required_multiple_variation_parent_id );
+update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
+$GLOBALS['b2bking_data'] = array();
+$required_multiple_parent_variation_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
+	array(),
+	0,
+	$required_multiple_variation_product
+);
+codematrix_runtime_assert(
+	isset( $required_multiple_parent_variation_args['step'] )
+	&& 4.0 === (float) $required_multiple_parent_variation_args['step'],
+	'Parent-product Required Multiple condition aggregates duplicate lines and sibling variations'
+);
 if ( '__cm_missing__' === $previous_required_multiple_variation_minmax_setting ) {
 	delete_option( 'b2bking_disable_product_level_minmaxstep_setting' );
 } else {
