@@ -29,13 +29,13 @@
 ## 3. Admin bootstrap and assets
 
 - Open the main plugin menu and settings.
-- [x] Dashboard and Reports browser asset smoke: both screens return HTTP 200; Chartist and its tooltip plugin load successfully; `window.Chartist` is defined and no uncaught browser JS errors occur (Runtime CI #625).
+- [x] Dashboard and Reports browser asset smoke: both screens return HTTP 200; Chartist and its tooltip plugin load successfully; `window.Chartist` is defined and no uncaught browser JS errors occur (Runtime CI #626).
 - Open dashboard, reports, customers, groups, roles, fields, rules, offers, conversations and tools.
 - Open an existing group, rule, offer and conversation record.
 - Check browser Console and Network for JS errors and missing CSS/JS assets.
-- [x] Dashboard and Reports Chartist loading: PASS in Runtime CI #625.
-- [x] profile.php and user-edit.php: shared adminglobal.js/b2bking localization, SweetAlert2 and Media Library load; DataTables/Chartist do not; no uncaught JS errors (Runtime CI #625).
-- [x] Legacy WooCommerce orders and HPOS wc-orders: no B2BKing adminglobal.js, Chartist or DataTables requests; no uncaught JS errors (Runtime CI #625).
+- [x] Dashboard and Reports Chartist loading: PASS in Runtime CI #626.
+- [x] profile.php and user-edit.php: shared adminglobal.js/b2bking localization, SweetAlert2 and Media Library load; DataTables/Chartist do not; no uncaught JS errors (Runtime CI #626).
+- [x] Legacy WooCommerce orders and HPOS wc-orders: no B2BKing adminglobal.js, Chartist or DataTables requests; no uncaught JS errors (Runtime CI #626).
 - CRM Hub tab switching, Approve action and file-control interactions still require separate manual interaction acceptance.
 
 ## 4. Frontend and account endpoints
@@ -165,7 +165,7 @@ The following checklist areas have not yet been confirmed in this session:
 - configured payment gateways and test checkout;
 - enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); for Customer Pricing, the test buyer's Pricing tab and its initial empty state are now confirmed at runtime (§11.16). Product search/results, price entry, tiers, save/delete, CSV import/export and storefront application remain untested. Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
 - first activation welcome flow and MCP status, if enabled;
-- WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` is now browser-verified in Runtime CI #625 (§98).
+- WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` is now browser-verified in Runtime CI #626 (§98).
 - activation without WooCommerce — PASS in Runtime CI #616 (§96);
 - plugin deactivation/reactivation — PASS in Runtime CI #613 and #1480; persistence of existing CPT records, options, user meta and all B2B data remains NOT TESTED.
 
@@ -193,7 +193,7 @@ The following checklist areas have not yet been confirmed in this session:
 - Code change: `202caa93f556b89fa87a49e20a76f43aff44fd5c`.
 - User profile screens now receive the Media Library separately. The shared `adminglobal.js` and complete `b2bking` localization remain enabled for CRM Hub tabs, approval and file actions.
 - DataTables, DataTables Buttons, JSZip, pdfmake and Chartist are now limited to B2BKing admin screens and are not enqueued by this loader on `user-edit.php` or `profile.php`.
-- **Runtime status after this commit: PASS** — Runtime CI #625 (§98) verifies both profile screens, shared CRM assets/localization, SweetAlert2, Media Library, and absence of DataTables/Chartist. It also verifies no uncaught browser errors. CRM Hub tab/Approve/file-control interactions remain a separate manual acceptance item.
+- **Runtime status after this commit: PASS** — Runtime CI #626 (§98) verifies both profile screens, shared CRM assets/localization, SweetAlert2, Media Library, and absence of DataTables/Chartist. It also verifies no uncaught browser errors. CRM Hub tab/Approve/file-control interactions remain a separate manual acceptance item.
 
 ### 11.7. Dynamic Rules — admin save workflow (2026-12-04)
 
@@ -2024,9 +2024,9 @@ The test is implemented in `tests/browser/admin-dashboard.spec.cjs`. The Runtime
 **Boundary:** only Dashboard and Reports were checked for Chartist loading and uncaught browser errors. Other admin screens, local Herd and third-party admin compatibility remain **NOT TESTED**.
 
 
-## 98. Admin profile and WooCommerce order asset scope — Runtime CI #625 (2026-12-07)
+## 98. Admin profile and WooCommerce order asset scope — Runtime CI #626 (2026-12-07)
 
-**Automated result:** PASS — Runtime CI [47837805204](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47837805204) on tested commit `a6a7bc9da2bcaec7b35911fb7911b99c647d7270`; Static CI [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
+**Automated result:** PASS — Runtime CI [47838881353](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881353) on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`; Static CI [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) on the same tested commit.
 
 - [x] WordPress profile and user-edit screens return HTTP 200.
 - [x] Shared B2BKing admin script and localization load on both screens.
