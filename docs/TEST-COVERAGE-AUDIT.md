@@ -75,7 +75,7 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 
 - Classic payment gateway registration and checkout; each enabled gateway's missing-order guard; supported Checkout Blocks registration and test checkout.
 - Activation without WooCommerce, welcome redirect/first-run behavior, onboarding notices and MCP status.
-- User profile admin asset scope after the DataTables/Chartist refinement; verify required CRM assets load and unrelated dashboard assets do not.
+- [x] User profile admin asset scope after the DataTables/Chartist refinement; verified together with WooCommerce order screen asset exclusions in §98.
 - WPML product/variation metadata synchronization in a real WPML/WCML test matrix.
 - Registration custom-field persistence through submission and approval, including billing-linked fields.
 - Customer Pricing CRM/modal AJAX save/delete handler is covered by Runtime CI #340–#343; custom CSV handlers by #339; native WooCommerce importer engine by #346–#348. Browser upload/mapping and storefront application remain open.
@@ -706,3 +706,17 @@ Added `tests/browser/admin-dashboard.spec.cjs` and changed the Runtime workflow 
 The full browser acceptance run completed with **12 passed**: the two new admin chart-screen tests and all 10 existing Dynamic Rules browser tests. The same Runtime workflow also passed the existing runtime smoke, Dynamic Rules admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP, deactivation/reactivation and no-WooCommerce activation checks. Static validation passed on the same tested commit.
 
 **Boundary:** Dashboard and Reports are verified in disposable CI only. This does not establish every admin page, all chart data scenarios, local Herd acceptance or third-party admin compatibility.
+
+
+## Admin profile and WooCommerce order asset scope — Runtime CI #625 / Static CI #1501 (2026-12-07)
+
+**CI:** Runtime [47837805204](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47837805204) — SUCCESS on tested commit `a6a7bc9da2bcaec7b35911fb7911b99c647d7270`; Static [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) — SUCCESS on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
+
+The browser suite now covers four additional admin screens:
+
+- WordPress profile profile.php and user edit user-edit.php?user_id=1: HTTP 200; B2BKing adminglobal.js and localization are available; SweetAlert2 and WordPress Media Library are available; Chartist and DataTables are not requested; no uncaught page errors.
+- Legacy WooCommerce orders edit.php?post_type=shop_order and HPOS orders admin.php?page=wc-orders: HTTP 200; B2BKing adminglobal.js, Chartist and DataTables are not requested; no uncaught page errors.
+
+The full Playwright suite passes 16/16 tests with one worker. Serial execution avoids concurrent browser sessions competing for the single-process PHP development server used by the disposable CI environment. The latest Static CI also validates the final asset URL matching logic.
+
+**Boundary:** this closes automated asset-scope coverage for these four screens. It does not prove every CRM Hub control's full user interaction, every admin page, local Herd acceptance or third-party admin plugin compatibility.
