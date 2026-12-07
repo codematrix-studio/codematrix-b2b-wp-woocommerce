@@ -2,7 +2,7 @@
 
 **Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47828264861](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828264861) (#613), SUCCESS на tested commit `f72b88bdbeec0f84486f4f2b6361ab714fa66e48`. В чистой установке WordPress + WooCommerce проверено: интегрированный CodeMatrix B2B активен; отдельный каталог `b2bking-wholesale-for-woocommerce` отсутствует и отдельный Core не активен; `b2bking()` и класс `B2bking` загружены; deactivate/reactivate прошли. В том же Runtime CI прошли Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM и MCP Adapter HTTP. **Последний Static CI:** [47828265026](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828265026), SUCCESS на том же тестовом commit. Реальная доставка email, реальная оплата, внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
+**Последний успешный Runtime CI:** [47830932066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932066) (#616), SUCCESS на tested commit `7a23ab2ea2cf8eed653db9dd3846788228fdecd2`. В чистом окружении WordPress без WooCommerce интегрированный плагин активируется без fatal error; bootstrap и административный класс доступны; четыре WooCommerce-зависимых модуля не загружаются; admin notice о необходимости WooCommerce выводится. В том же прогоне прошли основной runtime smoke, Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP и deactivate/reactivate. **Последний Static CI:** [47830932094](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932094), SUCCESS на том же tested commit. В чистой установке WordPress + WooCommerce проверено: интегрированный CodeMatrix B2B активен; отдельный каталог `b2bking-wholesale-for-woocommerce` отсутствует и отдельный Core не активен; `b2bking()` и класс `B2bking` загружены; deactivate/reactivate прошли. В том же Runtime CI прошли Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM и MCP Adapter HTTP. **Последний Static CI:** [47828265026](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828265026), SUCCESS на том же тестовом commit. Реальная доставка email, реальная оплата, внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
 
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
@@ -368,3 +368,20 @@ The earlier regression assertion incorrectly hard-coded a `-20.00` fee while the
 - [x] Run the full existing runtime/browser/HTTP checks and verify plugin deactivation/reactivation.
 
 The added assertions are test-only; production plugin code did not change. The run confirms the integrated plugin's autonomous installation path in CI. It does not yet verify every admin page, absence of a Core dependency notice/download prompt in the browser, local Herd behavior, payment completion or external mail delivery.
+
+
+## 96. Activation without WooCommerce — dependency guard and module bootstrap (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47830932066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932066) (#616), Static CI [47830932094](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932094), both SUCCESS on tested commit `7a23ab2ea2cf8eed653db9dd3846788228fdecd2`.
+
+- [x] Deactivate WooCommerce in the disposable WordPress environment while keeping the integrated plugin installed.
+- [x] Activate the integrated plugin with WooCommerce absent; activation completes without a fatal error.
+- [x] Confirm the integrated bootstrap function/class and `B2bking_Admin` are available.
+- [x] Confirm `WC_PLUGIN_FILE` is undefined in the no-WooCommerce scenario.
+- [x] Confirm Customer Pricing, Early Access, Dynamic Rules PRO and Group Rules PRO module classes are not loaded.
+- [x] Invoke the admin notice hook with the WordPress Screen API loaded and assert the WooCommerce dependency warning is rendered.
+- [x] Confirm the complete Runtime workflow and Static validation pass.
+
+The first attempt (#614) failed in the test harness because the manually invoked `admin_notices` hook lacked the WordPress Screen API; `get_current_screen()` therefore failed. The harness now explicitly loads `wp-admin/includes/screen.php`. This was a test setup correction, not a production-code fix. Runtime #616 and Static CI both pass on the corrected commit.
+
+**Boundary:** CI confirms activation, early bootstrap/module gating and the admin notice in the disposable WordPress environment. It does not verify local Herd, every admin page, external plugin compatibility or production behavior.
