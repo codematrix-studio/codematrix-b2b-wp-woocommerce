@@ -285,6 +285,42 @@ add_option('cm_browser_subaccount_parent_user_id', (int) $parent_user_id);
 add_option('cm_browser_subaccount_user_id', (int) $subaccount_user_id);
 add_option('cm_browser_allowed_subaccount_user_id', (int) $allowed_subaccount_user_id);
 add_option('cm_browser_approval_subaccount_user_id', (int) $approval_subaccount_user_id);
+$nested_subaccount_user_id = wp_insert_user(array(
+    'user_login' => 'cm_browser_nested_subaccount',
+    'user_pass' => 'CM_Browser_Subaccount_Pass_123!',
+    'user_email' => 'cm-browser-nested-subaccount@example.test',
+    'first_name' => 'CM Browser',
+    'last_name' => 'Nested Subaccount',
+    'role' => 'customer',
+));
+if (is_wp_error($nested_subaccount_user_id)) {
+    fwrite(STDERR, 'Could not create nested browser subaccount: ' . $nested_subaccount_user_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+update_user_meta($subaccount_user_id, 'b2bking_account_permission_buy', 'yes');
+update_user_meta($subaccount_user_id, 'b2bking_subaccounts_list', (string) $nested_subaccount_user_id);
+update_user_meta($nested_subaccount_user_id, 'b2bking_b2buser', 'yes');
+update_user_meta($nested_subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
+update_user_meta($nested_subaccount_user_id, 'b2bking_account_type', 'subaccount');
+update_user_meta($nested_subaccount_user_id, 'b2bking_account_parent', (int) $subaccount_user_id);
+update_user_meta($nested_subaccount_user_id, 'b2bking_account_permission_buy', 'yes');
+update_user_meta($nested_subaccount_user_id, 'b2bking_account_permission_buy_approval', 'yes');
+add_option('cm_browser_nested_subaccount_user_id', (int) $nested_subaccount_user_id);
+
+$nested_order = wc_create_order(array('customer_id' => (int) $nested_subaccount_user_id));
+if (is_wp_error($nested_order) || !$nested_order) {
+    fwrite(STDERR, 'Could not create nested Company Approval order fixture' . PHP_EOL);
+    exit(1);
+}
+$nested_order->add_product($fractional_approval_product, 1);
+$nested_order->set_billing_email('cm-browser-nested-approval-order@example.test');
+$nested_order->set_payment_method('b2bking-approval-gateway');
+$nested_order->set_payment_method_title('Company Approval');
+$nested_order->calculate_totals();
+$nested_order->update_meta_data('b2bking_order_approval_gateway', 'yes');
+$nested_order->set_status('pcompany');
+$nested_order->save();
+add_option('cm_browser_nested_approval_order_id', (int) $nested_order->get_id());
 add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
 
 // WooCommerce Coming Soon remains enabled for the CI site. Exclude only the three
@@ -296,7 +332,7 @@ if (!is_dir($mu_plugin_directory)) {
 $coming_soon_exclusion_path = trailingslashit($mu_plugin_directory) . 'cm-browser-coming-soon-exclusion.php';
 $coming_soon_exclusion_code = "<?php\n"
     . "add_filter('woocommerce_coming_soon_exclude', function (\$excluded) {\n"
-    . "    \$test_user_ids = array((int) get_option('cm_browser_subaccount_user_id', 0), (int) get_option('cm_browser_allowed_subaccount_user_id', 0), (int) get_option('cm_browser_approval_subaccount_user_id', 0));\n"
+    . "    \$test_user_ids = array((int) get_option('cm_browser_subaccount_user_id', 0), (int) get_option('cm_browser_allowed_subaccount_user_id', 0), (int) get_option('cm_browser_approval_subaccount_user_id', 0), (int) get_option('cm_browser_nested_subaccount_user_id', 0));\n"
     . "    return in_array(get_current_user_id(), \$test_user_ids, true) ? true : \$excluded;\n"
     . "}, 99);\n";
 if (file_put_contents($coming_soon_exclusion_path, $coming_soon_exclusion_code) === false) {
@@ -349,6 +385,55 @@ add_filter('pre_wp_mail', function ($pre_wp_mail, $atts) {
     // Short-circuit only this disposable approval notification; do not send external mail.
     return true;
 }, 10, 2);
+
+add_action('b2bking_new_message_notification', function ($email_address, $message, $userid, $conversationid) {
+    $nested_user = get_user_by('id', (int) get_option('cm_browser_nested_subaccount_user_id', 0));
+    if (!$nested_user || strtolower((string) $email_address) !== strtolower($nested_user->user_email)) {
+        return;
+    }
+
+    update_option('cm_browser_nested_approval_notification_event', array(
+        'recipient' => (string) $email_address,
+        'message' => (string) $message,
+        'userid' => (string) $userid,
+        'conversationid' => (int) $conversationid,
+    ));
+}, 20, 4);
+
+add_filter('pre_wp_mail', function ($pre_wp_mail, $atts) {
+    $nested_user = get_user_by('id', (int) get_option('cm_browser_nested_subaccount_user_id', 0));
+    if (!$nested_user || !is_array($atts)) {
+        return $pre_wp_mail;
+    }
+
+    $to = $atts['to'] ?? array();
+    $recipients = is_array($to) ? $to : preg_split('/[,;]/', (string) $to);
+    $recipients = array_map(function ($recipient) {
+        return strtolower(sanitize_email(trim((string) $recipient)));
+    }, $recipients);
+    $plain_message = wp_strip_all_tags((string) ($atts['message'] ?? ''));
+
+    if (!in_array(strtolower($nested_user->user_email), $recipients, true)
+        || stripos($plain_message, 'approved by the main account') === false
+    ) {
+        return $pre_wp_mail;
+    }
+
+    update_option('cm_browser_nested_approval_wp_mail_capture', array(
+        'to' => $to,
+        'subject' => (string) ($atts['subject'] ?? ''),
+        'message' => (string) ($atts['message'] ?? ''),
+    ));
+
+    // Short-circuit only this disposable nested approval notification.
+    return true;
+}, 11, 2);
+
+add_action('wp_head', function () {
+    if (is_user_logged_in() && !is_admin()) {
+        echo '<script>window.cmBrowserNestedApprovalOrderId=' . (int) get_option('cm_browser_nested_approval_order_id', 0) . ';</script>';
+    }
+}, 1);
 PHP;
 if (file_put_contents($approval_notification_capture_path, $approval_notification_capture_code) === false) {
     fwrite(STDERR, 'Could not create the scoped approval notification capture' . PHP_EOL);
