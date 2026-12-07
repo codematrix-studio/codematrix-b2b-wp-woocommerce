@@ -88,6 +88,13 @@ foreach ($required_multiple_options as $option_name) {
     delete_option($saved_value_name);
 }
 
+// Remove the scoped Coming Soon exclusion; the site's visibility setting is unchanged.
+$mu_plugin_directory = defined('WPMU_PLUGIN_DIR') ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
+$coming_soon_exclusion_path = trailingslashit($mu_plugin_directory) . 'cm-browser-coming-soon-exclusion.php';
+if (file_exists($coming_soon_exclusion_path)) {
+    unlink($coming_soon_exclusion_path);
+}
+
 // Remove the disposable B2B parent/subaccount pair and group.
 require_once ABSPATH . 'wp-admin/includes/user.php';
 $subaccount_user_id = (int) get_option('cm_browser_subaccount_user_id', 0);
