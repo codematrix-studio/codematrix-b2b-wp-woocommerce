@@ -245,6 +245,23 @@ add_option('cm_browser_subaccount_user_id', (int) $subaccount_user_id);
 add_option('cm_browser_allowed_subaccount_user_id', (int) $allowed_subaccount_user_id);
 add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
 
+// WooCommerce Coming Soon remains enabled for the CI site. Exclude only these two
+// disposable customer accounts so storefront/checkout acceptance can exercise real users.
+$mu_plugin_directory = defined('WPMU_PLUGIN_DIR') ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
+if (!is_dir($mu_plugin_directory)) {
+    wp_mkdir_p($mu_plugin_directory);
+}
+$coming_soon_exclusion_path = trailingslashit($mu_plugin_directory) . 'cm-browser-coming-soon-exclusion.php';
+$coming_soon_exclusion_code = "<?php\n"
+    . "add_filter('woocommerce_coming_soon_exclude', function (\$excluded) {\n"
+    . "    \$test_user_ids = array((int) get_option('cm_browser_subaccount_user_id', 0), (int) get_option('cm_browser_allowed_subaccount_user_id', 0));\n"
+    . "    return in_array(get_current_user_id(), \$test_user_ids, true) ? true : \$excluded;\n"
+    . "}, 99);\n";
+if (file_put_contents($coming_soon_exclusion_path, $coming_soon_exclusion_code) === false) {
+    fwrite(STDERR, 'Could not create the scoped Coming Soon test exclusion' . PHP_EOL);
+    exit(1);
+}
+
 foreach ($required_multiple_options as $option_name => $option_value) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
     $saved_value_name = 'cm_browser_original_' . $option_name . '_value';
