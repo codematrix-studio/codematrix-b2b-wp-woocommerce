@@ -1381,7 +1381,21 @@
 	            country: country
 	        };
 
-			$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
+				body: new URLSearchParams(datavar).toString()
+			})
+			.then(function(response){
+				if (!response.ok){
+					throw new Error('VAT validation request failed: ' + response.status);
+				}
+				return response.text();
+			})
+			.then(function(response){
 				if (response === 'valid'){
 					createCookie('b2bking_validated_vat_status','validated_vat', false);
 					createCookie('b2bking_validated_vat_number', vatnumber, false);
@@ -1411,6 +1425,9 @@
 
 					$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.vatinvalidcountry);
 				}
+			})
+			.catch(function(error){
+				console.warn('B2BKing VAT validation failed:', error);
 			});
 		});
 
