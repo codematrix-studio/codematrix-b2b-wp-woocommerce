@@ -644,3 +644,14 @@ The Company Approval browser scenario now continues beyond the parent approval A
 The query-based URL is required by the CI WordPress setup, where pretty permalinks are disabled and the My Account page is `?page_id=8`. The earlier pretty-permalink test URL resolved to the blog homepage; the test-only URL correction fixes that routing mismatch.
 
 **Boundary:** this proves the customer can reach the WooCommerce order-pay form and that the offline cheque method is offered in this CI environment. No payment is submitted. Payment completion, external gateway authorization/capture/refund, notification delivery, nested subaccount orders and local Herd acceptance remain **NOT TESTED**.
+
+
+## Company Approval — notification event after parent approval — Runtime CI #584 / Static CI #1425 (2026-12-07)
+
+**CI:** Runtime [47790969820](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47790969820) — SUCCESS; Static [47790969765](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47790969765) — SUCCESS. Both ran against tested commit `88c3d45c1645558034667061418319edceb59b04`. All 9 Playwright browser tests passed.
+
+The fractional Company Approval fixture now installs a temporary, scoped MU-plugin listener for `b2bking_new_message_notification`. The listener captures the notification event only when its recipient is the fixture subaccount. Cleanup checks the recipient email, the order number in the message, and the expected wording indicating approval by the main account. The temporary listener and captured option are removed during cleanup.
+
+This confirms the approval flow triggers the expected notification event with the correct subaccount recipient and order reference. It does **not** prove that WooCommerce calls `wp_mail`, that an SMTP/host mail transport accepts the message, or that it reaches an inbox. Actual mail delivery remains **NOT TESTED**.
+
+Runtime #584 also passed Dynamic Rules admin-ajax HTTP, MyISAM postmeta Price Storage, MCP Adapter HTTP transport, and plugin deactivation/reactivation smoke tests.
