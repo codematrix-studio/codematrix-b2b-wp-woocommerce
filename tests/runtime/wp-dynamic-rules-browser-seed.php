@@ -306,20 +306,6 @@ update_user_meta($nested_subaccount_user_id, 'b2bking_account_permission_buy', '
 update_user_meta($nested_subaccount_user_id, 'b2bking_account_permission_buy_approval', 'yes');
 add_option('cm_browser_nested_subaccount_user_id', (int) $nested_subaccount_user_id);
 
-$nested_order = wc_create_order(array('customer_id' => (int) $nested_subaccount_user_id));
-if (is_wp_error($nested_order) || !$nested_order) {
-    fwrite(STDERR, 'Could not create nested Company Approval order fixture' . PHP_EOL);
-    exit(1);
-}
-$nested_order->add_product($fractional_approval_product, 1);
-$nested_order->set_billing_email('cm-browser-nested-approval-order@example.test');
-$nested_order->set_payment_method('b2bking-approval-gateway');
-$nested_order->set_payment_method_title('Company Approval');
-$nested_order->calculate_totals();
-$nested_order->update_meta_data('b2bking_order_approval_gateway', 'yes');
-$nested_order->set_status('pcompany');
-$nested_order->save();
-add_option('cm_browser_nested_approval_order_id', (int) $nested_order->get_id());
 add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
 
 // WooCommerce Coming Soon remains enabled for the CI site. Exclude only the browser fixture customer accounts
@@ -428,11 +414,6 @@ add_filter('pre_wp_mail', function ($pre_wp_mail, $atts) {
     return true;
 }, 11, 2);
 
-add_action('wp_head', function () {
-    if (is_user_logged_in() && !is_admin()) {
-        echo '<script>window.cmBrowserNestedApprovalOrderId=' . (int) get_option('cm_browser_nested_approval_order_id', 0) . ';</script>';
-    }
-}, 1);
 PHP;
 if (file_put_contents($approval_notification_capture_path, $approval_notification_capture_code) === false) {
     fwrite(STDERR, 'Could not create the scoped approval notification capture' . PHP_EOL);
