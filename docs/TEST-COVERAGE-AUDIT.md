@@ -684,3 +684,14 @@ The first run exposed fixture/test isolation problems: changing the existing no-
 The browser suite now waits for the initial Dynamic Rules list-load AJAX response before interacting with the list UI. This is important because the list markup can become visible before `dynamic-rules-pro.js` has registered its delegated search and click handlers. The previous test could fill `#rule_search` before the input handler existed; the resulting AJAX request retained an empty search term and the response waiter timed out. `openDynamicRulesList(page)` registers the response waiter before navigation and resolves only after the initial list request completes. It is used by five list/editor setup scenarios.
 
 **Result:** test synchronization stabilized without changing production JavaScript or PHP. Runtime #593 passed all 10 browser tests, including nested Company Approval authorization.
+
+
+## Activation without WooCommerce — Runtime CI #616 / Static CI (2026-12-07)
+
+**CI:** Runtime [47830932066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932066) — SUCCESS; Static [47830932094](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932094) — SUCCESS. Both ran against tested commit `7a23ab2ea2cf8eed653db9dd3846788228fdecd2`.
+
+The dedicated runtime scenario deactivates WooCommerce, activates the integrated plugin, and checks that activation finishes without a fatal error. It verifies that the integrated bootstrap and admin class are available, `WC_PLUGIN_FILE` is undefined, and the Customer Pricing, Early Access, Dynamic Rules PRO and Group Rules PRO module classes are not loaded. It then invokes the admin notice hook with the WordPress Screen API loaded and asserts that the expected WooCommerce dependency warning is rendered.
+
+The first attempt failed because the test harness had not loaded the Screen API before manually invoking `admin_notices`. Adding `wp-admin/includes/screen.php` corrected the test harness; no production code change was required. The full Runtime workflow also passed its existing runtime, browser, admin-ajax, MyISAM, MCP HTTP and deactivate/reactivate checks.
+
+**Boundary:** this is disposable CI coverage of activation and dependency gating without WooCommerce. It does not establish local Herd acceptance, full admin-page acceptance or third-party compatibility.
