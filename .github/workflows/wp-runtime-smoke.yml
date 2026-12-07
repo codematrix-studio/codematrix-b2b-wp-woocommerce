@@ -345,6 +345,16 @@ jobs:
           php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-reactivation-smoke.php
 
 
+      - name: Verify activation without WooCommerce
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" plugin deactivate codematrix-b2b/b2bking.php
+          php wp-cli.phar --path="$WP_PATH" plugin deactivate woocommerce
+          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
+          WP_PATH="$WP_PATH" php tests/runtime/wp-no-woocommerce-smoke.php
+
       - name: Fail runtime workflow if browser acceptance failed
         if: always()
         env:
