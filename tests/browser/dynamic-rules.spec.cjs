@@ -1365,6 +1365,8 @@ test('Route Store API subaccount orders through parent approval gateway', async 
       orderStatus: submitted.body.status,
       persistedStatus: order.body.status,
       orderId: submitted.body.order_id,
+      orderKey: submitted.body.order_key,
+      billingEmail: address.email,
       redirectUrl: submitted.body.payment_result?.redirect_url,
       itemCount: order.body.items.length,
       itemName: order.body.items[0]?.name,
@@ -1387,4 +1389,80 @@ test('Route Store API subaccount orders through parent approval gateway', async 
   // Trigger WooCommerce thank-you hooks that mark the order for parent approval.
   await page.goto(approvalCheckout.redirectUrl);
   await expect(page.getByRole('heading', { name: 'Order received' })).toBeVisible();
+
+  const subaccountNonce = await page.evaluate(() => window.b2bking_display_settings?.security || null);
+  expect(subaccountNonce, 'B2BKing frontend security nonce for the subaccount').toBeTruthy();
+  const unauthorizedApproval = await page.evaluate(async ({ orderId, nonce }) => {
+    const response = await fetch(window.b2bking_display_settings.ajaxurl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        action: 'b2bking_approve_order',
+        security: nonce,
+        orderid: String(orderId),
+      }),
+    });
+    return { status: response.status, body: await response.text() };
+  }, { orderId: approvalCheckout.orderId, nonce: subaccountNonce });
+  expect(unauthorizedApproval.status).toBe(200);
+  expect(unauthorizedApproval.body).toContain('Unauthorized');
+  expect(unauthorizedApproval.body).toContain('success');
+  
+  const pendingBeforeParentApproval = await page.evaluate(async ({ orderId, orderKey, billingEmail }) => {
+    const url = new URL(`/index.php?rest_route=/wc/store/v1/order/${orderId}`, window.location.origin);
+    url.searchParams.set('key', orderKey);
+    url.searchParams.set('billing_email', billingEmail);
+    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+    const body = await response.json();
+    return { status: response.status, orderStatus: body.status };
+  }, {
+    orderId: approvalCheckout.orderId,
+    orderKey: approvalCheckout.orderKey,
+    billingEmail: approvalCheckout.billingEmail,
+  });
+  expect(pendingBeforeParentApproval.status).toBe(200);
+  expect(pendingBeforeParentApproval.orderStatus).toBe('pcompany');
+
+  await page.context().clearCookies();
+  await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#loginform')).toBeVisible();
+  await page.locator('#user_login').fill('cm_browser_parent');
+  await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
+  await page.locator('#wp-submit').click();
+  await page.waitForLoadState('domcontentloaded');
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+
+  const parentNonce = await page.evaluate(() => window.b2bking_display_settings?.security || null);
+  expect(parentNonce, 'B2BKing frontend security nonce for the parent account').toBeTruthy();
+  const parentApproval = await page.evaluate(async ({ orderId, nonce }) => {
+    const response = await fetch(window.b2bking_display_settings.ajaxurl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        action: 'b2bking_approve_order',
+        security: nonce,
+        orderid: String(orderId),
+      }),
+    });
+    return { status: response.status, body: await response.text() };
+  }, { orderId: approvalCheckout.orderId, nonce: parentNonce });
+  expect(parentApproval.status).toBe(200);
+  expect(parentApproval.body.trim()).toBe('success');
+
+  const approvedOrder = await page.evaluate(async ({ orderId, orderKey, billingEmail }) => {
+    const url = new URL(`/index.php?rest_route=/wc/store/v1/order/${orderId}`, window.location.origin);
+    url.searchParams.set('key', orderKey);
+    url.searchParams.set('billing_email', billingEmail);
+    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+    const body = await response.json();
+    return { status: response.status, orderStatus: body.status };
+  }, {
+    orderId: approvalCheckout.orderId,
+    orderKey: approvalCheckout.orderKey,
+    billingEmail: approvalCheckout.billingEmail,
+  });
+  expect(approvedOrder.status).toBe(200);
+  expect(approvedOrder.orderStatus).toBe('pending');
 });
