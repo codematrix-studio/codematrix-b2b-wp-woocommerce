@@ -2928,7 +2928,23 @@
 		            additions: JSON.stringify(additions),
 		        };
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				const requestBody = new URLSearchParams(datavar);
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: requestBody.toString()
+				})
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('Adding multiple products failed with HTTP status ' + response.status);
+					}
+					return response.text();
+				})
+				.then(function(response) {
 
 					var subtotal = response;
 					additions.forEach(function(pair) {
@@ -3029,7 +3045,11 @@
 					jQuery('#b2bking_cream_view_cart').removeClass('hidden');
 					jQuery('.b2bking_cream_view_cart_price').html(subtotal);
 
-					
+				})
+				.catch(function(error) {
+					console.warn('CodeMatrix B2B: adding multiple products failed.', error);
+					$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
+					$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 				});
 
 			}
