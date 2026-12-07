@@ -3689,6 +3689,52 @@ foreach ( $dynamic_b2b_fees as $dynamic_fee ) {
 }
 codematrix_runtime_assert( -20.0 === $dynamic_b2b_discount_fee, 'Dynamic Rules cart-total percentage discount applies a -20.00 fee to the eligible B2B cart subtotal of 200.00' );
 
+/*
+ * Complete-scope quantity conditions are cart-dependent. The cached rule
+ * list must retain user-eligible rules and evaluate the condition against
+ * each current cart rather than persisting a previous cart's pass/fail result.
+ */
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_conditions', 'selected_products_total_quantity;greater;1' );
+$dynamic_cart_condition_pass = new WC_Cart();
+codematrix_runtime_assert( $dynamic_cart_condition_pass->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules condition-pass cart is created with quantity 2' );
+WC()->cart = $dynamic_cart_condition_pass;
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
+$condition_pass_fee = null;
+foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
+	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
+		$condition_pass_fee = (float) $dynamic_fee->amount;
+		break;
+	}
+}
+codematrix_runtime_assert( -20.0 === $condition_pass_fee, 'Dynamic Rules complete-scope quantity condition passes for cart quantity 2' );
+
+$dynamic_cart_condition_fail = new WC_Cart();
+codematrix_runtime_assert( $dynamic_cart_condition_fail->add_to_cart( $dynamic_product_id, 1 ), 'Dynamic Rules condition-fail cart is created with quantity 1' );
+WC()->cart = $dynamic_cart_condition_fail;
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_fail );
+$condition_fail_fee_found = false;
+foreach ( $dynamic_cart_condition_fail->get_fees() as $dynamic_fee ) {
+	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
+		$condition_fail_fee_found = true;
+		break;
+	}
+}
+codematrix_runtime_assert( false === $condition_fail_fee_found, 'Dynamic Rules re-evaluates cached cart-total rule conditions and rejects quantity 1 after a prior passing cart' );
+
+$dynamic_cart_condition_restore = new WC_Cart();
+codematrix_runtime_assert( $dynamic_cart_condition_restore->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules condition-restore cart is created with quantity 2' );
+WC()->cart = $dynamic_cart_condition_restore;
+B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_restore );
+$condition_restore_fee_found = false;
+foreach ( $dynamic_cart_condition_restore->get_fees() as $dynamic_fee ) {
+	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
+		$condition_restore_fee_found = true;
+		break;
+	}
+}
+codematrix_runtime_assert( true === $condition_restore_fee_found, 'Dynamic Rules restores a previously rejected cached cart-total rule when the current cart condition passes again' );
+update_post_meta( $cart_discount_rule_id, 'b2bking_rule_conditions', '' );
+
 $dynamic_b2c_cart = new WC_Cart();
 codematrix_runtime_assert( $dynamic_b2c_cart->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules B2C control product is added to the test cart' );
 WC()->cart = $dynamic_b2c_cart;
