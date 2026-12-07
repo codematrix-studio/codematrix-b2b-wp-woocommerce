@@ -2064,3 +2064,17 @@ The test is implemented in `tests/browser/admin-dashboard.spec.cjs`. The Runtime
 - [x] All Runtime workflow steps pass, including Dynamic Rules HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivate/reactivate and activation without WooCommerce.
 
 **Boundary:** the listed CRM Hub flows are browser-tested in disposable CI. Local Herd and production acceptance, broader permission/security edge cases, all customer data states and third-party compatibility remain **NOT TESTED**.
+
+
+## 100. Customer Pricing — duplicate variation lines and Sum Up Variations (2026-12-07)
+
+**Automated result:** PASS — Runtime CI #639 [47883825742](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47883825742), Static CI #1532 [47883825784](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47883825784); tested commit `96ad5d96213003b1c739f4abb3900e67cfb444c1`.
+
+- [x] Create a variable parent with two variations and an individual quantity tier for variation A (5 units → 42.50).
+- [x] Put variation A into two distinct cart lines with quantity 2 each and sibling variation B into a separate line with quantity 1.
+- [x] With Sum Up Variations disabled, verify sibling quantity is excluded, target quantity remains 4 and target price remains 100.00.
+- [x] With Sum Up Variations enabled, verify duplicate target lines and sibling variation quantity aggregate to 5 and target price becomes 42.50.
+- [x] Retain companion assertions for parent-product cart line handling and variation/parent arguments passed to `b2bking_cart_item_quantity_tiers`.
+- [x] Full Runtime workflow and Static CI pass.
+
+**Boundary:** this closes the individual-customer-tier quantity aggregation scenario described above. Group/B2C tier recalculation/display, frontend hover/table behavior, additional variable products/attributes and local Herd remain **NOT TESTED**.
