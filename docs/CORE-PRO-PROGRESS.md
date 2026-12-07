@@ -2,7 +2,8 @@
 
 **Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47811361841](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47811361841) (#606), SUCCESS на tested commit `808d547f508f3c19dc03d0eb9d4b5a958c227eff`. Дополнительно подтверждена агрегация Required Multiple по всем подходящим строкам корзины: product callback с parent-product правилом на вариации, duplicate lines, sibling variations; сохранены variation-specific ограничения и fractional quantities. Runtime suite также прошёл Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. **Static CI:** [47811361735](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47811361735) (#1462), SUCCESS на том же tested commit. Предыдущая приёмка nested subaccount Store API checkout и direct-parent Company Approval остаётся подтверждённой Runtime CI #599. Реальная доставка email, реальная оплата, внешние payment gateways, guest storefront, широкая матрица вариаций/атрибутов и локальная Herd-приёмка остаются NOT TESTED.
+**Последний успешный Runtime CI:** [47825932154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47825932154) (#612), SUCCESS на tested commit `289275cf882cfeff9dadcb066c66e4a244cc32fe`. Regression для `selected_products_total_quantity;greater;1` проверен на полном cart-total discount path: корзина quantity 2 получает 10% скидку от фактического subtotal, quantity 1 не получает скидку, возврат к quantity 2 восстанавливает скидку. Runtime suite также прошёл Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Предыдущий Static CI [47823507713](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47823507713) (#1470), SUCCESS на commit `aad4df7eaed6f8c3d346908c28408d2d8aae4028`. Проверка #1470 относится к предшествующему тестовому commit; production source в #612 не менялся. Реальная доставка email, реальная оплата, внешние payment gateways, guest storefront, широкая матрица вариаций/атрибутов и локальная Herd-приёмка остаются NOT TESTED.
+
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
 
@@ -337,3 +338,19 @@ The Required Multiple audit found first-match quantity handling in the product q
 This follows the earlier Required Multiple fixes for variation-specific and parent-scope quantity loops. No unrelated naming or release work was included.
 
 **Boundary:** automated WordPress/WooCommerce runtime and static checks passed. Actual payment, SMTP/host transport and inbox delivery, guest checkout, wider theme/variation matrix and local Herd acceptance remain **NOT TESTED**.
+
+
+## 94. Dynamic Rules — cart-total discount re-evaluates complete-scope quantity conditions (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47825932154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47825932154) (#612), tested commit `289275cf882cfeff9dadcb066c66e4a244cc32fe`. Static CI [47823507713](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47823507713) (#1470) passed on the preceding diagnostic-test commit; production source was unchanged between those checks.
+
+- [x] Verify the quantity evaluator reads the current cart quantity.
+- [x] Verify `filter_rules()` retains a cart-total rule when `selected_products_total_quantity;greater;1` passes.
+- [x] Verify the complete cart-total discount callback applies 10% to the current cart subtotal at quantity 2.
+- [x] Verify quantity 1 rejects the discount after a previous passing cart.
+- [x] Verify returning to quantity 2 restores the discount.
+- [x] Confirm Runtime CI passes Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP and deactivate/reactivate checks.
+
+The earlier regression assertion incorrectly hard-coded a `-20.00` fee while the recreated cart's actual subtotal differed from the preceding baseline cart. The assertion now derives the expected fee from the current cart subtotal. This was a test expectation correction; no production Dynamic Rules code changed. The test now checks the full callback path rather than only the condition evaluator.
+
+**Boundary:** automated runtime/browser checks passed. Actual payment, external gateway processing, SMTP/host delivery and inbox delivery, guest checkout, broad theme/variation compatibility and local Herd acceptance remain **NOT TESTED**.
