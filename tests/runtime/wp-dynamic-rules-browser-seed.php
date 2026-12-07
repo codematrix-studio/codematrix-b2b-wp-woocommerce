@@ -320,6 +320,35 @@ add_action('b2bking_new_message_notification', function ($email_address, $messag
         'conversationid' => (int) $conversationid,
     ));
 }, 20, 4);
+
+add_filter('pre_wp_mail', function ($pre_wp_mail, $atts) {
+    $approval_user = get_user_by('id', (int) get_option('cm_browser_approval_subaccount_user_id', 0));
+    if (!$approval_user || !is_array($atts)) {
+        return $pre_wp_mail;
+    }
+
+    $to = $atts['to'] ?? array();
+    $recipients = is_array($to) ? $to : preg_split('/[,;]/', (string) $to);
+    $recipients = array_map(function ($recipient) {
+        return strtolower(sanitize_email(trim((string) $recipient)));
+    }, $recipients);
+    $plain_message = wp_strip_all_tags((string) ($atts['message'] ?? ''));
+
+    if (!in_array(strtolower($approval_user->user_email), $recipients, true)
+        || stripos($plain_message, 'approved by the main account') === false
+    ) {
+        return $pre_wp_mail;
+    }
+
+    update_option('cm_browser_approval_wp_mail_capture', array(
+        'to' => $to,
+        'subject' => (string) ($atts['subject'] ?? ''),
+        'message' => (string) ($atts['message'] ?? ''),
+    ));
+
+    // Short-circuit only this disposable approval notification; do not send external mail.
+    return true;
+}, 10, 2);
 PHP;
 if (file_put_contents($approval_notification_capture_path, $approval_notification_capture_code) === false) {
     fwrite(STDERR, 'Could not create the scoped approval notification capture' . PHP_EOL);
