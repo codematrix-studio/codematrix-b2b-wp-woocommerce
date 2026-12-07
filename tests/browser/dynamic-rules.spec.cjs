@@ -48,12 +48,13 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_login').fill(adminUser);
   await page.locator('#user_pass').fill(adminPassword);
+  await expect(page.locator('#user_login')).toHaveValue(adminUser);
+  await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
-  await page.waitForLoadState('domcontentloaded');
-  if (!/wp-admin/.test(page.url())) {
-    const loginError = await page.locator('#login_error').textContent().catch(() => '');
-    throw new Error(`WordPress admin login did not redirect. URL: ${page.url()}. Login message: ${loginError}. Page title: ${await page.title()}`);
-  }
+  await page.waitForURL(/\\/wp-admin\\//, { timeout: 15000 });
+
+  const authCookies = await page.context().cookies(baseUrl);
+  expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
 });
 
 test('Dynamic Rules list loads over AJAX and supports search, filters, views and pagination', async ({ page }) => {
@@ -111,8 +112,16 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   await page.locator('.b2bking_dynamic_rules_pro_view_btn[data-view="grid"]').click();
   await expect(page.locator('#rules_grid')).toHaveClass(/active/);
 
+  await expect(page.locator('#pagination_next')).toBeEnabled();
+  const nextPageResponsePromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: '', page: '2' }),
+    { timeout: 15000 }
+  );
   await page.locator('#pagination_next').click();
-  await expect(page.locator('#pagination_start')).toHaveText('21');
+  const nextPageResponse = await nextPageResponsePromise;
+  const nextPagePayload = await nextPageResponse.json();
+  expect(nextPagePayload.success, `Pagination response: ${JSON.stringify(nextPagePayload)}`).toBe(true);
+  await expect(page.locator('#pagination_start')).toHaveText('21', { timeout: 10000 });
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(totalRules - 20);
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
