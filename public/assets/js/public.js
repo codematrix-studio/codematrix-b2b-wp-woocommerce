@@ -1734,9 +1734,27 @@
 		            issubaccount: 'yes',
 		        };
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					// go to subaccounts endpoint
+				var requestBody = new URLSearchParams(datavar);
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+					},
+					body: requestBody.toString(),
+				})
+				.then(function(response){
+					if (!response.ok){
+						throw new Error('HTTP ' + response.status);
+					}
+					// Return to the subaccounts endpoint after a successful deletion.
 					window.location = b2bking_display_settings.subaccountsurl;
+				})
+				.catch(function(error){
+					if (window.console && typeof window.console.warn === 'function'){
+						window.console.warn('B2BKing: subaccount deletion request failed.', error);
+					}
 				});
 			}
 		});
