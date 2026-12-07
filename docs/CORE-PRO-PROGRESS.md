@@ -245,7 +245,7 @@ The browser suite creates one B2B parent and two first-level subaccounts in the 
 
 ## 85. Store API — Company Approval gateway for a subaccount order (2026-12-07)
 
-**Browser/HTTP acceptance:** PASS — Runtime CI [47780879849](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47780879849) (#565), Static CI [47780879866](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47780879866) (#1384), both on commit `202631911901c1f68ff46635329170574c332ff7`.
+**Browser/HTTP acceptance:** PASS — Runtime CI [47782014718](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47782014718) (#570), Static CI [47782014721](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47782014721) (#1393), both on commit `483d4972ec8412e4c011d73c83235e0ab836dbbe`.
 
 The browser fixture creates a B2B parent and a first-level subaccount in the same group. The subaccount has `b2bking_account_permission_buy=yes` and `b2bking_account_permission_buy_approval=yes`. It authenticates as that subaccount, adds the fixture product through Store API, and submits checkout with `payment_method=b2bking-approval-gateway`.
 
