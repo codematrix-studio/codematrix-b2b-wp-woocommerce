@@ -944,3 +944,130 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
+
+
+test('Block Store API checkout for subaccounts without purchase permission', async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#loginform')).toBeVisible();
+  await page.locator('#user_login').fill('cm_browser_subaccount');
+  await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
+  await page.locator('#wp-submit').click();
+  await page.waitForLoadState('domcontentloaded');
+
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  await expect(page.locator('#wpadminbar')).toContainText('CM Browser Subaccount');
+  await expect(page.locator('form.cart')).toBeVisible();
+  const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
+  expect(productId).toBeGreaterThan(0);
+
+  const checkoutAttempt = await page.evaluate(async id => {
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
+    const readResponse = async response => {
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+      return {
+        status: response.status,
+        body,
+        headers: {
+          cartToken: response.headers.get('Cart-Token'),
+          nonce: response.headers.get('Nonce'),
+        },
+      };
+    };
+    const authHeaders = result => {
+      if (result.headers?.cartToken) return { 'Cart-Token': result.headers.cartToken };
+      if (result.headers?.nonce) return { Nonce: result.headers.nonce };
+      return null;
+    };
+
+    const initialCartResponse = await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const initialCart = await readResponse(initialCartResponse);
+    const initialHeaders = authHeaders(initialCart);
+    if (initialCart.status !== 200 || !initialHeaders) {
+      return { stage: 'get-initial-cart', status: initialCart.status, body: initialCart.body };
+    }
+
+    const addResponse = await fetch(apiUrl('cart/add-item', { id, quantity: 1 }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: initialHeaders,
+    });
+    const added = await readResponse(addResponse);
+    if (added.status !== 201) {
+      return { stage: 'add-product', status: added.status, body: added.body };
+    }
+
+    const cartResponse = await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const cart = await readResponse(cartResponse);
+    const cartHeaders = authHeaders(cart);
+    if (cart.status !== 200 || !cartHeaders || cart.body.items?.length !== 1) {
+      return { stage: 'verify-cart', status: cart.status, body: cart.body };
+    }
+
+    const draftResponse = await fetch(apiUrl('checkout'), {
+      credentials: 'same-origin',
+      headers: cartHeaders,
+      cache: 'no-store',
+    });
+    const draft = await readResponse(draftResponse);
+    if (draft.status !== 200) {
+      return { stage: 'get-checkout-draft', status: draft.status, body: draft.body };
+    }
+
+    const address = {
+      first_name: 'CM Browser',
+      last_name: 'Subaccount',
+      company: '',
+      address_1: '123 Test Street',
+      address_2: '',
+      city: 'San Francisco',
+      state: 'CA',
+      postcode: '94103',
+      country: 'US',
+      email: 'cm-browser-subaccount-order@example.test',
+      phone: '4155550100',
+    };
+    const submitResponse = await fetch(apiUrl('checkout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        ...(authHeaders(draft) || cartHeaders),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_address: address,
+        shipping_address: address,
+        customer_note: 'CM Browser subaccount permission acceptance',
+        payment_method: 'cheque',
+        payment_data: [],
+        expected_total: String(cart.body.totals.total_price),
+      }),
+    });
+    const submitted = await readResponse(submitResponse);
+    return {
+      stage: 'checkout-attempted',
+      addStatus: added.status,
+      checkoutStatus: submitted.status,
+      body: submitted.body,
+    };
+  }, productId);
+
+  expect(checkoutAttempt.stage, JSON.stringify(checkoutAttempt)).toBe('checkout-attempted');
+  expect(checkoutAttempt.addStatus).toBe(201);
+  expect(checkoutAttempt.checkoutStatus, JSON.stringify(checkoutAttempt)).toBe(403);
+  expect(checkoutAttempt.body.code).toBe('b2bking_subaccount_checkout_permission_denied');
+});
