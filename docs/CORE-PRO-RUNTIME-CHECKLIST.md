@@ -1,7 +1,7 @@
 # Core + PRO single-plugin runtime checklist
 
 **Target:** current `main` after Core dependency removal  
-**Актуально на:** 2026-12-06  
+**Актуально на:** 2026-12-07  
 **Назначение:** ручной/runtime checklist и журнал пользовательских проверок. Текущие CI run IDs, tested commit и границы автоматического покрытия ведутся централизованно в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md) и [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md). Не считать текущий HEAD автоматически проверенным последним CI.
 
 Это подробный чек-лист приёмки самостоятельного плагина. Успешный CI закрывает только конкретные автоматизированные assertions. Он не заменяет ручную браузерную проверку, локальный Herd, проверку сторонних плагинов или production migration. Нейминг и массовое переименование остаются отложенными.
@@ -1690,3 +1690,21 @@ Runtime #516 failed in test fixture setup because the option-existence check inc
 - [ ] Verify the active storefront theme displays and enforces the variation-specific step in browser interaction.
 
 This is a runtime callback test only. It does not close browser acceptance for variation-specific step behavior. No production plugin code changed.
+
+
+## 77. Variable product — Store API cart lifecycle and fractional quantity limits (2026-12-07)
+
+**Automated browser/HTTP result:** PASS — Runtime CI [47761738699](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47761738699) (#523), Static CI [47761738645](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47761738645), both on commit `4723843c3d847e453dcf58e94cec93b0d5e5dcd4`.
+
+- [x] Select variation `small` and capture its ID before leaving the product page.
+- [x] Clear pre-existing cart items through Store API.
+- [x] Add the selected variation with quantity `3`.
+- [x] Verify Store API quantity limits: minimum `2.25`, maximum `4.75`, multiple_of `0.25`.
+- [x] Update quantity to `4` successfully.
+- [x] Reject quantity `5` above maximum `4.75`.
+- [x] Verify rejected update leaves quantity `4` unchanged.
+- [x] Remove the variation and verify the cart is empty.
+- [ ] Verify rule-based Required Multiple through Store API.
+- [ ] Repeat with additional variations/attributes and on local Herd.
+
+**Production correction:** WooCommerce's default `woocommerce_stock_amount=intval` truncated Store API quantity limits and changed fractional step `0.25` to zero. The plugin now preserves fractional values only for Store API cart/checkout routes while keeping integer values integer and leaving unrelated requests on WooCommerce defaults. Runtime #523 verifies actual response limits and lifecycle; Static #1318 passes.
