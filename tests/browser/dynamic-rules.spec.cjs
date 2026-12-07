@@ -1230,3 +1230,161 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
   expect(checkoutResult.itemName).toBe('CM Browser Storefront Product');
   expect(checkoutResult.totalPrice).toBe(checkoutResult.cartTotal);
 });
+
+
+test('Route Store API subaccount orders through parent approval gateway', async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#loginform')).toBeVisible();
+  await page.locator('#user_login').fill('cm_browser_subaccount_approval');
+  await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
+  await page.locator('#wp-submit').click();
+  await page.waitForLoadState('domcontentloaded');
+
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  await expect(page.locator('form.cart')).toBeVisible();
+  const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
+  expect(productId).toBeGreaterThan(0);
+
+  const approvalCheckout = await page.evaluate(async id => {
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
+    const readResponse = async response => {
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+      return {
+        status: response.status,
+        body,
+        headers: {
+          cartToken: response.headers.get('Cart-Token'),
+          nonce: response.headers.get('Nonce'),
+        },
+      };
+    };
+    const authHeaders = result => {
+      if (result.headers?.cartToken) return { 'Cart-Token': result.headers.cartToken };
+      if (result.headers?.nonce) return { Nonce: result.headers.nonce };
+      return null;
+    };
+
+    const initial = await readResponse(await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }));
+    const initialHeaders = authHeaders(initial);
+    if (initial.status !== 200 || !initialHeaders) {
+      return { stage: 'read-initial-cart', status: initial.status, body: initial.body };
+    }
+
+    const added = await readResponse(await fetch(apiUrl('cart/add-item', { id, quantity: 1 }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: initialHeaders,
+    }));
+    if (added.status !== 201) {
+      return { stage: 'add-product', status: added.status, body: added.body };
+    }
+
+    const cart = await readResponse(await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }));
+    const cartHeaders = authHeaders(cart);
+    if (cart.status !== 200 || !cartHeaders || cart.body.items?.length !== 1) {
+      return { stage: 'verify-cart', status: cart.status, body: cart.body };
+    }
+
+    const draft = await readResponse(await fetch(apiUrl('checkout'), {
+      credentials: 'same-origin',
+      headers: cartHeaders,
+      cache: 'no-store',
+    }));
+    if (draft.status !== 200 || Number(draft.body.customer_id) <= 1) {
+      return { stage: 'verify-approval-subaccount-session', status: draft.status, customerId: draft.body.customer_id, body: draft.body };
+    }
+
+    const address = {
+      first_name: 'CM Browser',
+      last_name: 'Approval Subaccount',
+      company: 'CodeMatrix Test',
+      address_1: '123 Test Street',
+      address_2: '',
+      city: 'San Francisco',
+      state: 'CA',
+      postcode: '94103',
+      country: 'US',
+      email: 'cm-browser-approval-subaccount-order@example.test',
+      phone: '4155550100',
+    };
+    const submitted = await readResponse(await fetch(apiUrl('checkout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        ...(authHeaders(draft) || cartHeaders),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_address: address,
+        shipping_address: address,
+        customer_note: 'CM Browser subaccount parent approval acceptance',
+        payment_method: 'b2bking-approval-gateway',
+        payment_data: [],
+        expected_total: String(cart.body.totals.total_price),
+      }),
+    }));
+    if (submitted.status < 200 || submitted.status >= 300 ||
+        !submitted.body.order_id || !submitted.body.order_key) {
+      return { stage: 'submit-approval-checkout', status: submitted.status, body: submitted.body };
+    }
+
+    const order = await readResponse(await fetch(apiUrl(`order/${submitted.body.order_id}`, {
+      key: submitted.body.order_key,
+      billing_email: address.email,
+    }), {
+      credentials: 'same-origin',
+      headers: authHeaders(submitted) || cartHeaders,
+      cache: 'no-store',
+    }));
+    if (order.status !== 200 || !Array.isArray(order.body.items)) {
+      return { stage: 'read-approval-order', status: order.status, body: order.body };
+    }
+
+    return {
+      stage: 'complete',
+      addStatus: added.status,
+      checkoutStatus: submitted.status,
+      customerId: Number(draft.body.customer_id),
+      paymentMethod: submitted.body.payment_method,
+      paymentStatus: submitted.body.payment_result?.payment_status,
+      orderStatus: submitted.body.status,
+      persistedStatus: order.body.status,
+      orderId: submitted.body.order_id,
+      redirectUrl: submitted.body.payment_result?.redirect_url,
+      itemCount: order.body.items.length,
+      itemName: order.body.items[0]?.name,
+    };
+  }, productId);
+
+  expect(approvalCheckout.stage, JSON.stringify(approvalCheckout)).toBe('complete');
+  expect(approvalCheckout.addStatus).toBe(201);
+  expect(approvalCheckout.checkoutStatus).toBe(200);
+  expect(approvalCheckout.customerId).toBeGreaterThan(1);
+  expect(approvalCheckout.paymentMethod).toBe('b2bking-approval-gateway');
+  expect(approvalCheckout.paymentStatus).toBe('success');
+  expect(approvalCheckout.orderStatus).toBe('pcompany');
+  expect(approvalCheckout.persistedStatus).toBe('pcompany');
+  expect(approvalCheckout.orderId).toBeGreaterThan(0);
+  expect(approvalCheckout.redirectUrl).toContain('order-received');
+  expect(approvalCheckout.itemCount).toBe(1);
+  expect(approvalCheckout.itemName).toBe('CM Browser Storefront Product');
+
+  // Trigger WooCommerce thank-you hooks that mark the order for parent approval.
+  await page.goto(approvalCheckout.redirectUrl);
+  await expect(page.getByRole('heading', { name: 'Order received' })).toBeVisible();
+});
