@@ -132,7 +132,7 @@ $variable_product->set_children($variable_ids);
 $variable_product->save();
 wc_delete_product_transients($variable_product_id);
 
-// Isolated guest-facing Required Multiple rule for the "small" variation.
+// Isolated registered-customer Required Multiple rule for the "small" variation.
 // The rule's 0.5 multiple must override the larger 0.75 variation metadata step.
 $required_multiple_rule_title = 'CM Browser Required Multiple Variation';
 $existing_required_multiple_rule = get_page_by_title($required_multiple_rule_title, OBJECT, 'b2bking_rule');
@@ -150,7 +150,7 @@ if (is_wp_error($required_multiple_rule_id)) {
 }
 update_post_meta($required_multiple_rule_id, 'b2bking_rule_what', 'required_multiple');
 update_post_meta($required_multiple_rule_id, 'b2bking_rule_applies', 'product_' . (int) $variable_ids[0]);
-update_post_meta($required_multiple_rule_id, 'b2bking_rule_who', 'user_0');
+update_post_meta($required_multiple_rule_id, 'b2bking_rule_who', 'all_registered');
 update_post_meta($required_multiple_rule_id, 'b2bking_rule_howmuch', '0.5');
 update_post_meta($required_multiple_rule_id, 'b2bking_rule_conditions', '');
 
