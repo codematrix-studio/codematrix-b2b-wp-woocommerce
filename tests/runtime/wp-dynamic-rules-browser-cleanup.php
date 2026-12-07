@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 // Remove only the disposable Store API checkout order created by browser acceptance.
 $checkout_orders = array();
-foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test') as $checkout_email) {
+foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test') as $checkout_email) {
     $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
         'billing_email' => $checkout_email,
         'limit' => -1,
@@ -91,10 +91,14 @@ foreach ($required_multiple_options as $option_name) {
 // Remove the disposable B2B parent/subaccount pair and group.
 require_once ABSPATH . 'wp-admin/includes/user.php';
 $subaccount_user_id = (int) get_option('cm_browser_subaccount_user_id', 0);
+$allowed_subaccount_user_id = (int) get_option('cm_browser_allowed_subaccount_user_id', 0);
 $parent_user_id = (int) get_option('cm_browser_subaccount_parent_user_id', 0);
 $subaccount_group_id = (int) get_option('cm_browser_subaccount_group_id', 0);
 if ($subaccount_user_id && get_user_by('id', $subaccount_user_id)) {
     wp_delete_user($subaccount_user_id);
+}
+if ($allowed_subaccount_user_id && get_user_by('id', $allowed_subaccount_user_id)) {
+    wp_delete_user($allowed_subaccount_user_id);
 }
 if ($parent_user_id && get_user_by('id', $parent_user_id)) {
     wp_delete_user($parent_user_id);
@@ -103,6 +107,7 @@ if ($subaccount_group_id) {
     wp_delete_post($subaccount_group_id, true);
 }
 delete_option('cm_browser_subaccount_user_id');
+delete_option('cm_browser_allowed_subaccount_user_id');
 delete_option('cm_browser_subaccount_parent_user_id');
 delete_option('cm_browser_subaccount_group_id');
 
