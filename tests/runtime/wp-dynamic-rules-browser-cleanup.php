@@ -33,6 +33,7 @@ foreach ($checkout_orders as $checkout_order) {
     $subaccount_order_users = array(
         'cm-browser-subaccount-allowed-order@example.test' => (int) get_option('cm_browser_allowed_subaccount_user_id', 0),
         'cm-browser-approval-subaccount-order@example.test' => (int) get_option('cm_browser_approval_subaccount_user_id', 0),
+        'cm-browser-approval-fractional-order@example.test' => (int) get_option('cm_browser_approval_subaccount_user_id', 0),
     );
     $checkout_email = $checkout_order->get_billing_email();
     if (isset($subaccount_order_users[$checkout_email])) {
@@ -45,7 +46,7 @@ foreach ($checkout_orders as $checkout_order) {
         }
         echo 'PASS: subaccount order is persisted for the authenticated subaccount user ' . $customer_id . PHP_EOL;
     }
-    if ($checkout_email === 'cm-browser-approval-subaccount-order@example.test') {
+    if ($checkout_email === 'cm-browser-approval-fractional-order@example.test') {
         $approval_gateway_meta = (string) $checkout_order->get_meta('b2bking_order_approval_gateway', true);
         $approval_decision_meta = (string) $checkout_order->get_meta('b2bking_order_approval', true);
         if ($checkout_order->get_status() !== 'pending'
@@ -75,8 +76,13 @@ foreach ($checkout_orders as $checkout_order) {
     );
     if ($checkout_order->get_payment_method() === 'b2bking-approval-gateway') {
         $order_meta_checks['b2bking_order_approval_gateway'] = array('yes', (string) $checkout_order->get_meta('b2bking_order_approval_gateway', true));
-        if ($checkout_order->get_status() !== 'pcompany') {
-            fwrite(STDERR, 'Company approval gateway order has unexpected status: ' . $checkout_order->get_status() . PHP_EOL);
+        if ($checkout_email === 'cm-browser-approval-fractional-order@example.test') {
+            $order_meta_checks['b2bking_order_approval'] = array('yes', (string) $checkout_order->get_meta('b2bking_order_approval', true));
+        }
+        $expected_approval_status = $checkout_email === 'cm-browser-approval-fractional-order@example.test' ? 'pending' : 'pcompany';
+        if ($checkout_order->get_status() !== $expected_approval_status) {
+            fwrite(STDERR, 'Company approval gateway order has unexpected status: expected '
+                . $expected_approval_status . ', received ' . $checkout_order->get_status() . PHP_EOL);
             $checkout_order->delete(true);
             exit(1);
         }
