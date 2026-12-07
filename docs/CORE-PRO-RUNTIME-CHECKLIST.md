@@ -29,6 +29,7 @@
 ## 3. Admin bootstrap and assets
 
 - Open the main plugin menu and settings.
+- [x] Dashboard and Reports browser asset smoke: both screens return HTTP 200; Chartist and its tooltip plugin load successfully; `window.Chartist` is defined and no uncaught browser JS errors occur (Runtime CI #1480).
 - Open dashboard, reports, customers, groups, roles, fields, rules, offers, conversations and tools.
 - Open an existing group, rule, offer and conversation record.
 - Check browser Console and Network for JS errors and missing CSS/JS assets.
@@ -164,8 +165,8 @@ The following checklist areas have not yet been confirmed in this session:
 - enabled bundled module scenarios (Customer Pricing, Early Access, Registration Files, Price Storage); for Customer Pricing, the test buyer's Pricing tab and its initial empty state are now confirmed at runtime (§11.16). Product search/results, price entry, tiers, save/delete, CSV import/export and storefront application remain untested. Dynamic Rules administration is partially verified as detailed in §11.7, but its effect on cart/product pricing remains untested. Group Rules administration and behavior remain NOT TESTED as detailed in §11.8.
 - first activation welcome flow and MCP status, if enabled;
 - WordPress user edit/profile controls: PASS for the previous implementation — `adminglobal.js` and `b2bking` localization load; CRM Hub tabs switch; Approve action completes successfully. The asset-scope refinement commit `202caa93f556b89fa87a49e20a76f43aff44fd5c` remains NOT TESTED.
-- activation without WooCommerce;
-- deactivation/reactivation and persistence of B2B data.
+- activation without WooCommerce — PASS in Runtime CI #616 (§96);
+- plugin deactivation/reactivation — PASS in Runtime CI #613 and #1480; persistence of existing CPT records, options, user meta and all B2B data remains NOT TESTED.
 
 **Status update:** runtime testing has confirmed the scenarios above from user feedback. This is not a full single-plugin acceptance sign-off. Continue only with remaining meaningful functional scenarios; do not repeat the already-confirmed page-opening checks.
 
@@ -2003,3 +2004,20 @@ The fixed `-20.00` test expectation was invalid for a newly recreated cart with 
 Runtime #614 initially failed because the test manually invoked `admin_notices` without loading the WordPress Screen API required by `get_current_screen()`. The test harness now includes `wp-admin/includes/screen.php`; this was a test-only correction, not a production-code change. Runtime #616 passes the full workflow, including existing browser, HTTP, MyISAM, MCP and reactivation checks.
 
 **Boundary:** automated CI verifies the no-WooCommerce activation/bootstrap guard and dependency notice. Local Herd, every admin page and third-party compatibility remain **NOT TESTED**.
+
+
+## 97. Admin Dashboard and Reports — Chartist browser acceptance (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47834787757](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787757), Static CI [47834787601](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787601), both SUCCESS on tested commit `464e85f2856414c770e04cc946ad2412d9501556`.
+
+- [x] Administrator login succeeds in the disposable WordPress environment.
+- [x] `admin.php?page=b2bking_dashboard` responds with HTTP 200.
+- [x] `admin.php?page=b2bking_reports` responds with HTTP 200.
+- [x] Chartist and Chartist tooltip plugin load on both screens; both script responses return HTTP 200.
+- [x] `window.Chartist` is defined after page load on both screens.
+- [x] No uncaught browser JavaScript errors on Dashboard or Reports.
+- [x] Full browser acceptance suite passes: 12/12 tests (10 Dynamic Rules tests plus 2 admin chart-screen tests).
+
+The test is implemented in `tests/browser/admin-dashboard.spec.cjs`. The Runtime workflow now runs the complete `tests/browser` directory.
+
+**Boundary:** only Dashboard and Reports were checked for Chartist loading and uncaught browser errors. Other admin screens, local Herd and third-party admin compatibility remain **NOT TESTED**.
