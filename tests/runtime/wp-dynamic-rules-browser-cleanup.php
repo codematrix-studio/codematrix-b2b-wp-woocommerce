@@ -5,6 +5,16 @@
 if (!defined('ABSPATH')) {
     exit(1);
 }
+// Remove only the disposable Store API checkout order created by browser acceptance.
+$checkout_orders = wc_get_orders(array(
+    'billing_email' => 'cm-browser-checkout@example.test',
+    'limit' => -1,
+    'return' => 'objects',
+));
+foreach ($checkout_orders as $checkout_order) {
+    $checkout_order->delete(true);
+}
+
 $fixtures = get_posts(array(
     'post_type' => 'b2bking_rule',
     'post_status' => array('publish', 'draft', 'private', 'pending', 'trash'),
@@ -29,6 +39,7 @@ $required_multiple_options = array(
     'b2bking_have_required_multiple_rules',
     'b2bking_have_required_multiple_rules_list',
     'b2bking_have_required_multiple_rules_list_ids',
+    'woocommerce_cheque_settings',
 );
 foreach ($required_multiple_options as $option_name) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
