@@ -358,7 +358,8 @@ test('Select and add a variable-product variation through the storefront', async
     hasText: 'CM Browser Variable Storefront Product',
   });
   await expect(variationCartRow).toHaveCount(1);
-  await expect(variationCartRow).toContainText('Size:');
+  // The classic theme includes the selected variation in the product name;
+  // Store API below verifies the structured Size attribute separately.
   await expect(variationCartRow).toContainText(/small/i);
   await expect(variationCartRow.locator('input.qty')).toHaveValue('2');
 
@@ -542,16 +543,21 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
       };
     }
 
-    const removeResponse = await fetch(
-      apiUrl('cart/remove-item', { key: item.key }),
-      { method: 'POST', credentials: 'same-origin', headers: initialHeaders }
-    );
-    const removeContentType = removeResponse.headers.get('content-type') || '';
-    const removeBody = removeContentType.includes('application/json')
-      ? await removeResponse.json()
-      : await removeResponse.text();
-    if (!removeResponse.ok) {
-      return { stage: 'remove-item', status: removeResponse.status, body: removeBody };
+    // Browser tests can share the WooCommerce session cookie even though
+    // Playwright creates a fresh page. Remove every pre-existing line so this
+    // Store API assertion is independent of earlier storefront tests.
+    for (const cartItem of initial.body.items) {
+      const removeResponse = await fetch(
+        apiUrl('cart/remove-item', { key: cartItem.key }),
+        { method: 'POST', credentials: 'same-origin', headers: initialHeaders }
+      );
+      const removeContentType = removeResponse.headers.get('content-type') || '';
+      const removeBody = removeContentType.includes('application/json')
+        ? await removeResponse.json()
+        : await removeResponse.text();
+      if (!removeResponse.ok) {
+        return { stage: 'remove-item', status: removeResponse.status, body: removeBody };
+      }
     }
 
     const emptyCart = await getCart();
