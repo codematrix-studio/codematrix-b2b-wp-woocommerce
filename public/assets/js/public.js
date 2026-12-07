@@ -1824,39 +1824,57 @@
 					
 		});
 
-		$('body').on('click', '#b2bking_reject_order', function(){
-			let orderid = $('#b2bking_order_number').val();
-
-			if (confirm(b2bking_display_settings.reject_order_confirm)){
-				var rejection_reason = window.prompt(b2bking_display_settings.reject_order_email,'');
-				var datavar = {
-		            action: 'b2bking_reject_order',
-		            security: b2bking_display_settings.security,
-		            orderid: orderid,
-		            reason: rejection_reason
-		        };
-
-
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					window.location.reload();
-				});
+		document.addEventListener('click', function(event){
+			if (!(event.target instanceof Element)){
+				return;
 			}
-		});
-		$('#b2bking_reject_order_subaccount').on('click', function(){ // when subaccount cancels order
-			let orderid = $('#b2bking_order_number').val();
 
-			if (confirm(b2bking_display_settings.cancel_order_confirm)){
-				var datavar = {
-		            action: 'b2bking_reject_order',
-		            security: b2bking_display_settings.security,
-		            orderid: orderid,
-		            reason: ''
-		        };
-
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					window.location.reload();
-				});
+			var rejectOrderButton = event.target.closest('#b2bking_reject_order, #b2bking_reject_order_subaccount');
+			if (!rejectOrderButton){
+				return;
 			}
+
+			var orderNumberField = document.querySelector('#b2bking_order_number');
+			var isSubaccountCancellation = rejectOrderButton.id === 'b2bking_reject_order_subaccount';
+			var confirmationMessage = isSubaccountCancellation
+				? b2bking_display_settings.cancel_order_confirm
+				: b2bking_display_settings.reject_order_confirm;
+
+			if (!window.confirm(confirmationMessage)){
+				return;
+			}
+
+			var rejectionReason = '';
+			if (!isSubaccountCancellation){
+				rejectionReason = window.prompt(b2bking_display_settings.reject_order_email, '') || '';
+			}
+
+			var datavar = new URLSearchParams({
+				action: 'b2bking_reject_order',
+				security: b2bking_display_settings.security,
+				orderid: orderNumberField ? orderNumberField.value : '',
+				reason: rejectionReason,
+			});
+
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+				},
+				body: datavar.toString(),
+			})
+			.then(function(response){
+				if (!response.ok){
+					throw new Error('Order rejection request failed: ' + response.status);
+				}
+				window.location.reload();
+			})
+			.catch(function(error){
+				if (window.console && typeof window.console.warn === 'function'){
+					window.console.warn('B2BKing order rejection failed:', error);
+				}
+			});
 		});
 
 		/* Subaccounts END */
