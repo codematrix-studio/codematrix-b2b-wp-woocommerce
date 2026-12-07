@@ -4192,49 +4192,80 @@
 		});
 
 		// on click 'update' in purchase list
-		$('.b2bking_bulkorder_form_container_bottom_update_button').on('click', function(){
-			let invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;
-			if (invalidQuantity){
-				invalidQuantity.reportValidity();
-				return;
-			}
+		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_update_button').forEach(function(button) {
+			button.addEventListener('click', function() {
+				const quantityRules = document.querySelector('#b2bking_purchase_list_quantity_rules');
+				const invalidQuantity = quantityRules
+					? document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
+					: null;
 
-			let listId = $(this).val();
+				if (invalidQuantity) {
+					invalidQuantity.reportValidity();
+					return;
+				}
 
-			let productString = ''; 
-			// loop through all bulk order form lines
-			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
-				var classList = $(textinput).attr('class').split(/\s+/);
-				$.each(classList, function(index, item) {
-						// foreach line if it has selected class, get selected product ID 
-					    if (item.includes('b2bking_selected_product_id_')) {
-					    	let productID = item.split('_')[4];
-					    	let quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
-					    	if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1){
-					    		// set product
-					    		productString+=productID+':'+quantity+'|';
-					    	}
-				    }
+				const listId = button.value;
+				let productString = '';
+
+				// Collect selected products and their quantities.
+				document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productInput) {
+					const selectedProductClass = Array.from(productInput.classList).find(function(className) {
+						return className.includes('b2bking_selected_product_id_');
+					});
+
+					if (!selectedProductClass) {
+						return;
+					}
+
+					const productId = selectedProductClass.split('_')[4];
+					const quantityInput = productInput.parentElement
+						? productInput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
+						: null;
+					const quantity = quantityInput ? quantityInput.value : '';
+
+					if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1) {
+						productString += productId + ':' + quantity + '|';
+					}
+				});
+
+				// Send the update only when at least one product is selected.
+				if (productString === '') {
+					return;
+				}
+
+				const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_update_button_icon');
+				if (buttonIcon) {
+					const loader = document.createElement('img');
+					loader.className = 'b2bking_loader_icon_button';
+					loader.src = b2bking_display_settings.loadertransparenturl;
+					buttonIcon.replaceWith(loader);
+				}
+
+				const requestBody = new URLSearchParams({
+					action: 'b2bking_purchase_list_update',
+					security: b2bking_display_settings.security,
+					productstring: productString,
+					listid: listId
+				});
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: requestBody.toString()
+				})
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('Purchase list update failed with HTTP status ' + response.status);
+					}
+					window.location.reload();
+				})
+				.catch(function(error) {
+					console.warn('CodeMatrix B2B: purchase list update failed.', error);
 				});
 			});
-			// if not empty, send
-			if (productString !== ''){
-				// replace icon with loader
-				var buttonoriginal = $('.b2bking_bulkorder_form_container_bottom_update_button').html();
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_bulkorder_form_container_bottom_update_button_icon');
-				$('.b2bking_bulkorder_form_container_bottom_update_button_icon').remove();
-
-				var datavar = {
-		            action: 'b2bking_purchase_list_update',
-		            security: b2bking_display_settings.security,
-		            productstring: productString,
-		            listid: listId
-		        };
-
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					window.location.reload();
-				});
-			}
 		});
 
 
