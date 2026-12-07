@@ -4148,27 +4148,49 @@
 		}
 
 		// on click 'trash' in purchase list
-		$('.b2bking_bulkorder_form_container_bottom_delete_button').on('click', function(){
-			if(confirm(b2bking_display_settings.are_you_sure_delete_list)){
-				let listId = $(this).val();
+		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_delete_button').forEach(function(button) {
+			button.addEventListener('click', function() {
+				if (!confirm(b2bking_display_settings.are_you_sure_delete_list)) {
+					return;
+				}
 
-				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_bulkorder_form_container_bottom_delete_button_icon');
-				$('.b2bking_bulkorder_form_container_bottom_delete_button_icon').remove();
+				const listId = button.value;
 
-				var datavar = {
-		            action: 'b2bking_purchase_list_delete',
-		            security: b2bking_display_settings.security,
-		            listid: listId
-		        };
+				// replace the button icon with a loader
+				const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_delete_button_icon');
+				if (buttonIcon) {
+					const loader = document.createElement('img');
+					loader.className = 'b2bking_loader_icon_button';
+					loader.src = b2bking_display_settings.loadertransparenturl;
+					buttonIcon.replaceWith(loader);
+				}
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					window.location = b2bking_display_settings.purchaselistsurl;
+				const requestBody = new URLSearchParams({
+					action: 'b2bking_purchase_list_delete',
+					security: b2bking_display_settings.security,
+					listid: listId
 				});
-			}
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: requestBody.toString()
+				})
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('Purchase list deletion failed with HTTP status ' + response.status);
+					}
+					window.location = b2bking_display_settings.purchaselistsurl;
+				})
+				.catch(function(error) {
+					console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
+				});
+			});
 		});
 
-		
 		// on click 'update' in purchase list
 		$('.b2bking_bulkorder_form_container_bottom_update_button').on('click', function(){
 			let invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;
