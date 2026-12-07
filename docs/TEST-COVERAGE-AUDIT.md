@@ -751,3 +751,18 @@ The complete browser suite passes **20/20 tests**. The Runtime workflow also pas
 An earlier test attempt tried to read the upload AJAX response body after the JavaScript success callback had already initiated a profile reload. The final test asserts the HTTP response and then verifies persisted file association after navigation; it no longer reads an invalidated response body. No production-code change was required for this correction.
 
 **Boundary:** these are automated disposable-CI checks. Local Herd, production file-storage/security review, broader permission edge cases and third-party compatibility remain **NOT TESTED**.
+
+
+## Customer Pricing — duplicate variation lines and Sum Up Variations — Runtime CI #639 / Static CI #1532 (2026-12-07)
+
+**CI:** Runtime [47883825742](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47883825742) — SUCCESS; Static [47883825784](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47883825784) — SUCCESS. Both ran against tested commit `96ad5d96213003b1c739f4abb3900e67cfb444c1`.
+
+Extended `tests/runtime/wp-smoke.php` with an actual price-result assertion using a disposable variable product, two variations and an individual tier on variation A (quantity 5, price 42.50). The cart contains two separate variation-A lines (2 + 2) and one sibling variation-B line (1).
+
+- With `b2bking_tiered_sum_up_variations=no`, the target variation remains at quantity 4 and price 100.00; the sibling variation is not counted.
+- With `b2bking_tiered_sum_up_variations=yes`, the total quantity reaches 5 and variation A receives the 42.50 tier.
+- Existing companion coverage checks parent-product line aggregation and confirms that `b2bking_cart_item_quantity_tiers` receives the expected variation and parent product IDs.
+
+The new runtime assertions pass. The full browser suite passes **20/20 tests**, and the complete Runtime workflow also passes Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivation/reactivation and activation without WooCommerce. Static validation passes.
+
+**Boundary:** this validates individual Customer Pricing tier application in a disposable runtime. It does not close the separate group/B2C tier calculation and frontend display scenarios, hover-table consistency, broad attribute combinations or local Herd acceptance. No production code was changed.
