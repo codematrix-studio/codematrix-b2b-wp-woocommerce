@@ -9192,7 +9192,7 @@ class B2bking {
 			}
 		}
 
-		if (intval($order->get_total()) == 0){
+		if (floatval($order->get_total()) == 0){
 			$order->update_status( 'processing', esc_html__( 'Order approved.', 'b2bking' ) );
 
 		} else {
