@@ -708,9 +708,9 @@ The full browser acceptance run completed with **12 passed**: the two new admin 
 **Boundary:** Dashboard and Reports are verified in disposable CI only. This does not establish every admin page, all chart data scenarios, local Herd acceptance or third-party admin compatibility.
 
 
-## Admin profile and WooCommerce order asset scope — Runtime CI #625 / Static CI #1501 (2026-12-07)
+## Admin profile and WooCommerce order asset scope — Runtime CI #626 / Static CI #1501 (2026-12-07)
 
-**CI:** Runtime [47837805204](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47837805204) — SUCCESS on tested commit `a6a7bc9da2bcaec7b35911fb7911b99c647d7270`; Static [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) — SUCCESS on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
+**CI:** Runtime [47838881353](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881353) — SUCCESS; Static [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) — SUCCESS. Both ran against tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
 
 The browser suite now covers four additional admin screens:
 
