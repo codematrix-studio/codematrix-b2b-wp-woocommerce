@@ -933,8 +933,10 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   expect(classicCheckoutPayload.redirect).toContain('order-received');
 
   await page.goto(classicCheckoutPayload.redirect);
-  await expect(page.locator('.woocommerce-thankyou-order-received')).toBeVisible();
-  const classicOrderDetails = page.locator('.woocommerce-order-details');
+  // WooCommerce's order-received markup is theme-dependent; assert semantic content
+  // rather than legacy .woocommerce-* wrappers that block themes may not render.
+  await expect(page.getByRole('heading', { name: 'Order received' })).toBeVisible();
+  const classicOrderDetails = page.getByRole('table');
   await expect(classicOrderDetails).toContainText('CM Browser Storefront Product');
   await expect(classicOrderDetails).toContainText('Total Cart Discount');
   const classicOrderUrl = new URL(page.url());
