@@ -695,3 +695,14 @@ The dedicated runtime scenario deactivates WooCommerce, activates the integrated
 The first attempt failed because the test harness had not loaded the Screen API before manually invoking `admin_notices`. Adding `wp-admin/includes/screen.php` corrected the test harness; no production code change was required. The full Runtime workflow also passed its existing runtime, browser, admin-ajax, MyISAM, MCP HTTP and deactivate/reactivate checks.
 
 **Boundary:** this is disposable CI coverage of activation and dependency gating without WooCommerce. It does not establish local Herd acceptance, full admin-page acceptance or third-party compatibility.
+
+
+## Admin Dashboard and Reports — Chartist browser acceptance — Runtime CI #619 / Static CI #1486 (2026-12-07)
+
+**CI:** Runtime [47834787757](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787757) — SUCCESS; Static [47834787601](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787601) — SUCCESS. Both ran against tested commit `464e85f2856414c770e04cc946ad2412d9501556`.
+
+Added `tests/browser/admin-dashboard.spec.cjs` and changed the Runtime workflow to execute the complete `tests/browser` directory. The new Playwright tests authenticate as an administrator and open the Dashboard and Reports screens independently. On both screens they assert HTTP 200, successful HTTP 200 responses for Chartist and its tooltip plugin, the presence of `window.Chartist`, and an empty uncaught page-error list.
+
+The full browser acceptance run completed with **12 passed**: the two new admin chart-screen tests and all 10 existing Dynamic Rules browser tests. The same Runtime workflow also passed the existing runtime smoke, Dynamic Rules admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP, deactivation/reactivation and no-WooCommerce activation checks. Static validation passed on the same tested commit.
+
+**Boundary:** Dashboard and Reports are verified in disposable CI only. This does not establish every admin page, all chart data scenarios, local Herd acceptance or third-party admin compatibility.
