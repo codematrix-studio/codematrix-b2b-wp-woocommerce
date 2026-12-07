@@ -332,7 +332,8 @@ test('Select and add a variable-product variation through the storefront', async
   await expect(variationForm.locator('select[name="attribute_size"]')).toBeVisible();
 
   const addToCart = variationForm.locator('.single_add_to_cart_button');
-  await expect(addToCart).toBeDisabled();
+  await expect(addToCart).toHaveClass(/disabled/);
+  await expect(addToCart).toHaveClass(/wc-variation-selection-needed/);
   await variationForm.locator('select[name="attribute_size"]').selectOption('small');
 
   const variationId = variationForm.locator('input.variation_id');
