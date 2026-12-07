@@ -1820,3 +1820,19 @@ The initial Runtime #563 failure was caused by the fixture not enabling `b2bking
 **Production fix:** three checks that used `intval($order->get_total())` in `includes/class-b2bking.php` and `public/class-b2bking-public.php` now use `floatval($order->get_total())`, preventing fractional non-zero totals from being treated as zero. Runtime #580 and Static #1413 passed.
 
 **Boundary:** parent-side approval is now covered for one first-level subaccount and one fractional total. Notification delivery, payment-page completion/actual payment after approval, nested subaccounts, external gateways and local Herd acceptance remain **NOT TESTED**.
+
+
+## 85. Company Approval — Pay Now after parent approval (2026-12-07)
+
+**Automated browser result:** PASS — Runtime CI [47789376804](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47789376804) (#582), Static CI [47789376750](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47789376750), tested commit `0e534fa4062e1f0b78ed50eae9f03c999966dfcd`. All 9 Playwright browser tests passed.
+
+- [x] After parent approval, sign back in as the subaccount that owns the order.
+- [x] Open the WooCommerce order-details page using the query-based My Account URL used by the CI site.
+- [x] Verify the `Pay Now` link is visible and targets the matching WooCommerce `order-pay` URL with the order key.
+- [x] Open the order-pay page and verify `form#order_review` is displayed.
+- [x] Verify the offline `cheque` payment method is available on the order-pay form.
+- [ ] Submit payment and verify the resulting paid order state — intentionally not performed by this test.
+
+The CI site has pretty permalinks disabled; the My Account page resolves through `?page_id=8`. The former `/my-account/view-order/{id}/` test URL therefore landed on the blog homepage. The browser test now uses `?page_id=8&view-order={id}`. This is a test URL correction; no production plugin code changed.
+
+**Boundary:** order-pay handoff and payment form availability are verified. No payment was submitted. Actual payment completion, external gateway processing, notifications, nested subaccounts and local Herd acceptance remain **NOT TESTED**.
