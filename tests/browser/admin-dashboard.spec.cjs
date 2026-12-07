@@ -183,6 +183,8 @@ test('CRM Hub tabs switch and customer notes persist through AJAX', async ({ pag
   const saveResponse = await saveResponsePromise;
   expect(saveResponse.status(), 'CRM notes AJAX HTTP status').toBe(200);
   expect((await saveResponse.json()).success, 'CRM notes AJAX success').toBe(true);
+  await expect(page.locator('.b2bking-crm-notes-status')).toBeVisible();
+  await expect(page.locator('.b2bking-crm-notes-status')).not.toHaveText('');
 
   await page.reload({ waitUntil: 'networkidle' });
   await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="notes"]').click();
