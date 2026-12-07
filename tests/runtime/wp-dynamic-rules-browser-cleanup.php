@@ -62,6 +62,21 @@ foreach ($checkout_orders as $checkout_order) {
         }
         echo 'PASS: parent approval transitions the subaccount order to pending payment and persists approval metadata' . PHP_EOL;
     }
+    if ($checkout_email === 'cm-browser-approval-fractional-order@example.test') {
+        $approval_notification = get_option('cm_browser_approval_notification_event', array());
+        $approval_user = get_user_by('id', $customer_id);
+        $notification_message = (string) ($approval_notification['message'] ?? '');
+        if (!$approval_user
+            || strtolower((string) ($approval_notification['recipient'] ?? '')) !== strtolower($approval_user->user_email)
+            || strpos($notification_message, '#' . $checkout_order->get_order_number()) === false
+            || stripos($notification_message, 'approved by the main account') === false
+        ) {
+            fwrite(STDERR, 'Company approval notification event was not triggered with the expected recipient and order message' . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+        echo 'PASS: parent approval notification event targets the subaccount and includes the approved order number' . PHP_EOL;
+    }
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
     $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
     $expected_main_account_id = (int) B2bking_Globalhelper::find_first_parent_account($customer_id);
@@ -151,6 +166,11 @@ $coming_soon_exclusion_path = trailingslashit($mu_plugin_directory) . 'cm-browse
 if (file_exists($coming_soon_exclusion_path)) {
     unlink($coming_soon_exclusion_path);
 }
+$approval_notification_capture_path = trailingslashit($mu_plugin_directory) . 'cm-browser-approval-notification-capture.php';
+if (file_exists($approval_notification_capture_path)) {
+    unlink($approval_notification_capture_path);
+}
+delete_option('cm_browser_approval_notification_event');
 
 // Remove the disposable B2B parent/subaccount pair and group.
 require_once ABSPATH . 'wp-admin/includes/user.php';
