@@ -30,15 +30,30 @@ foreach ($checkout_orders as $checkout_order) {
         }
         echo 'PASS: approval subaccount order is persisted for the authenticated subaccount user ' . $customer_id . PHP_EOL;
     }
-    if ($checkout_order->get_billing_email() === 'cm-browser-subaccount-allowed-order@example.test') {
-        $expected_subaccount_id = (int) get_option('cm_browser_allowed_subaccount_user_id', 0);
+    $subaccount_order_users = array(
+        'cm-browser-subaccount-allowed-order@example.test' => (int) get_option('cm_browser_allowed_subaccount_user_id', 0),
+        'cm-browser-approval-subaccount-order@example.test' => (int) get_option('cm_browser_approval_subaccount_user_id', 0),
+    );
+    $checkout_email = $checkout_order->get_billing_email();
+    if (isset($subaccount_order_users[$checkout_email])) {
+        $expected_subaccount_id = $subaccount_order_users[$checkout_email];
         if ($customer_id !== $expected_subaccount_id) {
-            fwrite(STDERR, 'Allowed subaccount order customer mismatch: expected user '
+            fwrite(STDERR, 'Subaccount order customer mismatch: expected user '
                 . $expected_subaccount_id . ', received ' . $customer_id . PHP_EOL);
             $checkout_order->delete(true);
             exit(1);
         }
-        echo 'PASS: allowed subaccount order is persisted for the authenticated subaccount user ' . $customer_id . PHP_EOL;
+        echo 'PASS: subaccount order is persisted for the authenticated subaccount user ' . $customer_id . PHP_EOL;
+    }
+    if ($checkout_email === 'cm-browser-approval-subaccount-order@example.test') {
+        $approval_gateway_meta = (string) $checkout_order->get_meta('b2bking_order_approval_gateway', true);
+        if ($checkout_order->get_status() !== 'pcompany' || $approval_gateway_meta !== 'yes') {
+            fwrite(STDERR, 'Company approval order state mismatch: expected pcompany / approval meta yes, received '
+                . $checkout_order->get_status() . ' / ' . var_export($approval_gateway_meta, true) . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+        echo 'PASS: subaccount order is marked for parent-company approval' . PHP_EOL;
     }
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
     $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
