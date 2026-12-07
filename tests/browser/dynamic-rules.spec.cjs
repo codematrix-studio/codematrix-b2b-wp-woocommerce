@@ -51,7 +51,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#user_login')).toHaveValue(adminUser);
   await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
-  await page.waitForURL(/\\/wp-admin\\//, { timeout: 15000 });
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
 
   const authCookies = await page.context().cookies(baseUrl);
   expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
@@ -106,6 +106,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   await page.locator('#clear_filters').click();
   await clearStatusResponse;
   await expect(page.locator('body')).not.toHaveClass(/loading/);
+  await page.waitForLoadState('networkidle');
 
   await page.locator('.b2bking_dynamic_rules_pro_view_btn[data-view="list"]').click();
   await expect(page.locator('#rules_list')).toHaveClass(/active/);
