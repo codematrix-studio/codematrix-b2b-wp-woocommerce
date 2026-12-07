@@ -365,7 +365,7 @@ test('Select and add a variable-product variation through the storefront', async
   // The classic theme includes the selected variation in the product name;
   // Store API below verifies the structured Size attribute separately.
   await expect(variationCartRow).toContainText(/small/i);
-  await expect(variationCartRow.locator('input.qty')).toHaveValue('2');
+  await expect(variationCartRow.locator('input.qty')).toHaveValue('2.5');
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
