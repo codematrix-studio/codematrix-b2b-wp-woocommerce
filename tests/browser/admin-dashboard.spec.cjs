@@ -109,3 +109,36 @@ for (const screen of [
     expect(pageErrors, `${screen.label} uncaught browser JavaScript errors`).toEqual([]);
   });
 }
+
+
+test('Unified B2B admin has no separate Core installer or activation prompt', async ({ page }) => {
+  const requestedUrls = [];
+  page.on('request', request => requestedUrls.push(request.url()));
+
+  const dashboardResponse = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dashboard`, {
+    waitUntil: 'networkidle',
+  });
+  expect(dashboardResponse?.status(), 'B2BKing Dashboard HTTP status').toBe(200);
+  await expect(page.locator('#wpbody-content')).toBeVisible();
+
+  const dashboardText = await page.locator('#wpbody-content').innerText();
+  const adminMenuText = await page.locator('#adminmenu').innerText();
+  expect(dashboardText).not.toMatch(/(?:install|activate).{0,50}B2BKing Core|B2BKing Core.{0,50}(?:install|activate)/i);
+  expect(adminMenuText).not.toMatch(/B2BKing Core|Install Core|Activate Core/i);
+
+  const pluginsResponse = await page.goto(`${baseUrl}/wp-admin/plugins.php`, {
+    waitUntil: 'networkidle',
+  });
+  expect(pluginsResponse?.status(), 'Plugins page HTTP status').toBe(200);
+  await expect(page.locator('#the-list')).toBeVisible();
+
+  const pluginRows = await page.locator('#the-list tr').allTextContents();
+  const pluginsText = pluginRows.join('\n');
+  expect(pluginsText).not.toMatch(/b2bking-wholesale-for-woocommerce/i);
+  expect(pluginsText).not.toMatch(/(?:install|activate).{0,50}B2BKing Core|B2BKing Core.{0,50}(?:install|activate)/i);
+  expect(await page.locator('a[href*="plugin-install.php"][href*="b2bking-wholesale-for-woocommerce"]').count()).toBe(0);
+  expect(
+    requestedUrls.some(url => url.includes('b2bking-wholesale-for-woocommerce')),
+    'no separate Core plugin information or download request is made'
+  ).toBe(false);
+});
