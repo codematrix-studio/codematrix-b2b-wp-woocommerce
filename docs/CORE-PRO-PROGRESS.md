@@ -424,3 +424,20 @@ The Playwright suite was expanded to 16 tests and configured for one worker to a
 This closes the previous NOT TESTED status for the asset-scope refinement 202caa93f556b89fa87a49e20a76f43aff44fd5c. The tests verify asset loading/scope and uncaught JS errors; they do not replace manual interaction checks for every CRM Hub tab, approval action or file control.
 
 **Boundary:** profile and order asset scope is browser-verified in disposable CI. Local Herd, every admin screen, third-party admin plugin compatibility and full manual CRM Hub interaction remain NOT TESTED.
+
+
+## 99. Unified plugin — no separate Core installer or activation prompt (2026-12-07)
+
+**Automated result:** PASS — Runtime CI #627 [47840649012](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47840649012), Static CI #1511; tested source commit `9a17863d89926daaabf2970c674697d18e2e8c7d`.
+
+The Playwright suite now contains 17 tests. The added test, `Unified B2B admin has no separate Core installer or activation prompt`, verifies the Dashboard notice area, admin menu and Plugins screen:
+
+- [x] No notice prompts the administrator to install or activate a separate B2BKing Core plugin.
+- [x] No separate Core / Install Core / Activate Core menu item is present.
+- [x] The Plugins screen responds with HTTP 200 and does not list `b2bking-wholesale-for-woocommerce`.
+- [x] No separate-Core installation link is present on the Plugins screen.
+- [x] No request to the separate Core plugin package is observed while opening Dashboard and Plugins.
+- [x] Full browser acceptance suite passes: 17/17 tests.
+- [x] All Runtime workflow steps pass, including runtime smoke, Dynamic Rules browser acceptance, admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivate/reactivate and activation without WooCommerce.
+
+**Boundary:** this closes the tested Dashboard/menu/Plugins UI scope for separate-Core installer prompts and package requests. It does not prove absence of every possible Core-related string or behavior on every admin screen, nor replace local Herd/manual acceptance.
