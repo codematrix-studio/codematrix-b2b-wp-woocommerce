@@ -14536,36 +14536,36 @@ class B2bking_Admin{
 			'relation' => 'OR',
 			array(
 				'key' => 'b2bking_rule_who_multiple_options',
-				'value' => 'user_'.$user_id,
-				'compare' => 'LIKE'
+				'value' => '(^|,[[:space:]]*)user_'.$user_id.'([[:space:]]*,|$)',
+				'compare' => 'REGEXP'
 			),
 		);
 
 		if (!empty($group_id)) {
 			$array_who_multiple[] = array(
 				'key' => 'b2bking_rule_who_multiple_options',
-				'value' => 'group_'.$group_id,
-				'compare' => 'LIKE'
+				'value' => '(^|,[[:space:]]*)group_'.$group_id.'([[:space:]]*,|$)',
+				'compare' => 'REGEXP'
 			);
 		}
 
 		$array_who_multiple[] = array(
 			'key' => 'b2bking_rule_who_multiple_options',
-			'value' => 'all_registered',
-			'compare' => 'LIKE'
+			'value' => '(^|,[[:space:]]*)all_registered([[:space:]]*,|$)',
+			'compare' => 'REGEXP'
 		);
 
 		if ($is_b2b) {
 			$array_who_multiple[] = array(
 				'key' => 'b2bking_rule_who_multiple_options',
-				'value' => 'everyone_registered_b2b',
-				'compare' => 'LIKE'
+				'value' => '(^|,[[:space:]]*)everyone_registered_b2b([[:space:]]*,|$)',
+				'compare' => 'REGEXP'
 			);
 		} else {
 			$array_who_multiple[] = array(
 				'key' => 'b2bking_rule_who_multiple_options',
-				'value' => 'everyone_registered_b2c',
-				'compare' => 'LIKE'
+				'value' => '(^|,[[:space:]]*)everyone_registered_b2c([[:space:]]*,|$)',
+				'compare' => 'REGEXP'
 			);
 		}
 
