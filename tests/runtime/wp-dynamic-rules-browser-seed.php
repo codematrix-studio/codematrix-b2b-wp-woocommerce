@@ -161,6 +161,7 @@ $required_multiple_options = array(
     'b2bking_have_required_multiple_rules_list' => 'yes',
     'b2bking_have_required_multiple_rules_list_ids' => (string) $required_multiple_rule_id,
     'woocommerce_cheque_settings' => array_merge((array) get_option('woocommerce_cheque_settings', array()), array('enabled' => 'yes')),
+    'woocommerce_b2bking-approval-gateway_settings' => array_merge((array) get_option('woocommerce_b2bking-approval-gateway_settings', array()), array('enabled' => 'yes')),
     'b2bking_enable_subaccounts_setting' => 1,
     'b2bking_enable_parent_account_equivalence' => 'yes',
     'b2bking_plugin_status_setting' => 'b2b',
@@ -224,10 +225,22 @@ if (is_wp_error($allowed_subaccount_user_id)) {
     fwrite(STDERR, 'Could not create browser allowed subaccount: ' . $allowed_subaccount_user_id->get_error_message() . PHP_EOL);
     exit(1);
 }
+$approval_subaccount_user_id = wp_insert_user(array(
+    'user_login' => 'cm_browser_subaccount_approval',
+    'user_pass' => 'CM_Browser_Subaccount_Pass_123!',
+    'user_email' => 'cm-browser-subaccount-approval@example.test',
+    'first_name' => 'CM Browser',
+    'last_name' => 'Approval Subaccount',
+    'role' => 'customer',
+));
+if (is_wp_error($approval_subaccount_user_id)) {
+    fwrite(STDERR, 'Could not create browser approval subaccount: ' . $approval_subaccount_user_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
 update_user_meta($parent_user_id, 'b2bking_b2buser', 'yes');
 update_user_meta($parent_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
 update_user_meta($parent_user_id, 'b2bking_account_type', 'parent');
-update_user_meta($parent_user_id, 'b2bking_subaccounts_list', implode(',', array($subaccount_user_id, $allowed_subaccount_user_id)));
+update_user_meta($parent_user_id, 'b2bking_subaccounts_list', implode(',', array($subaccount_user_id, $allowed_subaccount_user_id, $approval_subaccount_user_id)));
 update_user_meta($subaccount_user_id, 'b2bking_b2buser', 'yes');
 update_user_meta($subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
 update_user_meta($subaccount_user_id, 'b2bking_account_type', 'subaccount');
@@ -240,12 +253,19 @@ update_user_meta($allowed_subaccount_user_id, 'b2bking_account_type', 'subaccoun
 update_user_meta($allowed_subaccount_user_id, 'b2bking_account_parent', (int) $parent_user_id);
 update_user_meta($allowed_subaccount_user_id, 'b2bking_account_permission_buy', 'yes');
 update_user_meta($allowed_subaccount_user_id, 'b2bking_account_permission_buy_approval', 'no');
+update_user_meta($approval_subaccount_user_id, 'b2bking_b2buser', 'yes');
+update_user_meta($approval_subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
+update_user_meta($approval_subaccount_user_id, 'b2bking_account_type', 'subaccount');
+update_user_meta($approval_subaccount_user_id, 'b2bking_account_parent', (int) $parent_user_id);
+update_user_meta($approval_subaccount_user_id, 'b2bking_account_permission_buy', 'yes');
+update_user_meta($approval_subaccount_user_id, 'b2bking_account_permission_buy_approval', 'yes');
 add_option('cm_browser_subaccount_parent_user_id', (int) $parent_user_id);
 add_option('cm_browser_subaccount_user_id', (int) $subaccount_user_id);
 add_option('cm_browser_allowed_subaccount_user_id', (int) $allowed_subaccount_user_id);
+add_option('cm_browser_approval_subaccount_user_id', (int) $approval_subaccount_user_id);
 add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
 
-// WooCommerce Coming Soon remains enabled for the CI site. Exclude only these two
+// WooCommerce Coming Soon remains enabled for the CI site. Exclude only the three
 // disposable customer accounts so storefront/checkout acceptance can exercise real users.
 $mu_plugin_directory = defined('WPMU_PLUGIN_DIR') ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
 if (!is_dir($mu_plugin_directory)) {
@@ -254,7 +274,7 @@ if (!is_dir($mu_plugin_directory)) {
 $coming_soon_exclusion_path = trailingslashit($mu_plugin_directory) . 'cm-browser-coming-soon-exclusion.php';
 $coming_soon_exclusion_code = "<?php\n"
     . "add_filter('woocommerce_coming_soon_exclude', function (\$excluded) {\n"
-    . "    \$test_user_ids = array((int) get_option('cm_browser_subaccount_user_id', 0), (int) get_option('cm_browser_allowed_subaccount_user_id', 0));\n"
+    . "    \$test_user_ids = array((int) get_option('cm_browser_subaccount_user_id', 0), (int) get_option('cm_browser_allowed_subaccount_user_id', 0), (int) get_option('cm_browser_approval_subaccount_user_id', 0));\n"
     . "    return in_array(get_current_user_id(), \$test_user_ids, true) ? true : \$excluded;\n"
     . "}, 99);\n";
 if (file_put_contents($coming_soon_exclusion_path, $coming_soon_exclusion_code) === false) {
