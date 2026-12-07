@@ -5,7 +5,7 @@
 if (!defined('ABSPATH')) {
     exit(1);
 }
-// Remove only the disposable Store API checkout order created by browser acceptance.
+// Remove only the disposable checkout orders created by browser acceptance.
 $checkout_orders = array();
 foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test') as $checkout_email) {
     $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
@@ -34,7 +34,7 @@ foreach ($checkout_orders as $checkout_order) {
     );
     foreach ($order_meta_checks as $meta_key => $values) {
         if ($values[0] !== $values[1]) {
-            fwrite(STDERR, 'Store API checkout order metadata mismatch for ' . $meta_key
+            fwrite(STDERR, 'Checkout order metadata mismatch for ' . $meta_key
                 . ': expected ' . var_export($values[0], true)
                 . ', received ' . var_export($values[1], true) . PHP_EOL);
             $checkout_order->delete(true);
@@ -42,7 +42,7 @@ foreach ($checkout_orders as $checkout_order) {
         }
     }
 
-    echo 'PASS: Store API checkout persisted B2BKing order metadata for order ' . $checkout_order->get_id() . PHP_EOL;
+    echo 'PASS: checkout persisted B2BKing order metadata for order ' . $checkout_order->get_id() . PHP_EOL;
     $checkout_order->delete(true);
 }
 
