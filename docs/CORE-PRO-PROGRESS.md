@@ -240,7 +240,7 @@ The browser suite creates one B2B parent and two first-level subaccounts in the 
 
 **Verified:** denied subaccount receives HTTP 403 and no completed order; allowed subaccount receives HTTP 200, `on-hold` order and successful offline cheque payment result. Cleanup validates the allowed order's B2B group, `b2bking_main_account_user_id` and `_customer_user_main` parent-account mappings before deleting it. Runtime #555 and Static #1369 passed.
 
-**Boundaries:** one parent, one denied first-level subaccount and one allowed first-level subaccount are covered. Nested subaccount order placement, parent-side approve/reject action, approval notifications and post-approval payment, guest checkout, external payment processing and local Herd acceptance remain **NOT TESTED**.
+**Historical boundary at this checkpoint:** one parent, one denied first-level subaccount and one allowed first-level subaccount were covered. Nested subaccount order placement, approval notifications and post-approval payment remained **NOT TESTED** at that time. Parent-side approval action was subsequently covered in §86; notification delivery and payment completion remain open.
 
 
 ## 85. Store API — Company Approval gateway for a subaccount order (2026-12-07)
