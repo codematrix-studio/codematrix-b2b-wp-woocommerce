@@ -4253,6 +4253,10 @@ codematrix_runtime_assert(
 update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $required_multiple_variation_parent_id );
 update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
 $GLOBALS['b2bking_data'] = array();
+$enable_required_multiple_parent_variation_scope = static function ( $enabled ) {
+	return true;
+};
+add_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_variation_scope );
 $required_multiple_parent_variation_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
 	array(),
 	0,
@@ -4263,6 +4267,7 @@ codematrix_runtime_assert(
 	&& 4.0 === (float) $required_multiple_parent_variation_args['step'],
 	'Parent-product Required Multiple condition aggregates duplicate lines and sibling variations'
 );
+remove_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_variation_scope );
 if ( '__cm_missing__' === $previous_required_multiple_variation_minmax_setting ) {
 	delete_option( 'b2bking_disable_product_level_minmaxstep_setting' );
 } else {
