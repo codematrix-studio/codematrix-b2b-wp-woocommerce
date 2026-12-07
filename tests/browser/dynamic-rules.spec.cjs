@@ -1241,7 +1241,7 @@ test('Route Store API subaccount orders through parent approval gateway', async 
   await page.locator('#wp-submit').click();
   await page.waitForLoadState('domcontentloaded');
 
-  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-fractional-approval-product`);
   await expect(page.locator('form.cart')).toBeVisible();
   const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
   expect(productId).toBeGreaterThan(0);
@@ -1319,7 +1319,7 @@ test('Route Store API subaccount orders through parent approval gateway', async 
       state: 'CA',
       postcode: '94103',
       country: 'US',
-      email: 'cm-browser-approval-subaccount-order@example.test',
+      email: 'cm-browser-approval-fractional-order@example.test',
       phone: '4155550100',
     };
     const submitted = await readResponse(await fetch(apiUrl('checkout'), {
@@ -1360,6 +1360,7 @@ test('Route Store API subaccount orders through parent approval gateway', async 
       addStatus: added.status,
       checkoutStatus: submitted.status,
       customerId: Number(draft.body.customer_id),
+      orderTotal: order.body.totals?.total_price,
       paymentMethod: submitted.body.payment_method,
       paymentStatus: submitted.body.payment_result?.payment_status,
       orderStatus: submitted.body.status,
@@ -1384,7 +1385,8 @@ test('Route Store API subaccount orders through parent approval gateway', async 
   expect(approvalCheckout.orderId).toBeGreaterThan(0);
   expect(approvalCheckout.redirectUrl).toContain('order-received');
   expect(approvalCheckout.itemCount).toBe(1);
-  expect(approvalCheckout.itemName).toBe('CM Browser Storefront Product');
+  expect(approvalCheckout.itemName).toBe('CM Browser Fractional Approval Product');
+  expect(Number(approvalCheckout.orderTotal)).toBe(50);
 
   // Trigger WooCommerce thank-you hooks that mark the order for parent approval.
   await page.goto(approvalCheckout.redirectUrl);
