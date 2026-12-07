@@ -119,7 +119,8 @@ foreach (array('small' => '10.00', 'large' => '12.00') as $size => $price) {
     if ($size === 'small') {
         update_post_meta($variable_id, 'b2bking_quantity_product_min_b2c', '2.25');
         update_post_meta($variable_id, 'b2bking_quantity_product_max_b2c', '4.75');
-        update_post_meta($variable_id, 'b2bking_quantity_product_step_b2c', '0.25');
+        // A product-level Required Multiple rule below must win over this larger fallback step.
+        update_post_meta($variable_id, 'b2bking_quantity_product_step_b2c', '0.75');
     }
     if (!$variable_id) {
         fwrite(STDERR, 'Could not create CM Browser variable variation: ' . $size . PHP_EOL);
@@ -130,6 +131,50 @@ foreach (array('small' => '10.00', 'large' => '12.00') as $size => $price) {
 $variable_product->set_children($variable_ids);
 $variable_product->save();
 wc_delete_product_transients($variable_product_id);
+
+// Isolated guest-facing Required Multiple rule for the "small" variation.
+// The rule's 0.5 multiple must override the larger 0.75 variation metadata step.
+$required_multiple_rule_title = 'CM Browser Required Multiple Variation';
+$existing_required_multiple_rule = get_page_by_title($required_multiple_rule_title, OBJECT, 'b2bking_rule');
+if ($existing_required_multiple_rule) {
+    wp_delete_post($existing_required_multiple_rule->ID, true);
+}
+$required_multiple_rule_id = wp_insert_post(array(
+    'post_type' => 'b2bking_rule',
+    'post_status' => 'publish',
+    'post_title' => $required_multiple_rule_title,
+), true);
+if (is_wp_error($required_multiple_rule_id)) {
+    fwrite(STDERR, 'Could not create browser Required Multiple variation rule: ' . $required_multiple_rule_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+update_post_meta($required_multiple_rule_id, 'b2bking_rule_what', 'required_multiple');
+update_post_meta($required_multiple_rule_id, 'b2bking_rule_applies', 'product_' . (int) $variable_ids[0]);
+update_post_meta($required_multiple_rule_id, 'b2bking_rule_who', 'user_0');
+update_post_meta($required_multiple_rule_id, 'b2bking_rule_howmuch', '0.5');
+update_post_meta($required_multiple_rule_id, 'b2bking_rule_conditions', '');
+
+global $wpdb;
+$required_multiple_options = array(
+    'b2bking_disable_dynamic_rule_requiredmultiple_setting' => 0,
+    'b2bking_have_required_multiple_rules' => 'yes',
+    'b2bking_have_required_multiple_rules_list' => 'yes',
+    'b2bking_have_required_multiple_rules_list_ids' => (string) $required_multiple_rule_id,
+);
+foreach ($required_multiple_options as $option_name => $option_value) {
+    $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
+    $saved_value_name = 'cm_browser_original_' . $option_name . '_value';
+    if (get_option($saved_exists_name, '__missing__') === '__missing__') {
+        $option_exists = $wpdb->get_var($wpdb->prepare(
+            "SELECT option_name FROM {$wpdb->options} WHERE option_name = %s LIMIT 1",
+            $option_name
+        ));
+        add_option($saved_exists_name, $option_exists ? 'yes' : 'no');
+        add_option($saved_value_name, get_option($option_name, ''));
+    }
+    update_option($option_name, $option_value);
+}
+
 
 $existing_variable_page = get_page_by_path('cm-browser-variable-product-test', OBJECT, 'page');
 if ($existing_variable_page) {
