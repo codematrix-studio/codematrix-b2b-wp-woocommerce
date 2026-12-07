@@ -633,3 +633,14 @@ The browser fixture creates a simple product priced at `0.50`, then authenticate
 **Production fix:** `intval($order->get_total())` truncated fractional totals before zero/non-zero branching. Three checks in `includes/class-b2bking.php` and `public/class-b2bking-public.php` now use `floatval($order->get_total())`. Both CI workflows passed.
 
 **Boundaries:** one fractional price and one first-level subaccount/parent approval path are covered. Notification delivery, completion of payment after approval, nested subaccounts, external gateways and local Herd acceptance remain **NOT TESTED**.
+
+
+## Company Approval — Pay Now link and order-pay page after parent approval — Runtime CI #582 / Static CI #1420 (2026-12-07)
+
+**CI:** Runtime [47789376804](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47789376804) — SUCCESS; Static [47789376750](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47789376750) — SUCCESS. Both ran against tested commit `0e534fa4062e1f0b78ed50eae9f03c999966dfcd`. All 9 Playwright browser tests passed.
+
+The Company Approval browser scenario now continues beyond the parent approval AJAX action. After switching back to the subaccount that owns the order, it opens the query-based WooCommerce My Account order-details URL, asserts that `a.b2bking_pay_now_link` is visible with text `Pay Now`, and checks that its target contains `order-pay` and the order key. It then opens that target and verifies `form#order_review` plus the available `cheque` payment method.
+
+The query-based URL is required by the CI WordPress setup, where pretty permalinks are disabled and the My Account page is `?page_id=8`. The earlier pretty-permalink test URL resolved to the blog homepage; the test-only URL correction fixes that routing mismatch.
+
+**Boundary:** this proves the customer can reach the WooCommerce order-pay form and that the offline cheque method is offered in this CI environment. No payment is submitted. Payment completion, external gateway authorization/capture/refund, notification delivery, nested subaccount orders and local Herd acceptance remain **NOT TESTED**.
