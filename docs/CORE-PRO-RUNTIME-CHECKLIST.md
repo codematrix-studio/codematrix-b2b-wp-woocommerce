@@ -22,9 +22,9 @@
 - Install the single plugin archive.
 - Activate it while the separate Core plugin is absent.
 - Confirm there is no fatal PHP error.
-- Confirm the plugin does not show a Core install/activate page or Core dependency notice.
-- Confirm no request attempts to download or activate `b2bking-wholesale-for-woocommerce`.
-- Confirm the main plugin appears as one installed plugin.
+- [x] Dashboard notice area and admin menu contain no separate Core install/activate prompt or menu item (Runtime CI #627, browser acceptance).
+- [x] Plugins screen returns HTTP 200, lists no separate `b2bking-wholesale-for-woocommerce` plugin, exposes no separate-Core install link, and makes no request to that package while Dashboard/Plugins are opened (Runtime CI #627).
+- [x] Main integrated plugin is the installed plugin; Runtime #613 already verifies activation without a separate Core directory. Runtime #627 verifies the Plugins screen has no separate Core row.
 
 ## 3. Admin bootstrap and assets
 
@@ -2038,3 +2038,12 @@ The test is implemented in `tests/browser/admin-dashboard.spec.cjs`. The Runtime
 - [x] Full browser suite passes 16/16 tests using one Playwright worker.
 
 **Boundary:** asset presence/scope is automated. CRM Hub tab switching, approval and file-control interactions still need separate manual acceptance; local Herd and third-party compatibility remain NOT TESTED.
+
+
+### Automated acceptance — Runtime CI #627 (2026-12-07)
+
+- [x] Unified admin has no separate Core installer/activation prompt: Dashboard notice area and admin menu checked.
+- [x] Plugins page has no separate Core row or install link; no request to the separate Core package is observed on Dashboard/Plugins.
+- [x] Full Playwright suite: 17/17 passed; Runtime workflow SUCCESS [47840649012](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47840649012), tested commit `9a17863d89926daaabf2970c674697d18e2e8c7d`.
+
+**Boundary:** only the stated UI surfaces and observed requests are covered. Other admin screens and local Herd remain subject to the manual checklist.
