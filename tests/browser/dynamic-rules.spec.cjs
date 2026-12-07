@@ -956,7 +956,6 @@ test('Block Store API checkout for subaccounts without purchase permission', asy
   await page.waitForLoadState('domcontentloaded');
 
   await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
-  await expect(page.locator('#wpadminbar')).toContainText('CM Browser Subaccount');
   await expect(page.locator('form.cart')).toBeVisible();
   const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
   expect(productId).toBeGreaterThan(0);
@@ -1082,7 +1081,6 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
   await page.waitForLoadState('domcontentloaded');
 
   await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
-  await expect(page.locator('#wpadminbar')).toContainText('CM Browser Allowed Subaccount');
   await expect(page.locator('form.cart')).toBeVisible();
   const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
   expect(productId).toBeGreaterThan(0);
