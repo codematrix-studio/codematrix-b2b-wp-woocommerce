@@ -447,11 +447,12 @@ test('Select and add a variable-product variation through the storefront', async
         !addedItem.variation.some(attribute => String(attribute.value).toLowerCase() === 'small')) {
       return { stage: 'verify-added-variation', body: added.body };
     }
+    // The variation's Required Multiple rule (0.5) must override its larger 0.75 metadata step.
     const limits = addedItem.quantity_limits || {};
     if (Number(limits.minimum) !== 2.25 ||
         Number(limits.maximum) !== 4.75 ||
-        Number(limits.multiple_of) !== 0.25) {
-      return { stage: 'verify-variation-quantity-limits', quantityLimits: limits };
+        Number(limits.multiple_of) !== 0.5) {
+      return { stage: 'verify-variation-required-multiple', quantityLimits: limits };
     }
 
     const afterAdd = await getCart();
