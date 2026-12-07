@@ -1493,16 +1493,34 @@
 			$('#shipping_country').on('change', exempt_vat_delivery_country);
 		}
 		function exempt_vat_delivery_country(){
-			var datavar = {
-	            action: 'b2bkingcheckdeliverycountryvat',
-	            security: b2bking_display_settings.security,
-	            deliverycountry: $('#shipping_country').val(),
-	        };
+			var shippingCountryField = document.querySelector('#shipping_country');
+			var datavar = new URLSearchParams({
+				action: 'b2bkingcheckdeliverycountryvat',
+				security: b2bking_display_settings.security,
+				deliverycountry: shippingCountryField ? shippingCountryField.value : '',
+			});
 
-			$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+				},
+				body: datavar.toString(),
+			})
+			.then(function(response){
+				if (!response.ok){
+					throw new Error('Delivery country VAT check failed: ' + response.status);
+				}
 				setTimeout(function(){
-					$(document.body).trigger("update_checkout");
+					// Keep WooCommerce's public checkout event for compatibility.
+					$(document.body).trigger('update_checkout');
 				}, 250);
+			})
+			.catch(function(error){
+				if (window.console && typeof window.console.warn === 'function'){
+					window.console.warn('B2BKing delivery country VAT check failed:', error);
+				}
 			});
 		}
 
