@@ -2078,3 +2078,15 @@ The test is implemented in `tests/browser/admin-dashboard.spec.cjs`. The Runtime
 - [x] Full Runtime workflow and Static CI pass.
 
 **Boundary:** this closes the individual-customer-tier quantity aggregation scenario described above. Group/B2C tier recalculation/display, frontend hover/table behavior, additional variable products/attributes and local Herd remain **NOT TESTED**.
+
+
+## 101. CRM Hub — exact multiple-option identifier matching (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47890647024](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47890647024), Static CI [47890646817](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47890646817); tested commit `dcfaae8f705f4456ac989de2dedeb7ec5b03ae57`.
+
+- [x] CRM Hub targeting matches complete `user_<id>` and `group_<id>` list tokens using delimiter-aware regular expressions.
+- [x] Regression fixtures prove exact IDs are included and IDs with an extra trailing digit are excluded.
+- [x] Registered audience tokens are also matched as complete list entries.
+- [x] Static validation and the complete Runtime workflow pass.
+
+**Boundary:** automated query coverage for exact tokens and prefix collisions only; legacy data variants and all production database engines/versions are not exhaustively covered.
