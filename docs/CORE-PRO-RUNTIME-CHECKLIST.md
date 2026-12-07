@@ -2047,3 +2047,20 @@ The test is implemented in `tests/browser/admin-dashboard.spec.cjs`. The Runtime
 - [x] Full Playwright suite: 17/17 passed; Runtime workflow SUCCESS [47840649012](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47840649012), tested commit `9a17863d89926daaabf2970c674697d18e2e8c7d`.
 
 **Boundary:** only the stated UI surfaces and observed requests are covered. Other admin screens and local Herd remain subject to the manual checklist.
+
+
+## 99. CRM Hub — tabs, notes, customer files and registration approval (2026-12-07)
+
+**Automated result:** PASS — Runtime CI #638 [47881841493](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47881841493), Static CI #1526 [47881841371](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47881841371); tested commit `89bd2b13cf7dab3de4e46ede6987777ed64652cd`.
+
+- [x] CRM Hub tabs switch and the matching content pane becomes active.
+- [x] Customer notes save through AJAX and persist after reload.
+- [x] WordPress Media Library selection uploads a fixture attachment to the customer.
+- [x] The uploaded attachment is still shown in the Files tab after profile reload.
+- [x] Download action returns a successful response and the expected file URL.
+- [x] Remove action succeeds and removes the file row/customer association.
+- [x] Registration approval UI approves the pending fixture customer.
+- [x] Complete Playwright browser suite passes 20/20 tests.
+- [x] All Runtime workflow steps pass, including Dynamic Rules HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivate/reactivate and activation without WooCommerce.
+
+**Boundary:** the listed CRM Hub flows are browser-tested in disposable CI. Local Herd and production acceptance, broader permission/security edge cases, all customer data states and third-party compatibility remain **NOT TESTED**.
