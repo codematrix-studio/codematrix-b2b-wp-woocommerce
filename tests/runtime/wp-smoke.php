@@ -3698,6 +3698,11 @@ update_post_meta( $cart_discount_rule_id, 'b2bking_rule_conditions', 'selected_p
 $dynamic_cart_condition_pass = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_pass->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules condition-pass cart is created with quantity 2' );
 WC()->cart = $dynamic_cart_condition_pass;
+$GLOBALS['b2bking_data'] = array();
+codematrix_runtime_assert(
+	2.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $cart_discount_rule_id ),
+	'Dynamic Rules complete-scope quantity evaluator reads quantity 2 from the current cart'
+);
 B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
 $condition_pass_fee = null;
 foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
@@ -3711,6 +3716,7 @@ codematrix_runtime_assert( -20.0 === $condition_pass_fee, 'Dynamic Rules complet
 $dynamic_cart_condition_fail = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_fail->add_to_cart( $dynamic_product_id, 1 ), 'Dynamic Rules condition-fail cart is created with quantity 1' );
 WC()->cart = $dynamic_cart_condition_fail;
+$GLOBALS['b2bking_data'] = array();
 B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_fail );
 $condition_fail_fee_found = false;
 foreach ( $dynamic_cart_condition_fail->get_fees() as $dynamic_fee ) {
@@ -3724,6 +3730,7 @@ codematrix_runtime_assert( false === $condition_fail_fee_found, 'Dynamic Rules r
 $dynamic_cart_condition_restore = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_restore->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules condition-restore cart is created with quantity 2' );
 WC()->cart = $dynamic_cart_condition_restore;
+$GLOBALS['b2bking_data'] = array();
 B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_restore );
 $condition_restore_fee_found = false;
 foreach ( $dynamic_cart_condition_restore->get_fees() as $dynamic_fee ) {
