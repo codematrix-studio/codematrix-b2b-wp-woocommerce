@@ -346,7 +346,9 @@ test('Select and add a variable-product variation through the storefront', async
   await expect(quantity).toHaveValue('2');
 
   await addToCart.click();
-  await expect(page.getByRole('alert')).toContainText('has been added to your cart');
+  // Variable-product pages also expose an empty screen-reader reset alert and
+  // a variation-price alert. Verify the add-to-cart result in the cart instead
+  // of querying the ambiguous generic ARIA alert role.
 
   await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
   await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
