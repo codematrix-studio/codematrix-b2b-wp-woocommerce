@@ -3703,6 +3703,10 @@ codematrix_runtime_assert(
 	2.0 === B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity( $cart_discount_rule_id ),
 	'Dynamic Rules complete-scope quantity evaluator reads quantity 2 from the current cart'
 );
+codematrix_runtime_assert(
+	array( $cart_discount_rule_id ) === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $cart_discount_rule_id ) ),
+	'Dynamic Rules complete-scope condition filter retains the cart-total rule when quantity 2 is greater than 1'
+);
 B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
 $condition_pass_fee = null;
 foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
