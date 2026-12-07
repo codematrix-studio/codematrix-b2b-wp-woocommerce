@@ -29,7 +29,7 @@ Standalone PHP harness не загружает WordPress или WooCommerce. О�
 
 ### WordPress/WooCommerce Runtime smoke
 
-Workflow создаёт временное окружение WordPress + WooCommerce с MySQL в GitHub Actions. Локальный Docker и локальный сайт разработчика не используются. Browser acceptance запускает Playwright по всему каталогу `tests/browser/`.
+Workflow создаёт временное окружение WordPress + WooCommerce с MySQL в GitHub Actions. Локальный Docker и локальный сайт разработчика не используются. Browser acceptance запускает Playwright по всему каталогу `tests/browser/`; playwright.config.cjs ограничивает запуск одним worker, чтобы изолировать тесты от конкурирующих запросов к однопоточному PHP server в CI.
 
 Основные сценарии, уже присутствующие в runtime suite (покрытие конкретных сценариев фиксируется в [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md)):
 
@@ -41,12 +41,14 @@ Workflow создаёт временное окружение WordPress + WooCom
 - распространение группы на дочерние аккаунты;
 - реальные WooCommerce payment/shipping filters;
 - Admin Dashboard и Reports: browser checks для HTTP status, Chartist и tooltip asset responses, `window.Chartist` и отсутствия uncaught JS errors;
+- WordPress profile.php и user-edit.php: проверка B2BKing global admin script/localization, SweetAlert2, Media Library и отсутствия Chartist/DataTables;
+- Legacy WooCommerce orders и HPOS wc-orders: проверка HTTP status и отсутствия B2BKing global admin JS, Chartist и DataTables;
 - Dynamic Rules: add-to-cart, classic cart update, Store API quantity callbacks, quantity metadata, Required Multiple и отдельные условия/области применения; `WC_AJAX::add_to_cart()` для variable variation проверяет оба режима Required Multiple parent minimum и JSON fragments/cart hash;
 - Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage;
 - Price Storage migration/restore и отдельный MyISAM сценарий;
 - деактивация и повторная активация плагина.
 
-Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Browser acceptance для Dashboard и Reports подтверждает загрузку Chartist только на этих двух экранах. Эти проверки не заменяют проверку полного административного интерфейса или локального Herd.
+Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Browser acceptance проверяет Dashboard/Reports, WordPress profile/user-edit и legacy/HPOS order screens. Это подтверждает только перечисленные экраны и их asset scope, а не полный административный интерфейс, все CRM Hub взаимодействия или локальный Herd.
 
 Список выше — обзор существующих областей, а не утверждение, что каждый возможный сценарий каждой функции уже покрыт.
 
