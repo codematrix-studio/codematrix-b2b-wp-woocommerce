@@ -103,6 +103,7 @@ $required_multiple_options = array(
     'b2bking_enable_subaccounts_setting',
     'b2bking_enable_parent_account_equivalence',
     'b2bking_plugin_status_setting',
+    'b2bking_enable_company_approval_setting',
 );
 foreach ($required_multiple_options as $option_name) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
