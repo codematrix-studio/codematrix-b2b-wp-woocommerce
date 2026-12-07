@@ -847,12 +847,14 @@
 							if (status) {
 								status.textContent = notesResult.success ? b2bking.saved : b2bking.error;
 								status.hidden = false;
-								window.setTimeout(function() { status.hidden = true; }, 2000);
+								status.style.display = 'inline';
+								window.setTimeout(function() { status.style.display = ''; }, 2000);
 							}
 						} catch (error) {
 							if (status) {
 								status.textContent = b2bking.error;
 								status.hidden = false;
+								status.style.display = 'inline';
 							}
 						} finally {
 							target.disabled = false;
