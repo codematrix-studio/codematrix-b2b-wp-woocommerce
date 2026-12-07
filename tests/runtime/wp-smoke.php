@@ -6304,7 +6304,7 @@ codematrix_runtime_assert(
 	'Offer rendering flags 2.5 requested units as insufficient when managed stock is 2; error: ' . $offer_shortcode_error
 );
 
-// CRM Hub must not treat comma-separated user/group IDs as substring matches.
+// CRM Hub multiple-option matching must compare complete comma-separated tokens.
 $crm_rules_prefix_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
@@ -6312,19 +6312,54 @@ $crm_rules_prefix_rule_id = wp_insert_post(
 		'post_title'  => 'CI CRM rule ID prefix collision',
 	)
 );
-update_post_meta( $crm_rules_prefix_rule_id, 'b2bking_rule_what', 'replace_prices_quote' );
-update_post_meta( $crm_rules_prefix_rule_id, 'b2bking_rule_who', 'multiple_options' );
+$crm_rules_exact_rule_id = wp_insert_post(
+	array(
+		'post_type'   => 'b2bking_rule',
+		'post_status' => 'publish',
+		'post_title'  => 'CI CRM exact rule ID match',
+	)
+);
+foreach ( array( $crm_rules_prefix_rule_id, $crm_rules_exact_rule_id ) as $crm_rule_id ) {
+	update_post_meta( $crm_rule_id, 'b2bking_rule_what', 'replace_prices_quote' );
+	update_post_meta( $crm_rule_id, 'b2bking_rule_who', 'multiple_options' );
+}
 update_post_meta(
 	$crm_rules_prefix_rule_id,
 	'b2bking_rule_who_multiple_options',
 	'user_' . $dynamic_user_id . '0,group_' . $dynamic_group_id . '0'
 );
-$crm_rules_prefix_panel = B2BKing_Admin::b2bking_render_crm_panel( $dynamic_user_id, 'rules' );
-$crm_rules_prefix_false_positive = false !== strpos( $crm_rules_prefix_panel, 'CI CRM rule ID prefix collision' );
+update_post_meta(
+	$crm_rules_exact_rule_id,
+	'b2bking_rule_who_multiple_options',
+	'user_' . $dynamic_user_id . ',group_' . $dynamic_group_id
+);
+$crm_rules_match_labels = array(
+	'user_' . $dynamic_user_id => 'Direct account rule',
+	'group_' . $dynamic_group_id => 'Customer group',
+	'all_registered' => 'All registered customers',
+	'everyone_registered_b2b' => 'All registered B2B customers',
+);
+$crm_rules_match_method = new ReflectionMethod( 'B2BKing_Admin', 'b2bking_get_crm_replace_quote_rules' );
+$crm_rules_match_method->setAccessible( true );
+$crm_rules_match_result = $crm_rules_match_method->invoke(
+	null,
+	$dynamic_user_id,
+	$dynamic_group_id,
+	true,
+	$crm_rules_match_labels,
+	20
+);
+$crm_rules_prefix_false_positive = in_array( $crm_rules_prefix_rule_id, $crm_rules_match_result['ids'], true );
+$crm_rules_exact_match_found = in_array( $crm_rules_exact_rule_id, $crm_rules_match_result['ids'], true );
 wp_delete_post( $crm_rules_prefix_rule_id, true );
+wp_delete_post( $crm_rules_exact_rule_id, true );
 codematrix_runtime_assert(
 	! $crm_rules_prefix_false_positive,
 	'CRM Hub excludes quote rules whose multiple-option user/group IDs only share a numeric prefix'
+);
+codematrix_runtime_assert(
+	$crm_rules_exact_match_found,
+	'CRM Hub includes quote rules with exact multiple-option user/group ID tokens'
 );
 
 echo 'WordPress/WooCommerce runtime smoke tests passed.' . PHP_EOL;
