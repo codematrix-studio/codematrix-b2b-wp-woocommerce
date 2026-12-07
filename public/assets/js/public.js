@@ -1922,63 +1922,95 @@
 
 		// on click 'save list' in bulk order form
 		
-		$('.b2bking_bulkorder_form_container_bottom_save_button').on('click', function(){
-			let title = window.prompt(b2bking_display_settings.save_list_name, "");
-
-			if (title !== '' && title !== null){
-
-				let productString = ''; 
-				// loop through all bulk order form lines
-				document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
-					var classList = $(textinput).attr('class').split(/\s+/);
-					$.each(classList, function(index, item) {
-							// foreach line if it has selected class, get selected product ID 
-						    if (item.includes('b2bking_selected_product_id_')) {
-						    	let productID = item.split('_')[4];
-						    	let quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
-						    	if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1){
-						    		// set product
-						    		productString+=productID+':'+quantity+'|';
-						    	}
-					    }
-					});
-				});
-				// if not empty, send
-				if (productString !== ''){
-					// replace icon with loader
-					var buttonoriginal = $('.b2bking_bulkorder_form_container_bottom_save_button').html();
-					$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_bulkorder_form_container_bottom_save_button_icon');
-					$('.b2bking_bulkorder_form_container_bottom_save_button_icon').remove();
-
-					// build pricelist to be saved
-					let pricestringsend = '';
-					Object.entries(prices).forEach(function (index) {
-						let idstring = index[0];
-						let price = index[1];
-						let id = idstring.split('B2BKINGPRICE')[0];
-						pricestringsend += id+':'+price+'|';
-					});
-
-					var datavar = {
-			            action: 'b2bking_bulkorder_save_list',
-			            security: b2bking_display_settings.security,
-			            productstring: productString,
-			            title: title,
-			            pricelist: pricestringsend
-			        };
-
-
-					$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-						// restore button
-						$('.b2bking_bulkorder_form_container_bottom_save_button').html(buttonoriginal);
-						alert(b2bking_display_settings.list_saved);
-					});
-				} else {
-					alert(b2bking_display_settings.list_empty);
-				}	
+		document.addEventListener('click', function(event){
+			if (!(event.target instanceof Element)){
+				return;
 			}
-		});
 
+			var saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button');
+			if (!saveButton){
+				return;
+			}
+
+			var title = window.prompt(b2bking_display_settings.save_list_name, "");
+			if (title === '' || title === null){
+				return;
+			}
+
+			var productString = '';
+			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productElement){
+				var selectedProductClass = Array.from(productElement.classList).find(function(className){
+					return className.includes('b2bking_selected_product_id_');
+				});
+
+				if (!selectedProductClass){
+					return;
+				}
+
+				var productID = selectedProductClass.split('_')[4];
+				var quantityField = productElement.parentElement
+					? productElement.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
+					: null;
+				var quantity = quantityField ? quantityField.value : '';
+
+				if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1){
+					productString += productID + ':' + quantity + '|';
+				}
+			});
+
+			if (productString === ''){
+				window.alert(b2bking_display_settings.list_empty);
+				return;
+			}
+
+			var buttonOriginal = saveButton.innerHTML;
+			var buttonIcon = saveButton.querySelector('.b2bking_bulkorder_form_container_bottom_save_button_icon');
+			if (buttonIcon){
+				var loader = document.createElement('img');
+				loader.className = 'b2bking_loader_icon_button';
+				loader.src = b2bking_display_settings.loadertransparenturl;
+				buttonIcon.parentNode.insertBefore(loader, buttonIcon);
+				buttonIcon.remove();
+			}
+
+			var priceListString = '';
+			Object.entries(prices).forEach(function(entry){
+				var idString = entry[0];
+				var price = entry[1];
+				var id = idString.split('B2BKINGPRICE')[0];
+				priceListString += id + ':' + price + '|';
+			});
+
+			var data = new URLSearchParams({
+				action: 'b2bking_bulkorder_save_list',
+				security: b2bking_display_settings.security,
+				productstring: productString,
+				title: title,
+				pricelist: priceListString,
+			});
+
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+				},
+				body: data.toString(),
+			})
+			.then(function(response){
+				if (!response.ok){
+					throw new Error('Bulk order list save failed: ' + response.status);
+				}
+				saveButton.innerHTML = buttonOriginal;
+				window.alert(b2bking_display_settings.list_saved);
+			})
+			.catch(function(error){
+				saveButton.innerHTML = buttonOriginal;
+				if (window.console && typeof window.console.warn === 'function'){
+					window.console.warn('B2BKing bulk order list save failed:', error);
+				}
+			});
+		});
 		var ignoreTime = false;
 		// get if there are multiple forms
 		if (jQuery('.b2bking_bulkorder_container_final').length > 1){
