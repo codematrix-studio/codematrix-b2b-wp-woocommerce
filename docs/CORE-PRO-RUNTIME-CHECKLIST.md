@@ -1786,3 +1786,19 @@ This is a runtime callback test only. It does not close browser acceptance for v
 **Production correction:** Store API permission validation now runs on `woocommerce_store_api_checkout_update_order_meta` and throws a `RouteException` before payment processing when a subaccount has no purchase permission. Classic checkout validation remains unchanged.
 
 **Boundary:** first-level subaccounts only. Nested subaccount order placement, purchase-approval workflow, external payment processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## 83. Store API — Company Approval gateway for subaccount order submission (2026-12-07)
+
+**Automated browser/HTTP result:** PASS — Runtime CI [47780879849](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47780879849) (#565), Static CI [47780879866](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47780879866), both on commit `202631911901c1f68ff46635329170574c332ff7`.
+
+- [x] Create a B2B parent and first-level subaccount in one group.
+- [x] Enable purchase permission and the parent-approval requirement for the subaccount.
+- [x] Add the fixture product and submit Store API checkout with `b2bking-approval-gateway`.
+- [x] Verify successful payment handling, order-received redirect and `pcompany` order status.
+- [x] Verify persisted customer ID, `b2bking_order_approval_gateway=yes` and parent/group metadata before cleanup.
+- [x] Delete the disposable order and restore the original Company Approval setting.
+
+The initial Runtime #563 failure was caused by the fixture not enabling `b2bking_enable_company_approval_setting`; the gateway is registered conditionally. Enabling it in the isolated fixture fixed the browser acceptance. No production code change was needed.
+
+**Boundary:** the pending approval order submission is covered. Parent-side approve/reject action, notification delivery, post-approval payment, nested subaccounts, external payment processing and local Herd acceptance remain **NOT TESTED**.
