@@ -340,9 +340,30 @@
 
 
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					// redirect to conversation
+				var requestBody = new URLSearchParams(datavar);
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+					},
+					body: requestBody.toString(),
+				})
+				.then(function(response){
+					if (!response.ok){
+						throw new Error('HTTP ' + response.status);
+					}
+					return response.text();
+				})
+				.then(function(response){
+					// Redirect to the newly created conversation.
 					window.location = response;
+				})
+				.catch(function(error){
+					if (window.console && typeof window.console.warn === 'function'){
+						window.console.warn('B2BKing: new conversation request failed.', error);
+					}
 				});
 			}
 		});
