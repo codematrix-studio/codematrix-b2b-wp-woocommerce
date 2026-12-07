@@ -408,7 +408,7 @@ The workflow now runs the complete `tests/browser` directory rather than naming 
 
 ## 98. Admin profile and WooCommerce order asset scope — browser acceptance (2026-12-07)
 
-**Automated result:** PASS — Runtime CI #625 [47837805204](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47837805204) on tested commit `a6a7bc9da2bcaec7b35911fb7911b99c647d7270`; Static CI #1501 [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
+**Automated result:** PASS — Runtime CI #626 [47838881353](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881353) and Static CI #1501 [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529), both on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
 
 The Playwright suite was expanded to 16 tests and configured for one worker to avoid concurrent browser sessions competing for the disposable local PHP/WordPress server.
 
