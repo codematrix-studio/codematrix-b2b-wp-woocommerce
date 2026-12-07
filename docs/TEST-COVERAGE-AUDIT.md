@@ -528,3 +528,14 @@ The fixture writes variation-level min/max/step metadata (`2.25`, `4.75`, `0.25`
 Runtime #516 initially stopped during fixture seeding: the test called `metadata_exists()` with two arguments and `option` as metadata type. That function requires three arguments and does not inspect `wp_options`. The fixture now checks the option table directly. This was a test-fixture correction; production plugin code was not changed. Runtime #517 passed all steps, including browser acceptance, Dynamic Rules HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1306 passed all validation steps.
 
 **Boundaries:** one variation and classic-cart quantity persistence are covered. The test does not assert the variation step value, variation-specific Required Multiple, other variation types/attributes, variable-product Store API operations, order submission, payment gateway processing, or local Herd acceptance. These remain **NOT TESTED**.
+
+
+## Required Multiple variation-specific quantity callback — Runtime CI #518 / Static CI #1310 (2026-12-07)
+
+**CI:** Runtime [47759160899](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47759160899) — SUCCESS; Static [47759160889](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47759160889) — SUCCESS. Both workflows ran against commit `882f95926fc46e11f814570a029d054b16153f93`.
+
+The runtime smoke test invokes `B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation()` for a WooCommerce variation fixture with variation-level step metadata `0.25`. It asserts that the callback returns `step=0.25` and `min_value=0.25`. The test temporarily enables product-level min/max/step metadata, restores the original option state afterward, and resets B2BKing request cache before/after the assertion.
+
+This extends prior coverage that checked Required Multiple rule conditions for duplicate lines and sibling-variation exclusion, and separately checked callback registration. It now exercises the variation-specific quantity-args callback itself.
+
+**Boundary:** this is an in-process runtime callback assertion, not a browser assertion. Whether WooCommerce includes the returned step in the available-variation payload, and whether the storefront theme exposes/enforces it, remains **NOT TESTED**. No production plugin code was changed.
