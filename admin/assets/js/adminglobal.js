@@ -803,10 +803,11 @@
 				};
 
 				document.addEventListener('click', async function(event) {
-					var target = event.target.closest(
+					var eventTarget = event.target instanceof Element ? event.target : null;
+					var target = eventTarget ? eventTarget.closest(
 						'.b2bking-crm-tab-btn, .b2bking-crm-save-notes, .b2bking-crm-file-dl-reg, ' +
 						'.b2bking-crm-file-dl, .b2bking-crm-file-view, .b2bking-crm-file-del, .b2bking-crm-upload-btn'
-					);
+					) : null;
 					if (!target) {
 						return;
 					}
@@ -876,7 +877,7 @@
 						} else if (parseInt(b2bking.download_go_to_file, 10) === 2) {
 							window.open(b2bking.adminurl + 'upload.php?item=' + encodeURIComponent(registrationAttachment), '_blank');
 						} else {
-							var downloadUrl = new URL(b2bking.ajaxurl);
+							var downloadUrl = new URL(b2bking.ajaxurl, window.location.href);
 							downloadUrl.searchParams.set('action', 'b2bkinghandledownloadrequest');
 							downloadUrl.searchParams.set('security', b2bking.security);
 						downloadUrl.searchParams.set('attachment', registrationAttachment);
@@ -913,7 +914,7 @@
 								security: b2bking.security,
 								attachment_id: target.dataset.attachment,
 								user_id: target.dataset.userId,
-								registration: target.dataset.registration ? 1 : 0
+								registration: target.dataset.registration === '1' ? 1 : 0
 							});
 							var removeResult = await removeResponse.json();
 							if (removeResponse.ok && removeResult.success && fileRow) {
