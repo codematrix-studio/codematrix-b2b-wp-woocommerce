@@ -19,6 +19,30 @@ foreach ($fixtures as $fixture) {
     }
 }
 
+$required_multiple_rule = get_page_by_title('CM Browser Required Multiple Variation', OBJECT, 'b2bking_rule');
+if ($required_multiple_rule) {
+    wp_delete_post($required_multiple_rule->ID, true);
+}
+
+$required_multiple_options = array(
+    'b2bking_disable_dynamic_rule_requiredmultiple_setting',
+    'b2bking_have_required_multiple_rules',
+    'b2bking_have_required_multiple_rules_list',
+    'b2bking_have_required_multiple_rules_list_ids',
+);
+foreach ($required_multiple_options as $option_name) {
+    $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
+    $saved_value_name = 'cm_browser_original_' . $option_name . '_value';
+    $saved_exists = get_option($saved_exists_name, '__missing__');
+    if ($saved_exists === 'yes') {
+        update_option($option_name, get_option($saved_value_name, ''));
+    } elseif ($saved_exists === 'no') {
+        delete_option($option_name);
+    }
+    delete_option($saved_exists_name);
+    delete_option($saved_value_name);
+}
+
 $product = get_page_by_path('cm-browser-storefront-product', OBJECT, 'product');
 if ($product) {
     wp_delete_post($product->ID, true);
