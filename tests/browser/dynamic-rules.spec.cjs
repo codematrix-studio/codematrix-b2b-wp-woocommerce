@@ -1454,5 +1454,29 @@ test('Route Store API subaccount orders through parent approval gateway', async 
   expect(parentApproval.status).toBe(200);
   expect(parentApproval.body.trim()).toBe('success');
 
+  // The subaccount that owns the order must now see the Pay Now link on its order details.
+  await page.context().clearCookies();
+  await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#loginform')).toBeVisible();
+  await page.locator('#user_login').fill('cm_browser_subaccount_approval');
+  await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
+  await page.locator('#wp-submit').click();
+  await page.waitForLoadState('domcontentloaded');
+  await page.goto(`${baseUrl}/my-account/view-order/${approvalCheckout.orderId}/`);
+  const payNowLink = page.locator('a.b2bking_pay_now_link');
+  await expect(payNowLink).toBeVisible();
+  await expect(payNowLink).toHaveText('Pay Now');
+  const payNowUrl = await payNowLink.getAttribute('href');
+  expect(payNowUrl).toContain('order-pay');
+  expect(payNowUrl).toContain(approvalCheckout.orderKey);
+
+  // Open the actual WooCommerce order-pay page, but do not submit a payment.
+  await page.goto(payNowUrl);
+  await expect(page.locator('form#order_review')).toBeVisible();
+  const availablePaymentMethods = await page.locator('input[name="payment_method"]').evaluateAll(
+    inputs => inputs.map(input => input.value)
+  );
+  expect(availablePaymentMethods).toContain('cheque');
+
   // Cleanup reads the persisted order and verifies its pending-payment status and approval metadata.
 });
