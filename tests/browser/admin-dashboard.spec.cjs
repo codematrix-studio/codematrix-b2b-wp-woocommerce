@@ -217,9 +217,12 @@ test('CRM Hub file controls upload, download and remove a customer file', async 
   );
   await selectButton.click();
   const uploadResponse = await uploadResponsePromise;
-  await uploadNavigationPromise;
   expect(uploadResponse.status(), 'CRM file upload AJAX HTTP status').toBe(200);
-  // The upload success callback reloads the profile, so verify the persisted file row after navigation.
+  const uploadPayload = await uploadResponse.json();
+  expect(uploadPayload.success, 'CRM file upload AJAX success').toBe(true);
+  await uploadNavigationPromise;
+  // Reload resets the active CRM tab to Overview; reopen Files before checking its rows.
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="files"]').click();
   await expect(page.locator('.b2bking-crm-file-row').filter({ hasText: 'cm-crm-hub-browser-fixture.txt' })).toBeVisible();
 
   const downloadResponsePromise = page.waitForResponse(response =>
