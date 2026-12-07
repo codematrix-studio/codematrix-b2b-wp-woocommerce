@@ -2415,7 +2415,19 @@
 		            listval: listval,
 		        };
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				const requestBody = new URLSearchParams(datavar);
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) throw new Error('Bulk-order add to cart failed with HTTP status ' + response.status);
+							return response.text();
+						})
+						.then(function(response) {
 					if (parseInt(b2bking_display_settings.redirect_cart_add_cart_classic_form) === 1){
 						window.location = b2bking_display_settings.carturl;
 					} else {
@@ -2425,7 +2437,11 @@
 						$( document.body ).trigger( 'wc_fragment_refresh' );
 
 					}
-				});
+				
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: bulk-order add to cart failed.', error);
+						});
 			}
 		});
 
@@ -2811,7 +2827,19 @@
 		            nonadaptive: jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0
 		        };
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				const requestBody = new URLSearchParams(datavar);
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) throw new Error('Purchase-list product data lookup failed with HTTP status ' + response.status);
+							return response.text();
+						})
+						.then(function(response) {
 					let results = response;
 					if (results !== '"empty"'){
 						let resultsObject = JSON.parse(results);
@@ -2833,7 +2861,11 @@
 							}
 						});
 					}
-				});
+				
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: purchase-list product data lookup failed.', error);
+						});
 				var productID = 0;
 				var classList = $(textinput).attr('class').split(/\s+/);
 				$.each(classList, function(index, item) {
@@ -3297,7 +3329,29 @@
 
 				if (addCartClear === 'yes'){
 					addCartClear = 'no';
-					$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+					const requestBody = new URLSearchParams();
+						Object.keys(datavar).forEach(function(key) {
+							const value = datavar[key];
+							if (Array.isArray(value)) {
+								value.forEach(function(item) {
+									requestBody.append(key + '[]', item);
+								});
+							} else if (value !== undefined && value !== null) {
+								requestBody.append(key, value);
+							}
+						});
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) throw new Error('Order-form add to cart failed with HTTP status ' + response.status);
+							return response.text();
+						})
+						.then(function(response) {
 
 						let subtotal = response;
 						jQuery('.b2bking_cream_view_cart_price').html(subtotal);
@@ -3386,7 +3440,11 @@
 							addCartClear = 'yes';		
 
 						}, 500);						
-					});
+					
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: order-form add to cart failed.', error);
+						});
 
 				} else {
 					setTimeout(function(){
@@ -3474,7 +3532,19 @@
 
 					        };
 
-							$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+							const requestBody = new URLSearchParams(datavar);
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) throw new Error('Indigo bulk-order product search failed with HTTP status ' + response.status);
+							return response.text();
+						})
+						.then(function(response) {
 
 								// 1. populate data for prices
 								let display = '';
@@ -3521,7 +3591,11 @@
 
 
 								}
-							});
+							
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: indigo bulk-order product search failed.', error);
+						});
 
 						}
 
@@ -3914,7 +3988,19 @@
 					        	datavar['attr_'+item] = $('.b2bking_attribute_value_'+item).val();
 					        });
 
-							$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+							const requestBody = new URLSearchParams(datavar);
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) throw new Error('Cream bulk-order product search failed with HTTP status ' + response.status);
+							return response.text();
+						})
+						.then(function(response) {
 
 								// 1. populate data for prices
 								let display = '';
@@ -3967,7 +4053,11 @@
 
 
 								}
-							});
+							
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: cream bulk-order product search failed.', error);
+						});
 
 						}
 
