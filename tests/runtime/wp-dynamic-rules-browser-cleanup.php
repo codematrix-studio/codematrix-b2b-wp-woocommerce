@@ -32,6 +32,14 @@ foreach ($checkout_orders as $checkout_order) {
         'b2bking_main_account_user_id' => array($expected_main_account_id, (int) $checkout_order->get_meta('b2bking_main_account_user_id', true)),
         '_customer_user_main' => array($expected_customer_user_main, (int) $checkout_order->get_meta('_customer_user_main', true)),
     );
+    if ($checkout_order->get_payment_method() === 'b2bking-approval-gateway') {
+        $order_meta_checks['b2bking_order_approval_gateway'] = array('yes', (string) $checkout_order->get_meta('b2bking_order_approval_gateway', true));
+        if ($checkout_order->get_status() !== 'pcompany') {
+            fwrite(STDERR, 'Company approval gateway order has unexpected status: ' . $checkout_order->get_status() . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+    }
     foreach ($order_meta_checks as $meta_key => $values) {
         if ($values[0] !== $values[1]) {
             fwrite(STDERR, 'Checkout order metadata mismatch for ' . $meta_key
@@ -71,6 +79,7 @@ $required_multiple_options = array(
     'b2bking_have_required_multiple_rules_list',
     'b2bking_have_required_multiple_rules_list_ids',
     'woocommerce_cheque_settings',
+    'woocommerce_b2bking-approval-gateway_settings',
     'b2bking_enable_subaccounts_setting',
     'b2bking_enable_parent_account_equivalence',
     'b2bking_plugin_status_setting',
@@ -97,10 +106,14 @@ if (file_exists($coming_soon_exclusion_path)) {
 
 // Remove the disposable B2B parent/subaccount pair and group.
 require_once ABSPATH . 'wp-admin/includes/user.php';
+$approval_subaccount_user_id = (int) get_option('cm_browser_approval_subaccount_user_id', 0);
 $subaccount_user_id = (int) get_option('cm_browser_subaccount_user_id', 0);
 $allowed_subaccount_user_id = (int) get_option('cm_browser_allowed_subaccount_user_id', 0);
 $parent_user_id = (int) get_option('cm_browser_subaccount_parent_user_id', 0);
 $subaccount_group_id = (int) get_option('cm_browser_subaccount_group_id', 0);
+if ($approval_subaccount_user_id && get_user_by('id', $approval_subaccount_user_id)) {
+    wp_delete_user($approval_subaccount_user_id);
+}
 if ($subaccount_user_id && get_user_by('id', $subaccount_user_id)) {
     wp_delete_user($subaccount_user_id);
 }
@@ -113,6 +126,7 @@ if ($parent_user_id && get_user_by('id', $parent_user_id)) {
 if ($subaccount_group_id) {
     wp_delete_post($subaccount_group_id, true);
 }
+delete_option('cm_browser_approval_subaccount_user_id');
 delete_option('cm_browser_subaccount_user_id');
 delete_option('cm_browser_allowed_subaccount_user_id');
 delete_option('cm_browser_subaccount_parent_user_id');
