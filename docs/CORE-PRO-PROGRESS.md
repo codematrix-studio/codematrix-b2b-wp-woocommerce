@@ -2,7 +2,7 @@
 
 **Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47754076898](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47754076898) (#508), SUCCESS на commit `64febd4bd54e550bef8585e7e42f46cb31660619`; все runtime steps прошли, включая WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Browser acceptance проверяет variable product: выбор вариации `small`, заполнение `variation_id`, добавление в classic cart и количество `2`. **Последний успешный Static CI:** [47754076973](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47754076973) (#1294), SUCCESS на том же commit; проверены PHP syntax, standalone validation, Node tests, JS/JSX syntax и JSON validation. Предыдущий Runtime CI #496 ([47700789167](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47700789167), commit `960356de8a2ee70e4d9ac172ec178f251453665d`) подтверждает simple-product checkout order review и Store API cart end-to-end с cart-total discount. Production defaults не менялись. Полная матрица вариаций, variation-specific min/max в браузере, Store API операции с variable products, изменение количества через Store API, размещение заказа и оплата остаются NOT TESTED.
+**Последний успешный Runtime CI:** [47758157377](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157377) (#517), SUCCESS на commit `0c154e5a497140e2781a5743f9c6a9af599fb303`; все runtime steps прошли, включая WordPress/WooCommerce smoke, Playwright browser acceptance variation-specific min/max, Dynamic Rules admin-ajax HTTP regression, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Browser acceptance подтверждает для вариации `small` min `2.25`, max `4.75`, initial quantity `2.25`, добавление quantity `3` в classic cart и сохранение quantity `3` в корзине. **Последний успешный Static CI:** [47758157530](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157530) (#1306), SUCCESS на том же commit; проверены PHP syntax, standalone validation, Node tests, JS/JSX syntax и JSON validation. Предыдущий Runtime CI #496 ([47700789167](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47700789167), commit `960356de8a2ee70e4d9ac172ec178f251453665d`) подтверждает simple-product checkout order review и Store API cart end-to-end с cart-total discount. Production defaults не менялись. Полная матрица вариаций, variation-specific Required Multiple, Store API операции с variable products, изменение количества через Store API, размещение заказа и оплата остаются NOT TESTED.
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
 
@@ -92,7 +92,7 @@ Playwright запускает реальный Chromium против disposable 
 
 ## Ближайшая последовательность
 
-1. Проверить variation-specific min/max и Required Multiple в браузере на реальном storefront; текущий variable-product smoke покрывает только выбор одной вариации и добавление количества 2 в classic cart.
+1. Проверка variation-specific min/max в браузере завершена: min/max, initial quantity и сохранение выбранного количества в classic cart подтверждены Runtime #517. Required Multiple для выбранной вариации остаётся отдельным сценарием.
 2. Закрывать подтверждённые пробелы Customer Pricing, Group Rules, checkout и admin UI; новые тесты добавлять только для конкретных поддерживаемых сценариев и обнаруженных рисков.
 3. Проверить дополнительные Store API сценарии, включая изменение количества и variable-product operations, если они используются продуктом.
 4. Провести локальную приёмку на Herd и совместимость на согласованных версиях WordPress/WooCommerce.
@@ -127,3 +127,16 @@ Playwright использует опубликованный variable product fi
 Runtime #508 завершил SUCCESS все workflow steps: WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Static #1294 также SUCCESS.
 
 **Границы:** проверен один variable product fixture и одна выбранная вариация `small` с количеством 2 через classic cart. Не проверены полная матрица типов/атрибутов вариаций, variation-specific min/max в браузере, Store API add/update/remove для variable products, checkout order submission, платёжный шлюз и локальная приёмка на Herd.
+
+
+## 77. Variable product — variation-specific min/max in storefront (2026-12-07)
+
+**Browser acceptance:** PASS — Runtime CI [47758157377](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157377) (#517) on commit `0c154e5a497140e2781a5743f9c6a9af599fb303`; Static CI [47758157530](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157530) (#1306) — SUCCESS on the same commit.
+
+The isolated variable-product fixture assigns the `small` variation its own quantity metadata: minimum `2.25`, maximum `4.75`, step `0.25`. The fixture temporarily disables the product-level min/max/step exclusion setting and restores its original existence/value during cleanup.
+
+Playwright selects `small` and verifies the storefront quantity input exposes min `2.25`, max `4.75`, and initial value `2.25`. It then enters quantity `3`, adds the variation to the classic cart, and verifies the cart row contains the selected variation and quantity `3`.
+
+Runtime #516 failed before browser acceptance because the fixture called `metadata_exists()` with an invalid two-argument signature and the wrong metadata type (`option`). The fixture was corrected to query the options table for existence before backing up the original option. No production plugin code was changed for this correction. Runtime #517 and Static #1306 both passed.
+
+**Boundaries:** this verifies variation-specific storefront min/max and quantity persistence for one variable-product fixture and one variation through the classic cart. It does not verify step `0.25`, variation-specific Required Multiple, sibling variations, Store API variable-product operations, checkout order submission, payment, or local Herd acceptance. Those remain **NOT TESTED**.
