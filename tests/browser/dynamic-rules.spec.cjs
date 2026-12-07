@@ -326,6 +326,9 @@ test('Select and add a variable-product variation through the storefront', async
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
+  // beforeEach authenticates as admin for the Dynamic Rules UI tests; this storefront scenario
+  // explicitly clears authentication so the guest-only Required Multiple fixture is exercised.
+  await page.context().clearCookies();
   await page.goto(`${baseUrl}/?pagename=cm-browser-variable-product-test`);
   const variationForm = page.locator('form.variations_form');
   await expect(variationForm).toBeVisible();
