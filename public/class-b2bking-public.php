@@ -1722,14 +1722,14 @@ class B2bking_Public{
 
 				if ($order->get_status()==='pending'){
 					$pay_now_url = esc_url( $order->get_checkout_payment_url() );
-					if (intval($order->get_total()) == 0){
+					if (floatval($order->get_total()) == 0){
 						esc_html_e('This order has been approved.','b2bking');
 					} else {
 						esc_html_e('This order has been approved. It is now pending payment.','b2bking');
 					}
 					echo '<br><br>';
 
-					if (intval($order->get_total()) != 0){
+					if (floatval($order->get_total()) != 0){
 						esc_html_e('Click to pay for the order: ','b2bking');
 						echo '<a class="b2bking_pay_now_link" href="'.esc_attr($pay_now_url).'">'.esc_html__('Pay Now','b2bking').'</a>';
 						echo '<br><br>';
