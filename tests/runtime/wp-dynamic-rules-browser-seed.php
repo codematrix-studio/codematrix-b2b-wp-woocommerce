@@ -109,6 +109,11 @@ foreach (array('small' => '10.00', 'large' => '12.00') as $size => $price) {
     $variation->set_price($price);
     $variation->set_stock_status('instock');
     $variable_id = $variation->save();
+    if ($size === 'small') {
+        update_post_meta($variable_id, 'b2bking_quantity_product_min_b2c', '2.25');
+        update_post_meta($variable_id, 'b2bking_quantity_product_max_b2c', '4.75');
+        update_post_meta($variable_id, 'b2bking_quantity_product_step_b2c', '0.25');
+    }
     if (!$variable_id) {
         fwrite(STDERR, 'Could not create CM Browser variable variation: ' . $size . PHP_EOL);
         exit(1);
