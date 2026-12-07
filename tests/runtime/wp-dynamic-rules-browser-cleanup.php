@@ -47,13 +47,19 @@ foreach ($checkout_orders as $checkout_order) {
     }
     if ($checkout_email === 'cm-browser-approval-subaccount-order@example.test') {
         $approval_gateway_meta = (string) $checkout_order->get_meta('b2bking_order_approval_gateway', true);
-        if ($checkout_order->get_status() !== 'pcompany' || $approval_gateway_meta !== 'yes') {
-            fwrite(STDERR, 'Company approval order state mismatch: expected pcompany / approval meta yes, received '
-                . $checkout_order->get_status() . ' / ' . var_export($approval_gateway_meta, true) . PHP_EOL);
+        $approval_decision_meta = (string) $checkout_order->get_meta('b2bking_order_approval', true);
+        if ($checkout_order->get_status() !== 'pending'
+            || $approval_gateway_meta !== 'yes'
+            || $approval_decision_meta !== 'yes'
+        ) {
+            fwrite(STDERR, 'Company approval order state mismatch: expected pending / gateway meta yes / approval meta yes, received '
+                . $checkout_order->get_status() . ' / '
+                . var_export($approval_gateway_meta, true) . ' / '
+                . var_export($approval_decision_meta, true) . PHP_EOL);
             $checkout_order->delete(true);
             exit(1);
         }
-        echo 'PASS: subaccount order is marked for parent-company approval' . PHP_EOL;
+        echo 'PASS: parent approval transitions the subaccount order to pending payment and persists approval metadata' . PHP_EOL;
     }
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
     $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
