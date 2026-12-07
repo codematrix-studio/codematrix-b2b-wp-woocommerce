@@ -11863,9 +11863,8 @@ $item_qty = $cart_item["quantity"];// Quantity
 												$product_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-													if(intval($element_array[1]) === intval($cart_item['product_id'])){
-														$product_quantity = $cart_item["quantity"];// Quantity
-														break;
+													if ( intval( $element_array[1] ) === intval( $cart_item['product_id'] ) ) {
+														$product_quantity += (float) $cart_item["quantity"];
 													}
 													}
 												}
