@@ -204,6 +204,7 @@ test('CRM Hub file controls upload, download and remove a customer file', async 
 
   await page.locator('.b2bking-crm-upload-btn').click();
   await expect(page.locator('.media-modal')).toBeVisible();
+  await page.getByRole('tab', { name: 'Media Library' }).click();
   const fixtureMedia = page.locator(`.media-modal .attachment[data-id="${crmFixtureAttachmentId}"]`);
   await expect(fixtureMedia).toBeVisible({ timeout: 10000 });
   await fixtureMedia.click();
@@ -270,9 +271,10 @@ test('Registration approval UI approves the pending CRM fixture customer', async
   await expect(page.locator('.swal2-popup')).toBeVisible();
   await page.locator('.swal2-confirm').click();
   const approvalResponse = await approvalResponsePromise;
+  const approvalBody = await approvalResponse.text();
   await approvalNavigationPromise;
   expect(approvalResponse.status(), 'Approve user AJAX HTTP status').toBe(200);
-  expect((await approvalResponse.text()).trim()).toBe('success');
+  expect(approvalBody.trim()).toBe('success');
 
   await page.waitForLoadState('networkidle');
   await expect(page.locator('#b2bking_registration_data_container .b2bking_user_registration_user_data_container_element_approval_button_approve')).toHaveCount(0);
