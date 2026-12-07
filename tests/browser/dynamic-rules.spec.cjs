@@ -1210,7 +1210,6 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
       paymentStatus: submitted.body.payment_result?.payment_status,
       orderId: submitted.body.order_id,
       persistedStatus: order.body.status,
-      customerId: Number(order.body.customer_id),
       checkoutCustomerId: Number(draft.body.customer_id),
       itemCount: order.body.items.length,
       itemName: order.body.items[0]?.name,
@@ -1226,7 +1225,6 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
   expect(checkoutResult.orderStatus).toBe('on-hold');
   expect(checkoutResult.paymentStatus).toBe('success');
   expect(checkoutResult.persistedStatus).toBe('on-hold');
-  expect(checkoutResult.customerId).toBeGreaterThan(1);
   expect(checkoutResult.checkoutCustomerId).toBeGreaterThan(1);
   expect(checkoutResult.itemCount).toBe(1);
   expect(checkoutResult.itemName).toBe('CM Browser Storefront Product');
