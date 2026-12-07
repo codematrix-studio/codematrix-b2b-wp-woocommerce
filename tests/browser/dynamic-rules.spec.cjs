@@ -763,5 +763,133 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   expect(Number(storeApiResult.body.totals.total_fees)).toBe(storeApiExpectedFee);
   expect(Number(storeApiResult.body.totals.total_price)).toBe(storeApiLineTotal + storeApiExpectedFee);
 
+  // Submit the current cart through the public Store API using the built-in
+  // cheque gateway enabled only by the isolated runtime fixture.
+  const checkoutResult = await page.evaluate(async expectedTotal => {
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
+    const readResponse = async response => {
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+      return {
+        status: response.status,
+        body,
+        headers: {
+          cartToken: response.headers.get('Cart-Token'),
+          nonce: response.headers.get('Nonce'),
+        },
+      };
+    };
+    const authHeaders = result => {
+      if (result.headers?.cartToken) return { 'Cart-Token': result.headers.cartToken };
+      if (result.headers?.nonce) return { Nonce: result.headers.nonce };
+      return null;
+    };
+
+    const cartResponse = await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const cart = await readResponse(cartResponse);
+    const cartHeaders = authHeaders(cart);
+    if (cart.status !== 200 || !cartHeaders || !Array.isArray(cart.body.items) || cart.body.items.length !== 1) {
+      return { stage: 'read-cart-before-checkout', status: cart.status, body: cart.body };
+    }
+
+    const draftResponse = await fetch(apiUrl('checkout'), {
+      credentials: 'same-origin',
+      headers: cartHeaders,
+      cache: 'no-store',
+    });
+    const draft = await readResponse(draftResponse);
+    if (draft.status !== 200 || draft.body.status !== 'checkout-draft') {
+      return { stage: 'get-checkout-draft', status: draft.status, body: draft.body };
+    }
+    const checkoutHeaders = authHeaders(draft) || cartHeaders;
+
+    const address = {
+      first_name: 'CodeMatrix',
+      last_name: 'Browser Test',
+      company: '',
+      address_1: '123 Test Street',
+      address_2: '',
+      city: 'San Francisco',
+      state: 'CA',
+      postcode: '94103',
+      country: 'US',
+      email: 'cm-browser-checkout@example.test',
+      phone: '4155550100',
+    };
+    const submitResponse = await fetch(apiUrl('checkout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        ...checkoutHeaders,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_address: address,
+        shipping_address: address,
+        customer_note: 'CM Browser Store API checkout acceptance',
+        payment_method: 'cheque',
+        payment_data: [],
+        expected_total: String(expectedTotal),
+      }),
+    });
+    const submitted = await readResponse(submitResponse);
+    if (submitted.status < 200 || submitted.status >= 300 ||
+        !submitted.body.order_id || !submitted.body.order_key) {
+      return { stage: 'submit-checkout', status: submitted.status, body: submitted.body };
+    }
+
+    const orderResponse = await fetch(apiUrl(`order/${submitted.body.order_id}`, {
+      key: submitted.body.order_key,
+      billing_email: 'cm-browser-checkout@example.test',
+    }), {
+      credentials: 'same-origin',
+      headers: authHeaders(submitted) || checkoutHeaders,
+      cache: 'no-store',
+    });
+    const order = await readResponse(orderResponse);
+    if (order.status !== 200 || !Array.isArray(order.body.items)) {
+      return { stage: 'read-created-order', status: order.status, body: order.body };
+    }
+
+    return {
+      stage: 'complete',
+      submitStatus: submitted.status,
+      orderStatus: submitted.body.status,
+      paymentStatus: submitted.body.payment_result?.payment_status,
+      orderId: submitted.body.order_id,
+      orderKeyReturned: Boolean(submitted.body.order_key),
+      persistedOrderStatus: order.body.status,
+      paymentMethod: order.body.payment_method,
+      itemCount: order.body.items.length,
+      itemName: order.body.items[0]?.name,
+      totalFees: Number(order.body.totals?.total_fees),
+      totalPrice: Number(order.body.totals?.total_price),
+    };
+  }, Number(storeApiResult.body.totals.total_price));
+
+  expect(checkoutResult.stage, JSON.stringify(checkoutResult)).toBe('complete');
+  expect(checkoutResult.submitStatus).toBeGreaterThanOrEqual(200);
+  expect(checkoutResult.submitStatus).toBeLessThan(300);
+  expect(checkoutResult.orderId).toBeGreaterThan(0);
+  expect(checkoutResult.orderKeyReturned).toBe(true);
+  expect(checkoutResult.orderStatus).toBe('on-hold');
+  expect(checkoutResult.paymentStatus).toBe('success');
+  expect(checkoutResult.persistedOrderStatus).toBe('on-hold');
+  expect(checkoutResult.paymentMethod).toBe('cheque');
+  expect(checkoutResult.itemCount).toBe(1);
+  expect(checkoutResult.itemName).toBe('CM Browser Storefront Product');
+  expect(checkoutResult.totalFees).toBe(storeApiExpectedFee);
+  expect(checkoutResult.totalPrice).toBe(storeApiLineTotal + storeApiExpectedFee);
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
