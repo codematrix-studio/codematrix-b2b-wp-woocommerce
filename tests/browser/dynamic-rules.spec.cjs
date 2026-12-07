@@ -1481,7 +1481,7 @@ test('Route Store API subaccount orders through parent approval gateway', async 
   // Cleanup reads the persisted order and verifies its pending-payment status and approval metadata.
 });
 
-test('Restrict nested Company Approval to the direct parent account', async ({ page }) => {
+test('Create and approve a nested subaccount order through its direct parent', async ({ page }) => {
   const loginAs = async username => {
     await page.context().clearCookies();
     await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
@@ -1490,14 +1490,161 @@ test('Restrict nested Company Approval to the direct parent account', async ({ p
     await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
     await page.locator('#wp-submit').click();
     await page.waitForLoadState('domcontentloaded');
-    await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product&cm_browser_session=${encodeURIComponent(username)}`);
+    await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-fractional-approval-product&cm_browser_session=${encodeURIComponent(username)}`);
   };
 
-  const attemptApproval = async () => page.evaluate(async () => {
-    const orderId = Number(window.cmBrowserNestedApprovalOrderId || 0);
+  await loginAs('cm_browser_nested_subaccount');
+  await expect(page.locator('form.cart')).toBeVisible();
+  const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
+  expect(productId).toBeGreaterThan(0);
+
+  const nestedCheckout = await page.evaluate(async ({ id, email }) => {
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
+    const readResponse = async response => {
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+      return {
+        status: response.status,
+        body,
+        headers: {
+          cartToken: response.headers.get('Cart-Token'),
+          nonce: response.headers.get('Nonce'),
+        },
+      };
+    };
+    const authHeaders = result => {
+      if (result.headers?.cartToken) return { 'Cart-Token': result.headers.cartToken };
+      if (result.headers?.nonce) return { Nonce: result.headers.nonce };
+      return null;
+    };
+
+    const initial = await readResponse(await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }));
+    const initialHeaders = authHeaders(initial);
+    if (initial.status !== 200 || !initialHeaders) {
+      return { stage: 'read-initial-cart', status: initial.status, body: initial.body };
+    }
+
+    const added = await readResponse(await fetch(apiUrl('cart/add-item', { id, quantity: 1 }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: initialHeaders,
+    }));
+    if (added.status !== 201) {
+      return { stage: 'add-product', status: added.status, body: added.body };
+    }
+
+    const cart = await readResponse(await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }));
+    const cartHeaders = authHeaders(cart);
+    if (cart.status !== 200 || !cartHeaders || cart.body.items?.length !== 1) {
+      return { stage: 'verify-cart', status: cart.status, body: cart.body };
+    }
+
+    const draft = await readResponse(await fetch(apiUrl('checkout'), {
+      credentials: 'same-origin',
+      headers: cartHeaders,
+      cache: 'no-store',
+    }));
+    if (draft.status !== 200 || Number(draft.body.customer_id) <= 1) {
+      return { stage: 'verify-nested-subaccount-session', status: draft.status, customerId: draft.body.customer_id, body: draft.body };
+    }
+
+    const address = {
+      first_name: 'CM Browser',
+      last_name: 'Nested Subaccount',
+      company: 'CodeMatrix Test',
+      address_1: '123 Test Street',
+      address_2: '',
+      city: 'San Francisco',
+      state: 'CA',
+      postcode: '94103',
+      country: 'US',
+      email,
+      phone: '4155550100',
+    };
+    const submitted = await readResponse(await fetch(apiUrl('checkout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        ...(authHeaders(draft) || cartHeaders),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_address: address,
+        shipping_address: address,
+        customer_note: 'CM Browser nested subaccount parent approval acceptance',
+        payment_method: 'b2bking-approval-gateway',
+        payment_data: [],
+        expected_total: String(cart.body.totals.total_price),
+      }),
+    }));
+    if (submitted.status < 200 || submitted.status >= 300 ||
+        !submitted.body.order_id || !submitted.body.order_key) {
+      return { stage: 'submit-nested-approval-checkout', status: submitted.status, body: submitted.body };
+    }
+
+    const order = await readResponse(await fetch(apiUrl(`order/${submitted.body.order_id}`, {
+      key: submitted.body.order_key,
+      billing_email: email,
+    }), {
+      credentials: 'same-origin',
+      headers: authHeaders(submitted) || cartHeaders,
+      cache: 'no-store',
+    }));
+    if (order.status !== 200 || !Array.isArray(order.body.items)) {
+      return { stage: 'read-nested-approval-order', status: order.status, body: order.body };
+    }
+
+    return {
+      stage: 'complete',
+      customerId: Number(draft.body.customer_id),
+      orderId: Number(submitted.body.order_id),
+      orderKey: submitted.body.order_key,
+      billingEmail: email,
+      paymentMethod: submitted.body.payment_method,
+      paymentStatus: submitted.body.payment_result?.payment_status,
+      orderStatus: submitted.body.status,
+      persistedStatus: order.body.status,
+      orderTotal: order.body.totals?.total_price,
+      redirectUrl: submitted.body.payment_result?.redirect_url,
+      itemCount: order.body.items.length,
+      itemName: order.body.items[0]?.name,
+    };
+  }, { id: productId, email: 'cm-browser-nested-approval-order@example.test' });
+
+  expect(nestedCheckout.stage, JSON.stringify(nestedCheckout)).toBe('complete');
+  expect(nestedCheckout.customerId).toBeGreaterThan(1);
+  expect(nestedCheckout.paymentMethod).toBe('b2bking-approval-gateway');
+  expect(nestedCheckout.paymentStatus).toBe('success');
+  expect(nestedCheckout.orderStatus).toBe('pcompany');
+  expect(nestedCheckout.persistedStatus).toBe('pcompany');
+  expect(nestedCheckout.orderId).toBeGreaterThan(0);
+  expect(nestedCheckout.orderTotal).toBeTruthy();
+  expect(Number(nestedCheckout.orderTotal)).toBeGreaterThan(0);
+  expect(Number(nestedCheckout.orderTotal)).toBeLessThan(100);
+  expect(nestedCheckout.itemCount).toBe(1);
+  expect(nestedCheckout.itemName).toBe('CM Browser Fractional Approval Product');
+
+  // Trigger WooCommerce thank-you hooks before testing the approval permissions.
+  await page.goto(nestedCheckout.redirectUrl);
+  await expect(page.getByRole('heading', { name: 'Order received' })).toBeVisible();
+
+  const attemptApproval = async orderId => page.evaluate(async id => {
     const nonce = window.b2bking_display_settings?.security || null;
-    if (!orderId || !nonce) {
-      return { status: 0, body: 'Missing nested order fixture ID or B2BKing nonce' };
+    if (!nonce) {
+      return { status: 0, body: 'Missing B2BKing nonce for the current account' };
     }
     const response = await fetch(window.b2bking_display_settings.ajaxurl, {
       method: 'POST',
@@ -1506,24 +1653,23 @@ test('Restrict nested Company Approval to the direct parent account', async ({ p
       body: new URLSearchParams({
         action: 'b2bking_approve_order',
         security: nonce,
-        orderid: String(orderId),
+        orderid: String(id),
       }),
     });
     return { status: response.status, body: await response.text() };
-  });
+  }, orderId);
 
-  await loginAs('cm_browser_nested_subaccount');
-  const nestedSubaccountAttempt = await attemptApproval();
+  const nestedSubaccountAttempt = await attemptApproval(nestedCheckout.orderId);
   expect(nestedSubaccountAttempt.status).toBe(200);
   expect(nestedSubaccountAttempt.body).toContain('Unauthorized');
 
   await loginAs('cm_browser_parent');
-  const grandparentAttempt = await attemptApproval();
+  const grandparentAttempt = await attemptApproval(nestedCheckout.orderId);
   expect(grandparentAttempt.status).toBe(200);
   expect(grandparentAttempt.body).toContain('Unauthorized');
 
   await loginAs('cm_browser_subaccount');
-  const directParentApproval = await attemptApproval();
+  const directParentApproval = await attemptApproval(nestedCheckout.orderId);
   expect(directParentApproval.status).toBe(200);
   expect(directParentApproval.body.trim()).toBe('success');
 });
