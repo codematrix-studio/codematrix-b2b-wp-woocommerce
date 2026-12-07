@@ -664,3 +664,14 @@ Runtime #584 also passed Dynamic Rules admin-ajax HTTP, MyISAM postmeta Price St
 A temporary MU-plugin adds a `pre_wp_mail` filter scoped to the approval subaccount and the expected parent-approval wording. It captures the `to`, subject and message arguments and returns `true` only for this disposable test email, preventing external dispatch. Cleanup verifies the recipient matches the order-owning subaccount, the subject is populated, and the body contains the approved order number and parent-approval wording.
 
 **Verified:** the approval flow reaches WordPress `wp_mail` with the expected message data. **Not verified:** SMTP/host transport acceptance, provider delivery or inbox receipt. No external email is sent by this test.
+
+
+## Company Approval — nested subaccount direct-parent authorization — Runtime CI #591 / Static CI #1438 (2026-12-07)
+
+**CI:** Runtime [47794721408](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47794721408) — SUCCESS; Static [47794721405](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47794721405) — SUCCESS. Both ran against tested commit `6c91468329e2504f33e651e1de392eda5409532b`. All 10 Playwright browser tests passed.
+
+A disposable second-level subaccount is created under a first-level subaccount, with a `pcompany` order pre-seeded for the nested user. The browser test verifies that the nested user cannot approve its own order, the top-level grandparent is rejected, and the immediate parent subaccount succeeds. Cleanup checks the order's customer ID, `pending` status, `b2bking_order_approval_gateway=yes`, `b2bking_order_approval=yes`, direct-parent hierarchy metadata, notification event recipient and captured `wp_mail` recipient/subject/body.
+
+The first run exposed fixture/test isolation problems: changing the existing no-purchase subaccount to `buy=yes` invalidated its separate negative checkout test, and a cached product page reused the grandparent's nonce for the next login. Both were corrected in test-only files: the original no-purchase setting is preserved and the product URL is made unique per logged-in fixture user. No production plugin change was needed.
+
+**Boundary:** direct-parent authorization for a pre-seeded nested order is covered. Store API/classic checkout by a nested subaccount, SMTP/host transport delivery, actual payment and local Herd acceptance remain **NOT TESTED**.
