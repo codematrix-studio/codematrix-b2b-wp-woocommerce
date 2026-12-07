@@ -110,25 +110,40 @@
 			textarea.val(textarea.attr('data-default-content')).trigger('input');
 		});
 
-		$(document).on('click', '.b2bking_email_send_test', function(){
-			var button = $(this);
-			if (button.prop('disabled')) return;
-			var emailId = button.data('email-id');
+		document.addEventListener('click', async function(event){
+			var eventTarget = event.target instanceof Element ? event.target : null;
+			var button = eventTarget ? eventTarget.closest('.b2bking_email_send_test') : null;
+			if (!button || button.disabled) return;
+
+			var emailId = button.dataset.emailId;
 			var recipient = window.prompt(b2bking.send_test_email_prompt, b2bking.user_email || '');
 			if (!recipient) return;
-			button.prop('disabled', true);
-			$.post(b2bking.admin_url + 'admin-ajax.php', {
+
+			button.disabled = true;
+			var requestBody = new URLSearchParams({
 				action: 'b2bking_send_test_email',
 				security: b2bking.security,
-				email_id: emailId,
+				email_id: emailId || '',
 				recipient: recipient
-			}).done(function(response){
-				window.alert((response && response.data && response.data.message) || b2bking.send_test_email_done);
-			}).fail(function(){
-				window.alert(b2bking.send_test_email_failed);
-			}).always(function(){
-				button.prop('disabled', false);
 			});
+
+			try {
+				var response = await fetch(b2bking.admin_url + 'admin-ajax.php', {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+					body: requestBody.toString()
+				});
+				if (!response.ok) {
+					throw new Error('Test email request failed');
+				}
+				var result = await response.json();
+				window.alert((result && result.data && result.data.message) || b2bking.send_test_email_done);
+			} catch (error) {
+				window.alert(b2bking.send_test_email_failed);
+			} finally {
+				button.disabled = false;
+			}
 		});
 
 		$('.b2bking_email_title_toggle').on('mousedown mouseup', function(e){
