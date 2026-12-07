@@ -1026,6 +1026,9 @@ test('Block Store API checkout for subaccounts without purchase permission', asy
     if (draft.status !== 200) {
       return { stage: 'get-checkout-draft', status: draft.status, body: draft.body };
     }
+    if (Number(draft.body.customer_id) <= 1) {
+      return { stage: 'verify-subaccount-session', customerId: draft.body.customer_id, body: draft.body };
+    }
 
     const address = {
       first_name: 'CM Browser',
@@ -1060,6 +1063,7 @@ test('Block Store API checkout for subaccounts without purchase permission', asy
     return {
       stage: 'checkout-attempted',
       addStatus: added.status,
+      customerId: Number(draft.body.customer_id),
       checkoutStatus: submitted.status,
       body: submitted.body,
     };
@@ -1067,6 +1071,7 @@ test('Block Store API checkout for subaccounts without purchase permission', asy
 
   expect(checkoutAttempt.stage, JSON.stringify(checkoutAttempt)).toBe('checkout-attempted');
   expect(checkoutAttempt.addStatus).toBe(201);
+  expect(checkoutAttempt.customerId).toBeGreaterThan(1);
   expect(checkoutAttempt.checkoutStatus, JSON.stringify(checkoutAttempt)).toBe(403);
   expect(checkoutAttempt.body.code).toBe('b2bking_subaccount_checkout_permission_denied');
 });
@@ -1147,6 +1152,9 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
     if (draft.status !== 200) {
       return { stage: 'checkout-draft', status: draft.status, body: draft.body };
     }
+    if (Number(draft.body.customer_id) <= 1) {
+      return { stage: 'verify-allowed-subaccount-session', customerId: draft.body.customer_id, body: draft.body };
+    }
 
     const address = {
       first_name: 'CM Browser',
@@ -1203,6 +1211,7 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
       orderId: submitted.body.order_id,
       persistedStatus: order.body.status,
       customerId: order.body.customer_id,
+      checkoutCustomerId: Number(draft.body.customer_id),
       itemCount: order.body.items.length,
       itemName: order.body.items[0]?.name,
       totalPrice: Number(order.body.totals?.total_price),
@@ -1217,7 +1226,8 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
   expect(checkoutResult.orderStatus).toBe('on-hold');
   expect(checkoutResult.paymentStatus).toBe('success');
   expect(checkoutResult.persistedStatus).toBe('on-hold');
-  expect(checkoutResult.customerId).toBeGreaterThan(0);
+  expect(checkoutResult.customerId).toBeGreaterThan(1);
+  expect(checkoutResult.checkoutCustomerId).toBeGreaterThan(1);
   expect(checkoutResult.itemCount).toBe(1);
   expect(checkoutResult.itemName).toBe('CM Browser Storefront Product');
   expect(checkoutResult.totalPrice).toBe(checkoutResult.cartTotal);
