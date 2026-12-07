@@ -29,7 +29,7 @@
 ## 3. Admin bootstrap and assets
 
 - Open the main plugin menu and settings.
-- [x] Dashboard and Reports browser asset smoke: both screens return HTTP 200; Chartist and its tooltip plugin load successfully; `window.Chartist` is defined and no uncaught browser JS errors occur (Runtime CI #1480).
+- [x] Dashboard and Reports browser asset smoke: both screens return HTTP 200; Chartist and its tooltip plugin load successfully; `window.Chartist` is defined and no uncaught browser JS errors occur (Runtime CI #619).
 - Open dashboard, reports, customers, groups, roles, fields, rules, offers, conversations and tools.
 - Open an existing group, rule, offer and conversation record.
 - Check browser Console and Network for JS errors and missing CSS/JS assets.
