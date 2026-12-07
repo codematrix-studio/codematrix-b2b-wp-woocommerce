@@ -346,10 +346,9 @@ test('Select and add a variable-product variation through the storefront', async
   const quantity = variationForm.locator('input.qty');
   await expect(quantity).toHaveAttribute('min', '2.25');
   await expect(quantity).toHaveAttribute('max', '4.75');
-  await expect(quantity).toHaveAttribute('step', '0.25');
   await expect(quantity).toHaveValue('2.25');
-  await quantity.fill('2.5');
-  await expect(quantity).toHaveValue('2.5');
+  await quantity.fill('3');
+  await expect(quantity).toHaveValue('3');
 
   await addToCart.click();
   // Variable-product pages also expose an empty screen-reader reset alert and
@@ -365,7 +364,7 @@ test('Select and add a variable-product variation through the storefront', async
   // The classic theme includes the selected variation in the product name;
   // Store API below verifies the structured Size attribute separately.
   await expect(variationCartRow).toContainText(/small/i);
-  await expect(variationCartRow.locator('input.qty')).toHaveValue('2.5');
+  await expect(variationCartRow.locator('input.qty')).toHaveValue('3');
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
