@@ -720,3 +720,14 @@ The browser suite now covers four additional admin screens:
 The full Playwright suite passes 16/16 tests with one worker. Serial execution avoids concurrent browser sessions competing for the single-process PHP development server used by the disposable CI environment. The latest Static CI also validates the final asset URL matching logic.
 
 **Boundary:** this closes automated asset-scope coverage for these four screens. It does not prove every CRM Hub control's full user interaction, every admin page, local Herd acceptance or third-party admin plugin compatibility.
+
+
+## Unified plugin — separate Core installer/activation UI — Runtime CI #627 (2026-12-07)
+
+**CI:** Runtime [47840649012](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47840649012) — SUCCESS; Static CI #1511 — SUCCESS. Tested source commit: `9a17863d89926daaabf2970c674697d18e2e8c7d`.
+
+Added a Playwright test for the unified B2B admin. It checks that the Dashboard notice area and admin menu do not offer separate Core installation/activation, the Plugins screen returns HTTP 200 without a separate Core row or install link, and opening Dashboard/Plugins does not request the separate Core package. The complete browser suite passed **17/17 tests**.
+
+The same Runtime workflow passed the runtime smoke tests, Dynamic Rules browser acceptance, admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivation/reactivation and no-WooCommerce activation checks.
+
+**Boundary:** the assertion is limited to Dashboard notice/menu, Plugins screen and requests observed on those screens. It does not establish absence of all Core references on every admin page or replace local Herd/manual acceptance.
