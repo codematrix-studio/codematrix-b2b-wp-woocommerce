@@ -1737,7 +1737,7 @@
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: subaccount creation failed.', error);
 					$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
-				});;
+				});
 			}
 		});
 
