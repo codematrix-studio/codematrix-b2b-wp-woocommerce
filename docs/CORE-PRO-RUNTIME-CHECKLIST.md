@@ -1973,3 +1973,16 @@ The runtime test confirms the parent-product callback regression is fixed. The t
 The fixed `-20.00` test expectation was invalid for a newly recreated cart with a different subtotal. The assertion now compares the actual fee with 10% of that cart's subtotal. No production code change was required for this regression.
 
 **Boundary:** automated CI passed. Actual payment, email transport/inbox delivery, guest checkout, broad theme/variation matrix and local Herd acceptance remain **NOT TESTED**.
+
+
+## 95. Standalone installation — separate Core is absent (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47828264861](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828264861) (#613) and Static CI [47828265026](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828265026), both SUCCESS on tested commit `f72b88bdbeec0f84486f4f2b6361ab714fa66e48`.
+
+- [x] Clean WordPress + WooCommerce environment.
+- [x] Integrated CodeMatrix B2B plugin active without a separate Core installation.
+- [x] Separate Core plugin is neither active nor present in the plugin directory.
+- [x] Integrated `b2bking()` bootstrap function and `B2bking` class are loaded.
+- [x] Runtime/browser/HTTP checks and deactivate/reactivate pass.
+
+**Boundary:** this is CI installation/bootstrap coverage. Browser confirmation that no Core dependency notice or download/activation prompt appears, opening all admin pages, and local Herd acceptance remain **NOT TESTED**. No production code changed.
