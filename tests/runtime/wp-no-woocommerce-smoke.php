@@ -52,6 +52,7 @@ foreach ( $module_classes as $module_class ) {
 	);
 }
 
+require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
 require_once ABSPATH . 'wp-admin/includes/screen.php';
 set_current_screen( 'dashboard' );
 
