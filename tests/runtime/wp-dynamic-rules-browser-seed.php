@@ -212,18 +212,37 @@ if (is_wp_error($subaccount_user_id)) {
     fwrite(STDERR, 'Could not create browser subaccount: ' . $subaccount_user_id->get_error_message() . PHP_EOL);
     exit(1);
 }
+$allowed_subaccount_user_id = wp_insert_user(array(
+    'user_login' => 'cm_browser_subaccount_allowed',
+    'user_pass' => 'CM_Browser_Subaccount_Pass_123!',
+    'user_email' => 'cm-browser-subaccount-allowed@example.test',
+    'first_name' => 'CM Browser',
+    'last_name' => 'Allowed Subaccount',
+    'role' => 'customer',
+));
+if (is_wp_error($allowed_subaccount_user_id)) {
+    fwrite(STDERR, 'Could not create browser allowed subaccount: ' . $allowed_subaccount_user_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
 update_user_meta($parent_user_id, 'b2bking_b2buser', 'yes');
 update_user_meta($parent_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
 update_user_meta($parent_user_id, 'b2bking_account_type', 'parent');
-update_user_meta($parent_user_id, 'b2bking_subaccounts_list', (string) $subaccount_user_id);
+update_user_meta($parent_user_id, 'b2bking_subaccounts_list', implode(',', array($subaccount_user_id, $allowed_subaccount_user_id)));
 update_user_meta($subaccount_user_id, 'b2bking_b2buser', 'yes');
 update_user_meta($subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
 update_user_meta($subaccount_user_id, 'b2bking_account_type', 'subaccount');
 update_user_meta($subaccount_user_id, 'b2bking_account_parent', (int) $parent_user_id);
 update_user_meta($subaccount_user_id, 'b2bking_account_permission_buy', 'no');
 update_user_meta($subaccount_user_id, 'b2bking_account_permission_buy_approval', 'no');
+update_user_meta($allowed_subaccount_user_id, 'b2bking_b2buser', 'yes');
+update_user_meta($allowed_subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
+update_user_meta($allowed_subaccount_user_id, 'b2bking_account_type', 'subaccount');
+update_user_meta($allowed_subaccount_user_id, 'b2bking_account_parent', (int) $parent_user_id);
+update_user_meta($allowed_subaccount_user_id, 'b2bking_account_permission_buy', 'yes');
+update_user_meta($allowed_subaccount_user_id, 'b2bking_account_permission_buy_approval', 'no');
 add_option('cm_browser_subaccount_parent_user_id', (int) $parent_user_id);
 add_option('cm_browser_subaccount_user_id', (int) $subaccount_user_id);
+add_option('cm_browser_allowed_subaccount_user_id', (int) $allowed_subaccount_user_id);
 add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
 
 foreach ($required_multiple_options as $option_name => $option_value) {
