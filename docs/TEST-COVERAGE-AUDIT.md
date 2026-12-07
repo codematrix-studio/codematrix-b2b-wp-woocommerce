@@ -675,3 +675,12 @@ A disposable second-level subaccount is created under a first-level subaccount, 
 The first run exposed fixture/test isolation problems: changing the existing no-purchase subaccount to `buy=yes` invalidated its separate negative checkout test, and a cached product page reused the grandparent's nonce for the next login. Both were corrected in test-only files: the original no-purchase setting is preserved and the product URL is made unique per logged-in fixture user. No production plugin change was needed.
 
 **Boundary:** direct-parent authorization for a pre-seeded nested order is covered. Store API/classic checkout by a nested subaccount, SMTP/host transport delivery, actual payment and local Herd acceptance remain **NOT TESTED**.
+
+
+## Dynamic Rules — browser list initialization synchronization — Runtime CI #593 / Static CI #1444 (2026-12-07)
+
+**CI:** Runtime [47797073884](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47797073884) — SUCCESS; Static [47797073964](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47797073964) — SUCCESS. Both ran against tested commit `2577dec8100ae819a9d1fffd48a0ad1f9bee80c4`. All 10 Playwright browser tests passed.
+
+The browser suite now waits for the initial Dynamic Rules list-load AJAX response before interacting with the list UI. This is important because the list markup can become visible before `dynamic-rules-pro.js` has registered its delegated search and click handlers. The previous test could fill `#rule_search` before the input handler existed; the resulting AJAX request retained an empty search term and the response waiter timed out. `openDynamicRulesList(page)` registers the response waiter before navigation and resolves only after the initial list request completes. It is used by five list/editor setup scenarios.
+
+**Result:** test synchronization stabilized without changing production JavaScript or PHP. Runtime #593 passed all 10 browser tests, including nested Company Approval authorization.
