@@ -1849,7 +1849,7 @@ The CI site has pretty permalinks disabled; the My Account page resolves through
 - [ ] Verify actual `wp_mail` dispatch and mail transport acceptance — not covered by this test.
 - [ ] Verify inbox delivery — not covered by this test.
 
-**Boundary:** event generation, recipient routing and message content are verified. WordPress `wp_mail` invocation, recipient, subject and body are verified in §87. Actual mail transport acceptance/inbox delivery, payment completion, external gateways, nested subaccounts and local Herd acceptance remain **NOT TESTED**.
+**Boundary:** event generation, recipient routing and message content are verified. WordPress `wp_mail` invocation, recipient, subject and body are verified in §87. Actual mail transport acceptance/inbox delivery, payment completion, external gateways, nested subaccount checkout/order placement and local Herd acceptance remain **NOT TESTED**. Direct-parent approval authorization for a pre-seeded nested order is covered in §88.
 
 
 ## 87. Company Approval — WordPress wp_mail dispatch (2026-12-07)
@@ -1864,3 +1864,22 @@ The CI site has pretty permalinks disabled; the My Account page resolves through
 - [ ] Verify SMTP/host mail transport acceptance and inbox receipt — not covered by CI.
 
 **Boundary:** WordPress mail API invocation and message data are verified; actual transport/delivery is not.
+
+
+## 88. Company Approval — nested subaccount direct-parent authorization (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47794721408](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47794721408) (#591), Static CI [47794721405](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47794721405), tested commit `6c91468329e2504f33e651e1de392eda5409532b`. All 10 Playwright browser acceptance tests passed.
+
+- [x] Create a second-level nested subaccount under a first-level subaccount.
+- [x] Create a disposable pending Company Approval order owned by the nested subaccount.
+- [x] Verify the nested subaccount cannot approve its own order.
+- [x] Verify the top-level grandparent cannot approve the nested order.
+- [x] Verify the immediate parent subaccount can approve the nested order.
+- [x] Verify cleanup sees `pending`, `b2bking_order_approval_gateway=yes` and `b2bking_order_approval=yes`.
+- [x] Verify notification event and `wp_mail` payload target the nested order owner.
+- [ ] Submit checkout as the nested subaccount — not covered; order is pre-seeded in this test.
+- [ ] Verify actual payment or email transport delivery — not covered.
+
+The first attempt reused cached account-specific product HTML after switching logins. The test now adds a per-user query parameter to avoid stale nonce reuse. The existing no-purchase fixture also retains its original `buy=no` setting. These are test-fixture corrections; no production plugin code changed.
+
+**Boundary:** nested direct-parent approval authorization is verified for a pre-seeded order. Nested checkout/order placement, actual payment, SMTP/host delivery and local Herd acceptance remain **NOT TESTED**.
