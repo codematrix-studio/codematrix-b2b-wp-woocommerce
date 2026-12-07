@@ -1724,3 +1724,20 @@ This is a runtime callback test only. It does not close browser acceptance for v
 - [ ] Repeat with sibling variations, additional attribute combinations, and local Herd.
 
 **Boundary:** one variable product and one fixed-attribute variation are covered for a registered user. Checkout order submission, payment gateway processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## 79. Store API checkout — order submission and persisted order verification (2026-12-07)
+
+**Automated browser/HTTP result:** PASS — Runtime CI [47771131162](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47771131162) (#535), Static CI [47771131154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47771131154), both on commit `d68a5432e1eddb1acf4acc15e1c76cfdcb7a43fb`.
+
+- [x] Obtain the Store API checkout draft from the current cart.
+- [x] Submit checkout with billing/shipping addresses, current `expected_total`, and the built-in `cheque` payment method.
+- [x] Verify Checkout API returns a positive order ID/order key, `on-hold` status, and successful payment result.
+- [x] Retrieve the persisted order through Store API Order endpoint using order key and billing email.
+- [x] Verify the order contains the test product, persisted cart-total discount fee, and expected final total.
+- [x] Delete the disposable order by unique billing email during cleanup.
+- [x] Restore original cheque gateway settings after the test.
+- [ ] Verify external payment gateway authorization/capture/refund and webhook callbacks.
+- [ ] Repeat with guest checkout, shipping-required products, and local Herd.
+
+**Boundary:** this proves Store API order submission with an offline cheque gateway and persistence of the cart discount fee. It does not prove a real external payment transaction or local Herd acceptance.
