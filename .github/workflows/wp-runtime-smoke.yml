@@ -117,7 +117,7 @@ jobs:
             sleep 1
           done
           test "$SERVER_READY" = "1"
-          npx playwright test tests/browser/dynamic-rules.spec.cjs --reporter=line --trace=retain-on-failure
+          npx playwright test tests/browser --reporter=line --trace=retain-on-failure
 
       - name: Upload Dynamic Rules browser diagnostics
         if: always()
