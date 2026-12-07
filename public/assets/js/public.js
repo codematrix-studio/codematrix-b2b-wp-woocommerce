@@ -1794,9 +1794,31 @@
 	        });
 
 
-	        $.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-				// go to subaccounts endpoint
+	        const requestBody = new URLSearchParams(datavar);
+
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
+				body: requestBody.toString()
+			})
+			.then(function(response) {
+				if (!response.ok) {
+					throw new Error('Subaccount update failed with HTTP status ' + response.status);
+				}
 				window.location = b2bking_display_settings.subaccountsurl;
+			})
+			.catch(function(error) {
+				console.warn('CodeMatrix B2B: subaccount update failed.', error);
+				const button = document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button');
+				if (button) {
+					const loader = button.querySelector('.b2bking_loader_icon_button');
+					if (loader) {
+						loader.remove();
+					}
+				}
 			});
 		});
 
