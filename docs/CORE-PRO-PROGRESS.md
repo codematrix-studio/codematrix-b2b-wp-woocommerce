@@ -216,29 +216,17 @@ Runtime #536 explicitly logged `PASS: Store API checkout persisted B2BKing order
 **Boundaries:** one registered non-B2B customer/order and the Store API path are covered. Subaccount orders, actual B2B customers/groups, classic shortcode checkout submission is covered by Runtime #543; subaccount/B2B customer-specific metadata, external payment processing and local Herd acceptance remain **NOT TESTED**.
 
 
-## 83. Classic shortcode checkout — order submission and B2BKing metadata (2026-12-07)
+## 83. Classic shortcode checkout — order submission, confirmation and B2BKing metadata (2026-12-07)
 
-**Browser/HTTP acceptance:** PASS — Runtime CI [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543), Static CI [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539), both on commit `42d02f4c`.
+**Browser/HTTP acceptance:** PASS — Runtime CI [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543), Static CI [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539), both on commit `42d02f4c9f3a966d32593740974bea69d2ae447f`.
 
-The browser test now creates a disposable page containing `[woocommerce_checkout]`, adds the fixture product, fills billing fields, selects the isolated offline `cheque` gateway and submits the classic checkout form through `wc-ajax=checkout`. Playwright captures the AJAX response before navigation, verifies the success redirect and order-received page, then checks the order details table contains the fixture product and `Total Cart Discount` fee.
+The browser test creates a disposable page containing `[woocommerce_checkout]`, re-adds the fixture product after the separate Store API checkout, fills the enabled billing fields, selects the offline `cheque` gateway and submits through `wc-ajax=checkout`. Playwright captures the AJAX response before navigation, verifies `result=success` and the `order-received` redirect, then checks the semantic confirmation heading and order-details table. The persisted order contains the fixture product, `Total Cart Discount` fee and total 76.50 (90.00 line total less 13.50 fee).
 
-The cleanup step queries both Store API and classic checkout orders by their unique billing emails. It verifies the same B2BKing order lifecycle metadata on each order (`b2bking_tax_display_cart`, `b2bking_is_b2b_order`, `b2bking_main_account_user_id`, `_customer_user_main`) before deleting them. Runtime #543 logged PASS for both orders (IDs 156 and 157); the temporary classic checkout page is also removed. Static #1351 passed.
+Cleanup queries the Store API and classic checkout orders by their unique billing emails. It verifies B2BKing order metadata on the classic order (`b2bking_tax_display_cart`, `b2bking_is_b2b_order`, `b2bking_main_account_user_id`, `_customer_user_main`) before deleting it; it also removes the temporary checkout page. Runtime #543 logged PASS for both checkout orders (IDs 156 and 157); Static #1351 passed.
 
-Initial browser iterations exposed only harness assumptions: the optional company field is disabled in this checkout configuration, classic checkout redirects immediately after its AJAX response, and the block theme renders the thank-you content without legacy `.woocommerce-*` wrappers. The fixture and assertions now use the actual enabled fields, capture the response before navigation, and assert semantic page content.
+Initial browser iterations exposed harness assumptions only: the optional company field is disabled, classic checkout redirects immediately after its AJAX response, and the Twenty Twenty-Five block theme renders order confirmation without legacy `.woocommerce-*` wrappers. The fixture now uses enabled fields, captures the response before redirect and asserts semantic page content.
 
-**Boundaries:** one registered non-B2B CI customer, one virtual fixture product, and the offline cheque gateway are covered. B2B customer/group-specific and subaccount orders, shipping-required products, external payment processing, guest checkout and local Herd acceptance remain **NOT TESTED**.
-
-
-## 83. Classic shortcode checkout — order submission and order-received confirmation (2026-12-07)
-
-**Runtime:** PASS — [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543); **Static:** PASS — [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539) (#1351). Both ran against commit `42d02f4c9f3a966d32593740974bea69d2ae447f`.
-
-The Playwright scenario now covers the classic shortcode checkout separately from the Store API checkout. It re-adds the fixture product after the Store API order, opens a seeded `[woocommerce_checkout]` page, completes billing fields, selects the built-in offline `cheque` gateway, and submits through WooCommerce `?wc-ajax=checkout`. The test intercepts the AJAX request to capture its response body before the browser follows the immediate redirect, verifies `result=success` and an `order-received` redirect, then checks the confirmation page and order details.
-
-The order-received assertions use semantic headings and table content rather than legacy `.woocommerce-*` wrappers: the CI theme is Twenty Twenty-Five and renders the order confirmation with block-theme markup. The persisted order details show the fixture product, `Total Cart Discount` and total 76.50 (90.00 line total less 13.50 fee). Cleanup deletes the disposable classic-checkout order by its unique billing email and removes the seeded checkout page.
-
-**Boundaries:** classic shortcode checkout order submission with the offline cheque gateway is covered for one registered CI user and a simple product. External payment processing, guest checkout, shipping-required products, B2B/subaccount checkout, broad theme compatibility and local Herd acceptance remain **NOT TESTED**.
-
+**Boundaries:** one registered non-B2B CI user, one simple virtual product and the offline cheque gateway are covered. Guest checkout, B2B/subaccount classic checkout, shipping-required products, external payment processing, broader theme compatibility and local Herd acceptance remain **NOT TESTED**.
 
 ## 84. Store API — subaccount purchase permission enforcement (2026-12-07)
 
