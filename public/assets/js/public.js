@@ -899,9 +899,40 @@
 					datavar.product_attributes = productAttributes;
 				}
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				const requestBody = new URLSearchParams();
+				requestBody.append('action', datavar.action);
+				requestBody.append('security', datavar.security);
+				requestBody.append('offer', datavar.offer);
+
+				// Preserve jQuery's nested form encoding for product attributes.
+				if (datavar.product_attributes) {
+					Object.keys(datavar.product_attributes).forEach(function(productId) {
+						Object.keys(datavar.product_attributes[productId]).forEach(function(attributeName) {
+							requestBody.append(
+								'product_attributes[' + productId + '][' + attributeName + ']',
+								datavar.product_attributes[productId][attributeName]
+							);
+						});
+					});
+				}
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: requestBody.toString()
+				})
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('Offer request failed with HTTP status ' + response.status);
+					}
 					// redirect to cart
 					window.location = b2bking_display_settings.carturl;
+				})
+				.catch(function(error) {
+					console.warn('CodeMatrix B2B: offer request failed.', error);
 				});
 			}
 		});
