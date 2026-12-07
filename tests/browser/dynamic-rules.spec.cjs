@@ -339,6 +339,8 @@ test('Select and add a variable-product variation through the storefront', async
   const variationId = variationForm.locator('input.variation_id');
   await expect(variationId).not.toHaveValue('0');
   await expect(variationId).not.toHaveValue('');
+  await expect(addToCart).not.toHaveClass(/disabled/);
+  await expect(addToCart).not.toHaveClass(/wc-variation-selection-needed/);
   await expect(addToCart).toBeEnabled();
 
   const quantity = variationForm.locator('input.qty');
