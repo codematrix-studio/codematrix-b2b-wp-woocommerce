@@ -621,4 +621,15 @@ The browser fixture creates a B2B parent and first-level subaccount in one group
 
 Runtime #563 initially failed because the fixture had not enabled `b2bking_enable_company_approval_setting`, so the conditionally registered gateway was absent from the Store API payment-method enum. The workflow now saves the original option and enables it before plugin activation; cleanup restores the original value. This is isolated test setup, not a production plugin change. Runtime #570 also validates the approval order's persisted customer ID, `pcompany` status and approval marker.
 
-**Boundaries:** this verifies submission and persistence of a pending approval order, not the parent's approve/reject action, notification delivery or payment after approval. Nested subaccounts, external payment processing and local Herd acceptance remain **NOT TESTED**.
+**Boundaries:** this verifies submission and persistence of a pending approval order, not notification delivery or payment after approval. Nested subaccounts, external payment processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## Company Approval — fractional total and parent-side approval action — Runtime CI #580 / Static CI #1413 (2026-12-07)
+
+**CI:** Runtime [47783904860](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47783904860) — SUCCESS; Static [47783904925](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47783904925) — SUCCESS. Tested commit: `909b252b547e61a9e610f00820a38972cf7d7583`.
+
+The browser fixture creates a simple product priced at `0.50`, then authenticates as a first-level subaccount and submits Store API checkout through `b2bking-approval-gateway`. Assertions verify a non-zero order total below 1.00 in Store API minor units, the `pcompany` status and the order-received redirect. The subaccount's attempt to call `b2bking_approve_order` is rejected as Unauthorized. After switching to the parent account, the same approval action succeeds. Cleanup checks the persisted order belongs to the subaccount, has transitioned to `pending`, and contains `b2bking_order_approval_gateway=yes` and `b2bking_order_approval=yes`.
+
+**Production fix:** `intval($order->get_total())` truncated fractional totals before zero/non-zero branching. Three checks in `includes/class-b2bking.php` and `public/class-b2bking-public.php` now use `floatval($order->get_total())`. Both CI workflows passed.
+
+**Boundaries:** one fractional price and one first-level subaccount/parent approval path are covered. Notification delivery, completion of payment after approval, nested subaccounts, external gateways and local Herd acceptance remain **NOT TESTED**.
