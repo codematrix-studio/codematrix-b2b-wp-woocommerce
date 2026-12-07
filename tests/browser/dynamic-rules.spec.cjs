@@ -917,13 +917,18 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await page.locator('#billing_email').fill('cm-browser-classic-checkout@example.test');
   await page.locator('input[name="payment_method"][value="cheque"]').check();
 
-  // Consume the AJAX response body as soon as Playwright observes it; classic checkout
-  // navigates to the order-received page immediately after the successful response.
-  const classicCheckoutPayloadPromise = page.waitForResponse(response =>
-    response.url().includes('wc-ajax=checkout') && response.request().method() === 'POST'
-  ).then(response => response.json());
+  // Capture the AJAX body before the browser processes the immediate order-received navigation.
+  let classicCheckoutPayloadText = null;
+  await page.route(/wc-ajax=checkout/, async route => {
+    const response = await route.fetch();
+    classicCheckoutPayloadText = await response.text();
+    await route.fulfill({ response, body: classicCheckoutPayloadText });
+  });
   await page.locator('#place_order').click();
-  const classicCheckoutPayload = await classicCheckoutPayloadPromise;
+  await page.waitForURL(/order-received/);
+  await page.unroute(/wc-ajax=checkout/);
+  expect(classicCheckoutPayloadText, 'Classic checkout AJAX response body').toBeTruthy();
+  const classicCheckoutPayload = JSON.parse(classicCheckoutPayloadText);
   expect(classicCheckoutPayload.result, JSON.stringify(classicCheckoutPayload)).toBe('success');
   expect(classicCheckoutPayload.redirect).toContain('order-received');
 
