@@ -1986,3 +1986,20 @@ The fixed `-20.00` test expectation was invalid for a newly recreated cart with 
 - [x] Runtime/browser/HTTP checks and deactivate/reactivate pass.
 
 **Boundary:** this is CI installation/bootstrap coverage. Browser confirmation that no Core dependency notice or download/activation prompt appears, opening all admin pages, and local Herd acceptance remain **NOT TESTED**. No production code changed.
+
+
+## 96. Activation without WooCommerce — Runtime CI #616 (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47830932066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932066), Static CI [47830932094](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47830932094), both SUCCESS on tested commit `7a23ab2ea2cf8eed653db9dd3846788228fdecd2`.
+
+- [x] Deactivate WooCommerce in the disposable WordPress environment.
+- [x] Activate the integrated CodeMatrix B2B plugin while WooCommerce is absent.
+- [x] Confirm activation completes without a fatal error and the plugin remains active.
+- [x] Confirm the integrated bootstrap function, main class and admin class are available.
+- [x] Confirm `WC_PLUGIN_FILE` is undefined.
+- [x] Confirm Customer Pricing, Early Access, Dynamic Rules PRO and Group Rules PRO are not loaded.
+- [x] Trigger `admin_notices` with the WordPress Screen API loaded and assert the WooCommerce dependency warning is present.
+
+Runtime #614 initially failed because the test manually invoked `admin_notices` without loading the WordPress Screen API required by `get_current_screen()`. The test harness now includes `wp-admin/includes/screen.php`; this was a test-only correction, not a production-code change. Runtime #616 passes the full workflow, including existing browser, HTTP, MyISAM, MCP and reactivation checks.
+
+**Boundary:** automated CI verifies the no-WooCommerce activation/bootstrap guard and dependency notice. Local Herd, every admin page and third-party compatibility remain **NOT TESTED**.
