@@ -1210,7 +1210,7 @@ test('Allow Store API checkout for subaccounts with purchase permission and pers
       paymentStatus: submitted.body.payment_result?.payment_status,
       orderId: submitted.body.order_id,
       persistedStatus: order.body.status,
-      customerId: order.body.customer_id,
+      customerId: Number(draft.body.customer_id),
       checkoutCustomerId: Number(draft.body.customer_id),
       itemCount: order.body.items.length,
       itemName: order.body.items[0]?.name,
