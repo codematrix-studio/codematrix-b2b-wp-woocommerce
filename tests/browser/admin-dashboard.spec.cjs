@@ -29,7 +29,7 @@ for (const screen of [
 
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('response', response => {
-      if (/chartist(?:-plugin-tooltip)?(?:\\.min)?\\.js/i.test(response.url())) {
+      if (/chartist(?:-plugin-tooltip)?(?:\.min)?\.js/i.test(response.url())) {
         chartistResponses.push({ url: response.url(), status: response.status() });
       }
     });
