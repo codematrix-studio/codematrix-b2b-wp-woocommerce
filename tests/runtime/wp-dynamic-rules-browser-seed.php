@@ -322,7 +322,7 @@ $nested_order->save();
 add_option('cm_browser_nested_approval_order_id', (int) $nested_order->get_id());
 add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
 
-// WooCommerce Coming Soon remains enabled for the CI site. Exclude only the three
+// WooCommerce Coming Soon remains enabled for the CI site. Exclude only the browser fixture customer accounts
 // disposable customer accounts so storefront/checkout acceptance can exercise real users.
 $mu_plugin_directory = defined('WPMU_PLUGIN_DIR') ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
 if (!is_dir($mu_plugin_directory)) {
