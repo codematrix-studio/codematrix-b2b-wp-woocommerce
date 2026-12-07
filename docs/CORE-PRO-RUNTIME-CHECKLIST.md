@@ -1758,31 +1758,31 @@ This is a runtime callback test only. It does not close browser acceptance for v
 **Boundary:** one registered non-B2B CI customer is covered. Subaccount orders, B2B customer/group metadata, classic checkout order submission, external payment gateway processing and local Herd acceptance remain **NOT TESTED**.
 
 
-## 81. Classic shortcode checkout — order submission and B2BKing metadata (2026-12-07)
+## 81. Classic shortcode checkout — order submission, confirmation and B2BKing metadata (2026-12-07)
 
 **Automated browser result:** PASS — Runtime CI [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543), Static CI [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539), both on commit `42d02f4c`.
 
 - [x] Create a disposable page with `[woocommerce_checkout]`.
-- [x] Add the fixture product and submit the classic checkout form with the offline cheque gateway.
-- [x] Capture `wc-ajax=checkout` response before navigation and verify successful order-received redirect.
-- [x] Verify the thank-you page, product line and `Total Cart Discount` fee.
-- [x] Verify B2BKing order metadata: tax display, B2B marker, main account user ID and top-parent customer ID.
-- [x] Delete the disposable classic order and remove the temporary checkout page.
-
-**Boundary:** one registered non-B2B customer, one virtual product and offline cheque payment are covered. B2B group/subaccount orders, shipping-required products, external payment processing and local Herd acceptance remain **NOT TESTED**.
-
-
-## 81. Classic shortcode checkout — order submission and order-received confirmation (2026-12-07)
-
-**Automated runtime result:** PASS — Runtime CI [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543), Static CI [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539), both on commit `42d02f4c9f3a966d32593740974bea69d2ae447f`.
-
-- [x] Seed an isolated page with `[woocommerce_checkout]`.
 - [x] Add the fixture product after the separate Store API checkout scenario.
 - [x] Fill classic checkout billing fields and select offline `cheque` payment.
 - [x] Submit through `?wc-ajax=checkout` and capture the response before redirect.
-- [x] Verify checkout AJAX result is successful and redirect targets `order-received`.
-- [x] Verify semantic order confirmation heading and order details table.
-- [x] Verify product line, `Total Cart Discount` fee and final total.
-- [x] Remove the disposable order and seeded checkout page during cleanup.
+- [x] Verify successful checkout response, order-received page, product line, `Total Cart Discount` fee and final total.
+- [x] Verify B2BKing order metadata: tax display, B2B marker, main account user ID and top-parent customer ID.
+- [x] Delete the disposable order and seeded checkout page during cleanup.
 
-**Boundary:** one registered CI user, one simple product and offline cheque gateway. Guest checkout, external payment gateways, shipping-required products, B2B/subaccount checkout and local Herd acceptance remain **NOT TESTED**.
+**Boundary:** one registered non-B2B CI user, one simple virtual product and offline cheque gateway. Guest checkout, B2B/subaccount classic checkout, shipping-required products, external payment gateways and local Herd acceptance remain **NOT TESTED**.
+
+## 82. Store API — subaccount purchase permission enforcement (2026-12-07)
+
+**Automated browser/HTTP result:** PASS — Runtime CI [47778819537](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47778819537) (#555), Static CI [47778819540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47778819540), both on commit `9232bad1845e1a288f471452b58f5d0620e40676`.
+
+- [x] Create one B2B parent and two first-level subaccounts in the same group.
+- [x] Authenticate each subaccount through WordPress and access the storefront using a scoped test-only Coming Soon exclusion.
+- [x] Denied subaccount (`b2bking_account_permission_buy=no`) receives HTTP 403 with `b2bking_subaccount_checkout_permission_denied` from Store API checkout.
+- [x] Allowed subaccount (`b2bking_account_permission_buy=yes`) successfully creates an `on-hold` order through Store API.
+- [x] Verify allowed order's B2B group, main account ID and top-parent customer ID metadata.
+- [x] Delete disposable orders/users/group and remove the scoped MU-plugin.
+
+**Production correction:** Store API permission validation now runs on `woocommerce_store_api_checkout_update_order_meta` and throws a `RouteException` before payment processing when a subaccount has no purchase permission. Classic checkout validation remains unchanged.
+
+**Boundary:** first-level subaccounts only. Nested subaccount order placement, purchase-approval workflow, external payment processing and local Herd acceptance remain **NOT TESTED**.
