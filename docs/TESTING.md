@@ -48,7 +48,7 @@ Workflow создаёт временное окружение WordPress + WooCom
 - Price Storage migration/restore и отдельный MyISAM сценарий;
 - деактивация и повторная активация плагина.
 
-Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Browser acceptance проверяет Dashboard/Reports, WordPress profile/user-edit и legacy/HPOS order screens. Это подтверждает только перечисленные экраны и их asset scope, а не полный административный интерфейс, все CRM Hub взаимодействия или локальный Herd.
+Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Browser acceptance проверяет Dashboard/Reports, WordPress profile/user-edit и legacy/HPOS order screens. Это подтверждает только перечисленные экраны и их asset scope, а также конкретные CRM Hub сценарии, перечисленные выше; это не является полной ручной приёмкой административного интерфейса или локального Herd.
 
 Список выше — обзор существующих областей, а не утверждение, что каждый возможный сценарий каждой функции уже покрыт.
 
