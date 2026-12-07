@@ -39,6 +39,11 @@ if ($variable_product) {
     wp_delete_post($variable_product->ID, true);
 }
 
+$variable_page = get_page_by_path('cm-browser-variable-product-test', OBJECT, 'page');
+if ($variable_page) {
+    wp_delete_post($variable_page->ID, true);
+}
+
 $cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
 if ($cart_page) {
     wp_delete_post($cart_page->ID, true);
