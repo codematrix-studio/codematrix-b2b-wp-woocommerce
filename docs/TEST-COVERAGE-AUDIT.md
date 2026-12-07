@@ -515,3 +515,16 @@ Runtime #507 initially failed on two test-harness assumptions, not a demonstrate
 Runtime #508 completed every workflow step successfully, including WordPress/WooCommerce smoke, Playwright browser acceptance, Dynamic Rules admin-ajax HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1294 passed PHP syntax, standalone validation, Node tests, JavaScript/JSX syntax and JSON validation.
 
 **Boundaries:** this verifies one variable-product fixture, one selected variation (`small`), and quantity 2 through the classic cart. It does not verify a broad variation/attribute matrix, variation-specific min/max in a real browser, variable-product Store API operations, order placement, payment gateway processing, or local Herd acceptance. Those remain **NOT TESTED**.
+
+
+## Variable product variation-specific min/max — Runtime CI #517 / Static CI #1306 (2026-12-07)
+
+**CI:** Runtime [47758157377](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157377) — SUCCESS; Static [47758157530](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157530) — SUCCESS. Both workflows ran against commit `0c154e5a497140e2781a5743f9c6a9af599fb303`.
+
+The Playwright browser test selects the `small` variation and verifies the actual storefront quantity input has `min=2.25`, `max=4.75`, and initial `value=2.25`. It then changes quantity to `3`, adds the variation to the classic cart, and verifies the cart row shows the selected variation and quantity `3`.
+
+The fixture writes variation-level min/max/step metadata (`2.25`, `4.75`, `0.25`) and temporarily sets `b2bking_disable_product_level_minmaxstep_setting` to `0`. It backs up both the original option value and whether the option existed, then cleanup restores the value or deletes the option if it was originally absent. This prevents persistent changes to the test site's option state.
+
+Runtime #516 initially stopped during fixture seeding: the test called `metadata_exists()` with two arguments and `option` as metadata type. That function requires three arguments and does not inspect `wp_options`. The fixture now checks the option table directly. This was a test-fixture correction; production plugin code was not changed. Runtime #517 passed all steps, including browser acceptance, Dynamic Rules HTTP regression, Price Storage MyISAM, MCP Adapter HTTP transport and deactivate/reactivate. Static #1306 passed all validation steps.
+
+**Boundaries:** one variation and classic-cart quantity persistence are covered. The test does not assert the variation step value, variation-specific Required Multiple, other variation types/attributes, variable-product Store API operations, order submission, payment gateway processing, or local Herd acceptance. These remain **NOT TESTED**.
