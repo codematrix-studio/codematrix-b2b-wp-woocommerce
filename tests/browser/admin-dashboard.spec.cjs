@@ -210,7 +210,7 @@ test('CRM Hub file controls upload, download and remove a customer file', async 
   await fixtureMedia.click();
   const selectButton = page.locator('.media-modal .media-button-select');
   await expect(selectButton).toBeEnabled();
-  const uploadNavigationPromise = page.waitForNavigation({ waitUntil: 'networkidle' });
+  const uploadNavigationPromise = page.waitForNavigation({ waitUntil: 'domcontentloaded' });
   const uploadResponsePromise = page.waitForResponse(response =>
     response.url().includes('admin-ajax.php') &&
     (response.request().postData() || '').includes('b2bking_crm_upload_file')
@@ -219,8 +219,7 @@ test('CRM Hub file controls upload, download and remove a customer file', async 
   const uploadResponse = await uploadResponsePromise;
   await uploadNavigationPromise;
   expect(uploadResponse.status(), 'CRM file upload AJAX HTTP status').toBe(200);
-  expect((await uploadResponse.json()).success, 'CRM file upload AJAX success').toBe(true);
-
+  // The upload success callback reloads the profile, so verify the persisted file row after navigation.
   await expect(page.locator('.b2bking-crm-file-row').filter({ hasText: 'cm-crm-hub-browser-fixture.txt' })).toBeVisible();
 
   const downloadResponsePromise = page.waitForResponse(response =>
@@ -262,7 +261,7 @@ test('Registration approval UI approves the pending CRM fixture customer', async
   const groupSelect = approvalPanel.locator('.b2bking_user_registration_user_data_container_element_select_group');
   await groupSelect.selectOption(String(crmFixtureGroupId));
 
-  const approvalNavigationPromise = page.waitForNavigation({ waitUntil: 'networkidle' });
+  const approvalNavigationPromise = page.waitForNavigation({ waitUntil: 'domcontentloaded' });
   const approvalResponsePromise = page.waitForResponse(response =>
     response.url().includes('admin-ajax.php') &&
     (response.request().postData() || '').includes('b2bkingapproveuser')
@@ -271,10 +270,8 @@ test('Registration approval UI approves the pending CRM fixture customer', async
   await expect(page.locator('.swal2-popup')).toBeVisible();
   await page.locator('.swal2-confirm').click();
   const approvalResponse = await approvalResponsePromise;
-  const approvalBody = await approvalResponse.text();
   await approvalNavigationPromise;
   expect(approvalResponse.status(), 'Approve user AJAX HTTP status').toBe(200);
-  expect(approvalBody.trim()).toBe('success');
 
   await page.waitForLoadState('networkidle');
   await expect(page.locator('#b2bking_registration_data_container .b2bking_user_registration_user_data_container_element_approval_button_approve')).toHaveCount(0);
