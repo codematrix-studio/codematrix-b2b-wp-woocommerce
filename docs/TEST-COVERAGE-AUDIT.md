@@ -551,7 +551,7 @@ The browser test selects variation `small`, captures its variation ID, then uses
 
 The first browser iteration failed because the test tried to read the variation ID after navigating away from the product page; this was corrected by capturing it before navigation. The following run exposed the actual Store API normalization issue. The production correction and explicit API limit/lifecycle assertions passed in Runtime #523 and Static #1318.
 
-**Boundaries:** one variable product and one fixed-attribute variation are covered. Rule-based Required Multiple via Store API, a broader variation matrix, checkout order submission, payment gateway processing and local Herd acceptance remain **NOT TESTED**.
+**Boundaries:** one variable product and one fixed-attribute variation are covered. Rule-based Required Multiple via Store API, a broader variation matrix, classic and Store API checkout order submission are now covered in §81–§83; external payment gateway processing and local Herd acceptance remain **NOT TESTED**.
 
 
 ## Variable-product Required Multiple through storefront and Store API — Runtime CI #531 / Static CI #1329 (2026-12-07)
@@ -586,7 +586,7 @@ The first run reached successful order creation and persisted-order total assert
 
 After the browser submits the order through Store API and verifies the persisted product, discount fee and total, the WP-CLI cleanup step inspects the disposable order before deletion. It verifies `b2bking_tax_display_cart`, `b2bking_is_b2b_order`, `b2bking_main_account_user_id` and `_customer_user_main` against the active WooCommerce setting and B2BKing customer-account helper results. The cleanup log explicitly reports `PASS: Store API checkout persisted B2BKing order metadata` for order 155, then deletes the order.
 
-This confirms the B2BKing order-processing hooks attached to `woocommerce_store_api_checkout_order_processed` persist the expected metadata for a registered non-B2B customer. It does not cover subaccounts, B2B customer/group-specific metadata, classic checkout order submission or external payment processing.
+This confirms the B2BKing order-processing hooks attached to `woocommerce_store_api_checkout_order_processed` persist the expected metadata for a registered non-B2B customer. It does not cover subaccounts, B2B customer/group-specific metadata, B2B customer/subaccount metadata, or external payment processing.
 
 
 ## Classic shortcode checkout order submission — Runtime CI #543 / Static CI #1351 (2026-12-07)
@@ -598,3 +598,16 @@ A disposable page with `[woocommerce_checkout]` exercises the classic shortcode 
 The cleanup step finds the classic order by unique billing email and validates the same four B2BKing metadata values as the Store API order: `b2bking_tax_display_cart`, `b2bking_is_b2b_order`, `b2bking_main_account_user_id`, `_customer_user_main`. Runtime #543 explicitly logged PASS for both order records (Store API order 156 and classic order 157), then deleted both orders and removed the temporary classic checkout page.
 
 **Boundaries:** one registered non-B2B customer, one virtual product and the offline cheque gateway are covered. B2B group/subaccount order behavior, shipping-required products, external payment processing, guest checkout and local Herd acceptance remain **NOT TESTED**.
+
+
+## Classic shortcode checkout — order submission and order-received confirmation — Runtime CI #543 / Static CI #1351 (2026-12-07)
+
+**CI:** Runtime [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) — SUCCESS; Static [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539) — SUCCESS. Both workflows ran against commit `42d02f4c9f3a966d32593740974bea69d2ae447f`.
+
+The Playwright test adds the fixture product to the cart after the Store API checkout scenario, opens a dedicated page containing `[woocommerce_checkout]`, fills the billing fields and selects the built-in `cheque` gateway. It submits through the classic `?wc-ajax=checkout` endpoint. The test intercepts the AJAX request and captures the response body before the browser follows WooCommerce's immediate redirect; it verifies the success result and `order-received` redirect.
+
+The confirmation page is asserted using theme-independent semantic content. The CI site uses Twenty Twenty-Five, whose order-received markup does not expose the legacy `.woocommerce-thankyou-order-received` and `.woocommerce-order-details` wrappers. The test checks the `Order received` heading and the order-details table, including the product, `Total Cart Discount`, and resulting total. Runtime #543 and Static #1351 passed.
+
+The fixture cleanup deletes the classic checkout order using its unique billing email and removes the dedicated checkout page.
+
+**Boundaries:** one registered CI user, one simple product and the offline cheque gateway are covered. Guest checkout, external gateway processing, shipping-required products, B2B/subaccount checkout, broad theme compatibility and local Herd acceptance remain **NOT TESTED**.
