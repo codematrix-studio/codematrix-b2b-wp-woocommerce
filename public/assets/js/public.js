@@ -4161,14 +4161,40 @@
 			function doAddToList(datavar, newListTitle){
 				$status.text('');
 				$button.text(b2bking_display_settings.adding_to_list).prop('disabled', true);
-				$.post(b2bking_display_settings.ajaxurl, datavar).done(function(response){
+
+				var requestData = new URLSearchParams();
+				Object.keys(datavar).forEach(function(key){
+					requestData.append(key, datavar[key]);
+				});
+
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+					},
+					body: requestData.toString(),
+				})
+				.then(function(response){
+					if (!response.ok) {
+						throw new Error('HTTP ' + response.status);
+					}
+					var contentType = response.headers.get('content-type') || '';
+					return response.text().then(function(responseText){
+						if (contentType.indexOf('application/json') !== -1) {
+							return JSON.parse(responseText);
+						}
+					return responseText;
+					});
+				})
+				.then(function(response){
 					if (response && typeof response === 'object' && response.success === false) {
 						showError();
 						return;
 					}
 
 					if (newListTitle) {
-						var listId = parseInt(response);
+						var listId = parseInt(response, 10);
 						if (!listId) {
 							showError();
 							return;
@@ -4184,7 +4210,8 @@
 
 					updateProductPagePurchaseList($wrap);
 					$status.text(b2bking_display_settings.product_added_to_list);
-				}).fail(showError);
+				})
+				.catch(showError);
 			}
 
 			if (selected === 'create') {
