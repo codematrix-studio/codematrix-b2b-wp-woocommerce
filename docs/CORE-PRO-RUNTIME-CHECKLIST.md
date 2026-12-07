@@ -1958,3 +1958,18 @@ The first cleanup implementation attempted a second order lookup after the appro
 The runtime test confirms the parent-product callback regression is fixed. The tested runtime suite also passed Dynamic Rules browser acceptance, Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and plugin deactivate/reactivate checks.
 
 **Boundary:** automated CI passed; actual payment, SMTP/host transport and inbox delivery, guest checkout, broader theme/variation matrix and local Herd acceptance remain **NOT TESTED**.
+
+
+## 94. Dynamic Rules — complete-scope quantity condition on cart-total discount (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47825932154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47825932154) (#612), tested commit `289275cf882cfeff9dadcb066c66e4a244cc32fe`.
+
+- [x] Verify quantity 2 passes `selected_products_total_quantity;greater;1` through the condition evaluator.
+- [x] Verify the complete cart-total discount callback applies 10% of the current cart subtotal.
+- [x] Verify quantity 1 removes the fee after a prior passing cart.
+- [x] Verify quantity 2 restores the fee after the failing cart.
+- [x] Confirm Dynamic Rules browser acceptance, admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and deactivate/reactivate checks pass in the same Runtime CI.
+
+The fixed `-20.00` test expectation was invalid for a newly recreated cart with a different subtotal. The assertion now compares the actual fee with 10% of that cart's subtotal. No production code change was required for this regression.
+
+**Boundary:** automated CI passed. Actual payment, email transport/inbox delivery, guest checkout, broad theme/variation matrix and local Herd acceptance remain **NOT TESTED**.
