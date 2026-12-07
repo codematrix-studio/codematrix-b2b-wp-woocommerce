@@ -42,6 +42,7 @@ Workflow создаёт временное окружение WordPress + WooCom
 - реальные WooCommerce payment/shipping filters;
 - Admin Dashboard и Reports: browser checks для HTTP status, Chartist и tooltip asset responses, `window.Chartist` и отсутствия uncaught JS errors;
 - WordPress profile.php и user-edit.php: проверка B2BKing global admin script/localization, SweetAlert2, Media Library и отсутствия Chartist/DataTables;
+- CRM Hub на user-edit.php: переключение вкладок, сохранение заметок, загрузка файла из Media Library, сохранение связи после перезагрузки, скачивание/удаление файла и подтверждение регистрации клиента (browser acceptance в Runtime CI #638);
 - Legacy WooCommerce orders и HPOS wc-orders: проверка HTTP status и отсутствия B2BKing global admin JS, Chartist и DataTables;
 - Dynamic Rules: add-to-cart, classic cart update, Store API quantity callbacks, quantity metadata, Required Multiple и отдельные условия/области применения; `WC_AJAX::add_to_cart()` для variable variation проверяет оба режима Required Multiple parent minimum и JSON fragments/cart hash;
 - Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage;
