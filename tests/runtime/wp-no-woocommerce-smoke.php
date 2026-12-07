@@ -52,6 +52,8 @@ foreach ( $module_classes as $module_class ) {
 	);
 }
 
+require_once ABSPATH . 'wp-admin/includes/screen.php';
+
 ob_start();
 do_action( 'admin_notices' );
 $admin_notices = (string) ob_get_clean();
