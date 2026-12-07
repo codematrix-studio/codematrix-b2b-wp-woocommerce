@@ -366,6 +366,153 @@ test('Select and add a variable-product variation through the storefront', async
   await expect(variationCartRow).toContainText(/small/i);
   await expect(variationCartRow.locator('input.qty')).toHaveValue('3');
 
+  // Exercise the Store API with the selected fixed-attribute variation.
+  // WooCommerce accepts the variation ID directly when all its attributes are fixed.
+  const selectedVariationId = Number(await variationId.inputValue());
+  const storeApiResult = await page.evaluate(async variationIdValue => {
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
+    const readResponse = async response => {
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+      return { status: response.status, body };
+    };
+    const getCart = async () => {
+      const response = await fetch(apiUrl('cart'), {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const result = await readResponse(response);
+      return {
+        ...result,
+        headers: {
+          cartToken: response.headers.get('Cart-Token'),
+          nonce: response.headers.get('Nonce'),
+        },
+      };
+    };
+    const authHeaders = cart => {
+      if (cart.headers?.cartToken) return { 'Cart-Token': cart.headers.cartToken };
+      if (cart.headers?.nonce) return { Nonce: cart.headers.nonce };
+      return null;
+    };
+    const initial = await getCart();
+    if (initial.status !== 200 || !Array.isArray(initial.body.items)) {
+      return { stage: 'get-initial-cart', status: initial.status, body: initial.body };
+    }
+    const initialHeaders = authHeaders(initial);
+    if (!initialHeaders) return { stage: 'get-initial-token' };
+
+    for (const cartItem of initial.body.items) {
+      const response = await fetch(apiUrl('cart/remove-item', { key: cartItem.key }), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: initialHeaders,
+      });
+      const result = await readResponse(response);
+      if (result.status < 200 || result.status >= 300) {
+        return { stage: 'clear-cart', status: result.status, body: result.body };
+      }
+    }
+
+    const empty = await getCart();
+    const addHeaders = authHeaders(empty);
+    if (empty.status !== 200 || empty.body.items.length !== 0 || !addHeaders) {
+      return { stage: 'verify-empty-cart', status: empty.status, body: empty.body };
+    }
+
+    const addResponse = await fetch(apiUrl('cart/add-item', {
+      id: variationIdValue,
+      quantity: 3,
+    }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: addHeaders,
+    });
+    const added = await readResponse(addResponse);
+    if (added.status !== 201) {
+      return { stage: 'add-variation', status: added.status, body: added.body };
+    }
+    const addedItem = added.body.items?.find(item =>
+      item.name === 'CM Browser Variable Storefront Product'
+    );
+    if (!addedItem || addedItem.quantity !== 3 ||
+        !Array.isArray(addedItem.variation) ||
+        !addedItem.variation.some(attribute => String(attribute.value).toLowerCase() === 'small')) {
+      return { stage: 'verify-added-variation', body: added.body };
+    }
+
+    const afterAdd = await getCart();
+    const updateHeaders = authHeaders(afterAdd);
+    const updateResponse = await fetch(apiUrl('cart/update-item', {
+      key: addedItem.key,
+      quantity: 4,
+    }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: updateHeaders,
+    });
+    const updated = await readResponse(updateResponse);
+    if (updated.status !== 200) {
+      return { stage: 'update-variation', status: updated.status, body: updated.body };
+    }
+    const updatedItem = updated.body.items?.find(item => item.key === addedItem.key);
+    if (!updatedItem || updatedItem.quantity !== 4) {
+      return { stage: 'verify-updated-variation', body: updated.body };
+    }
+
+    const beforeOverLimit = await getCart();
+    const overLimitResponse = await fetch(apiUrl('cart/update-item', {
+      key: addedItem.key,
+      quantity: 5,
+    }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders(beforeOverLimit),
+    });
+    const overLimit = await readResponse(overLimitResponse);
+    if (overLimit.status < 400) {
+      return { stage: 'over-limit-not-rejected', status: overLimit.status, body: overLimit.body };
+    }
+
+    const beforeRemove = await getCart();
+    const retainedItem = beforeRemove.body.items?.find(item => item.key === addedItem.key);
+    if (!retainedItem || retainedItem.quantity !== 4) {
+      return { stage: 'verify-quantity-after-rejected-update', body: beforeRemove.body };
+    }
+    const removeResponse = await fetch(apiUrl('cart/remove-item', { key: addedItem.key }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders(beforeRemove),
+    });
+    const removed = await readResponse(removeResponse);
+    if (removed.status < 200 || removed.status >= 300) {
+      return { stage: 'remove-variation', status: removed.status, body: removed.body };
+    }
+    const finalCart = await getCart();
+    return {
+      stage: 'complete',
+      addStatus: added.status,
+      updateStatus: updated.status,
+      overLimitStatus: overLimit.status,
+      removeStatus: removed.status,
+      finalItemCount: finalCart.body.items?.length,
+    };
+  }, selectedVariationId);
+
+  expect(storeApiResult.stage, JSON.stringify(storeApiResult)).toBe('complete');
+  expect(storeApiResult.addStatus).toBe(201);
+  expect(storeApiResult.updateStatus).toBe(200);
+  expect(storeApiResult.overLimitStatus).toBeGreaterThanOrEqual(400);
+  expect(storeApiResult.removeStatus).toBe(200);
+  expect(storeApiResult.finalItemCount).toBe(0);
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
