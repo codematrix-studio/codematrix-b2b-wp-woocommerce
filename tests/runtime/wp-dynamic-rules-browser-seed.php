@@ -212,6 +212,23 @@ if (is_wp_error($cart_page_id)) {
 }
 
 update_option('woocommerce_cart_page_id', (int) $cart_page_id);
+
+$existing_classic_checkout_page = get_page_by_path('cm-browser-classic-checkout-test', OBJECT, 'page');
+if ($existing_classic_checkout_page) {
+    wp_delete_post($existing_classic_checkout_page->ID, true);
+}
+$classic_checkout_page_id = wp_insert_post(array(
+    'post_type' => 'page',
+    'post_status' => 'publish',
+    'post_title' => 'CM Browser Classic Checkout Test',
+    'post_name' => 'cm-browser-classic-checkout-test',
+    'post_content' => '[woocommerce_checkout]',
+), true);
+if (is_wp_error($classic_checkout_page_id)) {
+    fwrite(STDERR, 'Could not create CM Browser classic checkout page: ' . $classic_checkout_page_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+
 update_option('woocommerce_cart_redirect_after_add', 'no');
 wc_delete_product_transients($product_id);
 
