@@ -2,7 +2,7 @@
 
 **Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** [47825932154](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47825932154) (#612), SUCCESS на tested commit `289275cf882cfeff9dadcb066c66e4a244cc32fe`. Regression для `selected_products_total_quantity;greater;1` проверен на полном cart-total discount path: корзина quantity 2 получает 10% скидку от фактического subtotal, quantity 1 не получает скидку, возврат к quantity 2 восстанавливает скидку. Runtime suite также прошёл Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM, MCP Adapter HTTP transport и deactivate/reactivate. Предыдущий Static CI [47823507713](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47823507713) (#1470), SUCCESS на commit `aad4df7eaed6f8c3d346908c28408d2d8aae4028`. Проверка #1470 относится к предшествующему тестовому commit; production source в #612 не менялся. Реальная доставка email, реальная оплата, внешние payment gateways, guest storefront, широкая матрица вариаций/атрибутов и локальная Herd-приёмка остаются NOT TESTED.
+**Последний успешный Runtime CI:** [47828264861](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828264861) (#613), SUCCESS на tested commit `f72b88bdbeec0f84486f4f2b6361ab714fa66e48`. В чистой установке WordPress + WooCommerce проверено: интегрированный CodeMatrix B2B активен; отдельный каталог `b2bking-wholesale-for-woocommerce` отсутствует и отдельный Core не активен; `b2bking()` и класс `B2bking` загружены; deactivate/reactivate прошли. В том же Runtime CI прошли Dynamic Rules browser acceptance, admin-ajax HTTP, Price Storage на MyISAM и MCP Adapter HTTP. **Последний Static CI:** [47828265026](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828265026), SUCCESS на том же тестовом commit. Реальная доставка email, реальная оплата, внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
 
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
@@ -354,3 +354,17 @@ This follows the earlier Required Multiple fixes for variation-specific and pare
 The earlier regression assertion incorrectly hard-coded a `-20.00` fee while the recreated cart's actual subtotal differed from the preceding baseline cart. The assertion now derives the expected fee from the current cart subtotal. This was a test expectation correction; no production Dynamic Rules code changed. The test now checks the full callback path rather than only the condition evaluator.
 
 **Boundary:** automated runtime/browser checks passed. Actual payment, external gateway processing, SMTP/host delivery and inbox delivery, guest checkout, broad theme/variation compatibility and local Herd acceptance remain **NOT TESTED**.
+
+
+## 95. Standalone installation — separate Core is absent (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47828264861](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828264861) (#613) and Static CI [47828265026](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47828265026), both SUCCESS on tested commit `f72b88bdbeec0f84486f4f2b6361ab714fa66e48`.
+
+- [x] Install WordPress and WooCommerce in the disposable CI environment.
+- [x] Install and activate the integrated CodeMatrix B2B plugin without installing a separate Core package.
+- [x] Assert the separate `b2bking-wholesale-for-woocommerce/b2bking.php` plugin is not active.
+- [x] Assert the separate Core plugin directory is absent from `wp-content/plugins`.
+- [x] Assert the integrated bootstrap function `b2bking()` and main `B2bking` class are loaded.
+- [x] Run the full existing runtime/browser/HTTP checks and verify plugin deactivation/reactivation.
+
+The added assertions are test-only; production plugin code did not change. The run confirms the integrated plugin's autonomous installation path in CI. It does not yet verify every admin page, absence of a Core dependency notice/download prompt in the browser, local Herd behavior, payment completion or external mail delivery.
