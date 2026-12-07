@@ -68,7 +68,12 @@ if (!$product_id) {
 
 // Product-level min/max/step settings are isolated and restored by cleanup.
 if (get_option('cm_browser_original_minmax_setting_saved', 'no') !== 'yes') {
-    add_option('cm_browser_original_minmax_setting_exists', metadata_exists('option', 'b2bking_disable_product_level_minmaxstep_setting') ? 'yes' : 'no');
+    global $wpdb;
+    $minmax_option_exists = $wpdb->get_var($wpdb->prepare(
+        "SELECT option_name FROM {$wpdb->options} WHERE option_name = %s LIMIT 1",
+        'b2bking_disable_product_level_minmaxstep_setting'
+    ));
+    add_option('cm_browser_original_minmax_setting_exists', $minmax_option_exists ? 'yes' : 'no');
     add_option('cm_browser_original_minmax_setting', get_option('b2bking_disable_product_level_minmaxstep_setting', ''));
     update_option('cm_browser_original_minmax_setting_saved', 'yes');
 }
