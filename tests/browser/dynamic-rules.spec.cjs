@@ -891,5 +891,49 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   expect(checkoutResult.totalFees).toBe(storeApiExpectedFee);
   expect(checkoutResult.totalPrice).toBe(storeApiLineTotal + storeApiExpectedFee);
 
+  // Exercise the classic shortcode checkout path as well. The Store API order above
+  // has emptied the cart, so add the disposable product again for this separate order.
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  await expect(page.locator('form.cart')).toBeVisible();
+  await page.locator('.single_add_to_cart_button').click();
+  await expect(page.getByRole('alert')).toContainText('has been added to your cart');
+
+  await page.goto(`${baseUrl}/?pagename=cm-browser-classic-checkout-test`);
+  const classicCheckoutForm = page.locator('form.checkout');
+  await expect(classicCheckoutForm).toBeVisible();
+  await page.locator('#billing_first_name').fill('CodeMatrix');
+  await page.locator('#billing_last_name').fill('Classic Browser Test');
+  await page.locator('#billing_company').fill('CodeMatrix Test');
+  await page.locator('#billing_country').selectOption('US');
+  await page.locator('#billing_address_1').fill('123 Test Street');
+  await page.locator('#billing_city').fill('San Francisco');
+  const billingState = page.locator('#billing_state');
+  if (await billingState.evaluate(element => element.tagName.toLowerCase()) === 'select') {
+    await billingState.selectOption('CA');
+  } else {
+    await billingState.fill('CA');
+  }
+  await page.locator('#billing_postcode').fill('94103');
+  await page.locator('#billing_phone').fill('4155550100');
+  await page.locator('#billing_email').fill('cm-browser-classic-checkout@example.test');
+  await page.locator('input[name="payment_method"][value="cheque"]').check();
+
+  const classicCheckoutResponsePromise = page.waitForResponse(response =>
+    response.url().includes('wc-ajax=checkout') && response.request().method() === 'POST'
+  );
+  await page.locator('#place_order').click();
+  const classicCheckoutResponse = await classicCheckoutResponsePromise;
+  const classicCheckoutPayload = await classicCheckoutResponse.json();
+  expect(classicCheckoutPayload.result, JSON.stringify(classicCheckoutPayload)).toBe('success');
+  expect(classicCheckoutPayload.redirect).toContain('order-received');
+
+  await page.goto(classicCheckoutPayload.redirect);
+  await expect(page.locator('.woocommerce-thankyou-order-received')).toBeVisible();
+  const classicOrderDetails = page.locator('.woocommerce-order-details');
+  await expect(classicOrderDetails).toContainText('CM Browser Storefront Product');
+  await expect(classicOrderDetails).toContainText('Total Cart Discount');
+  const classicOrderUrl = new URL(page.url());
+  expect(Number(classicOrderUrl.searchParams.get('order-received'))).toBeGreaterThan(0);
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
