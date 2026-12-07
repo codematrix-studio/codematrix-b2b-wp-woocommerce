@@ -14,6 +14,7 @@ foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@
         'return' => 'objects',
     )));
 }
+$nested_order = false;
 foreach ($checkout_orders as $checkout_order) {
     if ($checkout_order->get_status() === 'checkout-draft') {
         $checkout_order->delete(true);
@@ -37,6 +38,9 @@ foreach ($checkout_orders as $checkout_order) {
         'cm-browser-nested-approval-order@example.test' => (int) get_option('cm_browser_nested_subaccount_user_id', 0),
     );
     $checkout_email = $checkout_order->get_billing_email();
+    if ($checkout_email === 'cm-browser-nested-approval-order@example.test') {
+        $nested_order = $checkout_order;
+    }
     if (isset($subaccount_order_users[$checkout_email])) {
         $expected_subaccount_id = $subaccount_order_users[$checkout_email];
         if ($customer_id !== $expected_subaccount_id) {
@@ -199,12 +203,6 @@ if (file_exists($approval_notification_capture_path)) {
 delete_option('cm_browser_approval_notification_event');
 delete_option('cm_browser_approval_wp_mail_capture');
 
-$nested_orders = wc_get_orders(array(
-    'billing_email' => 'cm-browser-nested-approval-order@example.test',
-    'limit' => 1,
-    'return' => 'objects',
-));
-$nested_order = $nested_orders[0] ?? false;
 $nested_user_id = (int) get_option('cm_browser_nested_subaccount_user_id', 0);
 $nested_user = $nested_user_id ? get_user_by('id', $nested_user_id) : false;
 $direct_parent_id = $nested_user ? (int) get_user_meta($nested_user_id, 'b2bking_account_parent', true) : 0;
