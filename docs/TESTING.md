@@ -9,7 +9,7 @@
 **Актуальные успешные CI и tested commit:** ведутся централизованно в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Не фиксировать здесь отдельные run IDs: они быстро устаревают, а Runtime и Static workflows могут проверять разные commits.
 
 - Static checks: `.github/workflows/php-lint.yml`.
-- WordPress/WooCommerce runtime smoke: `.github/workflows/wp-runtime-smoke.yml`.
+- WordPress/WooCommerce runtime smoke and browser acceptance: `.github/workflows/wp-runtime-smoke.yml`.
 
 Оба workflow запускаются на соответствующих изменениях в `main`, pull request и вручную (с учётом фильтров конкретного workflow).
 
@@ -29,7 +29,7 @@ Standalone PHP harness не загружает WordPress или WooCommerce. О�
 
 ### WordPress/WooCommerce Runtime smoke
 
-Workflow создаёт временное окружение WordPress + WooCommerce с MySQL в GitHub Actions. Локальный Docker и локальный сайт разработчика не используются.
+Workflow создаёт временное окружение WordPress + WooCommerce с MySQL в GitHub Actions. Локальный Docker и локальный сайт разработчика не используются. Browser acceptance запускает Playwright по всему каталогу `tests/browser/`.
 
 Основные сценарии, уже присутствующие в runtime suite (покрытие конкретных сценариев фиксируется в [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md)):
 
@@ -40,12 +40,13 @@ Workflow создаёт временное окружение WordPress + WooCom
 - операции с B2B-группами, клиентами, ценами, категориями и настройками с проверкой прав и read-back;
 - распространение группы на дочерние аккаунты;
 - реальные WooCommerce payment/shipping filters;
+- Admin Dashboard и Reports: browser checks для HTTP status, Chartist и tooltip asset responses, `window.Chartist` и отсутствия uncaught JS errors;
 - Dynamic Rules: add-to-cart, classic cart update, Store API quantity callbacks, quantity metadata, Required Multiple и отдельные условия/области применения; `WC_AJAX::add_to_cart()` для variable variation проверяет оба режима Required Multiple parent minimum и JSON fragments/cart hash;
 - Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage;
 - Price Storage migration/restore и отдельный MyISAM сценарий;
 - деактивация и повторная активация плагина.
 
-Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Он не заменяет проверку полного административного интерфейса или локального Herd.
+Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Browser acceptance для Dashboard и Reports подтверждает загрузку Chartist только на этих двух экранах. Эти проверки не заменяют проверку полного административного интерфейса или локального Herd.
 
 Список выше — обзор существующих областей, а не утверждение, что каждый возможный сценарий каждой функции уже покрыт.
 
