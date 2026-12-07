@@ -53,6 +53,7 @@ foreach ( $module_classes as $module_class ) {
 }
 
 require_once ABSPATH . 'wp-admin/includes/screen.php';
+set_current_screen( 'dashboard' );
 
 ob_start();
 do_action( 'admin_notices' );
