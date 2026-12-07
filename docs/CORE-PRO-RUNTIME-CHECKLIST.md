@@ -1708,3 +1708,19 @@ This is a runtime callback test only. It does not close browser acceptance for v
 - [ ] Repeat with additional variations/attributes and on local Herd.
 
 **Production correction:** WooCommerce's default `woocommerce_stock_amount=intval` truncated Store API quantity limits and changed fractional step `0.25` to zero. The plugin now preserves fractional values only for Store API cart/checkout routes while keeping integer values integer and leaving unrelated requests on WooCommerce defaults. Runtime #523 verifies actual response limits and lifecycle; Static #1318 passes.
+
+
+## 78. Variable product — Required Multiple through storefront and Store API (2026-12-07)
+
+**Automated browser/HTTP result:** PASS — Runtime CI [47769592766](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47769592766) (#531), Static CI [47769592746](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47769592746), both on commit `38d956b1759e16c044f9a37884f9b258d2e4e4a7`.
+
+- [x] Seed a variation-specific Required Multiple rule with step `0.5` and larger variation metadata fallback `0.75`.
+- [x] Select variation `small` as a registered user.
+- [x] Verify storefront min `2.5`, max `4.5`, and initial quantity `2.5` after WooCommerce aligns raw bounds `2.25` / `4.75` to the `0.5` multiple.
+- [x] Add quantity `3` through classic cart.
+- [x] Verify Store API quantity limits: minimum `2.5`, maximum `4.5`, multiple_of `0.5`.
+- [x] Add quantity `3`, update to `4`, reject quantity `5`, preserve `4`, remove the item, and verify empty cart.
+- [ ] Verify anonymous guest storefront behavior; current test configuration hides prices and add-to-cart from guests.
+- [ ] Repeat with sibling variations, additional attribute combinations, and local Herd.
+
+**Boundary:** one variable product and one fixed-attribute variation are covered for a registered user. Checkout order submission, payment gateway processing and local Herd acceptance remain **NOT TESTED**.
