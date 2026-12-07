@@ -342,6 +342,7 @@ test('Select and add a variable-product variation through the storefront', async
   await expect(addToCart).not.toHaveClass(/disabled/);
   await expect(addToCart).not.toHaveClass(/wc-variation-selection-needed/);
   await expect(addToCart).toBeEnabled();
+  const selectedVariationId = Number(await variationId.inputValue());
 
   const quantity = variationForm.locator('input.qty');
   await expect(quantity).toHaveAttribute('min', '2.25');
@@ -368,7 +369,6 @@ test('Select and add a variable-product variation through the storefront', async
 
   // Exercise the Store API with the selected fixed-attribute variation.
   // WooCommerce accepts the variation ID directly when all its attributes are fixed.
-  const selectedVariationId = Number(await variationId.inputValue());
   const storeApiResult = await page.evaluate(async variationIdValue => {
     const apiUrl = (route, params = {}) => {
       const url = new URL('/', window.location.origin);
