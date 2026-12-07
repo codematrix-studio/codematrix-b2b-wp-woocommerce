@@ -297,7 +297,6 @@ if (is_wp_error($nested_subaccount_user_id)) {
     fwrite(STDERR, 'Could not create nested browser subaccount: ' . $nested_subaccount_user_id->get_error_message() . PHP_EOL);
     exit(1);
 }
-update_user_meta($subaccount_user_id, 'b2bking_account_permission_buy', 'yes');
 update_user_meta($subaccount_user_id, 'b2bking_subaccounts_list', (string) $nested_subaccount_user_id);
 update_user_meta($nested_subaccount_user_id, 'b2bking_b2buser', 'yes');
 update_user_meta($nested_subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
