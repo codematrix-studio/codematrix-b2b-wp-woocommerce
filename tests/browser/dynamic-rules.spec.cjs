@@ -33,6 +33,15 @@ function matchesBulkAction(response, action) {
     response.status() === 200;
 }
 
+async function openDynamicRulesList(page) {
+  const initialLoadPromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: '' })
+  );
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  return initialLoadPromise;
+}
+
 test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
@@ -51,13 +60,9 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const ajaxResponse = page.waitForResponse(response => matchesRulesAjax(response, { search: '' }));
-
-  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
-  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  const ajaxResponse = await openDynamicRulesList(page);
   await page.locator('#filter_toggle').click();
   await expect(page.locator('.b2bking_rulespro_filters')).toHaveClass(/show-filters/);
-  await ajaxResponse;
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card')).toHaveCount(20);
   const totalRules = Number(await page.locator('#pagination_total').textContent());
   expect(totalRules).toBeGreaterThanOrEqual(25);
@@ -116,8 +121,7 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
 test('Add New Rule opens the editor and initializes its form', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
-  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await openDynamicRulesList(page);
   const addRuleButton = page.locator('.b2bking_rulespro_add_rule_btn');
   await expect(addRuleButton).toBeVisible({ timeout: 5000 });
   await addRuleButton.click();
@@ -147,8 +151,7 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
-  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await openDynamicRulesList(page);
   const addRuleButton = page.locator('.b2bking_rulespro_add_rule_btn');
   await expect(addRuleButton).toBeVisible();
   await addRuleButton.click();
@@ -198,8 +201,7 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue(updatedRuleName);
   await expect(page.locator('#b2bking_dynamic_rule_pro_editor_save_top .btn-text')).toHaveText('Update Rule');
 
-  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
-  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await openDynamicRulesList(page);
   await page.locator('#filter_toggle').click();
   await expect(page.locator('.b2bking_rulespro_filters')).toHaveClass(/show-filters/);
 
@@ -222,8 +224,7 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
-  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await openDynamicRulesList(page);
   await expect(page.locator('body')).not.toHaveClass(/loading/);
 
   const fixtureNames = ['CM Browser Fixture 02', 'CM Browser Fixture 04'];
@@ -533,8 +534,7 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
-  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible();
+  await openDynamicRulesList(page);
   await page.locator('.b2bking_rulespro_add_rule_btn').click();
   await expect(page).toHaveURL(/page=b2bking_dynamic_rule_pro_editor/);
 
