@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 // Remove only the disposable Store API checkout order created by browser acceptance.
 $checkout_orders = array();
-foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test') as $checkout_email) {
+foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test') as $checkout_email) {
     $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
         'billing_email' => $checkout_email,
         'limit' => -1,
@@ -15,6 +15,10 @@ foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@
     )));
 }
 foreach ($checkout_orders as $checkout_order) {
+    if ($checkout_order->get_status() === 'checkout-draft') {
+        $checkout_order->delete(true);
+        continue;
+    }
     $customer_id = (int) $checkout_order->get_customer_id();
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
     $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
@@ -24,6 +28,7 @@ foreach ($checkout_orders as $checkout_order) {
     $order_meta_checks = array(
         'b2bking_tax_display_cart' => array($expected_tax_display, (string) $checkout_order->get_meta('b2bking_tax_display_cart', true)),
         'b2bking_is_b2b_order' => array($expected_is_b2b_order, (string) $checkout_order->get_meta('b2bking_is_b2b_order', true)),
+        'b2bking_b2b_group' => array($expected_is_b2b_order === 'yes' ? (string) get_user_meta($customer_id, 'b2bking_customergroup', true) : '', (string) $checkout_order->get_meta('b2bking_b2b_group', true)),
         'b2bking_main_account_user_id' => array($expected_main_account_id, (int) $checkout_order->get_meta('b2bking_main_account_user_id', true)),
         '_customer_user_main' => array($expected_customer_user_main, (int) $checkout_order->get_meta('_customer_user_main', true)),
     );
@@ -66,6 +71,9 @@ $required_multiple_options = array(
     'b2bking_have_required_multiple_rules_list',
     'b2bking_have_required_multiple_rules_list_ids',
     'woocommerce_cheque_settings',
+    'b2bking_enable_subaccounts_setting',
+    'b2bking_enable_parent_account_equivalence',
+    'b2bking_plugin_status_setting',
 );
 foreach ($required_multiple_options as $option_name) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
@@ -79,6 +87,24 @@ foreach ($required_multiple_options as $option_name) {
     delete_option($saved_exists_name);
     delete_option($saved_value_name);
 }
+
+// Remove the disposable B2B parent/subaccount pair and group.
+require_once ABSPATH . 'wp-admin/includes/user.php';
+$subaccount_user_id = (int) get_option('cm_browser_subaccount_user_id', 0);
+$parent_user_id = (int) get_option('cm_browser_subaccount_parent_user_id', 0);
+$subaccount_group_id = (int) get_option('cm_browser_subaccount_group_id', 0);
+if ($subaccount_user_id && get_user_by('id', $subaccount_user_id)) {
+    wp_delete_user($subaccount_user_id);
+}
+if ($parent_user_id && get_user_by('id', $parent_user_id)) {
+    wp_delete_user($parent_user_id);
+}
+if ($subaccount_group_id) {
+    wp_delete_post($subaccount_group_id, true);
+}
+delete_option('cm_browser_subaccount_user_id');
+delete_option('cm_browser_subaccount_parent_user_id');
+delete_option('cm_browser_subaccount_group_id');
 
 $product = get_page_by_path('cm-browser-storefront-product', OBJECT, 'product');
 if ($product) {
