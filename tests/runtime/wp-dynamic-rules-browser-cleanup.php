@@ -6,11 +6,14 @@ if (!defined('ABSPATH')) {
     exit(1);
 }
 // Remove only the disposable Store API checkout order created by browser acceptance.
-$checkout_orders = wc_get_orders(array(
-    'billing_email' => 'cm-browser-checkout@example.test',
-    'limit' => -1,
-    'return' => 'objects',
-));
+$checkout_orders = array();
+foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test') as $checkout_email) {
+    $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
+        'billing_email' => $checkout_email,
+        'limit' => -1,
+        'return' => 'objects',
+    )));
+}
 foreach ($checkout_orders as $checkout_order) {
     $customer_id = (int) $checkout_order->get_customer_id();
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
@@ -100,6 +103,11 @@ if ($variable_product) {
 $variable_page = get_page_by_path('cm-browser-variable-product-test', OBJECT, 'page');
 if ($variable_page) {
     wp_delete_post($variable_page->ID, true);
+}
+
+$classic_checkout_page = get_page_by_path('cm-browser-classic-checkout-test', OBJECT, 'page');
+if ($classic_checkout_page) {
+    wp_delete_post($classic_checkout_page->ID, true);
 }
 
 $cart_page = get_page_by_path('cm-browser-cart-test', OBJECT, 'page');
