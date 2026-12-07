@@ -4231,6 +4231,29 @@ codematrix_runtime_assert(
 	isset( $required_multiple_variation_result['step'] ) && 4.0 === (float) $required_multiple_variation_result['step'],
 	'Required Multiple variation-specific condition aggregates duplicate lines for variation A and excludes its sibling variation'
 );
+
+$previous_required_multiple_variation_minmax_setting = get_option( 'b2bking_disable_product_level_minmaxstep_setting', '__cm_missing__' );
+update_option( 'b2bking_disable_product_level_minmaxstep_setting', 0 );
+update_post_meta( $required_multiple_variation_a_id, 'b2bking_quantity_product_step_b2c', '0.25' );
+$GLOBALS['b2bking_data'] = array();
+$required_multiple_variation_input_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
+	array(),
+	0,
+	$required_multiple_variation_product
+);
+codematrix_runtime_assert(
+	isset( $required_multiple_variation_input_args['step'] )
+	&& 0.25 === (float) $required_multiple_variation_input_args['step']
+	&& isset( $required_multiple_variation_input_args['min_value'] )
+	&& 0.25 === (float) $required_multiple_variation_input_args['min_value'],
+	'Required Multiple variation callback exposes the variation-specific fractional step and minimum'
+);
+if ( '__cm_missing__' === $previous_required_multiple_variation_minmax_setting ) {
+	delete_option( 'b2bking_disable_product_level_minmaxstep_setting' );
+} else {
+	update_option( 'b2bking_disable_product_level_minmaxstep_setting', $previous_required_multiple_variation_minmax_setting );
+}
+$GLOBALS['b2bking_data'] = array();
 update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
 $required_multiple_variation_cart_items = $required_multiple_variation_cart->get_cart();
 $required_multiple_variation_cart_items['ci-required-variation-unrelated-extra'] = array(
