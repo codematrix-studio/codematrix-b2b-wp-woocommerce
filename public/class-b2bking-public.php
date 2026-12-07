@@ -1162,6 +1162,7 @@ class B2bking_Public{
 
 							// Subaccount checkout permission validation
 							add_action('woocommerce_after_checkout_validation', array($this,'b2bking_subaccount_checkout_permission_validation'), 10, 2);
+							add_action('woocommerce_store_api_checkout_update_order_meta', array($this, 'b2bking_store_api_subaccount_checkout_permission_validation'), 10, 1);
 							
 							add_action( 'woocommerce_before_cart', array($this,'b2bking_subaccount_checkout_permission_validation_mesage'), 10);
 							add_action( 'woocommerce_before_checkout_form', array($this,'b2bking_subaccount_checkout_permission_validation_mesage'), 10);
@@ -7085,6 +7086,43 @@ class B2bking_Public{
 				$errors->add( 'validation', esc_html__('Your account does not have permission to checkout', 'b2bking') );
 
 			}
+		}
+	}
+
+	/**
+	 * Enforce subaccount purchase permission for Cart/Checkout Blocks and the Store API.
+	 *
+	 * The classic checkout validation hook does not run for Store API requests.
+	 * WooCommerce fires this action with the persisted order before payment processing;
+	 * throwing a Store API RouteException prevents an unauthorized subaccount order.
+	 *
+	 * @param WC_Order $order The draft order being submitted.
+	 * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException When checkout is not permitted.
+	 */
+	function b2bking_store_api_subaccount_checkout_permission_validation($order){
+		if (!is_a($order, 'WC_Order')){
+			return;
+		}
+
+		$user_id = (int) $order->get_customer_id();
+		if (!$user_id){
+			$user_id = get_current_user_id();
+		}
+
+		if (get_user_meta($user_id, 'b2bking_account_type', true) !== 'subaccount'){
+			return;
+		}
+
+		$permission_checkout = filter_var(
+			get_user_meta($user_id, 'b2bking_account_permission_buy', true),
+			FILTER_VALIDATE_BOOLEAN
+		);
+		if ($permission_checkout === false){
+			throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
+				'b2bking_subaccount_checkout_permission_denied',
+				esc_html__('Your account does not have permission to checkout', 'b2bking'),
+				403
+			);
 		}
 	}
 
