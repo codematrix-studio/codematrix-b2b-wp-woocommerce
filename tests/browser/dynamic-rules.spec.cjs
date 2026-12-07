@@ -346,9 +346,9 @@ test('Select and add a variable-product variation through the storefront', async
   const selectedVariationId = Number(await variationId.inputValue());
 
   const quantity = variationForm.locator('input.qty');
-  await expect(quantity).toHaveAttribute('min', '2.25');
+  await expect(quantity).toHaveAttribute('min', '2.5');
   await expect(quantity).toHaveAttribute('max', '4.5');
-  await expect(quantity).toHaveValue('2.25');
+  await expect(quantity).toHaveValue('2.5');
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
 
