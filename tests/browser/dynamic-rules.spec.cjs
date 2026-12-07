@@ -1071,3 +1071,156 @@ test('Block Store API checkout for subaccounts without purchase permission', asy
   expect(checkoutAttempt.checkoutStatus, JSON.stringify(checkoutAttempt)).toBe(403);
   expect(checkoutAttempt.body.code).toBe('b2bking_subaccount_checkout_permission_denied');
 });
+
+test('Allow Store API checkout for subaccounts with purchase permission and persist parent-account metadata', async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#loginform')).toBeVisible();
+  await page.locator('#user_login').fill('cm_browser_subaccount_allowed');
+  await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
+  await page.locator('#wp-submit').click();
+  await page.waitForLoadState('domcontentloaded');
+
+  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  await expect(page.locator('#wpadminbar')).toContainText('CM Browser Allowed Subaccount');
+  await expect(page.locator('form.cart')).toBeVisible();
+  const productId = Number(await page.locator('.single_add_to_cart_button').getAttribute('value'));
+  expect(productId).toBeGreaterThan(0);
+
+  const checkoutResult = await page.evaluate(async id => {
+    const apiUrl = (route, params = {}) => {
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('rest_route', `/wc/store/v1/${route}`);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      return url.toString();
+    };
+    const readResponse = async response => {
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+      return {
+        status: response.status,
+        body,
+        headers: {
+          cartToken: response.headers.get('Cart-Token'),
+          nonce: response.headers.get('Nonce'),
+        },
+      };
+    };
+    const authHeaders = result => {
+      if (result.headers?.cartToken) return { 'Cart-Token': result.headers.cartToken };
+      if (result.headers?.nonce) return { Nonce: result.headers.nonce };
+      return null;
+    };
+
+    const initial = await readResponse(await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }));
+    const initialHeaders = authHeaders(initial);
+    if (initial.status !== 200 || !initialHeaders) {
+      return { stage: 'read-initial-cart', status: initial.status, body: initial.body };
+    }
+
+    const added = await readResponse(await fetch(apiUrl('cart/add-item', { id, quantity: 1 }), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: initialHeaders,
+    }));
+    if (added.status !== 201) {
+      return { stage: 'add-product', status: added.status, body: added.body };
+    }
+
+    const cart = await readResponse(await fetch(apiUrl('cart'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }));
+    const cartHeaders = authHeaders(cart);
+    if (cart.status !== 200 || !cartHeaders || cart.body.items?.length !== 1) {
+      return { stage: 'verify-cart', status: cart.status, body: cart.body };
+    }
+
+    const draft = await readResponse(await fetch(apiUrl('checkout'), {
+      credentials: 'same-origin',
+      headers: cartHeaders,
+      cache: 'no-store',
+    }));
+    if (draft.status !== 200) {
+      return { stage: 'checkout-draft', status: draft.status, body: draft.body };
+    }
+
+    const address = {
+      first_name: 'CM Browser',
+      last_name: 'Allowed Subaccount',
+      company: 'CodeMatrix Test',
+      address_1: '123 Test Street',
+      address_2: '',
+      city: 'San Francisco',
+      state: 'CA',
+      postcode: '94103',
+      country: 'US',
+      email: 'cm-browser-subaccount-allowed-order@example.test',
+      phone: '4155550100',
+    };
+    const submitted = await readResponse(await fetch(apiUrl('checkout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        ...(authHeaders(draft) || cartHeaders),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_address: address,
+        shipping_address: address,
+        customer_note: 'CM Browser allowed subaccount checkout acceptance',
+        payment_method: 'cheque',
+        payment_data: [],
+        expected_total: String(cart.body.totals.total_price),
+      }),
+    }));
+    if (submitted.status < 200 || submitted.status >= 300 ||
+        !submitted.body.order_id || !submitted.body.order_key) {
+      return { stage: 'submit-checkout', status: submitted.status, body: submitted.body };
+    }
+
+    const order = await readResponse(await fetch(apiUrl(`order/${submitted.body.order_id}`, {
+      key: submitted.body.order_key,
+      billing_email: address.email,
+    }), {
+      credentials: 'same-origin',
+      headers: authHeaders(submitted) || cartHeaders,
+      cache: 'no-store',
+    }));
+    if (order.status !== 200 || !Array.isArray(order.body.items)) {
+      return { stage: 'read-created-order', status: order.status, body: order.body };
+    }
+
+    return {
+      stage: 'complete',
+      addStatus: added.status,
+      checkoutStatus: submitted.status,
+      orderStatus: submitted.body.status,
+      paymentStatus: submitted.body.payment_result?.payment_status,
+      orderId: submitted.body.order_id,
+      persistedStatus: order.body.status,
+      customerId: order.body.customer_id,
+      itemCount: order.body.items.length,
+      itemName: order.body.items[0]?.name,
+      totalPrice: Number(order.body.totals?.total_price),
+      cartTotal: Number(cart.body.totals.total_price),
+    };
+  }, productId);
+
+  expect(checkoutResult.stage, JSON.stringify(checkoutResult)).toBe('complete');
+  expect(checkoutResult.addStatus).toBe(201);
+  expect(checkoutResult.checkoutStatus).toBe(200);
+  expect(checkoutResult.orderId).toBeGreaterThan(0);
+  expect(checkoutResult.orderStatus).toBe('on-hold');
+  expect(checkoutResult.paymentStatus).toBe('success');
+  expect(checkoutResult.persistedStatus).toBe('on-hold');
+  expect(checkoutResult.customerId).toBeGreaterThan(0);
+  expect(checkoutResult.itemCount).toBe(1);
+  expect(checkoutResult.itemName).toBe('CM Browser Storefront Product');
+  expect(checkoutResult.totalPrice).toBe(checkoutResult.cartTotal);
+});
