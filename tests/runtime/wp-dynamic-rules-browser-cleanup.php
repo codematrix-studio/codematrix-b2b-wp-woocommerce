@@ -76,6 +76,28 @@ foreach ($checkout_orders as $checkout_order) {
             exit(1);
         }
         echo 'PASS: parent approval notification event targets the subaccount and includes the approved order number' . PHP_EOL;
+
+        $approval_wp_mail = get_option('cm_browser_approval_wp_mail_capture', array());
+        $mail_to = $approval_wp_mail['to'] ?? array();
+        $mail_recipients = is_array($mail_to) ? $mail_to : preg_split('/[,;]/', (string) $mail_to);
+        $mail_recipients = array_map(function ($recipient) {
+            return strtolower(sanitize_email(trim((string) $recipient)));
+        }, $mail_recipients);
+        $mail_message = html_entity_decode(
+            wp_strip_all_tags((string) ($approval_wp_mail['message'] ?? '')),
+            ENT_QUOTES,
+            get_bloginfo('charset')
+        );
+        if (!in_array(strtolower($approval_user->user_email), $mail_recipients, true)
+            || strpos($mail_message, '#' . $checkout_order->get_order_number()) === false
+            || stripos($mail_message, 'approved by the main account') === false
+            || empty($approval_wp_mail['subject'])
+        ) {
+            fwrite(STDERR, 'Company approval notification did not reach wp_mail with the expected recipient, subject and order message' . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+        echo 'PASS: parent approval notification reaches wp_mail with the subaccount recipient and approved order message' . PHP_EOL;
     }
     $expected_tax_display = (string) get_option('woocommerce_tax_display_cart');
     $expected_is_b2b_order = get_user_meta($customer_id, 'b2bking_b2buser', true) === 'yes' ? 'yes' : 'no';
@@ -171,6 +193,7 @@ if (file_exists($approval_notification_capture_path)) {
     unlink($approval_notification_capture_path);
 }
 delete_option('cm_browser_approval_notification_event');
+delete_option('cm_browser_approval_wp_mail_capture');
 
 // Remove the disposable B2B parent/subaccount pair and group.
 require_once ABSPATH . 'wp-admin/includes/user.php';
