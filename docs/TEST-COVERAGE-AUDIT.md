@@ -610,7 +610,7 @@ The browser tests authenticate two B2B subaccounts attached to one parent/group.
 
 The fixture uses a temporary MU-plugin to exclude only the two test accounts from WooCommerce Coming Soon mode; the global site visibility setting is not modified, and cleanup removes the MU-plugin. Runtime #555 and Static #1369 pass.
 
-**Boundaries:** first-level subaccounts only. Nested subaccount order placement, parent-side approve/reject action, approval notifications, post-approval payment, actual external payment processing and local Herd acceptance remain **NOT TESTED**.
+**Historical boundary at this checkpoint:** first-level subaccounts only; nested subaccount order placement, approval notifications, post-approval payment, actual external payment processing and local Herd acceptance were not yet covered. Parent-side approval action was subsequently added in the fractional-total regression below.
 
 
 ## Store API Company Approval gateway — subaccount order submission — Runtime CI #570 / Static CI #1393 (2026-12-07)
