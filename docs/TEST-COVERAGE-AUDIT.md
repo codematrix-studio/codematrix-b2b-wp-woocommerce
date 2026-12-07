@@ -611,3 +611,16 @@ The confirmation page is asserted using theme-independent semantic content. The 
 The fixture cleanup deletes the classic checkout order using its unique billing email and removes the dedicated checkout page.
 
 **Boundaries:** one registered CI user, one simple product and the offline cheque gateway are covered. Guest checkout, external gateway processing, shipping-required products, B2B/subaccount checkout, broad theme compatibility and local Herd acceptance remain **NOT TESTED**.
+
+
+## Store API subaccount purchase permission — Runtime CI #555 / Static CI #1369 (2026-12-07)
+
+**CI:** Runtime [47778819537](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47778819537) — SUCCESS; Static [47778819540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47778819540) — SUCCESS. Both workflows ran against commit `9232bad1845e1a288f471452b58f5d0620e40676`.
+
+The browser tests authenticate two B2B subaccounts attached to one parent/group. With `b2bking_account_permission_buy=no`, Store API checkout must return HTTP 403 and `b2bking_subaccount_checkout_permission_denied`. With permission `yes`, Store API checkout must return HTTP 200, create an `on-hold` order and return a successful offline cheque payment result. Cleanup verifies the allowed order's group and parent-account metadata.
+
+**Defect and fix:** Runtime #553 exposed that the classic `woocommerce_after_checkout_validation` permission callback did not protect Store API checkout; a denied subaccount received HTTP 200 and an order was created. The plugin now registers `b2bking_store_api_subaccount_checkout_permission_validation` on `woocommerce_store_api_checkout_update_order_meta` when subaccounts are enabled. It throws a Store API `RouteException` (403) for a subaccount without purchase permission, before payment processing. The allowed subaccount remains able to order.
+
+The fixture uses a temporary MU-plugin to exclude only the two test accounts from WooCommerce Coming Soon mode; the global site visibility setting is not modified, and cleanup removes the MU-plugin. Runtime #555 and Static #1369 pass.
+
+**Boundaries:** first-level subaccounts only. Nested subaccount order placement, purchase approval (`b2bking_account_permission_buy_approval`), actual external payment processing and local Herd acceptance remain **NOT TESTED**.
