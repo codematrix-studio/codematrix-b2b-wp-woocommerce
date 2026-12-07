@@ -1480,3 +1480,50 @@ test('Route Store API subaccount orders through parent approval gateway', async 
 
   // Cleanup reads the persisted order and verifies its pending-payment status and approval metadata.
 });
+
+test('Restrict nested Company Approval to the direct parent account', async ({ page }) => {
+  const loginAs = async username => {
+    await page.context().clearCookies();
+    await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#loginform')).toBeVisible();
+    await page.locator('#user_login').fill(username);
+    await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
+    await page.locator('#wp-submit').click();
+    await page.waitForLoadState('domcontentloaded');
+    await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+  };
+
+  const attemptApproval = async () => page.evaluate(async () => {
+    const orderId = Number(window.cmBrowserNestedApprovalOrderId || 0);
+    const nonce = window.b2bking_display_settings?.security || null;
+    if (!orderId || !nonce) {
+      return { status: 0, body: 'Missing nested order fixture ID or B2BKing nonce' };
+    }
+    const response = await fetch(window.b2bking_display_settings.ajaxurl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        action: 'b2bking_approve_order',
+        security: nonce,
+        orderid: String(orderId),
+      }),
+    });
+    return { status: response.status, body: await response.text() };
+  });
+
+  await loginAs('cm_browser_nested_subaccount');
+  const nestedSubaccountAttempt = await attemptApproval();
+  expect(nestedSubaccountAttempt.status).toBe(200);
+  expect(nestedSubaccountAttempt.body).toContain('Unauthorized');
+
+  await loginAs('cm_browser_parent');
+  const grandparentAttempt = await attemptApproval();
+  expect(grandparentAttempt.status).toBe(200);
+  expect(grandparentAttempt.body).toContain('Unauthorized');
+
+  await loginAs('cm_browser_subaccount');
+  const directParentApproval = await attemptApproval();
+  expect(directParentApproval.status).toBe(200);
+  expect(directParentApproval.body.trim()).toBe('success');
+});
