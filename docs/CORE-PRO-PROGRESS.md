@@ -2,7 +2,7 @@
 
 **Актуально на:** 2026-12-07  
 **Рабочая ветка:** `main`. Последние успешные CI ниже относятся к указанному тестированному commit, а не автоматически к текущему HEAD.  
-**Последний успешный Runtime CI:** #619 [47834787757](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787757), SUCCESS на tested commit `464e85f2856414c770e04cc946ad2412d9501556`. Runtime Smoke, все 12 Playwright browser tests (включая новые проверки Chartist на Dashboard и Reports), Dynamic Rules admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP, deactivate/reactivate и activation without WooCommerce прошли. **Последний Static CI:** #1486 [47834787601](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47834787601), SUCCESS на том же tested commit. Dashboard и Reports вернули HTTP 200; Chartist и tooltip plugin загружены с HTTP 200; `window.Chartist` доступен; необработанных browser JS errors нет. Реальная доставка email, реальная оплата и внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
+**Последний успешный Runtime CI:** #625 [47837805204](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47837805204), SUCCESS на tested commit `a6a7bc9da2bcaec7b35911fb7911b99c647d7270`. Полный Runtime Smoke, все 16 Playwright browser tests (Dashboard, Reports, WordPress profile/user-edit, legacy/HPOS order screens и 10 Dynamic Rules tests), Dynamic Rules admin-ajax HTTP, Price Storage/MyISAM, MCP Adapter HTTP, deactivate/reactivate и activation without WooCommerce прошли. **Последний Static CI:** #1501 [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529), SUCCESS на tested commit `a646cec72c88271f5e190180db126dcd54dcee72`. На момент записи Runtime CI #626 для текущего HEAD `a646cec72c88271f5e190180db126dcd54dcee72` ещё выполняется. Реальная доставка email, реальная оплата и внешние payment gateways, guest checkout, широкая theme/variation compatibility matrix и локальная Herd-приёмка остаются NOT TESTED.
 
 **Последний Runtime CI с подсчётом логов:** #406, [47661897250](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47661897250), 500 PASS / 0 FAIL по строкам workflow log (runtime smoke, Offer Details stock boundary, MyISAM, MCP transport и reactivation; не отдельный счётчик одного сценария)  
 **Static CI на runtime source commit:** [47686226049](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47686226049) (#1254), SUCCESS на commit `6dda9b81c748da25fd46965dda20128fdea271e8`.
@@ -404,3 +404,23 @@ A dedicated Playwright spec, `tests/browser/admin-dashboard.spec.cjs`, was added
 The workflow now runs the complete `tests/browser` directory rather than naming only `dynamic-rules.spec.cjs`. This verifies the previously reported Chartist loading concern on the two primary chart screens.
 
 **Boundary:** Dashboard and Reports asset loading is browser-verified in disposable CI. This does not establish manual acceptance of every admin screen, all chart data states, local Herd behavior or third-party admin plugin compatibility.
+
+
+## 98. Admin profile and WooCommerce order asset scope — browser acceptance (2026-12-07)
+
+**Automated result:** PASS — Runtime CI #625 [47837805204](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47837805204) on tested commit `a6a7bc9da2bcaec7b35911fb7911b99c647d7270`; Static CI #1501 [47838881529](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47838881529) on tested commit `a646cec72c88271f5e190180db126dcd54dcee72`.
+
+The Playwright suite was expanded to 16 tests and configured for one worker to avoid concurrent browser sessions competing for the disposable local PHP/WordPress server.
+
+- [x] profile.php and user-edit.php?user_id=1 return HTTP 200.
+- [x] Both profile screens expose the shared B2BKing admin script and localization, SweetAlert2 and WordPress Media Library.
+- [x] The shared admin and SweetAlert2 script responses return HTTP 200.
+- [x] Chartist and DataTables assets are not loaded on either profile screen.
+- [x] No uncaught browser JavaScript errors occur on the profile screens.
+- [x] Legacy WooCommerce order list and HPOS wc-orders screen return HTTP 200.
+- [x] WooCommerce order screens do not request B2BKing adminglobal.js, Chartist or DataTables.
+- [x] The complete Playwright suite passes: 16/16 tests using one worker.
+
+This closes the previous NOT TESTED status for the asset-scope refinement 202caa93f556b89fa87a49e20a76f43aff44fd5c. The tests verify asset loading/scope and uncaught JS errors; they do not replace manual interaction checks for every CRM Hub tab, approval action or file control.
+
+**Boundary:** profile and order asset scope is browser-verified in disposable CI. Local Herd, every admin screen, third-party admin plugin compatibility and full manual CRM Hub interaction remain NOT TESTED.
