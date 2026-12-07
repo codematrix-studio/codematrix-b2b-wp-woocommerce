@@ -36,16 +36,36 @@
 			
 			// Set new timer to make AJAX call after 500ms
 			b2bking_accountingsubtotals_timers[areaId] = setTimeout(function(){
-				var datavar = {
-		            action: 'b2bking_accountingsubtotals',
-		            security: b2bking_display_settings.security,
-		            pricesent: price,
-		        };
+				var datavar = new URLSearchParams({
+					action: 'b2bking_accountingsubtotals',
+					security: b2bking_display_settings.security,
+					pricesent: price,
+				});
 
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+					},
+					body: datavar.toString(),
+				})
+				.then(function(response){
+					if (!response.ok){
+						throw new Error('HTTP ' + response.status);
+					}
+					return response.text();
+				})
+				.then(function(response){
 					// Only execute callback if this is still the latest request for this area
 					if (current_request_id === b2bking_accountingsubtotals_request_ids[areaId]){
 						callback(response);
+					}
+				})
+				.catch(function(error){
+					// Keep the current displayed price when the formatting request fails.
+					if (window.console && typeof window.console.warn === 'function'){
+						window.console.warn('B2BKing: accounting subtotal formatting request failed.', error);
 					}
 				});
 				b2bking_accountingsubtotals_timers[areaId] = null;
