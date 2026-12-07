@@ -218,8 +218,8 @@ test('CRM Hub file controls upload, download and remove a customer file', async 
   await selectButton.click();
   const uploadResponse = await uploadResponsePromise;
   expect(uploadResponse.status(), 'CRM file upload AJAX HTTP status').toBe(200);
-  const uploadPayload = await uploadResponse.json();
-  expect(uploadPayload.success, 'CRM file upload AJAX success').toBe(true);
+  // The success callback immediately reloads the profile, which can invalidate the
+  // response body in Chromium. Verify persistence in the Files tab after navigation.
   await uploadNavigationPromise;
   // Reload resets the active CRM tab to Overview; reopen Files before checking its rows.
   await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="files"]').click();
