@@ -3137,10 +3137,28 @@
 
 		        // check stock first
 		        if (parseInt(b2bking_display_settings.b2bking_orderform_skip_stock_search) === 0){
-		        	$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-		        		qtyaddable = parseInt(response);
+		        	const requestBody = new URLSearchParams(datavar);
+
+		        	fetch(b2bking_display_settings.ajaxurl, {
+		        		method: 'POST',
+		        		credentials: 'same-origin',
+		        		headers: {
+		        			'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+		        		},
+		        		body: requestBody.toString()
+		        	})
+		        	.then(function(response) {
+		        		if (!response.ok) {
+		        			throw new Error('Stock availability check failed with HTTP status ' + response.status);
+		        		}
+		        		return response.text();
+		        	})
+		        	.then(function(response) {
+		        		qtyaddable = parseInt(response, 10);
 		        		stock_order_form_add(qtyaddable, thisbutton, qty, productID);
-		        		
+		        	})
+		        	.catch(function(error) {
+		        		console.warn('CodeMatrix B2B: stock availability check failed.', error);
 		        	});
 		        } else {
 		        	stock_order_form_add(qtyaddable, thisbutton, qty, productID);
