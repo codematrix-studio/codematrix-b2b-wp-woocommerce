@@ -441,3 +441,25 @@ The Playwright suite now contains 17 tests. The added test, `Unified B2B admin h
 - [x] All Runtime workflow steps pass, including runtime smoke, Dynamic Rules browser acceptance, admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP, deactivate/reactivate and activation without WooCommerce.
 
 **Boundary:** this closes the tested Dashboard/menu/Plugins UI scope for separate-Core installer prompts and package requests. It does not prove absence of every possible Core-related string or behavior on every admin screen, nor replace local Herd/manual acceptance.
+
+
+## 100. CRM Hub — browser acceptance for tabs, notes and customer files (2026-12-07)
+
+**Automated result:** PASS — Runtime CI #638 [47881841493](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47881841493) and Static CI #1526 [47881841371](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47881841371), both SUCCESS on tested commit `89bd2b13cf7dab3de4e46ede6987777ed64652cd`.
+
+The Playwright browser suite now passes **20/20 tests**. CRM Hub coverage includes:
+
+- [x] Switch through the CRM Hub tabs and verify the selected tab/pane state.
+- [x] Save customer notes through AJAX and verify they persist after reload.
+- [x] Select a fixture attachment from the WordPress Media Library and upload it to the customer.
+- [x] Verify the uploaded file remains associated with the customer after the profile reload and reopening the Files tab.
+- [x] Download the associated file and verify the returned URL.
+- [x] Remove the customer-file association through AJAX and verify the row disappears.
+- [x] Approve the pending CRM fixture customer through the registration approval UI.
+- [x] Confirm no uncaught browser JavaScript errors in the CRM Hub interaction tests.
+
+The upload test now checks the persisted Files-tab row after the profile reload instead of attempting to read the AJAX response body after navigation. The browser run confirms the complete upload/download/remove scenario; this test-harness correction did not require a production-code change.
+
+The same Runtime workflow also passed runtime smoke, Dynamic Rules browser acceptance, Dynamic Rules admin-ajax HTTP (including nonce rejection, save/update, ordering, status toggles and deletion), Price Storage/MyISAM, MCP Adapter HTTP, deactivate/reactivate and activation without WooCommerce.
+
+**Boundary:** CRM Hub interactions are automated in disposable WordPress/WooCommerce CI for the listed flows. This does not replace manual acceptance on local Herd, testing every CRM data state, media permission edge cases, third-party compatibility or full production file-storage/security review.
