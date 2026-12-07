@@ -3715,7 +3715,7 @@ foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
 		break;
 	}
 }
-codematrix_runtime_assert( -20.0 === $condition_pass_fee, 'Dynamic Rules complete-scope quantity condition passes for cart quantity 2' );
+codematrix_runtime_assert( -20.0 === $condition_pass_fee, 'Dynamic Rules complete-scope quantity condition passes for cart quantity 2 (actual fee: ' . var_export( $condition_pass_fee, true ) . '; fees: ' . wp_json_encode( array_map( static function ( $fee ) { return array( 'name' => $fee->name, 'amount' => $fee->amount ); }, $dynamic_cart_condition_pass->get_fees() ) ) . ')' );
 
 $dynamic_cart_condition_fail = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_fail->add_to_cart( $dynamic_product_id, 1 ), 'Dynamic Rules condition-fail cart is created with quantity 1' );
