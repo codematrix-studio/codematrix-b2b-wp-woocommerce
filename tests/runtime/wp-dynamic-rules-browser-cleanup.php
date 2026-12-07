@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 // Remove only the disposable checkout orders created by browser acceptance.
 $checkout_orders = array();
-foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test', 'cm-browser-approval-subaccount-order@example.test') as $checkout_email) {
+foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test', 'cm-browser-approval-subaccount-order@example.test', 'cm-browser-approval-fractional-order@example.test') as $checkout_email) {
     $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
         'billing_email' => $checkout_email,
         'limit' => -1,
@@ -177,6 +177,11 @@ delete_option('cm_browser_subaccount_group_id');
 $product = get_page_by_path('cm-browser-storefront-product', OBJECT, 'product');
 if ($product) {
     wp_delete_post($product->ID, true);
+}
+
+$fractional_approval_product = get_page_by_path('cm-browser-fractional-approval-product', OBJECT, 'product');
+if ($fractional_approval_product) {
+    wp_delete_post($fractional_approval_product->ID, true);
 }
 
 $variable_product = get_page_by_path('cm-browser-variable-product', OBJECT, 'product');
