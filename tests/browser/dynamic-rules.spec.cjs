@@ -326,7 +326,7 @@ test('Select and add a variable-product variation through the storefront', async
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-variable-product`);
+  await page.goto(`${baseUrl}/?pagename=cm-browser-variable-product-test`);
   const variationForm = page.locator('form.variations_form');
   await expect(variationForm).toBeVisible();
   await expect(variationForm.locator('select[name="attribute_size"]')).toBeVisible();
