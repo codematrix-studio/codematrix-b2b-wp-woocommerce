@@ -652,6 +652,15 @@ The query-based URL is required by the CI WordPress setup, where pretty permalin
 
 The fractional Company Approval fixture now installs a temporary, scoped MU-plugin listener for `b2bking_new_message_notification`. The listener captures the notification event only when its recipient is the fixture subaccount. Cleanup checks the recipient email, the order number in the message, and the expected wording indicating approval by the main account. The temporary listener and captured option are removed during cleanup.
 
-This confirms the approval flow triggers the expected notification event with the correct subaccount recipient and order reference. It does **not** prove that WooCommerce calls `wp_mail`, that an SMTP/host mail transport accepts the message, or that it reaches an inbox. Actual mail delivery remains **NOT TESTED**.
+This confirms the approval flow triggers the expected notification event with the correct subaccount recipient and order reference. WordPress `wp_mail` invocation, recipient, subject and body are verified separately in Runtime CI #586. The test short-circuits the mail transport; SMTP/host acceptance and inbox delivery remain **NOT TESTED**.
 
 Runtime #584 also passed Dynamic Rules admin-ajax HTTP, MyISAM postmeta Price Storage, MCP Adapter HTTP transport, and plugin deactivation/reactivation smoke tests.
+
+
+## Company Approval — WordPress wp_mail dispatch — Runtime CI #586 / Static CI #1430 (2026-12-07)
+
+**CI:** Runtime [47792248876](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47792248876) — SUCCESS; Static [47792248978](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47792248978) — SUCCESS. Both ran against tested commit `550a90e18f2df0468631fd48089d656cf37b58e2`. All 9 Playwright browser tests passed.
+
+A temporary MU-plugin adds a `pre_wp_mail` filter scoped to the approval subaccount and the expected parent-approval wording. It captures the `to`, subject and message arguments and returns `true` only for this disposable test email, preventing external dispatch. Cleanup verifies the recipient matches the order-owning subaccount, the subject is populated, and the body contains the approved order number and parent-approval wording.
+
+**Verified:** the approval flow reaches WordPress `wp_mail` with the expected message data. **Not verified:** SMTP/host transport acceptance, provider delivery or inbox receipt. No external email is sent by this test.
