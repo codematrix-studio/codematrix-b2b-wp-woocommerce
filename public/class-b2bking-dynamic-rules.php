@@ -726,7 +726,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			//$total_cart_rules = get_transient('b2bking_total_cart_rules_'.get_current_user_id());
-			$total_cart_rules = b2bking()->get_global_data('b2bking_total_cart_rules', false, get_current_user_id());
+			$total_cart_rules = b2bking()->get_global_data('b2bking_total_cart_rules_v2', false, get_current_user_id());
 
 			if (!$total_cart_rules){
 				// Get all dynamic rule total cart discounts that apply to the user or the user's group
@@ -763,12 +763,12 @@ class B2bking_Dynamic_Rules {
 				// possible issue with %LIKE% with similar user or group IDs, e.g. user_16 getting a rule of user_1 incorrectly
 				// to fix this, instead of making a larger query, check all rules that they indeed apply to the current user
 				$total_cart_rules = b2bking()->filter_check_rules_apply_current_user($total_cart_rules);
-				$total_cart_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $total_cart_rules );
-
-
-				b2bking()->set_global_data('b2bking_total_cart_rules', $total_cart_rules, false, get_current_user_id());
+				b2bking()->set_global_data('b2bking_total_cart_rules_v2', $total_cart_rules, false, get_current_user_id());
 
 			}
+
+			// Evaluate cart-dependent conditions on every request; the cached list contains user-eligible rules only.
+			$total_cart_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $total_cart_rules );
 
 			// If multiply discounts apply, give only the bigger discount (rather than cumulated)
 			$current_total_cart_discount = 0;
@@ -901,7 +901,7 @@ class B2bking_Dynamic_Rules {
 			// Get all dynamic rule product category discounts discounts that apply to the user or the user's group
 
 			//$category_discount_rules = get_transient('b2bking_category_discount_rules_'.get_current_user_id());
-			$category_discount_rules = b2bking()->get_global_data('b2bking_category_discount_rules', false,  get_current_user_id());
+			$category_discount_rules = b2bking()->get_global_data('b2bking_category_discount_rules_v2', false,  get_current_user_id());
 
 
 			if (!$category_discount_rules){
@@ -961,11 +961,11 @@ class B2bking_Dynamic_Rules {
 
 
 				$category_discount_rules = b2bking()->filter_check_rules_apply_current_user($category_discount_rules);
-				$category_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $category_discount_rules );
-
-				b2bking()->set_global_data('b2bking_category_discount_rules', $category_discount_rules, false, get_current_user_id());
+				b2bking()->set_global_data('b2bking_category_discount_rules_v2', $category_discount_rules, false, get_current_user_id());
 			}
 
+			// Conditions depend on the current cart and must not be persisted in the user rule cache.
+			$category_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $category_discount_rules );
 			$category_discount_rules = b2bking()->get_rules_apply_priority($category_discount_rules);
 
 			foreach ($category_discount_rules as $category_discount_rule){
@@ -1165,7 +1165,7 @@ class B2bking_Dynamic_Rules {
 
 			//	$product_discount_rules = get_transient('b2bking_product_discount_rules_'.get_current_user_id());
 
-			$product_discount_rules = b2bking()->get_global_data('b2bking_product_discount_rules', false, get_current_user_id());
+			$product_discount_rules = b2bking()->get_global_data('b2bking_product_discount_rules_v2', false, get_current_user_id());
 
 			if (!$product_discount_rules){
 				// Get all dynamic rule individual product discounts  that apply to the user or the user's group
@@ -1202,12 +1202,11 @@ class B2bking_Dynamic_Rules {
 				
 
 				$product_discount_rules = b2bking()->filter_check_rules_apply_current_user($product_discount_rules);
-				$product_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $product_discount_rules );
-
-
-				b2bking()->set_global_data('b2bking_product_discount_rules', $product_discount_rules, false, get_current_user_id());
+				b2bking()->set_global_data('b2bking_product_discount_rules_v2', $product_discount_rules, false, get_current_user_id());
 			}
 
+			// Conditions depend on the current cart and must not be persisted in the user rule cache.
+			$product_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $product_discount_rules );
 			$product_discount_rules = b2bking()->get_rules_apply_priority($product_discount_rules);
 
 			foreach ($product_discount_rules as $product_discount_rule){
@@ -1401,7 +1400,7 @@ class B2bking_Dynamic_Rules {
 			*/
 			
 			//	$multiselect_discount_rules = get_transient('b2bking_multiselect_discount_rules_'.get_current_user_id());
-			$multiselect_discount_rules = b2bking()->get_global_data('b2bking_multiselect_discount_rules', false, get_current_user_id());
+			$multiselect_discount_rules = b2bking()->get_global_data('b2bking_multiselect_discount_rules_v2', false, get_current_user_id());
 
 			if (!$multiselect_discount_rules){
 				// Get all multiselect discounts that apply to the user or the user's group
@@ -1436,11 +1435,12 @@ class B2bking_Dynamic_Rules {
 				}
 
 				$multiselect_discount_rules = b2bking()->filter_check_rules_apply_current_user($multiselect_discount_rules);
-				$multiselect_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $multiselect_discount_rules );
-
-				b2bking()->set_global_data('b2bking_multiselect_discount_rules', $multiselect_discount_rules,false, get_current_user_id());
+				b2bking()->set_global_data('b2bking_multiselect_discount_rules_v2', $multiselect_discount_rules,false, get_current_user_id());
 
 			}
+
+			// Conditions depend on the current cart and must not be persisted in the user rule cache.
+			$multiselect_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $multiselect_discount_rules );
 
 			// Apply priority only between rules applicable to the same cart item.
 			$multiselect_priority_rules = array();
