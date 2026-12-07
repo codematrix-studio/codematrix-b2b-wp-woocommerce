@@ -327,3 +327,13 @@ The browser test signs in as a second-level nested subaccount, adds a fractional
 The first cleanup implementation attempted a second order lookup after the approval flow; the test now retains the already retrieved order object and reuses it for cleanup assertions. This was a test-harness correction; no production plugin code changed. The same Runtime CI passed Dynamic Rules browser acceptance (10/10), Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and deactivate/reactivate checks.
 
 **Boundary:** nested subaccount checkout and direct-parent authorization are verified in CI. Actual payment, external gateway processing, SMTP/host transport and inbox delivery, guest checkout, wider variation/theme matrix and local Herd acceptance remain **NOT TESTED**.
+
+## 93. Required Multiple — aggregate matching cart quantities across product and variation scopes (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47811361841](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47811361841) (#606), Static CI [47811361735](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47811361735), both SUCCESS on tested commit `808d547f508f3c19dc03d0eb9d4b5a958c227eff`.
+
+The Required Multiple audit found first-match quantity handling in the product quantity callback used by parent-product rules on variations. The callback now accumulates every matching cart line rather than stopping after the first match. The runtime regression verifies the parent-product rule sees the aggregate quantity across duplicate lines and sibling variations. The same runtime run also passed the existing Required Multiple checks for duplicate product lines with fractional quantities, category/tag aggregation, variation-specific scope (excluding sibling variations), comparison boundaries and rule-save validation. The runtime suite, Dynamic Rules browser acceptance, admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and deactivate/reactivate checks all passed.
+
+This follows the earlier Required Multiple fixes for variation-specific and parent-scope quantity loops. No unrelated naming or release work was included.
+
+**Boundary:** automated WordPress/WooCommerce runtime and static checks passed. Actual payment, SMTP/host transport and inbox delivery, guest checkout, wider theme/variation matrix and local Herd acceptance remain **NOT TESTED**.
