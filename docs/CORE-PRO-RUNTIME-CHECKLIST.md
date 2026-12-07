@@ -1896,3 +1896,49 @@ The first attempt reused cached account-specific product HTML after switching lo
 - [x] Confirm nested Company Approval tests still pass in the same Runtime CI.
 
 The failure was a test timing race, not a confirmed plugin defect: list HTML could be visible before the Dynamic Rules JavaScript had bound the delegated input handler. The test now waits for the initial list AJAX response rather than relying on a fixed delay or visibility alone. No production code changed.
+
+
+## 90. Company Approval — nested subaccount direct-parent authorization (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47794721408](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47794721408) (#591), Static CI [47794721405](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47794721405), tested commit `6c91468329e2504f33e651e1de392eda5409532b`. All 10 Playwright browser acceptance tests passed.
+
+- [x] Create a second-level nested subaccount under a first-level subaccount.
+- [x] Verify the nested order owner cannot approve its own order.
+- [x] Verify the top-level grandparent cannot approve the nested order.
+- [x] Verify the immediate parent subaccount can approve the nested order.
+- [x] Verify persisted approval status, metadata and notification recipient.
+- [ ] Create and submit the nested order through checkout — covered later in §92.
+
+The test used a pre-seeded pending order. It verifies authorization boundaries and notification routing, not nested checkout/order creation. No production code changed.
+
+**Boundary:** nested direct-parent authorization is verified; nested checkout was not covered until §92. Actual payment, mail transport/inbox delivery and local Herd acceptance remain **NOT TESTED**.
+
+
+## 91. Dynamic Rules — wait for list initialization before UI interaction (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47797073884](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47797073884) (#593), Static CI [47797073964](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47797073964), tested commit `2577dec8100ae819a9d1fffd48a0ad1f9bee80c4`. All 10 browser acceptance tests passed.
+
+- [x] Register a waiter for the initial Dynamic Rules list AJAX response before navigation.
+- [x] Await the response before clicking Add New Rule, entering search or using bulk actions.
+- [x] Apply the readiness helper to five Dynamic Rules admin-list browser scenarios.
+- [x] Verify create/update/search completes without the prior response timeout.
+
+The failure was a browser-test timing race, not a confirmed production defect. No production code changed.
+
+
+
+## 92. Company Approval — nested subaccount Store API checkout and direct-parent approval (2026-12-07)
+
+**Automated browser/runtime result:** PASS — Runtime CI [47800208776](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47800208776) (#599), Static CI [47800208792](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47800208792) (#1453), both SUCCESS on tested commit `aa44e766c472ff2a4705ddaad33bf21124b45508`. All 10 Playwright browser acceptance tests passed.
+
+- [x] Sign in as a second-level nested subaccount and add the fixture product through WooCommerce Store API.
+- [x] Submit checkout using `b2bking-approval-gateway` and read the persisted order back.
+- [x] Verify the authenticated nested customer, expected line item, non-zero bounded total and `pcompany` status.
+- [x] Verify the nested order owner cannot approve the order.
+- [x] Verify the top-level grandparent cannot approve the order.
+- [x] Verify the immediate parent subaccount can approve the order.
+- [x] Retain the retrieved order object for cleanup assertions and verify persisted ownership/status/approval metadata before fixture removal.
+
+The first cleanup implementation attempted a second order lookup after the approval flow. The test now reuses the already retrieved order object for cleanup assertions. This was a test-harness correction; no production plugin code changed. The same Runtime CI passed Dynamic Rules browser acceptance (10/10), Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and deactivate/reactivate checks.
+
+**Boundary:** nested subaccount checkout and direct-parent authorization are verified in CI. Actual payment, external gateway processing, SMTP/host transport and inbox delivery, guest checkout, wider variation/theme matrix and local Herd acceptance remain **NOT TESTED**.
