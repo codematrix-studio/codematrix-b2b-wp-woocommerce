@@ -1661,3 +1661,19 @@ Verified actions:
 The CI fixture explicitly enables `b2bking_early_access_dynamic_rules=yes` because the Dynamic Rules PRO admin module is disabled by default. This option change is confined to the disposable test site; production defaults are unchanged. The first network run returned `0` because the module had not been enabled in the test fixture; after enabling it explicitly, all list/save/order/toggle/delete/bulk and security-boundary assertions passed.
 
 **Scope of this HTTP-only test:** it does not cover browser-driven interaction or storefront behavior. List/editor browser smoke was subsequently verified in §11.7.1. Still NOT TESTED: individual UI delete, published rule application on storefront, and full variation quantity flow through classic cart and Store API.
+
+
+## 75. Variable product — variation-specific min/max browser acceptance (2026-12-07)
+
+**Automated browser result:** PASS — Runtime CI [47758157377](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157377) (#517), Static CI [47758157530](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47758157530), both on commit `0c154e5a497140e2781a5743f9c6a9af599fb303`.
+
+- [x] Select variation `small` on the variable-product storefront.
+- [x] Verify quantity input minimum `2.25`, maximum `4.75`, and initial quantity `2.25`.
+- [x] Change quantity to `3` and add the selected variation to classic cart.
+- [x] Verify the cart retains the selected variation and quantity `3`.
+- [ ] Verify variation-specific step `0.25` in the storefront; not asserted because WooCommerce's variation payload does not guarantee this value.
+- [ ] Verify variation-specific Required Multiple behavior.
+- [ ] Verify variable-product add/update/remove through Store API.
+- [ ] Repeat on local Herd and supported theme/browser combinations.
+
+Runtime #516 failed in test fixture setup because the option-existence check incorrectly used `metadata_exists()`. The fixture was corrected to query the options table and preserve/restore the original option state. Runtime #517 completed all steps successfully. No production plugin code was changed for this test-harness fix.
