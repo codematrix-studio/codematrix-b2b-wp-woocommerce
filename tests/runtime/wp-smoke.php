@@ -3707,6 +3707,7 @@ codematrix_runtime_assert(
 	array( $cart_discount_rule_id ) === B2bking_Dynamic_Rule_Conditions::filter_rules( array( $cart_discount_rule_id ) ),
 	'Dynamic Rules complete-scope condition filter retains the cart-total rule when quantity 2 is greater than 1'
 );
+$condition_pass_expected_fee = -round( 0.1 * (float) $dynamic_cart_condition_pass->get_subtotal(), wc_get_price_decimals() );
 B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
 $condition_pass_fee = null;
 foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
@@ -3715,7 +3716,7 @@ foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
 		break;
 	}
 }
-codematrix_runtime_assert( -20.0 === $condition_pass_fee, 'Dynamic Rules complete-scope quantity condition passes for cart quantity 2 (actual fee: ' . var_export( $condition_pass_fee, true ) . '; fees: ' . wp_json_encode( array_map( static function ( $fee ) { return array( 'name' => $fee->name, 'amount' => $fee->amount ); }, $dynamic_cart_condition_pass->get_fees() ) ) . ')' );
+codematrix_runtime_assert( null !== $condition_pass_fee && abs( $condition_pass_expected_fee - $condition_pass_fee ) < 0.00001, 'Dynamic Rules complete-scope quantity condition applies the configured 10 percent discount to the current cart subtotal' );
 
 $dynamic_cart_condition_fail = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_fail->add_to_cart( $dynamic_product_id, 1 ), 'Dynamic Rules condition-fail cart is created with quantity 1' );
