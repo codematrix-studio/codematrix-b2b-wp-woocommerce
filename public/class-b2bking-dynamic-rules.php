@@ -10729,8 +10729,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
 													if ( intval( $element_array[1] ) === intval( $cart_item['product_id'] ) || intval( $element_array[1] ) === intval( $cart_item['variation_id'] ) ) {
-														$product_quantity = $cart_item["quantity"];// Quantity
-														break;
+														$product_quantity += (float) $cart_item["quantity"];// Aggregate matching cart lines
 													}
 													}
 												}
