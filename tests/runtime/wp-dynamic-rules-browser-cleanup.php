@@ -49,6 +49,16 @@ if ($cart_page) {
     wp_delete_post($cart_page->ID, true);
 }
 
+$original_minmax_setting = get_option('cm_browser_original_minmax_setting', '__missing__');
+if ($original_minmax_setting !== '__missing__') {
+    if ($original_minmax_setting === '__missing__') {
+        delete_option('b2bking_disable_product_level_minmaxstep_setting');
+    } else {
+        update_option('b2bking_disable_product_level_minmaxstep_setting', $original_minmax_setting);
+    }
+    delete_option('cm_browser_original_minmax_setting');
+}
+
 $original_cart_page_id = get_option('cm_browser_original_cart_page_id', '__missing__');
 if ($original_cart_page_id !== '__missing__') {
     update_option('woocommerce_cart_page_id', (int) $original_cart_page_id);
