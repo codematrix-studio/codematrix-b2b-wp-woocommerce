@@ -1490,7 +1490,7 @@ test('Restrict nested Company Approval to the direct parent account', async ({ p
     await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
     await page.locator('#wp-submit').click();
     await page.waitForLoadState('domcontentloaded');
-    await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product`);
+    await page.goto(`${baseUrl}/?post_type=product&name=cm-browser-storefront-product&cm_browser_session=${encodeURIComponent(username)}`);
   };
 
   const attemptApproval = async () => page.evaluate(async () => {
