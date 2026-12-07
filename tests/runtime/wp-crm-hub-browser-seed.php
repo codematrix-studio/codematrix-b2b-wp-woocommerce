@@ -1,0 +1,79 @@
+<?php
+/**
+ * Seed isolated CRM Hub browser-acceptance fixtures.
+ */
+if (!defined('ABSPATH')) {
+    exit(1);
+}
+
+require_once ABSPATH . 'wp-admin/includes/user.php';
+require_once ABSPATH . 'wp-admin/includes/file.php';
+require_once ABSPATH . 'wp-admin/includes/image.php';
+
+$fixture_user = get_user_by('login', 'cm_crm_hub_browser_fixture');
+if ($fixture_user) {
+    wp_delete_user($fixture_user->ID);
+}
+$fixture_group = get_page_by_title('CM CRM Hub Browser Fixture Group', OBJECT, 'b2bking_group');
+if ($fixture_group) {
+    wp_delete_post($fixture_group->ID, true);
+}
+$fixture_attachment = get_page_by_title('CM CRM Hub Browser Fixture File', OBJECT, 'attachment');
+if ($fixture_attachment) {
+    wp_delete_attachment($fixture_attachment->ID, true);
+}
+
+$group_id = wp_insert_post(array(
+    'post_type' => 'b2bking_group',
+    'post_status' => 'publish',
+    'post_title' => 'CM CRM Hub Browser Fixture Group',
+), true);
+if (is_wp_error($group_id)) {
+    fwrite(STDERR, 'Could not create CRM Hub fixture group: ' . $group_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+
+$user_id = wp_insert_user(array(
+    'user_login' => 'cm_crm_hub_browser_fixture',
+    'user_pass' => 'CM_CRM_Hub_Browser_Pass_123!',
+    'user_email' => 'cm-crm-hub-browser@example.test',
+    'first_name' => 'CM CRM Hub',
+    'last_name' => 'Fixture',
+    'role' => 'customer',
+));
+if (is_wp_error($user_id)) {
+    fwrite(STDERR, 'Could not create CRM Hub fixture customer: ' . $user_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+update_user_meta($user_id, 'b2bking_b2buser', 'yes');
+update_user_meta($user_id, 'b2bking_account_approved', 'no');
+update_user_meta($user_id, 'b2bking_account_type', 'customer');
+update_user_meta($user_id, 'billing_company', 'CM CRM Hub Fixture Ltd');
+update_user_meta($user_id, 'b2bking_crm_notes', 'Initial CRM Hub fixture note');
+
+$upload = wp_upload_bits('cm-crm-hub-browser-fixture.txt', null, 'CodeMatrix CRM Hub browser fixture file.');
+if (!empty($upload['error'])) {
+    fwrite(STDERR, 'Could not create CRM Hub fixture upload: ' . $upload['error'] . PHP_EOL);
+    exit(1);
+}
+$attachment_id = wp_insert_attachment(array(
+    'post_mime_type' => 'text/plain',
+    'post_title' => 'CM CRM Hub Browser Fixture File',
+    'post_status' => 'inherit',
+), $upload['file']);
+if (is_wp_error($attachment_id)) {
+    @unlink($upload['file']);
+    fwrite(STDERR, 'Could not register CRM Hub fixture attachment: ' . $attachment_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+update_attached_file($attachment_id, $upload['file']);
+
+update_option('cm_crm_hub_browser_fixture_user_id', (int) $user_id, false);
+update_option('cm_crm_hub_browser_fixture_group_id', (int) $group_id, false);
+update_option('cm_crm_hub_browser_fixture_attachment_id', (int) $attachment_id, false);
+
+echo wp_json_encode(array(
+    'user_id' => (int) $user_id,
+    'group_id' => (int) $group_id,
+    'attachment_id' => (int) $attachment_id,
+));
