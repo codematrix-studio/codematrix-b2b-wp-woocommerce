@@ -1770,3 +1770,19 @@ This is a runtime callback test only. It does not close browser acceptance for v
 - [x] Delete the disposable classic order and remove the temporary checkout page.
 
 **Boundary:** one registered non-B2B customer, one virtual product and offline cheque payment are covered. B2B group/subaccount orders, shipping-required products, external payment processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## 81. Classic shortcode checkout — order submission and order-received confirmation (2026-12-07)
+
+**Automated runtime result:** PASS — Runtime CI [47775263525](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263525) (#543), Static CI [47775263539](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47775263539), both on commit `42d02f4c9f3a966d32593740974bea69d2ae447f`.
+
+- [x] Seed an isolated page with `[woocommerce_checkout]`.
+- [x] Add the fixture product after the separate Store API checkout scenario.
+- [x] Fill classic checkout billing fields and select offline `cheque` payment.
+- [x] Submit through `?wc-ajax=checkout` and capture the response before redirect.
+- [x] Verify checkout AJAX result is successful and redirect targets `order-received`.
+- [x] Verify semantic order confirmation heading and order details table.
+- [x] Verify product line, `Total Cart Discount` fee and final total.
+- [x] Remove the disposable order and seeded checkout page during cleanup.
+
+**Boundary:** one registered CI user, one simple product and offline cheque gateway. Guest checkout, external payment gateways, shipping-required products, B2B/subaccount checkout and local Herd acceptance remain **NOT TESTED**.
