@@ -53,3 +53,59 @@ for (const screen of [
     expect(pageErrors, `${screen.label} uncaught browser JavaScript errors`).toEqual([]);
   });
 }
+
+
+for (const screen of [
+  { label: 'WordPress profile', path: '/wp-admin/profile.php' },
+  { label: 'WordPress user edit', path: '/wp-admin/user-edit.php?user_id=1' },
+]) {
+  test(`${screen.label} loads CRM Hub assets without dashboard libraries`, async ({ page }) => {
+    const pageErrors = [];
+    const loadedAssets = [];
+
+    page.on('pageerror', error => pageErrors.push(error.message));
+    page.on('response', response => {
+      if (/adminglobal\\.js|sweetalert2(?:\\.all)?(?:\\.min)?\\.js|chartist|jquery\\.dataTables/i.test(response.url())) {
+        loadedAssets.push({ url: response.url(), status: response.status() });
+      }
+    });
+
+    const response = await page.goto(`${baseUrl}${screen.path}`, { waitUntil: 'networkidle' });
+    expect(response?.status(), `${screen.label} page HTTP status`).toBe(200);
+    await expect(page.locator('#wpbody-content')).toBeVisible();
+    await page.waitForFunction(() =>
+      typeof window.b2bking !== 'undefined' &&
+      typeof window.b2bking_params !== 'undefined' &&
+      typeof window.wp?.media !== 'undefined'
+    );
+
+    expect(loadedAssets.some(item => /adminglobal\\.js/i.test(item.url)), 'shared B2BKing admin script is loaded').toBe(true);
+    expect(loadedAssets.some(item => /sweetalert2/i.test(item.url)), 'SweetAlert2 is loaded').toBe(true);
+    expect(loadedAssets.filter(item => /adminglobal\\.js|sweetalert2/i.test(item.url)).every(item => item.status === 200)).toBe(true);
+    expect(loadedAssets.some(item => /chartist|jquery\\.dataTables/i.test(item.url)), 'dashboard and DataTables libraries stay off user profile screens').toBe(false);
+    expect(pageErrors, `${screen.label} uncaught browser JavaScript errors`).toEqual([]);
+  });
+}
+
+for (const screen of [
+  { label: 'Legacy WooCommerce orders', path: '/wp-admin/edit.php?post_type=shop_order' },
+  { label: 'HPOS WooCommerce orders', path: '/wp-admin/admin.php?page=wc-orders' },
+]) {
+  test(`${screen.label} does not load B2BKing global admin scripts`, async ({ page }) => {
+    const pageErrors = [];
+    const loadedAssets = [];
+
+    page.on('pageerror', error => pageErrors.push(error.message));
+    page.on('response', response => {
+      if (/adminglobal\\.js|chartist|jquery\\.dataTables/i.test(response.url())) {
+        loadedAssets.push({ url: response.url(), status: response.status() });
+      }
+    });
+
+    const response = await page.goto(`${baseUrl}${screen.path}`, { waitUntil: 'networkidle' });
+    expect(response?.status(), `${screen.label} page HTTP status`).toBe(200);
+    await expect(page.locator('#wpbody-content')).toBeVisible();
+    expect(loadedAssets, 'B2BKing global admin JS, Chartist and DataTables are not requested').toEqual([]);
+    expect(pageErrors, `${screen.label} uncaught browser JavaScript errors`).toEqual([]);
+  });
+}
