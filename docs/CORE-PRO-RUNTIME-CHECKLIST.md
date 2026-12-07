@@ -1803,4 +1803,20 @@ This is a runtime callback test only. It does not close browser acceptance for v
 
 The initial Runtime #563 failure was caused by the fixture not enabling `b2bking_enable_company_approval_setting`; the gateway is registered conditionally. The workflow now backs up and enables the setting before plugin activation, then restores it during cleanup. Runtime #570 and Static #1393 passed after the additional persisted-order assertions. No production code change was needed.
 
-**Boundary:** the pending approval order submission is covered. Parent-side approve/reject action, notification delivery, post-approval payment, nested subaccounts, external payment processing and local Herd acceptance remain **NOT TESTED**.
+**Boundary:** the pending approval order submission is covered. Notification delivery, completion of post-approval payment, nested subaccounts, external payment processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## 84. Company Approval — fractional order total and parent approval action (2026-12-07)
+
+**Automated browser/runtime result:** PASS — Runtime CI [47783904860](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47783904860) (#580), Static CI [47783904925](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47783904925), tested commit `909b252b547e61a9e610f00820a38972cf7d7583`.
+
+- [x] Seed a fractional-price product (`0.50`) and create a Company Approval order as a first-level subaccount.
+- [x] Verify the Store API order total is non-zero and below 1.00 in minor units, with `pcompany` status.
+- [x] Verify the subaccount cannot approve its own order (`b2bking_approve_order` returns Unauthorized).
+- [x] Switch to the parent account and verify the approval AJAX action succeeds.
+- [x] Verify cleanup sees the persisted order in `pending` status with `b2bking_order_approval_gateway=yes` and `b2bking_order_approval=yes`.
+- [x] Verify disposable order and fractional fixture product are removed.
+
+**Production fix:** three checks that used `intval($order->get_total())` in `includes/class-b2bking.php` and `public/class-b2bking-public.php` now use `floatval($order->get_total())`, preventing fractional non-zero totals from being treated as zero. Runtime #580 and Static #1413 passed.
+
+**Boundary:** parent-side approval is now covered for one first-level subaccount and one fractional total. Notification delivery, payment-page completion/actual payment after approval, nested subaccounts, external gateways and local Herd acceptance remain **NOT TESTED**.
