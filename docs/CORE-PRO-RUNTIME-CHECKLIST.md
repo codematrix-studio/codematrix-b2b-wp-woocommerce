@@ -1883,3 +1883,16 @@ The CI site has pretty permalinks disabled; the My Account page resolves through
 The first attempt reused cached account-specific product HTML after switching logins. The test now adds a per-user query parameter to avoid stale nonce reuse. The existing no-purchase fixture also retains its original `buy=no` setting. These are test-fixture corrections; no production plugin code changed.
 
 **Boundary:** nested direct-parent approval authorization is verified for a pre-seeded order. Nested checkout/order placement, actual payment, SMTP/host delivery and local Herd acceptance remain **NOT TESTED**.
+
+
+## 89. Dynamic Rules — wait for list initialization before UI interaction (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47797073884](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47797073884) (#593), Static CI [47797073964](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47797073964), tested commit `2577dec8100ae819a9d1fffd48a0ad1f9bee80c4`. All 10 browser acceptance tests passed.
+
+- [x] Register a waiter for the initial Dynamic Rules list AJAX response before navigation.
+- [x] Await that response before clicking Add New Rule, entering a search term or using bulk actions.
+- [x] Apply the readiness helper to five Dynamic Rules admin-list browser scenarios.
+- [x] Verify the create/update/search editor test completes without the previous response timeout.
+- [x] Confirm nested Company Approval tests still pass in the same Runtime CI.
+
+The failure was a test timing race, not a confirmed plugin defect: list HTML could be visible before the Dynamic Rules JavaScript had bound the delegated input handler. The test now waits for the initial list AJAX response rather than relying on a fixed delay or visibility alone. No production code changed.
