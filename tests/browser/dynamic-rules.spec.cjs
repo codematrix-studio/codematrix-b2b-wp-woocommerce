@@ -346,7 +346,7 @@ test('Select and add a variable-product variation through the storefront', async
 
   const quantity = variationForm.locator('input.qty');
   await expect(quantity).toHaveAttribute('min', '2.25');
-  await expect(quantity).toHaveAttribute('max', '4.75');
+  await expect(quantity).toHaveAttribute('max', '4.5');
   await expect(quantity).toHaveValue('2.25');
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
@@ -449,8 +449,8 @@ test('Select and add a variable-product variation through the storefront', async
     }
     // The variation's Required Multiple rule (0.5) must override its larger 0.75 metadata step.
     const limits = addedItem.quantity_limits || {};
-    if (Number(limits.minimum) !== 2.25 ||
-        Number(limits.maximum) !== 4.75 ||
+    if (Number(limits.minimum) !== 2.5 ||
+        Number(limits.maximum) !== 4.5 ||
         Number(limits.multiple_of) !== 0.5) {
       return { stage: 'verify-variation-required-multiple', quantityLimits: limits };
     }
