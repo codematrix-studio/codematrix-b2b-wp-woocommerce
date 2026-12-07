@@ -611,3 +611,14 @@ The browser tests authenticate two B2B subaccounts attached to one parent/group.
 The fixture uses a temporary MU-plugin to exclude only the two test accounts from WooCommerce Coming Soon mode; the global site visibility setting is not modified, and cleanup removes the MU-plugin. Runtime #555 and Static #1369 pass.
 
 **Boundaries:** first-level subaccounts only. Nested subaccount order placement, purchase approval (`b2bking_account_permission_buy_approval`), actual external payment processing and local Herd acceptance remain **NOT TESTED**.
+
+
+## Store API Company Approval gateway — subaccount order submission — Runtime CI #565 / Static CI #1384 (2026-12-07)
+
+**CI:** Runtime [47780879849](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47780879849) — SUCCESS; Static [47780879866](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47780879866) — SUCCESS. Both workflows ran against commit `202631911901c1f68ff46635329170574c332ff7`.
+
+The browser fixture creates a B2B parent and first-level subaccount in one group. The subaccount has purchase permission and the parent-approval requirement enabled. It adds the fixture product through Store API and submits checkout using `b2bking-approval-gateway`. The response confirms successful payment handling, an order-received redirect and order status `pcompany`. Cleanup verifies the persisted order belongs to the authenticated subaccount and that `b2bking_order_approval_gateway=yes` and the expected parent/group metadata are stored, then deletes the disposable order.
+
+Runtime #563 initially failed because the fixture had not enabled `b2bking_enable_company_approval_setting`, so the conditionally registered gateway was absent from the Store API payment-method enum. The fixture now enables the setting and cleanup restores its previous value. This was a test setup correction; no production plugin code changed.
+
+**Boundaries:** this verifies submission and persistence of a pending approval order, not the parent's approve/reject action, notification delivery or payment after approval. Nested subaccounts, external payment processing and local Herd acceptance remain **NOT TESTED**.
