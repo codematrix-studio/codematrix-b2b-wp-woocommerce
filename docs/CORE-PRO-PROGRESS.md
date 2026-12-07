@@ -463,3 +463,20 @@ The upload test now checks the persisted Files-tab row after the profile reload 
 The same Runtime workflow also passed runtime smoke, Dynamic Rules browser acceptance, Dynamic Rules admin-ajax HTTP (including nonce rejection, save/update, ordering, status toggles and deletion), Price Storage/MyISAM, MCP Adapter HTTP, deactivate/reactivate and activation without WooCommerce.
 
 **Boundary:** CRM Hub interactions are automated in disposable WordPress/WooCommerce CI for the listed flows. This does not replace manual acceptance on local Herd, testing every CRM data state, media permission edge cases, third-party compatibility or full production file-storage/security review.
+
+
+## 101. Customer Pricing — duplicate variation lines and Sum Up Variations (2026-12-07)
+
+**Automated result:** PASS — Runtime CI #639 [47883825742](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47883825742) and Static CI #1532 [47883825784](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47883825784), both SUCCESS on tested commit `96ad5d96213003b1c739f4abb3900e67cfb444c1`.
+
+Extended the existing Customer Pricing runtime regression scenario with a real WooCommerce variable-product fixture. An individual tier is configured for variation A at quantity 5 with unit price 42.50. The cart contains two separate lines of variation A (2 + 2) and one line of sibling variation B (1):
+
+- [x] With `b2bking_tiered_sum_up_variations=no`, the target variation quantity remains 4, sibling variation B is excluded, and the price remains 100.00.
+- [x] With `b2bking_tiered_sum_up_variations=yes`, duplicate target-variation lines and sibling variation quantity aggregate to 5, and the target variation receives the 42.50 tier.
+- [x] Existing companion assertions continue to verify the parent-product line and preserve variation/parent IDs passed to `b2bking_cart_item_quantity_tiers`.
+- [x] Runtime smoke passes; full Runtime workflow passes, including 20/20 browser tests and all HTTP, MyISAM, MCP, activation/deactivation checks.
+- [x] Static CI passes.
+
+This was a test-only extension; production PHP/JS was not changed.
+
+**Boundary:** one variable parent, two variations and one individual customer tier are covered in the disposable WordPress/WooCommerce runtime. Group/B2C tier display, frontend hover/table behavior, more complex cart-item data and local Herd remain separate coverage items.
