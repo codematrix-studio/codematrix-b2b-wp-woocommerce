@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#user_login')).toHaveValue(adminUser);
   await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await page.waitForURL(url => url.pathname.includes('/wp-admin/'), { timeout: 15000 });
 
   const authCookies = await page.context().cookies(baseUrl);
   expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
