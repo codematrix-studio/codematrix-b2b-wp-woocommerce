@@ -4354,26 +4354,54 @@
 		}
 		
 
-		$('body').on('click', '.b2bking_add_cart_to_purchase_list_button', function(){
-
-			let title = window.prompt(b2bking_display_settings.save_list_name, "");
-			if (title !== '' && title !== null){
-
-				var datavar = {
-		            action: 'b2bking_save_cart_to_purchase_list',
-		            security: b2bking_display_settings.security,
-		            title: title,
-		            dataType: 'json'
-		        };
-
-				$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-					$('.b2bking_add_cart_to_purchase_list_button').text(b2bking_display_settings.list_saved);
-					$('.b2bking_add_cart_to_purchase_list_button').prop('disabled', true);
-					$( document.body ).trigger( 'b2bking_saved_purchase_list' ); 
-
-				});
+		document.body.addEventListener('click', function(event) {
+			const button = event.target.closest('.b2bking_add_cart_to_purchase_list_button');
+			if (!button) {
+				return;
 			}
+
+			const title = window.prompt(b2bking_display_settings.save_list_name, '');
+			if (title === '' || title === null) {
+				return;
+			}
+
+			const requestBody = new URLSearchParams({
+				action: 'b2bking_save_cart_to_purchase_list',
+				security: b2bking_display_settings.security,
+				title: title,
+				dataType: 'json'
+			});
+
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
+				body: requestBody.toString()
+			})
+			.then(function(response) {
+				if (!response.ok) {
+					throw new Error('Saving purchase list failed with HTTP status ' + response.status);
+				}
+				return response.text();
+			})
+			.then(function() {
+				document.querySelectorAll('.b2bking_add_cart_to_purchase_list_button').forEach(function(saveButton) {
+					saveButton.textContent = b2bking_display_settings.list_saved;
+					saveButton.disabled = true;
+				});
+
+				// Preserve the jQuery custom event for integrations listening through WooCommerce's event ecosystem.
+				if (window.jQuery) {
+					window.jQuery(document.body).trigger('b2bking_saved_purchase_list');
+				}
+			})
+			.catch(function(error) {
+				console.warn('CodeMatrix B2B: saving purchase list failed.', error);
+			});
 		});
+
 
 		function updateProductPagePurchaseList($wrap){
 			var $select = $wrap.find('.b2bking_purchaselist_productpage_select');
