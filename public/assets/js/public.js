@@ -2250,7 +2250,7 @@
 							if (thisSearchTime === latestSearchTime || ignoreTime) {
 								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>');
 							}
-						}););
+						});
 					}
 				}, 600);
 				
