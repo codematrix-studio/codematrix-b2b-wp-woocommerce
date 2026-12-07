@@ -760,8 +760,23 @@
 
 	        	        quote_button_loader();
 
-	        			$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-	        				let conversationurl = response;
+	        			const requestBody = new URLSearchParams(datavar);
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {
+								'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+							},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) {
+								throw new Error('Bulk-order product search failed with HTTP status ' + response.status);
+							}
+							return response.text();
+						})
+						.then(function(response) {	        				let conversationurl = response;
 
 	        				// if user is logged in redirect to conversation, else show alert
 	        				if($('#b2bking_request_custom_quote_name').length || parseInt(b2bking_display_settings.quote_without_message) === 1){
@@ -912,7 +927,14 @@
 								'product_attributes[' + productId + '][' + attributeName + ']',
 								datavar.product_attributes[productId][attributeName]
 							);
-						});
+			
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: bulk-order product search failed.', error);
+							if (thisSearchTime === latestSearchTime || ignoreTime) {
+								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>');
+							}
+						}););
 					});
 				}
 
