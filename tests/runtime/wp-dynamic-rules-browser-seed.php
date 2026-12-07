@@ -67,8 +67,10 @@ if (!$product_id) {
 }
 
 // Product-level min/max/step settings are isolated and restored by cleanup.
-if (get_option('cm_browser_original_minmax_setting', '__missing__') === '__missing__') {
-    add_option('cm_browser_original_minmax_setting', get_option('b2bking_disable_product_level_minmaxstep_setting', '__missing__'));
+if (get_option('cm_browser_original_minmax_setting_saved', 'no') !== 'yes') {
+    add_option('cm_browser_original_minmax_setting_exists', metadata_exists('option', 'b2bking_disable_product_level_minmaxstep_setting') ? 'yes' : 'no');
+    add_option('cm_browser_original_minmax_setting', get_option('b2bking_disable_product_level_minmaxstep_setting', ''));
+    update_option('cm_browser_original_minmax_setting_saved', 'yes');
 }
 update_option('b2bking_disable_product_level_minmaxstep_setting', 0);
 
