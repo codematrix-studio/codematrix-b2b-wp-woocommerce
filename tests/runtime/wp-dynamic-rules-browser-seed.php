@@ -304,6 +304,28 @@ if (file_put_contents($coming_soon_exclusion_path, $coming_soon_exclusion_code) 
     exit(1);
 }
 
+$approval_notification_capture_path = trailingslashit($mu_plugin_directory) . 'cm-browser-approval-notification-capture.php';
+$approval_notification_capture_code = <<<'PHP'
+<?php
+add_action('b2bking_new_message_notification', function ($email_address, $message, $userid, $conversationid) {
+    $approval_user = get_user_by('id', (int) get_option('cm_browser_approval_subaccount_user_id', 0));
+    if (!$approval_user || strtolower((string) $email_address) !== strtolower($approval_user->user_email)) {
+        return;
+    }
+
+    update_option('cm_browser_approval_notification_event', array(
+        'recipient' => (string) $email_address,
+        'message' => (string) $message,
+        'userid' => (string) $userid,
+        'conversationid' => (int) $conversationid,
+    ));
+}, 20, 4);
+PHP;
+if (file_put_contents($approval_notification_capture_path, $approval_notification_capture_code) === false) {
+    fwrite(STDERR, 'Could not create the scoped approval notification capture' . PHP_EOL);
+    exit(1);
+}
+
 foreach ($required_multiple_options as $option_name => $option_value) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
     $saved_value_name = 'cm_browser_original_' . $option_name . '_value';
