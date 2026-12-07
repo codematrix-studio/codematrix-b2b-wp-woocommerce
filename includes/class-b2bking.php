@@ -152,6 +152,7 @@ class B2bking {
 			add_filter('woocommerce_store_api_product_quantity_minimum', array($this, 'b2bking_set_min_blocks_cart'), 10, 3);
 			add_filter('woocommerce_store_api_product_quantity_maximum', array($this, 'b2bking_set_max_blocks_cart'), 10, 3);
 			add_filter('woocommerce_store_api_product_quantity_multiple_of', array($this, 'b2bking_set_step_blocks_cart'), 10, 3);
+			add_filter('rest_pre_dispatch', array($this, 'b2bking_store_api_decimal_quantities'), 1, 3);
 
 			// blocks save custom fields to order
 			add_action( 'woocommerce_store_api_checkout_update_order_from_request',  array('B2bking_Public','b2bking_add_custom_fields_to_order_meta') ); // work in progress
@@ -1788,6 +1789,45 @@ class B2bking {
 		}
 
 		return $step;
+	}
+
+	/**
+	 * Preserve fractional quantities for WooCommerce Store API cart and checkout routes.
+	 *
+	 * WooCommerce defaults the woocommerce_stock_amount filter to intval. Store API
+	 * quantity limits pass minimum, maximum and multiple_of through wc_stock_amount,
+	 * which would truncate fractional B2B limits (and turn a fractional step into 0).
+	 */
+	function b2bking_store_api_decimal_quantities($response, $server, $request){
+		if (!is_a($request, 'WP_REST_Request')){
+			return $response;
+		}
+
+		$route = $request->get_route();
+		if (strpos($route, '/wc/store/v1/cart') !== 0 && strpos($route, '/wc/store/v1/checkout') !== 0){
+			return $response;
+		}
+
+		remove_filter('woocommerce_stock_amount', 'intval');
+		add_filter('woocommerce_stock_amount', array($this, 'b2bking_normalize_store_api_stock_amount'), 10, 1);
+
+		return $response;
+	}
+
+	/**
+	 * Keep integer stock amounts as integers while preserving fractional quantities.
+	 */
+	function b2bking_normalize_store_api_stock_amount($amount){
+		if (!is_numeric($amount)){
+			return $amount;
+		}
+
+		$number = (float) $amount;
+		if (!is_finite($number)){
+			return $amount;
+		}
+
+		return floor($number) === $number ? (int) $number : $number;
 	}
 
 
