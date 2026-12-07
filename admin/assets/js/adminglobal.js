@@ -773,102 +773,206 @@
 				}
 			}
 
-			// CRM Panel tab switching
-			$(document).off('click.bk_crm_tab').on('click.bk_crm_tab', '.b2bking-crm-tab-btn', function() {
-				var $btn = $(this);
-				var $panel = $(this).closest('.b2bking-crm-panel');
-				$panel.find('.b2bking-crm-tab-btn').removeClass('active');
-				$btn.addClass('active');
-				$panel.find('.b2bking-crm-tab-pane').removeClass('active');
-				$panel.find('.b2bking-crm-tab-pane[data-tab="'+$btn.data('tab')+'"]').addClass('active');
-				$(document).trigger('b2bking_crm_tab_changed', [$btn.data('tab')]);
-			});
+			// CRM Hub interactions use delegated native events so dynamically loaded profile panels work.
+			// Bind once because initialize_elements() can run again after AJAX page navigation.
+			if (!document.documentElement.dataset.b2bkingCrmHandlersBound) {
+				document.documentElement.dataset.b2bkingCrmHandlersBound = '1';
 
-			// CRM Notes save
-			$(document).off('click.bk_crm_notes').on('click.bk_crm_notes', '.b2bking-crm-save-notes', function() {
-				var $btn = $(this);
-				var userId = $btn.data('user-id');
-				var notes = $btn.closest('.b2bking-crm-notes-wrap').find('.b2bking-crm-notes-textarea').val();
-				var $status = $btn.siblings('.b2bking-crm-notes-status');
-				$btn.prop('disabled', true);
-				$.post(ajaxurl, { action: 'b2bking_crm_save_notes', security: b2bking.security, user_id: userId, notes: notes }, function(response) {
-					$btn.prop('disabled', false);
-					$status.text(response.success ? b2bking.saved : b2bking.error).fadeIn().delay(2000).fadeOut();
-				});
-			});
-
-			// CRM Files: download registration file
-			$(document).off('click.bk_crm_dl_reg').on('click.bk_crm_dl_reg', '.b2bking-crm-file-dl-reg', function() {
-				var att = $(this).data('attachment');
-				if (parseInt(b2bking.download_go_to_file) === 1) {
-					$.post(ajaxurl, { action: 'b2bkinghandledownloadrequest', security: b2bking.security, attachment: att }, function(url) {
-						var a = document.createElement('a'); a.href = url; a.download = url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
+				var crmPost = function(data) {
+					var body = new URLSearchParams();
+					Object.keys(data).forEach(function(key) {
+						body.set(key, data[key] === undefined || data[key] === null ? '' : String(data[key]));
 					});
-				} else if (parseInt(b2bking.download_go_to_file) === 2) {
-					window.open(b2bking.adminurl + 'upload.php?item=' + att, '_blank');
-				} else {
-					var a = document.createElement('a'); a.href = b2bking.ajaxurl + '?action=b2bkinghandledownloadrequest&security=' + b2bking.security + '&attachment=' + att; a.download = ''; document.body.appendChild(a); a.click(); a.remove();
-				}
-			});
+					return fetch(ajaxurl, {
+						method: 'POST',
+						credentials: 'same-origin',
+						headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+						body: body.toString()
+					});
+				};
 
-			// CRM Files: download uploaded CRM file
-			$(document).off('click.bk_crm_dl').on('click.bk_crm_dl', '.b2bking-crm-file-dl', function() {
-				var att = $(this).data('attachment');
-				var uid = $(this).data('user-id');
-				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
-					if (response.success && response.data.url) {
-						var a = document.createElement('a'); a.href = response.data.url; a.download = response.data.url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
+				var crmTriggerDownload = function(url, filename) {
+					var link = document.createElement('a');
+					link.href = url;
+					if (filename !== undefined) {
+						link.download = filename;
 					}
-				});
-			});
+					document.body.appendChild(link);
+					link.click();
+					link.remove();
+				};
 
-
-			// CRM Files: view file in new tab (no forced download)
-			$(document).off('click.bk_crm_view').on('click.bk_crm_view', '.b2bking-crm-file-view', function() {
-				var att = $(this).data('attachment');
-				var uid = $(this).data('user-id');
-				$.post(ajaxurl, { action: 'b2bking_crm_download_file', security: b2bking.security, attachment_id: att, user_id: uid }, function(response) {
-					if (response.success && response.data.url) {
-						window.open(response.data.url, '_blank');
+				document.addEventListener('click', async function(event) {
+					var target = event.target.closest(
+						'.b2bking-crm-tab-btn, .b2bking-crm-save-notes, .b2bking-crm-file-dl-reg, ' +
+						'.b2bking-crm-file-dl, .b2bking-crm-file-view, .b2bking-crm-file-del, .b2bking-crm-upload-btn'
+					);
+					if (!target) {
+						return;
 					}
-				});
-			});
 
-			// CRM Files: remove file association
-			$(document).off('click.bk_crm_del').on('click.bk_crm_del', '.b2bking-crm-file-del', function() {
-				var att = $(this).data('attachment');
-				var uid = $(this).data('user-id');
-				var $row = $(this).closest('.b2bking-crm-file-row');
-				$.post(ajaxurl, { action: 'b2bking_crm_remove_file', security: b2bking.security, attachment_id: att, user_id: uid, registration: $(this).data('registration') ? 1 : 0 }, function(response) {
-					if (response.success) { $row.fadeOut(150, function() { $row.remove(); }); }
-				});
-			});
+					if (target.matches('.b2bking-crm-tab-btn')) {
+						var panel = target.closest('.b2bking-crm-panel');
+						if (!panel) {
+							return;
+						}
+					var tab = target.dataset.tab;
+					panel.querySelectorAll('.b2bking-crm-tab-btn').forEach(function(button) {
+						button.classList.toggle('active', button === target);
+					});
+					panel.querySelectorAll('.b2bking-crm-tab-pane').forEach(function(pane) {
+						pane.classList.toggle('active', pane.dataset.tab === tab);
+					});
+					document.dispatchEvent(new CustomEvent('b2bking_crm_tab_changed', { detail: tab }));
+						return;
+					}
 
-			// CRM Files: upload via WP Media Library
-			$(document).off('click.bk_crm_upload').on('click.bk_crm_upload', '.b2bking-crm-upload-btn', function(e) {
-				e.preventDefault();
-				var $btn = $(this);
-				var uid = $btn.data('user-id');
-				if (typeof wp === 'undefined' || !wp.media) { return; }
-				var frame = wp.media({ title: b2bking.select_file, button: { text: b2bking.use_file }, multiple: false });
-				frame.on('select', function() {
-					var att = frame.state().get('selection').first().toJSON();
-					$.post(ajaxurl, { action: 'b2bking_crm_upload_file', security: b2bking.security, attachment_id: att.id, user_id: uid }, function(response) {
-						if (response.success) {
+					if (target.matches('.b2bking-crm-save-notes')) {
+						var notesWrap = target.closest('.b2bking-crm-notes-wrap');
+						var notesField = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-textarea') : null;
+						var status = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-status') : null;
+						target.disabled = true;
+						try {
+							var notesResponse = await crmPost({
+								action: 'b2bking_crm_save_notes',
+								security: b2bking.security,
+								user_id: target.dataset.userId,
+								notes: notesField ? notesField.value : ''
+							});
+							var notesResult = await notesResponse.json();
+							if (!notesResponse.ok) {
+								throw new Error('CRM notes request failed');
+							}
+							if (status) {
+								status.textContent = notesResult.success ? b2bking.saved : b2bking.error;
+								status.hidden = false;
+								window.setTimeout(function() { status.hidden = true; }, 2000);
+							}
+						} catch (error) {
+							if (status) {
+								status.textContent = b2bking.error;
+								status.hidden = false;
+							}
+						} finally {
+							target.disabled = false;
+						}
+						return;
+					}
+
+					if (target.matches('.b2bking-crm-file-dl-reg')) {
+						var registrationAttachment = target.dataset.attachment;
+						if (parseInt(b2bking.download_go_to_file, 10) === 1) {
+							try {
+								var registrationResponse = await crmPost({
+									action: 'b2bkinghandledownloadrequest',
+									security: b2bking.security,
+									attachment: registrationAttachment
+								});
+								var registrationUrl = (await registrationResponse.text()).trim();
+								if (registrationResponse.ok && registrationUrl) {
+									crmTriggerDownload(registrationUrl, registrationUrl.split('/').pop());
+								}
+							} catch (error) {}
+						} else if (parseInt(b2bking.download_go_to_file, 10) === 2) {
+							window.open(b2bking.adminurl + 'upload.php?item=' + encodeURIComponent(registrationAttachment), '_blank');
+						} else {
+							var downloadUrl = new URL(b2bking.ajaxurl);
+							downloadUrl.searchParams.set('action', 'b2bkinghandledownloadrequest');
+							downloadUrl.searchParams.set('security', b2bking.security);
+						downloadUrl.searchParams.set('attachment', registrationAttachment);
+							crmTriggerDownload(downloadUrl.toString(), '');
+						}
+						return;
+					}
+
+					if (target.matches('.b2bking-crm-file-dl, .b2bking-crm-file-view')) {
+						try {
+							var fileResponse = await crmPost({
+								action: 'b2bking_crm_download_file',
+								security: b2bking.security,
+								attachment_id: target.dataset.attachment,
+								user_id: target.dataset.userId
+							});
+							var fileResult = await fileResponse.json();
+							if (fileResponse.ok && fileResult.success && fileResult.data && fileResult.data.url) {
+								if (target.matches('.b2bking-crm-file-view')) {
+									window.open(fileResult.data.url, '_blank');
+									} else {
+									crmTriggerDownload(fileResult.data.url, fileResult.data.url.split('/').pop());
+								}
+							}
+						} catch (error) {}
+						return;
+					}
+
+					if (target.matches('.b2bking-crm-file-del')) {
+						var fileRow = target.closest('.b2bking-crm-file-row');
+						try {
+							var removeResponse = await crmPost({
+								action: 'b2bking_crm_remove_file',
+								security: b2bking.security,
+								attachment_id: target.dataset.attachment,
+								user_id: target.dataset.userId,
+								registration: target.dataset.registration ? 1 : 0
+							});
+							var removeResult = await removeResponse.json();
+							if (removeResponse.ok && removeResult.success && fileRow) {
+								fileRow.remove();
+							}
+						} catch (error) {}
+						return;
+					}
+
+					if (target.matches('.b2bking-crm-upload-btn')) {
+						event.preventDefault();
+						var userId = target.dataset.userId;
+						if (typeof wp === 'undefined' || !wp.media) {
+							return;
+						}
+					var frame = wp.media({
+							title: b2bking.select_file,
+							button: { text: b2bking.use_file },
+							multiple: false
+						});
+					frame.on('select', async function() {
+						var attachment = frame.state().get('selection').first().toJSON();
+						try {
+							var uploadResponse = await crmPost({
+								action: 'b2bking_crm_upload_file',
+								security: b2bking.security,
+								attachment_id: attachment.id,
+								user_id: userId
+							});
+							var uploadResult = await uploadResponse.json();
+							if (!uploadResponse.ok || !uploadResult.success) {
+								return;
+							}
 							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
 								Swal.showLoading();
-								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: uid, tab: 'files' }, function(html) {
-									Swal.update({ html: html, showCloseButton: true, showConfirmButton: false });
-									Swal.hideLoading();
+								var panelResponse = await crmPost({
+									action: 'b2bking_crm_panel',
+									security: b2bking.security,
+									user_id: userId,
+									tab: 'files'
 								});
+								if (!panelResponse.ok) {
+									throw new Error('CRM files panel request failed');
+								}
+								Swal.update({ html: await panelResponse.text(), showCloseButton: true, showConfirmButton: false });
+								Swal.hideLoading();
 							} else {
 								window.location.reload();
 							}
+						} catch (error) {
+							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
+								Swal.hideLoading();
+							}
 						}
 					});
+					frame.open();
+					}
 				});
-				frame.open();
-			});
+			}
 
 			// Dashboard
 			if ($(".b2bkingpreloader").val()!== undefined){
