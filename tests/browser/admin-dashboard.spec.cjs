@@ -142,3 +142,138 @@ test('Unified B2B admin has no separate Core installer or activation prompt', as
     'no separate Core plugin information or download request is made'
   ).toBe(false);
 });
+
+
+const crmFixtureUserId = process.env.CRM_FIXTURE_USER_ID;
+const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
+const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
+
+test('CRM Hub tabs switch and customer notes persist through AJAX', async ({ page }) => {
+  test.skip(!crmFixtureUserId, 'CRM Hub browser fixtures are not seeded');
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseUrl}/wp-admin/user-edit.php?user_id=${crmFixtureUserId}`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'CRM fixture profile HTTP status').toBe(200);
+  await expect(page.locator('#b2bking_crm_hub_container .b2bking-crm-panel')).toBeVisible();
+
+  const tabs = page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn');
+  const tabCount = await tabs.count();
+  expect(tabCount).toBeGreaterThanOrEqual(6);
+
+  for (let index = 0; index < tabCount; index++) {
+    const tab = tabs.nth(index);
+    const tabName = await tab.getAttribute('data-tab');
+    await tab.click();
+    await expect(tab).toHaveClass(/active/);
+    await expect(page.locator(`#b2bking_crm_hub_container .b2bking-crm-tab-pane[data-tab="${tabName}"]`)).toHaveClass(/active/);
+  }
+
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="notes"]').click();
+  const notes = 'CRM Hub browser acceptance saved note';
+  await page.locator('.b2bking-crm-notes-textarea').fill(notes);
+  const saveResponsePromise = page.waitForResponse(response =>
+    response.url().includes('admin-ajax.php') &&
+    (response.request().postData() || '').includes('b2bking_crm_save_notes')
+  );
+  await page.locator('.b2bking-crm-save-notes').click();
+  const saveResponse = await saveResponsePromise;
+  expect(saveResponse.status(), 'CRM notes AJAX HTTP status').toBe(200);
+  expect((await saveResponse.json()).success, 'CRM notes AJAX success').toBe(true);
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="notes"]').click();
+  await expect(page.locator('.b2bking-crm-notes-textarea')).toHaveValue(notes);
+  expect(pageErrors, 'CRM Hub tab and notes uncaught browser errors').toEqual([]);
+});
+
+test('CRM Hub file controls upload, download and remove a customer file', async ({ page }) => {
+  test.skip(!crmFixtureUserId || !crmFixtureAttachmentId, 'CRM Hub browser fixtures are not seeded');
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseUrl}/wp-admin/user-edit.php?user_id=${crmFixtureUserId}`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'CRM file fixture profile HTTP status').toBe(200);
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="files"]').click();
+
+  await page.locator('.b2bking-crm-upload-btn').click();
+  await expect(page.locator('.media-modal')).toBeVisible();
+  const fixtureMedia = page.locator(`.media-modal .attachment[data-id="${crmFixtureAttachmentId}"]`);
+  await expect(fixtureMedia).toBeVisible({ timeout: 10000 });
+  await fixtureMedia.click();
+  const selectButton = page.locator('.media-modal .media-button-select');
+  await expect(selectButton).toBeEnabled();
+  const uploadResponsePromise = page.waitForResponse(response =>
+    response.url().includes('admin-ajax.php') &&
+    (response.request().postData() || '').includes('b2bking_crm_upload_file')
+  );
+  await selectButton.click();
+  const uploadResponse = await uploadResponsePromise;
+  expect(uploadResponse.status(), 'CRM file upload AJAX HTTP status').toBe(200);
+  expect((await uploadResponse.json()).success, 'CRM file upload AJAX success').toBe(true);
+
+  await expect(page.locator('.media-modal')).toBeHidden();
+  await expect(page.locator('.b2bking-crm-file-row').filter({ hasText: 'cm-crm-hub-browser-fixture.txt' })).toBeVisible();
+
+  const downloadResponsePromise = page.waitForResponse(response =>
+    response.url().includes('admin-ajax.php') &&
+    (response.request().postData() || '').includes('b2bking_crm_download_file')
+  );
+  await page.locator('.b2bking-crm-file-dl').click();
+  const downloadResponse = await downloadResponsePromise;
+  expect(downloadResponse.status(), 'CRM file download AJAX HTTP status').toBe(200);
+  const downloadPayload = await downloadResponse.json();
+  expect(downloadPayload.success, 'CRM file download AJAX success').toBe(true);
+  expect(downloadPayload.data.url, 'CRM file download URL').toContain('cm-crm-hub-browser-fixture.txt');
+
+  const fileRow = page.locator('.b2bking-crm-file-row').filter({ hasText: 'cm-crm-hub-browser-fixture.txt' });
+  const removeResponsePromise = page.waitForResponse(response =>
+    response.url().includes('admin-ajax.php') &&
+    (response.request().postData() || '').includes('b2bking_crm_remove_file')
+  );
+  await fileRow.locator('.b2bking-crm-file-del').click();
+  const removeResponse = await removeResponsePromise;
+  expect(removeResponse.status(), 'CRM file remove AJAX HTTP status').toBe(200);
+  expect((await removeResponse.json()).success, 'CRM file remove AJAX success').toBe(true);
+  await expect(fileRow).toHaveCount(0);
+  expect(pageErrors, 'CRM file controls uncaught browser errors').toEqual([]);
+});
+
+test('Registration approval UI approves the pending CRM fixture customer', async ({ page }) => {
+  test.skip(!crmFixtureUserId || !crmFixtureGroupId, 'CRM Hub browser fixtures are not seeded');
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseUrl}/wp-admin/user-edit.php?user_id=${crmFixtureUserId}`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'Pending customer profile HTTP status').toBe(200);
+  const approvalPanel = page.locator('#b2bking_registration_data_container');
+  await expect(approvalPanel).toBeVisible();
+  const groupSelect = approvalPanel.locator('.b2bking_user_registration_user_data_container_element_select_group');
+  await groupSelect.selectOption(String(crmFixtureGroupId));
+
+  const confirmDialog = page.waitForEvent('dialog').catch(() => null);
+  const approvalResponsePromise = page.waitForResponse(response =>
+    response.url().includes('admin-ajax.php') &&
+    (response.request().postData() || '').includes('b2bkingapproveuser')
+  );
+  await approvalPanel.locator('.b2bking_user_registration_user_data_container_element_approval_button_approve').click();
+  await expect(page.locator('.swal2-popup')).toBeVisible();
+  await page.locator('.swal2-confirm').click();
+  const approvalResponse = await approvalResponsePromise;
+  expect(approvalResponse.status(), 'Approve user AJAX HTTP status').toBe(200);
+  expect((await approvalResponse.text()).trim()).toBe('success');
+
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#b2bking_registration_data_container .b2bking_user_registration_user_data_container_element_approval_button_approve')).toHaveCount(0);
+  await expect(page.locator('#b2bking_crm_hub_container .b2bking-crm-status--active')).toBeVisible();
+  expect(pageErrors, 'Registration approval uncaught browser errors').toEqual([]);
+});
