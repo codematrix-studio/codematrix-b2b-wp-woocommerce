@@ -1836,3 +1836,17 @@ The initial Runtime #563 failure was caused by the fixture not enabling `b2bking
 The CI site has pretty permalinks disabled; the My Account page resolves through `?page_id=8`. The former `/my-account/view-order/{id}/` test URL therefore landed on the blog homepage. The browser test now uses `?page_id=8&view-order={id}`. This is a test URL correction; no production plugin code changed.
 
 **Boundary:** order-pay handoff and payment form availability are verified. No payment was submitted. Actual payment completion, external gateway processing, notifications, nested subaccounts and local Herd acceptance remain **NOT TESTED**.
+
+
+## 86. Company Approval — notification event after parent approval (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47790969820](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47790969820) (#584), Static CI [47790969765](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47790969765), tested commit `88c3d45c1645558034667061418319edceb59b04`. All 9 browser acceptance tests passed.
+
+- [x] Capture the `b2bking_new_message_notification` event during parent approval.
+- [x] Verify the event recipient matches the subaccount that owns the order.
+- [x] Verify the message contains the approved order number and parent-approval wording.
+- [x] Remove the temporary capture listener and captured fixture data during cleanup.
+- [ ] Verify actual `wp_mail` dispatch and mail transport acceptance — not covered by this test.
+- [ ] Verify inbox delivery — not covered by this test.
+
+**Boundary:** event generation, recipient routing and message content are verified. Actual email delivery, payment completion, external gateways, nested subaccounts and local Herd acceptance remain **NOT TESTED**.
