@@ -4269,6 +4269,16 @@ codematrix_runtime_assert(
 	&& 4.0 === (float) $required_multiple_parent_variation_args['step'],
 	'Parent-product Required Multiple condition aggregates duplicate lines and sibling variations'
 );
+$GLOBALS['b2bking_data'] = array();
+$required_multiple_parent_simple_callback_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+	array(),
+	$required_multiple_variation_product
+);
+codematrix_runtime_assert(
+	isset( $required_multiple_parent_simple_callback_args['step'] )
+	&& 4.0 === (float) $required_multiple_parent_simple_callback_args['step'],
+	'Required Multiple product quantity callback aggregates all matching cart lines for a parent-product rule on a variation'
+);
 remove_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_variation_scope );
 if ( '__cm_missing__' === $previous_required_multiple_variation_minmax_setting ) {
 	delete_option( 'b2bking_disable_product_level_minmaxstep_setting' );
