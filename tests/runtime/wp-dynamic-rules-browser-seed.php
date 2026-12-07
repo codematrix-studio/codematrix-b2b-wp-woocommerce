@@ -160,6 +160,7 @@ $required_multiple_options = array(
     'b2bking_have_required_multiple_rules' => 'yes',
     'b2bking_have_required_multiple_rules_list' => 'yes',
     'b2bking_have_required_multiple_rules_list_ids' => (string) $required_multiple_rule_id,
+    'woocommerce_cheque_settings' => array_merge((array) get_option('woocommerce_cheque_settings', array()), array('enabled' => 'yes')),
 );
 foreach ($required_multiple_options as $option_name => $option_value) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
