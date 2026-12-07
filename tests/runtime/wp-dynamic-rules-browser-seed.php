@@ -161,7 +161,71 @@ $required_multiple_options = array(
     'b2bking_have_required_multiple_rules_list' => 'yes',
     'b2bking_have_required_multiple_rules_list_ids' => (string) $required_multiple_rule_id,
     'woocommerce_cheque_settings' => array_merge((array) get_option('woocommerce_cheque_settings', array()), array('enabled' => 'yes')),
+    'b2bking_enable_subaccounts_setting' => 1,
+    'b2bking_enable_parent_account_equivalence' => 'yes',
+    'b2bking_plugin_status_setting' => 'b2b',
 );
+// Create an isolated B2B parent/subaccount pair to test Store API checkout permissions.
+require_once ABSPATH . 'wp-admin/includes/user.php';
+$existing_parent = get_user_by('login', 'cm_browser_parent');
+if ($existing_parent) {
+    wp_delete_user($existing_parent->ID);
+}
+$existing_subaccount = get_user_by('login', 'cm_browser_subaccount');
+if ($existing_subaccount) {
+    wp_delete_user($existing_subaccount->ID);
+}
+$existing_group = get_page_by_title('CM Browser Subaccount Group', OBJECT, 'b2bking_group');
+if ($existing_group) {
+    wp_delete_post($existing_group->ID, true);
+}
+$subaccount_group_id = wp_insert_post(array(
+    'post_type' => 'b2bking_group',
+    'post_status' => 'publish',
+    'post_title' => 'CM Browser Subaccount Group',
+), true);
+if (is_wp_error($subaccount_group_id)) {
+    fwrite(STDERR, 'Could not create browser subaccount group: ' . $subaccount_group_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+$parent_user_id = wp_insert_user(array(
+    'user_login' => 'cm_browser_parent',
+    'user_pass' => 'CM_Browser_Subaccount_Pass_123!',
+    'user_email' => 'cm-browser-parent@example.test',
+    'first_name' => 'CM Browser',
+    'last_name' => 'Parent',
+    'role' => 'customer',
+));
+if (is_wp_error($parent_user_id)) {
+    fwrite(STDERR, 'Could not create browser parent account: ' . $parent_user_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+$subaccount_user_id = wp_insert_user(array(
+    'user_login' => 'cm_browser_subaccount',
+    'user_pass' => 'CM_Browser_Subaccount_Pass_123!',
+    'user_email' => 'cm-browser-subaccount@example.test',
+    'first_name' => 'CM Browser',
+    'last_name' => 'Subaccount',
+    'role' => 'customer',
+));
+if (is_wp_error($subaccount_user_id)) {
+    fwrite(STDERR, 'Could not create browser subaccount: ' . $subaccount_user_id->get_error_message() . PHP_EOL);
+    exit(1);
+}
+update_user_meta($parent_user_id, 'b2bking_b2buser', 'yes');
+update_user_meta($parent_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
+update_user_meta($parent_user_id, 'b2bking_account_type', 'parent');
+update_user_meta($parent_user_id, 'b2bking_subaccounts_list', (string) $subaccount_user_id);
+update_user_meta($subaccount_user_id, 'b2bking_b2buser', 'yes');
+update_user_meta($subaccount_user_id, 'b2bking_customergroup', (int) $subaccount_group_id);
+update_user_meta($subaccount_user_id, 'b2bking_account_type', 'subaccount');
+update_user_meta($subaccount_user_id, 'b2bking_account_parent', (int) $parent_user_id);
+update_user_meta($subaccount_user_id, 'b2bking_account_permission_buy', 'no');
+update_user_meta($subaccount_user_id, 'b2bking_account_permission_buy_approval', 'no');
+add_option('cm_browser_subaccount_parent_user_id', (int) $parent_user_id);
+add_option('cm_browser_subaccount_user_id', (int) $subaccount_user_id);
+add_option('cm_browser_subaccount_group_id', (int) $subaccount_group_id);
+
 foreach ($required_multiple_options as $option_name => $option_value) {
     $saved_exists_name = 'cm_browser_original_' . $option_name . '_exists';
     $saved_value_name = 'cm_browser_original_' . $option_name . '_value';
