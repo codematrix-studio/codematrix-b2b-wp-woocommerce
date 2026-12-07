@@ -165,6 +165,7 @@ $required_multiple_options = array(
     'b2bking_enable_subaccounts_setting' => 1,
     'b2bking_enable_parent_account_equivalence' => 'yes',
     'b2bking_plugin_status_setting' => 'b2b',
+    'b2bking_enable_company_approval_setting' => 1,
 );
 // Create an isolated B2B parent/subaccount pair to test Store API checkout permissions.
 require_once ABSPATH . 'wp-admin/includes/user.php';
