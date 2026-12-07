@@ -460,7 +460,12 @@ test('Select and add a variable-product variation through the storefront', async
     });
     const updated = await readResponse(updateResponse);
     if (updated.status !== 200) {
-      return { stage: 'update-variation', status: updated.status, body: updated.body };
+      return {
+        stage: 'update-variation',
+        status: updated.status,
+        body: updated.body,
+        quantityLimits: addedItem.quantity_limits,
+      };
     }
     const updatedItem = updated.body.items?.find(item => item.key === addedItem.key);
     if (!updatedItem || updatedItem.quantity !== 4) {
