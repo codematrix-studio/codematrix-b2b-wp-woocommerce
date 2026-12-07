@@ -903,7 +903,6 @@ test('Apply a published cart-total Dynamic Rule on the classic storefront cart',
   await expect(classicCheckoutForm).toBeVisible();
   await page.locator('#billing_first_name').fill('CodeMatrix');
   await page.locator('#billing_last_name').fill('Classic Browser Test');
-  await page.locator('#billing_company').fill('CodeMatrix Test');
   await page.locator('#billing_country').selectOption('US');
   await page.locator('#billing_address_1').fill('123 Test Street');
   await page.locator('#billing_city').fill('San Francisco');
