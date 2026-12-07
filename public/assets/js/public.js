@@ -760,181 +760,30 @@
 
 	        	        quote_button_loader();
 
-	        			const requestBody = new URLSearchParams(datavar);
+	        			$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+							let conversationurl = response;
 
-						fetch(b2bking_display_settings.ajaxurl, {
-							method: 'POST',
-							credentials: 'same-origin',
-							headers: {
-								'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-							},
-							body: requestBody.toString()
-						})
-						.then(function(response) {
-							if (!response.ok) {
-								throw new Error('Bulk-order product search failed with HTTP status ' + response.status);
+							// if user is logged in redirect to conversation, else show alert
+							if($('#b2bking_request_custom_quote_name').length || parseInt(b2bking_display_settings.quote_without_message) === 1){
+								if (parseInt(b2bking_display_settings.quote_request_success_message) === 1){
+									alert(b2bking_display_settings.quote_request_success);
+								}
+								
+								$('#b2bking_request_custom_quote_button').css('display','none');
+								if (b2bking_display_settings.quote_request_url_redirect === ''){
+									window.location.reload();
+								} else {
+									window.location = b2bking_display_settings.quote_request_url_redirect;
+								}
+							} else {
+								if (b2bking_display_settings.quote_request_url_redirect === ''){
+									window.location = conversationurl;
+								} else {
+									window.location = b2bking_display_settings.quote_request_url_redirect;
+								}
 							}
-							return response.text();
-						})
-						.then(function(response) {	        				let conversationurl = response;
-
-	        				// if user is logged in redirect to conversation, else show alert
-	        				if($('#b2bking_request_custom_quote_name').length || parseInt(b2bking_display_settings.quote_without_message) === 1){
-	        					if (parseInt(b2bking_display_settings.quote_request_success_message) === 1){
-	        						alert(b2bking_display_settings.quote_request_success);
-	        					}
-	        					
-	        					$('#b2bking_request_custom_quote_button').css('display','none');
-	        					if (b2bking_display_settings.quote_request_url_redirect === ''){
-	        						window.location.reload();
-	        					} else {
-	        						window.location = b2bking_display_settings.quote_request_url_redirect;
-	        					}
-	        				} else {
-	        					if (b2bking_display_settings.quote_request_url_redirect === ''){
-	        						window.location = conversationurl;
-	        					} else {
-	        						window.location = b2bking_display_settings.quote_request_url_redirect;
-	        					}
-	        				}
-	        				
-	        			});
-			        }
-
-					
-				} else {
-
-					$('#b2bking_request_custom_quote_email')[0].reportValidity();
-
-					//alert(b2bking_display_settings.quote_request_invalid_email);
-				}
-				
-			} else {
-				//alert(b2bking_display_settings.quote_request_empty_fields);
-			}
-		});
-
-		function validateEmail(email) {
-			if ($('#b2bking_request_custom_quote_email').val() !== undefined){
-				var regex = /^([a-zA-Z0-9_.+-])+\@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
-				return regex.test(email);
-			} else {
-				return true;
-			}
-		}
-
-		function quote_button_reset(message){
-			alert(message || 'The file could not be uploaded securely. Please try again.');
-			jQuery('#b2bking_request_custom_quote_button').prop('disabled', false).text(b2bking_display_settings.send_quote_request);
-		}
-
-		function quote_button_loader(){
-			jQuery('#b2bking_request_custom_quote_button').attr('disabled', true);
-			jQuery('#b2bking_request_custom_quote_button').html(b2bking_display_settings.sending_please_wait);
-
-			// potentially problematic on certain themes 
-			/*
-			// add loader
-			var newbuttonhtml = '<img class="b2bking_loader_icon_button_quote" src="'+b2bking_display_settings.loadertransparenturl+'">'+b2bking_display_settings.sending_please_wait;
-			jQuery('#b2bking_request_custom_quote_button').html(newbuttonhtml);
-
-			// determine if loader icon color needs to be changed from white to black
-			var textcolor = jQuery('#b2bking_request_custom_quote_button').css('color');
-			textcolor = textcolor.split('(')[1].split(')')[0];
-
-			var r = parseInt(textcolor.split(',')[0]);  // extract red
-			var g = parseInt(textcolor.split(',')[1].trim());  // extract red
-			var b = parseInt(textcolor.split(',')[2].trim());  // extract red
-
-			var luma = 0.2126 * r + 0.7152 * g + 0.0722 * b; // per ITU-R BT.709
-
-			if (luma < 55) {
-			    // change color of loader to black
-			    jQuery('.b2bking_loader_icon_button_quote').css('filter','invert(1)');
-			}
-			*/
-		}
-
-		/* Request a custom quote END*/
-
-		/* Offers START*/
-
-		// On clicking "add offer to cart"
-		$('body').on('click', '.b2bking_offer_add', function(){
-			if (b2bking_display_settings.disableofferadd !== 1){
-				let offerId = $(this).val();
-				
-				// Check for unselected required dropdowns and trigger validation
-				var hasUnselectedDropdowns = false;
-				$(this).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
-					var selectedValue = $(this).val();
-					if (!selectedValue || selectedValue === '') {
-						hasUnselectedDropdowns = true;
-						// Trigger browser validation for this field
-						this.reportValidity();
-					}
-				});
-				
-				// If there are unselected dropdowns, stop the process
-				if (hasUnselectedDropdowns) {
-					return false;
-				}
-				
-				// Collect selected attribute values from dropdowns with product mapping
-				var productAttributes = {};
-				$(this).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
-					var attributeId = $(this).attr('id');
-					var selectedValue = $(this).val();
-					if (attributeId && selectedValue && selectedValue !== '') {
-						// Extract product ID and attribute name from unique ID (e.g., "pa_color_2906" -> product: 2906, attribute: pa_color)
-						var parts = attributeId.split('_');
-						var productId = parts[parts.length - 1];
-						var originalAttributeName = parts.slice(0, -1).join('_');
-						
-						if (!productAttributes[productId]) {
-							productAttributes[productId] = {};
-						}
-						productAttributes[productId][originalAttributeName] = selectedValue;
-					}
-				});
-				
-				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(this).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
-				$(this).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
-
-				// run ajax request
-				var datavar = {
-			            action: 'b2bkingaddoffer',
-			            security: b2bking_display_settings.security,
-			            offer: offerId,
-			        };
-				
-				// Add product-specific attributes to the request
-				if (Object.keys(productAttributes).length > 0) {
-					datavar.product_attributes = productAttributes;
-				}
-
-				const requestBody = new URLSearchParams();
-				requestBody.append('action', datavar.action);
-				requestBody.append('security', datavar.security);
-				requestBody.append('offer', datavar.offer);
-
-				// Preserve jQuery's nested form encoding for product attributes.
-				if (datavar.product_attributes) {
-					Object.keys(datavar.product_attributes).forEach(function(productId) {
-						Object.keys(datavar.product_attributes[productId]).forEach(function(attributeName) {
-							requestBody.append(
-								'product_attributes[' + productId + '][' + attributeName + ']',
-								datavar.product_attributes[productId][attributeName]
-							);
-			
-						})
-						.catch(function(error) {
-							console.warn('CodeMatrix B2B: bulk-order product search failed.', error);
-							if (thisSearchTime === latestSearchTime || ignoreTime) {
-								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>');
-							}
-						}););
+							
+						});););
 					});
 				}
 
@@ -2196,8 +2045,23 @@
 
 				        };
 
-						$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
-							let display = '';
+						const requestBody = new URLSearchParams(datavar);
+
+						fetch(b2bking_display_settings.ajaxurl, {
+							method: 'POST',
+							credentials: 'same-origin',
+							headers: {
+								'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+							},
+							body: requestBody.toString()
+						})
+						.then(function(response) {
+							if (!response.ok) {
+								throw new Error('Bulk-order product search failed with HTTP status ' + response.status);
+							}
+							return response.text();
+						})
+						.then(function(response) {							let display = '';
 							let results = response;
 							if (thisSearchTime === latestSearchTime || (ignoreTime)){
 								if (parseInt(results) !== 1234){ // 1234 Integer for Empty
@@ -2250,7 +2114,14 @@
 								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html(display);
 							}
 
-						});
+			
+						})
+						.catch(function(error) {
+							console.warn('CodeMatrix B2B: bulk-order product search failed.', error);
+							if (thisSearchTime === latestSearchTime || ignoreTime) {
+								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>');
+							}
+						}););
 					}
 				}, 600);
 				
