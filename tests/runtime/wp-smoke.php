@@ -4250,6 +4250,8 @@ codematrix_runtime_assert(
 );
 
 // Parent-product Required Multiple conditions must aggregate all cart lines across its variations.
+// Remove the variation-level fallback step so the parent-scope rule branch is exercised.
+delete_post_meta( $required_multiple_variation_a_id, 'b2bking_quantity_product_step_b2c' );
 update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_applies_multiple_options', 'product_' . $required_multiple_variation_parent_id );
 update_post_meta( $required_multiple_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
 $GLOBALS['b2bking_data'] = array();
