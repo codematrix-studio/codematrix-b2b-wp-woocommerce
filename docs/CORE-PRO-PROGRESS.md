@@ -480,3 +480,19 @@ Extended the existing Customer Pricing runtime regression scenario with a real W
 This was a test-only extension; production PHP/JS was not changed.
 
 **Boundary:** one variable parent, two variations and one individual customer tier are covered in the disposable WordPress/WooCommerce runtime. Group/B2C tier display, frontend hover/table behavior, more complex cart-item data and local Herd remain separate coverage items.
+
+
+## 102. CRM Hub — exact ID matching for multiple-option targeting (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47890647024](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47890647024) and Static CI [47890646817](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47890646817), tested commit `dcfaae8f705f4456ac989de2dedeb7ec5b03ae57`.
+
+CRM Hub quote-rule targeting previously used SQL `LIKE` matching for serialized multiple-option values. This could treat a shorter identifier as a substring of a different identifier (for example, `user_3` matching `user_30`). The query now uses delimiter-aware `REGEXP` matching for complete `user_<id>` and `group_<id>` tokens, as well as the registered/B2C/B2B audience tokens.
+
+- [x] Exact user token is matched.
+- [x] Exact group token is matched.
+- [x] A longer user ID sharing the shorter ID prefix is excluded.
+- [x] A longer group ID sharing the shorter ID prefix is excluded.
+- [x] Fixtures are cleaned up after the runtime assertion.
+- [x] Static validation and the full Runtime workflow pass.
+
+**Boundary:** the regression covers the helper query and exact-token/prefix-collision cases in disposable WordPress/WooCommerce CI. It does not constitute a migration or audit of every legacy stored value or every production database/version combination.
