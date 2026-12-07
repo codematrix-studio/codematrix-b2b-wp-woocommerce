@@ -1942,3 +1942,19 @@ The failure was a browser-test timing race, not a confirmed production defect. N
 The first cleanup implementation attempted a second order lookup after the approval flow. The test now reuses the already retrieved order object for cleanup assertions. This was a test-harness correction; no production plugin code changed. The same Runtime CI passed Dynamic Rules browser acceptance (10/10), Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and deactivate/reactivate checks.
 
 **Boundary:** nested subaccount checkout and direct-parent authorization are verified in CI. Actual payment, external gateway processing, SMTP/host transport and inbox delivery, guest checkout, wider variation/theme matrix and local Herd acceptance remain **NOT TESTED**.
+
+## 93. Required Multiple — aggregate matching cart quantities across product and variation scopes (2026-12-07)
+
+**Automated result:** PASS — Runtime CI [47811361841](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47811361841) (#606), Static CI [47811361735](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/47811361735), tested commit `808d547f508f3c19dc03d0eb9d4b5a958c227eff`.
+
+- [x] Aggregate matching duplicate cart lines instead of using only the first matching line in the product quantity callback.
+- [x] Verify a parent-product Required Multiple rule on a variation aggregates all matching cart lines, including sibling variations.
+- [x] Verify variation-specific scope still excludes sibling variations.
+- [x] Verify duplicate product-line aggregation with fractional quantities.
+- [x] Verify category and tag scopes aggregate matching products and exclude unrelated products.
+- [x] Verify greater/smaller comparison boundaries and Required Multiple rule-save validation.
+- [x] Confirm the complete WordPress/WooCommerce runtime smoke suite and Static CI pass.
+
+The runtime test confirms the parent-product callback regression is fixed. The tested runtime suite also passed Dynamic Rules browser acceptance, Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP and plugin deactivate/reactivate checks.
+
+**Boundary:** automated CI passed; actual payment, SMTP/host transport and inbox delivery, guest checkout, broader theme/variation matrix and local Herd acceptance remain **NOT TESTED**.
