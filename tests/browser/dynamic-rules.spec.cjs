@@ -1462,7 +1462,7 @@ test('Route Store API subaccount orders through parent approval gateway', async 
   await page.locator('#user_pass').fill('CM_Browser_Subaccount_Pass_123!');
   await page.locator('#wp-submit').click();
   await page.waitForLoadState('domcontentloaded');
-  await page.goto(`${baseUrl}/my-account/view-order/${approvalCheckout.orderId}/`);
+  await page.goto(`${baseUrl}/?page_id=8&view-order=${approvalCheckout.orderId}`);
   const payNowLink = page.locator('a.b2bking_pay_now_link');
   await expect(payNowLink).toBeVisible();
   await expect(payNowLink).toHaveText('Pay Now');
