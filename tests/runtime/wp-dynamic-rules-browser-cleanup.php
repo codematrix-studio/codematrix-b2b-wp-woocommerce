@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 // Remove only the disposable checkout orders created by browser acceptance.
 $checkout_orders = array();
-foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test') as $checkout_email) {
+foreach (array('cm-browser-checkout@example.test', 'cm-browser-classic-checkout@example.test', 'cm-browser-subaccount-order@example.test', 'cm-browser-subaccount-allowed-order@example.test', 'cm-browser-approval-subaccount-order@example.test') as $checkout_email) {
     $checkout_orders = array_merge($checkout_orders, wc_get_orders(array(
         'billing_email' => $checkout_email,
         'limit' => -1,
@@ -20,6 +20,16 @@ foreach ($checkout_orders as $checkout_order) {
         continue;
     }
     $customer_id = (int) $checkout_order->get_customer_id();
+    if ($checkout_order->get_billing_email() === 'cm-browser-approval-subaccount-order@example.test') {
+        $expected_subaccount_id = (int) get_option('cm_browser_approval_subaccount_user_id', 0);
+        if ($customer_id !== $expected_subaccount_id) {
+            fwrite(STDERR, 'Approval subaccount order customer mismatch: expected user '
+                . $expected_subaccount_id . ', received ' . $customer_id . PHP_EOL);
+            $checkout_order->delete(true);
+            exit(1);
+        }
+        echo 'PASS: approval subaccount order is persisted for the authenticated subaccount user ' . $customer_id . PHP_EOL;
+    }
     if ($checkout_order->get_billing_email() === 'cm-browser-subaccount-allowed-order@example.test') {
         $expected_subaccount_id = (int) get_option('cm_browser_allowed_subaccount_user_id', 0);
         if ($customer_id !== $expected_subaccount_id) {
