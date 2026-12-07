@@ -344,8 +344,12 @@ test('Select and add a variable-product variation through the storefront', async
   await expect(addToCart).toBeEnabled();
 
   const quantity = variationForm.locator('input.qty');
-  await quantity.fill('2');
-  await expect(quantity).toHaveValue('2');
+  await expect(quantity).toHaveAttribute('min', '2.25');
+  await expect(quantity).toHaveAttribute('max', '4.75');
+  await expect(quantity).toHaveAttribute('step', '0.25');
+  await expect(quantity).toHaveValue('2.25');
+  await quantity.fill('2.5');
+  await expect(quantity).toHaveValue('2.5');
 
   await addToCart.click();
   // Variable-product pages also expose an empty screen-reader reset alert and
