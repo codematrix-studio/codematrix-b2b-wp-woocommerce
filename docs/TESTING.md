@@ -1,6 +1,6 @@
 # Автоматические проверки и тестовое покрытие
 
-**Актуально на:** 2026-12-06  
+**Актуально на:** 2026-12-07  
 **Ветка:** `main`  
 **Назначение:** описание реально существующих CI workflow и границ их доказательности.
 
@@ -34,6 +34,7 @@ Workflow создаёт временное окружение WordPress + WooCom
 Основные сценарии, уже присутствующие в runtime suite (покрытие конкретных сценариев фиксируется в [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md)):
 
 - активация плагина рядом с WooCommerce без отдельного Core;
+- активация интегрированного плагина при деактивированном/отсутствующем WooCommerce: проверка отсутствия fatal error, раннего bootstrap без WooCommerce-зависимых модулей и административного предупреждения о необходимости WooCommerce (Runtime CI #616);
 - регистрация и разрешения Shopify REST routes;
 - WordPress Abilities API и MCP Adapter: discovery, session и вызовы abilities;
 - операции с B2B-группами, клиентами, ценами, категориями и настройками с проверкой прав и read-back;
@@ -43,6 +44,8 @@ Workflow создаёт временное окружение WordPress + WooCom
 - Customer Pricing, tier quantities, duplicate cart lines, variations, CSV import/export и взаимодействие с Price Storage;
 - Price Storage migration/restore и отдельный MyISAM сценарий;
 - деактивация и повторная активация плагина.
+
+Отдельный сценарий без WooCommerce подтверждает только bootstrap/dependency guard и вывод admin notice в disposable CI. Он не заменяет проверку полного административного интерфейса или локального Herd.
 
 Список выше — обзор существующих областей, а не утверждение, что каждый возможный сценарий каждой функции уже покрыт.
 
