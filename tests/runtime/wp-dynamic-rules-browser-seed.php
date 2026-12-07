@@ -66,6 +66,27 @@ if (!$product_id) {
     exit(1);
 }
 
+$existing_fractional_product = get_page_by_path('cm-browser-fractional-approval-product', OBJECT, 'product');
+if ($existing_fractional_product) {
+    wp_delete_post($existing_fractional_product->ID, true);
+}
+$fractional_approval_product = new WC_Product_Simple();
+$fractional_approval_product->set_name('CM Browser Fractional Approval Product');
+$fractional_approval_product->set_slug('cm-browser-fractional-approval-product');
+$fractional_approval_product->set_status('publish');
+$fractional_approval_product->set_catalog_visibility('visible');
+$fractional_approval_product->set_virtual(true);
+$fractional_approval_product->set_sold_individually(true);
+$fractional_approval_product->set_regular_price('0.50');
+$fractional_approval_product->set_price('0.50');
+$fractional_approval_product->set_tax_status('none');
+$fractional_approval_product->set_stock_status('instock');
+$fractional_approval_product->set_manage_stock(false);
+if (!$fractional_approval_product->save()) {
+    fwrite(STDERR, 'Could not create CM Browser fractional approval product' . PHP_EOL);
+    exit(1);
+}
+
 // Product-level min/max/step settings are isolated and restored by cleanup.
 if (get_option('cm_browser_original_minmax_setting_saved', 'no') !== 'yes') {
     global $wpdb;
