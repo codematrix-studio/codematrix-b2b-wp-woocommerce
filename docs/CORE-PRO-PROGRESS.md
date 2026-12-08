@@ -616,3 +616,19 @@ Converted five plugin-owned storefront interactions to native DOM APIs:
 The existing URL endpoint, security parameter, quantity helper API and storefront event contract are preserved. Missing range data, quantity inputs or helper availability now exit safely rather than causing a browser exception.
 
 **Validation status:** Source commit created. Static and Runtime CI for this batch are pending; previous Runtime CI for batch 108 completed its runtime job successfully. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 110. Public JavaScript — cream/Indigo bulk-order controls (2026-12-09)
+
+**Source commit:** `0d3deb2d6bb7e6bbcc142589394963030c2fa2e0`.
+
+Converted five plugin-owned bulk-order interactions to native delegated DOM handlers:
+
+- [x] Cream variation visibility: toggles variation-row classes, button state, label state and the existing three-level parent container state.
+- [x] Cream product-name select click: prevents the select interaction from bubbling into the enclosing bulk-order row handler.
+- [x] Indigo quantity min/max enforcement: clamps entered values using the existing input attributes.
+- [x] Bulk-order new line: reads the existing HTML template, applies the same price/display substitutions and inserts it before the existing insertion container.
+- [x] All handlers use delegated native events where controls or rows can be rendered dynamically.
+
+No AJAX behavior, product selection logic, template markup or CSS class contract was changed. WooCommerce variation lifecycle events and third-party integration hooks remain on jQuery intentionally.
+
+**Validation status:** Source commit created. Static and Runtime CI for this batch are pending. Local Herd acceptance remains outstanding.
