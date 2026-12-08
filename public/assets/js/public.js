@@ -1866,9 +1866,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 		});
 
-		// on clicking close inside subaccount edit
-		$('.b2bking_subaccounts_edit_account_container_top_close').on('click',function(){
-			// go to subaccounts endpoint
+		// Возврат к списку субаккаунтов из формы редактирования.
+		document.addEventListener('click', function(event){
+			if (!event.target.closest('.b2bking_subaccounts_edit_account_container_top_close')) return;
 			window.location = b2bking_display_settings.subaccountsurl;
 		});
 
@@ -1911,15 +1911,16 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		});
 
-		showHideApproval();
-		$('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy').on('change', showHideApproval);
+		// Показываем настройку согласования заказов только при разрешённой покупке.
 		function showHideApproval(){
-			if($('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy').prop('checked')) {
-		    	$('.b2bking_checkbox_permission_approval').css('display','flex');
-		    } else {      
-		    	$('.b2bking_checkbox_permission_approval').css('display','none');
-		    }
-		}	
+			var buyPermission = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]');
+			document.querySelectorAll('.b2bking_checkbox_permission_approval').forEach(function(element){
+				element.style.display = buyPermission && buyPermission.checked ? 'flex' : 'none';
+			});
+		}
+		showHideApproval();
+		var buyPermissionField = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]');
+		if (buyPermissionField) buyPermissionField.addEventListener('change', showHideApproval);
 
 		// click on approve / reject order
 		$('body').on('click', '#b2bking_approve_order', function(){
@@ -2165,13 +2166,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		var latestSearchTime = Date.now();
 
-		$('body').on('input', '.b2bking_bulkorder_form_container_content_line_qty', function(e){
-			if (parseInt(b2bking_display_settings.force_step_1) === 1){
-				let val = $(this).val();
-				if(val % 1 != 0){
-					$(this).val(parseInt(val));
-				}
-			}
+		// При включённом режиме целых значений убираем дробную часть количества.
+		document.body.addEventListener('input', function(event){
+			var quantityField = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty');
+			if (!quantityField || parseInt(b2bking_display_settings.force_step_1, 10) !== 1) return;
+			var value = quantityField.value;
+			if (value !== '' && Number(value) % 1 !== 0) quantityField.value = parseInt(value, 10);
 		});
 
 		$('body').on('input', '.b2bking_bulkorder_form_container_content_line_product', function(){
