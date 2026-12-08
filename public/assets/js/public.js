@@ -770,7 +770,17 @@
 
 	        	        quote_button_loader();
 
-	        			$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+fetch(b2bking_display_settings.ajaxurl, {
+	        				method: 'POST',
+	        				credentials: 'same-origin',
+	        				headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+	        				body: $.param(datavar),
+	        			})
+	        			.then(function(response){
+	        				if (!response.ok) throw new Error('HTTP ' + response.status);
+	        				return response.text();
+	        			})
+	        			.then(function(response){
 	        				let conversationurl = response;
 
 	        				// if user is logged in redirect to conversation, else show alert
