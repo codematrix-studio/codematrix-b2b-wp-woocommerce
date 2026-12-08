@@ -4804,29 +4804,21 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		}, 200);
 
-		$('body').on('input', 'input[name=quantity]', function(){
-			let quantity = $(this).val();
-			if (parseInt(b2bking_display_settings.is_enabled_color_tiered) === 1){
-				setHoverColorTable(quantity);
-			}
+		// Обновляем подсветку ступенчатой цены при изменении количества.
+		document.body.addEventListener('input', function(event){
+			var field = event.target.closest('input[name="quantity"]');
+			if (!field || parseInt(b2bking_display_settings.is_enabled_color_tiered, 10) !== 1) return;
+			setHoverColorTable(field.value);
 		});
-		$('body').on('change', 'input[name=quantity]', function(){
-			let quantity = $(this).val();
-			if (parseInt(b2bking_display_settings.is_enabled_color_tiered) === 1){
-				setHoverColorTable(quantity);
+		document.body.addEventListener('change', function(event){
+			var inputField = event.target.closest('input[name="quantity"]');
+			var selectField = event.target.closest('select[name="quantity"]');
+			if (parseInt(b2bking_display_settings.is_enabled_color_tiered, 10) !== 1) return;
+			if (inputField || selectField){
+				setHoverColorTable((inputField || selectField).value);
+				return;
 			}
-		});
-
-		$('body').on('change', 'select[name=quantity]', function(){
-			let quantity = $(this).val();
-			if (parseInt(b2bking_display_settings.is_enabled_color_tiered) === 1){
-				setHoverColorTable(quantity);
-			}
-		});
-		$('body').on('change', '.variations select', function(){
-			if (parseInt(b2bking_display_settings.is_enabled_color_tiered) === 1){
-				setHoverColorTable();
-			}
+			if (event.target.closest('.variations select')) setHoverColorTable();
 		});
 
 		// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.
