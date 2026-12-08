@@ -584,3 +584,19 @@ Converted five plugin-owned bulk-order interactions to native delegated DOM hand
 Filter handling uses one delegated click listener so dynamically rendered list items are supported. Product search and request logic remain unchanged; existing listeners continue to receive bubbling native `input` events.
 
 **Validation status:** Static and Runtime CI are triggered by this source commit. The earlier Runtime CI failure on commit `af5bdca` was isolated to the Playwright login fixture; the login sequence was corrected in test commit `475f148`, and its rerun is still in progress.
+
+## 108. Public JavaScript — bulk-order quantity, image preview and price display (2026-12-09)
+
+**Source commit:** `f9f0a648044660d54db5fcba8935853dcdde9f77`.
+
+Converted five plugin-owned storefront behaviors to native DOM APIs:
+
+- [x] Classic bulk-order quantity enforcement: native input listener reads the existing min/max/step attributes, rounds to the nearest step and clamps the result.
+- [x] Bulk-order product image preview: delegated native mousemove handling updates the existing preview image and its position relative to the product container.
+- [x] Bulk-order product image preview close: a capture-phase native mouseleave listener hides the preview; capture preserves the non-bubbling mouseleave behavior when delegated from document.
+- [x] Elementor account cleanup: removes the hidden WooCommerce account container with native selectors.
+- [x] Tiered price range placement: moves the existing range markup into its matching empty price element and safely skips missing source/target elements.
+
+The changes preserve the existing selectors, CSS classes, quantity rules and rendered price markup. WooCommerce lifecycle events, theme integrations and third-party hooks remain on jQuery where compatibility requires them.
+
+**Validation status:** Source commit created. Static CI and Runtime CI for this commit are pending; the preceding Runtime CI run for source commit `585fe31` completed successfully, while an earlier run exposed a transient admin-login navigation timeout in the browser fixture. Local Herd acceptance remains outstanding.
