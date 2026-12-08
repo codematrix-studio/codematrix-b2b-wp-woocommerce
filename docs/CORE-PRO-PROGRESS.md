@@ -666,3 +666,19 @@ Converted the five product-page purchase-list UI behaviors to native DOM APIs:
 The endpoint, action name, security value, product/variation identifiers, request fields and user-facing messages are retained. The module now uses native DOM traversal, attributes, focus, option creation and delegated events; no jQuery is needed for these five interactions.
 
 **Validation status:** Source commit created. Static and Runtime CI have not yet been confirmed for this commit. Runtime CI for batch 111 remains in progress; local Herd and live WooCommerce acceptance remain outstanding.
+
+
+## 113. Public JavaScript — tiered-pricing quantity event listeners (2026-12-09)
+
+**Source commit:** `c2485c8273a4902366144163b91b51f1e18866b0`.
+
+Replaced the four delegated jQuery event paths for tiered-price highlighting with native delegated DOM events:
+
+- [x] Quantity input: refreshes the highlighted price range while the customer types.
+- [x] Quantity input change: refreshes the highlighted range after the field is committed.
+- [x] Quantity select change: refreshes the highlighted range for select-based quantity controls.
+- [x] Variation selector change: recalculates the displayed tier after a product variation changes.
+
+The listeners are consolidated into native `input` and `change` handlers on `document.body`, retaining the existing setting gate and calls to `setHoverColorTable()`. The tiered-pricing calculation helper and WooCommerce variation lifecycle remain unchanged in this pass.
+
+**Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live WooCommerce acceptance remain outstanding.
