@@ -3012,7 +3012,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 			            security: b2bking_display_settings.security,
 			            products: multiple_productids,
 			        };
-			        $.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+			        fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+					body: $.param(datavar),
+				})
+				.then(function(fetchResponse){
+					if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
+					return fetchResponse.json();
+				})
+				.then(function(response){
 			        	var quantities_addable = response.data;
 			        	var additions = [];
 			        	multiple_add.forEach(function(pair) {
@@ -4156,7 +4166,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    // Show loader
 		    $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html('<div class="b2bking_loader_indigo_content b2bking_loader_cream_content"><img class="b2bking_loader_icon_button_indigo" src="' + b2bking_display_settings.loadertransparenturl + '"></div>');
 
-		    $.post(b2bking_display_settings.ajaxurl, datavar, function(response) {
+		    fetch(b2bking_display_settings.ajaxurl, {
+		    method: 'POST',
+		    credentials: 'same-origin',
+		    headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+		    body: $.param(datavar),
+		})
+		.then(function(fetchResponse){
+		    if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
+		    return fetchResponse.text();
+		})
+		.then(function(response) {
 
 		        // 1. populate data for prices
 		        let results = response;
@@ -4512,7 +4532,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 					nonadaptive: jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0
 				};
 				
-				$.post(b2bking_display_settings.ajaxurl, batchData, function(response){
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+					body: $.param(batchData),
+				})
+				.then(function(fetchResponse){
+					if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
+					return fetchResponse.json();
+				})
+				.then(function(response){
 					// Process each result
 					textInputs.forEach(function(textinput, index) {
 						let inputValue = $(textinput).val().split(' (')[0];
@@ -5114,14 +5144,20 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			// blocks functionality
 		    jQuery('body').on('change', 'input[name="radio-control-wc-payment-method-options"]', function() {
-		      jQuery.ajax({
-			      url: b2bking_display_settings.ajaxurl,
-			      data: { action: 'b2bking_update_payment_method', payment_method: jQuery(this).val() },
-			      type: 'POST',
-			      complete: function() {
-			        wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
-			        wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
-			      }
+		      fetch(b2bking_display_settings.ajaxurl, {
+			      method: 'POST',
+			      credentials: 'same-origin',
+			      headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+			      body: $.param({action: 'b2bking_update_payment_method', payment_method: jQuery(this).val()}),
+		      })
+		      .catch(function(error){
+		        if (window.console && typeof window.console.warn === 'function') {
+		          window.console.warn('B2BKing: payment method update failed.', error);
+		        }
+		      })
+		      .finally(function(){
+		        wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
+		        wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
 		      });
 		    });
 			
@@ -5156,7 +5192,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 			// We need to set the payment method blank because when second time when it comes here on changing the payment method it should take that changed value and not the payment method present in the order.
 			b2bking_display_settings.paymentmethod = '';
 
-			$.post(b2bking_display_settings.ajaxurl, data, function(response){
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+				body: $.param(data),
+			})
+			.then(function(fetchResponse){
+				if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
+				return fetchResponse.json();
+			})
+			.then(function(response){
 				$('#place_order').prop('disabled', false);
 				if (response && response.fragments) {
 					$('#order_review').html(response.fragments);
