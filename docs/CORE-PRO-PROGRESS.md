@@ -600,3 +600,19 @@ Converted five plugin-owned storefront behaviors to native DOM APIs:
 The changes preserve the existing selectors, CSS classes, quantity rules and rendered price markup. WooCommerce lifecycle events, theme integrations and third-party hooks remain on jQuery where compatibility requires them.
 
 **Validation status:** Source commit created. Static CI and Runtime CI for this commit are pending; the preceding Runtime CI run for source commit `585fe31` completed successfully, while an earlier run exposed a transient admin-login navigation timeout in the browser fixture. Local Herd acceptance remains outstanding.
+
+## 109. Public JavaScript — purchase lists, bulk-order navigation and tiered quantity selection (2026-12-09)
+
+**Source commit:** `c4890fa4138da846112140fdb5f270990b4d9c0b`.
+
+Converted five plugin-owned storefront interactions to native DOM APIs:
+
+- [x] Bulk-order back-to-top control: delegated native click handling scrolls the page to the top smoothly.
+- [x] Initial Indigo search: dispatches a bubbling native `input` event to matching search fields.
+- [x] Purchase-list price-list download: reads the existing list identifier class and navigates to the same authenticated download endpoint.
+- [x] Purchase-list product row: delegated native click handling opens the row's existing `data-url` in a new tab.
+- [x] Clickable tiered-price table: reads the selected range, uses the existing quantity parsing/alignment helpers, respects min/max/step, and dispatches bubbling `input` and `change` events to the quantity field.
+
+The existing URL endpoint, security parameter, quantity helper API and storefront event contract are preserved. Missing range data, quantity inputs or helper availability now exit safely rather than causing a browser exception.
+
+**Validation status:** Source commit created. Static and Runtime CI for this batch are pending; previous Runtime CI for batch 108 completed its runtime job successfully. Local Herd and live WooCommerce acceptance remain outstanding.
