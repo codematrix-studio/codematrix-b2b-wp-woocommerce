@@ -517,3 +517,19 @@ A repository scan of `public/assets/js/public.js` now finds no direct `$.post`, 
 Static CI confirms JavaScript/JSX syntax validation passes across tracked files. Runtime CI #680 was triggered for the same commit and was still running at the time this entry was written.
 
 **Boundary:** this completes the direct jQuery AJAX migration in `public.js`; it does not establish manual acceptance of every quote, bulk-order, purchase-list or payment-method flow on local Herd. Those browser scenarios still require targeted runtime coverage and local acceptance.
+
+## 104. Public JavaScript — native DOM interactions for conversations, checkout and bulk-order layout (2026-12-09)
+
+**Source commit:** `7fae86ae14948bed05a037acc8dc354e7f3f4b52`.
+
+Replaced jQuery with native browser APIs in the following public UI interactions:
+
+- [x] New-conversation panel: delegated click handling now uses `addEventListener()` / `closest()` and native `style.display` updates.
+- [x] Open/close inquiry flow: the inquiry button, conversation list, pagination and new-conversation panel retain their previous display states.
+- [x] Conversation history: initial scroll-to-bottom now uses `getElementById()` and native `scrollTop` / `scrollHeight`.
+- [x] Checkout registration fields: the create-account checkbox uses a native change listener; registration sections and required attributes are updated through DOM APIs. If the checkbox is absent, the previous behavior (show fields) is preserved.
+- [x] Cream bulk-order responsive classes: breakpoint classes are toggled with `classList.toggle()`; resize handling uses `window.addEventListener()`. A missing sizing element now exits safely instead of throwing.
+
+The changes are limited to these plugin-owned UI interactions. Theme integrations, Select2, WooCommerce events/Blocks and other third-party compatibility paths remain on jQuery intentionally.
+
+**Validation status:** Runtime CI #680 [48138883265](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/48138883265) passed in full before this source commit. CI for commit `7fae86a` has not yet been confirmed; the five changes therefore remain pending post-commit static/runtime validation and local Herd acceptance.
