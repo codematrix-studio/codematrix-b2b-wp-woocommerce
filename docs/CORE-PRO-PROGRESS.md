@@ -682,3 +682,19 @@ Replaced the four delegated jQuery event paths for tiered-price highlighting wit
 The listeners are consolidated into native `input` and `change` handlers on `document.body`, retaining the existing setting gate and calls to `setHoverColorTable()`. The tiered-pricing calculation helper and WooCommerce variation lifecycle remain unchanged in this pass.
 
 **Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 114. Public JavaScript — theme quantity controls (2026-12-09)
+
+**Source commit:** `5fe69548c1e2f3371a74ff29ef2638dd01a798d4`.
+
+Converted five theme-integration quantity handlers from jQuery to native delegated DOM events:
+
+- [x] Amedeo quantity decrement: reads the existing minimum and step data attributes and prevents decrementing below the minimum.
+- [x] Riode plus button: preserves the existing step-aware increment sequence and emits a bubbling native `input` event.
+- [x] Riode minus button: preserves the existing step-aware decrement sequence and emits a bubbling native `input` event.
+- [x] Porto plus button: uses the native step API, prevents the theme's default click behavior and excludes the WooCommerce variations table.
+- [x] Porto minus button: uses the native step API, prevents the theme's default click behavior and excludes the WooCommerce variations table.
+
+The theme-specific body-class gates and selectors remain intact. Native event delegation continues to support dynamically inserted quantity controls; the unrelated Riode add-to-cart quantity synchronization, Divi/Greenshift hooks and WooCommerce lifecycle events remain unchanged.
+
+**Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live theme/WooCommerce acceptance remain outstanding.
