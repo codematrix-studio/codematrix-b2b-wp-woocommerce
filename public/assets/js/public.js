@@ -91,53 +91,58 @@
 		}
 		
 
-		// Integrations
-		// Amedeo theme
-		$('body.theme-amedeo').on('click', '.eltdf-quantity-minus', function(e){
-			let input = $(this).parent().find('input');
-			let minval = $(input).data('min');
-			let stepval = $(input).data('step');
-			let curval = $(input).val();
-			if ( (curval-stepval) < minval){
-				e.preventDefault();
-				e.stopPropagation();
+		// Интеграции с темами: нативные делегированные обработчики количества.
+		var integrationBody = document.body;
+
+		// Amedeo: не допускаем уменьшение количества ниже минимального значения.
+		integrationBody.addEventListener('click', function(event){
+			if (!document.body.classList.contains('theme-amedeo')) return;
+			var button = event.target.closest('.eltdf-quantity-minus');
+			if (!button) return;
+			var parent = button.parentElement;
+			var input = parent ? parent.querySelector('input') : null;
+			if (!input) return;
+			var minValue = parseFloat(input.getAttribute('data-min'));
+			var stepValue = parseFloat(input.getAttribute('data-step'));
+			var currentValue = parseFloat(input.value);
+			if ((currentValue - stepValue) < minValue){
+				event.preventDefault();
+				event.stopPropagation();
 			}
 		});
-		// Riode
-		// plus minus buttons follow step
-		$('body.theme-riode').on('click', '.quantity-plus', function(e){
-			//e.preventDefault();
-			let input = $(this).parent().find('input');
-			let currentval = $(input).val();
-			$(input).val(parseFloat(currentval)-1);
 
-			input[0].stepUp(1);
-			$(input).trigger('input');
-
-		});
-		$('body.theme-riode').on('click', '.quantity-minus', function(e){
-			//e.preventDefault();
-			let input = $(this).parent().find('input');
-			let currentval = $(input).val();
-			$(input).val(parseFloat(currentval)+1);
-
-			input[0].stepDown(1);
-			$(input).trigger('input');
-		});
-		jQuery('body.theme-porto').on('click', '.quantity button.plus:not(.woocommerce-variations-table .quantity button.plus)', function(e){
-		    e.preventDefault();
-		    e.stopPropagation();
-		    let input = jQuery(this).parent().find('input');
-		    input[0].stepUp(1);
-		    jQuery(input).trigger('input');
+		// Riode: сохраняем шаг поля при нажатии кнопок плюс/минус.
+		integrationBody.addEventListener('click', function(event){
+			if (!document.body.classList.contains('theme-riode')) return;
+			var button = event.target.closest('.quantity-plus, .quantity-minus');
+			if (!button) return;
+			var parent = button.parentElement;
+			var input = parent ? parent.querySelector('input') : null;
+			if (!input) return;
+			var currentValue = input.value;
+			if (button.matches('.quantity-plus')){
+				input.value = parseFloat(currentValue) - 1;
+				input.stepUp(1);
+			} else {
+				input.value = parseFloat(currentValue) + 1;
+				input.stepDown(1);
+			}
+			input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
 
-		jQuery('body.theme-porto').on('click', '.quantity button.minus:not(.woocommerce-variations-table .quantity button.minus)', function(e){
-		    e.preventDefault();
-		    e.stopPropagation();
-		    let input = jQuery(this).parent().find('input');
-		    input[0].stepDown(1);
-		    jQuery(input).trigger('input');
+		// Porto: исключаем таблицу вариаций, где кнопками управляет сам WooCommerce.
+		integrationBody.addEventListener('click', function(event){
+			if (!document.body.classList.contains('theme-porto')) return;
+			var button = event.target.closest('.quantity button.plus, .quantity button.minus');
+			if (!button || button.closest('.woocommerce-variations-table')) return;
+			var parent = button.parentElement;
+			var input = parent ? parent.querySelector('input') : null;
+			if (!input) return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (button.matches('.plus')) input.stepUp(1);
+			else input.stepDown(1);
+			input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
 		jQuery('body.theme-riode').on('click', '.add_to_cart_button', function(e){
 			var qty = jQuery(this).parent().find('input[name="quantity"]').val();
