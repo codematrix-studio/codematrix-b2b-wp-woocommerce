@@ -649,3 +649,20 @@ Converted five plugin-owned storefront interactions from jQuery to native DOM AP
 The conversions preserve existing selectors, endpoints, product metadata arrays, totals calculation and delegated support for dynamically rendered bulk-order rows. WooCommerce lifecycle events, theme integrations and third-party hooks remain on jQuery intentionally.
 
 **Validation status:** Static CI for source commit `5599fd0` passed. Static CI for source commit `5407d1a` is running; Runtime CI for both source commits is running. Local Herd acceptance remains outstanding.
+
+
+## 112. Public JavaScript — product-page purchase-list controls (2026-12-09)
+
+**Source commit:** `3ba2e427e636a5c2265bb0e56ea843f1240a6039`.
+
+Converted the five product-page purchase-list UI behaviors to native DOM APIs:
+
+- [x] Purchase-list selector change: clears the status message, refreshes button/field state and focuses the new-list title field when creating a list.
+- [x] New-list title input: clears stale status and updates the add button's label/disabled state.
+- [x] Enter key in the new-list title: prevents form submission and activates the existing add button.
+- [x] Initial page setup: initializes each purchase-list widget through native selectors.
+- [x] Add product to purchase list: collects quantity and variation attributes, sends the existing authenticated AJAX request through Fetch, handles JSON/text responses, creates a new option group/list option when needed, and restores the existing success/error UI.
+
+The endpoint, action name, security value, product/variation identifiers, request fields and user-facing messages are retained. The module now uses native DOM traversal, attributes, focus, option creation and delegated events; no jQuery is needed for these five interactions.
+
+**Validation status:** Source commit created. Static and Runtime CI have not yet been confirmed for this commit. Runtime CI for batch 111 remains in progress; local Herd and live WooCommerce acceptance remain outstanding.
