@@ -714,3 +714,19 @@ Converted five theme-owned quantity integration handlers to native delegated DOM
 The theme body-class gates, selectors and existing quantity-to-cart data contract are preserved. Delegation remains on the body so dynamically inserted product controls continue to work. No WooCommerce core event or third-party script was modified.
 
 **Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live theme/WooCommerce acceptance remain outstanding.
+
+## 116. Public JavaScript — checkout country and payment-method listeners (2026-12-09)
+
+**Source commit:** `f50bc3e3f8e08a69630fa9c7ed66fed20b64e599`.
+
+Converted five plugin-owned checkout change-listener paths to native delegated DOM events:
+
+- [x] Registration role selector: refreshes the visibility and required state of role-specific registration fields.
+- [x] Registration country selector: refreshes country-dependent registration and VAT field state.
+- [x] Billing country selector for registration fields: refreshes the same registration-field state.
+- [x] Billing country checkout refresh: preserves the 1,750 ms delay before requesting WooCommerce checkout recalculation.
+- [x] Payment method checkout refresh: preserves the plugin setting gate and 250 ms delay before recalculation.
+
+The WooCommerce country-to-state initialization remains triggered through its existing jQuery integration, and the `update_checkout` lifecycle event remains a jQuery event for compatibility. Only the plugin-owned DOM change listeners were converted; the registration field rendering logic and checkout AJAX lifecycle were not rewritten.
+
+**Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live checkout acceptance remain outstanding.
