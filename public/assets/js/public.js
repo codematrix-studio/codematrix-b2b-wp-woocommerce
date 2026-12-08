@@ -4666,148 +4666,134 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 
-		function updateProductPagePurchaseList($wrap){
-			var $select = $wrap.find('.b2bking_purchaselist_productpage_select');
-			var $input  = $wrap.find('.b2bking_purchaselist_productpage_name');
-			var $button = $wrap.find('.b2bking_purchaselist_productpage_add_button');
-			var creating = $select.val() === 'create';
-
-			$input.prop('hidden', !creating);
-			$button.text(creating ? b2bking_display_settings.create_and_add : b2bking_display_settings.add_to_list);
-			$button.prop('disabled', creating ? $.trim($input.val()) === '' : !$select.val());
+		// Обновляет состояние добавления товара в список покупок на странице товара.
+		function updateProductPagePurchaseList(wrap){
+			var select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
+			var input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
+			var button = wrap.querySelector('.b2bking_purchaselist_productpage_add_button');
+			if (!select || !input || !button) return;
+			var creating = select.value === 'create';
+			input.hidden = !creating;
+			button.textContent = creating ? b2bking_display_settings.create_and_add : b2bking_display_settings.add_to_list;
+			button.disabled = creating ? input.value.trim() === '' : !select.value;
 		}
 
-		$('body').on('change', '.b2bking_purchaselist_productpage_select', function(){
-			var $wrap = $(this).closest('.b2bking_purchaselist_productpage_wrap');
-			$wrap.find('.b2bking_purchaselist_productpage_status').text('');
-			updateProductPagePurchaseList($wrap);
-			if ($(this).val() === 'create') {
-				$wrap.find('.b2bking_purchaselist_productpage_name').trigger('focus');
+		// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.
+		document.body.addEventListener('change', function(event){
+			var select = event.target.closest('.b2bking_purchaselist_productpage_select');
+			if (!select) return;
+			var wrap = select.closest('.b2bking_purchaselist_productpage_wrap');
+			if (!wrap) return;
+			var status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
+			if (status) status.textContent = '';
+			updateProductPagePurchaseList(wrap);
+			if (select.value === 'create'){
+				var nameInput = wrap.querySelector('.b2bking_purchaselist_productpage_name');
+				if (nameInput) nameInput.focus();
 			}
 		});
 
-		$('body').on('input', '.b2bking_purchaselist_productpage_name', function(){
-			var $wrap = $(this).closest('.b2bking_purchaselist_productpage_wrap');
-			$wrap.find('.b2bking_purchaselist_productpage_status').text('');
-			updateProductPagePurchaseList($wrap);
+		document.body.addEventListener('input', function(event){
+			var input = event.target.closest('.b2bking_purchaselist_productpage_name');
+			if (!input) return;
+			var wrap = input.closest('.b2bking_purchaselist_productpage_wrap');
+			if (!wrap) return;
+			var status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
+			if (status) status.textContent = '';
+			updateProductPagePurchaseList(wrap);
 		});
 
-		$('body').on('keydown', '.b2bking_purchaselist_productpage_name', function(event){
-			if (event.key === 'Enter') {
-				event.preventDefault();
-				$(this).closest('.b2bking_purchaselist_productpage_wrap').find('.b2bking_purchaselist_productpage_add_button').trigger('click');
-			}
+		document.body.addEventListener('keydown', function(event){
+			var input = event.target.closest('.b2bking_purchaselist_productpage_name');
+			if (!input || event.key !== 'Enter') return;
+			event.preventDefault();
+			var wrap = input.closest('.b2bking_purchaselist_productpage_wrap');
+			var button = wrap ? wrap.querySelector('.b2bking_purchaselist_productpage_add_button') : null;
+			if (button) button.click();
 		});
 
-		$('.b2bking_purchaselist_productpage_wrap').each(function(){
-			updateProductPagePurchaseList($(this));
-		});
+		// Инициализируем состояние всех блоков списка покупок на странице товара.
+		document.querySelectorAll('.b2bking_purchaselist_productpage_wrap').forEach(updateProductPagePurchaseList);
 
-		$('body').on('click', '.b2bking_purchaselist_productpage_add_button', function(){
-			var $button   = $(this);
-			var $wrap     = $button.closest('.b2bking_purchaselist_productpage_wrap');
-			var $select   = $wrap.find('.b2bking_purchaselist_productpage_select');
-			var $input    = $wrap.find('.b2bking_purchaselist_productpage_name');
-			var $status   = $wrap.find('.b2bking_purchaselist_productpage_status');
-			var selected  = $select.val();
-			var productId = $select.data('product-id');
-			var quantity  = $('form.cart input[name=quantity]').val() || 1;
-
-			// Collect any selected variation attributes and the resolved variation_id
+		document.body.addEventListener('click', function(event){
+			var button = event.target.closest('.b2bking_purchaselist_productpage_add_button');
+			if (!button) return;
+			var wrap = button.closest('.b2bking_purchaselist_productpage_wrap');
+			if (!wrap) return;
+			var select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
+			var input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
+			var status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
+			if (!select || !input || !status) return;
+			var selected = select.value;
+			var productId = select.getAttribute('data-product-id');
+			var quantityInput = document.querySelector('form.cart input[name="quantity"]');
+			var quantity = quantityInput && quantityInput.value ? quantityInput.value : 1;
 			var variationData = {};
-			$('form.cart').find('select[name^="attribute_"], input[type="radio"][name^="attribute_"]:checked, input[type="hidden"][name^="attribute_"]').each(function(){
-				if ($(this).val() !== '') {
-					variationData[$(this).attr('name')] = $(this).val();
-				}
-			});
-			var variationId = parseInt($('form.cart input[name="variation_id"]').val()) || 0;
+			var cartForm = document.querySelector('form.cart');
+			if (cartForm){
+				cartForm.querySelectorAll('select[name^="attribute_"], input[type="radio"][name^="attribute_"]:checked, input[type="hidden"][name^="attribute_"]').forEach(function(field){
+					if (field.value !== '') variationData[field.name] = field.value;
+				});
+			}
+			var variationIdInput = document.querySelector('form.cart input[name="variation_id"]');
+			var variationId = variationIdInput ? parseInt(variationIdInput.value, 10) || 0 : 0;
 
 			function showError(){
-				$status.text(b2bking_display_settings.could_not_add_to_list);
-				updateProductPagePurchaseList($wrap);
+				status.textContent = b2bking_display_settings.could_not_add_to_list;
+				updateProductPagePurchaseList(wrap);
 			}
 
-			function doAddToList(datavar, newListTitle){
-				$status.text('');
-				$button.text(b2bking_display_settings.adding_to_list).prop('disabled', true);
-
+			function doAddToList(data, newListTitle){
+				status.textContent = '';
+				button.textContent = b2bking_display_settings.adding_to_list;
+				button.disabled = true;
 				var requestData = new URLSearchParams();
-				Object.keys(datavar).forEach(function(key){
-					requestData.append(key, datavar[key]);
-				});
-
+				Object.keys(data).forEach(function(key){ requestData.append(key, data[key]); });
 				fetch(b2bking_display_settings.ajaxurl, {
 					method: 'POST',
 					credentials: 'same-origin',
-					headers: {
-						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-					},
-					body: requestData.toString(),
+					headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+					body: requestData.toString()
 				})
 				.then(function(response){
-					if (!response.ok) {
-						throw new Error('HTTP ' + response.status);
-					}
+					if (!response.ok) throw new Error('HTTP ' + response.status);
 					var contentType = response.headers.get('content-type') || '';
 					return response.text().then(function(responseText){
-						if (contentType.indexOf('application/json') !== -1) {
-							return JSON.parse(responseText);
-						}
-					return responseText;
+						return contentType.indexOf('application/json') !== -1 ? JSON.parse(responseText) : responseText;
 					});
 				})
 				.then(function(response){
-					if (response && typeof response === 'object' && response.success === false) {
-						showError();
-						return;
-					}
-
-					if (newListTitle) {
+					if (response && typeof response === 'object' && response.success === false){ showError(); return; }
+					if (newListTitle){
 						var listId = parseInt(response, 10);
-						if (!listId) {
-							showError();
-							return;
-						}
-						var $group = $select.find('optgroup').first();
-						if (!$group.length) {
-							$group = $('<optgroup>', { label: $select.data('lists-label') }).insertBefore($select.find('option[value="create"]'));
-						}
-						$('<option>', { value: listId, text: newListTitle }).appendTo($group);
-						$select.val(String(listId));
-						$input.val('');
+						if (!listId){ showError(); return; }
+						var group = select.querySelector('optgroup');
+					if (!group){
+						group = document.createElement('optgroup');
+						group.label = select.getAttribute('data-lists-label') || '';
+						var createOption = select.querySelector('option[value="create"]');
+						if (createOption) select.insertBefore(group, createOption);
+						else select.appendChild(group);
 					}
-
-					updateProductPagePurchaseList($wrap);
-					$status.text(b2bking_display_settings.product_added_to_list);
+					var option = document.createElement('option');
+					option.value = String(listId);
+					option.textContent = newListTitle;
+					group.appendChild(option);
+					select.value = String(listId);
+					input.value = '';
+				}
+					updateProductPagePurchaseList(wrap);
+					status.textContent = b2bking_display_settings.product_added_to_list;
 				})
 				.catch(showError);
 			}
 
-			if (selected === 'create') {
-				var title = $.trim($input.val());
-				if (title === '') {
-					$input.trigger('focus');
-					return;
-				}
-				doAddToList({
-					action:         'b2bking_add_product_to_purchase_list',
-					security:       b2bking_display_settings.security,
-					product_id:     productId,
-					variation_id:   variationId,
-					quantity:       quantity,
-					list_title:     title,
-					variation_data: JSON.stringify(variationData),
-				}, title);
+			if (selected === 'create'){
+				var title = input.value.trim();
+				if (title === ''){ input.focus(); return; }
+				doAddToList({action:'b2bking_add_product_to_purchase_list',security:b2bking_display_settings.security,product_id:productId,variation_id:variationId,quantity:quantity,list_title:title,variation_data:JSON.stringify(variationData)}, title);
 			} else {
-				doAddToList({
-					action:         'b2bking_add_product_to_purchase_list',
-					security:       b2bking_display_settings.security,
-					product_id:     productId,
-					variation_id:   variationId,
-					quantity:       quantity,
-					list_id:        selected,
-					variation_data: JSON.stringify(variationData),
-				});
+				doAddToList({action:'b2bking_add_product_to_purchase_list',security:b2bking_display_settings.security,product_id:productId,variation_id:variationId,quantity:quantity,list_id:selected,variation_data:JSON.stringify(variationData)});
 			}
 		});
 
