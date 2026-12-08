@@ -698,3 +698,19 @@ Converted five theme-integration quantity handlers from jQuery to native delegat
 The theme-specific body-class gates and selectors remain intact. Native event delegation continues to support dynamically inserted quantity controls; the unrelated Riode add-to-cart quantity synchronization, Divi/Greenshift hooks and WooCommerce lifecycle events remain unchanged.
 
 **Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live theme/WooCommerce acceptance remain outstanding.
+
+## 115. Public JavaScript — Riode, Divi and Greenshift quantity integrations (2026-12-09)
+
+**Source commit:** `c0426973d7ed189abacf0f20591e42645e31f90e`.
+
+Converted five theme-owned quantity integration handlers to native delegated DOM events:
+
+- [x] Riode add-to-cart button: copies the quantity input value into the existing `data-quantity` attribute.
+- [x] Riode plus control: synchronizes the adjacent add-to-cart button's `data-quantity` value.
+- [x] Riode minus control: synchronizes the adjacent add-to-cart button's `data-quantity` value.
+- [x] Divi plus/minus controls: dispatch a bubbling native `input` event on the quantity field.
+- [x] Greenshift add/sub controls: dispatch a bubbling native `input` event on the quantity field.
+
+The theme body-class gates, selectors and existing quantity-to-cart data contract are preserved. Delegation remains on the body so dynamically inserted product controls continue to work. No WooCommerce core event or third-party script was modified.
+
+**Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live theme/WooCommerce acceptance remain outstanding.
