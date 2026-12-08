@@ -667,7 +667,17 @@
 	        			        	        	}
 	        			        	        }
 	        			        	        
-	        			        			$.post(b2bking_display_settings.ajaxurl, datavar, function(response){
+	        			        			fetch(b2bking_display_settings.ajaxurl, {
+								method: 'POST',
+								credentials: 'same-origin',
+								headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+								body: $.param(datavar),
+							})
+							.then(function(fetchResponse){
+								if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
+								return fetchResponse.text();
+							})
+							.then(function(response){
 	        			        				let conversationurl = response;
 
 	        			        				// if user is logged in redirect to conversation, else show alert
