@@ -5028,23 +5028,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 		}	
 
-		// Fix issue with tiered price range below pricing
-		document.querySelectorAll('.b2bking_both_prices_price.b2bking_b2b_price_price').forEach(function(textinput) {
-
-			var str = jQuery(textinput).val();
-			if (str !== undefined){
-				if (parseInt(str.length) === 0){
-					var classList = $(textinput).attr('class').split(/\s+/);
-					$.each(classList, function(index, item) {
-						// foreach line if it has selected class, get selected product ID 
-					    if (item.includes('b2bking_b2b_price_id_')) {
-					    	let productID = item.split('_')[4];
-					    	// if empty price, find tiered range below and move it inside
-					    	var htm = jQuery('.b2bking_tiered_price_range_replaced_'+productID).html();
-					    	jQuery('.b2bking_tiered_price_range_replaced_'+productID).remove();
-					    	jQuery('.b2bking_both_prices_price.b2bking_b2b_price_price.b2bking_b2b_price_id_'+productID).html(htm);
-					    }
-					});
+		// Переносим диапазон ступенчатой цены внутрь пустого ценового поля.
+		document.querySelectorAll('.b2bking_both_prices_price.b2bking_b2b_price_price').forEach(function(priceElement){
+			if (priceElement.value !== undefined && priceElement.value.length === 0){
+				var productClass = Array.from(priceElement.classList).find(function(className){
+					return className.indexOf('b2bking_b2b_price_id_') === 0;
+				});
+				if (!productClass) return;
+				var productId = productClass.split('_')[4];
+				var range = document.querySelector('.b2bking_tiered_price_range_replaced_' + productId);
+				var target = document.querySelector('.b2bking_both_prices_price.b2bking_b2b_price_price.b2bking_b2b_price_id_' + productId);
+				if (range && target){
+					target.innerHTML = range.innerHTML;
+					range.remove();
 				}
 			}
 		});
@@ -5148,8 +5144,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}, 200);
 		});
 
-		// force remove elementor-hidden my account area to prevent issues:
-		jQuery('.woocommerce-account .elementor-hidden .woocommerce').remove();
+		// Удаляем скрытый Elementor-контейнер WooCommerce в личном кабинете.
+		document.querySelectorAll('.woocommerce-account .elementor-hidden .woocommerce').forEach(function(element){
+			element.remove();
+		});
 
 
 		// payment method discounts fees on order pay page
@@ -5233,57 +5231,47 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 		}
 
-		// enforce min max step qty bulk order form classic
-		if (parseInt(b2bking_display_settings.form_enforce_qty) === 1){
-			$('.b2bking_bulkorder_form_container_content_line_qty_classic').on('input', function() {
-				var $input = $(this);
-				var min = parseFloat($input.attr('min')) || 0; // Default min to 0 if undefined
-				var max = parseFloat($input.attr('max')) || Infinity; // Default max to Infinity if undefined
-				var step = parseFloat($input.attr('step')) || 1; // Default step to 1 if undefined
-				var value = parseFloat($input.val());
-
-				if (isNaN(value)) {
-					$input.val(min);
-					return;
-				}
-
-				// Adjust to the nearest step, considering the min value
-				value = Math.round((value - min) / step) * step + min;
-
-				// Clamp the value within the min and max bounds
-				value = Math.max(min, Math.min(value, max));
-
-				$input.val(value);
+		// Приводим количество к min/max/step без jQuery.
+		if (parseInt(b2bking_display_settings.form_enforce_qty, 10) === 1){
+			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_qty_classic').forEach(function(input){
+				input.addEventListener('input', function(){
+					var min = parseFloat(input.getAttribute('min')) || 0;
+					var max = parseFloat(input.getAttribute('max')) || Infinity;
+					var step = parseFloat(input.getAttribute('step')) || 1;
+					var value = parseFloat(input.value);
+					if (isNaN(value)){
+						input.value = min;
+						return;
+					}
+					value = Math.round((value - min) / step) * step + min;
+					input.value = Math.max(min, Math.min(value, max));
+				});
 			});
 		}
 
-		// cream form zoom image effect
-		$(document).on('mousemove', '.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image', function(e) {
-	       var $container = $(this).closest('.b2bking_bulkorder_indigo_product_container');
-	       var $preview = $container.find('.b2bking_image_preview');
-	       
-	       // Show preview
-	       $preview.show();
-	       
-	       // Set preview image
-	       var imgSrc = $(this).attr('src').replace('-150x150', '');
-	       $preview.css('background-image', 'url(' + imgSrc + ')');
-	       
-	       // Position preview
-	       var offset = $container.offset();
-	       var x = e.pageX - offset.left;
-	       var y = e.pageY - offset.top;
-	       $preview.css({
-	           left: x + 20,
-	           top: y + 20
-	       });
-	   });
+		// Увеличение изображения товара в bulk-order форме.
+		document.addEventListener('mousemove', function(event){
+			if (!event.target.closest) return;
+			var image = event.target.closest('.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image');
+			if (!image) return;
+			var container = image.closest('.b2bking_bulkorder_indigo_product_container');
+			var preview = container ? container.querySelector('.b2bking_image_preview') : null;
+			var imageSource = image.getAttribute('src');
+			if (!preview || !imageSource) return;
+			preview.style.display = '';
+			preview.style.backgroundImage = 'url("' + imageSource.replace('-150x150', '') + '")';
+			var bounds = container.getBoundingClientRect();
+			preview.style.left = (event.clientX - bounds.left + 20) + 'px';
+			preview.style.top = (event.clientY - bounds.top + 20) + 'px';
+		});
 
-	   $(document).on('mouseleave', '.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image', function() {
-	       var $container = $(this).closest('.b2bking_bulkorder_indigo_product_container');
-	       var $preview = $container.find('.b2bking_image_preview');
-	       $preview.hide();
-	   });
+	   // Capture нужен, потому что mouseleave не всплывает до document.
+		document.addEventListener('mouseleave', function(event){
+			if (!event.target.matches || !event.target.matches('.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image')) return;
+			var container = event.target.closest('.b2bking_bulkorder_indigo_product_container');
+			var preview = container ? container.querySelector('.b2bking_image_preview') : null;
+			if (preview) preview.style.display = 'none';
+		}, true);
 
 	    // bulk variations table hide show variations
 	       	function set_table_visible_variations() {
