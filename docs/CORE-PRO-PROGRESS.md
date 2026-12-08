@@ -533,3 +533,20 @@ Replaced jQuery with native browser APIs in the following public UI interactions
 The changes are limited to these plugin-owned UI interactions. Theme integrations, Select2, WooCommerce events/Blocks and other third-party compatibility paths remain on jQuery intentionally.
 
 **Validation status:** Runtime CI #680 [48138883265](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/48138883265) passed in full before this source commit. CI for commit `7fae86a` has not yet been confirmed; the five changes therefore remain pending post-commit static/runtime validation and local Herd acceptance.
+
+
+## 105. Public JavaScript — registration VAT UI and subaccount panels (2026-12-09)
+
+**Source commit:** `af5bdca7d76cb5a91e0d8c58b13bc1174e61d552`.
+
+Converted five plugin-owned public UI areas to native DOM APIs while retaining WooCommerce's own event hooks:
+
+- [x] Registration country requirement: `addCountryRequired()` now sets the required attribute through native selectors.
+- [x] Registration country validation: delegated click handling checks the visible country selector and prevents submission when the placeholder value remains selected.
+- [x] Subaccount creation panel: opening the panel now uses delegated native click handling and DOM display updates.
+- [x] Subaccount creation panel: closing it restores the account list and creation button through native DOM updates.
+- [x] VAT field visibility and required state: one native helper now handles both initial registration-field evaluation and WooCommerce's `updated_checkout` refresh. It toggles visibility classes and required attributes and inserts the required marker without duplicating it.
+
+The existing WooCommerce checkout lifecycle event and Select2/theme integrations remain on jQuery. The change does not alter subaccount creation requests or VAT validation requests.
+
+**Validation status:** post-commit Static and Runtime CI are pending. Local Herd and live WooCommerce checkout acceptance remain separate checks.
