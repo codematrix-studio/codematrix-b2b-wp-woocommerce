@@ -632,3 +632,20 @@ Converted five plugin-owned bulk-order interactions to native delegated DOM hand
 No AJAX behavior, product selection logic, template markup or CSS class contract was changed. WooCommerce variation lifecycle events and third-party integration hooks remain on jQuery intentionally.
 
 **Validation status:** Source commit created. Static and Runtime CI for this batch are pending. Local Herd acceptance remains outstanding.
+
+
+## 111. Public JavaScript — subaccount permissions and bulk-order product controls (2026-12-09)
+
+**Source commits:** `5599fd0f63595c119645894210049521366c467f` and `5407d1a68b9ef952ab4ec5a047347185b2da25a8`.
+
+Converted five plugin-owned storefront interactions from jQuery to native DOM APIs:
+
+- [x] Subaccount edit close: delegated click handling returns to the existing subaccounts endpoint.
+- [x] Subaccount purchase/approval permission: the approval option is shown or hidden from the current purchase-permission checkbox state, including initial page setup.
+- [x] Bulk-order quantity integer enforcement: the existing `force_step_1` setting removes fractional input values using a delegated native input listener.
+- [x] Bulk-order live-search selection: the selected product name, product ID class, clear control, quantity defaults, stock/quantity-rule attributes, product URL and delayed readonly/search visibility behavior are preserved.
+- [x] Bulk-order selected-product reset: clears the product and quantity fields, removes selection/URL classes and constraints, removes the clear button, and recalculates totals under the same quote-setting condition.
+
+The conversions preserve existing selectors, endpoints, product metadata arrays, totals calculation and delegated support for dynamically rendered bulk-order rows. WooCommerce lifecycle events, theme integrations and third-party hooks remain on jQuery intentionally.
+
+**Validation status:** Static CI for source commit `5599fd0` passed. Static CI for source commit `5407d1a` is running; Runtime CI for both source commits is running. Local Herd acceptance remains outstanding.
