@@ -496,3 +496,24 @@ CRM Hub quote-rule targeting previously used SQL `LIKE` matching for serialized 
 - [x] Static validation and the full Runtime workflow pass.
 
 **Boundary:** the regression covers the helper query and exact-token/prefix-collision cases in disposable WordPress/WooCommerce CI. It does not constitute a migration or audit of every legacy stored value or every production database/version combination.
+
+
+## 103. Public JavaScript — migrate remaining AJAX calls to Fetch API (2026-12-09)
+
+**Static validation:** PASS — Static CI [48138883419](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/48138883419) (#1581), tested commit `98a19d5ab8dee34fc948d3d8473c3dd6bf2e6128`.
+
+Completed the remaining direct jQuery AJAX calls in `public/assets/js/public.js`:
+
+- [x] Quote request submission, including both attachment and no-attachment flows.
+- [x] Quote attachment upload using native `FormData` with Fetch API.
+- [x] Bulk-order stock-quantity lookup; array payloads retain jQuery-compatible `$.param()` serialization.
+- [x] Indigo bulk-order product search; nested pagination data is serialized compatibly.
+- [x] Purchase-list batch product search; array payload serialization is preserved.
+- [x] WooCommerce Blocks payment-method update; cart and checkout data resolutions are invalidated after the request settles.
+- [x] Order-pay payment-fee refresh; JSON response handling and order-key parameters are preserved.
+
+A repository scan of `public/assets/js/public.js` now finds no direct `$.post`, `$.ajax`, `jQuery.post`, `jQuery.ajax`, `$.get`, `$.getJSON`, `$.getScript`, `.load()` or `XMLHttpRequest` calls. The file still uses jQuery for DOM traversal, event delegation, theme integrations and WooCommerce compatibility; this pass intentionally does not remove those dependencies.
+
+Static CI confirms JavaScript/JSX syntax validation passes across tracked files. Runtime CI #680 was triggered for the same commit and was still running at the time this entry was written.
+
+**Boundary:** this completes the direct jQuery AJAX migration in `public.js`; it does not establish manual acceptance of every quote, bulk-order, purchase-list or payment-method flow on local Herd. Those browser scenarios still require targeted runtime coverage and local acceptance.
