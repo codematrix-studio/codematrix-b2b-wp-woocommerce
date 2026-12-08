@@ -2343,87 +2343,76 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 
-		// on clicking on search result, set result in field
-		$('body').on('click', '.b2bking_livesearch_product_result', function(){
-			let title = $(this).text();
-			let parent = $(this).parent().parent();
+		// Выбор найденного товара в строке bulk-order без jQuery.
+		document.body.addEventListener('click', function(event){
+			var result = event.target.closest('.b2bking_livesearch_product_result');
+			if (!result) return;
+			var parent = result.parentElement && result.parentElement.parentElement;
+			if (!parent) return;
 			currentline = parent;
-			var classList = $(this).attr('class').split(/\s+/);
-			$.each(classList, function(index, item) {
-			    if (item.includes('productid')) {
-
-			        let productID = item.split('_')[1];
-	        		// set input disabled
-			        parent.find('.b2bking_bulkorder_form_container_content_line_product').val(title);
-			        parent.find('.b2bking_bulkorder_form_container_content_line_product').css('color', b2bking_display_settings.colorsetting );
-			        parent.find('.b2bking_bulkorder_form_container_content_line_product').css('font-weight', 'bold');
-			        parent.find('.b2bking_bulkorder_form_container_content_line_product').addClass('b2bking_selected_product_id_'+productID);
-			        parent.find('.b2bking_bulkorder_form_container_content_line_product').after('<button class="b2bking_bulkorder_clear">'+b2bking_display_settings.clearx+'</button>');
-			        parent.find('.b2bking_bulkorder_form_container_content_line_qty').val(1);
-
-			        setTimeout(function(){
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_product').prop('readonly', true);
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').css('display','none');
-			        },125);
-
-			        // Set max stock on item
-			        if (stock[productID+'B2BKINGSTOCK'] !== null){
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', stock[productID+'B2BKINGSTOCK']);
-			        }
-
-			        if ($('#b2bking_purchase_list_quantity_rules').length){
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_qty').attr('min', min[productID+'B2BKINGMIN']);
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', max[productID+'B2BKINGMAX']);
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_qty').attr('step', step[productID+'B2BKINGSTEP']);
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_qty').val(val[productID+'B2BKINGVAL']);
-			        }
-
-			        if (urls[productID+'B2BKINGURL'] !== null){
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_product').addClass('b2bking_bulkorder_form_container_content_line_product_url');
-			        	parent.find('.b2bking_bulkorder_form_container_content_line_product').attr('data-url', urls[productID+'B2BKINGURL']);
-			        }
-
-			        
-
-			        
-			       
-			    }
-			});
-			if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
-				calculateBulkOrderTotals();
+			var productClass = Array.from(result.classList).find(function(className){ return className.indexOf('productid_') !== -1; });
+			if (productClass){
+				var productID = productClass.split('_')[1];
+				var productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
+				var quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+				var livesearch = parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch');
+				if (!productField || !quantityField) return;
+				productField.value = result.textContent;
+				productField.style.color = b2bking_display_settings.colorsetting;
+				productField.style.fontWeight = 'bold';
+				productField.classList.add('b2bking_selected_product_id_' + productID);
+				var clearButton = document.createElement('button');
+				clearButton.className = 'b2bking_bulkorder_clear';
+				clearButton.textContent = b2bking_display_settings.clearx;
+				productField.insertAdjacentElement('afterend', clearButton);
+				quantityField.value = 1;
+				setTimeout(function(){
+					productField.readOnly = true;
+					if (livesearch) livesearch.style.display = 'none';
+				}, 125);
+				if (stock[productID + 'B2BKINGSTOCK'] !== null) quantityField.setAttribute('max', stock[productID + 'B2BKINGSTOCK']);
+				if (document.querySelector('#b2bking_purchase_list_quantity_rules')){
+					quantityField.setAttribute('min', min[productID + 'B2BKINGMIN']);
+					quantityField.setAttribute('max', max[productID + 'B2BKINGMAX']);
+					quantityField.setAttribute('step', step[productID + 'B2BKINGSTEP']);
+					quantityField.value = val[productID + 'B2BKINGVAL'];
+				}
+				if (urls[productID + 'B2BKINGURL'] !== null){
+					productField.classList.add('b2bking_bulkorder_form_container_content_line_product_url');
+					productField.setAttribute('data-url', urls[productID + 'B2BKINGURL']);
+				}
 			}
+			if (parseInt(b2bking_display_settings.quotes_enabled, 10) !== 1) calculateBulkOrderTotals();
 		});
 
-		$('body').on('click', '.b2bking_bulkorder_clear', function(){
-			let parent = $(this).parent();
+		// Сброс выбранного товара в строке bulk-order.
+		document.body.addEventListener('click', function(event){
+			var clearButton = event.target.closest('.b2bking_bulkorder_clear');
+			if (!clearButton) return;
+			var parent = clearButton.parentElement;
+			if (!parent) return;
 			currentline = parent;
-			let line = parent.find('.b2bking_bulkorder_form_container_content_line_product');
-			let qty = parent.find('.b2bking_bulkorder_form_container_content_line_qty');
-			line.prop('disabled', false);
-			line.prop('readonly', false);
-			qty.removeAttr('max');
-			qty.removeAttr('min');
-			qty.removeAttr('step');
-
-			line.removeAttr("style");
-			line.val('');
-			qty.val('');
-			var classList = line.attr('class').split(/\s+/);
-			$.each(classList, function(index, item) {
-			    if (item.includes('b2bking_selected_product_id_')) {
-			    	line.removeClass(item);
-			    }
-			});
-
-			if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
-				calculateBulkOrderTotals();
+			var productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
+			var quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+			if (productField){
+				productField.disabled = false;
+				productField.readOnly = false;
+				productField.removeAttribute('style');
+				productField.value = '';
+				Array.from(productField.classList).forEach(function(className){
+					if (className.indexOf('b2bking_selected_product_id_') !== -1) productField.classList.remove(className);
+				});
+				productField.removeAttribute('data-url');
+				productField.classList.remove('b2bking_bulkorder_form_container_content_line_product_url');
 			}
-
-			$(parent).find('.b2bking_bulkorder_form_container_content_line_product_url').removeAttr('data-url');
-			$(parent).find('.b2bking_bulkorder_form_container_content_line_product_url').removeClass('b2bking_bulkorder_form_container_content_line_product_url');
-			$(this).remove();
-
-
+			if (quantityField){
+				quantityField.removeAttribute('max');
+				quantityField.removeAttribute('min');
+				quantityField.removeAttribute('step');
+				quantityField.value = '';
+			}
+			if (parseInt(b2bking_display_settings.quotes_enabled, 10) !== 1) calculateBulkOrderTotals();
+			clearButton.remove();
 		});
 
 		// on click add to cart
