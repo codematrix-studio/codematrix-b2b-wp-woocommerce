@@ -567,3 +567,20 @@ Converted five plugin-owned bulk-order control behaviors to native DOM APIs:
 The conversion leaves product search, cart requests, WooCommerce cart-fragment events, totals calculation, and theme integrations unchanged. Native event delegation also supports controls inserted after initial page load.
 
 **Validation status:** Static and Runtime CI were triggered by the source and test changes; results are pending. The Playwright login setup was also adjusted to populate the password before the username because Chromium autofill had copied the password into the username field, preventing the admin-screen tests from starting.
+
+
+## 107. Public JavaScript — bulk-order filters and selection reset (2026-12-09)
+
+**Source commit:** `585fe31f71c1300768aad62d02ed0c76cdee61a4`.
+
+Converted five plugin-owned bulk-order interactions to native delegated DOM handlers:
+
+- [x] Clear all selected products: unchecks each cream-form selection checkbox and continues to call the existing `activate_multiselect()` updater.
+- [x] Attribute filter selection: updates the hidden attribute value, dispatches the Indigo search input event, and preserves the selected-item underline.
+- [x] Category filter selection: updates the category field, dispatches the search input event, and preserves the selected-item underline.
+- [x] Sort-order filter selection: updates the existing value attribute, dispatches the search input event, and updates the selected-item underline.
+- [x] In-stock filter selection: updates the existing value attribute, dispatches the search input event, and updates the selected-item underline.
+
+Filter handling uses one delegated click listener so dynamically rendered list items are supported. Product search and request logic remain unchanged; existing listeners continue to receive bubbling native `input` events.
+
+**Validation status:** Static and Runtime CI are triggered by this source commit. The earlier Runtime CI failure on commit `af5bdca` was isolated to the Playwright login fixture; the login sequence was corrected in test commit `475f148`, and its rerun is still in progress.
