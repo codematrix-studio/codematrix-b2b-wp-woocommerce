@@ -1302,10 +1302,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		if(parseInt(b2bking_display_settings.enable_registration_fields_checkout) === 1){
 
+			// Сохраняем штатную инициализацию WooCommerce Select2/country-to-state.
 			$('.country_to_state').trigger('change');
-			$('#b2bking_registration_roles_dropdown').on('change', showHideRegistrationFields);
-			$('.b2bking_country_field_selector select').on('change', showHideRegistrationFields);
-			$('select#billing_country').on('change', showHideRegistrationFields);
+
+			// Нативное делегирование поддерживает поля, обновлённые checkout-фрагментами.
+			document.body.addEventListener('change', function(event){
+				if (event.target.matches('#b2bking_registration_roles_dropdown, .b2bking_country_field_selector select, select#billing_country')){
+					showHideRegistrationFields();
+				}
+			});
 		}
 		
 		function addCountryRequired(){
@@ -1407,20 +1412,23 @@ fetch(b2bking_display_settings.ajaxurl, {
 			
 		}
 
-		// when billing country is changed , trigger update checkout. Seems to be a change in how WooCommerce refreshes the page. In order for this to work well with tax exemptions, run update checkout
-		$('#billing_country').on('change', function() {
+		// При смене страны плательщика обновляем checkout после штатной задержки WooCommerce.
+		document.body.addEventListener('change', function(event){
+			if (!event.target.matches('#billing_country')) return;
 			setTimeout(function(){
 				$(document.body).trigger("update_checkout");
 			},1750);
 		});
-        jQuery('body').on('change', 'input[name="payment_method"]', function(){
-        	if (parseInt(b2bking_display_settings.enable_payment_method_change_refresh) === 1){
 
-	        	setTimeout(function(){
-					jQuery(document.body).trigger("update_checkout");
+		// Обновление checkout при смене платёжного метода оставляем под настройкой плагина.
+		document.body.addEventListener('change', function(event){
+			if (!event.target.matches('input[name="payment_method"]')) return;
+			if (parseInt(b2bking_display_settings.enable_payment_method_change_refresh) === 1){
+				setTimeout(function(){
+					$(document.body).trigger("update_checkout");
 				},250);
-	        }
-        });
+			}
+		});
 		// Hook into updated checkout for WooCommerce
 		$( document ).on( 'updated_checkout', function() {
 
