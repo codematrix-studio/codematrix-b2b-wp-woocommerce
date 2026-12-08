@@ -550,3 +550,20 @@ Converted five plugin-owned public UI areas to native DOM APIs while retaining W
 The existing WooCommerce checkout lifecycle event and Select2/theme integrations remain on jQuery. The change does not alter subaccount creation requests or VAT validation requests.
 
 **Validation status:** post-commit Static and Runtime CI are pending. Local Herd and live WooCommerce checkout acceptance remain separate checks.
+
+
+## 106. Public JavaScript — cream bulk-order controls (2026-12-09)
+
+**Source commit:** `746a7060736b711222be40aa8b76477bfb82a056`.
+
+Converted five plugin-owned bulk-order control behaviors to native DOM APIs:
+
+- [x] Quantity increment button: uses the native input `stepUp()` method and dispatches a bubbling `input` event so existing totals, stock and selection handlers continue to run.
+- [x] Quantity decrement button: uses `stepDown()` and the same bubbling input event contract.
+- [x] Cream order-form cart close control: adds the existing `hidden` class and preserves event propagation/default prevention behavior.
+- [x] Cream search input icon state: toggles the existing show/hide classes based on the current field value.
+- [x] Cream search clear control: clears the field, dispatches the input event, and restores focus.
+
+The conversion leaves product search, cart requests, WooCommerce cart-fragment events, totals calculation, and theme integrations unchanged. Native event delegation also supports controls inserted after initial page load.
+
+**Validation status:** Static and Runtime CI were triggered by the source and test changes; results are pending. The Playwright login setup was also adjusted to populate the password before the username because Chromium autofill had copied the password into the username field, preventing the admin-screen tests from starting.
