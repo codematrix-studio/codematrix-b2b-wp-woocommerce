@@ -583,13 +583,17 @@
 			        			// disable button to prevent double-clicks
 			        			quote_button_loader();
 
-			        			jQuery.ajax({
-			        			    type: 'POST',
-			        			    url: b2bking_display_settings.ajaxurl,
-			        			    data: fd,
-			        			    contentType: false,
-			        			    processData: false,
-			        			    success: function(response){
+			        			fetch(b2bking_display_settings.ajaxurl, {
+			        				method: 'POST',
+			        				credentials: 'same-origin',
+			        				body: fd,
+			        			})
+			        			.then(function(fetchResponse){
+			        				if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
+			        				var contentType = fetchResponse.headers.get('content-type') || '';
+			        				return contentType.indexOf('application/json') !== -1 ? fetchResponse.json() : fetchResponse.text();
+			        			})
+			        			.then(function(response){
 			        			        if (response && typeof response === 'object' && response.success === false) {
 			        			        	quote_button_reset(response.data);
 			        			        	return;
@@ -695,10 +699,12 @@
 	        			        			});
 			        			        }
 			        			        currentnr++;
-			        			    },
-			        			    error: function(){
-			        			        quote_button_reset();
-			        			    }
+			        			})
+			        			.catch(function(error){
+			        				if (window.console && typeof window.console.warn === 'function') {
+			        					window.console.warn('B2BKing: quote attachment upload failed.', error);
+			        				}
+			        				quote_button_reset();
 			        			});
 			        		});
 
