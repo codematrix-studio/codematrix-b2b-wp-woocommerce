@@ -1285,8 +1285,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 		
 		function addCountryRequired(){
-			$('.b2bking_country_field_req_required').prop('required','true');
-			$('.b2bking_custom_field_req_required select').prop('required','true');
+			document.querySelectorAll('.b2bking_country_field_req_required, .b2bking_custom_field_req_required select').forEach(function(field){
+				field.setAttribute('required', 'required');
+			});
 		}
 		// on state change, reapply required
 	//	$('body').on('DOMSubtreeModified', '#billing_state_field', function(){
@@ -1294,6 +1295,29 @@ fetch(b2bking_display_settings.ajaxurl, {
 			//$('.b2bking_custom_registration_'+selectedValue+' #billing_state_field.b2bking_custom_field_req_required #billing_state').prop('required','true');
 			//$('.b2bking_custom_registration_allroles #billing_state_field.b2bking_custom_field_req_required #billing_state').prop('required','true');
 	//	});
+
+		function setVatFieldVisibility(isVisible){
+			document.querySelectorAll('.b2bking_vat_field_container, #b2bking_checkout_registration_validate_vat_button').forEach(function(element){
+				element.classList.remove('b2bking_vat_visible', 'b2bking_vat_hidden');
+				element.classList.add(isVisible ? 'b2bking_vat_visible' : 'b2bking_vat_hidden');
+			});
+
+			if (!isVisible){
+				document.querySelectorAll('.b2bking_vat_field_required_1 input').forEach(function(field){ field.removeAttribute('required'); });
+				return;
+			}
+
+			var optionalLabel = document.querySelector('.b2bking_vat_field_required_1 .optional');
+			if (optionalLabel){
+				var requiredMarker = document.createElement('abbr');
+				requiredMarker.className = 'required';
+				requiredMarker.title = 'required';
+				requiredMarker.textContent = '*';
+				optionalLabel.parentNode.insertBefore(requiredMarker, optionalLabel.nextSibling);
+				optionalLabel.remove();
+			}
+			document.querySelectorAll('.b2bking_vat_field_required_1 input').forEach(function(field){ field.setAttribute('required', 'required'); });
+		}
 
 		function showHideRegistrationFields(){
 
@@ -1349,13 +1373,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 					let billingCountry = $('#billing_country').val();
 					if (vatCountries !== undefined){
 						if ( (! (vatCountries.includes(billingCountry))) || billingCountry.trim().length === 0){
-							$('.b2bking_vat_field_container, #b2bking_checkout_registration_validate_vat_button').removeClass('b2bking_vat_visible, b2bking_vat_hidden').addClass('b2bking_vat_hidden');
-							$('.b2bking_vat_field_required_1 input').removeAttr('required');
+							setVatFieldVisibility(false);
 						} else {
-							$('.b2bking_vat_field_container, #b2bking_checkout_registration_validate_vat_button').removeClass('b2bking_vat_visible, b2bking_vat_hidden').addClass('b2bking_vat_visible');
-							$('.b2bking_vat_field_required_1 .optional').after('<abbr class="required" title="required">*</abbr>');
-							$('.b2bking_vat_field_required_1 .optional').remove();
-							$('.b2bking_vat_field_required_1 input').prop('required','true');
+							setVatFieldVisibility(true);
 						}
 					}
 				}
@@ -1385,13 +1405,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    let billingCountry = $('#billing_country').val();
 		    if (vatCountries !== undefined){
 		    	if ( (! (vatCountries.includes(billingCountry))) || billingCountry.trim().length === 0){
-		    		$('.b2bking_vat_field_container, #b2bking_checkout_registration_validate_vat_button').removeClass('b2bking_vat_visible, b2bking_vat_hidden').addClass('b2bking_vat_hidden');
-		    		$('.b2bking_vat_field_required_1 input').removeAttr('required');
+		    		setVatFieldVisibility(false);
 		    	} else {
-		    		$('.b2bking_vat_field_container, #b2bking_checkout_registration_validate_vat_button').removeClass('b2bking_vat_visible, b2bking_vat_hidden').addClass('b2bking_vat_visible');
-		    		$('.b2bking_vat_field_required_1 .optional').after('<abbr class="required" title="required">*</abbr>');
-		    		$('.b2bking_vat_field_required_1 .optional').remove();
-		    		$('.b2bking_vat_field_required_1 input').prop('required','true');
+		    		setVatFieldVisibility(true);
 		    	}
 		    }
 		} );
@@ -1615,30 +1631,35 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// force select a country on registration
-		$('button.woocommerce-form-register__submit').on('click',function(e){
-			if ($('.b2bking_country_field_selector').parent().css('display') !== 'none'){
-				if ($('.b2bking_country_field_selector select').val() === 'default'){
-					e.preventDefault();
-					alert(b2bking_display_settings.must_select_country);
-				}
+		document.body.addEventListener('click', function(event){
+			var submitButton = event.target.closest('button.woocommerce-form-register__submit');
+			if (!submitButton) return;
+
+			var countryContainer = document.querySelector('.b2bking_country_field_selector');
+			var countryField = document.querySelector('.b2bking_country_field_selector select');
+			if (countryContainer && countryContainer.parentElement && window.getComputedStyle(countryContainer.parentElement).display !== 'none' && countryField && countryField.value === 'default'){
+				event.preventDefault();
+				alert(b2bking_display_settings.must_select_country);
 			}
 		});
 
 		/* Custom Registration Fields END */
 
 		/* Subaccounts START */
-		// On clicking 'New Subaccount'
-		$('body').on('click', '.b2bking_subaccounts_container_top_button', function(){
-			// Hide subaccounts, show new subaccount
-			$('.b2bking_subaccounts_new_account_container').css('display','block');
-			$('.b2bking_subaccounts_account_container').css('display','none');
-			$('.b2bking_subaccounts_container_top_button').css('display','none');
-		});
-		// On clicking 'Close X', reverse
-		$('body').on('click', '.b2bking_subaccounts_new_account_container_top_close', function(){
-			$('.b2bking_subaccounts_new_account_container').css('display','none');
-			$('.b2bking_subaccounts_account_container').css('display','block');
-			$('.b2bking_subaccounts_container_top_button').css('display','inline-flex');
+		// Переключение списка и формы создания субаккаунта через native DOM.
+		document.body.addEventListener('click', function(event){
+			if (event.target.closest('.b2bking_subaccounts_container_top_button')){
+				document.querySelectorAll('.b2bking_subaccounts_new_account_container').forEach(function(element){ element.style.display = 'block'; });
+				document.querySelectorAll('.b2bking_subaccounts_account_container').forEach(function(element){ element.style.display = 'none'; });
+				document.querySelectorAll('.b2bking_subaccounts_container_top_button').forEach(function(element){ element.style.display = 'none'; });
+				return;
+			}
+
+			if (event.target.closest('.b2bking_subaccounts_new_account_container_top_close')){
+				document.querySelectorAll('.b2bking_subaccounts_new_account_container').forEach(function(element){ element.style.display = 'none'; });
+				document.querySelectorAll('.b2bking_subaccounts_account_container').forEach(function(element){ element.style.display = 'block'; });
+				document.querySelectorAll('.b2bking_subaccounts_container_top_button').forEach(function(element){ element.style.display = 'inline-flex'; });
+			}
 		});
 
 		// On clicking "Create new subaccount"
