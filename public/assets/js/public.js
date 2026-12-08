@@ -2930,17 +2930,22 @@ fetch(b2bking_display_settings.ajaxurl, {
 				
 			});
 
-			// plus minus buttons
-			$('body').on('click', '.b2bking_cream_input_plus_button', function(){
-				let input = $(this).parent().find('input');
-				input[0].stepUp(1);
-				$(input).trigger('input');
+			// Plus/minus controls use native DOM and preserve the input event contract.
+			document.body.addEventListener('click', function(event){
+				var plusButton = event.target.closest('.b2bking_cream_input_plus_button');
+				var minusButton = event.target.closest('.b2bking_cream_input_minus_button');
+				var stepButton = plusButton || minusButton;
+				if (!stepButton) return;
 
-			});
-			$('body').on('click', '.b2bking_cream_input_minus_button', function(){
-				let input = $(this).parent().find('input');
-				input[0].stepDown(1);
-				$(input).trigger('input');
+				var quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;
+				if (!quantityInput) return;
+
+				if (plusButton){
+					quantityInput.stepUp(1);
+				} else {
+					quantityInput.stepDown(1);
+				}
+				quantityInput.dispatchEvent(new Event('input', { bubbles: true }));
 			});
 
 			// add to cart button MULTIPLE addition
@@ -3774,10 +3779,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 				});
 			});
 
-			jQuery('body').on('click', '.b2bking_cream_view_cart_close', function(e){
-				jQuery('#b2bking_cream_view_cart').addClass('hidden');
-				e.stopPropagation();
-				e.preventDefault();
+			document.body.addEventListener('click', function(event){
+				if (!event.target.closest('.b2bking_cream_view_cart_close')) return;
+				document.querySelectorAll('#b2bking_cream_view_cart').forEach(function(cart){ cart.classList.add('hidden'); });
+				event.stopPropagation();
+				event.preventDefault();
 			});
 
 			
@@ -3874,32 +3880,41 @@ fetch(b2bking_display_settings.ajaxurl, {
 				$(mainthisparent).find('.b2bking_bulkorder_form_container_cream_filters_content_second').css('display','');
 			});
 
-			// show clear cream icon
-			// on input, show clear if field not empty
-			$('.b2bking_bulkorder_search_text_cream').on('input', function(){
+			// Native search icon state and clear control for the cream order form.
+			document.body.addEventListener('input', function(event){
+				var searchField = event.target.closest('.b2bking_bulkorder_search_text_cream');
+				if (!searchField) return;
 
-				var mainthisparent = $(this).parent().parent().parent().parent();
+				var container = searchField;
+				for (var level = 0; level < 4 && container; level++) container = container.parentElement;
+				if (!container) return;
 
-				let value = $(this).val();
-				if (value.length !== 0){
-					// show clear
-					$(mainthisparent).find('.b2bking_bulkorder_cream_search_icon_clear').removeClass('b2bking_bulkorder_cream_search_icon_hide').addClass('b2bking_bulkorder_cream_search_icon_show');
-					$(mainthisparent).find('.b2bking_bulkorder_cream_search_icon_search').removeClass('b2bking_bulkorder_cream_search_icon_show').addClass('b2bking_bulkorder_cream_search_icon_hide');
-				} else {
-					// show icon
-					$(mainthisparent).find('.b2bking_bulkorder_cream_search_icon_clear').removeClass('b2bking_bulkorder_cream_search_icon_show').addClass('b2bking_bulkorder_cream_search_icon_hide');
-					$(mainthisparent).find('.b2bking_bulkorder_cream_search_icon_search').removeClass('b2bking_bulkorder_cream_search_icon_hide').addClass('b2bking_bulkorder_cream_search_icon_show');
-
+				var clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');
+				var searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');
+				var hasValue = searchField.value.length !== 0;
+				if (clearIcon){
+					clearIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_show', hasValue);
+					clearIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_hide', !hasValue);
+				}
+				if (searchIcon){
+					searchIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_hide', hasValue);
+					searchIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_show', !hasValue);
 				}
 			});
 
-			$('.b2bking_bulkorder_cream_search_icon_clear').on('click', function(){
+			document.body.addEventListener('click', function(event){
+				var clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');
+				if (!clearButton) return;
 
-				var mainthisparent = $(this).parent().parent().parent().parent();
+				var container = clearButton;
+				for (var level = 0; level < 4 && container; level++) container = container.parentElement;
+				if (!container) return;
 
-				$(mainthisparent).find('.b2bking_bulkorder_search_text_cream').val('');
-				$(mainthisparent).find('.b2bking_bulkorder_search_text_cream').trigger('input');
-				$(mainthisparent).find('.b2bking_bulkorder_search_text_cream').focus();
+				var searchField = container.querySelector('.b2bking_bulkorder_search_text_cream');
+				if (!searchField) return;
+				searchField.value = '';
+				searchField.dispatchEvent(new Event('input', { bubbles: true }));
+				searchField.focus();
 			});
 
 			// on click filter attributes
