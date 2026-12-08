@@ -4267,13 +4267,18 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 
-		$('body').on('click', '.b2bking_bulkorder_back_top', function(){
-			$("html, body").animate({ scrollTop: 0 }, "slow");
+		// Возврат к началу bulk-order списка.
+		document.body.addEventListener('click', function(event){
+			var button = event.target.closest('.b2bking_bulkorder_back_top');
+			if (!button) return;
+			window.scrollTo({top: 0, behavior: 'smooth'});
 		});
 
-		// trigger first search
-		if (parseInt(b2bking_display_settings.bulkorder_first_search) === 1){
-			jQuery('.b2bking_bulkorder_search_text_indigo').trigger('input');
+		// Запускаем первый поиск стандартным DOM-событием.
+		if (parseInt(b2bking_display_settings.bulkorder_first_search, 10) === 1){
+			document.querySelectorAll('.b2bking_bulkorder_search_text_indigo').forEach(function(input){
+				input.dispatchEvent(new Event('input', {bubbles: true}));
+			});
 		}
 
 		/* Bulk order form END */
@@ -4353,32 +4358,28 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// click on purchase list item
 		
-		$('body').on('click', '.b2bking_bulkorder_form_container_content_line_product', function() {
-			let url = $(this).attr('data-url');
-			if (url !== undefined){
-				if (url.length > 0){
-					window.open(url,'_blank');
-				}
-			}
-			
+		// Открытие карточки товара из строки purchase list.
+		document.body.addEventListener('click', function(event){
+			var product = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
+			if (!product) return;
+			var url = product.getAttribute('data-url');
+			if (url) window.open(url, '_blank');
 		});
 
 		// Download Purchase Lists
-		// On clicking download price list
-		$('.b2bking_download_list_button').on('click', function(e) {
-
-			e.stopPropagation();
-			e.preventDefault();
-			// get list id
-			var classList = $(this).attr('class').split(/\s+/);
-			$.each(classList, function(index, item) {
-				// foreach line if it has selected class, get selected product ID 
-			    if (item.includes('id_')) {
-			    	let listid = item.split('_')[1];
-			    	window.location = b2bking_display_settings.ajaxurl + '?action=b2bkingdownloadpurchaselist&list='+listid+'&security=' + b2bking_display_settings.security;
-			    }
+		// Скачивание прайс-листа из списка покупок.
+		document.addEventListener('click', function(event){
+			var button = event.target.closest('.b2bking_download_list_button');
+			if (!button) return;
+			event.stopPropagation();
+			event.preventDefault();
+			var listClass = Array.from(button.classList).find(function(className){
+				return className.indexOf('id_') !== -1;
 			});
-	    });
+			if (!listClass) return;
+			var listId = listClass.split('_')[1];
+			window.location = b2bking_display_settings.ajaxurl + '?action=b2bkingdownloadpurchaselist&list=' + encodeURIComponent(listId) + '&security=' + encodeURIComponent(b2bking_display_settings.security);
+		});
 
 		// purchase lists data table
 		if (typeof $('#b2bking_purchase_lists_table').DataTable === "function") { 
@@ -4832,12 +4833,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		});
 
-		// table is clickable, allow clicking ranges to set qty
-		if (parseInt(b2bking_display_settings.table_is_clickable) === 1){
-			jQuery('body').on('click', '.b2bking_tiered_price_table tbody tr', function(){
-				var rangeText = jQuery(this).find('td:nth-child(1)').data('range').toString();
+		// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.
+		if (parseInt(b2bking_display_settings.table_is_clickable, 10) === 1){
+			document.body.addEventListener('click', function(event){
+				var row = event.target.closest('.b2bking_tiered_price_table tbody tr');
+				if (!row) return;
+				var rangeCell = row.querySelector('td:nth-child(1)');
+				var rangeValue = rangeCell ? rangeCell.getAttribute('data-range') : '';
+				if (!rangeValue || !window.B2bkingTieredPricingUtils) return;
+				var rangeText = String(rangeValue);
 				var values = rangeText.replace(' – ', ' - ').split(' - ');
-				var useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity) === 1;
+				var useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity, 10) === 1;
 				var upperValueText = values.length === 2 ? values[1].trim() : '';
 				var exclusiveUpper = upperValueText.charAt(0) === '<';
 				var setqty = values.length === 2
@@ -4847,20 +4853,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 							? window.B2bkingTieredPricingUtils.parseQuantity(upperValueText.slice(1), 1) - 0.000001
 							: window.B2bkingTieredPricingUtils.parseQuantity(upperValueText, 1)))
 					: window.B2bkingTieredPricingUtils.parseQuantity(rangeText.split('+')[0], 1);
-
-				var min = window.B2bkingTieredPricingUtils.parseQuantity($('input[name=quantity]').attr('min'), 1);
-				var max = window.B2bkingTieredPricingUtils.parseQuantity($('input[name=quantity]').attr('max'), 999999999);
-				var stepAttribute = $('input[name=quantity]').attr('step');
+				var quantityInput = document.querySelector('input[name=quantity]');
+				if (!quantityInput) return;
+				var min = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('min'), 1);
+				var max = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('max'), 999999999);
+				var stepAttribute = quantityInput.getAttribute('step');
 				var step = stepAttribute === 'any' ? 0 : window.B2bkingTieredPricingUtils.parseQuantity(stepAttribute, 1);
-
 				if (step > 0){
 					var direction = values.length === 2 && !useLowestQuantity ? 'floor' : 'ceil';
 					setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);
 				}
-
-				setqty = Math.min(max, Math.max(min, setqty));
-				setqty = Number(setqty.toFixed(8));
-				$('input[name=quantity]').val(setqty).trigger('input').trigger('change');
+				quantityInput.value = Number(Math.min(max, Math.max(min, setqty)).toFixed(8));
+				quantityInput.dispatchEvent(new Event('input', {bubbles: true}));
+				quantityInput.dispatchEvent(new Event('change', {bubbles: true}));
 			});
 		}
 
