@@ -189,44 +189,31 @@
 
 		function set_table_size_classes(){
 			var element = document.querySelector('.b2bking_bulkorder_form_container_top');
-			var rect = element.getBoundingClientRect();
-			var width = rect.width;
-			if (width < 1050){
-				jQuery('.b2bking_bulkorder_form_container').addClass('b2bking_form_size_1050');
-			} else {
-				jQuery('.b2bking_bulkorder_form_container').removeClass('b2bking_form_size_1050');
+			if (!element){
+				return;
 			}
 
-			if (width < 900){
-				jQuery('.b2bking_bulkorder_form_container').addClass('b2bking_form_size_900');
-			} else {
-				jQuery('.b2bking_bulkorder_form_container').removeClass('b2bking_form_size_900');
-			}
+			var width = element.getBoundingClientRect().width;
+			var containers = document.querySelectorAll('.b2bking_bulkorder_form_container');
+			var breakpoints = [
+				{width: 1050, className: 'b2bking_form_size_1050'},
+				{width: 900, className: 'b2bking_form_size_900'},
+				{width: 750, className: 'b2bking_form_size_750'},
+				{width: 665, className: 'b2bking_form_size_665'},
+				{width: 500, className: 'b2bking_form_size_500'}
+			];
 
-			if (width < 750){
-				jQuery('.b2bking_bulkorder_form_container').addClass('b2bking_form_size_750');
-			} else {
-				jQuery('.b2bking_bulkorder_form_container').removeClass('b2bking_form_size_750');
-			}
-
-			if (width < 665){
-				jQuery('.b2bking_bulkorder_form_container').addClass('b2bking_form_size_665');
-			} else {
-				jQuery('.b2bking_bulkorder_form_container').removeClass('b2bking_form_size_665');
-			}
-
-			if (width < 500){
-				jQuery('.b2bking_bulkorder_form_container').addClass('b2bking_form_size_500');
-			} else {
-				jQuery('.b2bking_bulkorder_form_container').removeClass('b2bking_form_size_500');
-			}
-
+			containers.forEach(function(container){
+				breakpoints.forEach(function(breakpoint){
+					container.classList.toggle(breakpoint.className, width < breakpoint.width);
+				});
+			});
 		}
 
-		if (parseInt(jQuery('.b2bking_bulkorder_form_container_cream').length) === 1){
-			// set container size in CSS
+		if (document.querySelector('.b2bking_bulkorder_form_container_cream')){
+			// Устанавливаем CSS-классы по ширине таблицы и обновляем их при изменении окна.
 			set_table_size_classes();
-			$(window).on('resize', set_table_size_classes);
+			window.addEventListener('resize', set_table_size_classes);
 		}
 
 		/* Fix for country selector SCROLL ISSUE in popup (e.g. login in Flatsome theme) */
@@ -238,10 +225,10 @@
 
 		/* Conversations START */
 
-		// On load conversation, scroll to conversation end
-		// if conversation exists
-		if ($('#b2bking_conversation_messages_container').length){
-			$("#b2bking_conversation_messages_container").scrollTop($("#b2bking_conversation_messages_container")[0].scrollHeight);
+		// При открытии переписки прокручиваем контейнер к последнему сообщению.
+		var conversationMessagesContainer = document.getElementById('b2bking_conversation_messages_container');
+		if (conversationMessagesContainer){
+			conversationMessagesContainer.scrollTop = conversationMessagesContainer.scrollHeight;
 		}
 
 		// On clicking "Send message" inside conversation in My account
@@ -280,29 +267,39 @@
 			});
 		});
 
-		// On clicking "New conversation" button
-		$('body').on('click', '#b2bking_myaccount_make_inquiry_button', function(){
-			// hide make inquiry button
-			$('#b2bking_myaccount_make_inquiry_button').css('display','none');
-			// hide conversations
-			$('.b2bking_myaccount_individual_conversation_container').css('display','none');
-			// hide conversations pagination
-			$('.b2bking_myaccount_conversations_pagination_container').css('display','none');
-			// show new conversation panel
-			$('.b2bking_myaccount_new_conversation_container').css('display','block');
-		});
+		// Переключение панели создания обращения без зависимости от jQuery.
+		document.body.addEventListener('click', function(event){
+			if (event.target.closest('#b2bking_myaccount_make_inquiry_button')){
+				var makeInquiryButton = document.getElementById('b2bking_myaccount_make_inquiry_button');
+				if (makeInquiryButton) makeInquiryButton.style.display = 'none';
 
-		// On clicking "Close X" button
-		$('body').on('click', '.b2bking_myaccount_new_conversation_close', function(){
-			// hide new conversation panel
-			$('.b2bking_myaccount_new_conversation_container').css('display','none');
-			// show new conversation button
-			$('#b2bking_myaccount_make_inquiry_button').css('display','inline-flex');
-			// show conversations
-			$('.b2bking_myaccount_individual_conversation_container').css('display','block');
-			// show pagination
-			$('.b2bking_myaccount_conversations_pagination_container').css('display','flex');
-			
+				document.querySelectorAll('.b2bking_myaccount_individual_conversation_container').forEach(function(element){
+					element.style.display = 'none';
+				});
+				document.querySelectorAll('.b2bking_myaccount_conversations_pagination_container').forEach(function(element){
+					element.style.display = 'none';
+				});
+				document.querySelectorAll('.b2bking_myaccount_new_conversation_container').forEach(function(element){
+					element.style.display = 'block';
+				});
+				return;
+			}
+
+			if (event.target.closest('.b2bking_myaccount_new_conversation_close')){
+				document.querySelectorAll('.b2bking_myaccount_new_conversation_container').forEach(function(element){
+					element.style.display = 'none';
+				});
+
+				var makeInquiryButton = document.getElementById('b2bking_myaccount_make_inquiry_button');
+				if (makeInquiryButton) makeInquiryButton.style.display = 'inline-flex';
+
+				document.querySelectorAll('.b2bking_myaccount_individual_conversation_container').forEach(function(element){
+					element.style.display = 'block';
+				});
+				document.querySelectorAll('.b2bking_myaccount_conversations_pagination_container').forEach(function(element){
+					element.style.display = 'flex';
+				});
+			}
 		});
 
 		// On clicking "Send inquiry" button
@@ -4999,20 +4996,31 @@ fetch(b2bking_display_settings.ajaxurl, {
 		/* Checkout Registration Fields Checkbox*/
 		
 		if (parseInt(b2bking_display_settings.ischeckout) === 1 && parseInt(b2bking_display_settings.validate_vat_checkout) !== 1){
+			var createAccountCheckbox = document.getElementById('createaccount');
 			showHideCheckout();
 
-			$('#createaccount').on('change', showHideCheckout);
+			if (createAccountCheckbox){
+				createAccountCheckbox.addEventListener('change', showHideCheckout);
+			}
 		}
 
 		function showHideCheckout(){
-			if($('#createaccount').prop('checked') || typeof $('#createaccount').prop('checked') === 'undefined') {
-		    	$('#b2bking_checkout_registration_main_container_fields, .b2bking_registration_roles_dropdown_section').css('display','block');
-		    	$('.b2bking_custom_field_req_required').prop('required','true');
+			var createAccountCheckbox = document.getElementById('createaccount');
+			var shouldShowFields = !createAccountCheckbox || createAccountCheckbox.checked;
+			var registrationFields = document.querySelectorAll('#b2bking_checkout_registration_main_container_fields, .b2bking_registration_roles_dropdown_section');
+			var requiredFields = document.querySelectorAll('.b2bking_custom_field_req_required');
 
-		    } else {      
-		    	$('#b2bking_checkout_registration_main_container_fields, .b2bking_registration_roles_dropdown_section').css('display','none');
-		    	$('.b2bking_custom_field_req_required').removeAttr('required');
-		    }
+			registrationFields.forEach(function(element){
+				element.style.display = shouldShowFields ? 'block' : 'none';
+			});
+
+			requiredFields.forEach(function(element){
+				if (shouldShowFields){
+					element.setAttribute('required', 'required');
+				} else {
+					element.removeAttribute('required');
+				}
+			});
 		}	
 
 		// Fix issue with tiered price range below pricing
