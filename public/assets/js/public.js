@@ -2448,7 +2448,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		// on click add to cart
-		$('.b2bking_bulkorder_form_container_bottom_add_button').on('click', function(){
+		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_add_button').forEach(function(button){
+			button.addEventListener('click', function(){
 			let invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;
 			if (invalidQuantity){
 				invalidQuantity.reportValidity();
@@ -2513,6 +2514,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 							console.warn('CodeMatrix B2B: bulk-order add to cart failed.', error);
 						});
 			}
+			});
 		});
 
 
@@ -2567,7 +2569,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// on product or quantity change, calculate totals
-		$('body').on('input', '.b2bking_bulkorder_form_container_content_line_qty', function(){
+		document.body.addEventListener('input', function(event){
+			if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty')) return;
 			// enforce max (stock)
 			var max = window.B2bkingTieredPricingUtils.parseQuantity($(this).attr('max'), -1);
 
@@ -3691,7 +3694,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 
 			// cream multiselect checkbox
-			jQuery(document).on('input', '.b2bking_bulkorder_form_container_content_line_qty_cream', function(){
+			document.addEventListener('input', function(event){
+				if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty_cream')) return;
 				let value = parseFloat(jQuery(this).val());
 				if (value === 0){
 					jQuery(this).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
@@ -3709,7 +3713,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 
 			});
-			jQuery(document).on('input', '.b2bking_cream_select_checkbox', function(){
+			document.addEventListener('input', function(event){
+				if (!event.target.matches('.b2bking_cream_select_checkbox')) return;
 
 				currentline = $(this).parent().parent().parent();
 
@@ -5182,7 +5187,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}, 250);
 
 			// blocks functionality
-		    jQuery('body').on('change', 'input[name="radio-control-wc-payment-method-options"]', function() {
+		    document.body.addEventListener('change', function(event){
+				if (!event.target.matches('input[name="radio-control-wc-payment-method-options"]')) return;
 		      fetch(b2bking_display_settings.ajaxurl, {
 			      method: 'POST',
 			      credentials: 'same-origin',
@@ -5198,7 +5204,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
 		        wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
 		      });
-		    });
+			});
 			
 		}
 
