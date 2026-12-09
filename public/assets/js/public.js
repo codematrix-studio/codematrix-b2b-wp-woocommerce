@@ -3849,62 +3849,59 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        }
 	        }
 
-	        // Check visibility on scroll and resize, + initial check
-	        $(window).on('scroll resize', checkButtonVisibility);
+	        // Проверяем положение плавающей кнопки при прокрутке и изменении размера окна.
+	        window.addEventListener('scroll', checkButtonVisibility, {passive:true});
+	        window.addEventListener('resize', checkButtonVisibility);
 	        checkButtonVisibility();
 	        // END float add selected button END
 
 
-			// cream order form filters category
-			$('.b2bking_orderform_filters').on('click', function(){
-				var mainthisparent = $(this).parent().parent().parent();
+			// Переключение боковых панелей фильтров Cream без jQuery-обработчиков.
+			function toggleCreamFilterPanel(button, type){
+				var mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
+				if (!mainContainer) return;
+				var content = mainContainer.querySelector('.b2bking_bulkorder_form_cream_main_container');
+				if (!content) return;
+				var isOpen = content.classList.contains('b2bking_filters_open');
+				var isAttributes = type === 'attributes';
+				var iconSelector = isAttributes ? '#b2bking_bulkorder_cream_filter_icon_attributes img' : '#b2bking_bulkorder_cream_filter_icon img';
+				var buttonSelector = isAttributes ? '.b2bking_orderform_attributes' : '.b2bking_orderform_filters';
+				var icon = mainContainer.querySelector(iconSelector);
+				var panelButton = mainContainer.querySelector(buttonSelector);
+				if (icon) icon.setAttribute('src', isOpen ? (isAttributes ? b2bking_display_settings.attributes : b2bking_display_settings.filters) : b2bking_display_settings.filters_close);
+				if (panelButton) panelButton.style.background = isOpen ? 'var(--b2bking-order-form-cream-surface, #fff)' : 'var(--b2bking-order-form-cream-surface-hover, #f3f3f3)';
+				mainContainer.querySelectorAll('.b2bking_bulkorder_form_cream_main_container, .b2bking_bulkorder_form_container_cream_filters, .b2bking_bulkorder_form_cream_main_container_content').forEach(function(element){
+					element.classList.toggle('b2bking_filters_open', !isOpen);
+					element.classList.toggle('b2bking_filters_closed', isOpen);
+				});
+				var first = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_first');
+				var second = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_second');
+				if (first) first.style.display = isAttributes ? 'none' : '';
+				if (second) second.style.display = isAttributes ? '' : 'none';
+			}
 
-				// if attributes open, close it first
-				if (jQuery('#b2bking_bulkorder_cream_filter_icon_attributes img').attr('src') === b2bking_display_settings.filters_close){
-					$('.b2bking_orderform_attributes').click();
+			document.body.addEventListener('click', function(event){
+				var button = event.target.closest('.b2bking_orderform_filters');
+				if (!button) return;
+				var mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
+				var attributesIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon_attributes img');
+				if (attributesIcon && attributesIcon.getAttribute('src') === b2bking_display_settings.filters_close){
+					var attributesButton = mainContainer.querySelector('.b2bking_orderform_attributes');
+					if (attributesButton) toggleCreamFilterPanel(attributesButton, 'attributes');
 				}
-
-				if ($(mainthisparent).find('.b2bking_bulkorder_form_cream_main_container').hasClass('b2bking_filters_open')){
-					$(mainthisparent).find('#b2bking_bulkorder_cream_filter_icon img').attr('src',b2bking_display_settings.filters);
-					$(mainthisparent).find('.b2bking_orderform_filters').css('background', 'var(--b2bking-order-form-cream-surface, #fff)');
-
-					$(mainthisparent).find('.b2bking_bulkorder_form_cream_main_container.b2bking_filters_open, .b2bking_bulkorder_form_container_cream_filters.b2bking_filters_open, .b2bking_bulkorder_form_cream_main_container_content.b2bking_filters_open').addClass('b2bking_filters_closed').removeClass('b2bking_filters_open');
-				} else {
-					$(mainthisparent).find('#b2bking_bulkorder_cream_filter_icon img').attr('src',b2bking_display_settings.filters_close);
-					$(mainthisparent).find('.b2bking_orderform_filters').css('background', 'var(--b2bking-order-form-cream-surface-hover, #f3f3f3)');
-
-					$(mainthisparent).find('.b2bking_bulkorder_form_cream_main_container.b2bking_filters_closed, .b2bking_bulkorder_form_container_cream_filters.b2bking_filters_closed, .b2bking_bulkorder_form_cream_main_container_content.b2bking_filters_closed').addClass('b2bking_filters_open').removeClass('b2bking_filters_closed');
-				}
-
-				// show first content sidebar, hide second one
-				$(mainthisparent).find('.b2bking_bulkorder_form_container_cream_filters_content_first').css('display','');
-				$(mainthisparent).find('.b2bking_bulkorder_form_container_cream_filters_content_second').css('display','none');
+				toggleCreamFilterPanel(button, 'filters');
 			});
 
-			$('.b2bking_orderform_attributes').on('click', function(){
-				var mainthisparent = $(this).parent().parent().parent();
-
-				// if filters open, close it first
-				if (jQuery('#b2bking_bulkorder_cream_filter_icon img').attr('src') === b2bking_display_settings.filters_close){
-					$('.b2bking_orderform_filters').click();
+			document.body.addEventListener('click', function(event){
+				var button = event.target.closest('.b2bking_orderform_attributes');
+				if (!button) return;
+				var mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
+				var filtersIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon img');
+				if (filtersIcon && filtersIcon.getAttribute('src') === b2bking_display_settings.filters_close){
+					var filtersButton = mainContainer.querySelector('.b2bking_orderform_filters');
+					if (filtersButton) toggleCreamFilterPanel(filtersButton, 'filters');
 				}
-
-
-				if ($(mainthisparent).find('.b2bking_bulkorder_form_cream_main_container').hasClass('b2bking_filters_open')){
-					$(mainthisparent).find('#b2bking_bulkorder_cream_filter_icon_attributes img').attr('src',b2bking_display_settings.attributes);
-					$(mainthisparent).find('.b2bking_orderform_attributes').css('background', 'var(--b2bking-order-form-cream-surface, #fff)');
-
-					$(mainthisparent).find('.b2bking_bulkorder_form_cream_main_container.b2bking_filters_open, .b2bking_bulkorder_form_container_cream_filters.b2bking_filters_open, .b2bking_bulkorder_form_cream_main_container_content.b2bking_filters_open').addClass('b2bking_filters_closed').removeClass('b2bking_filters_open');
-				} else {
-					$(mainthisparent).find('#b2bking_bulkorder_cream_filter_icon_attributes img').attr('src',b2bking_display_settings.filters_close);
-					$(mainthisparent).find('.b2bking_orderform_attributes').css('background', 'var(--b2bking-order-form-cream-surface-hover, #f3f3f3)');
-
-					$(mainthisparent).find('.b2bking_bulkorder_form_cream_main_container.b2bking_filters_closed, .b2bking_bulkorder_form_container_cream_filters.b2bking_filters_closed, .b2bking_bulkorder_form_cream_main_container_content.b2bking_filters_closed').addClass('b2bking_filters_open').removeClass('b2bking_filters_closed');
-				}
-
-				// show second content sidebar, hide first one
-				$(mainthisparent).find('.b2bking_bulkorder_form_container_cream_filters_content_first').css('display','none');
-				$(mainthisparent).find('.b2bking_bulkorder_form_container_cream_filters_content_second').css('display','');
+				toggleCreamFilterPanel(button, 'attributes');
 			});
 
 			// Native search icon state and clear control for the cream order form.
@@ -5177,8 +5174,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// payment method discounts fees on order pay page
 		if (b2bking_display_settings.have_payment_method_rules === 'yes'){
-			$('form#order_review').on('click', 'input[name="payment_method"]', function(){
-				refreshmethods();
+			document.body.addEventListener('click', function(event){
+				if (event.target.matches('form#order_review input[name="payment_method"]')) refreshmethods();
 			});
 			setTimeout(function(){
 				refreshmethods();
