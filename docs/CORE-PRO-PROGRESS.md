@@ -747,3 +747,19 @@ Converted five plugin-owned DOM event registrations to native browser APIs:
 The panel markup, selectors, CSS classes, display settings and existing calculation functions are retained. The initial floating-button visibility check and delayed payment-rule initialization remain unchanged. WooCommerce lifecycle events and Blocks cart/store integrations are intentionally left intact.
 
 **Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 118. Public JavaScript — bulk-order and Blocks payment event listeners (2026-12-09)
+
+**Source commit:** `3b1e0ad7163e5c6d11d1b5036aa2bc9a89c2b84f`.
+
+Converted five plugin-owned event registrations to native browser listeners while preserving the existing callback logic:
+
+- [x] Classic bulk-order add-to-cart button: native click listeners are attached to the existing buttons.
+- [x] Classic bulk-order quantity field: delegated native `input` listener retains the existing quantity limits, totals and stock-message logic.
+- [x] Cream bulk-order quantity field: delegated native `input` listener retains checkbox synchronization and multiselect recalculation.
+- [x] Cream multiselect checkbox: delegated native `input` listener retains selected-row state and totals recalculation.
+- [x] WooCommerce Blocks payment method: delegated native `change` listener retains the AJAX update and cart/checkout store invalidation.
+
+The existing jQuery calls inside the callbacks remain unchanged where they still support DOM traversal and WooCommerce integration. No endpoint, request payload, validation rule, selector, or calculation function was changed.
+
+**Validation status:** Source commit created. Static and Runtime CI for this commit are pending; local Herd and live WooCommerce acceptance remain outstanding.
