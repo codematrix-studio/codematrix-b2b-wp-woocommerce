@@ -730,3 +730,20 @@ Converted five plugin-owned checkout change-listener paths to native delegated D
 The WooCommerce country-to-state initialization remains triggered through its existing jQuery integration, and the `update_checkout` lifecycle event remains a jQuery event for compatibility. Only the plugin-owned DOM change listeners were converted; the registration field rendering logic and checkout AJAX lifecycle were not rewritten.
 
 **Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live checkout acceptance remain outstanding.
+
+## 117. Public JavaScript — Cream filter panels and order-pay listeners (2026-12-09)
+
+**Source commit:** `954b09e1172e307e5aeb3143d89db7c5bd7ff8fe`.
+
+Converted five plugin-owned DOM event registrations to native browser APIs:
+
+- [x] Cream category/filter panel toggle: native delegated click handling updates the panel classes, icon, button background and first/second sidebar visibility.
+- [x] Cream attribute panel toggle: native delegated click handling updates the corresponding icon, classes, background and sidebar visibility.
+- [x] Cream panel mutual exclusion: opening one panel closes the other using the existing icon state and panel controls.
+- [x] Floating bulk-order button scroll tracking: native passive `scroll` listener calls the existing visibility updater.
+- [x] Floating bulk-order button resize tracking: native `resize` listener calls the existing visibility updater.
+- [x] Order-pay payment-method click: native delegated click handling calls the existing `refreshmethods()` function when payment-method rules are enabled.
+
+The panel markup, selectors, CSS classes, display settings and existing calculation functions are retained. The initial floating-button visibility check and delayed payment-rule initialization remain unchanged. WooCommerce lifecycle events and Blocks cart/store integrations are intentionally left intact.
+
+**Validation status:** Source commit created. Static and Runtime CI are pending. Local Herd and live WooCommerce acceptance remain outstanding.
