@@ -9,83 +9,101 @@
 
 	$( document ).ready(function() {
 
-		/* Onboarding notice permanent dismissal */
-		$('body').on('click', '.b2bking_dismiss_onboarding_notice button, #b2bking_dismiss_onboarding_link, #b2bking_save_settings_button, #b2bking-admin-submit', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_onboarding_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
-		});
-
-		
-
-		// Dismiss review notification temporary
-		$('body').on('click', '.b2bking_dismiss_review_notice button.button-secondary, .b2bking_dismiss_review_notice button.notice-dismiss', function(){
-			
-			// Run ajax function that permanently dismisses notice
-			if (!$(this).hasClass('b2bking_review_notice_button_permanent')){
-				var datavar = {
-		            action: 'b2bking_dismiss_review_admin_notice_temporary',
-		            security: b2bking_notice.security,
-		        };
-
-				$.post(ajaxurl, datavar, function(response){
-					// do nothing
-				});
-
-				$(this).parent().parent().remove();
-
+		/* Постоянное скрытие уведомлений о начале работы. */
+		document.body.addEventListener('click', function(event) {
+			const button = event.target.closest('.b2bking_dismiss_onboarding_notice button, #b2bking_dismiss_onboarding_link, #b2bking_save_settings_button, #b2bking-admin-submit');
+			if (!button) {
+				return;
 			}
 
-		});
-
-		// Dismiss review notification permanent
-		$('body').on('click', '.b2bking_review_notice_button_permanent', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_review_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
+			const data = new URLSearchParams({
+				action: 'b2bking_dismiss_onboarding_admin_notice',
+				security: b2bking_notice.security
 			});
 
-			$(this).parent().parent().remove();
-
+			fetch(ajaxurl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: data.toString()
+			});
 		});
 
-		/* Admin notice permanent dismissal */
-		$('body').on('click', '.b2bking_activate_woocommerce_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_activate_woocommerce_admin_notice',
-	            security: b2bking_notice.security,
-	        };
+		/* Временное скрытие уведомления с просьбой об отзыве. */
+		document.body.addEventListener('click', function(event) {
+			const button = event.target.closest('.b2bking_dismiss_review_notice button.button-secondary, .b2bking_dismiss_review_notice button.notice-dismiss');
+			if (!button || button.classList.contains('b2bking_review_notice_button_permanent')) {
+				return;
+			}
 
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
+			const data = new URLSearchParams({
+				action: 'b2bking_dismiss_review_admin_notice_temporary',
+				security: b2bking_notice.security
 			});
 
+			fetch(ajaxurl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: data.toString()
+			});
+
+			button.parentElement.parentElement.remove();
 		});
 
-		$('body').on('click', '.b2bking_groupsrules_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_groupsrules_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
+		/* Постоянное скрытие уведомления с просьбой об отзыве. */
+		document.body.addEventListener('click', function(event) {
+			const button = event.target.closest('.b2bking_review_notice_button_permanent');
+			if (!button) {
+				return;
+			}
 
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
+			const data = new URLSearchParams({
+				action: 'b2bking_dismiss_review_admin_notice',
+				security: b2bking_notice.security
 			});
 
+			fetch(ajaxurl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: data.toString()
+			});
+
+			button.parentElement.parentElement.remove();
+		});
+
+		/* Постоянное скрытие уведомления об активации WooCommerce. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_activate_woocommerce_notice button')) {
+				return;
+			}
+
+			const data = new URLSearchParams({
+				action: 'b2bking_dismiss_activate_woocommerce_admin_notice',
+				security: b2bking_notice.security
+			});
+
+			fetch(ajaxurl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: data.toString()
+			});
+		});
+
+		/* Постоянное скрытие подсказки по группам и правилам. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_groupsrules_howto_notice button')) {
+				return;
+			}
+
+			const data = new URLSearchParams({
+				action: 'b2bking_dismiss_groupsrules_howto_admin_notice',
+				security: b2bking_notice.security
+			});
+
+			fetch(ajaxurl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: data.toString()
+			});
 		});
 
 		$('body').on('click', '.b2bking_quotefields_howto_notice button', function(){
