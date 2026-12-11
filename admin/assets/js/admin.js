@@ -279,16 +279,19 @@
 		$('.ui.dropdown').dropdown();
 		$('.b2bking_purchase_lists_language_setting').dropdown('set selected', b2bking.purchase_lists_language_option);
 	
-		$('.message .close').on('click', function() {
-		    $(this).closest('.message').transition('fade');
+		document.addEventListener('click', function(event) {
+			const closeButton = event.target.closest('.message .close');
+			if (closeButton) {
+				$(closeButton).closest('.message').transition('fade');
+			}
 		});
 
 		// hide or show force login
 		hideShowForceLogin();
 
 		// On Product Visibility option change, update product visibility options 
-		$('input[name=b2bking_guest_access_restriction_setting]').change(function() {
-			hideShowForceLogin();
+		document.querySelectorAll('input[name="b2bking_guest_access_restriction_setting"]').forEach(function(input) {
+			input.addEventListener('change', hideShowForceLogin);
 		});
 
 		// Checks the selected Product Visibility option and hides or shows Automatic / Manual visibility options
@@ -302,13 +305,15 @@
 		}
 
 		// On Submit (Save Settings), Get Current Tab and Pass The Tab as a Setting. 
-		$('#b2bking_admin_form').on('submit', function() {
-			let tabInput = document.querySelector('#b2bking_current_tab_setting_input');
-		    tabInput.value = document.querySelector('.item.active').dataset.tab;
-		    rememberB2BKingSettingsAccordionState();
-		    sessionStorage.setItem(settingsSavedNoticeKey, '1');
-		    return true; 
-		});
+		const adminForm = document.querySelector('#b2bking_admin_form');
+		if (adminForm) {
+			adminForm.addEventListener('submit', function() {
+				let tabInput = document.querySelector('#b2bking_current_tab_setting_input');
+				tabInput.value = document.querySelector('.item.active').dataset.tab;
+				rememberB2BKingSettingsAccordionState();
+				sessionStorage.setItem(settingsSavedNoticeKey, '1');
+			});
+		}
 
 		// URL params after save or direct tab links
 		const urlParams = new URLSearchParams(window.location.search);
@@ -358,7 +363,10 @@
 		}
 
 		showHideCreamSetting();
-		$('#b2bking_order_form_theme_setting_select').on('change', showHideCreamSetting);
+		const orderFormThemeSelect = document.querySelector('#b2bking_order_form_theme_setting_select');
+		if (orderFormThemeSelect) {
+			orderFormThemeSelect.addEventListener('change', showHideCreamSetting);
+		}
 
 
 		function showHideVisibilitySettings(){
@@ -381,7 +389,9 @@
 		}
 		showHideVisibilitySettings();
 		updateOtherSettingsAccordionButton();
-		$('input[name=b2bking_all_products_visible_all_users_setting]').on('change', showHideVisibilitySettings);
+		document.querySelectorAll('input[name="b2bking_all_products_visible_all_users_setting"]').forEach(function(input) {
+			input.addEventListener('change', showHideVisibilitySettings);
+		});
 
 		function showHideTurnstileFields(){
 			let selectedValue = $('#b2bking_captcha_provider_setting_select').val();
