@@ -472,14 +472,16 @@
 
 		});
 
-		$('body').on('click', '.b2bking_send_custom_quote_button', function(){
+		document.body.addEventListener('click', function(event){
+			var quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
+			if (!quoteButton) return;
 		
 			var location = 'standard';
-			if ($(this).hasClass('b2bking_shortcode_send')){
+			if (quoteButton.classList.contains('b2bking_shortcode_send')){
 				location = 'shortcode';
 			}
 
-			if ($(this).hasClass('b2bking_button_quote_productpage')){
+			if (quoteButton.classList.contains('b2bking_button_quote_productpage')){
 				location = 'productpage';
 			}			
 
@@ -565,7 +567,7 @@
 			        };
 
 			        if (location === 'productpage'){
-			        	datavar.product = $(this).val();
+			        	datavar.product = quoteButton.value;
 			        }
 
 			        datavar.quotetextids = quotetextids;
@@ -895,13 +897,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 		/* Offers START*/
 
 		// On clicking "add offer to cart"
-		$('body').on('click', '.b2bking_offer_add', function(){
+		document.body.addEventListener('click', function(event){
+			var offerButton = event.target.closest('.b2bking_offer_add');
+			if (!offerButton) return;
 			if (b2bking_display_settings.disableofferadd !== 1){
-				let offerId = $(this).val();
+				let offerId = offerButton.value;
 				
 				// Check for unselected required dropdowns and trigger validation
 				var hasUnselectedDropdowns = false;
-				$(this).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
+				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
 					var selectedValue = $(this).val();
 					if (!selectedValue || selectedValue === '') {
 						hasUnselectedDropdowns = true;
@@ -917,7 +921,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				
 				// Collect selected attribute values from dropdowns with product mapping
 				var productAttributes = {};
-				$(this).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
+				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
 					var attributeId = $(this).attr('id');
 					var selectedValue = $(this).val();
 					if (attributeId && selectedValue && selectedValue !== '') {
@@ -934,8 +938,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				});
 				
 				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(this).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
-				$(this).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
+				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
+				$(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
 
 				// run ajax request
 				var datavar = {
@@ -1571,10 +1575,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 		$(vatCountrySelector).each(function(){
 			$(this).data('b2bking-vat-country', $(this).val());
 		});
-		$('body').on('change', vatCountrySelector, function(){
-			var previousCountry = $(this).data('b2bking-vat-country');
-			var currentCountry = $(this).val();
-			$(this).data('b2bking-vat-country', currentCountry);
+		document.body.addEventListener('change', function(event){
+			var vatCountryField = event.target.closest(vatCountrySelector);
+			if (!vatCountryField) return;
+			var previousCountry = vatCountryField.dataset.b2bkingVatCountry;
+			var currentCountry = vatCountryField.value;
+			vatCountryField.dataset.b2bkingVatCountry = currentCountry;
 			if (previousCountry !== undefined && previousCountry === currentCountry) {
 				return;
 			}
@@ -1582,13 +1588,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		// A changed VAT number must be validated again, including in Blocks checkout.
-		$('body').on('change', '#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type="text"], [id*="-b2bking-b2bking_custom_field_"]', function(){
+		document.body.addEventListener('change', function(event){
+			var vatInput = event.target.closest('#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type="text"], [id*="-b2bking-b2bking_custom_field_"]');
+			if (!vatInput) return;
 			var vatFieldId = $('#b2bking_vat_number_registration_field_number').val();
-			if (this.id.indexOf('-b2bking-b2bking_custom_field_') !== -1 && this.id !== 'billing-b2bking-b2bking_custom_field_' + vatFieldId && this.id !== 'shipping-b2bking-b2bking_custom_field_' + vatFieldId) {
+			if (vatInput.id.indexOf('-b2bking-b2bking_custom_field_') !== -1 && vatInput.id !== 'billing-b2bking-b2bking_custom_field_' + vatFieldId && vatInput.id !== 'shipping-b2bking-b2bking_custom_field_' + vatFieldId) {
 				return;
 			}
 			var validatedVat = document.cookie.match(/(?:^|;\s*)b2bking_validated_vat_number=([^;]*)/);
-			if (validatedVat && decodeURIComponent(validatedVat[1]) !== $(this).val().trim()) {
+			if (validatedVat && decodeURIComponent(validatedVat[1]) !== vatInput.value.trim()) {
 				resetVatValidation(false);
 			}
 		});
@@ -1635,7 +1643,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		if (parseInt(b2bking_display_settings.disable_checkout_required_validation) === 0){
 
 			jQuery(function($){
-			    $('form.woocommerce-checkout').on( 'click', "#place_order", function(e){
+			    document.body.addEventListener('click', function(e){
+					if (!e.target.closest('form.woocommerce-checkout #place_order')) return;
 			   		var invalid = 'no';
 			        var fields = $(".b2bking_custom_field_req_required");
 			        $.each(fields, function(i, field) {
