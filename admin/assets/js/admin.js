@@ -102,11 +102,19 @@
 			});
 		}
 
-		$(document).on('change', '.b2bking_email_custom_toggle', updateB2BKingEmailCustomEditors);
+		document.addEventListener('change', function(event) {
+			if (event.target.matches('.b2bking_email_custom_toggle')) {
+				updateB2BKingEmailCustomEditors();
+			}
+		});
 		updateB2BKingEmailCustomEditors();
 
-		$(document).on('click', '.b2bking_email_reset_default', function(){
-			var textarea = $(this).closest('.b2bking_email_custom_box').find('.b2bking_email_custom_content');
+		document.addEventListener('click', function(event) {
+			const resetButton = event.target.closest('.b2bking_email_reset_default');
+			if (!resetButton) {
+				return;
+			}
+			var textarea = $(resetButton).closest('.b2bking_email_custom_box').find('.b2bking_email_custom_content');
 			textarea.val(textarea.attr('data-default-content')).trigger('input');
 		});
 
@@ -146,12 +154,22 @@
 			}
 		});
 
-		$('.b2bking_email_title_toggle').on('mousedown mouseup', function(e){
-			e.stopPropagation();
+		document.addEventListener('mousedown', function(event) {
+			if (event.target.closest('.b2bking_email_title_toggle')) {
+				event.stopPropagation();
+			}
+		});
+		document.addEventListener('mouseup', function(event) {
+			if (event.target.closest('.b2bking_email_title_toggle')) {
+				event.stopPropagation();
+			}
 		});
 
-		$('.b2bking_email_title_toggle').on('mousedown', function(){
-			$(this).data('b2bking-was-checked', $(this).find('.b2bking_email_title_enabled').is(':checked'));
+		document.addEventListener('mousedown', function(event) {
+			const titleToggle = event.target.closest('.b2bking_email_title_toggle');
+			if (titleToggle) {
+				$(titleToggle).data('b2bking-was-checked', $(titleToggle).find('.b2bking_email_title_enabled').is(':checked'));
+			}
 		});
 
 		$('.b2bking_email_title_toggle').on('click', function(e){
@@ -563,25 +581,22 @@
 
 
 		// settings block
-		jQuery('.b2bking_setting_block').on('click', function(){
-			var val = $(this).attr('data-value');
-			var setting = $(this).attr('data-setting');
-			jQuery('#'+setting).val(val).trigger('change');
-
-			if (val === 'enabled'){
-				var check = true;
-			} else {
-				var check = false;
+		document.addEventListener('click', function(event) {
+			const settingBlock = event.target.closest('.b2bking_setting_block');
+			if (!settingBlock) {
+				return;
 			}
+			var val = settingBlock.getAttribute('data-value');
+			var setting = settingBlock.getAttribute('data-setting');
+			jQuery('#' + setting).val(val).trigger('change');
 
-			jQuery('input[name="'+setting+'"]').prop('checked', check).trigger('change');
+			var check = val === 'enabled';
+			jQuery('input[name="' + setting + '"]').prop('checked', check).trigger('change');
 
-			jQuery(this).addClass('active');
-			$('.b2bking_setting_block').each(function(i){
-				if ($(this).attr('data-setting') === setting){
-					if ($(this).attr('data-value') !== val){
-						$(this).removeClass('active');
-					}
+			jQuery(settingBlock).addClass('active');
+			$('.b2bking_setting_block').each(function() {
+				if ($(this).attr('data-setting') === setting && $(this).attr('data-value') !== val) {
+					$(this).removeClass('active');
 				}
 			});
 		});
