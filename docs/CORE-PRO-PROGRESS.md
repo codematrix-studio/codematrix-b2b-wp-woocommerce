@@ -858,3 +858,83 @@ Converted five plugin-owned delegated click handlers to native `document.body.ad
 The existing AJAX requests, stock and quantity validation, product attribute checks, cart state updates, CSS classes, and destination URLs were retained. The Indigo handler explicitly preserves the matched button as the callback's `this` context; the navigation handlers use the matched element rather than the delegated listener's body context. Existing jQuery DOM helpers and WooCommerce custom events remain in place where they are still used by the callback logic.
 
 **Validation status:** CI for the final source commit is pending. Local Herd and live WooCommerce acceptance have not been run.
+
+
+## 120. Public JavaScript — conversation, quote and account actions (2026-12-11)
+
+**Source commits:** `bc839f31`, `d1fca74b`.
+
+Converted five plugin-owned delegated handlers to native DOM event listeners:
+
+- [x] Conversation message submission.
+- [x] New conversation / inquiry submission.
+- [x] Opening the custom quote request form.
+- [x] VAT number validation during checkout registration.
+- [x] New subaccount creation.
+
+Delegation and matched-element behavior were retained.
+
+## 121. Public JavaScript — subaccount and bulk-order actions (2026-12-11)
+
+**Source commit:** `4d7bd38b`.
+
+Converted five plugin-owned delegated handlers:
+
+- [x] Subaccount update and deletion.
+- [x] Order approval.
+- [x] Bulk-order pagination.
+- [x] Subaccount login through “Shop as customer”.
+
+Pagination keeps the jQuery-wrapped container/button required by the existing pagination function. The `b2bking_multiadded_item_cart` integration event remains on jQuery.
+
+## 122. Public JavaScript — search and variation controls (2026-12-11)
+
+**Source commits:** `f2ab5a43`, `0dc75d28`.
+
+Converted five plugin-owned handlers:
+
+- [x] Bulk-order product live search.
+- [x] Shipping-country VAT exemption change.
+- [x] Indigo classic search input.
+- [x] Cream search input.
+- [x] Bulk-order variation selector.
+
+Callback context and search input value handling were preserved. WooCommerce lifecycle events remain unchanged.
+
+## 123. Public JavaScript — quote, offer and checkout handlers (2026-12-11)
+
+**Source commits:** `19128947`, `56dfb4b1`.
+
+Converted five plugin-owned handlers:
+
+- [x] Custom quote request submission.
+- [x] Add offer to cart.
+- [x] VAT country change.
+- [x] VAT number / custom VAT field change.
+- [x] Classic checkout required-field validation.
+
+The conversion preserves matched-button context, nested iteration context, validation cancellation and previous-country caching behavior.
+
+## 124. Public JavaScript — offer PDF download (2026-12-11)
+
+**Source commit:** `39cfe34c`.
+
+Converted the remaining plugin-owned offer PDF download handler to native delegated click handling. The matched button context and nested iteration callbacks are preserved. PDF generation, image loading, RTL text handling, fonts, filename and loader timing were not changed.
+
+The remaining jQuery event registrations in `public.js` are intentional integration points for Select2 and WooCommerce lifecycle events; programmatic `.click()` calls are not event registrations.
+
+## 125. Admin JavaScript — first admin notice handlers (2026-12-11)
+
+**Source commit:** `fb56472c601725a41d7bb251d0c0acbec2003984`.
+
+Converted five plugin-owned delegated click handlers in `admin/assets/js/adminnotice.js`:
+
+- [x] Onboarding notice dismissal.
+- [x] Temporary review notice dismissal.
+- [x] Permanent review notice dismissal.
+- [x] WooCommerce activation notice dismissal.
+- [x] Groups-and-rules help notice dismissal.
+
+Native `closest()` delegation preserves dynamically rendered notice support. AJAX requests retain the existing WordPress action and nonce fields and use URL-encoded POST bodies. Temporary and permanent review notices still remove the same ancestor element immediately. The remaining notice handlers are queued for subsequent batches.
+
+**Validation status:** Package 124 static CI passed. Runtime CI for packages 123 and 124 was still running at the last check. Package 125 CI has not yet been checked. Local Herd and live admin acceptance have not been run.
