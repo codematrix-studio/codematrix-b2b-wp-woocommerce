@@ -1,3 +1,19 @@
+## 121. Public JavaScript — subaccount management and bulk-order navigation (2026-12-11)
+
+**Source commit:** `4d7bd38b6b9d488637c478fa7d7125ef017d768c`.
+
+Converted five plugin-owned click registrations to native delegated DOM listeners:
+
+- [x] Subaccount update action.
+- [x] Subaccount deletion action.
+- [x] Order approval action.
+- [x] Bulk-order pagination.
+- [x] “Shop as customer” subaccount login.
+
+The pagination handler continues to pass the same jQuery-wrapped container and clicked button to the existing `executePaginationLogic()` function. Its one-time `b2bking_multiadded_item_cart` event subscription remains on jQuery because it is a plugin custom event. Existing confirmation prompts, AJAX payloads, validation, redirects and loading UI are preserved. The login handler reads the matched button's value explicitly rather than relying on jQuery's delegated `this` context.
+
+**Validation status:** Source commit created. Static and Runtime CI for this batch are pending. Package 120 CI was still running at the time of this entry; local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 120. Public JavaScript — conversations, VAT validation and subaccount creation (2026-12-11)
 
 **Source commits:** `bc839f31fea788639e032fd1a4a7c1aec7467a6b` and `d1fca74b253cc3a693e8d2271940cde3ee81defe`.
