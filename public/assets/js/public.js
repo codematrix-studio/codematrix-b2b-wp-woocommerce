@@ -1823,7 +1823,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		// On clicking "Update subaccount"
-		$('body').on('click', '.b2bking_subaccounts_edit_account_container_content_bottom_button', function(){
+		document.body.addEventListener('click', function(event){
+			if (!event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button')) return;
 			// get details and permissions
 			let subaccountId = $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim();
 			let name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
@@ -1910,7 +1911,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		// on clicking delete user, run same function as reject user
-		$('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete').on('click', function(){
+		document.body.addEventListener('click', function(event){
+			if (!event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')) return;
 			if (confirm(b2bking_display_settings.are_you_sure_delete)){
 				// replace icon with loader
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete .b2bking_subaccounts_new_account_container_content_bottom_button_icon');
@@ -1960,7 +1962,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		if (buyPermissionField) buyPermissionField.addEventListener('change', showHideApproval);
 
 		// click on approve / reject order
-		$('body').on('click', '#b2bking_approve_order', function(){
+		document.body.addEventListener('click', function(event){
+			if (!event.target.closest('#b2bking_approve_order')) return;
 
 			let orderid = $('#b2bking_order_number').val();
 
@@ -4155,11 +4158,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// pagination
-		$('body').on('click', '.b2bking_bulkorder_pagination_button', function() {
-		    var mainthisparent = $(this).parent().parent().parent().parent().parent().parent().parent();
+		document.body.addEventListener('click', function(event){
+			var paginationButton = event.target.closest('.b2bking_bulkorder_pagination_button');
+			if (!paginationButton) return;
+		    var mainthisparent = $(paginationButton).parent().parent().parent().parent().parent().parent().parent();
 		    
 		    // Store the current clicked pagination button
-		    var clickedButton = $(this);
+		    var clickedButton = $(paginationButton);
 		    
 		    // Check if the checkbox exists and is checked
 		    if ($('.b2bking_auto_add_to_cart').hasClass('active') && $('#b2bking_auto_add_to_cart_checkbox').length && $('#b2bking_auto_add_to_cart_checkbox').is(':checked')) {
@@ -4348,8 +4353,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Subaccounts Login as Sub
 		// when clicking shop as customer
-		$('body').on('click', '.b2bking_subaccounts_account_button_login', function(){
-			var customerid = $(this).val();
+		document.body.addEventListener('click', function(event){
+			var loginButton = event.target.closest('.b2bking_subaccounts_account_button_login');
+			if (!loginButton) return;
+			var customerid = loginButton.value;
 			var datavar = new URLSearchParams({
 	            action: 'b2bkingloginsubaccount',
 	            security: b2bking_display_settings.security,
