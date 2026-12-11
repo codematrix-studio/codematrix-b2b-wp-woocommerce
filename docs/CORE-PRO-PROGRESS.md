@@ -969,3 +969,12 @@ Converted two delegated click handlers in `admin/assets/js/adminnotice.js`:
 Both use the shared native-event AJAX helper introduced in package 126. The customer help notice is the final remaining handler in this file.
 
 **Validation status:** CI started for source commit 127. Local Herd and live admin acceptance have not been run.
+
+
+## 128. Admin JavaScript — customer help notice (2026-12-11)
+
+**Source commit:** `8913ff409f25dcb2c83d90ac71de815037da2bd1`.
+
+Converted the final delegated click handler in `admin/assets/js/adminnotice.js` (customer help notice) to native event delegation and the shared URL-encoded AJAX helper. All 13 notice handlers in this file now use native DOM event listeners. WordPress AJAX action names and nonce data are retained.
+
+**Validation status:** CI started for source commit 128. Local Herd and live admin acceptance have not been run.
