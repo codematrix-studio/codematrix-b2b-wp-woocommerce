@@ -1,3 +1,19 @@
+## 120. Public JavaScript — conversations, VAT validation and subaccount creation (2026-12-11)
+
+**Source commit:** `bc839f31fea788639e032fd1a4a7c1aec7467a6b`.
+
+Converted five plugin-owned delegated click registrations from jQuery to native `document.body.addEventListener('click', ...)` listeners:
+
+- [x] Conversation message submission.
+- [x] New conversation / inquiry submission.
+- [x] Opening the custom quote request form.
+- [x] VAT number validation at checkout registration.
+- [x] New subaccount creation.
+
+Each listener resolves the matching control with `event.target.closest(...)`, retaining delegated behavior for dynamically inserted controls. The existing callback bodies, AJAX endpoints and payloads, validation rules, loading states, redirects, and WooCommerce checkout refresh integration remain unchanged. No callback relied on jQuery's delegated `this` value in this batch.
+
+**Validation status:** Source commit created. Static and Runtime CI for this commit are pending. Runtime CI for package 119 is still running; its Static CI passed. Local Herd and live WooCommerce acceptance remain outstanding.
+
 # CodeMatrix B2B — сводный статус технической подготовки Core / PRO
 
 **Актуально на:** 2026-12-07  
