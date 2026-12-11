@@ -916,7 +916,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				
 				// If there are unselected dropdowns, stop the process
 				if (hasUnselectedDropdowns) {
-					return false;
+					event.preventDefault();
+					event.stopPropagation();
+						return;
 				}
 				
 				// Collect selected attribute values from dropdowns with product mapping
@@ -1572,8 +1574,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Only re-run validation when the country value actually changes.
 		var vatCountrySelector = '.woocommerce-checkout #billing_country, .wc-block-checkout #billing-country, .wc-block-checkout #shipping-country';
-		$(vatCountrySelector).each(function(){
-			$(this).data('b2bking-vat-country', $(this).val());
+		document.querySelectorAll(vatCountrySelector).forEach(function(field){
+			field.dataset.b2bkingVatCountry = field.value;
 		});
 		document.body.addEventListener('change', function(event){
 			var vatCountryField = event.target.closest(vatCountrySelector);
