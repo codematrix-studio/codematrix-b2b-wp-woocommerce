@@ -3245,6 +3245,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				var eventButton = event.target.closest('.b2bking_bulkorder_indigo_add');
 				if (!eventButton) return;
 				var currentTarget = eventButton;
+				(function(){
+				var legacyButtonContext = currentTarget;
 
 				// if configure button
 				if ($(this).hasClass('configure')){
@@ -3353,6 +3355,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        	stock_order_form_add(qtyaddable, thisbutton, qty, productID);
 		        }
 				
+				}).call(eventButton);
 			});
 
 			function stock_order_form_add(qtyaddable, thisbutton, qty, productID, multiple = 'no'){
@@ -3555,7 +3558,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				var currentTarget = event.target.closest('.b2bking_orderform_cart');
 				if (!currentTarget) return;
 
-				var mainthisparent = $(this).parent().parent().parent();
+				var mainthisparent = $(currentTarget).parent().parent().parent();
 
 				if (!$(mainthisparent).find('.b2bking_orderform_cart').hasClass('b2bking_orderform_cart_inactive')){
 					window.location = b2bking_display_settings.carturl;
@@ -3566,7 +3569,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				var currentTarget = event.target.closest('.b2bking_orderform_carticon');
 				if (!currentTarget) return;
 
-				var mainthisparent = $(this).parent().parent().parent();
+				var mainthisparent = $(currentTarget).parent().parent().parent();
 
 				if (!$(mainthisparent).find('.b2bking_orderform_carticon').hasClass('b2bking_orderform_carticon_inactive')){
 					window.location = b2bking_display_settings.carturl;
