@@ -402,7 +402,10 @@
 			}
 		}
 		showHideTurnstileFields();
-		$('#b2bking_captcha_provider_setting_select').on('change', showHideTurnstileFields);
+		const captchaProviderSelect = document.querySelector('#b2bking_captcha_provider_setting_select');
+		if (captchaProviderSelect) {
+			captchaProviderSelect.addEventListener('change', showHideTurnstileFields);
+		}
 
 
 		// Settings search
@@ -546,14 +549,14 @@
 					}
 				}
 
-			searchInput.on('keydown', function(e){
-				if (e.key === 'Enter'){
-					e.preventDefault();
+			searchInput[0].addEventListener('keydown', function(event) {
+				if (event.key === 'Enter') {
+					event.preventDefault();
 				}
 			});
 
-			searchInput.on('input', function(){
-				applySearch($(this).val());
+			searchInput[0].addEventListener('input', function() {
+				applySearch(this.value);
 			});
 		})();
 
@@ -584,13 +587,14 @@
 		});
 
 		// if user switches from B2B to b2b/b2c hybrid, set guest access restricrtion to "none"
-		$('input[name="b2bking_plugin_status_setting"]').change(function() {
-	        // Check if the selected radio button has the value "hybrid"
-	        if ($(this).val() === "hybrid") {
-	            // Set the radio input with the name "b2bking_guest_access_restriction_setting" to "none"
-	            $('input[name="b2bking_guest_access_restriction_setting"][value="none"]').prop('checked', true);
-	        }
-	    });
+		document.querySelectorAll('input[name="b2bking_plugin_status_setting"]').forEach(function(input) {
+			input.addEventListener('change', function() {
+				// При выборе гибридного режима ограничение доступа гостей сбрасывается.
+				if (this.value === 'hybrid') {
+					$('input[name="b2bking_guest_access_restriction_setting"][value="none"]').prop('checked', true);
+				}
+			});
+		});
 
 		// existing users apply wanring, move first
 		jQuery('input[name="b2bking_registration_loggedin_setting"]').parent().parent().parent().after('<tr><td colspan="2" id="b2bking_existing_users_apply_warning_row"></td></tr>');
@@ -605,7 +609,9 @@
 			}
 		}
 		showHideExistingWarning();
-		$('input[name=b2bking_registration_loggedin_setting]').on('change', showHideExistingWarning);
+		document.querySelectorAll('input[name="b2bking_registration_loggedin_setting"]').forEach(function(input) {
+			input.addEventListener('change', showHideExistingWarning);
+		});
 
 
 	});
