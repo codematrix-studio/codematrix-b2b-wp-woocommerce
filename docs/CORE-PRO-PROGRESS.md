@@ -1,6 +1,6 @@
 ## 122. Public JavaScript — bulk-order search and variation listeners (2026-12-11)
 
-**Source commit:** `f2ab5a4364141565b357612871322da69dd174e9`.
+**Source commits:** `f2ab5a4364141565b357612871322da69dd174e9` and `0dc75d2838deee68224a479453d57e9769f260d3`.
 
 Converted five plugin-owned event registrations to native browser listeners:
 
