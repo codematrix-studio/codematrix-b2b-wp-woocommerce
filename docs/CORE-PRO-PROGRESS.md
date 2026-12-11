@@ -1,3 +1,18 @@
+## 124. Public JavaScript — offer PDF download (2026-12-11)
+
+**Source commit:** `39cfe34c1a09407586ed08e51a5c39d251d41265`.
+
+Converted the offer PDF download click handler to native delegated event handling:
+
+- [x] Resolve dynamically rendered download controls through `event.target.closest('.b2bking_offer_download')`.
+- [x] Preserve the matched download button as the original jQuery delegated callback context for the button container, offer ID, loader, and completion state.
+- [x] Preserve the nested offer-row `.each()` callbacks and their own `this` context while collecting PDF table data.
+- [x] Keep PDF generation, image lazy-loading, RTL text handling, custom fonts, download filename, and minimum loader display timing unchanged.
+
+This completes migration of the plugin-owned jQuery event registrations identified in `public/assets/js/public.js`. Remaining jQuery event registrations are intentional integration points: Select2's `select2:open`, WooCommerce's `updated_checkout`, `show_variation`, and `added_to_cart`. Programmatic `.click()` calls are not event registrations.
+
+**Validation status:** Source commit created. Static and Runtime CI for this batch are pending. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 123. Public JavaScript — quote requests, offers and checkout validation (2026-12-11)
 
 **Source commits:** `19128947a81bd73384a5160219c21796800e83cd` and `56dfb4b1ffdca639d6705f648047889b82821d57`.
