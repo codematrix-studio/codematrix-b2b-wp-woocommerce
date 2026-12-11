@@ -995,3 +995,20 @@ Converted five plugin-owned event registrations in `admin/assets/js/admin.js`:
 Existing callbacks and their jQuery-based DOM helpers remain intact. Static controls are bound directly; the message close control uses delegated native click handling. No WordPress media, Semantic UI, or accordion integration events were changed.
 
 **Validation status:** CI started for source commit 129. Local Herd and live admin acceptance have not been run.
+
+
+## 130. Admin JavaScript — search and conditional settings (2026-12-11)
+
+**Source commit:** `835e5bb99bc1ea195fddf97194783849306f97ed`.
+
+Converted five plugin-owned listeners in `admin/assets/js/admin.js`:
+
+- [x] CAPTCHA provider change.
+- [x] Settings search Enter-key handling.
+- [x] Settings search input handling.
+- [x] Plugin operating-mode change.
+- [x] Registration logged-in-user setting change.
+
+The search continues to use the same matching and focus logic; the input value is read directly from the native event target. Existing jQuery calls that update related radio controls and trigger their change integrations remain unchanged.
+
+**Validation status:** CI started for source commit 130. Local Herd and live admin acceptance have not been run.
