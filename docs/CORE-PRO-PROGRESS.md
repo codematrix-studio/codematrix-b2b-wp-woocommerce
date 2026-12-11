@@ -1,6 +1,6 @@
 ## 120. Public JavaScript — conversations, VAT validation and subaccount creation (2026-12-11)
 
-**Source commit:** `bc839f31fea788639e032fd1a4a7c1aec7467a6b`.
+**Source commits:** `bc839f31fea788639e032fd1a4a7c1aec7467a6b` and `d1fca74b253cc3a693e8d2271940cde3ee81defe`.
 
 Converted five plugin-owned delegated click registrations from jQuery to native `document.body.addEventListener('click', ...)` listeners:
 
@@ -10,7 +10,7 @@ Converted five plugin-owned delegated click registrations from jQuery to native 
 - [x] VAT number validation at checkout registration.
 - [x] New subaccount creation.
 
-Each listener resolves the matching control with `event.target.closest(...)`, retaining delegated behavior for dynamically inserted controls. The existing callback bodies, AJAX endpoints and payloads, validation rules, loading states, redirects, and WooCommerce checkout refresh integration remain unchanged. No callback relied on jQuery's delegated `this` value in this batch.
+Each listener checks the matching control with `event.target.closest(...)`, retaining delegated behavior for dynamically inserted controls. The guard does not introduce shared callback state. The existing callback bodies, AJAX endpoints and payloads, validation rules, loading states, redirects, and WooCommerce checkout refresh integration remain unchanged. No callback relied on jQuery's delegated `this` value in this batch.
 
 **Validation status:** Source commit created. Static and Runtime CI for this commit are pending. Runtime CI for package 119 is still running; its Static CI passed. Local Herd and live WooCommerce acceptance remain outstanding.
 
