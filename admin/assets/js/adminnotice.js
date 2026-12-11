@@ -7,6 +7,19 @@
 
 	"use strict";
 
+	function sendNoticeDismissal(action) {
+		const data = new URLSearchParams({
+			action: action,
+			security: b2bking_notice.security
+		});
+
+		fetch(ajaxurl, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+			body: data.toString()
+		});
+	}
+
 	$( document ).ready(function() {
 
 		/* Постоянное скрытие уведомлений о начале работы. */
@@ -106,69 +119,44 @@
 			});
 		});
 
-		$('body').on('click', '.b2bking_quotefields_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_quotefields_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
+		/* Постоянное скрытие подсказки по полям запроса цены. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_quotefields_howto_notice button')) {
+				return;
+			}
+			sendNoticeDismissal('b2bking_dismiss_quotefields_howto_admin_notice');
 		});
 
-		$('body').on('click', '.b2bking_groups_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_groups_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
+		/* Постоянное скрытие подсказки по группам. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_groups_howto_notice button')) {
+				return;
+			}
+			sendNoticeDismissal('b2bking_dismiss_groups_howto_admin_notice');
 		});
 
-		$('body').on('click', '.b2bking_conversations_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_conversations_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
+		/* Постоянное скрытие подсказки по перепискам. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_conversations_howto_notice button')) {
+				return;
+			}
+			sendNoticeDismissal('b2bking_dismiss_conversations_howto_admin_notice');
 		});
 
-		$('body').on('click', '.b2bking_offers_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_offers_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
+		/* Постоянное скрытие подсказки по предложениям. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_offers_howto_notice button')) {
+				return;
+			}
+			sendNoticeDismissal('b2bking_dismiss_offers_howto_admin_notice');
 		});
 
-		$('body').on('click', '.b2bking_rules_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_rules_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
+		/* Постоянное скрытие подсказки по правилам. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_rules_howto_notice button')) {
+				return;
+			}
+			sendNoticeDismissal('b2bking_dismiss_rules_howto_admin_notice');
 		});
 
 		$('body').on('click', '.b2bking_roles_howto_notice button', function(){
