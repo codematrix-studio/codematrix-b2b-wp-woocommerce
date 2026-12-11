@@ -938,3 +938,20 @@ Converted five plugin-owned delegated click handlers in `admin/assets/js/adminno
 Native `closest()` delegation preserves dynamically rendered notice support. AJAX requests retain the existing WordPress action and nonce fields and use URL-encoded POST bodies. Temporary and permanent review notices still remove the same ancestor element immediately. The remaining notice handlers are queued for subsequent batches.
 
 **Validation status:** Package 124 static CI passed. Runtime CI for packages 123 and 124 was still running at the last check. Package 125 CI has not yet been checked. Local Herd and live admin acceptance have not been run.
+
+
+## 126. Admin JavaScript — help notice handlers (2026-12-11)
+
+**Source commit:** `66afa833a594d30e7db454497b7078b0158f77d7`.
+
+Converted five more delegated click handlers in `admin/assets/js/adminnotice.js`:
+
+- [x] Quote-field help notice.
+- [x] Groups help notice.
+- [x] Conversations help notice.
+- [x] Offers help notice.
+- [x] Rules help notice.
+
+The handlers use native body-level delegation and a shared URL-encoded WordPress AJAX helper. Existing action names and nonce value are preserved. Three notice handlers remain for the next batch.
+
+**Validation status:** CI started for source commits 125 and 126. Local Herd and live admin acceptance have not been run.
