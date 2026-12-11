@@ -175,17 +175,12 @@
 			sendNoticeDismissal('b2bking_dismiss_fields_howto_admin_notice');
 		});
 
-		$('body').on('click', '.b2bking_customers_howto_notice button', function(){
-			// Run ajax function that permanently dismisses notice
-			var datavar = {
-	            action: 'b2bking_dismiss_customers_howto_admin_notice',
-	            security: b2bking_notice.security,
-	        };
-
-			$.post(ajaxurl, datavar, function(response){
-				// do nothing
-			});
-
+		/* Постоянное скрытие подсказки по клиентам. */
+		document.body.addEventListener('click', function(event) {
+			if (!event.target.closest('.b2bking_customers_howto_notice button')) {
+				return;
+			}
+			sendNoticeDismissal('b2bking_dismiss_customers_howto_admin_notice');
 		});
 
 	});
