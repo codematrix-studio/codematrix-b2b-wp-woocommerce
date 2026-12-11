@@ -1596,7 +1596,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// Check if delivery country is different than shop country
 		if (parseInt(b2bking_display_settings.differentdeliverycountrysetting) === 1){
 			// if setting is enabled
-			$('#shipping_country').on('change', exempt_vat_delivery_country);
+			var shippingCountryField = document.getElementById('shipping_country');
+			if (shippingCountryField) shippingCountryField.addEventListener('change', exempt_vat_delivery_country);
 		}
 		function exempt_vat_delivery_country(){
 			var shippingCountryField = document.querySelector('#shipping_country');
@@ -2214,11 +2215,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (value !== '' && Number(value) % 1 !== 0) quantityField.value = parseInt(value, 10);
 		});
 
-		$('body').on('input', '.b2bking_bulkorder_form_container_content_line_product', function(){
+		document.body.addEventListener('input', function(event){
+			var productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
+			if (!productSearchField) return;
 			let thisSearchTime = Date.now();
 			latestSearchTime = thisSearchTime;
-			let parent = $(this).parent();
-			let inputValue = $(this).val();
+			let parent = $(productSearchField).parent();
+			let inputValue = $(productSearchField).val();
 			let searchbyval = $('#b2bking_bulkorder_searchby_select').val();
 			if (typeof(searchbyval) === "undefined"){
 				searchbyval = 'productname';
@@ -2229,7 +2232,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			var excludeval = $('.b2bking_bulkorder_exclude').val();
 			var productlistval = $('.b2bking_bulkorder_product_list').val();
 			var tagval = $('.b2bking_bulkorder_tag').val();
-			var categoryval = $(this).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();
+			var categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();
 			var sortby = $('.b2bking_bulkorder_sortby').val();
 			var instock = $('.b2bking_bulkorder_instock').val();
 
@@ -3598,9 +3601,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 			// search indigo form
-			$('.b2bking_bulkorder_search_text_indigo').not('.b2bking_bulkorder_search_text_cream').on('input', function(){
+			document.body.addEventListener('input', function(event){
+				var classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)');
+				if (!classicSearchField) return;
 
-				var mainthis = $(this);
+				var mainthis = $(classicSearchField);
 				var mainthisparent = $(mainthis).parent().parent().parent();
 				let thisSearchTime = Date.now();
 				latestSearchTime = thisSearchTime;
@@ -4015,10 +4020,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 
 			// search cream form
-			$('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream').on('input', function(){
+			document.body.addEventListener('input', function(event){
+				var creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream');
+				if (!creamSearchField) return;
 
 				let thisSearchTime = Date.now();
-				var mainthis = $(this);
+				var mainthis = $(creamSearchField);
 				var mainthisparent = $(mainthis).parent().parent().parent().parent();
 				latestSearchTime = thisSearchTime;
 
@@ -5376,7 +5383,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 	       	}
        	
        	if (b2bking_display_settings.bulkorder_is_product === 'yes'){
-	       	$('.variations').on('change', 'select', set_table_visible_variations);
+	       	document.body.addEventListener('change', function(event){
+				if (event.target.matches('.variations select')) set_table_visible_variations();
+			});
 	       	set_table_visible_variations();
         }
 	    
