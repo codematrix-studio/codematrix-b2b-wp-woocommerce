@@ -2978,7 +2978,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 
 			// add to cart button MULTIPLE addition
-			$('body').on('click', '#b2bking_cream_add_selected.active', function(){
+			document.body.addEventListener('click', function(event){
+				if (!event.target.closest('#b2bking_cream_add_selected.active')) return;
+				var eventButton = event.target.closest('#b2bking_cream_add_selected.active');
 
 				var multiple_add = [];
 				var multiple_productids = [];
@@ -3239,7 +3241,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			// add to cart button
-			$('body').on('click', '.b2bking_bulkorder_indigo_add', function(){
+			document.body.addEventListener('click', function(event){
+				var eventButton = event.target.closest('.b2bking_bulkorder_indigo_add');
+				if (!eventButton) return;
+				var currentTarget = eventButton;
 
 				// if configure button
 				if ($(this).hasClass('configure')){
@@ -3546,7 +3551,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			// cream order form go cart
 
-			$('body').on('click', '.b2bking_orderform_cart', function(){
+			document.body.addEventListener('click', function(event){
+				var currentTarget = event.target.closest('.b2bking_orderform_cart');
+				if (!currentTarget) return;
 
 				var mainthisparent = $(this).parent().parent().parent();
 
@@ -3555,7 +3562,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			});
 
-			$('body').on('click', '.b2bking_orderform_carticon', function(){
+			document.body.addEventListener('click', function(event){
+				var currentTarget = event.target.closest('.b2bking_orderform_carticon');
+				if (!currentTarget) return;
 
 				var mainthisparent = $(this).parent().parent().parent();
 
@@ -3564,7 +3573,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			});
 
-			$('body').on('click', '.b2bking_orderform_checkout', function(){
+			document.body.addEventListener('click', function(event){
+				var currentTarget = event.target.closest('.b2bking_orderform_checkout');
+				if (!currentTarget) return;
 
 				var mainthisparent = $(this).parent().parent().parent();
 
