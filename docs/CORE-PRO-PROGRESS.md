@@ -1,3 +1,19 @@
+## 123. Public JavaScript — quote requests, offers and checkout validation (2026-12-11)
+
+**Source commits:** `19128947a81bd73384a5160219c21796800e83cd` and `56dfb4b1ffdca639d6705f648047889b82821d57`.
+
+Converted five plugin-owned event registrations to native delegated listeners:
+
+- [x] Custom quote request submission. The matched button supplies the shortcode/product-page context and product value, preserving the previous delegated `this` behavior.
+- [x] Add offer to cart. The matched offer button is retained for ID, container and loader operations. Nested dropdown iteration callbacks retain their own `this`.
+- [x] VAT country change. Uses a delegated native `change` listener and a `dataset` cache initialized through the same native API, preserving the previous-country comparison.
+- [x] VAT number/custom VAT field change. Uses the matched input for ID and value checks, including Blocks checkout custom-field IDs.
+- [x] Classic checkout required-field validation. Delegates clicks for `form.woocommerce-checkout #place_order`, retaining support for dynamically rendered checkout controls.
+
+The offer validation branch explicitly preserves jQuery's former `return false` behavior by calling `preventDefault()` and `stopPropagation()`. AJAX actions, request payloads, validation messages, and checkout update events remain unchanged. Select2 and WooCommerce lifecycle events remain on jQuery.
+
+**Validation status:** Source commits created. Static and Runtime CI for the final source commit are pending. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 122. Public JavaScript — bulk-order search and variation listeners (2026-12-11)
 
 **Source commits:** `f2ab5a4364141565b357612871322da69dd174e9` and `0dc75d2838deee68224a479453d57e9769f260d3`.
