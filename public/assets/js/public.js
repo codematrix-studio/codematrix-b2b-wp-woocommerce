@@ -994,17 +994,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 		
 		// offer download
-		$('body').on('click','.b2bking_offer_download', function(){
+		document.body.addEventListener('click', function(event){
+			var offerDownloadButton = event.target.closest('.b2bking_offer_download');
+			if (!offerDownloadButton) return;
 
-			var buttondownload = $(this);
+			var buttondownload = $(offerDownloadButton);
 			var initialclicktime = Date.now();
 
 			// replace icon with loader
-			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(this).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
-			$(this).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').css('display','none');
+			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore(buttondownload.find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
+			buttondownload.find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').css('display','none');
 
 			var logoimg = b2bking_display_settings.offers_logo;
-			var offernr = $(this).parent().parent().parent().find('#b2bking_offer_id').val();
+			var offernr = buttondownload.parent().parent().parent().find('#b2bking_offer_id').val();
 
 			// if images are lazy-loaded, replace
 			let logodatasrc = jQuery('#b2bking_img_logo').attr('data-src');
@@ -1045,7 +1047,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 	  		
 		  	if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 		  		// get field;
-		  		let field = $(this).parent().parent().parent().find('.b2bking_offers_thumbnails_str').val();
+		  		let field = buttondownload.parent().parent().parent().find('.b2bking_offers_thumbnails_str').val();
 		  		let itemsArray = field.split('|');
 		  		// foreach condition, add condition, add new item
 		  		itemsArray.forEach(function(item){
@@ -1062,10 +1064,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  	}
 
 		  	thumbnr = 0;
-			var customtext = $(this).parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text').text();
+			var customtext = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text').text();
 			customtext = customtext.replace('\t','').trim();
 
-			var customtextvendor = $(this).parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text_vendor').text();
+			var customtextvendor = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text_vendor').text();
 			customtextvendor = customtextvendor.replace('\t','').trim();
 
 
