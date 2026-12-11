@@ -3580,7 +3580,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				var currentTarget = event.target.closest('.b2bking_orderform_checkout');
 				if (!currentTarget) return;
 
-				var mainthisparent = $(this).parent().parent().parent();
+				var mainthisparent = $(currentTarget).parent().parent().parent();
 
 				if (!$(mainthisparent).find('.b2bking_orderform_checkout').hasClass('b2bking_orderform_checkout_inactive')){
 					window.location = b2bking_display_settings.checkouturl;
