@@ -256,7 +256,9 @@
 		}
 
 		// On clicking "Send message" inside conversation in My account
-		$('body').on('click', '#b2bking_conversation_message_submit', function(){
+		document.body.addEventListener('click', function(event){
+			var matchedButton = event.target.closest('#b2bking_conversation_message_submit');
+			if (!matchedButton) return;
 			// loader icon
 			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_myaccount_conversation_endpoint_button_icon');
 			$('.b2bking_myaccount_conversation_endpoint_button_icon').remove();
@@ -327,7 +329,9 @@
 		});
 
 		// On clicking "Send inquiry" button
-		$('body').on('click', '#b2bking_myaccount_send_inquiry_button', function(){
+		document.body.addEventListener('click', function(event){
+			var matchedButton = event.target.closest('#b2bking_myaccount_send_inquiry_button');
+			if (!matchedButton) return;
 			// if textarea empty OR title empty
 			if (!$.trim($("#b2bking_myaccount_textarea_conversation_start").val()) || !$.trim($("#b2bking_myaccount_title_conversation_start").val())) {
 				// Show "Text area or title is empty" message
@@ -394,7 +398,9 @@
 		/* Request a custom quote START*/
 
 		// On clicking "Request a Custom Quote" button
-		$('body').on('click', '#b2bking_request_custom_quote_button', function(){
+		document.body.addEventListener('click', function(event){
+			var matchedButton = event.target.closest('#b2bking_request_custom_quote_button');
+			if (!matchedButton) return;
 
 			// If DOKAN addon exists
 			if (typeof b2bkingdokan_display_settings !== 'undefined') {
@@ -1445,7 +1451,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		} );
 
 		// VALIDATE VAT AT CHECKOUT REGISTRATION
-		$('body').on('click', '#b2bking_checkout_registration_validate_vat_button', function(){
+		document.body.addEventListener('click', function(event){
+			var matchedButton = event.target.closest('#b2bking_checkout_registration_validate_vat_button');
+			if (!matchedButton) return;
 
 			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validating);
 
@@ -1695,7 +1703,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		// On clicking "Create new subaccount"
-		$('body').on('click', '.b2bking_subaccounts_new_account_container_content_bottom_button', function(){
+		document.body.addEventListener('click', function(event){
+			var matchedButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
+			if (!matchedButton) return;
 			// clear displayed validation errors
 			$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html('');
 			let validationErrors = '';
