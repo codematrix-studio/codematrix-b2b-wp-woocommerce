@@ -3610,7 +3610,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				let thisSearchTime = Date.now();
 				latestSearchTime = thisSearchTime;
 
-		        if ($(this).length > 0){ // min x chars
+		        if (mainthis.length > 0){ // min x chars
 
 		        	// show loader
 		        	$(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html('<div class="b2bking_loader_indigo_content"><img class="b2bking_loader_icon_button_indigo" src="'+b2bking_display_settings.loadertransparenturl+'"></div>');
@@ -4029,7 +4029,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				var mainthisparent = $(mainthis).parent().parent().parent().parent();
 				latestSearchTime = thisSearchTime;
 
-		        if ($(this).length > 0){ // min x chars
+		        if (mainthis.length > 0){ // min x chars
 
 		        	// show loader
 		        	$(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html('<div class="b2bking_loader_indigo_content b2bking_loader_cream_content"><div class="b2bking_loading_products_wrapper"><div class="b2bking_loading_products_text">'+b2bking_display_settings.loading_products_text+'</div><img class="b2bking_loader_icon_button_indigo" src="'+b2bking_display_settings.loadertransparenturl+'"></div></div>');
