@@ -1,3 +1,19 @@
+## 122. Public JavaScript — bulk-order search and variation listeners (2026-12-11)
+
+**Source commit:** `f2ab5a4364141565b357612871322da69dd174e9`.
+
+Converted five plugin-owned event registrations to native browser listeners:
+
+- [x] Bulk-order product live-search input: retains the matched input, row lookup, debounce timing, AJAX payload and result rendering.
+- [x] Shipping-country VAT exemption change: binds the existing handler to the current shipping-country field when present.
+- [x] Indigo classic bulk-order search input: delegated native input handling retains the existing debounce, search request and results rendering.
+- [x] Cream bulk-order search input: delegated native input handling retains the existing debounce, filters, attributes and AJAX search behavior.
+- [x] Bulk-order variation selector change: delegates native `change` events and calls the existing variation visibility calculation.
+
+The product live-search conversion explicitly replaces jQuery's delegated `this` with the matched input. WooCommerce's `updated_checkout`, `show_variation` and `added_to_cart` lifecycle integrations remain on jQuery. No AJAX endpoint, request field, debounce interval or result-rendering logic was intentionally changed.
+
+**Validation status:** Source commit created. Static and Runtime CI for this batch are pending. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 121. Public JavaScript — subaccount management and bulk-order navigation (2026-12-11)
 
 **Source commit:** `4d7bd38b6b9d488637c478fa7d7125ef017d768c`.
