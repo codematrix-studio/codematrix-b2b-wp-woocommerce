@@ -257,8 +257,7 @@
 
 		// On clicking "Send message" inside conversation in My account
 		document.body.addEventListener('click', function(event){
-			var matchedButton = event.target.closest('#b2bking_conversation_message_submit');
-			if (!matchedButton) return;
+			if (!event.target.closest('#b2bking_conversation_message_submit')) return;
 			// loader icon
 			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_myaccount_conversation_endpoint_button_icon');
 			$('.b2bking_myaccount_conversation_endpoint_button_icon').remove();
@@ -330,8 +329,7 @@
 
 		// On clicking "Send inquiry" button
 		document.body.addEventListener('click', function(event){
-			var matchedButton = event.target.closest('#b2bking_myaccount_send_inquiry_button');
-			if (!matchedButton) return;
+			if (!event.target.closest('#b2bking_myaccount_send_inquiry_button')) return;
 			// if textarea empty OR title empty
 			if (!$.trim($("#b2bking_myaccount_textarea_conversation_start").val()) || !$.trim($("#b2bking_myaccount_title_conversation_start").val())) {
 				// Show "Text area or title is empty" message
@@ -399,8 +397,7 @@
 
 		// On clicking "Request a Custom Quote" button
 		document.body.addEventListener('click', function(event){
-			var matchedButton = event.target.closest('#b2bking_request_custom_quote_button');
-			if (!matchedButton) return;
+			if (!event.target.closest('#b2bking_request_custom_quote_button')) return;
 
 			// If DOKAN addon exists
 			if (typeof b2bkingdokan_display_settings !== 'undefined') {
@@ -1452,8 +1449,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// VALIDATE VAT AT CHECKOUT REGISTRATION
 		document.body.addEventListener('click', function(event){
-			var matchedButton = event.target.closest('#b2bking_checkout_registration_validate_vat_button');
-			if (!matchedButton) return;
+			if (!event.target.closest('#b2bking_checkout_registration_validate_vat_button')) return;
 
 			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validating);
 
@@ -1704,8 +1700,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// On clicking "Create new subaccount"
 		document.body.addEventListener('click', function(event){
-			var matchedButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
-			if (!matchedButton) return;
+			if (!event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button')) return;
 			// clear displayed validation errors
 			$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html('');
 			let validationErrors = '';
