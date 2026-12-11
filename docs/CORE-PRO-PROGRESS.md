@@ -1012,3 +1012,20 @@ Converted five plugin-owned listeners in `admin/assets/js/admin.js`:
 The search continues to use the same matching and focus logic; the input value is read directly from the native event target. Existing jQuery calls that update related radio controls and trigger their change integrations remain unchanged.
 
 **Validation status:** CI started for source commit 130. Local Herd and live admin acceptance have not been run.
+
+
+## 131. Admin JavaScript — email settings and setting blocks (2026-12-11)
+
+**Source commit:** `98cc802ba8cf90e5c1dd5d6561637222821a2691`.
+
+Converted five plugin-owned event registrations in `admin/assets/js/admin.js`:
+
+- [x] Custom email editor toggle change.
+- [x] Reset custom email content to its default.
+- [x] Email title toggle propagation control on mousedown.
+- [x] Email title toggle previous-state capture on mousedown.
+- [x] Settings option block click.
+
+The reset and setting-block callbacks retain the existing jQuery helpers. The setting-block action still triggers jQuery `change` events on the related controls, preserving integrations that listen for those synthetic events. Email title checkbox change handlers remain on jQuery because the existing title-toggle click path invokes them with jQuery `.trigger('change')`.
+
+**Validation status:** CI started for source commit 131. Local Herd and live admin acceptance have not been run.
