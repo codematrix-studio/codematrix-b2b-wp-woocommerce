@@ -955,3 +955,17 @@ Converted five more delegated click handlers in `admin/assets/js/adminnotice.js`
 The handlers use native body-level delegation and a shared URL-encoded WordPress AJAX helper. Existing action names and nonce value are preserved. Three notice handlers remain for the next batch.
 
 **Validation status:** CI started for source commits 125 and 126. Local Herd and live admin acceptance have not been run.
+
+
+## 127. Admin JavaScript — role and field help notices (2026-12-11)
+
+**Source commit:** `f4cae2a08b6be128a6d222c7b2a8e52fa3d21f96`.
+
+Converted two delegated click handlers in `admin/assets/js/adminnotice.js`:
+
+- [x] Roles help notice.
+- [x] Registration-fields help notice.
+
+Both use the shared native-event AJAX helper introduced in package 126. The customer help notice is the final remaining handler in this file.
+
+**Validation status:** CI started for source commit 127. Local Herd and live admin acceptance have not been run.
