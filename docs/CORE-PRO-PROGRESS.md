@@ -763,3 +763,19 @@ Converted five plugin-owned event registrations to native browser listeners whil
 The existing jQuery calls inside the callbacks remain unchanged where they still support DOM traversal and WooCommerce integration. No endpoint, request payload, validation rule, selector, or calculation function was changed.
 
 **Validation status:** Source commit created. Static and Runtime CI for this commit are pending; local Herd and live WooCommerce acceptance remain outstanding.
+
+## 119. Public JavaScript — bulk-order cart actions (2026-12-11)
+
+**Source commits:** `66f453ed`, `61dddbd3`, `8d02c12f`.
+
+Converted five plugin-owned delegated click handlers to native `document.body.addEventListener('click', ...)` listeners:
+
+- [x] Cream bulk-order “add selected” action.
+- [x] Indigo bulk-order product “add to cart” action.
+- [x] Cream order-form cart navigation.
+- [x] Cream order-form cart-icon navigation.
+- [x] Cream order-form checkout navigation.
+
+The existing AJAX requests, stock and quantity validation, product attribute checks, cart state updates, CSS classes, and destination URLs were retained. The Indigo handler explicitly preserves the matched button as the callback's `this` context; the navigation handlers use the matched element rather than the delegated listener's body context. Existing jQuery DOM helpers and WooCommerce custom events remain in place where they are still used by the callback logic.
+
+**Validation status:** CI for the final source commit is pending. Local Herd and live WooCommerce acceptance have not been run.
