@@ -978,3 +978,20 @@ Both use the shared native-event AJAX helper introduced in package 126. The cust
 Converted the final delegated click handler in `admin/assets/js/adminnotice.js` (customer help notice) to native event delegation and the shared URL-encoded AJAX helper. All 13 notice handlers in this file now use native DOM event listeners. WordPress AJAX action names and nonce data are retained.
 
 **Validation status:** CI started for source commit 128. Local Herd and live admin acceptance have not been run.
+
+
+## 129. Admin JavaScript — settings and notice controls (2026-12-11)
+
+**Source commit:** `d64110e663255551faf76d0b7df2c6816d31e613`.
+
+Converted five plugin-owned event registrations in `admin/assets/js/admin.js`:
+
+- [x] Close control for admin messages (the existing Semantic UI transition remains unchanged).
+- [x] Guest-access restriction setting change.
+- [x] Admin settings form submission.
+- [x] Order-form theme setting change.
+- [x] Global product-visibility setting change.
+
+Existing callbacks and their jQuery-based DOM helpers remain intact. Static controls are bound directly; the message close control uses delegated native click handling. No WordPress media, Semantic UI, or accordion integration events were changed.
+
+**Validation status:** CI started for source commit 129. Local Herd and live admin acceptance have not been run.
