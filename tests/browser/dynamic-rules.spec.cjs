@@ -315,8 +315,12 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
     window.b2bkingDynamicRulesProInstance &&
     typeof window.b2bkingDynamicRulesProInstance.reinitialize === 'function'
   );
-  const dynamicRulesScriptUrl = await page.locator('script[src*="dynamic-rules-pro.js"]').first().getAttribute('src');
-  expect(dynamicRulesScriptUrl, 'Dynamic Rules controller script URL').toBeTruthy();
+  const dynamicRulesScriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js'))
+  );
+  expect(dynamicRulesScriptUrl, 'Dynamic Rules controller script URL from Resource Timing').toBeTruthy();
   await page.evaluate(() => {
     window.__b2bkingOriginalDynamicRulesInstance = window.b2bkingDynamicRulesProInstance;
   });
