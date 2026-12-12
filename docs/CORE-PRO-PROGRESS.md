@@ -1,3 +1,30 @@
+## 169. Dynamic Rules browser acceptance — wait for rule-card entrance transitions (2026-12-12)
+
+**Test commit:** `397621bbf0d3dc80b19b3e6812bb48b8db06b9ad`.
+
+The Browser Acceptance trace showed that the bulk-action test attempted to click a rule selection area while the rule cards were still transitioning from their initial `opacity/transform` state. The UI had enabled bulk actions correctly; Playwright could not complete the click because the card was not stable.
+
+Added `waitForRuleCardEntranceAnimations()` to wait until every card reaches its final opacity and vertical position before the bulk-selection interaction. This synchronizes the test with the existing UI animation rather than forcing a click through an unstable element.
+
+**Validation status:** Static CI #1742 and Runtime CI #771 were triggered for this test correction and are in progress. Runtime CI #768 had 19/20 browser tests pass; the sole failure was the unstable selection-area click described above.
+
+## 168. Dynamic Rules editor — native gold-border and Select2 choice-removal events (2026-12-12)
+
+**Source commits:**
+- `43b6e3e1` — `modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js`.
+- `d0a63760` — preserve Select2 source-select notifications.
+
+Changes:
+- [x] Replace the document-delegated jQuery `mousedown` listener for removing an item from the Select2 content selector with a native capture-phase listener.
+- [x] Preserve `preventDefault()` and `stopImmediatePropagation()` so Select2 does not open/focus and scroll the page before a selected item is removed.
+- [x] Add an `AbortController` for the removal listener so the binding can be replaced safely on editor reinitialization.
+- [x] Replace duplicate direct/delegated jQuery gold-border listeners for ordinary form inputs with native delegated `input`, `change`, and `keyup` listeners.
+- [x] Keep select-source notifications on jQuery because Select2 can emit jQuery-only change events; retain a namespaced Select2-container change listener.
+
+No AJAX payload, rule-save behavior, search behavior, or Select2 selection contract was intentionally changed.
+
+**Validation status:** Static CI #1740 and #1741 passed. Runtime CI #769 and #770 are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 167. Production JavaScript — verify minified bundle matches source in CI (2026-12-12)
 
 **Workflow commit:** `c44df73a60488f6174023191ef0b870a7f8bb7ad`.
