@@ -1,7 +1,22 @@
+## 186. Storefront and Checkout Blocks — review script lifecycle before further event migration (2026-12-12)
+
+**Reviewed sources:** `public/class-b2bking-public.php`, `public/assets/js/public.js`, `public/assets/js/tiered-pricing-utils.js`, and the five PHP/JS registration pairs under `includes/blocks/`.
+
+The review found two distinct loading models:
+
+- Storefront `public.js` is enqueued through the single `wp_enqueue_scripts` callback under the one WordPress handle `b2bking_public_script`. It is a full-page frontend script, not part of the admin AJAX page loader. Its body-delegated listeners intentionally handle dynamic WooCommerce fragments; blindly adding a global singleton guard or aborting the handlers on checkout refresh could prevent newly replaced controls from being initialized. No speculative lifecycle change was made to this 227 KB file.
+- Checkout payment scripts are registered through WooCommerce Blocks' `get_payment_method_script_handles()` contract, with stable WordPress script handles and the documented Block dependencies. The Purchase Order component uses React `useEffect` and returns its `unsubscribe()` cleanup for `onPaymentProcessing`. These are WooCommerce Blocks/React lifecycles, not duplicate admin DOM bindings.
+
+The small `includes/blocks/fields.js` registration is currently commented out in the public enqueue method and has no standalone event handlers. The active gateway scripts register their payment methods through `wcBlocksRegistry.registerPaymentMethod`; they are loaded by the WooCommerce Blocks registry rather than the admin AJAX loader.
+
+**Decision:** keep these files out of the current admin-AJAX listener migration. Further storefront work should be driven by specific frontend fragment/re-render regressions and storefront browser tests, rather than applying the admin cleanup controller to a different lifecycle.
+
 ## 185. Global admin notices — prevent duplicate delegated handlers on AJAX script reload (2026-12-12)
 
 **Source commit:** `b35116240baec268ac296a408c6b7835b5151e9c`.
-**Browser regression commit:** `09f4983b42f8ddadf9b56c808de202a85448ed8b`.
+**Browser regression commits:**
+- `09f4983b42f8ddadf9b56c808de202a85448ed8b` — initial reload regression.
+- `ac7872550a429292702269faf3bc0e7085d5bfba` — instrument the native listener API actually used by the source.
 
 `admin/assets/js/adminnotice.js` registers 13 delegated click handlers on the stable `document.body` for onboarding, review, WooCommerce activation and feature-help notices. Those handlers remain valid when the admin AJAX loader replaces page content, but a later script evaluation could attach another copy and repeat dismissal requests.
 
@@ -9,7 +24,7 @@ Added `window.b2bkingAdminNoticeHandlersBound` inside the jQuery-ready callback.
 
 Added a Playwright regression that opens the admin dashboard, obtains the real script URL from Resource Timing, instruments `document.body.addEventListener`, reinjects `adminnotice.js`, and asserts that the second evaluation adds zero extra click listeners.
 
-**Validation status:** Static CI #1791/#1792 and Runtime CI #802/#803 were triggered for the source and regression commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1791/#1792 passed. Runtime CI #802 passed with 25/25 browser tests; Runtime CI #803 passed with 26/26 and included the initial duplicate-notice regression. A final test review confirmed that this source uses 13 native `document.body.addEventListener('click', ...)` handlers, not jQuery .on() callbacks. The regression test was tightened to count those native registrations directly in commit `ac787255`; Static CI #1796 passed and Runtime CI #805 is rerunning the corrected measurement. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 184. Registration Files — browser regression for AJAX cleanup and detached modal removal (2026-12-12)
 
