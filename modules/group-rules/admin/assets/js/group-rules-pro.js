@@ -273,10 +273,7 @@
                 }
             });
 
-            // Create first rule button
-            $(document).on('click', '#create_first_rule_btn', (e) => {
-                // Link will handle navigation
-            });
+            // The create-first-rule control is a normal navigation link; no click handler is required.
 
             // Rules Log button
             addListener('click', '.b2bking_grulespro_rules_log_btn', (e) => {
