@@ -32,20 +32,37 @@ jobs:
       - name: Install esbuild
         run: npm install --no-save --no-package-lock esbuild@0.25.0
 
-      - name: Build production bundle
-        run: ./node_modules/.bin/esbuild public/assets/js/public.js --minify --outfile=public/assets/js/public.min.js --log-level=error
-
       - name: Commit refreshed production bundle
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- public/assets/js/public.min.js; then
-            echo "Production public bundle is already up to date."
-            exit 0
-          fi
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/js/public.min.js
-          git commit -m "build: refresh public production bundle"
-          git push
+
+          # Another source/docs commit can land while esbuild is running.
+          # Always rebuild from the latest main before trying the push.
+          for attempt in 1 2 3; do
+            echo "Production bundle push attempt ${attempt}/3"
+            git fetch origin main
+            git reset --hard origin/main
+
+            ./node_modules/.bin/esbuild public/assets/js/public.js --minify --outfile=public/assets/js/public.min.js --log-level=error
+
+            if git diff --quiet -- public/assets/js/public.min.js; then
+              echo "Production public bundle is already up to date."
+              exit 0
+            fi
+
+            git add public/assets/js/public.min.js
+            git commit -m "build: refresh public production bundle"
+
+            if git push origin HEAD:main; then
+              echo "Production public bundle committed successfully."
+              exit 0
+            fi
+
+            echo "main advanced during the push; fetching and rebuilding from the new head."
+          done
+
+          echo "Could not publish the production bundle after three attempts." >&2
+          exit 1
