@@ -9,6 +9,22 @@ jQuery(document).ready(function($) {
     initRuleIndividualEditor();
 });
 
+// Remember the root bound to the current editor instance. The editor script can
+// execute before the global AJAX page-loaded event, so initialization must be idempotent.
+var b2bkingDynamicRuleEditorRoot = null;
+
+function isRuleIndividualEditorInitialized(root) {
+    if (!root || root !== b2bkingDynamicRuleEditorRoot ||
+        !b2bkingRuleEditorEventController || b2bkingRuleEditorEventController.signal.aborted ||
+        !b2bkingDynamicRuleGoldBorderEventController || b2bkingDynamicRuleGoldBorderEventController.signal.aborted) {
+        return false;
+    }
+
+    var hasRuleTypeSelect = !!root.querySelector('#b2bking_rule_select_what_pro');
+    return !hasRuleTypeSelect ||
+        (!!b2bkingCustomRuleTypeDropdownController && !b2bkingCustomRuleTypeDropdownController.signal.aborted);
+}
+
 // Clean up editor-owned listeners and body-level UI when AJAX navigation replaces the page.
 function cleanupRuleIndividualEditor() {
     [
@@ -28,8 +44,13 @@ function cleanupRuleIndividualEditor() {
         }
     });
 
-    // The editor's dropdown and help-tip contents are moved directly under body.
+    // The dropdown list and help tips are detached to body. The dropdown wrapper
+    // stays beside the source select, so remove it and restore the select before
+    // a different editor root is initialized.
     jQuery('body > .b2bking-custom-dropdown-list, body > .b2bking-rule-editor-help-tip-detached').remove();
+    jQuery('#b2bking_dynamic_rule_pro_editor_main_container .b2bking-custom-rule-type-dropdown, #b2bking_dynamic_rule_pro_editor_main_container #b2bking_rule_type_description').remove();
+    jQuery('#b2bking_dynamic_rule_pro_editor_main_container #b2bking_rule_select_what_pro').show();
+    b2bkingDynamicRuleEditorRoot = null;
 
     // Native AbortControllers do not own this namespaced Select2/jQuery integration.
     jQuery(document).off(
@@ -44,10 +65,10 @@ function cleanupRuleIndividualEditor() {
 jQuery(document)
     .off('b2bking_ajax_page_loaded.b2bkingDynamicRuleEditor')
     .on('b2bking_ajax_page_loaded.b2bkingDynamicRuleEditor', function() {
-        cleanupRuleIndividualEditor();
-
         if (jQuery('.b2bking-rule-builder').length > 0) {
             initRuleIndividualEditor();
+        } else {
+            cleanupRuleIndividualEditor();
         }
     });
 
@@ -66,10 +87,21 @@ setTimeout(function() {
 
 // Rule Individual Editor  Functions
 function initRuleIndividualEditor() {
-    // Check if we're on the Editor  page
-    if (jQuery('.b2bking-rule-builder').length === 0) {
+    // Check if we're on the Editor page.
+    var editorRoot = document.querySelector('.b2bking-rule-builder');
+    if (!editorRoot) {
         return;
     }
+
+    // The AJAX response can execute this script before dispatching the page-loaded
+    // event. Reuse an already active instance instead of aborting its dropdown.
+    if (isRuleIndividualEditorInitialized(editorRoot)) {
+        return;
+    }
+
+    // A different root (or an incomplete prior initialization) replaces the old instance.
+    cleanupRuleIndividualEditor();
+    b2bkingDynamicRuleEditorRoot = editorRoot;
 
     // Initialize form state
     initializeFormState();
