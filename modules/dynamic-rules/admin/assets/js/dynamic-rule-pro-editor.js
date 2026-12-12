@@ -327,7 +327,7 @@ function bindEditorEvents() {
     });
     
     // Payment method min/max change
-    jQuery('#b2bking_rule_paymentmethod_minmax_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_paymentmethod_minmax_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -335,7 +335,7 @@ function bindEditorEvents() {
     });
     
     // Quantity/Value change (for minimum_order and maximum_order rules)
-    jQuery('#b2bking_rule_quantity_value_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_quantity_value_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -416,14 +416,14 @@ function bindEditorEvents() {
     });
     
     // Requires change
-    jQuery('#b2bking_rule_requires_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_requires_pro', function() {
         updateRulePreview();
         // Check for gold border
         checkElementContent(jQuery(this));
     });
     
     // Pay Tax in Cart change (with conditional show/hide)
-    jQuery('#b2bking_rule_showtax_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_showtax_pro', function() {
         var showtaxValue = jQuery(this).val();
         var taxShippingContainer = jQuery('#tax-shipping-container');
         
@@ -447,7 +447,7 @@ function bindEditorEvents() {
     });
     
     // Tax Shipping change (conditional show/hide for shipping rate)
-    jQuery('#b2bking_rule_tax_shipping_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_tax_shipping_pro', function() {
         var taxShippingValue = jQuery(this).val();
         if (taxShippingValue === 'yes' && jQuery('#b2bking_rule_select_what_pro').val() === 'tax_exemption_user') {
             jQuery('#tax-shipping-rate-container').show();
@@ -484,7 +484,7 @@ function bindEditorEvents() {
     
     // How much change - multiple events for immediate feedback
     var howMuchTimeout;
-    jQuery('#b2bking_rule_select_howmuch_pro').off('input change keyup').on('input change keyup', function() {
+    addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_select_howmuch_pro', function() {
         clearCardError(jQuery(this));
         clearTimeout(howMuchTimeout);
         howMuchTimeout = setTimeout(function() {
@@ -568,7 +568,7 @@ function bindEditorEvents() {
     });
     
     // Cancel button
-    jQuery('#b2bking_dynamic_rule_pro_editor_cancel').on('click', function() {
+    addNativeEditorListener('click', '#b2bking_dynamic_rule_pro_editor_cancel', function() {
         if (confirm(b2bking.grpro_confirm_cancel)) {
             if (typeof b2bking !== 'undefined' && b2bking.ajax_pages_load === 'enabled') {
                 page_switch('dynamic_rules_pro');
@@ -579,17 +579,17 @@ function bindEditorEvents() {
     });
     
     // Message close button
-    jQuery('.b2bking_dynamic_rule_pro_editor_message_close').on('click', function() {
+    addNativeEditorListener('click', '.b2bking_dynamic_rule_pro_editor_message_close', function() {
         jQuery('.b2bking_dynamic_rule_pro_editor_message').fadeOut();
     });
     
     // View affected customers button
-    jQuery('#view-affected-customers').on('click', function() {
+    addNativeEditorListener('click', '#view-affected-customers', function() {
         alert(b2bking.grpro_affected_customers_preview);
     });
     
     // Toggle group click handler - make entire toggle-group clickable
-    jQuery('.form-group.toggle-group').off('click').on('click', function(e) {
+    addNativeEditorListener('click', '.form-group.toggle-group', function(e) {
         // Don't trigger if clicking directly on the checkbox or label
         if (jQuery(e.target).is('input[type="checkbox"]') || jQuery(e.target).closest('label').length > 0) {
             return;
@@ -598,7 +598,8 @@ function bindEditorEvents() {
         // Find the checkbox within this toggle-group and toggle it
         var $checkbox = jQuery(this).find('input[type="checkbox"]');
         if ($checkbox.length > 0) {
-            $checkbox.prop('checked', !$checkbox.prop('checked')).trigger('change');
+            $checkbox.prop('checked', !$checkbox.prop('checked'));
+            $checkbox[0].dispatchEvent(new Event('change', { bubbles: true }));
         }
     });
 }
