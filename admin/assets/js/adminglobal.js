@@ -3399,14 +3399,18 @@
 
 		// on change item, set price per unit
 
-		jQuery('body').on('change', '.b2bking_offer_product_selector', function($ab){
-			let price = jQuery(this).find('option:selected').data('price');
-			if (price !== '' && price !== undefined){
-				$(this).parent().parent().find('.b2bking_offer_item_price').val(price);
-				$(this).parent().parent().find('.b2bking_offer_item_quantity').val(1); // set qty to 1 by default
-				offerCalculateTotals();
-			}
-		});
+		// Select2 publishes a jQuery change event; namespace the stable body delegation
+		// so AJAX page reinitialization replaces, rather than duplicates, this handler.
+		jQuery('body')
+			.off('change.b2bkingOfferProductSelector', '.b2bking_offer_product_selector')
+			.on('change.b2bkingOfferProductSelector', '.b2bking_offer_product_selector', function(){
+				let price = jQuery(this).find('option:selected').data('price');
+				if (price !== '' && price !== undefined){
+					$(this).parent().parent().find('.b2bking_offer_item_price').val(price);
+					$(this).parent().parent().find('.b2bking_offer_item_quantity').val(1); // set qty to 1 by default
+					offerCalculateTotals();
+				}
+			});
 
 
 
@@ -5386,7 +5390,11 @@
 		}
 
 		b2bkingRestoreGroupStates();
-		$(document).on('woocommerce_variations_loaded', b2bkingRestoreGroupStates);
+		// Keep WooCommerce's jQuery lifecycle event, but prevent duplicate subscriptions
+		// when initialize_elements() runs again after AJAX navigation.
+		$(document)
+			.off('woocommerce_variations_loaded.b2bkingRestoreGroupStates')
+			.on('woocommerce_variations_loaded.b2bkingRestoreGroupStates', b2bkingRestoreGroupStates);
 
 
 
