@@ -275,14 +275,14 @@ function bindEditorEvents() {
     });
     
     // Payment method percent/amount change
-    jQuery('#b2bking_rule_paymentmethod_percentamount_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_paymentmethod_percentamount_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         checkElementContent(jQuery(this));
     });
     
     // Action grid selection for Discount/Surcharge
-    jQuery('[data-payment-discountsurcharge]').off('click').on('click', function() {
+    addNativeEditorListener('click', '[data-payment-discountsurcharge]', function() {
         var discountsurcharge = jQuery(this).data('payment-discountsurcharge');
         
         // Remove selected class from all options in this grid
@@ -295,7 +295,7 @@ function bindEditorEvents() {
         jQuery('#b2bking_rule_paymentmethod_discountsurcharge_pro').val(discountsurcharge);
         
         // Trigger change event
-        jQuery('#b2bking_rule_paymentmethod_discountsurcharge_pro').trigger('change');
+        document.getElementById('b2bking_rule_paymentmethod_discountsurcharge_pro')?.dispatchEvent(new Event('change', { bubbles: true }));
         
         // Check for gold border
         checkElementContent(jQuery('#b2bking_rule_paymentmethod_discountsurcharge_pro'));
@@ -351,7 +351,7 @@ function bindEditorEvents() {
     });
     
     // Payment method name change
-    jQuery('#b2bking_rule_paymentmethod_name_pro').off('input change').on('input change', function() {
+    addNativeEditorListener(['input', 'change'], '#b2bking_rule_paymentmethod_name_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -461,14 +461,14 @@ function bindEditorEvents() {
     });
     
     // Tax Shipping Rate change
-    jQuery('#b2bking_rule_tax_shipping_rate_pro').off('input change').on('input change', function() {
+    addNativeEditorListener(['input', 'change'], '#b2bking_rule_tax_shipping_rate_pro', function() {
         updateRulePreview();
         // Check for gold border
         checkElementContent(jQuery(this));
     });
     
     // Tax Name change
-    jQuery('#b2bking_rule_taxname_pro').off('input change').on('input change', function() {
+    addNativeEditorListener(['input', 'change'], '#b2bking_rule_taxname_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -476,7 +476,7 @@ function bindEditorEvents() {
     });
     
     // Taxable change
-    jQuery('#b2bking_rule_tax_taxable_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_tax_taxable_pro', function() {
         updateRulePreview();
         // Check for gold border
         checkElementContent(jQuery(this));
@@ -526,19 +526,19 @@ function bindEditorEvents() {
     });
     
     // Condition changes
-    jQuery('.b2bking_pro_rule_condition_name, .b2bking_pro_rule_condition_operator, .b2bking_pro_rule_condition_number').off('change input').on('change input', function() {
+    addNativeEditorListener(['change', 'input'], '.b2bking_pro_rule_condition_name, .b2bking_pro_rule_condition_operator, .b2bking_pro_rule_condition_number', function() {
         updateConditionsHiddenField();
         // Check for gold border
         checkElementContent(jQuery(this));
     });
     
     // Add condition button (use off() to prevent duplicate bindings)
-    jQuery('.b2bking_pro_rule_condition_add_button').off('click').on('click', function() {
+    addNativeEditorListener('click', '.b2bking_pro_rule_condition_add_button', function() {
         addNewCondition();
     });
     
     // Form submission (prevent default browser validation)
-    jQuery('#b2bking_dynamic_rule_pro_editor_form').off('submit').on('submit', function(e) {
+    addNativeEditorListener('submit', '#b2bking_dynamic_rule_pro_editor_form', function(e) {
         e.preventDefault();
         
         // Trigger form validation and save directly (same as top button)
@@ -548,7 +548,7 @@ function bindEditorEvents() {
     });
     
     // Top save button click
-    jQuery('#b2bking_dynamic_rule_pro_editor_save_top').off('click').on('click', function(e) {
+    addNativeEditorListener('click', '#b2bking_dynamic_rule_pro_editor_save_top', function(e) {
         e.preventDefault();
         
         // Trigger form validation and save directly
