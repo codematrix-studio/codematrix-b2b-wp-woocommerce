@@ -170,26 +170,36 @@
 						'</div>';
 					jQuery('#b2bking_admin_overlay').html(errorHtml);
 					
-					// Add hover effects
-					jQuery('#b2bking_disable_ajax_loading').hover(
-						function(){ jQuery(this).css('transform', 'translateY(-2px)').css('box-shadow', '0 6px 16px rgba(144, 106, 29, 0.4)'); },
-						function(){ jQuery(this).css('transform', 'translateY(0)').css('box-shadow', '0 4px 12px rgba(144, 106, 29, 0.3)'); }
-					);
-					
-					jQuery('#b2bking_admin_overlay a').hover(
-						function(){ jQuery(this).css('border-color', '#906a1d').css('color', '#906a1d'); },
-						function(){ jQuery(this).css('border-color', '#e9ecef').css('color', '#191821'); }
-					);
-					
-					jQuery('#b2bking_disable_ajax_loading').on('click', function(){
-						jQuery(this).text('Disabling...').prop('disabled', true);
-						jQuery.post(ajaxurl, {
-							action: 'b2bking_disable_ajax_loading',
-							security: b2bking.security
-						}, function(){
-							location.reload();
+					// Native hover listeners for the temporary admin error overlay.
+					var disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');
+					if (disableAjaxButton) {
+						disableAjaxButton.addEventListener('mouseenter', function() {
+							jQuery(this).css('transform', 'translateY(-2px)').css('box-shadow', '0 6px 16px rgba(144, 106, 29, 0.4)');
+						});
+						disableAjaxButton.addEventListener('mouseleave', function() {
+							jQuery(this).css('transform', 'translateY(0)').css('box-shadow', '0 4px 12px rgba(144, 106, 29, 0.3)');
+						});
+					}
+					document.querySelectorAll('#b2bking_admin_overlay a').forEach(function(link) {
+						link.addEventListener('mouseenter', function() {
+							jQuery(this).css('border-color', '#906a1d').css('color', '#906a1d');
+						});
+						link.addEventListener('mouseleave', function() {
+							jQuery(this).css('border-color', '#e9ecef').css('color', '#191821');
 						});
 					});
+					
+					if (disableAjaxButton) {
+						disableAjaxButton.addEventListener('click', function() {
+							jQuery(this).text('Disabling...').prop('disabled', true);
+							jQuery.post(ajaxurl, {
+								action: 'b2bking_disable_ajax_loading',
+								security: b2bking.security
+							}, function() {
+								location.reload();
+							});
+						});
+					}
 				}
 			}, 7000);
 
@@ -2131,7 +2141,7 @@
 			jQuery('.b2bking_email_send_test').prop('disabled', true).text(b2bking.save_settings_first);
 		});
 
-		jQuery('body').on('change', '.b2bking_group_payment_shipping_methods_container_element_method_checkbox', function(){
+		addNativeDelegatedHandler('change', '.b2bking_group_payment_shipping_methods_container_element_method_checkbox', function(){
 			jQuery('.b2bking_settings_button').addClass('active');
 			jQuery('.b2bking_settings_button').text(b2bking.click_to_save_settings);
 		});
@@ -4184,7 +4194,7 @@
  			});
 	 	}
 	 	
-		jQuery('body').on('change', '.b2bking_switch_input', function(){
+		addNativeDelegatedHandler('change', '.b2bking_switch_input', function(){
 			set_registration_fields_opacity();
 
 			// call ajax
@@ -4286,7 +4296,7 @@
 			});
 		});
 
-		jQuery('body').on('change', '.b2bking_switch_input_required', function(){
+		addNativeDelegatedHandler('change', '.b2bking_switch_input_required', function(){
 
 			// add or remove *
 			// call ajax
@@ -4733,7 +4743,7 @@
 			//$('.wp-list-table thead .check-column input').click();
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				$(this).prop('checked', true);
-				$(this).change();
+				this.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 			set_button_unselect();
 		});
@@ -4741,13 +4751,13 @@
 			//$('.wp-list-table thead .check-column input').click();
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				$(this).prop('checked', false);
-				$(this).change();
+				this.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 			set_button_select();
 		});
 
 
-		$('body').on('change','.wp-list-table thead .check-column input, .wp-list-table tfoot .check-column input', function(){
+		addNativeDelegatedHandler('change', '.wp-list-table thead .check-column input, .wp-list-table tfoot .check-column input', function(){
 			if ($(this).is(':checked')){
 				set_button_unselect();
 			} else {
@@ -4755,12 +4765,12 @@
 			}
 			// force change event on child checkboxes
 			$(this).parent().parent().parent().parent().find('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				$(this).change();
+				this.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 		});
 
 		// change row color when checkboxes are activated
-		$('body').on('change','.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input', function(){
+		addNativeDelegatedHandler('change', '.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input', function(){
 			if ($(this).is(':checked')){
 				$(this).parent().parent().addClass('b2bking_row_selected')
 			} else {
@@ -4799,7 +4809,7 @@
 						}
 
 						// check it
-						$(status).click();
+						status[0].click();
 					}
 				} 
 			});
