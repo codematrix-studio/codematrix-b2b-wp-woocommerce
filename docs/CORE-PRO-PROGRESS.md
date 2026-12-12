@@ -1051,3 +1051,25 @@ Converted ten plugin-owned delegated click handlers in `admin/assets/js/adminglo
 The AJAX page-loading setting gate, `preventDefault()`, page-switch targets and delayed back-link insertion are preserved. The listener uses `closest()`, so dynamically inserted navigation links continue to work.
 
 **Validation status:** CI started for source commit 132. Local Herd and live admin navigation acceptance have not been run.
+
+
+## 133. Admin global JavaScript — customer table and Rules Pro actions (2026-12-12)
+
+**Source commit:** `33297b3f8bf6f8b53b371dea4fd495b1d794c6e0`.
+
+Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js` to native event delegation:
+
+- [x] Customer approval badge navigation.
+- [x] Customer CRM panel opening.
+- [x] Customer-table search toggle.
+- [x] Open group-rules log.
+- [x] Edit a group rule, preserving the `rule_id` URL parameter.
+- [x] Add a group rule.
+- [x] Return from group-rule log/editor.
+- [x] Add a dynamic rule.
+- [x] Return from the dynamic-rule editor.
+- [x] Edit a dynamic rule, preserving the `rule_id` URL parameter.
+
+The customer-table listener is bound once and remains scoped to the table controls; Rules Pro navigation is registered independently so it works on all relevant admin pages, not only when the customers table is present. The AJAX page-loading gate, native link navigation for inner approval links, CRM modal/AJAX flow and existing CRM-loaded jQuery custom event are preserved.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
