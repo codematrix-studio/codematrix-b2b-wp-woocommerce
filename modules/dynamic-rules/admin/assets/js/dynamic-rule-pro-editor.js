@@ -2230,15 +2230,22 @@ function initializeSelect2Search() {
             }
         }, { signal: b2bkingDynamicRuleSearchEventController.signal });
         
-        // Refresh search when checkboxes change
-        addNativeEditorListener('change', '.b2bking_content_search_types input[type="checkbox"]', function() {
-            // Trigger a new search if there's a search term
+        // Refresh search when checkboxes change.
+        // This initializer runs outside bindEditorEvents(), so use its own
+        // controller instead of the editor-scoped addNativeEditorListener helper.
+        document.addEventListener('change', function(event) {
+            var target = event.target instanceof Element ? event.target : null;
+            var checkbox = target ? target.closest('.b2bking_content_search_types input[type="checkbox"]') : null;
+            if (!checkbox) {
+                return;
+            }
+
             var searchInput = jQuery('.select2-search__field');
             if (searchInput.length && searchInput.val().length >= 3) {
                 jQuery('#b2bking_content_selector_pro').trigger('select2:open');
                 searchInput.trigger('input');
             }
-        });
+        }, { signal: b2bkingDynamicRuleSearchEventController.signal });
     }
 }
 
