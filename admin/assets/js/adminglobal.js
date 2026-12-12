@@ -643,7 +643,7 @@
 						});
 					}
 
-					// Customer-table controls use one native delegated listener so DataTables redraws remain safe.
+					// Customer-table controls use native listeners that survive DataTables redraws.
 
 
 					// Search toggle is handled by the native delegated customer-table listener.
