@@ -23,7 +23,7 @@ All notice/modal/document/window event listeners now use the current controller 
 
 Added a Playwright regression on **Tools → Cache & System**: reload the actual Price Storage script from its Resource Timing URL and verify that the previous controller is aborted and the replacement controller remains active.
 
-**Validation status:** Static CI #1778 passed for the source change. Runtime CI #794 is running the source update; Static CI #1779 and Runtime CI #795 were triggered for the browser regression and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1778 and #1779 passed. Runtime CI #794 is still running the source cleanup; Runtime #795 failed only because the test asserted that a collapsed Price Storage section was visible. The assertion was corrected to check markup presence in the rerun, Runtime #800. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 181. Browser regression tests — locate AJAX-injected scripts through Resource Timing (2026-12-12)
 
@@ -36,7 +36,7 @@ The first versions of the singleton browser regressions used `page.locator('scri
 
 Updated all three tests to retrieve the already-requested file URL from `performance.getEntriesByType('resource')`, which records network resources independently of whether the loader retains a script element in the DOM. The tests still re-inject the exact loaded URL and assert controller identity/abort behavior; they do not bypass the production loader or mock the controller.
 
-**Validation status:** Runtime CI #791/#792/#793 and Static CI #1774/#1775/#1776 were triggered for the three test updates and are in progress. Previous failures #783/#784 were 19/20 browser tests passing, with only the test's script-tag locator timing out.
+**Validation status:** Static CI #1774/#1775/#1776 passed. Runtime CI #792 passed with the Group Rules singleton regression. Runtime CI #793 passed all 23 browser tests and the full WordPress/WooCommerce runtime suite, including Dynamic Rules, Group Rules, Early Access and Customer Pricing reload regressions. Earlier #791 failed because it still contained the old Group Rules DOM script-tag lookup; the subsequent #792 used Resource Timing and passed. Local Herd/live acceptance remain outstanding.
 
 ## 180. Customer Pricing — replace delegated document listeners on script reload (2026-12-12)
 
@@ -49,7 +49,7 @@ Each evaluation now aborts the previous `b2bkingCustomerPricingEventController` 
 
 Added a Playwright regression on the CRM fixture profile: it records the old controller, deliberately reinjects `customer-pricing.js`, and verifies that the previous signal is aborted and a fresh controller owns the current document handlers.
 
-**Validation status:** Static CI #1772 passed for the source change. Runtime CI #789 and #790 are in progress for source and browser regression. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1772 passed. The Customer Pricing reload regression was included in Runtime #793 and passed within its 23/23 browser tests and full runtime SUCCESS. Local Herd/live acceptance remain outstanding.
 
 ## 179. Early Access admin — reuse manager after AJAX script reload (2026-12-12)
 
@@ -65,7 +65,7 @@ The initializer now reuses the existing global manager and calls `reinitialize()
 
 Added `tests/browser/early-access.spec.cjs` to open the Early Access admin page, deliberately inject `access.js` a second time, and assert that the manager object remains identical.
 
-**Validation status:** Static CI #1767 passed for the initial source change. Static CI #1768 and #1769 are in progress for the browser regression and follow-up state-reset change. Runtime CI #786/#787/#788 are running; the Early Access test's script URL lookup was also corrected to use Resource Timing in §181 and is rerun as Runtime #793. Local Herd/live acceptance remain outstanding.
+**Validation status:** Static CI #1767/#1768/#1769 passed. Runtime #793 passed the Early Access singleton regression within the 23/23 browser tests and complete runtime workflow. Earlier failures were caused by the obsolete DOM script-tag lookup in the regression test. Local Herd/live acceptance remain outstanding.
 
 ## 178. Group Rules admin — prevent duplicate controller instances on AJAX script reload (2026-12-12)
 
@@ -78,7 +78,7 @@ The initializer now stores one instance in `window.b2bkingGroupRulesProInstance`
 
 Added `tests/browser/group-rules.spec.cjs`: it opens the Group Rules page, records the controller object, deliberately injects the script again, waits for the reload AJAX request, and asserts that the controller identity is unchanged.
 
-**Validation status:** Static CI #1764 and #1765 passed. Runtime CI #784 completed the suite with 19/20 browser tests passing; its only failure was the same test-harness lookup of a script tag removed by the admin AJAX loader, not the Group Rules controller. Runtime CI #785 is running the expanded suite; the Group Rules test's Resource Timing URL lookup is corrected in §181 and is rerun as Runtime #792. Local Herd/live acceptance remain outstanding.
+**Validation status:** Static CI #1764/#1765 passed. Runtime #792 passed with the Group Rules singleton regression and full runtime checks. The same regression also passed in the full Runtime #793 suite. Earlier #784/#785 failures were stale DOM script-tag lookups in the test harness. Local Herd/live acceptance remain outstanding.
 
 ## 177. Dynamic Rules admin — prevent duplicate controller instances when AJAX reloads the script (2026-12-12)
 
@@ -91,7 +91,7 @@ The initializer now stores the controller in `window.b2bkingDynamicRulesProInsta
 
 The browser bulk-selection test now explicitly injects the Dynamic Rules script a second time and asserts that the controller object remains identical. The toolbar wait no longer depends on jQuery's internal `:animated` flag; it waits until the toolbar reaches its content height and the rule-card grid geometry is stable.
 
-**Validation status:** Static CI #1761 and #1762 passed. Runtime CI #782 passed in full, including the existing browser acceptance suite, HTTP/runtime checks, MCP transport and activation/deactivation scenarios. Runtime #783 ran 19/20 browser tests successfully; its only failure was the new regression test trying to locate an AJAX-injected script tag in the DOM. The script is executed by the admin AJAX loader without retaining a DOM script element; the test now retrieves the actual URL from Resource Timing in §181 and is being rerun as Runtime #791. Local Herd/live acceptance remain outstanding.
+**Validation status:** Static CI #1761/#1762 passed. Runtime #782 passed the full existing suite. The final Dynamic Rules singleton regression passed in Runtime #793 as part of its 23/23 browser tests and full runtime SUCCESS. Earlier #783/#791 failures were stale script-tag lookups in the regression test, not failures in the controller fix. Local Herd/live acceptance remain outstanding.
 
 ## 176. Admin Customer DataTable — bind document handlers to the page controller (2026-12-12)
 
