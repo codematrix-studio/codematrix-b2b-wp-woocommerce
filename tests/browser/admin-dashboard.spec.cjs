@@ -150,6 +150,49 @@ const crmFixtureUserId = process.env.CRM_FIXTURE_USER_ID;
 const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
 const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
 
+test('Global admin notice handlers are not duplicated when adminnotice.js reloads', async ({ page }) => {
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#wp-submit').click();
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+
+  await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.b2bkingAdminNoticeHandlersBound === true);
+
+  const scriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/admin/assets/js/adminnotice.js'))
+  );
+  expect(scriptUrl, 'Global admin notice script URL from Resource Timing').toBeTruthy();
+
+  await page.evaluate(() => {
+    window.__b2bkingNoticeListenerAdds = 0;
+    const originalAddEventListener = document.body.addEventListener;
+    document.body.addEventListener = function(type, listener, options) {
+      if (type === 'click') {
+        window.__b2bkingNoticeListenerAdds += 1;
+      }
+      return originalAddEventListener.call(this, type, listener, options);
+    };
+  });
+
+  await page.addScriptTag({ url: scriptUrl });
+  await page.evaluate(() => new Promise(resolve => jQuery(() => resolve())));
+
+  expect(
+    await page.evaluate(() => window.__b2bkingNoticeListenerAdds),
+    'Re-evaluating adminnotice.js must not add another set of delegated click listeners'
+  ).toBe(0);
+  expect(
+    await page.evaluate(() => window.b2bkingAdminNoticeHandlersBound),
+    'Global admin notice handlers remain initialized'
+  ).toBe(true);
+});
+
 test('Registration Files handlers and detached modal are cleaned up on AJAX script reload', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
