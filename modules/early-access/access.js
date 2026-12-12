@@ -458,9 +458,13 @@
 
         interceptNavigation() {
             // Intercept clicks on admin menu links
-            $(document).on('click', 'a[href*="edit.php?post_type=b2bking_grule"], a[href*="edit.php?post_type=b2bking_rule"], a[href*="admin.php?page=b2bking_group_rules_pro"], a[href*="admin.php?page=b2bking_dynamic_rules_pro"]', (e) => {
-                const $link = $(e.currentTarget);
-                const href = $link.attr('href');
+            document.addEventListener('click', (e) => {
+                const target = e.target instanceof Element ? e.target : null;
+                const link = target ? target.closest('a[href*="edit.php?post_type=b2bking_grule"], a[href*="edit.php?post_type=b2bking_rule"], a[href*="admin.php?page=b2bking_group_rules_pro"], a[href*="admin.php?page=b2bking_dynamic_rules_pro"]') : null;
+                if (!link) {
+                    return;
+                }
+                const href = link.href;
                 
                 // Determine which feature this link belongs to
                 let featureId = null;
@@ -490,7 +494,7 @@
                         
                         const correctHref = this.linkMapping[featureId][expectedLinkType];
                         window.location.href = correctHref;
-                        return false;
+                        return;
                     }
                 }
             });
