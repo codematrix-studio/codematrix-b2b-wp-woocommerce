@@ -4729,7 +4729,7 @@
 		}
 
 		// Toolbar actions
-		$('body').on('click','.b2bking_toolbar_select.b2bking_select', function(){
+		addNativeDelegatedHandler('click', '.b2bking_toolbar_select.b2bking_select', function(){
 			//$('.wp-list-table thead .check-column input').click();
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				$(this).prop('checked', true);
@@ -4737,7 +4737,7 @@
 			});
 			set_button_unselect();
 		});
-		$('body').on('click','.b2bking_toolbar_select.b2bking_unselect', function(){
+		addNativeDelegatedHandler('click', '.b2bking_toolbar_select.b2bking_unselect', function(){
 			//$('.wp-list-table thead .check-column input').click();
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				$(this).prop('checked', false);
@@ -4787,7 +4787,7 @@
 
 		});
 
-		$('body').on('click','.b2bking_toolbar_enable', function(){
+		addNativeDelegatedHandler('click', '.b2bking_toolbar_enable', function(){
 			
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
@@ -4806,7 +4806,7 @@
 			clear_all_checkboxes();
 
 		});
-		$('body').on('click','.b2bking_toolbar_disable', function(){
+		addNativeDelegatedHandler('click', '.b2bking_toolbar_disable', function(){
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
 					let status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
@@ -4897,7 +4897,7 @@
 		});
 
 		// refresh dashboard data
-		$('body').on('click', '#b2bking_refresh_data_container', function(){
+		addNativeDelegatedHandler('click', '#b2bking_refresh_data_container', function(){
 			var datavar = {
 		        action: 'b2bking_refresh_dashboard_data',
 		        security: b2bking.security,
@@ -5068,7 +5068,7 @@
 			});
 			
 			// Handle mutual exclusivity between tags and brands
-			$('#search_tags, #search_brands').on('change', function() {
+			addNativeDelegatedHandler('change', '#search_tags, #search_brands', function(event) {
 				var $this = $(this);
 				var $other = $this.attr('id') === 'search_tags' ? $('#search_brands') : $('#search_tags');
 				
@@ -5081,7 +5081,9 @@
 						
 						if (!confirm(message)) {
 							$this.prop('checked', false);
-							return false;
+							event.preventDefault();
+							event.stopPropagation();
+							return;
 						}
 						
 						$other.prop('checked', false);
@@ -5103,7 +5105,7 @@
 			});
 			
 			// Refresh search when checkboxes change
-			$('.b2bking_content_search_types input[type="checkbox"]').on('change', function() {
+			addNativeDelegatedHandler('change', '.b2bking_content_search_types input[type="checkbox"]', function() {
 				// Trigger a new search if there's a search term
 				var searchInput = $('.select2-search__field');
 				if (searchInput.length && searchInput.val().length >= 3) {
@@ -5302,7 +5304,7 @@
 		});
 
 		// Group price collapse show/hide toggles
-		$(document).on('click', '.b2bking-group-header, .b2bking-group-toggle', function(e) {
+		addNativeDelegatedHandler('click', '.b2bking-group-header, .b2bking-group-toggle', function(e) {
 		    e.stopPropagation();
 		    var $container = $(this).closest('.b2bking-group-pricing-container');
 		    $container.toggleClass('collapsed').find('.b2bking-group-content').slideToggle(300);
@@ -5315,12 +5317,12 @@
 		        ? $el.closest('.woocommerce_variation')
 		        : $el.closest('.options_group');
 		}
-		$(document).on('click', '.b2bking-expand-all', function(e) {
+		addNativeDelegatedHandler('click', '.b2bking-expand-all', function(e) {
 		    e.preventDefault();
 		    var $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
 		    $containers.removeClass('collapsed').find('.b2bking-group-content').show();
 		});
-		$(document).on('click', '.b2bking-collapse-all', function(e) {
+		addNativeDelegatedHandler('click', '.b2bking-collapse-all', function(e) {
 		    e.preventDefault();
 		    var $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
 		    $containers.addClass('collapsed').find('.b2bking-group-content').hide();
