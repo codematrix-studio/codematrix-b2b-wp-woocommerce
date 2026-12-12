@@ -3492,7 +3492,7 @@
 		}
 
 		/* USER REGISTRATION DATA - APPROVE REJECT */
-		$('.b2bking_user_registration_user_data_container_element_approval_button_approve').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_approve', function(){
 
 			if ($('.b2bking_user_registration_user_data_container_element_select_group').val() === ''){
 
@@ -3527,7 +3527,7 @@
 			}
 		});
 
-		$('.b2bking_user_registration_user_data_container_element_approval_button_reject').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_reject', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -3553,7 +3553,7 @@
 
 		});
 
-		$('.b2bking_user_registration_user_data_container_element_approval_button_deactivate').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_deactivate', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -3580,7 +3580,7 @@
 		});
 
 		// Download registration files
-		$('.b2bking_user_registration_user_data_container_element_download').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_download', function(){
 			let attachment = $(this).val();
 			if (parseInt(b2bking.download_go_to_file) === 1){
 				var datavar = {
@@ -3662,7 +3662,7 @@
 		}
 
 		// Tools
-		$('.b2bking_price_import_batch_button').on('click', function() {
+		addNativeDelegatedHandler('click', '.b2bking_price_import_batch_button', function() {
 			let method = $(this).data('method');
 			let page = $(this).closest('.b2bking_price_import_page');
 			page.find('.b2bking_price_import_flow').each(function() {
@@ -3674,20 +3674,20 @@
 		});
 
 		// On clicking download price list
-		$('#b2bking_download_products_button').on('click', function() {
+		addNativeDelegatedHandler('click', '#b2bking_download_products_button', function() {
 		    window.location = ajaxurl + '?action=b2bkingdownloadpricelist&security=' + b2bking.security;
 	    });
-		$('#b2bking_download_products_woocommerce_button').on('click', function() {
+		addNativeDelegatedHandler('click', '#b2bking_download_products_woocommerce_button', function() {
 		    window.location = ajaxurl + '?action=b2bkingdownloadpricelist&format=woocommerce&security=' + b2bking.security;
 	    });
 
 	    // Download troubleshooting file
-	    $('#b2bking_download_troubleshooting_button').on('click', function() {
+	    addNativeDelegatedHandler('click', '#b2bking_download_troubleshooting_button', function() {
 		    window.location = ajaxurl + '?action=b2bkingdownloadtroubleshooting&security=' + b2bking.security;
 	    });
 
 	    // On clicking set all users to group
-	    $('#b2bking_set_users_in_group').on('click', function(){
+	    addNativeDelegatedHandler('click', '#b2bking_set_users_in_group', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -3719,7 +3719,7 @@
 	    });
 
         // On clicking set category in bulk
-        $('#b2bking_set_category_in_bulk').on('click', function(){
+        addNativeDelegatedHandler('click', '#b2bking_set_category_in_bulk', function(){
         
     		Swal.fire({
     		  title: b2bking.are_you_sure,
