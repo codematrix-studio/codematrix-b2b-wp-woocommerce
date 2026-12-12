@@ -1,3 +1,15 @@
+## 165. Dynamic Rules and Group Rules — remove obsolete jQuery namespace cleanup (2026-12-12)
+
+**Source commits:**
+- `43018ab2` — `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`.
+- `68d918ff` — `modules/group-rules/admin/assets/js/group-rules-pro.js`.
+
+Both management scripts now rely on their existing per-instance `AbortController` to remove native listeners when rebinding. Removed the leftover `$(document).off('.b2bkingGroupRulesPro')` calls: neither script registers jQuery handlers in these files after the native-event migration, so the calls were redundant. This also removes the misleading Group Rules namespace cleanup from the Dynamic Rules script.
+
+No AJAX, rendering, filtering, bulk-action, or rule-evaluation logic was changed.
+
+**Validation status:** Static CI #1733/#1734 and Runtime CI #766/#767 were triggered for the source commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 164. Admin global JavaScript — settings and legacy rule controls (2026-12-12)
 
 **Source commit:** `0c9033d529882b37c77b06d8b6436ccf43091df5`.
@@ -13,7 +25,7 @@ Updated event handling in `admin/assets/js/adminglobal.js`:
 
 The changes preserve the existing callback bodies and AJAX behavior. Select2-generated changes are deliberately left on jQuery; Chartist, DataTables, WordPress Media Backbone, and WooCommerce lifecycle/custom events are not part of this migration.
 
-**Validation status:** Static CI #1731 and Runtime CI #765 were triggered for this commit and are in progress. The preceding scope fix commit `cc4eaf02` passed Static CI #1730; its Runtime CI #764 was still running at the latest check. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1731 passed. Runtime CI #765 was still running at the latest check. The preceding scope fix commit `cc4eaf02` passed Static CI #1730; Runtime CI #764 was also still running at the latest check. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 124. Public JavaScript — offer PDF download (2026-12-11)
 
