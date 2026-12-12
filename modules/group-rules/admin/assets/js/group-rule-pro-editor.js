@@ -673,30 +673,17 @@ function bindGoldBorderEvents() {
     }
     b2bkingGroupRuleGoldBorderEventController = new AbortController();
 
-    // Rule name input
-    document.querySelectorAll('#b2bking_group_rule_pro_editor_main_container #b2bking_rule_name').forEach(function(element) {
-        ['input', 'change', 'keyup'].forEach(function(type) {
-            element.addEventListener(type, function() {
-                checkElementContent(jQuery(this));
-            }, { signal: b2bkingGroupRuleGoldBorderEventController.signal });
-        });
-    });
+    // One delegated path covers the rule name and both existing/dynamically added condition fields.
+    var fieldSelector = '#b2bking_group_rule_pro_editor_main_container #b2bking_rule_name, ' +
+        '#b2bking_group_rule_pro_editor_main_container .condition-builder input, ' +
+        '#b2bking_group_rule_pro_editor_main_container .condition-builder select';
 
-    // Condition elements already present at initialization
-    document.querySelectorAll('#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select').forEach(function(element) {
-        ['input', 'change', 'keyup'].forEach(function(type) {
-            element.addEventListener(type, function() {
-                checkElementContent(jQuery(this));
-            }, { signal: b2bkingGroupRuleGoldBorderEventController.signal });
-        });
-    });
-
-    // Keep dynamically added condition controls covered by native delegated listeners.
     ['input', 'change', 'keyup'].forEach(function(type) {
         document.addEventListener(type, function(event) {
             var target = event.target instanceof Element ? event.target : null;
-            if (target && target.matches('#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select')) {
-                checkElementContent(jQuery(target));
+            var field = target ? target.closest(fieldSelector) : null;
+            if (field) {
+                checkElementContent(jQuery(field));
             }
         }, { signal: b2bkingGroupRuleGoldBorderEventController.signal });
     });
