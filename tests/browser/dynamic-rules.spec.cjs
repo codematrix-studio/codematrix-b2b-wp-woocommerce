@@ -42,6 +42,28 @@ async function openDynamicRulesList(page) {
   return initialLoadPromise;
 }
 
+async function waitForRuleCardEntranceAnimations(page) {
+  await page.waitForFunction(() => {
+    const cards = Array.from(document.querySelectorAll('.b2bking_dynamic_rules_pro_rule_card'));
+    if (!cards.length) {
+      return false;
+    }
+
+    return cards.every(card => {
+      if (!card.classList.contains('animate-in') && !card.classList.contains('no-animate')) {
+        return false;
+      }
+
+      const style = window.getComputedStyle(card);
+      const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+      const expectedOpacity = card.classList.contains('enabled') ? 1 : 0.45;
+
+      return Math.abs(matrix.m42) < 0.5 &&
+        Math.abs(Number.parseFloat(style.opacity) - expectedOpacity) < 0.02;
+    });
+  }, { timeout: 15000 });
+}
+
 test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
@@ -237,6 +259,9 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
 
   await openDynamicRulesList(page);
   await expect(page.locator('body')).not.toHaveClass(/loading/);
+  // Cards animate into place after the AJAX loading state is cleared.
+  // Wait for opacity/transform to reach their final values before clicking their selection areas.
+  await waitForRuleCardEntranceAnimations(page);
 
   const fixtureNames = ['CM Browser Fixture 02', 'CM Browser Fixture 04'];
   const fixtureCards = fixtureNames.map(name =>
