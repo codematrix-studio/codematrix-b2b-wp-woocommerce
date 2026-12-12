@@ -1839,12 +1839,20 @@
         }
     }
 
-    // Initialize when document is ready
+    // Initialize when document is ready. The admin AJAX loader can request this
+    // script again after the initial page load, so keep one controller instance.
     $(document).ready(function() {
-        // Check if we're on the Dynamic Rules Pro page
-        if ($('#b2bking_dynamic_rules_pro_main_container').length > 0) {
-            new B2BKingDynamicRulesPro();
+        if ($('#b2bking_dynamic_rules_pro_main_container').length === 0) {
+            return;
         }
+
+        const existingInstance = window.b2bkingDynamicRulesProInstance;
+        if (existingInstance && typeof existingInstance.reinitialize === 'function') {
+            existingInstance.reinitialize();
+            return;
+        }
+
+        window.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro();
     });
 
 })(jQuery);
