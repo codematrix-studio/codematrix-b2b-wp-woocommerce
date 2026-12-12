@@ -2916,18 +2916,27 @@ function bindGoldBorderEvents() {
     }
     b2bkingDynamicRuleGoldBorderEventController = new AbortController();
 
-    // Regular controls use native events; Select2's hidden source selects are handled below.
-    var regularControlSelector = '#b2bking_dynamic_rule_pro_editor_main_container input, #b2bking_dynamic_rule_pro_editor_main_container select:not(.select2-hidden-accessible)';
+    // Ordinary inputs use native events, including fields added after initialization.
+    var regularInputSelector = '#b2bking_dynamic_rule_pro_editor_main_container input';
     ['input', 'change', 'keyup'].forEach(function(type) {
         document.addEventListener(type, function(event) {
             var target = event.target instanceof Element ? event.target : null;
-            if (target && target.matches(regularControlSelector)) {
+            if (target && target.matches(regularInputSelector)) {
                 checkElementContent(jQuery(target));
             }
         }, { signal: b2bkingDynamicRuleGoldBorderEventController.signal });
     });
 
-    // Keep the Select2-specific integration on jQuery.
+    // Keep select changes on jQuery because Select2 emits jQuery-only change notifications.
+    var selectSelector = '#b2bking_dynamic_rule_pro_editor_main_container select';
+    var selectEvents = 'input.b2bkingDynamicRuleGoldBorders change.b2bkingDynamicRuleGoldBorders keyup.b2bkingDynamicRuleGoldBorders';
+    jQuery(document)
+        .off(selectEvents, selectSelector)
+        .on(selectEvents, selectSelector, function() {
+            checkElementContent(jQuery(this));
+        });
+
+    // Keep the Select2-container integration separate from its hidden source select.
     jQuery('#b2bking_dynamic_rule_pro_editor_main_container .select2-container')
         .off('change.b2bkingDynamicRuleGoldBorders')
         .on('change.b2bkingDynamicRuleGoldBorders', function() {
