@@ -1,3 +1,21 @@
+## 195. Compatibility metadata and PHP verification matrix (2026-12-12)
+
+**Source/config commits:**
+- `c78f3f00f64e458942a9f790be54315637f03a92` — update plugin header to `WC tested up to: 11.3.2`.
+- `37811415b1cc4c601863064cc05dbc8dbc987760` — expand Static CI to PHP 8.2, 8.3, 8.4 and 8.5.
+- `b1d5119c1563a57db059be16a5bac220264238dd` — expand full WordPress/WooCommerce Runtime CI to PHP 8.2 and 8.5.
+- `dc62ce47f1cf07b3584108a575b78151e3892dd3` — document the verified matrix and limits in `docs/TESTING.md`.
+
+The successful Runtime #810 log confirmed the then-current stable stack: WordPress 7.2, WooCommerce 11.3.2 and PHP 8.2.36. The plugin header now reports WooCommerce 11.3.2 as the highest tested release.
+
+The CI matrix was expanded:
+- **Static:** PHP 8.2, 8.3, 8.4 and 8.5 each run all tracked PHP syntax checks, the standalone PHP validation harness, all standalone JS regression tests, JS/JSX syntax, JSON checks and bundle validation.
+- **Full runtime:** PHP 8.2 and PHP 8.5 each install current stable WordPress and WooCommerce and run the complete runtime smoke, Browser Acceptance, admin-ajax, Price Storage/MyISAM, MCP Adapter and activation/deactivation checks.
+
+Static CI #1830 and #1831 passed across all four PHP versions; Static CI #1832 is validating the progress/documentation commit. Runtime CI #816 is executing both PHP runtime matrix jobs; final results pending.
+
+**Compatibility boundary:** No new minimum PHP or WordPress version is declared. The plugin header still has no `Requires PHP` / `Requires at least` fields. The inherited `WC requires at least: 5.0.0` value is not backed by a runtime test against WooCommerce 5.0; it remains unchanged pending a deliberate oldest-supported-version test. Passing static PHP syntax checks also does not by itself establish runtime compatibility for PHP 8.3/8.4.
+
 ## 194. Classic bulk-order form — enforce quantity min/max/step on dynamically inserted rows (2026-12-12)
 
 **Source commit:** `279522bd9fb6e33adcde16e27c94eadc7cb31f83`.
@@ -9,7 +27,7 @@ Replaced the per-input listener loop with one delegated `document.body` input ha
 
 Added a standalone JS regression confirming the delegated listener, selector, calculation formula and removal of the direct per-input listener.
 
-**Validation status:** Static CI #1821/#1822 passed. Static #1822 reported 13/13 standalone JavaScript tests and 95/95 PHP validation tests, with syntax and bundle checks successful. Production build workflow #10 passed and refreshed `public.min.js`. Runtime CI #813 is in Browser Acceptance; final result pending. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1821/#1822 passed: 13/13 standalone JavaScript tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production build workflow #10 passed and refreshed `public.min.js`. Runtime #813 completed with 25/26 browser tests passing; the only failure was the shared admin-login fixture expecting the password to survive a later username fill (Chromium autofill cleared it). The application quantity handler was not the failing test. The login fixture now fills username first and password last; Runtime #814 is rerunning it. Runtime #816 is the new PHP 8.2/8.5 matrix run. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 193. Production JS build — retry publishing from the latest main after concurrent pushes (2026-12-12)
 
