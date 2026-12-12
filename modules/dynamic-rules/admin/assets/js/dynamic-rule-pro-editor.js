@@ -136,6 +136,7 @@ var b2bkingDynamicRuleCardEventController = null;
 var b2bkingDynamicRulePriceTierEventController = null;
 var b2bkingDynamicRuleInfoTableEventController = null;
 var b2bkingRuleEditorEventController = null;
+var b2bkingCustomRuleTypeDropdownController = null;
 
 function bindEditorEvents() {
     if (b2bkingRuleEditorEventController) {
@@ -167,7 +168,7 @@ function bindEditorEvents() {
     });
     
     // Rule type change
-    jQuery('#b2bking_rule_select_what_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_select_what_pro', function() {
         clearCardError(jQuery(this));
         // Update card visibility first
         showHideDiscountOptions();
@@ -3461,23 +3462,26 @@ function initializeCustomRuleTypeDropdown() {
         });
     }
     
+    if (b2bkingCustomRuleTypeDropdownController) {
+        b2bkingCustomRuleTypeDropdownController.abort();
+    }
+    b2bkingCustomRuleTypeDropdownController = new AbortController();
+
     // Handle dropdown toggle
-    $dropdownButton.on('click', function(e) {
-        
+    $dropdownButton[0].addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         $customDropdown.toggleClass('open');
-        
+
         if ($customDropdown.hasClass('open')) {
-            // Position and show instantly
             positionDropdownList();
             $dropdownList.show();
 
-            // Clear search 
-            $searchInput.val('').trigger('input');
-            
-            // Only focus on search input on first open
+            // Clear search using a native input event so the delegated listener runs.
+            $searchInput.val('');
+            $searchInput[0].dispatchEvent(new Event('input', { bubbles: true }));
+
             if (!hasBeenOpenedBefore) {
                 setTimeout(function() {
                     $searchInput.focus();
@@ -3487,95 +3491,107 @@ function initializeCustomRuleTypeDropdown() {
         } else {
             $dropdownList.hide();
         }
-
-
-    });
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
     
-    // Handle option selection
-    $dropdownList.on('click', '.b2bking-custom-dropdown-option', function(e) {
+    // Handle option selection through native delegation on the dropdown list.
+    $dropdownList[0].addEventListener('click', function(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        const option = target ? target.closest('.b2bking-custom-dropdown-option') : null;
+        if (!option) {
+            return;
+        }
+
         e.preventDefault();
         e.stopPropagation();
-        
-        const value = jQuery(this).data('value');
-        const text = jQuery(this).find('.b2bking-custom-dropdown-option-text').text();
-        
-        // Update original select
-        $originalSelect.val(value).trigger('change');
-        
-        // Update dropdown button
+
+        const value = jQuery(option).data('value');
+
+        // Update original select and notify native and jQuery listeners.
+        $originalSelect.val(value);
+        $originalSelect[0].dispatchEvent(new Event('change', { bubbles: true }));
+
         updateDropdownButton();
-        
-        // Check for has-content class
         checkCustomDropdownContent();
-        
-        // Close dropdown
         $customDropdown.removeClass('open');
         $dropdownList.hide();
-        
-        // Clear search
         $searchInput.val('');
-    });
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
     
-    // Handle search input
-    $dropdownList.on('input', '.b2bking-custom-dropdown-search', function(e) {
+    // Search and keyboard interactions are delegated from the dropdown list.
+    $dropdownList[0].addEventListener('input', function(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        const searchInput = target ? target.closest('.b2bking-custom-dropdown-search') : null;
+        if (!searchInput) {
+            return;
+        }
         e.stopPropagation();
-        const searchText = jQuery(this).val();
-        filterDropdownOptions(searchText);
-    });
-    
-    // Handle keyboard in search input
-    $dropdownList.on('keydown', '.b2bking-custom-dropdown-search', function(e) {
+        filterDropdownOptions(jQuery(searchInput).val());
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
+
+    $dropdownList[0].addEventListener('keydown', function(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        const searchInput = target ? target.closest('.b2bking-custom-dropdown-search') : null;
+        if (!searchInput) {
+            return;
+        }
         e.stopPropagation();
-        
+
         if (e.key === 'Escape') {
             $customDropdown.removeClass('open');
             $dropdownList.hide();
             $searchInput.val('');
             filterDropdownOptions('');
-            $dropdownButton.focus();
+            $dropdownButton.trigger('focus');
         } else if (e.key === 'Enter') {
-            // Select first visible option
-            const $firstVisible = $dropdownList.find('.b2bking-custom-dropdown-option:visible').first();
-            if ($firstVisible.length) {
-                $firstVisible.trigger('click');
+            const firstVisible = $dropdownList.find('.b2bking-custom-dropdown-option:visible').first()[0];
+            if (firstVisible) {
+                firstVisible.click();
             }
         }
-    });
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
+
+    // Prevent search input clicks from closing the dropdown.
+    $dropdownList[0].addEventListener('click', function(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('.b2bking-custom-dropdown-search')) {
+            e.stopPropagation();
+        }
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
     
-    // Prevent search input from closing dropdown
-    $dropdownList.on('click', '.b2bking-custom-dropdown-search', function(e) {
-        e.stopPropagation();
-    });
-    
-    // Close dropdown when clicking outside
-    jQuery(document).on('click', function(e) {
-        if (!jQuery(e.target).closest('.b2bking-custom-rule-type-dropdown').length) {
+    // Close dropdown when clicking outside.
+    document.addEventListener('click', function(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target || !target.closest('.b2bking-custom-rule-type-dropdown')) {
             $customDropdown.removeClass('open');
             $dropdownList.hide();
         }
-    });
-    
-    // Handle keyboard navigation
-    $dropdownButton.on('keydown', function(e) {
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
+
+    // Handle keyboard navigation on the button and options.
+    $dropdownButton[0].addEventListener('keydown', function(e) {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            $dropdownButton.trigger('click');
+            $dropdownButton[0].click();
         }
-    });
-    
-    $dropdownList.on('keydown', '.b2bking-custom-dropdown-option', function(e) {
-        if (e.key === 'Enter') {
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
+
+    $dropdownList[0].addEventListener('keydown', function(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        const option = target ? target.closest('.b2bking-custom-dropdown-option') : null;
+        if (option && e.key === 'Enter') {
             e.preventDefault();
-            jQuery(this).trigger('click');
+            option.click();
         }
-    });
-    
-    // Reposition dropdown on scroll and resize
-    jQuery(window).on('scroll resize', function() {
+    }, { signal: b2bkingCustomRuleTypeDropdownController.signal });
+
+    // Reposition dropdown on scroll and resize.
+    const repositionDropdown = function() {
         if ($customDropdown.hasClass('open')) {
             positionDropdownList();
         }
-    });
+    };
+    window.addEventListener('scroll', repositionDropdown, { signal: b2bkingCustomRuleTypeDropdownController.signal });
+    window.addEventListener('resize', repositionDropdown, { signal: b2bkingCustomRuleTypeDropdownController.signal });
     
     // Check for has-content class on initialization
     checkCustomDropdownContent();
