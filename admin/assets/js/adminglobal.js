@@ -10,6 +10,17 @@
 	$( document ).ready(function() {
 		var b2bkingOfferProductSelectorObserver = null;
 
+		// Shared delegated listener helper used across admin page initializers.
+		function addNativeDelegatedHandler(type, selector, handler) {
+			document.body.addEventListener(type, function(event) {
+				var target = event.target instanceof Element ? event.target : null;
+				var matchedElement = target ? target.closest(selector) : null;
+				if (matchedElement) {
+					handler.call(matchedElement, event);
+				}
+			});
+		}
+
 		// Compact only classic product forms that would reach PHP's input-variable limit.
 		var productForm = document.querySelector('form#post');
 		var productPostType = productForm ? productForm.querySelector('[name="post_type"]') : null;
@@ -448,15 +459,6 @@
 		
 		function initialize_elements(){
 
-			// Keep delegated callback context compatible with jQuery: `this` is the matched element.
-			function addNativeDelegatedHandler(type, selector, handler) {
-				document.body.addEventListener(type, function(event) {
-					var matchedElement = event.target.closest(selector);
-					if (matchedElement) {
-						handler.call(matchedElement, event);
-					}
-				});
-			}
 
 			// Move header to top of page
 			jQuery('#wpbody-content').prepend(jQuery('#b2bking_admin_header_bar').detach());
