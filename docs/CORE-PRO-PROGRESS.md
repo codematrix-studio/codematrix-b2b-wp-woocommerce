@@ -25,7 +25,7 @@ The initializer now stores one instance in `window.b2bkingGroupRulesProInstance`
 
 Added `tests/browser/group-rules.spec.cjs`: it opens the Group Rules page, records the controller object, deliberately injects the script again, waits for the reload AJAX request, and asserts that the controller identity is unchanged.
 
-**Validation status:** Runtime CI #784/#785 and Static CI #1764/#1765 were triggered for the source and browser regression commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1764 and #1765 passed. Runtime CI #784 passed the browser acceptance step and is completing the subsequent HTTP/runtime checks. Runtime CI #785 is running the expanded browser suite with the explicit Group Rules singleton regression. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 177. Dynamic Rules admin — prevent duplicate controller instances when AJAX reloads the script (2026-12-12)
 
