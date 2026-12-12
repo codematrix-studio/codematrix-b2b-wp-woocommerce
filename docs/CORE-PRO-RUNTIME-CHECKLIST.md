@@ -242,24 +242,42 @@ The browser fixture seed and cleanup run in CI; cleanup executes even when the b
 
 ### 11.8. Group Rules — runtime status
 
-**Status: NOT TESTED.** The save/publish sequence above is Dynamic Rules, not Group Rules, and must not be counted as Group Rules evidence.
-**Actual Group Rules screen:** the bundled module registers the menu at `admin.php?page=b2bking_group_rules_pro`; its editor is `admin.php?page=b2bking_group_rule_pro_editor`. The Dynamic Rules editor/list is a separate area and must not be used as evidence for Group Rules.
+**Status: PARTIALLY VERIFIED in disposable WordPress/WooCommerce CI.** The admin editor/list CRUD flow, AJAX-page lifecycle cleanup, server-side order evaluator, registered order-status handler and scheduled periodic batch are now covered. Local Herd/production acceptance and the HPOS/classic storage matrix remain NOT TESTED.
 
+**Actual Group Rules screens:**
+- List: `admin.php?page=b2bking_group_rules_pro`.
+- Editor: `admin.php?page=b2bking_group_rule_pro_editor`.
+- This is separate from the Dynamic Rules editor/list and must not be counted as Dynamic Rules evidence.
 
-The actual Group Rules implementation is separate: legacy CPT `b2bking_grule` / Group Rule metabox and the bundled Group Rules PRO module. The module is loaded by the central bootstrap when WooCommerce and its Group Rules option are enabled; its order-status handler evaluates published rules and updates customer groups. These source-level facts do not establish runtime operation.
+**Browser UI coverage — PASS:**
+- Creates an `All Groups → CM CRM Hub Browser Fixture Group` rule using `total_spent >= 100`.
+- Verifies the save request and returned Group Rule ID.
+- Updates the same record (same ID), returns to the Group Rules list, searches by updated title and confirms the card displays its source scope, target group and condition.
+- Deletes the temporary rule through the per-rule UI control and verifies that the card disappears.
+- Repeated script evaluation reuses the singleton Group Rules controller.
+- Real admin AJAX navigation from the Group Rules editor to the list aborts the prior editor and gold-border controllers, clears its five owned debounce/notification/save-button timers and ignores a deliberately delayed save callback.
 
-Required runtime checks remain:
-- open the actual Group Rules module/list (not Dynamic Rules);
-- create and publish a Group Rule using a supported order-value threshold and target group;
-- confirm it appears in the Group Rules list/editor;
-- verify that a qualifying customer's completed-order total triggers the intended group change;
-- verify the change is reversed or recalculated correctly if an order leaves the configured qualifying status, according to the configured rule/status behavior;
-- check the Group Rules log if enabled.
+**Browser CI evidence:**
+- Runtime CI [#822](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49027263861) — SUCCESS on PHP 8.2 and PHP 8.5, 28/28 browser tests per matrix job. Includes editor create/update/list/delete.
+- Runtime CI [#830](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49029152770) — SUCCESS on PHP 8.2 and PHP 8.5, 29/29 browser tests per matrix job. Includes the Group Rules stale-save/timer cleanup regression plus the full CRUD flow.
+- Static CI #1857 and #1860 passed across PHP 8.2, 8.3, 8.4 and 8.5.
 
-**Scope:** no Group Rules-specific runtime result is claimed from the save/publish messages in this sequence.
+**Server-side runtime coverage — PASS in `tests/runtime/wp-smoke.php`:**
+- Creates an isolated B2B customer, target group, completed WooCommerce orders and a published PRO Group Rule.
+- Calls the real `apply_group_rules_pro_on_order()` evaluator and verifies that a qualifying completed-order lifetime-spend rule assigns the target group.
+- Invokes the registered `woocommerce_order_status_changed` hook and verifies the customer is promoted to the target group.
+- Runs `run_periodic_cron_batch()` with an isolated one-user batch and verifies the target-group assignment and per-customer daily throttle marker.
+- Rebuilds and verifies the parent account's all-time and recent order index with parent + subaccount completed orders, and confirms that subaccount orders are excluded when parent-account equivalence is disabled.
 
-**Automated runtime coverage (2026-12-06):** the WordPress/WooCommerce smoke suite creates an isolated B2B customer, a published target group, a completed WooCommerce order and a published PRO Group Rule (`total_spent >= 100`). It verifies three distinct execution paths: direct order evaluator, the registered `woocommerce_order_status_changed` hook, and the scheduled periodic batch callback with a one-user batch. The periodic assertions also check the per-customer daily throttle marker. CI run 47605183401 passed the original order-evaluator scenario; the expanded status-change and cron assertions are pending their own CI run. Subaccount aggregation and the browser editor flow remain NOT TESTED.
+Runtime #822 and #830 both passed the full PHP 8.2/PHP 8.5 workflow after these assertions.
 
+**Still NOT TESTED / boundaries:**
+- Reversal/recalculation when an already-counted order later leaves the configured qualifying status (for example, completed → processing/refunded) is not explicitly asserted by the current fixture.
+- Group Rules log output/UI is not independently verified.
+- HPOS/classic order-storage matrix and local Herd/manual acceptance remain NOT TESTED.
+- The browser CRUD scenario is a UI persistence test; it does not itself place an order. The separate PHP runtime fixture is the evidence for evaluator, order-status hook and cron group transitions.
+
+**Scope:** this section supersedes the previous blanket `NOT TESTED` label for Group Rules; it does not mark every behavior of the module as fully accepted.
 
 #### Group Rules source audit — static only (2026-12-04)
 
