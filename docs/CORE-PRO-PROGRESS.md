@@ -35,7 +35,7 @@ Added two standalone JavaScript regression tests to verify that:
 - Delete remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_delete` request.
 - Update remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_update` request.
 
-**Validation status:** Static CI #1816/#1817 passed for the source and formatting commits. Static CI #1818 passed the delete/update regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production builds #8/#9 passed. Runtime #811 and #812 both passed in full, including Browser Acceptance, Dynamic Rules admin-ajax, Price Storage/MyISAM, MCP Adapter, activation/deactivation and activation without WooCommerce.
+**Validation status:** Static CI #1816/#1817 passed for the source and formatting commits. Static CI #1818 passed the delete/update regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production builds #8/#9 passed. Runtime #811 and #812 are both confirmed SUCCESS, including Browser Acceptance, Dynamic Rules admin-ajax, Price Storage/MyISAM, MCP Adapter, activation/deactivation and activation without WooCommerce.
 
 ## 191. Checkout — delegate shipping-country VAT validation across WooCommerce fragment replacement (2026-12-12)
 
