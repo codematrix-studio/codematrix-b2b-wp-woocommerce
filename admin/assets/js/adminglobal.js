@@ -2333,7 +2333,7 @@
 			return docDefinition;
 		}
 
-		$('.b2bking_email_offer_button').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_email_offer_button', function(){
 
 			Swal.fire({
 			  title: b2bking.are_you_sure,
@@ -2382,7 +2382,7 @@
 			
 		});
 
-		$('.b2bking_make_offer').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_make_offer', function(){
 			
 			window.location = b2bking.new_offer_link+'&quote='+$('#post_ID').val();
 
@@ -2390,7 +2390,7 @@
 		
 
 		// download offer
-		$('.b2bking_download_offer_button').on('click', function(){
+		addNativeDelegatedHandler('click', '.b2bking_download_offer_button', function(){
 			var docDefinition = generateOfferPdfDefinition();
 			pdfMake.createPdf(docDefinition).download(b2bking.offer_file_name + '.pdf');
 		});
@@ -2555,7 +2555,7 @@
 		initializeUserSearchDropdown($('#b2bking_transfer_subaccounts_to'), b2bking.transfer_subaccounts_to_placeholder);
 
 		// On clicking the "Add user button in the Product Category User Visibility table"
-		$("#b2bking_category_add_user").on("click",function(){
+		addNativeDelegatedHandler('click', '#b2bking_category_add_user', function(){
 			// Find the closest dropdown relative to this button
 			var $button = $(this);
 			var $container = $button.closest('.b2bking_category_users_textarea_buttons_container');
@@ -2631,7 +2631,7 @@
 		updateProductVisibilityOptions();
 
 		// On Product Visibility option change, update product visibility options 
-		$('#b2bking_product_visibility_override').change(function() {
+		addNativeDelegatedHandler('change', '#b2bking_product_visibility_override', function() {
 			updateProductVisibilityOptions();
 		});
 
@@ -2660,7 +2660,7 @@
 		jQuery('#salesking_additional_agents').select2();
 
 		showHideMultipleAgentsSelector();
-		$('#b2bking_rule_select_agents_who').change(showHideMultipleAgentsSelector);
+		addNativeDelegatedHandler('change', '#b2bking_rule_select_agents_who', showHideMultipleAgentsSelector);
 		function showHideMultipleAgentsSelector(){
 			let selectedValue = $('#b2bking_rule_select_agents_who').val();
 			if (selectedValue === 'multiple_options'){
@@ -2671,7 +2671,7 @@
 		}
 
 		// Value Condition Error - show discount everywhere
-		jQuery('#publish').on('click', function(e){
+		addNativeDelegatedHandler('click', '#publish', function(e){
 
 			if (jQuery('#b2bking_rule_select_what').val() === 'discount_amount' || jQuery('#b2bking_rule_select_what').val() === 'discount_percentage'){
 
@@ -3462,7 +3462,7 @@
 		// On load, update 
 		updateUserShippingPayment();
 		// On change, update
-		$('.b2bking_user_shipping_payment_methods_container_content_override_select').change(updateUserShippingPayment);
+		addNativeDelegatedHandler('change', '.b2bking_user_shipping_payment_methods_container_content_override_select', updateUserShippingPayment);
 
 		function updateUserShippingPayment(){
 			let selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();
@@ -3480,7 +3480,7 @@
 		// On load, show hide user choices 
 		showHideUserChoices();
 
-		$('.b2bking_custom_field_settings_metabox_bottom_field_type_select').change(showHideUserChoices);
+		addNativeDelegatedHandler('change', '.b2bking_custom_field_settings_metabox_bottom_field_type_select', showHideUserChoices);
 
 		function showHideUserChoices(){
 			let selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();
@@ -3613,7 +3613,7 @@
 		});
 		
 		updateAddToBilling();
-		$('#b2bking_custom_field_billing_connection_metabox_select').change(updateAddToBilling);
+		addNativeDelegatedHandler('change', '#b2bking_custom_field_billing_connection_metabox_select', updateAddToBilling);
 		// Billing field connection, show add to billing only if default connection is none
 		function updateAddToBilling(){
 			let billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();
