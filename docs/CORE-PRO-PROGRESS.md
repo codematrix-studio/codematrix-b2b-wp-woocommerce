@@ -12,7 +12,7 @@ The CI matrix was expanded:
 - **Static:** PHP 8.2, 8.3, 8.4 and 8.5 each run all tracked PHP syntax checks, the standalone PHP validation harness, all standalone JS regression tests, JS/JSX syntax, JSON checks and bundle validation.
 - **Full runtime:** PHP 8.2 and PHP 8.5 each install current stable WordPress and WooCommerce and run the complete runtime smoke, Browser Acceptance, admin-ajax, Price Storage/MyISAM, MCP Adapter and activation/deactivation checks.
 
-Static CI #1830/#1831/#1832 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #815 passed the full WordPress 7.2/WooCommerce 11.3.2 suite on PHP 8.2. Runtime CI #816 is executing both PHP 8.2 and PHP 8.5 matrix jobs; final matrix results pending.
+Static CI #1830/#1831/#1832/#1834 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #815 passed the full WordPress 7.2/WooCommerce 11.3.2 suite on PHP 8.2. Runtime CI #816 passed the full WordPress/WooCommerce runtime suite on both PHP 8.2 and PHP 8.5, including Browser Acceptance, admin-ajax, Price Storage/MyISAM, MCP Adapter, activation/deactivation and activation without WooCommerce.
 
 **Compatibility boundary:** No new minimum PHP or WordPress version is declared. The plugin header still has no `Requires PHP` / `Requires at least` fields. The inherited `WC requires at least: 5.0.0` value is not backed by a runtime test against WooCommerce 5.0; it remains unchanged pending a deliberate oldest-supported-version test. Passing static PHP syntax checks also does not by itself establish runtime compatibility for PHP 8.3/8.4.
 
@@ -27,7 +27,7 @@ Replaced the per-input listener loop with one delegated `document.body` input ha
 
 Added a standalone JS regression confirming the delegated listener, selector, calculation formula and removal of the direct per-input listener.
 
-**Validation status:** Static CI #1821/#1822 passed: 13/13 standalone JavaScript tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production build workflow #10 passed and refreshed `public.min.js`. Runtime #813 completed with 25/26 browser tests passing; the only failure was the shared admin-login fixture expecting the password to survive a later username fill (Chromium autofill cleared it). The application quantity handler was not the failing test. The login fixture now fills username first and password last; Runtime #814 is rerunning it. Runtime #816 is the new PHP 8.2/8.5 matrix run. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1821/#1822 passed: 13/13 standalone JavaScript tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production build workflow #10 passed and refreshed `public.min.js`. Runtime #813 had 25/26 browser tests pass; its only failure was the shared admin-login fixture because Chromium autofill cleared the password after the username was changed. Filling username first and password last corrected the fixture. Runtime #814 passed in full, including 26/26 browser tests and all runtime checks. Runtime #816 also passed the complete PHP 8.2/8.5 matrix; see §195. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 193. Production JS build — retry publishing from the latest main after concurrent pushes (2026-12-12)
 
