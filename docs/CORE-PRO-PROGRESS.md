@@ -1466,3 +1466,25 @@ Converted ten event handlers in `modules/group-rules/admin/assets/js/group-rules
 The checkbox slider now dispatches a bubbling native `change` event, so the native checkbox handler and any jQuery listeners receive the updated state. Existing status AJAX requests, loading guards, and propagation/default-prevention behavior are preserved.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
+
+
+## 152. Group Rules Pro — pagination and editor form controls (2026-12-12)
+
+**Source commits:** `462bce1f` (`group-rules-pro.js`), `4b649102` (`group-rule-pro-editor.js`).
+
+Converted ten plugin-owned event handlers:
+
+- [x] Dismiss a group-rule status message.
+- [x] Navigate to the first page.
+- [x] Navigate to the previous page.
+- [x] Navigate to the next page.
+- [x] Navigate to the last page.
+- [x] Navigate to a selected pagination page.
+- [x] Update the group-rule preview when the rule name changes (input/change/keyup).
+- [x] Refresh visibility and preview when the condition type changes.
+- [x] Refresh visibility and preview when the operator changes.
+- [x] Select a target customer group from the group-option grid.
+
+The editor uses its own `AbortController` and aborts old native listeners before rebinding. Existing jQuery handlers for the remaining editor controls are unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
