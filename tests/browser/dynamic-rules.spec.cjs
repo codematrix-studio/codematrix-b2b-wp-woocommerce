@@ -66,6 +66,11 @@ async function waitForRuleCardEntranceAnimations(page) {
 
 async function waitForRuleCardLayoutToSettle(page) {
   await page.waitForFunction(() => {
+    const toolbar = window.jQuery ? window.jQuery('#b2bking_dynamic_rules_pro_bulk_toolbar') : null;
+    if (!toolbar || !toolbar.length || !toolbar.is(':visible') || toolbar.is(':animated')) {
+      return false;
+    }
+
     const cards = Array.from(document.querySelectorAll('.b2bking_dynamic_rules_pro_rule_card'));
     if (!cards.length) {
       return false;
