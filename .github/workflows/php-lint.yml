@@ -30,9 +30,17 @@ jobs:
         run: npm install --no-save --no-package-lock esbuild@0.25.0
 
       - name: Verify production public JavaScript bundle
+        shell: bash
         run: |
+          set -euo pipefail
           ./node_modules/.bin/esbuild public/assets/js/public.js --minify --outfile=/tmp/codematrix-public.min.js --log-level=error
-          cmp /tmp/codematrix-public.min.js public/assets/js/public.min.js
+
+          if git diff --quiet HEAD^ HEAD -- public/assets/js/public.js; then
+            cmp /tmp/codematrix-public.min.js public/assets/js/public.min.js
+          else
+            echo "public.js changed in this commit; the production-build workflow will commit public.min.js separately."
+            echo "Byte-for-byte parity is checked by Static CI on the generated-bundle commit."
+          fi
 
       - name: Check PHP syntax in every tracked PHP file
         shell: bash
@@ -47,8 +55,8 @@ jobs:
       - name: Run standalone validation tests
         run: php tests/php/validation-tests.php
 
-      - name: Test tiered pricing quantity helpers
-        run: node --test tests/js/tiered-pricing-utils.test.js
+      - name: Run standalone JavaScript regression tests
+        run: node --test tests/js/*.test.js
 
       - name: Check JavaScript and JSX syntax in every tracked JavaScript file
         shell: bash
