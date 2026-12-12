@@ -66,8 +66,17 @@ async function waitForRuleCardEntranceAnimations(page) {
 
 async function waitForRuleCardLayoutToSettle(page) {
   await page.waitForFunction(() => {
-    const toolbar = window.jQuery ? window.jQuery('#b2bking_dynamic_rules_pro_bulk_toolbar') : null;
-    if (!toolbar || !toolbar.length || !toolbar.is(':visible') || toolbar.is(':animated')) {
+    const toolbar = document.querySelector('#b2bking_dynamic_rules_pro_bulk_toolbar');
+    if (!toolbar) {
+      return false;
+    }
+
+    const toolbarRect = toolbar.getBoundingClientRect();
+    const toolbarStyle = window.getComputedStyle(toolbar);
+    // jQuery's slideDown initially makes the toolbar "visible" at a fraction
+    // of a pixel. Wait until its actual content height is available.
+    if (toolbarStyle.display === 'none' || toolbarRect.height < 10 ||
+        toolbarRect.height + 1 < toolbar.scrollHeight) {
       return false;
     }
 
@@ -89,7 +98,7 @@ async function waitForRuleCardLayoutToSettle(page) {
 
     window.__b2bkingRuleCardLayoutSignature = signature;
     return false;
-  }, { polling: 50, timeout: 5000 });
+  }, { polling: 50, timeout: 10000 });
 }
 
 test.beforeEach(async ({ page }) => {
@@ -300,8 +309,31 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
 
   await openDynamicRulesList(page);
   await expect(page.locator('body')).not.toHaveClass(/loading/);
+  // The admin AJAX loader can request this script a second time on the same page.
+  // Re-execute it deliberately and verify that the controller remains a singleton.
+  await page.waitForFunction(() =>
+    window.b2bkingDynamicRulesProInstance &&
+    typeof window.b2bkingDynamicRulesProInstance.reinitialize === 'function'
+  );
+  const dynamicRulesScriptUrl = await page.locator('script[src*="dynamic-rules-pro.js"]').first().getAttribute('src');
+  expect(dynamicRulesScriptUrl, 'Dynamic Rules controller script URL').toBeTruthy();
+  await page.evaluate(() => {
+    window.__b2bkingOriginalDynamicRulesInstance = window.b2bkingDynamicRulesProInstance;
+  });
+  const reinitializeResponsePromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: '' })
+  );
+  await page.addScriptTag({ url: dynamicRulesScriptUrl });
+  await reinitializeResponsePromise;
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingDynamicRulesProInstance === window.__b2bkingOriginalDynamicRulesInstance
+    ),
+    'Re-executing dynamic-rules-pro.js must reuse the existing controller'
+  ).toBe(true);
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
+
   // Cards animate into place after the AJAX loading state is cleared.
-  // Wait for opacity/transform to reach their final values before clicking their selection areas.
   await waitForRuleCardEntranceAnimations(page);
 
   const fixtureNames = ['CM Browser Fixture 02', 'CM Browser Fixture 04'];
