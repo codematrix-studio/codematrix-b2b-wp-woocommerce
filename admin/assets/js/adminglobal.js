@@ -357,162 +357,81 @@
 
 		initialize_elements();
 
-		$('body').on('click','.b2bking_admin_groups_main_container_main_row_right_box_first', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('b2c_users');
-			}
-		});
+		// Делегированная нативная обработка переходов между разделами админки.
+		document.body.addEventListener('click', function(event) {
+			const navigationActions = [
+				{ selector: '.b2bking_admin_groups_main_container_main_row_right_box_first', page: 'b2c_users' },
+				{ selector: '.b2bking_admin_groups_main_container_main_row_right_box_second', page: 'logged_out_users' },
+				{ selector: '.b2bking_above_top_title_button_right_button, .b2bking_go_groups', page: 'groups' },
+				{ selector: '.b2bking_go_edit_grules', page: 'edit_b2bking_grule', after: function() { $('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4); } },
+				{ selector: '.b2bking_go_edit_conversations', page: 'edit_b2bking_conversation', after: function() { $('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5); } },
+				{ selector: '.b2bking_go_edit_offers', page: 'edit_b2bking_offer', after: function() { $('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6); } },
+				{ selector: '.b2bking_go_edit_rules', page: 'edit_b2bking_rule', after: function() { $('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7); } },
+				{ selector: '.b2bking_go_edit_roles', page: 'edit_b2bking_custom_role', after: function() { $('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8); } },
+				{ selector: '.b2bking_go_edit_fields', page: 'edit_b2bking_custom_field', after: function() { $('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9); } },
+				{ selector: '.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_go_edit_groups', page: 'edit_b2bking_group', after: function() {
+					var backLink = '<a href="' + b2bking.groupspage + '" class="page-title-action b2bking_go_groups">' + b2bking.goback_text + '</a>';
+					setTimeout(function() { $('.page-title-action').after(backLink); }, 650);
+				} }
+			];
 
-		$('body').on('click','.b2bking_admin_groups_main_container_main_row_right_box_second', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('logged_out_users');
-			}
-		});
-
-		$('body').on('click','.b2bking_above_top_title_button_right_button, .b2bking_go_groups', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('groups');
+			for (const action of navigationActions) {
+				if (!event.target.closest(action.selector)) {
+					continue;
+				}
+				if (b2bking.ajax_pages_load === 'enabled') {
+					event.preventDefault();
+					page_switch(action.page);
+					if (action.after) {
+						setTimeout(action.after, 650);
+					}
+				}
+				break;
 			}
 		});
 
 		var linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.edit-php.post-type-b2bking_group .page-title-action').after(linkstext);
+			$('.edit-php.post-type-b2bking_group .page-title-action').after(linkstext);
 		}, 650);
 
 		var linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action b2bking_go_edit_groups">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_group .page-title-action').after(linkstext3);
+			$('.post-php.post-type-b2bking_group .page-title-action').after(linkstext3);
 		}, 650);
 
-		// GROUP RULES BACK BUTTON
+		// Кнопка возврата из редактирования правила группы.
 		var linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action b2bking_go_edit_grules">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4);
+			$('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4);
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_grules', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_grule');
-
-				setTimeout(function(){
-					$('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4);
-				}, 650);
-			}
-		});
-
-		// whitelabel
-		var field = document.querySelector('[name="b2bking_whitelabel_pluginname_setting"]');
-		if (field !== null && field !== undefined){
-			field.addEventListener('keypress', function ( event ) {  
-			   var key = event.keyCode;
-			    if (key === 32) {
-			      event.preventDefault();
-			    }
-			});
-		}
-		
-
-		// CONVERSATION BACK BUTTON
+		// Кнопки возврата из редактирования сущностей.
 		var linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action b2bking_go_edit_conversations">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5);
+			$('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5);
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_conversations', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_conversation');
-
-				setTimeout(function(){
-					$('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5);
-				}, 650);
-			}
-		});
-
-		// OFFER BACK BUTTON
 		var linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action b2bking_go_edit_offers">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6);
+			$('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6);
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_offers', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_offer');
-
-				setTimeout(function(){
-					$('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6);
-				}, 650);
-			}
-		});
-
-		// DYNAMIC RULES BACK BUTTON
 		var linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action b2bking_go_edit_rules">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7);
+			$('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7);
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_rules', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_rule');
-
-				setTimeout(function(){
-					$('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7);
-				}, 650);
-			}
-		});
-
-		// REGISTRATION ROLES BACK BUTTON
 		var linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_roles">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8);
+			$('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8);
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_roles', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_custom_role');
-
-				setTimeout(function(){
-					$('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8);
-				}, 650);
-			}
-		});
-
-		// REGISTRATION FIELDS BACK BUTTON
 		var linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_fields">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
-				$('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9);
+			$('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9);
 		}, 650);
 
-		$('body').on('click','.b2bking_go_edit_fields', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_custom_field');
-
-				setTimeout(function(){
-					$('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9);
-				}, 650);
-			}
-		});
-
-		$('body').on('click','.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_go_edit_groups', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('edit_b2bking_group');
-				var linkstext2 = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
-
-				setTimeout(function(){
-					$(".page-title-action").after(linkstext2);
-				}, 650);
-			}
-		});
 
 
 		
