@@ -131,6 +131,10 @@ function showHideRuleTypeDescription() {
     }
 }
 
+var b2bkingDynamicRuleSearchEventController = null;
+var b2bkingDynamicRuleCardEventController = null;
+var b2bkingDynamicRulePriceTierEventController = null;
+var b2bkingDynamicRuleInfoTableEventController = null;
 var b2bkingRuleEditorEventController = null;
 
 function bindEditorEvents() {
@@ -375,41 +379,41 @@ function bindEditorEvents() {
     var euCountriesList = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
     
     // Select all EU countries button
-    countriesSelectEU.off('click').on('click', function(e) {
+    addNativeEditorListener('click', '.b2bking-select-eu-countries', function(e) {
         e.preventDefault();
         var currentValues = countriesSelectElement.val() || [];
         var allValues = countriesSelectElement.find('option').map(function() {
             return jQuery(this).val();
         }).get();
-        
+
         // Get all non-EU countries that are currently selected
         var nonEUValues = jQuery.grep(allValues, function(value) {
             return euCountriesList.indexOf(value) === -1 && currentValues.indexOf(value) !== -1;
         });
-        
+
         // Combine EU countries with currently selected non-EU countries
         var newValues = euCountriesList.concat(nonEUValues);
         countriesSelectElement.val(newValues).trigger('change');
     });
     
     // Select all non-EU countries button
-    countriesSelectNonEU.off('click').on('click', function(e) {
+    addNativeEditorListener('click', '.b2bking-select-non-eu-countries', function(e) {
         e.preventDefault();
         var currentValues = countriesSelectElement.val() || [];
         var allValues = countriesSelectElement.find('option').map(function() {
             return jQuery(this).val();
         }).get();
-        
+
         // Get all EU countries that are currently selected
         var euValues = jQuery.grep(currentValues, function(value) {
             return euCountriesList.indexOf(value) !== -1;
         });
-        
+
         // Get all non-EU countries
         var nonEUValues = jQuery.grep(allValues, function(value) {
             return euCountriesList.indexOf(value) === -1;
         });
-        
+
         // Combine currently selected EU countries with all non-EU countries
         var newValues = euValues.concat(nonEUValues);
         countriesSelectElement.val(newValues).trigger('change');
@@ -2183,22 +2187,33 @@ function initializeSelect2Search() {
         });
 
         // Handle mutual exclusivity between tags and brands
-        jQuery('#search_tags_pro, #search_brands_pro').on('change', function() {
-            var $this = jQuery(this);
+        if (b2bkingDynamicRuleSearchEventController) {
+            b2bkingDynamicRuleSearchEventController.abort();
+        }
+        b2bkingDynamicRuleSearchEventController = new AbortController();
+        document.addEventListener('change', function(event) {
+            var target = event.target instanceof Element ? event.target : null;
+            var checkbox = target ? target.closest('#search_tags_pro, #search_brands_pro') : null;
+            if (!checkbox) {
+                return;
+            }
+
+            var $this = jQuery(checkbox);
             var $other = $this.attr('id') === 'search_tags_pro' ? jQuery('#search_brands_pro') : jQuery('#search_tags_pro');
-            
+
             if ($this.is(':checked')) {
-                // If the other one is checked, we're switching - show warning
                 if ($other.is(':checked')) {
-                    var message = $this.attr('id') === 'search_brands_pro' 
+                    var message = $this.attr('id') === 'search_brands_pro'
                         ? b2bking.drpro_switch_to_brands
                         : b2bking.drpro_switch_to_tags;
-                    
+
                     if (!confirm(message)) {
                         $this.prop('checked', false);
-                        return false;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        return;
                     }
-                    
+
                     $other.prop('checked', false);
                     jQuery.post(ajaxurl, {
                         action: 'b2bking_save_brands_setting',
@@ -2206,7 +2221,6 @@ function initializeSelect2Search() {
                         use_brands: $this.attr('id') === 'search_brands_pro' ? 1 : 0
                     });
                 } else {
-                    // Just ensuring the other is off and saving state
                     $other.prop('checked', false);
                     jQuery.post(ajaxurl, {
                         action: 'b2bking_save_brands_setting',
@@ -2215,7 +2229,7 @@ function initializeSelect2Search() {
                     });
                 }
             }
-        });
+        }, { signal: b2bkingDynamicRuleSearchEventController.signal });
         
         // Refresh search when checkboxes change
         jQuery('.b2bking_content_search_types input[type="checkbox"]').on('change', function() {
@@ -2429,27 +2443,37 @@ function initializeCardToggles() {
         toggleCard('priority-card-body', true);
     }
     
-    // Bind toggle button events
-    jQuery('.card-toggle-btn').off('click').on('click', function() {
-        var targetId = jQuery(this).data('target');
-        var isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
-        toggleCard(targetId, !isCurrentlyExpanded);
-    });
-    
-    // Bind card header click events
-    jQuery('.card-header').off('click').on('click', function(e) {
-        // Don't trigger if clicking on the toggle button (to avoid double trigger)
-        if (jQuery(e.target).closest('.card-toggle-btn').length > 0) {
+    if (b2bkingDynamicRuleCardEventController) {
+        b2bkingDynamicRuleCardEventController.abort();
+    }
+    b2bkingDynamicRuleCardEventController = new AbortController();
+
+    document.addEventListener('click', function(event) {
+        var target = event.target instanceof Element ? event.target : null;
+        if (!target) {
             return;
         }
-        
-        var toggleBtn = jQuery(this).find('.card-toggle-btn');
+
+        var toggleButton = target.closest('.card-toggle-btn');
+        if (toggleButton) {
+            var targetId = jQuery(toggleButton).data('target');
+            var isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
+            toggleCard(targetId, !isCurrentlyExpanded);
+            return;
+        }
+
+        var cardHeader = target.closest('.card-header');
+        if (!cardHeader || target.closest('.card-toggle-btn')) {
+            return;
+        }
+
+        var toggleBtn = jQuery(cardHeader).find('.card-toggle-btn');
         if (toggleBtn.length > 0) {
             var targetId = toggleBtn.data('target');
             var isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
             toggleCard(targetId, !isCurrentlyExpanded);
         }
-    });
+    }, { signal: b2bkingDynamicRuleCardEventController.signal });
 }
 
 // Toggle card visibility
@@ -2543,41 +2567,56 @@ function initializeExistingConditions() {
 
 // Initialize price tiers functionality
 function initializePriceTiers() {
-    // Handle add tier button
-    jQuery(document).off('click', '#b2bking_add_tier_pro').on('click', '#b2bking_add_tier_pro', function(e) {
-        e.preventDefault();
-        addPriceTierRow();
-        // Update preview after adding tier
-        updateRulePreview();
-    });
-    
-    // Handle remove tier button (using event delegation for dynamically added buttons)
-    jQuery(document).off('click', '.b2bking-remove-tier-btn').on('click', '.b2bking-remove-tier-btn', function(e) {
-        e.preventDefault();
-        var $row = jQuery(this).closest('.b2bking-price-tier-row');
-        var $container = jQuery('#b2bking_price_tiers_container_pro');
-        
-        // Only remove if there's more than one row
-        if ($container.find('.b2bking-price-tier-row').length > 1) {
-            $row.fadeOut(200, function() {
-                jQuery(this).remove();
-                // Update preview after removing tier
+    if (b2bkingDynamicRulePriceTierEventController) {
+        b2bkingDynamicRulePriceTierEventController.abort();
+    }
+    b2bkingDynamicRulePriceTierEventController = new AbortController();
+
+    document.addEventListener('click', function(event) {
+        var target = event.target instanceof Element ? event.target : null;
+        if (!target) {
+            return;
+        }
+
+        var addButton = target.closest('#b2bking_add_tier_pro');
+        if (addButton) {
+            event.preventDefault();
+            addPriceTierRow();
+            updateRulePreview();
+            return;
+        }
+
+        var removeButton = target.closest('.b2bking-remove-tier-btn');
+        if (removeButton) {
+            event.preventDefault();
+            var row = jQuery(removeButton).closest('.b2bking-price-tier-row');
+            var container = jQuery('#b2bking_price_tiers_container_pro');
+
+            if (container.find('.b2bking-price-tier-row').length > 1) {
+                row.fadeOut(200, function() {
+                    jQuery(this).remove();
+                    updateRulePreview();
+                });
+            } else {
+                row.find('.b2bking-price-tier-quantity').val('');
+                row.find('.b2bking-price-tier-price').val('');
                 updateRulePreview();
-            });
-        } else {
-            // If it's the last row, just clear the values
-            $row.find('.b2bking-price-tier-quantity').val('');
-            $row.find('.b2bking-price-tier-price').val('');
-            // Update preview after clearing values
+            }
+        }
+    }, { signal: b2bkingDynamicRulePriceTierEventController.signal });
+
+    document.addEventListener('input', function(event) {
+        var target = event.target instanceof Element ? event.target : null;
+        if (target && target.matches('.b2bking-price-tier-price, .b2bking-price-tier-quantity')) {
             updateRulePreview();
         }
-    });
-    
-    // Handle price tier input changes (using event delegation for dynamically added inputs)
-    jQuery(document).off('input change', '.b2bking-price-tier-price, .b2bking-price-tier-quantity').on('input change', '.b2bking-price-tier-price, .b2bking-price-tier-quantity', function() {
-        // Update preview when price tier values change
-        updateRulePreview();
-    });
+    }, { signal: b2bkingDynamicRulePriceTierEventController.signal });
+    document.addEventListener('change', function(event) {
+        var target = event.target instanceof Element ? event.target : null;
+        if (target && target.matches('.b2bking-price-tier-price, .b2bking-price-tier-quantity')) {
+            updateRulePreview();
+        }
+    }, { signal: b2bkingDynamicRulePriceTierEventController.signal });
 }
 
 // Add a new price tier row
@@ -2611,29 +2650,42 @@ function addPriceTierRow() {
 
 // Initialize info table rows functionality
 function initializeInfoTableRows() {
-    // Handle add row button
-    jQuery(document).off('click', '#b2bking_add_info_table_row_pro').on('click', '#b2bking_add_info_table_row_pro', function(e) {
-        e.preventDefault();
-        addInfoTableRow();
-    });
-    
-    // Handle remove row button (using event delegation for dynamically added buttons)
-    jQuery(document).off('click', '.b2bking-remove-info-table-row-btn').on('click', '.b2bking-remove-info-table-row-btn', function(e) {
-        e.preventDefault();
-        var $row = jQuery(this).closest('.b2bking-info-table-row');
-        var $container = jQuery('#b2bking_info_table_rows_container_pro');
-        
-        // Only remove if there's more than one row
-        if ($container.find('.b2bking-info-table-row').length > 1) {
-            $row.fadeOut(200, function() {
+    if (b2bkingDynamicRuleInfoTableEventController) {
+        b2bkingDynamicRuleInfoTableEventController.abort();
+    }
+    b2bkingDynamicRuleInfoTableEventController = new AbortController();
+
+    document.addEventListener('click', function(event) {
+        var target = event.target instanceof Element ? event.target : null;
+        if (!target) {
+            return;
+        }
+
+        var addButton = target.closest('#b2bking_add_info_table_row_pro');
+        if (addButton) {
+            event.preventDefault();
+            addInfoTableRow();
+            return;
+        }
+
+        var removeButton = target.closest('.b2bking-remove-info-table-row-btn');
+        if (!removeButton) {
+            return;
+        }
+
+        event.preventDefault();
+        var row = jQuery(removeButton).closest('.b2bking-info-table-row');
+        var container = jQuery('#b2bking_info_table_rows_container_pro');
+
+        if (container.find('.b2bking-info-table-row').length > 1) {
+            row.fadeOut(200, function() {
                 jQuery(this).remove();
             });
         } else {
-            // If it's the last row, just clear the values
-            $row.find('.b2bking-info-table-label').val('');
-            $row.find('.b2bking-info-table-text').val('');
+            row.find('.b2bking-info-table-label').val('');
+            row.find('.b2bking-info-table-text').val('');
         }
-    });
+    }, { signal: b2bkingDynamicRuleInfoTableEventController.signal });
 }
 
 // Add a new info table row
