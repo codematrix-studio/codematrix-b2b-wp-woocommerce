@@ -1,6 +1,16 @@
 jQuery(function($) {
 	var customerPricing = window.b2bking_customer_pricing || {};
 
+	function addNativeDelegatedHandler(type, selector, handler) {
+		document.addEventListener(type, function(event) {
+			var target = event.target instanceof Element ? event.target : null;
+			var matchedElement = target ? target.closest(selector) : null;
+			if (matchedElement) {
+				handler.call(matchedElement, event);
+			}
+		});
+	}
+
 	function setting(key, fallback) {
 		if (typeof customerPricing[key] !== 'undefined') {
 			return customerPricing[key];
@@ -76,15 +86,15 @@ jQuery(function($) {
 		initCrmPricing($(document));
 	});
 
-	$(document).on('click', '.b2bking-customer-pricing-import-export-toggle', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-import-export-toggle', function() {
 		$(this).closest('.b2bking-customer-pricing').find('.b2bking-customer-pricing-import-export-panel').first().slideToggle(150);
 	});
 
-	$(document).on('click', '.b2bking-customer-pricing-search-btn', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-search-btn', function() {
 		loadCrmPricing($(this).closest('.b2bking-customer-pricing'), 1);
 	});
 
-	$(document).on('input', '.b2bking-customer-pricing-search', function() {
+	addNativeDelegatedHandler('input', '.b2bking-customer-pricing-search', function() {
 		var $input = $(this);
 		clearTimeout($input.data('b2bking-search-timer'));
 		$input.data('b2bking-search-timer', setTimeout(function() {
@@ -92,24 +102,24 @@ jQuery(function($) {
 		}, 350));
 	});
 
-	$(document).on('keypress', '.b2bking-customer-pricing-search', function(e) {
+	addNativeDelegatedHandler('keypress', '.b2bking-customer-pricing-search', function(e) {
 		if (e.which === 13) {
 			e.preventDefault();
 			loadCrmPricing($(this).closest('.b2bking-customer-pricing'), 1);
 		}
 	});
 
-	$(document).on('click', '.b2bking-customer-pricing-page', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-page', function() {
 		loadCrmPricing($(this).closest('.b2bking-customer-pricing'), $(this).data('page'));
 	});
 
-	$(document).on('click', '.b2bking-customer-price-save', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-price-save', function() {
 		var $row = $(this).closest('[data-product-id][data-user-id]');
 		var $status = $row.find('.b2bking-customer-price-status');
 		saveCustomerPrice($row, $status, false, $(this));
 	});
 
-	$(document).on('click', '.b2bking-customer-price-clear', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-price-clear', function() {
 		var $row = $(this).closest('[data-product-id][data-user-id]');
 		var $status = $row.find('.b2bking-customer-price-status');
 		$row.find('.b2bking-customer-regular, .b2bking-customer-sale').val('');
@@ -125,7 +135,7 @@ jQuery(function($) {
 		});
 	});
 
-	$(document).on('click', '.b2bking-customer-pricing-tiers-toggle', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-tiers-toggle', function() {
 		var $panel = $(this).closest('[data-product-id][data-user-id]').next('.b2bking-customer-pricing-tiers-row');
 		if (!$panel.find('.b2bking-customer-pricing-tier').length) {
 			$panel.find('.b2bking-customer-pricing-tier-list').append(tierRowHtml('', ''));
@@ -133,13 +143,13 @@ jQuery(function($) {
 		$panel.slideToggle(120);
 	});
 
-	$(document).on('click', '.b2bking-customer-tier-add', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-tier-add', function() {
 		var $panel = $(this).closest('.b2bking-customer-pricing-tiers-row');
 		$panel.find('.b2bking-customer-pricing-tier-list').append(tierRowHtml('', ''));
 		updateTierButton($panel.prev('[data-product-id][data-user-id]'));
 	});
 
-	$(document).on('click', '.b2bking-customer-tier-remove', function() {
+	addNativeDelegatedHandler('click', '.b2bking-customer-tier-remove', function() {
 		var $panel = $(this).closest('.b2bking-customer-pricing-tiers-row');
 		$(this).closest('.b2bking-customer-pricing-tier').remove();
 		updateTierButton($panel.prev('[data-product-id][data-user-id]'));
