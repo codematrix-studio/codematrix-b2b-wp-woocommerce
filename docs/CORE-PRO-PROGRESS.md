@@ -1576,3 +1576,29 @@ Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-r
 Separate AbortControllers own search-mode, card, price-tier and information-table listeners. Existing Select2 country updates still use jQuery `change` notifications; dynamic row controls remain delegated. The Tags/Brands confirmation cancellation retains default prevention and propagation stopping.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 157. CRM and rule editors — remaining modal, save and dynamic controls (2026-12-12)
+
+**Source commits:**
+- `2e101ff5` — customer-pricing bulk save, tier input and product modal.
+- `eb036b8d` — Early Access admin navigation interception.
+- `d87acbb5` — dynamic gold-border updates for Group Rule conditions.
+- `8113ac97` — Dynamic Rule bottom save, search-type filters and new-condition buttons.
+
+Converted ten plugin-owned event handlers across four module scripts:
+
+- [x] Update customer-price tier controls while typing.
+- [x] Save all customer prices in the CRM table.
+- [x] Save all customer prices in the product modal.
+- [x] Open the product's customer-pricing modal.
+- [x] Intercept legacy/new admin-menu navigation for Group Rules and Dynamic Rules.
+- [x] Update gold-border state for dynamically added Group Rule conditions.
+- [x] Save a Dynamic Rule from the bottom save button.
+- [x] Refresh content search when search-type filters change.
+- [x] Remove a dynamically created Dynamic Rule condition.
+- [x] Add another Dynamic Rule condition from the first condition row.
+
+Early Access now uses native delegated navigation interception with the same redirect and cancellation behavior. Group Rule gold-border listeners share the existing AbortController. New Dynamic Rule condition rows bind native click handlers directly to their own controls; Select2 lifecycle events remain jQuery-based.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local module acceptance has not been run.
