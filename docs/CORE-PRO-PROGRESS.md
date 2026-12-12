@@ -1073,3 +1073,25 @@ Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js` to
 The customer-table listener is bound once and remains scoped to the table controls; Rules Pro navigation is registered independently so it works on all relevant admin pages, not only when the customers table is present. The AJAX page-loading gate, native link navigation for inner approval links, CRM modal/AJAX flow and existing CRM-loaded jQuery custom event are preserved.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 134. Admin global JavaScript — DataTables and admin menu (2026-12-12)
+
+**Source commits:** `3d00d7d7` (customer DataTables controls), `61eba0f4` (dashboard selector and top-level menu), `bca2c541` (comment cleanup).
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Customer-table search input keyup.
+- [x] Customer-table page-length selector change.
+- [x] Open/close the export dropdown.
+- [x] Trigger CSV/PDF export from the export menu.
+- [x] Close the export dropdown on outside click.
+- [x] Toggle individual DataTables columns from the generated visibility menu.
+- [x] Open/close the column-visibility dropdown.
+- [x] Close the column-visibility dropdown on outside click.
+- [x] Dashboard period selector change.
+- [x] Top-level CodeMatrix/B2BKing admin menu navigation, including post-type links.
+
+DataTables row-length handling remains delegated because its control is recreated during redraws. The one-time menu listener preserves the AJAX-navigation setting gate, allowed page/post-type checks, active menu classes and focus behavior. The DataTables `init.dt` lifecycle hook and DataTables API callbacks remain unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
