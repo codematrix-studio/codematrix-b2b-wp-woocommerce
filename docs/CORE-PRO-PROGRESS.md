@@ -1,3 +1,18 @@
+## 182. Price Storage — clean up page handlers and background timers on AJAX script reload (2026-12-12)
+
+**Source commit:** `c997ddc20129bdae6f7e08ba67191192e384b634`.
+**Browser regression commit:** `e7b1bde9650b7e1ce3936c77f02a5e4933242b75`.
+
+The Price Storage tools script registered direct handlers on the notice, action buttons, modal, `document` and `window`. It also created a polling interval and a recurring browser-runner timeout. A second script evaluation could leave the previous listeners and timers running alongside the new instance; the detached modal could also remain in `body` after AJAX navigation left the tools screen.
+
+Added a page runtime controller with a cleanup method. A new evaluation aborts the previous event controller, clears its polling interval and pending browser-runner timeout, and removes the old detached modal when the replacement screen no longer contains the Price Storage root. When the same screen is re-evaluated, its existing modal is preserved and receives a fresh listener set.
+
+All notice/modal/document/window event listeners now use the current controller signal. Recurring browser-runner timeouts are tracked so cleanup can cancel them.
+
+Added a Playwright regression on **Tools → Cache & System**: reload the actual Price Storage script from its Resource Timing URL and verify that the previous controller is aborted and the replacement controller remains active.
+
+**Validation status:** Static CI #1778 passed for the source change. Runtime CI #794 is running the source update; Static CI #1779 and Runtime CI #795 were triggered for the browser regression and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 181. Browser regression tests — locate AJAX-injected scripts through Resource Timing (2026-12-12)
 
 **Test commits:**
