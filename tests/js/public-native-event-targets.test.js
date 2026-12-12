@@ -153,3 +153,18 @@ test('purchase-list update action survives DataTables row redraws', () => {
   assert.match(block, /action: 'b2bking_purchase_list_update'/);
   assert.doesNotMatch(block, /button\.addEventListener/);
 });
+
+test('classic bulk-order quantity constraints cover rows inserted after page load', () => {
+  const block = extractBlock(
+    "// Normalize classic bulk-order quantities, including rows inserted after initial render.",
+    "// Увеличение изображения товара в bulk-order форме.",
+    'classic bulk-order quantity enforcement'
+  );
+
+  assert.match(block, /document\.body\.addEventListener\('input'/);
+  assert.match(block, /event\.target instanceof Element/);
+  assert.match(block, /input\.matches\('\.b2bking_bulkorder_form_container_content_line_qty_classic'\)/);
+  assert.match(block, /Math\.round\(\(value - min\) \/ step\) \* step \+ min/);
+  assert.match(block, /Math\.max\(min, Math\.min\(value, max\)\)/);
+  assert.doesNotMatch(block, /input\.addEventListener/);
+});
