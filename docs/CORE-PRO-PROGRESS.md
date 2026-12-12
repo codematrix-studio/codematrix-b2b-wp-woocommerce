@@ -1,4 +1,4 @@
-## 189. Static CI — serialize the public bundle parity check after the generated asset commit (2026-12-12)
+## 189. Static CI — defer public bundle parity until the generated asset commit (2026-12-12)
 
 **Workflow commit:** `481a9d6249e17b12458d91b196e8dc8f827adf67`.
 
@@ -33,7 +33,7 @@ The existing numeric parsing and sum helpers are preserved. The Indigo add-to-ca
 
 Added `tests/js/public-native-event-targets.test.js`, covering all four handlers and guarding against a reintroduction of jQuery-style `this` inside native callbacks. The standalone test step now runs all `tests/js/*.test.js` files.
 
-**Validation status:** Static CI #1806 passed all standalone JavaScript tests, PHP syntax, JS/JSX syntax, JSON validation and production bundle parity. Production build workflow #4 passed and committed the refreshed `public.min.js`. Runtime #808 is exercising the corrected storefront source and runtime environment; final result pending. Runtime #807 was triggered on the immediately preceding source commit before the cart quantity parser restoration in the follow-up #808. Local Herd/live WooCommerce acceptance remains outstanding.
+**Validation status:** Static CI #1806 passed all standalone JavaScript tests, PHP syntax, JS/JSX syntax, JSON validation and production bundle parity. The standalone JS run reported 8 passed, 0 failed; the PHP validation harness reported 95 passed, 0 failed. Production build workflow #4 passed and committed the refreshed `public.min.js`. Runtime #807 passed on the first source revision; Runtime #808 has passed Browser Acceptance and is running its subsequent HTTP/runtime checks. Runtime #807 predates the cart quantity parser restoration in the follow-up #808. Local Herd/live WooCommerce acceptance remain outstanding.
 
 ## 187. GitHub Actions — migrate workflow actions to Node 24-compatible releases (2026-12-12)
 
@@ -49,7 +49,7 @@ Runtime logs had emitted GitHub Actions warnings that `actions/checkout@v4`, `ac
 
 The Playwright runner's configured Node.js version was changed from 20 to 22; the static and production-build workflows remain on Node 22. PHP stays at 8.2. No application/runtime PHP versions, dependencies or test logic were changed in this CI-only update.
 
-**Validation status:** Production JS build workflow #2/#4 passed on the upgraded actions. Static CI #1798/#1799/#1800 passed; Runtime CI #806 passed in full, including browser acceptance, HTTP actions, Price Storage/MyISAM, MCP Adapter and activation/deactivation checks. The subsequent storefront source and regression commits continue to run on this workflow generation. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Production JS build workflow #2/#4 passed on the upgraded actions. Static CI #1798/#1799/#1800 passed; Runtime CI #806 passed in full, including browser acceptance, HTTP actions, Price Storage/MyISAM, MCP Adapter and activation/deactivation checks. Runtime #808 is also using this workflow generation and has passed WordPress setup, plugin activation, runtime smoke and Browser Acceptance; its remaining HTTP/runtime steps are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 186. Storefront and Checkout Blocks — review script lifecycle before further event migration (2026-12-12)
 
