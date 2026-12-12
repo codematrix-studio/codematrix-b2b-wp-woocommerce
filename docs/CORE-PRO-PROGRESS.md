@@ -9,7 +9,7 @@ Replaced the per-input listener loop with one delegated `document.body` input ha
 
 Added a standalone JS regression confirming the delegated listener, selector, calculation formula and removal of the direct per-input listener.
 
-**Validation status:** Static CI #1821/#1822 passed. Static #1822 reported 13/13 standalone JavaScript tests and 95/95 PHP validation tests, with syntax and bundle checks successful. Production build workflow #10 passed and refreshed `public.min.js`. Runtime CI #813 is installing Chromium for Browser Acceptance; final runtime result pending. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1821/#1822 passed. Static #1822 reported 13/13 standalone JavaScript tests and 95/95 PHP validation tests, with syntax and bundle checks successful. Production build workflow #10 passed and refreshed `public.min.js`. Runtime CI #813 is in Browser Acceptance; final result pending. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 193. Production JS build — retry publishing from the latest main after concurrent pushes (2026-12-12)
 
@@ -35,7 +35,7 @@ Added two standalone JavaScript regression tests to verify that:
 - Delete remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_delete` request.
 - Update remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_update` request.
 
-**Validation status:** Static CI #1816/#1817 passed for the source and formatting commits. Static CI #1818 passed the delete/update regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production builds #8/#9 passed. Runtime #811 passed in full, including Browser Acceptance and all subsequent runtime checks. Runtime #812 has passed Browser Acceptance and Dynamic Rules admin-ajax; Price Storage/MyISAM validation is in progress.
+**Validation status:** Static CI #1816/#1817 passed for the source and formatting commits. Static CI #1818 passed the delete/update regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production builds #8/#9 passed. Runtime #811 and #812 both passed in full, including Browser Acceptance, Dynamic Rules admin-ajax, Price Storage/MyISAM, MCP Adapter, activation/deactivation and activation without WooCommerce.
 
 ## 191. Checkout — delegate shipping-country VAT validation across WooCommerce fragment replacement (2026-12-12)
 
