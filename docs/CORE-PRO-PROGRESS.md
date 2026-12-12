@@ -1,3 +1,19 @@
+## 197. Group Rules admin — browser acceptance for create, update, list and individual delete (2026-12-13)
+
+**Browser test commit:** `d6721c42187cbab6042ec4d4e9b5d71737361ee1`.
+
+Added a full UI-level Playwright regression in `tests/browser/group-rules.spec.cjs`, using the disposable published B2B fixture group created by the runtime workflow. The test opens the actual Group Rules editor and:
+- creates an `All Groups → CM CRM Hub Browser Fixture Group` rule with condition `total_spent >= 100`;
+- verifies the save request and returned rule ID;
+- changes the name and updates the same rule ID (rather than creating a second record);
+- returns to the real Group Rules list, searches for the updated title, and verifies the rendered card shows the source scope, target group and condition;
+- accepts the confirmation dialog and deletes the record using the actual per-rule delete button;
+- has a finally-cleanup fallback that calls the same authenticated delete AJAX action only if an earlier assertion leaves the test-created rule behind.
+
+This closes the browser editor/list/individual-delete gap recorded in the Group Rules runtime checklist. It is a CRUD/editor test, not a browser simulation of a real customer completing an order and being automatically moved between groups. The evaluator, order-status hook, scheduled batch, daily throttle and parent/subaccount aggregation remain separate PHP runtime coverage; HPOS/classic storage matrix remains NOT TESTED.
+
+**Validation status:** Static CI #1849 passed across PHP 8.2, 8.3, 8.4 and 8.5, including browser test syntax and all standalone JS regressions. Runtime CI [#822](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49027263861) — **SUCCESS** on PHP 8.2 and PHP 8.5. Both matrix jobs passed all 28/28 browser tests, including this create/update/list/delete flow, then passed Dynamic Rules admin-ajax, Price Storage/MyISAM, MCP Adapter HTTP, deactivation/reactivation and activation without WooCommerce.
+
 ## 196. Admin AJAX navigation — discard stale page responses and cancel superseded navigation work (2026-12-13)
 
 **Source commits:**
