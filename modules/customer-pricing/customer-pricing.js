@@ -1,6 +1,14 @@
 jQuery(function($) {
 	var customerPricing = window.b2bking_customer_pricing || {};
 
+	// The admin AJAX loader may evaluate this file again after replacing a page.
+	// Abort the previous delegated handlers before binding the current page instance.
+	if (window.b2bkingCustomerPricingEventController) {
+		window.b2bkingCustomerPricingEventController.abort();
+	}
+	var customerPricingEventController = new AbortController();
+	window.b2bkingCustomerPricingEventController = customerPricingEventController;
+
 	function addNativeDelegatedHandler(type, selector, handler) {
 		document.addEventListener(type, function(event) {
 			var target = event.target instanceof Element ? event.target : null;
@@ -8,7 +16,7 @@ jQuery(function($) {
 			if (matchedElement) {
 				handler.call(matchedElement, event);
 			}
-		});
+		}, { signal: customerPricingEventController.signal });
 	}
 
 	function setting(key, fallback) {
@@ -82,9 +90,13 @@ jQuery(function($) {
 	}
 
 	initCrmPricing($(document));
-	$(document).on('b2bking_crm_panel_loaded b2bking_crm_tab_changed', function() {
-		initCrmPricing($(document));
-	});
+	// This integration event is jQuery-triggered by the CRM tabs; namespace it so
+	// a repeated script evaluation replaces the previous callback rather than stacking it.
+	$(document)
+		.off('b2bking_crm_panel_loaded.b2bkingCustomerPricing b2bking_crm_tab_changed.b2bkingCustomerPricing')
+		.on('b2bking_crm_panel_loaded.b2bkingCustomerPricing b2bking_crm_tab_changed.b2bkingCustomerPricing', function() {
+			initCrmPricing($(document));
+		});
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-import-export-toggle', function() {
 		$(this).closest('.b2bking-customer-pricing').find('.b2bking-customer-pricing-import-export-panel').first().slideToggle(150);
