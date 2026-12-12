@@ -94,7 +94,7 @@ function bindEditorEvents() {
     
     // Rolling days change - multiple events for immediate feedback
     var rollingDaysTimeout;
-    jQuery('#b2bking_rule_rolling_days').off('input change keyup').on('input change keyup', function() {
+    addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_rolling_days', function() {
         clearTimeout(rollingDaysTimeout);
         rollingDaysTimeout = setTimeout(function() {
             updateRulePreview();
@@ -103,7 +103,7 @@ function bindEditorEvents() {
     
     // Threshold values change - multiple events for immediate feedback
     var thresholdTimeout;
-    jQuery('#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max').off('input change keyup').on('input change keyup', function() {
+    addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max', function() {
         clearTimeout(thresholdTimeout);
         thresholdTimeout = setTimeout(function() {
             updateRulePreview();
@@ -122,7 +122,7 @@ function bindEditorEvents() {
     });
     
     // "All Groups" is exclusive; individual source groups can be multi-selected.
-    jQuery('.source-option input[type="radio"], .source-option input[type="checkbox"]').on('change', function() {
+    addNativeEditorListener('change', '.source-option input[type="radio"], .source-option input[type="checkbox"]', function() {
         if (this.type === 'radio') {
             jQuery('input[name="b2bking_rule_source_group_ids[]"]').prop('checked', false);
         } else {
@@ -133,13 +133,13 @@ function bindEditorEvents() {
     });
     
     // Form submission
-    jQuery('#b2bking_group_rule_pro_editor_form').on('submit', function(e) {
+    addNativeEditorListener('submit', '#b2bking_group_rule_pro_editor_form', function(e) {
         e.preventDefault();
         saveRule();
     });
     
     // Top save button click
-    jQuery('#b2bking_group_rule_pro_editor_save_top').on('click', function(e) {
+    addNativeEditorListener('click', '#b2bking_group_rule_pro_editor_save_top', function(e) {
         e.preventDefault();
         
         // Create a temporary submit button to trigger native validation
@@ -152,7 +152,7 @@ function bindEditorEvents() {
     });
     
     // Cancel button
-    jQuery('#b2bking_group_rule_pro_editor_cancel').on('click', function() {
+    addNativeEditorListener('click', '#b2bking_group_rule_pro_editor_cancel', function() {
         if (confirm(b2bking.grpro_confirm_cancel)) {
             if (typeof b2bking !== 'undefined' && b2bking.ajax_pages_load === 'enabled') {
                 page_switch('group_rules_pro');
@@ -163,12 +163,12 @@ function bindEditorEvents() {
     });
     
     // Message close button
-    jQuery('.b2bking_group_rule_pro_editor_message_close').on('click', function() {
+    addNativeEditorListener('click', '.b2bking_group_rule_pro_editor_message_close', function() {
         jQuery('.b2bking_group_rule_pro_editor_message').fadeOut();
     });
     
     // View affected customers button
-    jQuery('#view-affected-customers').on('click', function() {
+    addNativeEditorListener('click', '#view-affected-customers', function() {
         alert(b2bking.grpro_affected_customers_preview);
     });
 }
@@ -665,18 +665,33 @@ function initializeGoldBorders() {
     bindGoldBorderEvents();
 }
 
+var b2bkingGroupRuleGoldBorderEventController = null;
+
 function bindGoldBorderEvents() {
+    if (b2bkingGroupRuleGoldBorderEventController) {
+        b2bkingGroupRuleGoldBorderEventController.abort();
+    }
+    b2bkingGroupRuleGoldBorderEventController = new AbortController();
+
     // Rule name input
-    jQuery('#b2bking_group_rule_pro_editor_main_container #b2bking_rule_name').on('input change keyup', function() {
-        checkElementContent(jQuery(this));
+    document.querySelectorAll('#b2bking_group_rule_pro_editor_main_container #b2bking_rule_name').forEach(function(element) {
+        ['input', 'change', 'keyup'].forEach(function(type) {
+            element.addEventListener(type, function() {
+                checkElementContent(jQuery(this));
+            }, { signal: b2bkingGroupRuleGoldBorderEventController.signal });
+        });
     });
-    
-    // Condition elements
-    jQuery('#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select').on('input change keyup', function() {
-        checkElementContent(jQuery(this));
+
+    // Condition elements already present at initialization
+    document.querySelectorAll('#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select').forEach(function(element) {
+        ['input', 'change', 'keyup'].forEach(function(type) {
+            element.addEventListener(type, function() {
+                checkElementContent(jQuery(this));
+            }, { signal: b2bkingGroupRuleGoldBorderEventController.signal });
+        });
     });
-    
-    // Handle dynamically added elements (like conditions)
+
+    // Keep the delegated jQuery handler for dynamically added condition controls.
     jQuery(document).on('input change keyup', '#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select', function() {
         checkElementContent(jQuery(this));
     });
