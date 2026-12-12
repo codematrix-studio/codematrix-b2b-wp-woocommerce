@@ -288,35 +288,35 @@
 
 
             // Message close
-            $(document).on('click', '.b2bking_group_rules_pro_message_close', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_message_close', (e) => {
                 e.preventDefault();
                 this.hideMessage();
             });
 
             // Pagination event handlers
-            $(document).on('click', '#pagination_first', (e) => {
+            addListener('click', '#pagination_first', (e) => {
                 e.preventDefault();
                 this.goToPage(1);
             });
 
-            $(document).on('click', '#pagination_prev', (e) => {
+            addListener('click', '#pagination_prev', (e) => {
                 e.preventDefault();
                 this.goToPage(this.currentPage - 1);
             });
 
-            $(document).on('click', '#pagination_next', (e) => {
+            addListener('click', '#pagination_next', (e) => {
                 e.preventDefault();
                 this.goToPage(this.currentPage + 1);
             });
 
-            $(document).on('click', '#pagination_last', (e) => {
+            addListener('click', '#pagination_last', (e) => {
                 e.preventDefault();
                 this.goToPage(this.totalPages);
             });
 
-            $(document).on('click', '.b2bking_group_rules_pro_pagination_page', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_pagination_page', (e, element) => {
                 e.preventDefault();
-                const page = parseInt($(e.currentTarget).data('page'));
+                const page = parseInt($(element).data('page'));
                 this.goToPage(page);
             });
         }
