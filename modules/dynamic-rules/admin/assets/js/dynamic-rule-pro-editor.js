@@ -3008,9 +3008,15 @@ function checkCustomDropdownContent() {
 // Custom Rule Type Dropdown with Icons
 function initializeCustomRuleTypeDropdown() {
     const $originalSelect = jQuery('#b2bking_rule_select_what_pro');
-    if ($originalSelect.length === 0) return;
-    
-    // Check if custom dropdown already exists
+    if ($originalSelect.length === 0) {
+        if (b2bkingCustomRuleTypeDropdownController) {
+            b2bkingCustomRuleTypeDropdownController.abort();
+            b2bkingCustomRuleTypeDropdownController = null;
+        }
+        return;
+    }
+
+    // Keep the existing listeners when the custom dropdown is already initialized.
     if (jQuery('.b2bking-custom-rule-type-dropdown').length > 0) return;
     
     // Hide the original select
