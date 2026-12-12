@@ -1,3 +1,16 @@
+## 170. Dynamic Rules editor — cleanup on AJAX page replacement (2026-12-12)
+
+**Source commit:** `6c98f48ef3bcfca1bedf76a63426c275f5331bab`.
+**Browser regression commit:** `8037ba5fb7896639296c3906d9a009ae1889820e`.
+
+The editor subscribes to the plugin's `b2bking_ajax_page_loaded` lifecycle event. Previously, when navigation replaced the editor with another admin page, the handler did nothing if the new page was not a Dynamic Rules editor. That left editor-owned document/window listeners active and body-level UI detached from the removed editor.
+
+Added `cleanupRuleIndividualEditor()` to abort the search, card, price-tier, info-table, editor, custom-dropdown, content-removal and gold-border controllers; remove the dropdown and detached help-tip nodes appended to `body`; and unregister the namespaced Select2/gold-border document listeners. AJAX page-load handling now cleans the previous editor instance before optionally initializing a newly loaded editor page.
+
+Added a Playwright regression to simulate AJAX replacement and assert that the body-level custom dropdown and dropdown controller are removed.
+
+**Validation status:** Static CI #1744 passed for the source change; Static CI #1745 passed for the browser regression. Runtime CI #772 (source commit) and #773 (regression commit) are in progress. Runtime CI #771 remains in progress for the preceding card-animation test fix. Local Herd/live acceptance remain outstanding.
+
 ## 169. Dynamic Rules browser acceptance — wait for rule-card entrance transitions (2026-12-12)
 
 **Test commit:** `397621bbf0d3dc80b19b3e6812bb48b8db06b9ad`.
