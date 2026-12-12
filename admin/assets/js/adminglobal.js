@@ -687,12 +687,12 @@
 						if (event.target.matches('#b2bking_dt_search_input')) {
 							customersTable.search(event.target.value).draw();
 						}
-					});
+					}, { signal: b2bkingAdminEventsController.signal });
 					document.addEventListener('change', function(event) {
 						if (event.target.matches('#b2bking_dt_length_select')) {
 							customersTable.page.len(event.target.value).draw();
 						}
-					});
+					}, { signal: b2bkingAdminEventsController.signal });
 
 					// Length select — injected before the info text once DataTables signals fully ready.
 					var $lengthSelect = $('<select id="b2bking_dt_length_select" class="b2bking-dt-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
@@ -750,7 +750,7 @@
 								colvisMenu.style.display = 'none';
 							}
 						}
-					});
+					}, { signal: b2bkingAdminEventsController.signal });
 
 					// Column visibility — custom dropdown using DataTables column API.
 					function bkBuildColvisMenu() {
