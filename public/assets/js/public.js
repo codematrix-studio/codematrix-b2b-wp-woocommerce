@@ -4489,121 +4489,121 @@ fetch(b2bking_display_settings.ajaxurl, {
 		document.body.addEventListener('click', function(event) {
 			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_delete_button') : null;
 			if (!button) return;
-				if (!confirm(b2bking_display_settings.are_you_sure_delete_list)) {
-					return;
+			if (!confirm(b2bking_display_settings.are_you_sure_delete_list)) {
+				return;
+			}
+
+			const listId = button.value;
+
+			// replace the button icon with a loader
+			const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_delete_button_icon');
+			if (buttonIcon) {
+				const loader = document.createElement('img');
+				loader.className = 'b2bking_loader_icon_button';
+				loader.src = b2bking_display_settings.loadertransparenturl;
+				buttonIcon.replaceWith(loader);
+			}
+
+			const requestBody = new URLSearchParams({
+				action: 'b2bking_purchase_list_delete',
+				security: b2bking_display_settings.security,
+				listid: listId
+			});
+
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
+				body: requestBody.toString()
+			})
+			.then(function(response) {
+				if (!response.ok) {
+					throw new Error('Purchase list deletion failed with HTTP status ' + response.status);
 				}
-
-				const listId = button.value;
-
-				// replace the button icon with a loader
-				const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_delete_button_icon');
-				if (buttonIcon) {
-					const loader = document.createElement('img');
-					loader.className = 'b2bking_loader_icon_button';
-					loader.src = b2bking_display_settings.loadertransparenturl;
-					buttonIcon.replaceWith(loader);
-				}
-
-				const requestBody = new URLSearchParams({
-					action: 'b2bking_purchase_list_delete',
-					security: b2bking_display_settings.security,
-					listid: listId
-				});
-
-				fetch(b2bking_display_settings.ajaxurl, {
-					method: 'POST',
-					credentials: 'same-origin',
-					headers: {
-						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-					},
-					body: requestBody.toString()
-				})
-				.then(function(response) {
-					if (!response.ok) {
-						throw new Error('Purchase list deletion failed with HTTP status ' + response.status);
-					}
-					window.location = b2bking_display_settings.purchaselistsurl;
-				})
-				.catch(function(error) {
-					console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
-				});
+				window.location = b2bking_display_settings.purchaselistsurl;
+			})
+			.catch(function(error) {
+				console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
+			});
 		});
 
 		// on click 'update' in purchase list
 		document.body.addEventListener('click', function(event) {
 			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_update_button') : null;
 			if (!button) return;
-				const quantityRules = document.querySelector('#b2bking_purchase_list_quantity_rules');
-				const invalidQuantity = quantityRules
-					? document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
+			const quantityRules = document.querySelector('#b2bking_purchase_list_quantity_rules');
+			const invalidQuantity = quantityRules
+				? document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
+				: null;
+
+			if (invalidQuantity) {
+				invalidQuantity.reportValidity();
+				return;
+			}
+
+			const listId = button.value;
+			let productString = '';
+
+			// Collect selected products and their quantities.
+			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productInput) {
+				const selectedProductClass = Array.from(productInput.classList).find(function(className) {
+					return className.includes('b2bking_selected_product_id_');
+				});
+
+				if (!selectedProductClass) {
+					return;
+				}
+
+				const productId = selectedProductClass.split('_')[4];
+				const quantityInput = productInput.parentElement
+					? productInput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
 					: null;
+				const quantity = quantityInput ? quantityInput.value : '';
 
-				if (invalidQuantity) {
-					invalidQuantity.reportValidity();
-					return;
+				if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1) {
+					productString += productId + ':' + quantity + '|';
 				}
+			});
 
-				const listId = button.value;
-				let productString = '';
+			// Send the update only when at least one product is selected.
+			if (productString === '') {
+				return;
+			}
 
-				// Collect selected products and their quantities.
-				document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productInput) {
-					const selectedProductClass = Array.from(productInput.classList).find(function(className) {
-						return className.includes('b2bking_selected_product_id_');
-					});
+			const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_update_button_icon');
+			if (buttonIcon) {
+				const loader = document.createElement('img');
+				loader.className = 'b2bking_loader_icon_button';
+				loader.src = b2bking_display_settings.loadertransparenturl;
+				buttonIcon.replaceWith(loader);
+			}
 
-					if (!selectedProductClass) {
-						return;
-					}
+			const requestBody = new URLSearchParams({
+				action: 'b2bking_purchase_list_update',
+				security: b2bking_display_settings.security,
+				productstring: productString,
+				listid: listId
+			});
 
-					const productId = selectedProductClass.split('_')[4];
-					const quantityInput = productInput.parentElement
-						? productInput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
-						: null;
-					const quantity = quantityInput ? quantityInput.value : '';
-
-					if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1) {
-						productString += productId + ':' + quantity + '|';
-					}
-				});
-
-				// Send the update only when at least one product is selected.
-				if (productString === '') {
-					return;
+			fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+				},
+				body: requestBody.toString()
+			})
+			.then(function(response) {
+				if (!response.ok) {
+					throw new Error('Purchase list update failed with HTTP status ' + response.status);
 				}
-
-				const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_update_button_icon');
-				if (buttonIcon) {
-					const loader = document.createElement('img');
-					loader.className = 'b2bking_loader_icon_button';
-					loader.src = b2bking_display_settings.loadertransparenturl;
-					buttonIcon.replaceWith(loader);
-				}
-
-				const requestBody = new URLSearchParams({
-					action: 'b2bking_purchase_list_update',
-					security: b2bking_display_settings.security,
-					productstring: productString,
-					listid: listId
-				});
-
-				fetch(b2bking_display_settings.ajaxurl, {
-					method: 'POST',
-					credentials: 'same-origin',
-					headers: {
-						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-					},
-					body: requestBody.toString()
-				})
-				.then(function(response) {
-					if (!response.ok) {
-						throw new Error('Purchase list update failed with HTTP status ' + response.status);
-					}
-					window.location.reload();
-				})
-				.catch(function(error) {
-					console.warn('CodeMatrix B2B: purchase list update failed.', error);
-				});
+				window.location.reload();
+			})
+			.catch(function(error) {
+				console.warn('CodeMatrix B2B: purchase list update failed.', error);
+			});
 		});
 
 
