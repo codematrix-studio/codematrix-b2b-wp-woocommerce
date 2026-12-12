@@ -8,6 +8,7 @@
 	var browserStepTimer = null;
 	var detachedModal = null;
 	var eventController = new AbortController();
+	var pageActive = true;
 	var previousState = current.state || 'standard';
 	var totalLabel = cfg.countLabel || '';
 	var totalBounded = !!cfg.countBounded;
@@ -17,6 +18,7 @@
 	}
 
 	function cleanup(preserveModal) {
+		pageActive = false;
 		browserRunner = false;
 		if (pollTimer) {
 			window.clearInterval(pollTimer);
@@ -261,7 +263,11 @@
 	}
 
 	function refresh() {
-		request('status').then(applyStatus).catch(function () {});
+		request('status').then(function (status) {
+			if (pageActive) {
+				applyStatus(status);
+			}
+		}).catch(function () {});
 	}
 
 	function startPolling() {
@@ -301,6 +307,9 @@
 			return;
 		}
 		request('run_step').then(function (status) {
+			if (!pageActive) {
+				return;
+			}
 			applyStatus(status);
 			if (status.lock && status.lock.locked) {
 				browserRunner = false;
@@ -318,6 +327,9 @@
 				browserRunner = false;
 			}
 		}).catch(function () {
+			if (!pageActive) {
+				return;
+			}
 			browserRunner = false;
 			browserStepTimer = null;
 		});
@@ -372,13 +384,23 @@
 		el('b2bps-optimize').addEventListener('click', function () {
 			if (['optimizing', 'moving-back'].indexOf(current.state) !== -1 && current.job && ['error', 'paused'].indexOf(current.job.status) !== -1) {
 				request('resume').then(function (status) {
+					if (!pageActive) {
+						return;
+					}
 					applyStatus(status);
 					openModal('progress');
-				}).catch(showError);
+				}).catch(function (message) {
+					if (pageActive) {
+						showError(message);
+					}
+				});
 				return;
 			}
 			openModal('checking');
 			request('analyze').then(function (analysis) {
+				if (!pageActive) {
+					return;
+				}
 				var compatible = analysis.scan_ok !== false && analysis.collation_ok && analysis.innodb_ok && analysis.postmeta_supported;
 				if (!compatible) {
 					showError(analysis.scan_error || 'The database does not meet the storage pre-flight requirements.');
@@ -389,7 +411,11 @@
 				cfg.recommended = !!analysis.recommended;
 				el('b2bps-count').textContent = totalLabel;
 				showStep('confirm');
-			}).catch(showError);
+			}).catch(function (message) {
+				if (pageActive) {
+					showError(message);
+				}
+			});
 		}, {signal: eventController.signal});
 
 		el('b2bps-view').addEventListener('click', function () {
@@ -411,19 +437,31 @@
 				go.disabled = true;
 				if (go.getAttribute('data-go') === 'restore') {
 					request('move_back', {confirmed: 1}).then(function (status) {
+						if (!pageActive) {
+							return;
+						}
 						go.disabled = false;
 						applyStatus(status);
 						openModal('progress');
 					}).catch(function (message) {
+						if (!pageActive) {
+							return;
+						}
 						go.disabled = false;
 						showError(message);
 					});
 				} else {
 					request('optimize', {backup: 1, paused: 1, downgrade: 1}).then(function (status) {
+						if (!pageActive) {
+							return;
+						}
 						go.disabled = false;
 						applyStatus(status);
 						openModal('progress');
 					}).catch(function (message) {
+						if (!pageActive) {
+							return;
+						}
 						go.disabled = false;
 						showError(message);
 					});
