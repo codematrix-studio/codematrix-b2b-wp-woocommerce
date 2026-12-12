@@ -2824,9 +2824,11 @@ function addNewCondition() {
     newCondition.appendTo('.b2bking-rule-builder .card-body:has(#b2bking_condition_number_1_pro)');
     
     // Bind remove event
-    newCondition.find('.b2bking_dynamic_rule_condition_remove_button').on('click', function() {
-        newCondition.remove();
-        updateConditionsHiddenField();
+    newCondition.find('.b2bking_dynamic_rule_condition_remove_button').each(function() {
+        this.addEventListener('click', function() {
+            newCondition.remove();
+            updateConditionsHiddenField();
+        });
     });
     
     // Bind native change/input events to the newly created condition fields.
