@@ -137,6 +137,8 @@ var b2bkingDynamicRulePriceTierEventController = null;
 var b2bkingDynamicRuleInfoTableEventController = null;
 var b2bkingRuleEditorEventController = null;
 var b2bkingCustomRuleTypeDropdownController = null;
+var b2bkingDynamicRuleContentRemoveController = null;
+var b2bkingDynamicRuleGoldBorderEventController = null;
 
 function bindEditorEvents() {
     if (b2bkingRuleEditorEventController) {
@@ -2061,16 +2063,32 @@ function initializeSelect2Search() {
         // X away before the click can register. Instead, capture the removal intent on
         // mousedown, prevent default (stops focus/scroll) and stop propagation (stops
         // select2 from opening the dropdown), then remove the item directly.
-        jQuery(document).on('mousedown', '#b2bking_content_selector_pro ~ .select2-container .select2-selection__choice__remove', function(e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            var data = jQuery(this).closest('.select2-selection__choice').data('data');
+        if (b2bkingDynamicRuleContentRemoveController) {
+            b2bkingDynamicRuleContentRemoveController.abort();
+        }
+        b2bkingDynamicRuleContentRemoveController = new AbortController();
+
+        document.addEventListener('mousedown', function(event) {
+            var target = event.target instanceof Element ? event.target : null;
+            var removeButton = target ? target.closest('#b2bking_content_selector_pro ~ .select2-container .select2-selection__choice__remove') : null;
+            if (!removeButton) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            var choice = removeButton.closest('.select2-selection__choice');
+            var data = choice ? jQuery(choice).data('data') : null;
             if (data && data.id !== undefined) {
                 var $select = jQuery('#b2bking_content_selector_pro');
-                var newValues = (($select.val() || []).filter(function(v) { return String(v) !== String(data.id); }));
+                var newValues = (($select.val() || []).filter(function(value) {
+                    return String(value) !== String(data.id);
+                }));
+                // Select2 publishes its change notification through jQuery.
                 $select.val(newValues).trigger('change');
             }
-        });
+        }, { capture: true, signal: b2bkingDynamicRuleContentRemoveController.signal });
 
         // Update hidden input when selection changes
         jQuery('#b2bking_content_selector_pro').on('change', function() {
@@ -2893,20 +2911,28 @@ function initializeGoldBorders() {
 }
 
 function bindGoldBorderEvents() {
-    // Regular inputs and selects
-    jQuery('#b2bking_dynamic_rule_pro_editor_main_container input, #b2bking_dynamic_rule_pro_editor_main_container select').on('input change keyup', function() {
-        checkElementContent(jQuery(this));
+    if (b2bkingDynamicRuleGoldBorderEventController) {
+        b2bkingDynamicRuleGoldBorderEventController.abort();
+    }
+    b2bkingDynamicRuleGoldBorderEventController = new AbortController();
+
+    // Regular controls use native events; Select2's hidden source selects are handled below.
+    var regularControlSelector = '#b2bking_dynamic_rule_pro_editor_main_container input, #b2bking_dynamic_rule_pro_editor_main_container select:not(.select2-hidden-accessible)';
+    ['input', 'change', 'keyup'].forEach(function(type) {
+        document.addEventListener(type, function(event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (target && target.matches(regularControlSelector)) {
+                checkElementContent(jQuery(target));
+            }
+        }, { signal: b2bkingDynamicRuleGoldBorderEventController.signal });
     });
-    
-    // Select2 elements
-    jQuery('#b2bking_dynamic_rule_pro_editor_main_container .select2-container').on('change', function() {
-        checkSelect2Content(jQuery(this));
-    });
-    
-    // Handle dynamically added elements (like conditions)
-    jQuery(document).on('input change keyup', '#b2bking_dynamic_rule_pro_editor_main_container input, #b2bking_dynamic_rule_pro_editor_main_container select', function() {
-        checkElementContent(jQuery(this));
-    });
+
+    // Keep the Select2-specific integration on jQuery.
+    jQuery('#b2bking_dynamic_rule_pro_editor_main_container .select2-container')
+        .off('change.b2bkingDynamicRuleGoldBorders')
+        .on('change.b2bkingDynamicRuleGoldBorders', function() {
+            checkSelect2Content(jQuery(this));
+        });
 }
 
 function checkAllFormElements() {
