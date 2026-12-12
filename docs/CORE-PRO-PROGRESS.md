@@ -1657,3 +1657,23 @@ Converted the final plugin-owned direct click handler for removing a generated D
 The remaining jQuery event registrations in the reviewed editor scripts are retained where they are tied to Select2 custom events, WordPress/WooCommerce lifecycle events, or shared jQuery custom events. No conversion is made where native listeners would miss jQuery-only events.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 161. Admin global JavaScript — status switches and bulk-list selection (2026-12-12)
+
+**Source commits:** `d881e1e1` (event migration), `8b232f57` (native checkbox dispatch cleanup).
+
+Converted ten event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Disable AJAX admin loading from the recovery overlay.
+- [x] Apply hover styling to the recovery-overlay disable button (mouseenter/mouseleave).
+- [x] Apply hover styling to recovery-overlay links (mouseenter/mouseleave).
+- [x] Mark group payment/shipping settings as changed when method checkboxes change.
+- [x] Update registration-field status and persist changes when status switches change.
+- [x] Persist required-field status when its switch changes.
+- [x] Synchronize the bulk-select button when the WordPress list header/footer checkbox changes.
+- [x] Update selected-row styling and bulk-toolbar state when a plugin row checkbox changes.
+
+Bulk checkbox updates now dispatch bubbling native `change` events, and bulk status operations use native checkbox `.click()`. This keeps the migrated listeners active while still notifying jQuery listeners attached by WordPress or third-party code.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
