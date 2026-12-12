@@ -12,6 +12,7 @@
 	var activeRunnerRequest = null;
 	var detachedModal = null;
 	var eventController = new AbortController();
+	var pageActive = true;
 
 	function el(id) {
 		return document.getElementById(id);
@@ -29,6 +30,7 @@
 	}
 
 	function cleanup(preserveModal) {
+		pageActive = false;
 		stopRunner();
 		if (pollTimer) {
 			window.clearInterval(pollTimer);
@@ -149,7 +151,11 @@
 	function startPolling() {
 		if (!pollTimer) {
 			pollTimer = window.setInterval(function () {
-				request('status').done(apply);
+				request('status').done(function (status) {
+					if (pageActive) {
+						apply(status);
+					}
+				});
 			}, 3000);
 		}
 	}
@@ -168,6 +174,9 @@
 			return;
 		}
 		request('run_step').done(function (status) {
+			if (!pageActive) {
+				return;
+			}
 			apply(status);
 			if (runner && current.status === 'running') {
 				if (runStepTimer) {
@@ -232,11 +241,17 @@
 			if (start) {
 				start.disabled = true;
 				request('start').done(function (status) {
+					if (!pageActive) {
+						return;
+					}
 					start.disabled = false;
 					watching = true;
 					showStep('progress');
 					apply(status);
 				}).fail(function (message) {
+					if (!pageActive) {
+						return;
+					}
 					start.disabled = false;
 					el('b2brf-error').textContent = message;
 					el('b2brf-error').hidden = false;
