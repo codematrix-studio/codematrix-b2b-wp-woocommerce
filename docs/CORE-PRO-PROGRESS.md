@@ -1117,3 +1117,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 Added a small delegated-listener helper that calls each callback with the matched element as `this`, retaining the previous jQuery delegated-handler context. Existing AJAX actions, nonces, report calculations, notifications and settings serialization remain unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 136. Admin global JavaScript — offer and product settings (2026-12-12)
+
+**Source commit:** `1c4d31b3fa81cbb654330feb0319b74df8156064`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Email an offer, including the existing confirmation and optional PDF attachment flow.
+- [x] Navigate to creating an offer from a quote.
+- [x] Download an offer PDF.
+- [x] Add a user to the product-category visibility list.
+- [x] Update product-visibility options when the override changes.
+- [x] Show or hide the multiple-sales-agents selector.
+- [x] Validate dynamic-rule value conditions before publishing.
+- [x] Update user-level shipping/payment visibility when its override changes.
+- [x] Show or hide registration-field user choices based on field type.
+- [x] Update custom-field billing/VAT mapping controls when the billing connection changes.
+
+These callbacks use the shared delegated-listener helper, which preserves the matched element as callback `this`. Existing PDF generation, Select2 access, validation cancellation, AJAX requests and UI updates remain unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
