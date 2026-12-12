@@ -12,7 +12,7 @@ The CI matrix was expanded:
 - **Static:** PHP 8.2, 8.3, 8.4 and 8.5 each run all tracked PHP syntax checks, the standalone PHP validation harness, all standalone JS regression tests, JS/JSX syntax, JSON checks and bundle validation.
 - **Full runtime:** PHP 8.2 and PHP 8.5 each install current stable WordPress and WooCommerce and run the complete runtime smoke, Browser Acceptance, admin-ajax, Price Storage/MyISAM, MCP Adapter and activation/deactivation checks.
 
-Static CI #1830 and #1831 passed across all four PHP versions; Static CI #1832 is validating the progress/documentation commit. Runtime CI #816 is executing both PHP runtime matrix jobs; final results pending.
+Static CI #1830/#1831/#1832 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #815 passed the full WordPress 7.2/WooCommerce 11.3.2 suite on PHP 8.2. Runtime CI #816 is executing both PHP 8.2 and PHP 8.5 matrix jobs; final matrix results pending.
 
 **Compatibility boundary:** No new minimum PHP or WordPress version is declared. The plugin header still has no `Requires PHP` / `Requires at least` fields. The inherited `WC requires at least: 5.0.0` value is not backed by a runtime test against WooCommerce 5.0; it remains unchanged pending a deliberate oldest-supported-version test. Passing static PHP syntax checks also does not by itself establish runtime compatibility for PHP 8.3/8.4.
 
