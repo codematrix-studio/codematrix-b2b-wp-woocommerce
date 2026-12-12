@@ -1205,3 +1205,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 The tier and ID controls retain their existing DOM insertion and Select2/jQuery change-notification behavior. Shortcode icons are bound natively after their respective SweetAlert modal is opened; the existing clipboard selection and copy-tooltip trigger remain intact.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 140. Admin global JavaScript — shortcode and quick-edit fields (2026-12-12)
+
+**Source commit:** `2afc09a7d49da267732b0a0c8fd0641de2d6134c`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Toggle login-form inclusion in a registration shortcode.
+- [x] Open the bulk-order shortcode reference.
+- [x] Open placeholder quick-edit mode.
+- [x] Save a placeholder on focusout.
+- [x] Submit placeholder editing on Enter.
+- [x] Update the placeholder preview while typing.
+- [x] Open registration-role quick-edit mode.
+- [x] Close role editing on focusout.
+- [x] Submit role editing on Enter.
+- [x] Save the selected registration role on change.
+
+The shortcode toggle is bound natively after its modal is opened. Quick-edit events use delegated native listeners so dynamically rendered registration-field rows remain supported; existing AJAX save routines, focus/blur behavior and keyboard cancellation remain intact.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
