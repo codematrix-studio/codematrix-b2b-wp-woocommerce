@@ -49,10 +49,28 @@ function initializeFormState() {
     updateRulePreview();
 }
 
+var b2bkingGroupRuleEditorEventController = null;
+
 function bindEditorEvents() {
+    if (b2bkingGroupRuleEditorEventController) {
+        b2bkingGroupRuleEditorEventController.abort();
+    }
+    b2bkingGroupRuleEditorEventController = new AbortController();
+
+    function addNativeEditorListener(types, selector, handler) {
+        (Array.isArray(types) ? types : [types]).forEach(function(type) {
+            document.addEventListener(type, function(event) {
+                var target = event.target instanceof Element ? event.target : null;
+                var matchedElement = target ? target.closest(selector) : null;
+                if (matchedElement) {
+                    handler.call(matchedElement, event);
+                }
+            }, { signal: b2bkingGroupRuleEditorEventController.signal });
+        });
+    }
     // Rule name change - immediate preview updates
     var ruleNameTimeout;
-    jQuery('#b2bking_rule_name').off('input change keyup').on('input change keyup', function() {
+    addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name', function() {
         clearTimeout(ruleNameTimeout);
         ruleNameTimeout = setTimeout(function() {
             updateRulePreview();
@@ -62,14 +80,14 @@ function bindEditorEvents() {
     });
     
     // Condition type change
-    jQuery('#b2bking_rule_select_applies').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_select_applies', function() {
         updateRollingPeriodVisibility();
         updateFieldDescription();
         updateRulePreview();
     });
     
     // Operator change
-    jQuery('#b2bking_rule_operator').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_operator', function() {
         updateBetweenValuesVisibility();
         updateRulePreview();
     });
@@ -93,7 +111,7 @@ function bindEditorEvents() {
     });
     
     // Group selection
-    jQuery('.group-option').on('click', function() {
+    addNativeEditorListener('click', '.group-option', function() {
         jQuery('.group-option').removeClass('selected');
         jQuery(this).addClass('selected');
         var targetValue = jQuery(this).data('group');
