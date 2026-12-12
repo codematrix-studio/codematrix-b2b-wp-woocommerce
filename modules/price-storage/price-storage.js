@@ -5,6 +5,9 @@
 	var current = cfg.status || {};
 	var pollTimer = null;
 	var browserRunner = false;
+	var browserStepTimer = null;
+	var detachedModal = null;
+	var eventController = new AbortController();
 	var previousState = current.state || 'standard';
 	var totalLabel = cfg.countLabel || '';
 	var totalBounded = !!cfg.countBounded;
@@ -12,6 +15,35 @@
 	function el(id) {
 		return document.getElementById(id);
 	}
+
+	function cleanup(preserveModal) {
+		browserRunner = false;
+		if (pollTimer) {
+			window.clearInterval(pollTimer);
+			pollTimer = null;
+		}
+		if (browserStepTimer) {
+			window.clearTimeout(browserStepTimer);
+			browserStepTimer = null;
+		}
+		eventController.abort();
+		if (detachedModal && detachedModal !== preserveModal && detachedModal.parentNode) {
+			detachedModal.parentNode.removeChild(detachedModal);
+		}
+	}
+
+	// This screen can be revisited through the admin AJAX loader. Abort the previous
+	// page's handlers/timers, preserving its modal only when the replacement markup
+	// still contains the Price Storage root (same page re-evaluation).
+	var previousRuntime = window.b2bkingPriceStorageRuntime;
+	var pageModal = el('b2bps') ? el('b2bps-modal') : null;
+	if (previousRuntime && typeof previousRuntime.cleanup === 'function') {
+		previousRuntime.cleanup(pageModal);
+	}
+	window.b2bkingPriceStorageRuntime = {
+		cleanup: cleanup,
+		signal: eventController.signal
+	};
 
 	function request(action, data) {
 		var payload = Object.assign({
@@ -275,12 +307,19 @@
 			} else if (status.job && Number(status.job.next_attempt || 0) > Math.floor(Date.now() / 1000)) {
 				browserRunner = false;
 			} else if (browserRunner && isRunning(status) && status.job && ['running', 'waiting', 'finalizing'].indexOf(status.job.status) !== -1) {
-				window.setTimeout(runBrowserStep, 400);
+				if (browserStepTimer) {
+					window.clearTimeout(browserStepTimer);
+				}
+				browserStepTimer = window.setTimeout(function () {
+					browserStepTimer = null;
+					runBrowserStep();
+				}, 400);
 			} else {
 				browserRunner = false;
 			}
 		}).catch(function () {
 			browserRunner = false;
+			browserStepTimer = null;
 		});
 	}
 
@@ -295,13 +334,13 @@
 			if (!notice.hidden) {
 				refreshNotice();
 			}
-		});
+		}, {signal: eventController.signal});
 
 		notice.querySelector('.b2bps-sn-dismiss').addEventListener('click', function () {
 			cfg.dismissed = true;
 			notice.hidden = true;
 			request('dismiss');
-		});
+		}, {signal: eventController.signal});
 
 		notice.querySelector('.b2bps-sn-button').addEventListener('click', function (event) {
 			var item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
@@ -316,7 +355,7 @@
 					section.scrollIntoView({behavior: 'smooth', block: 'center'});
 				}
 			}, 400);
-		});
+		}, {signal: eventController.signal});
 	}
 
 	function initialize() {
@@ -327,6 +366,7 @@
 		if (!root || !modal) {
 			return;
 		}
+		detachedModal = modal;
 		document.body.appendChild(modal);
 
 		el('b2bps-optimize').addEventListener('click', function () {
@@ -350,7 +390,7 @@
 				el('b2bps-count').textContent = totalLabel;
 				showStep('confirm');
 			}).catch(showError);
-		});
+		}, {signal: eventController.signal});
 
 		el('b2bps-view').addEventListener('click', function () {
 			if (current.job && current.job.status === 'error') {
@@ -359,11 +399,11 @@
 				renderProgress();
 				openModal('progress');
 			}
-		});
+		}, {signal: eventController.signal});
 
 		el('b2bps-back').addEventListener('click', function () {
 			openModal('restore');
-		});
+		}, {signal: eventController.signal});
 
 		modal.addEventListener('click', function (event) {
 			var go = event.target.closest('[data-go]');
@@ -393,13 +433,13 @@
 			if (event.target === modal || event.target.closest('[data-close]')) {
 				closeModal();
 			}
-		});
+		}, {signal: eventController.signal});
 
 		document.addEventListener('keydown', function (event) {
 			if (event.key === 'Escape' && !modal.hidden) {
 				closeModal();
 			}
-		});
+		}, {signal: eventController.signal});
 
 		window.addEventListener('load', function () {
 			if (new URLSearchParams(window.location.search).get('tab') === 'caches') {
@@ -408,13 +448,13 @@
 					item.click();
 				}
 			}
-		});
+		}, {signal: eventController.signal});
 
 		applyStatus(current);
 	}
 
 	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', initialize, {once: true});
+		document.addEventListener('DOMContentLoaded', initialize, {once: true, signal: eventController.signal});
 	} else {
 		initialize();
 	}
