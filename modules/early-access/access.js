@@ -32,6 +32,14 @@
             this.animateCards();
         }
 
+        // Reuse the delegated document listeners when AJAX reloads this script.
+        // Only refresh localized feature data and page-specific visual state.
+        reinitialize() {
+            this.initializeFeatures();
+            this.initializeLinkStates();
+            this.animateCards();
+        }
+
         bindEvents() {
             // Native delegation keeps feature controls working after AJAX-loaded content updates.
             const addDelegatedListener = (type, selector, handler) => {
@@ -501,8 +509,15 @@
         }
     }
 
-    // Initialize when document is ready
+    // The admin AJAX loader may request access.js more than once.
+    // Reuse the existing manager so document-level handlers are registered only once.
     $(document).ready(function() {
+        const existingManager = window.B2BKingEarlyAccess;
+        if (existingManager && typeof existingManager.reinitialize === 'function') {
+            existingManager.reinitialize();
+            return;
+        }
+
         window.B2BKingEarlyAccess = new B2BKingEarlyAccessManager();
     });
 
