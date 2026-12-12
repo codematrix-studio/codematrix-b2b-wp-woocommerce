@@ -8,10 +8,51 @@
 	var finished = false;
 	var pollTimer = null;
 	var runner = false;
+	var runStepTimer = null;
+	var activeRunnerRequest = null;
+	var detachedModal = null;
+	var eventController = new AbortController();
 
 	function el(id) {
 		return document.getElementById(id);
 	}
+
+	function stopRunner() {
+		runner = false;
+		if (runStepTimer) {
+			window.clearTimeout(runStepTimer);
+			runStepTimer = null;
+		}
+		if (activeRunnerRequest && typeof activeRunnerRequest.abort === 'function') {
+			activeRunnerRequest.abort();
+		}
+		activeRunnerRequest = null;
+	}
+
+	function cleanup(preserveModal) {
+		stopRunner();
+		if (pollTimer) {
+			window.clearInterval(pollTimer);
+			pollTimer = null;
+		}
+		eventController.abort();
+		if (detachedModal && detachedModal !== preserveModal && detachedModal.parentNode) {
+			detachedModal.parentNode.removeChild(detachedModal);
+		}
+	}
+
+	// AJAX navigation can request this module more than once. Clean up the
+	// previous screen's listeners/timers, but retain the modal when this screen
+	// is simply re-evaluating without replacing its Registration Files root.
+	var previousRuntime = window.b2bkingRegistrationFilesRuntime;
+	var pageModal = el('b2brf') ? el('b2brf-modal') : null;
+	if (previousRuntime && typeof previousRuntime.cleanup === 'function') {
+		previousRuntime.cleanup(pageModal);
+	}
+	window.b2bkingRegistrationFilesRuntime = {
+		cleanup: cleanup,
+		signal: eventController.signal
+	};
 
 	function number(value) {
 		return Number(value || 0).toLocaleString();
@@ -26,7 +67,11 @@
 	}
 
 	function request(action) {
-		return $.post(cfg.ajaxUrl, {action: 'b2bking_registration_files_' + action, nonce: cfg.nonce, retry: cfg.retry ? 1 : 0}).then(function (response) {
+		var xhr = $.post(cfg.ajaxUrl, {action: 'b2bking_registration_files_' + action, nonce: cfg.nonce, retry: cfg.retry ? 1 : 0});
+		if (action === 'run_step') {
+			activeRunnerRequest = xhr;
+		}
+		return xhr.then(function (response) {
 			if (!response || !response.success) {
 				return $.Deferred().reject((response && response.data && response.data.message) || text.requestFailed).promise();
 			}
@@ -34,6 +79,10 @@
 		}, function (xhr) {
 			var message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
 			return $.Deferred().reject(message || text.requestFailed).promise();
+		}).always(function () {
+			if (activeRunnerRequest === xhr) {
+				activeRunnerRequest = null;
+			}
 		});
 	}
 
@@ -116,16 +165,22 @@
 	// Without Action Scheduler, or when it has stalled, this open page keeps the job moving.
 	function runStep() {
 		if (!runner || current.status !== 'running') {
-			runner = false;
+			stopRunner();
 			return;
 		}
 		request('run_step').done(function (status) {
 			apply(status);
 			if (runner && current.status === 'running') {
-				window.setTimeout(runStep, 300);
+				if (runStepTimer) {
+					window.clearTimeout(runStepTimer);
+				}
+				runStepTimer = window.setTimeout(function () {
+					runStepTimer = null;
+					runStep();
+				}, 300);
 			}
 		}).fail(function () {
-			runner = false;
+			stopRunner();
 		});
 	}
 
@@ -140,11 +195,11 @@
 					runStep();
 				}
 			} else {
-				runner = false;
+				stopRunner();
 			}
 		} else {
 			stopPolling();
-			runner = false;
+			stopRunner();
 			if (watching && current.status === 'done') {
 				watching = false;
 				finished = true;
@@ -161,16 +216,17 @@
 		if (!modal || !el('b2brf')) {
 			return;
 		}
+		detachedModal = modal;
 		document.body.appendChild(modal);
 
 		el('b2brf-protect').addEventListener('click', function () {
 			el('b2brf-error').hidden = true;
 			openModal('confirm');
-		});
+		}, {signal: eventController.signal});
 
 		el('b2brf-view').addEventListener('click', function () {
 			openModal('progress');
-		});
+		}, {signal: eventController.signal});
 
 		modal.addEventListener('click', function (event) {
 			var start = event.target.closest('[data-start]');
@@ -191,13 +247,13 @@
 			if (event.target === modal || event.target.closest('[data-close]')) {
 				closeModal();
 			}
-		});
+		}, {signal: eventController.signal});
 
 		document.addEventListener('keydown', function (event) {
 			if (event.key === 'Escape' && modalOpen()) {
 				closeModal();
 			}
-		});
+		}, {signal: eventController.signal});
 
 		apply(current);
 	});
