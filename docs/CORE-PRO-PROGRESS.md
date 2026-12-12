@@ -1,3 +1,20 @@
+## 196. Admin AJAX navigation — discard stale page responses and cancel superseded navigation work (2026-12-13)
+
+**Source commits:**
+- `dc38d871e325d6e5e9f2784f524fd2ae023c9e2e` — add page-switch request generations, abort the previous jqXHR, reject stale success callbacks, and guard delayed dashboard rendering/CSS polling/after callbacks.
+- `6837e97a01e044d1c8ab0b64441627aca5f32303` — clear loading, CSS and render timers through their actual closure variables when a new navigation starts.
+
+**Regression-test commits:**
+- `2f00702e21e6964e9ede2fa2ee6825f831558033` — add five standalone JS assertions covering request order, timer cleanup, stale response rejection and guarded after callbacks.
+- `be09e73e33fd6c6d4260ab34e379c5962ddec313` — add a Playwright test that starts two page switches, resolves the second response first, then deliberately invokes the first success callback after abort and verifies that the stale page is not rendered.
+- `73ab81a66ee4bb166585645640fdd3200beeb2f4` — replace the over-escaped timer regex assertion with direct assertions against the expected cleanup fragments.
+
+The admin AJAX loader previously allowed overlapping `page_switch()` calls to race. A slower first request could return after a later navigation and replace the current `#wpbody-content`; its 7-second loading timeout, 100 ms CSS poll, delayed dashboard render and navigation `action.after` callback could also outlive the page for which they were scheduled.
+
+Each navigation now receives a monotonically increasing request ID. Starting a newer navigation aborts the previous jqXHR, clears the three page-switch timers, and removes the previous overlay/preloader. The success callback returns before any page-state or DOM mutation when its request ID is stale. Dashboard/report rendering, CSS polling and navigation after-callbacks re-check the same request ID before changing the page.
+
+**Validation status:** Static CI #1839/#1840 passed for the source changes. Static #1841/#1842 failed only in the first standalone test version: its timer assertion regex was over-escaped and did not match valid cleanup code. The assertion was replaced with direct fragment checks in `73ab81a6`; Static CI #1843 passed across PHP 8.2, 8.3, 8.4 and 8.5, including all standalone JavaScript tests, PHP validation, JS/JSX syntax, JSON and production bundle parity. Runtime CI #818/#819/#820 is running; browser-level race result is pending. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 195. Compatibility metadata and PHP verification matrix (2026-12-12)
 
 **Source/config commits:**
