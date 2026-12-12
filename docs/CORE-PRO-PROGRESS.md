@@ -1677,3 +1677,25 @@ Converted ten event handlers in `admin/assets/js/adminglobal.js`:
 Bulk checkbox updates now dispatch bubbling native `change` events, and bulk status operations use native checkbox `.click()`. This keeps the migrated listeners active while still notifying jQuery listeners attached by WordPress or third-party code.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
+
+
+## 162. Admin JavaScript — mutation observer and native setting notifications (2026-12-12)
+
+**Source commits:**
+- `04785636` — replace deprecated offer-row `DOMNodeInserted` with a scoped `MutationObserver`, and migrate the registration-role selector.
+- `f484c6f5` — migrate email checkbox synchronization, media-field change notifications and the initial settings-tab click.
+- `10b67038` — guard the email-title checkbox dispatch when the control is absent.
+
+Converted ten event/notification paths:
+
+- [x] Observe inserted offer rows with `MutationObserver` and reinitialize their product selectors.
+- [x] Update registration-field role options with a native change listener.
+- [x] Synchronize email-title and email-panel checkboxes with native change listeners.
+- [x] Dispatch a bubbling native change event when the email-title toggle changes.
+- [x] Dispatch native change events after choosing the white-label logo or icon.
+- [x] Dispatch native change events after choosing the offers logo or image.
+- [x] Switch to the main settings tab using native click dispatch.
+
+The MutationObserver disconnects before reinitialization and watches only for newly inserted offer-row markers. WordPress Media Backbone `frame.on('select')` handlers remain unchanged. Native change events still bubble through jQuery listeners attached to the settings controls.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local WordPress admin acceptance has not been run.
