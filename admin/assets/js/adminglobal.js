@@ -3939,19 +3939,19 @@
         });
 
         // on clicking "add tier" in the product page
-        $('.b2bking_product_add_tier').on('click', function(){
+        addNativeDelegatedHandler('click', '.b2bking_product_add_tier', function(){
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
         	$('<span class="wrap b2bking_product_wrap"><input name="b2bking_group_'+groupid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="b2bking_tiered_pricing_element" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="b2bking_tiered_pricing_element short wc_input_price" type="text"  /></span>').insertBefore($(this).parent());
         });
 
         // on clicking "add row" in the product page
-        $('.b2bking_product_add_row').on('click', function(){
+        addNativeDelegatedHandler('click', '.b2bking_product_add_row', function(){
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
         	$('<span class="wrap b2bking_customrows_wrap"><input name="b2bking_group_'+groupid+'_customrows_label[]" placeholder="'+b2bking.label_text+'" class="b2bking_customrow_element" type="text" /><input name="b2bking_group_'+groupid+'_customrows_text[]" placeholder="'+b2bking.text_text+'" class="b2bking_customrow_element" type="text" /></span>').insertBefore($(this).parent());
         });
 
         // on clicking "add tier" in the product variation page
-        $('body').on('click', '.b2bking_product_add_tier_variation', function(event) {
+        addNativeDelegatedHandler('click', '.b2bking_product_add_tier_variation', function(event) {
         	var groupid = $(this).parent().find('.b2bking_groupid').val();
         	var variationid = $(this).parent().find('.b2bking_variationid').val();
             $('<span class="wrap b2bking_product_wrap_variation"><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="b2bking_tiered_pricing_element_variation" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="b2bking_tiered_pricing_element_variation short wc_input_price" type="text" /></span>').insertBefore($(this).parent());
@@ -3985,7 +3985,7 @@
         });
 
         // print user registration data
-        $('#b2bking_print_user_data').on('click', function(){
+        addNativeDelegatedHandler('click', '#b2bking_print_user_data', function(){
         	var printContents = document.getElementById('b2bking_registration_data_container').innerHTML;
 			var originalContents = document.body.innerHTML;
 
@@ -4021,13 +4021,13 @@
  		addNativeDelegatedHandler('click', '.b2bking_select_all_products_variations_backend', function(){
  		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_products_variations').val());
  		});
- 		$('.b2bking_select_all_simple_products_variations_backend').on('click', function(){
+ 		addNativeDelegatedHandler('click', '.b2bking_select_all_simple_products_variations_backend', function(){
  		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_simple_products_variations').val());
  		});
- 		$('.b2bking_select_all_variations_variations_backend').on('click', function(){
+ 		addNativeDelegatedHandler('click', '.b2bking_select_all_variations_variations_backend', function(){
  		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_variations_variations').val());
  		});
- 		$('.b2bking_unselect_all_products_variations_backend').on('click', function(){
+ 		addNativeDelegatedHandler('click', '.b2bking_unselect_all_products_variations_backend', function(){
  		    $("#b2bking_rule_select_applies_replaced").val(null).trigger("change");
  		});
 
@@ -4329,7 +4329,7 @@
 		});
 
 		// on clicking Registration Form Shortcodes button
-		$('body').on('click','#b2bking_registration_form_shortcode_button', function(){
+		addNativeDelegatedHandler('click', '#b2bking_registration_form_shortcode_button', function(){
 			Swal.fire({
 			  title: '<strong>Registration Form Shortcodes List</strong>',
 			  width: 1000,
@@ -4365,20 +4365,22 @@
 
 		    
 
-		    $('.b2bking_rshortcode_icon').on('click', function(){
+		    document.querySelectorAll('.b2bking_rshortcode_icon').forEach(function(icon) {
+		    	icon.addEventListener('click', function(){
 
-		    	// get current id
-		    	let roleid = $(this).parent().parent().find('.roleid').val();
-		    	let buildid = 'b2bking_rshortcode_form_'+roleid;
+		    		// get current id
+		    		let roleid = $(this).parent().parent().find('.roleid').val();
+		    		let buildid = 'b2bking_rshortcode_form_'+roleid;
 
-		    	var copyText = document.getElementById(buildid);
-		    	copyText.select();
-		    	copyText.setSelectionRange(0, 99999); /* For mobile devices */
+		    		var copyText = document.getElementById(buildid);
+		    		copyText.select();
+		    		copyText.setSelectionRange(0, 99999); /* For mobile devices */
 
-		    	/* Copy the text inside the text field */
-		    	document.execCommand("copy");
-		    	$('#b2bking_copied_rform').click();
+		    		/* Copy the text inside the text field */
+		    		document.execCommand("copy");
+		    		$('#b2bking_copied_rform').click();
 
+		    	});
 		    });
 		    $('.b2bking_rinclude_login_form').on('change', function(){
 		    	let shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');
@@ -4431,20 +4433,22 @@
 
 			}
 
-		    $('.b2bking_rshortcode_icon').on('click', function(){
+		    document.querySelectorAll('.b2bking_rshortcode_icon').forEach(function(icon) {
+		    	icon.addEventListener('click', function(){
 
-		    	// get current id
-		    	let roleid = $(this).parent().parent().find('.roleid').val();
-		    	let buildid = 'b2bking_rshortcode_form_'+roleid;
+		    		// get current id
+		    		let roleid = $(this).parent().parent().find('.roleid').val();
+		    		let buildid = 'b2bking_rshortcode_form_'+roleid;
 
-		    	var copyText = document.getElementById(buildid);
-		    	copyText.select();
-		    	copyText.setSelectionRange(0, 99999); /* For mobile devices */
+		    		var copyText = document.getElementById(buildid);
+		    		copyText.select();
+		    		copyText.setSelectionRange(0, 99999); /* For mobile devices */
 
-		    	/* Copy the text inside the text field */
-		    	document.execCommand("copy");
-		    	$('#b2bking_copied_rform').click();
+		    		/* Copy the text inside the text field */
+		    		document.execCommand("copy");
+		    		$('#b2bking_copied_rform').click();
 
+		    	});
 		    });
 		});
 
