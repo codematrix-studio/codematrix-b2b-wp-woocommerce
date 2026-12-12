@@ -1,3 +1,13 @@
+## 171. Dynamic Rules bulk-selection browser test — wait for toolbar layout transition (2026-12-12)
+
+**Test commit:** `02c211eeeae1d4b47d10713b51b0697e917b94c1`.
+
+The Runtime #771/#773 traces showed that the entrance animation was not the only source of movement. Clicking **Bulk Actions** starts the existing jQuery `slideDown(200)` animation; the first card-selection click could complete while this animation was still changing the layout, but the second click then encountered a moving/hidden selection area.
+
+Added `waitForRuleCardLayoutToSettle()` to the browser suite. After the toolbar becomes visible, the test now samples every rule card's bounding rectangle and waits until the complete grid geometry is stable across consecutive polls before selecting cards. The UI implementation and selection behavior are unchanged.
+
+**Validation status:** Static CI #1747 passed. Runtime CI #774 is exercising the updated 20-test browser suite; result pending. Local Herd/live acceptance remain outstanding.
+
 ## 170. Dynamic Rules editor — cleanup on AJAX page replacement (2026-12-12)
 
 **Source commit:** `6c98f48ef3bcfca1bedf76a63426c275f5331bab`.
@@ -9,7 +19,7 @@ Added `cleanupRuleIndividualEditor()` to abort the search, card, price-tier, inf
 
 Added a Playwright regression to simulate AJAX replacement and assert that the body-level custom dropdown and dropdown controller are removed.
 
-**Validation status:** Static CI #1744 passed for the source change; Static CI #1745 passed for the browser regression. Runtime CI #772 (source commit) and #773 (regression commit) are in progress. Runtime CI #771 remains in progress for the preceding card-animation test fix. Local Herd/live acceptance remain outstanding.
+**Validation status:** Static CI #1744 passed for the source change; Static CI #1745 passed for the browser regression. The AJAX-cleanup browser assertions in the editor initialization test passed in Runtime #773, but the overall Runtime #772/#773 runs failed because the separate bulk-selection browser test timed out. Runtime #774 is rerunning the suite with a layout-stability wait added after the bulk toolbar animation. Local Herd/live acceptance remain outstanding.
 
 ## 169. Dynamic Rules browser acceptance — wait for rule-card entrance transitions (2026-12-12)
 
@@ -19,7 +29,7 @@ The Browser Acceptance trace showed that the bulk-action test attempted to click
 
 Added `waitForRuleCardEntranceAnimations()` to wait until every card reaches its final opacity and vertical position before the bulk-selection interaction. This synchronizes the test with the existing UI animation rather than forcing a click through an unstable element.
 
-**Validation status:** Static CI #1742 and Runtime CI #771 were triggered for this test correction and are in progress. Runtime CI #768 had 19/20 browser tests pass; the sole failure was the unstable selection-area click described above.
+**Validation status:** Static CI #1742 passed. Runtime CI #771 completed with 19/20 browser tests passing; the remaining bulk-selection test still timed out on the second selection-area click. The entrance-transition wait alone did not account for the separate `slideDown(200)` toolbar animation shifting the card grid. A second synchronization fix is recorded in §171 and is being tested in Runtime CI #774.
 
 ## 168. Dynamic Rules editor — native gold-border and Select2 choice-removal events (2026-12-12)
 
