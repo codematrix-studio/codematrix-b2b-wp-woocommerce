@@ -287,6 +287,8 @@
 							return;
 						}
 						jQuery('.b2bkingpreloader').after(response);
+						// Notify editor modules after AJAX content has replaced the previous page.
+						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					}, 10);
 				} else {
 					// if pages have assets, show overlay until assets are loaded
@@ -309,6 +311,8 @@
 								// CSS ready, remove overlay and show content
 								jQuery('#b2bking_admin_overlay').remove();
 								jQuery('#wpbody-content div[style*="display:none"]').show().removeAttr('style');
+								// CSS is ready and the new page markup is visible; release the previous editor instance.
+								jQuery(document).trigger('b2bking_ajax_page_loaded');
 								
 								// Scroll to top when opening rule editor
 								if (switchto === 'dynamic_rule_pro_editor' || switchto === 'group_rule_pro_editor') {
@@ -323,6 +327,7 @@
 					} else {
 						// no assets, show page directly
 						jQuery('#wpbody-content').html(response);
+						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					}
 				}
 
@@ -2510,6 +2515,7 @@
 
 				// response is the HTML content of the page
 				jQuery('#wpbody-content').html(response);
+				jQuery(document).trigger('b2bking_ajax_page_loaded');
 
 				// initialize JS
 				initialize_elements();
