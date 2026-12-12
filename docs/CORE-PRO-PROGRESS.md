@@ -1312,3 +1312,25 @@ Converted seven plugin-owned event handlers in `admin/assets/js/admin.js`:
 The accordion's synthetic clicks now use native `.click()` dispatch, which still bubbles through jQuery listeners. WordPress Media's Backbone `frame.on('select')` callbacks are intentionally unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 145. Customer pricing module — CRM customer-pricing interactions (2026-12-12)
+
+**Source commit:** `183549001922552c6f28b542b3ae1691dbbcf0db`.
+
+Converted ten delegated event handlers in `modules/customer-pricing/customer-pricing.js`:
+
+- [x] Open/close the customer-pricing import/export panel.
+- [x] Run a customer-pricing search from the button.
+- [x] Debounce search input and reload the first page.
+- [x] Run the search on Enter.
+- [x] Navigate customer-pricing pages.
+- [x] Save a customer's product price.
+- [x] Clear a customer's product prices and tiers.
+- [x] Open/close the tier-pricing panel.
+- [x] Add a customer-price tier.
+- [x] Remove a customer-price tier.
+
+Added a local delegated native-event helper that preserves the matched element as callback `this`. CRM lifecycle custom events remain on jQuery, as they are shared integration events. Existing AJAX calls, debounce delay, tier calculations and panel animations are unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live CRM acceptance have not been run.
