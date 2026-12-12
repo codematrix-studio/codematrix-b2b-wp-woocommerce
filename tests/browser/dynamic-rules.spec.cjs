@@ -64,6 +64,29 @@ async function waitForRuleCardEntranceAnimations(page) {
   }, { timeout: 15000 });
 }
 
+async function waitForRuleCardLayoutToSettle(page) {
+  await page.waitForFunction(() => {
+    const cards = Array.from(document.querySelectorAll('.b2bking_dynamic_rules_pro_rule_card'));
+    if (!cards.length) {
+      return false;
+    }
+
+    const signature = cards.map(card => {
+      const rect = card.getBoundingClientRect();
+      return [rect.x, rect.y, rect.width, rect.height]
+        .map(value => Math.round(value * 10) / 10)
+        .join(',');
+    }).join('|');
+
+    if (window.__b2bkingRuleCardLayoutSignature === signature) {
+      return true;
+    }
+
+    window.__b2bkingRuleCardLayoutSignature = signature;
+    return false;
+  }, { polling: 50, timeout: 5000 });
+}
+
 test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
@@ -287,6 +310,8 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   const bulkToolbar = page.locator('#b2bking_dynamic_rules_pro_bulk_toolbar');
   await page.locator('#bulk_actions').click();
   await expect(bulkToolbar).toBeVisible();
+  // The toolbar uses slideDown(200), which temporarily shifts the cards.
+  await waitForRuleCardLayoutToSettle(page);
 
   for (const card of fixtureCards) {
     const selectionArea = card.locator('.b2bking_dynamic_rules_pro_rule_selection');
