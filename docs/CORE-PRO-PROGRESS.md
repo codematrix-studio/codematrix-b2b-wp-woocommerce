@@ -1699,3 +1699,14 @@ Converted ten event/notification paths:
 The MutationObserver disconnects before reinitialization and watches only for newly inserted offer-row markers. WordPress Media Backbone `frame.on('select')` handlers remain unchanged. Native change events still bubble through jQuery listeners attached to the settings controls.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local WordPress admin acceptance has not been run.
+
+
+## 163. Admin global JavaScript — delegated helper scope correction (2026-12-12)
+
+**Source commit:** `3f1ba092714665d412fcd0b5d43b59af2c8c2f98`.
+
+Moved `addNativeDelegatedHandler()` from the local scope of `initialize_elements()` to the shared `document.ready` scope. The helper is used by reports, product tools, registration screens, rule editors and list controls that initialize outside `initialize_elements()`.
+
+The runtime smoke test caught this scope mismatch in Dashboard and Reports. The correction makes the helper available to all migrated admin-page initializers. The new commit's static and WordPress/WooCommerce runtime workflows are running; results are not yet final.
+
+**Validation status:** Awaiting CI results for commit `3f1ba092`.
