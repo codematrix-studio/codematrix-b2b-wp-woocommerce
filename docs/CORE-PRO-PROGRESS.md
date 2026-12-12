@@ -1444,3 +1444,25 @@ Converted ten event handlers in `modules/group-rules/admin/assets/js/group-rules
 Added an instance-scoped `AbortController` to mirror the Dynamic Rules Pro listener lifecycle. The selection-area handler now dispatches a bubbling native `change` event after updating the checkbox, so the migrated checkbox listener and external jQuery listeners receive the same state change.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
+
+
+## 151. Group Rules Pro — rule cards and status actions (2026-12-12)
+
+**Source commit:** `53ff0da15cbbe737920e3f8b5dc9baece7f7a57e`.
+
+Converted ten event handlers in `modules/group-rules/admin/assets/js/group-rules-pro.js`:
+
+- [x] Disable selected group rules.
+- [x] Delete selected group rules.
+- [x] Switch between grid and list views.
+- [x] Toggle a group rule from grid view.
+- [x] Toggle a group rule from list view.
+- [x] Handle list-view checkbox changes.
+- [x] Handle clicks on the list-view toggle slider.
+- [x] Delete a group rule from either view.
+- [x] Open group-rule editing from the rule title.
+- [x] Open the group-rule log page when AJAX page loading is disabled.
+
+The checkbox slider now dispatches a bubbling native `change` event, so the native checkbox handler and any jQuery listeners receive the updated state. Existing status AJAX requests, loading guards, and propagation/default-prevention behavior are preserved.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
