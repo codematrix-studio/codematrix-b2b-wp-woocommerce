@@ -33,7 +33,7 @@ The existing numeric parsing and sum helpers are preserved. The Indigo add-to-ca
 
 Added `tests/js/public-native-event-targets.test.js`, covering all four handlers and guarding against a reintroduction of jQuery-style `this` inside native callbacks. The standalone test step now runs all `tests/js/*.test.js` files.
 
-**Validation status:** Static CI #1806 passed all standalone JavaScript tests, PHP syntax, JS/JSX syntax, JSON validation and production bundle parity. The standalone JS run reported 8 passed, 0 failed; the PHP validation harness reported 95 passed, 0 failed. Production build workflow #4 passed and committed the refreshed `public.min.js`. Runtime #807 passed on the first source revision; Runtime #808 has passed Browser Acceptance and is running its subsequent HTTP/runtime checks. Runtime #807 predates the cart quantity parser restoration in the follow-up #808. Local Herd/live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1806 passed all standalone JavaScript tests, PHP syntax, JS/JSX syntax, JSON validation and production bundle parity. The standalone JS run reported 8 passed, 0 failed; the PHP validation harness reported 95 passed, 0 failed. Production build workflow #4 passed and committed the refreshed `public.min.js`. Runtime #807 and #808 both passed in full; #808 includes the follow-up cart quantity parser restoration and completed with 26/26 browser tests plus HTTP admin-ajax, Price Storage/MyISAM, MCP Adapter, deactivation/reactivation and activation without WooCommerce. Local Herd/live WooCommerce acceptance remain outstanding.
 
 ## 187. GitHub Actions — migrate workflow actions to Node 24-compatible releases (2026-12-12)
 
