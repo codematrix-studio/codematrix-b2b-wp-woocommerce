@@ -1161,3 +1161,25 @@ Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js`:
 The shared delegated helper preserves the matched element as callback `this`. Confirmation dialogs, validation, AJAX action names/nonces, redirect behavior and generated download links remain unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 138. Admin global JavaScript — subaccounts and product selection (2026-12-12)
+
+**Source commit:** `605252db8e1431e4ebc6c94a80de365f0a39b680`.
+
+Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Bulk-convert selected accounts into subaccounts.
+- [x] Bulk-convert subaccounts into regular accounts.
+- [x] Transfer subaccounts between parent accounts.
+- [x] Update a user's registration data.
+- [x] Select all products in the backend product selector.
+- [x] Select simple products only.
+- [x] Select all variations.
+- [x] Select all categories.
+- [x] Clear product selections.
+- [x] Copy all product/variation IDs into the rule field.
+
+The existing confirmation flows, AJAX payloads, Select2 destroy/reinitialize behavior and jQuery-triggered `change` events inside the callbacks remain unchanged. WooCommerce's delegated bulk-variation `#field_to_edit` handler is intentionally untouched.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
