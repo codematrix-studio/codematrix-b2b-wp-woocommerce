@@ -35,8 +35,12 @@ test('Group Rules controller stays singleton when its script is loaded again', a
     typeof window.b2bkingGroupRulesProInstance.reinitialize === 'function'
   );
 
-  const scriptUrl = await page.locator('script[src*="group-rules-pro.js"]').first().getAttribute('src');
-  expect(scriptUrl, 'Group Rules controller script URL').toBeTruthy();
+  const scriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/modules/group-rules/admin/assets/js/group-rules-pro.js'))
+  );
+  expect(scriptUrl, 'Group Rules controller script URL from Resource Timing').toBeTruthy();
 
   await page.evaluate(() => {
     window.__b2bkingOriginalGroupRulesInstance = window.b2bkingGroupRulesProInstance;
