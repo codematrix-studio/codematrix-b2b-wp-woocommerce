@@ -1227,3 +1227,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 The shortcode toggle is bound natively after its modal is opened. Quick-edit events use delegated native listeners so dynamically rendered registration-field rows remain supported; existing AJAX save routines, focus/blur behavior and keyboard cancellation remain intact.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 141. Admin global JavaScript — label editing and list toolbar (2026-12-12)
+
+**Source commit:** `3fe19e098b3a54e718cffe10adc7e9035d4de991`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Open registration-field label quick-edit mode.
+- [x] Save a label on focusout.
+- [x] Submit label editing on Enter.
+- [x] Update the label preview while typing.
+- [x] Duplicate a registration field.
+- [x] Synchronize the admin list search input with WordPress's search field.
+- [x] Open/close the custom list-toolbar settings tab.
+- [x] Close toolbar settings when clicking outside.
+- [x] Change the posts-per-page setting.
+- [x] Clear the post search and submit the standard WordPress search.
+
+Delegated native handlers preserve matched-element callback context for dynamically rendered list controls. Existing field-save/duplicate AJAX actions, keyboard handling, WordPress search submission and toolbar state classes remain unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
