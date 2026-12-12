@@ -2626,7 +2626,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 			}
 
-			var totalCartQuantity = window.B2bking_display_settings.cart_quantities_cartqty;
+			var totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
 			if (totalCartQuantity !== 0){
 				cartQuantity = totalCartQuantity;
 				totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
