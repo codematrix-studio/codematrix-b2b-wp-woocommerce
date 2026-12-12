@@ -2,6 +2,62 @@
  * B2BKing Grule Individual Editor JavaScript
  */
 
+var b2bkingGroupRuleEditorEventController = null;
+var b2bkingGroupRuleGoldBorderEventController = null;
+var b2bkingGroupRuleEditorGeneration = 0;
+var b2bkingGroupRuleEditorSubmittingForm = null;
+var b2bkingGroupRuleEditorRuleNameTimeout = null;
+var b2bkingGroupRuleEditorRollingDaysTimeout = null;
+var b2bkingGroupRuleEditorThresholdTimeout = null;
+var b2bkingGroupRuleEditorRestoreButtonTimeout = null;
+var b2bkingGroupRuleEditorNotificationTimeout = null;
+
+function clearGroupRuleEditorTimers() {
+    [
+        'b2bkingGroupRuleEditorRuleNameTimeout',
+        'b2bkingGroupRuleEditorRollingDaysTimeout',
+        'b2bkingGroupRuleEditorThresholdTimeout',
+        'b2bkingGroupRuleEditorRestoreButtonTimeout',
+        'b2bkingGroupRuleEditorNotificationTimeout'
+    ].forEach(function(timerName) {
+        if (window[timerName]) {
+            window.clearTimeout(window[timerName]);
+            window[timerName] = null;
+        }
+    });
+}
+
+function cleanupGroupRuleEditor() {
+    // Invalidate any response callbacks belonging to the previous editor instance.
+    b2bkingGroupRuleEditorGeneration++;
+
+    if (b2bkingGroupRuleEditorEventController) {
+        b2bkingGroupRuleEditorEventController.abort();
+        b2bkingGroupRuleEditorEventController = null;
+    }
+    if (b2bkingGroupRuleGoldBorderEventController) {
+        b2bkingGroupRuleGoldBorderEventController.abort();
+        b2bkingGroupRuleGoldBorderEventController = null;
+    }
+
+    clearGroupRuleEditorTimers();
+
+    if (b2bkingGroupRuleEditorSubmittingForm && !b2bkingGroupRuleEditorSubmittingForm.isConnected) {
+        b2bkingGroupRuleEditorSubmittingForm = null;
+    }
+}
+
+// The global admin shell dispatches this after replacing #wpbody-content via AJAX.
+jQuery(document)
+    .off('b2bking_ajax_page_loaded.b2bkingGroupRuleEditor')
+    .on('b2bking_ajax_page_loaded.b2bkingGroupRuleEditor', function() {
+        cleanupGroupRuleEditor();
+
+        if (jQuery('.b2bking-rule-builder').length > 0) {
+            initGruleIndividualEditor();
+        }
+    });
+
 jQuery(document).ready(function($) {
     'use strict';
     
@@ -49,8 +105,6 @@ function initializeFormState() {
     updateRulePreview();
 }
 
-var b2bkingGroupRuleEditorEventController = null;
-
 function bindEditorEvents() {
     if (b2bkingGroupRuleEditorEventController) {
         b2bkingGroupRuleEditorEventController.abort();
@@ -68,12 +122,17 @@ function bindEditorEvents() {
             }, { signal: b2bkingGroupRuleEditorEventController.signal });
         });
     }
-    // Rule name change - immediate preview updates
-    var ruleNameTimeout;
+    // Rule name change - immediate preview updates.
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name', function() {
-        clearTimeout(ruleNameTimeout);
-        ruleNameTimeout = setTimeout(function() {
-            updateRulePreview();
+        if (b2bkingGroupRuleEditorRuleNameTimeout) {
+            clearTimeout(b2bkingGroupRuleEditorRuleNameTimeout);
+        }
+        var editorGeneration = b2bkingGroupRuleEditorGeneration;
+        b2bkingGroupRuleEditorRuleNameTimeout = setTimeout(function() {
+            b2bkingGroupRuleEditorRuleNameTimeout = null;
+            if (editorGeneration === b2bkingGroupRuleEditorGeneration && document.getElementById('b2bking_group_rule_pro_editor_form')) {
+                updateRulePreview();
+            }
         }, 100);
         // Check for gold border
         checkElementContent(jQuery(this));
@@ -92,21 +151,31 @@ function bindEditorEvents() {
         updateRulePreview();
     });
     
-    // Rolling days change - multiple events for immediate feedback
-    var rollingDaysTimeout;
+    // Rolling days change - multiple events for immediate feedback.
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_rolling_days', function() {
-        clearTimeout(rollingDaysTimeout);
-        rollingDaysTimeout = setTimeout(function() {
-            updateRulePreview();
+        if (b2bkingGroupRuleEditorRollingDaysTimeout) {
+            clearTimeout(b2bkingGroupRuleEditorRollingDaysTimeout);
+        }
+        var editorGeneration = b2bkingGroupRuleEditorGeneration;
+        b2bkingGroupRuleEditorRollingDaysTimeout = setTimeout(function() {
+            b2bkingGroupRuleEditorRollingDaysTimeout = null;
+            if (editorGeneration === b2bkingGroupRuleEditorGeneration && document.getElementById('b2bking_group_rule_pro_editor_form')) {
+                updateRulePreview();
+            }
         }, 100);
     });
     
-    // Threshold values change - multiple events for immediate feedback
-    var thresholdTimeout;
+    // Threshold values change - multiple events for immediate feedback.
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max', function() {
-        clearTimeout(thresholdTimeout);
-        thresholdTimeout = setTimeout(function() {
-            updateRulePreview();
+        if (b2bkingGroupRuleEditorThresholdTimeout) {
+            clearTimeout(b2bkingGroupRuleEditorThresholdTimeout);
+        }
+        var editorGeneration = b2bkingGroupRuleEditorGeneration;
+        b2bkingGroupRuleEditorThresholdTimeout = setTimeout(function() {
+            b2bkingGroupRuleEditorThresholdTimeout = null;
+            if (editorGeneration === b2bkingGroupRuleEditorGeneration && document.getElementById('b2bking_group_rule_pro_editor_form')) {
+                updateRulePreview();
+            }
         }, 100);
     });
     
@@ -400,21 +469,25 @@ function updateRulePreview() {
     }
 }
 
-// Global submission guard to prevent duplicate submissions
-var isSubmitting = false;
-
+// Save guard is per-form so an old request cannot block a newly opened editor.
 function saveRule() {
-    // Prevent multiple simultaneous submissions
-    if (isSubmitting) {
-        //Submission already in progress, ignoring duplicate call
+    var editorFormElement = document.getElementById('b2bking_group_rule_pro_editor_form');
+    if (!editorFormElement || b2bkingGroupRuleEditorSubmittingForm === editorFormElement) {
         return;
     }
-    
-    isSubmitting = true;
-    
-    // Validate form
+
+    var editorGeneration = b2bkingGroupRuleEditorGeneration;
+    var isCurrentEditorSave = function() {
+        return editorGeneration === b2bkingGroupRuleEditorGeneration && editorFormElement.isConnected;
+    };
+
+    b2bkingGroupRuleEditorSubmittingForm = editorFormElement;
+
+    // Validate form.
     if (!validateGroupRuleForm()) {
-        isSubmitting = false; // Reset guard on validation failure
+        if (b2bkingGroupRuleEditorSubmittingForm === editorFormElement) {
+            b2bkingGroupRuleEditorSubmittingForm = null;
+        }
         return;
     }
         
@@ -471,6 +544,9 @@ function saveRule() {
         type: 'POST',
         data: formData,
         success: function(response) {
+            if (!isCurrentEditorSave()) {
+                return;
+            }
             if (response.success) {
                 showMessageEditor('success', b2bking.grpro_rule_saved_successfully, 1000, true);
                 showSaveSuccessNotification();
@@ -507,19 +583,32 @@ function saveRule() {
             }
         },
         error: function(xhr, status, error) {
+            if (!isCurrentEditorSave()) {
+                return;
+            }
             showMessageEditor('error', b2bking.grpro_error_saving_rule_retry);
         },
         complete: function() {
-            // Reset submission guard
-            isSubmitting = false;
-            
+            if (b2bkingGroupRuleEditorSubmittingForm === editorFormElement) {
+                b2bkingGroupRuleEditorSubmittingForm = null;
+            }
+            if (!isCurrentEditorSave()) {
+                return;
+            }
+
             // Ensure minimum loading time of 0.5 seconds
             var elapsedTime = Date.now() - loadingStartTime;
             var minLoadingTime = 500; // 0.5 seconds
             
             if (elapsedTime < minLoadingTime) {
-                setTimeout(function() {
-                    restoreButtonState();
+                if (b2bkingGroupRuleEditorRestoreButtonTimeout) {
+                    clearTimeout(b2bkingGroupRuleEditorRestoreButtonTimeout);
+                }
+                b2bkingGroupRuleEditorRestoreButtonTimeout = setTimeout(function() {
+                    b2bkingGroupRuleEditorRestoreButtonTimeout = null;
+                    if (isCurrentEditorSave()) {
+                        restoreButtonState();
+                    }
                 }, minLoadingTime - elapsedTime);
             } else {
                 restoreButtonState();
@@ -651,8 +740,15 @@ function showSaveSuccessNotification() {
 
     header.before(notification);
 
-    setTimeout(function() {
-        notification.addClass('show');
+    if (b2bkingGroupRuleEditorNotificationTimeout) {
+        clearTimeout(b2bkingGroupRuleEditorNotificationTimeout);
+    }
+    var editorGeneration = b2bkingGroupRuleEditorGeneration;
+    b2bkingGroupRuleEditorNotificationTimeout = setTimeout(function() {
+        b2bkingGroupRuleEditorNotificationTimeout = null;
+        if (editorGeneration === b2bkingGroupRuleEditorGeneration && notification[0].isConnected) {
+            notification.addClass('show');
+        }
     }, 10);
 }
 
