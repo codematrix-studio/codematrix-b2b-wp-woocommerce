@@ -4382,23 +4382,25 @@
 
 		    	});
 		    });
-		    $('.b2bking_rinclude_login_form').on('change', function(){
-		    	let shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');
-		    	let shortcode = shortcodeinput.val();
+		    document.querySelectorAll('.b2bking_rinclude_login_form').forEach(function(input) {
+		    	input.addEventListener('change', function(){
+		    		let shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');
+		    		let shortcode = shortcodeinput.val();
 
-		    	if ($(this).is(':checked')){
-		    		shortcode = shortcode.replace('b2bking_b2b_registration_only','b2bking_b2b_registration');
-		    	} else {
-		    		shortcode = shortcode.replace('b2bking_b2b_registration_only','b2bking_b2b_registration');
-		    		shortcode = shortcode.replace('b2bking_b2b_registration','b2bking_b2b_registration_only');
-		    	}
+		    		if ($(this).is(':checked')){
+		    			shortcode = shortcode.replace('b2bking_b2b_registration_only','b2bking_b2b_registration');
+		    		} else {
+		    			shortcode = shortcode.replace('b2bking_b2b_registration_only','b2bking_b2b_registration');
+		    			shortcode = shortcode.replace('b2bking_b2b_registration','b2bking_b2b_registration_only');
+		    		}
 
-		    	shortcodeinput.val(shortcode);
+		    		shortcodeinput.val(shortcode);
+		    	});
 		    });
 		});
 
 		// on clicking BULK ORDER Form Shortcodes button
-		$('body').on('click','#b2bking_bulkorder_form_shortcode_button', function(){
+		addNativeDelegatedHandler('click', '#b2bking_bulkorder_form_shortcode_button', function(){
 			Swal.fire({
 			  title: '<strong>Order Form Shortcodes List</strong>',
 			  width: 1000,
@@ -4453,7 +4455,7 @@
 		});
 
 		/* registration fields on click quick edit PLACEHOLDER */
-		$('body').on('click', '.b2bking_edit_icon_hover_placeholder', function(){
+		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_placeholder', function(){
 			let row = $(this).parent();
 			let startingtextfield = row.find('.b2bking_text');
 			let edittextinput = row.find('.b2bking_edit_placeholder_input');
@@ -4472,11 +4474,11 @@
 		});
 
 		// save placeholder text on focusout, eand on enter
-		$('body').on('focusout', '.b2bking_edit_placeholder_input', function(){
+		addNativeDelegatedHandler('focusout', '.b2bking_edit_placeholder_input', function(){
 			save_placeholder_text($(this));
 		});
 
-		$('body').on('keypress', '.b2bking_edit_placeholder_input', function(e) {
+		addNativeDelegatedHandler('keypress', '.b2bking_edit_placeholder_input', function(e) {
 		    var code = e.keyCode || e.which;
 		    if(code==13){
 		        $(this).blur();
@@ -4485,7 +4487,7 @@
 		    }
 		});
 
-		$('body').on('input', '.b2bking_edit_placeholder_input', function(){
+		addNativeDelegatedHandler('input', '.b2bking_edit_placeholder_input', function(){
 			let row = $(this).parent().parent();
 			let newtext = $(this).val();
 			let previewinput = row.find('.b2bking_field_preview input');
@@ -4528,7 +4530,7 @@
 		}
 
 		/* registration fields on click quick edit ROLE */
-		$('body').on('click', '.b2bking_edit_icon_hover_role', function(){
+		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_role', function(){
 			let row = $(this).parent();
 			let startingtextfield = row.find('.b2bking_text');
 			let edittextinput = row.find('.b2bking_edit_role_input');
@@ -4542,7 +4544,7 @@
 			$(this).css('display','none');
 		});
 		// save label text on focusout, eand on enter
-		$('body').on('focusout', '.b2bking_edit_role_input', function(){
+		addNativeDelegatedHandler('focusout', '.b2bking_edit_role_input', function(){
 			// go back to standard
 			let row = $(this).parent();
 			let startingtextfield = row.find('.b2bking_text');
@@ -4556,7 +4558,7 @@
 			show_success_toast();
 		});
 		
-		$('body').on('keypress', '.b2bking_edit_role_input', function(e) {
+		addNativeDelegatedHandler('keypress', '.b2bking_edit_role_input', function(e) {
 		    var code = e.keyCode || e.which;
 		    if(code==13){
 		        $(this).blur();
@@ -4567,7 +4569,7 @@
 		    }
 		});
 		
-		$('body').on('change', '.b2bking_edit_role_input', function(){
+		addNativeDelegatedHandler('change', '.b2bking_edit_role_input', function(){
 			// save
 			let newrole = $(this).val();
 			let newtext = $(this).find('option:selected').text();
