@@ -4826,7 +4826,7 @@
 							rules_in_queue++; // one less rule in queue
 						}
 						// check it
-						$(status).click();
+						status[0].click();
 					}
 				} 
 			});
@@ -4835,7 +4835,7 @@
 		function clear_all_checkboxes(){
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				$(this).prop('checked', false);
-				$(this).change();
+				this.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 			set_button_select();
 
