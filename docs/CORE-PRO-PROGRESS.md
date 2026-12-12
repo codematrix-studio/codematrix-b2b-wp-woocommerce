@@ -1,3 +1,16 @@
+## 177. Dynamic Rules admin — prevent duplicate controller instances when AJAX reloads the script (2026-12-12)
+
+**Source commit:** `382d350664eb27a5c6ac996651af9c127309d29a`.
+**Browser regression commit:** `96966b469b014c5c496e1a030b4daeee5a5e19d8`.
+
+The Runtime #776 Playwright trace and network log showed that `dynamic-rules-pro.js` was loaded twice on the same Dynamic Rules page: once through the normal WordPress enqueue and again through the admin AJAX loader. The bottom-of-file document-ready callback created a fresh `B2BKingDynamicRulesPro` each time. Each instance registered its own document-level click handler for `#bulk_actions`; a single click could therefore run `toggleBulkActions()` more than once and start competing `slideDown/slideUp` animations.
+
+The initializer now stores the controller in `window.b2bkingDynamicRulesProInstance`. On a subsequent script evaluation, it reuses the existing controller and calls `reinitialize()` instead of constructing another instance. The existing instance therefore retains one AbortController-owned event set.
+
+The browser bulk-selection test now explicitly injects the Dynamic Rules script a second time and asserts that the controller object remains identical. The toolbar wait no longer depends on jQuery's internal `:animated` flag; it waits until the toolbar reaches its content height and the rule-card grid geometry is stable.
+
+**Validation status:** Static CI #1761 passed for the singleton source change. Static CI #1762 and Runtime CI #782/#783 were triggered for the source and regression test; they are in progress. Runtime #776 failed with 19/20 browser tests passing and exposed the duplicate-instance cause. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 176. Admin Customer DataTable — bind document handlers to the page controller (2026-12-12)
 
 **Source commit:** `dd83009c91f50d25c45a438ae5921d66f32a94fb`.
@@ -62,11 +75,9 @@ Added one `AbortController` for the delegated native listeners owned by `initial
 
 **Test commits:** `02c211eeeae1d4b47d10713b51b0697e917b94c1` and `da98a98a83459c7f4f45a2c689b0bdceea771074`.
 
-The Runtime #771/#773 traces showed that the entrance animation was not the only source of movement. Clicking **Bulk Actions** starts the existing jQuery `slideDown(200)` animation. An immediate geometry sample could run before that animation had advanced, so a briefly stable but almost-zero-height toolbar was incorrectly treated as finished.
+The repeated browser failures initially appeared to be layout timing. Trace analysis of Runtime #776 revealed a deeper cause: `dynamic-rules-pro.js` was requested twice during one page load (the normal enqueue and a second AJAX script request). Each evaluation constructed a new `B2BKingDynamicRulesPro` instance and registered another document-level handler for `#bulk_actions`. A single click therefore triggered competing toolbar toggles and overlapping `slideDown/slideUp` animations. This explains why the toolbar remained in a partial-height animated state and why checking jQuery `:animated` never resolved.
 
-The browser helper now waits for the toolbar to be visible and for jQuery `:animated` to become false, then samples every rule card's bounding rectangle and waits for the complete grid geometry to remain stable across consecutive polls. The UI implementation and selection behavior are unchanged.
-
-**Validation status:** Static CI #1747 and #1751 passed. Runtime CI #774 failed with 19/20 browser tests passing; the bulk-selection test still timed out because the wait did not yet check jQuery's animation state. Runtime CI #776 is exercising the corrected helper; result pending. Local Herd/live acceptance remain outstanding.
+The earlier geometry waits were compensating for that duplicate-controller bug and are superseded by §177. Runtime #776 failed with 19/20 browser tests passing; its bulk-selection test timed out inside the `:animated` wait. The source now enforces a singleton controller, and the updated test deliberately reloads the script to prove that no second instance is created. Local Herd/live acceptance remain outstanding.
 
 ## 170. Dynamic Rules editor — cleanup on AJAX page replacement (2026-12-12)
 
