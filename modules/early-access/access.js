@@ -33,36 +33,35 @@
         }
 
         bindEvents() {
-            // Category tab switching - use event delegation for AJAX-loaded content
-            $(document).on('click', '.b2bking-category-tab', this.handleCategoryChange.bind(this));
-            
-            // Feature toggle switches - use event delegation for AJAX-loaded content
-            $(document).on('change', '.b2bking-feature-enabled', this.handleFeatureToggle.bind(this));
-            
-            // Feature info buttons - use event delegation for AJAX-loaded content
-            $(document).on('click', '.b2bking-feature-info-btn', this.handleFeatureInfo.bind(this));
-            
-            // Safety info icon - use event delegation for AJAX-loaded content
-            $(document).on('click', '.b2bking-info-icon', this.handleSafetyInfo.bind(this));
-            
-            // Header utility tabs - use event delegation for AJAX-loaded content
-            $(document).on('click', '.b2bking-header-utility-tab', this.handleUtilityTab.bind(this));
-            
-            
-            // Modal events
-            $('.b2bking-modal-close').on('click', this.closeModal.bind(this));
-            $(document).on('click', '.b2bking-modal', function(e) {
-                if (e.target === this) {
-                    B2BKingEarlyAccess.closeModal();
+            // Native delegation keeps feature controls working after AJAX-loaded content updates.
+            const addDelegatedListener = (type, selector, handler) => {
+                document.addEventListener(type, function(event) {
+                    const target = event.target instanceof Element ? event.target : null;
+                    const matchedElement = target ? target.closest(selector) : null;
+                    if (matchedElement) {
+                        handler(event, matchedElement);
+                    }
+                });
+            };
+
+            addDelegatedListener('click', '.b2bking-category-tab', (event, element) => this.handleCategoryChange(event, element));
+            addDelegatedListener('change', '.b2bking-feature-enabled', (event, element) => this.handleFeatureToggle(event, element));
+            addDelegatedListener('click', '.b2bking-feature-info-btn', (event, element) => this.handleFeatureInfo(event, element));
+            addDelegatedListener('click', '.b2bking-info-icon', (event) => this.handleSafetyInfo(event));
+            addDelegatedListener('click', '.b2bking-header-utility-tab', (event, element) => this.handleUtilityTab(event, element));
+
+            // Modal controls remain delegated so modal markup can be replaced safely.
+            addDelegatedListener('click', '.b2bking-modal-close', () => this.closeModal());
+            addDelegatedListener('click', '.b2bking-modal', (event, modal) => {
+                if (event.target === modal) {
+                    this.closeModal();
                 }
             });
-            
-            // Keyboard navigation
-            $(document).on('keydown', this.handleKeyboardNavigation.bind(this));
-            
-            // Feedback form
-            $('#b2bking-feedback-form').on('submit', this.handleFeedbackSubmit.bind(this));
-            $('#b2bking-feedback-cancel').on('click', this.closeModal.bind(this));
+
+            // Keyboard navigation and feedback form controls.
+            document.addEventListener('keydown', this.handleKeyboardNavigation.bind(this));
+            addDelegatedListener('submit', '#b2bking-feedback-form', (event, form) => this.handleFeedbackSubmit(event, form));
+            addDelegatedListener('click', '#b2bking-feedback-cancel', () => this.closeModal());
         }
 
         initializeFeatures() {
@@ -83,9 +82,9 @@
             }
         }
 
-        handleCategoryChange(e) {
+        handleCategoryChange(e, element) {
             e.preventDefault();
-            const $tab = $(e.currentTarget);
+            const $tab = $(element);
             const category = $tab.data('category');
             
             // Update active tab
@@ -123,8 +122,8 @@
             }, 50);
         }
 
-        handleFeatureToggle(e) {
-            const $toggle = $(e.currentTarget);
+        handleFeatureToggle(e, element) {
+            const $toggle = $(element);
             const featureId = $toggle.data('feature-id');
             const enabled = $toggle.is(':checked');
             
@@ -230,9 +229,9 @@
             $('#b2bking-active-features').text(activeFeatures);
         }
 
-        handleFeatureInfo(e) {
+        handleFeatureInfo(e, element) {
             e.preventDefault();
-            const $btn = $(e.currentTarget);
+            const $btn = $(element);
             const featureId = $btn.data('feature-id');
             
             // Show loading state
@@ -312,9 +311,9 @@
             $('#b2bking-safety-info-modal').addClass('show');
         }
 
-        handleUtilityTab(e) {
+        handleUtilityTab(e, element) {
             e.preventDefault();
-            const $tab = $(e.currentTarget);
+            const $tab = $(element);
             const modal = $tab.data('modal');
             
             if (modal === 'safety-info') {
@@ -324,10 +323,10 @@
             }
         }
 
-        handleFeedbackSubmit(e) {
+        handleFeedbackSubmit(e, form) {
             e.preventDefault();
             
-            const $form = $(e.currentTarget);
+            const $form = $(form);
             const $submitBtn = $('#b2bking-feedback-submit');
             const $btnText = $submitBtn.find('.b2bking-btn-text');
             const $btnLoading = $submitBtn.find('.b2bking-btn-loading');
