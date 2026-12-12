@@ -110,3 +110,20 @@ test('checkout create-account toggle survives WooCommerce checkout fragment repl
     'The listener must not be bound directly to a replaceable checkout field'
   );
 });
+
+test('shipping country VAT check survives WooCommerce checkout fragment replacement', () => {
+  const block = extractBlock(
+    "// Check if delivery country is different than shop country.",
+    "function exempt_vat_delivery_country(){",
+    'shipping country VAT check'
+  );
+
+  assert.match(block, /document\.body\.addEventListener\('change'/);
+  assert.match(block, /event\.target\.matches\('#shipping_country'\)/);
+  assert.match(block, /exempt_vat_delivery_country\(\)/);
+  assert.doesNotMatch(
+    block,
+    /shippingCountryField\.addEventListener/,
+    'The VAT listener must not be bound directly to a replaceable shipping-country field'
+  );
+});
