@@ -191,19 +191,28 @@
 					wasChecked = input.is(':checked');
 				}
 
-				input.prop('checked', !wasChecked).trigger('change');
+				input.prop('checked', !wasChecked);
+				input[0].dispatchEvent(new Event('change', { bubbles: true }));
 			});
 		});
 
-		$(document).on('change', '.b2bking_email_title_enabled', function(){
-			var emailId = $(this).data('email-id');
-			var checked = $(this).is(':checked');
+		document.addEventListener('change', function(event) {
+			var input = event.target instanceof Element ? event.target.closest('.b2bking_email_title_enabled') : null;
+			if (!input) {
+				return;
+			}
+			var emailId = $(input).data('email-id');
+			var checked = $(input).is(':checked');
 			$('.b2bking_email_panel_enabled[data-email-id="' + emailId + '"]').prop('checked', checked);
 		});
 
-		$(document).on('change', '.b2bking_email_panel_enabled', function(){
-			var emailId = $(this).data('email-id');
-			var checked = $(this).is(':checked');
+		document.addEventListener('change', function(event) {
+			var input = event.target instanceof Element ? event.target.closest('.b2bking_email_panel_enabled') : null;
+			if (!input) {
+				return;
+			}
+			var emailId = $(input).data('email-id');
+			var checked = $(input).is(':checked');
 			$('.b2bking_email_title_enabled[data-email-id="' + emailId + '"]').prop('checked', checked);
 		});
 
@@ -221,7 +230,8 @@
 	           // Convert uploaded_image to a JSON object 
 	           var b2bking_image_url = uploaded_image.toJSON().url;
 	           // Assign the url value to the input field
-	           $('#b2bking_whitelabel_logo_setting').val(b2bking_image_url).trigger('change');
+	           var field = document.getElementById('b2bking_whitelabel_logo_setting');
+			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
 	       });
 	   	});
 
@@ -239,7 +249,8 @@
    	           // Convert uploaded_image to a JSON object 
    	           var b2bking_image_url = uploaded_image.toJSON().url;
    	           // Assign the url value to the input field
-   	           $('#b2bking_whitelabel_icon_setting').val(b2bking_image_url).trigger('change');
+   	           var field = document.getElementById('b2bking_whitelabel_icon_setting');
+			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
    	       });
    	   	});
 
@@ -257,7 +268,8 @@
 	           // Convert uploaded_image to a JSON object 
 	           var b2bking_image_url = uploaded_image.toJSON().url;
 	           // Assign the url value to the input field
-	           $('#b2bking_offers_logo_setting').val(b2bking_image_url).trigger('change');
+	           var field = document.getElementById('b2bking_offers_logo_setting');
+			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
 	       });
 	   	});
    		// Offers IMG Upload
@@ -274,7 +286,8 @@
    	           // Convert uploaded_image to a JSON object 
    	           var b2bking_image_url = uploaded_image.toJSON().url;
    	           // Assign the url value to the input field
-   	           $('#b2bking_offers_image_setting').val(b2bking_image_url).trigger('change');
+   	           var field = document.getElementById('b2bking_offers_image_setting');
+			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
    	       });
    	   	});
 		
@@ -369,7 +382,7 @@
 
 		const myParam = urlParams.get('tab');
 		if (myParam === 'main'){
-			$('#b2bking_admin_menu .item[data-tab="mainsettings"]').click();
+			document.querySelector('#b2bking_admin_menu .item[data-tab="mainsettings"]')?.click();
 		}
 
 		function showHideCreamSetting(){
