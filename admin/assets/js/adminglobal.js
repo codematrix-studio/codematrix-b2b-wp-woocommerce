@@ -587,37 +587,104 @@
 						}
 					});
 
-					// Clicking a pending approval badge navigates to the registration data section
-					$(document).on('click', '#b2bking_admin_customers_table .approval_badge.pending', function(e) {
-						if ($(e.target).closest('a').length) { return; } // let the inner <a> handle it naturally
-						var href = $(this).find('a').attr('href');
-						if (href) { window.location.href = href; }
-					});
-
-					// CRM Hub icons — open CRM panel modal via AJAX
-					$(document).on('click', '#b2bking_admin_customers_table .b2bking-crm-icon', function(e) {
-						e.stopPropagation();
-						var tab = $(this).data('tab') || 'overview';
-						var userId = $(this).data('user-id');
-						Swal.fire({
-							width: 700,
-							padding: 0,
-							backdrop: 'rgba(15,17,23,0.25)',
-							showCloseButton: true,
-							showConfirmButton: false,
-							customClass: { popup: 'b2bking-crm-swal-popup', closeButton: 'b2bking-crm-close-btn' },
-							showClass: { popup: 'b2bking-crm-swal-enter', backdrop: 'swal2-backdrop-show' },
-							hideClass: { popup: 'b2bking-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
-							didOpen: function() {
-								Swal.showLoading();
-								$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
-									Swal.update({ html: response, showCloseButton: true, showConfirmButton: false });
-									Swal.hideLoading();
-									$(document).trigger('b2bking_crm_panel_loaded');
-								});
+					// Customer-table interactions use native delegation because DataTables redraws its rows.
+					if (!document.documentElement.dataset.b2bkingCustomerTableHandlersBound) {
+						document.documentElement.dataset.b2bkingCustomerTableHandlersBound = '1';
+						document.addEventListener('click', function(event) {
+							var target = event.target;
+						var approvalBadge = target.closest('#b2bking_admin_customers_table .approval_badge.pending');
+						if (approvalBadge && !target.closest('a')) {
+							var approvalLink = approvalBadge.querySelector('a');
+							if (approvalLink && approvalLink.href) {
+								window.location.href = approvalLink.href;
 							}
+							return;
+						}
+
+						var crmIcon = target.closest('#b2bking_admin_customers_table .b2bking-crm-icon');
+						if (crmIcon) {
+							event.stopPropagation();
+							var tab = crmIcon.dataset.tab || 'overview';
+							var userId = crmIcon.dataset.userId;
+							Swal.fire({
+								width: 700,
+								padding: 0,
+								backdrop: 'rgba(15,17,23,0.25)',
+								showCloseButton: true,
+								showConfirmButton: false,
+								customClass: { popup: 'b2bking-crm-swal-popup', closeButton: 'b2bking-crm-close-btn' },
+								showClass: { popup: 'b2bking-crm-swal-enter', backdrop: 'swal2-backdrop-show' },
+								hideClass: { popup: 'b2bking-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
+								didOpen: function() {
+									Swal.showLoading();
+									$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
+										Swal.update({ html: response, showCloseButton: true, showConfirmButton: false });
+										Swal.hideLoading();
+										$(document).trigger('b2bking_crm_panel_loaded');
+									});
+								}
+							});
+							return;
+						}
+
+						var searchToggle = target.closest('#b2bking_dt_search_toggle');
+						if (searchToggle) {
+							var searchInput = document.getElementById('b2bking_dt_search_input');
+							if (searchInput) {
+								searchInput.classList.toggle('b2bking-dt-search-collapsed');
+								if (!searchInput.classList.contains('b2bking-dt-search-collapsed')) {
+									searchInput.focus();
+								}
+							}
+							return;
+						}
+
+						var ruleAction = target.closest(
+							'.b2bking_grulespro_rules_log_btn, ' +
+							'.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, ' +
+							'.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn, ' +
+							'.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn, ' +
+							'.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn, ' +
+							'.b2bking_dynamic_rule_pro_editor_back_btn, ' +
+							'.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit'
+						);
+						if (!ruleAction || b2bking.ajax_pages_load !== 'enabled') {
+							return;
+						}
+
+						var rulePage = '';
+						if (ruleAction.matches('.b2bking_grulespro_rules_log_btn')) {
+							rulePage = 'group_rules_pro_log';
+						} else if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit')) {
+							rulePage = 'group_rule_pro_editor';
+						} else if (ruleAction.matches('.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn')) {
+							rulePage = 'group_rule_pro_editor';
+						} else if (ruleAction.matches('.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn')) {
+							rulePage = 'group_rules_pro';
+						} else if (ruleAction.matches('.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn')) {
+							rulePage = 'dynamic_rule_pro_editor';
+						} else if (ruleAction.matches('.b2bking_dynamic_rule_pro_editor_back_btn')) {
+							rulePage = 'dynamic_rules_pro';
+					} else if (ruleAction.matches('.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
+							rulePage = 'dynamic_rule_pro_editor';
+						}
+
+						if (rulePage) {
+							event.preventDefault();
+							var ruleId = 0;
+						if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, .b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
+								var href = ruleAction.getAttribute('href');
+								if (href) {
+									ruleId = new URLSearchParams(href.split('?')[1] || '').get('rule_id') || 0;
+								}
+							}
+							page_switch(rulePage, 0, ruleId);
+						}
 						});
-					});
+					}
+
+					// Seven Rules Pro actions, two customer-table actions and the search toggle above
+					// are intentionally handled by the single native delegated listener.
 
 
 					// Search toggle
@@ -1080,81 +1147,7 @@
 
 		// Rules Pro Functions START
 		
-		// GROUP RULES: On click 'rules log', switch page
-		$('body').on('click','.b2bking_grulespro_rules_log_btn', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('group_rules_pro_log');
-			}
-		});
-
-		// GROUP RULES: On click 'rule edit button', switch page to editor + rule id
-		$('body').on('click','.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				
-				// Extract rule ID from href URL
-				var href = $(this).attr('href');
-				var ruleId = 0;
-				
-				if (href) {
-					var urlParams = new URLSearchParams(href.split('?')[1]);
-					ruleId = urlParams.get('rule_id') || 0;
-				}
-				
-				page_switch('group_rule_pro_editor', 0, ruleId);
-			}
-		});
-
-		// GROUP RULES: On click 'add new rule button', switch page to rule editor
-		$('body').on('click','.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('group_rule_pro_editor');
-			}
-		});
-
-		// GROUP RULES: Rules log and Rule editor, click on 'go back'
-		$('body').on('click','.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('group_rules_pro');
-			}
-		});
-
-		// DYNAMIC RULES: On click 'add new rule button', switch page to dynamic rule editor
-		$('body').on('click','.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('dynamic_rule_pro_editor');
-			}
-		});
-
-		// DYNAMIC RULES: Rules log and Rule editor, click on 'go back'
-		$('body').on('click','.b2bking_dynamic_rule_pro_editor_back_btn', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				page_switch('dynamic_rules_pro');
-			}
-		});
-
-		// DYNAMIC RULES: On click 'rule edit button', switch page to editor + rule id
-		$('body').on('click','.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit', function(e){
-			if (b2bking.ajax_pages_load === 'enabled'){
-				e.preventDefault();
-				
-				// Extract rule ID from href URL
-				var href = $(this).attr('href');
-				var ruleId = 0;
-				
-				if (href) {
-					var urlParams = new URLSearchParams(href.split('?')[1]);
-					ruleId = urlParams.get('rule_id') || 0;
-				}
-				
-				page_switch('dynamic_rule_pro_editor', 0, ruleId);
-			}
-		});
+		// Rules Pro click actions are handled by the native delegated customer/admin listener above.
 
 		function initB2BKingGroupRulesPro(){
 			// Always check if container exists
