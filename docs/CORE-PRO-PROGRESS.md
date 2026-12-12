@@ -1,3 +1,17 @@
+## 184. Registration Files — browser regression for AJAX cleanup and detached modal removal (2026-12-12)
+
+**Browser regression commit:** `1c0411881190bf863524d5516dd4dbfb5fb1ab84`.
+
+Added a Playwright lifecycle regression to `tests/browser/admin-dashboard.spec.cjs`. The test creates the minimum Registration Files wizard markup and localized idle state on a disposable admin page, loads the real `modules/registration-files/registration-files.js` from the plugin, and verifies three things:
+
+- Re-evaluating the script aborts the previous controller and creates a new active controller.
+- Re-evaluating the same page retains the detached modal rather than removing valid page UI.
+- Removing the Registration Files root and loading the script again aborts the prior controller and removes the old modal appended to `body`.
+
+The fixture does not start a real migration or call the `start`/ `run_step` endpoints; this test isolates only the client-side listener/modal lifecycle. The server-slice continuation behavior remains covered by source-level guards and still needs a dedicated runtime migration fixture for full end-to-end acceptance.
+
+**Validation status:** Static CI #1789 passed. Runtime CI #801 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 183. Registration Files — stop page-owned listeners, polling and runner requests on AJAX reload (2026-12-12)
 
 **Source commits:**
@@ -13,7 +27,7 @@ Added `window.b2bkingRegistrationFilesRuntime` with a cleanup method. A repeated
 
 All four direct modal/document listeners use the current controller signal.
 
-**Validation status:** Static CI #1781/#1783 passed. Runtime CI #796 failed at the unrelated Price Storage browser assertion that expected a collapsed section to be visible. Runtime #797 passed its browser acceptance step and was completing Price Storage/MyISAM and remaining runtime checks. Runtime #798/#799 were still exercising adjacent commits. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1781/#1783 passed. Runtime CI #796/#797/#798/#799 passed the Registration Files source/browser stages; the overall #796/#797/#798/#799 runtime workflows failed at the separate Price Storage browser assertion that incorrectly expected its collapsed section to be visible. That test was corrected in §182, and Runtime #800 subsequently passed the full suite. A dedicated Registration Files AJAX cleanup regression was added in §184; Static CI #1789 passed and Runtime CI #801 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 182. Price Storage — clean up page handlers and background timers on AJAX script reload (2026-12-12)
 
@@ -33,7 +47,7 @@ All notice/modal/document/window event listeners now use the current controller 
 
 Added a Playwright regression on **Tools → Cache & System**: reload the actual Price Storage script from its Resource Timing URL and verify that the previous controller is aborted and the replacement controller remains active.
 
-**Validation status:** Static CI #1778/#1779 passed. Runtime CI #794 passed in full for the source cleanup. Runtime #795 failed because the regression test incorrectly asserted that the Price Storage section was expanded. The test now checks the section's presence instead; Runtime #800 is exercising that correction. Runtime #799 is also checking the stale-response guards. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1778/#1779 passed. Runtime CI #794 passed in full for the initial cleanup. Runtime CI #800 passed in full with the collapsed-section assertion correction and the stale-response guards: all 24 browser tests, Dynamic Rules HTTP, Price Storage/MyISAM, MCP Adapter HTTP, deactivation/reactivation and activation without WooCommerce succeeded. Earlier #795/#798/#799 browser-gate failures were caused by the outdated visibility assertion in the Price Storage test; #800 contains the corrected test. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 181. Browser regression tests — locate AJAX-injected scripts through Resource Timing (2026-12-12)
 
