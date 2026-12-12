@@ -1605,11 +1605,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		});
 
-		// Check if delivery country is different than shop country
+		// Check if delivery country is different than shop country.
+		// Delegate from body because WooCommerce can replace #shipping_country on checkout updates.
 		if (parseInt(b2bking_display_settings.differentdeliverycountrysetting) === 1){
-			// if setting is enabled
-			var shippingCountryField = document.getElementById('shipping_country');
-			if (shippingCountryField) shippingCountryField.addEventListener('change', exempt_vat_delivery_country);
+			document.body.addEventListener('change', function(event){
+				if (!event.target.matches('#shipping_country')) return;
+				exempt_vat_delivery_country();
+			});
 		}
 		function exempt_vat_delivery_country(){
 			var shippingCountryField = document.querySelector('#shipping_country');
