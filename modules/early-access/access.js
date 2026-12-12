@@ -35,6 +35,9 @@
         // Reuse the delegated document listeners when AJAX reloads this script.
         // Only refresh localized feature data and page-specific visual state.
         reinitialize() {
+            this.currentCategory = 'all';
+            this.features = {};
+            this.linkStates = {};
             this.initializeFeatures();
             this.initializeLinkStates();
             this.animateCards();
