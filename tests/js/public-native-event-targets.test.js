@@ -89,3 +89,24 @@ test('WooCommerce Blocks payment handler reads the changed payment input', () =>
     'Checkout Blocks payment handler must not use document.body as the selected input'
   );
 });
+
+test('checkout create-account toggle survives WooCommerce checkout fragment replacement', () => {
+  const block = extractBlock(
+    "if (parseInt(b2bking_display_settings.ischeckout) === 1 && parseInt(b2bking_display_settings.validate_vat_checkout) !== 1){",
+    "\\n\\n\\t\\tfunction showHideCheckout(){",
+    'checkout create-account toggle'
+  );
+
+  assert.match(
+    block,
+    /document\.body\.addEventListener\('change'/,
+    'The create-account change listener must be delegated from the persistent checkout body'
+  );
+  assert.match(block, /event\.target\.matches\('#createaccount'\)/);
+  assert.match(block, /showHideCheckout\(\)/);
+  assert.doesNotMatch(
+    block,
+    /createAccountCheckbox\.addEventListener/,
+    'The listener must not be bound directly to a replaceable checkout field'
+  );
+});
