@@ -131,10 +131,28 @@ function showHideRuleTypeDescription() {
     }
 }
 
+var b2bkingRuleEditorEventController = null;
+
 function bindEditorEvents() {
+    if (b2bkingRuleEditorEventController) {
+        b2bkingRuleEditorEventController.abort();
+    }
+    b2bkingRuleEditorEventController = new AbortController();
+
+    function addNativeEditorListener(types, selector, handler) {
+        (Array.isArray(types) ? types : [types]).forEach(function(type) {
+            document.addEventListener(type, function(event) {
+                var target = event.target instanceof Element ? event.target : null;
+                var matchedElement = target ? target.closest(selector) : null;
+                if (matchedElement) {
+                    handler.call(matchedElement, event);
+                }
+            }, { signal: b2bkingRuleEditorEventController.signal });
+        });
+    }
     // Rule name change - immediate preview updates
     var ruleNameTimeout;
-    jQuery('#b2bking_rule_name_pro').off('input change keyup').on('input change keyup', function() {
+    addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name_pro', function() {
         clearTimeout(ruleNameTimeout);
         clearCardError(jQuery(this));
         ruleNameTimeout = setTimeout(function() {
@@ -171,7 +189,7 @@ function bindEditorEvents() {
     });
     
     // Action grid selection for Applies To
-    jQuery('.applies-option').off('click').on('click', function() {
+    addNativeEditorListener('click', '.applies-option', function() {
         var appliesValue = jQuery(this).data('applies');
         
         // Remove selected class from all options in this grid
@@ -184,14 +202,14 @@ function bindEditorEvents() {
         jQuery('#b2bking_rule_select_applies_pro').val(appliesValue);
         
         // Trigger change event to update preview and show/hide containers
-        jQuery('#b2bking_rule_select_applies_pro').trigger('change');
+        document.getElementById('b2bking_rule_select_applies_pro')?.dispatchEvent(new Event('change', { bubbles: true }));
         
         // Check for gold border
         checkElementContent(jQuery('#b2bking_rule_select_applies_pro'));
     });
     
     // Action grid selection for Quantity/Value
-    jQuery('[data-quantity-value]').off('click').on('click', function() {
+    addNativeEditorListener('click', '[data-quantity-value]', function() {
         var quantityValue = jQuery(this).data('quantity-value');
         
         // Remove selected class from all options in this grid
@@ -204,7 +222,7 @@ function bindEditorEvents() {
         jQuery('#b2bking_rule_quantity_value_pro').val(quantityValue);
         
         // Trigger change event (this will also update the preview via the change handler)
-        jQuery('#b2bking_rule_quantity_value_pro').trigger('change');
+        document.getElementById('b2bking_rule_quantity_value_pro')?.dispatchEvent(new Event('change', { bubbles: true }));
         
         // Update preview immediately
         updateRulePreview();
@@ -214,7 +232,7 @@ function bindEditorEvents() {
     });
     
     // Action grid selection for Payment Method Min/Max
-    jQuery('[data-payment-minmax]').off('click').on('click', function() {
+    addNativeEditorListener('click', '[data-payment-minmax]', function() {
         var paymentMinmax = jQuery(this).data('payment-minmax');
         
         // Remove selected class from all options in this grid
@@ -227,14 +245,14 @@ function bindEditorEvents() {
         jQuery('#b2bking_rule_paymentmethod_minmax_pro').val(paymentMinmax);
         
         // Trigger change event
-        jQuery('#b2bking_rule_paymentmethod_minmax_pro').trigger('change');
+        document.getElementById('b2bking_rule_paymentmethod_minmax_pro')?.dispatchEvent(new Event('change', { bubbles: true }));
         
         // Check for gold border
         checkElementContent(jQuery('#b2bking_rule_paymentmethod_minmax_pro'));
     });
     
     // Action grid selection for Amount/Percentage
-    jQuery('[data-payment-percentamount]').off('click').on('click', function() {
+    addNativeEditorListener('click', '[data-payment-percentamount]', function() {
         var percentamount = jQuery(this).data('payment-percentamount');
         
         // Remove selected class from all options in this grid
@@ -247,7 +265,7 @@ function bindEditorEvents() {
         jQuery('#b2bking_rule_paymentmethod_percentamount_pro').val(percentamount);
         
         // Trigger change event
-        jQuery('#b2bking_rule_paymentmethod_percentamount_pro').trigger('change');
+        document.getElementById('b2bking_rule_paymentmethod_percentamount_pro')?.dispatchEvent(new Event('change', { bubbles: true }));
         
         // Update preview
         updateRulePreview();
