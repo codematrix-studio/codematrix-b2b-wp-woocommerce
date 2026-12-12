@@ -1511,12 +1511,20 @@
 
     }
 
-    // Initialize when document is ready
+    // Initialize when document is ready. The admin AJAX loader may request this
+    // script again after the initial page load, so keep one controller instance.
     $(document).ready(function() {
-        // Check if we're on the Group Rules Pro page
-        if ($('#b2bking_group_rules_pro_main_container').length > 0) {
-            new B2BKingGroupRulesPro();
+        if ($('#b2bking_group_rules_pro_main_container').length === 0) {
+            return;
         }
+
+        const existingInstance = window.b2bkingGroupRulesProInstance;
+        if (existingInstance && typeof existingInstance.reinitialize === 'function') {
+            existingInstance.reinitialize();
+            return;
+        }
+
+        window.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro();
     });
 
 
