@@ -691,9 +691,14 @@ function bindGoldBorderEvents() {
         });
     });
 
-    // Keep the delegated jQuery handler for dynamically added condition controls.
-    jQuery(document).on('input change keyup', '#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select', function() {
-        checkElementContent(jQuery(this));
+    // Keep dynamically added condition controls covered by native delegated listeners.
+    ['input', 'change', 'keyup'].forEach(function(type) {
+        document.addEventListener(type, function(event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (target && target.matches('#b2bking_group_rule_pro_editor_main_container .condition-builder input, #b2bking_group_rule_pro_editor_main_container .condition-builder select')) {
+                checkElementContent(jQuery(target));
+            }
+        }, { signal: b2bkingGroupRuleGoldBorderEventController.signal });
     });
 }
 
