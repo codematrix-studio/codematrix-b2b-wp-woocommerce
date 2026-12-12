@@ -1334,3 +1334,25 @@ Converted ten delegated event handlers in `modules/customer-pricing/customer-pri
 Added a local delegated native-event helper that preserves the matched element as callback `this`. CRM lifecycle custom events remain on jQuery, as they are shared integration events. Existing AJAX calls, debounce delay, tier calculations and panel animations are unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live CRM acceptance have not been run.
+
+
+## 146. Early Access module — feature controls and feedback modal (2026-12-12)
+
+**Source commits:** `e7fee96b` (native event migration), `e014abe3` (preserve locked-toggle cancellation).
+
+Converted ten plugin-owned event handlers in `modules/early-access/access.js`:
+
+- [x] Switch feature categories.
+- [x] Enable/disable a feature.
+- [x] Open feature information.
+- [x] Open safety information.
+- [x] Switch header utility tabs.
+- [x] Close the modal from its close control.
+- [x] Close the modal by clicking its backdrop.
+- [x] Close modals with Escape.
+- [x] Submit the feedback form.
+- [x] Cancel the feedback form.
+
+The native delegation helper passes the matched element explicitly to handlers that previously relied on jQuery `event.currentTarget`. The locked-feature branch retains both default prevention and propagation stopping. The separate admin-navigation interception remains on jQuery pending a dedicated compatibility review.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live Early Access modal acceptance have not been run.
