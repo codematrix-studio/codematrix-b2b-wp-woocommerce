@@ -182,7 +182,7 @@ function bindEditorEvents() {
     });
     
     // Applies to change
-    jQuery('#b2bking_rule_select_applies_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_select_applies_pro', function() {
         clearCardError(jQuery(this));
         showHideSearchContainer();
         if (['add_tax_percentage', 'add_tax_amount'].indexOf(jQuery('#b2bking_rule_select_what_pro').val()) !== -1) {
@@ -307,7 +307,7 @@ function bindEditorEvents() {
     });
     
     // Customer group change
-    jQuery('#b2bking_rule_select_who_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_select_who_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         showHideUserSelectors();
@@ -316,7 +316,7 @@ function bindEditorEvents() {
     });
     
     // Currency change
-    jQuery('#b2bking_rule_currency_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_currency_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -324,7 +324,7 @@ function bindEditorEvents() {
     });
     
     // Payment method change
-    jQuery('#b2bking_rule_paymentmethod_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_paymentmethod_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -348,7 +348,7 @@ function bindEditorEvents() {
     });
     
     // Shipping method change
-    jQuery('#b2bking_rule_shippingmethod_pro').off('change').on('change', function() {
+    addNativeEditorListener('change', '#b2bking_rule_shippingmethod_pro', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -2776,9 +2776,10 @@ function createConditionContainer(conditionNumber) {
         });
     }
     
-    // Bind change events
-    newCondition.find('.b2bking_pro_rule_condition_name, .b2bking_pro_rule_condition_operator, .b2bking_pro_rule_condition_number').on('change input', function() {
-        updateConditionsHiddenField();
+    // Bind native change/input events to the newly created condition fields.
+    newCondition.find('.b2bking_pro_rule_condition_name, .b2bking_pro_rule_condition_operator, .b2bking_pro_rule_condition_number').each(function() {
+        this.addEventListener('change', updateConditionsHiddenField);
+        this.addEventListener('input', updateConditionsHiddenField);
     });
     
     return newCondition;
@@ -2828,9 +2829,10 @@ function addNewCondition() {
         updateConditionsHiddenField();
     });
     
-    // Bind change events
-    newCondition.find('.b2bking_pro_rule_condition_name, .b2bking_pro_rule_condition_operator, .b2bking_pro_rule_condition_number').on('change input', function() {
-        updateConditionsHiddenField();
+    // Bind native change/input events to the newly created condition fields.
+    newCondition.find('.b2bking_pro_rule_condition_name, .b2bking_pro_rule_condition_operator, .b2bking_pro_rule_condition_number').each(function() {
+        this.addEventListener('change', updateConditionsHiddenField);
+        this.addEventListener('input', updateConditionsHiddenField);
     });
     
     updateConditionsHiddenField();
@@ -2845,13 +2847,13 @@ function initializeHelpTips() {
             // Move tooltip to body to escape overflow hidden
             $content.appendTo('body');
             
-            $tip.on('mouseenter', function() {
+            $tip[0].addEventListener('mouseenter', function() {
                 var rect = this.getBoundingClientRect();
-                
+
                 // Position relative to viewport
                 var left = rect.right + 10;
                 var top = rect.top;
-                
+
                 $content.css({
                     'position': 'fixed',
                     'left': left + 'px',
@@ -2861,8 +2863,8 @@ function initializeHelpTips() {
                     'z-index': '999999'
                 });
             });
-            
-            $tip.on('mouseleave', function() {
+
+            $tip[0].addEventListener('mouseleave', function() {
                 $content.css({
                     'opacity': '0',
                     'visibility': 'hidden'
