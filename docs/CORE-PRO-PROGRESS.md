@@ -1,3 +1,16 @@
+## 194. Classic bulk-order form — enforce quantity min/max/step on dynamically inserted rows (2026-12-12)
+
+**Source commit:** `279522bd9fb6e33adcde16e27c94eadc7cb31f83`.
+**Regression test commit:** `f88f671e23785eb6fd06da911c73c00cf42a0a77`.
+
+The classic bulk-order quantity constraint code iterated over the quantity inputs present at initial page load and attached a direct `input` listener to each element. Product rows added later by the bulk-order interface were not part of that initial NodeList, so those new quantity fields could miss the `min/max/step` normalization.
+
+Replaced the per-input listener loop with one delegated `document.body` input handler. It accepts only `.b2bking_bulkorder_form_container_content_line_qty_classic`, then applies the same existing `parseFloat`, NaN fallback, step rounding and min/max clamp to the actual `event.target`. No server payload, WooCommerce cart behavior or quantity arithmetic was changed.
+
+Added a standalone JS regression confirming the delegated listener, selector, calculation formula and removal of the direct per-input listener.
+
+**Validation status:** Static CI #1821 passed for the source change. Static CI #1822 is running the new quantity regression (along with the purchase-list and checkout regressions). Runtime CI #813 and production build workflow #10 are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 193. Production JS build — retry publishing from the latest main after concurrent pushes (2026-12-12)
 
 **Workflow commit:** `21fd4d97f46f80df68f095df481f81c07adafc50`.
@@ -22,7 +35,7 @@ Added two standalone JavaScript regression tests to verify that:
 - Delete remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_delete` request.
 - Update remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_update` request.
 
-**Validation status:** Static CI #1816 passed for the source change. Static CI #1817 passed for the formatting follow-up. Static CI #1818 passed after adding both regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, with bundle parity and syntax checks successful. Production builds #8/#9 passed and refreshed `public.min.js`. Runtime CI #811/#812 have passed installation and are currently running Browser Acceptance; final results pending.
+**Validation status:** Static CI #1816/#1817 passed for the source and formatting commits. Static CI #1818 passed the delete/update regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, plus syntax and bundle checks. Production builds #8/#9 passed. Runtime CI #811/#812 have passed installation and are running Browser Acceptance and subsequent runtime checks; final results pending.
 
 ## 191. Checkout — delegate shipping-country VAT validation across WooCommerce fragment replacement (2026-12-12)
 
