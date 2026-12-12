@@ -12,7 +12,7 @@ Runtime logs had emitted GitHub Actions warnings that `actions/checkout@v4`, `ac
 
 The Playwright runner's configured Node.js version was changed from 20 to 22; the static and production-build workflows remain on Node 22. PHP stays at 8.2. No application/runtime PHP versions, dependencies or test logic were changed in this CI-only update.
 
-**Validation status:** Production JS build workflow #2 passed on the upgraded checkout/setup-node actions. Static CI #1798/#1799/#1800 and Runtime CI #806 are running against the updated workflows. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Production JS build workflow #2 passed. Static CI #1798/#1799/#1800 passed using the upgraded actions. Runtime CI #806 is running on the updated checkout/setup-node/upload-artifact actions; its WordPress runtime smoke stage is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 186. Storefront and Checkout Blocks — review script lifecycle before further event migration (2026-12-12)
 
@@ -40,7 +40,7 @@ Added `window.b2bkingAdminNoticeHandlersBound` inside the jQuery-ready callback.
 
 Added a Playwright regression that opens the admin dashboard, obtains the real script URL from Resource Timing, instruments `document.body.addEventListener`, reinjects `adminnotice.js`, and asserts that the second evaluation adds zero extra click listeners.
 
-**Validation status:** Static CI #1791/#1792 and #1796 passed. Runtime CI #802 passed with 25/25 browser tests; Runtime CI #803 passed with 26/26 and included the initial duplicate-notice regression. A final source review confirmed that `adminnotice.js` uses 13 native `document.body.addEventListener('click', ...)` handlers. The browser test was corrected to instrument that native API directly in `ac787255`; Runtime CI #805 is rerunning the exact native-listener assertion. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1791/#1792/#1796 passed. Runtime CI #802 passed with 25/25 browser tests. Runtime CI #803 passed with 26/26 using the initial regression. After confirming that the source uses 13 native `document.body.addEventListener('click', ...)` handlers, the test was tightened to count those exact registrations directly in `ac787255`. Runtime CI #805 passed with 26/26 browser tests and all runtime steps, including the corrected native-listener assertion. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 184. Registration Files — browser regression for AJAX cleanup and detached modal removal (2026-12-12)
 
