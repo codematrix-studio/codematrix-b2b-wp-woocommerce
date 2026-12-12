@@ -1602,3 +1602,25 @@ Converted ten plugin-owned event handlers across four module scripts:
 Early Access now uses native delegated navigation interception with the same redirect and cancellation behavior. Group Rule gold-border listeners share the existing AbortController. New Dynamic Rule condition rows bind native click handlers directly to their own controls; Select2 lifecycle events remain jQuery-based.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local module acceptance has not been run.
+
+
+## 158. Dynamic Rule Pro Editor — custom rule-type dropdown (2026-12-12)
+
+**Source commits:** `d1fb875f` (native dropdown events), `5939d5c8` (cleanup when leaving the editor).
+
+Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js`:
+
+- [x] Refresh the editor when the selected rule type changes.
+- [x] Open/close the custom rule-type dropdown.
+- [x] Select a rule type from the dropdown.
+- [x] Filter options while typing.
+- [x] Handle Escape/Enter in the search input.
+- [x] Keep search-input clicks from closing the dropdown.
+- [x] Close the dropdown when clicking outside.
+- [x] Open the dropdown with Enter/Space from the button.
+- [x] Select an option with Enter.
+- [x] Reposition the dropdown on window scroll/resize.
+
+Selection now dispatches a bubbling native `change` event to the original select, and clearing search dispatches a native `input` event. Existing jQuery listeners on the select still receive the change. An AbortController owns the dropdown listeners; it is retained when the dropdown is already initialized and aborted when the editor select is removed.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local custom-dropdown acceptance has not been run.
