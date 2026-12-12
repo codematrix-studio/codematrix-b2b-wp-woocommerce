@@ -283,6 +283,7 @@ test('Global admin notice handlers are not duplicated when adminnotice.js reload
 });
 
 test('Registration Files handlers and detached modal are cleaned up on AJAX script reload', async ({ page }) => {
+  test.setTimeout(60000);
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -291,8 +292,14 @@ test('Registration Files handlers and detached modal are cleaned up on AJAX scri
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#user_login').fill(adminUser);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await Promise.all([
+    page.waitForURL(
+      url => new URL(url).pathname.includes('/wp-admin/'),
+      { waitUntil: 'domcontentloaded', timeout: 25000 }
+    ),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
 
   await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
