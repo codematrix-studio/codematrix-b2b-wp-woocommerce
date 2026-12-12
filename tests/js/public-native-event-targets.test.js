@@ -127,3 +127,29 @@ test('shipping country VAT check survives WooCommerce checkout fragment replacem
     'The VAT listener must not be bound directly to a replaceable shipping-country field'
   );
 });
+
+test('purchase-list delete action survives DataTables row redraws', () => {
+  const block = extractBlock(
+    "// on click 'trash' in purchase list",
+    "// on click 'update' in purchase list",
+    'purchase-list delete handler'
+  );
+
+  assert.match(block, /document\.body\.addEventListener\('click'/);
+  assert.match(block, /event\.target\.closest\('\.b2bking_bulkorder_form_container_bottom_delete_button'\)/);
+  assert.match(block, /action: 'b2bking_purchase_list_delete'/);
+  assert.doesNotMatch(block, /button\.addEventListener/);
+});
+
+test('purchase-list update action survives DataTables row redraws', () => {
+  const block = extractBlock(
+    "// on click 'update' in purchase list",
+    "// if this is a purchase list",
+    'purchase-list update handler'
+  );
+
+  assert.match(block, /document\.body\.addEventListener\('click'/);
+  assert.match(block, /event\.target\.closest\('\.b2bking_bulkorder_form_container_bottom_update_button'\)/);
+  assert.match(block, /action: 'b2bking_purchase_list_update'/);
+  assert.doesNotMatch(block, /button\.addEventListener/);
+});
