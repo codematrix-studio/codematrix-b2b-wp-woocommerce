@@ -5313,21 +5313,22 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 		}
 
-		// Приводим количество к min/max/step без jQuery.
+		// Normalize classic bulk-order quantities, including rows inserted after initial render.
 		if (parseInt(b2bking_display_settings.form_enforce_qty, 10) === 1){
-			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_qty_classic').forEach(function(input){
-				input.addEventListener('input', function(){
-					var min = parseFloat(input.getAttribute('min')) || 0;
-					var max = parseFloat(input.getAttribute('max')) || Infinity;
-					var step = parseFloat(input.getAttribute('step')) || 1;
-					var value = parseFloat(input.value);
-					if (isNaN(value)){
-						input.value = min;
-						return;
-					}
-					value = Math.round((value - min) / step) * step + min;
-					input.value = Math.max(min, Math.min(value, max));
-				});
+			document.body.addEventListener('input', function(event){
+				var input = event.target instanceof Element ? event.target : null;
+				if (!input || !input.matches('.b2bking_bulkorder_form_container_content_line_qty_classic')) return;
+
+				var min = parseFloat(input.getAttribute('min')) || 0;
+				var max = parseFloat(input.getAttribute('max')) || Infinity;
+				var step = parseFloat(input.getAttribute('step')) || 1;
+				var value = parseFloat(input.value);
+				if (isNaN(value)){
+					input.value = min;
+					return;
+				}
+				value = Math.round((value - min) / step) * step + min;
+				input.value = Math.max(min, Math.min(value, max));
 			});
 		}
 
