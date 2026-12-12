@@ -1,3 +1,13 @@
+## 176. Admin Customer DataTable — bind document handlers to the page controller (2026-12-12)
+
+**Source commit:** `dd83009c91f50d25c45a438ae5921d66f32a94fb`.
+
+The Customer DataTable search, page-length and export/column-visibility handlers were attached directly to `document` inside `initialize_elements()`. Unlike the separate customer-table row/CRM click listener (which already has a document-level once-only guard), these three listeners were registered again whenever AJAX navigation initialized the admin page. Each callback also captured the DataTable instance created during that initialization.
+
+Attached all three listeners to `b2bkingAdminEventsController.signal`. When the next page is initialized, old handlers are aborted and the new screen binds callbacks to its current DataTable instance. The DataTables `draw` event remains on the DataTable instance; this change does not replace DataTables events with native DOM events.
+
+**Validation status:** Static CI #1759 was queued for this commit. Runtime CI has not yet appeared in the commit's run list at the time of this entry. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 175. Admin global JavaScript — scope outside-click handler to the page lifecycle (2026-12-12)
 
 **Source commits:**
