@@ -1510,3 +1510,25 @@ Converted ten event handlers in `modules/group-rules/admin/assets/js/group-rule-
 Separate AbortControllers manage editor-form listeners and gold-border listeners. The delegated jQuery gold-border listener remains for dynamically added condition controls.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 154. Dynamic Rule Pro Editor — payment, tax and condition controls (2026-12-12)
+
+**Source commit:** `56a492ef118fc766341debfedfbf8db79952ad61`.
+
+Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js`:
+
+- [x] Refresh the preview when payment amount/percentage changes.
+- [x] Select a payment discount/surcharge action.
+- [x] Refresh validation and preview when the payment-method name changes.
+- [x] Refresh preview when the tax shipping-rate value changes.
+- [x] Refresh validation and preview when the tax name changes.
+- [x] Refresh preview when taxable status changes.
+- [x] Update hidden condition data when condition fields change.
+- [x] Add a dynamic-rule condition.
+- [x] Submit the dynamic-rule form.
+- [x] Save from the top save button.
+
+The payment discount/surcharge action now dispatches a bubbling native `change` event to its hidden select. Existing jQuery listeners on that select continue to receive the event. The editor's AbortController still owns listener cleanup on reinitialization.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
