@@ -1532,3 +1532,25 @@ Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-r
 The payment discount/surcharge action now dispatches a bubbling native `change` event to its hidden select. Existing jQuery listeners on that select continue to receive the event. The editor's AbortController still owns listener cleanup on reinitialization.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 155. Dynamic Rule Pro Editor — tax options and card controls (2026-12-12)
+
+**Source commit:** `a0d0b27d7cec1aaf6209e51c0e4bc7dfbcec4e7d`.
+
+Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js`:
+
+- [x] Refresh preview when payment-method min/max changes.
+- [x] Refresh preview when quantity/value selection changes.
+- [x] Refresh preview when the rule's required condition changes.
+- [x] Show/hide tax shipping controls when the tax-display option changes.
+- [x] Show/hide shipping-rate controls when tax shipping changes.
+- [x] Refresh preview while the "how much" value is edited (input/change/keyup).
+- [x] Toggle a checkbox by clicking its enclosing toggle group.
+- [x] Cancel dynamic-rule editing.
+- [x] Dismiss the editor message.
+- [x] Open the affected-customers information.
+
+The toggle-group handler now dispatches a bubbling native `change` event after changing the checkbox, preserving notifications to the native editor listener and external jQuery listeners.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
