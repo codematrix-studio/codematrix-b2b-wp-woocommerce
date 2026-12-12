@@ -214,16 +214,23 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
   await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
 
-  // Simulate the plugin's AJAX page replacement and verify editor-owned body UI is cleaned up.
+  // Use the real admin page-switch function. The navigation response replaces
+  // #wpbody-content and must dispatch the lifecycle event consumed by the editor.
   await expect(page.locator('body > .b2bking-custom-dropdown-list')).toHaveCount(1);
-  await page.evaluate(() => {
-    document.querySelector('#b2bking_dynamic_rule_pro_editor_main_container')?.remove();
-    jQuery(document).trigger('b2bking_ajax_page_loaded');
+  const groupRulesResponse = page.waitForResponse(response => {
+    const params = new URLSearchParams(response.request().postData() || '');
+    return response.url().includes('/wp-admin/admin-ajax.php') &&
+      params.get('action') === 'b2bking_get_page_content' &&
+      params.get('page') === 'group_rules_pro' &&
+      response.status() === 200;
   });
+  await page.evaluate(() => window.page_switch('group_rules_pro'));
+  await groupRulesResponse;
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('body > .b2bking-custom-dropdown-list')).toHaveCount(0);
   expect(
     await page.evaluate(() => window.b2bkingCustomRuleTypeDropdownController),
-    'Custom rule dropdown event controller is released on AJAX navigation'
+    'Custom rule dropdown event controller is released by the real AJAX page switch'
   ).toBe(null);
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
