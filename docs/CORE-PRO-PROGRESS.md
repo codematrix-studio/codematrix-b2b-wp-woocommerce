@@ -1,3 +1,13 @@
+## 172. Admin global JavaScript — scope delegated listeners to each AJAX page initialization (2026-12-12)
+
+**Source commit:** `ca3ac88209f0dcdaf8eb3d5454eaa18aef1f093b`.
+
+The main admin initializer `initialize_elements()` is called on initial load and again after the plugin replaces `#wpbody-content` during AJAX navigation. The shared native delegated-event helper was registering new `document.body` listeners on every call without releasing those registered for the previous page. This could retain callbacks and closure state from a prior page, and cause repeated handling after returning to a screen.
+
+Added one `AbortController` for the delegated native listeners owned by `initialize_elements()`. Each new initialization aborts the previous controller before binding the replacement page's listeners. The helper attaches each delegated listener with the controller's signal. CRM Hub's separately guarded one-time listeners and external jQuery/Select2 integrations remain outside this controller.
+
+**Validation status:** Static CI #1749 passed. Runtime CI #775 is in progress. Runtime CI #774 is also in progress for the preceding Dynamic Rules browser-test synchronization fix. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 171. Dynamic Rules bulk-selection browser test — wait for toolbar layout transition (2026-12-12)
 
 **Test commit:** `02c211eeeae1d4b47d10713b51b0697e917b94c1`.
@@ -46,7 +56,7 @@ Changes:
 
 No AJAX payload, rule-save behavior, search behavior, or Select2 selection contract was intentionally changed.
 
-**Validation status:** Static CI #1740 and #1741 passed. Runtime CI #769 and #770 are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1740 and #1741 passed. Runtime CI #769 and #770 completed with 19/20 browser tests passing; the sole failure in both was the independent bulk-selection test timing out while the toolbar animation shifted the card grid. The later synchronization fix is recorded in §171 and is under Runtime CI #774. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 167. Production JavaScript — verify minified bundle matches source in CI (2026-12-12)
 
