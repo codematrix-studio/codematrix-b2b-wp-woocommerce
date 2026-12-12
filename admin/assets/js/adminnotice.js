@@ -21,6 +21,13 @@
 	}
 
 	$( document ).ready(function() {
+		// These delegated listeners are attached to the stable document.body and
+		// remain valid when the admin AJAX loader replaces only the page content.
+		// Do not register another set if this global script is evaluated again.
+		if (window.b2bkingAdminNoticeHandlersBound) {
+			return;
+		}
+		window.b2bkingAdminNoticeHandlersBound = true;
 
 		/* Постоянное скрытие уведомлений о начале работы. */
 		document.body.addEventListener('click', function(event) {
