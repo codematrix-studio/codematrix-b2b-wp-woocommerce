@@ -113,6 +113,93 @@ for (const screen of [
 }
 
 
+test('Admin AJAX page switch ignores a late response from an earlier navigation', async ({ page }) => {
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#wp-submit').click();
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => typeof window.page_switch === 'function');
+
+  const navigation = await page.evaluate(() => {
+    const originalPost = jQuery.post;
+    const requests = [];
+
+    jQuery.post = function(url, data, success) {
+      const deferred = jQuery.Deferred();
+      const jqXHR = deferred.promise();
+      let aborted = false;
+
+      jqXHR.abort = function() {
+        aborted = true;
+        deferred.reject(jqXHR, 'abort');
+        return jqXHR;
+      };
+      requests.push({
+        url,
+        data,
+        wasAborted: () => aborted,
+        resolveResponse: response => {
+          // Deliberately allow a late success callback after abort to verify
+          // that the page-switch generation guard rejects stale responses.
+          if (typeof success === 'function') {
+            success(response, 'success', jqXHR);
+          }
+          deferred.resolve(response, 'success', jqXHR);
+        }
+      });
+      return jqXHR;
+    };
+
+    window.__b2bkingPageSwitchTest = {
+      requests,
+      restore: () => {
+        jQuery.post = originalPost;
+      }
+    };
+
+    window.page_switch('dashboard');
+    window.page_switch('reports');
+
+    return {
+      requests: requests.filter(request =>
+        request.data && request.data.action === 'b2bking_get_page_content'
+      ).length,
+      firstAborted: requests[0] ? requests[0].wasAborted() : false,
+      destinations: requests
+        .filter(request => request.data && request.data.action === 'b2bking_get_page_content')
+        .map(request => request.data.page)
+    };
+  });
+
+  expect(navigation.requests, 'Two page-switch requests are issued').toBe(2);
+  expect(navigation.firstAborted, 'The first request is aborted when the second navigation starts').toBe(true);
+  expect(navigation.destinations).toEqual(['dashboard', 'reports']);
+
+  await page.evaluate(() => {
+    const request = window.__b2bkingPageSwitchTest.requests.find(item =>
+      item.data && item.data.action === 'b2bking_get_page_content' && item.data.page === 'reports'
+    );
+    request.resolveResponse('<div id="b2bking_latest_navigation_response">latest page</div>');
+  });
+  await expect(page.locator('#b2bking_latest_navigation_response')).toBeVisible({ timeout: 5000 });
+
+  await page.evaluate(() => {
+    const request = window.__b2bkingPageSwitchTest.requests.find(item =>
+      item.data && item.data.action === 'b2bking_get_page_content' && item.data.page === 'dashboard'
+    );
+    request.resolveResponse('<div id="b2bking_stale_navigation_response">stale page</div>');
+    window.__b2bkingPageSwitchTest.restore();
+  });
+
+  await expect(page.locator('#b2bking_latest_navigation_response')).toBeVisible();
+  await expect(page.locator('#b2bking_stale_navigation_response')).toHaveCount(0);
+});
+
 test('Unified B2B admin has no separate Core installer or activation prompt', async ({ page }) => {
   const requestedUrls = [];
   page.on('request', request => requestedUrls.push(request.url()));
