@@ -1,3 +1,19 @@
+## 187. GitHub Actions — migrate workflow actions to Node 24-compatible releases (2026-12-12)
+
+**Workflow commits:**
+- `359c17eb9d1d69fb08ace552a2cb7fbb3b227148` — production JS build workflow.
+- `8411081e8c31fb67e80cc5f9889f02b91b59effc` — static checks workflow.
+- `5cf136a7a90d5918be211c14f47bd0c56575aa8d` — runtime smoke workflow.
+
+Runtime logs had emitted GitHub Actions warnings that `actions/checkout@v4`, `actions/setup-node@v4` and `actions/upload-artifact@v4` were being forced from Node 20 to Node 24. Updated the three workflows to:
+- `actions/checkout@v7`;
+- `actions/setup-node@v7`;
+- `actions/upload-artifact@v7`.
+
+The Playwright runner's configured Node.js version was changed from 20 to 22; the static and production-build workflows remain on Node 22. PHP stays at 8.2. No application/runtime PHP versions, dependencies or test logic were changed in this CI-only update.
+
+**Validation status:** Production JS build workflow #2 passed on the upgraded checkout/setup-node actions. Static CI #1798/#1799/#1800 and Runtime CI #806 are running against the updated workflows. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 186. Storefront and Checkout Blocks — review script lifecycle before further event migration (2026-12-12)
 
 **Reviewed sources:** `public/class-b2bking-public.php`, `public/assets/js/public.js`, `public/assets/js/tiered-pricing-utils.js`, and the five PHP/JS registration pairs under `includes/blocks/`.
@@ -24,7 +40,7 @@ Added `window.b2bkingAdminNoticeHandlersBound` inside the jQuery-ready callback.
 
 Added a Playwright regression that opens the admin dashboard, obtains the real script URL from Resource Timing, instruments `document.body.addEventListener`, reinjects `adminnotice.js`, and asserts that the second evaluation adds zero extra click listeners.
 
-**Validation status:** Static CI #1791/#1792 passed. Runtime CI #802 passed with 25/25 browser tests; Runtime CI #803 passed with 26/26 and included the initial duplicate-notice regression. A final test review confirmed that this source uses 13 native `document.body.addEventListener('click', ...)` handlers, not jQuery .on() callbacks. The regression test was tightened to count those native registrations directly in commit `ac787255`; Static CI #1796 passed and Runtime CI #805 is rerunning the corrected measurement. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1791/#1792 and #1796 passed. Runtime CI #802 passed with 25/25 browser tests; Runtime CI #803 passed with 26/26 and included the initial duplicate-notice regression. A final source review confirmed that `adminnotice.js` uses 13 native `document.body.addEventListener('click', ...)` handlers. The browser test was corrected to instrument that native API directly in `ac787255`; Runtime CI #805 is rerunning the exact native-listener assertion. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 184. Registration Files — browser regression for AJAX cleanup and detached modal removal (2026-12-12)
 
