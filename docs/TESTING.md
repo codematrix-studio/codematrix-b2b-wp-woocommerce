@@ -1,6 +1,6 @@
 # Автоматические проверки и тестовое покрытие
 
-**Актуально на:** 2026-12-07  
+**Актуально на:** 2026-12-12  
 **Ветка:** `main`  
 **Назначение:** описание реально существующих CI workflow и границ их доказательности.
 
@@ -13,15 +13,30 @@
 
 Оба workflow запускаются на соответствующих изменениях в `main`, pull request и вручную (с учётом фильтров конкретного workflow).
 
+### Матрица версий CI
+
+Проверенные версии необходимо отличать от нижней границы совместимости:
+
+| Проверка | Версии | Что подтверждает |
+|---|---|---|
+| Static CI | PHP 8.2, 8.3, 8.4, 8.5 | PHP syntax, PHP validation harness, JS regression tests, JS/JSX syntax, JSON syntax и bundle parity |
+| Runtime smoke + Browser Acceptance | PHP 8.2 и 8.5 | Полная установка WordPress/WooCommerce, активация плагина, runtime tests, Browser Acceptance, admin-ajax, Price Storage/MyISAM, MCP Adapter и deactivation/reactivation |
+| Последний подтверждённый runtime stack до расширения матрицы | WordPress 7.2, WooCommerce 11.3.2, PHP 8.2.36 | Полный Runtime #810 прошёл на этой комбинации |
+
+Static matrix не означает, что каждый PHP release поддерживается как production minimum; она подтверждает прохождение проверок в указанных средах. Runtime matrix проверяет только PHP 8.2 и 8.5. PHP 8.3/8.4 пока входят в static matrix, а не в полный runtime.
+
+Заголовок плагина сообщает `WC tested up to: 11.3.2`. Поле `WC requires at least: 5.0.0` пока оставлено как унаследованное значение; минимальная совместимая версия WooCommerce не подтверждена отдельным runtime-тестом. В заголовке также пока нет `Requires PHP` или `Requires at least`: минимальные версии WordPress и PHP не объявляются без тестовой матрицы для нижней границы.
+
 ### Static checks
 
-Workflow проверяет:
+Для каждой версии PHP в Static CI выполняются:
 
-1. PHP syntax через `php -l` для отслеживаемых PHP-файлов на PHP 8.2.
+1. PHP syntax через `php -l` для всех отслеживаемых PHP-файлов.
 2. Standalone PHP validation: `php tests/php/validation-tests.php`.
-3. JS helper tests: `node --test tests/js/tiered-pricing-utils.test.js`.
+3. Все standalone JS regression tests: `node --test tests/js/*.test.js`.
 4. Синтаксис отслеживаемых `.js`, `.mjs`, `.cjs` через esbuild, с поддержкой JSX.
 5. JSON syntax для отслеживаемых JSON-файлов.
+6. Сверка production `public.min.js` с результатом esbuild, если текущий commit не меняет исходный `public.js`; после generated-bundle commit parity проверяется обязательно.
 
 Точный состав тестов и число assertions со временем меняются. Для числа успешных проверок использовать вывод соответствующего workflow, а не переносить число из старого запуска.
 
@@ -29,7 +44,7 @@ Standalone PHP harness не загружает WordPress или WooCommerce. О�
 
 ### WordPress/WooCommerce Runtime smoke
 
-Workflow создаёт временное окружение WordPress + WooCommerce с MySQL в GitHub Actions. Локальный Docker и локальный сайт разработчика не используются. Browser acceptance запускает Playwright по всему каталогу `tests/browser/`; playwright.config.cjs ограничивает запуск одним worker, чтобы изолировать тесты от конкурирующих запросов к однопоточному PHP server в CI.
+Workflow создаёт временное окружение WordPress + WooCommerce с MySQL в GitHub Actions и запускает полный сценарий на PHP 8.2 и PHP 8.5 параллельно. WordPress и WooCommerce устанавливаются как актуальные стабильные версии на момент запуска; при Runtime #810 это были WordPress 7.2 и WooCommerce 11.3.2. Локальный Docker и локальный сайт разработчика не используются. Browser acceptance запускает Playwright по всему каталогу `tests/browser/`; playwright.config.cjs ограничивает запуск одним worker, чтобы изолировать тесты от конкурирующих запросов к однопоточному PHP server в CI.
 
 Основные сценарии, уже присутствующие в runtime suite (покрытие конкретных сценариев фиксируется в [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md)):
 
