@@ -130,7 +130,8 @@
             // Check if this feature is currently in a timeout period
             if (this.toggleTimeouts[featureId]) {
                 e.preventDefault();
-                return false;
+                e.stopPropagation();
+                return;
             }
             
             // Keep this feature locked until the request completes.
