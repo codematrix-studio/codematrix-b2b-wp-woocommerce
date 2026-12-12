@@ -150,6 +150,100 @@ const crmFixtureUserId = process.env.CRM_FIXTURE_USER_ID;
 const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
 const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
 
+test('Registration Files handlers and detached modal are cleaned up on AJAX script reload', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#wp-submit').click();
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+
+  await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    window.b2bkingRegistrationFiles = {
+      ajaxUrl: '/wp-admin/admin-ajax.php',
+      nonce: 'browser-lifecycle-fixture',
+      retry: false,
+      status: { status: 'idle', total: 0, done: 0, protected: 0, missing: 0, remote: 0, other: 0 },
+      strings: {
+        progress: '%1$s of %2$s',
+        protecting: 'Protecting %1$s of %2$s',
+        automatic: 'Automatic',
+        checked: 'Checked',
+        allProtected: '%s protected',
+        someProtected: '%s protected',
+        missing: ['%s missing', '%s missing'],
+        remote: ['%s remote', '%s remote'],
+        other: ['%s other', '%s other'],
+        requestFailed: 'Request failed'
+      }
+    };
+
+    document.body.insertAdjacentHTML('beforeend', `
+      <section id="b2brf">
+        <div id="b2brf-bar"></div>
+        <span id="b2brf-count"></span>
+        <span id="b2brf-text"></span>
+        <button id="b2brf-protect" type="button"></button>
+        <button id="b2brf-view" type="button"></button>
+        <div id="b2brf-error" hidden></div>
+      </section>
+      <div id="b2brf-modal" hidden>
+        <section class="b2brf-step" data-step="confirm"></section>
+        <section class="b2brf-step" data-step="progress"></section>
+        <section class="b2brf-step" data-step="done"></section>
+        <button type="button" data-start></button>
+        <button type="button" data-close></button>
+        <div id="b2brf-done-notes"></div>
+        <div id="b2brf-done-title"></div>
+      </div>
+    `);
+  });
+
+  const scriptUrl = `${baseUrl}/wp-content/plugins/codematrix-b2b/modules/registration-files/registration-files.js`;
+  await page.addScriptTag({ url: scriptUrl });
+  await page.waitForFunction(() =>
+    window.b2bkingRegistrationFilesRuntime &&
+    window.b2bkingRegistrationFilesRuntime.signal instanceof AbortSignal
+  );
+  await expect(page.locator('body > #b2brf-modal')).toHaveCount(1);
+
+  await page.evaluate(() => {
+    window.__b2bkingPreviousRegistrationFilesRuntime = window.b2bkingRegistrationFilesRuntime;
+  });
+  await page.addScriptTag({ url: scriptUrl });
+
+  expect(
+    await page.evaluate(() => window.__b2bkingPreviousRegistrationFilesRuntime.signal.aborted),
+    'Previous Registration Files listeners are aborted on script reload'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingRegistrationFilesRuntime !== window.__b2bkingPreviousRegistrationFilesRuntime &&
+      !window.b2bkingRegistrationFilesRuntime.signal.aborted
+    ),
+    'The reloaded page has a fresh active Registration Files listener controller'
+  ).toBe(true);
+  await expect(page.locator('body > #b2brf-modal')).toHaveCount(1);
+
+  await page.evaluate(() => {
+    document.querySelector('#b2brf')?.remove();
+    window.__b2bkingPreviousRegistrationFilesRuntime = window.b2bkingRegistrationFilesRuntime;
+  });
+  await page.addScriptTag({ url: scriptUrl });
+
+  expect(
+    await page.evaluate(() => window.__b2bkingPreviousRegistrationFilesRuntime.signal.aborted),
+    'Registration Files listeners are aborted when AJAX navigation leaves the wizard'
+  ).toBe(true);
+  await expect(page.locator('body > #b2brf-modal')).toHaveCount(0);
+  expect(pageErrors, 'Registration Files lifecycle uncaught browser errors').toEqual([]);
+});
+
 test('Price Storage handlers are replaced when its script reloads', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
