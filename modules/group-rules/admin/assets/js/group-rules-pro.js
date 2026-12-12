@@ -166,35 +166,35 @@
                 this.bulkEnableRules();
             });
 
-            $(document).on('click.b2bkingGroupRulesPro', '#bulk_disable_rules', (e) => {
+            addListener('click', '#bulk_disable_rules', (e) => {
                 e.preventDefault();
                 this.bulkDisableRules();
             });
 
-            $(document).on('click.b2bkingGroupRulesPro', '#bulk_delete_rules', (e) => {
+            addListener('click', '#bulk_delete_rules', (e) => {
                 e.preventDefault();
                 this.bulkDeleteRules();
             });
 
             // View toggle functionality
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_view_btn', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_view_btn', (e, element) => {
                 e.preventDefault();
-                const view = $(e.currentTarget).data('view');
+                const view = $(element).data('view');
                 this.switchView(view);
             });
 
             // Grid view toggle - button with data attributes
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_rule_toggle:not(.list_view)', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_rule_toggle:not(.list_view)', (e, element) => {
                 e.preventDefault();
-                const ruleId = $(e.currentTarget).data('rule-id');
+                const ruleId = $(element).data('rule-id');
                 // More robust enabled state checking - handle both string and boolean values
-                const enabledData = $(e.currentTarget).data('enabled');
+                const enabledData = $(element).data('enabled');
                 const enabled = enabledData === '1' || enabledData === 1 || enabledData === true;
                 this.toggleRuleStatus(ruleId, !enabled);
             });
 
             // List view toggle - click anywhere on the toggle button
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_rule_toggle.list_view', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_rule_toggle.list_view', (e, element) => {
                 // Check if the click is directly on the toggle button, not on the inner toggle switch
                 if ($(e.target).hasClass('b2bking_group_rules_pro_rule_toggle_slider') || 
                     $(e.target).closest('.b2bking_group_rules_pro_rule_toggle_slider').length > 0) {
@@ -203,7 +203,7 @@
                 
                 e.preventDefault();
                 // Find the checkbox input within this toggle button
-                const checkbox = $(e.currentTarget).find('input[type="checkbox"]');
+                const checkbox = $(element).find('input[type="checkbox"]');
                 if (checkbox.length === 0) {
                     return; // No checkbox found, skip
                 }
@@ -214,7 +214,7 @@
                 }
                 
                 // Get current state from rule card's enabled class (same pattern as grid view uses data-enabled)
-                const ruleCard = $(e.currentTarget).closest('.b2bking_group_rules_pro_rule_card');
+                const ruleCard = $(element).closest('.b2bking_group_rules_pro_rule_card');
                 const currentState = ruleCard.hasClass('enabled');
                 
                 // Directly call toggleRuleStatus like grid view does
@@ -222,9 +222,9 @@
             });
 
             // List view toggle switch - checkbox input
-            $(document).on('change.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_rule_toggle_switch input[type="checkbox"]', (e) => {
-                const ruleId = $(e.currentTarget).data('rule-id');
-                const isEnabled = $(e.currentTarget).is(':checked');
+            addListener('change', '.b2bking_group_rules_pro_rule_toggle_switch input[type="checkbox"]', (e, element) => {
+                const ruleId = $(element).data('rule-id');
+                const isEnabled = $(element).is(':checked');
                 
                 if (!ruleId) {
                     console.error('No rule ID found on checkbox');
@@ -235,8 +235,8 @@
             });
 
             // Alternative list view handler - click on slider
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_rule_toggle_slider', (e) => {
-                const checkbox = $(e.currentTarget).siblings('input[type="checkbox"]');
+            addListener('click', '.b2bking_group_rules_pro_rule_toggle_slider', (e, element) => {
+                const checkbox = $(element).siblings('input[type="checkbox"]');
                 const ruleId = checkbox.data('rule-id');
                 const currentState = checkbox.is(':checked');
                 const newState = !currentState;
@@ -247,24 +247,25 @@
                 }
                 
                 // Manually toggle checkbox and trigger change
-                checkbox.prop('checked', newState).trigger('change');
+                checkbox.prop('checked', newState);
+                checkbox[0].dispatchEvent(new Event('change', { bubbles: true }));
             });
 
             // Rule delete (both grid and list view)
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_rule_delete, .b2bking_group_rules_pro_rule_action_delete', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_rule_delete, .b2bking_group_rules_pro_rule_action_delete', (e, element) => {
                 e.preventDefault();
                 e.stopImmediatePropagation(); // Prevent other handlers from firing
-                const ruleId = $(e.currentTarget).data('rule-id');
+                const ruleId = $(element).data('rule-id');
                 this.deleteRule(ruleId);
             });
 
             // Title click handlers - trigger edit button
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_group_rules_pro_rule_name.list_view, .b2bking_group_rules_pro_rule_title_element', (e) => {
+            addListener('click', '.b2bking_group_rules_pro_rule_name.list_view, .b2bking_group_rules_pro_rule_title_element', (e, element) => {
                 e.preventDefault();
-                const ruleId = $(e.currentTarget).data('rule-id');
+                const ruleId = $(element).data('rule-id');
                 if (ruleId) {
                     // Find the edit button in the same card and trigger it
-                    const card = $(e.currentTarget).closest('.b2bking_group_rules_pro_rule_card');
+                    const card = $(element).closest('.b2bking_group_rules_pro_rule_card');
                     const editButton = card.find('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit');
                     if (editButton.length > 0) {
                         editButton[0].click();
@@ -278,7 +279,7 @@
             });
 
             // Rules Log button
-            $(document).on('click', '.b2bking_grulespro_rules_log_btn', (e) => {
+            addListener('click', '.b2bking_grulespro_rules_log_btn', (e) => {
                 if (b2bking.ajax_pages_load !== 'enabled'){
                     e.preventDefault();
                     window.location.href = b2bking_group_rules_pro.log_page_url;
