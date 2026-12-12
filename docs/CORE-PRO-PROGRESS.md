@@ -1055,7 +1055,7 @@ The AJAX page-loading setting gate, `preventDefault()`, page-switch targets and 
 
 ## 133. Admin global JavaScript — customer table and Rules Pro actions (2026-12-12)
 
-**Source commits:** `33297b3f` (initial migration), `33297b3f` (scope correction), `6dfc89db` (remove duplicate search-toggle handler).
+**Source commits:** `58797b3f` (initial migration), `33297b3f` (scope correction), `6dfc89db` (remove duplicate search-toggle handler).
 
 Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js` to native event delegation:
 
