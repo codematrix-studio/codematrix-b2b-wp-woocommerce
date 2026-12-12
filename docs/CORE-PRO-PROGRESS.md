@@ -1554,3 +1554,25 @@ Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-r
 The toggle-group handler now dispatches a bubbling native `change` event after changing the checkbox, preserving notifications to the native editor listener and external jQuery listeners.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 156. Dynamic Rule Pro Editor — countries, cards and repeatable rows (2026-12-12)
+
+**Source commits:** `f5ba79ea` (native event migration), `459def45` (remove obsolete references).
+
+Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js`:
+
+- [x] Select all EU countries.
+- [x] Select all non-EU countries.
+- [x] Keep Tags and Brands search modes mutually exclusive.
+- [x] Expand/collapse a rule card from its toggle button.
+- [x] Expand/collapse a rule card from its header.
+- [x] Add a price-tier row.
+- [x] Remove a price-tier row.
+- [x] Refresh the preview when price-tier values change.
+- [x] Add an information-table row.
+- [x] Remove an information-table row.
+
+Separate AbortControllers own search-mode, card, price-tier and information-table listeners. Existing Select2 country updates still use jQuery `change` notifications; dynamic row controls remain delegated. The Tags/Brands confirmation cancellation retains default prevention and propagation stopping.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
