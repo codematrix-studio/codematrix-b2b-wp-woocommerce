@@ -176,6 +176,19 @@ test('Add New Rule opens the editor and initializes its form', async ({ page }) 
 
   await page.locator('#b2bking_rule_name_pro').fill('CM Browser Editor Interaction');
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue('CM Browser Editor Interaction');
+
+  // Simulate the plugin's AJAX page replacement and verify editor-owned body UI is cleaned up.
+  await expect(page.locator('body > .b2bking-custom-dropdown-list')).toHaveCount(1);
+  await page.evaluate(() => {
+    document.querySelector('#b2bking_dynamic_rule_pro_editor_main_container')?.remove();
+    jQuery(document).trigger('b2bking_ajax_page_loaded');
+  });
+  await expect(page.locator('body > .b2bking-custom-dropdown-list')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => window.b2bkingCustomRuleTypeDropdownController),
+    'Custom rule dropdown event controller is released on AJAX navigation'
+  ).toBe(null);
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
