@@ -371,8 +371,6 @@ function bindEditorEvents() {
     });
     
     // Countries select all buttons
-    var countriesSelectEU = jQuery('.b2bking-select-eu-countries');
-    var countriesSelectNonEU = jQuery('.b2bking-select-non-eu-countries');
     var countriesSelectElement = jQuery('#b2bking_rule_countries_pro');
     
     // EU countries list (must match PHP array)
