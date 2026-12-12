@@ -1249,3 +1249,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 Delegated native handlers preserve matched-element callback context for dynamically rendered list controls. Existing field-save/duplicate AJAX actions, keyboard handling, WordPress search submission and toolbar state classes remain unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 142. Admin global JavaScript — list toolbar and group pricing (2026-12-12)
+
+**Source commit:** `cfaddf98b49048bac16c40a3e8a0df93fcd7aa02`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Select all listed B2B objects from the custom toolbar.
+- [x] Clear all selected objects from the custom toolbar.
+- [x] Enable selected objects.
+- [x] Disable selected objects.
+- [x] Refresh dashboard data.
+- [x] Enforce mutual exclusivity between Tags and Brands search modes.
+- [x] Refresh content search when product/category/tag/brand filters change.
+- [x] Expand/collapse an individual group-pricing panel.
+- [x] Expand all group-pricing panels in the current scope.
+- [x] Collapse all group-pricing panels in the current scope.
+
+The callbacks retain the existing jQuery-triggered checkbox `change` and switch `click` notifications, DataTables-independent toolbar state updates, localStorage keys and jQuery slide animation. The Tags/Brands confirmation cancellation explicitly preserves the previous prevent-default and propagation-stop behavior.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
