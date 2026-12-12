@@ -29,6 +29,11 @@ jobs:
       - name: Install JavaScript parser
         run: npm install --no-save --no-package-lock esbuild@0.25.0
 
+      - name: Verify production public JavaScript bundle
+        run: |
+          ./node_modules/.bin/esbuild public/assets/js/public.js --minify --outfile=/tmp/codematrix-public.min.js --log-level=error
+          cmp /tmp/codematrix-public.min.js public/assets/js/public.min.js
+
       - name: Check PHP syntax in every tracked PHP file
         shell: bash
         run: |
