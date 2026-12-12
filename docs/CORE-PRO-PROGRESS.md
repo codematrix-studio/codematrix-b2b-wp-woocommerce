@@ -1095,3 +1095,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 DataTables row-length handling remains delegated because its control is recreated during redraws. The one-time menu listener preserves the AJAX-navigation setting gate, allowed page/post-type checks, active menu classes and focus behavior. The DataTables `init.dt` lifecycle hook and DataTables API callbacks remain unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 135. Admin global JavaScript — reports, stock and special-group settings (2026-12-12)
+
+**Source commit:** `9526bf467720352f04c6cc726c19ed244b54e68d`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Open the reports export-format dialog.
+- [x] Apply report quick-date links (this month, last month, this year, last year).
+- [x] Refresh reports when either date field changes.
+- [x] Refresh reports when the report-period selector changes.
+- [x] Update variable-product B2B stock fields when separate-stock selection changes.
+- [x] Update simple-product B2B stock fields when separate-stock selection changes.
+- [x] Recheck simple-product stock fields when the WooCommerce Inventory tab is opened.
+- [x] Clear plugin caches.
+- [x] Save B2C special-group payment/shipping settings.
+- [x] Save logged-out-user special-group payment/shipping settings.
+
+Added a small delegated-listener helper that calls each callback with the matched element as `this`, retaining the previous jQuery delegated-handler context. Existing AJAX actions, nonces, report calculations, notifications and settings serialization remain unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
