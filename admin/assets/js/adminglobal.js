@@ -639,47 +639,7 @@
 							return;
 						}
 
-						var ruleAction = target.closest(
-							'.b2bking_grulespro_rules_log_btn, ' +
-							'.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, ' +
-							'.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn, ' +
-							'.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn, ' +
-							'.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn, ' +
-							'.b2bking_dynamic_rule_pro_editor_back_btn, ' +
-							'.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit'
-						);
-						if (!ruleAction || b2bking.ajax_pages_load !== 'enabled') {
-							return;
-						}
 
-						var rulePage = '';
-						if (ruleAction.matches('.b2bking_grulespro_rules_log_btn')) {
-							rulePage = 'group_rules_pro_log';
-						} else if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit')) {
-							rulePage = 'group_rule_pro_editor';
-						} else if (ruleAction.matches('.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn')) {
-							rulePage = 'group_rule_pro_editor';
-						} else if (ruleAction.matches('.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn')) {
-							rulePage = 'group_rules_pro';
-						} else if (ruleAction.matches('.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn')) {
-							rulePage = 'dynamic_rule_pro_editor';
-						} else if (ruleAction.matches('.b2bking_dynamic_rule_pro_editor_back_btn')) {
-							rulePage = 'dynamic_rules_pro';
-					} else if (ruleAction.matches('.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
-							rulePage = 'dynamic_rule_pro_editor';
-						}
-
-						if (rulePage) {
-							event.preventDefault();
-							var ruleId = 0;
-						if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, .b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
-								var href = ruleAction.getAttribute('href');
-								if (href) {
-									ruleId = new URLSearchParams(href.split('?')[1] || '').get('rule_id') || 0;
-								}
-							}
-							page_switch(rulePage, 0, ruleId);
-						}
 						});
 					}
 
@@ -1147,7 +1107,53 @@
 
 		// Rules Pro Functions START
 		
-		// Rules Pro click actions are handled by the native delegated customer/admin listener above.
+		// Rules Pro navigation is global to the plugin admin area, not limited to the customers table.
+		if (!document.documentElement.dataset.b2bkingRulesProHandlersBound) {
+			document.documentElement.dataset.b2bkingRulesProHandlersBound = '1';
+			document.body.addEventListener('click', function(event) {
+				var target = event.target;
+				var ruleAction = target.closest(
+					'.b2bking_grulespro_rules_log_btn, ' +
+					'.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, ' +
+					'.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn, ' +
+					'.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn, ' +
+					'.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn, ' +
+					'.b2bking_dynamic_rule_pro_editor_back_btn, ' +
+					'.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit'
+				);
+				if (!ruleAction || b2bking.ajax_pages_load !== 'enabled') {
+					return;
+				}
+
+				var rulePage = '';
+				if (ruleAction.matches('.b2bking_grulespro_rules_log_btn')) {
+					rulePage = 'group_rules_pro_log';
+				} else if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, .b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn')) {
+					rulePage = 'group_rule_pro_editor';
+				} else if (ruleAction.matches('.b2bking_group_rules_pro_log_back_btn, .b2bking_group_rule_pro_editor_back_btn')) {
+					rulePage = 'group_rules_pro';
+				} else if (ruleAction.matches('.b2bking_rulespro_add_rule_btn, .b2bking_rulespro_empty_action_btn')) {
+					rulePage = 'dynamic_rule_pro_editor';
+				} else if (ruleAction.matches('.b2bking_dynamic_rule_pro_editor_back_btn')) {
+					rulePage = 'dynamic_rules_pro';
+				} else if (ruleAction.matches('.b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
+					rulePage = 'dynamic_rule_pro_editor';
+				}
+
+				if (!rulePage) {
+					return;
+				}
+				event.preventDefault();
+				var ruleId = 0;
+				if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, .b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
+					var href = ruleAction.getAttribute('href');
+					if (href) {
+						ruleId = new URLSearchParams(href.split('?')[1] || '').get('rule_id') || 0;
+					}
+				}
+				page_switch(rulePage, 0, ruleId);
+			});
+		}
 
 		function initB2BKingGroupRulesPro(){
 			// Always check if container exists
