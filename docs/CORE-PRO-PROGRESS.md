@@ -1422,3 +1422,25 @@ Converted ten plugin-owned event handlers across the Dynamic Rules Pro screens:
 The list component continues to use its instance-scoped `AbortController`. The editor now aborts its previous native listeners before rebinding after AJAX page loads. Action-grid controls dispatch bubbling native `change` events to the hidden selects, so existing jQuery listeners on those selects still receive updates.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
+
+
+## 150. Group Rules Pro — filters, selection and bulk toolbar (2026-12-12)
+
+**Source commit:** `60ab862afce039f637e2e1c5bea4e0edc9f78b4d`.
+
+Converted ten event handlers in `modules/group-rules/admin/assets/js/group-rules-pro.js`:
+
+- [x] Search both supported group-rule search fields.
+- [x] Apply source-group, target-group, condition and status filters.
+- [x] Change the items-per-page setting.
+- [x] Clear filters.
+- [x] Open/close bulk actions.
+- [x] Open/close filter controls.
+- [x] Update the selected state of an individual group-rule checkbox/card.
+- [x] Toggle selection by clicking the rule selection area.
+- [x] Select all group rules.
+- [x] Enable selected group rules.
+
+Added an instance-scoped `AbortController` to mirror the Dynamic Rules Pro listener lifecycle. The selection-area handler now dispatches a bubbling native `change` event after updating the checkbox, so the migrated checkbox listener and external jQuery listeners receive the same state change.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
