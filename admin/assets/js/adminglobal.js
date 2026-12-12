@@ -98,6 +98,11 @@
 		var last_toast_success_fired_time = Date.now();
 		var page_slug = b2bking.pageslug;
 		var old_page_slug = 'none';
+		var b2bkingPageSwitchRequestId = 0;
+		var b2bkingPageSwitchRequest = null;
+		var b2bkingPageSwitchLoadingTimer = null;
+		var b2bkingPageSwitchCssTimer = null;
+		var b2bkingPageSwitchRenderTimer = null;
 		var availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
 		var availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
 		var availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
@@ -122,6 +127,29 @@
 
 		window.page_switch = function(switchto, userid = 0, ruleid = 0){
 
+			// Only the latest navigation request may render into #wpbody-content.
+			var pageSwitchRequestId = ++b2bkingPageSwitchRequestId;
+
+			// Stop any previous request and page-specific timers before starting a new navigation.
+			if (b2bkingPageSwitchRequest && typeof b2bkingPageSwitchRequest.abort === 'function') {
+				b2bkingPageSwitchRequest.abort();
+			}
+			b2bkingPageSwitchRequest = null;
+
+			[
+				'b2bkingPageSwitchLoadingTimer',
+				'b2bkingPageSwitchCssTimer',
+				'b2bkingPageSwitchRenderTimer'
+			].forEach(function(timerName) {
+				if (window[timerName]) {
+					clearTimeout(window[timerName]);
+					window[timerName] = null;
+				}
+			});
+
+			// Remove a previous navigation overlay before showing the new one.
+			jQuery('#b2bking_admin_overlay, .b2bkingpreloader').remove();
+
 			// 1. Replace current page content with loader
 			// add overlay and loader
 			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
@@ -136,7 +164,11 @@
 		    };
 
 			// Timeout mechanism for loading issues
-			var loadingTimeout = setTimeout(function(){
+			b2bkingPageSwitchLoadingTimer = setTimeout(function(){
+				b2bkingPageSwitchLoadingTimer = null;
+				if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+					return;
+				}
 				if (jQuery('#b2bking_admin_overlay').length > 0) {
 					var errorHtml = '<div style="' +
 						'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(25, 24, 33, 0.95); ' +
@@ -223,10 +255,22 @@
 				}
 			}, 7000);
 
-			jQuery.post(ajaxurl, datavar, function(response){
+			var pageSwitchRequest = jQuery.post(ajaxurl, datavar, function(response){
 
-				// Clear timeout if request completes successfully
-				clearTimeout(loadingTimeout);
+				// Ignore late responses from a navigation that has already been superseded.
+				if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+					return;
+				}
+
+				if (b2bkingPageSwitchRequest === pageSwitchRequest) {
+					b2bkingPageSwitchRequest = null;
+				}
+
+				// Clear timeout if request completes successfully.
+				if (b2bkingPageSwitchLoadingTimer) {
+					clearTimeout(b2bkingPageSwitchLoadingTimer);
+					b2bkingPageSwitchLoadingTimer = null;
+				}
 
 				// the current one becomes the old one
 				old_page_slug = page_slug;
@@ -235,7 +279,11 @@
 				if (switchto === 'dashboard' || switchto === 'reports'){
 					let preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
 					jQuery('#wpbody-content').html(preloaderhtml);
-					setTimeout(function(){
+					b2bkingPageSwitchRenderTimer = setTimeout(function(){
+						b2bkingPageSwitchRenderTimer = null;
+						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+							return;
+						}
 						jQuery('.b2bkingpreloader').after(response);
 					}, 10);
 				} else {
@@ -247,6 +295,10 @@
 						
 						// Poll for CSS to load
 						var checkCSS = function() {
+							b2bkingPageSwitchCssTimer = null;
+							if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+								return;
+							}
 							var cssFile = page_css_assets[switchto];
 							var cssLink = document.querySelector('link[href*="' + cssFile + '"]');
 							var cssLoaded = cssLink && cssLink.sheet;
@@ -262,7 +314,7 @@
 								}
 							} else {
 								// CSS not ready, check again in 100ms
-								setTimeout(checkCSS, 100);
+								b2bkingPageSwitchCssTimer = setTimeout(checkCSS, 100);
 							}
 						};
 						checkCSS();
@@ -379,7 +431,8 @@
 
 			});
 
-		}
+			b2bkingPageSwitchRequest = pageSwitchRequest;
+		};
 
 		if (window.location.href.indexOf("b2bking") > -1) {
 			jQuery('body').addClass('b2bking_page_initial');
@@ -413,7 +466,12 @@
 					event.preventDefault();
 					page_switch(action.page);
 					if (action.after) {
-						setTimeout(action.after, 650);
+						var afterRequestId = b2bkingPageSwitchRequestId;
+						setTimeout(function() {
+							if (afterRequestId === b2bkingPageSwitchRequestId) {
+								action.after();
+							}
+						}, 650);
 					}
 				}
 				break;
