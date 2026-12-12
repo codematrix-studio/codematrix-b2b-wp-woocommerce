@@ -1293,3 +1293,22 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 Dynamic row actions remain delegated, while generated toggle buttons receive native listeners directly. Existing condition numbering, hidden-field serialization, Select2 initialization/destruction, offer totals and UI visibility logic are preserved.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 144. Admin JavaScript — settings accordion and media buttons (2026-12-12)
+
+**Source commit:** `9f88badcae7bb27685bcf8873e6fb767c8500e26`.
+
+Converted seven plugin-owned event handlers in `admin/assets/js/admin.js`:
+
+- [x] Expand/collapse all secondary settings sections.
+- [x] Update accordion button state and persist an individual section's state.
+- [x] Toggle an email-title section while preserving the existing jQuery `change` notification for its checkbox.
+- [x] Open the WordPress media picker for the white-label logo.
+- [x] Open the WordPress media picker for the white-label icon.
+- [x] Open the WordPress media picker for the offers logo.
+- [x] Open the WordPress media picker for the offers image.
+
+The accordion's synthetic clicks now use native `.click()` dispatch, which still bubbles through jQuery listeners. WordPress Media's Backbone `frame.on('select')` callbacks are intentionally unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
