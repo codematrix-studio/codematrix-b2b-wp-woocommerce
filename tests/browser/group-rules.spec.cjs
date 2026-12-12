@@ -124,7 +124,20 @@ test('Group Rules editor aborts stale save callbacks and timers when AJAX naviga
     window.__oldGroupRuleGoldController = window.b2bkingGroupRuleGoldBorderEventController;
     window.__oldGroupRuleEditorUrl = window.location.href;
 
-    // Long pending page-owned timers: navigation must clear each one.
+    // Replace any debounce timers created by the filled form with long pending
+    // page-owned timers, so the navigation cleanup can be asserted deterministically.
+    [
+      'b2bkingGroupRuleEditorRuleNameTimeout',
+      'b2bkingGroupRuleEditorRollingDaysTimeout',
+      'b2bkingGroupRuleEditorThresholdTimeout',
+      'b2bkingGroupRuleEditorRestoreButtonTimeout',
+      'b2bkingGroupRuleEditorNotificationTimeout'
+    ].forEach(name => {
+      if (window[name]) {
+        window.clearTimeout(window[name]);
+      }
+      window[name] = null;
+    });
     window.b2bkingGroupRuleEditorRuleNameTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
     window.b2bkingGroupRuleEditorRollingDaysTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
     window.b2bkingGroupRuleEditorThresholdTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
