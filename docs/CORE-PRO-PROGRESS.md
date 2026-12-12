@@ -1400,3 +1400,25 @@ Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-r
 Checkbox updates now dispatch bubbling native `change` events, so the migrated native checkbox listener and any external jQuery listeners both receive the state change. Existing `preventDefault`, `stopImmediatePropagation`, rule-state updates and pagination behavior are retained.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
+
+
+## 149. Dynamic Rules Pro — remaining list controls and editor action grid (2026-12-12)
+
+**Source commits:** `a24218d7` (`dynamic-rules-pro.js`), `a091ae23` (`dynamic-rule-pro-editor.js`).
+
+Converted ten plugin-owned event handlers across the Dynamic Rules Pro screens:
+
+- [x] Delete a rule from the list.
+- [x] Switch between grid and list views.
+- [x] Navigate to the next page.
+- [x] Navigate to the last page.
+- [x] Navigate to a selected pagination page.
+- [x] Update the rule preview when the rule name is edited (input/change/keyup).
+- [x] Select an Applies To action-grid option.
+- [x] Select a quantity/value action-grid option.
+- [x] Select a payment-method min/max option.
+- [x] Select a payment amount/percentage option.
+
+The list component continues to use its instance-scoped `AbortController`. The editor now aborts its previous native listeners before rebinding after AJAX page loads. Action-grid controls dispatch bubbling native `change` events to the hidden selects, so existing jQuery listeners on those selects still receive updates.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
