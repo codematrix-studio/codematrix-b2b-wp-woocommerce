@@ -1,19 +1,29 @@
 ## 183. Registration Files — stop page-owned listeners, polling and runner requests on AJAX reload (2026-12-12)
 
-**Source commit:** `81577828059deb71ef830156c8950e1cd04bbe11`.
+**Source commits:**
+- `81577828059deb71ef830156c8950e1cd04bbe11` — add runtime controller, event cleanup, polling cleanup and detached-modal cleanup.
+- `b5aaaea975213ecf054c87a66bf4105bad351394` — allow an in-flight server migration slice to finish during page cleanup; do not abort its AJAX request.
+- `2485af5ae9ce8479978bcbc60c5213dc5075aa2e` — mark the old page instance inactive and ignore late status/start/runner callbacks.
 
-The Registration Files migration wizard moved its modal to `body`, bound click/keydown handlers directly to the page and started a three-second polling interval. When the migration had to continue in the browser (for example, when Action Scheduler was unavailable or had stalled), `runStep()` also scheduled itself with an untracked 300 ms timeout and held an active `run_step` AJAX request.
+The Registration Files migration wizard moves its modal to `body`, registers click/keydown handlers and runs a three-second status poll. When the migration continues in the browser (for example, when Action Scheduler is unavailable or stalled), `runStep()` also schedules another slice using a 300 ms timeout.
 
-Added `window.b2bkingRegistrationFilesRuntime` with a cleanup method. A repeated script evaluation aborts the old event controller, clears polling and the pending runner timeout, aborts only the old browser-side `run_step` request, and removes the old detached modal when the replacement page no longer contains the Registration Files root. The server-side migration job is not cancelled by this cleanup; the next page instance resumes monitoring through the normal status flow.
+Added `window.b2bkingRegistrationFilesRuntime` with a cleanup method. A repeated script evaluation aborts the previous event controller, clears polling and the pending runner timeout, and removes the old detached modal when the replacement page no longer contains the Registration Files root.
 
-All four direct modal/document listeners now use the current controller signal. The active runner request and next-step timeout are tracked so a previous page instance cannot schedule more work after navigation.
+**Important server-task behavior:** cleanup does not abort an in-flight `run_step` request. The already-started server slice is allowed to finish. The previous page instance is marked inactive, so its response cannot update removed DOM or schedule another slice. A replacement page resumes monitoring through the normal status flow. This avoids interrupting an individual migration slice while still preventing the old page from continuing its browser runner.
 
-**Validation status:** Static CI #1781 passed. Runtime CI #796 is exercising the source change. The Price Storage browser regression is being checked in Runtime CI #795; Local Herd and live WooCommerce acceptance remain outstanding.
+All four direct modal/document listeners use the current controller signal.
+
+**Validation status:** Static CI #1781/#1783 passed. Runtime CI #796 failed at the unrelated Price Storage browser assertion that expected a collapsed section to be visible. Runtime #797 passed its browser acceptance step and was completing Price Storage/MyISAM and remaining runtime checks. Runtime #798/#799 were still exercising adjacent commits. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 182. Price Storage — clean up page handlers and background timers on AJAX script reload (2026-12-12)
 
-**Source commit:** `c997ddc20129bdae6f7e08ba67191192e384b634`.
-**Browser regression commit:** `e7b1bde9650b7e1ce3936c77f02a5e4933242b75`.
+**Source commits:**
+- `c997ddc20129bdae6f7e08ba67191192e384b634` — event/timer cleanup controller.
+- `59efb9011bbfe736a20be8770a341fef94912dea` — ignore late responses after page cleanup.
+
+**Browser regression commits:**
+- `e7b1bde9650b7e1ce3936c77f02a5e4933242b75` — initial reload regression.
+- `a87c17aed2f7c6ada692bfa3902aaed383c667b4` — correct assertion for the collapsed tools section.
 
 The Price Storage tools script registered direct handlers on the notice, action buttons, modal, `document` and `window`. It also created a polling interval and a recurring browser-runner timeout. A second script evaluation could leave the previous listeners and timers running alongside the new instance; the detached modal could also remain in `body` after AJAX navigation left the tools screen.
 
@@ -23,7 +33,7 @@ All notice/modal/document/window event listeners now use the current controller 
 
 Added a Playwright regression on **Tools → Cache & System**: reload the actual Price Storage script from its Resource Timing URL and verify that the previous controller is aborted and the replacement controller remains active.
 
-**Validation status:** Static CI #1778 and #1779 passed. Runtime CI #794 is still running the source cleanup; Runtime #795 failed only because the test asserted that a collapsed Price Storage section was visible. The assertion was corrected to check markup presence in the rerun, Runtime #800. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1778/#1779 passed. Runtime CI #794 passed in full for the source cleanup. Runtime #795 failed because the regression test incorrectly asserted that the Price Storage section was expanded. The test now checks the section's presence instead; Runtime #800 is exercising that correction. Runtime #799 is also checking the stale-response guards. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 181. Browser regression tests — locate AJAX-injected scripts through Resource Timing (2026-12-12)
 
