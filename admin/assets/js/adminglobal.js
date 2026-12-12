@@ -10,15 +10,23 @@
 	$( document ).ready(function() {
 		var b2bkingOfferProductSelectorObserver = null;
 
-		// Shared delegated listener helper used across admin page initializers.
+		// One controller owns all delegated listeners registered by initialize_elements().
+		// AJAX page navigation calls initialize_elements() again, so the previous set
+		// must be aborted before binding listeners for the replacement page.
+		var b2bkingAdminEventsController = null;
+
 		function addNativeDelegatedHandler(type, selector, handler) {
+			if (!b2bkingAdminEventsController) {
+				b2bkingAdminEventsController = new AbortController();
+			}
+
 			document.body.addEventListener(type, function(event) {
 				var target = event.target instanceof Element ? event.target : null;
 				var matchedElement = target ? target.closest(selector) : null;
 				if (matchedElement) {
 					handler.call(matchedElement, event);
 				}
-			});
+			}, { signal: b2bkingAdminEventsController.signal });
 		}
 
 		// Compact only classic product forms that would reach PHP's input-variable limit.
@@ -458,7 +466,10 @@
 
 		
 		function initialize_elements(){
-
+			if (b2bkingAdminEventsController) {
+				b2bkingAdminEventsController.abort();
+			}
+			b2bkingAdminEventsController = new AbortController();
 
 			// Move header to top of page
 			jQuery('#wpbody-content').prepend(jQuery('#b2bking_admin_header_bar').detach());
