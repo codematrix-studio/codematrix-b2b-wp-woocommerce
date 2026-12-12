@@ -1488,3 +1488,25 @@ Converted ten plugin-owned event handlers:
 The editor uses its own `AbortController` and aborts old native listeners before rebinding. Existing jQuery handlers for the remaining editor controls are unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 153. Group Rule Pro Editor — condition inputs, save and feedback (2026-12-12)
+
+**Source commit:** `2e2afbe546930dcfab429f3515d96d1853adbc4c`.
+
+Converted ten event handlers in `modules/group-rules/admin/assets/js/group-rule-pro-editor.js`:
+
+- [x] Refresh preview when rolling-day input changes (input/change/keyup).
+- [x] Refresh preview when threshold fields change (input/change/keyup).
+- [x] Update source-group selection when radios/checkboxes change.
+- [x] Submit the group-rule editor form.
+- [x] Save from the top save button while retaining native form validation.
+- [x] Cancel group-rule editing.
+- [x] Dismiss the editor status message.
+- [x] Open the affected-customers information.
+- [x] Update the gold-border state for the rule-name field.
+- [x] Update the gold-border state for condition controls already present at initialization.
+
+Separate AbortControllers manage editor-form listeners and gold-border listeners. The delegated jQuery gold-border listener remains for dynamically added condition controls.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
