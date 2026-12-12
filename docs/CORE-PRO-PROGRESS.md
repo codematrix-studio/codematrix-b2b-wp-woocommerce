@@ -1,3 +1,19 @@
+## 179. Early Access admin — reuse manager after AJAX script reload (2026-12-12)
+
+**Source commits:**
+- `8f485b5d7612aeab5e881f96c78158e61620c8fa` — add singleton manager and page reinitialization.
+- `b6c0092ae894c475897ca3da9acf7c9e36f587c1` — reset the page-derived feature/link state before reinitializing.
+
+**Browser regression commit:** `5ea80fceee3374d43fd0283b1298feaac9d1f0ff`.
+
+The Early Access script used to instantiate `B2BKingEarlyAccessManager` unconditionally in its document-ready callback. The class constructor registers multiple delegated `document` listeners and a separate navigation-interception listener. If the admin AJAX loader requested `access.js` again when returning to the Early Access screen, the script replaced `window.B2BKingEarlyAccess` with a new manager while leaving all listeners from the prior instance active.
+
+The initializer now reuses the existing global manager and calls `reinitialize()` instead of constructing another instance. Reinitialization clears and refreshes the localized feature/link state and replays card animation for the replacement markup; it does not register another set of document listeners.
+
+Added `tests/browser/early-access.spec.cjs` to open the Early Access admin page, deliberately inject `access.js` a second time, and assert that the manager object remains identical.
+
+**Validation status:** Static CI #1767 passed for the initial source change. Static CI #1768 and #1769, Runtime CI #787 and #788, were triggered for the browser regression and follow-up state-reset change and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 178. Group Rules admin — prevent duplicate controller instances on AJAX script reload (2026-12-12)
 
 **Source commit:** `94fc5ad7216f8b0ee66c0eaa4e5cf895312e5b0a`.
