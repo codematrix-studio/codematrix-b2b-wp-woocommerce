@@ -4909,7 +4909,7 @@
 		// initialize_elements() pass and is aborted when AJAX navigation reinitializes the page.
 		document.addEventListener('click', function(event) {
 			var target = event.target instanceof Element ? event.target : null;
-			if (target && !target.closest('#b2bking_toolbar_settings_tab, #b2bking_toolbar_settings')) {
+			if (target && target.id !== 'b2bking_toolbar_settings_tab' && target.id !== 'b2bking_toolbar_settings') {
 				$("#b2bking_toolbar_settings_tab").addClass('b2bking_toolbar_settings_tab_inactive');
 				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
 			}
