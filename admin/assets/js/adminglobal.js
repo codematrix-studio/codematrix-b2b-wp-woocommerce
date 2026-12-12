@@ -4905,13 +4905,15 @@
 			}
 			
 		});
-		// hide toolbar settings on click outside
+		// Hide toolbar settings on outside click. This listener belongs to the current
+		// initialize_elements() pass and is aborted when AJAX navigation reinitializes the page.
 		document.addEventListener('click', function(event) {
-			if (event.target.id !== 'b2bking_toolbar_settings_tab' && event.target.id !== 'b2bking_toolbar_settings') {
+			var target = event.target instanceof Element ? event.target : null;
+			if (target && !target.closest('#b2bking_toolbar_settings_tab, #b2bking_toolbar_settings')) {
 				$("#b2bking_toolbar_settings_tab").addClass('b2bking_toolbar_settings_tab_inactive');
 				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
 			}
-		});
+		}, { signal: b2bkingAdminEventsController.signal });
 		// on click on number of posts per page
 		addNativeDelegatedHandler('click', '.b2bking_show_per_page_number', function(){
 			let value = parseInt($(this).text());
