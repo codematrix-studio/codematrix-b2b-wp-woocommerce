@@ -38,7 +38,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -81,9 +81,9 @@ jobs:
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
 
       - name: Set up Node.js for browser acceptance
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Playwright Chromium
         run: |
@@ -134,7 +134,7 @@ jobs:
 
       - name: Upload Dynamic Rules browser diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dynamic-rules-browser-diagnostics
           path: |
