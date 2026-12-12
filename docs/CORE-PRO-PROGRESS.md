@@ -1,3 +1,56 @@
+## 193. Production JS build — retry publishing from the latest main after concurrent pushes (2026-12-12)
+
+**Workflow commit:** `21fd4d97f46f80df68f095df481f81c07adafc50`.
+
+Build workflow #6 successfully compiled `public.min.js` but its push was rejected with a non-fast-forward error because another commit reached `main` while the bundle was being generated. The build workflow now retries publication up to three times. Before each attempt it fetches the current `origin/main`, resets its disposable runner checkout to that head, rebuilds `public.min.js` from the current `public.js`, and pushes the resulting generated-asset commit.
+
+This avoids publishing a stale bundle and avoids rebasing a generated asset over unrelated concurrent changes. The application source is never reset or changed by this workflow; only the generated bundle is committed.
+
+**Validation status:** Build workflow #7 passed the retry path and committed the bundle; subsequent builds #8/#9 also passed. Static CI #1815 passed on the workflow commit, including the production bundle parity check. Build #6 was the single rejected push that prompted this retry logic.
+
+## 192. Storefront purchase lists — delegate delete/update actions across DataTables redraws (2026-12-12)
+
+**Source commit:** `9098e00980a710c62e99d37833319231bacb0598`.
+**Formatting follow-up:** `02d88e748f88cc692339e04f592c501703727456`.
+**Regression tests commit:** `389359c2dd271792516bb4ee456550c5a378ade3`.
+
+The purchase-list page initializes the DataTable before wiring the delete and update buttons. Those two actions were attached directly to the buttons present at initial page load. If DataTables redraws or recreates row elements, the newly rendered buttons may not carry those direct listeners.
+
+Moved both actions to delegated `document.body` click listeners. Each callback uses `event.target.closest()` to find the matching delete/update button, then keeps the existing confirmation, quantity validation, product collection, loader, AJAX action, error handling and navigation behavior.
+
+Added two standalone JavaScript regression tests to verify that:
+- Delete remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_delete` request.
+- Update remains delegated from `document.body`, resolves the actual button through `closest()`, and keeps the `b2bking_purchase_list_update` request.
+
+**Validation status:** Static CI #1816 passed for the source change. Static CI #1817 passed for the formatting follow-up. Static CI #1818 passed after adding both regressions: 12/12 standalone JS tests and 95/95 PHP validation tests, with bundle parity and syntax checks successful. Runtime CI #811/#812 are still exercising the browser/runtime behavior for the purchase-list change.
+
+## 191. Checkout — delegate shipping-country VAT validation across WooCommerce fragment replacement (2026-12-12)
+
+**Source commit:** `03557badfdd97782329293ff2dba53d679bc8295`.
+**Regression test commit:** `0a73a44f159045f2819cc98537958aaf770af06f`.
+
+The VAT delivery-country check had a direct `change` listener on the current `#shipping_country` element. WooCommerce can replace checkout fields during `updated_checkout`, leaving the replacement shipping-country select without the listener.
+
+Replaced the direct element binding with a delegated `document.body` change listener scoped to `#shipping_country`. The existing `differentdeliverycountrysetting` condition, AJAX action, nonce/security field, delivery-country value and scheduled `update_checkout` refresh remain unchanged.
+
+Added a standalone regression asserting that the listener is delegated from the persistent body and that the old direct `shippingCountryField.addEventListener` binding is absent.
+
+**Validation status:** Static CI #1813/#1814 passed. Runtime CI #810 passed in full on the source commit. The production build triggered for this source initially failed to push because `main` advanced concurrently; the retry mechanism is documented in §193, and build #7 published the current bundle successfully. Local Herd/live WooCommerce acceptance remain outstanding.
+
+## 190. Checkout — preserve create-account toggle after WooCommerce replaces checkout fragments (2026-12-12)
+
+**Source commit:** `f78848c5ac08f86a986ab9671f7793f8cf3d033f`.
+**Regression test correction:** `b8af2181c73f846f2293500e1840af448fecd9f2`.
+**Production bundle build:** workflow #5.
+
+The create-account registration-field toggle used to bind `change` directly to the `#createaccount` checkbox present on the first checkout render. When WooCommerce replaces checkout fragments, the new checkbox may not have that listener.
+
+Moved the listener to `document.body` delegation, matching `event.target` against `#createaccount` and calling the existing `showHideCheckout()`. The field-visibility and required-field logic itself is unchanged.
+
+Added a standalone JavaScript regression verifying the body-level delegated listener, target selector, callback and absence of the old direct checkbox binding.
+
+**Validation status:** Static CI #1812 passed, including 9/9 standalone JS tests and 95/95 PHP validation tests. Production build workflow #5 passed and refreshed `public.min.js`. Runtime CI #809 passed in full on the source commit. Local Herd/live WooCommerce acceptance remain outstanding.
+
 ## 189. Static CI — defer public bundle parity until the generated asset commit (2026-12-12)
 
 **Workflow commit:** `481a9d6249e17b12458d91b196e8dc8f827adf67`.
