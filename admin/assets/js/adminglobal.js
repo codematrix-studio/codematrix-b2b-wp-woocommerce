@@ -678,7 +678,7 @@
 							event.stopPropagation();
 							var exportMenu = document.getElementById('b2bking_dt_export_menu');
 							if (exportMenu) {
-								exportMenu.style.display = window.getComputedStyle(exportMenu).display === 'none' ? '' : 'none';
+								exportMenu.style.display = window.getComputedStyle(exportMenu).display === 'none' ? 'block' : 'none';
 							}
 							return;
 						}
@@ -699,7 +699,7 @@
 							bkBuildColvisMenu();
 							var colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
 							if (colvisMenu) {
-								colvisMenu.style.display = window.getComputedStyle(colvisMenu).display === 'none' ? '' : 'none';
+								colvisMenu.style.display = window.getComputedStyle(colvisMenu).display === 'none' ? 'block' : 'none';
 							}
 							return;
 						}
@@ -961,7 +961,7 @@
 						// dashboard
 						// draw chart
 						drawDashboardSalesChart();
-						$('#b2bking_dashboard_days_select').change(drawDashboardSalesChart);
+						document.getElementById('b2bking_dashboard_days_select')?.addEventListener('change', drawDashboardSalesChart);
 					}
 					
 					//failsafe in case the page did not show, try again in 50 ms
@@ -1930,50 +1930,51 @@
 		    var chart = [chart];
 		}
 
-		$('#toplevel_page_b2bking a').on('click', function(e){
-
-			// check list of pages with ajax switch. If page is in list, prevent default and load via ajax
-			// make sure current page is a b2bking page but not settings
-
-			if (b2bking.ajax_pages_load === 'enabled'){
-				let location = $(this).prop('href');
-				let page = location.split('page=b2bking_');
-				let switchto = page[1];
-
-
-				if (availablepages.includes(switchto) && (page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') )){
-					// prevent link click
-					e.preventDefault();
-					page_switch(switchto);
-
-					// change link classes
-					$('#adminmenu #toplevel_page_b2bking').find('.current').each(function(i){
-						$(this).removeClass('current');
-					});
-					$(this).addClass('current');
-					$(this).parent().addClass('current');
-					$(this).blur();
+		// Native delegated handler keeps plugin menu navigation available after admin AJAX updates.
+		if (!document.documentElement.dataset.b2bkingTopMenuHandlerBound) {
+			document.documentElement.dataset.b2bkingTopMenuHandlerBound = '1';
+			document.body.addEventListener('click', function(event) {
+				var link = event.target.closest('#toplevel_page_b2bking a');
+				if (!link || b2bking.ajax_pages_load !== 'enabled') {
+					return;
 				}
 
-				// edit post type
-				page = location.split('post_type=');
-				switchto = page[1];
-
-				if (availableposts.includes(switchto) && (page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking') ) ){
-					// prevent link click
-					e.preventDefault();
-					page_switch('edit_'+switchto);
-
-					// change link classes
-					$('#adminmenu #toplevel_page_b2bking').find('.current').each(function(i){
-						$(this).removeClass('current');
-					});
-					$(this).addClass('current');
-					$(this).parent().addClass('current');
-					$(this).blur();
+				var currentIsB2BKing = page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking');
+				if (!currentIsB2BKing) {
+					return;
 				}
-			}
-		});
+
+				var href = link.href;
+				var pagePart = href.split('page=b2bking_');
+				var switchTo = pagePart[1];
+				var targetPage = '';
+
+				if (switchTo && availablepages.includes(switchTo)) {
+					targetPage = switchTo;
+				} else {
+					var postPart = href.split('post_type=');
+					switchTo = postPart[1];
+					if (switchTo && availableposts.includes(switchTo)) {
+						targetPage = 'edit_' + switchTo;
+					}
+				}
+
+				if (!targetPage) {
+					return;
+				}
+
+				event.preventDefault();
+				page_switch(targetPage);
+				document.querySelectorAll('#adminmenu #toplevel_page_b2bking .current').forEach(function(item) {
+					item.classList.remove('current');
+				});
+				link.classList.add('current');
+				if (link.parentElement) {
+					link.parentElement.classList.add('current');
+				}
+				link.blur();
+			});
+		}
 
 		// separate stock variable
 		$('body').on('change', '.b2bking_separate_stock select', quantityseparatestockvariable);
