@@ -191,8 +191,10 @@
 					wasChecked = input.is(':checked');
 				}
 
-				input.prop('checked', !wasChecked);
-				input[0].dispatchEvent(new Event('change', { bubbles: true }));
+				if (input.length) {
+					input.prop('checked', !wasChecked);
+					input[0].dispatchEvent(new Event('change', { bubbles: true }));
+				}
 			});
 		});
 
