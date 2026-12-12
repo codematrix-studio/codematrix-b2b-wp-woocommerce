@@ -5077,12 +5077,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 		/* Checkout Registration Fields Checkbox*/
 		
 		if (parseInt(b2bking_display_settings.ischeckout) === 1 && parseInt(b2bking_display_settings.validate_vat_checkout) !== 1){
-			var createAccountCheckbox = document.getElementById('createaccount');
 			showHideCheckout();
 
-			if (createAccountCheckbox){
-				createAccountCheckbox.addEventListener('change', showHideCheckout);
-			}
+			// WooCommerce can replace checkout fields after updated_checkout.
+			// Delegate from body so the replacement create-account checkbox stays wired.
+			document.body.addEventListener('change', function(event){
+				if (!event.target.matches('#createaccount')) return;
+				showHideCheckout();
+			});
 		}
 
 		function showHideCheckout(){
