@@ -1,3 +1,16 @@
+## 185. Global admin notices — prevent duplicate delegated handlers on AJAX script reload (2026-12-12)
+
+**Source commit:** `b35116240baec268ac296a408c6b7835b5151e9c`.
+**Browser regression commit:** `09f4983b42f8ddadf9b56c808de202a85448ed8b`.
+
+`admin/assets/js/adminnotice.js` registers 13 delegated click handlers on the stable `document.body` for onboarding, review, WooCommerce activation and feature-help notices. Those handlers remain valid when the admin AJAX loader replaces page content, but a later script evaluation could attach another copy and repeat dismissal requests.
+
+Added `window.b2bkingAdminNoticeHandlersBound` inside the jQuery-ready callback. The first evaluation registers the delegated listeners; later evaluations return without adding duplicates. The handlers continue to work for notices inserted on subsequent AJAX screens because they delegate from the persistent `document.body` and do not capture page-specific state.
+
+Added a Playwright regression that opens the admin dashboard, obtains the real script URL from Resource Timing, instruments `document.body.addEventListener`, reinjects `adminnotice.js`, and asserts that the second evaluation adds zero extra click listeners.
+
+**Validation status:** Static CI #1791/#1792 and Runtime CI #802/#803 were triggered for the source and regression commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 184. Registration Files — browser regression for AJAX cleanup and detached modal removal (2026-12-12)
 
 **Browser regression commit:** `1c0411881190bf863524d5516dd4dbfb5fb1ab84`.
