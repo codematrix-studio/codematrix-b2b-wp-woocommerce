@@ -150,6 +150,56 @@ const crmFixtureUserId = process.env.CRM_FIXTURE_USER_ID;
 const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
 const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
 
+test('Price Storage handlers are replaced when its script reloads', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#wp-submit').click();
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_tools&tab=caches`, {
+    waitUntil: 'domcontentloaded',
+  });
+  expect(response?.status(), 'Price Storage tools page HTTP status').toBe(200);
+  await expect(page.locator('#b2bps')).toBeVisible({ timeout: 10000 });
+
+  await page.waitForFunction(() =>
+    window.b2bkingPriceStorageRuntime &&
+    window.b2bkingPriceStorageRuntime.signal instanceof AbortSignal
+  );
+
+  const scriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/modules/price-storage/price-storage.js'))
+  );
+  expect(scriptUrl, 'Price Storage script URL from Resource Timing').toBeTruthy();
+
+  await page.evaluate(() => {
+    window.__b2bkingPreviousPriceStorageRuntime = window.b2bkingPriceStorageRuntime;
+  });
+  await page.addScriptTag({ url: scriptUrl });
+
+  expect(
+    await page.evaluate(() => window.__b2bkingPreviousPriceStorageRuntime.signal.aborted),
+    'Previous Price Storage listeners and timers are cleaned up on script reload'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingPriceStorageRuntime !== window.__b2bkingPreviousPriceStorageRuntime &&
+      !window.b2bkingPriceStorageRuntime.signal.aborted
+    ),
+    'The current page receives an active Price Storage event controller'
+  ).toBe(true);
+
+  expect(pageErrors, 'Price Storage script reload uncaught browser errors').toEqual([]);
+});
+
 test('Customer Pricing document handlers are replaced when its script reloads', async ({ page }) => {
   test.skip(!crmFixtureUserId, 'CRM Hub browser fixtures are not seeded');
 
