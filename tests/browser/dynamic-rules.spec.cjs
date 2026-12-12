@@ -46,8 +46,9 @@ test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_login').fill(adminUser);
+  // Fill the password first, then restore the username as Chromium may autofill it.
   await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
   await expect(page.locator('#user_login')).toHaveValue(adminUser);
   await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
@@ -250,7 +251,9 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   await expect(bulkToolbar).toBeVisible();
 
   for (const card of fixtureCards) {
-    await card.locator('.b2bking_dynamic_rules_pro_rule_checkbox').check();
+    const selectionArea = card.locator('.b2bking_dynamic_rules_pro_rule_selection');
+    await selectionArea.click();
+    await expect(card.locator('.b2bking_dynamic_rules_pro_rule_checkbox')).toBeChecked();
   }
   await expect(page.locator('#bulk_enable_rules')).toBeEnabled();
 
@@ -269,7 +272,9 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   await page.locator('#bulk_actions').click();
   await expect(bulkToolbar).toBeVisible();
   for (const card of fixtureCards) {
-    await card.locator('.b2bking_dynamic_rules_pro_rule_checkbox').check();
+    const selectionArea = card.locator('.b2bking_dynamic_rules_pro_rule_selection');
+    await selectionArea.click();
+    await expect(card.locator('.b2bking_dynamic_rules_pro_rule_checkbox')).toBeChecked();
   }
 
   const disableResponsePromise = page.waitForResponse(response =>
@@ -287,7 +292,9 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   await page.locator('#bulk_actions').click();
   await expect(bulkToolbar).toBeVisible();
   for (const card of fixtureCards) {
-    await card.locator('.b2bking_dynamic_rules_pro_rule_checkbox').check();
+    const selectionArea = card.locator('.b2bking_dynamic_rules_pro_rule_selection');
+    await selectionArea.click();
+    await expect(card.locator('.b2bking_dynamic_rules_pro_rule_checkbox')).toBeChecked();
   }
 
   page.once('dialog', dialog => dialog.accept());
