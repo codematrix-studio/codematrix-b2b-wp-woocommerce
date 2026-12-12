@@ -8,10 +8,10 @@ test.beforeEach(async ({ page }) => {
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill the password first: Chromium may apply password-manager autofill
-  // to the username field when the password field is populated.
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill the username first and the password last: Chromium may clear the
+  // password when it applies autofill after the username field changes.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await expect(page.locator('#user_login')).toHaveValue(adminUser);
   await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
