@@ -24,8 +24,12 @@ test('Early Access manager stays singleton when access.js is loaded again', asyn
     typeof window.B2BKingEarlyAccess.reinitialize === 'function'
   );
 
-  const scriptUrl = await page.locator('script[src*="/modules/early-access/access.js"]').first().getAttribute('src');
-  expect(scriptUrl, 'Early Access manager script URL').toBeTruthy();
+  const scriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/modules/early-access/access.js'))
+  );
+  expect(scriptUrl, 'Early Access manager script URL from Resource Timing').toBeTruthy();
 
   await page.evaluate(() => {
     window.__b2bkingOriginalEarlyAccessManager = window.B2BKingEarlyAccess;
