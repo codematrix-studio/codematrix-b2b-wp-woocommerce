@@ -9,9 +9,41 @@ jQuery(document).ready(function($) {
     initRuleIndividualEditor();
 });
 
-// Also initialize when page loads via AJAX (for B2BKing AJAX page loading)
+// Clean up editor-owned listeners and body-level UI when AJAX navigation replaces the page.
+function cleanupRuleIndividualEditor() {
+    [
+        'b2bkingDynamicRuleSearchEventController',
+        'b2bkingDynamicRuleCardEventController',
+        'b2bkingDynamicRulePriceTierEventController',
+        'b2bkingDynamicRuleInfoTableEventController',
+        'b2bkingRuleEditorEventController',
+        'b2bkingCustomRuleTypeDropdownController',
+        'b2bkingDynamicRuleContentRemoveController',
+        'b2bkingDynamicRuleGoldBorderEventController'
+    ].forEach(function(controllerName) {
+        var controller = window[controllerName];
+        if (controller) {
+            controller.abort();
+            window[controllerName] = null;
+        }
+    });
+
+    // The editor's dropdown and help-tip contents are moved directly under body.
+    jQuery('body > .b2bking-custom-dropdown-list, body > .b2bking-rule-editor-help-tip-detached').remove();
+
+    // Native AbortControllers do not own this namespaced Select2/jQuery integration.
+    jQuery(document).off(
+        'input.b2bkingDynamicRuleGoldBorders change.b2bkingDynamicRuleGoldBorders keyup.b2bkingDynamicRuleGoldBorders',
+        '#b2bking_dynamic_rule_pro_editor_main_container select'
+    );
+    jQuery('#b2bking_dynamic_rule_pro_editor_main_container .select2-container')
+        .off('change.b2bkingDynamicRuleGoldBorders');
+}
+
+// Also initialize when page loads via AJAX (for B2BKing AJAX page loading).
 jQuery(document).on('b2bking_ajax_page_loaded', function() {
-    // Re-initialize if we're on the editor page
+    cleanupRuleIndividualEditor();
+
     if (jQuery('.b2bking-rule-builder').length > 0) {
         initRuleIndividualEditor();
     }
@@ -2871,8 +2903,8 @@ function initializeHelpTips() {
         var $content = $tip.find('.b2bking-help-tip-content');
         
         if ($content.length > 0) {
-            // Move tooltip to body to escape overflow hidden
-            $content.appendTo('body');
+            // Move tooltip to body to escape overflow hidden and mark it for AJAX-page cleanup.
+            $content.addClass('b2bking-rule-editor-help-tip-detached').appendTo('body');
             
             $tip[0].addEventListener('mouseenter', function() {
                 var rect = this.getBoundingClientRect();
