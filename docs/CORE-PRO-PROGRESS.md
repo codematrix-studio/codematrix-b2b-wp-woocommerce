@@ -1,3 +1,16 @@
+## 174. Admin global JavaScript — replace persistent jQuery delegations during AJAX reinitialization (2026-12-12)
+
+**Source commit:** `c12e6983b9c5e08034f1f95d17061493f3c6482e`.
+
+Found two jQuery subscriptions on stable nodes inside `initialize_elements()`. Since the initializer runs again after AJAX page navigation, both could accumulate as the same page was revisited:
+
+- Offer product selector `change` handling was delegated from `body`. It remains a jQuery event because Select2 dispatches jQuery change notifications, but now uses its own namespace and explicitly replaces the previous delegated binding before registering.
+- WooCommerce `woocommerce_variations_loaded` was bound on `document`. It remains a jQuery lifecycle integration and now uses a namespace with an explicit off/on replacement.
+
+This is separate from the native delegated-event `AbortController` introduced in §172: that controller owns native listeners only and cannot remove jQuery-managed subscriptions.
+
+**Validation status:** Static CI #1754 and Runtime CI #778 were triggered for this source change and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 173. Group Rules editor — consolidate gold-border field listeners (2026-12-12)
 
 **Source commit:** `53dbdfa8ee33f88bce603f5ad237ea3fa7e36a21`.
@@ -11,7 +24,7 @@ Replaced the direct per-element bindings plus separate condition delegation with
 
 The existing `AbortController` continues to own the listener set, so rebinding still aborts the previous listeners. No Select2 lifecycle event, AJAX request, preview calculation, or rule-save behavior was changed.
 
-**Validation status:** Static CI #1752 and Runtime CI #777 were triggered for this source commit and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1752 passed. Runtime CI #777 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 172. Admin global JavaScript — scope delegated listeners to each AJAX page initialization (2026-12-12)
 
@@ -25,13 +38,13 @@ Added one `AbortController` for the delegated native listeners owned by `initial
 
 ## 171. Dynamic Rules bulk-selection browser test — wait for toolbar layout transition (2026-12-12)
 
-**Test commit:** `02c211eeeae1d4b47d10713b51b0697e917b94c1`.
+**Test commits:** `02c211eeeae1d4b47d10713b51b0697e917b94c1` and `da98a98a83459c7f4f45a2c689b0bdceea771074`.
 
-The Runtime #771/#773 traces showed that the entrance animation was not the only source of movement. Clicking **Bulk Actions** starts the existing jQuery `slideDown(200)` animation; the first card-selection click could complete while this animation was still changing the layout, but the second click then encountered a moving/hidden selection area.
+The Runtime #771/#773 traces showed that the entrance animation was not the only source of movement. Clicking **Bulk Actions** starts the existing jQuery `slideDown(200)` animation. An immediate geometry sample could run before that animation had advanced, so a briefly stable but almost-zero-height toolbar was incorrectly treated as finished.
 
-Added `waitForRuleCardLayoutToSettle()` to the browser suite. After the toolbar becomes visible, the test now samples every rule card's bounding rectangle and waits until the complete grid geometry is stable across consecutive polls before selecting cards. The UI implementation and selection behavior are unchanged.
+The browser helper now waits for the toolbar to be visible and for jQuery `:animated` to become false, then samples every rule card's bounding rectangle and waits for the complete grid geometry to remain stable across consecutive polls. The UI implementation and selection behavior are unchanged.
 
-**Validation status:** Static CI #1747 passed. Runtime CI #774 is exercising the updated 20-test browser suite; result pending. Local Herd/live acceptance remain outstanding.
+**Validation status:** Static CI #1747 and #1751 passed. Runtime CI #774 failed with 19/20 browser tests passing; the bulk-selection test still timed out because the wait did not yet check jQuery's animation state. Runtime CI #776 is exercising the corrected helper; result pending. Local Herd/live acceptance remain outstanding.
 
 ## 170. Dynamic Rules editor — cleanup on AJAX page replacement (2026-12-12)
 
