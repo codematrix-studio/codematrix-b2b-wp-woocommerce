@@ -1271,3 +1271,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 The callbacks retain the existing jQuery-triggered checkbox `change` and switch `click` notifications, DataTables-independent toolbar state updates, localStorage keys and jQuery slide animation. The Tags/Brands confirmation cancellation explicitly preserves the previous prevent-default and propagation-stop behavior.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 143. Admin global JavaScript — dynamic rules and offer rows (2026-12-12)
+
+**Source commit:** `5966fd82a13645d099e546e3b592ee3661632d3e`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Add a dynamic-rule condition.
+- [x] Delete a dynamic-rule condition.
+- [x] Update the hidden conditions payload when condition fields change.
+- [x] Add an offer line item.
+- [x] Delete an offer line item.
+- [x] Recalculate offer totals and hidden offer data when item fields change.
+- [x] Show/hide the automatic-approval group selector when a role setting changes.
+- [x] Switch the dynamic-rule product selector between Select2 search and text input.
+- [x] Switch a new offer row between modern product search and text input.
+- [x] Switch existing offer product selectors between modern search and text input.
+
+Dynamic row actions remain delegated, while generated toggle buttons receive native listeners directly. Existing condition numbering, hidden-field serialization, Select2 initialization/destruction, offer totals and UI visibility logic are preserved.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
