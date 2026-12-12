@@ -437,6 +437,16 @@
 		
 		function initialize_elements(){
 
+			// Keep delegated callback context compatible with jQuery: `this` is the matched element.
+			function addNativeDelegatedHandler(type, selector, handler) {
+				document.body.addEventListener(type, function(event) {
+					var matchedElement = event.target.closest(selector);
+					if (matchedElement) {
+						handler.call(matchedElement, event);
+					}
+				});
+			}
+
 			// Move header to top of page
 			jQuery('#wpbody-content').prepend(jQuery('#b2bking_admin_header_bar').detach());
 
@@ -1550,7 +1560,7 @@
 			}
 		}
 
-		$('body').on('click', '#b2bking_export_report_button', function(){
+		addNativeDelegatedHandler('click', '#b2bking_export_report_button', function(){
 
 			Swal.fire({
 				  title: b2bking.select_export_format,
@@ -1640,7 +1650,7 @@
 
 		}
 
-		$('body').on('click', '.b2bking_reports_link' ,function(){
+		addNativeDelegatedHandler('click', '.b2bking_reports_link', function(){
 		   	let quicklink = jQuery(this).prop('hreflang');
 
 		   	if (quicklink === 'thismonth'){
@@ -1689,10 +1699,10 @@
 		   
 		});
 
-		$('body').on('change', '.b2bking_reports_date_input', function(){
+		addNativeDelegatedHandler('change', '.b2bking_reports_date_input', function(){
 			reports_set_chart();
 		});
-		$('body').on('change', '#b2bking_reports_days_select', function(){
+		addNativeDelegatedHandler('change', '#b2bking_reports_days_select', function(){
 			reports_set_chart();
 		});
 
@@ -1977,7 +1987,7 @@
 		}
 
 		// separate stock variable
-		$('body').on('change', '.b2bking_separate_stock select', quantityseparatestockvariable);
+		addNativeDelegatedHandler('change', '.b2bking_separate_stock select', quantityseparatestockvariable);
 
 		function quantityseparatestockvariable(){
 			
@@ -1997,8 +2007,8 @@
 
 		// separate stock simple
 		quantityseparatestocksimple();
-		$('#_separate_stock_quantities_b2b').on('change', quantityseparatestocksimple);
-		$('.inventory_tab').on('click', quantityseparatestocksimple);
+		addNativeDelegatedHandler('change', '#_separate_stock_quantities_b2b', quantityseparatestocksimple);
+		addNativeDelegatedHandler('click', '.inventory_tab', quantityseparatestocksimple);
 
 		function quantityseparatestocksimple(){
 			
@@ -2012,7 +2022,7 @@
 		}
 
 
-		$('#b2bking_clear_caches_button').on('click', function(){
+		addNativeDelegatedHandler('click', '#b2bking_clear_caches_button', function(){
 			var datavar = {
 	            action: 'b2bkingclearcaches',
 	            security: b2bking.security,
@@ -2058,7 +2068,7 @@
 		}
 
 		/* Special Groups: B2C Users and Guests - Payment and Shipping Methods */
-		$('body').on('click', '.b2bking_b2c_special_group_container_save_settings_button', function(){
+		addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button', function(){
 			var datavar = {
 	            action: 'b2bking_b2c_special_group_save_settings',
 	            security: b2bking.security,
@@ -2418,7 +2428,7 @@
 			});
 		}
 	
-		$('body').on('click', '.b2bking_logged_out_special_group_container_save_settings_button', function(){
+		addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button', function(){
 			var datavar = {
 	            action: 'b2bking_logged_out_special_group_save_settings',
 	            security: b2bking.security,
