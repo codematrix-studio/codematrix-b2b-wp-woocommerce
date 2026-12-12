@@ -40,14 +40,16 @@ function cleanupRuleIndividualEditor() {
         .off('change.b2bkingDynamicRuleGoldBorders');
 }
 
-// Also initialize when page loads via AJAX (for B2BKing AJAX page loading).
-jQuery(document).on('b2bking_ajax_page_loaded', function() {
-    cleanupRuleIndividualEditor();
+// Reinitialize after the admin shell replaces #wpbody-content through AJAX.
+jQuery(document)
+    .off('b2bking_ajax_page_loaded.b2bkingDynamicRuleEditor')
+    .on('b2bking_ajax_page_loaded.b2bkingDynamicRuleEditor', function() {
+        cleanupRuleIndividualEditor();
 
-    if (jQuery('.b2bking-rule-builder').length > 0) {
-        initRuleIndividualEditor();
-    }
-});
+        if (jQuery('.b2bking-rule-builder').length > 0) {
+            initRuleIndividualEditor();
+        }
+    });
 
 // Fallback: Also check after a short delay in case AJAX content was just inserted
 setTimeout(function() {
