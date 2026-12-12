@@ -643,17 +643,10 @@
 						});
 					}
 
-					// Seven Rules Pro actions, two customer-table actions and the search toggle above
-					// are intentionally handled by the single native delegated listener.
+					// Customer-table controls use one native delegated listener so DataTables redraws remain safe.
 
 
-					// Search toggle
-					$('#b2bking_dt_search_toggle').on('click', function() {
-						$('#b2bking_dt_search_input').toggleClass('b2bking-dt-search-collapsed');
-						if (!$('#b2bking_dt_search_input').hasClass('b2bking-dt-search-collapsed')) {
-							$('#b2bking_dt_search_input').focus();
-						}
-					});
+					// Search toggle is handled by the native delegated customer-table listener.
 
 					$('#b2bking_dt_search_input').on('keyup', function() {
 						customersTable.search(this.value).draw();
