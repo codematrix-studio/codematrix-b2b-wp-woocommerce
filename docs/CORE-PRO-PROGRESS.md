@@ -1139,3 +1139,25 @@ Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
 These callbacks use the shared delegated-listener helper, which preserves the matched element as callback `this`. Existing PDF generation, Select2 access, validation cancellation, AJAX requests and UI updates remain unchanged.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 137. Admin global JavaScript — registration actions and admin tools (2026-12-12)
+
+**Source commit:** `568f115df3e937e2c6c23ca02767a2e73076d13d`.
+
+Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Approve a customer registration.
+- [x] Reject a customer registration.
+- [x] Deactivate a customer account.
+- [x] Download registration attachments using the configured download mode.
+- [x] Switch between price-import methods.
+- [x] Download the plugin price list.
+- [x] Download the WooCommerce-formatted price list.
+- [x] Download the troubleshooting file.
+- [x] Bulk-assign users to a customer group.
+- [x] Bulk-assign a category.
+
+The shared delegated helper preserves the matched element as callback `this`. Confirmation dialogs, validation, AJAX action names/nonces, redirect behavior and generated download links remain unchanged.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
