@@ -1029,3 +1029,25 @@ Converted five plugin-owned event registrations in `admin/assets/js/admin.js`:
 The reset and setting-block callbacks retain the existing jQuery helpers. The setting-block action still triggers jQuery `change` events on the related controls, preserving integrations that listen for those synthetic events. Email title checkbox change handlers remain on jQuery because the existing title-toggle click path invokes them with jQuery `.trigger('change')`.
 
 **Validation status:** CI started for source commit 131. Local Herd and live admin acceptance have not been run.
+
+
+## 132. Admin global JavaScript — page navigation handlers (2026-12-12)
+
+**Source commit:** `2bf1c4aa7c8bfce5e62c8f6c9127e9f74e88ce1e`.
+
+Converted ten plugin-owned delegated click handlers in `admin/assets/js/adminglobal.js` into one native delegated body listener with explicit selector-to-action mapping:
+
+- [x] Navigate to B2C users.
+- [x] Navigate to logged-out users.
+- [x] Navigate to groups.
+- [x] Return to group-rule list.
+- [x] Return to conversations list.
+- [x] Return to offers list.
+- [x] Return to dynamic-rules list.
+- [x] Return to registration-roles list.
+- [x] Return to registration-fields list.
+- [x] Open group editing from the group row.
+
+The AJAX page-loading setting gate, `preventDefault()`, page-switch targets and delayed back-link insertion are preserved. The listener uses `closest()`, so dynamically inserted navigation links continue to work.
+
+**Validation status:** CI started for source commit 132. Local Herd and live admin navigation acceptance have not been run.
