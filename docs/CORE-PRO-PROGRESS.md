@@ -1,3 +1,16 @@
+## 178. Group Rules admin — prevent duplicate controller instances on AJAX script reload (2026-12-12)
+
+**Source commit:** `94fc5ad7216f8b0ee66c0eaa4e5cf895312e5b0a`.
+**Browser regression commit:** `99d635e45cb294760aedb17ec04191c4da6aee78`.
+
+The Group Rules management script had the same initialization pattern as Dynamic Rules: every evaluation of `group-rules-pro.js` created a new `B2BKingGroupRulesPro` instance and installed another document-level set of delegated handlers. Since the admin AJAX loader can request the script again after the normal enqueue, repeated page visits could duplicate actions and leave multiple controllers active.
+
+The initializer now stores one instance in `window.b2bkingGroupRulesProInstance`. A repeated script evaluation reuses that object and calls `reinitialize()` rather than constructing a second controller.
+
+Added `tests/browser/group-rules.spec.cjs`: it opens the Group Rules page, records the controller object, deliberately injects the script again, waits for the reload AJAX request, and asserts that the controller identity is unchanged.
+
+**Validation status:** Runtime CI #784/#785 and Static CI #1764/#1765 were triggered for the source and browser regression commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 177. Dynamic Rules admin — prevent duplicate controller instances when AJAX reloads the script (2026-12-12)
 
 **Source commit:** `382d350664eb27a5c6ac996651af9c127309d29a`.
