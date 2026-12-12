@@ -1,3 +1,18 @@
+## 173. Group Rules editor — consolidate gold-border field listeners (2026-12-12)
+
+**Source commit:** `53dbdfa8ee33f88bce603f5ad237ea3fa7e36a21`.
+
+In `modules/group-rules/admin/assets/js/group-rule-pro-editor.js`, `bindGoldBorderEvents()` attached direct listeners to the rule-name and existing condition fields, then also attached delegated listeners to condition fields. Existing condition controls therefore ran the same gold-border check twice; dynamically added controls ran it once.
+
+Replaced the direct per-element bindings plus separate condition delegation with one delegated native listener set for:
+- the rule-name field;
+- existing condition inputs/selects;
+- condition inputs/selects inserted later by the editor.
+
+The existing `AbortController` continues to own the listener set, so rebinding still aborts the previous listeners. No Select2 lifecycle event, AJAX request, preview calculation, or rule-save behavior was changed.
+
+**Validation status:** Static CI #1752 and Runtime CI #777 were triggered for this source commit and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 172. Admin global JavaScript — scope delegated listeners to each AJAX page initialization (2026-12-12)
 
 **Source commit:** `ca3ac88209f0dcdaf8eb3d5454eaa18aef1f093b`.
