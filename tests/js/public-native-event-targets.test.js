@@ -1,0 +1,91 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const repositoryRoot = path.resolve(__dirname, '../..');
+const publicSource = fs.readFileSync(
+  path.join(repositoryRoot, 'public/assets/js/public.js'),
+  'utf8'
+);
+
+function extractBlock(startMarker, endMarker, description) {
+  const start = publicSource.indexOf(startMarker);
+  assert.notEqual(start, -1, `Missing ${description} start marker`);
+
+  const end = publicSource.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, `Missing ${description} end marker`);
+
+  return publicSource.slice(start, end);
+}
+
+function assertUsesCapturedTarget(block, targetName, description) {
+  assert.match(
+    block,
+    new RegExp(`var ${targetName} = event\\.target;`),
+    `${description} must capture event.target before using the element`
+  );
+  assert.doesNotMatch(
+    block,
+    /\$\(\s*this\s*\)|jQuery\(\s*this\s*\)/,
+    `${description} must not rely on jQuery's delegated-handler this binding`
+  );
+}
+
+test('bulk-order stock and quantity handler uses the actual changed input', () => {
+  const block = extractBlock(
+    "document.body.addEventListener('input', function(event){\n\t\t\tif (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty')) return;",
+    "\n\t\t});\n\n\t\tfunction getIdsInForm()",
+    'bulk-order quantity stock handler'
+  );
+
+  assertUsesCapturedTarget(block, 'quantityField', 'Bulk-order quantity stock handler');
+  assert.match(
+    block,
+    /parseQuantity\(b2bking_display_settings\.cart_quantities_cartqty, 0\)/,
+    'Cart-wide quantity must retain numeric normalization'
+  );
+  assert.match(block, /calculateBulkOrderTotals\(\)/);
+});
+
+test('Cream quantity multiselect handler uses the changed quantity input', () => {
+  const block = extractBlock(
+    "document.addEventListener('input', function(event){\n\t\t\t\tif (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty_cream')) return;",
+    "\n\t\t\tdocument.addEventListener('input', function(event){\n\t\t\t\tif (!event.target.matches('.b2bking_cream_select_checkbox')) return;",
+    'Cream quantity multiselect handler'
+  );
+
+  assertUsesCapturedTarget(block, 'quantityField', 'Cream quantity multiselect handler');
+  assert.match(block, /\.b2bking_cream_select_checkbox/);
+  assert.match(block, /activate_multiselect\(\)/);
+});
+
+test('Cream checkbox multiselect handler uses the changed checkbox', () => {
+  const block = extractBlock(
+    "document.addEventListener('input', function(event){\n\t\t\t\tif (!event.target.matches('.b2bking_cream_select_checkbox')) return;",
+    "\n\t\t\tfunction get_cream_active_items_nr()",
+    'Cream checkbox multiselect handler'
+  );
+
+  assertUsesCapturedTarget(block, 'checkbox', 'Cream checkbox multiselect handler');
+  assert.match(block, /currentline = \$\(checkbox\)/);
+  assert.match(block, /activate_multiselect\(\)/);
+});
+
+test('WooCommerce Blocks payment handler reads the changed payment input', () => {
+  const block = extractBlock(
+    "document.body.addEventListener('change', function(event){\n\t\t\t\tif (!event.target.matches('input[name=\"radio-control-wc-payment-method-options\"]')) return;",
+    "\n\t\t\t});\n\t\t\t\n\t\t}",
+    'Checkout Blocks payment method handler'
+  );
+
+  assert.match(block, /var paymentMethodInput = event\.target;/);
+  assert.match(block, /payment_method: paymentMethodInput\.value/);
+  assert.doesNotMatch(
+    block,
+    /\$\(\s*this\s*\)|jQuery\(\s*this\s*\)/,
+    'Checkout Blocks payment handler must not use document.body as the selected input'
+  );
+});
