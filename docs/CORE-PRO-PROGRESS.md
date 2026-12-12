@@ -1,3 +1,20 @@
+## 164. Admin global JavaScript — settings and legacy rule controls (2026-12-12)
+
+**Source commit:** `0c9033d529882b37c77b06d8b6436ccf43091df5`.
+
+Updated event handling in `admin/assets/js/adminglobal.js`:
+
+- [x] Move ordinary settings inputs (checkboxes, radios, color/text inputs and textareas) to delegated native `change` and `input` listeners.
+- [x] Keep settings `select` controls on jQuery notifications so Select2-backed fields continue to mark settings as changed.
+- [x] Move the legacy Dynamic Rules rule-type selector's product/category visibility update to a native listener; keep the Applies To Select2 event on jQuery.
+- [x] Split legacy Dynamic Rules condition refreshes by event source: plain rule/tax controls and the tax-shipping container use native events; customer-group and Applies To Select2 controls retain jQuery `change` notifications.
+- [x] Move rule-type-dependent One Time Fee and All Products Except visibility updates to a native delegated listener.
+- [x] Move the WooCommerce variation bulk-edit `#field_to_edit` listener to native delegation scoped to `.wc-metaboxes-wrapper`.
+
+The changes preserve the existing callback bodies and AJAX behavior. Select2-generated changes are deliberately left on jQuery; Chartist, DataTables, WordPress Media Backbone, and WooCommerce lifecycle/custom events are not part of this migration.
+
+**Validation status:** Static CI #1731 and Runtime CI #765 were triggered for this commit and are in progress. The preceding scope fix commit `cc4eaf02` passed Static CI #1730; its Runtime CI #764 was still running at the latest check. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 124. Public JavaScript — offer PDF download (2026-12-11)
 
 **Source commit:** `39cfe34c1a09407586ed08e51a5c39d251d41265`.
