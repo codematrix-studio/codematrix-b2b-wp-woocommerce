@@ -1,3 +1,40 @@
+## 189. Static CI — serialize the public bundle parity check after the generated asset commit (2026-12-12)
+
+**Workflow commit:** `481a9d6249e17b12458d91b196e8dc8f827adf67`.
+
+The production bundle workflow and Static CI are both triggered by a push that changes `public/assets/js/public.js`. They run independently. In Static CI #1803/#1804, the parity check ran before the asynchronous build workflow had committed the matching `public.min.js`, so it compared the new source with the previous production bundle and failed at the byte comparison.
+
+Adjusted the Static CI step:
+- It always compiles the current `public.js` with esbuild.
+- If `public.js` did not change in the current commit, it performs the byte-for-byte comparison with `public.min.js`.
+- If `public.js` changed in the current commit, it records that the dedicated build workflow will commit the generated bundle. Static CI then performs the mandatory parity comparison on that generated-bundle commit.
+
+This keeps the production bundle check strict while avoiding a race between two independent workflows.
+
+**Validation status:** Static CI #1806 passed, including byte-for-byte public bundle parity after the generated asset commit and the full standalone JavaScript test suite. The earlier #1803/#1804 failures were the workflow race described above. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 188. Storefront public.js — use event.target in native input and Blocks payment handlers (2026-12-12)
+
+**Source commits:**
+- `55653b7cf89cdb7f9271827dfcab3786237e2d08` — replace jQuery-style `this` references in four native handlers.
+- `39e1cf70113a3e1fda93de24902b0d92257bea8d` — preserve the existing `parseQuantity()` normalization for cart-wide quantity.
+
+**Production bundle commit:** `6c2dfd19b8dd26d02945d6f8e44aec2715577c62`.
+
+During the storefront event review, four native `addEventListener` callbacks were found to read `this` as though they were jQuery delegated `.on()` callbacks. In native listeners, `this` points to the registration target, not the matching input element. Consequently, these callbacks could read from `document`/`document.body` instead of the changed field.
+
+Corrected the callbacks:
+- Bulk-order stock/quantity calculation now captures `event.target` as `quantityField` and uses it for the value, max attribute, parent row and stock-limit feedback.
+- Cream quantity-to-multiselect synchronization uses the actual changed quantity field.
+- Cream checkbox multiselect recalculation uses the actual changed checkbox.
+- Checkout Blocks payment-method synchronization sends the selected payment radio's value from `event.target`.
+
+The existing numeric parsing and sum helpers are preserved. The Indigo add-to-cart callback was not changed: its inner function is explicitly called with `.call(eventButton)`, so its `this` binding is intentional.
+
+Added `tests/js/public-native-event-targets.test.js`, covering all four handlers and guarding against a reintroduction of jQuery-style `this` inside native callbacks. The standalone test step now runs all `tests/js/*.test.js` files.
+
+**Validation status:** Static CI #1806 passed all standalone JavaScript tests, PHP syntax, JS/JSX syntax, JSON validation and production bundle parity. Production build workflow #4 passed and committed the refreshed `public.min.js`. Runtime #808 is exercising the corrected storefront source and runtime environment; final result pending. Runtime #807 was triggered on the immediately preceding source commit before the cart quantity parser restoration in the follow-up #808. Local Herd/live WooCommerce acceptance remains outstanding.
+
 ## 187. GitHub Actions — migrate workflow actions to Node 24-compatible releases (2026-12-12)
 
 **Workflow commits:**
@@ -12,7 +49,7 @@ Runtime logs had emitted GitHub Actions warnings that `actions/checkout@v4`, `ac
 
 The Playwright runner's configured Node.js version was changed from 20 to 22; the static and production-build workflows remain on Node 22. PHP stays at 8.2. No application/runtime PHP versions, dependencies or test logic were changed in this CI-only update.
 
-**Validation status:** Production JS build workflow #2 passed. Static CI #1798/#1799/#1800 passed using the upgraded actions. Runtime CI #806 is running on the updated checkout/setup-node/upload-artifact actions; its WordPress runtime smoke stage is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Production JS build workflow #2/#4 passed on the upgraded actions. Static CI #1798/#1799/#1800 passed; Runtime CI #806 passed in full, including browser acceptance, HTTP actions, Price Storage/MyISAM, MCP Adapter and activation/deactivation checks. The subsequent storefront source and regression commits continue to run on this workflow generation. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 186. Storefront and Checkout Blocks — review script lifecycle before further event migration (2026-12-12)
 
@@ -20,12 +57,14 @@ The Playwright runner's configured Node.js version was changed from 20 to 22; th
 
 The review found two distinct loading models:
 
-- Storefront `public.js` is enqueued through the single `wp_enqueue_scripts` callback under the one WordPress handle `b2bking_public_script`. It is a full-page frontend script, not part of the admin AJAX page loader. Its body-delegated listeners intentionally handle dynamic WooCommerce fragments; blindly adding a global singleton guard or aborting the handlers on checkout refresh could prevent newly replaced controls from being initialized. No speculative lifecycle change was made to this 227 KB file.
+- Storefront `public.js` is enqueued through the single `wp_enqueue_scripts` callback under the WordPress handle `b2bking_public_script`. It is a full-page frontend script, not part of the admin AJAX page loader. Its body-delegated listeners intentionally handle dynamic WooCommerce fragments; blindly adding a global singleton guard or aborting handlers on checkout refresh could prevent replaced controls from being initialized.
 - Checkout payment scripts are registered through WooCommerce Blocks' `get_payment_method_script_handles()` contract, with stable WordPress script handles and the documented Block dependencies. The Purchase Order component uses React `useEffect` and returns its `unsubscribe()` cleanup for `onPaymentProcessing`. These are WooCommerce Blocks/React lifecycles, not duplicate admin DOM bindings.
 
 The small `includes/blocks/fields.js` registration is currently commented out in the public enqueue method and has no standalone event handlers. The active gateway scripts register their payment methods through `wcBlocksRegistry.registerPaymentMethod`; they are loaded by the WooCommerce Blocks registry rather than the admin AJAX loader.
 
-**Decision:** keep these files out of the current admin-AJAX listener migration. Further storefront work should be driven by specific frontend fragment/re-render regressions and storefront browser tests, rather than applying the admin cleanup controller to a different lifecycle.
+The targeted review of native storefront handlers subsequently found callbacks that used jQuery-style `this` even though native `addEventListener` binds `this` to the registration target (`document`/`body`). Those four callbacks were corrected in §188 using explicit `event.target` references. The Indigo button callback was audited separately: its inner function is intentionally invoked with `.call(eventButton)`, so its `this` is the clicked control and it was left unchanged.
+
+**Decision:** do not apply the admin-AJAX cleanup controller to storefront or Checkout Blocks scripts. Fix lifecycle or event-context defects narrowly, with tests for the relevant frontend interaction.
 
 ## 185. Global admin notices — prevent duplicate delegated handlers on AJAX script reload (2026-12-12)
 
