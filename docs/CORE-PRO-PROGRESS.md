@@ -1356,3 +1356,25 @@ Converted ten plugin-owned event handlers in `modules/early-access/access.js`:
 The native delegation helper passes the matched element explicitly to handlers that previously relied on jQuery `event.currentTarget`. The locked-feature branch retains both default prevention and propagation stopping. The separate admin-navigation interception remains on jQuery pending a dedicated compatibility review.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live Early Access modal acceptance have not been run.
+
+
+## 147. Dynamic Rules Pro — filters and bulk toolbar (2026-12-12)
+
+**Source commit:** `0c1153bd898099c77c27486512f6233c3896b7e1`.
+
+Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`:
+
+- [x] Search both supported rule-search fields.
+- [x] Apply rule-type, target, customer-group and status filters.
+- [x] Change the items-per-page setting.
+- [x] Clear filters.
+- [x] Open/close bulk actions.
+- [x] Open/close filter controls.
+- [x] Update the selected state of an individual rule checkbox/card.
+- [x] Select all rules.
+- [x] Enable selected rules.
+- [x] Disable selected rules.
+
+Added an instance-scoped `AbortController` so native delegated listeners can be removed when the component rebinds, matching the old namespaced jQuery cleanup behavior. Existing AJAX loading, debounce, filter state, localStorage and bulk operations are unchanged. The checkbox selection-area and bulk-delete handlers remain for a subsequent compatibility pass.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
