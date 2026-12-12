@@ -170,13 +170,16 @@ test('Global admin notice handlers are not duplicated when adminnotice.js reload
   expect(scriptUrl, 'Global admin notice script URL from Resource Timing').toBeTruthy();
 
   await page.evaluate(() => {
-    window.__b2bkingNoticeListenerAdds = 0;
-    const originalAddEventListener = document.body.addEventListener;
-    document.body.addEventListener = function(type, listener, options) {
-      if (type === 'click') {
-        window.__b2bkingNoticeListenerAdds += 1;
+    // jQuery may reuse one native body click listener while appending additional
+    // delegated callbacks to its internal event queue. Count jQuery registrations,
+    // not only native addEventListener calls, so duplicate .on() calls are detected.
+    window.__b2bkingNoticeHandlerAdds = 0;
+    const originalEventAdd = jQuery.event.add;
+    jQuery.event.add = function(element, types, handler, data, selector) {
+      if (element === document.body && String(types).split('.')[0] === 'click') {
+        window.__b2bkingNoticeHandlerAdds += 1;
       }
-      return originalAddEventListener.call(this, type, listener, options);
+      return originalEventAdd.apply(this, arguments);
     };
   });
 
@@ -184,8 +187,8 @@ test('Global admin notice handlers are not duplicated when adminnotice.js reload
   await page.evaluate(() => new Promise(resolve => jQuery(() => resolve())));
 
   expect(
-    await page.evaluate(() => window.__b2bkingNoticeListenerAdds),
-    'Re-evaluating adminnotice.js must not add another set of delegated click listeners'
+    await page.evaluate(() => window.__b2bkingNoticeHandlerAdds),
+    'Re-evaluating adminnotice.js must not append duplicate delegated jQuery click handlers'
   ).toBe(0);
   expect(
     await page.evaluate(() => window.b2bkingAdminNoticeHandlersBound),
