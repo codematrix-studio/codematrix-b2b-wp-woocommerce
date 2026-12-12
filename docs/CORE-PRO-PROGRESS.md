@@ -1378,3 +1378,25 @@ Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-r
 Added an instance-scoped `AbortController` so native delegated listeners can be removed when the component rebinds, matching the old namespaced jQuery cleanup behavior. Existing AJAX loading, debounce, filter state, localStorage and bulk operations are unchanged. The checkbox selection-area and bulk-delete handlers remain for a subsequent compatibility pass.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
+
+
+## 148. Dynamic Rules Pro — rule cards, toggles and pagination (2026-12-12)
+
+**Source commit:** `ea0a7c53dc2b489891a10ffc8f81a7c9eccc2dba`.
+
+Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`:
+
+- [x] Toggle a rule card's selection area.
+- [x] Toggle a rule from grid view.
+- [x] Toggle a rule from list view.
+- [x] Handle list-view checkbox changes.
+- [x] Handle clicks on the list-view toggle slider.
+- [x] Delete a rule from either view.
+- [x] Open rule editing from the rule title.
+- [x] Dismiss an inline message.
+- [x] Navigate to the first page.
+- [x] Navigate to the previous page.
+
+Checkbox updates now dispatch bubbling native `change` events, so the migrated native checkbox listener and any external jQuery listeners both receive the state change. Existing `preventDefault`, `stopImmediatePropagation`, rule-state updates and pagination behavior are retained.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local admin acceptance has not been run.
