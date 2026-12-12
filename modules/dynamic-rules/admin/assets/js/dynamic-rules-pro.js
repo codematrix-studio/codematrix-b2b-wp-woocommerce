@@ -171,15 +171,15 @@
                 this.bulkDisableRules();
             });
 
-            $(document).on('click.b2bkingGroupRulesPro', '#bulk_delete_rules', (e) => {
+            addListener('click', '#bulk_delete_rules', (e) => {
                 e.preventDefault();
                 this.bulkDeleteRules();
             });
 
             // View toggle functionality
-            $(document).on('click.b2bkingGroupRulesPro', '.b2bking_dynamic_rules_pro_view_btn', (e) => {
+            addListener('click', '.b2bking_dynamic_rules_pro_view_btn', (e, element) => {
                 e.preventDefault();
-                const view = $(e.currentTarget).data('view');
+                const view = $(element).data('view');
                 this.switchView(view);
             });
 
@@ -290,19 +290,19 @@
                 this.goToPage(this.currentPage - 1);
             });
 
-            $(document).on('click', '#pagination_next', (e) => {
+            addListener('click', '#pagination_next', (e) => {
                 e.preventDefault();
                 this.goToPage(this.currentPage + 1);
             });
 
-            $(document).on('click', '#pagination_last', (e) => {
+            addListener('click', '#pagination_last', (e) => {
                 e.preventDefault();
                 this.goToPage(this.totalPages);
             });
 
-            $(document).on('click', '.b2bking_dynamic_rules_pro_pagination_page', (e) => {
+            addListener('click', '.b2bking_dynamic_rules_pro_pagination_page', (e, element) => {
                 e.preventDefault();
-                const page = parseInt($(e.currentTarget).data('page'));
+                const page = parseInt($(element).data('page'));
                 this.goToPage(page);
             });
         }
