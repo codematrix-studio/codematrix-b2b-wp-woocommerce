@@ -65,8 +65,7 @@
         }
 
         bindEvents() {
-            // Remove both legacy jQuery handlers and native handlers from a previous instance.
-            $(document).off('.b2bkingGroupRulesPro');
+            // Remove native handlers from a previous instance.
             if (this.eventController) {
                 this.eventController.abort();
             }
