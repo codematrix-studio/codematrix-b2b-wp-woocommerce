@@ -2138,11 +2138,17 @@
 		})
 
 		// settings have changed, you should save them
-		jQuery('.toplevel_page_b2bking #b2bking_admin_wrapper input[type="checkbox"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="radio"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="color"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="text"], .toplevel_page_b2bking #b2bking_admin_wrapper textarea, .toplevel_page_b2bking #b2bking_admin_wrapper select').on('change input', function(){
+		var b2bkingSettingsNativeControls = '.toplevel_page_b2bking #b2bking_admin_wrapper input[type="checkbox"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="radio"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="color"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="text"], .toplevel_page_b2bking #b2bking_admin_wrapper textarea';
+		function markB2bkingSettingsAsChanged() {
 			jQuery('#b2bking-admin-submit').addClass('active');
 			jQuery('#b2bking-admin-submit').val(b2bking.click_to_save_settings);
 			jQuery('.b2bking_email_send_test').prop('disabled', true).text(b2bking.save_settings_first);
-		});
+		}
+		addNativeDelegatedHandler('change', b2bkingSettingsNativeControls, markB2bkingSettingsAsChanged);
+		addNativeDelegatedHandler('input', b2bkingSettingsNativeControls, markB2bkingSettingsAsChanged);
+
+		// Keep Select2-backed and other select controls on jQuery change/input notifications.
+		jQuery('.toplevel_page_b2bking #b2bking_admin_wrapper select').on('change input', markB2bkingSettingsAsChanged);
 
 		addNativeDelegatedHandler('change', '.b2bking_group_payment_shipping_methods_container_element_method_checkbox', function(){
 			jQuery('.b2bking_settings_button').addClass('active');
@@ -2727,8 +2733,9 @@
 		$('.b2bking_select_multiple_product_categories_selector_select, .b2bking_select_multiple_users_selector_select').select2({'width':'100%', 'theme':'classic'});
 		// show hide multiple products categories selector
 		showHideMultipleProductsCategoriesSelector();
-		$('#b2bking_rule_select_what').change(showHideMultipleProductsCategoriesSelector);
-		$('#b2bking_rule_select_applies').change(showHideMultipleProductsCategoriesSelector);
+		addNativeDelegatedHandler('change', '#b2bking_rule_select_what', showHideMultipleProductsCategoriesSelector);
+		// #b2bking_rule_select_applies is initialized with Select2; retain its jQuery change event.
+		$('#b2bking_rule_select_applies').on('change', showHideMultipleProductsCategoriesSelector);
 		function showHideMultipleProductsCategoriesSelector(){
 			let selectedValue = $('#b2bking_rule_select_applies').val();
 			let hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];
@@ -2855,12 +2862,15 @@
 		});
 
 		// On Rule selector change, update dynamic rule conditions
-		$('#b2bking_rule_select_what, #b2bking_rule_select_who, #b2bking_rule_select_applies, #b2bking_rule_select, #b2bking_rule_select_showtax, #b2bking_container_tax_shipping').change(function() {
-			updateDynamicRulesOptionsConditions();
-		});
+		addNativeDelegatedHandler('change', '#b2bking_rule_select_what', updateDynamicRulesOptionsConditions);
+		addNativeDelegatedHandler('change', '#b2bking_rule_select', updateDynamicRulesOptionsConditions);
+		addNativeDelegatedHandler('change', '#b2bking_rule_select_showtax', updateDynamicRulesOptionsConditions);
+		addNativeDelegatedHandler('change', '#b2bking_container_tax_shipping', updateDynamicRulesOptionsConditions);
+		// Customer and Applies To selectors use Select2 and keep jQuery-generated change events.
+		$('#b2bking_rule_select_who, #b2bking_rule_select_applies').on('change', updateDynamicRulesOptionsConditions);
 
 		// Handle One Time Fee / Tax option visibility based on "what" selection
-		$('#b2bking_rule_select_what').change(function() {
+		addNativeDelegatedHandler('change', '#b2bking_rule_select_what', function() {
 			updateOneTimeFeeVisibility();
 			updateAllProductsExceptVisibility();
 		});
@@ -3972,7 +3982,7 @@
 
         $('#b2bking_b2b_pricing_variations').detach().insertAfter('option[value=delete_all]');
         // bulk edit variations
-        $( '.wc-metaboxes-wrapper' ).on('change', '#field_to_edit', function(){
+        addNativeDelegatedHandler('change', '.wc-metaboxes-wrapper #field_to_edit', function(){
         	var do_variation_action = $( 'select.variation_actions' ).val();
         	if (do_variation_action.startsWith('b2bking')){
         		var value = prompt(woocommerce_admin_meta_boxes_variations.i18n_enter_a_value);
