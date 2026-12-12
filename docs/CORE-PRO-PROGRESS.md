@@ -1624,3 +1624,25 @@ Converted ten event handlers in `modules/dynamic-rules/admin/assets/js/dynamic-r
 Selection now dispatches a bubbling native `change` event to the original select, and clearing search dispatches a native `input` event. Existing jQuery listeners on the select still receive the change. An AbortController owns the dropdown listeners; it is retained when the dropdown is already initialized and aborted when the editor select is removed.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local custom-dropdown acceptance has not been run.
+
+
+## 159. Dynamic Rule Pro Editor — rule selectors, condition fields and help tips (2026-12-12)
+
+**Source commits:** `84a087f2` (`dynamic-rule-pro-editor.js`), `b10186e4` (`group-rules-pro.js` cleanup).
+
+Converted nine plugin-owned event handlers and removed one no-op handler:
+
+- [x] Refresh editor state when Applies To changes.
+- [x] Refresh preview when the customer-group selector changes.
+- [x] Refresh preview when currency changes.
+- [x] Refresh preview when payment method changes.
+- [x] Refresh preview when shipping method changes.
+- [x] Update hidden condition data from newly created condition fields.
+- [x] Update hidden condition data from the second condition-row creation path.
+- [x] Show a rule-type help tip on mouseenter.
+- [x] Hide the help tip on mouseleave.
+- [x] Remove the empty create-first-rule click handler; the control is an ordinary navigation link.
+
+The migrated selectors are standard controls, not Select2 fields; Select2-specific change and lifecycle handlers remain untouched. Newly created condition controls now use native direct listeners, and the unused Group Rules handler was removed rather than replaced with another no-op listener.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
