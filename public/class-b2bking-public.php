@@ -19576,8 +19576,8 @@ class B2bking_Public{
 		global $wp;
 		if ( isset($wp->query_vars['order-pay']) && absint($wp->query_vars['order-pay']) > 0 ) {
 		    $order_id = absint($wp->query_vars['order-pay']); // The order ID
-		    $payment_method = get_post_meta( $order_id, '_payment_method', true );
 		    $order = wc_get_order( $order_id );
+		    $payment_method = '';
 		    if ( $order ) {
 		    	if ( $order->meta_exists( '_payment_method' ) ) {
 		    		$payment_method = $order->get_meta( '_payment_method' );
