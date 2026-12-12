@@ -410,7 +410,7 @@ check_result(
 check_result(
 	'Order-pay reads custom payment metadata through the order object',
 	true,
-	false !== strpos( $order_pay_block, "$order->get_meta( '_payment_method' )" )
+	false !== strpos( $order_pay_block, '$order->get_meta( \'_payment_method\' )' )
 );
 check_result(
 	'Order-pay uses the payment-method getter when custom metadata is absent',
