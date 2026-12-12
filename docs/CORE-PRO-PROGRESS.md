@@ -1,3 +1,15 @@
+## 183. Registration Files — stop page-owned listeners, polling and runner requests on AJAX reload (2026-12-12)
+
+**Source commit:** `81577828059deb71ef830156c8950e1cd04bbe11`.
+
+The Registration Files migration wizard moved its modal to `body`, bound click/keydown handlers directly to the page and started a three-second polling interval. When the migration had to continue in the browser (for example, when Action Scheduler was unavailable or had stalled), `runStep()` also scheduled itself with an untracked 300 ms timeout and held an active `run_step` AJAX request.
+
+Added `window.b2bkingRegistrationFilesRuntime` with a cleanup method. A repeated script evaluation aborts the old event controller, clears polling and the pending runner timeout, aborts only the old browser-side `run_step` request, and removes the old detached modal when the replacement page no longer contains the Registration Files root. The server-side migration job is not cancelled by this cleanup; the next page instance resumes monitoring through the normal status flow.
+
+All four direct modal/document listeners now use the current controller signal. The active runner request and next-step timeout are tracked so a previous page instance cannot schedule more work after navigation.
+
+**Validation status:** Static CI #1781 passed. Runtime CI #796 is exercising the source change. The Price Storage browser regression is being checked in Runtime CI #795; Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 182. Price Storage — clean up page handlers and background timers on AJAX script reload (2026-12-12)
 
 **Source commit:** `c997ddc20129bdae6f7e08ba67191192e384b634`.
