@@ -4596,7 +4596,7 @@
 		});
 
 		/* registration fields on click quick edit LABEL */
-		$('body').on('click', '.b2bking_edit_icon_hover_label', function(){
+		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_label', function(){
 			let row = $(this).parent();
 			let startingtextfield = row.find('.b2bking_text');
 			let edittextinput = row.find('.b2bking_edit_label_input');
@@ -4617,11 +4617,11 @@
 
 
 		// save label text on focusout, eand on enter
-		$('body').on('focusout', '.b2bking_edit_label_input', function(){
+		addNativeDelegatedHandler('focusout', '.b2bking_edit_label_input', function(){
 			save_label_text($(this));
 		});
 
-		$('body').on('keypress', '.b2bking_edit_label_input', function(e) {
+		addNativeDelegatedHandler('keypress', '.b2bking_edit_label_input', function(e) {
 		    var code = e.keyCode || e.which;
 		    if(code==13){
 		        $(this).blur();
@@ -4630,7 +4630,7 @@
 		    }
 		});
 
-		$('body').on('input', '.b2bking_edit_label_input', function(){
+		addNativeDelegatedHandler('input', '.b2bking_edit_label_input', function(){
 			let row = $(this).parent().parent();
 			let newtext = $(this).val();
 			let previewinput = row.find('.b2bking_field_preview .b2bking_label_text_preview');
@@ -4639,7 +4639,7 @@
 		});
 
 		// on click duplicate
-		$('body').on('click', '.b2bking_duplicate_icon_hover_label', function(){
+		addNativeDelegatedHandler('click', '.b2bking_duplicate_icon_hover_label', function(){
 			Swal.fire({
 			  title: b2bking.are_you_sure,
 			  text: b2bking.confirm_duplicate,
@@ -4849,13 +4849,13 @@
 		}
 
 		// search bar searches real post
-		$('body').on('input','.b2bking_searchbar_input', function(){
+		addNativeDelegatedHandler('input', '.b2bking_searchbar_input', function(){
 			let text = $(this).val();
 			$('#post-search-input').val(text);
 		});
 
 		// toolbar settings open tab
-		$('body').on('click', '#b2bking_toolbar_settings', function(){
+		addNativeDelegatedHandler('click', '#b2bking_toolbar_settings', function(){
 			// show settings tab if hidden
 			if ($('#b2bking_toolbar_settings_tab').hasClass('b2bking_toolbar_settings_tab_inactive')){
 				$('#b2bking_toolbar_settings').addClass('b2bking_toolbar_settings_button_active');
@@ -4868,14 +4868,14 @@
 			
 		});
 		// hide toolbar settings on click outside
-		$(document).on('click', function(e) {
-			if( e.target.id != 'b2bking_toolbar_settings_tab' && e.target.id != 'b2bking_toolbar_settings') {
+		document.addEventListener('click', function(event) {
+			if (event.target.id !== 'b2bking_toolbar_settings_tab' && event.target.id !== 'b2bking_toolbar_settings') {
 				$("#b2bking_toolbar_settings_tab").addClass('b2bking_toolbar_settings_tab_inactive');
 				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
 			}
 		});
 		// on click on number of posts per page
-		$('body').on('click', '.b2bking_show_per_page_number', function(){
+		addNativeDelegatedHandler('click', '.b2bking_show_per_page_number', function(){
 			let value = parseInt($(this).text());
 			// save and show "saved successfully"
 			var datavar = {
@@ -4891,7 +4891,7 @@
 			});
 		});
 		// clear search button 
-		$('body').on('click', '.b2bking_post_searchbar_clear', function(){
+		addNativeDelegatedHandler('click', '.b2bking_post_searchbar_clear', function(){
 			$('#post-search-input').val('');
 			$('#search-submit').click();
 		});
