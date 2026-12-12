@@ -150,6 +150,46 @@ const crmFixtureUserId = process.env.CRM_FIXTURE_USER_ID;
 const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
 const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
 
+test('Customer Pricing document handlers are replaced when its script reloads', async ({ page }) => {
+  test.skip(!crmFixtureUserId, 'CRM Hub browser fixtures are not seeded');
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseUrl}/wp-admin/user-edit.php?user_id=${crmFixtureUserId}`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'Customer Pricing profile HTTP status').toBe(200);
+  await expect(page.locator('#b2bking_crm_hub_container')).toBeVisible();
+
+  await page.waitForFunction(() =>
+    window.b2bkingCustomerPricingEventController &&
+    window.b2bkingCustomerPricingEventController.signal instanceof AbortSignal
+  );
+
+  const scriptUrl = await page.locator('script[src*="/modules/customer-pricing/customer-pricing.js"]').first().getAttribute('src');
+  expect(scriptUrl, 'Customer Pricing script URL').toBeTruthy();
+
+  await page.evaluate(() => {
+    window.__b2bkingPreviousCustomerPricingController = window.b2bkingCustomerPricingEventController;
+  });
+  await page.addScriptTag({ url: scriptUrl });
+
+  expect(
+    await page.evaluate(() => window.__b2bkingPreviousCustomerPricingController.signal.aborted),
+    'Previous Customer Pricing delegated handlers are aborted on script reload'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingCustomerPricingEventController !== window.__b2bkingPreviousCustomerPricingController &&
+      !window.b2bkingCustomerPricingEventController.signal.aborted
+    ),
+    'The current page receives a fresh Customer Pricing listener controller'
+  ).toBe(true);
+
+  expect(pageErrors, 'Customer Pricing script reload uncaught browser errors').toEqual([]);
+});
+
 test('CRM Hub tabs switch and customer notes persist through AJAX', async ({ page }) => {
   test.skip(!crmFixtureUserId, 'CRM Hub browser fixtures are not seeded');
 
