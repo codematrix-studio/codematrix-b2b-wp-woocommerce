@@ -560,7 +560,7 @@ function bindEditorEvents() {
     });
     
     // Bottom save button click (also handle directly to ensure same behavior)
-    jQuery('#b2bking_dynamic_rule_pro_editor_save').off('click').on('click', function(e) {
+    addNativeEditorListener('click', '#b2bking_dynamic_rule_pro_editor_save', function(e) {
         e.preventDefault();
         
         // Trigger form validation and save directly (same as top button)
@@ -2230,7 +2230,7 @@ function initializeSelect2Search() {
         }, { signal: b2bkingDynamicRuleSearchEventController.signal });
         
         // Refresh search when checkboxes change
-        jQuery('.b2bking_content_search_types input[type="checkbox"]').on('change', function() {
+        addNativeEditorListener('change', '.b2bking_content_search_types input[type="checkbox"]', function() {
             // Trigger a new search if there's a search term
             var searchInput = jQuery('.select2-search__field');
             if (searchInput.length && searchInput.val().length >= 3) {
@@ -2759,16 +2759,19 @@ function createConditionContainer(conditionNumber) {
         }
     }
     
-    // Bind remove event for non-first conditions
+    // Bind native click events to controls in this newly created condition row.
     if (conditionNumber > 1) {
-        newCondition.find('.b2bking_dynamic_rule_condition_remove_button').on('click', function() {
-            newCondition.remove();
-            updateConditionsHiddenField();
+        newCondition.find('.b2bking_dynamic_rule_condition_remove_button').each(function() {
+            this.addEventListener('click', function() {
+                newCondition.remove();
+                updateConditionsHiddenField();
+            });
         });
     } else {
-        // Bind add condition event for the first condition
-        newCondition.find('.b2bking_pro_rule_condition_add_button').on('click', function() {
-            addNewCondition();
+        newCondition.find('.b2bking_pro_rule_condition_add_button').each(function() {
+            this.addEventListener('click', function() {
+                addNewCondition();
+            });
         });
     }
     
