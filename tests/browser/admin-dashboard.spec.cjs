@@ -14,8 +14,14 @@ test.beforeEach(async ({ page }) => {
   await page.locator('#user_pass').fill(adminPassword);
   await expect(page.locator('#user_login')).toHaveValue(adminUser);
   await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => url.pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await Promise.all([
+    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
+      waitUntil: 'domcontentloaded',
+      timeout: 25000
+    }),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
 
   const authCookies = await page.context().cookies(baseUrl);
   expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
@@ -119,8 +125,14 @@ test('Admin AJAX page switch ignores a late response from an earlier navigation'
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#user_login').fill(adminUser);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await Promise.all([
+    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
+      waitUntil: 'domcontentloaded',
+      timeout: 25000
+    }),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
 
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => typeof window.page_switch === 'function');
@@ -243,8 +255,14 @@ test('Global admin notice handlers are not duplicated when adminnotice.js reload
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#user_login').fill(adminUser);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await Promise.all([
+    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
+      waitUntil: 'domcontentloaded',
+      timeout: 25000
+    }),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
 
   await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.b2bkingAdminNoticeHandlersBound === true);
@@ -392,8 +410,14 @@ test('Price Storage handlers are replaced when its script reloads', async ({ pag
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#user_login').fill(adminUser);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await Promise.all([
+    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
+      waitUntil: 'domcontentloaded',
+      timeout: 25000
+    }),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
 
   const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_tools&tab=caches`, {
     waitUntil: 'domcontentloaded',
