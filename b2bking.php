@@ -10,7 +10,7 @@
  * Text Domain:       b2bking
  * Domain Path:       /languages
  * WC requires at least: 5.0.0
- * WC tested up to: 11.3.1
+ * WC tested up to: 11.3.2
  */
 
 // If this file is called directly, abort.
