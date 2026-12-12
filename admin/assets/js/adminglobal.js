@@ -136,16 +136,18 @@
 			}
 			b2bkingPageSwitchRequest = null;
 
-			[
-				'b2bkingPageSwitchLoadingTimer',
-				'b2bkingPageSwitchCssTimer',
-				'b2bkingPageSwitchRenderTimer'
-			].forEach(function(timerName) {
-				if (window[timerName]) {
-					clearTimeout(window[timerName]);
-					window[timerName] = null;
-				}
-			});
+			if (b2bkingPageSwitchLoadingTimer) {
+				clearTimeout(b2bkingPageSwitchLoadingTimer);
+				b2bkingPageSwitchLoadingTimer = null;
+			}
+			if (b2bkingPageSwitchCssTimer) {
+				clearTimeout(b2bkingPageSwitchCssTimer);
+				b2bkingPageSwitchCssTimer = null;
+			}
+			if (b2bkingPageSwitchRenderTimer) {
+				clearTimeout(b2bkingPageSwitchRenderTimer);
+				b2bkingPageSwitchRenderTimer = null;
+			}
 
 			// Remove a previous navigation overlay before showing the new one.
 			jQuery('#b2bking_admin_overlay, .b2bkingpreloader').remove();
