@@ -23,7 +23,7 @@ Added a Playwright lifecycle regression to `tests/browser/admin-dashboard.spec.c
 
 The fixture does not start a real migration or call the `start`/ `run_step` endpoints; this test isolates only the client-side listener/modal lifecycle. The server-slice continuation behavior remains covered by source-level guards and still needs a dedicated runtime migration fixture for full end-to-end acceptance.
 
-**Validation status:** Static CI #1789 passed. Runtime CI #801 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1789 passed. Runtime CI #801 passed in full with 25/25 browser tests and all remaining WordPress/WooCommerce runtime checks. The Registration Files browser test confirms controller replacement and detached-modal cleanup, but intentionally does not start a real migration or test continuation of a live server migration slice. That server-side behavior remains NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 183. Registration Files — stop page-owned listeners, polling and runner requests on AJAX reload (2026-12-12)
 
