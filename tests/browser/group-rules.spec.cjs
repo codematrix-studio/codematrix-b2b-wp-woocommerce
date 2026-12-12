@@ -77,6 +77,131 @@ test('Group Rules controller stays singleton when its script is loaded again', a
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('Group Rules editor aborts stale save callbacks and timers when AJAX navigation leaves the editor', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await Promise.all([
+    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
+      waitUntil: 'domcontentloaded',
+      timeout: 25000
+    }),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rule_pro_editor`, {
+    waitUntil: 'domcontentloaded'
+  });
+  await expect(page.locator('#b2bking_group_rule_pro_editor_main_container')).toBeVisible();
+  await expect(page.locator('#b2bking_group_rule_pro_editor_form')).toBeVisible();
+  await page.locator('#b2bking_rule_name').fill('CM Group Rule Stale Save Fixture');
+  await page.locator('#b2bking_rule_select_applies').selectOption('total_spent');
+  await page.locator('#b2bking_rule_operator').selectOption('greater_equal');
+  await page.locator('#b2bking_rule_threshold').fill('100');
+
+  const groupId = String(process.env.CRM_FIXTURE_GROUP_ID || '');
+  if (groupId) {
+    const targetGroup = page.locator(`.group-option[data-group="group_${groupId}"]`);
+    if (await targetGroup.count()) {
+      await targetGroup.click();
+    }
+  }
+
+  await expect(page.locator('#b2bking_rule_source_groups_proxy')).toHaveValue('all_groups');
+  await page.waitForFunction(() =>
+    window.b2bkingGroupRuleEditorEventController &&
+    window.b2bkingGroupRuleGoldBorderEventController
+  );
+
+  await page.evaluate(() => {
+    window.__oldGroupRuleEditorController = window.b2bkingGroupRuleEditorEventController;
+    window.__oldGroupRuleGoldController = window.b2bkingGroupRuleGoldBorderEventController;
+    window.__oldGroupRuleEditorUrl = window.location.href;
+
+    // Long pending page-owned timers: navigation must clear each one.
+    window.b2bkingGroupRuleEditorRuleNameTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
+    window.b2bkingGroupRuleEditorRollingDaysTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
+    window.b2bkingGroupRuleEditorThresholdTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
+    window.b2bkingGroupRuleEditorRestoreButtonTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
+    window.b2bkingGroupRuleEditorNotificationTimeout = window.setTimeout(() => { window.__groupRuleStaleTimerRan = true; }, 60000);
+
+    window.__originalGroupRuleJqueryAjax = jQuery.ajax;
+    jQuery.ajax = function(options) {
+      if (options && options.data && options.data.action === 'b2bking_group_rules_pro_save_rule') {
+        window.__pendingGroupRuleSave = options;
+        return {};
+      }
+      return window.__originalGroupRuleJqueryAjax.apply(this, arguments);
+    };
+  });
+
+  await page.locator('#b2bking_group_rule_pro_editor_save_top').click();
+  await page.waitForFunction(() => !!window.__pendingGroupRuleSave, { timeout: 10000 });
+
+  const listResponsePromise = page.waitForResponse(response => {
+    const params = new URLSearchParams(response.request().postData() || '');
+    return response.url().includes('/wp-admin/admin-ajax.php') &&
+      params.get('action') === 'b2bking_get_page_content' &&
+      params.get('page') === 'group_rules_pro' &&
+      response.status() === 200;
+  });
+  await page.evaluate(() => window.page_switch('group_rules_pro'));
+  await listResponsePromise;
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible({ timeout: 15000 });
+
+  expect(
+    await page.evaluate(() => window.__oldGroupRuleEditorController.signal.aborted),
+    'AJAX navigation aborts the previous Group Rules editor listeners'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.__oldGroupRuleGoldController.signal.aborted),
+    'AJAX navigation aborts the previous Group Rules gold-border listeners'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => [
+      window.b2bkingGroupRuleEditorRuleNameTimeout,
+      window.b2bkingGroupRuleEditorRollingDaysTimeout,
+      window.b2bkingGroupRuleEditorThresholdTimeout,
+      window.b2bkingGroupRuleEditorRestoreButtonTimeout,
+      window.b2bkingGroupRuleEditorNotificationTimeout
+    ].every(timer => timer === null)),
+    'AJAX navigation clears all editor-owned debounce, notification and button timers'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.b2bkingGroupRuleEditorSubmittingForm),
+    'The departed editor form no longer holds the save guard'
+  ).toBe(null);
+
+  await page.evaluate(() => {
+    const pending = window.__pendingGroupRuleSave;
+    pending.success({ success: true, data: { rule_id: 987654 } });
+    pending.complete();
+    jQuery.ajax = window.__originalGroupRuleJqueryAjax;
+  });
+
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible();
+  await expect(page.locator('.b2bking_group_rule_pro_editor_save_success_notification')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => window.location.href === window.__oldGroupRuleEditorUrl),
+    'A late save callback from the departed editor must not rewrite the current page URL'
+  ).toBe(false);
+  expect(
+    await page.evaluate(() => window.location.href.includes('rule_id=987654')),
+    'A late save callback must not insert its rule_id into the new list URL'
+  ).toBe(false);
+  expect(
+    await page.evaluate(() => window.__groupRuleStaleTimerRan === true),
+    'No timer from the departed Group Rules editor may fire'
+  ).toBe(false);
+  expect(pageErrors, 'Uncaught Group Rules editor lifecycle browser errors').toEqual([]);
+});
+
 test('Group Rules editor creates, updates, lists and deletes a real rule through the browser', async ({ page }) => {
   test.skip(!process.env.CRM_FIXTURE_GROUP_ID, 'A published B2BKing fixture group is required');
 
