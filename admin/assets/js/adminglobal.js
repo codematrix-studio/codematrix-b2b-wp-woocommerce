@@ -648,16 +648,20 @@
 
 					// Search toggle is handled by the native delegated customer-table listener.
 
-					$('#b2bking_dt_search_input').on('keyup', function() {
-						customersTable.search(this.value).draw();
+					// Native delegated controls survive DataTables redraws and menu reconstruction.
+					document.addEventListener('keyup', function(event) {
+						if (event.target.matches('#b2bking_dt_search_input')) {
+							customersTable.search(event.target.value).draw();
+						}
+					});
+					document.addEventListener('change', function(event) {
+						if (event.target.matches('#b2bking_dt_length_select')) {
+							customersTable.page.len(event.target.value).draw();
+						}
 					});
 
-					// Length select — injected before the info text once DataTables signals fully ready
+					// Length select — injected before the info text once DataTables signals fully ready.
 					var $lengthSelect = $('<select id="b2bking_dt_length_select" class="b2bking-dt-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
-					// Use delegation — direct binding gets wiped by jQuery cleanData when DT rewrites the info div
-					$(document).on('change', '#b2bking_dt_length_select', function() {
-						customersTable.page.len($(this).val()).draw();
-					});
 					var $lengthWrapper = $('<div id="b2bking_dt_length_wrapper" class="b2bking-dt-length-wrapper"></div>')
 						.append($('<span class="b2bking-dt-length-label">Rows:</span>'))
 						.append($lengthSelect);
@@ -665,50 +669,72 @@
 						$lengthSelect.val(customersTable.page.len());
 						$('#b2bking_admin_customers_table_info').prepend($lengthWrapper);
 					});
-					// Export dropdown
-					$('#b2bking_dt_export_toggle').on('click', function(e) {
-						e.stopPropagation();
-						$('#b2bking_dt_export_menu').toggle();
-					});
-					$('.b2bking-dt-dropdown-item').on('click', function() {
-						customersTable.button('.buttons-' + $(this).data('export')).trigger();
-						$('#b2bking_dt_export_menu').hide();
-					});
-					$(document).on('click.bk_export_close', function(e) {
-						if (!$(e.target).closest('#b2bking_dt_export_toggle, #b2bking_dt_export_menu').length) {
-							$('#b2bking_dt_export_menu').hide();
+
+					// Export and column-visibility dropdown interactions use one native document listener.
+					document.addEventListener('click', function(event) {
+						var target = event.target;
+						var exportToggle = target.closest('#b2bking_dt_export_toggle');
+						if (exportToggle) {
+							event.stopPropagation();
+							var exportMenu = document.getElementById('b2bking_dt_export_menu');
+							if (exportMenu) {
+								exportMenu.style.display = window.getComputedStyle(exportMenu).display === 'none' ? '' : 'none';
+							}
+							return;
+						}
+
+						var exportItem = target.closest('.b2bking-dt-dropdown-item[data-export]');
+						if (exportItem) {
+							customersTable.button('.buttons-' + exportItem.dataset.export).trigger();
+							var exportMenu = document.getElementById('b2bking_dt_export_menu');
+							if (exportMenu) {
+								exportMenu.style.display = 'none';
+							}
+							return;
+						}
+
+						var colvisButton = target.closest('#b2bking_dt_colvis_btn');
+						if (colvisButton) {
+							event.stopPropagation();
+							bkBuildColvisMenu();
+							var colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
+							if (colvisMenu) {
+								colvisMenu.style.display = window.getComputedStyle(colvisMenu).display === 'none' ? '' : 'none';
+							}
+							return;
+						}
+
+						if (!target.closest('#b2bking_dt_export_toggle, #b2bking_dt_export_menu')) {
+							var exportMenu = document.getElementById('b2bking_dt_export_menu');
+							if (exportMenu) {
+								exportMenu.style.display = 'none';
+							}
+						}
+						if (!target.closest('#b2bking_dt_colvis_btn, #b2bking_dt_colvis_menu')) {
+							var colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
+							if (colvisMenu) {
+								colvisMenu.style.display = 'none';
+							}
 						}
 					});
 
-					// Column visibility — custom dropdown using DataTables column API
+					// Column visibility — custom dropdown using DataTables column API.
 					function bkBuildColvisMenu() {
 						var $menu = $('#b2bking_dt_colvis_menu').empty();
 						customersTable.columns().every(function() {
 							var col = this;
 							var title = $(col.header()).text().trim();
-							$('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
+							var item = $('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
 								.toggleClass('b2bking-dt-colvis-active', col.visible())
-								.text(title)
-								.on('click', function(e) {
-									e.stopPropagation();
-									col.visible(!col.visible());
-									$(this).toggleClass('b2bking-dt-colvis-active', col.visible());
-								})
-								.appendTo($menu);
+								.text(title);
+							item[0].addEventListener('click', function(event) {
+								event.stopPropagation();
+								col.visible(!col.visible());
+								this.classList.toggle('b2bking-dt-colvis-active', col.visible());
+							});
+							item.appendTo($menu);
 						});
 					}
-
-					$('#b2bking_dt_colvis_btn').on('click', function(e) {
-						e.stopPropagation();
-						bkBuildColvisMenu();
-						$('#b2bking_dt_colvis_menu').toggle();
-					});
-
-					$(document).on('click.bk_colvis_close', function(e) {
-						if (!$(e.target).closest('#b2bking_dt_colvis_btn, #b2bking_dt_colvis_menu').length) {
-							$('#b2bking_dt_colvis_menu').hide();
-						}
-					});
 				}
 			}
 
