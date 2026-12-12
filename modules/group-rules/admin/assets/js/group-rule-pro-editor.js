@@ -2,6 +2,7 @@
  * B2BKing Grule Individual Editor JavaScript
  */
 
+var b2bkingGroupRuleEditorRoot = null;
 var b2bkingGroupRuleEditorEventController = null;
 var b2bkingGroupRuleGoldBorderEventController = null;
 var b2bkingGroupRuleEditorGeneration = 0;
@@ -27,6 +28,15 @@ function clearGroupRuleEditorTimers() {
     });
 }
 
+function isGroupRuleEditorInitialized(root) {
+    return !!root &&
+        root === b2bkingGroupRuleEditorRoot &&
+        !!b2bkingGroupRuleEditorEventController &&
+        !b2bkingGroupRuleEditorEventController.signal.aborted &&
+        !!b2bkingGroupRuleGoldBorderEventController &&
+        !b2bkingGroupRuleGoldBorderEventController.signal.aborted;
+}
+
 function cleanupGroupRuleEditor() {
     // Invalidate any response callbacks belonging to the previous editor instance.
     b2bkingGroupRuleEditorGeneration++;
@@ -41,6 +51,7 @@ function cleanupGroupRuleEditor() {
     }
 
     clearGroupRuleEditorTimers();
+    b2bkingGroupRuleEditorRoot = null;
 
     if (b2bkingGroupRuleEditorSubmittingForm && !b2bkingGroupRuleEditorSubmittingForm.isConnected) {
         b2bkingGroupRuleEditorSubmittingForm = null;
@@ -51,10 +62,10 @@ function cleanupGroupRuleEditor() {
 jQuery(document)
     .off('b2bking_ajax_page_loaded.b2bkingGroupRuleEditor')
     .on('b2bking_ajax_page_loaded.b2bkingGroupRuleEditor', function() {
-        cleanupGroupRuleEditor();
-
         if (jQuery('.b2bking-rule-builder').length > 0) {
             initGruleIndividualEditor();
+        } else {
+            cleanupGroupRuleEditor();
         }
     });
 
@@ -67,10 +78,20 @@ jQuery(document).ready(function($) {
 
 // Grule Individual Editor Functions
 function initGruleIndividualEditor() {
-    // Check if we're on the Editor page
-    if (jQuery('.b2bking-rule-builder').length === 0) {
+    // Check if we're on the Editor page.
+    var editorRoot = document.querySelector('.b2bking-rule-builder');
+    if (!editorRoot) {
         return;
     }
+
+    // Script-ready and the AJAX page-loaded event can both reach this initializer.
+    // Keep the active listeners when they already belong to the current editor root.
+    if (isGroupRuleEditorInitialized(editorRoot)) {
+        return;
+    }
+
+    cleanupGroupRuleEditor();
+    b2bkingGroupRuleEditorRoot = editorRoot;
 
     // Initialize form state
     initializeFormState();
