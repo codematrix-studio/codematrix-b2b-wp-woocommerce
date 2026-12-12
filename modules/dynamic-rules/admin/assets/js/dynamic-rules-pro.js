@@ -8,6 +8,7 @@
     class B2BKingDynamicRulesPro {
         constructor() {
             this.rules = [];
+            this.eventController = null;
             this.isLoading = false;
             this.searchTimeout = null;
             this.orderUpdateTimeout = null;
@@ -64,52 +65,66 @@
         }
 
         bindEvents() {
-            // Remove any existing event listeners for this instance to prevent duplicates
+            // Remove both legacy jQuery handlers and native handlers from a previous instance.
             $(document).off('.b2bkingGroupRulesPro');
-            
+            if (this.eventController) {
+                this.eventController.abort();
+            }
+            this.eventController = new AbortController();
+
+            const addListener = (type, selector, handler) => {
+                document.addEventListener(type, (event) => {
+                    const target = event.target instanceof Element ? event.target : null;
+                    const matchedElement = target ? target.closest(selector) : null;
+                    if (matchedElement) {
+                        handler(event, matchedElement);
+                    }
+                }, { signal: this.eventController.signal });
+            };
+
             // Search functionality (both old and new search inputs)
-            $(document).on('input.b2bkingGroupRulesPro', '#rules_search, #rule_search', (e) => {
-                this.debounceSearch($(e.target).val());
+            addListener('input', '#rules_search, #rule_search', (e, element) => {
+                this.debounceSearch($(element).val());
                 this.updateFilterIndicators(); // Update visual indicators
             });
 
             // Filter functionality
-            $(document).on('change.b2bkingGroupRulesPro', '#rule_type_filter, #applies_to_filter, #customer_group_filter, #status_filter', (e) => {
+            addListener('change', '#rule_type_filter, #applies_to_filter, #customer_group_filter, #status_filter', (e) => {
                 this.currentPage = 1; // Reset to first page when filters change
                 this.updateFilterIndicators(); // Update visual indicators
                 this.loadRules();
             });
 
             // Items per page functionality
-            $(document).on('change.b2bkingGroupRulesPro', '#items_per_page_select', (e) => {
-                this.itemsPerPage = parseInt($(e.target).val());
+            addListener('change', '#items_per_page_select', (e, element) => {
+                this.itemsPerPage = parseInt($(element).val());
                 this.currentPage = 1; // Reset to first page when items per page changes
                 this.saveItemsPerPage(); // Save to localStorage
                 this.loadRules();
             });
 
             // Clear filters
-            $(document).on('click.b2bkingGroupRulesPro', '#clear_filters', (e) => {
+            addListener('click', '#clear_filters', (e) => {
                 e.preventDefault();
                 this.clearFilters();
             });
 
             // Bulk actions functionality
-            $(document).on('click.b2bkingGroupRulesPro', '#bulk_actions', (e) => {
+            addListener('click', '#bulk_actions', (e) => {
                 e.preventDefault();
                 this.toggleBulkActions();
             });
 
             // Filter toggle functionality
-            $(document).on('click.b2bkingGroupRulesPro', '#filter_toggle', (e) => {
+            addListener('click', '#filter_toggle', (e) => {
                 e.preventDefault();
                 this.toggleFilters();
             });
 
 
             // Individual rule checkbox selection
-            $(document).on('change.b2bkingGroupRulesPro', '.b2bking_dynamic_rules_pro_rule_checkbox', (e) => {
-                const checkbox = $(e.target);
+            addListener('change', '.b2bking_dynamic_rules_pro_rule_checkbox', (e, element) => {
+                const checkbox = $(element);
                 const card = checkbox.closest('.b2bking_dynamic_rules_pro_rule_card');
                 
                 // Toggle selected class on the card
@@ -138,19 +153,19 @@
             });
 
             // Select all / Deselect all
-            $(document).on('click.b2bkingGroupRulesPro', '#select_all_rules', (e) => {
+            addListener('click', '#select_all_rules', (e) => {
                 e.preventDefault();
                 this.selectAllRules();
             });
 
 
             // Bulk action buttons
-            $(document).on('click.b2bkingGroupRulesPro', '#bulk_enable_rules', (e) => {
+            addListener('click', '#bulk_enable_rules', (e) => {
                 e.preventDefault();
                 this.bulkEnableRules();
             });
 
-            $(document).on('click.b2bkingGroupRulesPro', '#bulk_disable_rules', (e) => {
+            addListener('click', '#bulk_disable_rules', (e) => {
                 e.preventDefault();
                 this.bulkDisableRules();
             });
