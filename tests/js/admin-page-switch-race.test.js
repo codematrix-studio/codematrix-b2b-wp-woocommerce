@@ -43,8 +43,9 @@ test('admin page switch clears its own pending loading, CSS and render timers', 
     'b2bkingPageSwitchCssTimer',
     'b2bkingPageSwitchRenderTimer'
   ]) {
-    assert.match(block, new RegExp(`if \\\\(${timerName}\\\\) \\\\{[\\s\\S]*?clearTimeout\\\\(${timerName}\\\\)`));
-    assert.match(block, new RegExp(`${timerName} = null;`));
+    assert.ok(block.includes(`if (${timerName}) {`), `Missing guard for ${timerName}`);
+    assert.ok(block.includes(`clearTimeout(${timerName});`), `Missing cancellation for ${timerName}`);
+    assert.ok(block.includes(`${timerName} = null;`), `Missing reset for ${timerName}`);
   }
 });
 
