@@ -395,6 +395,34 @@ check_result( 'Customer price save preserves another user canonical regular pric
 check_result( 'Customer tier save succeeds without touching ambiguous legacy keys', true, B2bking_Globalhelper::set_user_product_tiers( 55, 12, array( array( 'quantity' => '2', 'price' => '80' ) ) ) );
 check_result( 'Customer tier save preserves another user canonical tiers', '5:800;', $GLOBALS['test_post_meta'][55]['b2bking_product_pricetiers_user_34'] );
 
+// WooCommerce order-pay payment metadata must be accessed through the order CRUD object for HPOS.
+$public_php         = file_get_contents( dirname( __DIR__, 2 ) . '/public/class-b2bking-public.php' );
+$order_pay_start   = strpos( $public_php, '// order pay params' );
+$order_pay_end     = strpos( $public_php, '// expose cart to frontend', $order_pay_start );
+$order_pay_block   = false !== $order_pay_start && false !== $order_pay_end
+	? substr( $public_php, $order_pay_start, $order_pay_end - $order_pay_start )
+	: '';
+check_result(
+	'Order-pay payment method is loaded through WooCommerce order CRUD',
+	true,
+	false !== strpos( $order_pay_block, 'wc_get_order( $order_id )' )
+);
+check_result(
+	'Order-pay reads custom payment metadata through the order object',
+	true,
+	false !== strpos( $order_pay_block, "$order->get_meta( '_payment_method' )" )
+);
+check_result(
+	'Order-pay uses the payment-method getter when custom metadata is absent',
+	true,
+	false !== strpos( $order_pay_block, '$order->get_payment_method()' )
+);
+check_result(
+	'Order-pay does not read order metadata directly from the posts table',
+	0,
+	preg_match( '/get_post_meta\\s*\\(\\s*\\$order_id/', $order_pay_block )
+);
+
 // Bulk-order tier totals must preserve fractional form, cart and variation quantities in both calculation passes.
 $public_js         = file_get_contents( dirname( __DIR__, 2 ) . '/public/assets/js/public.js' );
 $bulk_totals_start = strpos( $public_js, 'function calculateBulkOrderTotals(){' );
