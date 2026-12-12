@@ -1183,3 +1183,25 @@ Converted ten plugin-owned click handlers in `admin/assets/js/adminglobal.js`:
 The existing confirmation flows, AJAX payloads, Select2 destroy/reinitialize behavior and jQuery-triggered `change` events inside the callbacks remain unchanged. WooCommerce's delegated bulk-variation `#field_to_edit` handler is intentionally untouched.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
+
+
+## 139. Admin global JavaScript — product tiers and shortcode tools (2026-12-12)
+
+**Source commit:** `3928dbb20fcf69f45d64ef71e915842176727e60`.
+
+Converted ten plugin-owned event handlers in `admin/assets/js/adminglobal.js`:
+
+- [x] Add a tiered-pricing row to a simple product.
+- [x] Add a custom-pricing row to a simple product.
+- [x] Add a tiered-pricing row to a product variation.
+- [x] Print customer registration data.
+- [x] Copy all simple-product and variation IDs into a rule field.
+- [x] Copy all variation IDs into a rule field.
+- [x] Clear the product/variation ID rule field.
+- [x] Open the registration-form shortcode reference.
+- [x] Copy a registration-form shortcode from the modal.
+- [x] Copy a bulk-order shortcode from the modal.
+
+The tier and ID controls retain their existing DOM insertion and Select2/jQuery change-notification behavior. Shortcode icons are bound natively after their respective SweetAlert modal is opened; the existing clipboard selection and copy-tooltip trigger remain intact.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local Herd and live WordPress admin acceptance have not been run.
