@@ -1,3 +1,22 @@
+## 167. Production JavaScript — verify minified bundle matches source in CI (2026-12-12)
+
+**Workflow commit:** `c44df73a60488f6174023191ef0b870a7f8bb7ad`.
+
+Added a Static CI step that runs the same `esbuild --minify` command against `public/assets/js/public.js` and compares the generated output byte-for-byte with `public/assets/js/public.min.js`. This prevents source and production bundles from silently diverging again.
+
+**Validation status:** Static CI #1738 completed its production-bundle comparison, PHP syntax, validation harness, tiered-pricing helper tests, JavaScript syntax and JSON checks successfully. Local Herd/live acceptance remain separate.
+
+## 166. Production JavaScript — keep public.min.js synchronized with public.js (2026-12-12)
+
+**Workflow commit:** `58f47b1b1f3d59bc0159caccc63892afbc33f885`.
+**Generated bundle commit:** `6556c5798fcf3e1eb30b12154d1c87853f764212`.
+
+The enqueue logic in `public/class-b2bking-public.php` selects `public/assets/js/public.min.js` whenever `B2BKING_FILE_RELEASE` is not `DEV`; the default in `b2bking.php` is `PROD`. The public source had been migrated to native event listeners while the production minified file still contained the older jQuery event code. That meant the migration was not reaching the default production path.
+
+Added `.github/workflows/build-public-js.yml`, which rebuilds `public.min.js` from `public.js` with esbuild on source changes and commits the generated bundle. The first build completed successfully; the refreshed bundle now contains the native event listeners from the source.
+
+**Validation status:** Build workflow #1 completed successfully; Static CI #1737 passed on the workflow commit. A separate byte-for-byte source/bundle comparison was added in §167.
+
 ## 165. Dynamic Rules and Group Rules — remove obsolete jQuery namespace cleanup (2026-12-12)
 
 **Source commits:**
@@ -8,7 +27,7 @@ Both management scripts now rely on their existing per-instance `AbortController
 
 No AJAX, rendering, filtering, bulk-action, or rule-evaluation logic was changed.
 
-**Validation status:** Static CI #1733/#1734 and Runtime CI #766/#767 were triggered for the source commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1733/#1734 passed. Runtime CI #766 failed at the browser acceptance gate; Runtime CI #767 was still running at the latest check. The separate browser-test correction is recorded in commit `e59ed4bf`; its Runtime CI #768 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 164. Admin global JavaScript — settings and legacy rule controls (2026-12-12)
 
@@ -25,7 +44,7 @@ Updated event handling in `admin/assets/js/adminglobal.js`:
 
 The changes preserve the existing callback bodies and AJAX behavior. Select2-generated changes are deliberately left on jQuery; Chartist, DataTables, WordPress Media Backbone, and WooCommerce lifecycle/custom events are not part of this migration.
 
-**Validation status:** Static CI #1731 passed. Runtime CI #765 was still running at the latest check. The preceding scope fix commit `cc4eaf02` passed Static CI #1730; Runtime CI #764 was also still running at the latest check. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1731 passed. Runtime CI #765 failed at the browser acceptance gate (19 of 20 browser tests passed; the bulk-action browser test timed out). The follow-up browser-test correction is recorded in `tests/browser/dynamic-rules.spec.cjs` at commit `e59ed4bf`; Runtime CI #768 is exercising that updated test. The preceding scope-fix commit `cc4eaf02` passed Static CI #1730; its Runtime CI #764 also failed at the browser acceptance gate. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 124. Public JavaScript — offer PDF download (2026-12-11)
 
