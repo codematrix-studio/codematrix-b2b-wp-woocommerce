@@ -23,9 +23,8 @@
 			window.clearTimeout(runStepTimer);
 			runStepTimer = null;
 		}
-		if (activeRunnerRequest && typeof activeRunnerRequest.abort === 'function') {
-			activeRunnerRequest.abort();
-		}
+		// Do not abort an in-flight server migration slice. Let it finish,
+		// but detach this page instance so its completion cannot schedule another slice.
 		activeRunnerRequest = null;
 	}
 
