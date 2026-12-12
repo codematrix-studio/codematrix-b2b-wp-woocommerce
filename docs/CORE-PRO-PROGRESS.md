@@ -1646,3 +1646,14 @@ Converted nine plugin-owned event handlers and removed one no-op handler:
 The migrated selectors are standard controls, not Select2 fields; Select2-specific change and lifecycle handlers remain untouched. Newly created condition controls now use native direct listeners, and the unused Group Rules handler was removed rather than replaced with another no-op listener.
 
 **Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
+
+
+## 160. Dynamic Rule Pro Editor — final generated-condition listener (2026-12-12)
+
+**Source commit:** `55e8909169e61c3c9bd7e8cd8fdf6fd79791bb70`.
+
+Converted the final plugin-owned direct click handler for removing a generated Dynamic Rule condition row to a native listener attached to the newly created button. Row removal and hidden-condition serialization are unchanged.
+
+The remaining jQuery event registrations in the reviewed editor scripts are retained where they are tied to Select2 custom events, WordPress/WooCommerce lifecycle events, or shared jQuery custom events. No conversion is made where native listeners would miss jQuery-only events.
+
+**Validation status:** Source and documentation commits are recorded. CI status has not yet been confirmed. Local editor acceptance has not been run.
