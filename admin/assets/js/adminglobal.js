@@ -2768,7 +2768,7 @@
 		}
 
 		// On clicking "add condition" in Dynamic rule
-		$('body').on('click', '.b2bking_dynamic_rule_condition_add_button', function(event) {
+		addNativeDelegatedHandler('click', '.b2bking_dynamic_rule_condition_add_button', function(event) {
 		    addNewCondition(1,'user');
 		});
 
@@ -2824,7 +2824,7 @@
 		}
 
 		// On clicking "delete condition" in Dynamic rule
-		$('body').on('click', '.b2bking_dynamic_rule_condition_delete_button', function () {
+		addNativeDelegatedHandler('click', '.b2bking_dynamic_rule_condition_delete_button', function () {
 			// get its current number
 			let currentNumber;
 			let classList = $(this).attr('class').split(/\s+/);
@@ -3234,7 +3234,7 @@
 		}
 
 		// On condition text change, update conditions hidden field
-		$('body').on('input', '.b2bking_dynamic_rule_condition_number, .b2bking_dynamic_rule_condition_operator, .b2bking_dynamic_rule_condition_name', function () {
+		addNativeDelegatedHandler('input', '.b2bking_dynamic_rule_condition_number, .b2bking_dynamic_rule_condition_operator, .b2bking_dynamic_rule_condition_name', function () {
 			updateConditionsHiddenField();
 		});
 
@@ -3286,7 +3286,7 @@
 		}
 
 		// When click "add item" add new offer item
-		$('body').on('click', '.b2bking_offer_add_item_button', addNewOfferItem);
+		addNativeDelegatedHandler('click', '.b2bking_offer_add_item_button', addNewOfferItem);
 		
 		// initialize offer select2
 		$('.b2bking_offer_product_selector').select2();
@@ -3328,7 +3328,7 @@
 				
 				// Toggle functionality for new row
 				let isTextMode = false;
-				$toggleButton.on('click', function(e) {
+				$toggleButton[0].addEventListener('click', function(e) {
 					e.preventDefault();
 					e.stopPropagation();
 					
@@ -3377,14 +3377,14 @@
 
 
 		// On click "delete"
-		$('body').on('click', '.b2bking_offer_delete_item_button', function(){
+		addNativeDelegatedHandler('click', '.b2bking_offer_delete_item_button', function(){
 			$(this).parent().parent().remove();
 			offerCalculateTotals();
 			offerSetHiddenField();
 		});
 
 		// On quantity or price change, calculate totals
-		$('body').on('input', '.b2bking_offer_item_quantity, .b2bking_offer_item_name, .b2bking_offer_item_price', function(){
+		addNativeDelegatedHandler('input', '.b2bking_offer_item_quantity, .b2bking_offer_item_name, .b2bking_offer_item_price', function(){
 			offerCalculateTotals();
 			offerSetHiddenField();
 		});
@@ -3639,7 +3639,7 @@
 
 		// show hide Registration Role Automatic Approval - show only if automatic approval is selected
 		showHideAutomaticApprovalGroup();
-		$('.b2bking_custom_role_settings_metabox_container_element_select').change(showHideAutomaticApprovalGroup);
+		addNativeDelegatedHandler('change', '.b2bking_custom_role_settings_metabox_container_element_select', showHideAutomaticApprovalGroup);
 		function showHideAutomaticApprovalGroup(){
 			let selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();
 			if (selectedValue === 'automatic'){
@@ -4996,7 +4996,7 @@
 			
 			// Toggle functionality for rules
 			var isTextMode = false;
-			$toggleButton.on('click', function(e) {
+			$toggleButton[0].addEventListener('click', function(e) {
 				e.preventDefault();
 				e.stopPropagation();
 				
@@ -5138,7 +5138,7 @@
 				
 				// Toggle functionality
 				var isTextMode = false;
-				$toggleButton.on('click', function(e) {
+				$toggleButton[0].addEventListener('click', function(e) {
 					e.preventDefault();
 					e.stopPropagation();
 					
