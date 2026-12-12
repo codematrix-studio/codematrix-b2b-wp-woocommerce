@@ -4486,8 +4486,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// on click 'trash' in purchase list
-		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_delete_button').forEach(function(button) {
-			button.addEventListener('click', function() {
+		document.body.addEventListener('click', function(event) {
+			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_delete_button') : null;
+			if (!button) return;
 				if (!confirm(b2bking_display_settings.are_you_sure_delete_list)) {
 					return;
 				}
@@ -4526,12 +4527,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
 				});
-			});
 		});
 
 		// on click 'update' in purchase list
-		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_update_button').forEach(function(button) {
-			button.addEventListener('click', function() {
+		document.body.addEventListener('click', function(event) {
+			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_update_button') : null;
+			if (!button) return;
 				const quantityRules = document.querySelector('#b2bking_purchase_list_quantity_rules');
 				const invalidQuantity = quantityRules
 					? document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
@@ -4603,7 +4604,6 @@ fetch(b2bking_display_settings.ajaxurl, {
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: purchase list update failed.', error);
 				});
-			});
 		});
 
 
