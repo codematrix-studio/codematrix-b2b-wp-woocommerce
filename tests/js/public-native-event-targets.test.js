@@ -93,7 +93,7 @@ test('WooCommerce Blocks payment handler reads the changed payment input', () =>
 test('checkout create-account toggle survives WooCommerce checkout fragment replacement', () => {
   const block = extractBlock(
     "if (parseInt(b2bking_display_settings.ischeckout) === 1 && parseInt(b2bking_display_settings.validate_vat_checkout) !== 1){",
-    "\\n\\n\\t\\tfunction showHideCheckout(){",
+    "\n\n\t\tfunction showHideCheckout(){",
     'checkout create-account toggle'
   );
 
