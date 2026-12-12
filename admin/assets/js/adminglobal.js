@@ -8,6 +8,7 @@
 	"use strict";
 
 	$( document ).ready(function() {
+		var b2bkingOfferProductSelectorObserver = null;
 
 		// Compact only classic product forms that would reach PHP's input-variable limit.
 		var productForm = document.querySelector('form#post');
@@ -3661,7 +3662,7 @@
 
 		// show hide multiple roles selector
 		showHideMultipleRolesSelector();
-		$('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').change(showHideMultipleRolesSelector);
+		addNativeDelegatedHandler('change', '.b2bking_custom_field_settings_metabox_top_column_registration_role_select', showHideMultipleRolesSelector);
 		function showHideMultipleRolesSelector(){
 			let selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();
 			if (selectedValue === 'multipleroles'){
@@ -5303,15 +5304,29 @@
 			});
 		}
 		
-		// Re-initialize selectors when new rows are added (for duplication)
-		$(document).on('DOMNodeInserted', function(e) {
-			if ($(e.target).hasClass('b2bking_offer_line_number') || 
-				$(e.target).find('.b2bking_offer_line_number').length > 0) {
+		// Re-initialize selectors when offer rows are inserted (MutationObserver replaces deprecated DOMNodeInserted).
+		if (b2bkingOfferProductSelectorObserver) {
+			b2bkingOfferProductSelectorObserver.disconnect();
+		}
+		b2bkingOfferProductSelectorObserver = new MutationObserver(function(mutations) {
+			var hasNewOfferRow = false;
+			mutations.forEach(function(mutation) {
+				mutation.addedNodes.forEach(function(node) {
+					if (node.nodeType !== 1) {
+						return;
+					}
+					if (node.matches('.b2bking_offer_line_number') || node.querySelector('.b2bking_offer_line_number')) {
+						hasNewOfferRow = true;
+					}
+				});
+			});
+			if (hasNewOfferRow) {
 				setTimeout(function() {
 					initializeOfferProductSelectors();
 				}, 100);
 			}
 		});
+		b2bkingOfferProductSelectorObserver.observe(document.body, { childList: true, subtree: true });
 
 		// Group price collapse show/hide toggles
 		addNativeDelegatedHandler('click', '.b2bking-group-header, .b2bking-group-toggle', function(e) {
