@@ -1,3 +1,15 @@
+## 175. Admin global JavaScript — scope outside-click handler to the page lifecycle (2026-12-12)
+
+**Source commits:**
+- `ef4be5e2727d162e4f447128c4ac26e6f8ca0869` — attach the toolbar-settings outside-click listener to the current `b2bkingAdminEventsController`.
+- `43f0353ea840baf40059047c9eb96c99016dfeb7` — preserve the original target-ID condition while retaining lifecycle cleanup.
+
+The outside-click listener for the admin toolbar settings was registered directly on `document` inside `initialize_elements()`, but was not owned by the controller added in §172. It could therefore remain active after AJAX navigation and duplicate when the same admin screen was reopened.
+
+The listener now uses `b2bkingAdminEventsController.signal`, so it is aborted before the next page initialization. The original target-ID behavior is retained; the change is limited to listener lifecycle management.
+
+**Validation status:** Static CI #1756 and #1757, and Runtime CI #779 and #780, were triggered for these source commits and are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 174. Admin global JavaScript — replace persistent jQuery delegations during AJAX reinitialization (2026-12-12)
 
 **Source commit:** `c12e6983b9c5e08034f1f95d17061493f3c6482e`.
