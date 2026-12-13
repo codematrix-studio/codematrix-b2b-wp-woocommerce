@@ -207,7 +207,7 @@ function initRuleIndividualEditor() {
     // Update card numbers after everything is initialized
     // The debounced function in showHideDiscountOptions will handle this
     // But ensure it runs after all initialization is complete
-    setTimeout(function() {
+    scheduleDynamicRuleEditorTimeout(function() {
         updateCardNumbers();
     }, 100);
     
@@ -230,7 +230,7 @@ function initializeFormState() {
     // Countries Select2 initialization is handled in showHideDiscountOptions()
     
     // Initialize conditional visibility for Pay Tax in Cart on page load
-    setTimeout(function() {
+    scheduleDynamicRuleEditorTimeout(function() {
         var showtaxValue = jQuery('#b2bking_rule_showtax_pro').val();
         if (showtaxValue === 'display_only' && jQuery('#b2bking_rule_select_what_pro').val() === 'tax_exemption_user') {
             jQuery('#tax-shipping-container').show();
@@ -321,9 +321,9 @@ function bindEditorEvents() {
     // Rule name change - immediate preview updates
     var ruleNameTimeout;
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name_pro', function() {
-        clearTimeout(ruleNameTimeout);
+        cancelDynamicRuleEditorTimeout(ruleNameTimeout);
         clearCardError(jQuery(this));
-        ruleNameTimeout = setTimeout(function() {
+        ruleNameTimeout = scheduleDynamicRuleEditorTimeout(function() {
             updateRulePreview();
         }, 100);
         // Check for gold border
@@ -337,7 +337,7 @@ function bindEditorEvents() {
         showHideDiscountOptions();
         showHideRuleTypeDescription();
         // Update preview after cards are hidden/shown (with small delay to ensure DOM updates)
-        setTimeout(function() {
+        scheduleDynamicRuleEditorTimeout(function() {
             updateRulePreview();
         }, 10);
         // Check for gold border
@@ -652,8 +652,8 @@ function bindEditorEvents() {
     var howMuchTimeout;
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_select_howmuch_pro', function() {
         clearCardError(jQuery(this));
-        clearTimeout(howMuchTimeout);
-        howMuchTimeout = setTimeout(function() {
+        cancelDynamicRuleEditorTimeout(howMuchTimeout);
+        howMuchTimeout = scheduleDynamicRuleEditorTimeout(function() {
             updateRulePreview();
         }, 100); // Small delay to prevent excessive updates while typing
         // Check for gold border
@@ -801,7 +801,7 @@ function refreshPreviewReliably(options) {
     
     for (var i = 0; i < attempts; i++) {
         (function(attemptIndex) {
-            var timeoutId = setTimeout(function() {
+            var timeoutId = scheduleDynamicRuleEditorTimeout(function() {
                 updateRulePreview();
             }, delay * attemptIndex);
             previewRefreshFallbackTimers.push(timeoutId);
@@ -1708,7 +1708,7 @@ function showSaveSuccessNotification() {
     header.before(notification);
     
     // Trigger animation
-    setTimeout(function() {
+    scheduleDynamicRuleEditorTimeout(function() {
         notification.addClass('show');
     }, 10);
 }
@@ -1770,7 +1770,7 @@ function initializeCountriesSelect2(retryCount) {
     if (!$countriesSelect.length) {
         // Retry if element doesn't exist yet (for AJAX-loaded content)
         if (retryCount < 3) {
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 initializeCountriesSelect2(retryCount + 1);
             }, 200);
         }
@@ -1794,7 +1794,7 @@ function initializeCountriesSelect2(retryCount) {
     
     // If no data attribute found, retry (might not be set yet in AJAX-loaded content)
     if (selectedValues.length === 0 && retryCount < 2) {
-        setTimeout(function() {
+        scheduleDynamicRuleEditorTimeout(function() {
             initializeCountriesSelect2(retryCount + 1);
         }, 200);
         return;
@@ -1819,7 +1819,7 @@ function initializeCountriesSelect2(retryCount) {
     
     // Set values in Select2 after initialization
     if (selectedValues.length > 0) {
-        setTimeout(function() {
+        scheduleDynamicRuleEditorTimeout(function() {
             $countriesSelect.val(selectedValues).trigger('change');
         }, 100);
     }
@@ -2090,7 +2090,7 @@ function showHideDiscountOptions() {
     // Initialize Select2 for countries if card is shown
     if (countriesCard.is(':visible')) {
         // Use longer delay for AJAX-loaded content to ensure DOM is fully ready
-        setTimeout(initializeCountriesSelect2, 300);
+        scheduleDynamicRuleEditorTimeout(initializeCountriesSelect2, 300);
     }
     
     // Hide/show "excluding_multiple_options" option for specific rule types
@@ -2183,7 +2183,7 @@ function showHideUserSelectors() {
         specificUsersSelector.hide();
         
         // Refresh Select2 to ensure proper display
-        setTimeout(function() {
+        scheduleDynamicRuleEditorTimeout(function() {
             jQuery('.b2bking-pro-select-multiple-options').select2('destroy').select2({
                 placeholder: b2bking.drpro_select_user_types_groups,
                 allowClear: true,
@@ -2292,7 +2292,7 @@ function initializeSelect2Search() {
             var $select = jQuery(this);
             isClearing = true;
             
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 $select.select2('destroy');
                 $select.select2({
                     ajax: {
@@ -2343,7 +2343,7 @@ function initializeSelect2Search() {
             var $select = jQuery(this);
             var unselectedValue = e.params.data.id;
             
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened
                 var currentValues = $select.val() || [];
                 
@@ -2489,7 +2489,7 @@ function initializeSpecificUsersSelector() {
             var $select = jQuery(this);
             isClearing = true;
             
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 $select.select2('destroy');
                 $select.select2({
                     ajax: {
@@ -2530,7 +2530,7 @@ function initializeSpecificUsersSelector() {
             var $select = jQuery(this);
             var unselectedValue = e.params.data.id;
             
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened
                 var currentValues = $select.val() || [];
                 
@@ -2594,7 +2594,7 @@ function initializeMultipleOptionsSelector() {
             var $select = jQuery(this);
             isClearing = true;
             
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 $select.select2('destroy');
                 $select.select2({
                     placeholder: b2bking.drpro_select_user_types_groups,
@@ -2618,7 +2618,7 @@ function initializeMultipleOptionsSelector() {
             var $select = jQuery(this);
             var unselectedValue = e.params.data.id;
             
-            setTimeout(function() {
+            scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened
                 var currentValues = $select.val() || [];
                 
@@ -2736,7 +2736,7 @@ function toggleCard(targetId, show) {
         toggleText.text(b2bking.drpro_show);
         
         // Hide completely after animation
-        setTimeout(function() {
+        scheduleDynamicRuleEditorTimeout(function() {
             if (!cardBody.hasClass('expanded')) {
                 cardBody.css('display', 'none');
             }
@@ -3720,7 +3720,7 @@ function initializeCustomRuleTypeDropdown() {
             $searchInput[0].dispatchEvent(new Event('input', { bubbles: true }));
 
             if (!hasBeenOpenedBefore) {
-                setTimeout(function() {
+                scheduleDynamicRuleEditorTimeout(function() {
                     $searchInput.focus();
                 }, 50);
                 hasBeenOpenedBefore = true;
