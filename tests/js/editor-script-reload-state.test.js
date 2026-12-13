@@ -105,3 +105,19 @@ test('Dynamic Rules save callbacks are invalidated when AJAX navigation leaves t
   assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorRestoreButtonTimeout = b2bkingDynamicRuleEditorRestoreButtonTimeout;/);
   assert.match(dynamicEditor, /if \(isDynamicRuleEditorRequestCurrent\(editorGeneration\)\) \{\s*restoreButtonState\(\)/);
 });
+
+
+test('Dynamic Rules editor timers and card-number animation frames are owned by the current page generation', () => {
+  assert.match(dynamicEditor, /var b2bkingDynamicRuleEditorTimeouts = window\.b2bkingDynamicRuleEditorTimeouts \|\| \[\];/);
+  assert.match(dynamicEditor, /function scheduleDynamicRuleEditorTimeout\(callback, delay\)[\s\S]*?var generation = b2bkingDynamicRuleEditorGeneration[\s\S]*?isDynamicRuleEditorRequestCurrent\(generation\)/);
+  assert.match(dynamicEditor, /function clearDynamicRuleEditorTimeouts\(\)[\s\S]*?while \(b2bkingDynamicRuleEditorTimeouts\.length\)[\s\S]*?window\.clearTimeout/);
+  assert.match(dynamicEditor, /function cleanupRuleIndividualEditor\(\)[\s\S]*?clearDynamicRuleEditorTimeouts\(\)/);
+  assert.match(dynamicEditor, /cancelAnimationFrame\(b2bkingDynamicRuleEditorCardNumbersFrameOne\)/);
+  assert.match(dynamicEditor, /cancelAnimationFrame\(b2bkingDynamicRuleEditorCardNumbersFrameTwo\)/);
+  assert.match(dynamicEditor, /if \(!isDynamicRuleEditorRequestCurrent\(generation\)\) \{\s*return;/);
+  assert.equal(
+    (dynamicEditor.match(/(^|\s)setTimeout\(/gm) || []).length,
+    2,
+    'Only the global editor fallback and explicitly tracked save-button restore may use raw setTimeout'
+  );
+});
