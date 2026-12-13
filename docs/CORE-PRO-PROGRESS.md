@@ -12,7 +12,7 @@ Added a standalone regression in `tests/js/public-native-event-targets.test.js` 
 
 The production builder regenerated `public.min.js`; the marker `b2bkingCountrySelectorScroll` is present in both source and production files.
 
-**Validation status:** Static CI #1898 and #1899 passed across PHP 8.2, 8.3, 8.4 and 8.5. Production Build #11 passed and published the refreshed bundle. Runtime CI #857 is in progress for the source change. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1898 and #1899 passed across PHP 8.2, 8.3, 8.4 and 8.5. Production Build #11 passed and published the refreshed bundle; the marker `b2bkingCountrySelectorScroll` is present in both `public.js` and `public.min.js`. Runtime CI #857 passed Browser Acceptance on PHP 8.2 and is completing the remaining HTTP/runtime checks; PHP 8.5 is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 204. Group Rules list — verify same-page singleton re-evaluation and cleanup on real AJAX navigation (2026-12-13)
 
@@ -32,7 +32,7 @@ The first singleton regression expected a second `load_rules` response after rei
 
 A second browser regression now exercises the actual AJAX navigation from Group Rules to Dynamic Rules, registers a page-owned timeout, and asserts that the old controller is aborted, the generation advances, the root is released, the timer registry is empty and the callback never executes.
 
-**Validation status:** Static CI #1896 and #1897 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #855 passed in full on PHP 8.2 and PHP 8.5; both jobs passed the corrected same-page singleton regression and all subsequent HTTP/runtime checks. Runtime #856 passed in full on PHP 8.2 with 33/33 browser tests, including the real Group Rules page-exit cleanup regression; its PHP 8.5 job is still running the browser suite. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1896 and #1897 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #855 passed in full on PHP 8.2 and PHP 8.5; both jobs passed the corrected same-page singleton regression and all HTTP/runtime checks. Runtime CI #856 also passed in full on PHP 8.2 and PHP 8.5; both jobs passed 33/33 browser tests, including the real Group Rules page-exit cleanup regression, and all subsequent HTTP/runtime checks. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 203. Browser login fixture — submit WordPress credentials synchronously to avoid Chromium autofill races (2026-12-13)
 
