@@ -1,3 +1,17 @@
+## 208. Group Rules search browser flow — open collapsed filters before filling the search input (2026-12-13)
+
+**Browser-test commits:**
+- `496f8a255e988e385753dea26b60f8241d0523aa` — temporary diagnostic instrumentation around the search event/controller path.
+- `a9f383568cc610ce822d10fc3554f70a771079dd` — use the actual filter-toggle UI before searching.
+
+The existing Group Rules editor CRUD browser test navigates back to the list and then filled `#rule_search` immediately. The filter panel is collapsed by default: `.b2bking_grulespro_filters` starts at `max-height: 0` and only receives `.show-filters` after the user activates `#filter_toggle`. The test was therefore interacting with a clipped control instead of following the UI path available to a user.
+
+The test now clicks `#filter_toggle`, waits for `.b2bking_grulespro_filters.show-filters`, asserts that `#rule_search` is visible, and only then fills the search term and waits for the corresponding list AJAX response. No production search handler or filter visibility behavior was changed.
+
+Runtime #867's temporary diagnostic revision contained a test-only spelling mistake in its global manager reference (`b2king` instead of `b2bking`) and is not treated as validation of the final search test. The corrected user-flow test is in Runtime #868.
+
+**Validation status:** Static CI #1924 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #868 passed in full on PHP 8.2, including the Group Rules search flow and the 34-test browser suite. Runtime #868 on PHP 8.5 is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 207. Dynamic Rules list — page-generation cleanup, stale-response guards and AJAX navigation regression (2026-12-13)
 
 **Source commits:**
@@ -23,7 +37,7 @@ All list-owned delayed behavior now uses `schedulePageTimeout()`: search debounc
 
 The new browser regression opens the real list page, registers a delayed callback, calls the real `page_switch('group_rules_pro')`, and verifies the old controller is aborted, root released, generation advanced, timer registry emptied and callback not run.
 
-**Validation status:** Static CI #1909–#1913 passed for the five source commits across PHP 8.2, 8.3, 8.4 and 8.5. Static CI #1918 passed the final standalone lifecycle suite; Static CI #1919 passed the corrected browser regression suite across all four PHP versions. Runtime #859–#863 exposed test-only assumptions: the Group Rules test's 1-second timer could elapse before slow AJAX navigation, and the Dynamic Rules same-page singleton test incorrectly expected a duplicate list request. Both were corrected; #864/#865 still used the pre-correction singleton test. Runtime #866 has now passed Browser Acceptance on PHP 8.2 and PHP 8.5, including the corrected same-page singleton test and the real Dynamic Rules page-exit cleanup regression. PHP 8.5 has also passed the remaining runtime checks; PHP 8.2 is completing its HTTP/runtime checks. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1909–#1913 passed for the five source commits across PHP 8.2, 8.3, 8.4 and 8.5. Static CI #1918 passed the final standalone lifecycle suite; Static CI #1919 passed the corrected browser regression suite across all four PHP versions. Runtime #859–#863 exposed test-only assumptions: the Group Rules test's 1-second timer could elapse before slow AJAX navigation, and the Dynamic Rules same-page singleton test incorrectly expected a duplicate list request. Both were corrected; #864/#865 still used the pre-correction singleton test. Runtime #866 passed Browser Acceptance on PHP 8.2 and PHP 8.5, including the corrected same-page singleton test and the real Dynamic Rules page-exit cleanup regression; PHP 8.5 also passed the full runtime checks. Runtime #867's diagnostic test revision had a test-only typo in its global manager name. The final Group Rules search test now opens the collapsed filter panel before filling the search field; Runtime #868 passed in full on PHP 8.2, and its PHP 8.5 job is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 206. WooCommerce Blocks Purchase Order — ignore upload responses after the payment-method component unmounts (2026-12-13)
 
@@ -44,7 +58,7 @@ Added three standalone regressions:
 - Both upload success and error callbacks compare their captured generation before touching state.
 - Cleanup does not introduce an `AbortController`/`abort()` on the in-flight upload.
 
-**Validation status:** Static CI #1903, #1905 and #1906 passed across PHP 8.2, 8.3, 8.4 and 8.5, including all three Purchase Order lifecycle assertions. Runtime #858 passed on PHP 8.2; its PHP 8.5 browser gate failed in the separate Group Rules test's 1-second timer probe, not in Purchase Order. Runtime #866 has passed the complete browser suite and remaining runtime checks on PHP 8.5; PHP 8.2 has passed Browser Acceptance and is completing its HTTP/runtime checks. These Purchase Order checks remain source-level assertions; a browser-level checkout payment-method switch during an active upload is NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1903, #1905 and #1906 passed across PHP 8.2, 8.3, 8.4 and 8.5, including all three Purchase Order lifecycle assertions. Runtime #858 passed on PHP 8.2; its PHP 8.5 browser gate failed in the separate Group Rules test's 1-second timer probe, not in Purchase Order. Runtime #866 passed the complete browser suite and remaining runtime checks on PHP 8.5; PHP 8.2's browser gate was blocked by a Group Rules search test that filled a collapsed filter panel, not by Purchase Order. Runtime #868 has since passed in full on PHP 8.2. These Purchase Order checks remain source-level assertions; a browser-level checkout payment-method switch during an active upload is NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
 ## 205. Storefront country selector — delegate Select2 popup scroll handling across checkout fragment replacement (2026-12-13)
 
 **Source commit:** `88e18eb73848332d8cf689eb8f1df95fd82697a0`.
