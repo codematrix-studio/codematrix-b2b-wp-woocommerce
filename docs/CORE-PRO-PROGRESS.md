@@ -17,7 +17,7 @@ Added three standalone regressions:
 - Both upload success and error callbacks compare their captured generation before touching state.
 - Cleanup does not introduce an `AbortController`/`abort()` on the in-flight upload.
 
-**Validation status:** Static CI #1903 passed for the source change across PHP 8.2–8.5. The first standalone-test version failed in #1904 because its extraction range stopped before the cleanup callback; that was a test-only failure, not a source failure. Static CI #1905 passed the follow-up test version across all four PHP versions. A further test-only correction is being verified in Static CI #1906. Runtime CI #858 is exercising the source change on PHP 8.2 and PHP 8.5. The standalone tests are source-level assertions; a browser-level checkout payment-method switch during an active upload remains NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1903, #1905 and #1906 passed across PHP 8.2, 8.3, 8.4 and 8.5, including all three Purchase Order lifecycle assertions. Runtime CI #858 is exercising the source change on PHP 8.2 and PHP 8.5. Runtime #1904's standalone failure was test-only: its extraction range stopped before the unmount callback; both follow-up test versions passed. These are source-level assertions; a browser-level checkout payment-method switch during an active upload remains NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
 ## 205. Storefront country selector — delegate Select2 popup scroll handling across checkout fragment replacement (2026-12-13)
 
 **Source commit:** `88e18eb73848332d8cf689eb8f1df95fd82697a0`.
