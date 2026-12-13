@@ -116,12 +116,24 @@ test('Group Rules controller stays singleton when its script is loaded again', a
   expect(scriptUrl, 'Group Rules controller script URL from Resource Timing').toBeTruthy();
 
   await page.evaluate(() => {
-    window.__b2bkingOriginalGroupRulesInstance = window.b2bkingGroupRulesProInstance;
+    const instance = window.b2bkingGroupRulesProInstance;
+    window.__b2bkingOriginalGroupRulesInstance = instance;
+    window.__b2bkingGroupRulesPageGeneration = instance.pageGeneration;
+    window.__b2bkingGroupRulesEventController = instance.eventController;
+    window.__b2bkingGroupRulesReinitializeCalls = 0;
+
+    const originalReinitialize = instance.reinitialize;
+    instance.reinitialize = function() {
+      window.__b2bkingGroupRulesReinitializeCalls += 1;
+      return originalReinitialize.apply(this, arguments);
+    };
   });
 
-  const reinitializeResponsePromise = page.waitForResponse(matchesGroupRulesAjax);
+  // Same-page script re-evaluation should call reinitialize(), which deliberately
+  // keeps the active controller/listeners and in-flight list load unchanged.
+  // It must not issue a second load_rules request for the same DOM root.
   await page.addScriptTag({ url: scriptUrl });
-  await reinitializeResponsePromise;
+  await page.waitForFunction(() => window.__b2bkingGroupRulesReinitializeCalls === 1);
 
   expect(
     await page.evaluate(() =>
@@ -129,7 +141,18 @@ test('Group Rules controller stays singleton when its script is loaded again', a
     ),
     'Re-executing group-rules-pro.js must reuse the existing controller'
   ).toBe(true);
-
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingGroupRulesProInstance.eventController === window.__b2bkingGroupRulesEventController &&
+      window.b2bkingGroupRulesProInstance.eventController &&
+      !window.b2bkingGroupRulesProInstance.eventController.signal.aborted
+    ),
+    'Same-page script re-evaluation must preserve the active page event controller'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.b2bkingGroupRulesProInstance.pageGeneration),
+    'Same-page script re-evaluation must not advance the page generation'
+  ).toBe(await page.evaluate(() => window.__b2bkingGroupRulesPageGeneration));
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
