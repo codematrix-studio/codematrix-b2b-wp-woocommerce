@@ -14,7 +14,7 @@ Added a Playwright regression that fills the real Dynamic Rules editor, intercep
 
 Added standalone assertions for the generation and root guard, save callback checks, cleanup of the submitting flag and pending restore timeout, and guarded delayed restore.
 
-**Validation status:** Static CI #1875 passed for the source change; Static CI #1876 passed for the browser regression syntax and full source validation. Static CI #1877 initially failed only because the standalone assertion expected a direct `window = setTimeout` assignment while the implementation first stores the timer ID in its local/global variable and then mirrors that ID to `window`. The assertion was corrected in `a6e0fce3`; Static CI #1878 is rerunning the standalone suite. Runtime CI #841/#842 are exercising the source and browser regression. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1875/#1876/#1878 passed across PHP 8.2, 8.3, 8.4 and 8.5. Static #1877 failed only because the standalone test expected a direct `window = setTimeout` assignment; the implementation stores the timer ID first and then mirrors it to `window`. The assertion was corrected in `a6e0fce3` and #1878 passed. Runtime CI #841/#842 are exercising the source and browser regression on PHP 8.2 and PHP 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 200. Browser test fixtures — stabilize WordPress login against Chromium autofill (2026-12-13)
 
@@ -28,7 +28,7 @@ Runtime #832 exposed one remaining intermittent login fixture: in the admin AJAX
 
 Reordered the fixture interactions consistently to fill username first and password last across all four browser spec files. The page-switch test continues to await the navigation and submit concurrently; only the autofill-sensitive input order changed.
 
-**Validation status:** Static CI #1870/#1871/#1872 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #838 passed Browser Acceptance on PHP 8.2 and 8.5; the PHP 8.5 job completed successfully and PHP 8.2 was finishing MCP Adapter HTTP. Runtime #839 passed PHP 8.2 and had passed Browser Acceptance on PHP 8.5, with cleanup/runtime checks still running. Runtime #837 had passed Browser Acceptance on PHP 8.5; its PHP 8.2 job was still in Browser Acceptance. Runtime #840 passed PHP 8.2 with the corrected login order; PHP 8.5 was still running its browser suite. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1870/#1871/#1872 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #838 passed fully on PHP 8.2 and PHP 8.5. Runtime #837 passed Browser Acceptance on both PHP versions; PHP 8.5 completed successfully, while PHP 8.2 was finishing Price Storage/MyISAM. Runtime #839 passed fully on PHP 8.2 and passed Browser Acceptance on PHP 8.5, with the final activation-without-WooCommerce check still running. Runtime #840 passed PHP 8.2 and passed Browser Acceptance on PHP 8.5, with its final HTTP/runtime checks still running. The earlier #832 PHP 8.2 login failure is retained as a historical fixture failure; the corrected username-first/password-last sequence is confirmed in #837–#840. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 199. Dynamic Rules Editor — keep Select2-owned events when replacing editor change handlers (2026-12-13)
 
