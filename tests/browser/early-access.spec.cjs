@@ -11,8 +11,9 @@ test('Early Access manager stays singleton when access.js is loaded again', asyn
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#wp-submit').click();
   await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
 
