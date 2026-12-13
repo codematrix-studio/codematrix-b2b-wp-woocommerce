@@ -30,6 +30,73 @@ function matchesGroupRulesAjax(response) {
     response.status() === 200;
 }
 
+test('Group Rules editor keeps its controllers when the editor script is loaded again', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#wp-submit').click();
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rule_pro_editor`, {
+    waitUntil: 'domcontentloaded',
+  });
+  expect(response?.status(), 'Group Rules editor page HTTP status').toBe(200);
+  await expect(page.locator('#b2bking_group_rule_pro_editor_main_container')).toBeVisible({ timeout: 10000 });
+
+  await page.waitForFunction(() =>
+    window.b2bkingGroupRuleEditorEventController &&
+    window.b2bkingGroupRuleGoldBorderEventController &&
+    window.b2bkingGroupRuleEditorRoot
+  );
+
+  const scriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/modules/group-rules/admin/assets/js/group-rule-pro-editor.js'))
+  );
+  expect(scriptUrl, 'Group Rules editor script URL from Resource Timing').toBeTruthy();
+
+  await page.evaluate(() => {
+    window.__previousGroupRuleEditorState = {
+      root: window.b2bkingGroupRuleEditorRoot,
+      editorController: window.b2bkingGroupRuleEditorEventController,
+      goldController: window.b2bkingGroupRuleGoldBorderEventController,
+      generation: window.b2bkingGroupRuleEditorGeneration
+    };
+  });
+
+  await page.addScriptTag({ url: scriptUrl });
+
+  expect(
+    await page.evaluate(() => window.b2bkingGroupRuleEditorRoot === window.__previousGroupRuleEditorState.root),
+    'Reloading the editor script retains the active Group Rules editor root'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingGroupRuleEditorEventController === window.__previousGroupRuleEditorState.editorController &&
+      !window.b2bkingGroupRuleEditorEventController.signal.aborted
+    ),
+    'Reloading the editor script preserves the current Group Rules listener controller'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingGroupRuleGoldBorderEventController === window.__previousGroupRuleEditorState.goldController &&
+      !window.b2bkingGroupRuleGoldBorderEventController.signal.aborted
+    ),
+    'Reloading the editor script preserves the current Group Rules gold-border controller'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.b2bkingGroupRuleEditorGeneration === window.__previousGroupRuleEditorState.generation),
+    'Reloading the editor script does not reset its stale-response generation'
+  ).toBe(true);
+  expect(pageErrors, 'Uncaught Group Rules editor script reload errors').toEqual([]);
+});
+
 test('Group Rules controller stays singleton when its script is loaded again', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
