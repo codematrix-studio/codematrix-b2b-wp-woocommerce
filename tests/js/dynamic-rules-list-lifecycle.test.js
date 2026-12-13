@@ -53,9 +53,15 @@ test('Dynamic Rules same-root reinitialization preserves the current controller 
   assert.match(reinitialize, /if \(!root\)\s*\{\s*this\.cleanupPage\(\);\s*return;/);
   assert.match(reinitialize, /this\.pageActive\s*&&\s*this\.root === root/);
   assert.match(reinitialize, /this\.eventController\s*&&\s*!this\.eventController\.signal\.aborted/);
+  const sameRootGuard = reinitialize.indexOf('this.root === root');
+  const sameRootReturn = reinitialize.indexOf('return;', sameRootGuard);
+  const replacementCleanup = reinitialize.indexOf('this.cleanupPage();', sameRootReturn);
+
+  assert.notEqual(sameRootGuard, -1);
+  assert.notEqual(sameRootReturn, -1);
   assert.ok(
-    reinitialize.indexOf('this.root === root') < reinitialize.indexOf('this.cleanupPage();'),
-    'The same active root must return before cleanup/rebind'
+    sameRootGuard < sameRootReturn && sameRootReturn < replacementCleanup,
+    'The same active root must return before cleaning up a replaced page'
   );
 });
 
