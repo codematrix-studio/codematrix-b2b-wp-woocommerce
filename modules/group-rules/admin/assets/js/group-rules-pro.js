@@ -1128,18 +1128,20 @@
         }
 
         updateRuleOrder(newOrder) {
-            if (this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
 
-            // Debounce the update to prevent multiple rapid calls
-            clearTimeout(this.orderUpdateTimeout);
-            this.orderUpdateTimeout = setTimeout(() => {
+            // Debounce the update to prevent multiple rapid calls.
+            this.clearPageTimeout(this.orderUpdateTimeout);
+            this.orderUpdateTimeout = this.schedulePageTimeout(() => {
+                this.orderUpdateTimeout = null;
                 this.performOrderUpdate(newOrder);
             }, 100);
         }
 
         performOrderUpdate(newOrder) {
-            if (this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
 
+            const generation = this.pageGeneration;
             $.ajax({
                 url: ajaxurl,
                 type: 'POST',
@@ -1149,6 +1151,7 @@
                     order: newOrder
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_rule_order_updated);
                         // Update the rules array with new order
@@ -1160,6 +1163,7 @@
                     }
                 },
                 error: (xhr, status, error) => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_error_updating_rule_order);
                     console.error('AJAX Error:', error);
                     // Reload rules to reset order
@@ -1171,13 +1175,15 @@
 
 
         debounceSearch(searchTerm) {
-            clearTimeout(this.searchTimeout);
-            
-            // Hide pagination immediately when user starts typing
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+            this.clearPageTimeout(this.searchTimeout);
+
+            // Hide pagination immediately when user starts typing.
             $('#rules_pagination').hide();
-            
-            this.searchTimeout = setTimeout(() => {
-                this.currentPage = 1; // Reset to first page when searching
+
+            this.searchTimeout = this.schedulePageTimeout(() => {
+                this.searchTimeout = null;
+                this.currentPage = 1; // Reset to first page when searching.
                 this.loadRules();
             }, 300);
         }
@@ -1218,9 +1224,10 @@
         }
 
         hideLoading() {
+            if (!this.isCurrentPage(this.pageGeneration)) return;
             const elapsedTime = this.loadingStartTime ? Date.now() - this.loadingStartTime : 0;
             const remainingTime = Math.max(0, this.minLoadingTime - elapsedTime);
-            
+
             const showContent = () => {
                 // Remove loading class from body
                 $('body').removeClass('loading');
@@ -1256,9 +1263,13 @@
                 }
             };
             
+            this.clearPageTimeout(this.loadingTimeout);
             if (remainingTime > 0) {
-                // Wait for the remaining time before showing content
-                setTimeout(showContent, remainingTime);
+                // Wait for the remaining time before showing content.
+                this.loadingTimeout = this.schedulePageTimeout(() => {
+                    this.loadingTimeout = null;
+                    showContent();
+                }, remainingTime);
             } else {
                 // Minimum time has already passed, show content immediately
                 showContent();
@@ -1306,14 +1317,14 @@
         }
 
         applyEntranceAnimations() {
-            // Apply smooth entrance animations only on first load
-            // Calculate delay to ensure animations start after loading screen is hidden
+            // Apply smooth entrance animations only on first load.
             const elapsedTime = this.loadingStartTime ? Date.now() - this.loadingStartTime : 0;
             const remainingLoadingTime = Math.max(0, this.minLoadingTime - elapsedTime);
-            const animationDelay = remainingLoadingTime + 150; // Extra 150ms after loading hides
-            
-            setTimeout(() => {
-                // Apply animation to all cards simultaneously (no staggered delays)
+            const animationDelay = remainingLoadingTime + 150;
+
+            this.clearPageTimeout(this.animationTimeout);
+            this.animationTimeout = this.schedulePageTimeout(() => {
+                this.animationTimeout = null;
                 $('.b2bking_group_rules_pro_rule_card').addClass('animate-in');
             }, animationDelay);
         }
@@ -1398,6 +1409,7 @@
         // ===== Bulk Actions Methods =====
         
         toggleBulkActions() {
+            if (!this.isCurrentPage(this.pageGeneration)) return;
             const toolbar = $('#b2bking_group_rules_pro_bulk_toolbar');
             const $bulkBtn = $('#bulk_actions');
             const isVisible = toolbar.is(':visible');
@@ -1408,8 +1420,10 @@
                 $('.b2bking_group_rules_pro_rule_checkbox').prop('checked', false);
                 $('.b2bking_group_rules_pro_rule_card').removeClass('selected');
                 this.updateBulkToolbar();
-                // Delay removing the class to sync with toolbar animation
-                setTimeout(() => {
+                // Delay removing the class to sync with toolbar animation.
+                this.clearPageTimeout(this.bulkActionsTimeout);
+                this.bulkActionsTimeout = this.schedulePageTimeout(() => {
+                    this.bulkActionsTimeout = null;
                     $('body').removeClass('b2bking_bulk_actions_active');
                 }, 200);
                 $bulkBtn.removeClass('active');
@@ -1426,6 +1440,7 @@
         }
 
         closeBulkActions() {
+            if (!this.isCurrentPage(this.pageGeneration)) return;
             const toolbar = $('#b2bking_group_rules_pro_bulk_toolbar');
             const $bulkBtn = $('#bulk_actions');
             if (toolbar.is(':visible')) {
@@ -1434,8 +1449,10 @@
                 $('.b2bking_group_rules_pro_rule_checkbox').prop('checked', false);
                 $('.b2bking_group_rules_pro_rule_card').removeClass('selected');
                 this.updateBulkToolbar();
-                // Delay removing the class to sync with toolbar animation
-                setTimeout(() => {
+                // Delay removing the class to sync with toolbar animation.
+                this.clearPageTimeout(this.bulkActionsTimeout);
+                this.bulkActionsTimeout = this.schedulePageTimeout(() => {
+                    this.bulkActionsTimeout = null;
                     $('body').removeClass('b2bking_bulk_actions_active');
                 }, 200);
                 $bulkBtn.removeClass('active');
