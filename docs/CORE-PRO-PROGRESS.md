@@ -1,3 +1,21 @@
+## 201. Dynamic Rules Editor — ignore late save responses after AJAX navigation leaves the editor (2026-12-13)
+
+**Source commit:** `60435bf991d5d9050184662fad44071a6130f9f9`.
+**Browser regression commit:** `f7dc84441e60cd3b2641fc17f7d8dc905aa3ee83`.
+**Standalone regression follow-up:** `4dc8b1dd8d3313aa97ce30260b52213bc812c75e`, with assertion correction in `a6e0fce36d8e263219598b97eec6300e203843db`.
+
+Dynamic Rules `saveRule()` previously allowed an AJAX success callback to update the current URL with the returned rule ID, replace the page heading/button labels, show a success notification and restore old buttons even after the admin AJAX shell had navigated to a different screen. The same stale-page risk existed in its error and complete callbacks. Group Rules already had a generation-based guard for this scenario, but Dynamic Rules did not.
+
+Added a persistent editor generation and a current-root check. Leaving or replacing the Dynamic Rules editor increments the generation, releases the page's submitting guard and cancels a pending delayed button restore. Each save captures its generation; success, error and complete callbacks now return before touching DOM/URL/state when that generation no longer owns the connected editor root. A pending restore-button timeout is tracked and cleared during cleanup.
+
+The server-side save request is deliberately not aborted. If the server has already received the save, it is allowed to complete; only callbacks belonging to the departed page are ignored. A subsequent visit to the list loads the current server state as usual.
+
+Added a Playwright regression that fills the real Dynamic Rules editor, intercepts its save AJAX callback, switches through the real `page_switch('group_rules_pro')`, then invokes the delayed success and complete callbacks. It asserts that the old controller is aborted, generation advances, the submission guard is released, the new page URL is not changed to `rule_id=987654`, and no stale success notification is inserted.
+
+Added standalone assertions for the generation and root guard, save callback checks, cleanup of the submitting flag and pending restore timeout, and guarded delayed restore.
+
+**Validation status:** Static CI #1875 passed for the source change; Static CI #1876 passed for the browser regression syntax and full source validation. Static CI #1877 initially failed only because the standalone assertion expected a direct `window = setTimeout` assignment while the implementation first stores the timer ID in its local/global variable and then mirrors that ID to `window`. The assertion was corrected in `a6e0fce3`; Static CI #1878 is rerunning the standalone suite. Runtime CI #841/#842 are exercising the source and browser regression. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 200. Browser test fixtures — stabilize WordPress login against Chromium autofill (2026-12-13)
 
 **Test commits:**
@@ -10,7 +28,7 @@ Runtime #832 exposed one remaining intermittent login fixture: in the admin AJAX
 
 Reordered the fixture interactions consistently to fill username first and password last across all four browser spec files. The page-switch test continues to await the navigation and submit concurrently; only the autofill-sensitive input order changed.
 
-**Validation status:** Static CI #1870/#1871/#1872 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #837/#838/#839 are rerunning the affected login/browser suites on PHP 8.2 and 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1870/#1871/#1872 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #838 passed Browser Acceptance on PHP 8.2 and 8.5; the PHP 8.5 job completed successfully and PHP 8.2 was finishing MCP Adapter HTTP. Runtime #839 passed PHP 8.2 and had passed Browser Acceptance on PHP 8.5, with cleanup/runtime checks still running. Runtime #837 had passed Browser Acceptance on PHP 8.5; its PHP 8.2 job was still in Browser Acceptance. Runtime #840 passed PHP 8.2 with the corrected login order; PHP 8.5 was still running its browser suite. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 199. Dynamic Rules Editor — keep Select2-owned events when replacing editor change handlers (2026-12-13)
 
@@ -23,7 +41,7 @@ Replaced the broad removal with the dedicated `change.b2bkingDynamicRuleEditor` 
 
 Added `tests/js/editor-script-reload-state.test.js` to assert all four namespaced bindings exist and no unnamespaced `.off('change')` remains in this editor script.
 
-**Validation status:** Static CI #1867 passed for the source change, and Static CI #1868 passed the standalone namespace/state regression tests across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #836 passed Browser Acceptance and the remaining HTTP/runtime checks on PHP 8.5; its PHP 8.2 job passed Browser Acceptance and was completing post-browser cleanup/runtime steps at the latest check. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1867 and #1868 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #836 passed in full on PHP 8.2 and PHP 8.5, including the Select2 namespace and editor state tests. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 198. Dynamic Rules and Group Rules individual editors — preserve controllers across script re-evaluation (2026-12-13)
 
