@@ -1,3 +1,30 @@
+## 207. Dynamic Rules list — page-generation cleanup, stale-response guards and AJAX navigation regression (2026-12-13)
+
+**Source commits:**
+- `f64b637332c4f6b2d307f1a66f5fad506a944390` — add active root, page generation, timeout registry, tracked read request, `reinitialize()` and `cleanupPage()`.
+- `a6f8e1cd0e19d0bc8ab56b867a209fac6b2d8ab0` — connect manager initialization and cleanup to `b2bking_ajax_page_loaded`.
+- `a5f1f011fcd1eafc6ade0fb10514b4e6b9485f4c` — generation-guard status, individual-delete and list-load AJAX callbacks; track and abort only the read-only list request on page exit.
+- `98212bb1f72916d880eb19853ec283f05a7eb274` — route order debounce, search debounce, loading completion and entrance animation through the page timeout registry.
+- `593fd83817d3872600fb155a99f9ce41694d17a6` — generation-guard bulk enable/disable/delete callbacks and page-own the bulk-toolbar close timer.
+
+**Regression-test commits:**
+- `a673ee06b2c18176a28e4392821fd1dcb766daf8` — add standalone lifecycle checks; #1916/#1917 exposed one matcher mistake in the standalone test only.
+- `252dd87710d5984ee2d20a54f264ffeba0ae55de` — correct the tracked-request cleanup matcher; Static CI #1918 passed all seven lifecycle tests on PHP 8.2, 8.3, 8.4 and 8.5.
+- `276f0ed7786cf2ef49a616b0fb097d1f106b8269` — add real browser test that navigates from the Dynamic Rules list to Group Rules and checks that the old manager releases root, controller, timers and generation.
+- `b8b1df6b0976c1b78da7e11793f954c3f986adb4` — correct the existing same-page singleton browser test so it asserts the same manager, same active controller and unchanged page generation instead of waiting for a duplicate `load_rules` response.
+
+The Dynamic Rules list had only a singleton initializer and event-controller replacement. It did not know when its root was replaced by the admin AJAX page switch. Consequently, a previous list request, mutation callback, search/order debounce, delayed loading completion, entrance animation or bulk-toolbar timeout could continue operating after the new screen had replaced the list.
+
+Added the same explicit page-generation model already used by Group Rules. The manager records its current root, generation, active state, registered timeout IDs and the current read-only `load_rules` request. Same-root script re-evaluation returns without recreating listeners or issuing another list request. When the AJAX shell leaves Dynamic Rules, the lifecycle handler invalidates the generation, clears page-owned timers, aborts the read-only list request, aborts its native listener controller, releases the root and removes page-owned body state.
+
+Status/delete/order/bulk mutations already sent to the server are intentionally not aborted. Their success/error callbacks capture the old generation and do nothing after the page has changed. The list-read request is safe to abort because it only retrieves current state and does not mutate server data.
+
+All list-owned delayed behavior now uses `schedulePageTimeout()`: search debounce, order debounce, delayed loading completion, entrance animation and bulk-toolbar cleanup. The standalone suite asserts lifecycle ownership, cleanup order, request tracking, stale-callback guards and that no raw page-specific `setTimeout` bypasses the registry.
+
+The new browser regression opens the real list page, registers a delayed callback, calls the real `page_switch('group_rules_pro')`, and verifies the old controller is aborted, root released, generation advanced, timer registry emptied and callback not run.
+
+**Validation status:** Static CI #1909–#1913 passed for the five source commits across PHP 8.2, 8.3, 8.4 and 8.5. Static CI #1918 passed the final standalone lifecycle suite across all four PHP versions. Static CI #1919 is checking the corrected browser tests. Runtime #859–#863 exposed two test-only assumptions: the Group Rules test's 1-second timer could fire before slow navigation, and the Dynamic Rules same-page singleton test incorrectly expected a duplicate list request. Both were corrected in #864/#866 follow-up tests; Runtime #866 is the first full run with the latest tests and is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 206. WooCommerce Blocks Purchase Order — ignore upload responses after the payment-method component unmounts (2026-12-13)
 
 **Source commit:** `9eb757e188d21cc5118334404a100ceddc29d5bc`.
@@ -17,7 +44,7 @@ Added three standalone regressions:
 - Both upload success and error callbacks compare their captured generation before touching state.
 - Cleanup does not introduce an `AbortController`/`abort()` on the in-flight upload.
 
-**Validation status:** Static CI #1903, #1905 and #1906 passed across PHP 8.2, 8.3, 8.4 and 8.5, including all three Purchase Order lifecycle assertions. Runtime CI #858 is exercising the source change on PHP 8.2 and PHP 8.5. Runtime #1904's standalone failure was test-only: its extraction range stopped before the unmount callback; both follow-up test versions passed. These are source-level assertions; a browser-level checkout payment-method switch during an active upload remains NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1903, #1905 and #1906 passed across PHP 8.2, 8.3, 8.4 and 8.5, including all three Purchase Order lifecycle assertions. Runtime #858 passed on PHP 8.2; its PHP 8.5 browser gate failed in the separate Group Rules page-exit test because that test used a 1-second probe timer which could elapse before slow AJAX navigation completed. The failure was not in Purchase Order; the Group Rules test timer was lengthened in §207 follow-up testing. Runtime #866 is rerunning the complete browser suite against the latest branch state. These Purchase Order checks remain source-level assertions; a browser-level checkout payment-method switch during an active upload is NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
 ## 205. Storefront country selector — delegate Select2 popup scroll handling across checkout fragment replacement (2026-12-13)
 
 **Source commit:** `88e18eb73848332d8cf689eb8f1df95fd82697a0`.
