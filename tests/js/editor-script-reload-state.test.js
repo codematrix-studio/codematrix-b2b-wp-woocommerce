@@ -1,0 +1,76 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const repositoryRoot = path.resolve(__dirname, '../..');
+const dynamicEditor = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js'),
+  'utf8'
+);
+const groupEditor = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/group-rules/admin/assets/js/group-rule-pro-editor.js'),
+  'utf8'
+);
+
+test('Dynamic Rules editor keeps its root and AbortControllers across script evaluation', () => {
+  for (const name of [
+    'b2bkingDynamicRuleEditorRoot',
+    'b2bkingDynamicRuleSearchEventController',
+    'b2bkingDynamicRuleCardEventController',
+    'b2bkingDynamicRulePriceTierEventController',
+    'b2bkingDynamicRuleInfoTableEventController',
+    'b2bkingRuleEditorEventController',
+    'b2bkingCustomRuleTypeDropdownController',
+    'b2bkingDynamicRuleContentRemoveController',
+    'b2bkingDynamicRuleGoldBorderEventController'
+  ]) {
+    const pattern = new RegExp('var ' + name + ' = window\\.' + name + ' \\|\\| null;');
+    assert.match(dynamicEditor, pattern, 'The ' + name + ' reference must survive a second script evaluation');
+  }
+});
+
+test('Dynamic Rules fallback timer is replaced rather than duplicated', () => {
+  assert.match(dynamicEditor, /if \(window\.b2bkingDynamicRuleEditorFallbackTimer\) \{[\s\S]*?clearTimeout\(window\.b2bkingDynamicRuleEditorFallbackTimer\)/);
+  assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorFallbackTimer = setTimeout/);
+  assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorFallbackTimer = null;/);
+});
+
+test('Dynamic Rules Select2 change handlers remove only their own namespace', () => {
+  const unnamespacedOff = dynamicEditor.match(/\.off\(['"]change['"]\)/g) || [];
+  assert.equal(unnamespacedOff.length, 0, 'No Select2 field may use an unnamespaced off(change)');
+  assert.equal(
+    (dynamicEditor.match(/\.off\(['"]change\.b2bkingDynamicRuleEditor['"]\)\.on\(['"]change\.b2bkingDynamicRuleEditor['"]/g) || []).length,
+    4,
+    'All four change handlers must use their dedicated namespace'
+  );
+});
+
+test('Group Rules editor keeps controllers, generation and pending timers across script evaluation', () => {
+  for (const name of [
+    'b2bkingGroupRuleEditorRoot',
+    'b2bkingGroupRuleEditorEventController',
+    'b2bkingGroupRuleGoldBorderEventController',
+    'b2bkingGroupRuleEditorSubmittingForm',
+    'b2bkingGroupRuleEditorRuleNameTimeout',
+    'b2bkingGroupRuleEditorRollingDaysTimeout',
+    'b2bkingGroupRuleEditorThresholdTimeout',
+    'b2bkingGroupRuleEditorRestoreButtonTimeout',
+    'b2bkingGroupRuleEditorNotificationTimeout'
+  ]) {
+    const pattern = new RegExp('var ' + name + ' = window\\.' + name + ' \\|\\| null;');
+    assert.match(groupEditor, pattern, 'The ' + name + ' reference must survive a second script evaluation');
+  }
+
+  assert.match(
+    groupEditor,
+    /var b2bkingGroupRuleEditorGeneration = window\.b2bkingGroupRuleEditorGeneration \|\| 0;/
+  );
+  assert.equal(
+    (groupEditor.match(/var b2bkingGroupRuleGoldBorderEventController\s*=/g) || []).length,
+    1,
+    'Gold-border controller must not be reset by a second declaration later in the file'
+  );
+});
