@@ -437,7 +437,7 @@ function bindEditorEvents() {
     });
     
     // Countries change (multiple select)
-    jQuery('#b2bking_rule_countries_pro').off('change').on('change', function() {
+    jQuery('#b2bking_rule_countries_pro').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
         clearCardError(jQuery(this));
         updateRulePreview();
         // Check for gold border
@@ -571,7 +571,7 @@ function bindEditorEvents() {
     });
     
     // Multiple options selector change
-    jQuery('.b2bking-pro-select-multiple-options').off('change').on('change', function() {
+    jQuery('.b2bking-pro-select-multiple-options').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
         var selectedValues = jQuery(this).val();
         jQuery('#b2bking_rule_who_multiple_options_pro').val(selectedValues ? selectedValues.join(',') : '');
         updateRulePreview();
@@ -580,7 +580,7 @@ function bindEditorEvents() {
     });
     
     // Specific users selector change
-    jQuery('#b2bking_specific_users_selector_pro').off('change').on('change', function() {
+    jQuery('#b2bking_specific_users_selector_pro').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
         var selectedValues = jQuery(this).val();
         // Format user IDs with 'user_' prefix
         var formattedValues = selectedValues ? selectedValues.map(function(id) {
@@ -593,7 +593,7 @@ function bindEditorEvents() {
     });
     
     // Content selector change
-    jQuery('#b2bking_content_selector_pro').off('change').on('change', function() {
+    jQuery('#b2bking_content_selector_pro').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
         var selectedValues = jQuery(this).val();
         jQuery('#b2bking_rule_select_applies_multiple_options_pro').val(selectedValues ? selectedValues.join(',') : '');
         updateRulePreview();
