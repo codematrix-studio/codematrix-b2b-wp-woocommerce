@@ -74,3 +74,33 @@ test('Group Rules editor keeps controllers, generation and pending timers across
     'Gold-border controller must not be reset by a second declaration later in the file'
   );
 });
+
+
+test('Dynamic Rules save callbacks are invalidated when AJAX navigation leaves the editor', () => {
+  assert.match(
+    dynamicEditor,
+    /var b2bkingDynamicRuleEditorGeneration = window\.b2bkingDynamicRuleEditorGeneration \|\| 0;/
+  );
+  assert.match(
+    dynamicEditor,
+    /function isDynamicRuleEditorRequestCurrent\(generation\)[\s\S]*?generation === b2bkingDynamicRuleEditorGeneration[\s\S]*?b2bkingDynamicRuleEditorRoot\.isConnected/
+  );
+
+  const cleanupStart = dynamicEditor.indexOf('function cleanupRuleIndividualEditor()');
+  const cleanupEnd = dynamicEditor.indexOf('\n}\n', cleanupStart);
+  assert.notEqual(cleanupStart, -1);
+  assert.notEqual(cleanupEnd, -1);
+  const cleanup = dynamicEditor.slice(cleanupStart, cleanupEnd);
+  assert.match(cleanup, /b2bkingDynamicRuleEditorGeneration\+\+/);
+  assert.match(cleanup, /window\.b2bkingDynamicRuleEditorSubmitting = false/);
+  assert.match(cleanup, /clearTimeout\(b2bkingDynamicRuleEditorRestoreButtonTimeout\)/);
+
+  assert.match(dynamicEditor, /var editorGeneration = b2bkingDynamicRuleEditorGeneration;/);
+  assert.equal(
+    (dynamicEditor.match(/if \(!isDynamicRuleEditorRequestCurrent\(editorGeneration\)\)/g) || []).length,
+    3,
+    'Success, error and complete callbacks must all ignore a departed editor generation'
+  );
+  assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorRestoreButtonTimeout = setTimeout/);
+  assert.match(dynamicEditor, /if \(isDynamicRuleEditorRequestCurrent\(editorGeneration\)\) \{\s*restoreButtonState\(\)/);
+});
