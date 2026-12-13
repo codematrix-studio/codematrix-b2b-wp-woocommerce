@@ -43,6 +43,14 @@ const Content = ({ eventRegistration, emitResponse }) => {
     const uploadRequestRef = useRef(0);
     const { onPaymentProcessing } = eventRegistration;
 
+    // Ignore any upload response that arrives after this payment-method UI unmounts.
+    // The server-side upload is allowed to finish; only stale React state updates are blocked.
+    useEffect(() => {
+        return () => {
+            uploadRequestRef.current++;
+        };
+    }, []);
+
     useEffect(() => {
         const unsubscribe = onPaymentProcessing(() => {
             if (b2bking_po_settings.po_number_required && !poNumber) {
