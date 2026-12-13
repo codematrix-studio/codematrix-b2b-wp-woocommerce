@@ -32,7 +32,7 @@ The first singleton regression expected a second `load_rules` response after rei
 
 A second browser regression now exercises the actual AJAX navigation from Group Rules to Dynamic Rules, registers a page-owned timeout, and asserts that the old controller is aborted, the generation advances, the root is released, the timer registry is empty and the callback never executes.
 
-**Validation status:** Static CI #1896 passed for the same-page singleton test; Static CI #1897 passed for the real page-exit cleanup test. Runtime CI #855 is exercising the corrected singleton regression, and Runtime CI #856 is exercising both singleton and page-exit cleanup regressions. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1896 and #1897 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #855 passed in full on PHP 8.2 and PHP 8.5; both jobs passed the corrected same-page singleton regression and all subsequent HTTP/runtime checks. Runtime #856 passed in full on PHP 8.2 with 33/33 browser tests, including the real Group Rules page-exit cleanup regression; its PHP 8.5 job is still running the browser suite. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 203. Browser login fixture — submit WordPress credentials synchronously to avoid Chromium autofill races (2026-12-13)
 
