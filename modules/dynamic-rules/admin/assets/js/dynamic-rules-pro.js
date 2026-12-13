@@ -410,7 +410,9 @@
         }
 
         toggleRuleStatus(ruleId, enabled) {
-            if (this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
+
+            const generation = this.pageGeneration;
 
             // Update visual state immediately
             this.updateRuleVisualState(ruleId, enabled);
@@ -425,6 +427,7 @@
                     enabled: enabled ? 'true' : 'false'
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         const statusText = enabled ? b2bking.grpro_enabled : b2bking.grpro_disabled;
                         this.showMessage('success', response.data.message || b2bking.grpro_rule_status_updated.replace('%s', statusText));
@@ -440,6 +443,7 @@
                     }
                 },
                 error: (xhr, status, error) => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_error_updating_rule_status);
                     console.error('AJAX Error:', error);
                     // Revert visual state on error
@@ -557,9 +561,11 @@
         }
 
         deleteRule(ruleId) {
-            if (!confirm(b2bking.grpro_confirm_delete_rule)) {
+            if (!this.isCurrentPage(this.pageGeneration) || !confirm(b2bking.grpro_confirm_delete_rule)) {
                 return;
             }
+
+            const generation = this.pageGeneration;
 
             $.ajax({
                 url: ajaxurl,
@@ -570,6 +576,7 @@
                     rule_id: ruleId
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', response.data.message || b2bking.grpro_rule_deleted_successfully);
                         
@@ -588,6 +595,7 @@
                     }
                 },
                 error: (xhr, status, error) => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_error_deleting_rule);
                     console.error('AJAX Error:', error);
                 }
@@ -595,19 +603,20 @@
         }
 
         loadRules() {
-            if (this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
 
+            const generation = this.pageGeneration;
             this.isLoading = true;
-            
-            // Only show loading if not already shown (to avoid double loading states)
+
+            // Only show loading if not already shown (to avoid double loading states).
             if (!$('#rules_loading').is(':visible')) {
                 this.showLoading();
             }
-            
-            // Get search term from either search input
+
+            // Get search term from either search input.
             const searchTerm = $('#rules_search').val() || $('#rule_search').val() || '';
-            
-            $.ajax({
+
+            const request = $.ajax({
                 url: ajaxurl,
                 type: 'POST',
                 data: {
@@ -622,6 +631,7 @@
                     per_page: this.itemsPerPage
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.rules = response.data.rules || [];
                         this.totalItems = response.data.total_items || 0;
@@ -636,14 +646,20 @@
                     }
                 },
                 error: (xhr, status, error) => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.hideLoading();
                     this.showMessage('error', b2bking.grpro_error_loading_rules);
                     console.error('AJAX Error:', error);
                 },
                 complete: () => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.isLoading = false;
+                    if (this.loadRulesRequest === request) {
+                        this.loadRulesRequest = null;
+                    }
                 }
             });
+            this.loadRulesRequest = request;
         }
 
         clearFilters() {
