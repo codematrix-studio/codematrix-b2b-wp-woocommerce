@@ -37,8 +37,9 @@ test('Group Rules editor keeps its controllers when the editor script is loaded 
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#wp-submit').click();
   await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
 
@@ -104,8 +105,9 @@ test('Group Rules controller stays singleton when its script is loaded again', a
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#wp-submit').click();
   await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
 
@@ -151,8 +153,9 @@ test('Group Rules editor aborts stale save callbacks and timers when AJAX naviga
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await Promise.all([
     page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
       waitUntil: 'domcontentloaded',
@@ -295,8 +298,9 @@ test('Group Rules editor creates, updates, lists and deletes a real rule through
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await Promise.all([
     page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
       waitUntil: 'domcontentloaded',
