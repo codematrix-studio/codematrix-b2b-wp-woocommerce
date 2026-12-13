@@ -15,12 +15,63 @@ var b2bkingDynamicRuleEditorRoot = window.b2bkingDynamicRuleEditorRoot || null;
 var b2bkingDynamicRuleEditorGeneration = window.b2bkingDynamicRuleEditorGeneration || 0;
 var b2bkingDynamicRuleEditorSubmitting = !!window.b2bkingDynamicRuleEditorSubmitting;
 var b2bkingDynamicRuleEditorRestoreButtonTimeout = window.b2bkingDynamicRuleEditorRestoreButtonTimeout || null;
+var b2bkingDynamicRuleEditorTimeouts = window.b2bkingDynamicRuleEditorTimeouts || [];
+var previewRefreshFallbackTimers = window.b2bkingDynamicRuleEditorPreviewRefreshFallbackTimers || [];
+var b2bkingDynamicRuleEditorCardNumbersFrameOne = window.b2bkingDynamicRuleEditorCardNumbersFrameOne || null;
+var b2bkingDynamicRuleEditorCardNumbersFrameTwo = window.b2bkingDynamicRuleEditorCardNumbersFrameTwo || null;
+var updateCardNumbersPending = !!window.b2bkingDynamicRuleEditorCardNumbersPending;
+window.b2bkingDynamicRuleEditorTimeouts = b2bkingDynamicRuleEditorTimeouts;
+window.b2bkingDynamicRuleEditorPreviewRefreshFallbackTimers = previewRefreshFallbackTimers;
 
 function isDynamicRuleEditorRequestCurrent(generation) {
     return generation === b2bkingDynamicRuleEditorGeneration &&
         !!b2bkingDynamicRuleEditorRoot &&
         b2bkingDynamicRuleEditorRoot.isConnected &&
         document.querySelector('.b2bking-rule-builder') === b2bkingDynamicRuleEditorRoot;
+}
+
+function removeDynamicRuleEditorTimeoutId(timerId) {
+    var timeoutIndex = b2bkingDynamicRuleEditorTimeouts.indexOf(timerId);
+    if (timeoutIndex !== -1) {
+        b2bkingDynamicRuleEditorTimeouts.splice(timeoutIndex, 1);
+    }
+
+    var previewIndex = previewRefreshFallbackTimers.indexOf(timerId);
+    if (previewIndex !== -1) {
+        previewRefreshFallbackTimers.splice(previewIndex, 1);
+    }
+}
+
+function cancelDynamicRuleEditorTimeout(timerId) {
+    if (!timerId) {
+        return;
+    }
+    window.clearTimeout(timerId);
+    removeDynamicRuleEditorTimeoutId(timerId);
+}
+
+function scheduleDynamicRuleEditorTimeout(callback, delay) {
+    var generation = b2bkingDynamicRuleEditorGeneration;
+    var timerId = window.setTimeout(function() {
+        removeDynamicRuleEditorTimeoutId(timerId);
+        if (!isDynamicRuleEditorRequestCurrent(generation)) {
+            return;
+        }
+        callback();
+    }, delay);
+
+    b2bkingDynamicRuleEditorTimeouts.push(timerId);
+    window.b2bkingDynamicRuleEditorTimeouts = b2bkingDynamicRuleEditorTimeouts;
+    return timerId;
+}
+
+function clearDynamicRuleEditorTimeouts() {
+    while (b2bkingDynamicRuleEditorTimeouts.length) {
+        window.clearTimeout(b2bkingDynamicRuleEditorTimeouts.pop());
+    }
+    previewRefreshFallbackTimers.length = 0;
+    window.b2bkingDynamicRuleEditorTimeouts = b2bkingDynamicRuleEditorTimeouts;
+    window.b2bkingDynamicRuleEditorPreviewRefreshFallbackTimers = previewRefreshFallbackTimers;
 }
 
 function isRuleIndividualEditorInitialized(root) {
@@ -51,6 +102,20 @@ function cleanupRuleIndividualEditor() {
         b2bkingDynamicRuleEditorRestoreButtonTimeout = null;
         window.b2bkingDynamicRuleEditorRestoreButtonTimeout = null;
     }
+    clearDynamicRuleEditorTimeouts();
+
+    if (b2bkingDynamicRuleEditorCardNumbersFrameOne !== null) {
+        window.cancelAnimationFrame(b2bkingDynamicRuleEditorCardNumbersFrameOne);
+        b2bkingDynamicRuleEditorCardNumbersFrameOne = null;
+        window.b2bkingDynamicRuleEditorCardNumbersFrameOne = null;
+    }
+    if (b2bkingDynamicRuleEditorCardNumbersFrameTwo !== null) {
+        window.cancelAnimationFrame(b2bkingDynamicRuleEditorCardNumbersFrameTwo);
+        b2bkingDynamicRuleEditorCardNumbersFrameTwo = null;
+        window.b2bkingDynamicRuleEditorCardNumbersFrameTwo = null;
+    }
+    updateCardNumbersPending = false;
+    window.b2bkingDynamicRuleEditorCardNumbersPending = false;
 
     [
         'b2bkingDynamicRuleSearchEventController',
@@ -720,12 +785,10 @@ function isCardVisible(cardId) {
            $card.outerHeight() > 0;
 }
 
-// Manage preview refresh retries so the preview reflects pre-filled data reliably
-var previewRefreshFallbackTimers = [];
-
+// Manage preview refresh retries so the preview reflects pre-filled data reliably.
 function clearPreviewRefreshFallbackTimers() {
     while (previewRefreshFallbackTimers.length) {
-        clearTimeout(previewRefreshFallbackTimers.pop());
+        cancelDynamicRuleEditorTimeout(previewRefreshFallbackTimers[previewRefreshFallbackTimers.length - 1]);
     }
 }
 
