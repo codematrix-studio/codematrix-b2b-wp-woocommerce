@@ -101,6 +101,7 @@ test('Dynamic Rules save callbacks are invalidated when AJAX navigation leaves t
     3,
     'Success, error and complete callbacks must all ignore a departed editor generation'
   );
-  assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorRestoreButtonTimeout = setTimeout/);
+  assert.match(dynamicEditor, /b2bkingDynamicRuleEditorRestoreButtonTimeout = setTimeout/);
+  assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorRestoreButtonTimeout = b2bkingDynamicRuleEditorRestoreButtonTimeout;/);
   assert.match(dynamicEditor, /if \(isDynamicRuleEditorRequestCurrent\(editorGeneration\)\) \{\s*restoreButtonState\(\)/);
 });
