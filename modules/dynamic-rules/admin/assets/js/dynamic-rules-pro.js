@@ -1942,20 +1942,31 @@
         }
     }
 
-    // Initialize when document is ready. The admin AJAX loader can request this
-    // script again after the initial page load, so keep one controller instance.
-    $(document).ready(function() {
-        if ($('#b2bking_dynamic_rules_pro_main_container').length === 0) {
-            return;
-        }
-
+    // Initialize or release the manager whenever the admin AJAX shell changes page.
+    // The same callback also handles a second evaluation of this script.
+    function initializeDynamicRulesProPage() {
+        const root = document.getElementById('b2bking_dynamic_rules_pro_main_container');
         const existingInstance = window.b2bkingDynamicRulesProInstance;
-        if (existingInstance && typeof existingInstance.reinitialize === 'function') {
-            existingInstance.reinitialize();
+
+        if (root) {
+            if (existingInstance && typeof existingInstance.reinitialize === 'function') {
+                existingInstance.reinitialize();
+                return;
+            }
+
+            window.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro();
             return;
         }
 
-        window.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro();
-    });
+        if (existingInstance && typeof existingInstance.cleanupPage === 'function') {
+            existingInstance.cleanupPage();
+        }
+    }
+
+    $(document)
+        .off('b2bking_ajax_page_loaded.b2bkingDynamicRulesProLifecycle')
+        .on('b2bking_ajax_page_loaded.b2bkingDynamicRulesProLifecycle', initializeDynamicRulesProPage);
+
+    $(document).ready(initializeDynamicRulesProPage);
 
 })(jQuery);
