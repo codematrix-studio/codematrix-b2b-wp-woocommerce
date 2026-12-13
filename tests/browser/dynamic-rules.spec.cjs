@@ -188,6 +188,69 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('Dynamic Rules editor keeps its controllers when the editor script is loaded again', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  await page.locator('#user_pass').fill(adminPassword);
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#wp-submit').click();
+  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rule_pro_editor`, {
+    waitUntil: 'domcontentloaded',
+  });
+  expect(response?.status(), 'Dynamic Rules editor page HTTP status').toBe(200);
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_main_container')).toBeVisible({ timeout: 10000 });
+
+  await page.waitForFunction(() =>
+    window.b2bkingRuleEditorEventController &&
+    window.b2bkingDynamicRuleGoldBorderEventController &&
+    window.b2bkingDynamicRuleEditorRoot
+  );
+
+  const scriptUrl = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map(entry => entry.name)
+      .find(url => url.includes('/modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js'))
+  );
+  expect(scriptUrl, 'Dynamic Rules editor script URL from Resource Timing').toBeTruthy();
+
+  await page.evaluate(() => {
+    window.__previousDynamicRuleEditorState = {
+      root: window.b2bkingDynamicRuleEditorRoot,
+      editorController: window.b2bkingRuleEditorEventController,
+      goldController: window.b2bkingDynamicRuleGoldBorderEventController,
+      dropdownController: window.b2bkingCustomRuleTypeDropdownController || null
+    };
+  });
+
+  await page.addScriptTag({ url: scriptUrl });
+
+  expect(
+    await page.evaluate(() => window.b2bkingDynamicRuleEditorRoot === window.__previousDynamicRuleEditorState.root),
+    'Reloading the editor script retains the active editor root'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingRuleEditorEventController === window.__previousDynamicRuleEditorState.editorController &&
+      !window.b2bkingRuleEditorEventController.signal.aborted
+    ),
+    'Reloading the editor script preserves the current editor listener controller'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingDynamicRuleGoldBorderEventController === window.__previousDynamicRuleEditorState.goldController &&
+      !window.b2bkingDynamicRuleGoldBorderEventController.signal.aborted
+    ),
+    'Reloading the editor script preserves the current gold-border controller'
+  ).toBe(true);
+  expect(pageErrors, 'Uncaught Dynamic Rules editor script reload errors').toEqual([]);
+});
+
 test('Add New Rule opens the editor and initializes its form', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
