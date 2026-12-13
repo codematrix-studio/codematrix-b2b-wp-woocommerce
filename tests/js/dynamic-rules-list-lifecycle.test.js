@@ -101,7 +101,7 @@ test('Dynamic Rules list load callbacks reject stale page generations and track 
     'Success, error and complete callbacks must all reject stale list generations'
   );
   assert.match(loadRules, /this\.loadRulesRequest = request/);
-  assert.match(loadRules, /if \(this\.loadRulesRequest === request\)\s*this\.loadRulesRequest = null/);
+  assert.match(loadRules, /if \(this\.loadRulesRequest === request\) \{\s*this\.loadRulesRequest = null;\s*\}/);
 });
 
 test('Dynamic Rules mutations ignore late callbacks after the list page has changed', () => {
