@@ -1,3 +1,17 @@
+## 200. Browser test fixtures — stabilize WordPress login against Chromium autofill (2026-12-13)
+
+**Test commits:**
+- `256faee47fc0d28ad79920714214f728d8b2759a` — Admin Dashboard tests (four login flows).
+- `45272073b12c02bc6eaf738a05ebb181c0a9a436` — Dynamic Rules tests (two login flows).
+- `edd0f823dec1d9d7e8e25fbe36fe5eed6dde2967` — Group Rules tests (four login flows).
+- `a025382e41ee2e597582ab2ab42c32ea9b9a47a8` — Early Access test (one login flow).
+
+Runtime #832 exposed one remaining intermittent login fixture: in the admin AJAX page-switch regression, the test filled `#user_pass` first and then `#user_login`. Chromium autofill could run after the username update and clear the already-filled password, so the subsequent submit stayed on `wp-login.php` until the 25-second `waitForURL` timeout. The code under test and the page-switch response guard were not the failure.
+
+Reordered the fixture interactions consistently to fill username first and password last across all four browser spec files. The page-switch test continues to await the navigation and submit concurrently; only the autofill-sensitive input order changed.
+
+**Validation status:** Static CI #1870/#1871/#1872 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #837/#838/#839 are rerunning the affected login/browser suites on PHP 8.2 and 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 199. Dynamic Rules Editor — keep Select2-owned events when replacing editor change handlers (2026-12-13)
 
 **Source commit:** `0ef4d76a3e436d08ecc57f0f1f03d074e36f56b6`.
@@ -9,7 +23,7 @@ Replaced the broad removal with the dedicated `change.b2bkingDynamicRuleEditor` 
 
 Added `tests/js/editor-script-reload-state.test.js` to assert all four namespaced bindings exist and no unnamespaced `.off('change')` remains in this editor script.
 
-**Validation status:** Static CI #1867 and Runtime CI #836 are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1867 passed for the source change, and Static CI #1868 passed the standalone namespace/state regression tests across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #836 passed Browser Acceptance and the remaining HTTP/runtime checks on PHP 8.5; its PHP 8.2 job passed Browser Acceptance and was completing post-browser cleanup/runtime steps at the latest check. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 198. Dynamic Rules and Group Rules individual editors — preserve controllers across script re-evaluation (2026-12-13)
 
@@ -27,7 +41,7 @@ The state declarations now initialize from their existing `window` values, prese
 
 The browser regressions open the real individual editor page, retrieve the enqueued source URL from Resource Timing, inject the same script a second time, and assert that the root, controller identities, active signals and Group Rules generation remain unchanged. This tests repeated evaluation without forcing navigation away from the editor.
 
-**Validation status:** Static CI #1863/#1864 passed for source changes and #1865 passed for the Dynamic Rules reload test. Static CI #1866 is in progress for the Group Rules reload test. Runtime CI #832–#835 are exercising the editor source and regression tests. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1863/#1864/#1865/#1866 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #833 passed fully on PHP 8.2 and 8.5; #834 passed fully on PHP 8.2 and 8.5 with 30/30 browser tests per job; #835 passed fully on PHP 8.2 and 8.5 with 31/31 browser tests per job, including both editor reload tests and Group Rules CRUD/stale-save tests. Runtime #832 failed only on PHP 8.2 because the separate admin page-switch test entered a WordPress login autofill race; its PHP 8.5 job passed. Login order was corrected in §200 and rerun as #837–#839. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 197. Group Rules admin — browser acceptance for create, update, list and individual delete (2026-12-13)
 
