@@ -111,6 +111,25 @@ test('checkout create-account toggle survives WooCommerce checkout fragment repl
   );
 });
 
+test('country-selector Select2 popup scroll handler survives fragment replacement', () => {
+  const block = extractBlock(
+    "/* Fix country-selector scroll issues in popups, including selectors created by checkout fragments. */",
+    "/* Conversations START */",
+    'country-selector Select2 popup scroll handler'
+  );
+
+  assert.match(block, /\$\('body'\)/);
+  assert.match(block, /\.off\('select2:open\.b2bkingCountrySelectorScroll', '\.b2bking_country_field_selector select'\)/);
+  assert.match(block, /\.on\('select2:open\.b2bkingCountrySelectorScroll', '\.b2bking_country_field_selector select'/);
+  assert.match(block, /\$\(e\.target\)\.parents\(\)\.off\(evt\)/);
+  assert.match(block, /\$\(window\)\.off\(evt\)/);
+  assert.doesNotMatch(
+    block,
+    /\$\('\.b2bking_country_field_selector select'\)\.on\(/,
+    'The Select2 handler must not be bound directly to replaceable country selects'
+  );
+});
+
 test('shipping country VAT check survives WooCommerce checkout fragment replacement', () => {
   const block = extractBlock(
     "// Check if delivery country is different than shop country.",
