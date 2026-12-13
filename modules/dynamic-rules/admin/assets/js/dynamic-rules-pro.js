@@ -1426,17 +1426,20 @@
         }
 
         updateRuleOrder(newOrder) {
-            if (this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
 
-            // Debounce the update to prevent multiple rapid calls
-            clearTimeout(this.orderUpdateTimeout);
-            this.orderUpdateTimeout = setTimeout(() => {
+            // Debounce the update and keep the timer owned by the current page.
+            this.clearPageTimeout(this.orderUpdateTimeout);
+            this.orderUpdateTimeout = this.schedulePageTimeout(() => {
+                this.orderUpdateTimeout = null;
                 this.performOrderUpdate(newOrder);
             }, 100);
         }
 
         performOrderUpdate(newOrder) {
-            if (this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
+
+            const generation = this.pageGeneration;
 
             $.ajax({
                 url: ajaxurl,
@@ -1447,6 +1450,7 @@
                     order: newOrder
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_rule_order_updated);
                         // Update the rules array with new order
@@ -1458,6 +1462,7 @@
                     }
                 },
                 error: (xhr, status, error) => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_error_updating_rule_order);
                     console.error('AJAX Error:', error);
                     // Reload rules to reset order
@@ -1469,13 +1474,15 @@
 
 
         debounceSearch(searchTerm) {
-            clearTimeout(this.searchTimeout);
-            
-            // Hide pagination immediately when user starts typing
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+            this.clearPageTimeout(this.searchTimeout);
+
+            // Hide pagination immediately when user starts typing.
             $('#rules_pagination').hide();
-            
-            this.searchTimeout = setTimeout(() => {
-                this.currentPage = 1; // Reset to first page when searching
+
+            this.searchTimeout = this.schedulePageTimeout(() => {
+                this.searchTimeout = null;
+                this.currentPage = 1; // Reset to first page when searching.
                 this.loadRules();
             }, 300);
         }
@@ -1516,20 +1523,25 @@
         }
 
         hideLoading() {
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+
+            const generation = this.pageGeneration;
             const elapsedTime = this.loadingStartTime ? Date.now() - this.loadingStartTime : 0;
             const remainingTime = Math.max(0, this.minLoadingTime - elapsedTime);
-            
+
             const showContent = () => {
-                // Remove loading class from body
+                if (!this.isCurrentPage(generation)) return;
+
+                // Remove loading class from body.
                 $('body').removeClass('loading');
-                
-                // Hide loading container
+
+                // Hide loading container.
                 $('.b2bking_dynamic_rules_pro_loading_container').hide();
-                
-                // Show content containers
+
+                // Show content containers.
                 $('.b2bking_dynamic_rules_pro_content_container').addClass('show').show();
-                
-                // Show only the appropriate view container based on current view
+
+                // Show only the appropriate view container based on current view.
                 const currentView = $('.b2bking_dynamic_rules_pro_view_btn.active').data('view') || 'grid';
                 if (currentView === 'grid') {
                     $('#rules_grid').show();
@@ -1538,12 +1550,12 @@
                     $('#rules_grid').hide();
                     $('#rules_list').show();
                 }
-                
-                // Show pagination after loading is complete (only if total rules > 20)
+
+                // Show pagination after loading is complete (only if total rules > 20).
                 if (this.totalItems > 20) {
                     $('#rules_pagination').show();
-                    
-                    // Show/hide pagination controls based on number of pages
+
+                    // Show/hide pagination controls based on number of pages.
                     if (this.totalPages > 1) {
                         $('.b2bking_dynamic_rules_pro_pagination_controls').show();
                         $('#rules_pagination').removeClass('single-page');
@@ -1552,13 +1564,14 @@
                         $('#rules_pagination').addClass('single-page');
                     }
                 }
+
+                this.loadingTimeout = null;
             };
-            
+
+            this.clearPageTimeout(this.loadingTimeout);
             if (remainingTime > 0) {
-                // Wait for the remaining time before showing content
-                setTimeout(showContent, remainingTime);
+                this.loadingTimeout = this.schedulePageTimeout(showContent, remainingTime);
             } else {
-                // Minimum time has already passed, show content immediately
                 showContent();
             }
         }
@@ -1604,14 +1617,16 @@
         }
 
         applyEntranceAnimations() {
-            // Apply smooth entrance animations only on first load
-            // Calculate delay to ensure animations start after loading screen is hidden
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+
+            // Apply smooth entrance animations only on first load.
             const elapsedTime = this.loadingStartTime ? Date.now() - this.loadingStartTime : 0;
             const remainingLoadingTime = Math.max(0, this.minLoadingTime - elapsedTime);
-            const animationDelay = remainingLoadingTime + 150; // Extra 150ms after loading hides
-            
-            setTimeout(() => {
-                // Apply animation to all cards simultaneously (no staggered delays)
+            const animationDelay = remainingLoadingTime + 150;
+
+            this.clearPageTimeout(this.animationTimeout);
+            this.animationTimeout = this.schedulePageTimeout(() => {
+                this.animationTimeout = null;
                 $('.b2bking_dynamic_rules_pro_rule_card').addClass('animate-in');
             }, animationDelay);
         }
