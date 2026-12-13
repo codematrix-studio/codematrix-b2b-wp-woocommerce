@@ -12,6 +12,16 @@ jQuery(document).ready(function($) {
 // Remember the root bound to the current editor instance. The editor script can
 // execute before the global AJAX page-loaded event, so initialization must be idempotent.
 var b2bkingDynamicRuleEditorRoot = window.b2bkingDynamicRuleEditorRoot || null;
+var b2bkingDynamicRuleEditorGeneration = window.b2bkingDynamicRuleEditorGeneration || 0;
+var b2bkingDynamicRuleEditorSubmitting = !!window.b2bkingDynamicRuleEditorSubmitting;
+var b2bkingDynamicRuleEditorRestoreButtonTimeout = window.b2bkingDynamicRuleEditorRestoreButtonTimeout || null;
+
+function isDynamicRuleEditorRequestCurrent(generation) {
+    return generation === b2bkingDynamicRuleEditorGeneration &&
+        !!b2bkingDynamicRuleEditorRoot &&
+        b2bkingDynamicRuleEditorRoot.isConnected &&
+        document.querySelector('.b2bking-rule-builder') === b2bkingDynamicRuleEditorRoot;
+}
 
 function isRuleIndividualEditorInitialized(root) {
     if (!root || root !== b2bkingDynamicRuleEditorRoot ||
@@ -27,6 +37,21 @@ function isRuleIndividualEditorInitialized(root) {
 
 // Clean up editor-owned listeners and body-level UI when AJAX navigation replaces the page.
 function cleanupRuleIndividualEditor() {
+    // Invalidate save callbacks before removing the editor root. The server-side
+    // request may finish, but its old page instance must not mutate a later screen.
+    b2bkingDynamicRuleEditorGeneration++;
+    window.b2bkingDynamicRuleEditorGeneration = b2bkingDynamicRuleEditorGeneration;
+
+    isSubmitting = false;
+    b2bkingDynamicRuleEditorSubmitting = false;
+    window.b2bkingDynamicRuleEditorSubmitting = false;
+
+    if (b2bkingDynamicRuleEditorRestoreButtonTimeout) {
+        clearTimeout(b2bkingDynamicRuleEditorRestoreButtonTimeout);
+        b2bkingDynamicRuleEditorRestoreButtonTimeout = null;
+        window.b2bkingDynamicRuleEditorRestoreButtonTimeout = null;
+    }
+
     [
         'b2bkingDynamicRuleSearchEventController',
         'b2bkingDynamicRuleCardEventController',
@@ -1079,8 +1104,8 @@ function updateRulePreview() {
     jQuery('#rule-preview-text').html(fullPreviewText);
 }
 
-// Global submission guard to prevent duplicate submissions
-var isSubmitting = false;
+// Global submission guard to prevent duplicate submissions.
+var isSubmitting = !!window.b2bkingDynamicRuleEditorSubmitting;
 
 function saveRule() {
     // Prevent multiple simultaneous submissions
@@ -1090,10 +1115,15 @@ function saveRule() {
     }
     
     isSubmitting = true;
-    
+    b2bkingDynamicRuleEditorSubmitting = true;
+    window.b2bkingDynamicRuleEditorSubmitting = true;
+    var editorGeneration = b2bkingDynamicRuleEditorGeneration;
+
     // Validate form
     if (!validateDynamicRuleForm()) {
         isSubmitting = false; // Reset guard on validation failure
+        b2bkingDynamicRuleEditorSubmitting = false;
+        window.b2bkingDynamicRuleEditorSubmitting = false;
         return;
     }
         
@@ -1191,6 +1221,10 @@ function saveRule() {
         type: 'POST',
         data: formData,
         success: function(response) {
+            if (!isDynamicRuleEditorRequestCurrent(editorGeneration)) {
+                return;
+            }
+
             if (response.success) {
                 showMessageEditor('success', b2bking.grpro_rule_saved_successfully, 1000, hidepreview = true); // set time to 500 so it only appears quickly
                 showSaveSuccessNotification();
@@ -1233,20 +1267,37 @@ function saveRule() {
             }
         },
         error: function(xhr, status, error) {
+            if (!isDynamicRuleEditorRequestCurrent(editorGeneration)) {
+                return;
+            }
             showMessageEditor('error', b2bking.grpro_error_saving_rule_retry);
         },
         complete: function() {
-            // Reset submission guard
+            if (!isDynamicRuleEditorRequestCurrent(editorGeneration)) {
+                return;
+            }
+
+            // Reset submission guard for this still-active editor instance.
             isSubmitting = false;
-            
+            b2bkingDynamicRuleEditorSubmitting = false;
+            window.b2bkingDynamicRuleEditorSubmitting = false;
+
             // Ensure minimum loading time of 0.5 seconds
             var elapsedTime = Date.now() - loadingStartTime;
             var minLoadingTime = 500; // 0.5 seconds
             
             if (elapsedTime < minLoadingTime) {
-                setTimeout(function() {
-                    restoreButtonState();
+                if (b2bkingDynamicRuleEditorRestoreButtonTimeout) {
+                    clearTimeout(b2bkingDynamicRuleEditorRestoreButtonTimeout);
+                }
+                b2bkingDynamicRuleEditorRestoreButtonTimeout = setTimeout(function() {
+                    b2bkingDynamicRuleEditorRestoreButtonTimeout = null;
+                    window.b2bkingDynamicRuleEditorRestoreButtonTimeout = null;
+                    if (isDynamicRuleEditorRequestCurrent(editorGeneration)) {
+                        restoreButtonState();
+                    }
                 }, minLoadingTime - elapsedTime);
+                window.b2bkingDynamicRuleEditorRestoreButtonTimeout = b2bkingDynamicRuleEditorRestoreButtonTimeout;
             } else {
                 restoreButtonState();
             }
