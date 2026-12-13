@@ -1,3 +1,34 @@
+## 199. Dynamic Rules Editor — keep Select2-owned events when replacing editor change handlers (2026-12-13)
+
+**Source commit:** `0ef4d76a3e436d08ecc57f0f1f03d074e36f56b6`.
+**Standalone regression commit:** `0e48d6ff197432c0f50b6ee531f0737369f1793a`.
+
+Four selector handlers in `dynamic-rule-pro-editor.js` used `.off('change').on('change', ...)`. An unnamespaced `.off('change')` removes every jQuery handler for that event type on the element, not only the plugin's callback; that can also remove Select2's own `change.select2` integration or another extension's listener.
+
+Replaced the broad removal with the dedicated `change.b2bkingDynamicRuleEditor` namespace for country, multiple-options, specific-user and content selectors. Reinitialization now replaces only this plugin's own listener and leaves unrelated Select2/WooCommerce listeners untouched.
+
+Added `tests/js/editor-script-reload-state.test.js` to assert all four namespaced bindings exist and no unnamespaced `.off('change')` remains in this editor script.
+
+**Validation status:** Static CI #1867 and Runtime CI #836 are in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 198. Dynamic Rules and Group Rules individual editors — preserve controllers across script re-evaluation (2026-12-13)
+
+**Source commits:**
+- `6d445b48e907fc1487892fbb8dc24bfa282dad94` — preserve Dynamic Rules editor root, eight AbortControllers and replace its fallback timer.
+- `2e777418f49cdb503fb63cef1c4d0b1834f8db42` — preserve Group Rules editor root, listener controllers, request generation and pending debounce/notification timers; remove a second declaration that reset the gold-border controller.
+
+**Browser regression commits:**
+- `149ff830f83bcfda08eda74ccb71d9d5edb381b2` — reinject the actual Dynamic Rules Editor script and verify root/controller identity and active signals are retained.
+- `9b77af978ac3b82b12e7045f061ff86b933a8fee` — perform the same regression for Group Rules and verify its stale-response generation is not reset.
+
+Both editor scripts declared page state with global `var ... = null` assignments. A second evaluation therefore discarded references to the controllers that still owned document-level listeners. The listeners themselves were not removed; cleanup could no longer reach them. Group Rules also reset its generation token and all tracked timer handles, and contained a second gold-border controller declaration later in the file.
+
+The state declarations now initialize from their existing `window` values, preserving the old controllers and timer IDs across a script reload. Dynamic Rules also tracks its 500 ms fallback check and cancels the prior pending copy before scheduling another. Group Rules now has only one gold-border controller declaration.
+
+The browser regressions open the real individual editor page, retrieve the enqueued source URL from Resource Timing, inject the same script a second time, and assert that the root, controller identities, active signals and Group Rules generation remain unchanged. This tests repeated evaluation without forcing navigation away from the editor.
+
+**Validation status:** Static CI #1863/#1864 passed for source changes and #1865 passed for the Dynamic Rules reload test. Static CI #1866 is in progress for the Group Rules reload test. Runtime CI #832–#835 are exercising the editor source and regression tests. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 197. Group Rules admin — browser acceptance for create, update, list and individual delete (2026-12-13)
 
 **Browser test commit:** `d6721c42187cbab6042ec4d4e9b5d71737361ee1`.
