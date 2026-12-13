@@ -189,6 +189,116 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('Dynamic Rules editor ignores a late save response after AJAX navigation leaves the editor', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
+  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
+  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
+  await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
+  await Promise.all([
+    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
+      waitUntil: 'domcontentloaded',
+      timeout: 25000
+    }),
+    page.locator('#wp-submit').click()
+  ]);
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rule_pro_editor`, {
+    waitUntil: 'domcontentloaded'
+  });
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_main_container')).toBeVisible();
+  await expect(page.locator('#b2bking_dynamic_rule_pro_editor_form')).toBeVisible();
+
+  await page.locator('#b2bking_rule_name_pro').fill('CM Dynamic Rule Stale Save Fixture');
+  const ruleTypeSelect = page.locator('#b2bking_rule_select_what_pro');
+  const ruleTypeButton = page.locator('.b2bking-custom-rule-type-dropdown .b2bking-custom-dropdown-button');
+  await ruleTypeButton.click();
+  await page.locator('.b2bking-custom-dropdown-option[data-value="discount_percentage"]').click();
+  await expect(ruleTypeSelect).toHaveValue('discount_percentage');
+  await page.locator('.applies-option[data-applies="cart_total"]').click();
+  await page.locator('#b2bking_rule_select_who_pro').selectOption('all_registered');
+  await page.locator('#b2bking_rule_select_howmuch_pro').fill('10');
+
+  await page.waitForFunction(() =>
+    window.b2bkingDynamicRuleEditorRoot &&
+    window.b2bkingRuleEditorEventController &&
+    !window.b2bkingRuleEditorEventController.signal.aborted
+  );
+
+  await page.evaluate(() => {
+    window.__oldDynamicRuleEditorRoot = window.b2bkingDynamicRuleEditorRoot;
+    window.__oldDynamicRuleEditorController = window.b2bkingRuleEditorEventController;
+    window.__oldDynamicRuleEditorGeneration = window.b2bkingDynamicRuleEditorGeneration;
+    window.__oldDynamicRuleEditorUrl = window.location.href;
+
+    window.__originalDynamicRuleEditorAjax = jQuery.ajax;
+    jQuery.ajax = function(options) {
+      if (options && options.data && options.data.action === 'b2bking_dynamic_rules_pro_save_rule') {
+        window.__pendingDynamicRuleSave = options;
+        return {};
+      }
+      return window.__originalDynamicRuleEditorAjax.apply(this, arguments);
+    };
+  });
+
+  await page.locator('#b2bking_dynamic_rule_pro_editor_save_top').click();
+  await page.waitForFunction(() => !!window.__pendingDynamicRuleSave, { timeout: 10000 });
+  expect(
+    await page.evaluate(() => window.b2bkingDynamicRuleEditorSubmitting),
+    'The Dynamic Rules save guard is active while the request is pending'
+  ).toBe(true);
+
+  const listResponsePromise = page.waitForResponse(response => {
+    const params = new URLSearchParams(response.request().postData() || '');
+    return response.url().includes('/wp-admin/admin-ajax.php') &&
+      params.get('action') === 'b2bking_get_page_content' &&
+      params.get('page') === 'group_rules_pro' &&
+      response.status() === 200;
+  });
+  await page.evaluate(() => window.page_switch('group_rules_pro'));
+  await listResponsePromise;
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible({ timeout: 15000 });
+
+  expect(
+    await page.evaluate(() => window.__oldDynamicRuleEditorController.signal.aborted),
+    'AJAX navigation aborts the previous Dynamic Rules editor listeners'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingDynamicRuleEditorGeneration > window.__oldDynamicRuleEditorGeneration
+    ),
+    'AJAX navigation advances the Dynamic Rules editor generation'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.b2bkingDynamicRuleEditorSubmitting === false && window.isSubmitting === false),
+    'Leaving the editor releases its page-owned submission guard'
+  ).toBe(true);
+
+  await page.evaluate(() => {
+    const pending = window.__pendingDynamicRuleSave;
+    pending.success({ success: true, data: { rule_id: 987654 } });
+    pending.complete();
+    jQuery.ajax = window.__originalDynamicRuleEditorAjax;
+  });
+
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible();
+  await expect(page.locator('.b2bking_dynamic_rule_pro_editor_save_success_notification')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => window.location.href.includes('rule_id=987654')),
+    'A late Dynamic Rules save callback must not insert its rule_id into the new page URL'
+  ).toBe(false);
+  expect(
+    await page.evaluate(() => window.location.href === window.__oldDynamicRuleEditorUrl),
+    'A late Dynamic Rules save callback must not restore the departed editor URL'
+  ).toBe(false);
+  expect(pageErrors, 'Uncaught Dynamic Rules stale-save browser errors').toEqual([]);
+});
+
 test('Dynamic Rules editor keeps its controllers when the editor script is loaded again', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
