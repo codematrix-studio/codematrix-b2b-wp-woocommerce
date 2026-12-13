@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { loginAsAdmin } = require('./helpers/admin-login');
 
 const baseUrl = process.env.WP_BASE_URL || 'http://127.0.0.1:8080';
 const adminUser = process.env.WP_ADMIN_USER || 'admin';
@@ -34,14 +35,7 @@ test('Group Rules editor keeps its controllers when the editor script is loaded 
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
   const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rule_pro_editor`, {
     waitUntil: 'domcontentloaded',
@@ -102,14 +96,7 @@ test('Group Rules controller stays singleton when its script is loaded again', a
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await page.locator('#wp-submit').click();
-  await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
   const initialLoadPromise = page.waitForResponse(matchesGroupRulesAjax);
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rules_pro`);
@@ -150,20 +137,7 @@ test('Group Rules editor aborts stale save callbacks and timers when AJAX naviga
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
-      waitUntil: 'domcontentloaded',
-      timeout: 25000
-    }),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rule_pro_editor`, {
     waitUntil: 'domcontentloaded'
@@ -295,20 +269,7 @@ test('Group Rules editor creates, updates, lists and deletes a real rule through
   const uniqueTitle = `CM Group Rules Browser ${Date.now()}`;
   let createdRuleId = null;
 
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
-      waitUntil: 'domcontentloaded',
-      timeout: 25000
-    }),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
   try {
     await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rule_pro_editor`, {
