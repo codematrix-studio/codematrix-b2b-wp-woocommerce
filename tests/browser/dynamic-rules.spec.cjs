@@ -119,6 +119,77 @@ test.beforeEach(async ({ page }) => {
   expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
 });
 
+test('Dynamic Rules list aborts page handlers and timers when AJAX navigation leaves the list', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const initialLoadPromise = page.waitForResponse(response =>
+    matchesRulesAjax(response, { search: '' })
+  );
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dynamic_rules_pro`);
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible({ timeout: 10000 });
+  await initialLoadPromise;
+
+  await page.waitForFunction(() => {
+    const instance = window.b2bkingDynamicRulesProInstance;
+    return instance && instance.pageActive && instance.root &&
+      instance.eventController && !instance.eventController.signal.aborted;
+  });
+
+  await page.evaluate(() => {
+    const instance = window.b2bkingDynamicRulesProInstance;
+    window.__b2bkingPreviousDynamicRulesManager = instance;
+    window.__b2bkingPreviousDynamicRulesController = instance.eventController;
+    window.__b2bkingPreviousDynamicRulesGeneration = instance.pageGeneration;
+    window.__b2bkingDynamicRulesOldTimerRan = false;
+
+    // Keep the probe pending for the full AJAX navigation and cleanup assertions.
+    instance.schedulePageTimeout(() => {
+      window.__b2bkingDynamicRulesOldTimerRan = true;
+    }, 5000);
+    window.__b2bkingDynamicRulesOldTimerCount = instance.pageTimeouts.size;
+  });
+
+  expect(
+    await page.evaluate(() => window.__b2bkingDynamicRulesOldTimerCount),
+    'The Dynamic Rules page owns a registered delayed callback before navigation'
+  ).toBeGreaterThan(0);
+
+  const destinationResponse = page.waitForResponse(response => {
+    const params = new URLSearchParams(response.request().postData() || '');
+    return response.url().includes('/wp-admin/admin-ajax.php') &&
+      params.get('action') === 'b2bking_get_page_content' &&
+      params.get('page') === 'group_rules_pro' &&
+      response.status() === 200;
+  });
+  await page.evaluate(() => window.page_switch('group_rules_pro'));
+  await destinationResponse;
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible({ timeout: 15000 });
+
+  await page.waitForFunction(() =>
+    window.__b2bkingPreviousDynamicRulesController.signal.aborted
+  );
+
+  expect(
+    await page.evaluate(() => {
+      const instance = window.__b2bkingPreviousDynamicRulesManager;
+      return !instance.pageActive &&
+        instance.root === null &&
+        instance.eventController === null &&
+        instance.pageTimeouts.size === 0 &&
+        instance.pageGeneration > window.__b2bkingPreviousDynamicRulesGeneration;
+    }),
+    'Leaving Dynamic Rules must invalidate its page generation and release root, listeners and timers'
+  ).toBe(true);
+
+  await page.waitForTimeout(5100);
+  expect(
+    await page.evaluate(() => window.__b2bkingDynamicRulesOldTimerRan),
+    'A delayed callback owned by the previous Dynamic Rules page must not run after navigation'
+  ).toBe(false);
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
 test('Dynamic Rules list loads over AJAX and supports search, filters, views and pagination', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
