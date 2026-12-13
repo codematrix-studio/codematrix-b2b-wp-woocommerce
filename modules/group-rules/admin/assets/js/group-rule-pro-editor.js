@@ -2,16 +2,16 @@
  * B2BKing Grule Individual Editor JavaScript
  */
 
-var b2bkingGroupRuleEditorRoot = null;
-var b2bkingGroupRuleEditorEventController = null;
-var b2bkingGroupRuleGoldBorderEventController = null;
-var b2bkingGroupRuleEditorGeneration = 0;
-var b2bkingGroupRuleEditorSubmittingForm = null;
-var b2bkingGroupRuleEditorRuleNameTimeout = null;
-var b2bkingGroupRuleEditorRollingDaysTimeout = null;
-var b2bkingGroupRuleEditorThresholdTimeout = null;
-var b2bkingGroupRuleEditorRestoreButtonTimeout = null;
-var b2bkingGroupRuleEditorNotificationTimeout = null;
+var b2bkingGroupRuleEditorRoot = window.b2bkingGroupRuleEditorRoot || null;
+var b2bkingGroupRuleEditorEventController = window.b2bkingGroupRuleEditorEventController || null;
+var b2bkingGroupRuleGoldBorderEventController = window.b2bkingGroupRuleGoldBorderEventController || null;
+var b2bkingGroupRuleEditorGeneration = window.b2bkingGroupRuleEditorGeneration || 0;
+var b2bkingGroupRuleEditorSubmittingForm = window.b2bkingGroupRuleEditorSubmittingForm || null;
+var b2bkingGroupRuleEditorRuleNameTimeout = window.b2bkingGroupRuleEditorRuleNameTimeout || null;
+var b2bkingGroupRuleEditorRollingDaysTimeout = window.b2bkingGroupRuleEditorRollingDaysTimeout || null;
+var b2bkingGroupRuleEditorThresholdTimeout = window.b2bkingGroupRuleEditorThresholdTimeout || null;
+var b2bkingGroupRuleEditorRestoreButtonTimeout = window.b2bkingGroupRuleEditorRestoreButtonTimeout || null;
+var b2bkingGroupRuleEditorNotificationTimeout = window.b2bkingGroupRuleEditorNotificationTimeout || null;
 
 function clearGroupRuleEditorTimers() {
     [
@@ -781,8 +781,6 @@ function initializeGoldBorders() {
     // Bind events to name and condition elements only
     bindGoldBorderEvents();
 }
-
-var b2bkingGroupRuleGoldBorderEventController = null;
 
 function bindGoldBorderEvents() {
     if (b2bkingGroupRuleGoldBorderEventController) {
