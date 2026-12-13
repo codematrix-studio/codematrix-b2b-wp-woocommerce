@@ -1,3 +1,23 @@
+## 206. WooCommerce Blocks Purchase Order — ignore upload responses after the payment-method component unmounts (2026-12-13)
+
+**Source commit:** `9eb757e188d21cc5118334404a100ceddc29d5bc`.
+**Standalone regression commits:**
+- `34d25cf69629d50a4e1e3ee54991f893a091ea46` — add three tests for unmount invalidation, stale upload responses and preservation of the in-flight server request.
+- `f9c76175acad3696a627c6278d5ae26308d24acc` — refine the cleanup block extraction in the standalone test.
+- `210a17e22d23b99c4a75617ff63747628af7f964` — make the test locate the unmount callback directly, rather than slicing from the wrong `useEffect` boundary.
+
+The Purchase Order Checkout Block already used `uploadRequestRef` to ignore responses from an older file selection or a user-removed file. It did not advance that request generation when the React payment-method component itself unmounted (for example, when checkout switched to another payment method). A pending upload could therefore complete and call `setAttachmentId`, `setIsUploading` or `setUploadError` on a component that no longer exists.
+
+Added a separate mount-lifetime `useEffect` cleanup which increments `uploadRequestRef.current`. The existing success and error callbacks already compare their captured request ID with the current ref, so both now return before any state update after unmount.
+
+The cleanup deliberately does not abort the `fetch()` request. A server-side upload that has already started is allowed to finish; only the stale component callbacks are ignored. This avoids cancelling the upload transport and leaving server-side handling dependent on browser abort timing.
+
+Added three standalone regressions:
+- The component's unmount cleanup increments the request generation.
+- Both upload success and error callbacks compare their captured generation before touching state.
+- Cleanup does not introduce an `AbortController`/`abort()` on the in-flight upload.
+
+**Validation status:** Static CI #1903 passed for the source change across PHP 8.2–8.5. The first standalone-test version failed in #1904 because its extraction range stopped before the cleanup callback; that was a test-only failure, not a source failure. Static CI #1905 passed the follow-up test version across all four PHP versions. A further test-only correction is being verified in Static CI #1906. Runtime CI #858 is exercising the source change on PHP 8.2 and PHP 8.5. The standalone tests are source-level assertions; a browser-level checkout payment-method switch during an active upload remains NOT TESTED end-to-end. Local Herd and live WooCommerce acceptance remain outstanding.
 ## 205. Storefront country selector — delegate Select2 popup scroll handling across checkout fragment replacement (2026-12-13)
 
 **Source commit:** `88e18eb73848332d8cf689eb8f1df95fd82697a0`.
@@ -12,7 +32,7 @@ Added a standalone regression in `tests/js/public-native-event-targets.test.js` 
 
 The production builder regenerated `public.min.js`; the marker `b2bkingCountrySelectorScroll` is present in both source and production files.
 
-**Validation status:** Static CI #1898 and #1899 passed across PHP 8.2, 8.3, 8.4 and 8.5. Production Build #11 passed and published the refreshed bundle; the marker `b2bkingCountrySelectorScroll` is present in both `public.js` and `public.min.js`. Runtime CI #857 passed Browser Acceptance on PHP 8.2 and is completing the remaining HTTP/runtime checks; PHP 8.5 is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1898 and #1899 passed across PHP 8.2, 8.3, 8.4 and 8.5. Production Build #11 passed and published the refreshed bundle; the marker `b2bkingCountrySelectorScroll` is present in both `public.js` and `public.min.js`. Runtime CI #857 passed in full on PHP 8.2 and PHP 8.5, including Browser Acceptance, Dynamic Rules admin-ajax, Price Storage/MyISAM, MCP Adapter HTTP and activation/deactivation checks. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 204. Group Rules list — verify same-page singleton re-evaluation and cleanup on real AJAX navigation (2026-12-13)
 
