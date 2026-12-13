@@ -106,8 +106,9 @@ test.beforeEach(async ({ page }) => {
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
   // Fill the password first, then restore the username as Chromium may autofill it.
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await expect(page.locator('#user_login')).toHaveValue(adminUser);
   await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
   await page.locator('#wp-submit').click();
@@ -195,8 +196,9 @@ test('Dynamic Rules editor keeps its controllers when the editor script is loade
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await page.locator('#wp-submit').click();
   await page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), { timeout: 15000 });
 
