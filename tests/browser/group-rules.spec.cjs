@@ -180,9 +180,11 @@ test('Group Rules list aborts page handlers and timers when AJAX navigation leav
     window.__b2bkingPreviousGroupRulesGeneration = instance.pageGeneration;
     window.__b2bkingGroupRulesOldTimerRan = false;
 
+    // Keep this callback pending long enough for the real AJAX navigation and
+    // response checks to finish on slower PHP/browser runners.
     instance.schedulePageTimeout(() => {
       window.__b2bkingGroupRulesOldTimerRan = true;
-    }, 1000);
+    }, 5000);
 
     window.__b2bkingGroupRulesOldTimerCount = instance.pageTimeouts.size;
   });
@@ -219,7 +221,7 @@ test('Group Rules list aborts page handlers and timers when AJAX navigation leav
     'Leaving Group Rules must invalidate its page generation and release root, listeners and timers'
   ).toBe(true);
 
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(5100);
   expect(
     await page.evaluate(() => window.__b2bkingGroupRulesOldTimerRan),
     'A delayed callback owned by the previous Group Rules page must not run after navigation'
