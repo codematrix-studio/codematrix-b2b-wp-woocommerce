@@ -11,7 +11,7 @@ jQuery(document).ready(function($) {
 
 // Remember the root bound to the current editor instance. The editor script can
 // execute before the global AJAX page-loaded event, so initialization must be idempotent.
-var b2bkingDynamicRuleEditorRoot = null;
+var b2bkingDynamicRuleEditorRoot = window.b2bkingDynamicRuleEditorRoot || null;
 
 function isRuleIndividualEditorInitialized(root) {
     if (!root || root !== b2bkingDynamicRuleEditorRoot ||
@@ -72,8 +72,13 @@ jQuery(document)
         }
     });
 
-// Fallback: Also check after a short delay in case AJAX content was just inserted
-setTimeout(function() {
+// Fallback: Also check after a short delay in case AJAX content was just inserted.
+// Track the timer so a second script evaluation replaces the previous pending check.
+if (window.b2bkingDynamicRuleEditorFallbackTimer) {
+    clearTimeout(window.b2bkingDynamicRuleEditorFallbackTimer);
+}
+window.b2bkingDynamicRuleEditorFallbackTimer = setTimeout(function() {
+    window.b2bkingDynamicRuleEditorFallbackTimer = null;
     if (jQuery('.b2bking-rule-builder').length > 0 && !jQuery('#b2bking_rule_countries_pro').hasClass('select2-hidden-accessible')) {
         // If editor is present but countries Select2 isn't initialized, initialize it
         var ruleType = jQuery('#b2bking_rule_select_what_pro').val();
@@ -197,14 +202,14 @@ function showHideRuleTypeDescription() {
     }
 }
 
-var b2bkingDynamicRuleSearchEventController = null;
-var b2bkingDynamicRuleCardEventController = null;
-var b2bkingDynamicRulePriceTierEventController = null;
-var b2bkingDynamicRuleInfoTableEventController = null;
-var b2bkingRuleEditorEventController = null;
-var b2bkingCustomRuleTypeDropdownController = null;
-var b2bkingDynamicRuleContentRemoveController = null;
-var b2bkingDynamicRuleGoldBorderEventController = null;
+var b2bkingDynamicRuleSearchEventController = window.b2bkingDynamicRuleSearchEventController || null;
+var b2bkingDynamicRuleCardEventController = window.b2bkingDynamicRuleCardEventController || null;
+var b2bkingDynamicRulePriceTierEventController = window.b2bkingDynamicRulePriceTierEventController || null;
+var b2bkingDynamicRuleInfoTableEventController = window.b2bkingDynamicRuleInfoTableEventController || null;
+var b2bkingRuleEditorEventController = window.b2bkingRuleEditorEventController || null;
+var b2bkingCustomRuleTypeDropdownController = window.b2bkingCustomRuleTypeDropdownController || null;
+var b2bkingDynamicRuleContentRemoveController = window.b2bkingDynamicRuleContentRemoveController || null;
+var b2bkingDynamicRuleGoldBorderEventController = window.b2bkingDynamicRuleGoldBorderEventController || null;
 
 function bindEditorEvents() {
     if (b2bkingRuleEditorEventController) {
