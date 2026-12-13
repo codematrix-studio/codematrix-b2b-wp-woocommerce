@@ -580,19 +580,42 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
   );
   expect(dynamicRulesScriptUrl, 'Dynamic Rules controller script URL from Resource Timing').toBeTruthy();
   await page.evaluate(() => {
-    window.__b2bkingOriginalDynamicRulesInstance = window.b2bkingDynamicRulesProInstance;
+    const instance = window.b2bkingDynamicRulesProInstance;
+    window.__b2bkingOriginalDynamicRulesInstance = instance;
+    window.__b2bkingDynamicRulesPageGeneration = instance.pageGeneration;
+    window.__b2bkingDynamicRulesEventController = instance.eventController;
+    window.__b2bkingDynamicRulesReinitializeCalls = 0;
+
+    const originalReinitialize = instance.reinitialize;
+    instance.reinitialize = function() {
+      window.__b2bkingDynamicRulesReinitializeCalls += 1;
+      return originalReinitialize.apply(this, arguments);
+    };
   });
-  const reinitializeResponsePromise = page.waitForResponse(response =>
-    matchesRulesAjax(response, { search: '' })
-  );
+
+  // The same root is still active, so reinitialize() must preserve the current
+  // controller and initial list load instead of issuing a duplicate load_rules request.
   await page.addScriptTag({ url: dynamicRulesScriptUrl });
-  await reinitializeResponsePromise;
+  await page.waitForFunction(() => window.__b2bkingDynamicRulesReinitializeCalls === 1);
+
   expect(
     await page.evaluate(() =>
       window.b2bkingDynamicRulesProInstance === window.__b2bkingOriginalDynamicRulesInstance
     ),
     'Re-executing dynamic-rules-pro.js must reuse the existing controller'
   ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingDynamicRulesProInstance.eventController === window.__b2bkingDynamicRulesEventController &&
+      window.b2bkingDynamicRulesProInstance.eventController &&
+      !window.b2bkingDynamicRulesProInstance.eventController.signal.aborted
+    ),
+    'Same-page script re-evaluation must preserve the active list event controller'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.b2bkingDynamicRulesProInstance.pageGeneration),
+    'Same-page script re-evaluation must not advance the list page generation'
+  ).toBe(await page.evaluate(() => window.__b2bkingDynamicRulesPageGeneration));
   await expect(page.locator('body')).not.toHaveClass(/loading/);
 
   // Cards animate into place after the AJAX loading state is cleared.
