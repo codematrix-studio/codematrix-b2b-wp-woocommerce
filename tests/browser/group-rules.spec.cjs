@@ -427,74 +427,17 @@ test('Group Rules editor creates, updates, lists and deletes a real rule through
     await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible();
     await listResponsePromise;
 
-    const searchDebug = await page.evaluate(() => {
-      const instance = window.b2kingGroupRulesProInstance;
-      const input = document.querySelector('#rule_search');
-      window.__groupRulesSearchDebug = {
-        debounceCalls: 0,
-        loadRulesCalls: 0,
-        inputEvents: 0,
-        before: {
-          pageActive: instance.pageActive,
-          isCurrentPage: instance.isCurrentPage(instance.pageGeneration),
-          isLoading: instance.isLoading,
-          controllerAborted: instance.eventController.signal.aborted,
-          rootConnected: !!instance.root && instance.root.isConnected,
-          inputInsideRoot: !!input && instance.root.contains(input),
-          generation: instance.pageGeneration
-        }
-      };
-
-      document.addEventListener('input', event => {
-        if (event.target && event.target.id === 'rule_search') {
-          window.__groupRulesSearchDebug.inputEvents++;
-        }
-      }, true);
-
-      const originalDebounceSearch = instance.debounceSearch.bind(instance);
-      instance.debounceSearch = function(searchTerm) {
-        window.__groupRulesSearchDebug.debounceCalls++;
-        window.__groupRulesSearchDebug.searchTerm = searchTerm;
-        return originalDebounceSearch(searchTerm);
-      };
-
-      const originalLoadRules = instance.loadRules.bind(instance);
-      instance.loadRules = function() {
-        window.__groupRulesSearchDebug.loadRulesCalls++;
-        window.__groupRulesSearchDebug.loadRulesState = {
-          pageActive: this.pageActive,
-          isCurrentPage: this.isCurrentPage(this.pageGeneration),
-          isLoading: this.isLoading,
-          generation: this.pageGeneration
-        };
-        return originalLoadRules();
-      };
-
-      return window.__groupRulesSearchDebug.before;
-    });
-    expect(searchDebug.pageActive, 'Group Rules manager remains active after initial list load').toBe(true);
-    expect(searchDebug.isCurrentPage, 'Group Rules manager still owns the visible list root').toBe(true);
-    expect(searchDebug.controllerAborted, 'Group Rules event controller is still active').toBe(false);
-    expect(searchDebug.rootConnected, 'Group Rules root remains connected').toBe(true);
-    expect(searchDebug.inputInsideRoot, 'Search input belongs to the active Group Rules root').toBe(true);
+    // The Group Rules filters are collapsed by default; open them through the
+    // actual UI before searching so the test follows the same path as a user.
+    await expect(page.locator('#filter_toggle')).toBeVisible();
+    await page.locator('#filter_toggle').click();
+    await expect(page.locator('.b2bking_grulespro_filters')).toHaveClass(/show-filters/);
+    await expect(page.locator('#rule_search')).toBeVisible();
 
     const searchResponsePromise = page.waitForResponse(response =>
       matchesGroupRulesAjax(response, { search: updatedTitle })
     );
     await page.locator('#rule_search').fill(updatedTitle);
-
-    await expect.poll(
-      () => page.evaluate(() => window.__groupRulesSearchDebug.debounceCalls),
-      { timeout: 5000, message: 'The delegated input listener must call debounceSearch()' }
-    ).toBe(1);
-    await expect.poll(
-      () => page.evaluate(() => window.__groupRulesSearchDebug.loadRulesCalls),
-      { timeout: 5000, message: 'The page-owned debounce must call loadRules()' }
-    ).toBeGreaterThan(1);
-
-    const searchState = await page.evaluate(() => window.__groupRulesSearchDebug);
-    expect(searchState.inputEvents, JSON.stringify(searchState)).toBeGreaterThan(0);
-    expect(searchState.searchTerm, JSON.stringify(searchState)).toBe(updatedTitle);
     await searchResponsePromise;
 
     const ruleCard = page.locator(`.b2bking_group_rules_pro_rule_card[data-rule-id="${createdRuleId}"]`);
