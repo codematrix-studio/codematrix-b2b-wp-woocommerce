@@ -55,8 +55,8 @@ test('Purchase Order cleanup does not abort an in-flight server-side upload', ()
   const uploadStart = purchaseOrderSource.indexOf('function uploadFile(file) {');
   const uploadEnd = purchaseOrderSource.indexOf('function handleDragOver(e) {', uploadStart);
   const uploadBlock = purchaseOrderSource.slice(uploadStart, uploadEnd);
-  const cleanupStart = purchaseOrderSource.indexOf('// Ignore any upload response that arrives after this payment-method UI unmounts.');
-  const cleanupEnd = purchaseOrderSource.indexOf('useEffect(() => {', cleanupStart + 1);
+  const cleanupStart = purchaseOrderSource.indexOf('useEffect(() => {\n        return () => {');
+  const cleanupEnd = purchaseOrderSource.indexOf('useEffect(() => {\n        const unsubscribe', cleanupStart + 1);
   const cleanupBlock = purchaseOrderSource.slice(cleanupStart, cleanupEnd);
 
   assert.match(uploadBlock, /fetch\(b2bking_po_settings\.ajaxurl, \{ method: 'POST', body: formData \}\)/);
