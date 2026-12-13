@@ -1741,6 +1741,8 @@
         // ===== Bulk Actions Methods =====
         
         toggleBulkActions() {
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+
             const toolbar = $('#b2bking_dynamic_rules_pro_bulk_toolbar');
             const $bulkBtn = $('#bulk_actions');
             const isVisible = toolbar.is(':visible');
@@ -1751,8 +1753,10 @@
                 $('.b2bking_dynamic_rules_pro_rule_checkbox').prop('checked', false);
                 $('.b2bking_dynamic_rules_pro_rule_card').removeClass('selected');
                 this.updateBulkToolbar();
-                // Delay removing the class to sync with toolbar animation
-                setTimeout(() => {
+                // Delay removing the class to sync with toolbar animation.
+                this.clearPageTimeout(this.bulkActionsTimeout);
+                this.bulkActionsTimeout = this.schedulePageTimeout(() => {
+                    this.bulkActionsTimeout = null;
                     $('body').removeClass('b2bking_bulk_actions_active');
                 }, 200);
                 $bulkBtn.removeClass('active');
@@ -1769,6 +1773,8 @@
         }
 
         closeBulkActions() {
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+
             const toolbar = $('#b2bking_dynamic_rules_pro_bulk_toolbar');
             const $bulkBtn = $('#bulk_actions');
             if (toolbar.is(':visible')) {
@@ -1777,8 +1783,10 @@
                 $('.b2bking_dynamic_rules_pro_rule_checkbox').prop('checked', false);
                 $('.b2bking_dynamic_rules_pro_rule_card').removeClass('selected');
                 this.updateBulkToolbar();
-                // Delay removing the class to sync with toolbar animation
-                setTimeout(() => {
+                // Delay removing the class to sync with toolbar animation.
+                this.clearPageTimeout(this.bulkActionsTimeout);
+                this.bulkActionsTimeout = this.schedulePageTimeout(() => {
+                    this.bulkActionsTimeout = null;
                     $('body').removeClass('b2bking_bulk_actions_active');
                 }, 200);
                 $bulkBtn.removeClass('active');
@@ -1857,7 +1865,9 @@
 
         bulkEnableRules() {
             const selectedIds = this.getSelectedRuleIds();
-            if (selectedIds.length === 0) return;
+            if (!this.isCurrentPage(this.pageGeneration) || selectedIds.length === 0) return;
+
+            const generation = this.pageGeneration;
 
             // Update visual state immediately for better UX
             this.updateMultipleRulesVisualState(selectedIds, true);
@@ -1871,6 +1881,7 @@
                     rule_ids: selectedIds
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_settings_saved_successfully);
                         // Update the rules data
@@ -1884,6 +1895,7 @@
                     }
                 },
                 error: () => {
+                    if (!this.isCurrentPage(generation)) return;
                     // Revert visual state on error
                     this.updateMultipleRulesVisualState(selectedIds, false);
                     this.showMessage('error', b2bking.grpro_error_saving_settings);
@@ -1893,7 +1905,9 @@
 
         bulkDisableRules() {
             const selectedIds = this.getSelectedRuleIds();
-            if (selectedIds.length === 0) return;
+            if (!this.isCurrentPage(this.pageGeneration) || selectedIds.length === 0) return;
+
+            const generation = this.pageGeneration;
 
             // Update visual state immediately for better UX
             this.updateMultipleRulesVisualState(selectedIds, false);
@@ -1907,6 +1921,7 @@
                     rule_ids: selectedIds
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_settings_saved_successfully);
                         // Update the rules data
@@ -1920,6 +1935,7 @@
                     }
                 },
                 error: () => {
+                    if (!this.isCurrentPage(generation)) return;
                     // Revert visual state on error
                     this.updateMultipleRulesVisualState(selectedIds, true);
                     this.showMessage('error', b2bking.grpro_error_saving_settings);
@@ -1929,7 +1945,9 @@
 
         bulkDeleteRules() {
             const selectedIds = this.getSelectedRuleIds();
-            if (selectedIds.length === 0) return;
+            if (!this.isCurrentPage(this.pageGeneration) || selectedIds.length === 0) return;
+
+            const generation = this.pageGeneration;
 
             if (!confirm(b2bking.grpro_confirm_delete_rules.replace('%d', selectedIds.length))) {
                 return;
@@ -1946,6 +1964,7 @@
                     rule_ids: selectedIds
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_rules_deleted_successfully.replace('%d', selectedIds.length));
                         
@@ -1967,6 +1986,7 @@
                     }
                 },
                 error: () => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_failed_to_delete_rules);
                 }
             });
