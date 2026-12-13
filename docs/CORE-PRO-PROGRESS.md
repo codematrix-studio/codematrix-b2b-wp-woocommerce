@@ -1,3 +1,39 @@
+## 205. Storefront country selector — delegate Select2 popup scroll handling across checkout fragment replacement (2026-12-13)
+
+**Source commit:** `88e18eb73848332d8cf689eb8f1df95fd82697a0`.
+**Standalone regression commit:** `438e4d006cb1723820d33f481b0d59524bb8d35f`.
+**Production bundle commit:** `4606010d7ea2d7c1527ac162629eaa40321afe27`.
+
+The country-selector popup scroll fix used a direct `select2:open` listener on the selects present when `public.js` first ran. WooCommerce can replace checkout fields and country selectors during fragment refresh, leaving a replacement select without this popup fix.
+
+Moved the handler to delegated jQuery handling on the persistent `body`, scoped to `.b2bking_country_field_selector select`. Added the `b2bkingCountrySelectorScroll` namespace and replace the plugin's own binding before registering it. The existing scroll cleanup (`scroll.select2` on the selector's ancestor chain and window) is preserved.
+
+Added a standalone regression in `tests/js/public-native-event-targets.test.js` that verifies delegation, event namespace, both scroll cleanup calls and removal of the direct select binding.
+
+The production builder regenerated `public.min.js`; the marker `b2bkingCountrySelectorScroll` is present in both source and production files.
+
+**Validation status:** Static CI #1898 and #1899 passed across PHP 8.2, 8.3, 8.4 and 8.5. Production Build #11 passed and published the refreshed bundle. Runtime CI #857 is in progress for the source change. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 204. Group Rules list — verify same-page singleton re-evaluation and cleanup on real AJAX navigation (2026-12-13)
+
+**Source commits:**
+- `a02c8bdbd9bf391cc696250d12573fc58e09455e` — page root, generation, controller, timeout registry and page cleanup.
+- `91f013b12cf1c545fb640110b7bd37cdbef0099f` — guard list reads and status/delete mutation callbacks by page generation; abort the read-only list request on exit.
+- `e14915497a88e48e6480ea9f8e543c30f8f37b12` — route search debounce, order updates, loading hide, entrance animation and bulk-toolbar timeouts through the page-generation scheduler.
+- `04c59038e7ca4bf886ab95adb6ccea922ab63baa` — guard bulk mutation callbacks and clean up page-owned work when the AJAX shell leaves Group Rules.
+
+**Browser regression commits:**
+- `ea4b00fb4fbc44d9b7299a1e32432f38d578ef3a` — verify a repeated same-page script evaluation reuses the same controller and does not reset the active generation/controller.
+- `dfd0a4d0c76f25fa2c24683de415e48d9e3422d1` — navigate from the real Group Rules list to Dynamic Rules and verify the old root, listeners, timeout registry and generation are released.
+
+The Group Rules list controller now treats the displayed list as a page-owned generation. Every list read and rule mutation captures the generation and ignores success/error/complete callbacks after that page has been replaced. Search, ordering, loading-state, entrance-animation and bulk-action callbacks are registered in a central timeout set and cancelled by `cleanupPage()`. Exiting the screen increments the generation, aborts the active read-only `load_rules` request, aborts the list's `AbortController`, clears page timers and removes page-owned body classes. Rule mutations already sent to the server are not cancelled; only stale callbacks from the departed page are ignored.
+
+The first singleton regression expected a second `load_rules` response after reinjecting the script. That expectation was wrong: when the same root and active controller are still present, `reinitialize()` deliberately returns without binding listeners or issuing a duplicate list request. Runtime #850–#854 each had 31/32 browser tests pass; the only failure was that incorrect `waitForResponse` expectation. The test was corrected to spy on `reinitialize()` and assert same instance, same active event controller and unchanged generation.
+
+A second browser regression now exercises the actual AJAX navigation from Group Rules to Dynamic Rules, registers a page-owned timeout, and asserts that the old controller is aborted, the generation advances, the root is released, the timer registry is empty and the callback never executes.
+
+**Validation status:** Static CI #1896 passed for the same-page singleton test; Static CI #1897 passed for the real page-exit cleanup test. Runtime CI #855 is exercising the corrected singleton regression, and Runtime CI #856 is exercising both singleton and page-exit cleanup regressions. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 203. Browser login fixture — submit WordPress credentials synchronously to avoid Chromium autofill races (2026-12-13)
 
 **Helper commit:** `24bd37491c67d40b70cdb1db52f993933f94ae22`.
