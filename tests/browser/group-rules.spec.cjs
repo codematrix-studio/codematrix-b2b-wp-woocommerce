@@ -156,6 +156,77 @@ test('Group Rules controller stays singleton when its script is loaded again', a
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('Group Rules list aborts page handlers and timers when AJAX navigation leaves the list', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
+
+  const initialLoadPromise = page.waitForResponse(matchesGroupRulesAjax);
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rules_pro`);
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible({ timeout: 10000 });
+  await initialLoadPromise;
+
+  await page.waitForFunction(() => {
+    const instance = window.b2bkingGroupRulesProInstance;
+    return instance && instance.pageActive && instance.eventController &&
+      !instance.eventController.signal.aborted;
+  });
+
+  await page.evaluate(() => {
+    const instance = window.b2bkingGroupRulesProInstance;
+    window.__b2bkingPreviousGroupRulesManager = instance;
+    window.__b2bkingPreviousGroupRulesController = instance.eventController;
+    window.__b2bkingPreviousGroupRulesGeneration = instance.pageGeneration;
+    window.__b2bkingGroupRulesOldTimerRan = false;
+
+    instance.schedulePageTimeout(() => {
+      window.__b2bkingGroupRulesOldTimerRan = true;
+    }, 1000);
+
+    window.__b2bkingGroupRulesOldTimerCount = instance.pageTimeouts.size;
+  });
+
+  expect(
+    await page.evaluate(() => window.__b2bkingGroupRulesOldTimerCount),
+    'The Group Rules page owns a registered delayed callback before navigation'
+  ).toBeGreaterThan(0);
+
+  const destinationResponse = page.waitForResponse(response => {
+    const params = new URLSearchParams(response.request().postData() || '');
+    return response.url().includes('/wp-admin/admin-ajax.php') &&
+      params.get('action') === 'b2bking_get_page_content' &&
+      params.get('page') === 'dynamic_rules_pro' &&
+      response.status() === 200;
+  });
+  await page.evaluate(() => window.page_switch('dynamic_rules_pro'));
+  await destinationResponse;
+  await expect(page.locator('#b2bking_dynamic_rules_pro_main_container')).toBeVisible({ timeout: 15000 });
+
+  await page.waitForFunction(() =>
+    window.__b2bkingPreviousGroupRulesController.signal.aborted
+  );
+
+  expect(
+    await page.evaluate(() => {
+      const instance = window.__b2bkingPreviousGroupRulesManager;
+      return !instance.pageActive &&
+        instance.root === null &&
+        instance.eventController === null &&
+        instance.pageTimeouts.size === 0 &&
+        instance.pageGeneration > window.__b2bkingPreviousGroupRulesGeneration;
+    }),
+    'Leaving Group Rules must invalidate its page generation and release root, listeners and timers'
+  ).toBe(true);
+
+  await page.waitForTimeout(1100);
+  expect(
+    await page.evaluate(() => window.__b2bkingGroupRulesOldTimerRan),
+    'A delayed callback owned by the previous Group Rules page must not run after navigation'
+  ).toBe(false);
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
 test('Group Rules editor aborts stale save callbacks and timers when AJAX navigation leaves the editor', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
