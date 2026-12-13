@@ -1531,9 +1531,10 @@
 
         bulkEnableRules() {
             const selectedIds = this.getSelectedRuleIds();
-            if (selectedIds.length === 0) return;
+            if (!this.isCurrentPage(this.pageGeneration) || selectedIds.length === 0) return;
 
-            // Update visual state immediately for better UX
+            const generation = this.pageGeneration;
+            // Update visual state immediately for better UX.
             this.updateMultipleRulesVisualState(selectedIds, true);
 
             $.ajax({
@@ -1545,6 +1546,7 @@
                     rule_ids: selectedIds
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_settings_saved_successfully);
                         // Update the rules data
@@ -1558,7 +1560,8 @@
                     }
                 },
                 error: () => {
-                    // Revert visual state on error
+                    if (!this.isCurrentPage(generation)) return;
+                    // Revert visual state on error.
                     this.updateMultipleRulesVisualState(selectedIds, false);
                     this.showMessage('error', b2bking.grpro_error_saving_settings);
                 }
@@ -1567,9 +1570,10 @@
 
         bulkDisableRules() {
             const selectedIds = this.getSelectedRuleIds();
-            if (selectedIds.length === 0) return;
+            if (!this.isCurrentPage(this.pageGeneration) || selectedIds.length === 0) return;
 
-            // Update visual state immediately for better UX
+            const generation = this.pageGeneration;
+            // Update visual state immediately for better UX.
             this.updateMultipleRulesVisualState(selectedIds, false);
 
             $.ajax({
@@ -1581,6 +1585,7 @@
                     rule_ids: selectedIds
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_settings_saved_successfully);
                         // Update the rules data
@@ -1594,7 +1599,8 @@
                     }
                 },
                 error: () => {
-                    // Revert visual state on error
+                    if (!this.isCurrentPage(generation)) return;
+                    // Revert visual state on error.
                     this.updateMultipleRulesVisualState(selectedIds, true);
                     this.showMessage('error', b2bking.grpro_error_saving_settings);
                 }
@@ -1603,14 +1609,15 @@
 
         bulkDeleteRules() {
             const selectedIds = this.getSelectedRuleIds();
-            if (selectedIds.length === 0) return;
+            if (!this.isCurrentPage(this.pageGeneration) || selectedIds.length === 0) return;
 
             if (!confirm(b2bking.grpro_confirm_delete_rules.replace('%d', selectedIds.length))) {
                 return;
             }
 
+            const generation = this.pageGeneration;
             this.showMessage('info', b2bking.grpro_deleting_rules.replace('%d', selectedIds.length));
-            
+
             $.ajax({
                 url: ajaxurl,
                 type: 'POST',
@@ -1620,6 +1627,7 @@
                     rule_ids: selectedIds
                 },
                 success: (response) => {
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         this.showMessage('success', b2bking.grpro_rules_deleted_successfully.replace('%d', selectedIds.length));
                         
@@ -1641,6 +1649,7 @@
                     }
                 },
                 error: () => {
+                    if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_failed_to_delete_rules);
                 }
             });
@@ -1648,21 +1657,31 @@
 
     }
 
-    // Initialize when document is ready. The admin AJAX loader may request this
-    // script again after the initial page load, so keep one controller instance.
-    $(document).ready(function() {
-        if ($('#b2bking_group_rules_pro_main_container').length === 0) {
-            return;
-        }
-
+    // Keep one manager instance while cleaning up page-owned work whenever the
+    // admin AJAX shell leaves the Group Rules screen.
+    function initializeGroupRulesProPage() {
+        const root = document.getElementById('b2bking_group_rules_pro_main_container');
         const existingInstance = window.b2bkingGroupRulesProInstance;
-        if (existingInstance && typeof existingInstance.reinitialize === 'function') {
-            existingInstance.reinitialize();
+
+        if (root) {
+            if (existingInstance && typeof existingInstance.reinitialize === 'function') {
+                existingInstance.reinitialize();
+                return;
+            }
+            window.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro();
             return;
         }
 
-        window.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro();
-    });
+        if (existingInstance && typeof existingInstance.cleanupPage === 'function') {
+            existingInstance.cleanupPage();
+        }
+    }
+
+    $(document)
+        .off('b2bking_ajax_page_loaded.b2bkingGroupRulesProLifecycle')
+        .on('b2bking_ajax_page_loaded.b2bkingGroupRulesProLifecycle', initializeGroupRulesProPage);
+
+    $(document).ready(initializeGroupRulesProPage);
 
 
 })(jQuery);
