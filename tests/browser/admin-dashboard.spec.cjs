@@ -123,8 +123,9 @@ test('Admin AJAX page switch ignores a late response from an earlier navigation'
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await Promise.all([
     page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
       waitUntil: 'domcontentloaded',
@@ -253,8 +254,9 @@ test('Global admin notice handlers are not duplicated when adminnotice.js reload
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await Promise.all([
     page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
       waitUntil: 'domcontentloaded',
@@ -308,8 +310,9 @@ test('Registration Files handlers and detached modal are cleaned up on AJAX scri
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await Promise.all([
     page.waitForURL(
       url => new URL(url).pathname.includes('/wp-admin/'),
@@ -408,8 +411,9 @@ test('Price Storage handlers are replaced when its script reloads', async ({ pag
   const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
   expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
   await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  await page.locator('#user_pass').fill(adminPassword);
+  // Fill username first and password last to avoid Chromium autofill clearing the password.
   await page.locator('#user_login').fill(adminUser);
+  await page.locator('#user_pass').fill(adminPassword);
   await Promise.all([
     page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
       waitUntil: 'domcontentloaded',
