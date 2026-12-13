@@ -1,30 +1,12 @@
 const { test, expect } = require('@playwright/test');
+const { loginAsAdmin } = require('./helpers/admin-login');
 
 const baseUrl = process.env.WP_BASE_URL || 'http://127.0.0.1:8080';
 const adminUser = process.env.WP_ADMIN_USER || 'admin';
 const adminPassword = process.env.WP_ADMIN_PASSWORD || 'ci-test-password';
 
 test.beforeEach(async ({ page }) => {
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill the username first and the password last: Chromium may clear the
-  // password when it applies autofill after the username field changes.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await expect(page.locator('#user_login')).toHaveValue(adminUser);
-  await expect(page.locator('#user_pass')).toHaveValue(adminPassword);
-  await Promise.all([
-    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
-      waitUntil: 'domcontentloaded',
-      timeout: 25000
-    }),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
-
-  const authCookies = await page.context().cookies(baseUrl);
-  expect(authCookies.some(cookie => cookie.name.startsWith('wordpress_logged_in_')), 'WordPress login cookie is present').toBe(true);
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 });
 
 for (const screen of [
@@ -120,20 +102,7 @@ for (const screen of [
 
 
 test('Admin AJAX page switch ignores a late response from an earlier navigation', async ({ page }) => {
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
-      waitUntil: 'domcontentloaded',
-      timeout: 25000
-    }),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+
 
   await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => typeof window.page_switch === 'function');
@@ -251,20 +220,7 @@ const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
 const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
 
 test('Global admin notice handlers are not duplicated when adminnotice.js reloads', async ({ page }) => {
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
-      waitUntil: 'domcontentloaded',
-      timeout: 25000
-    }),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+
 
   await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.b2bkingAdminNoticeHandlersBound === true);
@@ -307,20 +263,7 @@ test('Registration Files handlers and detached modal are cleaned up on AJAX scri
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(
-      url => new URL(url).pathname.includes('/wp-admin/'),
-      { waitUntil: 'domcontentloaded', timeout: 25000 }
-    ),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+
 
   await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
@@ -408,20 +351,7 @@ test('Price Storage handlers are replaced when its script reloads', async ({ pag
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  const loginResponse = await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded' });
-  expect(loginResponse?.status(), 'WordPress login page HTTP status').toBe(200);
-  await expect(page.locator('#loginform')).toBeVisible({ timeout: 10000 });
-  // Fill username first and password last to avoid Chromium autofill clearing the password.
-  await page.locator('#user_login').fill(adminUser);
-  await page.locator('#user_pass').fill(adminPassword);
-  await Promise.all([
-    page.waitForURL(url => new URL(url).pathname.includes('/wp-admin/'), {
-      waitUntil: 'domcontentloaded',
-      timeout: 25000
-    }),
-    page.locator('#wp-submit').click()
-  ]);
-  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 10000 });
+
 
   const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_tools&tab=caches`, {
     waitUntil: 'domcontentloaded',
