@@ -9,9 +9,17 @@
         constructor() {
             this.rules = [];
             this.eventController = null;
+            this.root = null;
+            this.pageActive = false;
+            this.pageGeneration = 0;
+            this.pageTimeouts = new Set();
+            this.loadRulesRequest = null;
             this.isLoading = false;
             this.searchTimeout = null;
             this.orderUpdateTimeout = null;
+            this.loadingTimeout = null;
+            this.animationTimeout = null;
+            this.bulkActionsTimeout = null;
             this.hasRenderedBefore = false;
             this.loadingStartTime = null;
             this.minLoadingTime = 200; // Minimum time to show loading (in ms)
@@ -29,6 +37,13 @@
         }
 
         init() {
+            this.root = document.getElementById('b2bking_group_rules_pro_main_container');
+            if (!this.root) {
+                return;
+            }
+            this.pageActive = true;
+            this.pageGeneration++;
+
             this.bindEvents();
             this.loadSavedView();
             this.loadSavedFilterPreference();
@@ -51,17 +66,107 @@
          * Reinitialize the component after AJAX page load
          */
         reinitialize() {
-            // Clear any existing state
+            const root = document.getElementById('b2bking_group_rules_pro_main_container');
+            if (!root) {
+                this.cleanupPage();
+                return;
+            }
+
+            // A script may be evaluated again while the same AJAX page is still active.
+            // Keep the existing listeners and in-flight load rather than binding/reloading twice.
+            if (
+                this.pageActive &&
+                this.root === root &&
+                this.eventController &&
+                !this.eventController.signal.aborted
+            ) {
+                return;
+            }
+
+            this.cleanupPage();
+            this.root = root;
+            this.pageActive = true;
+            this.pageGeneration++;
+
             this.rules = [];
             this.currentPage = 1;
             this.totalItems = 0;
             this.totalPages = 0;
             this.isLoading = false;
-            
-            // Reinitialize the component
+
+            this.bindEvents();
+            this.loadSavedView();
+            this.loadSavedFilterPreference();
+            this.loadSavedItemsPerPage();
             this.initializeEmptyState();
             this.updateFilterIndicators();
+            $('#items_per_page_select').val(this.itemsPerPage);
             this.loadRules();
+        }
+
+        isCurrentPage(generation) {
+            return this.pageActive &&
+                generation === this.pageGeneration &&
+                !!this.root &&
+                this.root.isConnected &&
+                document.getElementById('b2bking_group_rules_pro_main_container') === this.root;
+        }
+
+        schedulePageTimeout(callback, delay) {
+            const generation = this.pageGeneration;
+            const timerId = window.setTimeout(() => {
+                this.pageTimeouts.delete(timerId);
+                if (!this.isCurrentPage(generation)) {
+                    return;
+                }
+                callback();
+            }, delay);
+            this.pageTimeouts.add(timerId);
+            return timerId;
+        }
+
+        clearPageTimeout(timerId) {
+            if (!timerId) {
+                return;
+            }
+            window.clearTimeout(timerId);
+            this.pageTimeouts.delete(timerId);
+        }
+
+        clearPageTimers() {
+            this.pageTimeouts.forEach(timerId => window.clearTimeout(timerId));
+            this.pageTimeouts.clear();
+            this.searchTimeout = null;
+            this.orderUpdateTimeout = null;
+            this.loadingTimeout = null;
+            this.animationTimeout = null;
+            this.bulkActionsTimeout = null;
+        }
+
+        cleanupPage() {
+            if (!this.pageActive && !this.root && !this.eventController) {
+                return;
+            }
+
+            // Invalidate all callbacks before releasing the old page's state.
+            this.pageGeneration++;
+            this.pageActive = false;
+            this.clearPageTimers();
+
+            // Loading is a read-only request and can safely be aborted when its page leaves.
+            if (this.loadRulesRequest && typeof this.loadRulesRequest.abort === 'function') {
+                this.loadRulesRequest.abort();
+            }
+            this.loadRulesRequest = null;
+            this.isLoading = false;
+
+            if (this.eventController) {
+                this.eventController.abort();
+                this.eventController = null;
+            }
+
+            $('body').removeClass('loading b2bking_bulk_actions_active');
+            this.root = null;
         }
 
         bindEvents() {
