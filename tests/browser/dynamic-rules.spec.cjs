@@ -235,6 +235,10 @@ test('Dynamic Rules editor ignores a late save response after AJAX navigation le
     window.__oldDynamicRuleEditorController = window.b2bkingRuleEditorEventController;
     window.__oldDynamicRuleEditorGeneration = window.b2bkingDynamicRuleEditorGeneration;
     window.__oldDynamicRuleEditorUrl = window.location.href;
+    window.__dynamicRuleEditorStaleTimerRan = false;
+    window.__dynamicRuleEditorStaleTimer = scheduleDynamicRuleEditorTimeout(function() {
+      window.__dynamicRuleEditorStaleTimerRan = true;
+    }, 60000);
 
     window.__originalDynamicRuleEditorAjax = jQuery.ajax;
     jQuery.ajax = function(options) {
@@ -277,6 +281,19 @@ test('Dynamic Rules editor ignores a late save response after AJAX navigation le
   expect(
     await page.evaluate(() => window.b2bkingDynamicRuleEditorSubmitting === false && window.isSubmitting === false),
     'Leaving the editor releases its page-owned submission guard'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.b2bkingDynamicRuleEditorTimeouts.length === 0 &&
+      window.b2bkingDynamicRuleEditorRestoreButtonTimeout === null &&
+      window.b2bkingDynamicRuleEditorCardNumbersFrameOne === null &&
+      window.b2bkingDynamicRuleEditorCardNumbersFrameTwo === null
+    ),
+    'AJAX navigation clears all Dynamic Rules editor timers and pending card-number animation frames'
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => window.__dynamicRuleEditorStaleTimerRan === false),
+    'A delayed callback from the departed Dynamic Rules editor must not run'
   ).toBe(true);
 
   await page.evaluate(() => {
