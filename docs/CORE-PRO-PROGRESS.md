@@ -1,3 +1,40 @@
+## 203. Browser login fixture — submit WordPress credentials synchronously to avoid Chromium autofill races (2026-12-13)
+
+**Helper commit:** `24bd37491c67d40b70cdb1db52f993933f94ae22`.
+**Admin Dashboard test commit:** `e4f5d06621854f63d81f946fa132bbe35318d913`.
+**Dynamic Rules test commit:** `629f54d86004c091f566afcc97a0483d4efaf811`.
+
+The username-first/password-last sequence reduced but did not eliminate intermittent login failures. Runtime #841/#842 still captured the WordPress login page with `#user_login=admin` and an empty `#user_pass`; the affected failures occurred in the admin-notice, Registration Files and Dynamic Rules late-save tests before their feature-specific assertions ran.
+
+Added `tests/browser/helpers/admin-login.js`. It opens the real `wp-login.php`, uses the native `HTMLInputElement.value` setter for both username and password in one synchronous browser task, then calls the real form's `requestSubmit()` with the normal WordPress submit button. Playwright awaits the redirect and verifies the `wordpress_logged_in_` cookie. The browser still performs the normal WordPress login POST and receives its standard authentication cookie; only the autofill-sensitive sequence is made deterministic.
+
+The Admin Dashboard suite now uses this helper in its shared `beforeEach`. Removed four redundant per-test logins which were navigating back to `wp-login.php` after the test had already been authenticated. The Dynamic Rules stale-save regression now uses the same helper.
+
+**Validation status:** Static CI #1887/#1888/#1889 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #847/#848/#849 are exercising the helper and updated browser suites on PHP 8.2 and PHP 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 202. Dynamic Rules Editor — cancel page-owned delayed callbacks and card-number animation frames on AJAX navigation (2026-12-13)
+
+**Source commits:**
+- `a626fa6dd4f573663efd05ed9e8d75a9e44b8a22` — add persistent page-owned timeout registry and cleanup.
+- `73d34fec804d16e2bde2cf61b587cf2191f8ba40` — route 22 editor-owned delayed callbacks through the page-generation scheduler; keep the global bootstrap fallback and save-button restore as explicitly tracked timers.
+- `d9e2d8591a5df988e2ccf3a8c20835d1fccdeb86` — guard card numbering's double-`requestAnimationFrame` work by editor generation and retain/cancel both frame IDs.
+
+**Regression-test commits:**
+- `b940f379e4238bc500aff299bf9e712c345743f5` — add standalone assertions for timeout registration, cleanup, frame cancellation and the two intentionally dedicated raw timeout handles.
+- `a419d1f5314e12f36fa33d6c9e4c63a4922500ac` — extend the late-save browser test with a long-lived editor timeout and assertions that navigation clears the timer list, restore timeout and both card-number frame IDs, and prevents the old callback from running.
+
+Beyond save callbacks, Dynamic Rules Editor had delayed preview refreshes, Select2 reinitialization/retry work, form visibility updates, toast animation, and other callbacks scheduled by raw `setTimeout`. A callback could therefore run after AJAX navigation had replaced the editor, even when the event listeners and save callbacks were already protected.
+
+Added `scheduleDynamicRuleEditorTimeout()`, which records each page-owned timeout and captures the current editor generation. The callback runs only if the same generation still owns the connected editor root. A matching cancel helper removes a timer from both the central registry and preview-retry list. Leaving/replacing the editor clears the whole registry, the preview retry list, the separately tracked save-button restore timeout, and both card-number animation-frame requests.
+
+The two remaining direct timeout handles have distinct cleanup paths: the global 500 ms bootstrap fallback is replaced on each script evaluation and checks for a current editor before initializing Select2; the save-button restore timeout is stored on `window`, generation-guarded and explicitly cleared by page cleanup. Other editor-owned timeouts now use the central scheduler.
+
+Card-number updates now capture the editor generation and check it before both animation-frame callbacks touch card DOM. The two frame IDs and pending flag persist across script evaluation and are reset/cancelled when the editor is left.
+
+The browser regression creates a delayed callback on the real editor, navigates to Group Rules through the actual AJAX page switch, and verifies that the old editor controller is aborted, the generation is advanced, the timeout registry is empty, both frame IDs and the restore timeout are cleared, and the delayed callback never runs.
+
+**Validation status:** Static CI #1882/#1883/#1884 passed for the timer source changes. Static CI #1885/#1886 passed the standalone and browser regressions across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #843 passed fully on PHP 8.2 and PHP 8.5 after the initial timeout registry change; Runtime #844 passed fully on both versions after the scheduler migration. Runtime #845/#846 are exercising the frame guard and explicit cleanup regression. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 201. Dynamic Rules Editor — ignore late save responses after AJAX navigation leaves the editor (2026-12-13)
 
 **Source commit:** `60435bf991d5d9050184662fad44071a6130f9f9`.
@@ -14,7 +51,7 @@ Added a Playwright regression that fills the real Dynamic Rules editor, intercep
 
 Added standalone assertions for the generation and root guard, save callback checks, cleanup of the submitting flag and pending restore timeout, and guarded delayed restore.
 
-**Validation status:** Static CI #1875/#1876/#1878 passed across PHP 8.2, 8.3, 8.4 and 8.5. Static #1877 failed only because the standalone test expected a direct `window = setTimeout` assignment; the implementation stores the timer ID first and then mirrors it to `window`. The assertion was corrected in `a6e0fce3`; #1878 passed all four PHP jobs. Runtime CI #841/#842 are exercising the source and browser regression on PHP 8.2 and PHP 8.5; their Browser Acceptance stages are still in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1875/#1876/#1878 passed across PHP 8.2, 8.3, 8.4 and 8.5. Static #1877 failed only because the standalone test expected a direct `window = setTimeout` assignment; the implementation stores the timer ID first and then mirrors it to `window`. The assertion was corrected in `a6e0fce3`; #1878 passed all four PHP jobs. Runtime #843 and #844 passed fully on PHP 8.2 and PHP 8.5, including the stale-save source guard and the browser regression. Earlier #841/#842 browser-gate failures were separate WordPress login-fixture races in the admin notice, Registration Files and stale-save tests; the synchronous login helper and removal of duplicate dashboard login blocks are recorded in §203 and are being rerun as #847–#849. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 200. Browser test fixtures — stabilize WordPress login against Chromium autofill (2026-12-13)
 
