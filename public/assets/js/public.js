@@ -240,12 +240,14 @@
 			window.addEventListener('resize', set_table_size_classes);
 		}
 
-		/* Fix for country selector SCROLL ISSUE in popup (e.g. login in Flatsome theme) */
-		$('.b2bking_country_field_selector select').on('select2:open', function (e) {
-	        const evt = "scroll.select2";
-	        $(e.target).parents().off(evt);
-	        $(window).off(evt);
-	      });
+		/* Fix country-selector scroll issues in popups, including selectors created by checkout fragments. */
+		$('body')
+			.off('select2:open.b2bkingCountrySelectorScroll', '.b2bking_country_field_selector select')
+			.on('select2:open.b2bkingCountrySelectorScroll', '.b2bking_country_field_selector select', function (e) {
+				const evt = "scroll.select2";
+				$(e.target).parents().off(evt);
+				$(window).off(evt);
+			});
 
 		/* Conversations START */
 
