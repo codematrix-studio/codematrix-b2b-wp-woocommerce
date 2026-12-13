@@ -1713,54 +1713,57 @@ function showSaveSuccessNotification() {
     }, 10);
 }
 
-// Dynamic card numbering function with debouncing to prevent multiple rapid calls
-var updateCardNumbersTimeout = null;
-var updateCardNumbersPending = false;
-
+// Dynamic card numbering function with page-generation guards.
 function updateCardNumbers() {
-    // Clear any pending update
-    if (updateCardNumbersTimeout) {
-        clearTimeout(updateCardNumbersTimeout);
-    }
-    
-    // Skip if an update is already pending (prevents duplicate calls)
     if (updateCardNumbersPending) {
         return;
     }
-    
-    // Mark as pending
+
+    var generation = b2bkingDynamicRuleEditorGeneration;
     updateCardNumbersPending = true;
-    
-    // Use requestAnimationFrame twice to ensure DOM updates are complete
-    requestAnimationFrame(function() {
-        requestAnimationFrame(function() {
-            // Get all cards except the final-card (Save & Activate)
-            // Check visibility explicitly to avoid timing issues with :visible selector
+    window.b2bkingDynamicRuleEditorCardNumbersPending = true;
+
+    // Use requestAnimationFrame twice to ensure DOM updates are complete.
+    b2bkingDynamicRuleEditorCardNumbersFrameOne = window.requestAnimationFrame(function() {
+        b2bkingDynamicRuleEditorCardNumbersFrameOne = null;
+        window.b2bkingDynamicRuleEditorCardNumbersFrameOne = null;
+
+        if (!isDynamicRuleEditorRequestCurrent(generation)) {
+            return;
+        }
+
+        b2bkingDynamicRuleEditorCardNumbersFrameTwo = window.requestAnimationFrame(function() {
+            b2bkingDynamicRuleEditorCardNumbersFrameTwo = null;
+            window.b2bkingDynamicRuleEditorCardNumbersFrameTwo = null;
+
+            if (!isDynamicRuleEditorRequestCurrent(generation)) {
+                return;
+            }
+
             var allCards = jQuery('.b2bking-card').not('.final-card');
             var cardNumber = 1;
-            
+
             allCards.each(function() {
                 var $card = jQuery(this);
                 var cardNumberElement = $card.find('.card-number');
-                
-                // Check if card is actually visible (using multiple methods for reliability)
-                var isVisible = $card.is(':visible') && 
-                               $card.css('display') !== 'none' && 
-                               !$card.hasClass('hidden') &&
-                               $card.outerWidth() > 0 &&
-                               $card.outerHeight() > 0;
-                
-                // Only number visible cards that have a card-number element
+                var isVisible = $card.is(':visible') &&
+                    $card.css('display') !== 'none' &&
+                    !$card.hasClass('hidden') &&
+                    $card.outerWidth() > 0 &&
+                    $card.outerHeight() > 0;
+
                 if (isVisible && cardNumberElement.length) {
                     cardNumberElement.text(cardNumber);
                     cardNumber++;
                 }
             });
-            
-            // Reset pending flag
+
             updateCardNumbersPending = false;
+            window.b2bkingDynamicRuleEditorCardNumbersPending = false;
         });
+        window.b2bkingDynamicRuleEditorCardNumbersFrameTwo = b2bkingDynamicRuleEditorCardNumbersFrameTwo;
     });
+    window.b2bkingDynamicRuleEditorCardNumbersFrameOne = b2bkingDynamicRuleEditorCardNumbersFrameOne;
 }
 
 // Initialize Select2 for countries selector
