@@ -1,0 +1,159 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const repositoryRoot = path.resolve(__dirname, '../..');
+const source = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js'),
+  'utf8'
+);
+
+function extractBetween(startMarker, endMarker, label) {
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, label + ': start marker must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, label + ': end marker must exist');
+  return source.slice(start, end);
+}
+
+test('Dynamic Rules manager owns the active list root, generation and page timers', () => {
+  for (const declaration of [
+    'this.root = null;',
+    'this.pageActive = false;',
+    'this.pageGeneration = 0;',
+    'this.pageTimeouts = new Set();',
+    'this.loadRulesRequest = null;',
+    'this.loadingTimeout = null;',
+    'this.animationTimeout = null;',
+    'this.bulkActionsTimeout = null;'
+  ]) {
+    assert.ok(source.includes(declaration), 'Missing lifecycle state: ' + declaration);
+  }
+
+  const isCurrentPage = extractBetween(
+    '        isCurrentPage(generation) {',
+    '        schedulePageTimeout(callback, delay) {',
+    'Dynamic Rules page identity guard'
+  );
+  assert.match(isCurrentPage, /this\.pageActive/);
+  assert.match(isCurrentPage, /generation === this\.pageGeneration/);
+  assert.match(isCurrentPage, /this\.root\.isConnected/);
+  assert.match(isCurrentPage, /document\.getElementById\('b2bking_dynamic_rules_pro_main_container'\) === this\.root/);
+});
+
+test('Dynamic Rules same-root reinitialization preserves the current controller and request', () => {
+  const reinitialize = extractBetween(
+    '        reinitialize() {',
+    '        isCurrentPage(generation) {',
+    'Dynamic Rules reinitialize'
+  );
+  assert.match(reinitialize, /if \(!root\)\s*\{\s*this\.cleanupPage\(\);\s*return;/);
+  assert.match(reinitialize, /this\.pageActive\s*&&\s*this\.root === root/);
+  assert.match(reinitialize, /this\.eventController\s*&&\s*!this\.eventController\.signal\.aborted/);
+  assert.ok(
+    reinitialize.indexOf('this.root === root') < reinitialize.indexOf('this.cleanupPage();'),
+    'The same active root must return before cleanup/rebind'
+  );
+});
+
+test('Dynamic Rules page cleanup invalidates callbacks before releasing page resources', () => {
+  const cleanup = extractBetween(
+    '        cleanupPage() {',
+    '        bindEvents() {',
+    'Dynamic Rules cleanup'
+  );
+  assert.match(cleanup, /this\.pageGeneration\+\+/);
+  assert.match(cleanup, /this\.pageActive = false/);
+  assert.match(cleanup, /this\.clearPageTimers\(\)/);
+  assert.match(cleanup, /this\.loadRulesRequest\.abort\(\)/);
+  assert.match(cleanup, /this\.loadRulesRequest = null/);
+  assert.match(cleanup, /this\.eventController\.abort\(\)/);
+  assert.match(cleanup, /this\.eventController = null/);
+  assert.match(cleanup, /removeClass\('loading b2bking_bulk_actions_active'\)/);
+  assert.match(cleanup, /this\.root = null/);
+  assert.ok(
+    cleanup.indexOf('this.pageGeneration++') < cleanup.indexOf('this.loadRulesRequest.abort()'),
+    'Callback generation must be invalidated before the old list request is aborted'
+  );
+});
+
+test('Dynamic Rules list load callbacks reject stale page generations and track the read request', () => {
+  const loadRules = extractBetween(
+    '        loadRules() {',
+    '        clearFilters() {',
+    'Dynamic Rules loadRules'
+  );
+  assert.match(loadRules, /if \(!this\.isCurrentPage\(this\.pageGeneration\) \|\| this\.isLoading\) return/);
+  assert.match(loadRules, /const generation = this\.pageGeneration/);
+  assert.match(loadRules, /const request = \$\.ajax\(/);
+  assert.equal(
+    loadRules.split('if (!this.isCurrentPage(generation)) return;').length - 1,
+    3,
+    'Success, error and complete callbacks must all reject stale list generations'
+  );
+  assert.match(loadRules, /this\.loadRulesRequest = request/);
+  assert.match(loadRules, /if \(this\.loadRulesRequest === request\)\s*this\.loadRulesRequest = null/);
+});
+
+test('Dynamic Rules mutations ignore late callbacks after the list page has changed', () => {
+  const methods = [
+    ['        toggleRuleStatus(ruleId, enabled) {', '        updateRuleVisualState(ruleId, enabled) {', 2],
+    ['        deleteRule(ruleId) {', '        loadRules() {', 2],
+    ['        performOrderUpdate(newOrder) {', '        debounceSearch(searchTerm) {', 2],
+    ['        bulkEnableRules() {', '        bulkDisableRules() {', 2],
+    ['        bulkDisableRules() {', '        bulkDeleteRules() {', 2],
+    ['        bulkDeleteRules() {', '    }\n\n    // Initialize or release the manager', 2]
+  ];
+
+  for (const [start, end, expectedGuards] of methods) {
+    const block = extractBetween(start, end, start.trim());
+    assert.equal(
+      block.split('if (!this.isCurrentPage(generation)) return;').length - 1,
+      expectedGuards,
+      start.trim() + ' must guard both success and error callbacks'
+    );
+    assert.match(block, /const generation = this\.pageGeneration/);
+  }
+
+  const updateOrder = extractBetween(
+    '        updateRuleOrder(newOrder) {',
+    '        performOrderUpdate(newOrder) {',
+    'Dynamic Rules order debounce'
+  );
+  assert.match(updateOrder, /this\.isCurrentPage\(this\.pageGeneration\)/);
+  assert.match(updateOrder, /this\.schedulePageTimeout\(/);
+});
+
+test('Dynamic Rules page delays are registered through its cancellable timeout scheduler', () => {
+  const scheduler = extractBetween(
+    '        schedulePageTimeout(callback, delay) {',
+    '        clearPageTimeout(timerId) {',
+    'Dynamic Rules page timeout scheduler'
+  );
+  assert.match(scheduler, /const generation = this\.pageGeneration/);
+  assert.match(scheduler, /window\.setTimeout\(/);
+  assert.match(scheduler, /this\.pageTimeouts\.add\(timerId\)/);
+  assert.match(scheduler, /if \(!this\.isCurrentPage\(generation\)\)/);
+
+  const timerCalls = source.match(/\b(?:window\.)?setTimeout\s*\(/g) || [];
+  assert.equal(
+    timerCalls.length,
+    1,
+    'No page-specific raw setTimeout may bypass the lifecycle registry'
+  );
+});
+
+test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell leaves the page', () => {
+  const initializer = extractBetween(
+    '    function initializeDynamicRulesProPage() {',
+    '    $(document).ready(initializeDynamicRulesProPage);',
+    'Dynamic Rules AJAX page initializer'
+  );
+  assert.match(initializer, /if \(root\)/);
+  assert.match(initializer, /existingInstance\.reinitialize\(\)/);
+  assert.match(initializer, /existingInstance\.cleanupPage\(\)/);
+  assert.match(source, /b2bking_ajax_page_loaded\.b2bkingDynamicRulesProLifecycle/);
+});
