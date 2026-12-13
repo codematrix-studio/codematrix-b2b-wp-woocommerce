@@ -14,7 +14,7 @@ Added a Playwright regression that fills the real Dynamic Rules editor, intercep
 
 Added standalone assertions for the generation and root guard, save callback checks, cleanup of the submitting flag and pending restore timeout, and guarded delayed restore.
 
-**Validation status:** Static CI #1875/#1876/#1878 passed across PHP 8.2, 8.3, 8.4 and 8.5. Static #1877 failed only because the standalone test expected a direct `window = setTimeout` assignment; the implementation stores the timer ID first and then mirrors it to `window`. The assertion was corrected in `a6e0fce3` and #1878 passed. Runtime CI #841/#842 are exercising the source and browser regression on PHP 8.2 and PHP 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1875/#1876/#1878 passed across PHP 8.2, 8.3, 8.4 and 8.5. Static #1877 failed only because the standalone test expected a direct `window = setTimeout` assignment; the implementation stores the timer ID first and then mirrors it to `window`. The assertion was corrected in `a6e0fce3`; #1878 passed all four PHP jobs. Runtime CI #841/#842 are exercising the source and browser regression on PHP 8.2 and PHP 8.5; their Browser Acceptance stages are still in progress. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 200. Browser test fixtures — stabilize WordPress login against Chromium autofill (2026-12-13)
 
