@@ -74,15 +74,22 @@ test('Cream checkbox multiselect handler uses the changed checkbox', () => {
   assert.match(block, /activate_multiselect\(\)/);
 });
 
-test('WooCommerce Blocks payment handler reads the changed payment input', () => {
+test('WooCommerce Blocks payment handler reads the changed input and serializes session updates', () => {
   const block = extractBlock(
-    "document.body.addEventListener('change', function(event){\n\t\t\t\tif (!event.target.matches('input[name=\"radio-control-wc-payment-method-options\"]')) return;",
-    "\n\t\t\t});\n\t\t\t\n\t\t}",
-    'Checkout Blocks payment method handler'
+    'var b2bkingBlocksPaymentMethodUpdateGeneration = 0;',
+    'function refreshmethods(){',
+    'Checkout Blocks payment method queue'
   );
 
+  assert.match(block, /document\.body\.addEventListener\('change'/);
   assert.match(block, /var paymentMethodInput = event\.target;/);
-  assert.match(block, /payment_method: paymentMethodInput\.value/);
+  assert.match(block, /paymentMethodInput\.matches\('input\[name="radio-control-wc-payment-method-options"\]'\)/);
+  assert.match(block, /payment_method: update\.paymentMethod/);
+  assert.match(block, /b2bkingBlocksPaymentMethodUpdateInFlight/);
+  assert.match(block, /b2bkingBlocksPaymentMethodUpdatePending/);
+  assert.match(block, /b2bking_send_pending_blocks_payment_method_update\(\)/);
+  assert.match(block, /update\.generation === b2bkingBlocksPaymentMethodUpdateGeneration/);
+  assert.match(block, /selectedInput\.isConnected/);
   assert.doesNotMatch(
     block,
     /\$\(\s*this\s*\)|jQuery\(\s*this\s*\)/,
