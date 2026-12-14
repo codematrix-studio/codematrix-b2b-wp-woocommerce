@@ -213,10 +213,15 @@ test('Dynamic Rules list loads over AJAX and supports search, filters, views and
     `Search response payload: ${JSON.stringify(searchPayload)}`
   ).toHaveCount(1, { timeout: 5000 });
   await expect(page.locator('.b2bking_dynamic_rules_pro_rule_card').first()).toContainText('CM Browser Fixture 25');
-  // Wait for overlapping search requests observed in the browser trace to finish
-  // before issuing the next filter action.
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('body')).not.toHaveClass(/loading/);
+  // Wait for the page-owned debounce and the list request to finish; background
+  // WordPress/WooCommerce requests make a global networkidle wait unreliable.
+  await page.waitForFunction(() => {
+    const instance = window.b2bkingDynamicRulesProInstance;
+    return instance &&
+      !instance.isLoading &&
+      instance.searchTimeout === null &&
+      !document.body.classList.contains('loading');
+  });
 
   const clearSearchResponse = page.waitForResponse(response => matchesRulesAjax(response, { search: '' }));
   await page.locator('#clear_filters').click();
@@ -584,19 +589,15 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
     window.__b2bkingOriginalDynamicRulesInstance = instance;
     window.__b2bkingDynamicRulesPageGeneration = instance.pageGeneration;
     window.__b2bkingDynamicRulesEventController = instance.eventController;
-    window.__b2bkingDynamicRulesReinitializeCalls = 0;
-
-    const originalReinitialize = instance.reinitialize;
-    instance.reinitialize = function() {
-      window.__b2bkingDynamicRulesReinitializeCalls += 1;
-      return originalReinitialize.apply(this, arguments);
-    };
   });
 
-  // The same root is still active, so reinitialize() must preserve the current
-  // controller and initial list load instead of issuing a duplicate load_rules request.
+  // Re-evaluate the real module file, then invoke its exported root-aware initializer.
+  // The initializer is the same entry point used by adminglobal.js after an AJAX load.
   await page.addScriptTag({ url: dynamicRulesScriptUrl });
-  await page.waitForFunction(() => window.__b2bkingDynamicRulesReinitializeCalls === 1);
+  await page.waitForFunction(() =>
+    typeof window.b2bkingDynamicRulesProInitialize === 'function'
+  );
+  await page.evaluate(() => window.b2bkingDynamicRulesProInitialize());
 
   expect(
     await page.evaluate(() =>
