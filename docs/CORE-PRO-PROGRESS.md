@@ -2862,7 +2862,7 @@ Eight administrative AJAX paths now handle request failures without leaving stal
 
 Added a shared administrative request-error reporter for module loading and request diagnostics. CRM modal failures use a popup-instance guard so a late response cannot overwrite a different dialog.
 
-**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5; 99 PHP validation tests and all 159 JavaScript regression tests passed. Runtime smoke test #49372069311 passed on PHP 8.5. On PHP 8.2, WordPress/WooCommerce and HTTP smoke checks passed, but one of 35 browser tests failed in a test-login helper: the login field contained the configured password value while the test expected `admin`; the other 34 browser tests passed. This is a test-fixture/login-field failure, not a reported plugin assertion failure. A repeat runtime run #49373276936 for the shared error-handler changes is still running on both PHP versions. Local Herd acceptance has not been run.
+**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5; 99 PHP validation tests and all 159 JavaScript regression tests passed. Runtime smoke test #49372069311 passed on PHP 8.5. On PHP 8.2, WordPress/WooCommerce and HTTP smoke checks passed, but one of 35 browser tests failed in a test-login helper: the login field contained the configured password value while the test expected `admin`; the other 34 browser tests passed. This is a test-fixture/login-field failure, not a reported plugin assertion failure. The repeat runtime run #49373276936 passed on both PHP 8.2 and PHP 8.5. The initial PHP 8.2 browser-login mismatch did not reproduce in the repeat run. Local Herd acceptance has not been run.
 
 
 ## 237. Admin global AJAX — shared request-error handling and settings recovery (2026-12-14)
@@ -2885,7 +2885,7 @@ Seven request paths now report recoverable failures through that helper:
 
 The five `$.post()` failure chains were corrected and then checked by the repository-wide JavaScript parser.
 
-**Validation status:** Static checks #49373277383 passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 165 JavaScript regression tests passed. JavaScript/JSX syntax and tracked JSON validation passed. Runtime smoke test #49373276936 has passed the WordPress installation, WooCommerce/plugin installation and WordPress runtime smoke steps on PHP 8.2 and 8.5; browser acceptance is still running. Local Herd acceptance has not been run.
+**Validation status:** Static checks #49373277383 passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 165 JavaScript regression tests passed. JavaScript/JSX syntax and tracked JSON validation passed. Runtime smoke test #49373276936 passed on both PHP 8.2 and PHP 8.5, including browser acceptance. Local Herd acceptance has not been run.
 
 
 ## 238. Admin global AJAX — registration, subaccount and variation actions (2026-12-14)
@@ -2906,3 +2906,43 @@ Added failure recovery to eight administrative actions:
 8. Toggle whether a registration field is required — on request failure, restore both the checkbox state and its preview marker to the previous value.
 
 **Validation status:** Static checks #49373607152 passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 170 JavaScript regression tests passed. JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. The runtime run #49373276936 was triggered before this source commit and therefore does not validate these eight additional paths. Local Herd acceptance has not been run.
+
+
+## 239. Admin registration fields — restore optimistic UI and report save failures (2026-12-14)
+
+**Source commit:** `b11d898a87ca956c66c2c9f288fdf48aa873170e`.
+**Regression test commit:** `faeb277e56b48922bca230528cbf732454f09aa6`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+Eight registration-field and admin preferences paths now recover from failed requests:
+
+1. Registration data update — report transport failures and remove the diagnostic log that printed submitted custom-field values.
+2. Registration field enable/disable — restore the previous checkbox, row opacity and status label when saving fails.
+3. Dynamic Rules cache refresh after a successful field status update — report the separate cache invalidation failure.
+4. Registration field placeholder save — restore the old preview placeholder and reopen the editor with the user's edited text preserved.
+5. Registration field role save — restore the previous role label and keep the selector available for retry.
+6. Registration field label save — restore the old label preview and preserve the attempted text in the editor.
+7. Registration field duplication — report a failed duplication request rather than silently doing nothing.
+8. Posts-per-page preference save — report failures instead of leaving the selected preference apparently applied.
+
+**Validation status:** The combined static run #49374979029, which contains this batch and the next batch, passed on PHP 8.2, 8.3, 8.4 and 8.5. All 186 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, JSON validation and production-bundle verification passed. Runtime smoke test #49374422970 for this batch and the preceding registration/subaccount batch is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+
+
+## 240. Admin global AJAX — page reload, offer email, dashboard and order customer (2026-12-14)
+
+**Source commit:** `996ad1a3e0e86f90d0b5217b6707b9a4a863b30e`.
+**Regression test commit:** `7163b182fca7a2e8456e5ed27eedcca91fa5f826`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+Eight admin paths now surface request failures and/or restore the prior UI state:
+
+1. AJAX page reload — remove the blocking overlay and display an error while retaining the previously rendered page.
+2. Send offer email with generated PDF — report a failed email request.
+3. Send offer email without PDF — report a failed email request.
+4. Refresh dashboard data — report request failure instead of silently leaving stale dashboard data.
+5. Change the customer on a backend WooCommerce order — report a failed save; remove the console logging of customer identifiers.
+6. Synchronize the existing order customer on page load — report a failed sync.
+7. Confirm switching Tags/Brands — restore both checkboxes to their previous states when the save fails.
+8. Save Tags/Brands without a conflicting option — likewise restore the prior checkbox states on failure.
+
+**Validation status:** Static run #49374979029 passed on PHP 8.2, 8.3, 8.4 and 8.5: 99 PHP validation tests and all 186 JavaScript regression tests passed, with JS/JSX syntax, tracked JSON and production-bundle checks successful. Runtime smoke test #49374978996 for the current source commit is running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
