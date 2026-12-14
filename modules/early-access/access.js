@@ -23,11 +23,15 @@
                 }
             };
             this.linkStates = {}; // Track which link each feature should use
-            this.toggleTimeouts = {}; // Track toggle timeouts to prevent rapid clicking
+            this.toggleTimeouts = {}; // Keep feature requests locked until the server responds.
+            this.pageGeneration = 0;
+            this.pageTimeouts = new Set();
+            this.pageRoot = null;
             this.init();
         }
 
         init() {
+            this.activatePage();
             this.bindEvents();
             this.initializeFeatures();
             this.initializeLinkStates();
@@ -35,15 +39,79 @@
             this.animateCards();
         }
 
-        // Reuse the delegated document listeners when AJAX reloads this script.
-        // Only refresh localized feature data and page-specific visual state.
+        // Reuse the one manager and its document listeners while refreshing the
+        // page-owned data when the admin AJAX loader inserts a new Early Access root.
         reinitialize() {
+            const pageChanged = this.activatePage();
+            if (!this.pageRoot) {
+                return;
+            }
+
             this.currentCategory = 'all';
             this.features = {};
             this.linkStates = {};
             this.initializeFeatures();
             this.initializeLinkStates();
-            this.animateCards();
+
+            if (pageChanged) {
+                this.animateCards();
+            }
+        }
+
+        activatePage() {
+            const nextRoot = document.getElementById('b2bking_early_access_wrapper');
+            if (!nextRoot) {
+                this.cleanupPage();
+                return false;
+            }
+
+            if (nextRoot === this.pageRoot) {
+                return false;
+            }
+
+            this.pageGeneration += 1;
+            this.clearPageTimeouts();
+            this.pageRoot = nextRoot;
+            this.currentCategory = 'all';
+            this.features = {};
+            this.linkStates = {};
+            return true;
+        }
+
+        cleanupPage() {
+            if (this.pageRoot || this.pageTimeouts.size) {
+                this.pageGeneration += 1;
+            }
+            this.clearPageTimeouts();
+            this.pageRoot = null;
+            this.currentCategory = 'all';
+            this.features = {};
+            this.linkStates = {};
+        }
+
+        clearPageTimeouts() {
+            this.pageTimeouts.forEach((timerId) => window.clearTimeout(timerId));
+            this.pageTimeouts.clear();
+        }
+
+        isCurrentPage(generation, root, element) {
+            return generation === this.pageGeneration &&
+                root === this.pageRoot &&
+                !!root &&
+                root.isConnected &&
+                (!element || root.contains(element));
+        }
+
+        schedulePageTimeout(callback, delay, generation = this.pageGeneration, root = this.pageRoot) {
+            const timerId = window.setTimeout(() => {
+                this.pageTimeouts.delete(timerId);
+                if (!this.isCurrentPage(generation, root)) {
+                    return;
+                }
+                callback();
+            }, delay);
+            this.pageTimeouts.add(timerId);
+            return timerId;
         }
 
         bindEvents() {
@@ -110,69 +178,83 @@
         }
 
         filterFeatures(category) {
-            const $cards = $('.b2bking-feature-card');
-            
+            if (!this.pageRoot || !this.pageRoot.isConnected) {
+                return;
+            }
+
+            const $cards = $(this.pageRoot).find('.b2bking-feature-card');
             $cards.each(function() {
                 const $card = $(this);
-                const cardCategories = $card.data('category').split(' ');
-                
+                const cardCategories = String($card.data('category') || '').split(' ');
+
                 if (category === 'all' || cardCategories.includes(category)) {
                     $card.show().addClass('b2bking-card-visible');
                 } else {
                     $card.hide().removeClass('b2bking-card-visible');
                 }
             });
-            
-            // Animate visible cards
+
             this.animateCards();
-            
-            // Re-enable hover effects by ensuring CSS transitions are preserved
-            setTimeout(() => {
-                $('.b2bking-feature-card.b2bking-card-visible').each(function() {
-                    const $card = $(this);
-                    // Force a reflow to ensure CSS transitions work properly
-                    $card[0].offsetHeight;
+
+            // Re-enable hover effects only while this same page remains active.
+            const generation = this.pageGeneration;
+            const root = this.pageRoot;
+            this.schedulePageTimeout(() => {
+                $(root).find('.b2bking-feature-card.b2bking-card-visible').each(function() {
+                    this.offsetHeight;
                 });
-            }, 50);
+            }, 50, generation, root);
         }
 
         handleFeatureToggle(e, element) {
             const $toggle = $(element);
             const featureId = $toggle.data('feature-id');
             const enabled = $toggle.is(':checked');
-            
-            // Check if this feature is currently in a timeout period
+            const generation = this.pageGeneration;
+            const pageRoot = this.pageRoot;
+            const toggleElement = $toggle[0];
+
+            if (!this.isCurrentPage(generation, pageRoot, toggleElement)) {
+                return;
+            }
+
+            // Do not allow a second toggle while the previous server mutation is pending.
             if (this.toggleTimeouts[featureId]) {
                 e.preventDefault();
                 e.stopPropagation();
                 return;
             }
-            
-            // Keep this feature locked until the request completes.
+
             this.toggleTimeouts[featureId] = true;
             $toggle.prop('disabled', true);
 
-            // Add a short visual lock that matches the switch animation.
             const $toggleSwitch = $toggle.closest('.b2bking-toggle-switch');
+            const toggleSwitchElement = $toggleSwitch[0];
             $toggleSwitch.addClass('disabled');
-            setTimeout(() => {
-                $toggleSwitch.removeClass('disabled');
-            }, 700);
-            
-            // Show status changing animation
+
+            this.schedulePageTimeout(() => {
+                if (toggleSwitchElement && toggleSwitchElement.isConnected) {
+                    toggleSwitchElement.classList.remove('disabled');
+                }
+            }, 700, generation, pageRoot);
+
             const $card = $toggle.closest('.b2bking-feature-card');
-            
-            // Add appropriate status changing class based on action
+            const cardElement = $card[0];
             if (enabled) {
                 $card.addClass('b2bking-status-enabling');
             } else {
                 $card.addClass('b2bking-status-disabling');
             }
-            
-            // Update feature status immediately for better UX
+
             this.updateFeatureStatus(featureId, enabled);
-            
-            // Send AJAX request
+
+            const isCurrentToggle = () =>
+                this.isCurrentPage(generation, pageRoot, toggleElement) &&
+                !!toggleSwitchElement && toggleSwitchElement.isConnected &&
+                !!cardElement && cardElement.isConnected;
+
+            // The feature mutation is allowed to finish on the server. Only its UI
+            // callbacks are ignored after this page/root has been replaced.
             $.ajax({
                 url: typeof ajaxurl !== 'undefined' ? ajaxurl : (typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.ajax_url : ''),
                 type: 'POST',
@@ -181,41 +263,49 @@
                     action: 'b2bking_early_access_toggle_feature',
                     feature_id: featureId,
                     enabled: enabled,
-                    // Use main B2BKing nonce if available (for AJAX page switching), otherwise use early access nonce
                     security: typeof b2bking !== 'undefined' ? b2bking.security : (typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''),
                     nonce: typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''
                 },
                 success: (response) => {
+                    if (!isCurrentToggle()) {
+                        return;
+                    }
+
                     if (response && response.success) {
-                        // Delay notification to sync with toggle timeout (700ms)
-                        setTimeout(() => {
-                            this.showNotification(response.data.message, 'success');
-                        }, 700);
+                        this.schedulePageTimeout(() => {
+                            if (isCurrentToggle()) {
+                                this.showNotification(response.data.message, 'success');
+                            }
+                        }, 700, generation, pageRoot);
                         this.updateStats();
-                        // Update link states instead of reloading
                         this.updateLinkStates(featureId, enabled);
                     } else {
-                        // Show error immediately for better UX
                         this.showNotification((response && response.data) || (typeof b2bking !== 'undefined' ? b2bking.ea_error_occurred : 'An error occurred.'), 'error');
-                        // Revert toggle state
                         $toggle.prop('checked', !enabled);
                         this.updateFeatureStatus(featureId, !enabled);
                     }
                 },
-                error: (xhr, status, error) => {
+                error: () => {
+                    if (!isCurrentToggle()) {
+                        return;
+                    }
                     this.showNotification(typeof b2bking !== 'undefined' ? b2bking.ea_network_error : 'Network error. Please try again.', 'error');
-                    // Revert toggle state
                     $toggle.prop('checked', !enabled);
                     this.updateFeatureStatus(featureId, !enabled);
                 },
                 complete: () => {
                     delete this.toggleTimeouts[featureId];
+                    if (!isCurrentToggle()) {
+                        return;
+                    }
+
                     $toggle.prop('disabled', false);
                     $toggleSwitch.removeClass('disabled');
-                    // Remove status changing animation after 1 second.
-                    setTimeout(() => {
-                        $card.removeClass('b2bking-status-enabling b2bking-status-disabling');
-                    }, 1000);
+                    this.schedulePageTimeout(() => {
+                        if (isCurrentToggle()) {
+                            $card.removeClass('b2bking-status-enabling b2bking-status-disabling');
+                        }
+                    }, 1000, generation, pageRoot);
                 }
             });
         }
@@ -248,33 +338,45 @@
             e.preventDefault();
             const $btn = $(element);
             const featureId = $btn.data('feature-id');
-            
-            // Show loading state
+            const generation = this.pageGeneration;
+            const pageRoot = this.pageRoot;
+            const buttonElement = $btn[0];
+            const isCurrentButton = () => this.isCurrentPage(generation, pageRoot, buttonElement);
+
+            if (!isCurrentButton()) {
+                return;
+            }
+
             $btn.addClass('b2bking-loading');
-            
-            // Send AJAX request
+
             $.ajax({
                 url: ajaxurl,
                 type: 'POST',
                 data: {
                     action: 'b2bking_early_access_get_feature_info',
                     feature_id: featureId,
-                    // Use main B2BKing nonce if available (for AJAX page switching), otherwise use early access nonce
                     security: typeof b2bking !== 'undefined' ? b2bking.security : (typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''),
                     nonce: typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''
                 },
                 success: (response) => {
-                    if (response.success) {
+                    if (!isCurrentButton()) {
+                        return;
+                    }
+                    if (response && response.success) {
                         this.showFeatureModal(response.data);
                     } else {
-                        this.showNotification(response.data || b2bking.ea_feature_not_found, 'error');
+                        this.showNotification((response && response.data) || (typeof b2bking !== 'undefined' ? b2bking.ea_feature_not_found : 'Feature details not found.'), 'error');
                     }
                 },
                 error: () => {
-                    this.showNotification(b2bking.ea_network_error, 'error');
+                    if (isCurrentButton()) {
+                        this.showNotification(typeof b2bking !== 'undefined' ? b2bking.ea_network_error : 'Network error. Please try again.', 'error');
+                    }
                 },
                 complete: () => {
-                    $btn.removeClass('b2bking-loading');
+                    if (isCurrentButton()) {
+                        $btn.removeClass('b2bking-loading');
+                    }
                 }
             });
         }
@@ -340,36 +442,44 @@
 
         handleFeedbackSubmit(e, form) {
             e.preventDefault();
-            
+
             const $form = $(form);
-            const $submitBtn = $('#b2bking-feedback-submit');
+            const formElement = $form[0];
+            const generation = this.pageGeneration;
+            const pageRoot = this.pageRoot;
+            const isCurrentForm = () => this.isCurrentPage(generation, pageRoot, formElement);
+            if (!isCurrentForm()) {
+                return;
+            }
+
+            const $submitBtn = $(pageRoot).find('#b2bking-feedback-submit');
             const $btnText = $submitBtn.find('.b2bking-btn-text');
             const $btnLoading = $submitBtn.find('.b2bking-btn-loading');
-            
-            // Show loading state
+
             $submitBtn.prop('disabled', true);
             $btnText.hide();
             $btnLoading.show();
-            
-            // Get form data
+
             const formData = {
                 action: 'b2bking_early_access_submit_feedback',
-                feedback_type: $('#feedback-type').val(),
-                feature_id: $('#feedback-feature').val(),
-                message: $('#feedback-message').val(),
-                email: $('#feedback-email').val(),
-                // Use main B2BKing nonce if available (for AJAX page switching), otherwise use early access nonce
+                feedback_type: $(pageRoot).find('#feedback-type').val(),
+                feature_id: $(pageRoot).find('#feedback-feature').val(),
+                message: $(pageRoot).find('#feedback-message').val(),
+                email: $(pageRoot).find('#feedback-email').val(),
                 security: typeof b2bking !== 'undefined' ? b2bking.security : (typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''),
                 nonce: typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.nonce : ''
             };
-            
-            // Send AJAX request
+
+            // Feedback is submitted to the server even if navigation happens after this point.
             $.ajax({
                 url: ajaxurl,
                 type: 'POST',
                 data: formData,
                 success: (response) => {
-                    if (response.success) {
+                    if (!isCurrentForm()) {
+                        return;
+                    }
+                    if (response && response.success) {
                         this.showNotification(response.data || 'Thank you for your feedback! We appreciate your input.', 'success');
                         $form[0].reset();
                         this.closeModal();
@@ -378,10 +488,14 @@
                     }
                 },
                 error: () => {
-                    this.showNotification(b2bking.ea_network_error, 'error');
+                    if (isCurrentForm()) {
+                        this.showNotification(typeof b2bking !== 'undefined' ? b2bking.ea_network_error : 'Network error. Please try again.', 'error');
+                    }
                 },
                 complete: () => {
-                    // Reset button state
+                    if (!isCurrentForm()) {
+                        return;
+                    }
                     $submitBtn.prop('disabled', false);
                     $btnText.show();
                     $btnLoading.hide();
@@ -431,15 +545,26 @@
         }
 
         animateCards() {
-            $('.b2bking-feature-card.b2bking-card-visible').each(function(index) {
-                const $card = $(this);
-                setTimeout(() => {
-                    $card.addClass('b2bking-card-animate');
-                    // Remove animation class after animation completes to prevent interference with hover effects
-                    setTimeout(() => {
-                        $card.removeClass('b2bking-card-animate');
-                    }, 600); // Match the animation duration
-                }, index * 100);
+            if (!this.pageRoot || !this.pageRoot.isConnected) {
+                return;
+            }
+
+            const generation = this.pageGeneration;
+            const pageRoot = this.pageRoot;
+            const cards = Array.from(pageRoot.querySelectorAll('.b2bking-feature-card.b2bking-card-visible'));
+
+            cards.forEach((card, index) => {
+                this.schedulePageTimeout(() => {
+                    if (!this.isCurrentPage(generation, pageRoot, card)) {
+                        return;
+                    }
+                    card.classList.add('b2bking-card-animate');
+                    this.schedulePageTimeout(() => {
+                        if (this.isCurrentPage(generation, pageRoot, card)) {
+                            card.classList.remove('b2bking-card-animate');
+                        }
+                    }, 600, generation, pageRoot);
+                }, index * 100, generation, pageRoot);
             });
         }
 
@@ -517,7 +642,16 @@
 
     // Expose a narrow initializer for the admin AJAX loader without exposing the class.
     function initializeEarlyAccessManager() {
+        const root = document.getElementById('b2bking_early_access_wrapper');
         const existingManager = window.B2BKingEarlyAccess;
+
+        if (!root) {
+            if (existingManager && typeof existingManager.cleanupPage === 'function') {
+                existingManager.cleanupPage();
+            }
+            return;
+        }
+
         if (existingManager && typeof existingManager.reinitialize === 'function') {
             existingManager.reinitialize();
             return;
@@ -526,7 +660,15 @@
         window.B2BKingEarlyAccess = new B2BKingEarlyAccessManager();
     }
 
+    function cleanupEarlyAccessManager() {
+        const existingManager = window.B2BKingEarlyAccess;
+        if (existingManager && typeof existingManager.cleanupPage === 'function') {
+            existingManager.cleanupPage();
+        }
+    }
+
     window.b2bkingEarlyAccessInitialize = initializeEarlyAccessManager;
+    window.b2bkingEarlyAccessCleanup = cleanupEarlyAccessManager;
     // Mark the module loaded only after its public initializer has been exported.
     window.b2bkingEarlyAccessScriptLoaded = true;
 
