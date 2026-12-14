@@ -90,9 +90,9 @@ test('the maximum-subaccounts response uses its dedicated validation message', (
 test('other server errors retain the generic subaccount-creation message', () => {
   const harness = createHarness();
 
-  harness.handle('error_bad_username');
+  harness.handle('errorUsername already exists');
 
-  assert.equal(harness.output.validationMessage, 'Ошибка создания учётной записи: bad_username');
+  assert.equal(harness.output.validationMessage, 'Ошибка создания учётной записи: Username already exists');
   assert.equal(harness.output.restoredButton, '<button>Создать</button>');
   assert.equal(harness.output.redirect, '');
 });
