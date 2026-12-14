@@ -1,3 +1,48 @@
+## 213. Dynamic and Group Rules browser regressions — use explicit module initializers and wait on page-owned work (2026-12-14)
+
+**Browser-test commits:**
+- `666f8edf604172920ba8c1a0c7bad44b9c3b2dee` — Dynamic Rules list wait and exported-initializer call.
+- `95c1e460d394f2c37d82a85944e708621e223df5` — Group Rules exported-initializer call.
+
+Two browser tests were using assumptions that were not reliable in the WordPress admin shell:
+- The Dynamic Rules list test waited for global Playwright `networkidle`, but WordPress/WooCommerce can continue background requests after the page-owned search and list load are complete. The test now waits for the actual manager state: no pending `searchTimeout`, no active `loadRules` request, and the page loading class removed.
+- The Dynamic/Group singleton tests injected the module file and expected a second jQuery document-ready callback to invoke `reinitialize()`. The production AJAX loader uses the module's public initializer directly. The tests now reload the actual module file, then invoke `window.b2bkingDynamicRulesProInitialize()` or `window.b2bkingGroupRulesProInitialize()`, and verify that the existing manager, page generation and event controller remain unchanged.
+
+These tests now exercise the same public entry point used by `adminglobal.js`, rather than relying on jQuery ready to replay after the document has already become ready.
+
+**Validation status:** Runtime #871/#872 showed 31/34 browser tests passing; the failures exposed the test synchronization issues above. Runtime #884/#885 are queued for the revised browser tests. Static #1954/#1955 are queued for the test commits. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 212. Admin AJAX module loader — expose public initializers for IIFE-scoped Rules and Early Access managers (2026-12-14)
+
+**Module source commits:**
+- `dc02087a1c52a9634bb2ed8bfffc6b96a0c4ca10` — Group Rules load-state flags (later moved to the module footer).
+- `e49d11def49f8b67da1b547a5335996c5559f7ec` — Dynamic Rules load-state flags (later moved to the module footer).
+- `148ccc05a155f9f3676d74f1bc475131ff3c23f0` — Early Access load-state flags (later moved to the module footer).
+- `69e9ff8d26fb5c2b4bfeec88dcc3760f4be3d371` — export Group Rules initializer.
+- `9b70271f9dce834ac9ce7c8503750ebfce1d0b6a` — export Dynamic Rules initializer.
+- `b90f8b4a40ca15e240b5e5ad31cb867689c7644f` — export Early Access initializer.
+- `fb1261f1a2f35dccb722ae33874ca9e6fe6b3ef0` — switch admin AJAX loaders to public initializers and in-flight/loaded guards.
+- `544f8fa7440ece6dcbb9d1fef6c7cf618cc30413`, `4fbd34c03aee0b8c6bf17c18fad9e4f2b58c17c2`, `4a79c210e0808f4f105dc722276e7cc6d92ece2d` — move each `ScriptLoaded` flag to the point after its public initializer is exported.
+
+**Test commits:**
+- `9a0ed93fb6f1c07c5c6eb31f8969104ddf2e84dc` — first public-initializer contract tests.
+- `55fa59388c441c9aefcf48268f4ec7cc7cb3ae6c` — align tests to the public loader contract.
+- `485a4110015c9f45c51f2e242f8b9704e3df9070` — assert that loaded flags appear only after the public initializer exports.
+- `666f8edf604172920ba8c1a0c7bad44b9c3b2dee`, `95c1e460d394f2c37d82a85944e708621e223df5` — browser tests call the same public initializers used by the admin loader.
+
+The Group Rules and Dynamic Rules manager classes are declared inside module IIFEs. They are intentionally not global class identifiers, so `typeof B2BKingGroupRulesPro` or `new B2BKingGroupRulesPro()` from `adminglobal.js` is not a valid cross-file contract. The same boundary applies to the Early Access manager class.
+
+Each module now exports a narrow function on `window`:
+- `b2bkingGroupRulesProInitialize`
+- `b2bkingDynamicRulesProInitialize`
+- `b2bkingEarlyAccessInitialize`
+
+The Rules initializers find the current root, reuse the existing manager through its `reinitialize()` method when possible, create the manager only when no instance exists, and clean up page-owned work when the root is absent. Early Access similarly reuses its existing manager and refreshes page data without registering document listeners again.
+
+Each module also exposes `ScriptLoading` and `ScriptLoaded` flags for the admin loader. The `ScriptLoading` flag prevents a second AJAX request while the module is being fetched. The `ScriptLoaded` flag is set only after the public initializer has been exported; it is deliberately not set at the top of the file, so a runtime error before the export does not leave a false-positive "loaded" state. The loader also checks for a normal enqueued script element before starting a duplicate AJAX fetch. AJAX success calls the module public initializer; AJAX error clears the in-flight flag so a later page visit can retry.
+
+**Validation status:** Static #1940/#1941/#1942 passed the module flag/export changes on PHP 8.2–8.5. Static #1949 passed the first public-initializer tests; Static #1950/#1951 passed the loaded-flag ordering changes. Static #1952 is validating the loader rewrite; #1953–#1955 cover the final test and browser-test updates. Runtime #876–#880 are older runs from the intermediate loader states; #881–#883 validate module flags/exports and #884/#885 validate the latest browser test synchronization. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 211. Admin AJAX module loader — preserve singleton instances for Rules and Early Access managers (2026-12-14)
 
 **Source commits:**
@@ -9,15 +54,13 @@
 - `a76816e2a9f5463705756e8383ae19fac8424783` — narrow the constructor assertion to B2BKing manager classes; the earlier regular expression also matched the legitimate `new URLSearchParams()` in the editor helper.
 - `3cb2310e48a28015b05faacefcf9d866843f7a4d` — verify that Early Access success only refreshes an existing manager and does not start a second script request.
 
-The AJAX loader previously bypassed the module singleton initializers:
-- Group Rules and Dynamic Rules called `new B2BKing…Pro()` again after their scripts loaded, even though the module's own ready/AJAX lifecycle callback already created `window.b2bking…ProInstance`.
-- Early Access called `B2BKingEarlyAccess.init()` from the loader success callback, registering another set of document listeners despite the manager already having a safe `reinitialize()` method.
+The first loader correction removed direct `new B2BKing…` calls and tried to reuse the manager globals. A further scope audit showed that the manager classes are declared inside their own IIFEs and are not visible as identifiers in `adminglobal.js`. The final implementation therefore uses explicit module-owned public initializer functions and load-state flags; see §212. The initial attempt and its browser failures are retained in the history rather than presented as a completed fix.
 
-The loaders now reuse the global Rules instances and call `reinitialize()`; if a module class exists but the global instance does not, the newly created manager is assigned to the global singleton property. Early Access uses its existing `reinitialize()` method. Its success callback does not call the script loader again if the module's ready callback has not yet installed the manager; it relies on that callback to create the first instance and refreshes only when an instance already exists.
+Early Access also needed its loader success callback to avoid re-requesting the script before the module's document-ready callback had installed the manager. That race is fixed in the final public-initializer contract.
 
-Added standalone regression checks for all three module loaders and their success callbacks. The individual editor loaders continue to call their own root-aware idempotent initialization functions.
+Added standalone tests for module exports, loader call paths, duplicate-request guards and the ordering of the loaded-state flag. The individual editor loaders continue to call their own root-aware idempotent initialization functions.
 
-**Validation status:** Static CI #1932 passed the loader source; Static CI #1934 passed the corrected manager-constructor assertions; Static CI #1935 passed the Early Access AJAX success-callback source change; Static CI #1938 passed the final loader regression suite on PHP 8.2, 8.3, 8.4 and 8.5. Earlier #1933 failed because the test's broad `new Class()` pattern matched `new URLSearchParams()`; #1936/#1937 failed because the not-match assertion also matched an explanatory comment. Both test-only issues are corrected in `a76816e2` and `fb97c370`. Runtime CI #871/#872 are still running browser acceptance on PHP 8.2 and 8.5; no failing browser step has been reported yet. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1932/#1934/#1935/#1938 passed on PHP 8.2–8.5 for their respective intermediate changes. The initial Static #1933 and #1936/#1937 failures were test-only regex issues and were later corrected. The first Runtime #871/#872 attempts failed their browser gate: 31/34 tests passed, with failures in the Dynamic Rules filter test's global `networkidle` wait and the Dynamic/Group singleton tests' reliance on repeated jQuery-ready callbacks. Those browser tests were corrected in §213. Current loader validation is running in Runtime #881–#885. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 210. Reports page — cancel stale report-data requests on filters and AJAX navigation (2026-12-14)
 
