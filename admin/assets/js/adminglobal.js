@@ -4173,7 +4173,6 @@
 			        	}
 			        }
 
-			        console.log(datavar);
 
 					$.post(ajaxurl, datavar, function(response){
 						if (response.startsWith('vatfailed')){
@@ -4204,7 +4203,9 @@
 						}
 
 						
-					});
+					}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration data update', error || status);
+			});
 			  }
 			});
         });
@@ -4469,6 +4470,7 @@
 	        };
 
 	        var checkbox = $(this);
+			var previousEnabled = !datavar.enabled;
 
 	        // for dynamic rules, show/hide "disabled / draft" status.
 	        let poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');
@@ -4524,7 +4526,9 @@
 					        			last_toast_success_fired_time = Date.now();
 					        		}
 					        	}
-					        });
+					        }).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration rules cache refresh', error || status);
+			});
 						}
 
 					} else {
@@ -4556,6 +4560,11 @@
 					
 					
 				}
+			}).fail(function(xhr, status, error) {
+				checkbox.prop('checked', previousEnabled);
+				set_registration_fields_opacity();
+				poststate.text(previousEnabled ? b2bking.enabled : b2bking.disabled);
+				showB2BKingAdminRequestError('Registration field status toggle', error || status);
 			});
 		});
 
@@ -4804,6 +4813,13 @@
 
 					show_success_toast();
 				}
+			}).fail(function(xhr, status, error) {
+				startingtextfield.text(startingtext).css('display', 'none');
+				edittextinput.val(editedtext).css('display', 'block');
+				row.find('.b2bking_field_preview input').attr('placeholder', startingtext);
+				row.find('.b2bking_edit_icon_hover_placeholder').css('display', 'none');
+				row.find('.b2bking_confirm_icon_hover').css('display', 'flex');
+				showB2BKingAdminRequestError('Registration field placeholder save', error || status);
 			});
 		}
 
@@ -4851,6 +4867,8 @@
 			// save
 			let newrole = $(this).val();
 			let newtext = $(this).find('option:selected').text();
+			var previousRoleText = $(this).parent().find('.b2bking_text').text();
+			var roleSelect = $(this);
 			
 			$(this).parent().find('.b2bking_text').text(newtext).css('display','block');
 			$(this).css('display','none');
@@ -4868,6 +4886,12 @@
 
 					show_success_toast();
 				}
+			}).fail(function(xhr, status, error) {
+				var roleRow = roleSelect.parent();
+				roleRow.find('.b2bking_text').text(previousRoleText).css('display', 'none');
+				roleSelect.css('display', 'block');
+				roleRow.find('.b2bking_edit_icon_hover_role').css('display', 'none');
+				showB2BKingAdminRequestError('Registration field role save', error || status);
 			});
 			
 
@@ -4942,7 +4966,9 @@
 
         	        window.location.reload();
 
-    			});
+    			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration field duplication', error || status);
+			});
 	    			
 			  }
 			});
@@ -4980,6 +5006,14 @@
 
 					show_success_toast();
 				}
+			}).fail(function(xhr, status, error) {
+				startingtextfield.text(startingtext).css('display', 'none');
+				edittextinput.val(editedtext).css('display', 'block');
+				row.find('.b2bking_field_preview .b2bking_label_text_preview').text(startingtext);
+				row.find('.b2bking_edit_icon_hover_label').css('display', 'none');
+				row.find('.b2bking_duplicate_icon_hover_label').css('display', 'none');
+				row.find('.b2bking_confirm_icon_hover').css('display', 'flex');
+				showB2BKingAdminRequestError('Registration field label save', error || status);
 			});
 		}
 
@@ -5168,6 +5202,8 @@
 				if (response === 'success'){
 					window.location.reload();
 				}
+			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Posts-per-page preference save', error || status);
 			});
 		});
 		// clear search button 
