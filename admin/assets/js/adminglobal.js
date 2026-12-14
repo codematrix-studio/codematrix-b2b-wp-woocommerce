@@ -130,6 +130,35 @@
 		var b2bkingPageSwitchRenderTimer = null;
 		var b2bkingReportsDataRequest = null;
 
+		function showB2BKingAdminRequestError(context, error) {
+			var title = b2bking.error || 'Request failed';
+			var message = b2bking.ea_network_error || 'The request could not be completed. Please try again.';
+
+			// Keep technical details out of the visible message and browser console.
+			if (window.console && typeof window.console.warn === 'function') {
+				window.console.warn('CodeMatrix B2B admin request failed: ' + context);
+			}
+
+			if (window.Swal && typeof window.Swal.fire === 'function') {
+				window.Swal.fire({
+					icon: 'error',
+					title: title,
+					text: message
+				});
+				return;
+			}
+
+			// SweetAlert may not be available on every WordPress admin screen.
+			var notice = document.createElement('div');
+			notice.className = 'notice notice-error';
+			notice.setAttribute('role', 'alert');
+			notice.textContent = message;
+			var target = document.getElementById('wpbody-content') || document.getElementById('wpbody');
+			if (target) {
+				target.insertBefore(notice, target.firstChild);
+			}
+		}
+
 		function isCurrentAdminPage(generation, controller) {
 			return generation === b2bkingAdminPageGeneration &&
 				controller === b2bkingAdminEventsController &&
@@ -1261,8 +1290,12 @@
 
 		function initialize_on_b2bking_page_load(){
 			// run default WP ADMIN JS FILES
-			$.ajax({ url: b2bking.inlineeditpostjsurl, dataType: "script", });
-			$.ajax({ url: b2bking.commonjsurl, dataType: "script", });
+			$.ajax({ url: b2bking.inlineeditpostjsurl, dataType: "script" }).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('WordPress inline-edit script loading', error || status);
+			});
+			$.ajax({ url: b2bking.commonjsurl, dataType: "script" }).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('WordPress common admin script loading', error || status);
+			});
 
 			/* sort drag drop backend */
 	 		if (parseInt(jQuery('.post-type-b2bking_custom_field').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_custom_field').length) !== 0){
@@ -2252,6 +2285,8 @@
     	            "", 
     	            "success"
     	        );
+			}.fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Cache clearing', error || status);
 			});
 
 		});
@@ -2322,6 +2357,8 @@
 				  title: b2bking.settings_saved
 				});
 
+			}.fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('B2C special-group settings save', error || status);
 			});
 		})
 
@@ -2689,7 +2726,9 @@
 	           	  title: b2bking.settings_saved
 	           	});
 	           	
-           });
+           }.fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Logged-out special-group settings save', error || status);
+			});
 
 		});
 
@@ -3928,7 +3967,9 @@
 		    	            "", 
 		    	            "success"
 		    	        );
-		  			});
+		  			}.fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Bulk user group assignment', error || status);
+			});
 			  }
 			});
 
@@ -3961,7 +4002,9 @@
 		    	            "", 
 		    	            "success"
 		    	        );
-  		        	});
+  		        	}.fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Bulk category assignment', error || status);
+			});
     		  }
     		});
         });
