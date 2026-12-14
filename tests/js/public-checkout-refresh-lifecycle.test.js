@@ -49,7 +49,10 @@ function createHarness(paymentRefreshEnabled = 1) {
 
   const body = {
     addEventListener(type, handler) {
-      registeredHandlers[type] = handler;
+      if (!registeredHandlers[type]) {
+        registeredHandlers[type] = [];
+      }
+      registeredHandlers[type].push(handler);
     }
   };
   const document = {
@@ -105,6 +108,9 @@ function createHarness(paymentRefreshEnabled = 1) {
     clearedTimers,
     triggeredEvents,
     registeredHandlers,
+    dispatchChange(event) {
+      (registeredHandlers.change || []).forEach(handler => handler(event));
+    },
     setBillingCountry(field) {
       billingCountry = field;
     },
@@ -125,12 +131,12 @@ test('rapid billing-country changes replace the prior checkout refresh timer', (
   const field = Object.assign(createField('US'), {kind: 'country'});
   harness.setBillingCountry(field);
 
-  harness.registeredHandlers.change({target: field});
+  harness.dispatchChange({target: field});
   const first = Array.from(harness.timers.entries()).find(([, timer]) => timer.delay === 1750);
   assert.ok(first);
 
   field.value = 'GB';
-  harness.registeredHandlers.change({target: field});
+  harness.dispatchChange({target: field});
   const latest = Array.from(harness.timers.entries()).find(([, timer]) => timer.delay === 1750);
 
   assert.ok(latest);
@@ -147,7 +153,7 @@ test('billing-country refresh is ignored when the value changes before its timer
   const field = Object.assign(createField('US'), {kind: 'country'});
   harness.setBillingCountry(field);
 
-  harness.registeredHandlers.change({target: field});
+  harness.dispatchChange({target: field});
   const timer = Array.from(harness.timers.entries()).find(([, item]) => item.delay === 1750);
   assert.ok(timer);
 
@@ -163,7 +169,7 @@ test('billing-country refresh is ignored when WooCommerce replaces the country f
   const replacementField = Object.assign(createField('US'), {kind: 'country'});
   harness.setBillingCountry(oldField);
 
-  harness.registeredHandlers.change({target: oldField});
+  harness.dispatchChange({target: oldField});
   const timer = Array.from(harness.timers.entries()).find(([, item]) => item.delay === 1750);
   assert.ok(timer);
 
@@ -180,14 +186,14 @@ test('rapid payment-method changes replace the prior checkout refresh timer', ()
   const second = Object.assign(createField('bank', true), {kind: 'payment'});
   harness.setSelectedPaymentMethod(first);
 
-  harness.registeredHandlers.change({target: first});
+  harness.dispatchChange({target: first});
   const firstTimer = Array.from(harness.timers.entries()).find(([, timer]) => timer.delay === 250);
   assert.ok(firstTimer);
 
   first.checked = false;
   second.checked = true;
   harness.setSelectedPaymentMethod(second);
-  harness.registeredHandlers.change({target: second});
+  harness.dispatchChange({target: second});
   const secondTimer = Array.from(harness.timers.entries()).find(([, timer]) => timer.delay === 250);
 
   assert.ok(secondTimer);
@@ -204,7 +210,7 @@ test('payment-method refresh is ignored after its radio is replaced or deselecte
   const replacementField = Object.assign(createField('card', true), {kind: 'payment'});
   harness.setSelectedPaymentMethod(oldField);
 
-  harness.registeredHandlers.change({target: oldField});
+  harness.dispatchChange({target: oldField});
   const timer = Array.from(harness.timers.entries()).find(([, item]) => item.delay === 250);
   assert.ok(timer);
 
@@ -221,7 +227,7 @@ test('payment-method checkout refresh remains disabled when the plugin setting i
   const field = Object.assign(createField('card', true), {kind: 'payment'});
   harness.setSelectedPaymentMethod(field);
 
-  harness.registeredHandlers.change({target: field});
+  harness.dispatchChange({target: field});
 
   assert.equal(harness.timers.size, 0);
   assert.deepEqual(harness.triggeredEvents, []);
