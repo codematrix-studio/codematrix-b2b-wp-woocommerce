@@ -5044,6 +5044,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
 						calculateBulkOrderTotals();
 					}
+				})
+				.catch(function(error){
+					if (window.console && typeof window.console.warn === 'function'){
+						window.console.warn('CodeMatrix B2B: purchase-list product data lookup failed.', error);
+					}
 				});
 			}
 
