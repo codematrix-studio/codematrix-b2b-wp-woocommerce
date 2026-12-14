@@ -5351,25 +5351,69 @@ fetch(b2bking_display_settings.ajaxurl, {
 				refreshmethods();
 			}, 250);
 
-			// blocks functionality
-		    document.body.addEventListener('change', function(event){
-				if (!event.target.matches('input[name="radio-control-wc-payment-method-options"]')) return;
+			// Serialize Store API payment-method session updates. If the shopper changes
+			// methods while a request is in flight, send only the latest pending choice next.
+			var b2bkingBlocksPaymentMethodUpdateGeneration = 0;
+			var b2bkingBlocksPaymentMethodUpdateInFlight = false;
+			var b2bkingBlocksPaymentMethodUpdatePending = null;
+
+			function b2bking_send_pending_blocks_payment_method_update() {
+				if (b2bkingBlocksPaymentMethodUpdateInFlight || !b2bkingBlocksPaymentMethodUpdatePending) {
+					return;
+				}
+
+				var update = b2bkingBlocksPaymentMethodUpdatePending;
+				b2bkingBlocksPaymentMethodUpdatePending = null;
+
+				var selectedInput = document.querySelector('input[name="radio-control-wc-payment-method-options"]:checked');
+				if (!selectedInput || !selectedInput.isConnected || String(selectedInput.value) !== update.paymentMethod) {
+					return;
+				}
+
+				b2bkingBlocksPaymentMethodUpdateInFlight = true;
+				fetch(b2bking_display_settings.ajaxurl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+					body: $.param({action: 'b2bking_update_payment_method', payment_method: update.paymentMethod}),
+				})
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('HTTP ' + response.status);
+					}
+				})
+				.catch(function(error) {
+					if (update.generation === b2bkingBlocksPaymentMethodUpdateGeneration &&
+						window.console && typeof window.console.warn === 'function') {
+						window.console.warn('B2BKing: payment method update failed.', error);
+					}
+				})
+				.finally(function() {
+					b2bkingBlocksPaymentMethodUpdateInFlight = false;
+
+					if (update.generation === b2bkingBlocksPaymentMethodUpdateGeneration) {
+						wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
+						wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
+					}
+
+					if (b2bkingBlocksPaymentMethodUpdatePending) {
+						b2bking_send_pending_blocks_payment_method_update();
+					}
+				});
+			}
+
+			document.body.addEventListener('change', function(event) {
 				var paymentMethodInput = event.target;
-		      fetch(b2bking_display_settings.ajaxurl, {
-			      method: 'POST',
-			      credentials: 'same-origin',
-			      headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
-			      body: $.param({action: 'b2bking_update_payment_method', payment_method: paymentMethodInput.value}),
-		      })
-		      .catch(function(error){
-		        if (window.console && typeof window.console.warn === 'function') {
-		          window.console.warn('B2BKing: payment method update failed.', error);
-		        }
-		      })
-		      .finally(function(){
-		        wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
-		        wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
-		      });
+				if (!paymentMethodInput.matches('input[name="radio-control-wc-payment-method-options"]')) {
+					return;
+				}
+
+				b2bkingBlocksPaymentMethodUpdateGeneration += 1;
+				b2bkingBlocksPaymentMethodUpdatePending = {
+					paymentMethod: String(paymentMethodInput.value || ''),
+					generation: b2bkingBlocksPaymentMethodUpdateGeneration
+				};
+				b2bking_send_pending_blocks_payment_method_update();
 			});
 			
 		}
