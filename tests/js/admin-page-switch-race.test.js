@@ -165,3 +165,63 @@ test('initialize_elements invalidates timers before aborting the previous page c
   );
   assert.match(block, /window\.setTimeout\(function\(\) \{ status\.style\.display = ''; \}, 2000\)/);
 });
+
+
+test('admin reports read request is aborted when AJAX navigation initializes a new page', () => {
+  const start = adminSource.indexOf('function initialize_elements(){');
+  const end = adminSource.indexOf('function initialize_on_b2bking_page_load(){', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const block = adminSource.slice(start, end);
+
+  const generation = block.indexOf('b2bkingAdminPageGeneration++;');
+  const abortReport = block.indexOf('b2bkingReportsDataRequest.abort();');
+  const clearReference = block.indexOf('b2bkingReportsDataRequest = null;');
+  const abortController = block.indexOf('b2bkingAdminEventsController.abort();');
+
+  assert.ok(generation !== -1 && generation < abortReport);
+  assert.ok(abortReport < clearReference);
+  assert.ok(clearReference < abortController);
+});
+
+test('new report filters abort the previous read request and track the latest request', () => {
+  const start = adminSource.indexOf('function reports_set_chart(preload = \'yes\'){');
+  const end = adminSource.indexOf("addNativeDelegatedHandler('click', '#b2bking_export_report_button'", start);
+  assert.notEqual(start, -1, 'Missing reports_set_chart');
+  assert.notEqual(end, -1, 'Missing end of reports_set_chart');
+  const block = adminSource.slice(start, end);
+
+  const abortPrevious = block.indexOf('b2bkingReportsDataRequest.abort();');
+  const request = block.indexOf('var reportsRequest = $.post(');
+  const trackRequest = block.indexOf('b2bkingReportsDataRequest = reportsRequest;');
+  assert.ok(abortPrevious !== -1 && request !== -1 && trackRequest !== -1);
+  assert.ok(abortPrevious < request, 'Previous filter request must be aborted before a new request starts');
+  assert.ok(request < trackRequest, 'The latest jqXHR must be tracked after creation');
+  assert.match(block, /var requestGeneration = b2bkingAdminPageGeneration/);
+  assert.match(block, /var requestController = b2bkingAdminEventsController/);
+});
+
+test('late reports responses cannot update page content after navigation or a newer filter request', () => {
+  const start = adminSource.indexOf('function reports_set_chart(preload = \'yes\'){');
+  const end = adminSource.indexOf("addNativeDelegatedHandler('click', '#b2bking_export_report_button'", start);
+  const block = adminSource.slice(start, end);
+
+  const callbackGuard = block.indexOf('if (!isCurrentAdminPage(requestGeneration, requestController) ||');
+  const firstDomUpdate = block.indexOf("$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html");
+  assert.ok(callbackGuard !== -1 && firstDomUpdate !== -1);
+  assert.ok(callbackGuard < firstDomUpdate, 'The page/request guard must run before report DOM updates');
+  assert.match(block, /b2bkingReportsDataRequest !== reportsRequest/);
+  assert.match(block, /b2bkingReportsDataRequest = null/);
+});
+
+test('admin page identity helper requires the active generation and controller', () => {
+  const start = adminSource.indexOf('function isCurrentAdminPage(generation, controller) {');
+  const end = adminSource.indexOf('function clearAdminPageTimeouts() {', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const block = adminSource.slice(start, end);
+
+  assert.match(block, /generation === b2bkingAdminPageGeneration/);
+  assert.match(block, /controller === b2bkingAdminEventsController/);
+  assert.match(block, /!controller\.signal\.aborted/);
+});
