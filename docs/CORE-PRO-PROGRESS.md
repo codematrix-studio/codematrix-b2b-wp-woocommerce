@@ -2862,4 +2862,47 @@ Eight administrative AJAX paths now handle request failures without leaving stal
 
 Added a shared administrative request-error reporter for module loading and request diagnostics. CRM modal failures use a popup-instance guard so a late response cannot overwrite a different dialog.
 
-**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 159 JavaScript tests passed, including the eight new admin AJAX regression tests. WordPress/WooCommerce runtime smoke test #49372069311 is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5; 99 PHP validation tests and all 159 JavaScript regression tests passed. Runtime smoke test #49372069311 passed on PHP 8.5. On PHP 8.2, WordPress/WooCommerce and HTTP smoke checks passed, but one of 35 browser tests failed in a test-login helper: the login field contained the configured password value while the test expected `admin`; the other 34 browser tests passed. This is a test-fixture/login-field failure, not a reported plugin assertion failure. A repeat runtime run #49373276936 for the shared error-handler changes is still running on both PHP versions. Local Herd acceptance has not been run.
+
+
+## 237. Admin global AJAX — shared request-error handling and settings recovery (2026-12-14)
+
+**Source commits:** `59ec066fd7ab6769d1e5f16105a34f21f1995de6`, `1ef14c721136467fb81454e3d45ed0c311d72509`, `d7ca331e9fbdff017af0002a5a8dc9ac5d53aa3a`.
+**Regression test commit:** `fea0fabdf24e99e3657a28fc5c64360586665bc6`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+Added the previously referenced but missing `showB2BKingAdminRequestError()` helper. It uses localized error text, avoids exposing raw transport/server details, and falls back to a WordPress admin notice if SweetAlert is unavailable.
+
+Seven request paths now report recoverable failures through that helper:
+
+1. WordPress inline-edit admin script loading.
+2. WordPress common admin script loading.
+3. Cache clearing.
+4. B2C special-group settings save.
+5. Logged-out special-group settings save.
+6. Bulk user-to-group assignment.
+7. Bulk category assignment.
+
+The five `$.post()` failure chains were corrected and then checked by the repository-wide JavaScript parser.
+
+**Validation status:** Static checks #49373277383 passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 165 JavaScript regression tests passed. JavaScript/JSX syntax and tracked JSON validation passed. Runtime smoke test #49373276936 has passed the WordPress installation, WooCommerce/plugin installation and WordPress runtime smoke steps on PHP 8.2 and 8.5; browser acceptance is still running. Local Herd acceptance has not been run.
+
+
+## 238. Admin global AJAX — registration, subaccount and variation actions (2026-12-14)
+
+**Source commit:** `3812c6c9bbd58333f8111aff4f74878fe2076b1b`.
+**Regression test commit:** `7d2d7744e7d7e55077479d1bcde83b608a621019`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+Added failure recovery to eight administrative actions:
+
+1. Approve a pending registration.
+2. Reject a pending registration.
+3. Deactivate a user.
+4. Download a protected registration attachment.
+5. Convert accounts to subaccounts in bulk.
+6. Restore subaccounts as regular accounts in bulk.
+7. Apply a bulk variation-price update.
+8. Toggle whether a registration field is required — on request failure, restore both the checkbox state and its preview marker to the previous value.
+
+**Validation status:** Static checks #49373607152 passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 170 JavaScript regression tests passed. JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. The runtime run #49373276936 was triggered before this source commit and therefore does not validate these eight additional paths. Local Herd acceptance has not been run.
