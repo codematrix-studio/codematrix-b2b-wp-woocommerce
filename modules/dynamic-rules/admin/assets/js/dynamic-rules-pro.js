@@ -5,8 +5,7 @@
 (function($) {
     'use strict';
 
-    // Expose module-load state to the admin AJAX loader; the manager class itself stays private.
-    window.b2bkingDynamicRulesProScriptLoaded = true;
+    // The manager class stays private to this IIFE; only the loader state is shared.
     window.b2bkingDynamicRulesProScriptLoading = false;
 
     class B2BKingDynamicRulesPro {
@@ -2019,6 +2018,8 @@
     }
 
     window.b2bkingDynamicRulesProInitialize = initializeDynamicRulesProPage;
+    // Mark the module loaded only after its public initializer has been exported.
+    window.b2bkingDynamicRulesProScriptLoaded = true;
 
     $(document)
         .off('b2bking_ajax_page_loaded.b2bkingDynamicRulesProLifecycle')
