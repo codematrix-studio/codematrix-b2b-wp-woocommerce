@@ -78,3 +78,63 @@ test('Purchase-list deletion prevents duplicate requests and unlocks after failu
   assert.match(code, /delete button\.dataset\.requestPending/);
   assert.match(code, /buttonLoader\.replaceWith\(buttonIcon\)/);
 });
+
+
+test('Subaccount deletion prevents duplicate requests and unlocks after failure', () => {
+  const code = section("var deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')", '/* Subaccounts END */');
+  assert.match(code, /deleteSubaccountButton\.dataset\.requestPending === '1'/);
+  assert.match(code, /deleteSubaccountButton\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete deleteSubaccountButton\.dataset\.requestPending/);
+});
+
+test('Bulk-order list saving prevents duplicate submissions and restores its state', () => {
+  const code = section("var saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button')", '// Each bulk-order product search input');
+  assert.match(code, /saveButton\.dataset\.requestPending === '1'/);
+  assert.match(code, /saveButton\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete saveButton\.dataset\.requestPending/);
+  assert.match(code, /saveButton\.isConnected/);
+});
+
+test('Purchase-list update prevents duplicate requests and unlocks after failure', () => {
+  const code = section("const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_update_button')", '// if this is a purchase list');
+  assert.match(code, /button\.dataset\.requestPending === '1'/);
+  assert.match(code, /button\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete button\.dataset\.requestPending/);
+});
+
+test('Cream multi-add blocks repeated clicks and restores the action after request failure', () => {
+  const code = section("// add to cart button MULTIPLE addition", 'function orderformaddmultiple');
+  assert.match(code, /eventButton\.dataset\.requestPending === '1'/);
+  assert.match(code, /eventButton\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete eventButton\.dataset\.requestPending/);
+  assert.match(code, /bulk-order stock lookup failed/);
+});
+
+test('Single bulk-order add blocks repeated clicks and releases its guard on every stock/cart outcome', () => {
+  const code = section("// add to cart button\n", '/* bulk variations table hide show variations */');
+  assert.match(code, /eventButton\.dataset\.requestPending === '1'/);
+  assert.match(code, /eventButton\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete eventButton\.dataset\.requestPending/);
+  assert.match(code, /order-form add to cart failed/);
+});
+
+test('Cream pagination blocks duplicate requests and unlocks on success, empty results and failure', () => {
+  const code = section('function executePaginationLogic', '// Переключение видимости вариаций в cream bulk-order.');
+  assert.match(code, /paginationElement\.dataset\.requestPending === '1'/);
+  assert.match(code, /paginationElement\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete paginationElement\.dataset\.requestPending/);
+  assert.match(code, /Cream bulk-order pagination failed/);
+});
+
+test('Product-page add-to-list tracks its pending request and releases it after completion', () => {
+  const code = section("var button = event.target.closest('.b2bking_purchaselist_productpage_add_button')", '// Tiered Pricing Table Active Color Hover Script');
+  assert.match(code, /button\.dataset\.requestPending === '1'/);
+  assert.match(code, /button\.dataset\.requestPending = '1'/);
+  assert.match(code, /delete button\.dataset\.requestPending/);
+});
+
+test('Purchase-list initial batch lookup handles network and HTTP failures', () => {
+  const code = section('// if this is a purchase list', "document.body.addEventListener('click', function(event) {\n\t\t\tconst button = event.target.closest('.b2bking_add_cart_to_purchase_list_button')");
+  assert.match(code, /purchase-list product data lookup failed/);
+  assert.match(code, /\.catch\(function\(error\)/);
+});
