@@ -309,6 +309,7 @@
 				}
 				window.location.reload();
 			})
+			// Restore the original control after a failed request so the message can be retried.
 			.catch(function(error){
 				if (window.console && typeof window.console.warn === 'function'){
 					window.console.warn('B2BKing: conversation message request failed.', error);
