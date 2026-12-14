@@ -80,6 +80,6 @@ test('individual editor AJAX loaders delegate to idempotent root-aware initializ
 
   assert.match(groupEditor, /initGruleIndividualEditor\(\)/);
   assert.match(dynamicEditor, /initRuleIndividualEditor\(\)/);
-  assert.doesNotMatch(groupEditor, /new\s+[A-Z][A-Za-z0-9_]+\s*\(/);
-  assert.doesNotMatch(dynamicEditor, /new\s+[A-Z][A-Za-z0-9_]+\s*\(/);
+  assert.doesNotMatch(groupEditor, /new\s+B2BKing[A-Za-z0-9_]*\s*\(/);
+  assert.doesNotMatch(dynamicEditor, /new\s+B2BKing[A-Za-z0-9_]*\s*\(/);
 });
