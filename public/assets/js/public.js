@@ -4498,6 +4498,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        datavar['attr_' + item] = $('.b2bking_attribute_value_' + item).val();
 		    });
 
+		    // Preserve the current page so a failed pagination request does not leave the loader visible.
+		    var previousPageContent = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html();
+
 		    // Show loader
 		    $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html('<div class="b2bking_loader_indigo_content b2bking_loader_cream_content"><img class="b2bking_loader_icon_button_indigo" src="' + b2bking_display_settings.loadertransparenturl + '"></div>');
 
@@ -4554,6 +4557,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		        }
 
+		    })
+		    .catch(function(error) {
+		        console.warn('CodeMatrix B2B: Cream bulk-order pagination failed.', error);
+		        var contentContainer = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo');
+		        if (contentContainer.length && contentContainer[0].isConnected) {
+		            contentContainer.html(previousPageContent);
+		        }
 		    });
 		}
 
