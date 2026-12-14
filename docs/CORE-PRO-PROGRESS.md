@@ -2778,4 +2778,4 @@ Covered eight public actions whose failure handlers previously logged an error w
 
 DOM restoration is guarded by the original control's connection state so a failed request does not write into a detached/replaced element. Successful navigation and server request payloads remain unchanged.
 
-**Validation status:** Production build #29 passed. Static checks #2049 and runtime smoke test #914 are running on PHP 8.2–8.5 and PHP 8.2/8.5 respectively. The regression test commit was pushed after the source commit; confirm that CI executes the new eight-test file before marking static validation complete. Local Herd acceptance has not been run.
+**Validation status:** Static checks #2052 passed on PHP 8.2, 8.3, 8.4 and 8.5; all 123 JavaScript regression tests passed, including the eight new recovery tests. Production build #30 passed and regenerated `public.min.js`. Runtime smoke test #915 is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
