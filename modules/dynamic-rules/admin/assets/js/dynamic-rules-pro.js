@@ -2018,6 +2018,8 @@
         }
     }
 
+    window.b2bkingDynamicRulesProInitialize = initializeDynamicRulesProPage;
+
     $(document)
         .off('b2bking_ajax_page_loaded.b2bkingDynamicRulesProLifecycle')
         .on('b2bking_ajax_page_loaded.b2bkingDynamicRulesProLifecycle', initializeDynamicRulesProPage);
