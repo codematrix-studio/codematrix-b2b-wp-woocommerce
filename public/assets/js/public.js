@@ -3566,6 +3566,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				// loader icon
 				// if does not have none_in_stock class
 				let thisbutton = $(this);
+				var previousButtonContent = thisbutton.html();
 
 				if (!$(this).hasClass('b2bking_none_in_stock')){
 					$(this).html('<img class="b2bking_loader_icon_button_indigo" src="'+b2bking_display_settings.loadertransparenturl+'">');
@@ -3625,6 +3626,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        	})
 		        	.catch(function(error) {
 		        		console.warn('CodeMatrix B2B: stock availability check failed.', error);
+		        		if (eventButton.isConnected) {
+		        			thisbutton.html(previousButtonContent);
+		        		}
 		        	});
 		        } else {
 		        	stock_order_form_add(qtyaddable, thisbutton, qty, productID);
