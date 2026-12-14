@@ -21,7 +21,7 @@ Product modal requests now capture a monotonically increasing modal generation a
 
 Added five standalone tests covering the CRM wrapper request guards, detached row save callbacks, save-all completion, stale/closed product modals and module reload cleanup.
 
-**Validation status:** Static CI #1957 passed for the first source change on PHP 8.2–8.5. Static #1959 exposed a test-only mismatch: it expected the modal callback to compare against a closure-local generation. The implementation was strengthened to use the shared `window` generation; the test was updated accordingly. Static #1963/#1964 still failed on the stale test assertion/order check. Static #1965 is validating the corrected assertion. Runtime #886/#887 cover the initial source and lifecycle tests; Runtime #888 covers the shared-generation source follow-up. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1957 passed the initial source change across PHP 8.2–8.5. Static #1959 exposed a test-only mismatch in the modal guard assertion; after switching the implementation to the shared `window` generation, #1963/#1964 still failed on stale assertion text/order. Static #1965 passed all five Customer Pricing lifecycle tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #886 passed PHP 8.5 in full; PHP 8.2 passed Browser Acceptance and is completing HTTP/runtime checks. Runtime #887 tests the source/test set and Runtime #888 tests the shared-generation follow-up; both are still running. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 213. Dynamic and Group Rules browser regressions — use explicit module initializers and wait on page-owned work (2026-12-14)
 
