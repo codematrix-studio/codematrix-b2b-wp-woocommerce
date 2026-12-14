@@ -2717,3 +2717,18 @@ Added a catch to that second request. On failure it now restores the quote butto
 Added a regression assertion that the post-upload quote submission chain has its own failure recovery.
 
 **Validation status:** Static checks #2033 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #25 passed. Runtime smoke test #910 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
+
+
+## 229. Cream bulk-order pagination — restore previous page after request failure (2026-12-14)
+
+**Source commit:** `170c4f0ccf9d700e275a0a7f9a1ea55cd56bf012`.
+**Test commit:** `37e10ddf7ef4a4e73b0fe60ccd1ad1b669116b00`.
+**Test file:** `tests/js/public-cream-pagination-failure.test.js`.
+
+The Cream bulk-order pagination handler replaced the current product list with a loader before requesting the next page. The request chain had no failure handler, so a network error or non-2xx response could leave the loader visible and hide the previously rendered page.
+
+The handler now snapshots the current page HTML before showing the loader. On request failure it logs a warning and restores the snapshot only when the content container is still connected to the document. Successful pagination behavior is unchanged.
+
+Added a regression test for snapshot-before-loader and guarded restoration.
+
+**Validation status:** Static checks, production build, and WordPress/WooCommerce runtime validation are pending for this change. Local acceptance has not been run.
