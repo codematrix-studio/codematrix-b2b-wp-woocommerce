@@ -11,7 +11,7 @@ Bulk-order line subtotal calls now scope to their exact subtotal element; the cl
 
 Added five unit tests covering two forms with the same product ID, replacement of a pending timer for the same element, ignored response for a detached target, suppression of an older in-flight response on the same element, and unchanged legacy area-level debouncing when no DOM scope is supplied.
 
-**Validation status:** Static CI #2008 passed the source change on PHP 8.2–8.5. Production build workflow #18 passed and regenerated `public.min.js`. Static CI #2009 is running the five new scoped-formatter unit tests across the PHP matrix. Runtime CI #902 is installing WordPress/WooCommerce on both PHP 8.2 and 8.5 matrices. Local multi-form bulk-order acceptance remains outstanding.
+**Validation status:** Static CI #2008 passed the source change on PHP 8.2–8.5. Production build workflow #18 passed and regenerated `public.min.js`. Static CI #2009 failed only because the standalone `vm` harness omitted the browser-provided `URLSearchParams`; the test environment was corrected in `f449cc7a`. Static CI #2011 then passed all five scoped-formatter tests and the full standalone JS suite on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #902 is in Browser Acceptance on both PHP matrices. Local multi-form bulk-order acceptance remains outstanding.
 
 ## 220. WooCommerce Blocks checkout — serialize payment-method session updates (2026-12-14)
 
