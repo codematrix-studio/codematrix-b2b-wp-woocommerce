@@ -2841,3 +2841,25 @@ Hardened the Cream bulk-order multi-add flow around changing stock and automatic
 8. Stock lookup and cart submission failures also release the waiter with a failure outcome; automatic pagination now advances only after a successful multi-add completion.
 
 **Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5 (all 4 jobs successful). The PHP validation suite executed 99 tests with 0 failures; all 151 JavaScript tests passed, including the new multi-add outcome tests. Production JavaScript build passed for source commit `3f57c105` and regenerated `public.min.js`. WordPress/WooCommerce runtime smoke test #49369245858 passed on PHP 8.2 and 8.5. Plugin installation, browser acceptance, Dynamic Rules HTTP actions, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport, reactivation and activation without WooCommerce all passed on both PHP versions. The first static run exposed one overly narrow test regex; the assertion was corrected in test commit `9e472917`, and the next static run passed. Local Herd acceptance has not been run.
+
+
+## 236. Admin global AJAX — recover navigation, CRM panel, module loading and Reports failures (2026-12-14)
+
+**Source commits:** `e5cbc59f0a954bd94a2eebce6491e31dd574c30b`, `429c6da5bbe3ddc3963fa194b115e380e98f3a24`.
+**Regression test commit:** `84a29fec5b7aeae65e33b5ab9a0c465e3f160277`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+Eight administrative AJAX paths now handle request failures without leaving stale loading UI or silently presenting an incomplete operation:
+
+1. AJAX page navigation — ignore failures from superseded requests, clear page-specific timers, remove the overlay and reveal the previously rendered page.
+2. CRM panel — replace the loading state with an error message when the request fails, but only update the same SweetAlert popup that initiated the request.
+3. Group Rules Pro main script — clear the loading flag and report the load failure while its page container is still active.
+4. Group Rule Pro editor script — report a failed editor script request while the editor remains open.
+5. Dynamic Rules Pro main script — clear the loading flag and report the load failure while its page container is active.
+6. Dynamic Rule Pro editor script — report a failed editor script request while the editor remains open.
+7. Early Access script — clear the loading flag and report a failed module request while the feature page remains active.
+8. Reports data request — clear the stored request reference after failure and ignore aborted/stale responses after a filter change or page navigation.
+
+Added a shared administrative request-error reporter for module loading and request diagnostics. CRM modal failures use a popup-instance guard so a late response cannot overwrite a different dialog.
+
+**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP validation suite executed 99 tests with 0 failures; all 159 JavaScript tests passed, including the eight new admin AJAX regression tests. WordPress/WooCommerce runtime smoke test #49372069311 is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
