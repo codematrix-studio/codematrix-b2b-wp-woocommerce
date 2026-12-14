@@ -11,7 +11,7 @@ The plugin option controlling payment-method refresh remains respected; the orig
 
 Added six unit tests covering rapid changes, timer replacement, changed values, replaced DOM nodes, payment radio deselection and the disabled plugin option. The standalone test harness retains both delegated `change` listeners on the persistent body; its first version overwrote the first handler, which was corrected in `5c97d05b`.
 
-**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 is in progress on both PHP 8.2 and 8.5 matrices; its browser acceptance step has started on both. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 217. WooCommerce checkout — guard delayed billing-state required flag after registration-role changes (2026-12-14)
 
@@ -24,7 +24,7 @@ The selected-role callback now has its own tracked timer. Each new evaluation cl
 
 Added four standalone tests with a controllable timer/DOM harness: switching roles clears the old timer and only marks the new role required; changing the dropdown value without reinitializing suppresses the stale callback; detaching the dropdown suppresses it; and detached role containers/fields are not updated.
 
-**Validation status:** Static #1986 passed the source change on PHP 8.2–8.5. Static #1987 passed all four unit tests on all four PHP versions. Production build workflow #13 passed and regenerated `public.min.js`. Runtime #897 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1986 passed the source change on PHP 8.2–8.5. Static #1987 passed all four unit tests on all four PHP versions. Production build workflow #13 passed and regenerated `public.min.js`. Runtime #897 passed its complete browser/runtime job on one PHP matrix; the other matrix is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 216. Public bulk-order search — isolate debounce and response state per input (2026-12-14)
 
@@ -44,7 +44,7 @@ The search payloads, server AJAX action, 400/600 ms debounce intervals, price/st
 
 Added `tests/js/public-bulkorder-search-lifecycle.test.js` with six Node tests covering independent rows, per-input generation invalidation, debounce cancellation, detached DOM, value changes and the three classic/Indigo/Cream call sites.
 
-**Validation status:** Static CI #1981 passed the source change; Static CI #1982 passed all six new unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #12 passed and committed the regenerated `public/assets/js/public.min.js` as `6e810e04`. Runtime #895 had 34/35 browser tests pass; the sole failure was the old Early Access browser regression using the hidden checkbox input directly, not the bulk-order search changes. The visible-label interaction fix is running in Runtime #896; one PHP matrix has completed successfully and the second is still in Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1981 passed the source change; Static CI #1982 passed all six new unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #12 passed and regenerated `public/assets/js/public.min.js` as `6e810e04`. Runtime #895 had 34/35 browser tests pass because the then-current Early Access test interacted with a visually hidden checkbox; it was unrelated to the bulk-order search code. Runtime #896 passed SUCCESS on both PHP matrices with 35/35 browser tests each, followed by the remaining runtime checks. This also validates the bulk-order per-input search changes in the full WordPress/WooCommerce runtime suite. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 215. Early Access — guard delayed UI callbacks and AJAX responses after page replacement (2026-12-14)
 
@@ -64,7 +64,7 @@ Feature-toggle mutations and feedback submissions are not aborted: the server op
 
 The browser regression delays a real feature-toggle AJAX response, removes the Early Access root, invokes page cleanup, then releases the response and verifies that no notification/statistics/feature UI callback runs and no old page timers remain.
 
-**Validation status:** Static CI #1972/#1973 passed the source and AJAX-loader changes; Static #1979/#1980 passed all six unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #893/#894 failures were confined to the browser regression's interaction with a hidden checkbox input. The test now clicks the visible `label.b2bking-toggle-switch` and asserts the checkbox changes before waiting for AJAX (`2a4606f0`). Static #1984 passed; Runtime #896 passed one PHP matrix in full and the other remains in Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1972/#1973 passed the source and AJAX-loader changes; Static #1979/#1980 passed all six unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #893/#894 initially failed because the browser test interacted with a visually hidden checkbox. The test now clicks the visible `label.b2bking-toggle-switch` (`2a4606f0`). Static #1984 passed. Runtime #896 passed SUCCESS on PHP 8.2 and 8.5, including 35/35 browser tests in each matrix and the full runtime checks. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 214. Customer Pricing — guard late AJAX callbacks after CRM navigation or modal replacement (2026-12-14)
 
