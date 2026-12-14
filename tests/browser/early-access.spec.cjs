@@ -53,12 +53,15 @@ test('Early Access ignores a late feature-toggle response after AJAX navigation 
   });
 
   const toggle = page.locator('#b2bking_early_access_wrapper .b2bking-feature-enabled').first();
-  await expect(toggle).toBeVisible();
+  const toggleSwitch = toggle.locator('xpath=..');
+  await expect(toggleSwitch).toBeVisible();
   const toggleWasChecked = await toggle.isChecked();
+  // The checkbox input is visually hidden by the custom switch; click its visible label.
+  await toggleSwitch.click();
   if (toggleWasChecked) {
-    await toggle.uncheck();
+    await expect(toggle).not.toBeChecked();
   } else {
-    await toggle.check();
+    await expect(toggle).toBeChecked();
   }
   await toggleRequestSeen;
 
