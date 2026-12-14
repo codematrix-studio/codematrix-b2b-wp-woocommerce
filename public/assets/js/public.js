@@ -1999,13 +1999,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 					return response.text();
 				})
 				.then(function(response) {
-					if (response.startsWith('error')){
-						console.log(response);
-						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountAccountError+' '+response.substring(5));
+					if (response === 'error_maximum_subaccounts'){
+						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountMaximumSubaccountsError);
 						// hide loader, restore button
 						$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
-					} else if (response === 'error_maximum_subaccounts'){
-						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountMaximumSubaccountsError);
+					} else if (response.startsWith('error')){
+						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountAccountError+' '+response.substring(5));
 						// hide loader, restore button
 						$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
 					} else {
@@ -2068,7 +2067,6 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        	if (value === '' || value === undefined){
 	        		value = jQuery('select[name="'+textinput+'"]').val();
 	        	}
-	        	console.log(value);
 
 	        	datavar[textinput] = value;
 	        });
