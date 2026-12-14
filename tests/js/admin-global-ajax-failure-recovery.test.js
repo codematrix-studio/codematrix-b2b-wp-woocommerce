@@ -360,4 +360,5 @@ test('offer product prepopulation keeps the stored value intact when its exact l
   const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
   assert.match(code, /var existingValue = \$textInput\.val\(\)/);
   assert.match(code, /showB2BKingAdminRequestError\('Offer product prepopulation'/);
+  assert.match(code, /\$selector\[0\]\.isConnected/);
 });
