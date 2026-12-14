@@ -320,12 +320,16 @@
 					
 					if (disableAjaxButton) {
 						disableAjaxButton.addEventListener('click', function() {
+							var originalButtonText = jQuery(this).text();
 							jQuery(this).text('Disabling...').prop('disabled', true);
 							jQuery.post(ajaxurl, {
 								action: 'b2bking_disable_ajax_loading',
 								security: b2bking.security
 							}, function() {
 								location.reload();
+							}).fail(function(xhr, status, error) {
+								jQuery(disableAjaxButton).text(originalButtonText).prop('disabled', false);
+								showB2BKingAdminRequestError('Disable AJAX loading setting', error || status);
 							});
 						});
 					}
@@ -5641,6 +5645,8 @@
 									$selector.next('.select2-container').find('.select2-search--inline').hide();
 								}
 							}
+						}).fail(function(xhr, status, error) {
+							showB2BKingAdminRequestError('Offer product prepopulation', error || status);
 						});
 					} else {
 						// It's custom text, show the text input and hide the dropdown
