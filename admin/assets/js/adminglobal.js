@@ -2609,7 +2609,9 @@
 				        	            "", 
 				        	            "success"
 				        	        );
-							});
+							}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Offer email with PDF', error || status);
+			});
 						});
 					} else {
 						// Send email without PDF
@@ -2619,7 +2621,9 @@
 			        	            "", 
 			        	            "success"
 			        	        );
-						});
+						}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Offer email without PDF', error || status);
+			});
 					}
 			  }
 			});
@@ -2670,6 +2674,9 @@
 				initialize_elements();
 
 				initialize_on_b2bking_page_load();
+			}).fail(function(xhr, status, error) {
+				jQuery('#b2bking_admin_overlay').remove();
+				showB2BKingAdminRequestError('Admin page content reload', error || status);
 			});
 		}
 	
@@ -5223,6 +5230,8 @@
 				if (response === 'success'){
 					window.location.reload();
 				}
+			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Dashboard data refresh', error || status);
 			});
 		});
 
@@ -5235,8 +5244,8 @@
 	            customer: customer
 	        };
 			$.post(ajaxurl, datavar, function(response){
-				console.log('customer '+customer);
-				console.log('success');
+			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Order customer save', error || status);
 			});
 		});
 		// on document load, also get and set the current customer (useful for editing existing orders)
@@ -5249,6 +5258,8 @@
 	        };
 			$.post(ajaxurl, datavar, function(response){
 				
+			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Initial order customer synchronization', error || status);
 			});
 		}
 		
@@ -5387,6 +5398,12 @@
 			addNativeDelegatedHandler('change', '#search_tags, #search_brands', function(event) {
 				var $this = $(this);
 				var $other = $this.attr('id') === 'search_tags' ? $('#search_brands') : $('#search_tags');
+				var previousCurrentChecked = !$this.is(':checked');
+				var previousOtherChecked = $other.is(':checked');
+				function restoreBrandSettingCheckboxes() {
+					$this.prop('checked', previousCurrentChecked);
+					$other.prop('checked', previousOtherChecked);
+				}
 				
 				if ($this.is(':checked')) {
 					// If the other one is checked, we're switching - show warning
@@ -5407,6 +5424,9 @@
 							action: 'b2bking_save_brands_setting',
 							security: b2bking.security,
 							use_brands: $this.attr('id') === 'search_brands' ? 1 : 0
+						}).fail(function(xhr, status, error) {
+							restoreBrandSettingCheckboxes();
+							showB2BKingAdminRequestError('Brand setting save after confirmed switch', error || status);
 						});
 					} else {
 						// Just ensuring the other is off and saving state
@@ -5415,6 +5435,9 @@
 							action: 'b2bking_save_brands_setting',
 							security: b2bking.security,
 							use_brands: $this.attr('id') === 'search_brands' ? 1 : 0
+						}).fail(function(xhr, status, error) {
+							restoreBrandSettingCheckboxes();
+							showB2BKingAdminRequestError('Brand setting save', error || status);
 						});
 					}
 				}
