@@ -256,3 +256,35 @@ The same ownership mismatch was present in the primary Blocks implementation (`i
 - общий ID считается в migration total один раз, а не два.
 
 Проверки на реальной базе с общим ID и на обоих типах order storage ещё не запускались.
+
+
+## 21. Classic checkout: protect delayed billing-state required state after a registration-role change
+
+`showHideRegistrationFields()` previously scheduled a 225 ms callback that marked the selected role's `#billing_state` input required. The callback captured the role name but did not verify that the registration-role dropdown still selected that role when the callback ran. A shopper could change registration role before the delay elapsed; the previous role callback could then mark a hidden role's billing-state field required.
+
+The checkout script now keeps a dedicated timer ID for the selected-role billing-state callback. Each call to `showHideRegistrationFields()` clears the previous selected-role timer. The callback checks that the captured dropdown is still connected, that its current value equals the captured role, that the corresponding role container still exists and is connected, and that each billing-state field is still connected and contained in that exact role container.
+
+The all-roles billing-state rule remains a separate 125 ms operation; this correction only guards the role-specific 225 ms callback.
+
+- Source commit: `c6082384c2b5bde7d33c8ad52884e5ebc7e29601`.
+- Unit test commit: `3d2e45609cf2b4997d8e7e4af2d51fc8d74d22da`.
+- Static CI #1986 and #1987 passed on PHP 8.2–8.5.
+- Production `public.min.js` build workflow #13 passed.
+- Runtime checkout/browser acceptance is in progress; the generic runtime smoke suite does not yet simulate a real shopper rapidly changing the classic registration role.
+
+## 22. Classic checkout: debounce stale billing-country and payment-method refresh callbacks
+
+The classic checkout script used to queue a new delayed `update_checkout` event on every billing-country or payment-method change. Country refreshes used 1.75 seconds, while payment-method refreshes used 250 ms. Rapid changes could therefore queue redundant refreshes; a callback could also fire after WooCommerce had replaced the originating checkout field.
+
+Added separate debounce timers for billing country and payment method. Each new change replaces only the prior timer for that same field type. The delayed callback triggers WooCommerce refresh only if the captured element remains connected, still has the captured value, and is still the current DOM field. Payment-method refresh also verifies that the captured radio remains checked and is still the selected payment radio.
+
+The original 1.75-second and 250-ms delays are unchanged, and the payment-method refresh remains controlled by `enable_payment_method_change_refresh`. Both continue to emit WooCommerce's standard `update_checkout` event.
+
+- Source commit: `c23770dc4abc38d85f8a84d924bfed47fb466e91`.
+- Initial test commit: `c3da4c22389220e4757d226ce2e1ceed50c2e4af`; its isolated harness initially replaced one of the two delegated `change` listeners.
+- Corrected test harness commit: `5c97d05bb04c1e8b16b7820e44e76c6be2ca8cf7`.
+- Unit coverage: six timer tests for rapid changes, changed values, replaced DOM fields, payment-radio deselection, and the disabled setting.
+- Static CI #1988 and #1990 passed on PHP 8.2–8.5.
+- Production `public.min.js` build workflow #14 passed.
+- Runtime CI #898 is in progress. A real live checkout and Checkout Blocks customer flow remain separate acceptance tasks.
+
