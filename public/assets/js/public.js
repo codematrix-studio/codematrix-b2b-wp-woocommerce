@@ -5222,6 +5222,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			function doAddToList(data, newListTitle){
+				// Keep a request marker alongside disabled state for delegated and synthetic clicks.
 				button.dataset.requestPending = '1';
 				status.textContent = '';
 				button.textContent = b2bking_display_settings.adding_to_list;
