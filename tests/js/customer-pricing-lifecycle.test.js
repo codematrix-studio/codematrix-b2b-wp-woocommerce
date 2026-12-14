@@ -83,3 +83,26 @@ test('reloading Customer Pricing closes only its own old modal and advances moda
   assert.match(controllerSetup, /window\.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration/);
   assert.match(controllerSetup, /previousPopup\.classList\.contains\('b2bking-crm-swal-popup'\)/);
 });
+
+
+test('Customer Pricing search debounce timers are cleared on script re-evaluation', () => {
+  const setup = source.slice(0, source.indexOf('function addNativeDelegatedHandler'));
+  assert.match(setup, /window\.b2bkingCustomerPricingDebounceTimers\.forEach\(function\(timerId\)/);
+  assert.match(setup, /window\.clearTimeout\(timerId\)/);
+  assert.match(setup, /window\.b2bkingCustomerPricingDebounceTimers\.clear\(\)/);
+  assert.match(setup, /window\.b2bkingCustomerPricingDebounceTimers = customerPricingDebounceTimers/);
+});
+
+test('Customer Pricing search debounce removes itself and ignores detached search inputs', () => {
+  const block = extract(
+    "addNativeDelegatedHandler('input', '.b2bking-customer-pricing-search'",
+    "addNativeDelegatedHandler('keypress', '.b2bking-customer-pricing-search'",
+    'Customer Pricing search debounce'
+  );
+
+  assert.match(block, /var previousTimer = \$input\.data\('b2bking-search-timer'\)/);
+  assert.match(block, /customerPricingDebounceTimers\.delete\(previousTimer\)/);
+  assert.match(block, /customerPricingDebounceTimers\.delete\(timerId\)/);
+  assert.match(block, /if \(!isConnectedPricingElement\(\$input\)\)/);
+  assert.match(block, /customerPricingDebounceTimers\.add\(timerId\)/);
+});
