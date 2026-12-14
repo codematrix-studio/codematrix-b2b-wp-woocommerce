@@ -363,3 +363,23 @@ test('offer product prepopulation keeps the stored value intact when its exact l
   assert.match(code, /\$selector\[0\]\.isConnected/);
   assert.match(code, /\$textInput\.val\(\) === existingValue/);
 });
+
+
+test('admin sortable snapshots the original row order before a drag operation', () => {
+  const code = section('function enable_sortable_type(type){', "if (typeof tippy === 'function') {");
+  assert.match(code, /'start': function\(\)/);
+  assert.match(code, /data\('b2bkingPreviousSortRows', jQuery\(this\)\.children\('tr'\)\.toArray\(\)\)/);
+});
+
+test('admin sortable clears the saved row snapshot after a successful order update', () => {
+  const code = section('function enable_sortable_type(type){', "if (typeof tippy === 'function') {");
+  assert.match(code, /success: function\(data\)\{[\s\S]*?removeData\('b2bkingPreviousSortRows'\)/);
+});
+
+test('admin sortable restores the original row order and reports a failed save', () => {
+  const code = section('function enable_sortable_type(type){', "if (typeof tippy === 'function') {");
+  assert.match(code, /error: function\(xhr, status, error\)/);
+  assert.match(code, /previousRows\.forEach\(function\(row\)/);
+  assert.match(code, /\$tbody\.append\(row\)/);
+  assert.match(code, /Admin list ordering save/);
+});
