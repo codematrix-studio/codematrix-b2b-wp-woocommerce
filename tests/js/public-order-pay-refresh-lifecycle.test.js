@@ -38,7 +38,7 @@ function createHarness() {
   const checkoutEvents = [];
   const disabledStates = [];
   let currentOrderReview = {isConnected: true};
-  let selectedPaymentMethod = '';
+  let selectedPaymentMethodInput = null;
 
   const body = {
     addEventListener(type, handler) {
@@ -53,6 +53,11 @@ function createHarness() {
     body,
     getElementById(id) {
       return id === 'order_review' ? currentOrderReview : null;
+    },
+    querySelector(selector) {
+      return selector === 'form#order_review input[name="payment_method"]:checked'
+        ? selectedPaymentMethodInput
+        : null;
     }
   };
 
@@ -60,7 +65,7 @@ function createHarness() {
     return {
       val() {
         if (selector === 'input[name="payment_method"]:checked') {
-          return selectedPaymentMethod;
+          return selectedPaymentMethodInput ? selectedPaymentMethodInput.value : '';
         }
         return '';
       },
@@ -142,8 +147,11 @@ function createHarness() {
       }
     },
     changePaymentMethod(input) {
-      selectedPaymentMethod = input.value;
+      selectedPaymentMethodInput = input;
       listeners.click({target: input});
+    },
+    setSelectedPaymentMethod(input) {
+      selectedPaymentMethodInput = input;
     },
     resolveRequest(index, fragments) {
       requests[index].resolve({
@@ -189,6 +197,20 @@ test('order-pay response is ignored after WooCommerce replaces the order-review 
   harness.setOrderReview({isConnected: true});
 
   harness.resolveRequest(0, 'stale-fragment');
+  await flushPromises();
+
+  assert.deepEqual(harness.renderedFragments, []);
+  assert.deepEqual(harness.checkoutEvents, []);
+  assert.deepEqual(harness.disabledStates, [true]);
+});
+
+test('order-pay response is ignored when the selected radio changes before the response arrives', async () => {
+  const harness = createHarness();
+  harness.changePaymentMethod(createInput('card'));
+
+  assert.equal(harness.requests.length, 1);
+  harness.setSelectedPaymentMethod(createInput('bank'));
+  harness.resolveRequest(0, 'stale-card-fragment');
   await flushPromises();
 
   assert.deepEqual(harness.renderedFragments, []);
