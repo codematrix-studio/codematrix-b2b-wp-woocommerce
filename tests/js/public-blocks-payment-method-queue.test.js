@@ -18,7 +18,7 @@ function extractQueueSource() {
   assert.notEqual(start, -1, 'Blocks payment-method queue must exist');
   const end = source.indexOf(endMarker, start + startMarker.length);
   assert.notEqual(end, -1, 'Blocks payment-method queue must end before order-pay refreshmethods');
-  return source.slice(start, end);
+  return 'if (true) {\n' + source.slice(start, end) + '\n}';
 }
 
 function createPaymentInput(value) {
