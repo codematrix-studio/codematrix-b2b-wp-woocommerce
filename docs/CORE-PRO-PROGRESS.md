@@ -2826,7 +2826,7 @@ Eight public action paths were hardened:
 ## 235. Cream bulk-order multi-add — validate stock results and release auto-pagination waiters (2026-12-14)
 
 **Source commits:** `2bff74d09cc4e4c5054d86ed73a7fa326139f638`, `3f57c1054254696297e4dc1f00b8548d1e362873`.
-**Regression test commit:** `3582350c28d8055e917a0b925d0fa57989bef90b`.
+**Regression test commits:** `3582350c28d8055e917a0b925d0fa57989bef90b`, `9e4729174f628c618898594dc2e7b0798b81e0cd` (corrected assertion).
 **Test file:** `tests/js/public-bulk-order-multi-add-outcomes.test.js`.
 
 Hardened the Cream bulk-order multi-add flow around changing stock and automatic pagination:
