@@ -2801,3 +2801,23 @@ Eight public action flows were hardened:
 The purchase-list deletion recovery also clears the pending marker independently of whether an icon was present, avoiding a permanently locked button.
 
 **Validation status:** Static checks #2058 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 131 JavaScript regression tests passed, including the eight new tests. Production build #33 passed and regenerated `public.min.js`. Runtime smoke test #918: PHP 8.5 passed; PHP 8.2 failed one existing browser test in `tests/browser/group-rules.spec.cjs` (`Group Rules list aborts page handlers and timers when AJAX navigation leaves the list`): a delayed callback from the previous Group Rules page ran after navigation. The other 34 of 35 browser tests passed, and all Dynamic Rules HTTP actions plus the WooCommerce-dependency checks passed. The failed test is in Group Rules, not in the public order/account handlers changed in this batch. Investigate this existing Group Rules lifecycle test separately. Local Herd acceptance has not been run.
+
+
+## 234. Public bulk-order and purchase-list actions — duplicate guards and retry recovery (2026-12-14)
+
+**Source commits:** `319a6debbd5964fcb07137bda51d37d03e1a90cb`, `539ea541970d0ea8d0d7573d5b0c17e58ccd7f69`, `0425e890db4a23a0b8e268fc529beb62a4209ea2`, `81db648f60cd98864cd9c7e2a581bdf033aa00dc`.
+**Regression test commits:** `50e0e46278c04092f5cfc250bf91b5285140ec63`, `32d927a3add7bfcc46bd9f7f1865ae230160b5b0`, `bc94ce1881e7bfc3df1c02295cdc4f8325839ec0`.
+**Test file:** `tests/js/public-order-account-retry-guards.test.js`.
+
+Eight public action paths were hardened:
+
+1. Subaccount deletion — prevent duplicate requests and clear the pending marker after a failed request so the action can be retried.
+2. Classic bulk-order list saving — prevent duplicate submissions and restore the original button markup and pending state after success or failure.
+3. Purchase-list update — prevent a second update while the first request is pending.
+4. Cream multi-add — prevent repeated clicks while stock lookup and cart submission are in progress; release the guard on stock-lookup failure, cart failure, and success.
+5. Single bulk-order add — prevent duplicate clicks across stock lookup and cart submission; release the guard after stock outcomes, success, or failure. Keep the button locked while the shared cart queue is still occupied.
+6. Cream pagination — prevent duplicate page requests, release the guard after success/empty results/failure, and render the empty-result state instead of leaving the loader visible.
+7. Product-page add-to-purchase-list — track the in-flight request explicitly and release the marker after success or failure.
+8. Purchase-list initial price/stock batch lookup — catch network and non-2xx failures rather than leaving an unhandled promise rejection.
+
+**Validation status:** Production builds #34 and #35 are being checked against the source commits; the latest test updates corrected two test expectations after the first static run exposed stale section/condition assertions. Final static and runtime results are pending. Local Herd acceptance has not been run.
