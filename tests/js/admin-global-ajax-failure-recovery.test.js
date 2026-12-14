@@ -331,3 +331,33 @@ test('shared Select2 transport does not replace Select2 response processing or r
   assert.match(code, /request\.done\(success\)/);
   assert.match(code, /return request/);
 });
+
+
+test('disable-AJAX recovery button reports a failed setting request', () => {
+  const code = section("var disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'var pageSwitchRequest = jQuery.post(');
+  assert.match(code, /b2bking_disable_ajax_loading[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Disable AJAX loading setting/);
+});
+
+test('disable-AJAX recovery button restores its original label and enabled state after failure', () => {
+  const code = section("var disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'var pageSwitchRequest = jQuery.post(');
+  assert.match(code, /originalButtonText/);
+  assert.match(code, /\.text\(originalButtonText\)\.prop\('disabled', false\)/);
+});
+
+test('disable-AJAX request locks the button during the pending request to prevent duplicate submissions', () => {
+  const code = section("var disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'var pageSwitchRequest = jQuery.post(');
+  assert.match(code, /\.prop\('disabled', true\)/);
+});
+
+test('offer product prepopulation reports a failed exact product lookup', () => {
+  const code = section('// Pre-populate if text input has a value', "// It's custom text, show the text input and hide the dropdown");
+  assert.match(code, /search: 'exact' + productId[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Offer product prepopulation/);
+});
+
+test('offer product prepopulation keeps the stored value intact when its exact lookup fails', () => {
+  const code = section('// Pre-populate if text input has a value', "// It's custom text, show the text input and hide the dropdown");
+  assert.match(code, /var existingValue = \$textInput\.val\(\)/);
+  assert.match(code, /showB2BKingAdminRequestError\('Offer product prepopulation'/);
+});
