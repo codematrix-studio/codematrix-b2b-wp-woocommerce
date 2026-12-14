@@ -2038,6 +2038,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			let checkboxViewConversations = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_conversations"]').prop('checked');
 			let checkboxViewLists = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_lists"]').prop('checked');
 
+			// Preserve the exact button markup so it can be restored after a failed request.
+			var updateButton = document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button');
+			var updateButtonOriginal = updateButton ? updateButton.innerHTML : '';
+
 			// replace icon with loader
 			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_subaccounts_edit_account_container_content_bottom_button .b2bking_subaccounts_new_account_container_content_bottom_button_icon');
 			$('.b2bking_subaccounts_edit_account_container_content_bottom_button .b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
@@ -2090,12 +2094,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			})
 			.catch(function(error) {
 				console.warn('CodeMatrix B2B: subaccount update failed.', error);
-				const button = document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button');
-				if (button) {
-					const loader = button.querySelector('.b2bking_loader_icon_button');
-					if (loader) {
-						loader.remove();
-					}
+				if (updateButton && updateButton.isConnected) {
+					updateButton.innerHTML = updateButtonOriginal;
 				}
 			});
 		});
