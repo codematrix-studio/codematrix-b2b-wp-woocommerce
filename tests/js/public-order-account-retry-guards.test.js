@@ -66,7 +66,7 @@ test('Subaccount update blocks duplicate submissions and restores retry state', 
 
 test('Product-page add-to-list ignores clicks while the request button is disabled', () => {
   const code = section("var button = event.target.closest('.b2bking_purchaselist_productpage_add_button')", '// Tiered Pricing Table Active Color Hover Script');
-  assert.match(code, /if \(!button \|\| button\.disabled\) return/);
+  assert.match(code, /if \(!button \|\| button\.disabled \|\| button\.dataset\.requestPending === '1'\) return/);
   assert.match(code, /button\.disabled = true/);
   assert.match(code, /\.catch\(showError\)/);
 });
