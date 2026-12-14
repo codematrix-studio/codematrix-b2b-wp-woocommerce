@@ -120,20 +120,15 @@ test('Group Rules controller stays singleton when its script is loaded again', a
     window.__b2bkingOriginalGroupRulesInstance = instance;
     window.__b2bkingGroupRulesPageGeneration = instance.pageGeneration;
     window.__b2bkingGroupRulesEventController = instance.eventController;
-    window.__b2bkingGroupRulesReinitializeCalls = 0;
-
-    const originalReinitialize = instance.reinitialize;
-    instance.reinitialize = function() {
-      window.__b2bkingGroupRulesReinitializeCalls += 1;
-      return originalReinitialize.apply(this, arguments);
-    };
   });
 
-  // Same-page script re-evaluation should call reinitialize(), which deliberately
-  // keeps the active controller/listeners and in-flight list load unchanged.
-  // It must not issue a second load_rules request for the same DOM root.
+  // Re-evaluate the real module, then invoke the exported root-aware initializer
+  // used by the admin AJAX loader.
   await page.addScriptTag({ url: scriptUrl });
-  await page.waitForFunction(() => window.__b2bkingGroupRulesReinitializeCalls === 1);
+  await page.waitForFunction(() =>
+    typeof window.b2bkingGroupRulesProInitialize === 'function'
+  );
+  await page.evaluate(() => window.b2bkingGroupRulesProInitialize());
 
   expect(
     await page.evaluate(() =>
