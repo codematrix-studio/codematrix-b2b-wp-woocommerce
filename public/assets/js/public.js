@@ -1546,6 +1546,43 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    }
 		} );
 
+		// A later VAT/country change invalidates any in-flight validation response.
+		var b2bkingVatValidationGeneration = 0;
+
+		function b2bking_begin_vat_validation(vatNumber, country, vatField, countryField){
+			b2bkingVatValidationGeneration += 1;
+			return {
+				generation: b2bkingVatValidationGeneration,
+				vatNumber: String(vatNumber || '').trim(),
+				country: String(country || ''),
+				vatField: vatField || null,
+				countryField: countryField || null
+			};
+		}
+
+		function b2bking_is_current_vat_validation(snapshot){
+			if (!snapshot || snapshot.generation !== b2bkingVatValidationGeneration){
+				return false;
+			}
+			if (snapshot.vatField && (
+				!snapshot.vatField.isConnected ||
+				String(snapshot.vatField.value || '').trim() !== snapshot.vatNumber
+			)){
+				return false;
+			}
+			if (snapshot.countryField && (
+				!snapshot.countryField.isConnected ||
+				String(snapshot.countryField.value || '') !== snapshot.country
+			)){
+				return false;
+			}
+			return true;
+		}
+
+		function b2bking_invalidate_vat_validation(){
+			b2bkingVatValidationGeneration += 1;
+		}
+
 		// VALIDATE VAT AT CHECKOUT REGISTRATION
 		document.body.addEventListener('click', function(event){
 			if (!event.target.closest('#b2bking_checkout_registration_validate_vat_button')) return;
@@ -1553,31 +1590,38 @@ fetch(b2bking_display_settings.ajaxurl, {
 			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validating);
 
 			var vatnumber = '';
+			var vatNumberField = null;
 
 			var vatnumberfieldid = $('#b2bking_vat_number_registration_field_number').val();
 			if (vatnumberfieldid && vatnumberfieldid.trim() !== '') {
-			    var vatnumberblocks = $('#shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid).val();
-			    if (vatnumberblocks && vatnumberblocks.trim() !== '') {
-			        vatnumber = vatnumberblocks.trim();
-			    }
+				var vatNumberBlocksField = document.getElementById('shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid);
+				var vatnumberblocks = vatNumberBlocksField ? vatNumberBlocksField.value : '';
+				if (vatnumberblocks && vatnumberblocks.trim() !== '') {
+					vatnumber = vatnumberblocks.trim();
+					vatNumberField = vatNumberBlocksField;
+				}
 			}
 
-			if (!vatnumber || vatnumber === '') {
-			    var regfield = $('#b2bking_vat_number_registration_field').val();
-			    if (regfield && regfield.trim() !== '') {
-			        vatnumber = regfield.trim();
-			    } else {
-			        var containerfield = $('.b2bking_vat_field_container input[type="text"]').val();
-			        if (containerfield && containerfield.trim() !== '') {
-			            vatnumber = containerfield.trim();
-			        }
-			    }
+			if (!vatnumber) {
+				var registrationVatField = document.getElementById('b2bking_vat_number_registration_field');
+				if (registrationVatField && registrationVatField.value && registrationVatField.value.trim() !== '') {
+					vatnumber = registrationVatField.value.trim();
+					vatNumberField = registrationVatField;
+				} else {
+					var containerVatField = document.querySelector('.b2bking_vat_field_container input[type="text"]');
+					if (containerVatField && containerVatField.value && containerVatField.value.trim() !== '') {
+						vatnumber = containerVatField.value.trim();
+						vatNumberField = containerVatField;
+					}
+				}
 			}
 
-			var country = $('#billing_country').val();
-			if (country === undefined){
-				var country = $('#shipping-country').val();
+			var countryField = document.getElementById('billing_country');
+			if (!countryField) {
+				countryField = document.getElementById('shipping-country');
 			}
+			var country = countryField ? countryField.value : undefined;
+			var vatValidationSnapshot = b2bking_begin_vat_validation(vatnumber, country, vatNumberField, countryField);
 			
 			var datavar = {
 	            action: 'b2bkingvalidatevat',
@@ -1601,6 +1645,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return response.text();
 			})
 			.then(function(response){
+				if (!b2bking_is_current_vat_validation(vatValidationSnapshot)){
+					return;
+				}
 				if (response === 'valid'){
 					createCookie('b2bking_validated_vat_status','validated_vat', false);
 					createCookie('b2bking_validated_vat_number', vatnumber, false);
@@ -1632,7 +1679,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			})
 			.catch(function(error){
-				console.warn('B2BKing VAT validation failed:', error);
+				if (!b2bking_is_current_vat_validation(vatValidationSnapshot)){
+					return;
+				}
+				$('#b2bking_checkout_registration_validate_vat_button')
+					.prop('disabled', false)
+					.text(b2bking_display_settings.validatevat);
+				if (window.console && typeof window.console.warn === 'function'){
+					console.warn('B2BKing VAT validation failed:', error);
+				}
 			});
 		});
 
@@ -1654,6 +1709,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		function resetVatValidation(clearVatField) {
+			b2bking_invalidate_vat_validation();
 			eraseCookie('b2bking_validated_vat_status');
 			eraseCookie('b2bking_validated_vat_number');
 			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validatevat);
@@ -1690,6 +1746,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (vatInput.id.indexOf('-b2bking-b2bking_custom_field_') !== -1 && vatInput.id !== 'billing-b2bking-b2bking_custom_field_' + vatFieldId && vatInput.id !== 'shipping-b2bking-b2bking_custom_field_' + vatFieldId) {
 				return;
 			}
+			// Invalidate a pending response even before a successful validation cookie exists.
+			b2bking_invalidate_vat_validation();
+			var validateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');
+			if (validateButton && validateButton.textContent === b2bking_display_settings.validating) {
+				validateButton.disabled = false;
+				validateButton.textContent = b2bking_display_settings.validatevat;
+			}
+
 			var validatedVat = document.cookie.match(/(?:^|;\s*)b2bking_validated_vat_number=([^;]*)/);
 			if (validatedVat && decodeURIComponent(validatedVat[1]) !== vatInput.value.trim()) {
 				resetVatValidation(false);
