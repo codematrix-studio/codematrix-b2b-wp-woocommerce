@@ -1,3 +1,31 @@
+## 223. Checkout delivery country VAT check — ignore stale AJAX responses and delayed refreshes (2026-12-14)
+
+**Source commit:** `44ed0f79913657c67c63e7035623036e2581754d`.
+**Unit regression commit:** `d2b251f60c0174eec572eca209aa5be22433a9f4`.
+**Production bundle commit:** `21b0f5f2b156d1eaeb4d821bd9bb75a8e88f341d`.
+
+The delivery-country VAT check listened to changes in `#shipping_country` and triggered WooCommerce's `update_checkout` event 250 ms after any successful AJAX response. If the country changed again before an earlier response returned, that stale response could still schedule an unnecessary checkout refresh. A response could also arrive after WooCommerce replaced the field, or the country could change during the 250 ms delay.
+
+Added a request generation and captured the exact shipping-country field and value. The AJAX success/error callbacks now act only while the generation, connected field, current value and current DOM field identity all match. The delayed 250 ms callback repeats the same checks immediately before triggering `update_checkout`. The existing action, request payload, delay and WooCommerce event remain unchanged; stale failures are ignored rather than logged as current errors.
+
+Added five standalone tests in `tests/js/public-delivery-country-vat-lifecycle.test.js`: out-of-order responses, value changes without a second event, replacement of the country field, a country change during the delayed refresh, and stale/current request failure handling.
+
+**Validation status:** Static CI #2015 passed on PHP 8.2, 8.3, 8.4 and 8.5; all 94 JavaScript tests passed. Production build workflow #20 succeeded and regenerated `public.min.js`. Runtime CI #904 is still in progress on PHP 8.2 and 8.5. Local Herd and a live shipping-country checkout acceptance remain outstanding.
+
+## 222. Checkout registration VAT validation — suppress responses made stale by VAT/country changes (2026-12-14)
+
+**Source commit:** `0a578e80436f637e2ef96d98b579ba01cda1070d`.
+**Unit regression commit:** `80b42fea68216c1bf497ae15eb30299aa5650bd5`.
+**Production bundle commit:** `945074cc6737112fdcdfaf4609949b423f5ead29`.
+
+The registration VAT validation request could finish after the shopper changed the VAT number or billing country. Its late response could then write validation cookies or UI state for values that were no longer in the form. The same issue applied when checkout replaced the original field or another validation request superseded the first one.
+
+Added a monotonically increasing validation generation and a snapshot of the VAT number, country and originating field elements. Success and error callbacks now verify that the snapshot remains current before changing validation state. Editing the VAT field, changing the relevant country or resetting validation invalidates any pending response. Current-request failures restore the validation button; stale failures do not modify the current form.
+
+Added six standalone regression tests in `tests/js/public-vat-validation-lifecycle.test.js` covering current snapshots, changed VAT numbers, changed countries, detached fields, superseded/explicitly invalidated generations, and guards around response/error callbacks.
+
+**Validation status:** Static CI #2013 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #19 succeeded and regenerated `public.min.js`. Runtime CI #903 passed on PHP 8.2 and 8.5. A live local checkout validation remains outstanding.
+
 ## 221. Bulk-order accounting subtotals — scope formatter requests to the actual DOM row/form (2026-12-14)
 
 **Source commit:** `1c567013a04060ff9ca8c5e9975e96bd90d7c268`.
