@@ -2405,6 +2405,25 @@ function initializeSelect2Search() {
 
             var $this = jQuery(checkbox);
             var $other = $this.attr('id') === 'search_tags_pro' ? jQuery('#search_brands_pro') : jQuery('#search_tags_pro');
+            var previousCurrentChecked = !$this.is(':checked');
+            var previousOtherChecked = $other.is(':checked');
+
+            function restoreBrandSettingCheckboxes() {
+                if (!$this[0] || !$this[0].isConnected) {
+                    return false;
+                }
+                $this.prop('checked', previousCurrentChecked);
+                $other.prop('checked', previousOtherChecked);
+                return true;
+            }
+
+            function reportBrandSettingSaveFailure(xhr, status) {
+                if (status === 'abort' || !$this[0] || !$this[0].isConnected) {
+                    return;
+                }
+                restoreBrandSettingCheckboxes();
+                showMessageEditor('error', b2bking.ea_network_error || b2bking.error || 'Unable to save the search setting.', 5000);
+            }
 
             if ($this.is(':checked')) {
                 if ($other.is(':checked')) {
@@ -2424,6 +2443,8 @@ function initializeSelect2Search() {
                         action: 'b2bking_save_brands_setting',
                         security: b2bking.security,
                         use_brands: $this.attr('id') === 'search_brands_pro' ? 1 : 0
+                    }).fail(function(xhr, status, error) {
+                        reportBrandSettingSaveFailure(xhr, status);
                     });
                 } else {
                     $other.prop('checked', false);
@@ -2431,6 +2452,8 @@ function initializeSelect2Search() {
                         action: 'b2bking_save_brands_setting',
                         security: b2bking.security,
                         use_brands: $this.attr('id') === 'search_brands_pro' ? 1 : 0
+                    }).fail(function(xhr, status, error) {
+                        reportBrandSettingSaveFailure(xhr, status);
                     });
                 }
             }
