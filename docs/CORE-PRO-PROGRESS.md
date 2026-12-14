@@ -1,3 +1,53 @@
+## 211. Admin AJAX module loader — preserve singleton instances for Rules and Early Access managers (2026-12-14)
+
+**Source commits:**
+- `6f3ddb2d64572822e56fce273b29d073940bb371` — reuse Group Rules and Dynamic Rules singleton instances from the AJAX loader; use `reinitialize()` for existing managers.
+- `6dde35b8d091129cea3ceec1665f4186abd8bf57` — avoid requesting Early Access a second time from the AJAX success callback before its own document-ready initializer has run.
+
+**Test commits:**
+- `66eba5915a8000396e4e080e7ff2b29055218aea` — add loader regression tests.
+- `a76816e2a9f5463705756e8383ae19fac8424783` — narrow the constructor assertion to B2BKing manager classes; the earlier regular expression also matched the legitimate `new URLSearchParams()` in the editor helper.
+- `3cb2310e48a28015b05faacefcf9d866843f7a4d` — verify that Early Access success only refreshes an existing manager and does not start a second script request.
+
+The AJAX loader previously bypassed the module singleton initializers:
+- Group Rules and Dynamic Rules called `new B2BKing…Pro()` again after their scripts loaded, even though the module's own ready/AJAX lifecycle callback already created `window.b2bking…ProInstance`.
+- Early Access called `B2BKingEarlyAccess.init()` from the loader success callback, registering another set of document listeners despite the manager already having a safe `reinitialize()` method.
+
+The loaders now reuse the global Rules instances and call `reinitialize()`; if a module class exists but the global instance does not, the newly created manager is assigned to the global singleton property. Early Access uses its existing `reinitialize()` method. Its success callback does not call the script loader again if the module's ready callback has not yet installed the manager; it relies on that callback to create the first instance and refreshes only when an instance already exists.
+
+Added standalone regression checks for all three module loaders and their success callbacks. The individual editor loaders continue to call their own root-aware idempotent initialization functions.
+
+**Validation status:** Static CI #1932 passed for the loader source. Static CI #1934 passed the first corrected regression suite on PHP 8.2–8.5. Static CI #1933 had failed only because the test's broad `new Class()` assertion matched `new URLSearchParams()`; that test assertion was corrected. Static CI #1935/#1936 are validating the Early Access success-callback race fix and its updated test. Runtime CI #871/#872 are in progress for the loader source and Early Access callback correction. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 210. Reports page — cancel stale report-data requests on filters and AJAX navigation (2026-12-14)
+
+**Source commit:** `789ad016643af57e1a9aa37a0556385abfe7ed8e`.
+**Initial standalone test commit:** `4fc06f088c12c4944a5145a978e73369d4086cd9`.
+**Test correction:** `ea5f6e716cc93b92dcce8ab212e9306a5f2e6aba`.
+
+`reports_set_chart()` issued the read-only `b2bking_reports_get_data` request without tracking it. If an administrator changed filters quickly or navigated away before the response arrived, the callback could update report totals and invoke Chartist rendering against a different AJAX page.
+
+The request is now tracked in `b2bkingReportsDataRequest`. A new filter request aborts the previous report read; `initialize_elements()` aborts the outstanding report request when a new page generation begins. Each callback captures the current page generation and `AbortController`, then checks both page identity and request identity before touching the DOM or updating CSV-export data. The chart retry is already managed by the page-owned timeout registry in §209.
+
+Added standalone tests for page identity, filter-request replacement, navigation cancellation and the stale-response guard before report DOM updates.
+
+**Validation status:** Static CI #1929 passed the source change across PHP 8.2–8.5. Static CI #1930 failed only because the new helper test assumed the wrong source order; its extraction range was corrected in `ea5f6e71`, and Static CI #1931 passed all four PHP jobs. Runtime CI #870 is in progress for the report-request cleanup. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 209. Admin AJAX page lifecycle — cancel page-owned delayed callbacks on reinitialization (2026-12-14)
+
+**Source commit:** `d93b1eb7d194ddbf9a01257032773b60579a7f2d`.
+**Standalone regression commit:** `94fc12e45b3b0b27dd53a84648f76f8cca09b8df`.
+
+The admin initializer already aborted its delegated native-event controller when `initialize_elements()` ran again after AJAX page navigation, but several delayed callbacks created during initialization were still independent timers. They could run after the old content had been replaced, affecting dashboard/reports visibility, chart retries, Select2 option visibility or Offer product selector initialization.
+
+Added a page-generation counter and a registry of page-owned timeout IDs. `scheduleAdminPageTimeout()` captures the current generation and controller; the callback runs only if both are still current and the controller is not aborted. `initialize_elements()` advances the generation and clears the previous page's registered timeouts before aborting the old controller and creating the next one.
+
+Migrated the dashboard/reports reveal and failsafe delays, chart retries, category text reset, Dynamic Rules Select2 option delay, and Offer selector/MutationObserver delays to the page scheduler. A separate, one-shot CRM status-label reset remains intentionally independent because it belongs to the global CRM notification and only updates its own temporary status node.
+
+Added standalone tests for normal callback execution, timer cancellation, stale-generation suppression, aborted-controller suppression and the cleanup order in `initialize_elements()`.
+
+**Validation status:** Static CI #1927 passed the source change across PHP 8.2–8.5. Static CI #1928 passed the standalone tests across all four PHP versions. Runtime CI #869 is in progress on PHP 8.2 and PHP 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 208. Group Rules search browser flow — open collapsed filters before filling the search input (2026-12-13)
 
 **Browser-test commits:**
