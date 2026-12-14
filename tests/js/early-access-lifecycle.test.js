@@ -90,7 +90,7 @@ test('all Early Access delays use the page-owned timeout scheduler', () => {
     1,
     'Only the page-owned scheduler may create a timeout in the manager'
   );
-  assert.match(classBlock, /this.schedulePageTimeout(/);
+  assert.match(classBlock, /this\\.schedulePageTimeout\\(/);
 });
 
 test('feature-toggle mutations finish, but stale success/error callbacks cannot touch old UI', () => {
