@@ -1451,22 +1451,65 @@ fetch(b2bking_display_settings.ajaxurl, {
 			
 		}
 
+		// Debounce checkout refreshes per field and ignore delayed work for replaced checkout elements.
+		var b2bkingBillingCountryCheckoutTimer = null;
+		var b2bkingPaymentMethodCheckoutTimer = null;
+
+		function b2bking_schedule_billing_country_checkout_refresh(countryField) {
+			if (b2bkingBillingCountryCheckoutTimer !== null) {
+				window.clearTimeout(b2bkingBillingCountryCheckoutTimer);
+				b2bkingBillingCountryCheckoutTimer = null;
+			}
+
+			var selectedCountry = String(countryField.value || '');
+			b2bkingBillingCountryCheckoutTimer = window.setTimeout(function() {
+				b2bkingBillingCountryCheckoutTimer = null;
+				if (!countryField.isConnected ||
+					String(countryField.value || '') !== selectedCountry ||
+					document.querySelector('#billing_country') !== countryField) {
+					return;
+				}
+
+				$(document.body).trigger('update_checkout');
+			}, 1750);
+		}
+
+		function b2bking_schedule_payment_method_checkout_refresh(paymentMethodField) {
+			if (parseInt(b2bking_display_settings.enable_payment_method_change_refresh) !== 1) {
+				return;
+			}
+
+			if (b2bkingPaymentMethodCheckoutTimer !== null) {
+				window.clearTimeout(b2bkingPaymentMethodCheckoutTimer);
+				b2bkingPaymentMethodCheckoutTimer = null;
+			}
+
+			var selectedPaymentMethod = String(paymentMethodField.value || '');
+			b2bkingPaymentMethodCheckoutTimer = window.setTimeout(function() {
+				b2bkingPaymentMethodCheckoutTimer = null;
+				if (!paymentMethodField.isConnected ||
+					!paymentMethodField.checked ||
+					String(paymentMethodField.value || '') !== selectedPaymentMethod ||
+					document.querySelector('input[name="payment_method"]:checked') !== paymentMethodField) {
+					return;
+				}
+
+				$(document.body).trigger('update_checkout');
+			}, 250);
+		}
+
 		// При смене страны плательщика обновляем checkout после штатной задержки WooCommerce.
 		document.body.addEventListener('change', function(event){
-			if (!event.target.matches('#billing_country')) return;
-			setTimeout(function(){
-				$(document.body).trigger("update_checkout");
-			},1750);
+			var countryField = event.target;
+			if (!countryField.matches('#billing_country')) return;
+			b2bking_schedule_billing_country_checkout_refresh(countryField);
 		});
 
 		// Обновление checkout при смене платёжного метода оставляем под настройкой плагина.
 		document.body.addEventListener('change', function(event){
-			if (!event.target.matches('input[name="payment_method"]')) return;
-			if (parseInt(b2bking_display_settings.enable_payment_method_change_refresh) === 1){
-				setTimeout(function(){
-					$(document.body).trigger("update_checkout");
-				},250);
-			}
+			var paymentMethodField = event.target;
+			if (!paymentMethodField.matches('input[name="payment_method"]')) return;
+			b2bking_schedule_payment_method_checkout_refresh(paymentMethodField);
 		});
 		// Hook into updated checkout for WooCommerce
 		$( document ).on( 'updated_checkout', function() {
