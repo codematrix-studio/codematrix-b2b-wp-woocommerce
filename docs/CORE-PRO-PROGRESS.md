@@ -1,3 +1,17 @@
+## 226. Quote request email validation — accept longer top-level domains (2026-12-14)
+
+**Source commit:** `6924ace63cf6a975207e3c1c37a92219131922e3`.
+**Unit regression commit:** `49f61ffafd9510e9f224bf8ef82571d519466523`.
+**Production bundle commit:** `bb17357c590ab1b5fc1d60e88fe017376806ffca`.
+
+The custom quote request validator used a regular expression that limited the email domain's top-level label to 2–4 alphanumeric characters. This rejected otherwise valid addresses with longer modern top-level domains even though the field is rendered as an HTML `type="email"` input.
+
+The validator now uses the browser's native `checkValidity()` result for the rendered email field, while preserving the existing logged-in B2B flow where the email field is not rendered. It also confirms that the value being validated still matches the current field value.
+
+Added four regression tests in `tests/js/public-quote-email-validation.test.js`: accept a browser-valid long top-level domain, reject a browser-invalid address, preserve the no-field B2B flow, and reject a stale value that differs from the current field.
+
+**Validation status:** Static CI #2027 passed all 110 JavaScript tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #23 succeeded and regenerated `public.min.js`. Runtime CI #907 is still running on PHP 8.2 and 8.5. Local Herd browser acceptance has not been run.
+
 ## 225. Subaccount update — restore the original button after a failed request (2026-12-14)
 
 **Source commit:** `b6d51b66091ef606134e8e9c594b9c8695f33d60`.
