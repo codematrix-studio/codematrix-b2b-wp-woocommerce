@@ -24,7 +24,7 @@ The plugin option controlling payment-method refresh remains respected; the orig
 
 Added six unit tests covering rapid changes, timer replacement, changed values, replaced DOM nodes, payment radio deselection and the disabled plugin option. The standalone test harness retains both delegated `change` listeners on the persistent body; its first version overwrote the first handler, which was corrected in `5c97d05b`.
 
-**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 passed Browser Acceptance on both PHP 8.2 and 8.5 matrices; the PHP 8.5 job completed successfully, and the PHP 8.2 job has completed its HTTP, MyISAM, MCP and activation checks and is in final cleanup. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 passed SUCCESS on both PHP 8.2 and 8.5 matrices, including Browser Acceptance, Dynamic Rules HTTP, Price Storage/MyISAM, MCP transport, deactivation/reactivation and activation without WooCommerce. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 217. WooCommerce checkout — guard delayed billing-state required flag after registration-role changes (2026-12-14)
 
