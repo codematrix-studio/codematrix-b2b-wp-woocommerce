@@ -3367,6 +3367,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 			        	    additions.push(addition);
 			        	});
 			        	orderformaddmultiple(additions);
+			        })
+			        .catch(function(error) {
+			        	console.warn('CodeMatrix B2B: bulk-order stock lookup failed.', error);
+			        	$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
+			        	$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 			        });
 
 
