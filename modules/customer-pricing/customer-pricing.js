@@ -2,13 +2,20 @@ jQuery(function($) {
 	var customerPricing = window.b2bking_customer_pricing || {};
 
 	// The admin AJAX loader may evaluate this file again after replacing a page.
-	// Abort the previous delegated handlers before binding the current page instance.
+	// Abort the previous delegated handlers and close only this module's old modal.
 	if (window.b2bkingCustomerPricingEventController) {
 		window.b2bkingCustomerPricingEventController.abort();
+		if (typeof Swal !== 'undefined' && typeof Swal.getPopup === 'function') {
+			var previousPopup = Swal.getPopup();
+			if (previousPopup && previousPopup.classList.contains('b2bking-crm-swal-popup')) {
+				Swal.close();
+			}
+		}
 	}
 	var customerPricingEventController = new AbortController();
-	var customerPricingProductModalGeneration = Number(window.b2bkingCustomerPricingProductModalGeneration || 0);
+	var customerPricingProductModalGeneration = Number(window.b2bkingCustomerPricingProductModalGeneration || 0) + 1;
 	window.b2bkingCustomerPricingEventController = customerPricingEventController;
+	window.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration;
 
 	function isConnectedPricingElement($element) {
 		return !!($element && $element.length && $element[0] && $element[0].isConnected);
