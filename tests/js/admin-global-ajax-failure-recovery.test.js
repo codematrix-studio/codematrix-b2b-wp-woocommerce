@@ -227,3 +227,59 @@ test('posts-per-page preference save reports request failures', () => {
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /Posts-per-page preference save/);
 });
+
+
+test('AJAX admin page reload removes the blocking overlay and reports request failure', () => {
+  const code = section('function ajax_page_reload(){', "addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button'");
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /#b2bking_admin_overlay/);
+  assert.match(code, /remove\(\)/);
+  assert.match(code, /Admin page content reload/);
+});
+
+test('offer email request with generated PDF reports a failed send', () => {
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_email_offer_button'", "addNativeDelegatedHandler('click', '.b2bking_make_offer'");
+  assert.match(code, /datavar\.pdfdata = base64;[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Offer email with PDF/);
+});
+
+test('offer email request without PDF reports a failed send', () => {
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_email_offer_button'", "addNativeDelegatedHandler('click', '.b2bking_make_offer'");
+  assert.match(code, /Send email without PDF[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Offer email without PDF/);
+});
+
+test('dashboard refresh reports request failure instead of silently keeping stale data', () => {
+  const code = section("addNativeDelegatedHandler('click', '#b2bking_refresh_data_container'", "// backend pricing save customer");
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Dashboard data refresh/);
+});
+
+test('backend order customer changes report failure and do not log customer identifiers', () => {
+  const code = section("$('#customer_user.wc-customer-search').on('change'", '// on document load, also get and set the current customer');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Order customer save/);
+  assert.doesNotMatch(code, /console\.log\(['"]customer/);
+});
+
+test('backend order current-customer synchronization reports request failure', () => {
+  const code = section('// on document load, also get and set the current customer', '// Initialize user selector with AJAX search');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Initial order customer synchronization/);
+});
+
+test('switching to Brands after confirmation restores both prior checkbox states on failure', () => {
+  const code = section("addNativeDelegatedHandler('change', '#search_tags, #search_brands'", '// Refresh search when checkboxes change');
+  assert.match(code, /previousCurrentChecked/);
+  assert.match(code, /previousOtherChecked/);
+  assert.match(code, /use_brands:[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Brand setting save after confirmed switch/);
+});
+
+test('saving Brands/Tags setting without a conflicting option restores prior checkbox states on failure', () => {
+  const code = section("addNativeDelegatedHandler('change', '#search_tags, #search_brands'", '// Refresh search when checkboxes change');
+  assert.match(code, /previousCurrentChecked/);
+  assert.match(code, /previousOtherChecked/);
+  assert.match(code, /Brand setting save/);
+  assert.ok((code.match(/\.fail\(function\(xhr, status, error\)/g)||[]).length >= 2);
+});
