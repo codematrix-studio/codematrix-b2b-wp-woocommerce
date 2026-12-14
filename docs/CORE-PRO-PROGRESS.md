@@ -2945,7 +2945,7 @@ Eight admin paths now surface request failures and/or restore the prior UI state
 7. Confirm switching Tags/Brands — restore both checkboxes to their previous states when the save fails.
 8. Save Tags/Brands without a conflicting option — likewise restore the prior checkbox states on failure.
 
-**Validation status:** Static run #49374979029 passed on PHP 8.2, 8.3, 8.4 and 8.5: 99 PHP validation tests and all 186 JavaScript regression tests passed, with JS/JSX syntax, tracked JSON and production-bundle checks successful. Runtime smoke test #49374978996 for the current source commit is running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+**Validation status:** Static run #49374979029 passed on PHP 8.2, 8.3, 8.4 and 8.5: 99 PHP validation tests and all 186 JavaScript regression tests passed, with JS/JSX syntax, tracked JSON and production-bundle checks successful. Runtime run #49374978996 passed on PHP 8.2. On PHP 8.5, 34 of 35 browser tests passed; `tests/browser/dynamic-rules.spec.cjs:496` timed out waiting for the expected AJAX search response after the updated rule name was entered. The failure is in the Dynamic Rules browser test path; it has not been established as an unrelated flake. Local Herd acceptance has not been run.
 
 
 ## 241. Admin Select2 — recover remote user, content and product search failures (2026-12-14)
@@ -2963,4 +2963,18 @@ Applied the transport to four search paths:
 3. Dynamic Rules product/category/tag/brand content selector.
 4. Offer product selector.
 
-**Validation status:** Static run #49375662825 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 194 JavaScript regression tests and 99 PHP validation tests passed; repository-wide JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime smoke test #49375662787 is running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+**Validation status:** Static run #49375662825 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 194 JavaScript regression tests and 99 PHP validation tests passed; repository-wide JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime smoke test #49375662787 passed on PHP 8.2 and PHP 8.5, including browser acceptance. Local Herd acceptance has not been run.
+
+
+## 242. Admin recovery controls — disable-AJAX setting and offer product prepopulation (2026-12-14)
+
+**Source commits:** `2afa054e6ce5e00060d52df2f7d39aab28e2b007`, `002f9ea2bd59e7e08348c29ff761e801f511cdff`, `80bc9d3f6be3eec547014d1e1ba84e44ce491382`, `a1dae8f4c1f2b153ace9c801c4869934acf287b7`.
+**Regression test commits:** `a58c3e6ee2b9e34a5caa440bb3247946f35d3147`, `08141936a68c9cb6cf00ed95fddbb88ebe627c43`, `4b1540a24a956fe513b5794d319cec62a62b9cd8`, `473ca8494ce4ed11f93ca51df6f186102e8bfe70`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+1. The disable-AJAX recovery button now restores its original label and becomes enabled again if saving the setting fails; duplicate clicks are blocked while the request is pending.
+2. Offer product exact-ID prepopulation reports genuine lookup failures.
+3. Deliberately aborted lookups do not display an error.
+4. A late failure is ignored if the selector was removed or the stored product value changed while the lookup was in flight.
+
+**Validation status:** Static run #49377381893 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 199 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49376180550 is still running on PHP 8.2 and PHP 8.5; both have passed WordPress/WooCommerce installation and are in the Dynamic Rules HTTP/browser acceptance stages. Local Herd acceptance has not been run.
