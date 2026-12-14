@@ -10,7 +10,7 @@ The test now clicks `#filter_toggle`, waits for `.b2bking_grulespro_filters.show
 
 Runtime #867's temporary diagnostic revision contained a test-only spelling mistake in its global manager reference (`b2king` instead of `b2bking`) and is not treated as validation of the final search test. The corrected user-flow test is in Runtime #868.
 
-**Validation status:** Static CI #1924 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #868 passed in full on PHP 8.2, including the Group Rules search flow and the 34-test browser suite. Runtime #868 on PHP 8.5 is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1924 passed across PHP 8.2, 8.3, 8.4 and 8.5. Runtime #868 passed in full on both PHP 8.2 and PHP 8.5, including the Group Rules search flow, all 34 browser tests, Dynamic Rules admin-ajax, Price Storage/MyISAM, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 207. Dynamic Rules list — page-generation cleanup, stale-response guards and AJAX navigation regression (2026-12-13)
 
