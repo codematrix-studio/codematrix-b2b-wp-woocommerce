@@ -312,7 +312,7 @@ jQuery(function($) {
 				Swal.showLoading();
 				var modalPopup = Swal.getPopup();
 				$.post(ajaxurl, { action: 'b2bking_product_customer_prices', security: setting('security'), product_id: productId }).done(function(response) {
-					if (modalGeneration !== customerPricingProductModalGeneration ||
+					if (modalGeneration !== Number(window.b2bkingCustomerPricingProductModalGeneration) ||
 						!modalPopup || !modalPopup.isConnected ||
 						(typeof Swal.isVisible === 'function' && !Swal.isVisible()) ||
 						Swal.getPopup() !== modalPopup) {
@@ -322,7 +322,7 @@ jQuery(function($) {
 					Swal.hideLoading();
 					initUserSearch();
 				}).fail(function() {
-					if (modalGeneration !== customerPricingProductModalGeneration ||
+					if (modalGeneration !== Number(window.b2bkingCustomerPricingProductModalGeneration) ||
 						!modalPopup || !modalPopup.isConnected ||
 						(typeof Swal.isVisible === 'function' && !Swal.isVisible()) ||
 						Swal.getPopup() !== modalPopup) {
