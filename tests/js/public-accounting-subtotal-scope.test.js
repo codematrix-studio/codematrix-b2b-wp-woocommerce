@@ -36,6 +36,7 @@ function createHarness() {
       ajaxurl: '/wp-admin/admin-ajax.php',
       security: 'test-nonce'
     },
+    URLSearchParams,
     window: {
       console: {warn() {}}
     },
