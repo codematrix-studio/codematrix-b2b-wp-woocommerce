@@ -159,6 +159,20 @@
 			}
 		}
 
+		function b2bkingAdminSelect2Transport(params, success, failure, context) {
+			var request = jQuery.ajax(params);
+			request.done(success);
+			request.fail(function(xhr, status, error) {
+				if (status !== 'abort') {
+					if (typeof failure === 'function') {
+						failure(xhr, status, error);
+					}
+					showB2BKingAdminRequestError(context, error || status);
+				}
+			});
+			return request;
+		}
+
 		function isCurrentAdminPage(generation, controller) {
 			return generation === b2bkingAdminPageGeneration &&
 				controller === b2bkingAdminEventsController &&
@@ -2755,6 +2769,9 @@
 						url: ajaxurl,
 						dataType: 'json',
 						delay: 300,
+						transport: function(params, success, failure) {
+							return b2bkingAdminSelect2Transport(params, success, failure, 'Admin user search');
+						},
 						data: function (params) {
 							return {
 								action: 'b2bking_admin_user_search',
@@ -5274,6 +5291,9 @@
 					url: ajaxurl,
 					dataType: 'json',
 					delay: 300,
+						transport: function(params, success, failure) {
+							return b2bkingAdminSelect2Transport(params, success, failure, 'Dynamic Rules user selector search');
+						},
 					data: function (params) {
 						return {
 							action: 'b2bking_admin_user_search',
@@ -5353,6 +5373,9 @@
 					url: ajaxurl,
 					dataType: 'json',
 					delay: 300,
+						transport: function(params, success, failure) {
+							return b2bkingAdminSelect2Transport(params, success, failure, 'Dynamic Rules content selector search');
+						},
 					data: function (params) {
 						// Get selected search types
 						var searchTypes = [];
@@ -5502,6 +5525,9 @@
 						url: ajaxurl,
 						dataType: 'json',
 						delay: 300,
+						transport: function(params, success, failure) {
+							return b2bkingAdminSelect2Transport(params, success, failure, 'Offer product selector search');
+						},
 						data: function (params) {
 							return {
 								action: 'b2bking_admin_content_search',
