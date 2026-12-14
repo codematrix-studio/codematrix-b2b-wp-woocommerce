@@ -4821,10 +4821,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 		document.body.addEventListener('click', function(event) {
 			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_delete_button') : null;
 			if (!button || button.dataset.requestPending === '1') return;
-			button.dataset.requestPending = '1';
 			if (!confirm(b2bking_display_settings.are_you_sure_delete_list)) {
 				return;
 			}
+			button.dataset.requestPending = '1';
 
 			const listId = button.value;
 
@@ -4862,6 +4862,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
 				if (button.isConnected && buttonLoader && buttonLoader.isConnected && buttonIcon) {
 					buttonLoader.replaceWith(buttonIcon);
+				}
+				if (button.isConnected) {
 					delete button.dataset.requestPending;
 				}
 			});
@@ -4944,6 +4946,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				console.warn('CodeMatrix B2B: purchase list update failed.', error);
 				if (button.isConnected && buttonLoader && buttonLoader.isConnected && buttonIcon) {
 					buttonLoader.replaceWith(buttonIcon);
+				}
+				if (button.isConnected) {
 					delete button.dataset.requestPending;
 				}
 			});
