@@ -19489,6 +19489,7 @@ class B2bking_Public{
     		'ischeckout' => is_checkout(),
     		'quote_request_empty_fields' => esc_html__('Please fill all required fields to submit the quote request', 'b2bking'),
     		'quote_request_invalid_email' => esc_html__('The email address you entered is invalid', 'b2bking'),
+    		'quote_request_failed' => esc_html__('The quote request could not be sent. Please try again.', 'b2bking'),
     		'is_required' => esc_html__('is required', 'b2bking'),
     		'must_select_country' =>  esc_html__('You must select a country', 'b2bking'),
     		'disable_checkout_required_validation' => apply_filters('b2bking_disable_checkout_required_validation', 0),
