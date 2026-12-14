@@ -1,3 +1,31 @@
+## 225. Subaccount update — restore the original button after a failed request (2026-12-14)
+
+**Source commit:** `b6d51b66091ef606134e8e9c594b9c8695f33d60`.
+**Unit regression commit:** `50cdaf16a8ea388fcd9567badc565d4338d41dd3`.
+**Production bundle commit:** `9a649ceadb0d9667fabebd16b82a874001deb85a`.
+
+The subaccount update handler replaced the button icon with a loader before sending AJAX. Its failure callback removed the loader, but did not restore the icon that had already been removed. After a network or HTTP failure, the user could retry but the button remained visually incomplete.
+
+The handler now captures the exact button element and its original `innerHTML` before showing the loader. On failure it restores that markup only when the captured button remains connected. It does not write into a detached/replaced element or a new button rendered by a later checkout/page update.
+
+Added two regression tests to `tests/js/public-subaccount-create-response.test.js`: restore the exact original markup after failure, and do not mutate a detached button.
+
+**Validation status:** Static CI #2023 passed the source change on PHP 8.2–8.5. Static CI #2024 passed all 106 JavaScript tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #22 succeeded and regenerated `public.min.js`. Runtime CI #906 is still running on PHP 8.2 and 8.5. Local Herd and a live subaccount-update failure/retry acceptance remain outstanding.
+
+## 224. Subaccount creation — make the maximum-account error branch reachable (2026-12-14)
+
+**Source commit:** `3916cc7ddb8604ee6dd60c5bae9c4f5064c8ce6b`.
+**Unit regression tests:** `tests/js/public-subaccount-create-response.test.js`.
+**Production bundle commit:** `dcd392474cdb9684d743d6572f14dd93c4f2056a`.
+
+The subaccount creation response handler checked `response.startsWith('error')` before checking the exact `error_maximum_subaccounts` response. The generic condition therefore caught the maximum-account response first, making the dedicated message branch unreachable.
+
+Moved the exact maximum-account check before the generic error prefix check. The dedicated limit message is now shown and the button markup is restored; all other server errors continue to use the generic account-creation error message. Removed two debug `console.log` calls, including one that printed submitted custom-field values to the browser console.
+
+The PHP callback confirms the response contract: it returns the exact `error_maximum_subaccounts` token for the limit case, and returns `error` followed directly by the WordPress error message for other creation failures. Regression tests cover both branches, success redirect behavior and absence of the removed debug logging.
+
+**Validation status:** Static CI #2022 passed all 104 JavaScript tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #21 succeeded and regenerated `public.min.js`. Runtime CI #905 is still running; Runtime CI #906 is the newer run covering the subsequent subaccount-update button fix on PHP 8.2 and 8.5.
+
 ## 223. Checkout delivery country VAT check — ignore stale AJAX responses and delayed refreshes (2026-12-14)
 
 **Source commit:** `44ed0f79913657c67c63e7035623036e2581754d`.
@@ -10,7 +38,7 @@ Added a request generation and captured the exact shipping-country field and val
 
 Added five standalone tests in `tests/js/public-delivery-country-vat-lifecycle.test.js`: out-of-order responses, value changes without a second event, replacement of the country field, a country change during the delayed refresh, and stale/current request failure handling.
 
-**Validation status:** Static CI #2015 passed on PHP 8.2, 8.3, 8.4 and 8.5; all 94 JavaScript tests passed. Production build workflow #20 succeeded and regenerated `public.min.js`. Runtime CI #904 is still in progress on PHP 8.2 and 8.5. Local Herd and a live shipping-country checkout acceptance remain outstanding.
+**Validation status:** Static CI #2015 passed on PHP 8.2, 8.3, 8.4 and 8.5; all 94 JavaScript tests passed. Production build workflow #20 succeeded and regenerated `public.min.js`. Runtime CI #904 passed on PHP 8.2 and 8.5. Local Herd and a live shipping-country checkout acceptance remain outstanding.
 
 ## 222. Checkout registration VAT validation — suppress responses made stale by VAT/country changes (2026-12-14)
 
