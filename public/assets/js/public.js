@@ -3390,6 +3390,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 				});
 
 				if (stop_general){
+					// Release the one-shot pagination waiter without advancing after invalid input.
+					window.setTimeout(function(){
+						$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true}]);
+					}, 0);
 					return;
 				}
 				if (multiple_add.length === 0){
@@ -3462,6 +3466,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			        .catch(function(error) {
 			        	console.warn('CodeMatrix B2B: bulk-order stock lookup failed.', error);
 			        	if (eventButton.isConnected) delete eventButton.dataset.requestPending;
+			        	$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true}]);
 			        	$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
 			        	$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 			        });
@@ -3603,6 +3608,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: adding multiple products failed.', error);
 					if (addSelectedButton && addSelectedButton.isConnected) delete addSelectedButton.dataset.requestPending;
+					$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true}]);
 					$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
 					$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 				});
@@ -4556,8 +4562,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        $('#b2bking_cream_add_selected').click();
 		        
 		        // Wait for the 'b2bking_added_item_cart' event
-		        $(document.body).one('b2bking_multiadded_item_cart', function() { // "one", not "on", as we need this to only run once, not get added permanently and run each time
-		            // Now resume the pagination logic
+		        $(document.body).one('b2bking_multiadded_item_cart', function(event, outcome) { // "one", not "on", as we need this to only run once.
+		            // Do not advance when multi-add was blocked or failed.
+		            if (outcome && outcome.failed) return;
 		            executePaginationLogic(mainthisparent, clickedButton);
 		        });
 		    } else {
