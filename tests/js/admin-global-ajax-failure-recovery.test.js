@@ -168,3 +168,62 @@ test('required-field toggle restores checkbox and preview after request failure'
   assert.match(code, /\.b2bking_preview \.required/);
   assert.match(code, /Required-field toggle/);
 });
+
+
+test('registration data update reports network failure and never logs submitted custom-field values', () => {
+  const code = section("addNativeDelegatedHandler('click', '#b2bking_update_registration_data_button'", '// on clicking "add tier" in the product page');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Registration data update/);
+  assert.doesNotMatch(code, /console\.log\(datavar\)/);
+});
+
+test('registration-field status toggle restores the old checkbox and status after failure', () => {
+  const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input'", "addNativeDelegatedHandler('change', '.b2bking_switch_input_required'");
+  assert.match(code, /var previousEnabled = !datavar\.enabled/);
+  assert.match(code, /checkbox\.prop\('checked', previousEnabled\)/);
+  assert.match(code, /set_registration_fields_opacity\(\)/);
+  assert.match(code, /Registration field status toggle/);
+});
+
+test('rule cache refresh failure is reported after registration-field status save', () => {
+  const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input'", "addNativeDelegatedHandler('change', '.b2bking_switch_input_required'");
+  assert.match(code, /action: 'b2bking_clear_rules_caches'[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Registration rules cache refresh/);
+});
+
+test('placeholder save failure reopens the editor and restores the preview placeholder', () => {
+  const code = section('function save_placeholder_text(element){', '/* registration fields on click quick edit ROLE */');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /attr\('placeholder', startingtext\)/);
+  assert.match(code, /edittextinput\.val\(editedtext\)/);
+  assert.match(code, /Registration field placeholder save/);
+});
+
+test('role save failure restores the previous label and keeps the role selector available', () => {
+  const code = section("addNativeDelegatedHandler('change', '.b2bking_edit_role_input'", '/* registration fields on click quick edit LABEL */');
+  assert.match(code, /var previousRoleText/);
+  assert.match(code, /var roleSelect = \$\(this\)/);
+  assert.match(code, /roleRow\.find\('\.b2bking_text'\)\.text\(previousRoleText\)/);
+  assert.match(code, /roleSelect\.css\('display', 'block'\)/);
+  assert.match(code, /Registration field role save/);
+});
+
+test('label save failure restores the old preview and preserves the edited value for retry', () => {
+  const code = section('function save_label_text(element){', 'function show_success_toast(text){');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /\.b2bking_label_text_preview'\)\.text\(startingtext\)/);
+  assert.match(code, /edittextinput\.val\(editedtext\)/);
+  assert.match(code, /Registration field label save/);
+});
+
+test('registration-field duplication reports request failures', () => {
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_duplicate_icon_hover_label'", 'function save_label_text(element){');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Registration field duplication/);
+});
+
+test('posts-per-page preference save reports request failures', () => {
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'", '// clear search button');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Posts-per-page preference save/);
+});
