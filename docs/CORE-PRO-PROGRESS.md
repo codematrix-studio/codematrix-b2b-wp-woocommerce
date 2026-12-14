@@ -1,15 +1,20 @@
 ## 219. Order-pay checkout — prevent stale payment-method fee responses from replacing the latest review fragment (2026-12-14)
 
-**Source commit:** `c20fd2029cb95146e4eee84dd1647b795981c8bc`.
-**Unit regression commit:** `5362530d4876ff194be7918599a6b4ec88c9bdba`.
+**Source commits:**
+- `c20fd2029cb95146e4eee84dd1647b795981c8bc` — request generation and order-review root identity guard.
+- `1adcde2209a1ec89a399567e90fe7a5e058318b3` — verify the selected payment radio still matches the captured request before applying its response.
+
+**Unit regression commits:**
+- `5362530d4876ff194be7918599a6b4ec88c9bdba` — three initial reverse-response/root lifecycle tests.
+- `399c90c22deaca86cf3079ae04c1fb8488760e03` — add selected-radio-change coverage and complete the fake DOM for `document.querySelector`.
 
 On the WooCommerce **Pay for order** screen, `refreshmethods()` sends a request to recalculate payment-method fees and then replaces the `#order_review` fragment with the response. There was no request generation or root-identity check. If the shopper changed payment method again before the first response returned, an older response could arrive last and restore the previous fragment/radio state. A replaced `#order_review` root could also receive a response from the old screen.
 
-Added an incrementing request generation and captured the current `#order_review` element for each calculation. Success/error callbacks act only when the captured request is still the newest and the same connected root remains in the document. Older responses cannot replace the latest fragment or re-enable the button for a stale page. Current-request failures re-enable **Place order** and emit a warning instead of leaving it disabled.
+Added an incrementing request generation and captured the current `#order_review` element for each calculation. Success/error callbacks act only when the captured request is still the newest and the same connected root remains in the document. The response guard also compares the currently selected payment radio with the method captured by the request, so a selection change made by another script cannot allow an older fragment to overwrite the current method. Older responses cannot replace the latest fragment or re-enable the button for a stale page. Current-request failures re-enable **Place order** and emit a warning instead of leaving it disabled.
 
-Added three unit tests with controlled network promises: two payment-method responses resolving in reverse order, a response arriving after WooCommerce replaces `#order_review`, and a refresh call after the root is absent.
+Added four unit tests with controlled network promises: two payment-method responses resolving in reverse order, a response arriving after WooCommerce replaces `#order_review`, a selected-radio change without re-running this script's click handler, and a refresh call after the root is absent.
 
-**Validation status:** Static CI #1994 passed the source change across PHP 8.2–8.5. Production build workflow #15 passed and regenerated `public.min.js`. Static CI #1995 is running the three new reverse-response/root-replacement tests; the JavaScript regression step has passed in one PHP matrix and the remaining PHP matrices are still in progress. Runtime CI #899 is in progress. Local Herd and a real Pay for order browser flow remain outstanding.
+**Validation status:** Static CI #1994 passed the initial source change across PHP 8.2–8.5. Production build workflow #15/#16 passed and regenerated `public.min.js`. Static CI #1998 initially failed because the selected-radio guard added `document.querySelector()` but the first test harness did not implement it; the harness was completed in `399c90c2`, and Static CI #1999 passed all four tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #899 is in Browser Acceptance for the first source revision; Runtime CI #900 is testing the selected-radio guard revision. Local Herd and a real Pay for order browser flow remain outstanding.
 
 ## 218. WooCommerce checkout — debounce stale country and payment-method refreshes (2026-12-14)
 
