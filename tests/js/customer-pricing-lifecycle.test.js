@@ -64,9 +64,10 @@ test('product pricing modal ignores responses from a closed or superseded modal'
   assert.match(block, /!modalPopup\.isConnected/);
   assert.match(block, /Swal\.getPopup\(\) !== modalPopup/);
 
-  const successGuard = block.indexOf('if (modalGeneration !== customerPricingProductModalGeneration ||');
+  const sharedGenerationGuard = 'if (modalGeneration !== Number(window.b2bkingCustomerPricingProductModalGeneration) ||';
+  const successGuard = block.indexOf(sharedGenerationGuard);
   const successUpdate = block.indexOf('Swal.update({ html: response');
-  const failureGuard = block.lastIndexOf('if (modalGeneration !== customerPricingProductModalGeneration ||');
+  const failureGuard = block.lastIndexOf(sharedGenerationGuard);
   const failureUpdate = block.lastIndexOf("Swal.update({ html: setting('error', 'Error')");
 
   assert.ok(successGuard !== -1 && successGuard < successUpdate);
