@@ -1547,6 +1547,11 @@
 
 		function initB2BKingEarlyAccess(){
 			if ($('.b2bking-early-access-container').length === 0) {
+				// The global manager survives AJAX page swaps, so explicitly release
+				// page-owned timers/data when navigation leaves the Early Access screen.
+				if (typeof window.b2bkingEarlyAccessCleanup === 'function') {
+					window.b2bkingEarlyAccessCleanup();
+				}
 				return;
 			}
 
