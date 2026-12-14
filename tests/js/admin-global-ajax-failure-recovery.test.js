@@ -82,3 +82,47 @@ test('Reports data request failure releases its request reference and respects p
   assert.match(code, /b2bkingReportsDataRequest = null/);
   assert.match(code, /showB2BKingAdminRequestError\('Reports data request'/);
 });
+
+
+test('admin request error helper exists and uses safe localized output with a WordPress notice fallback', () => {
+  const code = section('function showB2BKingAdminRequestError(context, error) {', 'function isCurrentAdminPage(');
+  assert.match(code, /b2bking\.ea_network_error/);
+  assert.match(code, /window\.Swal\.fire\(/);
+  assert.match(code, /notice\.textContent = message/);
+  assert.doesNotMatch(code, /notice\.innerHTML|\.html\(/);
+});
+
+test('WordPress inline-edit and common admin script failures use the shared recovery helper', () => {
+  const code = section('function initialize_on_b2bking_page_load(){', 'function dashboard_failsafe(){');
+  assert.match(code, /inlineeditpostjsurl[^;]+\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /commonjsurl[^;]+\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /WordPress inline-edit script loading/);
+  assert.match(code, /WordPress common admin script loading/);
+});
+
+test('cache clearing reports request failure instead of leaving the loading toast unresolved', () => {
+  const code = section("addNativeDelegatedHandler('click', '#b2bking_clear_caches_button'", '// Quote fields');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /showB2BKingAdminRequestError\('Cache clearing'/);
+});
+
+test('B2C special-group settings save reports request failure', () => {
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button'", '// settings have changed');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /showB2BKingAdminRequestError\('B2C special-group settings save'/);
+});
+
+test('logged-out special-group settings save reports request failure', () => {
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button'", '/* Conversations */');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /showB2BKingAdminRequestError\('Logged-out special-group settings save'/);
+});
+
+test('bulk user group and category assignments report request failures', () => {
+  const users = section("addNativeDelegatedHandler('click', '#b2bking_set_users_in_group'", '// On clicking set category in bulk');
+  const categories = section("addNativeDelegatedHandler('click', '#b2bking_set_category_in_bulk'", '// On clicking set accounts as subaccounts');
+  assert.match(users, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(users, /showB2BKingAdminRequestError\('Bulk user group assignment'/);
+  assert.match(categories, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(categories, /showB2BKingAdminRequestError\('Bulk category assignment'/);
+});
