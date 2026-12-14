@@ -6,6 +6,7 @@
 	var pollTimer = null;
 	var browserRunner = false;
 	var browserStepTimer = null;
+	var noticeScrollTimer = null;
 	var detachedModal = null;
 	var eventController = new AbortController();
 	var pageActive = true;
@@ -27,6 +28,10 @@
 		if (browserStepTimer) {
 			window.clearTimeout(browserStepTimer);
 			browserStepTimer = null;
+		}
+		if (noticeScrollTimer) {
+			window.clearTimeout(noticeScrollTimer);
+			noticeScrollTimer = null;
 		}
 		eventController.abort();
 		if (detachedModal && detachedModal !== preserveModal && detachedModal.parentNode) {
@@ -361,9 +366,16 @@
 			}
 			event.preventDefault();
 			item.click();
-			window.setTimeout(function () {
+			if (noticeScrollTimer) {
+				window.clearTimeout(noticeScrollTimer);
+			}
+			noticeScrollTimer = window.setTimeout(function () {
+				noticeScrollTimer = null;
+				if (!pageActive || eventController.signal.aborted) {
+					return;
+				}
 				var section = el('b2bps-section');
-				if (section) {
+				if (section && section.isConnected) {
 					section.scrollIntoView({behavior: 'smooth', block: 'center'});
 				}
 			}, 400);
