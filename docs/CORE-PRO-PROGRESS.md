@@ -2820,4 +2820,4 @@ Eight public action paths were hardened:
 7. Product-page add-to-purchase-list — track the in-flight request explicitly and release the marker after success or failure.
 8. Purchase-list initial price/stock batch lookup — catch network and non-2xx failures rather than leaving an unhandled promise rejection.
 
-**Validation status:** Production builds #34 and #35 are being checked against the source commits; the latest test updates corrected two test expectations after the first static run exposed stale section/condition assertions. Final static and runtime results are pending. Local Herd acceptance has not been run.
+**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5 (all 4 jobs successful). Production JavaScript build passed and regenerated `public.min.js`. WordPress/WooCommerce runtime smoke tests on PHP 8.2 and 8.5 are still running. The earlier static failures were test assertion mismatches; the test boundaries and expected pending guard were corrected before this successful static run. Local Herd acceptance has not been run.
