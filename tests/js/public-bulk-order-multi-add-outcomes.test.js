@@ -64,3 +64,23 @@ test('Cream cart completion clears the exact clicked button pending marker on su
   assert.equal((cartHandler.match(/addSelectedButton && addSelectedButton\.isConnected/g) || []).length, 2);
   assert.equal((cartHandler.match(/delete addSelectedButton\.dataset\.requestPending/g) || []).length, 2);
 });
+
+
+test('Invalid multi-add input releases the pagination waiter without advancing', () => {
+  const blocked = multiAddHandler.slice(multiAddHandler.indexOf('if (stop_general)'));
+  assert.match(blocked, /window\.setTimeout\(function\(\)[\s\S]*?trigger\('b2bking_multiadded_item_cart', \[\{failed: true\}\]\)/);
+});
+
+test('Stock lookup failure releases the pagination waiter with a failure outcome', () => {
+  assert.match(stockResponseHandler, /bulk-order stock lookup failed[\s\S]*?trigger\('b2bking_multiadded_item_cart', \[\{failed: true\}\]\)/);
+});
+
+test('Cart submission failure releases the pagination waiter with a failure outcome', () => {
+  assert.match(cartHandler, /adding multiple products failed[\s\S]*?trigger\('b2bking_multiadded_item_cart', \[\{failed: true\}\]\)/);
+});
+
+test('Automatic pagination does not advance after a failed or blocked multi-add', () => {
+  const code = section("$(document.body).one('b2bking_multiadded_item_cart'", 'function executePaginationLogic');
+  assert.match(code, /function\(event, outcome\)/);
+  assert.match(code, /if \(outcome && outcome\.failed\) return/);
+});
