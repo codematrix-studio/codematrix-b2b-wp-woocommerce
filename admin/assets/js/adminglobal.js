@@ -1358,8 +1358,11 @@
 						window.b2bkingGroupRulesProInitialize();
 					}
 				},
-				error: function() {
+				error: function(xhr, status, error) {
 					window.b2bkingGroupRulesProScriptLoading = false;
+					if ($('#b2bking_group_rules_pro_main_container').length) {
+						showB2BKingAdminRequestError('Group Rules Pro script loading', error || status);
+					}
 				}
 			});
 		}
@@ -1693,6 +1696,15 @@
 					latest_reports_data = data;
 				});
 				b2bkingReportsDataRequest = reportsRequest;
+				reportsRequest.fail(function(xhr, status, error) {
+					// Ignore an aborted response from an older filter selection or page.
+					if (!isCurrentAdminPage(requestGeneration, requestController) ||
+						b2bkingReportsDataRequest !== reportsRequest) {
+						return;
+					}
+					b2bkingReportsDataRequest = null;
+					showB2BKingAdminRequestError('Reports data request', error || status);
+				});
 			}
 		}
 
