@@ -5341,6 +5341,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 		// payment method discounts fees on order pay page
+		var b2bkingOrderPayRefreshGeneration = 0;
+
 		if (b2bking_display_settings.have_payment_method_rules === 'yes'){
 			document.body.addEventListener('click', function(event){
 				if (event.target.matches('form#order_review input[name="payment_method"]')) refreshmethods();
@@ -5374,6 +5376,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 		function refreshmethods(){
+			const orderReviewElement = document.getElementById('order_review');
+			if (!orderReviewElement || !orderReviewElement.isConnected) {
+				return;
+			}
+
+			// Only the newest calculation may replace this order-review fragment.
+			const requestGeneration = ++b2bkingOrderPayRefreshGeneration;
+			const isCurrentRequest = function() {
+				return requestGeneration === b2bkingOrderPayRefreshGeneration &&
+					orderReviewElement.isConnected &&
+					document.getElementById('order_review') === orderReviewElement;
+			};
+
 			const order_id = b2bking_display_settings.orderid;
 
 			$('#place_order').prop('disabled', true);
@@ -5412,6 +5427,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return fetchResponse.json();
 			})
 			.then(function(response){
+				if (!isCurrentRequest()) {
+					return;
+				}
+
 				$('#place_order').prop('disabled', false);
 				if (response && response.fragments) {
 					$('#order_review').html(response.fragments);
@@ -5419,6 +5438,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 					$(`.payment_method_${paymentMethod}`).css('display', 'block');
 					$(`div.payment_box:not(".payment_method_${paymentMethod}")`).filter(':visible').slideUp(0);
 					$(document.body).trigger('updated_checkout');
+				}
+			})
+			.catch(function(error) {
+				if (!isCurrentRequest()) {
+					return;
+				}
+				$('#place_order').prop('disabled', false);
+				if (window.console && typeof window.console.warn === 'function') {
+					window.console.warn('B2BKing: order-pay payment-method refresh failed.', error);
 				}
 			});
 		}
