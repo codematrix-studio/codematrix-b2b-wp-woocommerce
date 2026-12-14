@@ -874,12 +874,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		function validateEmail(email) {
-			if ($('#b2bking_request_custom_quote_email').val() !== undefined){
-				var regex = /^([a-zA-Z0-9_.+-])+\@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
-				return regex.test(email);
-			} else {
+			var emailField = document.getElementById('b2bking_request_custom_quote_email');
+			if (!emailField) {
 				return true;
 			}
+
+			// Let the browser validate the email input instead of limiting top-level domains to four characters.
+			return emailField.value === email && emailField.checkValidity();
 		}
 
 		function quote_button_reset(message){
