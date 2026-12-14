@@ -2,9 +2,13 @@
 
 **Source commits:**
 - `86c19f5089b85bf6af07f5a63245e7ad8c296321` — add DOM-connected checks for CRM product-list responses, price-save callbacks and save-all completion; add a product-modal generation and popup-identity guard.
-- `65ed7e2224c2b180503d0ca5703e5955f076a382` — close only the module-owned SweetAlert popup when the Customer Pricing script is re-evaluated and advance the modal generation to invalidate prior requests.
+- `65ed7e2224c2b180503d0ca5703e5955f076a382` — close only the module-owned SweetAlert popup when the Customer Pricing script is re-evaluated and advance the modal generation.
+- `aaf4babe46f59a7e40959167438a2eff5280ee3c` — compare late modal responses against the shared `window` generation, so callbacks from an older script closure are invalidated after re-evaluation.
 
-**Standalone regression commit:** `354f1602f555a7c8e4556b30fdad18424a4b7a42`.
+**Standalone regression commits:**
+- `354f1602f555a7c8e4556b30fdad18424a4b7a42` — initial stale-response tests.
+- `2dbed987beeb9bc4090af88f4c051bac648aff09` — assert the shared modal generation.
+- `6dad5adf61c0ba72043fbbbffc07c2e811fb4130` — fix the test's guard-order assertion to match the shared-generation check.
 
 The Customer Pricing script already aborted its previous delegated event controller when re-evaluated and its CRM product-list loader already used a per-wrapper request ID. The remaining gap was response callbacks that still referenced DOM removed by the admin AJAX shell:
 - CRM list success/failure handlers could update a detached wrapper if that wrapper had left the document while the request was in flight.
@@ -17,7 +21,7 @@ Product modal requests now capture a monotonically increasing modal generation a
 
 Added five standalone tests covering the CRM wrapper request guards, detached row save callbacks, save-all completion, stale/closed product modals and module reload cleanup.
 
-**Validation status:** Static CI #1957 passed for the source changes on PHP 8.2, 8.3, 8.4 and 8.5. Static CI #1959 passed all five new standalone JavaScript regressions on PHP 8.2–8.5. Runtime CI #886 is exercising the source changes; Runtime CI #887 is exercising the new regression suite. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1957 passed for the first source change on PHP 8.2–8.5. Static #1959 exposed a test-only mismatch: it expected the modal callback to compare against a closure-local generation. The implementation was strengthened to use the shared `window` generation; the test was updated accordingly. Static #1963/#1964 still failed on the stale test assertion/order check. Static #1965 is validating the corrected assertion. Runtime #886/#887 cover the initial source and lifecycle tests; Runtime #888 covers the shared-generation source follow-up. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 213. Dynamic and Group Rules browser regressions — use explicit module initializers and wait on page-owned work (2026-12-14)
 
