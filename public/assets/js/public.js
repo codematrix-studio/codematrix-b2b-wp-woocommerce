@@ -3886,10 +3886,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 						$( document.body ).trigger( 'b2bking_added_item_cart' );
 
 
-						if (thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;
 						setTimeout(function(){
-
-							addCartClear = 'yes';		
+							addCartClear = 'yes';
+							if (thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;		
 
 						}, 500);						
 					
@@ -4646,6 +4645,11 @@ fetch(b2bking_display_settings.ajaxurl, {
                         scrollTop: jQuery('.b2bking_bulkorder_form_container').offset().top - 150
                     }, 100);
 
+		        } else {
+		            if (paginationElement.isConnected) delete paginationElement.dataset.requestPending;
+		            $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html(
+		                '<div class="b2bking_bulkorder_indigo_noproducts">' + b2bking_display_settings.no_products_found + '</div><div class="b2bking_bulkorder_form_container_bottom b2bking_bulkorder_form_container_bottom_indigo"></div>'
+		            );
 		        }
 
 		    })
