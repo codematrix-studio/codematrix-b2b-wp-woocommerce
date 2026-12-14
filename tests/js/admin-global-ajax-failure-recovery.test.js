@@ -352,7 +352,7 @@ test('disable-AJAX request locks the button during the pending request to preven
 
 test('offer product prepopulation reports a failed exact product lookup', () => {
   const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
-  assert.match(code, /search: 'exact' \\+ productId[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /search: 'exact'\s*\+\s*productId[\s\S]*?\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /Offer product prepopulation/);
 });
 
@@ -361,4 +361,5 @@ test('offer product prepopulation keeps the stored value intact when its exact l
   assert.match(code, /var existingValue = \$textInput\.val\(\)/);
   assert.match(code, /showB2BKingAdminRequestError\('Offer product prepopulation'/);
   assert.match(code, /\$selector\[0\]\.isConnected/);
+  assert.match(code, /\$textInput\.val\(\) === existingValue/);
 });
