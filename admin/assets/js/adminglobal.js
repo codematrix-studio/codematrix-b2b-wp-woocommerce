@@ -128,6 +128,13 @@
 		var b2bkingPageSwitchLoadingTimer = null;
 		var b2bkingPageSwitchCssTimer = null;
 		var b2bkingPageSwitchRenderTimer = null;
+		var b2bkingReportsDataRequest = null;
+
+		function isCurrentAdminPage(generation, controller) {
+			return generation === b2bkingAdminPageGeneration &&
+				controller === b2bkingAdminEventsController &&
+				!!controller && !controller.signal.aborted;
+		}
 		var availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
 		var availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
 		var availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
@@ -556,9 +563,13 @@
 
 		
 		function initialize_elements(){
-			// Invalidate delayed callbacks from the previous AJAX page before replacing its listeners.
+			// Invalidate callbacks and cancel the previous page's read-only reports request.
 			b2bkingAdminPageGeneration++;
 			clearAdminPageTimeouts();
+			if (b2bkingReportsDataRequest && typeof b2bkingReportsDataRequest.abort === 'function') {
+				b2bkingReportsDataRequest.abort();
+			}
+			b2bkingReportsDataRequest = null;
 			if (b2bkingAdminEventsController) {
 				b2bkingAdminEventsController.abort();
 			}
@@ -1618,6 +1629,8 @@
 		//  Rules Pro Functions END
 
 		function reports_set_chart(preload = 'yes'){
+			var requestGeneration = b2bkingAdminPageGeneration;
+			var requestController = b2bkingAdminEventsController;
 
 			if (preload === 'yes'){
 				show_reports_preloader();
@@ -1627,22 +1640,30 @@
 			let firstday = jQuery('.b2bking_reports_date_input_from').val();
 			let lastday = jQuery('.b2bking_reports_date_input_to').val();
 
-			// if dates are set
-			if (firstday !== '' && lastday !== ''){
+			// A newer filter selection supersedes the previous read-only report request.
+			if (b2bkingReportsDataRequest && typeof b2bkingReportsDataRequest.abort === 'function') {
+				b2bkingReportsDataRequest.abort();
+			}
+			b2bkingReportsDataRequest = null;
 
-				// get data
+			if (firstday !== '' && lastday !== '' && isCurrentAdminPage(requestGeneration, requestController)){
 				var datavar = {
-		            action: 'b2bking_reports_get_data',
-		            security: b2bking.security,
-		            customers: customers,
-		            firstday: firstday,
-		            lastday: lastday,
-		        };
+					action: 'b2bking_reports_get_data',
+					security: b2bking.security,
+					customers: customers,
+					firstday: firstday,
+					lastday: lastday
+				};
 
-				$.post(ajaxurl, datavar, function(response){
+				var reportsRequest = $.post(ajaxurl, datavar, function(response){
+					// Do not let a late response update DOM belonging to a different AJAX page.
+					if (!isCurrentAdminPage(requestGeneration, requestController) ||
+						b2bkingReportsDataRequest !== reportsRequest) {
+						return;
+					}
+					b2bkingReportsDataRequest = null;
 
 					let data = response.split('*');
-
 					let labels = JSON.parse(data[0]);
 					let grosssalestotal = JSON.parse(data[1]);
 					let netsalestotal = JSON.parse(data[2]);
@@ -1656,24 +1677,20 @@
 					let refund_amount = data[9];
 					let coupons_amount = data[10];
 					let shipping_charges = data[11];
-					
 
 					$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html(gross_sales_wc);
 					$('.b2bking_reports_net_sales').html(net_total_wc);
 					$('.b2bking_reports_number_orders, .b2bking_number_orders_today').html(order_number);
 					$('.b2bking_reports_items_purchased').html(items_purchased);
-
 					$('.b2bking_reports_average_order_value').html(average_order_value);
 					$('.b2bking_reports_refund_amount').html(refund_amount);
 					$('.b2bking_reports_coupons_amount').html(coupons_amount);
 					$('.b2bking_reports_shipping_charges').html(shipping_charges);
 
 					drawReportsSalesChart(labels, netsalestotal, ordernumbers, grosssalestotal);
-
-					// save data for CSV export
 					latest_reports_data = data;
-
 				});
+				b2bkingReportsDataRequest = reportsRequest;
 			}
 		}
 
