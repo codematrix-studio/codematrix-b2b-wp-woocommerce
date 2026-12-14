@@ -1,3 +1,16 @@
+## 219. Order-pay checkout — prevent stale payment-method fee responses from replacing the latest review fragment (2026-12-14)
+
+**Source commit:** `c20fd2029cb95146e4eee84dd1647b795981c8bc`.
+**Unit regression commit:** `5362530d4876ff194be7918599a6b4ec88c9bdba`.
+
+On the WooCommerce **Pay for order** screen, `refreshmethods()` sends a request to recalculate payment-method fees and then replaces the `#order_review` fragment with the response. There was no request generation or root-identity check. If the shopper changed payment method again before the first response returned, an older response could arrive last and restore the previous fragment/radio state. A replaced `#order_review` root could also receive a response from the old screen.
+
+Added an incrementing request generation and captured the current `#order_review` element for each calculation. Success/error callbacks act only when the captured request is still the newest and the same connected root remains in the document. Older responses cannot replace the latest fragment or re-enable the button for a stale page. Current-request failures re-enable **Place order** and emit a warning instead of leaving it disabled.
+
+Added three unit tests with controlled network promises: two payment-method responses resolving in reverse order, a response arriving after WooCommerce replaces `#order_review`, and a refresh call after the root is absent.
+
+**Validation status:** Static CI #1994 passed the source change across PHP 8.2–8.5. Production build workflow #15 passed and regenerated `public.min.js`. Static CI #1995 is running the three new reverse-response/root-replacement tests; the JavaScript regression step has passed in one PHP matrix and the remaining PHP matrices are still in progress. Runtime CI #899 is in progress. Local Herd and a real Pay for order browser flow remain outstanding.
+
 ## 218. WooCommerce checkout — debounce stale country and payment-method refreshes (2026-12-14)
 
 **Source commit:** `c23770dc4abc38d85f8a84d924bfed47fb466e91`.
@@ -11,7 +24,7 @@ The plugin option controlling payment-method refresh remains respected; the orig
 
 Added six unit tests covering rapid changes, timer replacement, changed values, replaced DOM nodes, payment radio deselection and the disabled plugin option. The standalone test harness retains both delegated `change` listeners on the persistent body; its first version overwrote the first handler, which was corrected in `5c97d05b`.
 
-**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 is in progress on both PHP 8.2 and 8.5 matrices; its browser acceptance step has started on both. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 passed Browser Acceptance on both PHP 8.2 and 8.5 matrices; the PHP 8.5 job completed successfully, and the PHP 8.2 job has completed its HTTP, MyISAM, MCP and activation checks and is in final cleanup. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 217. WooCommerce checkout — guard delayed billing-state required flag after registration-role changes (2026-12-14)
 
@@ -24,7 +37,7 @@ The selected-role callback now has its own tracked timer. Each new evaluation cl
 
 Added four standalone tests with a controllable timer/DOM harness: switching roles clears the old timer and only marks the new role required; changing the dropdown value without reinitializing suppresses the stale callback; detaching the dropdown suppresses it; and detached role containers/fields are not updated.
 
-**Validation status:** Static #1986 passed the source change on PHP 8.2–8.5. Static #1987 passed all four unit tests on all four PHP versions. Production build workflow #13 passed and regenerated `public.min.js`. Runtime #897 passed its complete browser/runtime job on one PHP matrix; the other matrix is still running Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1986 passed the source change on PHP 8.2–8.5. Static #1987 passed all four unit tests on all four PHP versions. Production build workflow #13 passed and regenerated `public.min.js`. Runtime #897 passed SUCCESS on both PHP 8.2 and 8.5 matrices, including Browser Acceptance and the remaining runtime checks. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 216. Public bulk-order search — isolate debounce and response state per input (2026-12-14)
 
