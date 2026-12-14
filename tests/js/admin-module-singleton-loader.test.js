@@ -23,7 +23,7 @@ function extractFunction(source, startMarker, endMarker, label) {
   return source.slice(start, end);
 }
 
-test('Group Rules AJAX loader calls the module public initializer and prevents duplicate requests', () => {
+test('Group Rules AJAX loader calls the public module initializer and prevents duplicate requests', () => {
   const initializer = extractFunction(
     adminSource,
     'function initB2BKingGroupRulesPro(){',
@@ -45,7 +45,7 @@ test('Group Rules AJAX loader calls the module public initializer and prevents d
   assert.match(groupRulesSource, /window\.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro\(\)/);
 });
 
-test('Dynamic Rules AJAX loader calls the module public initializer and prevents duplicate requests', () => {
+test('Dynamic Rules AJAX loader calls the public module initializer and prevents duplicate requests', () => {
   const initializer = extractFunction(
     adminSource,
     'function initB2BKingDynamicRulesPro(){',
@@ -67,7 +67,7 @@ test('Dynamic Rules AJAX loader calls the module public initializer and prevents
   assert.match(dynamicRulesSource, /window\.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro\(\)/);
 });
 
-test('Early Access AJAX loader calls the module public initializer and prevents duplicate requests', () => {
+test('Early Access AJAX loader calls the public module initializer and prevents duplicate requests', () => {
   const initializer = extractFunction(
     adminSource,
     'function initB2BKingEarlyAccess(){',
