@@ -2977,4 +2977,15 @@ Applied the transport to four search paths:
 3. Deliberately aborted lookups do not display an error.
 4. A late failure is ignored if the selector was removed or the stored product value changed while the lookup was in flight.
 
-**Validation status:** Static run #49377381893 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 199 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49376180550 is still running on PHP 8.2 and PHP 8.5; both have passed WordPress/WooCommerce installation and are in the Dynamic Rules HTTP/browser acceptance stages. Local Herd acceptance has not been run.
+**Validation status:** Static run #49377381893 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 199 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49376180550 passed on both PHP 8.2 and PHP 8.5, including all WordPress/WooCommerce, HTTP, browser and teardown steps. Local Herd acceptance has not been run.
+
+
+## 243. Admin sortable ordering — roll back the visual row order when persistence fails (2026-12-14)
+
+**Source commit:** `0f81273eb9931d9e0caa07b006998ee14d2d3f5c`.
+**Regression test commit:** `90fb7281a910bdb7b9e3475098e895458fef1a53`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+The sortable lists for custom fields, quote fields and custom roles now snapshot their original row elements at drag start. A successful save releases the snapshot. If the AJAX save fails, the original row elements are put back in their previous order and the admin error helper displays a recoverable message. This prevents the page from showing a newly arranged order that the server did not persist.
+
+**Validation status:** Static run #49378084631 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 202 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49378084709 is running on PHP 8.2 and PHP 8.5; both jobs have passed environment setup and are in WordPress runtime smoke tests. Local Herd acceptance has not been run.
