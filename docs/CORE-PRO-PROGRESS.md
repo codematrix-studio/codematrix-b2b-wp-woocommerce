@@ -1,3 +1,19 @@
+## 220. WooCommerce Blocks checkout — serialize payment-method session updates (2026-12-14)
+
+**Source commit:** `9f2bc91b7eefc218e321caa46bc97d00d8e9bdc6`.
+**Unit regression commits:**
+- `083fb6ad17023afee0c90339f1fe165f76ebdc23` — initial three serialization/coalescing tests.
+- `8d94eff3f03b87789103f3d4deb6858bd35901dc` — update the older native-event regression to assert the queue-based handler.
+- `b3917506d7f569fb3b6891417f8bb70fa51e9369` — correct the unit harness scope when extracting the queue from the outer checkout branch.
+
+The Store API / WooCommerce Blocks payment-radio handler previously sent a session update request immediately for every `change`. If a shopper moved quickly through payment methods, requests could reach the PHP callback in a different order from the UI selections. The callback simply writes `chosen_payment_method` to WooCommerce session, so a late older request could restore a method the shopper had already left.
+
+The client now serializes these session updates. While one request is in flight, subsequent changes replace a single pending value; when the current request finishes, only the latest pending method is sent. Intermediate choices are coalesced, so the final session write for one page is made by the latest selected method and requests from that page do not race one another. Before sending a pending request, the queue checks that the radio is still connected and remains the selected Blocks payment method. Store API cart/checkout resolutions are invalidated only after the latest request completes; stale request completions do not invalidate current state.
+
+Added three unit tests for rapid A→B→C changes (only A then C are sent), failed in-flight requests (the latest pending method still proceeds), and a detached/deselected pending radio. Updated the pre-existing native-event test to assert the queue's event-target handling, generation and pending-state contracts.
+
+**Validation status:** Production build workflow #17 passed and regenerated `public.min.js`. Static CI #2001–#2004 failed only in test extraction/old-marker harness code; the queue source itself passed syntax checks. The harness and legacy native-event assertions were corrected. Static CI #2005 passed all standalone validation and JavaScript regression tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #901 is in Browser Acceptance on both PHP 8.2 and 8.5 matrices. Local live Checkout Blocks payment switching remains outstanding.
+
 ## 219. Order-pay checkout — prevent stale payment-method fee responses from replacing the latest review fragment (2026-12-14)
 
 **Source commits:**
@@ -14,7 +30,7 @@ Added an incrementing request generation and captured the current `#order_review
 
 Added four unit tests with controlled network promises: two payment-method responses resolving in reverse order, a response arriving after WooCommerce replaces `#order_review`, a selected-radio change without re-running this script's click handler, and a refresh call after the root is absent.
 
-**Validation status:** Static CI #1994 passed the initial source change across PHP 8.2–8.5. Production build workflow #15/#16 passed and regenerated `public.min.js`. Static CI #1998 initially failed because the selected-radio guard added `document.querySelector()` but the first test harness did not implement it; the harness was completed in `399c90c2`, and Static CI #1999 passed all four tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #899 is in Browser Acceptance for the first source revision; Runtime CI #900 is testing the selected-radio guard revision. Local Herd and a real Pay for order browser flow remain outstanding.
+**Validation status:** Static CI #1994 passed the initial source change across PHP 8.2–8.5. Production build workflow #15/#16 passed and regenerated `public.min.js`. Static CI #1998 initially failed because the selected-radio guard added `document.querySelector()` but the first test harness did not implement it; the harness was completed in `399c90c2`, and Static CI #1999 passed all four tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #900 passed Browser Acceptance on both PHP matrices; one matrix completed all order-pay/HTTP/runtime/activation checks successfully, while the other is finishing Dynamic Rules HTTP checks. Local Herd and a real Pay for order browser flow remain outstanding.
 
 ## 218. WooCommerce checkout — debounce stale country and payment-method refreshes (2026-12-14)
 
