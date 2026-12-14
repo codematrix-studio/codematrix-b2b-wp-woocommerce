@@ -1921,7 +1921,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// On clicking "Create new subaccount"
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button')) return;
+			var createSubaccountButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
+			if (!createSubaccountButton || createSubaccountButton.dataset.requestPending === '1') return;
 			// clear displayed validation errors
 			$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html('');
 			let validationErrors = '';
@@ -1970,9 +1971,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				// replace icon with loader
 				// store icon
-				var buttonoriginal = $('.b2bking_subaccounts_new_account_container_content_bottom_button').html();
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_subaccounts_new_account_container_content_bottom_button_icon');
-				$('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
+				var buttonoriginal = createSubaccountButton.innerHTML;
+				createSubaccountButton.dataset.requestPending = '1';
+				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(createSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
+				$(createSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
 
 				// send AJAX account creation request
 				var datavar = {
@@ -2025,11 +2027,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (response === 'error_maximum_subaccounts'){
 						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountMaximumSubaccountsError);
 						// hide loader, restore button
-						$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
+						if (createSubaccountButton.isConnected) {
+							createSubaccountButton.innerHTML = buttonoriginal;
+							delete createSubaccountButton.dataset.requestPending;
+						}
 					} else if (response.startsWith('error')){
 						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountAccountError+' '+response.substring(5));
 						// hide loader, restore button
-						$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
+						if (createSubaccountButton.isConnected) {
+							createSubaccountButton.innerHTML = buttonoriginal;
+							delete createSubaccountButton.dataset.requestPending;
+						}
 					} else {
 						// go to subaccounts endpoint
 						window.location = b2bking_display_settings.subaccountsurl;
@@ -2037,14 +2045,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 				})
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: subaccount creation failed.', error);
-					$('.b2bking_subaccounts_new_account_container_content_bottom_button').html(buttonoriginal);
+					if (createSubaccountButton.isConnected) {
+							createSubaccountButton.innerHTML = buttonoriginal;
+							delete createSubaccountButton.dataset.requestPending;
+						}
 				});
 			}
 		});
 
 		// On clicking "Update subaccount"
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button')) return;
+			var updateButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button');
+			if (!updateButton || updateButton.dataset.requestPending === '1') return;
+			updateButton.dataset.requestPending = '1';
 			// get details and permissions
 			let subaccountId = $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim();
 			let name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
@@ -2062,8 +2075,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			let checkboxViewLists = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_lists"]').prop('checked');
 
 			// Preserve the exact button markup so it can be restored after a failed request.
-			var updateButton = document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button');
-			var updateButtonOriginal = updateButton ? updateButton.innerHTML : '';
+			var updateButtonOriginal = updateButton.innerHTML;
 
 			// replace icon with loader
 			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_subaccounts_edit_account_container_content_bottom_button .b2bking_subaccounts_new_account_container_content_bottom_button_icon');
@@ -2117,8 +2129,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			})
 			.catch(function(error) {
 				console.warn('CodeMatrix B2B: subaccount update failed.', error);
-				if (updateButton && updateButton.isConnected) {
+				if (updateButton.isConnected) {
 					updateButton.innerHTML = updateButtonOriginal;
+					delete updateButton.dataset.requestPending;
 				}
 			});
 		});
@@ -2187,11 +2200,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// click on approve / reject order
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('#b2bking_approve_order')) return;
+			var approveOrderButton = event.target.closest('#b2bking_approve_order');
+			if (!approveOrderButton || approveOrderButton.disabled) return;
 
 			let orderid = $('#b2bking_order_number').val();
 
 			if (confirm(b2bking_display_settings.approve_order_confirm)){
+				var approveOrderWasDisabled = approveOrderButton.disabled;
+				approveOrderButton.disabled = true;
 				var datavar = {
 		            action: 'b2bking_approve_order',
 		            security: b2bking_display_settings.security,
@@ -2219,6 +2235,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				})
 				.catch(function(error){
 					console.warn('B2BKing order approval failed:', error);
+					if (approveOrderButton.isConnected) {
+						approveOrderButton.disabled = approveOrderWasDisabled;
+					}
 				});
 			}
 					
@@ -2230,7 +2249,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			var rejectOrderButton = event.target.closest('#b2bking_reject_order, #b2bking_reject_order_subaccount');
-			if (!rejectOrderButton){
+			if (!rejectOrderButton || rejectOrderButton.disabled){
 				return;
 			}
 
@@ -2243,6 +2262,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (!window.confirm(confirmationMessage)){
 				return;
 			}
+			var rejectOrderWasDisabled = rejectOrderButton.disabled;
+			rejectOrderButton.disabled = true;
 
 			var rejectionReason = '';
 			if (!isSubaccountCancellation){
@@ -2273,6 +2294,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			.catch(function(error){
 				if (window.console && typeof window.console.warn === 'function'){
 					window.console.warn('B2BKing order rejection failed:', error);
+				}
+				if (rejectOrderButton.isConnected) {
+					rejectOrderButton.disabled = rejectOrderWasDisabled;
 				}
 			});
 		});
@@ -2719,6 +2743,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// on click add to cart
 		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_add_button').forEach(function(button){
 			button.addEventListener('click', function(){
+			var bulkorderAddButton = this;
+			if (bulkorderAddButton.dataset.requestPending === '1') return;
 			let invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;
 			if (invalidQuantity){
 				invalidQuantity.reportValidity();
@@ -2744,10 +2770,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 			// if not empty, send
 			if (productString !== ''){
-				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_bulkorder_form_container_bottom_add_button_icon');
-
-				$('.b2bking_bulkorder_form_container_bottom_add_button_icon').remove();
+				var bulkorderAddButtonOriginal = bulkorderAddButton.innerHTML;
+				bulkorderAddButton.dataset.requestPending = '1';
+				// replace icon with loader in the clicked bulk-order form only
+				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(bulkorderAddButton).find('.b2bking_bulkorder_form_container_bottom_add_button_icon'));
+				$(bulkorderAddButton).find('.b2bking_bulkorder_form_container_bottom_add_button_icon').remove();
 				var datavar = {
 		            action: 'b2bking_bulkorder_add_cart',
 		            security: b2bking_display_settings.security,
@@ -2773,7 +2800,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 					} else {
 						// show "added to cart text"
 						let svg = '<svg class="b2bking_bulkorder_form_container_bottom_add_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 21 19"><path fill="#fff" d="M18.401 11.875H7.714l.238 1.188h9.786c.562 0 .978.53.854 1.087l-.202.901a2.082 2.082 0 011.152 1.87c0 1.159-.93 2.096-2.072 2.079-1.087-.016-1.981-.914-2.01-2.02a2.091 2.091 0 01.612-1.543H8.428c.379.378.614.903.614 1.485 0 1.18-.967 2.131-2.14 2.076-1.04-.05-1.886-.905-1.94-1.964a2.085 2.085 0 011.022-1.914L3.423 2.375H.875A.883.883 0 010 1.485V.89C0 .399.392 0 .875 0h3.738c.416 0 .774.298.857.712l.334 1.663h14.32c.562 0 .978.53.854 1.088l-1.724 7.719a.878.878 0 01-.853.693zm-3.526-5.64h-1.75V4.75a.589.589 0 00-.583-.594h-.584a.589.589 0 00-.583.594v1.484h-1.75a.589.589 0 00-.583.594v.594c0 .328.26.594.583.594h1.75V9.5c0 .328.261.594.583.594h.584a.589.589 0 00.583-.594V8.016h1.75a.589.589 0 00.583-.594v-.594a.589.589 0 00-.583-.594z"></path></svg>';
-						$('.b2bking_bulkorder_form_container_bottom_add_button').html(svg + b2bking_display_settings.added_cart);
+						$(bulkorderAddButton).html(svg + b2bking_display_settings.added_cart);
+						delete bulkorderAddButton.dataset.requestPending;
 						$( document.body ).trigger( 'wc_fragment_refresh' );
 
 					}
@@ -2781,6 +2809,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 						})
 						.catch(function(error) {
 							console.warn('CodeMatrix B2B: bulk-order add to cart failed.', error);
+							if (bulkorderAddButton.isConnected) {
+								bulkorderAddButton.innerHTML = bulkorderAddButtonOriginal;
+								delete bulkorderAddButton.dataset.requestPending;
+							}
 						});
 			}
 			});
@@ -4710,10 +4742,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			var returnAgentButton = event.target.closest('#b2bking_return_agent');
-			if (!returnAgentButton){
+			if (!returnAgentButton || returnAgentButton.disabled){
 				return;
 			}
 
+			var returnAgentWasDisabled = returnAgentButton.disabled;
+			returnAgentButton.disabled = true;
 			var registeredField = document.querySelector('#b2bking_return_agent_registered');
 			var datavar = new URLSearchParams({
 				action: 'b2bkingswitchtoagent',
@@ -4739,6 +4773,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			.catch(function(error){
 				if (window.console && typeof window.console.warn === 'function'){
 					window.console.warn('B2BKing: return to agent request failed.', error);
+				}
+				if (returnAgentButton.isConnected) {
+					returnAgentButton.disabled = returnAgentWasDisabled;
 				}
 			});
 		});
@@ -4783,7 +4820,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// on click 'trash' in purchase list
 		document.body.addEventListener('click', function(event) {
 			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_delete_button') : null;
-			if (!button) return;
+			if (!button || button.dataset.requestPending === '1') return;
+			button.dataset.requestPending = '1';
 			if (!confirm(b2bking_display_settings.are_you_sure_delete_list)) {
 				return;
 			}
@@ -4824,6 +4862,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
 				if (button.isConnected && buttonLoader && buttonLoader.isConnected && buttonIcon) {
 					buttonLoader.replaceWith(buttonIcon);
+					delete button.dataset.requestPending;
 				}
 			});
 		});
@@ -4905,6 +4944,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				console.warn('CodeMatrix B2B: purchase list update failed.', error);
 				if (button.isConnected && buttonLoader && buttonLoader.isConnected && buttonIcon) {
 					buttonLoader.replaceWith(buttonIcon);
+					delete button.dataset.requestPending;
 				}
 			});
 		});
@@ -5110,7 +5150,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		document.body.addEventListener('click', function(event){
 			var button = event.target.closest('.b2bking_purchaselist_productpage_add_button');
-			if (!button) return;
+			if (!button || button.disabled) return;
 			var wrap = button.closest('.b2bking_purchaselist_productpage_wrap');
 			if (!wrap) return;
 			var select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
