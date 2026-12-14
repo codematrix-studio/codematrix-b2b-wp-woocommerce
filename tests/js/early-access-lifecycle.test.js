@@ -34,7 +34,7 @@ test('Early Access owns a page root, generation and registry of delayed callback
   assert.match(classBlock, /this.pageGeneration = 0/);
   assert.match(classBlock, /this.pageTimeouts = new Set()/);
   assert.match(classBlock, /this.pageRoot = null/);
-  assert.match(classBlock, /document.getElementById('b2bking_early_access_wrapper')/);
+  assert.ok(classBlock.includes("document.getElementById('b2bking_early_access_wrapper')"));
   assert.match(classBlock, /this.pageGeneration += 1/);
   assert.match(classBlock, /this.clearPageTimeouts()/);
   assert.match(classBlock, /this.pageRoot = null/);
@@ -105,8 +105,8 @@ test('feature-toggle mutations finish, but stale success/error callbacks cannot 
   assert.match(block, /const isCurrentToggle = () =>/);
   assert.match(block, /if (!isCurrentToggle()) \{/);
   assert.match(block, /delete this.toggleTimeouts\[featureId\]/);
-  assert.match(block, /this.schedulePageTimeout(/);
-  assert.doesNotMatch(block, /xhr.abort()|request.abort()|jqXHR.abort()/);
+  assert.ok(block.includes('this.schedulePageTimeout('));
+  assert.doesNotMatch(block, /(?:xhr|request|jqXHR)\\.abort\\s*\\(/);
 });
 
 test('feature-info and feedback responses are guarded by page identity and connected source elements', () => {
@@ -129,7 +129,7 @@ test('feature-info and feedback responses are guarded by page identity and conne
   assert.match(feedback, /const isCurrentForm = () => this.isCurrentPage(generation, pageRoot, formElement)/);
   assert.match(feedback, /if (!isCurrentForm())/);
   assert.match(feedback, /complete: () => \{/);
-  assert.doesNotMatch(feedback, /xhr.abort()|request.abort()/);
+  assert.doesNotMatch(feedback, /(?:xhr|request)\\.abort\\s*\\(/);
 });
 
 test('admin AJAX loader calls Early Access cleanup when navigation leaves its root', () => {
