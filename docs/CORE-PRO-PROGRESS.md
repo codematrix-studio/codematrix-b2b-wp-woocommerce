@@ -1,3 +1,18 @@
+## 221. Bulk-order accounting subtotals — scope formatter requests to the actual DOM row/form (2026-12-14)
+
+**Source commit:** `1c567013a04060ff9ca8c5e9975e96bd90d7c268`.
+**Unit regression commit:** `f3b0a934c254f999be2c01a3006c8594eb6706d7`.
+
+The accounting subtotal formatter already maintained a debounce timer and request generation for each logical `areaId`. However, bulk-order product line subtotals used only `line_subtotal_{productID}` as the key. The PHP output supports multiple classic bulk-order forms on one page, and each form may contain the same product ID. Those two different subtotal elements therefore shared one formatter timer/generation: typing in or recalculating one form could cancel or suppress the other form's formatted price.
+
+Extended `b2bking_format_price_via_ajax()` with an optional DOM scope element. A `WeakMap` assigns a stable scope ID to that actual target element and combines it with the existing logical `areaId`. The original area-level behavior remains unchanged for legacy callers without a DOM scope. Formatted-price callbacks now also verify that the scoped element is still connected.
+
+Bulk-order line subtotal calls now scope to their exact subtotal element; the classic/Indigo bottom total scopes to the current form's total element; the Cream bottom total scopes to its rendered total element. This isolates identical product IDs in separate forms and prevents callbacks from writing into detached rows.
+
+Added five unit tests covering two forms with the same product ID, replacement of a pending timer for the same element, ignored response for a detached target, suppression of an older in-flight response on the same element, and unchanged legacy area-level debouncing when no DOM scope is supplied.
+
+**Validation status:** Static CI #2008 passed the source change on PHP 8.2–8.5. Production build workflow #18 passed and regenerated `public.min.js`. Static CI #2009 is running the five new scoped-formatter unit tests across the PHP matrix. Runtime CI #902 is installing WordPress/WooCommerce on both PHP 8.2 and 8.5 matrices. Local multi-form bulk-order acceptance remains outstanding.
+
 ## 220. WooCommerce Blocks checkout — serialize payment-method session updates (2026-12-14)
 
 **Source commit:** `9f2bc91b7eefc218e321caa46bc97d00d8e9bdc6`.
@@ -12,7 +27,7 @@ The client now serializes these session updates. While one request is in flight,
 
 Added three unit tests for rapid A→B→C changes (only A then C are sent), failed in-flight requests (the latest pending method still proceeds), and a detached/deselected pending radio. Updated the pre-existing native-event test to assert the queue's event-target handling, generation and pending-state contracts.
 
-**Validation status:** Production build workflow #17 passed and regenerated `public.min.js`. Static CI #2001–#2004 failed only in test extraction/old-marker harness code; the queue source itself passed syntax checks. The harness and legacy native-event assertions were corrected. Static CI #2005 passed all standalone validation and JavaScript regression tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #901 is in Browser Acceptance on both PHP 8.2 and 8.5 matrices. Local live Checkout Blocks payment switching remains outstanding.
+**Validation status:** Production build workflow #17 passed and regenerated `public.min.js`. Static CI #2001–#2004 failed only in test extraction/old-marker harness code; the queue source itself passed syntax checks. The harness and legacy native-event assertions were corrected. Static CI #2005 passed all standalone validation and JavaScript regression tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI #901 passed SUCCESS on both PHP 8.2 and 8.5 matrices, including Browser Acceptance, Dynamic Rules HTTP, Price Storage/MyISAM, MCP Adapter transport and activation/deactivation checks. Local live Checkout Blocks payment switching remains outstanding.
 
 ## 219. Order-pay checkout — prevent stale payment-method fee responses from replacing the latest review fragment (2026-12-14)
 
