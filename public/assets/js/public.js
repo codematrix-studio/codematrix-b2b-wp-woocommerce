@@ -279,10 +279,12 @@
 
 		// On clicking "Send message" inside conversation in My account
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('#b2bking_conversation_message_submit')) return;
+			var messageButton = event.target.closest('#b2bking_conversation_message_submit');
+			if (!messageButton) return;
+			var messageButtonOriginal = messageButton.innerHTML;
 			// loader icon
-			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_myaccount_conversation_endpoint_button_icon');
-			$('.b2bking_myaccount_conversation_endpoint_button_icon').remove();
+			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(messageButton).find('.b2bking_myaccount_conversation_endpoint_button_icon'));
+			$(messageButton).find('.b2bking_myaccount_conversation_endpoint_button_icon').remove();
 			// Run ajax request
 			var datavar = {
 	            action: 'b2bkingconversationmessage',
@@ -310,6 +312,9 @@
 			.catch(function(error){
 				if (window.console && typeof window.console.warn === 'function'){
 					window.console.warn('B2BKing: conversation message request failed.', error);
+				}
+				if (messageButton.isConnected) {
+					messageButton.innerHTML = messageButtonOriginal;
 				}
 			});
 		});
@@ -351,14 +356,16 @@
 
 		// On clicking "Send inquiry" button
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('#b2bking_myaccount_send_inquiry_button')) return;
+			var inquiryButton = event.target.closest('#b2bking_myaccount_send_inquiry_button');
+			if (!inquiryButton) return;
+			var inquiryButtonOriginal = inquiryButton.innerHTML;
 			// if textarea empty OR title empty
 			if (!$.trim($("#b2bking_myaccount_textarea_conversation_start").val()) || !$.trim($("#b2bking_myaccount_title_conversation_start").val())) {
 				// Show "Text area or title is empty" message
 			} else {
 				// loader icon
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_myaccount_start_conversation_button_icon');
-				$('.b2bking_myaccount_start_conversation_button_icon').remove();
+				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(inquiryButton).find('.b2bking_myaccount_start_conversation_button_icon'));
+				$(inquiryButton).find('.b2bking_myaccount_start_conversation_button_icon').remove();
 				// Run ajax request
 				var datavar = {
 		            action: 'b2bkingsendinquiry',
@@ -408,6 +415,9 @@
 				.catch(function(error){
 					if (window.console && typeof window.console.warn === 'function'){
 						window.console.warn('B2BKing: new conversation request failed.', error);
+					}
+					if (inquiryButton.isConnected) {
+						inquiryButton.innerHTML = inquiryButtonOriginal;
 					}
 				});
 			}
@@ -968,6 +978,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 					}
 				});
 				
+				// Preserve the original button markup for a retry after a failed request.
+				var offerButtonOriginal = offerButton.innerHTML;
 				// replace icon with loader
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
 				$(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
@@ -1018,6 +1030,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				})
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: offer request failed.', error);
+					if (offerButton.isConnected) {
+						offerButton.innerHTML = offerButtonOriginal;
+					}
 				});
 			}
 		});
@@ -2115,11 +2130,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// on clicking delete user, run same function as reject user
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')) return;
+			var deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete');
+			if (!deleteSubaccountButton) return;
 			if (confirm(b2bking_display_settings.are_you_sure_delete)){
+				var deleteSubaccountButtonOriginal = deleteSubaccountButton.innerHTML;
 				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete .b2bking_subaccounts_new_account_container_content_bottom_button_icon');
-				$('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete .b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
+				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
+				$(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
 
 				var datavar = {
 		            action: 'b2bkingrejectuser',
@@ -2148,6 +2165,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				.catch(function(error){
 					if (window.console && typeof window.console.warn === 'function'){
 						window.console.warn('B2BKing: subaccount deletion request failed.', error);
+					}
+					if (deleteSubaccountButton.isConnected) {
+						deleteSubaccountButton.innerHTML = deleteSubaccountButtonOriginal;
 					}
 				});
 			}
@@ -4650,6 +4670,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		document.body.addEventListener('click', function(event){
 			var loginButton = event.target.closest('.b2bking_subaccounts_account_button_login');
 			if (!loginButton) return;
+			var loginButtonWasDisabled = loginButton.disabled;
+			loginButton.disabled = true;
 			var customerid = loginButton.value;
 			var datavar = new URLSearchParams({
 	            action: 'b2bkingloginsubaccount',
@@ -4674,6 +4696,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        .catch(function(error){
 	        	if (window.console && typeof window.console.warn === 'function'){
 	        		window.console.warn('B2BKing: subaccount login request failed.', error);
+	        	}
+	        	if (loginButton.isConnected) {
+	        		loginButton.disabled = loginButtonWasDisabled;
 	        	}
 	        });
 		});
@@ -4766,11 +4791,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			// replace the button icon with a loader
 			const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_delete_button_icon');
+			let buttonLoader = null;
 			if (buttonIcon) {
-				const loader = document.createElement('img');
-				loader.className = 'b2bking_loader_icon_button';
-				loader.src = b2bking_display_settings.loadertransparenturl;
-				buttonIcon.replaceWith(loader);
+				buttonLoader = document.createElement('img');
+				buttonLoader.className = 'b2bking_loader_icon_button';
+				buttonLoader.src = b2bking_display_settings.loadertransparenturl;
+				buttonIcon.replaceWith(buttonLoader);
 			}
 
 			const requestBody = new URLSearchParams({
@@ -4795,6 +4821,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			})
 			.catch(function(error) {
 				console.warn('CodeMatrix B2B: purchase list deletion failed.', error);
+				if (button.isConnected && buttonLoader && buttonLoader.isConnected && buttonIcon) {
+					buttonLoader.replaceWith(buttonIcon);
+				}
 			});
 		});
 
@@ -4842,11 +4871,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_update_button_icon');
+			let buttonLoader = null;
 			if (buttonIcon) {
-				const loader = document.createElement('img');
-				loader.className = 'b2bking_loader_icon_button';
-				loader.src = b2bking_display_settings.loadertransparenturl;
-				buttonIcon.replaceWith(loader);
+				buttonLoader = document.createElement('img');
+				buttonLoader.className = 'b2bking_loader_icon_button';
+				buttonLoader.src = b2bking_display_settings.loadertransparenturl;
+				buttonIcon.replaceWith(buttonLoader);
 			}
 
 			const requestBody = new URLSearchParams({
@@ -4872,6 +4902,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			})
 			.catch(function(error) {
 				console.warn('CodeMatrix B2B: purchase list update failed.', error);
+				if (button.isConnected && buttonLoader && buttonLoader.isConnected && buttonIcon) {
+					buttonLoader.replaceWith(buttonIcon);
+				}
 			});
 		});
 
@@ -4982,6 +5015,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
+			const saveButtonWasDisabled = button.disabled;
+			button.disabled = true;
 			const requestBody = new URLSearchParams({
 				action: 'b2bking_save_cart_to_purchase_list',
 				security: b2bking_display_settings.security,
@@ -5016,6 +5051,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			})
 			.catch(function(error) {
 				console.warn('CodeMatrix B2B: saving purchase list failed.', error);
+				if (button.isConnected) {
+					button.disabled = saveButtonWasDisabled;
+				}
 			});
 		});
 
