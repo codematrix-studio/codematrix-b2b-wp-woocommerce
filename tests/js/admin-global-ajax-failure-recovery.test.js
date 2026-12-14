@@ -383,3 +383,29 @@ test('admin sortable restores the original row order and reports a failed save',
   assert.match(code, /\$tbody\.append\(row\)/);
   assert.match(code, /Admin list ordering save/);
 });
+
+
+test('Dynamic Rules editor Brands/Tags switch snapshots both checkbox states before saving', () => {
+  const code = section('// Handle mutual exclusivity between tags and brands', '// Refresh search when checkboxes change.');
+  assert.match(code, /var previousCurrentChecked = !\$this\.is\(':checked'\)/);
+  assert.match(code, /var previousOtherChecked = \$other\.is\(':checked'\)/);
+});
+
+test('Dynamic Rules editor Brands/Tags save failure restores both previous checkbox states', () => {
+  const code = section('// Handle mutual exclusivity between tags and brands', '// Refresh search when checkboxes change.');
+  assert.match(code, /restoreBrandSettingCheckboxes\(\)/);
+  assert.match(code, /\$this\.prop\('checked', previousCurrentChecked\)/);
+  assert.match(code, /\$other\.prop\('checked', previousOtherChecked\)/);
+  assert.equal((code.match(/\.fail\(function\(xhr, status, error\)/g)||[]).length, 2);
+});
+
+test('Dynamic Rules editor Brands/Tags save failures show the editor error toast', () => {
+  const code = section('// Handle mutual exclusivity between tags and brands', '// Refresh search when checkboxes change.');
+  assert.equal((code.match(/showMessageEditor\('error'/g)||[]).length, 2);
+});
+
+test('Dynamic Rules editor Brands/Tags failures ignore aborted requests and detached controls', () => {
+  const code = section('// Handle mutual exclusivity between tags and brands', '// Refresh search when checkboxes change.');
+  assert.match(code, /status !== 'abort'/);
+  assert.match(code, /\$this\[0\]\.isConnected/);
+});
