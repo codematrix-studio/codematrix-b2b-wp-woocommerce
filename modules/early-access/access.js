@@ -5,8 +5,7 @@
 (function($) {
     'use strict';
 
-    // Expose module-load state to the admin AJAX loader; the manager class itself stays private.
-    window.b2bkingEarlyAccessScriptLoaded = true;
+    // The manager class stays private to this IIFE; only the loader state is shared.
     window.b2bkingEarlyAccessScriptLoading = false;
 
     class B2BKingEarlyAccessManager {
@@ -528,6 +527,8 @@
     }
 
     window.b2bkingEarlyAccessInitialize = initializeEarlyAccessManager;
+    // Mark the module loaded only after its public initializer has been exported.
+    window.b2bkingEarlyAccessScriptLoaded = true;
 
     // The admin AJAX loader may evaluate this script again after replacing page content.
     // Reuse the manager so document-level listeners are not registered more than once.
