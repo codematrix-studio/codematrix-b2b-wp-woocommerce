@@ -12,16 +12,15 @@ const source = fs.readFileSync(
 );
 
 function extractSubaccountCreateResponseHandler() {
-  const clickMarker = "if (!event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button')) return;";
-  const start = source.indexOf('.then(function(response) {', source.indexOf(clickMarker));
-  assert.notEqual(start, -1, 'Subaccount creation response handler must exist');
+  const startMarker = "if (response === 'error_maximum_subaccounts'){";
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Subaccount creation response branches must exist');
 
-  const bodyStart = source.indexOf('{', start) + 1;
   const endMarker = '\n\t\t\t\t})\n\t\t\t\t.catch(function(error) {';
-  const bodyEnd = source.indexOf(endMarker, bodyStart);
-  assert.notEqual(bodyEnd, -1, 'Subaccount response handler must end before its error callback');
+  const end = source.indexOf(endMarker, start);
+  assert.notEqual(end, -1, 'Subaccount response handler must end before its error callback');
 
-  return source.slice(bodyStart, bodyEnd);
+  return source.slice(start, end);
 }
 
 function createHarness() {
