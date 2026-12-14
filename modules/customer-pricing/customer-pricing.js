@@ -2,7 +2,13 @@ jQuery(function($) {
 	var customerPricing = window.b2bking_customer_pricing || {};
 
 	// The admin AJAX loader may evaluate this file again after replacing a page.
-	// Abort the previous delegated handlers and close only this module's old modal.
+	// Abort old handlers and clear pending search timers before binding the new page.
+	if (window.b2bkingCustomerPricingDebounceTimers) {
+		window.b2bkingCustomerPricingDebounceTimers.forEach(function(timerId) {
+			window.clearTimeout(timerId);
+		});
+		window.b2bkingCustomerPricingDebounceTimers.clear();
+	}
 	if (window.b2bkingCustomerPricingEventController) {
 		window.b2bkingCustomerPricingEventController.abort();
 		if (typeof Swal !== 'undefined' && typeof Swal.getPopup === 'function') {
@@ -13,6 +19,8 @@ jQuery(function($) {
 		}
 	}
 	var customerPricingEventController = new AbortController();
+	var customerPricingDebounceTimers = new Set();
+	window.b2bkingCustomerPricingDebounceTimers = customerPricingDebounceTimers;
 	var customerPricingProductModalGeneration = Number(window.b2bkingCustomerPricingProductModalGeneration || 0) + 1;
 	window.b2bkingCustomerPricingEventController = customerPricingEventController;
 	window.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration;
@@ -122,10 +130,20 @@ jQuery(function($) {
 
 	addNativeDelegatedHandler('input', '.b2bking-customer-pricing-search', function() {
 		var $input = $(this);
-		clearTimeout($input.data('b2bking-search-timer'));
-		$input.data('b2bking-search-timer', setTimeout(function() {
+		var previousTimer = $input.data('b2bking-search-timer');
+		if (previousTimer) {
+			window.clearTimeout(previousTimer);
+			customerPricingDebounceTimers.delete(previousTimer);
+		}
+		var timerId = window.setTimeout(function() {
+			customerPricingDebounceTimers.delete(timerId);
+			if (!isConnectedPricingElement($input)) {
+				return;
+			}
 			loadCrmPricing($input.closest('.b2bking-customer-pricing'), 1);
-		}, 350));
+		}, 350);
+		$input.data('b2bking-search-timer', timerId);
+		customerPricingDebounceTimers.add(timerId);
 	});
 
 	addNativeDelegatedHandler('keypress', '.b2bking-customer-pricing-search', function(e) {
