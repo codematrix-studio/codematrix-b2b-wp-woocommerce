@@ -14,6 +14,31 @@
 		// AJAX page navigation calls initialize_elements() again, so the previous set
 		// must be aborted before binding listeners for the replacement page.
 		var b2bkingAdminEventsController = null;
+		var b2bkingAdminPageGeneration = 0;
+		var b2bkingAdminPageTimeouts = new Set();
+
+		function clearAdminPageTimeouts() {
+			b2bkingAdminPageTimeouts.forEach(function(timerId) {
+				window.clearTimeout(timerId);
+			});
+			b2bkingAdminPageTimeouts.clear();
+		}
+
+		function scheduleAdminPageTimeout(callback, delay) {
+			var generation = b2bkingAdminPageGeneration;
+			var controller = b2bkingAdminEventsController;
+			var timerId = window.setTimeout(function() {
+				b2bkingAdminPageTimeouts.delete(timerId);
+				if (generation !== b2bkingAdminPageGeneration ||
+					controller !== b2bkingAdminEventsController ||
+					!controller || controller.signal.aborted) {
+					return;
+				}
+				callback();
+			}, delay);
+			b2bkingAdminPageTimeouts.add(timerId);
+			return timerId;
+		}
 
 		function addNativeDelegatedHandler(type, selector, handler) {
 			if (!b2bkingAdminEventsController) {
@@ -531,6 +556,9 @@
 
 		
 		function initialize_elements(){
+			// Invalidate delayed callbacks from the previous AJAX page before replacing its listeners.
+			b2bkingAdminPageGeneration++;
+			clearAdminPageTimeouts();
 			if (b2bkingAdminEventsController) {
 				b2bkingAdminEventsController.abort();
 			}
@@ -1049,7 +1077,7 @@
 				}
 				jQuery('#b2bking_admin_dashboard-css').prop('disabled', false);
 
-				setTimeout(function(){
+				scheduleAdminPageTimeout(function(){
 					// hide preloader and show page
 					$(".b2bkingpreloader").fadeOut();
 					$(".b2bking_dashboard_page_wrapper").show();
@@ -1064,16 +1092,16 @@
 					}
 					
 					//failsafe in case the page did not show, try again in 50 ms
-					setTimeout(function(){
+					scheduleAdminPageTimeout(function(){
 						dashboard_failsafe();
 					}, 60);	
-					setTimeout(function(){
+					scheduleAdminPageTimeout(function(){
 						dashboard_failsafe();
 					}, 110);
-					setTimeout(function(){
+					scheduleAdminPageTimeout(function(){
 						dashboard_failsafe();
 					}, 150);
-					setTimeout(function(){
+					scheduleAdminPageTimeout(function(){
 						dashboard_failsafe();
 					}, 350);		
 					
@@ -1085,7 +1113,7 @@
 
 			// reports
 			// load first chart in reports
-			setTimeout(function(){
+			scheduleAdminPageTimeout(function(){
 				$('#b2bking_reports_link_thismonth').click();
 			}, 150);
 
@@ -1208,13 +1236,13 @@
 
 				if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
 					// reports
-					setTimeout(function(){
+					scheduleAdminPageTimeout(function(){
 						$(".b2bking_dashboard_page_wrapper").show();
 
 					}, 50);	
 				} else {
 					// dashboard
-					setTimeout(function(){
+					scheduleAdminPageTimeout(function(){
 						$(".b2bking_dashboard_page_wrapper").show();
 						drawDashboardSalesChart();
 					}, 50);	
@@ -1896,7 +1924,7 @@
 		   	} else {
 
 				// try again later
-				setTimeout(function(){
+				scheduleAdminPageTimeout(function(){
 					drawReportsSalesChart(labelsdraw, salestotal, ordernumbers, commissiontotal);
 				}, 100);
 			}
@@ -2700,7 +2728,7 @@
 			if (exists === 1){
 				// Show "Username already in the list" for 3 seconds
 				$("#b2bking_category_add_user").text(b2bking.username_already_list);
-				setTimeout(function(){
+				scheduleAdminPageTimeout(function(){
 					$("#b2bking_category_add_user").text(b2bking.add_user);
 				}, 2000);
 
@@ -3027,7 +3055,7 @@
 			
 			if (hideForRuleTypes.indexOf(selectedWhat) !== -1) {
 				// Hide the Select2 option after a short delay to ensure it's rendered
-				setTimeout(function() {
+				scheduleAdminPageTimeout(function() {
 					$('.select2-results__option[data-select2-id*="excluding_multiple_options"]').hide();
 				}, 10);
 			}
@@ -3380,7 +3408,7 @@
 			offerCalculateTotals();
 			
 			// Initialize modern product selectors after offer data is loaded
-			setTimeout(function() {
+			scheduleAdminPageTimeout(function() {
 				initializeOfferProductSelectors();
 			}, 50);
 		}
@@ -3457,7 +3485,7 @@
 			
 			if (parseInt(b2bking.offers_disable_ajax) === 0){
 				// Initialize the new modern product selector
-				setTimeout(function() {
+				scheduleAdminPageTimeout(function() {
 					initializeOfferProductSelectors();
 				}, 50);
 			}
@@ -5416,7 +5444,7 @@
 				});
 			});
 			if (hasNewOfferRow) {
-				setTimeout(function() {
+				scheduleAdminPageTimeout(function() {
 					initializeOfferProductSelectors();
 				}, 100);
 			}
