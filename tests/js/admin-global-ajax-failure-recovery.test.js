@@ -351,13 +351,13 @@ test('disable-AJAX request locks the button during the pending request to preven
 });
 
 test('offer product prepopulation reports a failed exact product lookup', () => {
-  const code = section('// Pre-populate if text input has a value', "// It's custom text, show the text input and hide the dropdown");
-  assert.match(code, /search: 'exact' + productId[\s\S]*?\.fail\(function\(xhr, status, error\)/);
+  const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
+  assert.match(code, /search: 'exact' \\+ productId[\s\S]*?\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /Offer product prepopulation/);
 });
 
 test('offer product prepopulation keeps the stored value intact when its exact lookup fails', () => {
-  const code = section('// Pre-populate if text input has a value', "// It's custom text, show the text input and hide the dropdown");
+  const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
   assert.match(code, /var existingValue = \$textInput\.val\(\)/);
   assert.match(code, /showB2BKingAdminRequestError\('Offer product prepopulation'/);
 });
