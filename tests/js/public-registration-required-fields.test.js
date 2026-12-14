@@ -1,0 +1,201 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(
+  path.resolve(__dirname, '../../public/assets/js/public.js'),
+  'utf8'
+);
+
+function extractRegistrationRoleLifecycle() {
+  const startMarker = 'var b2bkingRegistrationSelectedRoleStateTimer = null;';
+  const endMarker = '// При смене страны плательщика обновляем checkout после штатной задержки WooCommerce.';
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Registration role timer state must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, 'Registration field function must end before checkout country handling');
+  return source.slice(start, end);
+}
+
+function createField() {
+  return {
+    isConnected: true,
+    required: false,
+    setAttribute(name, value) {
+      if (name === 'required') {
+        this.required = value === 'required';
+      }
+    }
+  };
+}
+
+function createRoleContainer(field) {
+  return {
+    isConnected: true,
+    contains(candidate) {
+      return candidate === field;
+    },
+    querySelectorAll() {
+      return [field];
+    }
+  };
+}
+
+function createHarness() {
+  const timers = new Map();
+  const clearedTimers = [];
+  let nextTimerId = 1;
+  const dropdown = {
+    value: 'role_a',
+    isConnected: true
+  };
+  const fields = {
+    role_a: createField(),
+    role_b: createField()
+  };
+  const containers = {
+    role_a: createRoleContainer(fields.role_a),
+    role_b: createRoleContainer(fields.role_b)
+  };
+
+  function schedule(callback, delay) {
+    const id = nextTimerId++;
+    timers.set(id, {callback, delay});
+    return id;
+  }
+
+  const chain = {
+    css() { return this; },
+    removeAttr() { return this; },
+    prop() { return this; },
+    find() { return this; },
+    first() { return this; },
+    val() { return 'US'; }
+  };
+
+  const context = {
+    window: {
+      setTimeout: schedule,
+      clearTimeout(id) {
+        clearedTimers.push(id);
+        timers.delete(id);
+      }
+    },
+    setTimeout: schedule,
+    clearTimeout(id) {
+      clearedTimers.push(id);
+      timers.delete(id);
+    },
+    document: {
+      getElementById(id) {
+        return id === 'b2bking_registration_roles_dropdown' ? dropdown : null;
+      },
+      querySelector(selector) {
+        const match = selector.match(/^\.b2bking_custom_registration_(.+)$/);
+        return match ? (containers[match[1]] || null) : null;
+      }
+    },
+    b2bking_display_settings: {
+      enable_registration_fields_checkout: 1,
+      number_of_countries: 1,
+      myaccountloggedin: 0
+    },
+    $() {
+      return chain;
+    },
+    jQuery() {
+      return chain;
+    }
+  };
+
+  vm.runInNewContext(extractRegistrationRoleLifecycle(), context);
+
+  return {
+    context,
+    dropdown,
+    fields,
+    containers,
+    timers,
+    clearedTimers,
+    pendingRoleTimer() {
+      return Array.from(timers.entries()).find(([, timer]) => timer.delay === 225) || null;
+    },
+    runTimer(id) {
+      const timer = timers.get(id);
+      assert.ok(timer, 'Timer ' + id + ' must still be pending');
+      timers.delete(id);
+      timer.callback();
+    }
+  };
+}
+
+test('a quick registration-role switch cancels the old billing-state timer', () => {
+  const harness = createHarness();
+
+  harness.context.showHideRegistrationFields();
+  const firstTimer = harness.pendingRoleTimer();
+  assert.ok(firstTimer, 'Role A billing-state callback must be scheduled');
+
+  harness.dropdown.value = 'role_b';
+  harness.context.showHideRegistrationFields();
+  const secondTimer = harness.pendingRoleTimer();
+
+  assert.ok(secondTimer, 'Role B billing-state callback must be scheduled');
+  assert.notEqual(secondTimer[0], firstTimer[0]);
+  assert.equal(harness.clearedTimers.includes(firstTimer[0]), true);
+  assert.equal(harness.timers.has(firstTimer[0]), false);
+
+  harness.runTimer(secondTimer[0]);
+
+  assert.equal(harness.fields.role_a.required, false);
+  assert.equal(harness.fields.role_b.required, true);
+});
+
+test('a delayed callback does not mark the previous role required if the dropdown changes directly', () => {
+  const harness = createHarness();
+
+  harness.context.showHideRegistrationFields();
+  const scheduled = harness.pendingRoleTimer();
+  assert.ok(scheduled);
+
+  harness.dropdown.value = 'role_b';
+  harness.runTimer(scheduled[0]);
+
+  assert.equal(harness.fields.role_a.required, false);
+  assert.equal(harness.fields.role_b.required, false);
+});
+
+test('a delayed callback does nothing after the registration role dropdown is detached', () => {
+  const harness = createHarness();
+
+  harness.context.showHideRegistrationFields();
+  const scheduled = harness.pendingRoleTimer();
+  assert.ok(scheduled);
+
+  harness.dropdown.isConnected = false;
+  harness.runTimer(scheduled[0]);
+
+  assert.equal(harness.fields.role_a.required, false);
+});
+
+test('a delayed callback does not update a detached role container or billing-state field', () => {
+  const detachedContainerHarness = createHarness();
+  detachedContainerHarness.context.showHideRegistrationFields();
+  const detachedContainerTimer = detachedContainerHarness.pendingRoleTimer();
+  assert.ok(detachedContainerTimer);
+  detachedContainerHarness.containers.role_a.isConnected = false;
+  detachedContainerHarness.runTimer(detachedContainerTimer[0]);
+  assert.equal(detachedContainerHarness.fields.role_a.required, false);
+
+  const detachedFieldHarness = createHarness();
+  detachedFieldHarness.context.showHideRegistrationFields();
+  const detachedFieldTimer = detachedFieldHarness.pendingRoleTimer();
+  assert.ok(detachedFieldTimer);
+  detachedFieldHarness.fields.role_a.isConnected = false;
+  detachedFieldHarness.runTimer(detachedFieldTimer[0]);
+  assert.equal(detachedFieldHarness.fields.role_a.required, false);
+});
