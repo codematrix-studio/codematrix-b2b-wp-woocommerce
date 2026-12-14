@@ -1592,8 +1592,13 @@
 				url: b2bking.plugin_url + '/modules/early-access/access.js',
 				dataType: 'script',
 				success: function() {
-					// The script creates/reuses the manager; this helper only refreshes page data.
-					initB2BKingEarlyAccess();
+					// The module's ready callback creates the manager; refresh only if it already exists.
+					// Do not call initB2BKingEarlyAccess() here: before the ready callback runs,
+					// that would request the same script a second time.
+					var earlyAccessManager = window.B2BKingEarlyAccess;
+					if (earlyAccessManager && typeof earlyAccessManager.reinitialize === 'function') {
+						earlyAccessManager.reinitialize();
+					}
 				}
 			});
 		}
