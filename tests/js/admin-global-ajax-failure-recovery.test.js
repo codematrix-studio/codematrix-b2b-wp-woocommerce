@@ -283,3 +283,51 @@ test('saving Brands/Tags setting without a conflicting option restores prior che
   assert.match(code, /Brand setting save/);
   assert.ok((code.match(/\.fail\(function\(xhr, status, error\)/g)||[]).length >= 2);
 });
+
+
+test('shared Select2 transport delegates success and failure callbacks and returns the abortable jqXHR', () => {
+  const code = section('function b2bkingAdminSelect2Transport(params, success, failure, context) {', 'function isCurrentAdminPage(');
+  assert.match(code, /jQuery\.ajax\(params\)/);
+  assert.match(code, /request\.done\(success\)/);
+  assert.match(code, /request\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /typeof failure === 'function'/);
+  assert.match(code, /return request/);
+});
+
+test('Select2 transport ignores deliberate aborts instead of showing a false network error', () => {
+  const code = section('function b2bkingAdminSelect2Transport(params, success, failure, context) {', 'function isCurrentAdminPage(');
+  assert.match(code, /status !== 'abort'/);
+  assert.match(code, /showB2BKingAdminRequestError\(context/);
+});
+
+test('category and transfer user dropdown search reports real transport errors', () => {
+  const code = section('function initializeUserSearchDropdown($select, placeholder) {', '// Initialize Select2 for all instances of b2bking_all_users_dropdown');
+  assert.match(code, /b2bkingAdminSelect2Transport\(params, success, failure, 'Admin user search'\)/);
+});
+
+test('Dynamic Rules user selector reports failed remote user searches', () => {
+  const code = section("$('#b2bking_user_selector').select2({", '// Update hidden input when selection changes');
+  assert.match(code, /b2bkingAdminSelect2Transport\(params, success, failure, 'Dynamic Rules user selector search'\)/);
+});
+
+test('Dynamic Rules content selector reports failed product and taxonomy searches', () => {
+  const code = section("$('#b2bking_content_selector').select2({", '// Update hidden input when selection changes');
+  assert.match(code, /b2bkingAdminSelect2Transport\(params, success, failure, 'Dynamic Rules content selector search'\)/);
+});
+
+test('offer product selector reports failed remote product searches', () => {
+  const code = section('// Function to initialize offer product selectors', '// Handle when options are selected from AJAX results');
+  assert.match(code, /b2bkingAdminSelect2Transport\(params, success, failure, 'Offer product selector search'\)/);
+});
+
+test('shared Select2 transport passes the original failure callback through to Select2', () => {
+  const code = section('function b2bkingAdminSelect2Transport(params, success, failure, context) {', 'function isCurrentAdminPage(');
+  assert.match(code, /failure\(xhr, status, error\)/);
+});
+
+test('shared Select2 transport does not replace Select2 response processing or request parameters', () => {
+  const code = section('function b2bkingAdminSelect2Transport(params, success, failure, context) {', 'function isCurrentAdminPage(');
+  assert.match(code, /jQuery\.ajax\(params\)/);
+  assert.match(code, /request\.done\(success\)/);
+  assert.match(code, /return request/);
+});
