@@ -1361,6 +1361,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			document.querySelectorAll('.b2bking_vat_field_required_1 input').forEach(function(field){ field.setAttribute('required', 'required'); });
 		}
 
+		var b2bkingRegistrationSelectedRoleStateTimer = null;
+
 		function showHideRegistrationFields(){
 
 			if(parseInt(b2bking_display_settings.enable_registration_fields_checkout) === 1){
@@ -1380,14 +1382,38 @@ fetch(b2bking_display_settings.ajaxurl, {
 					$('.b2bking_custom_registration_allroles .b2bking_custom_field_req_required #billing_state').prop('required','true');
 		        },125);
 
-				// Show all fields of the selected role. Set required
-				let selectedValue = $('#b2bking_registration_roles_dropdown').val();
+				// Show all fields of the selected role. Set required.
+				var selectedRoleDropdown = document.getElementById('b2bking_registration_roles_dropdown');
+				let selectedValue = selectedRoleDropdown ? selectedRoleDropdown.value : $('#b2bking_registration_roles_dropdown').val();
 				$('.b2bking_custom_registration_'+selectedValue).css('display','block');
 				$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required').prop('required','true');
 				$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required select').prop('required','true');
-				setTimeout(function(){
-		        	$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required #billing_state').prop('required','true');
-		        },225);
+
+				// A previous role's delayed state callback must not mark hidden fields as required.
+				if (b2bkingRegistrationSelectedRoleStateTimer !== null) {
+					window.clearTimeout(b2bkingRegistrationSelectedRoleStateTimer);
+					b2bkingRegistrationSelectedRoleStateTimer = null;
+				}
+				if (selectedRoleDropdown && selectedValue !== undefined && selectedValue !== null) {
+					b2bkingRegistrationSelectedRoleStateTimer = window.setTimeout(function(){
+						b2bkingRegistrationSelectedRoleStateTimer = null;
+						if (!selectedRoleDropdown.isConnected || String(selectedRoleDropdown.value) !== String(selectedValue)) {
+							return;
+						}
+
+						var selectedRoleSelector = '.b2bking_custom_registration_' + selectedValue;
+					var selectedRoleContainer = document.querySelector(selectedRoleSelector);
+					if (!selectedRoleContainer || !selectedRoleContainer.isConnected) {
+						return;
+					}
+
+					selectedRoleContainer.querySelectorAll('.b2bking_custom_field_req_required #billing_state').forEach(function(field) {
+						if (field.isConnected && selectedRoleContainer.contains(field)) {
+							field.setAttribute('required', 'required');
+						}
+					});
+					},225);
+				}
 
 				// if there is more than 1 country
 				if(parseInt(b2bking_display_settings.number_of_countries) !== 1){
