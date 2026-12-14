@@ -4350,9 +4350,13 @@
  			    'items': 'tr',
  			    'handle': ".b2bking_sort",
  			    'axis': 'y',
+ 			    'start': function() {
+ 					jQuery(this).data('b2bkingPreviousSortRows', jQuery(this).children('tr').toArray());
+ 			    },
  			    'update' : function(e, ui) {
  			       
  			        var post_type           =   type;
+ 				var $tbody = jQuery(this);
  			        var order               =   jQuery('#the-list').sortable('serialize');
  			        var queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : post_type, "order" : order};
  			        //send the data through ajax
@@ -4363,6 +4367,7 @@
  			          cache: false,
  			          dataType: "html",
  			          success: function(data){
+ 						$tbody.removeData('b2bkingPreviousSortRows');
  						const Toast = Swal.mixin({
 		        		  toast: true,
 		        		  position: 'bottom-end',
@@ -4379,8 +4384,15 @@
 	        			  title: b2bking.settings_saved
 	        			});
  			          },
- 			          error: function(html){
-
+ 			          error: function(xhr, status, error){
+ 							var previousRows = $tbody.data('b2bkingPreviousSortRows') || [];
+ 							if (previousRows.length) {
+ 								previousRows.forEach(function(row) {
+ 									$tbody.append(row);
+ 								});
+ 								$tbody.removeData('b2bkingPreviousSortRows');
+ 							}
+ 							showB2BKingAdminRequestError('Admin list ordering save', error || status);
  			              }
  			        });
  			    }
