@@ -2716,7 +2716,7 @@ Added a catch to that second request. On failure it now restores the quote butto
 
 Added a regression assertion that the post-upload quote submission chain has its own failure recovery.
 
-**Validation status:** Static checks #2033 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #25 passed. Runtime smoke test #910 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
+**Validation status:** Static checks #2033 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #25 passed. Runtime smoke test #910 passed on PHP 8.2 and 8.5. Local acceptance has not been run.
 
 
 ## 229. Cream bulk-order pagination — restore previous page after request failure (2026-12-14)
@@ -2731,7 +2731,7 @@ The handler now snapshots the current page HTML before showing the loader. On re
 
 Added a regression test for snapshot-before-loader and guarded restoration.
 
-**Validation status:** Static checks #2037 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #26 passed. Runtime smoke test #911 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
+**Validation status:** Static checks #2037 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #26 passed. Runtime smoke test #911: PHP 8.2 passed; PHP 8.5 failed in an unrelated Group Rules browser test (`tests/browser/group-rules.spec.cjs`, search-response timeout). 34 of 35 browser tests passed. The failure is outside the pagination code changed here; investigate the existing Group Rules test separately. Local acceptance has not been run.
 
 ## 230. Bulk-order mass add — restore loader after stock lookup failure (2026-12-14)
 
@@ -2743,4 +2743,4 @@ The bulk-order “add selected” flow displayed a loading icon before requestin
 
 Added a catch to the stock-lookup request chain. On failure it logs a warning, restores the normal add-selected icon and hides the loader. The separate request that actually adds products already has its own recovery and remains unchanged.
 
-**Validation status:** Static checks #2040 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #27 passed. Runtime smoke test #912 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
+**Validation status:** Static checks #2040 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #27 passed. Runtime smoke test #912: PHP 8.2 passed; PHP 8.5 failed in two unrelated existing browser tests (`tests/browser/dynamic-rules.spec.cjs`, login navigation/form-state) and completed the remaining 33 of 35 tests. No failure points to the bulk-order stock lookup change; investigate browser-suite state isolation separately. Local acceptance has not been run.
