@@ -70,3 +70,20 @@ test('a rejected no-file quote request restores the submit button with a localiz
     ['Не удалось отправить запрос. Попробуйте ещё раз.']
   );
 });
+
+
+test('a failed quote submission after attachment upload restores the quote button', () => {
+  const conversationMarker = 'let conversationurl = response;';
+  const conversationIndex = source.indexOf(conversationMarker);
+  assert.notEqual(conversationIndex, -1, 'Attachment quote submission response handler must exist');
+
+  const fetchStart = source.lastIndexOf('fetch(b2bking_display_settings.ajaxurl, {', conversationIndex);
+  assert.notEqual(fetchStart, -1, 'Attachment quote submission must have its own request');
+
+  const currentFileEnd = source.indexOf('currentnr++;', conversationIndex);
+  assert.notEqual(currentFileEnd, -1, 'Attachment upload loop must continue after quote submission');
+
+  const requestChain = source.slice(fetchStart, currentFileEnd);
+  assert.match(requestChain, /\.catch\(function\(\)\s*\{[\s\S]*?quote_button_reset\(b2bking_display_settings\.quote_request_failed\);/,
+    'A rejected quote submission must restore the button with the localized failure message');
+});
