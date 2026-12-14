@@ -2146,8 +2146,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// on clicking delete user, run same function as reject user
 		document.body.addEventListener('click', function(event){
 			var deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete');
-			if (!deleteSubaccountButton) return;
+			if (!deleteSubaccountButton || deleteSubaccountButton.dataset.requestPending === '1') return;
 			if (confirm(b2bking_display_settings.are_you_sure_delete)){
+				deleteSubaccountButton.dataset.requestPending = '1';
 				var deleteSubaccountButtonOriginal = deleteSubaccountButton.innerHTML;
 				// replace icon with loader
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
@@ -2183,6 +2184,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					}
 					if (deleteSubaccountButton.isConnected) {
 						deleteSubaccountButton.innerHTML = deleteSubaccountButtonOriginal;
+						delete deleteSubaccountButton.dataset.requestPending;
 					}
 				});
 			}
@@ -2358,7 +2360,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			var saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button');
-			if (!saveButton){
+			if (!saveButton || saveButton.dataset.requestPending === '1'){
 				return;
 			}
 
@@ -2393,6 +2395,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
+			saveButton.dataset.requestPending = '1';
 			var buttonOriginal = saveButton.innerHTML;
 			var buttonIcon = saveButton.querySelector('.b2bking_bulkorder_form_container_bottom_save_button_icon');
 			if (buttonIcon){
@@ -2431,11 +2434,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 				if (!response.ok){
 					throw new Error('Bulk order list save failed: ' + response.status);
 				}
-				saveButton.innerHTML = buttonOriginal;
+				if (saveButton.isConnected) {
+					saveButton.innerHTML = buttonOriginal;
+					delete saveButton.dataset.requestPending;
+				}
 				window.alert(b2bking_display_settings.list_saved);
 			})
 			.catch(function(error){
-				saveButton.innerHTML = buttonOriginal;
+				if (saveButton.isConnected) {
+					saveButton.innerHTML = buttonOriginal;
+					delete saveButton.dataset.requestPending;
+				}
 				if (window.console && typeof window.console.warn === 'function'){
 					window.console.warn('B2BKing bulk order list save failed:', error);
 				}
@@ -3305,6 +3314,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			document.body.addEventListener('click', function(event){
 				if (!event.target.closest('#b2bking_cream_add_selected.active')) return;
 				var eventButton = event.target.closest('#b2bking_cream_add_selected.active');
+				if (eventButton.dataset.requestPending === '1') return;
 
 				var multiple_add = [];
 				var multiple_productids = [];
@@ -3379,9 +3389,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 					}
 				});
 
-				if (stop_general){
+				if (stop_general || multiple_add.length === 0){
 					return;
 				}
+
+				eventButton.dataset.requestPending = '1';
 
 			//	if (parseInt(b2bking_display_settings.b2bking_orderform_skip_stock_search) === 0){
 				// not yet supported to skip
@@ -3424,6 +3436,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			        })
 			        .catch(function(error) {
 			        	console.warn('CodeMatrix B2B: bulk-order stock lookup failed.', error);
+			        	if (eventButton.isConnected) delete eventButton.dataset.requestPending;
 			        	$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
 			        	$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 			        });
@@ -3553,6 +3566,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 					});
 
 					// clear multi add button loader
+					var addSelectedButton = document.getElementById('b2bking_cream_add_selected');
+					if (addSelectedButton) delete addSelectedButton.dataset.requestPending;
 					$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
 					$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 					
@@ -3563,6 +3578,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				})
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: adding multiple products failed.', error);
+					var addSelectedButton = document.getElementById('b2bking_cream_add_selected');
+					if (addSelectedButton) delete addSelectedButton.dataset.requestPending;
 					$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
 					$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
 				});
@@ -3572,7 +3589,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			// add to cart button
 			document.body.addEventListener('click', function(event){
 				var eventButton = event.target.closest('.b2bking_bulkorder_indigo_add');
-				if (!eventButton) return;
+				if (!eventButton || eventButton.dataset.requestPending === '1') return;
 				var currentTarget = eventButton;
 				(function(){
 				var legacyButtonContext = currentTarget;
@@ -3619,6 +3636,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				// loader icon
 				// if does not have none_in_stock class
+				eventButton.dataset.requestPending = '1';
 				let thisbutton = $(this);
 				var previousButtonContent = thisbutton.html();
 
@@ -3682,6 +3700,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        		console.warn('CodeMatrix B2B: stock availability check failed.', error);
 		        		if (eventButton.isConnected) {
 		        			thisbutton.html(previousButtonContent);
+		        			delete eventButton.dataset.requestPending;
 		        		}
 		        	});
 		        } else {
@@ -3694,6 +3713,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			function stock_order_form_add(qtyaddable, thisbutton, qty, productID, multiple = 'no'){
 				// if quantity addable is higher (or equal) than quantity requested, proceed
 				if (qtyaddable === 9875678){ // number represents is sold individually, already in cart
+					if (multiple === 'no' && thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;
 					$(thisbutton).addClass('b2bking_none_in_stock');
 					$(thisbutton).html(b2bking_display_settings.already_in_cart);
 					$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(0);
@@ -3729,6 +3749,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			        }
 				
 				} else if (qtyaddable === 0){
+					if (multiple === 'no' && thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;
 					// 0 left in stock, permanently grey button
 					$(thisbutton).addClass('b2bking_none_in_stock');
 
@@ -3738,6 +3759,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 				} else {
+					if (multiple === 'no' && thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;
 					// x left in stock, temporarily grey button
 					$(thisbutton).html(b2bking_display_settings.left_in_stock_low_left + qtyaddable + b2bking_display_settings.left_in_stock_low_right);
 					$(thisbutton).addClass('b2bking_low_in_stock');
@@ -3864,6 +3886,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 						$( document.body ).trigger( 'b2bking_added_item_cart' );
 
 
+						if (thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;
 						setTimeout(function(){
 
 							addCartClear = 'yes';		
@@ -3873,6 +3896,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 						})
 						.catch(function(error) {
 							console.warn('CodeMatrix B2B: order-form add to cart failed.', error);
+							if (thisbutton[0] && thisbutton[0].isConnected) delete thisbutton[0].dataset.requestPending;
 							addCartClear = 'yes';
 							$(thisbutton).html(b2bking_display_settings.add_to_cart);
 						});
@@ -4522,6 +4546,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		function executePaginationLogic(mainthisparent, clickedButton) {
+			var paginationElement = clickedButton && clickedButton[0] ? clickedButton[0] : null;
+			if (!paginationElement || paginationElement.dataset.requestPending === '1') return;
+			paginationElement.dataset.requestPending = '1';
 
 	        // scroll to top first
 			jQuery('html, body').animate({
@@ -4609,6 +4636,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		            });
 
 		            // 2. show html and products
+		            if (paginationElement.isConnected) delete paginationElement.dataset.requestPending;
 		            $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html(html);
 
 		            $(document.body).trigger('b2bking_set_cream_table_finish');
@@ -4623,6 +4651,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    })
 		    .catch(function(error) {
 		        console.warn('CodeMatrix B2B: Cream bulk-order pagination failed.', error);
+		        if (paginationElement && paginationElement.isConnected) delete paginationElement.dataset.requestPending;
 		        var contentContainer = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo');
 		        if (contentContainer.length && contentContainer[0].isConnected) {
 		            contentContainer.html(previousPageContent);
@@ -4873,7 +4902,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// on click 'update' in purchase list
 		document.body.addEventListener('click', function(event) {
 			const button = event.target instanceof Element ? event.target.closest('.b2bking_bulkorder_form_container_bottom_update_button') : null;
-			if (!button) return;
+			if (!button || button.dataset.requestPending === '1') return;
 			const quantityRules = document.querySelector('#b2bking_purchase_list_quantity_rules');
 			const invalidQuantity = quantityRules
 				? document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
@@ -4913,6 +4942,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
+			button.dataset.requestPending = '1';
 			const buttonIcon = button.querySelector('.b2bking_bulkorder_form_container_bottom_update_button_icon');
 			let buttonLoader = null;
 			if (buttonIcon) {
@@ -5160,7 +5190,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		document.body.addEventListener('click', function(event){
 			var button = event.target.closest('.b2bking_purchaselist_productpage_add_button');
-			if (!button || button.disabled) return;
+			if (!button || button.disabled || button.dataset.requestPending === '1') return;
 			var wrap = button.closest('.b2bking_purchaselist_productpage_wrap');
 			if (!wrap) return;
 			var select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
@@ -5182,11 +5212,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 			var variationId = variationIdInput ? parseInt(variationIdInput.value, 10) || 0 : 0;
 
 			function showError(){
+				if (button.isConnected) delete button.dataset.requestPending;
 				status.textContent = b2bking_display_settings.could_not_add_to_list;
 				updateProductPagePurchaseList(wrap);
 			}
 
 			function doAddToList(data, newListTitle){
+				button.dataset.requestPending = '1';
 				status.textContent = '';
 				button.textContent = b2bking_display_settings.adding_to_list;
 				button.disabled = true;
@@ -5225,6 +5257,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					select.value = String(listId);
 					input.value = '';
 				}
+					if (button.isConnected) delete button.dataset.requestPending;
 					updateProductPagePurchaseList(wrap);
 					status.textContent = b2bking_display_settings.product_added_to_list;
 				})
