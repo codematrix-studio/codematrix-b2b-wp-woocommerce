@@ -468,6 +468,30 @@
 
 
 
+			}).fail(function(xhr, status, error) {
+				// An aborted request belongs to an older navigation and must not
+				// remove the loader or display an error over the newer page.
+				if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+					return;
+				}
+				if (b2bkingPageSwitchRequest === pageSwitchRequest) {
+					b2bkingPageSwitchRequest = null;
+				}
+				if (b2bkingPageSwitchLoadingTimer) {
+					clearTimeout(b2bkingPageSwitchLoadingTimer);
+					b2bkingPageSwitchLoadingTimer = null;
+				}
+				if (b2bkingPageSwitchCssTimer) {
+					clearTimeout(b2bkingPageSwitchCssTimer);
+					b2bkingPageSwitchCssTimer = null;
+				}
+				if (b2bkingPageSwitchRenderTimer) {
+					clearTimeout(b2bkingPageSwitchRenderTimer);
+					b2bkingPageSwitchRenderTimer = null;
+				}
+				// The previous page remains in the document beneath the overlay.
+				jQuery('#b2bking_admin_overlay, .b2bkingpreloader').remove();
+				showB2BKingAdminRequestError('admin page navigation', error || status);
 			});
 
 			b2bkingPageSwitchRequest = pageSwitchRequest;
@@ -755,10 +779,23 @@
 								hideClass: { popup: 'b2bking-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
 								didOpen: function() {
 									Swal.showLoading();
+									var crmPopup = Swal.getPopup();
 									$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
+										if (Swal.getPopup() !== crmPopup) return;
 										Swal.update({ html: response, showCloseButton: true, showConfirmButton: false });
 										Swal.hideLoading();
 										$(document).trigger('b2bking_crm_panel_loaded');
+									}).fail(function(xhr, status, error) {
+										if (Swal.getPopup() !== crmPopup) return;
+										if (window.console && typeof window.console.warn === 'function') {
+											window.console.warn('CodeMatrix B2B admin: CRM panel request failed.', error || status);
+										}
+										Swal.update({
+											text: b2bking.ea_network_error || b2bking.error || 'The CRM panel could not be loaded. Please try again.',
+											showCloseButton: true,
+											showConfirmButton: false
+										});
+										Swal.hideLoading();
 									});
 								}
 							});
@@ -1428,6 +1465,11 @@
 					if (typeof initGruleIndividualEditor !== 'undefined' && $('#b2bking_group_rule_pro_editor_main_container').length > 0) {
 						initGruleIndividualEditor();
 					}
+				},
+				error: function(xhr, status, error) {
+					if ($('#b2bking_group_rule_pro_editor_main_container').length) {
+						showB2BKingAdminRequestError('Group Rule Pro editor script loading', error || status);
+					}
 				}
 			});
 		}
@@ -1477,8 +1519,11 @@
 						window.b2bkingDynamicRulesProInitialize();
 					}
 				},
-				error: function() {
+				error: function(xhr, status, error) {
 					window.b2bkingDynamicRulesProScriptLoading = false;
+					if ($('#b2bking_dynamic_rules_pro_main_container').length) {
+						showB2BKingAdminRequestError('Dynamic Rules Pro script loading', error || status);
+					}
 				}
 			});
 		}
@@ -1544,6 +1589,11 @@
 					if (typeof initRuleIndividualEditor !== 'undefined' && $('#b2bking_dynamic_rule_pro_editor_main_container').length > 0) {
 						initRuleIndividualEditor();
 					}
+				},
+				error: function(xhr, status, error) {
+					if ($('#b2bking_dynamic_rule_pro_editor_main_container').length) {
+						showB2BKingAdminRequestError('Dynamic Rule Pro editor script loading', error || status);
+					}
 				}
 			});
 		}
@@ -1596,8 +1646,11 @@
 						window.b2bkingEarlyAccessInitialize();
 					}
 				},
-				error: function() {
+				error: function(xhr, status, error) {
 					window.b2bkingEarlyAccessScriptLoading = false;
+					if ($('.b2bking-early-access-container').length) {
+						showB2BKingAdminRequestError('Early Access script loading', error || status);
+					}
 				}
 			});
 		}
