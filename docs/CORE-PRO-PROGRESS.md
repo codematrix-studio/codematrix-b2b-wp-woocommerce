@@ -1,3 +1,18 @@
+## 227. Quote request submission — restore the button after a network failure (2026-12-14)
+
+**JavaScript source commit:** `eebd3a854d1b7b2e946e7bde7c2146a28fd8316b`.
+**Localized message commit:** `e38902d54bcddf529a8acd44d71c411f1fd3ee55`.
+**Unit regression test commit:** `ce1f7a2a3c2ae2312b79659ff12e6d9983e71df1`.
+**Production bundle commit:** `3595f6fe930497b4189c57c4528b73a6f4303eaa`.
+
+The no-attachment quote-request path disabled the submit button and replaced its text before sending the request, but unlike the attachment-upload path it did not handle a rejected fetch or a non-success HTTP response. A network failure could therefore leave the button disabled with its loading text, preventing the customer from retrying.
+
+Added a rejection handler to the final quote-request fetch chain. On network or HTTP failure it calls the existing button reset helper and displays a new localized `quote_request_failed` message. The PHP localization array supplies the text through the existing `b2bking_display_settings` object. The successful redirect/response behavior is unchanged.
+
+Added `tests/js/public-quote-request-failure.test.js` to verify that the no-file request has its own failure handler and that the handler resets the button with the localized message.
+
+**Validation status:** Static CI #2031 passed all 111 JavaScript tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #24 succeeded and regenerated `public.min.js`. Runtime CI #908 is still running on PHP 8.2 and 8.5. Local Herd network-failure acceptance has not been run.
+
 ## 226. Quote request email validation — accept longer top-level domains (2026-12-14)
 
 **Source commit:** `6924ace63cf6a975207e3c1c37a92219131922e3`.
@@ -10,7 +25,7 @@ The validator now uses the browser's native `checkValidity()` result for the ren
 
 Added four regression tests in `tests/js/public-quote-email-validation.test.js`: accept a browser-valid long top-level domain, reject a browser-invalid address, preserve the no-field B2B flow, and reject a stale value that differs from the current field.
 
-**Validation status:** Static CI #2027 passed all 110 JavaScript tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #23 succeeded and regenerated `public.min.js`. Runtime CI #907 is still running on PHP 8.2 and 8.5. Local Herd browser acceptance has not been run.
+**Validation status:** Static CI #2027 passed all 110 JavaScript tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #23 succeeded and regenerated `public.min.js`. Runtime CI #907 passed on PHP 8.2 and 8.5. Local Herd browser acceptance has not been run.
 
 ## 225. Subaccount update — restore the original button after a failed request (2026-12-14)
 
