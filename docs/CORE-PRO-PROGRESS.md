@@ -1,3 +1,31 @@
+## 218. WooCommerce checkout — debounce stale country and payment-method refreshes (2026-12-14)
+
+**Source commit:** `c23770dc4abc38d85f8a84d924bfed47fb466e91`.
+**Unit regression commits:** `c3da4c22389220e4757d226ce2e1ceed50c2e4af`, `5c97d05bb04c1e8b16b7820e44e76c6be2ca8cf7`.
+
+The public checkout script scheduled an independent `update_checkout` timeout every time the billing-country or payment-method field changed. Rapid country changes could queue multiple 1.75-second refreshes; payment-method changes could queue several 250 ms refreshes. A callback could also trigger a checkout update after WooCommerce had replaced the originating field through a checkout-fragment refresh.
+
+Added separate timers for billing country and payment method. A new change clears only the pending timer for that same field type. At callback time the script verifies that the original field is still connected, still has the captured value and remains the selected/current DOM element. For payment radios it additionally verifies that the captured radio is still checked and is still the selected radio in the current checkout DOM.
+
+The plugin option controlling payment-method refresh remains respected; the original 1.75-second country and 250-ms payment-method delays are unchanged. Both callbacks continue to trigger WooCommerce's standard `update_checkout` event.
+
+Added six unit tests covering rapid changes, timer replacement, changed values, replaced DOM nodes, payment radio deselection and the disabled plugin option. The standalone test harness retains both delegated `change` listeners on the persistent body; its first version overwrote the first handler, which was corrected in `5c97d05b`.
+
+**Validation status:** Static #1988 passed the source change across PHP 8.2–8.5. Static #1989 failed only because the first test harness overwrote one of the two `change` listeners; Static #1990 passed the corrected six-test suite on all four PHP versions. Production build workflow #14 passed and committed the regenerated `public.min.js`. Runtime #898 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 217. WooCommerce checkout — guard delayed billing-state required flag after registration-role changes (2026-12-14)
+
+**Source commit:** `c6082384c2b5bde7d33c8ad52884e5ebc7e29601`.
+**Unit regression commit:** `3d2e45609cf2b4997d8e7e4af2d51fc8d74d22da`.
+
+`showHideRegistrationFields()` delayed setting the selected registration role's `#billing_state` field to `required` by 225 ms. If a shopper changed registration role before that callback fired, the old callback could mark a field in the now-hidden role container as required.
+
+The selected-role callback now has its own tracked timer. Each new evaluation clears the previous selected-role timer and captures the current dropdown node/value. At callback time it checks that the dropdown is still connected, its value is unchanged, the exact selected-role container still exists and is connected, and each target billing-state field is still connected and contained in that same role container. This prevents an obsolete role callback from adding a required flag to hidden or replaced fields.
+
+Added four standalone tests with a controllable timer/DOM harness: switching roles clears the old timer and only marks the new role required; changing the dropdown value without reinitializing suppresses the stale callback; detaching the dropdown suppresses it; and detached role containers/fields are not updated.
+
+**Validation status:** Static #1986 passed the source change on PHP 8.2–8.5. Static #1987 passed all four unit tests on all four PHP versions. Production build workflow #13 passed and regenerated `public.min.js`. Runtime #897 is in progress. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 216. Public bulk-order search — isolate debounce and response state per input (2026-12-14)
 
 **Source commit:** `afb22cdc3e35bdfd27244e47f698861ff796b68c`.
@@ -16,7 +44,7 @@ The search payloads, server AJAX action, 400/600 ms debounce intervals, price/st
 
 Added `tests/js/public-bulkorder-search-lifecycle.test.js` with six Node tests covering independent rows, per-input generation invalidation, debounce cancellation, detached DOM, value changes and the three classic/Indigo/Cream call sites.
 
-**Validation status:** Static CI #1981 passed the source change; Static CI #1982 passed all six new unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #12 passed and committed the regenerated `public/assets/js/public.min.js` as `6e810e04`. Runtime CI #895 is in progress, including browser, HTTP, MyISAM, MCP and activation checks. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1981 passed the source change; Static CI #1982 passed all six new unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #12 passed and committed the regenerated `public/assets/js/public.min.js` as `6e810e04`. Runtime #895 had 34/35 browser tests pass; the sole failure was the old Early Access browser regression using the hidden checkbox input directly, not the bulk-order search changes. The visible-label interaction fix is running in Runtime #896; one PHP matrix has completed successfully and the second is still in Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 215. Early Access — guard delayed UI callbacks and AJAX responses after page replacement (2026-12-14)
 
@@ -36,7 +64,7 @@ Feature-toggle mutations and feedback submissions are not aborted: the server op
 
 The browser regression delays a real feature-toggle AJAX response, removes the Early Access root, invokes page cleanup, then releases the response and verifies that no notification/statistics/feature UI callback runs and no old page timers remain.
 
-**Validation status:** Static CI #1972/#1973 passed the source and AJAX-loader changes; Static #1979/#1980 passed all six unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #893 had 34/35 browser tests pass; the sole failure was a no-op `.check()` on an already-checked checkbox. Runtime #894 repeated the browser gate with conditional `.check()`/`.uncheck()`, but the custom switch input is visually hidden and Playwright timed out trying to interact with the input directly. The latest browser test now clicks the visible `label.b2bking-toggle-switch` and asserts the checkbox state changes before waiting for the AJAX request (`2a4606f0`). Static #1984 and Runtime #896 are in progress for that correction. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1972/#1973 passed the source and AJAX-loader changes; Static #1979/#1980 passed all six unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #893/#894 failures were confined to the browser regression's interaction with a hidden checkbox input. The test now clicks the visible `label.b2bking-toggle-switch` and asserts the checkbox changes before waiting for AJAX (`2a4606f0`). Static #1984 passed; Runtime #896 passed one PHP matrix in full and the other remains in Browser Acceptance. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 214. Customer Pricing — guard late AJAX callbacks after CRM navigation or modal replacement (2026-12-14)
 
