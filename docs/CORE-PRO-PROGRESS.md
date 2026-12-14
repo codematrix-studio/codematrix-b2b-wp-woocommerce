@@ -2702,3 +2702,18 @@ Moved `addNativeDelegatedHandler()` from the local scope of `initialize_elements
 The runtime smoke test caught this scope mismatch in Dashboard and Reports. The correction makes the helper available to all migrated admin-page initializers. The new commit's static and WordPress/WooCommerce runtime workflows are running; results are not yet final.
 
 **Validation status:** Awaiting CI results for commit `3f1ba092`.
+
+
+## 228. Quote request with attachments — recover after quote submission failure (2026-12-14)
+
+**Source commit:** `ef8d958f6d220c1ea5d074e28209ff1148d502f8`.
+**Test commit:** `093415fca07852183cb268aa2ef3f70c494354d2`.
+**Test file:** `tests/js/public-quote-request-failure.test.js`.
+
+The attachment upload already handled rejected upload requests, but the subsequent AJAX request that creates the quote conversation was started without returning or catching its promise. A network error or non-2xx response at that stage therefore left the quote button in its loading/disabled state and could produce an unhandled rejection.
+
+Added a catch to that second request. On failure it now restores the quote button and displays the localized `quote_request_failed` message. The upload request's existing error handling and successful redirect/reload behavior are unchanged.
+
+Added a regression assertion that the post-upload quote submission chain has its own failure recovery.
+
+**Validation status:** Static checks #2033, production build #25, and runtime smoke test #910 were running when this entry was recorded. Results to be updated after completion. Local acceptance has not been run.
