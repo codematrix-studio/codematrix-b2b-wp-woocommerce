@@ -46,7 +46,7 @@ test('Cream multi-add converts and validates each returned stock quantity', () =
 });
 
 test('Cream multi-add only submits product additions that passed stock eligibility checks', () => {
-  assert.match(stockResponseHandler, /if \(addition\)\s*additions\.push\(addition\)/);
+  assert.match(stockResponseHandler, /if \(addition\)\s*\{\s*additions\.push\(addition\)/);
 });
 
 test('Cream multi-add skips an empty cart request and restores the add-selected control', () => {
