@@ -1313,12 +1313,10 @@
 		}
 
 		function initB2BKingGroupRulesPro(){
-			// Always check if container exists
 			if ($('#b2bking_group_rules_pro_main_container').length === 0) {
 				return;
 			}
-			
-			// Ensure localized data exists
+
 			if (typeof b2bking_group_rules_pro === 'undefined') {
 				window.b2bking_group_rules_pro = {
 					ajax_url: b2bking.admin_url + 'admin-ajax.php',
@@ -1329,44 +1327,44 @@
 					strings: b2bking.group_rules_pro_strings || {}
 				};
 			}
-			
-			// Reuse the page singleton if the script was already loaded.
-			if (typeof B2BKingGroupRulesPro !== 'undefined') {
-				var existingInstance = window.b2bkingGroupRulesProInstance;
-				if (existingInstance && typeof existingInstance.reinitialize === 'function') {
-					existingInstance.reinitialize();
-				} else {
-					window.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro();
-				}
-				return;
-			}
 
-			// Load CSS if not present
 			if (!document.querySelector('link[href*="group-rules-pro.css"]')) {
 				var css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/group-rules/admin/assets/css/group-rules-pro.css';
 				document.head.appendChild(css);
 			}
-			
-			// Load JS - handle both new load and reload scenarios
-			var existingScript = document.querySelector('script[src*="group-rules-pro.js"]');
-			if (existingScript) {
-				existingScript.remove(); // Force reload if script exists but class missing
+
+			// The controller class is private to the module IIFE; call its public initializer.
+			if (typeof window.b2bkingGroupRulesProInitialize === 'function') {
+				window.b2bkingGroupRulesProInitialize();
+				return;
 			}
-			
+
+			// Avoid starting a second request while the module is already enqueued or loading.
+			if (window.b2bkingGroupRulesProScriptLoaded ||
+				window.b2bkingGroupRulesProScriptLoading ||
+				document.querySelector('script[src*="group-rules-pro.js"]')) {
+				return;
+			}
+
+			window.b2bkingGroupRulesProScriptLoading = true;
 			$.ajax({
 				url: b2bking.plugin_url + '/modules/group-rules/admin/assets/js/group-rules-pro.js',
 				dataType: 'script',
 				success: function() {
-					// The module's own ready/AJAX initializer owns the singleton.
-					// Calling this helper reuses that instance if ready already ran.
-					initB2BKingGroupRulesPro();
+					window.b2bkingGroupRulesProScriptLoading = false;
+					if (typeof window.b2bkingGroupRulesProInitialize === 'function') {
+						window.b2bkingGroupRulesProInitialize();
+					}
+				},
+				error: function() {
+					window.b2bkingGroupRulesProScriptLoading = false;
 				}
 			});
 		}
 
-		function initB2BKingGroupRuleProEditor(){
+				function initB2BKingGroupRuleProEditor(){
 			// Always check if container exists
 			if ($('#b2bking_group_rule_pro_editor_main_container').length === 0) {
 				return;
@@ -1432,12 +1430,10 @@
 		}
 
 		function initB2BKingDynamicRulesPro(){
-			// Always check if container exists
 			if ($('#b2bking_dynamic_rules_pro_main_container').length === 0) {
 				return;
 			}
-			
-			// Ensure localized data exists
+
 			if (typeof b2bking_dynamic_rules_pro === 'undefined') {
 				window.b2bking_dynamic_rules_pro = {
 					ajax_url: b2bking.admin_url + 'admin-ajax.php',
@@ -1448,44 +1444,43 @@
 					strings: b2bking.dynamic_rules_pro_strings || {}
 				};
 			}
-			
-			// Reuse the page singleton if the script was already loaded.
-			if (typeof B2BKingDynamicRulesPro !== 'undefined') {
-				var existingInstance = window.b2bkingDynamicRulesProInstance;
-				if (existingInstance && typeof existingInstance.reinitialize === 'function') {
-					existingInstance.reinitialize();
-				} else {
-					window.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro();
-				}
-				return;
-			}
 
-			// Load CSS if not present
 			if (!document.querySelector('link[href*="dynamic-rules-pro.css"]')) {
 				var css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/dynamic-rules/admin/assets/css/dynamic-rules-pro.css';
 				document.head.appendChild(css);
 			}
-			
-			// Load JS - handle both new load and reload scenarios
-			var existingScript = document.querySelector('script[src*="dynamic-rules-pro.js"]');
-			if (existingScript) {
-				existingScript.remove(); // Force reload if script exists but class missing
+
+			// The controller class is private to the module IIFE; call its public initializer.
+			if (typeof window.b2bkingDynamicRulesProInitialize === 'function') {
+				window.b2bkingDynamicRulesProInitialize();
+				return;
 			}
-			
+
+			if (window.b2bkingDynamicRulesProScriptLoaded ||
+				window.b2bkingDynamicRulesProScriptLoading ||
+				document.querySelector('script[src*="dynamic-rules-pro.js"]')) {
+				return;
+			}
+
+			window.b2bkingDynamicRulesProScriptLoading = true;
 			$.ajax({
 				url: b2bking.plugin_url + '/modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js',
 				dataType: 'script',
 				success: function() {
-					// The module's own ready/AJAX initializer owns the singleton.
-					// Calling this helper reuses that instance if ready already ran.
-					initB2BKingDynamicRulesPro();
+					window.b2bkingDynamicRulesProScriptLoading = false;
+					if (typeof window.b2bkingDynamicRulesProInitialize === 'function') {
+						window.b2bkingDynamicRulesProInitialize();
+					}
+				},
+				error: function() {
+					window.b2bkingDynamicRulesProScriptLoading = false;
 				}
 			});
 		}
 
-		function initB2BKingDynamicRuleProEditor(){
+				function initB2BKingDynamicRuleProEditor(){
 			// Always check if container exists
 			if ($('#b2bking_dynamic_rule_pro_editor_main_container').length === 0) {
 				return;
@@ -1551,12 +1546,10 @@
 		}
 
 		function initB2BKingEarlyAccess(){
-			// Always check if container exists
 			if ($('.b2bking-early-access-container').length === 0) {
 				return;
 			}
-			
-			// Ensure localized data exists
+
 			if (typeof b2bking_early_access === 'undefined') {
 				window.b2bking_early_access = {
 					ajax_url: b2bking.admin_url + 'admin-ajax.php',
@@ -1565,45 +1558,43 @@
 					strings: b2bking.early_access_strings || {}
 				};
 			}
-			
-			// Reuse the existing manager without registering another set of document listeners.
-			if (typeof B2BKingEarlyAccess !== 'undefined' && B2BKingEarlyAccess) {
-				if (typeof B2BKingEarlyAccess.reinitialize === 'function') {
-					B2BKingEarlyAccess.reinitialize();
-				}
-				return;
-			}
 
-			// Load CSS if not present
 			if (!document.querySelector('link[href*="access.css"]')) {
 				var css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/early-access/access.css';
 				document.head.appendChild(css);
 			}
-			
-			// Load JS - handle both new load and reload scenarios
-			var existingScript = document.querySelector('script[src*="access.js"]');
-			if (existingScript) {
-				existingScript.remove(); // Force reload if script exists but instance missing
+
+			// The manager class is private to the module IIFE; call its public initializer.
+			if (typeof window.b2bkingEarlyAccessInitialize === 'function') {
+				window.b2bkingEarlyAccessInitialize();
+				return;
 			}
-			
+
+			if (window.b2bkingEarlyAccessScriptLoaded ||
+				window.b2bkingEarlyAccessScriptLoading ||
+				document.querySelector('script[src*="access.js"]')) {
+				return;
+			}
+
+			window.b2bkingEarlyAccessScriptLoading = true;
 			$.ajax({
 				url: b2bking.plugin_url + '/modules/early-access/access.js',
 				dataType: 'script',
 				success: function() {
-					// The module's ready callback creates the manager; refresh only if it already exists.
-					// Do not call initB2BKingEarlyAccess() here: before the ready callback runs,
-					// that would request the same script a second time.
-					var earlyAccessManager = window.B2BKingEarlyAccess;
-					if (earlyAccessManager && typeof earlyAccessManager.reinitialize === 'function') {
-						earlyAccessManager.reinitialize();
+					window.b2bkingEarlyAccessScriptLoading = false;
+					if (typeof window.b2bkingEarlyAccessInitialize === 'function') {
+						window.b2bkingEarlyAccessInitialize();
 					}
+				},
+				error: function() {
+					window.b2bkingEarlyAccessScriptLoading = false;
 				}
 			});
 		}
 
-		function initB2BKingGroupRulesProLog(){
+				function initB2BKingGroupRulesProLog(){
 			// Always check if container exists
 			if ($('#b2bking_group_rules_pro_log_main_container').length === 0) {
 				return;
