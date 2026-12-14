@@ -5646,7 +5646,9 @@
 								}
 							}
 						}).fail(function(xhr, status, error) {
-							showB2BKingAdminRequestError('Offer product prepopulation', error || status);
+							if (status !== 'abort') {
+								showB2BKingAdminRequestError('Offer product prepopulation', error || status);
+							}
 						});
 					} else {
 						// It's custom text, show the text input and hide the dropdown
