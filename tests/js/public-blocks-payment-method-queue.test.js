@@ -13,12 +13,13 @@ const source = fs.readFileSync(
 
 function extractQueueSource() {
   const startMarker = 'var b2bkingBlocksPaymentMethodUpdateGeneration = 0;';
-  const endMarker = 'function refreshmethods(){';
+  const endMarker = '\n\t\t\t});\n\t\t\t\n\t\t}';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Blocks payment-method queue must exist');
   const end = source.indexOf(endMarker, start + startMarker.length);
-  assert.notEqual(end, -1, 'Blocks payment-method queue must end before order-pay refreshmethods');
-  return 'if (true) {\n' + source.slice(start, end) + '\n}';
+  assert.notEqual(end, -1, 'Blocks payment-method listener must close before the outer checkout branch');
+  const listenerEnd = end + '\n\t\t\t});'.length;
+  return 'if (true) {\n' + source.slice(start, listenerEnd) + '\n}';
 }
 
 function createPaymentInput(value) {
