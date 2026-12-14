@@ -2716,4 +2716,4 @@ Added a catch to that second request. On failure it now restores the quote butto
 
 Added a regression assertion that the post-upload quote submission chain has its own failure recovery.
 
-**Validation status:** Static checks #2033, production build #25, and runtime smoke test #910 were running when this entry was recorded. Results to be updated after completion. Local acceptance has not been run.
+**Validation status:** Static checks #2033 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #25 passed. Runtime smoke test #910 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
