@@ -2285,7 +2285,7 @@
     	            "", 
     	            "success"
     	        );
-			}.fail(function(xhr, status, error) {
+			).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Cache clearing', error || status);
 			});
 
@@ -2357,7 +2357,7 @@
 				  title: b2bking.settings_saved
 				});
 
-			}.fail(function(xhr, status, error) {
+			).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('B2C special-group settings save', error || status);
 			});
 		})
@@ -2726,7 +2726,7 @@
 	           	  title: b2bking.settings_saved
 	           	});
 	           	
-           }.fail(function(xhr, status, error) {
+           ).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Logged-out special-group settings save', error || status);
 			});
 
@@ -3967,7 +3967,7 @@
 		    	            "", 
 		    	            "success"
 		    	        );
-		  			}.fail(function(xhr, status, error) {
+		  			).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk user group assignment', error || status);
 			});
 			  }
@@ -4002,7 +4002,7 @@
 		    	            "", 
 		    	            "success"
 		    	        );
-  		        	}.fail(function(xhr, status, error) {
+  		        	).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk category assignment', error || status);
 			});
     		  }
