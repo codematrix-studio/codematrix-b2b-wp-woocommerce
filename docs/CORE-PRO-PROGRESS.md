@@ -2755,4 +2755,4 @@ The single-product bulk-order add handler replaced the button content with a loa
 
 The handler now snapshots the original button content before showing the loader. If stock lookup fails, it restores that content only while the original button remains connected to the document. The successful stock-check and add-to-cart paths are unchanged.
 
-**Validation status:** Static checks and runtime smoke tests are running. Production build result is pending. Local acceptance has not been run.
+**Validation status:** Static checks #2045 passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime smoke test #913 passed on PHP 8.2 and 8.5. Production build #28 passed and regenerated `public.min.js`. Local acceptance has not been run.
