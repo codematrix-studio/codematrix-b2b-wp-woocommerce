@@ -1681,6 +1681,8 @@
         }
     }
 
+    window.b2bkingGroupRulesProInitialize = initializeGroupRulesProPage;
+
     $(document)
         .off('b2bking_ajax_page_loaded.b2bkingGroupRulesProLifecycle')
         .on('b2bking_ajax_page_loaded.b2bkingGroupRulesProLifecycle', initializeGroupRulesProPage);
