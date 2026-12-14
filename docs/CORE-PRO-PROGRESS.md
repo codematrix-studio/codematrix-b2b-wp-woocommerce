@@ -2756,3 +2756,26 @@ The single-product bulk-order add handler replaced the button content with a loa
 The handler now snapshots the original button content before showing the loader. If stock lookup fails, it restores that content only while the original button remains connected to the document. The successful stock-check and add-to-cart paths are unchanged.
 
 **Validation status:** Static checks #2045 passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime smoke test #913 passed on PHP 8.2 and 8.5. Production build #28 passed and regenerated `public.min.js`. Local acceptance has not been run.
+
+
+## 232. Public account and purchase-list actions — restore controls after request failures (2026-12-14)
+
+**Source commit:** `3e45a574c748619f9e771537a4ad3834a3a2768f`.
+**Regression test commit:** `d361a59c05a190a0ccd7a692a3e65d454dce56f0`.
+**Test file:** `tests/js/public-action-button-failure-recovery.test.js`.
+**Production bundle:** Build #29 succeeded and regenerated `public.min.js`.
+
+Covered eight public actions whose failure handlers previously logged an error without consistently restoring the control needed for retry:
+
+1. Sending a message in an existing conversation — restore the original button markup.
+2. Starting a new conversation — restore the original button markup and scope the loader to the clicked button.
+3. Adding an offer to the cart — restore the original offer button markup.
+4. Deleting a subaccount — restore the original delete button markup and scope the loader to that button.
+5. Deleting a purchase list — replace the loader with the original icon.
+6. Updating a purchase list — replace the loader with the original icon.
+7. Logging in as a subaccount — restore the button's previous disabled state.
+8. Saving the current cart as a purchase list — prevent duplicate submissions while pending and restore the previous disabled state on failure.
+
+DOM restoration is guarded by the original control's connection state so a failed request does not write into a detached/replaced element. Successful navigation and server request payloads remain unchanged.
+
+**Validation status:** Production build #29 passed. Static checks #2049 and runtime smoke test #914 are running on PHP 8.2–8.5 and PHP 8.2/8.5 respectively. The regression test commit was pushed after the source commit; confirm that CI executes the new eight-test file before marking static validation complete. Local Herd acceptance has not been run.
