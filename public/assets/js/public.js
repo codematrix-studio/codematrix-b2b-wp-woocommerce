@@ -1768,12 +1768,29 @@ fetch(b2bking_display_settings.ajaxurl, {
 				exempt_vat_delivery_country();
 			});
 		}
+		// Ignore responses and delayed refreshes belonging to an older delivery country.
+		var b2bkingDeliveryCountryVatGeneration = 0;
+
 		function exempt_vat_delivery_country(){
 			var shippingCountryField = document.querySelector('#shipping_country');
+			if (!shippingCountryField) {
+				return;
+			}
+
+			var selectedCountry = String(shippingCountryField.value || '');
+			var requestGeneration = ++b2bkingDeliveryCountryVatGeneration;
+
+			function isCurrentDeliveryCountryVatRequest(){
+				return requestGeneration === b2bkingDeliveryCountryVatGeneration &&
+					shippingCountryField.isConnected &&
+					String(shippingCountryField.value || '') === selectedCountry &&
+					document.querySelector('#shipping_country') === shippingCountryField;
+			}
+
 			var datavar = new URLSearchParams({
 				action: 'b2bkingcheckdeliverycountryvat',
 				security: b2bking_display_settings.security,
-				deliverycountry: shippingCountryField ? shippingCountryField.value : '',
+				deliverycountry: selectedCountry,
 			});
 
 			fetch(b2bking_display_settings.ajaxurl, {
@@ -1788,12 +1805,22 @@ fetch(b2bking_display_settings.ajaxurl, {
 				if (!response.ok){
 					throw new Error('Delivery country VAT check failed: ' + response.status);
 				}
+				if (!isCurrentDeliveryCountryVatRequest()){
+					return;
+				}
+
 				setTimeout(function(){
+					if (!isCurrentDeliveryCountryVatRequest()){
+						return;
+					}
 					// Keep WooCommerce's public checkout event for compatibility.
 					$(document.body).trigger('update_checkout');
 				}, 250);
 			})
 			.catch(function(error){
+				if (!isCurrentDeliveryCountryVatRequest()){
+					return;
+				}
 				if (window.console && typeof window.console.warn === 'function'){
 					window.console.warn('B2BKing delivery country VAT check failed:', error);
 				}
