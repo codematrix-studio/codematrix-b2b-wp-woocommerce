@@ -5384,9 +5384,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 			// Only the newest calculation may replace this order-review fragment.
 			const requestGeneration = ++b2bkingOrderPayRefreshGeneration;
 			const isCurrentRequest = function() {
+				const currentPaymentMethod = document.querySelector('form#order_review input[name="payment_method"]:checked');
 				return requestGeneration === b2bkingOrderPayRefreshGeneration &&
 					orderReviewElement.isConnected &&
-					document.getElementById('order_review') === orderReviewElement;
+					document.getElementById('order_review') === orderReviewElement &&
+					(!currentPaymentMethod || String(currentPaymentMethod.value || '') === String(paymentMethod || ''));
 			};
 
 			const order_id = b2bking_display_settings.orderid;
