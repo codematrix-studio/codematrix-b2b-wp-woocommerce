@@ -62,7 +62,9 @@ test('Early Access AJAX loader calls reinitialize instead of registering documen
   assert.doesNotMatch(initializer, /B2BKingEarlyAccess\.init\(\)/);
 
   const success = initializer.slice(initializer.indexOf('success: function()'));
-  assert.match(success, /initB2BKingEarlyAccess\(\)/);
+  assert.match(success, /window\.B2BKingEarlyAccess/);
+  assert.match(success, /earlyAccessManager\.reinitialize\(\)/);
+  assert.doesNotMatch(success, /initB2BKingEarlyAccess\(\)/);
   assert.doesNotMatch(success, /B2BKingEarlyAccess\.init\(\)/);
 });
 
