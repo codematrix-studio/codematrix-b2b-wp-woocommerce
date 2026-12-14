@@ -2925,7 +2925,7 @@ Eight registration-field and admin preferences paths now recover from failed req
 7. Registration field duplication — report a failed duplication request rather than silently doing nothing.
 8. Posts-per-page preference save — report failures instead of leaving the selected preference apparently applied.
 
-**Validation status:** The combined static run #49374979029, which contains this batch and the next batch, passed on PHP 8.2, 8.3, 8.4 and 8.5. All 186 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, JSON validation and production-bundle verification passed. Runtime smoke test #49374422970 for this batch and the preceding registration/subaccount batch is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+**Validation status:** The combined static run #49374979029, which contains this batch and the next batch, passed on PHP 8.2, 8.3, 8.4 and 8.5. All 186 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, JSON validation and production-bundle verification passed. Runtime smoke test #49374422970 passed on both PHP 8.2 and PHP 8.5, including browser acceptance. Local Herd acceptance has not been run.
 
 
 ## 240. Admin global AJAX — page reload, offer email, dashboard and order customer (2026-12-14)
@@ -2946,3 +2946,21 @@ Eight admin paths now surface request failures and/or restore the prior UI state
 8. Save Tags/Brands without a conflicting option — likewise restore the prior checkbox states on failure.
 
 **Validation status:** Static run #49374979029 passed on PHP 8.2, 8.3, 8.4 and 8.5: 99 PHP validation tests and all 186 JavaScript regression tests passed, with JS/JSX syntax, tracked JSON and production-bundle checks successful. Runtime smoke test #49374978996 for the current source commit is running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+
+
+## 241. Admin Select2 — recover remote user, content and product search failures (2026-12-14)
+
+**Source commit:** `2aecfa58f3296e2a5256e5ac5c9a61f88562e5fb`.
+**Regression test commit:** `9b23e8dabfbbadbac6b553687e454ccdb2c83cd1`.
+**Test file:** `tests/js/admin-global-ajax-failure-recovery.test.js`.
+
+Added a shared Select2 AJAX transport that preserves the original success and failure callbacks and returns the original abortable jqXHR. It suppresses notifications for deliberate request aborts, while real network failures are shown through the shared admin error helper.
+
+Applied the transport to four search paths:
+
+1. Product Category Visibility and subaccount-transfer user dropdowns.
+2. Dynamic Rules user selector.
+3. Dynamic Rules product/category/tag/brand content selector.
+4. Offer product selector.
+
+**Validation status:** Static run #49375662825 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 194 JavaScript regression tests and 99 PHP validation tests passed; repository-wide JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime smoke test #49375662787 is running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
