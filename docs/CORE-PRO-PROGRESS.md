@@ -2779,3 +2779,25 @@ Covered eight public actions whose failure handlers previously logged an error w
 DOM restoration is guarded by the original control's connection state so a failed request does not write into a detached/replaced element. Successful navigation and server request payloads remain unchanged.
 
 **Validation status:** Static checks #2052 passed on PHP 8.2, 8.3, 8.4 and 8.5; all 123 JavaScript regression tests passed, including the eight new recovery tests. Production build #30 passed and regenerated `public.min.js`. Runtime smoke test #915 is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
+
+
+## 233. Public order/account actions — duplicate-request guards and retry recovery (2026-12-14)
+
+**Source commits:** `475d0ccef67343cee29faf4f60badf5f099eb300`, `679084bbbb3ae559f80f12945400ebe187c746e3`, `0ad9aef89582546deca9f875e4bb836212d439dc`.
+**Regression tests:** `bd25c0777b73a667761ead5d558673459109ea25`; compatibility fixtures updated in `f2fe01eed92bcc34b6bbec22cceb60ccf979f661`.
+**Test file:** `tests/js/public-order-account-retry-guards.test.js`.
+
+Eight public action flows were hardened:
+
+1. Subaccount creation — scope the loader and restoration to the clicked button; suppress duplicate submissions.
+2. Order approval — disable while pending and restore its previous state after a failed request.
+3. Order rejection/cancellation — same pending guard and failure recovery.
+4. Return to agent — prevent duplicate requests and restore the button after failure.
+5. Classic bulk-order add-to-cart — scope the loader/success state to the clicked form and restore its original markup on failure.
+6. Subaccount update — prevent duplicate requests and clear the pending marker when restoring the button after failure.
+7. Product-page add-to-list — ignore repeated clicks while the request button is disabled.
+8. Purchase-list deletion — prevent duplicate requests, retain confirmation cancellation behavior, and clear the pending marker after a failed request.
+
+The purchase-list deletion recovery also clears the pending marker independently of whether an icon was present, avoiding a permanently locked button.
+
+**Validation status:** Static checks #2058 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 131 JavaScript regression tests passed, including the eight new tests. Production build #33 passed and regenerated `public.min.js`. Runtime smoke test #918 is still running on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
