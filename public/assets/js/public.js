@@ -2210,19 +2210,54 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			});
 		});
-		var ignoreTime = false;
-		// get if there are multiple forms
-		if (jQuery('.b2bking_bulkorder_container_final').length > 1){
-			// we have multiple forms on same page, must load all initially, ignore latestsearchtime in first 5 seconds
-			var initialloadtime = Date.now();
-			ignoreTime = true;
-			setTimeout(function(){
-				ignoreTime = false;
-			}, 5000);
-		}
-		
+		// Each bulk-order product search input owns its own debounce timer and request generation.
+		// Searches in different rows/forms must never cancel or suppress one another.
+		var b2bking_bulkorder_search_states = new WeakMap();
 
-		var latestSearchTime = Date.now();
+		function b2bking_begin_bulkorder_search(input){
+			var state = b2bking_bulkorder_search_states.get(input);
+			if (!state){
+				state = {requestId: 0, timerId: null};
+				b2bking_bulkorder_search_states.set(input, state);
+			}
+
+			if (state.timerId !== null){
+				window.clearTimeout(state.timerId);
+				state.timerId = null;
+			}
+
+			state.requestId += 1;
+			return {state: state, requestId: state.requestId};
+		}
+
+		function b2bking_is_current_bulkorder_search(input, parent, token, expectedValue){
+			return !!input && !!parent && !!token && !!token.state &&
+				input.isConnected &&
+				parent.isConnected &&
+				parent.contains(input) &&
+				b2bking_bulkorder_search_states.get(input) === token.state &&
+				token.state.requestId === token.requestId &&
+				String(input.value || '').trim() === String(expectedValue || '').trim();
+		}
+
+		function b2bking_schedule_bulkorder_search(input, parent, token, expectedValue, delay, callback){
+			if (!b2bking_is_current_bulkorder_search(input, parent, token, expectedValue)){
+				return null;
+			}
+
+			var timerId = window.setTimeout(function(){
+				if (token.state.timerId === timerId){
+					token.state.timerId = null;
+				}
+				if (!b2bking_is_current_bulkorder_search(input, parent, token, expectedValue)){
+					return;
+				}
+				callback();
+			}, delay);
+
+			token.state.timerId = timerId;
+			return timerId;
+		}
 
 		// При включённом режиме целых значений убираем дробную часть количества.
 		document.body.addEventListener('input', function(event){
@@ -2235,10 +2270,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 		document.body.addEventListener('input', function(event){
 			var productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
 			if (!productSearchField) return;
-			let thisSearchTime = Date.now();
-			latestSearchTime = thisSearchTime;
+			var searchToken = b2bking_begin_bulkorder_search(productSearchField);
 			let parent = $(productSearchField).parent();
 			let inputValue = $(productSearchField).val();
+			var searchValue = String(inputValue || '');
 			let searchbyval = $('#b2bking_bulkorder_searchby_select').val();
 			if (typeof(searchbyval) === "undefined"){
 				searchbyval = 'productname';
@@ -2257,10 +2292,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (inputValue.length > 0){ // min x chars
 
 				// set timer for 600ms before loading the ajax search (resource consuming)
-				setTimeout(function(){
+				b2bking_schedule_bulkorder_search(productSearchField, parent[0], searchToken, searchValue, 600, function(){
 
 					// if in the last 2 seconds there's been no new searches or input
-					if (thisSearchTime === latestSearchTime || (ignoreTime) ){
+					if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)){
 						// run search AJAX function 
 						let formids = getIdsInForm();
 						inputValue = inputValue.trim();
@@ -2301,7 +2336,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 						})
 						.then(function(response) {							let display = '';
 							let results = response;
-							if (thisSearchTime === latestSearchTime || (ignoreTime)){
+							if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)){
 								if (parseInt(results) !== 1234){ // 1234 Integer for Empty
 									let resultsObject = JSON.parse(results);
 									Object.keys(resultsObject).forEach(function (key) {
@@ -2356,12 +2391,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 						})
 						.catch(function(error) {
 							console.warn('CodeMatrix B2B: bulk-order product search failed.', error);
-							if (thisSearchTime === latestSearchTime || ignoreTime) {
+							if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)) {
 								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>');
 							}
 						});
 					}
-				}, 600);
+				});
 				
 			} else {
 				parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').css('display','none');
@@ -3625,8 +3660,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				var mainthis = $(classicSearchField);
 				var mainthisparent = $(mainthis).parent().parent().parent();
-				let thisSearchTime = Date.now();
-				latestSearchTime = thisSearchTime;
+				var searchToken = b2bking_begin_bulkorder_search(classicSearchField);
+				var searchValue = String(classicSearchField.value || '');
 
 		        if (mainthis.length > 0){ // min x chars
 
@@ -3635,10 +3670,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 		        	// set timer for 600ms before loading the ajax search (resource consuming)
-		        	setTimeout(function(){
+		        	b2bking_schedule_bulkorder_search(classicSearchField, mainthisparent[0], searchToken, searchValue, 400, function(){
 
 		        		// if in the last 2 seconds there's been no new searches or input
-		        		if (thisSearchTime === latestSearchTime || (ignoreTime)){
+		        		if (b2bking_is_current_bulkorder_search(classicSearchField, mainthisparent[0], searchToken, searchValue)){
 
 		        			var excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();
 		        			var productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();
@@ -3652,7 +3687,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        			var datavar = {
 					            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 					            security: b2bking_display_settings.security,
-					            searchValue: $(mainthis).val(),
+					            searchValue: searchValue,
 					            dataType: 'json',
 					            theme: 'indigo',
 					            exclude: excludeval,
@@ -3685,7 +3720,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 								let display = '';
 								let results = response;
 								let html = '';
-								if (thisSearchTime === latestSearchTime || (ignoreTime)){
+								if (b2bking_is_current_bulkorder_search(classicSearchField, mainthisparent[0], searchToken, searchValue)){
 									if (parseInt(results) !== 1234){ // 1234 Integer for Empty
 										let resultsObject = JSON.parse(results);
 										Object.keys(resultsObject).forEach(function (index) {
@@ -3729,12 +3764,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 							
 						})
 						.catch(function(error) {
-							console.warn('CodeMatrix B2B: indigo bulk-order product search failed.', error);
+							if (b2bking_is_current_bulkorder_search(classicSearchField, mainthisparent[0], searchToken, searchValue)){
+								console.warn('CodeMatrix B2B: indigo bulk-order product search failed.', error);
+							}
 						});
 
 						}
 
-					}, 400);
+					});
 		        }
 			});
 
@@ -4044,10 +4081,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 				var creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream');
 				if (!creamSearchField) return;
 
-				let thisSearchTime = Date.now();
+				var searchToken = b2bking_begin_bulkorder_search(creamSearchField);
+				var searchValue = String(creamSearchField.value || '');
 				var mainthis = $(creamSearchField);
 				var mainthisparent = $(mainthis).parent().parent().parent().parent();
-				latestSearchTime = thisSearchTime;
 
 		        if (mainthis.length > 0){ // min x chars
 
@@ -4056,10 +4093,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 		        	// set timer for 600ms before loading the ajax search (resource consuming)
-		        	setTimeout(function(){
+		        	b2bking_schedule_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue, 400, function(){
 
 		        		// if in the last 2 seconds there's been no new searches or input
-		        		if (thisSearchTime === latestSearchTime || (ignoreTime)){
+		        		if (b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)){
 
 		        			var excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();
 		        			var productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();
@@ -4082,7 +4119,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        			var datavar = {
 					            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 					            security: b2bking_display_settings.security,
-					            searchValue: $(mainthis).val(),
+					            searchValue: searchValue,
 					            dataType: 'json',
 					            theme: 'cream',
 					            multiselect: multiselect,
@@ -4123,7 +4160,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 								let display = '';
 								let results = response;
 								let html = '';
-								if (thisSearchTime === latestSearchTime || (ignoreTime)){
+								if (b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)){
 									if (parseInt(results) !== 1234){ // 1234 Integer for Empty
 										let resultsObject = JSON.parse(results);
 										Object.keys(resultsObject).forEach(function (index) {
@@ -4173,12 +4210,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 							
 						})
 						.catch(function(error) {
-							console.warn('CodeMatrix B2B: cream bulk-order product search failed.', error);
+							if (b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)){
+								console.warn('CodeMatrix B2B: cream bulk-order product search failed.', error);
+							}
 						});
 
 						}
 
-					}, 400); //400
+					});
 		        }
 			});
 
