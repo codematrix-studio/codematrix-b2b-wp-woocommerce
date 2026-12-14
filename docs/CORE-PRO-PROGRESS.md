@@ -2731,7 +2731,7 @@ The handler now snapshots the current page HTML before showing the loader. On re
 
 Added a regression test for snapshot-before-loader and guarded restoration.
 
-**Validation status:** Static checks, production build, and WordPress/WooCommerce runtime validation are pending for this change. Local acceptance has not been run.
+**Validation status:** Static checks #2037 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #26 passed. Runtime smoke test #911 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
 
 ## 230. Bulk-order mass add — restore loader after stock lookup failure (2026-12-14)
 
@@ -2743,4 +2743,4 @@ The bulk-order “add selected” flow displayed a loading icon before requestin
 
 Added a catch to the stock-lookup request chain. On failure it logs a warning, restores the normal add-selected icon and hides the loader. The separate request that actually adds products already has its own recovery and remains unchanged.
 
-**Validation status:** Static checks, production build, and WordPress/WooCommerce runtime validation are running. Local acceptance has not been run.
+**Validation status:** Static checks #2040 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #27 passed. Runtime smoke test #912 is still running on PHP 8.2 and 8.5. Local acceptance has not been run.
