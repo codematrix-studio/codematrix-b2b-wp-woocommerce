@@ -5,8 +5,7 @@
 (function($) {
     'use strict';
 
-    // Expose module-load state to the admin AJAX loader; the manager class itself stays private.
-    window.b2bkingGroupRulesProScriptLoaded = true;
+    // The manager class stays private to this IIFE; only the loader state is shared.
     window.b2bkingGroupRulesProScriptLoading = false;
 
     class B2BKingGroupRulesPro {
@@ -1682,6 +1681,8 @@
     }
 
     window.b2bkingGroupRulesProInitialize = initializeGroupRulesProPage;
+    // Mark the module loaded only after its public initializer has been exported.
+    window.b2bkingGroupRulesProScriptLoaded = true;
 
     $(document)
         .off('b2bking_ajax_page_loaded.b2bkingGroupRulesProLifecycle')
