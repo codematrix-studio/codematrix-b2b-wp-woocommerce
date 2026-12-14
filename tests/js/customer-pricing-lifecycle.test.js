@@ -60,7 +60,7 @@ test('product pricing modal ignores responses from a closed or superseded modal'
   assert.match(block, /customerPricingProductModalGeneration\+\+/);
   assert.match(block, /var modalGeneration = customerPricingProductModalGeneration/);
   assert.match(block, /var modalPopup = Swal\.getPopup\(\)/);
-  assert.equal((block.match(/modalGeneration !== customerPricingProductModalGeneration/g) || []).length, 2);
+  assert.equal((block.match(/modalGeneration !== Number\(window\.b2bkingCustomerPricingProductModalGeneration\)/g) || []).length, 2);
   assert.match(block, /!modalPopup\.isConnected/);
   assert.match(block, /Swal\.getPopup\(\) !== modalPopup/);
 
@@ -80,4 +80,5 @@ test('reloading Customer Pricing closes only its own old modal and advances moda
   assert.match(controllerSetup, /Swal\.close\(\)/);
   assert.match(controllerSetup, /Number\(window\.b2bkingCustomerPricingProductModalGeneration \|\| 0\) \+ 1/);
   assert.match(controllerSetup, /window\.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration/);
+  assert.match(controllerSetup, /previousPopup\.classList\.contains\('b2bking-crm-swal-popup'\)/);
 });
