@@ -3776,7 +3776,9 @@
 
 					$.post(ajaxurl, datavar, function(response){
 						window.location.reload();
-					});
+					}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration approval', error || status);
+			});
 				  }
 				});
 			}
@@ -3802,7 +3804,9 @@
 
   				$.post(ajaxurl, datavar, function(response){
   					window.location = b2bking.reject_redirection_url;
-  				});
+  				}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration rejection', error || status);
+			});
 			  }
 			});
 
@@ -3828,7 +3832,9 @@
 
 					$.post(ajaxurl, datavar, function(response){
 						window.location.reload();
-					});
+					}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration deactivation', error || status);
+			});
 			  }
 			});
 
@@ -3856,7 +3862,9 @@
 					window.URL.revokeObjectURL(url);
 					a.remove();
 
-				});
+				}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Registration attachment download', error || status);
+			});
 			} else if (parseInt(b2bking.download_go_to_file) === 2){
 				window.location = b2bking.adminurl+'upload.php?item='+attachment;
 			} else {
@@ -4036,7 +4044,9 @@
 		    	            "", 
 		    	            "success"
 		    	        );
-		  			});
+		  			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Bulk subaccount assignment', error || status);
+			});
     		  }
     		});
         });
@@ -4068,7 +4078,9 @@
 			    	            "", 
 			    	            "success"
 			    	        );
-		  			});
+		  			}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Bulk regular-account restoration', error || status);
+			});
     		  }
     		});
         });
@@ -4239,7 +4251,9 @@
 
 				$.post(ajaxurl, datavar, function(response){
 					window.location.reload();
-				});
+				}).fail(function(xhr, status, error) {
+				showB2BKingAdminRequestError('Bulk variation price update', error || status);
+			});
         	}
         });
 
@@ -4563,6 +4577,7 @@
 	        }
 
 	        var checkbox = $(this);
+			var previousRequired = !datavar.enabled;
 	        	        
 			$.post(ajaxurl, datavar, function(response){
 				if (response === 'success'){
@@ -4584,6 +4599,10 @@
 					  title: b2bking.settings_saved
 					});
 				}
+			}).fail(function(xhr, status, error) {
+				checkbox.prop('checked', previousRequired);
+				checkbox.parent().parent().find('.b2bking_preview .required').css('display', previousRequired ? 'inline-block' : 'none');
+				showB2BKingAdminRequestError('Required-field toggle', error || status);
 			});
 		});
 
