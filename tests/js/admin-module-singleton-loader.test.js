@@ -62,10 +62,11 @@ test('Early Access AJAX loader calls reinitialize instead of registering documen
   assert.doesNotMatch(initializer, /B2BKingEarlyAccess\.init\(\)/);
 
   const success = initializer.slice(initializer.indexOf('success: function()'));
-  assert.match(success, /window\.B2BKingEarlyAccess/);
-  assert.match(success, /earlyAccessManager\.reinitialize\(\)/);
-  assert.doesNotMatch(success, /initB2BKingEarlyAccess\(\)/);
-  assert.doesNotMatch(success, /B2BKingEarlyAccess\.init\(\)/);
+  const executableSuccess = success.replace(/\/\/.*$/gm, '');
+  assert.match(executableSuccess, /window\.B2BKingEarlyAccess/);
+  assert.match(executableSuccess, /earlyAccessManager\.reinitialize\(\)/);
+  assert.doesNotMatch(executableSuccess, /initB2BKingEarlyAccess\(\)/);
+  assert.doesNotMatch(executableSuccess, /B2BKingEarlyAccess\.init\(\)/);
 });
 
 test('individual editor AJAX loaders delegate to idempotent root-aware initializers', () => {
