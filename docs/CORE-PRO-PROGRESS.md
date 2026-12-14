@@ -1,3 +1,24 @@
+## 214. Customer Pricing — guard late AJAX callbacks after CRM navigation or modal replacement (2026-12-14)
+
+**Source commits:**
+- `86c19f5089b85bf6af07f5a63245e7ad8c296321` — add DOM-connected checks for CRM product-list responses, price-save callbacks and save-all completion; add a product-modal generation and popup-identity guard.
+- `65ed7e2224c2b180503d0ca5703e5955f076a382` — close only the module-owned SweetAlert popup when the Customer Pricing script is re-evaluated and advance the modal generation to invalidate prior requests.
+
+**Standalone regression commit:** `354f1602f555a7c8e4556b30fdad18424a4b7a42`.
+
+The Customer Pricing script already aborted its previous delegated event controller when re-evaluated and its CRM product-list loader already used a per-wrapper request ID. The remaining gap was response callbacks that still referenced DOM removed by the admin AJAX shell:
+- CRM list success/failure handlers could update a detached wrapper if that wrapper had left the document while the request was in flight.
+- Individual price-save success/failure callbacks and the Save All completion callback could update detached row/button/status nodes.
+- The product pricing SweetAlert callback could receive a response after its modal had been closed or replaced by a second product modal, and then write the first product's markup into the currently open popup.
+
+Added `isConnectedPricingElement()` checks before CRM list and row/status updates. Save-all requests are still allowed to finish; the completion handler changes the button/status only if both elements are still connected. Individual price-save mutations are not aborted, so the server-side price update can finish, but detached row callbacks no longer manipulate stale UI.
+
+Product modal requests now capture a monotonically increasing modal generation and the exact popup element. Success/failure callbacks update SweetAlert only when the generation is still current, the captured popup remains connected and is still the active popup. Re-evaluating Customer Pricing closes only a popup carrying this module's `b2bking-crm-swal-popup` class and advances the generation so a previous request cannot update a later modal.
+
+Added five standalone tests covering the CRM wrapper request guards, detached row save callbacks, save-all completion, stale/closed product modals and module reload cleanup.
+
+**Validation status:** Static CI #1957 passed for the source changes on PHP 8.2, 8.3, 8.4 and 8.5. Static CI #1959 passed all five new standalone JavaScript regressions on PHP 8.2–8.5. Runtime CI #886 is exercising the source changes; Runtime CI #887 is exercising the new regression suite. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 213. Dynamic and Group Rules browser regressions — use explicit module initializers and wait on page-owned work (2026-12-14)
 
 **Browser-test commits:**
@@ -10,7 +31,7 @@ Two browser tests were using assumptions that were not reliable in the WordPress
 
 These tests now exercise the same public entry point used by `adminglobal.js`, rather than relying on jQuery ready to replay after the document has already become ready.
 
-**Validation status:** Runtime #871/#872 showed 31/34 browser tests passing; the failures exposed the test synchronization issues above. Runtime #884/#885 are queued for the revised browser tests. Static #1954/#1955 are queued for the test commits. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1954 and #1955 passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #871/#872 showed 31/34 browser tests passing; the failures exposed the test synchronization issues above. Runtime #884 has passed its browser acceptance step on PHP 8.2 and 8.5 and is completing HTTP/runtime checks. Runtime #885 is running the revised Group Rules browser regression on PHP 8.2 and 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 212. Admin AJAX module loader — expose public initializers for IIFE-scoped Rules and Early Access managers (2026-12-14)
 
