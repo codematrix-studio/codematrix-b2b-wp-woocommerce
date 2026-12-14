@@ -1330,9 +1330,14 @@
 				};
 			}
 			
-			// Check if already loaded
+			// Reuse the page singleton if the script was already loaded.
 			if (typeof B2BKingGroupRulesPro !== 'undefined') {
-				new B2BKingGroupRulesPro();
+				var existingInstance = window.b2bkingGroupRulesProInstance;
+				if (existingInstance && typeof existingInstance.reinitialize === 'function') {
+					existingInstance.reinitialize();
+				} else {
+					window.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro();
+				}
 				return;
 			}
 
@@ -1354,10 +1359,9 @@
 				url: b2bking.plugin_url + '/modules/group-rules/admin/assets/js/group-rules-pro.js',
 				dataType: 'script',
 				success: function() {
-					// Force initialization since document.ready won't fire for AJAX loaded scripts
-					if (typeof B2BKingGroupRulesPro !== 'undefined' && $('#b2bking_group_rules_pro_main_container').length > 0) {
-						new B2BKingGroupRulesPro();
-					}
+					// The module's own ready/AJAX initializer owns the singleton.
+					// Calling this helper reuses that instance if ready already ran.
+					initB2BKingGroupRulesPro();
 				}
 			});
 		}
@@ -1445,9 +1449,14 @@
 				};
 			}
 			
-			// Check if already loaded
+			// Reuse the page singleton if the script was already loaded.
 			if (typeof B2BKingDynamicRulesPro !== 'undefined') {
-				new B2BKingDynamicRulesPro();
+				var existingInstance = window.b2bkingDynamicRulesProInstance;
+				if (existingInstance && typeof existingInstance.reinitialize === 'function') {
+					existingInstance.reinitialize();
+				} else {
+					window.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro();
+				}
 				return;
 			}
 
@@ -1469,10 +1478,9 @@
 				url: b2bking.plugin_url + '/modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js',
 				dataType: 'script',
 				success: function() {
-					// Force initialization since document.ready won't fire for AJAX loaded scripts
-					if (typeof B2BKingDynamicRulesPro !== 'undefined' && $('#b2bking_dynamic_rules_pro_main_container').length > 0) {
-						new B2BKingDynamicRulesPro();
-					}
+					// The module's own ready/AJAX initializer owns the singleton.
+					// Calling this helper reuses that instance if ready already ran.
+					initB2BKingDynamicRulesPro();
 				}
 			});
 		}
@@ -1558,11 +1566,10 @@
 				};
 			}
 			
-			// Check if already loaded and initialized
+			// Reuse the existing manager without registering another set of document listeners.
 			if (typeof B2BKingEarlyAccess !== 'undefined' && B2BKingEarlyAccess) {
-				// Re-initialize if needed (the instance already exists)
-				if (typeof B2BKingEarlyAccess.init === 'function') {
-					B2BKingEarlyAccess.init();
+				if (typeof B2BKingEarlyAccess.reinitialize === 'function') {
+					B2BKingEarlyAccess.reinitialize();
 				}
 				return;
 			}
@@ -1585,14 +1592,8 @@
 				url: b2bking.plugin_url + '/modules/early-access/access.js',
 				dataType: 'script',
 				success: function() {
-					// The script automatically creates window.B2BKingEarlyAccess instance
-					// No need to manually instantiate since it's done in the script
-					if (typeof B2BKingEarlyAccess !== 'undefined' && B2BKingEarlyAccess) {
-						// Re-initialize if needed
-						if (typeof B2BKingEarlyAccess.init === 'function') {
-							B2BKingEarlyAccess.init();
-						}
-					}
+					// The script creates/reuses the manager; this helper only refreshes page data.
+					initB2BKingEarlyAccess();
 				}
 			});
 		}
