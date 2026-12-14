@@ -40,8 +40,11 @@ test('Group Rules AJAX loader calls the public module initializer and prevents d
   assert.doesNotMatch(initializer, /typeof B2BKingGroupRulesPro/);
   assert.doesNotMatch(initializer, /new B2BKingGroupRulesPro\(/);
 
-  assert.match(groupRulesSource, /window\.b2bkingGroupRulesProScriptLoaded = true/);
-  assert.match(groupRulesSource, /window\.b2bkingGroupRulesProInitialize = initializeGroupRulesProPage/);
+  const groupInitializerExport = groupRulesSource.indexOf('window.b2bkingGroupRulesProInitialize = initializeGroupRulesProPage;');
+  const groupLoadedFlag = groupRulesSource.indexOf('window.b2bkingGroupRulesProScriptLoaded = true;');
+  assert.notEqual(groupInitializerExport, -1);
+  assert.notEqual(groupLoadedFlag, -1);
+  assert.ok(groupInitializerExport < groupLoadedFlag, 'Group Rules only marks the script loaded after exporting its initializer');
   assert.match(groupRulesSource, /window\.b2bkingGroupRulesProInstance = new B2BKingGroupRulesPro\(\)/);
 });
 
@@ -62,8 +65,11 @@ test('Dynamic Rules AJAX loader calls the public module initializer and prevents
   assert.doesNotMatch(initializer, /typeof B2BKingDynamicRulesPro/);
   assert.doesNotMatch(initializer, /new B2BKingDynamicRulesPro\(/);
 
-  assert.match(dynamicRulesSource, /window\.b2bkingDynamicRulesProScriptLoaded = true/);
-  assert.match(dynamicRulesSource, /window\.b2bkingDynamicRulesProInitialize = initializeDynamicRulesProPage/);
+  const dynamicInitializerExport = dynamicRulesSource.indexOf('window.b2bkingDynamicRulesProInitialize = initializeDynamicRulesProPage;');
+  const dynamicLoadedFlag = dynamicRulesSource.indexOf('window.b2bkingDynamicRulesProScriptLoaded = true;');
+  assert.notEqual(dynamicInitializerExport, -1);
+  assert.notEqual(dynamicLoadedFlag, -1);
+  assert.ok(dynamicInitializerExport < dynamicLoadedFlag, 'Dynamic Rules only marks the script loaded after exporting its initializer');
   assert.match(dynamicRulesSource, /window\.b2bkingDynamicRulesProInstance = new B2BKingDynamicRulesPro\(\)/);
 });
 
@@ -82,8 +88,11 @@ test('Early Access AJAX loader calls the public module initializer and prevents 
   assert.match(initializer, /window\.b2bkingEarlyAccessScriptLoading = true/);
   assert.match(initializer, /window\.b2bkingEarlyAccessScriptLoading = false/);
 
-  assert.match(earlyAccessSource, /window\.b2bkingEarlyAccessScriptLoaded = true/);
-  assert.match(earlyAccessSource, /window\.b2bkingEarlyAccessInitialize = initializeEarlyAccessManager/);
+  const earlyInitializerExport = earlyAccessSource.indexOf('window.b2bkingEarlyAccessInitialize = initializeEarlyAccessManager;');
+  const earlyLoadedFlag = earlyAccessSource.indexOf('window.b2bkingEarlyAccessScriptLoaded = true;');
+  assert.notEqual(earlyInitializerExport, -1);
+  assert.notEqual(earlyLoadedFlag, -1);
+  assert.ok(earlyInitializerExport < earlyLoadedFlag, 'Early Access only marks the script loaded after exporting its initializer');
   assert.match(earlyAccessSource, /window\.B2BKingEarlyAccess = new B2BKingEarlyAccessManager\(\)/);
 });
 
