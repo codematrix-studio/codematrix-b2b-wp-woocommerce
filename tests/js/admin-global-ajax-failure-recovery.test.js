@@ -126,3 +126,45 @@ test('bulk user group and category assignments report request failures', () => {
   assert.match(categories, /\.fail\(function\(xhr, status, error\)/);
   assert.match(categories, /showB2BKingAdminRequestError\('Bulk category assignment'/);
 });
+
+
+test('registration approval, rejection and deactivation requests report failures', () => {
+  const approve = section("addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_approve'", "addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_reject'");
+  const reject = section("addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_reject'", "addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_deactivate'");
+  const deactivate = section("addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_deactivate'", '// Download registration files');
+  assert.match(approve, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(approve, /Registration approval/);
+  assert.match(reject, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(reject, /Registration rejection/);
+  assert.match(deactivate, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(deactivate, /Registration deactivation/);
+});
+
+test('registration attachment download reports a failed protected download request', () => {
+  const code = section('// Download registration files', 'updateAddToBilling();');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Registration attachment download/);
+});
+
+test('bulk subaccount assignment and regular-account restoration report failures', () => {
+  const assign = section("addNativeDelegatedHandler('click', '#b2bking_set_accounts_as_subaccounts'", "addNativeDelegatedHandler('click', '#b2bking_set_subaccounts_regular_button'");
+  const restore = section("addNativeDelegatedHandler('click', '#b2bking_set_subaccounts_regular_button'", '// On clicking transfer subaccounts');
+  assert.match(assign, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(assign, /Bulk subaccount assignment/);
+  assert.match(restore, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(restore, /Bulk regular-account restoration/);
+});
+
+test('bulk variation price update reports request failure', () => {
+  const code = section("addNativeDelegatedHandler('change', '.wc-metaboxes-wrapper #field_to_edit'", '// print user registration data');
+  assert.match(code, /\.fail\(function\(xhr, status, error\)/);
+  assert.match(code, /Bulk variation price update/);
+});
+
+test('required-field toggle restores checkbox and preview after request failure', () => {
+  const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input_required'", '// on clicking Registration Form Shortcodes button');
+  assert.match(code, /var previousRequired = !datavar\.enabled/);
+  assert.match(code, /checkbox\.prop\('checked', previousRequired\)/);
+  assert.match(code, /\.b2bking_preview \.required/);
+  assert.match(code, /Required-field toggle/);
+});
