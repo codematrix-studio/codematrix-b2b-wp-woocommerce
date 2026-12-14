@@ -17,7 +17,7 @@ The loaders now reuse the global Rules instances and call `reinitialize()`; if a
 
 Added standalone regression checks for all three module loaders and their success callbacks. The individual editor loaders continue to call their own root-aware idempotent initialization functions.
 
-**Validation status:** Static CI #1932 passed for the loader source. Static CI #1934 passed the first corrected regression suite on PHP 8.2–8.5. Static CI #1933 had failed only because the test's broad `new Class()` assertion matched `new URLSearchParams()`; that test assertion was corrected. Static CI #1935/#1936 are validating the Early Access success-callback race fix and its updated test. Runtime CI #871/#872 are in progress for the loader source and Early Access callback correction. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1932 passed the loader source; Static CI #1934 passed the corrected manager-constructor assertions; Static CI #1935 passed the Early Access AJAX success-callback source change; Static CI #1938 passed the final loader regression suite on PHP 8.2, 8.3, 8.4 and 8.5. Earlier #1933 failed because the test's broad `new Class()` pattern matched `new URLSearchParams()`; #1936/#1937 failed because the not-match assertion also matched an explanatory comment. Both test-only issues are corrected in `a76816e2` and `fb97c370`. Runtime CI #871/#872 are still running browser acceptance on PHP 8.2 and 8.5; no failing browser step has been reported yet. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 210. Reports page — cancel stale report-data requests on filters and AJAX navigation (2026-12-14)
 
@@ -31,7 +31,7 @@ The request is now tracked in `b2bkingReportsDataRequest`. A new filter request 
 
 Added standalone tests for page identity, filter-request replacement, navigation cancellation and the stale-response guard before report DOM updates.
 
-**Validation status:** Static CI #1929 passed the source change across PHP 8.2–8.5. Static CI #1930 failed only because the new helper test assumed the wrong source order; its extraction range was corrected in `ea5f6e71`, and Static CI #1931 passed all four PHP jobs. Runtime CI #870 is in progress for the report-request cleanup. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1929 passed the source change across PHP 8.2–8.5. Static #1930 failed only because the helper test assumed the wrong source order; the range correction is `ea5f6e71`, and Static #1931 passed all four PHP jobs. Runtime #870 passed in full on PHP 8.2 and PHP 8.5, including Browser Acceptance, HTTP/runtime checks, Price Storage/MyISAM, MCP Adapter transport, deactivation/reactivation and activation without WooCommerce. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 209. Admin AJAX page lifecycle — cancel page-owned delayed callbacks on reinitialization (2026-12-14)
 
@@ -46,7 +46,7 @@ Migrated the dashboard/reports reveal and failsafe delays, chart retries, catego
 
 Added standalone tests for normal callback execution, timer cancellation, stale-generation suppression, aborted-controller suppression and the cleanup order in `initialize_elements()`.
 
-**Validation status:** Static CI #1927 passed the source change across PHP 8.2–8.5. Static CI #1928 passed the standalone tests across all four PHP versions. Runtime CI #869 is in progress on PHP 8.2 and PHP 8.5. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static CI #1927 passed the source change across PHP 8.2–8.5. Static CI #1928 passed the standalone tests across all four PHP versions. Runtime #869 passed in full on PHP 8.2 and PHP 8.5, including the complete WordPress/WooCommerce runtime smoke. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 208. Group Rules search browser flow — open collapsed filters before filling the search input (2026-12-13)
 
