@@ -111,7 +111,7 @@ test('Cream multi-add blocks repeated clicks and restores the action after reque
 });
 
 test('Single bulk-order add blocks repeated clicks and releases its guard on every stock/cart outcome', () => {
-  const code = section("// add to cart button\n", '/* bulk variations table hide show variations */');
+  const code = section("// add to cart button\n", '// bulk variations table hide show variations');
   assert.match(code, /eventButton\.dataset\.requestPending === '1'/);
   assert.match(code, /eventButton\.dataset\.requestPending = '1'/);
   assert.match(code, /delete eventButton\.dataset\.requestPending/);
