@@ -5,6 +5,10 @@
 (function($) {
     'use strict';
 
+    // Expose module-load state to the admin AJAX loader; the manager class itself stays private.
+    window.b2bkingEarlyAccessScriptLoaded = true;
+    window.b2bkingEarlyAccessScriptLoading = false;
+
     class B2BKingEarlyAccessManager {
         constructor() {
             this.currentCategory = 'all';
