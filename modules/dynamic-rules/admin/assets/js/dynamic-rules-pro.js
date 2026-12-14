@@ -5,6 +5,10 @@
 (function($) {
     'use strict';
 
+    // Expose module-load state to the admin AJAX loader; the manager class itself stays private.
+    window.b2bkingDynamicRulesProScriptLoaded = true;
+    window.b2bkingDynamicRulesProScriptLoading = false;
+
     class B2BKingDynamicRulesPro {
         constructor() {
             this.rules = [];
