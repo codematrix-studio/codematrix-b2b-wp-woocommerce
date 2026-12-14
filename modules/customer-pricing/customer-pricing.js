@@ -7,7 +7,12 @@ jQuery(function($) {
 		window.b2bkingCustomerPricingEventController.abort();
 	}
 	var customerPricingEventController = new AbortController();
+	var customerPricingProductModalGeneration = Number(window.b2bkingCustomerPricingProductModalGeneration || 0);
 	window.b2bkingCustomerPricingEventController = customerPricingEventController;
+
+	function isConnectedPricingElement($element) {
+		return !!($element && $element.length && $element[0] && $element[0].isConnected);
+	}
 
 	function addNativeDelegatedHandler(type, selector, handler) {
 		document.addEventListener(type, function(event) {
@@ -38,7 +43,7 @@ jQuery(function($) {
 	}
 
 	function loadCrmPricing($wrap, page) {
-		if (!$wrap.length) { return; }
+		if (!isConnectedPricingElement($wrap)) { return; }
 		$wrap.data('b2bking-loaded', true);
 		var $table = $wrap.find('.b2bking-customer-pricing-table');
 		var requestId = Number($wrap.data('b2bking-request-id') || 0) + 1;
@@ -51,13 +56,15 @@ jQuery(function($) {
 			search: $wrap.find('.b2bking-customer-pricing-search').val(),
 			page: page || 1
 		}, function(response) {
-			if (Number($wrap.data('b2bking-request-id')) !== requestId) {
+			if (!isConnectedPricingElement($wrap) ||
+				Number($wrap.data('b2bking-request-id')) !== requestId) {
 				return;
 			}
 			$table.html(response && response.success && response.data ? response.data.html : '<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>').data('page', page || 1);
 			initPricingTooltips($table);
 		}).fail(function() {
-			if (Number($wrap.data('b2bking-request-id')) !== requestId) {
+			if (!isConnectedPricingElement($wrap) ||
+				Number($wrap.data('b2bking-request-id')) !== requestId) {
 				return;
 			}
 			$table.html('<div class="b2bking-crm-empty-state">' + setting('error', 'Error') + '</div>');
@@ -138,6 +145,9 @@ jQuery(function($) {
 		$row.next('.b2bking-customer-pricing-tiers-row').find('.b2bking-customer-pricing-tier-list').empty();
 		updateTierButton($row);
 		saveCustomerPrice($row, $status).done(function(response) {
+			if (!isConnectedPricingElement($row)) {
+				return;
+			}
 			if (response && response.success && !getTiers($row).length) {
 				$row.next('.b2bking-customer-pricing-tiers-row').remove();
 				$row.remove();
@@ -193,7 +203,7 @@ jQuery(function($) {
 				allSucceeded = false;
 			}).always(function() {
 				remaining--;
-				if (remaining === 0) {
+				if (remaining === 0 && isConnectedPricingElement($button) && isConnectedPricingElement($status)) {
 					$button.prop('disabled', false);
 					$status.text(allSucceeded ? setting('saved', 'Saved') : setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
 				}
@@ -224,6 +234,9 @@ jQuery(function($) {
 			tiers_present: 1,
 			tiers: getTiers($row)
 		}, function(response) {
+			if (!isConnectedPricingElement($row)) {
+				return;
+			}
 			var success = !!(response && response.success);
 			updateTierButton($row);
 			if (!quiet) {
@@ -237,7 +250,7 @@ jQuery(function($) {
 				});
 			}
 		}).fail(function() {
-			if (!quiet) {
+			if (!quiet && isConnectedPricingElement($row) && isConnectedPricingElement($status)) {
 				$status.text(setting('error', 'Error')).fadeIn().delay(1500).fadeOut();
 			}
 		});
@@ -279,6 +292,9 @@ jQuery(function($) {
 	addNativeDelegatedHandler('click', '.b2bking-product-customer-prices', function() {
 		if (typeof Swal === 'undefined') { return; }
 		var productId = $(this).data('product-id');
+		customerPricingProductModalGeneration++;
+		window.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration;
+		var modalGeneration = customerPricingProductModalGeneration;
 		Swal.fire({
 			width: 760,
 			padding: 0,
@@ -287,11 +303,24 @@ jQuery(function($) {
 			customClass: { popup: 'b2bking-crm-swal-popup', closeButton: 'b2bking-crm-close-btn' },
 			didOpen: function() {
 				Swal.showLoading();
-					$.post(ajaxurl, { action: 'b2bking_product_customer_prices', security: setting('security'), product_id: productId }).done(function(response) {
+				var modalPopup = Swal.getPopup();
+				$.post(ajaxurl, { action: 'b2bking_product_customer_prices', security: setting('security'), product_id: productId }).done(function(response) {
+					if (modalGeneration !== customerPricingProductModalGeneration ||
+						!modalPopup || !modalPopup.isConnected ||
+						(typeof Swal.isVisible === 'function' && !Swal.isVisible()) ||
+						Swal.getPopup() !== modalPopup) {
+						return;
+					}
 					Swal.update({ html: response && response.success && response.data ? response.data.html : setting('error', 'Error') });
 					Swal.hideLoading();
 					initUserSearch();
 				}).fail(function() {
+					if (modalGeneration !== customerPricingProductModalGeneration ||
+						!modalPopup || !modalPopup.isConnected ||
+						(typeof Swal.isVisible === 'function' && !Swal.isVisible()) ||
+						Swal.getPopup() !== modalPopup) {
+						return;
+					}
 					Swal.update({ html: setting('error', 'Error') });
 					Swal.hideLoading();
 				});
