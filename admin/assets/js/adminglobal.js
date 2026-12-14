@@ -5646,7 +5646,7 @@
 								}
 							}
 						}).fail(function(xhr, status, error) {
-							if (status !== 'abort') {
+							if (status !== 'abort' && $selector.length && $selector[0].isConnected) {
 								showB2BKingAdminRequestError('Offer product prepopulation', error || status);
 							}
 						});
