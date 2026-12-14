@@ -2744,3 +2744,15 @@ The bulk-order “add selected” flow displayed a loading icon before requestin
 Added a catch to the stock-lookup request chain. On failure it logs a warning, restores the normal add-selected icon and hides the loader. The separate request that actually adds products already has its own recovery and remains unchanged.
 
 **Validation status:** Static checks #2040 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production build #27 passed. Runtime smoke test #912: PHP 8.2 passed; PHP 8.5 failed in two unrelated existing browser tests (`tests/browser/dynamic-rules.spec.cjs`, login navigation/form-state) and completed the remaining 33 of 35 tests. No failure points to the bulk-order stock lookup change; investigate browser-suite state isolation separately. Local acceptance has not been run.
+
+## 231. Single bulk-order add — restore button after stock lookup failure (2026-12-14)
+
+**Source commit:** `56fd2f3362585842a98ac4b816bdcbbb3cd4aba8`.
+**Test commit:** `5bd51c3be79102dc69b0e39ea197abb82c56f44a`.
+**Test file:** `tests/js/public-single-bulk-order-stock-lookup-failure.test.js`.
+
+The single-product bulk-order add handler replaced the button content with a loader before checking available stock. Its request catch only logged the error, leaving the button stuck on the loader after a network or HTTP failure.
+
+The handler now snapshots the original button content before showing the loader. If stock lookup fails, it restores that content only while the original button remains connected to the document. The successful stock-check and add-to-cart paths are unchanged.
+
+**Validation status:** Static checks and runtime smoke tests are running. Production build result is pending. Local acceptance has not been run.
