@@ -83,3 +83,85 @@ test('navigation after-callback does not modify a page opened by a newer request
   assert.match(block, /if \(afterRequestId === b2bkingPageSwitchRequestId\)/);
   assert.match(block, /action\.after\(\)/);
 });
+
+
+test('admin page timeout scheduler clears and invalidates callbacks from the previous page', () => {
+  const start = adminSource.indexOf('function clearAdminPageTimeouts() {');
+  const end = adminSource.indexOf('function addNativeDelegatedHandler(type, selector, handler) {', start);
+  assert.notEqual(start, -1, 'Missing admin page timeout scheduler');
+  assert.notEqual(end, -1, 'Missing end marker for admin page timeout scheduler');
+
+  const schedulerSource = adminSource.slice(start, end);
+  const scheduled = new Map();
+  const cleared = [];
+  let nextTimerId = 1;
+  const context = {
+    b2bkingAdminPageGeneration: 1,
+    b2bkingAdminPageTimeouts: new Set(),
+    b2bkingAdminEventsController: { signal: { aborted: false } },
+    window: {
+      setTimeout(callback, delay) {
+        const id = nextTimerId++;
+        scheduled.set(id, { callback, delay });
+        return id;
+      },
+      clearTimeout(id) {
+        cleared.push(id);
+        scheduled.delete(id);
+      }
+    }
+  };
+
+  require('node:vm').runInNewContext(schedulerSource, context);
+
+  let callbackRuns = 0;
+  const firstTimer = context.scheduleAdminPageTimeout(() => callbackRuns++, 35);
+  assert.equal(context.b2bkingAdminPageTimeouts.has(firstTimer), true);
+  assert.equal(scheduled.get(firstTimer).delay, 35);
+
+  scheduled.get(firstTimer).callback();
+  assert.equal(callbackRuns, 1);
+  assert.equal(context.b2bkingAdminPageTimeouts.has(firstTimer), false);
+
+  const staleGenerationTimer = context.scheduleAdminPageTimeout(() => callbackRuns++, 50);
+  context.b2bkingAdminPageGeneration++;
+  scheduled.get(staleGenerationTimer).callback();
+  assert.equal(callbackRuns, 1, 'A callback from an older page generation must not run');
+
+  const staleControllerTimer = context.scheduleAdminPageTimeout(() => callbackRuns++, 50);
+  const oldController = context.b2bkingAdminEventsController;
+  context.b2bkingAdminEventsController = { signal: { aborted: false } };
+  oldController.signal.aborted = true;
+  scheduled.get(staleControllerTimer).callback();
+  assert.equal(callbackRuns, 1, 'A callback owned by an aborted controller must not run');
+
+  const remainingTimer = context.scheduleAdminPageTimeout(() => callbackRuns++, 100);
+  context.clearAdminPageTimeouts();
+  assert.equal(context.b2bkingAdminPageTimeouts.size, 0);
+  assert.equal(cleared.includes(remainingTimer), true);
+  assert.equal(scheduled.has(remainingTimer), false);
+});
+
+test('initialize_elements invalidates timers before aborting the previous page controller', () => {
+  const start = adminSource.indexOf('function initialize_elements(){');
+  const end = adminSource.indexOf('function initialize_on_b2bking_page_load(){', start);
+  assert.notEqual(start, -1, 'Missing initialize_elements()');
+  assert.notEqual(end, -1, 'Missing initialize_on_b2bking_page_load()');
+
+  const block = adminSource.slice(start, end);
+  const generation = block.indexOf('b2bkingAdminPageGeneration++;');
+  const clearTimers = block.indexOf('clearAdminPageTimeouts();');
+  const abortPreviousController = block.indexOf('b2bkingAdminEventsController.abort();');
+  const createController = block.indexOf('b2bkingAdminEventsController = new AbortController();');
+
+  assert.ok(generation !== -1 && generation < clearTimers);
+  assert.ok(clearTimers < abortPreviousController);
+  assert.ok(abortPreviousController < createController);
+  assert.match(block, /scheduleAdminPageTimeout\(/);
+  assert.equal(
+    (block.match(/\b(?:window\.)?setTimeout\s*\(/g) || []).length,
+    1,
+    'Only the independent CRM status-label reset may use a raw timeout inside initialize_elements()'
+  );
+  assert.match(block, /window\.setTimeout\(function\(\) \{ status\.style\.display = ''; \}, 2000\)/);
+});
