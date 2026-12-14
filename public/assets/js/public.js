@@ -1919,6 +1919,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		});
 
+		// Keep the pending state and loader local to the clicked subaccount form.
 		// On clicking "Create new subaccount"
 		document.body.addEventListener('click', function(event){
 			var createSubaccountButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
