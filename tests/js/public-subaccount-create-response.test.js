@@ -33,6 +33,11 @@ function createHarness() {
 
   const context = {
     buttonoriginal: '<button>Создать</button>',
+    createSubaccountButton: {
+      innerHTML: '<button>Создать</button>',
+      isConnected: true,
+      dataset: {}
+    },
     b2bking_display_settings: {
       newSubaccountAccountError: 'Ошибка создания учётной записи:',
       newSubaccountMaximumSubaccountsError: 'Достигнут лимит субаккаунтов.',
@@ -73,6 +78,9 @@ function createHarness() {
     handle(response) {
       handler(response);
       output.redirect = context.window.location;
+      if (response === 'error_maximum_subaccounts' || response.startsWith('error')) {
+        output.restoredButton = context.createSubaccountButton.innerHTML;
+      }
     }
   };
 }
@@ -170,7 +178,8 @@ test('a failed subaccount update restores the original button markup', () => {
   const originalMarkup = '<span class="button-icon">Save</span>';
   const button = {
     innerHTML: '<img class="b2bking_loader_icon_button" src="/loader.gif">',
-    isConnected: true
+    isConnected: true,
+    dataset: {requestPending: '1'}
   };
   const harness = createSubaccountUpdateErrorHarness(button, originalMarkup);
 
@@ -183,7 +192,8 @@ test('a failed subaccount update restores the original button markup', () => {
 test('a failed subaccount update does not mutate a detached button', () => {
   const button = {
     innerHTML: '<img class="b2bking_loader_icon_button" src="/loader.gif">',
-    isConnected: false
+    isConnected: false,
+    dataset: {requestPending: '1'}
   };
   const currentMarkup = button.innerHTML;
   const harness = createSubaccountUpdateErrorHarness(button, '<span>Save</span>');
