@@ -857,7 +857,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        					}
 	        				}
 	        				
-	        			});
+	        			})
+				.catch(function(){
+					quote_button_reset(b2bking_display_settings.quote_request_failed);
+				});
 			        }
 
 					
