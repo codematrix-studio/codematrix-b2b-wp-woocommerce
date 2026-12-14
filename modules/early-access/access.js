@@ -516,9 +516,8 @@
         }
     }
 
-    // The admin AJAX loader may request access.js more than once.
-    // Reuse the existing manager so document-level handlers are registered only once.
-    $(document).ready(function() {
+    // Expose a narrow initializer for the admin AJAX loader without exposing the class.
+    function initializeEarlyAccessManager() {
         const existingManager = window.B2BKingEarlyAccess;
         if (existingManager && typeof existingManager.reinitialize === 'function') {
             existingManager.reinitialize();
@@ -526,6 +525,12 @@
         }
 
         window.B2BKingEarlyAccess = new B2BKingEarlyAccessManager();
-    });
+    }
+
+    window.b2bkingEarlyAccessInitialize = initializeEarlyAccessManager;
+
+    // The admin AJAX loader may evaluate this script again after replacing page content.
+    // Reuse the manager so document-level listeners are not registered more than once.
+    $(document).ready(initializeEarlyAccessManager);
 
 })(jQuery);
