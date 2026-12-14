@@ -2825,19 +2825,19 @@ Eight public action paths were hardened:
 
 ## 235. Cream bulk-order multi-add — validate stock results and release auto-pagination waiters (2026-12-14)
 
-**Source commits:** \`2bff74d09cc4e4c5054d86ed73a7fa326139f638\`, \`3f57c1054254696297e4dc1f00b8548d1e362873\`.
-**Regression test commit:** \`3582350c28d8055e917a0b925d0fa57989bef90b\`.
-**Test file:** \`tests/js/public-bulk-order-multi-add-outcomes.test.js\`.
+**Source commits:** `2bff74d09cc4e4c5054d86ed73a7fa326139f638`, `3f57c1054254696297e4dc1f00b8548d1e362873`.
+**Regression test commit:** `3582350c28d8055e917a0b925d0fa57989bef90b`.
+**Test file:** `tests/js/public-bulk-order-multi-add-outcomes.test.js`.
 
 Hardened the Cream bulk-order multi-add flow around changing stock and automatic pagination:
 
 1. An empty addable selection now releases the automatic-pagination waiter asynchronously, so the listener can attach before the completion event fires.
 2. The stock response must contain a valid object map; missing, array-shaped or otherwise invalid maps fail through the existing recovery path.
 3. Every requested product must be present in the response with a finite numeric quantity; incomplete server responses no longer fall through as an undefined stock value.
-4. Only products that actually pass stock eligibility are included in the bulk cart payload. Non-addable products are not serialized as \`null\`.
+4. Only products that actually pass stock eligibility are included in the bulk cart payload. Non-addable products are not serialized as `null`.
 5. When no selected product remains addable, the cart request is skipped, the loader and pending marker are restored, and pagination receives a completion event.
 6. The original clicked Add Selected button is passed through the cart request and its pending marker is cleared on the same element after success/failure, rather than looking up a potentially replaced global button.
 7. Invalid quantity/attribute state releases the one-shot pagination waiter with a failure outcome without advancing the page.
 8. Stock lookup and cart submission failures also release the waiter with a failure outcome; automatic pagination now advances only after a successful multi-add completion.
 
-**Validation status:** Production build and static/runtime checks are running for the latest source and regression-test commits. Earlier source commit \`2bff74d0\` passed static checks and production build. Local Herd acceptance has not been run.
+**Validation status:** Static checks passed on PHP 8.2, 8.3, 8.4 and 8.5 (all 4 jobs successful). The PHP validation suite executed 99 tests with 0 failures; all 151 JavaScript tests passed, including the new multi-add outcome tests. Production JavaScript build passed for source commit `3f57c105` and regenerated `public.min.js`. WordPress/WooCommerce runtime smoke tests for source commit `3f57c105` are still running on PHP 8.2 and 8.5. The first static run exposed one overly narrow test regex; the assertion was corrected in test commit `9e472917`, and the next static run passed. Local Herd acceptance has not been run.
