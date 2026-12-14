@@ -1364,7 +1364,7 @@
 			});
 		}
 
-				function initB2BKingGroupRuleProEditor(){
+		function initB2BKingGroupRuleProEditor(){
 			// Always check if container exists
 			if ($('#b2bking_group_rule_pro_editor_main_container').length === 0) {
 				return;
@@ -1480,7 +1480,7 @@
 			});
 		}
 
-				function initB2BKingDynamicRuleProEditor(){
+		function initB2BKingDynamicRuleProEditor(){
 			// Always check if container exists
 			if ($('#b2bking_dynamic_rule_pro_editor_main_container').length === 0) {
 				return;
@@ -1594,7 +1594,7 @@
 			});
 		}
 
-				function initB2BKingGroupRulesProLog(){
+		function initB2BKingGroupRulesProLog(){
 			// Always check if container exists
 			if ($('#b2bking_group_rules_pro_log_main_container').length === 0) {
 				return;
