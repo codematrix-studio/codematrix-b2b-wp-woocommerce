@@ -14,11 +14,30 @@
 		// Each area has its own timer and request ID to prevent interference
 		var b2bking_accountingsubtotals_timers = {};
 		var b2bking_accountingsubtotals_request_ids = {};
-		function b2bking_format_price_via_ajax(price, callback, areaId){
-			// Use areaId to track separate areas independently
+		var b2bking_accountingsubtotals_scope_ids = new WeakMap();
+		var b2bking_accountingsubtotals_next_scope_id = 0;
+
+		function b2bking_get_accountingsubtotals_area_id(areaId, areaElement){
 			if (!areaId){
 				areaId = 'default';
 			}
+
+			// The same product may appear in more than one bulk-order form on a page.
+			// Scope its formatter generation to the actual subtotal/total DOM element.
+			if (areaElement && (typeof areaElement === 'object' || typeof areaElement === 'function')){
+				var scopeId = b2bking_accountingsubtotals_scope_ids.get(areaElement);
+				if (scopeId === undefined){
+					scopeId = ++b2bking_accountingsubtotals_next_scope_id;
+					b2bking_accountingsubtotals_scope_ids.set(areaElement, scopeId);
+				}
+				return areaId + '__scope_' + scopeId;
+			}
+
+			return areaId;
+		}
+
+		function b2bking_format_price_via_ajax(price, callback, areaId, areaElement){
+			areaId = b2bking_get_accountingsubtotals_area_id(areaId, areaElement);
 			
 			// Clear any existing timer for this area
 			if (b2bking_accountingsubtotals_timers[areaId] !== undefined && b2bking_accountingsubtotals_timers[areaId] !== null){
@@ -58,7 +77,8 @@
 				})
 				.then(function(response){
 					// Only execute callback if this is still the latest request for this area
-					if (current_request_id === b2bking_accountingsubtotals_request_ids[areaId]){
+					if (current_request_id === b2bking_accountingsubtotals_request_ids[areaId] &&
+						(!areaElement || areaElement.isConnected)){
 						callback(response);
 					}
 				})
@@ -2869,18 +2889,24 @@ fetch(b2bking_display_settings.ajaxurl, {
 	    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').attr('data-value', subtotal);
 
 	    				if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-	    					b2bking_format_price_via_ajax(subtotal, function(response){
-	    						$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').html(response);
-	    					}, 'line_subtotal_' + productID);
+	    					var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+	    					if (subtotalElement){
+	    						b2bking_format_price_via_ajax(subtotal, function(response){
+	    							subtotalElement.innerHTML = response;
+	    						}, 'line_subtotal_' + productID, subtotalElement);
+	    					}
 	    				} else {
 	    					$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').text(b2bking_display_settings.currency_symbol+subtotal.toFixed(b2bking_display_settings.woo_price_decimals));
 	    				}
 
 			    	} else {
 			    		if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-			    			b2bking_format_price_via_ajax(0, function(response){
-			    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').html(response);
-			    			}, 'line_subtotal_' + productID);
+			    			var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+			    			if (subtotalElement){
+			    				b2bking_format_price_via_ajax(0, function(response){
+			    					subtotalElement.innerHTML = response;
+			    				}, 'line_subtotal_' + productID, subtotalElement);
+			    			}
 			    		} else {
 			    			$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').text(b2bking_display_settings.currency_symbol+0);
 			    		}
@@ -2898,9 +2924,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 				    					return false;
 				    				}
 				    			});
-				    			b2bking_format_price_via_ajax(0, function(response){
-				    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').html(response);
-				    			}, 'line_subtotal_' + emptyProductID);
+				    			var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+				    			if (subtotalElement){
+				    				b2bking_format_price_via_ajax(0, function(response){
+				    					subtotalElement.innerHTML = response;
+				    				}, 'line_subtotal_' + emptyProductID, subtotalElement);
+				    			}
 				    		} else {
 				    			$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').text(b2bking_display_settings.currency_symbol+0);
 				    		}
@@ -2990,9 +3019,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').attr('data-value', subtotal);
 
 			    				if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-			    					b2bking_format_price_via_ajax(subtotal, function(response){
-			    						$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').html(response);
-			    					}, 'line_subtotal_' + productID);
+			    					var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+			    					if (subtotalElement){
+			    						b2bking_format_price_via_ajax(subtotal, function(response){
+			    							subtotalElement.innerHTML = response;
+			    						}, 'line_subtotal_' + productID, subtotalElement);
+			    					}
 			    				} else {
 			    					$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').text(b2bking_display_settings.currency_symbol+subtotal.toFixed(b2bking_display_settings.woo_price_decimals));
 			    				}
@@ -3005,9 +3037,18 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 			if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-				b2bking_format_price_via_ajax(total, function(response){
-					$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').html(response);
-				}, 'bottom_total');
+				var currentBulkOrderForm = currentline && currentline.length
+					? currentline.closest('.b2bking_bulkorder_form_container')[0]
+					: null;
+				var bottomTotalElement = currentBulkOrderForm
+					? currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')
+					: document.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount');
+
+				if (bottomTotalElement){
+					b2bking_format_price_via_ajax(total, function(response){
+						bottomTotalElement.innerHTML = response;
+					}, 'bottom_total', bottomTotalElement);
+				}
 			} else {
 				$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').text(b2bking_display_settings.currency_symbol+total);	
 			}
@@ -3942,9 +3983,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 				let total = parseFloat(totalval);
 				
 				if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-					b2bking_format_price_via_ajax(total, function(response){
-						jQuery('.b2bking_bulkorder_bottom_total_value').html(response);
-					}, 'cream_bottom_total');
+					var creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');
+					if (creamBottomTotalElement){
+						b2bking_format_price_via_ajax(total, function(response){
+							creamBottomTotalElement.innerHTML = response;
+						}, 'cream_bottom_total', creamBottomTotalElement);
+					}
 				} else {
 					jQuery('.b2bking_bulkorder_bottom_total_value').html(b2bking_display_settings.currency_symbol + totalval);
 				}
