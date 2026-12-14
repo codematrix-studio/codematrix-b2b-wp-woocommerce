@@ -31,7 +31,7 @@ Two browser tests were using assumptions that were not reliable in the WordPress
 
 These tests now exercise the same public entry point used by `adminglobal.js`, rather than relying on jQuery ready to replay after the document has already become ready.
 
-**Validation status:** Static #1954 and #1955 passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #884 passed in full on PHP 8.2 and 8.5, including Browser Acceptance, Dynamic Rules HTTP, Price Storage/MyISAM, MCP Adapter transport, deactivation/reactivation and activation without WooCommerce. Runtime #885 passed the complete PHP 8.2 lane; PHP 8.5 passed Browser Acceptance and is completing the remaining HTTP/runtime checks. The earlier #871/#872 runs had 31/34 browser tests pass and exposed the synchronization assumptions corrected here. Local Herd and live WooCommerce acceptance remain outstanding.
+**Validation status:** Static #1954 and #1955 passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #884 and #885 both passed in full on PHP 8.2 and PHP 8.5, including Browser Acceptance, Dynamic Rules HTTP, Price Storage/MyISAM, MCP Adapter transport, deactivation/reactivation and activation without WooCommerce. The earlier #871/#872 runs had 31/34 browser tests pass and exposed the synchronization assumptions corrected here. Local Herd and live WooCommerce acceptance remain outstanding.
 
 ## 212. Admin AJAX module loader — expose public initializers for IIFE-scoped Rules and Early Access managers (2026-12-14)
 
