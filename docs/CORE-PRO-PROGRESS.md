@@ -2732,3 +2732,15 @@ The handler now snapshots the current page HTML before showing the loader. On re
 Added a regression test for snapshot-before-loader and guarded restoration.
 
 **Validation status:** Static checks, production build, and WordPress/WooCommerce runtime validation are pending for this change. Local acceptance has not been run.
+
+## 230. Bulk-order mass add — restore loader after stock lookup failure (2026-12-14)
+
+**Source commit:** `2a2b67cc8d4e43a6b08acd7411d2ffd288a30663`.
+**Test commit:** `2b8673fc6f482728e776ee3fc60657f492f7cb0d`.
+**Test file:** `tests/js/public-bulk-order-stock-lookup-failure.test.js`.
+
+The bulk-order “add selected” flow displayed a loading icon before requesting the available stock quantities. If that first request failed, the promise chain had no failure handler and the loading icon remained visible.
+
+Added a catch to the stock-lookup request chain. On failure it logs a warning, restores the normal add-selected icon and hides the loader. The separate request that actually adds products already has its own recovery and remains unchanged.
+
+**Validation status:** Static checks, production build, and WordPress/WooCommerce runtime validation are running. Local acceptance has not been run.
