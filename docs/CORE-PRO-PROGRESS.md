@@ -1,3 +1,43 @@
+## 216. Public bulk-order search — isolate debounce and response state per input (2026-12-14)
+
+**Source commit:** `afb22cdc3e35bdfd27244e47f698861ff796b68c`.
+**Unit regression commit:** `e85217b8409bd0476ae6b76253c15bfb1dea78c5`.
+**Production bundle commit:** `6e810e04b9da0ca7bf18d7687b873fc8c747fbf8`.
+
+The classic bulk-order, Indigo and Cream product-search handlers shared one `latestSearchTime` and one `ignoreTime` flag. Typing into one row/form could therefore suppress a valid response for a different row/form, even though those searches target separate result containers. Each handler also used an untracked 400/600 ms timeout; a removed/replaced search row could still start a request and later mutate a detached result container.
+
+Replaced the shared timestamp gate with a `WeakMap` keyed by the actual search input. Each input now owns its own request generation and debounce timer:
+- a new input event clears only that input's pending timer and advances only that input's generation;
+- simultaneous searches in separate bulk-order rows/forms remain independent;
+- responses and error callbacks update/render only while the input and containing row are still connected, the captured generation remains current, and the input value still matches the request value;
+- clearing/replacing a row invalidates pending work from its former input without cancelling unrelated searches.
+
+The search payloads, server AJAX action, 400/600 ms debounce intervals, price/stock maps and rendered result formats are unchanged.
+
+Added `tests/js/public-bulkorder-search-lifecycle.test.js` with six Node tests covering independent rows, per-input generation invalidation, debounce cancellation, detached DOM, value changes and the three classic/Indigo/Cream call sites.
+
+**Validation status:** Static CI #1981 passed the source change; Static CI #1982 passed all six new unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Production build workflow #12 passed and committed the regenerated `public/assets/js/public.min.js` as `6e810e04`. Runtime CI #895 is in progress, including browser, HTTP, MyISAM, MCP and activation checks. Local Herd and live WooCommerce acceptance remain outstanding.
+
+## 215. Early Access — guard delayed UI callbacks and AJAX responses after page replacement (2026-12-14)
+
+**Source commits:**
+- `99edf2260ebb8add35aa8dc01d4dc36bdeb2070b` — add page-generation, connected-root checks and a registry for page-owned timers; guard toggle, feature-info and feedback callbacks.
+- `42fbdeda13c446cb4c305a1612dd07e5a9aecc14` — call the Early Access cleanup hook when the admin AJAX loader leaves the Early Access screen.
+
+**Regression-test commits:**
+- `cd0bf9f885d4e156a09ed50b07421a1a6146e140` — six standalone unit tests for page identity, timeout cleanup and stale callback guards.
+- `c6dff5b197460d6016b748d823f442bbb71e5302` — delayed-toggle browser regression; ensure the test changes the checkbox state even when the seeded feature is already enabled.
+
+The Early Access manager is a singleton and its delegated document listeners intentionally survive AJAX page swaps. The remaining gap was page-owned work: category/card animation timers and asynchronous toggle, feature-info and feedback callbacks could still update old controls, notifications or page statistics after the Early Access root had been removed.
+
+Added a page generation and root identity to the manager, plus a registry for all delayed UI callbacks. Moving to a new root or leaving Early Access clears the old generation's timers and resets its feature/link state. Delayed animation/feedback callbacks run only while their captured generation and root remain current.
+
+Feature-toggle mutations and feedback submissions are not aborted: the server operation is allowed to finish. Their success/error/complete callbacks now check the captured root and originating element before changing the page. Feature-info responses use the same guard before opening a modal. The admin AJAX loader calls the cleanup hook when the page no longer contains the Early Access container.
+
+The browser regression delays a real feature-toggle AJAX response, removes the Early Access root, invokes page cleanup, then releases the response and verifies that no notification/statistics/feature UI callback runs and no old page timers remain.
+
+**Validation status:** Static CI #1972/#1973 passed the source and AJAX-loader changes; Static #1979/#1980 passed the six unit tests on PHP 8.2, 8.3, 8.4 and 8.5. Runtime #893 had 34/35 browser tests pass; its only failure was the test calling `.check()` on a checkbox that was already checked, so no change event/request occurred. The browser test was corrected in `c6dff5b1` to uncheck an initially checked feature or check an unchecked one. Runtime #894 passed Browser Acceptance on both PHP matrices and is completing the remaining HTTP/runtime checks. Local Herd and live WooCommerce acceptance remain outstanding.
+
 ## 214. Customer Pricing — guard late AJAX callbacks after CRM navigation or modal replacement (2026-12-14)
 
 **Source commits:**
