@@ -108,6 +108,7 @@ jobs:
           echo "CRM_FIXTURE_USER_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["user_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
           echo "CRM_FIXTURE_GROUP_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["group_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
           echo "CRM_FIXTURE_ATTACHMENT_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["attachment_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
+          echo "CRM_FIXTURE_PRODUCT_IDS=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo implode(",", array_map("intval", $d["product_ids"] ?? array()));' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
 
       - name: Run Dynamic Rules browser acceptance tests
         id: browser_acceptance
@@ -120,6 +121,7 @@ jobs:
           CRM_FIXTURE_USER_ID: ${{ env.CRM_FIXTURE_USER_ID }}
           CRM_FIXTURE_GROUP_ID: ${{ env.CRM_FIXTURE_GROUP_ID }}
           CRM_FIXTURE_ATTACHMENT_ID: ${{ env.CRM_FIXTURE_ATTACHMENT_ID }}
+          CRM_FIXTURE_PRODUCT_IDS: ${{ env.CRM_FIXTURE_PRODUCT_IDS }}
         run: |
           set -euo pipefail
           php -S 127.0.0.1:8080 -t "$WP_PATH" > "$RUNNER_TEMP/wp-browser-server.log" 2>&1 &
