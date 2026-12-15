@@ -3927,7 +3927,8 @@
 		        };
 
 				$.post(ajaxurl, datavar, function(response){
-					if (typeof response !== 'string' || response.trim() === '' || !/^https?:\\/\\//i.test(response.trim())) {
+					var responseUrl = typeof response === 'string' ? response.trim() : '';
+					if (!responseUrl || (responseUrl.indexOf('http://') !== 0 && responseUrl.indexOf('https://') !== 0)) {
 						showB2BKingAdminRequestError(
 							'Registration attachment download',
 							(response && response.data) || b2bking.error
@@ -3935,7 +3936,7 @@
 						return;
 					}
 
-					var url = response.trim();
+					var url = responseUrl;
 					var a = document.createElement('a');
 					a.href = url;
 					var fileName = url.split(/[?#]/)[0].split('/').pop() || 'attachment';
