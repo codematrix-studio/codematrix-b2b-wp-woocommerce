@@ -76,7 +76,7 @@ test('short report responses are rejected before any chart or summary DOM update
 
 test('all chart and export JSON segments are parsed and checked as arrays before rendering', () => {
   const required = [
-    'parsedArrays[0] = JSON.parse(data[index])',
+    'parsedArrays[index] = JSON.parse(data[index])',
     'if (!Array.isArray(parsedArrays[index]))',
     'throw new Error',
     'reportResponseError(error);',
