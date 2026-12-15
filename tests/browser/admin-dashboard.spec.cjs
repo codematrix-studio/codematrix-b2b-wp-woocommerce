@@ -637,7 +637,7 @@ test('Customer Pricing CRM editor saves all fixture prices and removes a cleared
     page.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[0]}"]`)
   ).toHaveCount(0);
   await expect(
-    page.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[1]}"] .b2bking-customer-regular`
+    page.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[1]}"] .b2bking-customer-regular`)
   ).toHaveValue(expectedPrices[1]);
 
   expect(pageErrors, 'Customer Pricing Save All/clear uncaught browser errors').toEqual([]);
