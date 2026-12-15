@@ -32,11 +32,11 @@ const loginHandler = section(
   "var loginButton = event.target.closest('.b2bking_subaccounts_account_button_login')",
   "document.addEventListener('click', function(event)"
 );
-const returnHandler = section(
-  switchJs,
-  "var returnAgentButton = event.target.closest('#b2bking_return_agent')",
-  ''
+const returnHandlerStart = switchJs.indexOf(
+  "var returnAgentButton = event.target.closest('#b2bking_return_agent')"
 );
+assert.notEqual(returnHandlerStart, -1, 'Expected return-to-agent handler');
+const returnHandler = switchJs.slice(returnHandlerStart);
 
 test('subaccount login requires an explicit success response before redirecting', () => {
   assert.ok(loginHandler.includes('return response.text()'));
