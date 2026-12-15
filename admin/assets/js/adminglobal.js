@@ -4306,34 +4306,37 @@
 
 
 					$.post(ajaxurl, datavar, function(response){
-						if (response.startsWith('vatfailed')){
-							if (response.length > 9){
-								var errordetails = response.slice(9);
-								var errordetails = errordetails.slice(0, -7);
-							} else {
-								var errordetails = '';
-							}
-
-							if (errordetails.trim().length>1){
-								errordetails = 'Validation error: ' + errordetails;
-							}
-
-							Swal.fire(
-			    	            b2bking.issue_occurred, 
-			    	            b2bking.user_has_been_updated_vat_failed + ' ' + errordetails, 
-			    	            "warning"
-			    	        );
-
-						} else {
-
-							Swal.fire(
-			    	            b2bking.success, 
-			    	            b2bking.user_has_been_updated, 
-			    	            "success"
-			    	        );
+						if (typeof response !== 'string') {
+							showB2BKingAdminRequestError(
+								'Registration data update',
+								(response && response.data) || b2bking.error
+							);
+							return;
 						}
 
-						
+						if (response.startsWith('vatfailed')) {
+							var errordetails = response.length > 9 ? response.slice(9).slice(0, -7) : '';
+							if (errordetails.trim().length > 1) {
+								errordetails = 'Validation error: ' + errordetails;
+							}
+							Swal.fire(
+								b2bking.issue_occurred,
+								b2bking.user_has_been_updated_vat_failed + ' ' + errordetails,
+								'warning'
+							);
+						} else if (response === 'success') {
+							Swal.fire(
+								b2bking.success,
+								b2bking.user_has_been_updated,
+								'success'
+							);
+						} else {
+							showB2BKingAdminRequestError(
+								'Registration data update',
+								b2bking.error
+							);
+						}
+
 					}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Registration data update', error || status);
 			});
