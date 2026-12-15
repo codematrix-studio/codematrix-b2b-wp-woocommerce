@@ -775,3 +775,21 @@ The new runtime assertions pass. The full browser suite passes **20/20 tests**, 
 Changed CRM Hub multiple-option targeting from substring-based `LIKE` checks to delimiter-aware `REGEXP` checks. Runtime regression fixtures verify that exact user/group tokens match while a longer identifier with the same prefix does not. Registered audience tokens are also checked as complete entries. The test fixtures are removed after the assertion.
 
 **Boundary:** this proves the listed exact-token and prefix-collision scenarios in disposable WordPress/WooCommerce CI. It is not a full audit or migration of legacy stored option values and does not cover every production database/version combination.
+
+
+## Customer Pricing — CRM Save All, persistence and clear — Runtime CI #49661958231 / Static CI #49661958174 (2026-12-15)
+
+**CI:** Runtime [49661958231](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49661958231) — SUCCESS on PHP 8.2 and 8.5; Static [49661958174](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49661958174) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Tested commit: `7314a46ef8802adf2af7a05d18bf51f8c4628830`.
+
+Added disposable CRM Hub product fixtures and a Playwright scenario that:
+
+- opens the customer's Pricing tab and confirms both fixture products are listed;
+- changes two individual regular prices and saves them together through Save All;
+- reloads the profile, reopens Pricing and verifies both values persisted;
+- clears one individual price, verifies the row disappears, reloads again and confirms the cleared price remains absent while the other price is preserved.
+
+The complete browser suite passed **36/36 tests** on both PHP versions. Runtime checks also passed WordPress/WooCommerce smoke tests, Dynamic Rules admin-ajax, MyISAM Price Storage, MCP Adapter HTTP transport and plugin reactivation. Static validation passed on all four PHP versions.
+
+An initial test attempt exposed two test-environment issues: after profile reload the CRM Hub defaults to Overview, so the Pricing tab must be reopened; and the floating Ubuntu runner image returned HTTP 403 while installing Chromium dependencies. The test now explicitly reopens Pricing, and Runtime CI is pinned to Ubuntu 24.04. No production pricing logic was changed in this package.
+
+**Boundary:** this verifies the CRM editor's Save All and clear lifecycle in disposable CI. Local Herd, live-store acceptance, third-party admin compatibility and production data migration remain **NOT TESTED**.
