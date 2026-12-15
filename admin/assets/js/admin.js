@@ -183,7 +183,10 @@
 					throw new Error('Test email request failed');
 				}
 				var result = await response.json();
-				window.alert((result && result.data && result.data.message) || b2bking.send_test_email_done);
+				if (!result || result.success !== true) {
+					throw new Error((result && result.data && result.data.message) || 'Test email request failed');
+				}
+				window.alert((result.data && result.data.message) || b2bking.send_test_email_done);
 			} catch (error) {
 				window.alert(b2bking.send_test_email_failed);
 			} finally {
