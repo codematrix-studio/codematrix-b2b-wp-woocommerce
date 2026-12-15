@@ -5616,21 +5616,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		});
 
-		/* set ajax add to cart fragments refresh, for after clicking on add to quote */
-		jQuery( document.body ).on( 'added_to_cart', function(){
-			setTimeout(function(){
-				jQuery( document.body ).trigger( 'wc_fragment_refresh' );
-			}, 25);
-			setTimeout(function(){
-				jQuery( document.body ).trigger( 'wc_fragment_refresh' );
-			}, 50);
-			setTimeout(function(){
-				jQuery( document.body ).trigger( 'wc_fragment_refresh' );
-			}, 100);
-			setTimeout(function(){
-				jQuery( document.body ).trigger( 'wc_fragment_refresh' );
-			}, 200);
-		});
+		// WooCommerce handles its own added_to_cart event. The custom order forms
+		// above refresh fragments directly, so an extra retry listener is unnecessary.
 
 		// Удаляем скрытый Elementor-контейнер WooCommerce в личном кабинете.
 		document.querySelectorAll('.woocommerce-account .elementor-hidden .woocommerce').forEach(function(element){
