@@ -3012,3 +3012,14 @@ The sortable lists for custom fields, quote fields and custom roles now snapshot
 The WooCommerce `show_variation` quantity handler now uses the shared quantity utilities to parse localized/fractional values and align the current quantity to the variation's minimum and step. It checks the rounded-up value against the maximum, falls back to the last valid lower step when necessary, and normalizes missing or invalid constraints without mutating WooCommerce's variation object. The handler now applies step/min/max/value first and emits one `change` event after all constraints are ready.
 
 **Validation status:** Static run #49459420644 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 215 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. Runtime smoke test #49459383943 is still running on PHP 8.2 and PHP 8.5; final result has not yet been confirmed. Local Herd acceptance has not been run.
+
+## 246. WooCommerce cart fragments — remove duplicate added-to-cart retries (2026-12-15)
+
+**Source commit:** `ec2694f737f763d48af1b4c60056dd5d1636dc8e`.
+**Regression-test commits:** `ec2811ddc7fbf5bb1e88679c8e35ebc7334810e9`, `1756c0d9faad789e7358b844bf130787d816d6d6`.
+**Test file:** `tests/js/public-added-to-cart-fragment-refresh.test.js`.
+**Production build:** workflow run #49459616070 passed.
+
+Removed the plugin's extra `added_to_cart` listener, which scheduled four additional `wc_fragment_refresh` events. Both custom order-form add paths already refresh cart fragments directly and still emit the optional WooCommerce `added_to_cart` event when its compatibility setting is enabled. WooCommerce retains ownership of its standard event handling; the plugin no longer stacks four duplicate refresh requests on top of the direct refresh.
+
+**Validation status:** Static run #49459691573 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 218 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. Runtime smoke test #49459616095 is still running on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
