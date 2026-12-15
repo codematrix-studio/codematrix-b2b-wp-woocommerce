@@ -36,7 +36,7 @@
 - [x] Dashboard and Reports Chartist loading: PASS in Runtime CI #626.
 - [x] profile.php and user-edit.php: shared adminglobal.js/b2bking localization, SweetAlert2 and Media Library load; DataTables/Chartist do not; no uncaught JS errors (Runtime CI #626).
 - [x] Legacy WooCommerce orders and HPOS wc-orders: no B2BKing adminglobal.js, Chartist or DataTables requests; no uncaught JS errors (Runtime CI #626).
-- CRM Hub tab switching, Approve action and file-control interactions still require separate manual interaction acceptance.
+- CRM Hub tab switching, customer-note persistence, file upload/download/removal, and registration approval are covered by Playwright browser acceptance in Runtime CI #49619780822 on PHP 8.2 and 8.5. This automated coverage does not replace manual local Herd acceptance or checks with third-party plugins.
 
 ## 4. Frontend and account endpoints
 
