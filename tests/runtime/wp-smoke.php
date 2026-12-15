@@ -3803,6 +3803,30 @@ codematrix_runtime_assert(
 	&& false === strpos( $customer_pricing_variation_table_html, '34%' ),
 	'Customer Pricing variation percentage tier table calculates the discount from group sale price 70.00, not group regular price 80.00'
 );
+
+/*
+ * An individual variation sale price must also be used as the base for
+ * percentage tiers when the underlying WooCommerce variation is not on sale.
+ */
+update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id, '80.00' );
+update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '70.00' );
+update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id, '5:25;' );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_individual_variation_table_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
+	wc_get_product( $customer_pricing_parent_id ),
+	wc_get_product( $customer_pricing_percentage_variation_id )
+);
+$customer_pricing_individual_variation_table_html = $customer_pricing_individual_variation_table_result['availability_html'];
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_individual_variation_table_html, '25%' )
+	&& false === strpos( $customer_pricing_individual_variation_table_html, '34%' ),
+	'Customer Pricing individual variation percentage tier table calculates the discount from individual sale price 70.00, not individual regular price 80.00'
+);
+delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
+
 wp_delete_post( $customer_pricing_percentage_variation_id, true );
 if ( null === $customer_pricing_variation_previous_post ) {
 	unset( $GLOBALS['post'] );
