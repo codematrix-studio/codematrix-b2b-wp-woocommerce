@@ -379,8 +379,11 @@
 		const adminForm = document.querySelector('#b2bking_admin_form');
 		if (adminForm) {
 			adminForm.addEventListener('submit', function() {
-				let tabInput = document.querySelector('#b2bking_current_tab_setting_input');
-				tabInput.value = document.querySelector('.item.active').dataset.tab;
+				const tabInput = document.querySelector('#b2bking_current_tab_setting_input');
+				const activeTab = document.querySelector('.item.active');
+				if (tabInput && activeTab && activeTab.dataset && activeTab.dataset.tab) {
+					tabInput.value = activeTab.dataset.tab;
+				}
 				rememberB2BKingSettingsAccordionState();
 				setB2BKingSessionStorageItem(settingsSavedNoticeKey, '1');
 			});
