@@ -3335,3 +3335,18 @@ The callback now validates that the response is a non-empty string before updati
 Added five regression tests covering stale-request ordering, JSON/empty-response rejection, error cleanup, timer handling, and the PHP endpoint's nonce/capability/HTML response contract.
 
 **Validation status:** Static run #49470912644 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 327 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49470890619 is still running on PHP 8.2 and PHP 8.5; both jobs were at WooCommerce/plugin installation at the latest check, with no failures reported in completed steps. Earlier runtime runs for packages 265 and 266 remain in Dynamic Rules browser acceptance on both PHP versions. Local Herd acceptance has not been run.
+
+## 268. Checkout registration fields — restore visibility after WooCommerce fragment refresh (2026-12-15)
+
+**Source commit:** `3f622154d54a25c1fe4fb25cdd35ba55df8437d6`.
+**Regression-test commit:** `30fe5397c332f1dad174719b0d1cc3480973eadb`.
+**Test file:** `tests/js/public-checkout-registration-fields-refresh.test.js`.
+
+The registration-fields visibility logic ran on initial checkout render and when the delegated `createaccount` checkbox changed, but it was not called after WooCommerce replaced checkout fragments. The existing comment described this refresh case, while the handler was missing.
+
+1. Registered `showHideCheckout` on WooCommerce's jQuery `updated_checkout` event, delegated from `document.body`.
+2. Kept the handler inside the existing checkout/registration-toggle condition; VAT-validation checkout mode is unchanged.
+3. Preserved the current create-account checkbox behavior and required-attribute handling.
+4. Added three regression tests for fragment refresh registration, conditional registration, and unchanged visibility/required-state behavior.
+
+**Validation status:** Awaiting the automatically triggered static and runtime CI workflows. No local Herd acceptance has been run.
