@@ -3830,7 +3830,14 @@
 			        };
 
 					$.post(ajaxurl, datavar, function(response){
-						window.location.reload();
+						if (response === 'success') {
+							window.location.reload();
+						} else {
+							showB2BKingAdminRequestError(
+								'Registration approval',
+								(response && response.data) || b2bking.error
+							);
+						}
 					}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Registration approval', error || status);
 			});
@@ -3858,8 +3865,15 @@
   		        };
 
   				$.post(ajaxurl, datavar, function(response){
-  					window.location = b2bking.reject_redirection_url;
-  				}).fail(function(xhr, status, error) {
+						if (response === 'success') {
+							window.location = b2bking.reject_redirection_url;
+						} else {
+							showB2BKingAdminRequestError(
+								'Registration rejection',
+								(response && response.data) || b2bking.error
+							);
+						}
+					}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Registration rejection', error || status);
 			});
 			  }
@@ -3886,7 +3900,14 @@
 			        };
 
 					$.post(ajaxurl, datavar, function(response){
-						window.location.reload();
+						if (response === 'success') {
+							window.location.reload();
+						} else {
+							showB2BKingAdminRequestError(
+								'Registration deactivation',
+								(response && response.data) || b2bking.error
+							);
+						}
 					}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Registration deactivation', error || status);
 			});
