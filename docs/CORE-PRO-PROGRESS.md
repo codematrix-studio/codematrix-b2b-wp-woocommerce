@@ -3023,3 +3023,15 @@ The WooCommerce `show_variation` quantity handler now uses the shared quantity u
 Removed the plugin's extra `added_to_cart` listener, which scheduled four additional `wc_fragment_refresh` events. Both custom order-form add paths already refresh cart fragments directly and still emit the optional WooCommerce `added_to_cart` event when its compatibility setting is enabled. WooCommerce retains ownership of its standard event handling; the plugin no longer stacks four duplicate refresh requests on top of the direct refresh. The remaining active jQuery event hooks in `public.js` are Select2's namespaced `select2:open` and WooCommerce's `updated_checkout` and `show_variation`; these are retained because their integrations emit jQuery events.
 
 **Validation status:** Static run #49459691573 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 218 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. Runtime smoke test #49459616095 is still running on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 247. Admin settings — safe session storage access (2026-12-15)
+
+**Source commit:** `8e8b323c6e0032f87c3c149f7e0516735b5d2a22`.
+**Regression-test commit:** `3570579a10d7c2d052ee80e37e975e16a6d3544f`.
+**Test file:** `tests/js/admin-session-storage-safety.test.js`.
+
+1. Wrapped the settings accordion state and post-save notice reads/writes/removals in guarded session-storage helpers. Browsers that deny access to `window.sessionStorage`, or throw from individual storage methods, no longer interrupt admin initialization or settings form submission.
+2. Invalid JSON saved for accordion state now skips restoration safely rather than aborting the rest of the admin script.
+3. Added four focused regression tests covering blocked storage access, storage-method exceptions, normal persistence behavior, and malformed accordion JSON.
+
+**Validation status:** Static run #49460156190 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 222 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49460122134 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in the completed steps. Earlier runtime runs #49459383943 and #49459616095 also remain partially active on browser acceptance for at least one matrix job. Local Herd acceptance has not been run.
