@@ -810,3 +810,23 @@ The assertions capture and verify the actual return value from `B2bking_Public::
 **Validation status:** Runtime CI [#49665286840](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286840) passed on PHP 8.2 and 8.5; Static CI [#49665286845](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286845) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete Playwright browser suite passed 36/36 on the PHP 8.5 runtime job. No production pricing code changed in this package.
 
 **Boundary:** this verifies the percentage-tier calculation at quantity 5 for one B2B group and B2C customer in disposable runtime fixtures. Other thresholds, sale-price bases, individual customer percentage tiers, variation tiers and live-store/local Herd behavior remain separate coverage items.
+
+
+## Customer Pricing — B2B group sale-price base in variation tier table — Runtime CI #49668557217 / Static CI #49668557128 (2026-12-15)
+
+**Production fix commit:** `8c7f842c67d0b51195883408c424d81cd0673bc6`.
+**Variation regression-test commit:** `4ffa62adb59e3a17b73544921412e77cdfc16901`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Added a disposable variable-product variation fixture to verify the frontend tier-table discount percentage when a B2B group has both a regular price and a sale price:
+
+- Group regular price: 80.00.
+- Group sale price: 70.00.
+- Quantity-tier discount: 25%.
+- Expected table percentage: **25%**, calculated from the group sale-price base; the incorrect regular-price comparison would show approximately 34%.
+
+The test calls the variation tier-table method, checks the rendered availability HTML for `25%` and rejects `34%`, then removes the temporary variation and restores the post/query context. The production change makes the sale-price reference default account for a B2B group sale price in both simple-product and variation tier tables, while retaining the existing filter.
+
+**Validation:** Runtime CI [#49668557217](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557217) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49668557128](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557128) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Boundary:** this covers the specified group sale-price percentage display for a simple product and a variation in disposable CI. Individual customer sale-price combinations, other tier thresholds, third-party price filters and local Herd/live-store acceptance remain separate coverage items / **NOT TESTED**.
