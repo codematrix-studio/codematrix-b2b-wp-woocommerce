@@ -3213,3 +3213,17 @@ The client now verifies that the response is a non-empty HTTP(S) URL before crea
 Added five regression tests for URL validation, application-level errors, safe filename extraction, transport failure handling, and the PHP response contract.
 
 **Validation status:** Static run #49465684433 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 283 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49465605287 is still running on PHP 8.2 and PHP 8.5; its latest checked jobs were in WooCommerce installation and WordPress runtime smoke-test stages, with no failures reported in completed steps. Runtime run #49465183965 for package 258 is still in Dynamic Rules browser acceptance on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 260. Offer email submission — handle WordPress JSON errors (2026-12-15)
+
+**Source commit:** `0fd5dbb579b552f33b9451eb123931372b495d1f`.
+**Regression-test commit:** `76cb924d2b7805bdc4cb66b96d67e3f19a0ce346`.
+**Test file:** `tests/js/admin-offer-email-api-error.test.js`.
+
+The admin offer-email action supports sending with or without a generated PDF. Both AJAX success callbacks previously displayed the “email sent” success dialog without checking the response body. The PHP handler returns `wp_send_json_error()` for invalid nonces or insufficient permissions and emits the plain `success` string only after processing recipients.
+
+Both paths now show the success dialog only for the plain `success` response. Application-level JSON errors use the shared admin request-error notification; existing transport-level `.fail()` handlers remain separate. PDF generation and the request payload, including `pdfdata`, are unchanged.
+
+Added five regression tests covering PDF and non-PDF success handling, application-level JSON errors, transport failures, and the PHP response contract.
+
+**Validation status:** Static run #49465941877 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 288 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49465909500 is still running on PHP 8.2 and PHP 8.5; both jobs were at WooCommerce installation at the latest check, with no failures reported in completed steps. Runtime run #49465605287 for package 259 remains at Dynamic Rules browser acceptance on both PHP 8.2 and PHP 8.5. Runtime run #49465183965 for package 258 passed on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
