@@ -2025,6 +2025,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 					return response.text();
 				})
 				.then(function(response) {
+					if (typeof response !== 'string') {
+						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').text(b2bking_display_settings.newSubaccountAccountError);
+						if (createSubaccountButton.isConnected) {
+							createSubaccountButton.innerHTML = buttonoriginal;
+							delete createSubaccountButton.dataset.requestPending;
+						}
+						return;
+					}
 					if (response === 'error_maximum_subaccounts'){
 						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountMaximumSubaccountsError);
 						// hide loader, restore button
@@ -2125,6 +2133,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			.then(function(response) {
 				if (!response.ok) {
 					throw new Error('Subaccount update failed with HTTP status ' + response.status);
+				}
+				return response.text();
+			})
+			.then(function(response) {
+				if (typeof response !== 'string' || response.trim() !== String(subaccountId)) {
+					throw new Error('Subaccount update returned an unexpected response.');
 				}
 				window.location = b2bking_display_settings.subaccountsurl;
 			})
