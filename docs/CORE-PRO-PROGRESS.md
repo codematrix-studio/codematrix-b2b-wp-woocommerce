@@ -3104,3 +3104,20 @@ The PHP handlers for registration-field status, required status, and rule-cache 
 Added five regression tests covering both toggle rollback paths, cache-refresh failure reporting, transport-error handling, and the PHP response contract.
 
 **Validation status:** Static run #49463643716 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 245 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463610973 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Runtime run #49462687378 for package 250 passed on both PHP 8.2 and PHP 8.5. Runtime run #49463305200 for package 251 remains in browser acceptance at the latest check. Local Herd acceptance has not been run.
+
+## 253. Registration field inline editors — handle WordPress JSON errors (2026-12-15)
+
+**Source commit:** `274380e5635c6b885326d436c67762ddc8eaebe7`.
+**Regression-test commit:** `01c6314102f97df21555f34fee5ffe77be94795b`.
+**Test file:** `tests/js/admin-registration-editor-api-error.test.js`.
+
+The inline editor saves for registration-field placeholder, role and label previously treated only the plain `success` string as success, but did not handle a WordPress `wp_send_json_error()` response in the AJAX success callback. The server returns JSON errors for nonce and capability failures while retaining the plain `success` response for successful updates.
+
+1. Placeholder save now restores the visible placeholder preview and keeps the attempted text in the editor so the user can retry.
+2. Role save restores the previous role label and reopens the role selector.
+3. Label save restores the previous label preview, keeps the attempted text in the editor and restores the edit/duplicate controls.
+4. Each path reports the application-level error through the shared admin request-error notification. Existing transport-level `.fail()` recovery remains in place.
+
+Added five regression tests covering the three rollback paths, preserved transport handling, and the PHP response contracts.
+
+**Validation status:** Static run #49463830902 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 250 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463798626 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Runtime run #49462687378 for package 250 passed on both PHP 8.2 and PHP 8.5. Runtime runs #49463305200 and #49463610973 for packages 251 and 252 were still in browser acceptance at the latest check. Local Herd acceptance has not been run.
