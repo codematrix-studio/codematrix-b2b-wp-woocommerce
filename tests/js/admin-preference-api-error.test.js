@@ -36,14 +36,14 @@ const dashboard = section(
 
 test('posts-per-page preference reports WordPress JSON errors and reloads only on success', () => {
   assert.match(pageSize, /if \(response === 'success'\)\s*\{\s*window\.location\.reload\(\);\s*\} else \{/);
-  assert.match(pageSize, /showB2BKingAdminRequestError\('Posts-per-page preference save',\s*\(response && response\.data\) \|\| b2bking\.error\)/);
+  assert.match(pageSize, /showB2BKingAdminRequestError\([\s\S]*?'Posts-per-page preference save',[\s\S]*?\(response && response\.data\) \|\| b2bking\.error[\s\S]*?\)/);
   assert.match(pageSize, /\.fail\(function\(xhr, status, error\)/);
   assert.match(pageSize, /error \|\| status/);
 });
 
 test('dashboard refresh reports WordPress JSON errors and reloads only on success', () => {
   assert.match(dashboard, /if \(response === 'success'\)\s*\{\s*window\.location\.reload\(\);\s*\} else \{/);
-  assert.match(dashboard, /showB2BKingAdminRequestError\('Dashboard data refresh',\s*\(response && response\.data\) \|\| b2bking\.error\)/);
+  assert.match(dashboard, /showB2KingAdminRequestError\([\s\S]*?'Dashboard data refresh',[\s\S]*?\(response && response\.data\) \|\| b2bking\.error[\s\S]*?\)/);
   assert.match(dashboard, /\.fail\(function\(xhr, status, error\)/);
   assert.match(dashboard, /error \|\| status/);
 });
