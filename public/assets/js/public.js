@@ -5555,60 +5555,42 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Support Required Multiple Quantity Step for Individual Variations
 		$('body').on('show_variation', '.variations_form, .single_variation_wrap, .woocommerce-variation', function(event, variation) {
+			variation = variation || {};
 			var $form = $(this).closest('.variations_form');
-   			var quantity_input_var = $form.find('[name=quantity]');
-   			
-			if (variation.step !== undefined){
-				quantity_input_var.attr( 'step', variation.step ).trigger( 'change' );
+			var quantityInput = $form.find('[name=quantity]');
+			var quantityUtils = window.B2bkingTieredPricingUtils;
+			var minQuantity = Math.max(0, quantityUtils.parseQuantity(variation.min_qty, 1));
+			var maxQuantity = variation.max_qty === '' || variation.max_qty === null || typeof variation.max_qty === 'undefined'
+				? 999999999
+				: quantityUtils.parseQuantity(variation.max_qty, 999999999);
+			maxQuantity = Math.max(minQuantity, maxQuantity);
+
+			var step = variation.step === '' || variation.step === null || typeof variation.step === 'undefined'
+				? 1
+				: quantityUtils.parseQuantity(variation.step, 1);
+			if (step <= 0) {
+				step = 1;
+			}
+
+			var quantity = quantityUtils.parseQuantity(quantityInput.val(), minQuantity);
+			quantity = Math.min(maxQuantity, Math.max(minQuantity, quantity));
+
+			// Align to the variation minimum so fractional steps remain valid.
+			var roundedUpQuantity = quantityUtils.alignQuantity(quantity, minQuantity, step, 'ceil');
+			if (roundedUpQuantity <= maxQuantity + 1e-8) {
+				quantity = roundedUpQuantity;
 			} else {
-				// if no step, set it to 1
-				quantity_input_var.attr( 'step', 1 ).trigger( 'change' );
+				quantity = quantityUtils.alignQuantity(quantity, minQuantity, step, 'floor');
 			}
+			quantity = Math.min(maxQuantity, Math.max(minQuantity, quantity));
 
-			// modify current value
-			var qty_val = parseFloat( quantity_input_var.val() );
-
-			if ( isNaN( qty_val ) ) {
-				qty_val = variation.min_qty;
-			} else {
-				qty_val = qty_val > parseFloat( variation.max_qty ) ? variation.max_qty : qty_val;
-				qty_val = qty_val < parseFloat( variation.min_qty ) ? variation.min_qty : qty_val;
-			}
-
-			if (variation.max_qty === undefined || variation.max_qty === '') {
-				variation.max_qty = 999999999;
-			}
-
-			// if there is a step
-			if (variation.step !== undefined){
-				let difference = qty_val%variation.step;
-				let difmin = 0;
-				let difmax = 0; 
-
-				// if current qty does not step
-				if (parseInt(difference) !== 0) {
-
-					// get difmin and difmax = numbers to substract or increase to reach step
-					if ((qty_val - difference) % variation.step === 0){
-						difmin = difference;
-						difmax = variation.step - difmin;
-					} else {
-						difmax = difference;
-						difmin = variation.step - difmax
-					}
-
-					// change it
-					// if adding difference doesn't go over max, add it, else substract it
-					qty_val = ((qty_val + difmax) < parseFloat( variation.max_qty )) ? qty_val+difmax : qty_val-difmin;
-				}
-			}
-
-			// set values
-			quantity_input_var.val(qty_val);
-
-
-			quantity_input_var.attr( 'min', variation.min_qty ).trigger( 'change' );
-			quantity_input_var.attr( 'max', variation.max_qty ).trigger( 'change' );
+			// Update all constraints before emitting one change event for price/quantity listeners.
+			quantityInput
+				.attr('step', step)
+				.attr('min', minQuantity)
+				.attr('max', maxQuantity)
+				.val(quantity)
+				.trigger('change');
 
 
 
