@@ -417,8 +417,22 @@
 					return response.text();
 				})
 				.then(function(response){
-					// Redirect to the newly created conversation.
-					window.location = response;
+					// The PHP handler returns a URL on success and a JSON error on nonce failure.
+					if (typeof response !== 'string' || response.trim() === '' ||
+						response.trim().charAt(0) === '{' || response.trim().charAt(0) === '[') {
+						throw new Error('Unexpected new conversation response.');
+					}
+					var conversationUrl;
+					try {
+						conversationUrl = new URL(response.trim(), window.location.href);
+					} catch (error) {
+						throw new Error('Invalid new conversation URL.');
+					}
+					if (conversationUrl.origin !== window.location.origin) {
+						throw new Error('Unexpected new conversation URL origin.');
+					}
+					// Redirect only to the same site; do not treat a WordPress JSON error as a URL.
+					window.location = conversationUrl.href;
 				})
 				.catch(function(error){
 					if (window.console && typeof window.console.warn === 'function'){
