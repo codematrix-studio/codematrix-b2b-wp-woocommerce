@@ -5045,12 +5045,16 @@
 			    };
 
     			$.post(ajaxurl, datavar, function(response){
-
-    				show_success_toast(b2bking.duplicated_finish);
-
-        	        window.location.reload();
-
-    			}).fail(function(xhr, status, error) {
+				if (response === 'success') {
+					show_success_toast(b2bking.duplicated_finish);
+					window.location.reload();
+				} else {
+					showB2BKingAdminRequestError(
+						'Registration field duplication',
+						(response && response.data) || b2bking.error
+					);
+				}
+			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Registration field duplication', error || status);
 			});
 	    			
