@@ -125,7 +125,7 @@ test('empty quantity and unlimited maximum safely fall back to the variation min
 });
 
 test('invalid or zero variation step falls back to a positive unit step', () => {
-  const harness = createHarness('1.4');
+  const harness = createHarness('1.2');
   harness.applyVariation({min_qty: '0.25', max_qty: '2', step: '0'});
 
   assert.equal(harness.input.attributes.step, 1);
