@@ -1,3 +1,20 @@
+## 275. Quote request submission — reject invalid AJAX redirect responses (2026-12-15)
+
+**Source commit:** `d143c34712fe0b54423976b4c60c983942594954`.
+**Regression-test commit:** `8425ccb52d03baae35a81fa5ee123bd7d476cc66`.
+**Test file:** `tests/js/public-quote-request-response-validation.test.js`.
+
+Both quote-request flows (with attachments and without attachments) previously treated any HTTP-success response as a valid conversation URL. The PHP `b2bkingrequestquotecart()` endpoint returns a WordPress JSON error on nonce failure and returns the configured redirect URL only after processing the request. A JSON error or unexpected body could therefore be passed to `window.location` or trigger a success reload.
+
+1. Both response handlers now require a non-empty string containing an absolute HTTP(S) URL.
+2. The URL is parsed before any success notification, reload or redirect.
+3. Invalid and JSON-shaped responses enter the existing failure path, which restores the quote-request button.
+4. Existing configurable redirect behavior and the PHP endpoint response contract remain unchanged; custom HTTP(S) redirect URLs are still supported.
+
+Added three regression tests covering both frontend response handlers, success-navigation ordering, and the PHP endpoint's nonce-error/redirect response contract.
+
+**Validation status:** CI pending for this package. Local Herd acceptance has not been run.
+
 ## 274. New conversation inquiry — validate the AJAX redirect response (2026-12-15)
 
 **Source commit:** `4859212db9d74fec0b145c35a2bcb3b65e9acf02`.
