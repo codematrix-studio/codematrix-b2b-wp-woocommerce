@@ -4585,6 +4585,8 @@
 					        			});
 					        			last_toast_success_fired_time = Date.now();
 					        		}
+					        	} else {
+					        		showB2BKingAdminRequestError('Registration rules cache refresh', (response && response.data) || b2bking.error);
 					        	}
 					        }).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Registration rules cache refresh', error || status);
@@ -4619,6 +4621,11 @@
 
 					
 					
+				} else {
+					checkbox.prop('checked', previousEnabled);
+					set_registration_fields_opacity();
+					poststate.text(previousEnabled ? b2bking.enabled : b2bking.disabled);
+					showB2BKingAdminRequestError('Registration field status toggle', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
 				checkbox.prop('checked', previousEnabled);
@@ -4667,6 +4674,10 @@
 					  icon: 'success',
 					  title: b2bking.settings_saved
 					});
+				} else {
+					checkbox.prop('checked', previousRequired);
+					checkbox.parent().parent().find('.b2bking_preview .required').css('display', previousRequired ? 'inline-block' : 'none');
+					showB2BKingAdminRequestError('Required-field toggle', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
 				checkbox.prop('checked', previousRequired);
