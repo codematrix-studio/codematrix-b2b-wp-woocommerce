@@ -117,8 +117,7 @@ function createHarness() {
 }
 
 async function flushPromises() {
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise(resolve => setImmediate(resolve));
 }
 
 test('only the latest delivery-country VAT response schedules checkout refresh', async () => {
