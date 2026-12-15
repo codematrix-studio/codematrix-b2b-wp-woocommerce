@@ -10,6 +10,9 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
+foreach ((array) get_option('cm_crm_hub_browser_fixture_product_ids', array()) as $old_product_id) {
+    wp_delete_post((int) $old_product_id, true);
+}
 $fixture_user = get_user_by('login', 'cm_crm_hub_browser_fixture');
 if ($fixture_user) {
     wp_delete_user($fixture_user->ID);
@@ -51,6 +54,27 @@ update_user_meta($user_id, 'b2bking_account_type', 'customer');
 update_user_meta($user_id, 'billing_company', 'CM CRM Hub Fixture Ltd');
 update_user_meta($user_id, 'b2bking_crm_notes', 'Initial CRM Hub fixture note');
 
+$product_ids = array();
+foreach (array(
+    array('name' => 'CM CRM Hub Pricing Fixture A', 'sku' => 'cm-crm-hub-price-a', 'regular' => '100', 'customer_price' => '80'),
+    array('name' => 'CM CRM Hub Pricing Fixture B', 'sku' => 'cm-crm-hub-price-b', 'regular' => '200', 'customer_price' => '160'),
+) as $product_data) {
+    $product = new WC_Product_Simple();
+    $product->set_name($product_data['name']);
+    $product->set_status('publish');
+    $product->set_sku($product_data['sku']);
+    $product->set_regular_price($product_data['regular']);
+    $product->set_price($product_data['regular']);
+    $product_id = $product->save();
+    if (!$product_id) {
+        fwrite(STDERR, 'Could not create CRM Hub Customer Pricing fixture product.' . PHP_EOL);
+        exit(1);
+    }
+    update_post_meta($product_id, 'b2bking_regular_price_user_' . $user_id, $product_data['customer_price']);
+    $products_ids[] = (int) $product_id;
+}
+
+
 $upload = wp_upload_bits('cm-crm-hub-browser-fixture.txt', null, 'CodeMatrix CRM Hub browser fixture file.');
 if (!empty($upload['error'])) {
     fwrite(STDERR, 'Could not create CRM Hub fixture upload: ' . $upload['error'] . PHP_EOL);
@@ -71,9 +95,11 @@ update_attached_file($attachment_id, $upload['file']);
 update_option('cm_crm_hub_browser_fixture_user_id', (int) $user_id, false);
 update_option('cm_crm_hub_browser_fixture_group_id', (int) $group_id, false);
 update_option('cm_crm_hub_browser_fixture_attachment_id', (int) $attachment_id, false);
+update_option('cm_crm_hub_browser_fixture_product_ids', $products_ids, false);
 
 echo wp_json_encode(array(
     'user_id' => (int) $user_id,
     'group_id' => (int) $group_id,
     'attachment_id' => (int) $attachment_id,
+    'product_ids' => $products_ids,
 ));
