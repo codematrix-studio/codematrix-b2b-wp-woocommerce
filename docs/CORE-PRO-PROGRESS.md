@@ -1,7 +1,7 @@
 ## 275. Quote request submission — reject invalid AJAX redirect responses (2026-12-15)
 
 **Source commits:** `d143c34712fe0b54423976b4c60c983942594954` (initial change), `78923291c553c15360c6daa23bc890ed78869e0f` (syntax correction).
-**Regression-test commits:** `8425ccb52d03baae35a81fa5ee123bd7d476cc66` (initial tests), `1788017f6df3927a76477e8bb4bcf71be962385c` (test marker correction).
+**Regression-test commits:** `8425ccb52d03baae35a81fa5ee123bd7d476cc66` (initial tests), `1788017f6df3927a76477e8bb4bcf71be962385c` (new test marker correction), `a16125bece80ab3a8cb23f929d1a79cf2438dbd8` (update existing quote-failure test markers).
 **Test file:** `tests/js/public-quote-request-response-validation.test.js`.
 
 Both quote-request flows (with attachments and without attachments) previously treated any HTTP-success response as a valid conversation URL. The PHP `b2bkingrequestquotecart()` endpoint returns a WordPress JSON error on nonce failure and returns the configured redirect URL only after processing the request. A JSON error or unexpected body could therefore be passed to `window.location` or trigger a success reload.
