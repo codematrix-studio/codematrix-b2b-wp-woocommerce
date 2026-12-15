@@ -3087,3 +3087,20 @@ The server implementation was checked: it returns WordPress `wp_send_json_succes
 Added five regression tests covering a successful response, localized success fallback, HTTP 200 with `success: false`, malformed JSON, and network/HTTP failures.
 
 **Validation status:** Static run #49463322608 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 240 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463305200 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Runtime run #49462554996 for package 249 passed on both PHP 8.2 and PHP 8.5. Package 250 runtime run #49462687378 was still running browser acceptance checks at the latest check. Local Herd acceptance has not been run.
+
+## 252. Registration field toggles — handle WordPress JSON errors (2026-12-15)
+
+**Source commit:** `baf00d1fb80852fa6dd88f91c5d6e66803e90c6a`.
+**Regression-test commit:** `ba26b06476a09cb868aed928a4e08f785781d83e`.
+**Test file:** `tests/js/admin-registration-toggle-api-error.test.js`.
+
+The PHP handlers for registration-field status, required status, and rule-cache refresh return the plain string `success` when successful, but use `wp_send_json_error()` for nonce or capability failures. Such JSON errors can be delivered through jQuery's success callback with HTTP 200, so transport-level `.fail()` handlers alone were insufficient.
+
+1. The main registration-field status toggle now restores the previous checkbox, row opacity, and enabled/disabled post-state label when the response is an application-level error.
+2. The required-field toggle restores its previous checkbox value and the preview's required marker when WordPress returns an error payload.
+3. Rule-cache refresh reports application-level failures separately. It does not roll back the field status because the primary field update has already succeeded.
+4. Existing network/HTTP `.fail()` recovery remains unchanged.
+
+Added five regression tests covering both toggle rollback paths, cache-refresh failure reporting, transport-error handling, and the PHP response contract.
+
+**Validation status:** Static run #49463643716 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 245 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463610973 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Runtime run #49462687378 for package 250 passed on both PHP 8.2 and PHP 8.5. Runtime run #49463305200 for package 251 remains in browser acceptance at the latest check. Local Herd acceptance has not been run.
