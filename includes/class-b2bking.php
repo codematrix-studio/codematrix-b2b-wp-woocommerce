@@ -8262,7 +8262,8 @@ class B2bking {
 
 			do_action('b2bking_after_add_offer_to_cart', $offer_id);
 		} else {
-			// do nothing
+			wp_send_json_error( 'This offer is not available to your account.' );
+			wp_die();
 		}
 
 		echo 'success';

@@ -1063,7 +1063,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (!response.ok) {
 						throw new Error('Offer request failed with HTTP status ' + response.status);
 					}
-					// redirect to cart
+					return response.text();
+				})
+				.then(function(response) {
+					if (typeof response !== 'string' || response.trim() !== 'success') {
+						throw new Error('Offer request returned an unexpected response.');
+					}
+					// Redirect only after the server confirms that the offer was added.
 					window.location = b2bking_display_settings.carturl;
 				})
 				.catch(function(error) {
