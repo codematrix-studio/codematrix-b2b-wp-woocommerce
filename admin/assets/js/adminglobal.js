@@ -1761,6 +1761,13 @@
 			var requestGeneration = b2bkingAdminPageGeneration;
 			var requestController = b2bkingAdminEventsController;
 
+			var reportResponseError = function(error) {
+				b2bkingReportsDataRequest = null;
+				$('.b2bking_reports_icon_loader').hide();
+				$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);
+				showB2BKingAdminRequestError('Reports data request', error || b2bking.error);
+			};
+
 			if (preload === 'yes'){
 				show_reports_preloader();
 			}
@@ -1790,13 +1797,34 @@
 						b2bkingReportsDataRequest !== reportsRequest) {
 						return;
 					}
-					b2bkingReportsDataRequest = null;
+					if (typeof response !== 'string') {
+						reportResponseError((response && response.data) || b2bking.error);
+						return;
+					}
 
 					let data = response.split('*');
-					let labels = JSON.parse(data[0]);
-					let grosssalestotal = JSON.parse(data[1]);
-					let netsalestotal = JSON.parse(data[2]);
-					let ordernumbers = JSON.parse(data[3]);
+					if (data.length < 16) {
+						reportResponseError(b2bking.error);
+						return;
+					}
+
+					let parsedArrays = {};
+					try {
+						[0, 1, 2, 3, 12, 13, 14, 15].forEach(function(index) {
+							parsedArrays[index] = JSON.parse(data[index]);
+							if (!Array.isArray(parsedArrays[index])) {
+								throw new Error('Invalid report data array.');
+							}
+						});
+					} catch (error) {
+						reportResponseError(error);
+						return;
+					}
+
+					let labels = parsedArrays[0];
+					let grosssalestotal = parsedArrays[1];
+					let netsalestotal = parsedArrays[2];
+					let ordernumbers = parsedArrays[3];
 
 					let gross_sales_wc = data[4];
 					let net_total_wc = data[5];
@@ -1806,6 +1834,7 @@
 					let refund_amount = data[9];
 					let coupons_amount = data[10];
 					let shipping_charges = data[11];
+					b2bkingReportsDataRequest = null;
 
 					$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html(gross_sales_wc);
 					$('.b2bking_reports_net_sales').html(net_total_wc);
