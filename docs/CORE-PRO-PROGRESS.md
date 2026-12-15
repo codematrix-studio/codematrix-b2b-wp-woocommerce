@@ -3227,3 +3227,17 @@ Both paths now show the success dialog only for the plain `success` response. Ap
 Added five regression tests covering PDF and non-PDF success handling, application-level JSON errors, transport failures, and the PHP response contract.
 
 **Validation status:** Static run #49465941877 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 288 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49465909500 is still running on PHP 8.2 and PHP 8.5; both jobs were at WooCommerce installation at the latest check, with no failures reported in completed steps. Runtime run #49465605287 for package 259 remains at Dynamic Rules browser acceptance on both PHP 8.2 and PHP 8.5. Runtime run #49465183965 for package 258 passed on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 261. Order customer synchronization — report nonce/API errors (2026-12-15)
+
+**Source commit:** `c69051974e790044a11960e62af3e3787ed9fd46`.
+**Regression-test commit:** `1e4a8c4bc3352121efadf23f0c54095b8bc8623c`.
+**Test file:** `tests/js/admin-order-customer-api-error.test.js`.
+
+The WooCommerce order-customer synchronization handler `b2bkingsaveordercustomer()` returns `wp_send_json_error()` when nonce verification fails, but on success it updates the current admin user's `b2bking_backend_customer_order_search` meta and returns an empty response body rather than a success string.
+
+Both the customer-change request and the initial synchronization request now detect a WordPress JSON error response and display the shared admin request-error notification. They deliberately preserve the server's existing empty success response and do not require a new success payload. Transport-level `.fail()` handling remains separate.
+
+Added five regression tests covering both JSON-error paths, the empty success-response contract, transport errors, and the PHP handler implementation.
+
+**Validation status:** Static run #49466293142 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 293 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49466270506 is still running on PHP 8.2 and PHP 8.5; its latest checked jobs were at WordPress/WooCommerce installation and PHP setup, with no failures reported in completed steps. Runtime run #49465909500 for package 260 and #49465605287 for package 259 remain in browser acceptance on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
