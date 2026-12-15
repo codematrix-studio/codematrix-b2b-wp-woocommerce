@@ -5697,6 +5697,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 
 				b2bkingBlocksPaymentMethodUpdateInFlight = true;
+				var b2bkingBlocksPaymentMethodUpdateSucceeded = false;
 				fetch(b2bking_display_settings.ajaxurl, {
 					method: 'POST',
 					credentials: 'same-origin',
@@ -5707,6 +5708,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (!response.ok) {
 						throw new Error('HTTP ' + response.status);
 					}
+					b2bkingBlocksPaymentMethodUpdateSucceeded = true;
 				})
 				.catch(function(error) {
 					if (update.generation === b2bkingBlocksPaymentMethodUpdateGeneration &&
@@ -5717,7 +5719,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				.finally(function() {
 					b2bkingBlocksPaymentMethodUpdateInFlight = false;
 
-					if (update.generation === b2bkingBlocksPaymentMethodUpdateGeneration) {
+					if (b2bkingBlocksPaymentMethodUpdateSucceeded &&
+						update.generation === b2bkingBlocksPaymentMethodUpdateGeneration) {
 						wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
 						wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
 					}
