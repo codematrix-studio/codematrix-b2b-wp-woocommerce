@@ -3724,6 +3724,31 @@ codematrix_runtime_assert(
 	'Customer Pricing B2B group percentage tier uses the group regular price 80.00 as its base and applies 25 percent at quantity 5; actual: ' . wp_json_encode( $customer_pricing_group_percentage_price )
 );
 
+$customer_pricing_percentage_previous_discount_option = get_option( 'b2bking_show_discount_in_table_setting', '__codematrix_missing__' );
+$customer_pricing_percentage_previous_post = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+update_option( 'b2bking_show_discount_in_table_setting', 1 );
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '70.00' );
+$GLOBALS['post'] = get_post( $customer_pricing_percentage_product_id );
+ob_start();
+B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+$customer_pricing_group_sale_table_html = ob_get_clean();
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_group_sale_table_html, '25%' )
+	&& false === strpos( $customer_pricing_group_sale_table_html, '34%' ),
+	'Customer Pricing group percentage tier table calculates the discount from the group sale price 70.00, not the group regular price 80.00'
+);
+delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
+if ( null === $customer_pricing_percentage_previous_post ) {
+	unset( $GLOBALS['post'] );
+} else {
+	$GLOBALS['post'] = $customer_pricing_percentage_previous_post;
+}
+if ( '__codematrix_missing__' === $customer_pricing_percentage_previous_discount_option ) {
+	delete_option( 'b2bking_show_discount_in_table_setting' );
+} else {
+	update_option( 'b2bking_show_discount_in_table_setting', $customer_pricing_percentage_previous_discount_option );
+}
+
 wp_set_current_user( $dynamic_b2c_user_id );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_b2c_percentage_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
