@@ -20,6 +20,30 @@
 		var settingsAccordionStorageKey = 'b2bking_settings_accordion_state_' + window.location.pathname;
 		var settingsSavedNoticeKey = 'b2bking_settings_saved_notice';
 
+		function getB2BKingSessionStorageItem(key){
+			try {
+				return window.sessionStorage.getItem(key);
+			} catch (error) {
+				return null;
+			}
+		}
+
+		function setB2BKingSessionStorageItem(key, value){
+			try {
+				window.sessionStorage.setItem(key, value);
+			} catch (error) {
+				// Settings persistence is optional; do not interrupt admin initialization or form submission.
+			}
+		}
+
+		function removeB2BKingSessionStorageItem(key){
+			try {
+				window.sessionStorage.removeItem(key);
+			} catch (error) {
+				// A blocked session storage must not prevent the settings notice from rendering.
+			}
+		}
+
 		function rememberB2BKingSettingsAccordionState(){
 			var state = [];
 
@@ -34,11 +58,16 @@
 				state.push(openPanels);
 			});
 
-			sessionStorage.setItem(settingsAccordionStorageKey, JSON.stringify(state));
+			setB2BKingSessionStorageItem(settingsAccordionStorageKey, JSON.stringify(state));
 		}
 
 		function restoreB2BKingSettingsAccordionState(){
-			var state = JSON.parse(sessionStorage.getItem(settingsAccordionStorageKey) || '[]');
+			var state;
+			try {
+				state = JSON.parse(getB2BKingSessionStorageItem(settingsAccordionStorageKey) || '[]');
+			} catch (error) {
+				return;
+			}
 			if (!Array.isArray(state)){
 				return;
 			}
@@ -353,14 +382,14 @@
 				let tabInput = document.querySelector('#b2bking_current_tab_setting_input');
 				tabInput.value = document.querySelector('.item.active').dataset.tab;
 				rememberB2BKingSettingsAccordionState();
-				sessionStorage.setItem(settingsSavedNoticeKey, '1');
+				setB2BKingSessionStorageItem(settingsSavedNoticeKey, '1');
 			});
 		}
 
 		// URL params after save or direct tab links
 		const urlParams = new URLSearchParams(window.location.search);
-		if ((urlParams.get('settings-updated') === 'true' || sessionStorage.getItem(settingsSavedNoticeKey) === '1') && typeof Swal !== 'undefined'){
-			sessionStorage.removeItem(settingsSavedNoticeKey);
+		if ((urlParams.get('settings-updated') === 'true' || getB2BKingSessionStorageItem(settingsSavedNoticeKey) === '1') && typeof Swal !== 'undefined'){
+			removeB2BKingSessionStorageItem(settingsSavedNoticeKey);
 			const Toast = Swal.mixin({
 			  toast: true,
 			  position: 'bottom-end',
