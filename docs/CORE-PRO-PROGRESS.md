@@ -1,3 +1,20 @@
+## 274. New conversation inquiry — validate the AJAX redirect response (2026-12-15)
+
+**Source commit:** `4859212db9d74fec0b145c35a2bcb3b65e9acf02`.
+**Regression-test commit:** `9ae62418a7f51c61fe7068267aa107ce2efce826`.
+**Test file:** `tests/js/public-inquiry-response-validation.test.js`.
+
+The new-inquiry frontend handler previously assigned every HTTP-success response directly to `window.location`. The PHP `b2bkingsendinquiry()` endpoint returns a WordPress JSON error when nonce verification fails, but returns a URL string after the normal request path. The JSON error could therefore be mistaken for a redirect destination, leaving the customer without a clear retry path.
+
+1. The client now rejects empty, non-string and JSON-shaped responses before navigation.
+2. The returned URL is parsed relative to the current page and accepted only when its origin matches the current site, preventing an unexpected cross-origin redirect.
+3. Invalid responses flow through the existing catch handler, which restores the original inquiry button markup.
+4. The PHP endpoint and its existing success response format are unchanged.
+
+Added four regression tests for response validation, same-origin URL enforcement, button recovery, and the PHP endpoint's nonce-error/success response contract.
+
+**Validation status:** CI pending for this package. Local Herd acceptance has not been run.
+
 ## 227. Quote request submission — restore the button after a network failure (2026-12-14)
 
 **JavaScript source commit:** `eebd3a854d1b7b2e946e7bde7c2146a28fd8316b`.
