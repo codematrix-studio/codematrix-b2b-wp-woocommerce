@@ -3164,3 +3164,21 @@ The client now shows the success dialog only for the plain `success` response. A
 Added four regression tests for success-only notification, WordPress JSON errors, transport failures, and the PHP response contract.
 
 **Validation status:** Static run #49464592605 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 264 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49464574080 is running on PHP 8.2 and PHP 8.5; its jobs are at WordPress/WooCommerce setup and smoke-test stages, with no failures reported in completed steps. Runtime run #49464361390 for package 255 is also still running on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 257. Bulk admin actions — handle WordPress JSON errors (2026-12-15)
+
+**Source commits:** `a3d8de403ea69b4f6675272cb3c0e228e296fa1c`, `37426f536ac147dbdbfe8e63779826086b0e1df6`.
+**Regression-test commit:** `acdc246b9682010a88180f0312877d011c8800e4`.
+**Test file:** `tests/js/admin-bulk-actions-api-error.test.js`.
+
+Four bulk admin operations previously displayed success dialogs for every HTTP 200 response, although their PHP handlers return `wp_send_json_error()` on nonce or capability failures:
+1. Assigning all users to a customer group.
+2. Setting product/category visibility in bulk.
+3. Assigning selected accounts as subaccounts.
+4. Restoring selected subaccounts as regular accounts.
+
+Each operation now shows its success dialog only after the plain `success` response. WordPress JSON errors use the shared admin request-error notification. Existing transport-level `.fail()` handling and the original request payloads remain unchanged.
+
+Added six regression tests covering all four JSON-error branches, the separate transport-failure callbacks, and the matching PHP response contracts.
+
+**Validation status:** Static run #49464910816 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 270 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49464886568 for these changes is still running on PHP 8.2 and PHP 8.5; the latest checked jobs were in WordPress/WooCommerce setup and smoke-test stages with no reported failures. Earlier runtime runs #49464850712 (bulk action behavior commit) and #49464574080 (package 256) are also still in progress; package 256 remains at Dynamic Rules browser acceptance in both PHP matrix jobs. Local Herd acceptance has not been run.
