@@ -1871,8 +1871,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 				if (!response.ok){
 					throw new Error('Delivery country VAT check failed: ' + response.status);
 				}
+				return response.text();
+			})
+			.then(function(response){
 				if (!isCurrentDeliveryCountryVatRequest()){
 					return;
+				}
+				if (typeof response !== 'string' || response.trim() !== 'success'){
+					throw new Error('Delivery country VAT check returned an unexpected response.');
 				}
 
 				setTimeout(function(){
