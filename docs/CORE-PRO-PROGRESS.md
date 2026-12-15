@@ -1,3 +1,51 @@
+## 279. Save cart as a purchase list — verify creation and response before showing success (2026-12-15)
+
+**PHP source commit:** `7b3473a26934e09f1a272a41bedb1c57aff4ff4c`.
+**JavaScript source commits:** `c8819c9a802eaefa77d2125fa3a49f1289728ae6` and `682415c5549937317dde1b19371530d5126cccfe`.
+**Regression-test commit:** `1f750342af642749ab6463f97f35994a0d855cbf`.
+**Test file:** `tests/js/public-save-cart-purchase-list-response.test.js`.
+
+The save-cart handler previously treated any HTTP-success response as a successful save and ignored the response body. WordPress nonce errors can be returned as JSON while retaining HTTP 200, so the frontend could mark the list as saved even though no list had been created. The PHP endpoint also reported `success` when the cart was empty and did not check whether `wp_insert_post()` had actually created a post.
+
+1. The endpoint now rejects an empty cart and an empty title after WordPress unslashing/sanitization.
+2. The endpoint requests a `WP_Error` result from `wp_insert_post()` and rejects both errors and non-positive IDs before writing metadata or firing the creation action.
+3. Successful creation returns the numeric list ID. The frontend accepts only a positive safe integer before updating the buttons or firing the existing `b2bking_saved_purchase_list` event. The event signature was preserved.
+4. Added regression tests for response validation, failure recovery, and the PHP endpoint contract.
+
+**Validation status:** Static CI #2244 passed on PHP 8.2, 8.3, 8.4 and 8.5 for the source changes. Static CI #2245 passed on PHP 8.2, 8.3, 8.4 and 8.5 including the new regression tests. Production bundle workflow #56 succeeded and regenerated `public.min.js`. Runtime CI #982 was still running on PHP 8.2 and 8.5 at the time of this update. Local Herd acceptance has not been run.
+
+## 278. Subaccount switching — do not report success when account verification fails (2026-12-15)
+
+**PHP source commit:** `a2a3ee31eb298990951408b09bb843fdf4e3c06b`.
+**JavaScript source commit:** `3c7b2c046968bacfaff906ed6d9a58cc49683591`.
+**Regression-test commits:** `dd1c6ead6103a05e14fc8110c0ebe520474eb673` and `64bac2ca8751e130907f4001e02188ed88f715c8`.
+**Test file:** `tests/js/public-subaccount-switch-response.test.js`.
+
+The login-as-subaccount and return-to-agent endpoints previously echoed `success` even when the account relationship or switch-cookie verification failed. The frontend redirected after any HTTP-success response without inspecting the application response.
+
+1. The PHP login endpoint now verifies that the target account exists, the current account is permitted to access it, and the target is not an administrator before changing the current user and authentication cookie.
+2. The return-to-agent endpoint now verifies the account relationship, registration date and signed switch cookie before changing the current user.
+3. Both endpoints return explicit JSON errors for rejected requests and emit `success` only after the switch operation has been performed.
+4. Both browser handlers require the exact `success` response before redirecting and restore the buttons on failure.
+5. Regression tests cover both browser response contracts and the server-side rejection branches.
+
+**Validation status:** Static CI #2238, #2239 and final corrected run #2241 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production bundle workflow #54 succeeded. Runtime CI #982 was still running on PHP 8.2 and 8.5 at the time of this update. Local Herd acceptance has not been run.
+
+## 277. Purchase-list update and deletion — validate application responses before navigation (2026-12-15)
+
+**JavaScript source commit:** `82cfdbeda5f809898f65d46c5b028fbb9cee1ef3`.
+**Regression-test commit:** `9590a90811e7c9760b77058f7a0217e221a13532`.
+**Test file:** `tests/js/public-purchase-list-response-validation.test.js`.
+
+The update and delete handlers previously treated HTTP status 200 as proof that the operation succeeded. The corresponding PHP endpoints can return `wp_send_json_error()` for an invalid nonce, missing login or unauthorized list while the HTTP response remains successful. The browser could therefore redirect or reload after a failed operation.
+
+1. Deletion now requires the exact `success` response before redirecting to the purchase-list page.
+2. Updating a list now requires the response to match the expected positive list ID before reloading.
+3. Unexpected application responses use the existing failure path, restoring the original button icon and clearing the pending marker.
+4. Added regression tests for both response contracts, button recovery and the PHP endpoints' success/error output.
+
+**Validation status:** Static CI #2236 and #2237 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production bundle workflow #53 succeeded and regenerated `public.min.js`. Runtime CI #982 was still running on PHP 8.2 and 8.5 at the time of this update. Local Herd acceptance has not been run.
+
 ## 276. Add offer to cart — require an explicit server confirmation (2026-12-15)
 
 **Source commit:** `c5c795b57164e31db64571ac04bf7328883d94bc`.
