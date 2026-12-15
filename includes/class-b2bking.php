@@ -12650,36 +12650,37 @@ class B2bking {
             $productstring .= $product_id.':'.$product_qty.'|';
         }
 
-        $purchase_list_id = '';
-
-        // if cart not empty, save as list
-        if ($productstring !== ''){
-
-			$title = sanitize_text_field($_POST['title']);
-			$purchase_list = array(
-			    'post_title' => $title,
-			    'post_status' => 'publish',
-			    'post_type' => 'b2bking_list',
-			    'post_author' => get_current_user_id(),
-			);
-			$purchase_list_id = wp_insert_post($purchase_list);
-
-        	update_post_meta($purchase_list_id, 'b2bking_purchase_list_details', $productstring);
-
-        	update_post_meta($purchase_list_id, 'locked_list', $locked_list);
-        	update_post_meta($purchase_list_id, 'variation_data', $variation_data);
-
-        	do_action('b2bking_purchase_list_created', $purchase_list_id, get_current_user_id());
+        // Do not create or report a saved list when the cart has no products.
+        if ($productstring === '') {
+            wp_send_json_error('Your cart is empty.');
         }
 
-        if (!empty($purchase_list_id)){
-        	echo $purchase_list_id;
-        } else {
-        	echo 'success';
+        $title = isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '';
+        if ($title === '') {
+            wp_send_json_error('A purchase list name is required.');
         }
 
-		exit();
-	}
+        $purchase_list = array(
+            'post_title' => $title,
+            'post_status' => 'publish',
+            'post_type' => 'b2bking_list',
+            'post_author' => get_current_user_id(),
+        );
+        $purchase_list_id = wp_insert_post($purchase_list, true);
+
+        if (is_wp_error($purchase_list_id) || (int) $purchase_list_id <= 0) {
+            wp_send_json_error('Unable to create the purchase list.');
+        }
+
+        update_post_meta($purchase_list_id, 'b2bking_purchase_list_details', $productstring);
+        update_post_meta($purchase_list_id, 'locked_list', $locked_list);
+        update_post_meta($purchase_list_id, 'variation_data', $variation_data);
+
+        do_action('b2bking_purchase_list_created', $purchase_list_id, get_current_user_id());
+
+        echo (string) $purchase_list_id;
+        exit();
+    }
 
 	function b2bking_add_product_to_purchase_list(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
