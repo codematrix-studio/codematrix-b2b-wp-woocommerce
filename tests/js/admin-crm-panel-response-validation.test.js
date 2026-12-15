@@ -40,7 +40,7 @@ const panelAjaxHandler = section(
 const panelRenderer = section(
   panelRendererSource,
   'static function b2bking_render_crm_panel(',
-  '\n\tstatic function '
+  '\n\tpublic static function b2bking_get_dashboard_data('
 );
 
 test('CRM panel callback ignores a response after its original popup has been replaced', () => {
