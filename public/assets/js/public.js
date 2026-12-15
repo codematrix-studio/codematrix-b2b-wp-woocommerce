@@ -762,7 +762,7 @@
 								return fetchResponse.text();
 							})
 							.then(function(response){
-	        			        				if (typeof response !== 'string' || !/^https?:\\/\\//i.test(response.trim())) {
+	        			        				if (typeof response !== 'string' || (!response.trim().toLowerCase().startsWith('http://') && !response.trim().toLowerCase().startsWith('https://'))) {
 									throw new Error('Unexpected quote request response.');
 								}
 								let conversationurl;
@@ -878,7 +878,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        				return response.text();
 	        			})
 	        			.then(function(response){
-	        				if (typeof response !== 'string' || !/^https?:\\/\\//i.test(response.trim())) {
+	        				if (typeof response !== 'string' || (!response.trim().toLowerCase().startsWith('http://') && !response.trim().toLowerCase().startsWith('https://'))) {
 									throw new Error('Unexpected quote request response.');
 								}
 								let conversationurl;
