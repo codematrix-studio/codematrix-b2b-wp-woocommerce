@@ -3073,3 +3073,17 @@ The settings form submit handler previously dereferenced the hidden current-tab 
 Added four focused tests covering missing input, missing active tab, normal tab transfer, and an active item without a tab identifier.
 
 **Validation status:** Static run #49462704749 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 235 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49462687378 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Local Herd acceptance has not been run.
+
+## 251. Admin email settings — validate test-email AJAX success payload (2026-12-15)
+
+**Source commit:** `f3abc388d47261773cd1140ebb7f631494f0609e`.
+**Regression-test commit:** `d7f23728dbb5652d03ab3512cf82dd65e95471f6`.
+**Test file:** `tests/js/admin-test-email-response.test.js`.
+
+The test-email handler previously treated any HTTP 200 JSON response as success, even when WordPress returned `wp_send_json_error()` with an application-level failure payload. The client now requires `result.success === true` before showing the success message. Error, empty, malformed, or unexpected JSON responses use the localized failure message; the submit button is restored in every path.
+
+The server implementation was checked: it returns WordPress `wp_send_json_success()` on successful delivery and `wp_send_json_error()` when delivery fails or validation/permissions reject the request.
+
+Added five regression tests covering a successful response, localized success fallback, HTTP 200 with `success: false`, malformed JSON, and network/HTTP failures.
+
+**Validation status:** Static run #49463322608 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 240 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463305200 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Runtime run #49462554996 for package 249 passed on both PHP 8.2 and PHP 8.5. Package 250 runtime run #49462687378 was still running browser acceptance checks at the latest check. Local Herd acceptance has not been run.
