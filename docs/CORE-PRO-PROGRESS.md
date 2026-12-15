@@ -3599,3 +3599,14 @@ Added isolated runtime assertions for percentage-based quantity tiers:
 The test now stores and checks the actual return values from the pricing method rather than relying on an unrelated fixture variable. The temporary product, cart, current user, global pricing data and option are restored/removed by the fixture.
 
 **Validation:** Runtime CI [#49665286840](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286840) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49665286845](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286845) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Playwright browser suite — 36/36 passed on PHP 8.5. No production pricing code changed. Local Herd/live-store acceptance has not been run.
+
+
+## 277. Customer Pricing — B2B group sale-price base in variation tier table (2026-12-15)
+
+**Production fix commit:** `8c7f842c67d0b51195883408c424d81cd0673bc6`.
+**Variation regression-test commit:** `4ffa62adb59e3a17b73544921412e77cdfc16901`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+The tier-table discount percentage now uses the B2B group's sale price as its reference when one is configured, for both simple products and variations. Added a disposable variation regression fixture with group regular price 80.00, group sale price 70.00 and a 25% quantity-tier discount. The rendered table must show 25%, not the incorrect ~34% produced by comparing against the regular group price.
+
+**Validation:** Runtime CI [#49668557217](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557217) passed on PHP 8.2 and 8.5. Static CI [#49668557128](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557128) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
