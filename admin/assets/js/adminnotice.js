@@ -13,10 +13,21 @@
 			security: b2bking_notice.security
 		});
 
-		fetch(ajaxurl, {
+		return fetch(ajaxurl, {
 			method: 'POST',
+			credentials: 'same-origin',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
 			body: data.toString()
+		})
+		.then(function(response) {
+			if (!response.ok) {
+				throw new Error('Admin notice dismissal request failed.');
+			}
+		})
+		.catch(function(error) {
+			if (window.console && typeof window.console.warn === 'function') {
+				window.console.warn('B2BKing: admin notice dismissal failed.', error);
+			}
 		});
 	}
 
@@ -36,16 +47,7 @@
 				return;
 			}
 
-			const data = new URLSearchParams({
-				action: 'b2bking_dismiss_onboarding_admin_notice',
-				security: b2bking_notice.security
-			});
-
-			fetch(ajaxurl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: data.toString()
-			});
+			sendNoticeDismissal('b2bking_dismiss_onboarding_admin_notice');
 		});
 
 		/* Временное скрытие уведомления с просьбой об отзыве. */
@@ -55,16 +57,7 @@
 				return;
 			}
 
-			const data = new URLSearchParams({
-				action: 'b2bking_dismiss_review_admin_notice_temporary',
-				security: b2bking_notice.security
-			});
-
-			fetch(ajaxurl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: data.toString()
-			});
+			sendNoticeDismissal('b2bking_dismiss_review_admin_notice_temporary');
 
 			button.parentElement.parentElement.remove();
 		});
@@ -76,16 +69,7 @@
 				return;
 			}
 
-			const data = new URLSearchParams({
-				action: 'b2bking_dismiss_review_admin_notice',
-				security: b2bking_notice.security
-			});
-
-			fetch(ajaxurl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: data.toString()
-			});
+			sendNoticeDismissal('b2bking_dismiss_review_admin_notice');
 
 			button.parentElement.parentElement.remove();
 		});
@@ -96,16 +80,7 @@
 				return;
 			}
 
-			const data = new URLSearchParams({
-				action: 'b2bking_dismiss_activate_woocommerce_admin_notice',
-				security: b2bking_notice.security
-			});
-
-			fetch(ajaxurl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: data.toString()
-			});
+			sendNoticeDismissal('b2bking_dismiss_activate_woocommerce_admin_notice');
 		});
 
 		/* Постоянное скрытие подсказки по группам и правилам. */
@@ -114,16 +89,7 @@
 				return;
 			}
 
-			const data = new URLSearchParams({
-				action: 'b2bking_dismiss_groupsrules_howto_admin_notice',
-				security: b2bking_notice.security
-			});
-
-			fetch(ajaxurl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: data.toString()
-			});
+			sendNoticeDismissal('b2bking_dismiss_groupsrules_howto_admin_notice');
 		});
 
 		/* Постоянное скрытие подсказки по полям запроса цены. */
