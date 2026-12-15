@@ -14,7 +14,7 @@ const php = fs.readFileSync(
   'utf8'
 );
 
-const responseMarker = 'if (typeof response !== \'string\' || !/^https?:\\/\\//i.test(response.trim()))';
+const responseMarker = "if (typeof response !== 'string' || (!response.trim().toLowerCase().startsWith('http://') && !response.trim().toLowerCase().startsWith('https://'))) {";
 const responsePositions = [];
 let position = -1;
 while ((position = js.indexOf(responseMarker, position + 1)) !== -1) {
