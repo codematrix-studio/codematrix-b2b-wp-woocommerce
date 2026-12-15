@@ -3061,3 +3061,15 @@ Removed the plugin's extra `added_to_cart` listener, which scheduled four additi
 5. Added five focused regression tests for HTTP/API validation, safe row removal, failure reporting, and stale-popup protection.
 
 **Validation status:** Static run #49462554923 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 226 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49462554996 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in its completed steps. Previous runtime run #49460351144 for package 248 passed on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 250. Admin settings form — guard active-tab lookup (2026-12-15)
+
+**Source commit:** `a7221acb34330c946a41dcdf0b437ff8c99210e3`.
+**Regression-test commit:** `acbc08106d44d01775e00892e4d3c6b176b44e82`.
+**Test file:** `tests/js/admin-settings-form-tab-guard.test.js`.
+
+The settings form submit handler previously dereferenced the hidden current-tab input and the active menu item without checking that either element existed. The handler now copies the active tab only when both elements and the tab identifier are present. Missing or incomplete tab markup no longer throws during submission; accordion state and the post-save notice marker are still recorded.
+
+Added four focused tests covering missing input, missing active tab, normal tab transfer, and an active item without a tab identifier.
+
+**Validation status:** Static run #49462704749 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 235 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49462687378 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Local Herd acceptance has not been run.
