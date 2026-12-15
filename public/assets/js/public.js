@@ -307,6 +307,13 @@
 				if (!response.ok){
 					throw new Error('HTTP ' + response.status);
 				}
+				return response.text();
+			})
+			.then(function(response){
+				// The PHP handler returns an empty body on success and JSON on nonce errors.
+				if (response.trim() !== ''){
+					throw new Error('Unexpected conversation message response.');
+				}
 				window.location.reload();
 			})
 			// Restore the original control after a failed request so the message can be retried.
