@@ -21,7 +21,7 @@ on:
 jobs:
   wordpress-woocommerce:
     name: WordPress/WooCommerce runtime on PHP ${{ matrix.php-version }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
