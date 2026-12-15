@@ -580,6 +580,7 @@ test('Customer Pricing CRM editor saves all fixture prices and removes a cleared
     waitUntil: 'networkidle',
   });
   expect(response?.status(), 'Customer Pricing fixture profile HTTP status').toBe(200);
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="pricing"]').click();
 
   const editor = page.locator('.b2bking-customer-pricing').first();
   await expect(editor).toBeVisible();
