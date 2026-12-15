@@ -3927,20 +3927,25 @@
 		        };
 
 				$.post(ajaxurl, datavar, function(response){
+					if (typeof response !== 'string' || response.trim() === '' || !/^https?:\\/\\//i.test(response.trim())) {
+						showB2BKingAdminRequestError(
+							'Registration attachment download',
+							(response && response.data) || b2bking.error
+						);
+						return;
+					}
 
-					let url = response;
-					var a = document.createElement("a");
+					var url = response.trim();
+					var a = document.createElement('a');
 					a.href = url;
-					let fileName = url.split("/").pop();
+					var fileName = url.split(/[?#]/)[0].split('/').pop() || 'attachment';
 					a.download = fileName;
 					document.body.appendChild(a);
 					a.click();
-					window.URL.revokeObjectURL(url);
 					a.remove();
-
 				}).fail(function(xhr, status, error) {
-				showB2BKingAdminRequestError('Registration attachment download', error || status);
-			});
+					showB2BKingAdminRequestError('Registration attachment download', error || status);
+				});
 			} else if (parseInt(b2bking.download_go_to_file) === 2){
 				window.location = b2bking.adminurl+'upload.php?item='+attachment;
 			} else {
