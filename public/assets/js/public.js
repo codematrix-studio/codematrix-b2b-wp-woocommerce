@@ -5507,7 +5507,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 		if (parseInt(b2bking_display_settings.ischeckout) === 1 && parseInt(b2bking_display_settings.validate_vat_checkout) !== 1){
 			showHideCheckout();
 
-			// WooCommerce can replace checkout fields after updated_checkout.
+			// WooCommerce replaces checkout fragments after updated_checkout.
+			// Reapply registration-field visibility to the newly rendered elements.
+			$(document.body).on('updated_checkout', showHideCheckout);
+
 			// Delegate from body so the replacement create-account checkbox stays wired.
 			document.body.addEventListener('change', function(event){
 				if (!event.target.matches('#createaccount')) return;
