@@ -12,7 +12,7 @@ The offer-add frontend previously redirected to the cart after any HTTP-success 
 
 Added three regression tests for response validation, button recovery, and the PHP endpoint's denied-access response contract.
 
-**Validation status:** Static CI #2233 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production bundle workflow #52 succeeded and regenerated `public.min.js`. Runtime CI #976 was running on PHP 8.2 and 8.5 at the time of this update. Local Herd acceptance has not been run.
+**Validation status:** Static CI #2233 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production bundle workflow #52 succeeded and regenerated `public.min.js`. Runtime CI #976 passed on both PHP 8.2 and 8.5, including WordPress/WooCommerce installation, runtime smoke tests, Playwright Dynamic Rules browser acceptance, Dynamic Rules HTTP requests, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport, deactivation/reactivation, and activation without WooCommerce. Local Herd acceptance has not been run.
 
 ## 275. Quote request submission — reject invalid AJAX redirect responses (2026-12-15)
 
