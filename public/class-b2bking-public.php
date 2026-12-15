@@ -3539,7 +3539,7 @@ class B2bking_Public{
 							// Individual customer tiers take precedence over group and B2C tier tables.
 							if (!empty($user_price_tiers)){
 								$price_tiers = $user_price_tiers;
-								$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $product->is_on_sale()) && $individual_meta_price !== '' ? $individual_meta_price : $individual_meta_regular_price;
+								$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $product->is_on_sale() || $individual_meta_price !== '') && $individual_meta_price !== '' ? $individual_meta_price : $individual_meta_regular_price;
 								if ($individual_tier_base === '' && $individual_meta_price !== ''){
 									$individual_tier_base = $individual_meta_price;
 								}
@@ -4065,7 +4065,7 @@ class B2bking_Public{
 	    		// Individual customer tiers take precedence over group and B2C tier tables.
 	    		if (!empty($user_price_tiers)){
 	    			$price_tiers = $user_price_tiers;
-	    			$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $variation->is_on_sale()) && $individual_meta_price !== '' ? $individual_meta_price : $individual_meta_regular_price;
+	    			$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $variation->is_on_sale() || $individual_meta_price !== '') && $individual_meta_price !== '' ? $individual_meta_price : $individual_meta_regular_price;
 	    			if ($individual_tier_base === '' && $individual_meta_price !== ''){
 	    				$individual_tier_base = $individual_meta_price;
 	    			}
