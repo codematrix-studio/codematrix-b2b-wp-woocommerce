@@ -3121,3 +3121,18 @@ The inline editor saves for registration-field placeholder, role and label previ
 Added five regression tests covering the three rollback paths, preserved transport handling, and the PHP response contracts.
 
 **Validation status:** Static run #49463830902 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 250 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463798626 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Runtime run #49462687378 for package 250 passed on both PHP 8.2 and PHP 8.5. Runtime runs #49463305200 and #49463610973 for packages 251 and 252 were still in browser acceptance at the latest check. Local Herd acceptance has not been run.
+
+## 254. Admin list preferences and dashboard refresh — handle JSON errors (2026-12-15)
+
+**Source commit:** `1ce71cdee4675229cd8a0708ef207f69cd82daf9`.
+**Regression-test commit:** `06c5b246a43a635aa2ea566723fc0a152e1f41f5`.
+**Test correction commits:** `234c26d877ebd7474c156fe893ab932b98fc8ffa`, `8920ebc561cbb80d10f658af35e7044237b51c75`.
+**Test file:** `tests/js/admin-preference-api-error.test.js`.
+
+The posts-per-page preference and dashboard refresh PHP handlers return plain `success` on completion, but return `wp_send_json_error()` for nonce or capability failures. Both JavaScript handlers previously reloaded only for the success string and silently ignored application-level JSON errors delivered in the AJAX success callback.
+
+Both handlers now show the localized admin request-error notification for application-level failures, while retaining the existing transport-level `.fail()` handlers. The page reload still occurs only after a plain `success` response.
+
+Added five regression tests for the two application-error branches, their PHP response contracts, transport handling, and distinct request contexts. The test assertions were adjusted to allow the intentionally multiline notification calls.
+
+**Validation status:** Static run #49464100917 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 255 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463970246 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Previous runtime run #49462687378 for package 250 passed on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
