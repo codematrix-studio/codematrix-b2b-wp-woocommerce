@@ -1558,14 +1558,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 		$( document ).on( 'updated_checkout', function() {
 
 		    // check VAT countries
-		    let vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();
-		    let billingCountry = $('#billing_country').val();
+		    var vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();
+		    var billingCountry = $('#billing_country').val();
 		    if (vatCountries !== undefined){
-		    	if ( (! (vatCountries.includes(billingCountry))) || billingCountry.trim().length === 0){
-		    		setVatFieldVisibility(false);
-		    	} else {
-		    		setVatFieldVisibility(true);
-		    	}
+		    	var vatCountriesValue = String(vatCountries == null ? '' : vatCountries);
+		    	var billingCountryValue = billingCountry == null ? '' : String(billingCountry);
+		    	setVatFieldVisibility(
+		    		billingCountryValue.trim().length > 0 && vatCountriesValue.includes(billingCountryValue)
+		    	);
 		    }
 		} );
 
