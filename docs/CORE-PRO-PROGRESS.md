@@ -3584,3 +3584,18 @@ Added two disposable WooCommerce products with customer-specific prices seeded t
 The initial failure was in the test sequence: the CRM Hub resets to Overview after profile reload, so the test had to activate Pricing again before clearing a price. Runtime CI then passed on PHP 8.2 and 8.5; the complete Playwright suite passed 36/36 on both. Static CI passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI was pinned to Ubuntu 24.04 after the floating runner image failed Chromium dependency installation with HTTP 403.
 
 **Validation status:** Runtime CI [#49661958231](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49661958231) passed on PHP 8.2 and 8.5. Static CI [#49661958174](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49661958174) passed on all four PHP versions. Local Herd and live-store acceptance have not been run. No production pricing code changed in this package.
+
+
+## 276. Customer Pricing — verify B2B group and B2C percentage tiers (2026-12-15)
+
+**Test commit:** `7aa2267a29ff6fb05cf9d57bb8e0fe08c89b5ec1`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Added isolated runtime assertions for percentage-based quantity tiers:
+
+- B2B group regular price 80.00 with a 25% tier at quantity 5 returns 60.00.
+- B2C regular product price 100.00 with a 10% tier at quantity 5 returns 90.00.
+
+The test now stores and checks the actual return values from the pricing method rather than relying on an unrelated fixture variable. The temporary product, cart, current user, global pricing data and option are restored/removed by the fixture.
+
+**Validation:** Runtime CI [#49665286840](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286840) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49665286845](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286845) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Playwright browser suite — 36/36 passed on PHP 8.5. No production pricing code changed. Local Herd/live-store acceptance has not been run.
