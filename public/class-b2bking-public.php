@@ -3470,7 +3470,15 @@ class B2bking_Public{
 
 							$original_user_price = '';
 
-							if ( apply_filters('b2bking_tiered_table_discount_uses_sale_price', $product->is_on_sale() ) ) {
+							$sale_price_reference_default = $product->is_on_sale();
+							if ($is_b2b_user === 'yes') {
+								$group_sale_price_reference = b2bking()->tofloat(get_post_meta($product->get_id(), 'b2bking_sale_product_price_group_'.$currentusergroupidnr, true));
+								if ($group_sale_price_reference > 0) {
+									$sale_price_reference_default = true;
+								}
+							}
+
+							if ( apply_filters('b2bking_tiered_table_discount_uses_sale_price', $sale_price_reference_default ) ) {
 								$original_user_price = get_post_meta($product->get_id(),'_sale_price',true);
 
 								if ($is_b2b_user === 'yes'){
@@ -3995,7 +4003,15 @@ class B2bking_Public{
 	        	$is_b2b_user = get_user_meta( $user_id, 'b2bking_b2buser', true );
 	        	$original_user_price = '';
 
-	        	if ( apply_filters('b2bking_tiered_table_discount_uses_sale_price', $variation->is_on_sale() ) ) {
+	        	$sale_price_reference_default = $variation->is_on_sale();
+	        	if ($is_b2b_user === 'yes') {
+	        		$group_sale_price_reference = b2bking()->tofloat(get_post_meta($variation->get_id(), 'b2bking_sale_product_price_group_'.$currentusergroupidnr, true));
+	        		if ($group_sale_price_reference > 0) {
+	        			$sale_price_reference_default = true;
+	        		}
+	        	}
+
+	        	if ( apply_filters('b2bking_tiered_table_discount_uses_sale_price', $sale_price_reference_default ) ) {
 	        		$original_user_price = get_post_meta($variation->get_id(),'_sale_price',true);
 
 	        		if ($is_b2b_user === 'yes'){
