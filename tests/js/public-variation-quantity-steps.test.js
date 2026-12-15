@@ -14,7 +14,7 @@ const source = fs.readFileSync(
 
 function extractVariationHandler() {
   const startMarker = '// Support Required Multiple Quantity Step for Individual Variations';
-  const endMarker = '/* set ajax add to cart fragments refresh';
+  const endMarker = '// WooCommerce handles its own added_to_cart event.';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Variation quantity handler must exist');
   const end = source.indexOf(endMarker, start + startMarker.length);
