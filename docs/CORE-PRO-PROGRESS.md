@@ -3035,3 +3035,15 @@ Removed the plugin's extra `added_to_cart` listener, which scheduled four additi
 3. Added four focused regression tests covering blocked storage access, storage-method exceptions, normal persistence behavior, and malformed accordion JSON.
 
 **Validation status:** Static run #49460156190 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 222 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49460122134 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in the completed steps. Earlier runtime runs #49459383943 and #49459616095 also remain partially active on browser acceptance for at least one matrix job. Local Herd acceptance has not been run.
+
+## 248. Admin notices — handle dismissal request failures (2026-12-15)
+
+**Source commit:** `374c0317cb1637bbd7a9e8ae4d354b65a7ab24b2`.
+**Regression-test commit:** `de1248b544381b4f7cce48fcc36123cbf97c393d`.
+**Test file:** `tests/js/admin-notice-dismissal-failure.test.js`.
+
+1. Consolidated all admin-notice dismissal AJAX calls into the existing `sendNoticeDismissal()` helper. The helper now sends requests with explicit same-origin credentials, checks the HTTP response status, and catches network/HTTP failures.
+2. Failure reporting uses a guarded console warning; a rejected request no longer becomes an unhandled promise rejection. Existing notice-dismissal selectors and immediate visual dismissal behavior are unchanged.
+3. Added four regression tests for request payload/nonce and credentials, network rejection, non-success HTTP responses, and ensuring all dismissal actions use the shared helper.
+
+**Validation status:** Static run #49460375806 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 226 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49460351144 is still running on PHP 8.2 and PHP 8.5; completed steps have not reported failures. Local Herd acceptance has not been run.
