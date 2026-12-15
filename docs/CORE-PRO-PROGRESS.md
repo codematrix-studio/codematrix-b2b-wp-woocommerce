@@ -3001,3 +3001,14 @@ The sortable lists for custom fields, quote fields and custom roles now snapshot
 3. Updated the related regression tests to use the actual source-section marker and the shared error-notification helper. Added four focused tests for missing/null and eligible/ineligible checkout VAT values.
 
 **Validation status:** Static run #49455381758 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 210 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. Runtime smoke test #49455372630 passed on both PHP 8.2 and PHP 8.5, including WordPress/WooCommerce smoke tests, Dynamic Rules browser acceptance, HTTP checks, MyISAM price-storage checks, MCP Adapter transport tests, and activation/deactivation checks. Local Herd acceptance has not been run.
+
+## 245. Variation quantity constraints — fractional steps and safe bounds (2026-12-15)
+
+**Source commit:** `08d0d233c4353a6d3eb174a590f967c2fe383ca1`.
+**Regression-test commits:** `400d33c2e11c5b712b916c985b789b2ef7d788fb`, `6f002793e9a8913990588fb862b931ff36ed060b`.
+**Test file:** `tests/js/public-variation-quantity-steps.test.js`.
+**Production build:** workflow run #49459383844 passed.
+
+The WooCommerce `show_variation` quantity handler now uses the shared quantity utilities to parse localized/fractional values and align the current quantity to the variation's minimum and step. It checks the rounded-up value against the maximum, falls back to the last valid lower step when necessary, and normalizes missing or invalid constraints without mutating WooCommerce's variation object. The handler now applies step/min/max/value first and emits one `change` event after all constraints are ready.
+
+**Validation status:** Static run #49459420644 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 215 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. Runtime smoke test #49459383943 is still running on PHP 8.2 and PHP 8.5; final result has not yet been confirmed. Local Herd acceptance has not been run.
