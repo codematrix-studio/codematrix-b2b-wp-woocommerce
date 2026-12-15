@@ -3047,3 +3047,17 @@ Removed the plugin's extra `added_to_cart` listener, which scheduled four additi
 3. Added four regression tests for request payload/nonce and credentials, network rejection, non-success HTTP responses, and ensuring all dismissal actions use the shared helper.
 
 **Validation status:** Static run #49460375806 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 226 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49460351144 is still running on PHP 8.2 and PHP 8.5; completed steps have not reported failures. Local Herd acceptance has not been run.
+
+## 249. CRM Hub — report attachment-operation failures safely (2026-12-15)
+
+**Source commit:** `40e1469cccbd915a0838dfe869e6e88b9a5a36e1`.
+**Regression-test commit:** `4e8dcec908cfce481723071784cd1d808d61f093`.
+**Test file:** `tests/js/admin-crm-file-failure-recovery.test.js`.
+
+1. CRM registration-attachment downloads now reject unsuccessful HTTP responses and empty download URLs instead of silently doing nothing.
+2. CRM file downloads/previews and deletions now validate both the HTTP response and the WordPress AJAX success payload. Failed requests are reported through the shared admin request-error notification. A file row is removed only after a successful response and only while the row remains connected to the document.
+3. CRM file uploads now report failed AJAX responses rather than returning silently. Failures during the subsequent Files-panel refresh also reach the shared error notification.
+4. The upload refresh checks that the original CRM popup is still active before replacing its contents, preventing a late response from updating a different popup.
+5. Added five focused regression tests for HTTP/API validation, safe row removal, failure reporting, and stale-popup protection.
+
+**Validation status:** Static run #49462554923 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 226 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49462554996 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in its completed steps. Previous runtime run #49460351144 for package 248 passed on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
