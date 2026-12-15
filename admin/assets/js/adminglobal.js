@@ -4025,12 +4025,20 @@
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
+				if (response === 'success') {
+
 						Swal.fire(
 		    	            b2bking.users_have_been_moved, 
 		    	            "", 
 		    	            "success"
 		    	        );
-		  			}).fail(function(xhr, status, error) {
+				} else {
+				showB2BKingAdminRequestError(
+									'Bulk user group assignment',
+									(response && response.data) || b2bking.error
+								);
+				}
+}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk user group assignment', error || status);
 			});
 			  }
@@ -4059,13 +4067,21 @@
   	    	        };
 
   	    			$.post(ajaxurl, datavar, function(response){
+				if (response === 'success') {
+
 
 						Swal.fire(
 		    	            b2bking.categories_have_been_set, 
 		    	            "", 
 		    	            "success"
 		    	        );
-  		        	}).fail(function(xhr, status, error) {
+				} else {
+				showB2BKingAdminRequestError(
+									'Bulk category assignment',
+									(response && response.data) || b2bking.error
+								);
+				}
+}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk category assignment', error || status);
 			});
     		  }
@@ -4094,12 +4110,20 @@
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
+				if (response === 'success') {
+
 						Swal.fire(
 		    	            b2bking.subaccounts_have_been_set, 
 		    	            "", 
 		    	            "success"
 		    	        );
-		  			}).fail(function(xhr, status, error) {
+				} else {
+				showB2BKingAdminRequestError(
+									'Bulk subaccount assignment',
+									(response && response.data) || b2bking.error
+								);
+				}
+}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk subaccount assignment', error || status);
 			});
     		  }
@@ -4128,12 +4152,20 @@
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
+				if (response === 'success') {
+
 							Swal.fire(
 			    	            b2bking.subaccounts_have_been_set, 
 			    	            "", 
 			    	            "success"
 			    	        );
-		  			}).fail(function(xhr, status, error) {
+				} else {
+				showB2BKingAdminRequestError(
+									'Bulk regular-account restoration',
+									(response && response.data) || b2bking.error
+								);
+				}
+}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk regular-account restoration', error || status);
 			});
     		  }
