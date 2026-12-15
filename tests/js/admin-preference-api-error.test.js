@@ -43,7 +43,7 @@ test('posts-per-page preference reports WordPress JSON errors and reloads only o
 
 test('dashboard refresh reports WordPress JSON errors and reloads only on success', () => {
   assert.match(dashboard, /if \(response === 'success'\)\s*\{\s*window\.location\.reload\(\);\s*\} else \{/);
-  assert.match(dashboard, /showB2KingAdminRequestError\([\s\S]*?'Dashboard data refresh',[\s\S]*?\(response && response\.data\) \|\| b2bking\.error[\s\S]*?\)/);
+  assert.match(dashboard, /showB2BKingAdminRequestError\([\s\S]*?'Dashboard data refresh',[\s\S]*?\(response && response\.data\) \|\| b2bking\.error[\s\S]*?\)/);
   assert.match(dashboard, /\.fail\(function\(xhr, status, error\)/);
   assert.match(dashboard, /error \|\| status/);
 });
