@@ -117,7 +117,7 @@
 		var buttonclass = 'b2bking-btn-gray';
 
 		var last_reports_loading_time = 0;
-		var latest_reports_data = '';
+		var latest_reports_data = null;
 		var reportstable;
 		var rules_in_queue = 0;
 		var last_toast_success_fired_time = Date.now();
@@ -1769,6 +1769,8 @@
 		//  Rules Pro Functions END
 
 		function reports_set_chart(preload = 'yes'){
+			// Invalidate the previous export snapshot while new filters are loading.
+			latest_reports_data = null;
 			var requestGeneration = b2bkingAdminPageGeneration;
 			var requestController = b2bkingAdminEventsController;
 
@@ -1873,6 +1875,10 @@
 		}
 
 		addNativeDelegatedHandler('click', '#b2bking_export_report_button', function(){
+			if (!Array.isArray(latest_reports_data) || latest_reports_data.length < 16) {
+				showB2BKingAdminRequestError('Reports export', b2bking.error);
+				return;
+			}
 
 			Swal.fire({
 				  title: b2bking.select_export_format,
@@ -1886,7 +1892,10 @@
 				  	if (!value) {
 			  	      return b2bking.please_select_an_option;
 			  	    }
-				    if (value === 'csv') {
+				    if (!Array.isArray(latest_reports_data) || latest_reports_data.length < 16) {
+						return b2bking.error;
+					}
+					if (value === 'csv') {
 				      create_download_report('csv');
 				    } else {
 				      create_download_report('pdf');
