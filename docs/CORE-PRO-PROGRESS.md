@@ -3367,3 +3367,19 @@ The update-subaccount endpoint also returns the updated subaccount ID as plain t
 4. Added four regression tests for non-string create errors, preserved legacy create responses, exact update success matching, and update failure recovery.
 
 **Validation status:** Awaiting CI for static and runtime checks. Local Herd acceptance has not been run.
+
+
+## 270. Subaccount deletion — validate the AJAX success response (2026-12-15)
+
+**Source commit:** `e425a310f87003dcd7303e6bf6cdf07607b21efd`.
+**Regression-test commit:** `d6a487a4fa2d50234a9ac3cd1bc3634064d6772a`.
+**Test file:** `tests/js/public-subaccount-response-validation.test.js`.
+
+The frontend previously redirected after any HTTP 200 response from `b2bkingrejectuser`. The PHP endpoint returns WordPress JSON errors for invalid nonces and failed authorization checks, but returns the plain-text `success` marker only after the deletion path completes. As a result, an application-level error could be mistaken for a successful deletion.
+
+1. The client now reads the response body after checking the HTTP status.
+2. Redirect occurs only when the trimmed response is exactly `success`.
+3. Unexpected/JSON responses use the existing catch path, restoring the delete button and clearing its pending marker so the user can retry.
+4. Added two regression tests for exact success matching and failure-state recovery.
+
+**Validation status:** CI was triggered by the regression-test commit and is pending. Local Herd acceptance has not been run.
