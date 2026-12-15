@@ -2189,7 +2189,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (!response.ok){
 						throw new Error('HTTP ' + response.status);
 					}
-					// Return to the subaccounts endpoint after a successful deletion.
+					return response.text();
+				})
+				.then(function(response){
+					if (typeof response !== 'string' || response.trim() !== 'success'){
+						throw new Error('Subaccount deletion returned an unexpected response.');
+					}
+					// Return to the subaccounts endpoint only after confirmed deletion.
 					window.location = b2bking_display_settings.subaccountsurl;
 				})
 				.catch(function(error){
