@@ -1,3 +1,16 @@
+## 280. Dynamic Rules browser acceptance — reuse the authenticated test session (2026-12-16)
+
+**Test fix commit:** `c3ce4295b4418d89038c1d0bbb84290c832577b3`.
+**Test file:** `tests/browser/dynamic-rules.spec.cjs`.
+
+The browser test for reloading the Dynamic Rules editor performed a second WordPress login even though the shared `beforeEach` hook had already authenticated the browser and verified the logged-in session. The duplicate login/navigation was unnecessary and caused a flaky timeout on PHP 8.2.
+
+Removed only the redundant login sequence. The test now asserts that it is already on an authenticated `/wp-admin/` URL before opening the editor. The substantive assertions for the editor root, active controllers and absence of JavaScript errors remain in place.
+
+**Validation status:** Static CI run #49619780878 passed. Runtime CI run #49619780822 passed on both PHP 8.2 and PHP 8.5. Both runtime jobs completed WordPress/WooCommerce installation, runtime smoke tests, Dynamic Rules Playwright browser acceptance, Dynamic Rules HTTP checks, Price Storage with MyISAM postmeta, MCP Adapter HTTP transport tests, activation without WooCommerce, and deactivation/reactivation checks. Local Herd acceptance has not been run.
+
+---
+
 ## 279. Save cart as a purchase list — verify creation and response before showing success (2026-12-15)
 
 **PHP source commit:** `7b3473a26934e09f1a272a41bedb1c57aff4ff4c`.
