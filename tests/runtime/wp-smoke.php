@@ -3678,6 +3678,72 @@ $dynamic_b2c_user_id = wp_insert_user(
 );
 codematrix_runtime_assert( ! is_wp_error( $dynamic_b2c_user_id ), 'Dynamic Rules B2C control customer is created' );
 update_user_meta( $dynamic_b2c_user_id, 'b2bking_b2buser', 'no' );
+
+/*
+ * Group and B2C percentage tiers must calculate from their own effective base
+ * prices and apply the reached quantity tier to the cart price.
+ */
+$customer_pricing_percentage_product = new WC_Product_Simple();
+$customer_pricing_percentage_product->set_name( 'CI Customer Pricing group and B2C percentage tiers' );
+$customer_pricing_percentage_product->set_status( 'publish' );
+$customer_pricing_percentage_product->set_regular_price( '100.00' );
+$customer_pricing_percentage_product->set_price( '100.00' );
+$customer_pricing_percentage_product_id = $customer_pricing_percentage_product->save();
+codematrix_runtime_assert( $customer_pricing_percentage_product_id > 0, 'Customer Pricing group/B2C percentage-tier product is created' );
+
+$customer_pricing_percentage_previous_mode = get_option( 'b2bking_enter_percentage_tiered_setting', '__codematrix_missing__' );
+$customer_pricing_percentage_previous_user = get_current_user_id();
+$customer_pricing_percentage_previous_cart = WC()->cart;
+update_option( 'b2bking_enter_percentage_tiered_setting', 1 );
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id, '80.00' );
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:25;' );
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pricetiers_group_b2c', '5:10;' );
+
+$customer_pricing_percentage_cart = new WC_Cart();
+$customer_pricing_percentage_cart_product = clone wc_get_product( $customer_pricing_percentage_product_id );
+$customer_pricing_percentage_cart->cart_contents = array(
+	'ci-customer-percentage-tier' => array(
+		'key'          => 'ci-customer-percentage-tier',
+		'product_id'   => $customer_pricing_percentage_product_id,
+		'variation_id' => 0,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_percentage_cart_product,
+	),
+);
+WC()->cart = $customer_pricing_percentage_cart;
+
+wp_set_current_user( $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_group_percentage_price = B2bking_Public::get_instance()->b2bking_tiered_pricing_fixed_price(
+	'80.00',
+	wc_get_product( $customer_pricing_percentage_product_id )
+);
+codematrix_runtime_assert(
+	60.0 === (float) $customer_pricing_group_percentage_price,
+	'Customer Pricing B2B group percentage tier uses the group regular price 80.00 as its base and applies 25 percent at quantity 5; actual: ' . wp_json_encode( $customer_pricing_group_percentage_price )
+);
+
+wp_set_current_user( $dynamic_b2c_user_id );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_b2c_percentage_price = B2bking_Public::get_instance()->b2bking_tiered_pricing_fixed_price(
+	'100.00',
+	wc_get_product( $customer_pricing_percentage_product_id )
+);
+codematrix_runtime_assert(
+	90.0 === (float) $customer_pricing_b2c_percentage_price,
+	'Customer Pricing B2C percentage tier uses the regular product price 100.00 as its base and applies 10 percent at quantity 5; actual: ' . wp_json_encode( $customer_pricing_b2c_percentage_price )
+);
+
+WC()->cart = $customer_pricing_percentage_previous_cart;
+wp_set_current_user( $customer_pricing_percentage_previous_user );
+$GLOBALS['b2bking_data'] = array();
+if ( '__codematrix_missing__' === $customer_pricing_percentage_previous_mode ) {
+	delete_option( 'b2bking_enter_percentage_tiered_setting' );
+} else {
+	update_option( 'b2bking_enter_percentage_tiered_setting', $customer_pricing_percentage_previous_mode );
+}
+wp_delete_post( $customer_pricing_percentage_product_id, true );
+
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_b2c_user_id );
 $dynamic_b2c_price = wc_get_product( $dynamic_product_id )->get_price();
