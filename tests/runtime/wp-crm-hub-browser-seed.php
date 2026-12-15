@@ -71,7 +71,7 @@ foreach (array(
         exit(1);
     }
     update_post_meta($product_id, 'b2bking_regular_price_user_' . $user_id, $product_data['customer_price']);
-    $products_ids[] = (int) $product_id;
+    $product_ids[] = (int) $product_id;
 }
 
 
@@ -95,11 +95,11 @@ update_attached_file($attachment_id, $upload['file']);
 update_option('cm_crm_hub_browser_fixture_user_id', (int) $user_id, false);
 update_option('cm_crm_hub_browser_fixture_group_id', (int) $group_id, false);
 update_option('cm_crm_hub_browser_fixture_attachment_id', (int) $attachment_id, false);
-update_option('cm_crm_hub_browser_fixture_product_ids', $products_ids, false);
+update_option('cm_crm_hub_browser_fixture_product_ids', $product_ids, false);
 
 echo wp_json_encode(array(
     'user_id' => (int) $user_id,
     'group_id' => (int) $group_id,
     'attachment_id' => (int) $attachment_id,
-    'product_ids' => $products_ids,
+    'product_ids' => $product_ids,
 ));
