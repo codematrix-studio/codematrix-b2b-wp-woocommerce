@@ -2318,11 +2318,18 @@
 			});
 			      
 			$.post(ajaxurl, datavar, function(response){
-				Swal.fire(
-    	            b2bking.caches_have_cleared, 
-    	            "", 
+				if (response === 'success') {
+					Swal.fire(
+    	            b2bking.caches_have_cleared,
+    	            "",
     	            "success"
     	        );
+				} else {
+					showB2BKingAdminRequestError(
+						'Cache clearing',
+						(response && response.data) || b2bking.error
+					);
+				}
 			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Cache clearing', error || status);
 			});
