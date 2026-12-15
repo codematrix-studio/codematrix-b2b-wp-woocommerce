@@ -3304,3 +3304,20 @@ The callback now checks that the original CRM popup is still active and that the
 Added six regression tests for stale-popup protection, JSON error handling, empty/non-string responses, successful HTML lifecycle, and both PHP endpoint/renderer response contracts. The first static run exposed an incorrect test-only section boundary; it was corrected to match the actual next class method.
 
 **Validation status:** Static run #49470521874 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 317 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49470416899 is still running on PHP 8.2 and PHP 8.5; both jobs have reached the WordPress runtime smoke-test stage, with no failures reported in completed steps. Local Herd acceptance has not been run.
+
+## 266. Admin reports export — invalidate stale data during filter refresh (2026-12-15)
+
+**Source commit:** `42e872dfca199d5f852c4be68c4e364ddf91cc64`.
+**Regression-test commit:** `0f71340f5b8c278bfcc6d80f8e8bdba1481c3827`.
+**Test file:** `tests/js/admin-reports-export-lifecycle.test.js`.
+
+The reports export button previously used `latest_reports_data` even while a newer date/filter request was still loading. That could export a previous filter's values under the newly selected date range, or attempt to parse the initial empty-string value before the first report response arrived.
+
+1. The export snapshot now starts as `null` and is invalidated immediately whenever a new reports request begins, before an older request is aborted.
+2. The export button rejects missing or incomplete snapshots before opening the format picker.
+3. The CSV/PDF format validator checks the snapshot again before starting export, covering the case where a filter refresh begins while the picker is already open.
+4. A new snapshot is stored only after the response's delimited structure and all required JSON arrays have passed validation.
+
+Added five focused regression tests for initial availability, request-start invalidation, pre-dialog rejection, in-dialog revalidation, and the validated-response assignment lifecycle.
+
+**Validation status:** Static run #49470727257 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 322 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49470707035 is still running on PHP 8.2 and PHP 8.5; both jobs were at WooCommerce/plugin installation at the latest check, with no failures reported in completed steps. Runtime run #49470416899 for package 265 remains in Dynamic Rules browser acceptance on both PHP versions. Local Herd acceptance has not been run.
