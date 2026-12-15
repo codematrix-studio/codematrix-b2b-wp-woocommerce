@@ -2989,3 +2989,15 @@ Applied the transport to four search paths:
 The sortable lists for custom fields, quote fields and custom roles now snapshot their original row elements at drag start. A successful save releases the snapshot. If the AJAX save fails, the original row elements are put back in their previous order and the admin error helper displays a recoverable message. This prevents the page from showing a newly arranged order that the server did not persist.
 
 **Validation status:** Static run #49378084631 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 202 JavaScript regression tests and 99 PHP validation tests passed; JS/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49378084709 passed on both PHP 8.2 and PHP 8.5, including WordPress/WooCommerce runtime smoke tests, browser acceptance, HTTP checks, and activation/deactivation checks. Local Herd acceptance has not been run.
+
+## 244. Checkout VAT safety and Dynamic Rules settings recovery (2026-12-15)
+
+**Source commits:** `ac135aa28ee1a45230e87a12248bcd0f5fd7dd48`, `a83668218eaf21cefb6e731296f2dc7daa517e7b`.
+**Regression-test commits:** `436ecc169e08ec469a0e1edbdb70395c7c26c2a1`, `622414f4eb8c70374997fd354cf2edfb52e1f944`.
+**Production bundle commit:** `35afef921fec01cd8181323e0469100d793079ee`.
+
+1. The WooCommerce `updated_checkout` VAT visibility handler now safely normalizes missing or null VAT-country and billing-country values before checking eligibility. An absent VAT-country field preserves the existing visibility state; a configured field with a missing billing country hides VAT instead of throwing a JavaScript error. The jQuery WooCommerce custom event remains in place.
+2. Dynamic Rules Tags/Brands setting failures now ignore deliberately aborted requests and detached checkbox elements. Real failures restore both previous checkbox states and use the shared admin request-error notification.
+3. Updated the related regression tests to use the actual source-section marker and the shared error-notification helper. Added four focused tests for missing/null and eligible/ineligible checkout VAT values.
+
+**Validation status:** Static run #49455381758 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 210 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON validation and production-bundle verification passed. Runtime smoke test #49455372630 is still running on PHP 8.2 and PHP 8.5, including browser acceptance; its final result has not yet been confirmed. Local Herd acceptance has not been run.
