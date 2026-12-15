@@ -3350,3 +3350,20 @@ The registration-fields visibility logic ran on initial checkout render and when
 4. Added three regression tests for fragment refresh registration, conditional registration, and unchanged visibility/required-state behavior.
 
 **Validation status:** Awaiting the automatically triggered static and runtime CI workflows. No local Herd acceptance has been run.
+
+## 269. Subaccounts — validate create/update AJAX responses before success (2026-12-15)
+
+**Source commit:** `ff85e4b69d41c52ce7bee5fd302bf8fe24528351`.
+**Regression-test commit:** `1a46a8dee71730a36947ddc11f7450c0b5fb84b5`.
+**Test file:** `tests/js/public-subaccount-response-validation.test.js`.
+
+The create-subaccount endpoint can return WordPress JSON errors for nonce or authorization failures, while its normal legacy response is plain text (new user ID or an `error...` string). The client called `response.startsWith()` without validating the type, so a JSON error object could throw in the success callback and leave the submit button stuck.
+
+The update-subaccount endpoint also returns the updated subaccount ID as plain text on success, but the client redirected after any HTTP 200 response without checking the body. A WordPress JSON error could therefore be mistaken for a successful update.
+
+1. Creation now rejects non-string responses before checking legacy error prefixes, shows the existing generic account error, and restores the button/pending state.
+2. Update now reads the response body and redirects only when its trimmed value exactly matches the requested subaccount ID.
+3. Unexpected update responses flow through the existing catch path, which restores the button and clears the pending marker.
+4. Added four regression tests for non-string create errors, preserved legacy create responses, exact update success matching, and update failure recovery.
+
+**Validation status:** Awaiting CI for static and runtime checks. Local Herd acceptance has not been run.
