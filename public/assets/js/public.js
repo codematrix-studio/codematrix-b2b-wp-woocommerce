@@ -5252,7 +5252,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 				return response.text();
 			})
-			.then(function() {
+			.then(function(responseText) {
+				const savedListId = typeof responseText === 'string' ? responseText.trim() : '';
+				if (!/^[1-9][0-9]*$/.test(savedListId) || !Number.isSafeInteger(Number(savedListId))) {
+					throw new Error('Saving purchase list returned an unexpected response.');
+				}
+
 				document.querySelectorAll('.b2bking_add_cart_to_purchase_list_button').forEach(function(saveButton) {
 					saveButton.textContent = b2bking_display_settings.list_saved;
 					saveButton.disabled = true;
@@ -5260,7 +5265,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				// Preserve the jQuery custom event for integrations listening through WooCommerce's event ecosystem.
 				if (window.jQuery) {
-					window.jQuery(document.body).trigger('b2bking_saved_purchase_list');
+					window.jQuery(document.body).trigger('b2bking_saved_purchase_list', [Number(savedListId)]);
 				}
 			})
 			.catch(function(error) {
