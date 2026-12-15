@@ -5464,8 +5464,10 @@
 							security: b2bking.security,
 							use_brands: $this.attr('id') === 'search_brands' ? 1 : 0
 						}).fail(function(xhr, status, error) {
-							restoreBrandSettingCheckboxes();
-							showB2BKingAdminRequestError('Brand setting save after confirmed switch', error || status);
+							if (status !== 'abort' && $this[0].isConnected && $other[0] && $other[0].isConnected) {
+								restoreBrandSettingCheckboxes();
+								showB2BKingAdminRequestError('Brand setting save after confirmed switch', error || status);
+							}
 						});
 					} else {
 						// Just ensuring the other is off and saving state
@@ -5475,8 +5477,10 @@
 							security: b2bking.security,
 							use_brands: $this.attr('id') === 'search_brands' ? 1 : 0
 						}).fail(function(xhr, status, error) {
-							restoreBrandSettingCheckboxes();
-							showB2BKingAdminRequestError('Brand setting save', error || status);
+							if (status !== 'abort' && $this[0].isConnected && $other[0] && $other[0].isConnected) {
+								restoreBrandSettingCheckboxes();
+								showB2BKingAdminRequestError('Brand setting save', error || status);
+							}
 						});
 					}
 				}
