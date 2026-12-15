@@ -3136,3 +3136,17 @@ Both handlers now show the localized admin request-error notification for applic
 Added five regression tests for the two application-error branches, their PHP response contracts, transport handling, and distinct request contexts. The test assertions were adjusted to allow the intentionally multiline notification calls.
 
 **Validation status:** Static run #49464100917 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 255 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49463970246 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in completed steps. Previous runtime run #49462687378 for package 250 passed on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 255. Registration field duplication — handle WordPress JSON errors (2026-12-15)
+
+**Source commit:** `4bbad9749155012d813a95391930e6ff54eaee18`.
+**Regression-test commit:** `ab348c27e79f64c690789d14793597b3c5ff27b4`.
+**Test file:** `tests/js/admin-registration-field-duplicate-api-error.test.js`.
+
+The registration-field duplication handler previously showed the success toast and reloaded the page for every AJAX success callback, without checking the response body. The PHP `b2bkingduplicatefield()` handler returns `wp_send_json_error()` for nonce or capability failures, which can arrive through the success callback with HTTP 200.
+
+The client now requires the plain `success` response before showing the duplicated message or reloading the page. Application-level JSON errors are reported through the shared admin request-error notification; the existing transport-level `.fail()` handler remains separate.
+
+Added five regression tests covering success-only reload behavior, WordPress JSON errors, transport failures, request payload preservation, and the PHP response contract.
+
+**Validation status:** Static run #49464380861 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 260 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49464361390 is running on PHP 8.2 and PHP 8.5; its latest checked jobs were still initializing containers and had no reported failures. Runtime run #49463970246 for package 254 remains active in Dynamic Rules browser acceptance on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
