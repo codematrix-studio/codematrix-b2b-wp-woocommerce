@@ -353,6 +353,17 @@
 					b2bkingPageSwitchLoadingTimer = null;
 				}
 
+				// The endpoint can return a WordPress JSON error even when HTTP succeeds.
+				// Keep the current page intact unless the response contains non-empty HTML.
+				if (typeof response !== 'string' || response.trim() === '') {
+					jQuery('#b2bking_admin_overlay').remove();
+					showB2BKingAdminRequestError(
+						'Admin page navigation',
+						(response && response.data) || b2bking.error
+					);
+					return;
+				}
+
 				// the current one becomes the old one
 				old_page_slug = page_slug;
 
