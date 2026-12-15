@@ -3714,7 +3714,8 @@ WC()->cart = $customer_pricing_percentage_cart;
 
 wp_set_current_user( $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_group_percentage_price = B2bking_Public::get_instance()->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_group_percentage_price = $customer_pricing_public = new B2bking_Public();
+$customer_pricing_public->b2bking_tiered_pricing_fixed_price(
 	'80.00',
 	wc_get_product( $customer_pricing_percentage_product_id )
 );
@@ -3725,7 +3726,8 @@ codematrix_runtime_assert(
 
 wp_set_current_user( $dynamic_b2c_user_id );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_b2c_percentage_price = B2bking_Public::get_instance()->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_b2c_percentage_price = $customer_pricing_public = new B2bking_Public();
+$customer_pricing_public->b2bking_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_percentage_product_id )
 );
