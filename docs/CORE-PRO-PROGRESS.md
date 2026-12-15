@@ -3182,3 +3182,20 @@ Each operation now shows its success dialog only after the plain `success` respo
 Added six regression tests covering all four JSON-error branches, the separate transport-failure callbacks, and the matching PHP response contracts.
 
 **Validation status:** Static run #49464910816 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 270 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49464886568 for these changes is still running on PHP 8.2 and PHP 8.5; the latest checked jobs were in WordPress/WooCommerce setup and smoke-test stages with no reported failures. Earlier runtime runs #49464850712 (bulk action behavior commit) and #49464574080 (package 256) are also still in progress; package 256 remains at Dynamic Rules browser acceptance in both PHP matrix jobs. Local Herd acceptance has not been run.
+
+## 258. Registration approval actions — handle WordPress JSON errors (2026-12-15)
+
+**Source commit:** `5f1e6c6a847a53aa83e0c26437032357abe89a75`.
+**Regression-test commits:** `f09c3c7810307dd79f9433165abb611dd7620716`, `825a699f49a3d90e7e60504006635aa0eac9766f`.
+**Test file:** `tests/js/admin-registration-actions-api-error.test.js`.
+
+The admin actions for approving, rejecting and deactivating user registrations previously navigated away immediately for every HTTP 200 response. Their PHP handlers can return `wp_send_json_error()` for invalid nonces, capability failures, or unauthorized users; rejection can also terminate without the expected success string when the account is no longer pending.
+
+1. Approval now reloads the page only after the plain `success` response.
+2. Rejection now follows the configured redirect only after the plain `success` response.
+3. Deactivation now reloads only after the plain `success` response.
+4. Each application-level error uses the shared admin request-error notification. Existing transport-level `.fail()` callbacks remain intact.
+
+Added seven regression tests covering the three success-only navigation paths, three JSON-error paths, transport-failure handling, and all three PHP response contracts. The approval test now scopes its error assertion to the AJAX callback, not the earlier required-group validation branch.
+
+**Validation status:** Static run #49465289217 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 278 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49465183965 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in its completed steps. Earlier runtime runs for packages 255 and 257 also remain active; the Dynamic Rules browser acceptance stage has been unusually slow. Local Herd acceptance has not been run.
