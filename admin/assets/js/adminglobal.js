@@ -2649,26 +2649,40 @@
 						pdfMake.createPdf(docDefinition).getBase64(function(base64) {
 							datavar.pdfdata = base64;
 							$.post(ajaxurl, datavar, function(response){
-								Swal.fire(
-				        	            b2bking.email_has_been_sent, 
-				        	            "", 
-				        	            "success"
-				        	        );
+								if (response === 'success') {
+									Swal.fire(
+										b2bking.email_has_been_sent,
+										"",
+										"success"
+									);
+								} else {
+									showB2BKingAdminRequestError(
+										'Offer email with PDF',
+										(response && response.data) || b2bking.error
+									);
+								}
 							}).fail(function(xhr, status, error) {
-				showB2BKingAdminRequestError('Offer email with PDF', error || status);
-			});
+								showB2BKingAdminRequestError('Offer email with PDF', error || status);
+							});
 						});
 					} else {
 						// Send email without PDF
 						$.post(ajaxurl, datavar, function(response){
-							Swal.fire(
-			        	            b2bking.email_has_been_sent, 
-			        	            "", 
-			        	            "success"
-			        	        );
+							if (response === 'success') {
+								Swal.fire(
+									b2bking.email_has_been_sent,
+									"",
+									"success"
+								);
+							} else {
+								showB2BKingAdminRequestError(
+									'Offer email without PDF',
+									(response && response.data) || b2bking.error
+								);
+							}
 						}).fail(function(xhr, status, error) {
-				showB2BKingAdminRequestError('Offer email without PDF', error || status);
-			});
+							showB2BKingAdminRequestError('Offer email without PDF', error || status);
+						});
 					}
 			  }
 			});
