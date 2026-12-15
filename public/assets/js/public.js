@@ -4862,6 +4862,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        	if (!response.ok){
 	        		throw new Error('HTTP ' + response.status);
 	        	}
+	        	return response.text();
+	        })
+	        .then(function(responseText){
+	        	if (typeof responseText !== 'string' || responseText.trim() !== 'success'){
+	        		throw new Error('Subaccount login returned an unexpected response.');
+	        	}
 	        	window.location = b2bking_display_settings.shopurl;
 	        })
 	        .catch(function(error){
@@ -4905,6 +4911,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			.then(function(response){
 				if (!response.ok){
 					throw new Error('HTTP ' + response.status);
+				}
+				return response.text();
+			})
+			.then(function(responseText){
+				if (typeof responseText !== 'string' || responseText.trim() !== 'success'){
+					throw new Error('Return-to-agent request returned an unexpected response.');
 				}
 				window.location = b2bking_display_settings.subaccountsurl;
 			})
