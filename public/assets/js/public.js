@@ -4994,6 +4994,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 				if (!response.ok) {
 					throw new Error('Purchase list deletion failed with HTTP status ' + response.status);
 				}
+				return response.text();
+			})
+			.then(function(responseText) {
+				if (typeof responseText !== 'string' || responseText.trim() !== 'success') {
+					throw new Error('Purchase list deletion returned an unexpected response.');
+				}
 				window.location = b2bking_display_settings.purchaselistsurl;
 			})
 			.catch(function(error) {
@@ -5078,6 +5084,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 			.then(function(response) {
 				if (!response.ok) {
 					throw new Error('Purchase list update failed with HTTP status ' + response.status);
+				}
+				return response.text();
+			})
+			.then(function(responseText) {
+				const expectedListId = String(parseInt(listId, 10));
+				if (typeof responseText !== 'string' || responseText.trim() !== expectedListId) {
+					throw new Error('Purchase list update returned an unexpected response.');
 				}
 				window.location.reload();
 			})
