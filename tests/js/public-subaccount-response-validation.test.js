@@ -26,6 +26,10 @@ const updateSubaccount = section(
   "action: 'b2bking_update_subaccount'",
   '// Возврат к списку субаккаунтов'
 );
+const deleteSubaccount = section(
+  "action: 'b2bkingrejectuser'",
+  '// Показываем настройку согласования заказов'
+);
 
 test('subaccount creation rejects non-string WordPress AJAX errors before parsing the legacy response', () => {
   const typeGuard = createSubaccount.indexOf("if (typeof response !== 'string')");
@@ -54,4 +58,20 @@ test('failed subaccount updates retain the existing button recovery path', () =>
   assert.match(updateSubaccount, /\.catch\(function\(error\)/);
   assert.match(updateSubaccount, /updateButton\.innerHTML = updateButtonOriginal/);
   assert.match(updateSubaccount, /delete updateButton\.dataset\.requestPending/);
+});
+
+
+test('subaccount deletion reads the AJAX body and redirects only for the exact success response', () => {
+  assert.match(deleteSubaccount, /return response\\.text\\(\\)/);
+  assert.match(deleteSubaccount, /response\\.trim\\(\\) !== 'success'/);
+  assert.ok(
+    deleteSubaccount.indexOf("response.trim() !== 'success'") <
+    deleteSubaccount.indexOf('window.location = b2bking_display_settings.subaccountsurl')
+  );
+});
+
+test('failed subaccount deletion restores the button and clears its pending marker', () => {
+  assert.match(deleteSubaccount, /\\.catch\\(function\\(error\\)/);
+  assert.match(deleteSubaccount, /deleteSubaccountButton\\.innerHTML = deleteSubaccountButtonOriginal/);
+  assert.match(deleteSubaccount, /delete deleteSubaccountButton\\.dataset\\.requestPending/);
 });
