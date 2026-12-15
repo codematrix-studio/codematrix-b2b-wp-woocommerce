@@ -3372,7 +3372,8 @@ The update-subaccount endpoint also returns the updated subaccount ID as plain t
 ## 270. Subaccount deletion — validate the AJAX success response (2026-12-15)
 
 **Source commit:** `e425a310f87003dcd7303e6bf6cdf07607b21efd`.
-**Regression-test commit:** `d6a487a4fa2d50234a9ac3cd1bc3634064d6772a`.
+**Initial regression-test commit:** `d6a487a4fa2d50234a9ac3cd1bc3634064d6772a`.
+**Corrected regression-test commit:** `76cc11a1ba5f00dfbb8fb023290aa923b0c4ac38`.
 **Test file:** `tests/js/public-subaccount-response-validation.test.js`.
 
 The frontend previously redirected after any HTTP 200 response from `b2bkingrejectuser`. The PHP endpoint returns WordPress JSON errors for invalid nonces and failed authorization checks, but returns the plain-text `success` marker only after the deletion path completes. As a result, an application-level error could be mistaken for a successful deletion.
@@ -3382,4 +3383,20 @@ The frontend previously redirected after any HTTP 200 response from `b2bkingreje
 3. Unexpected/JSON responses use the existing catch path, restoring the delete button and clearing its pending marker so the user can retry.
 4. Added two regression tests for exact success matching and failure-state recovery.
 
-**Validation status:** CI was triggered by the regression-test commit and is pending. Local Herd acceptance has not been run.
+**Validation status:** The initial test commit exposed over-escaped regular expressions in the new test file; the assertions were rewritten as direct string checks. Static CI run #49479922051 passed after the correction. Local Herd acceptance has not been run.
+
+
+## 271. Order approval/rejection — validate AJAX success before navigation (2026-12-15)
+
+**Source commit:** `c2f2ed877a8d1426414a7f0d09eab06560f1fd16`.
+**Regression-test commit:** `c83a1418f70c002c2ce470d9fb7649745a060fc1`.
+**Test file:** `tests/js/public-order-approval-response-validation.test.js`.
+
+The frontend approval and rejection handlers previously navigated/reloaded after any HTTP 200 response. Their PHP endpoints return WordPress JSON errors for invalid nonces, missing orders, or failed parent-account authorization, and emit the plain-text `success` marker only after the order action is processed. This could make an application-level failure look like a completed approval or cancellation.
+
+1. Both handlers now read the response body and accept only the trimmed plain-text `success` marker.
+2. Payment redirect/reload behavior remains unchanged after confirmed approval; reload remains unchanged after confirmed rejection.
+3. Unexpected/JSON responses flow through existing catch handlers, restoring the original button disabled state.
+4. Added five regression tests covering response validation, navigation ordering, failure recovery, and the PHP endpoint response contract.
+
+**Validation status:** Static CI run #49480005866 is queued. Local Herd acceptance has not been run.
