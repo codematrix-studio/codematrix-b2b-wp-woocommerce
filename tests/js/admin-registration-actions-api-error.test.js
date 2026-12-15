@@ -78,11 +78,12 @@ for (const action of jsHandlers) {
   });
 
   test(action.name + ' reports a WordPress JSON error without navigating', () => {
-    const errorBranch = section(
-      action.js,
-      '} else {',
-      '}).fail(function(xhr, status, error)'
-    );
+    const responseCheck = action.js.indexOf("if (response === 'success')");
+    assert.notEqual(responseCheck, -1, action.name + ' must check the AJAX response');
+    const errorStart = action.js.indexOf('} else {', responseCheck);
+    const errorEnd = action.js.indexOf('}).fail(function(xhr, status, error)', errorStart);
+    assert.ok(errorStart !== -1 && errorEnd !== -1, action.name + ' must have an application-error branch');
+    const errorBranch = action.js.slice(errorStart, errorEnd);
     assert.match(errorBranch, /showB2BKingAdminRequestError\(/);
     assert.ok(errorBranch.includes("'" + action.context + "'"));
     assert.match(errorBranch, /\(response && response\.data\) \|\| b2bking\.error/);
