@@ -205,7 +205,7 @@ test('an HTTP 200 nonce error does not refresh checkout', async () => {
   assert.equal(harness.timers.size, 0);
   assert.deepEqual(harness.triggeredEvents, []);
   assert.equal(harness.warnings.length, 1);
-  assert.match(String(harness.warnings[0][0]), /unexpected response/i);
+  assert.match(String(harness.warnings[0][1]), /unexpected response/i);
 });
 
 test('stale request failures are ignored while the current failure is reported', async () => {
