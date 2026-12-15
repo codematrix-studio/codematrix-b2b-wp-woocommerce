@@ -3290,3 +3290,17 @@ The reports endpoint can return a WordPress JSON error object even when the HTTP
 4. Added seven regression tests for WordPress JSON errors, short responses, malformed/non-array data, valid payload rendering, transport failures, and the PHP endpoint response contract. A follow-up test-only correction aligned the assertion with the shared indexed parsing loop.
 
 **Validation status:** Static run #49468168286 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 311 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49467890208 passed on both PHP 8.2 and PHP 8.5, including WordPress/WooCommerce runtime smoke tests, Dynamic Rules browser acceptance, HTTP/API checks, MyISAM Price Storage, MCP Adapter transport, and activation/deactivation checks. Local Herd acceptance has not been run.
+
+## 265. CRM panel — validate AJAX HTML response (2026-12-15)
+
+**Source commit:** `3fa2b927681934532e31c8227e4057cfe0cc0603`.
+**Regression-test commits:** `5e39f2114d10b32fb78e6caac5131130b7ee800d`, `42d8af917eaa35ba1dae3826d8fd84ef91967e05`.
+**Test file:** `tests/js/admin-crm-panel-response-validation.test.js`.
+
+The CRM panel PHP endpoint returns `wp_send_json_error()` for an invalid nonce or insufficient capability, while the success path returns rendered HTML. The renderer also returns an empty string when the requested user no longer exists. The original JavaScript callback passed every HTTP 200 response directly into SweetAlert's `html` option.
+
+The callback now checks that the original CRM popup is still active and that the response is a non-empty string before updating HTML. JSON errors and empty/non-string responses are rendered as text inside the current popup, the loading state is cleared, and the CRM-loaded event is not fired. Valid HTML responses retain the existing panel update lifecycle.
+
+Added six regression tests for stale-popup protection, JSON error handling, empty/non-string responses, successful HTML lifecycle, and both PHP endpoint/renderer response contracts. The first static run exposed an incorrect test-only section boundary; it was corrected to match the actual next class method.
+
+**Validation status:** Static run #49470521874 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 317 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49470416899 is still running on PHP 8.2 and PHP 8.5; both jobs have reached the WordPress runtime smoke-test stage, with no failures reported in completed steps. Local Herd acceptance has not been run.
