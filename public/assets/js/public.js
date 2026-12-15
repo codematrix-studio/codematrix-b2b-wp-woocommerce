@@ -5265,7 +5265,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				// Preserve the jQuery custom event for integrations listening through WooCommerce's event ecosystem.
 				if (window.jQuery) {
-					window.jQuery(document.body).trigger('b2bking_saved_purchase_list', [Number(savedListId)]);
+					window.jQuery(document.body).trigger('b2bking_saved_purchase_list');
 				}
 			})
 			.catch(function(error) {
