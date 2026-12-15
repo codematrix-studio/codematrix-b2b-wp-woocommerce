@@ -70,7 +70,10 @@ foreach (array(
         fwrite(STDERR, 'Could not create CRM Hub Customer Pricing fixture product.' . PHP_EOL);
         exit(1);
     }
-    update_post_meta($product_id, 'b2bking_regular_price_user_' . $user_id, $product_data['customer_price']);
+    if (!b2bking()->set_user_product_prices($product_id, $user_id, $product_data['customer_price'], '')) {
+        fwrite(STDERR, 'Could not set CRM Hub Customer Pricing fixture price.' . PHP_EOL);
+        exit(1);
+    }
     $product_ids[] = (int) $product_id;
 }
 
