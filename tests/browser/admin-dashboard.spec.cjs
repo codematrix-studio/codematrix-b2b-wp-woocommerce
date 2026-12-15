@@ -615,6 +615,7 @@ test('Customer Pricing CRM editor saves all fixture prices and removes a cleared
   await expect(saveAll).toBeEnabled();
 
   await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="pricing"]').click();
   const reloadedEditor = page.locator('.b2bking-customer-pricing').first();
   for (let index = 0; index < 2; index++) {
     const row = reloadedEditor.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[index]}"]`);
