@@ -3416,3 +3416,20 @@ The frontend message-sending handler previously reloaded the conversation page a
 4. Added four regression tests for response validation, the empty-body success contract, button recovery, and the PHP endpoint implementation.
 
 **Validation status:** Awaiting static and runtime CI for this package. Local Herd acceptance has not been run.
+
+
+## 273. WooCommerce Blocks payment method — refresh stores only after successful session update (2026-12-15)
+
+**Source commit:** `2065d06fd7eb6b748c860b93d516eadadc9ef392`.
+**Regression-test commit:** `36db750a65cf64f1bb7d0f367e4700a743ea41bb`.
+**Test file:** `tests/js/public-blocks-payment-method-update-success.test.js`.
+
+The Blocks checkout payment-method handler invalidated the cart and checkout Store API resolutions in its `finally` block regardless of whether the AJAX request succeeded. On a network or HTTP failure, this could refresh checkout state even though the WooCommerce session had not accepted the selected payment method.
+
+1. Added a per-request success flag, initially false.
+2. Set the flag only after the AJAX response passes the HTTP success check.
+3. Cart and checkout Store API resolutions are now invalidated only for the latest request when that request succeeded.
+4. Kept error logging, in-flight queue release, and processing of the latest pending payment-method choice unchanged.
+5. Added three regression tests for success tracking, guarded Store API invalidation, and queue recovery after failure.
+
+**Validation status:** Awaiting static and runtime CI for this package. Local Herd acceptance has not been run.
