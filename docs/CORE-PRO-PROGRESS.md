@@ -3258,3 +3258,20 @@ The `ajax_page_reload()` handler previously inserted every HTTP 200 response int
 Added five regression tests covering JSON-error rejection, valid HTML reinitialization, unexpected/empty responses, transport failure cleanup, and the PHP endpoint's response contract.
 
 **Validation status:** Static run #49466654479 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 298 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49466629616 is still running on PHP 8.2 and PHP 8.5; both jobs were at WooCommerce/plugin installation at the latest check with no failures reported in completed steps. Runtime run #49466270506 for package 261 remains in Dynamic Rules browser acceptance on both PHP versions. Runtime run #49465909500 for package 260 passed on PHP 8.2; PHP 8.5 is still completing HTTP checks. Local Herd acceptance has not been run.
+
+## 263. Registration data update — validate WordPress JSON responses before VAT parsing (2026-12-15)
+
+**Source commit:** `1cc0c196d5df06356b793d8644467a4180743d21`.
+**Regression-test commits:** `c5f47e79c0bf62aaf88531caa070f76ec9aca64e`, `8594e8e350c0b641c296dd23d309ef1d4ff6ddff`, `0a750f371cbbe718e75a4e8f543060c21245c9fb`.
+**Test file:** `tests/js/admin-registration-data-update-api-error.test.js`.
+
+The registration-data editor response handler previously called `response.startsWith('vatfailed')` without checking the response type. The PHP `b2bkingupdateuserdata()` endpoint can return a WordPress JSON error object for nonce/capability failures, causing a JavaScript type error inside the success callback instead of showing a useful notification.
+
+1. The client now validates that the response is a string before VAT parsing. Non-string responses use the shared admin request-error notification and return immediately.
+2. The existing `vatfailed` response format and VIES warning flow are preserved, including the endpoint's trailing `success` text.
+3. The success dialog is shown only for the exact plain `success` response. Other unexpected strings produce an error notification instead of a false success.
+4. The transport-level `.fail()` handler remains unchanged.
+
+Added six regression tests for response type validation, JSON errors, VAT validation failures, plain success, unexpected strings, transport failures, and the PHP response contract. The test's unexpected-response assertion was narrowed to the fallback branch after the initial CI run exposed a test-boundary issue; the follow-up run passed.
+
+**Validation status:** Static run #49467367433 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 304 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49466975029 for this code is still running on PHP 8.2 and PHP 8.5; both jobs were in Dynamic Rules browser acceptance at the latest check, with no failures reported in completed steps. Runtime run #49466629616 for package 262 passed on PHP 8.2; PHP 8.5 had reached browser diagnostics upload at the latest check. Local Herd acceptance has not been run.
