@@ -3749,6 +3749,55 @@ if ( '__codematrix_missing__' === $customer_pricing_percentage_previous_discount
 	update_option( 'b2bking_show_discount_in_table_setting', $customer_pricing_percentage_previous_discount_option );
 }
 
+/*
+ * Group sale-price percentage discounts must use the variation's own group
+ * sale price as the visible discount base, just as they do for simple products.
+ */
+$customer_pricing_percentage_variation = new WC_Product_Variation();
+$customer_pricing_percentage_variation->set_parent_id( $customer_pricing_parent_id );
+$customer_pricing_percentage_variation->set_regular_price( '100.00' );
+$customer_pricing_percentage_variation->set_price( '100.00' );
+$customer_pricing_percentage_variation->set_stock_status( 'instock' );
+$customer_pricing_percentage_variation_id = $customer_pricing_percentage_variation->save();
+codematrix_runtime_assert( $customer_pricing_percentage_variation_id > 0, 'Customer Pricing group sale percentage-tier variation is created' );
+update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_product_price_group_' . $dynamic_group_id, '80.00' );
+update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '70.00' );
+update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_group_' . $dynamic_group_id, '5:25;' );
+$customer_pricing_variation_previous_discount_option = get_option( 'b2bking_show_discount_in_table_setting', '__codematrix_missing__' );
+$customer_pricing_variation_previous_post = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+$customer_pricing_variation_previous_query = isset( $GLOBALS['wp_query'] ) ? $GLOBALS['wp_query'] : null;
+update_option( 'b2bking_show_discount_in_table_setting', 1 );
+$GLOBALS['post'] = get_post( $customer_pricing_parent_id );
+$GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $customer_pricing_parent_id ) );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_variation_table_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
+	wc_get_product( $customer_pricing_parent_id ),
+	wc_get_product( $customer_pricing_percentage_variation_id )
+);
+$customer_pricing_variation_table_html = $customer_pricing_variation_table_result['availability_html'];
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_variation_table_html, '25%' )
+	&& false === strpos( $customer_pricing_variation_table_html, '34%' ),
+	'Customer Pricing variation percentage tier table calculates the discount from group sale price 70.00, not group regular price 80.00'
+);
+wp_delete_post( $customer_pricing_percentage_variation_id, true );
+if ( null === $customer_pricing_variation_previous_post ) {
+	unset( $GLOBALS['post'] );
+} else {
+	$GLOBALS['post'] = $customer_pricing_variation_previous_post;
+}
+if ( null === $customer_pricing_variation_previous_query ) {
+	unset( $GLOBALS['wp_query'] );
+} else {
+	$GLOBALS['wp_query'] = $customer_pricing_variation_previous_query;
+}
+if ( '__codematrix_missing__' === $customer_pricing_variation_previous_discount_option ) {
+	delete_option( 'b2bking_show_discount_in_table_setting' );
+} else {
+	update_option( 'b2bking_show_discount_in_table_setting', $customer_pricing_variation_previous_discount_option );
+}
+
 wp_set_current_user( $dynamic_b2c_user_id );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_b2c_percentage_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
