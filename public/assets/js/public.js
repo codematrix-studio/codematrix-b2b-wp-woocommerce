@@ -762,7 +762,15 @@
 								return fetchResponse.text();
 							})
 							.then(function(response){
-	        			        				let conversationurl = response;
+	        			        				if (typeof response !== 'string' || !/^https?:\\/\\//i.test(response.trim())) {
+									throw new Error('Unexpected quote request response.');
+								}
+								let conversationurl;
+								try {
+									conversationurl = new URL(response.trim()).href;
+								} catch (error) {
+									throw new Error('Invalid quote request redirect URL.');
+								}
 
 	        			        				// if user is logged in redirect to conversation, else show alert
 	        			        				if($('#b2bking_request_custom_quote_name').length){
@@ -870,7 +878,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        				return response.text();
 	        			})
 	        			.then(function(response){
-	        				let conversationurl = response;
+	        				if (typeof response !== 'string' || !/^https?:\\/\\//i.test(response.trim())) {
+									throw new Error('Unexpected quote request response.');
+								}
+								let conversationurl;
+								try {
+									conversationurl = new URL(response.trim()).href;
+								} catch (error) {
+									throw new Error('Invalid quote request redirect URL.');
+								}
 
 	        				// if user is logged in redirect to conversation, else show alert
 	        				if($('#b2bking_request_custom_quote_name').length || parseInt(b2bking_display_settings.quote_without_message) === 1){
