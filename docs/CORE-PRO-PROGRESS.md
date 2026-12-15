@@ -1,3 +1,19 @@
+## 276. Add offer to cart — require an explicit server confirmation (2026-12-15)
+
+**Source commit:** `c5c795b57164e31db64571ac04bf7328883d94bc`.
+**Production bundle commit:** `a157070b6fd02d1c32252c29d5637a1f0d33b56b`.
+**Regression-test file:** `tests/js/public-offer-add-response-validation.test.js`.
+
+The offer-add frontend previously redirected to the cart after any HTTP-success response without inspecting the response body. The PHP endpoint returned a JSON error for an invalid nonce, but it also emitted `success` after the offer-access check even when that check failed.
+
+1. The PHP endpoint now returns a JSON error and stops when the current account is not permitted to access the requested offer.
+2. The frontend reads the response body and redirects only when the trimmed response is exactly `success`.
+3. Unexpected application responses use the existing failure path, which restores the offer button for retry.
+
+Added three regression tests for response validation, button recovery, and the PHP endpoint's denied-access response contract.
+
+**Validation status:** Static CI #2233 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production bundle workflow #52 succeeded and regenerated `public.min.js`. Runtime CI #976 was running on PHP 8.2 and 8.5 at the time of this update. Local Herd acceptance has not been run.
+
 ## 275. Quote request submission — reject invalid AJAX redirect responses (2026-12-15)
 
 **Source commits:** `d143c34712fe0b54423976b4c60c983942594954` (initial change), `78923291c553c15360c6daa23bc890ed78869e0f` (syntax correction).
@@ -13,7 +29,7 @@ Both quote-request flows (with attachments and without attachments) previously t
 
 Added three regression tests covering both frontend response handlers, success-navigation ordering, and the PHP endpoint's nonce-error/redirect response contract.
 
-**Validation status:** CI pending for this package. Local Herd acceptance has not been run.
+**Validation status:** Static CI #2231 passed on PHP 8.2, 8.3, 8.4 and 8.5 after regression-test marker corrections; Static CI #2232 also passed. Production bundle workflow #51 succeeded. Runtime CI #975 passed on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
 
 ## 274. New conversation inquiry — validate the AJAX redirect response (2026-12-15)
 
@@ -30,7 +46,7 @@ The new-inquiry frontend handler previously assigned every HTTP-success response
 
 Added four regression tests for response validation, same-origin URL enforcement, button recovery, and the PHP endpoint's nonce-error/success response contract.
 
-**Validation status:** CI pending for this package. Local Herd acceptance has not been run.
+**Validation status:** Static CI #2222 passed on PHP 8.2, 8.3, 8.4 and 8.5. Production bundle workflow #49 succeeded. Runtime CI #973 passed on PHP 8.2 and 8.5. Local Herd acceptance has not been run.
 
 ## 227. Quote request submission — restore the button after a network failure (2026-12-14)
 
