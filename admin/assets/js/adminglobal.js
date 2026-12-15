@@ -5418,6 +5418,12 @@
 	            customer: customer
 	        };
 			$.post(ajaxurl, datavar, function(response){
+				if (response && response.success === false) {
+					showB2BKingAdminRequestError(
+						'Order customer save',
+						response.data || b2bking.error
+					);
+				}
 			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Order customer save', error || status);
 			});
@@ -5431,7 +5437,12 @@
 	            customer: customeruser
 	        };
 			$.post(ajaxurl, datavar, function(response){
-				
+				if (response && response.success === false) {
+					showB2BKingAdminRequestError(
+						'Initial order customer synchronization',
+						response.data || b2bking.error
+					);
+				}
 			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Initial order customer synchronization', error || status);
 			});
