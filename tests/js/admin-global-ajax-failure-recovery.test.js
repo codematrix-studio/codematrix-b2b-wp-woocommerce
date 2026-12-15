@@ -399,9 +399,11 @@ test('Dynamic Rules editor Brands/Tags save failure restores both previous check
   assert.equal((code.match(/\.fail\(function\(xhr, status, error\)/g)||[]).length, 2);
 });
 
-test('Dynamic Rules editor Brands/Tags save failures show the editor error toast', () => {
+test('Dynamic Rules editor Brands/Tags save failures use the shared admin error notification', () => {
   const code = section('// Handle mutual exclusivity between tags and brands', '// Refresh search when checkboxes change');
-  assert.equal((code.match(/showMessageEditor\('error'/g)||[]).length, 2);
+  assert.match(code, /showB2BKingAdminRequestError\('Brand setting save after confirmed switch'/);
+  assert.match(code, /showB2BKingAdminRequestError\('Brand setting save'/);
+  assert.equal((code.match(/showB2BKingAdminRequestError\(/g)||[]).length, 2);
 });
 
 test('Dynamic Rules editor Brands/Tags failures ignore aborted requests and detached controls', () => {
