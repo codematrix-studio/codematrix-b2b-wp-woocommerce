@@ -4883,6 +4883,13 @@
 				if (response === 'success'){
 
 					show_success_toast();
+				} else {
+					startingtextfield.text(startingtext).css('display', 'none');
+					edittextinput.val(editedtext).css('display', 'block');
+					row.find('.b2bking_field_preview input').attr('placeholder', startingtext);
+					row.find('.b2bking_edit_icon_hover_placeholder').css('display', 'none');
+					row.find('.b2bking_confirm_icon_hover').css('display', 'flex');
+					showB2BKingAdminRequestError('Registration field placeholder save', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
 				startingtextfield.text(startingtext).css('display', 'none');
@@ -4956,6 +4963,12 @@
 				if (response === 'success'){
 
 					show_success_toast();
+				} else {
+					var roleRow = roleSelect.parent();
+					roleRow.find('.b2bking_text').text(previousRoleText).css('display', 'none');
+					roleSelect.css('display', 'block');
+					roleRow.find('.b2bking_edit_icon_hover_role').css('display', 'none');
+					showB2BKingAdminRequestError('Registration field role save', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
 				var roleRow = roleSelect.parent();
@@ -5076,6 +5089,14 @@
 				if (response === 'success'){
 
 					show_success_toast();
+				} else {
+					startingtextfield.text(startingtext).css('display', 'none');
+					edittextinput.val(editedtext).css('display', 'block');
+					row.find('.b2bking_field_preview .b2bking_label_text_preview').text(startingtext);
+					row.find('.b2bking_edit_icon_hover_label').css('display', 'none');
+					row.find('.b2bking_duplicate_icon_hover_label').css('display', 'none');
+					row.find('.b2bking_confirm_icon_hover').css('display', 'flex');
+					showB2BKingAdminRequestError('Registration field label save', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
 				startingtextfield.text(startingtext).css('display', 'none');
