@@ -1058,11 +1058,17 @@
 									security: b2bking.security,
 									attachment: registrationAttachment
 								});
-								var registrationUrl = (await registrationResponse.text()).trim();
-								if (registrationResponse.ok && registrationUrl) {
-									crmTriggerDownload(registrationUrl, registrationUrl.split('/').pop());
+								if (!registrationResponse.ok) {
+									throw new Error('CRM registration attachment request failed');
 								}
-							} catch (error) {}
+								var registrationUrl = (await registrationResponse.text()).trim();
+								if (!registrationUrl) {
+									throw new Error('CRM registration attachment URL was empty');
+								}
+								crmTriggerDownload(registrationUrl, registrationUrl.split('/').pop());
+							} catch (error) {
+								showB2BKingAdminRequestError('CRM registration attachment download', error);
+							}
 						} else if (parseInt(b2bking.download_go_to_file, 10) === 2) {
 							window.open(b2bking.adminurl + 'upload.php?item=' + encodeURIComponent(registrationAttachment), '_blank');
 						} else {
@@ -1084,14 +1090,17 @@
 								user_id: target.dataset.userId
 							});
 							var fileResult = await fileResponse.json();
-							if (fileResponse.ok && fileResult.success && fileResult.data && fileResult.data.url) {
-								if (target.matches('.b2bking-crm-file-view')) {
-									window.open(fileResult.data.url, '_blank');
-									} else {
-									crmTriggerDownload(fileResult.data.url, fileResult.data.url.split('/').pop());
-								}
+							if (!fileResponse.ok || !fileResult.success || !fileResult.data || !fileResult.data.url) {
+								throw new Error('CRM file download request failed');
 							}
-						} catch (error) {}
+							if (target.matches('.b2bking-crm-file-view')) {
+								window.open(fileResult.data.url, '_blank');
+							} else {
+								crmTriggerDownload(fileResult.data.url, fileResult.data.url.split('/').pop());
+							}
+						} catch (error) {
+							showB2BKingAdminRequestError('CRM file download or preview', error);
+						}
 						return;
 					}
 
@@ -1106,10 +1115,15 @@
 								registration: target.dataset.registration === '1' ? 1 : 0
 							});
 							var removeResult = await removeResponse.json();
-							if (removeResponse.ok && removeResult.success && fileRow) {
+							if (!removeResponse.ok || !removeResult.success) {
+								throw new Error('CRM file deletion request failed');
+							}
+							if (fileRow && fileRow.isConnected) {
 								fileRow.remove();
 							}
-						} catch (error) {}
+						} catch (error) {
+							showB2BKingAdminRequestError('CRM file deletion', error);
+						}
 						return;
 					}
 
@@ -1135,9 +1149,10 @@
 							});
 							var uploadResult = await uploadResponse.json();
 							if (!uploadResponse.ok || !uploadResult.success) {
-								return;
+								throw new Error('CRM file upload request failed');
 							}
 							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
+								var crmPopup = Swal.getPopup();
 								Swal.showLoading();
 								var panelResponse = await crmPost({
 									action: 'b2bking_crm_panel',
@@ -1148,7 +1163,11 @@
 								if (!panelResponse.ok) {
 									throw new Error('CRM files panel request failed');
 								}
-								Swal.update({ html: await panelResponse.text(), showCloseButton: true, showConfirmButton: false });
+								var panelHtml = await panelResponse.text();
+								if (Swal.getPopup() !== crmPopup) {
+									return;
+								}
+								Swal.update({ html: panelHtml, showCloseButton: true, showConfirmButton: false });
 								Swal.hideLoading();
 							} else {
 								window.location.reload();
@@ -1157,6 +1176,7 @@
 							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
 								Swal.hideLoading();
 							}
+							showB2BKingAdminRequestError('CRM file upload or panel refresh', error);
 						}
 					});
 					frame.open();
