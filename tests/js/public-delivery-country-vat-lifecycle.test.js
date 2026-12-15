@@ -131,11 +131,11 @@ test('only the latest delivery-country VAT response schedules checkout refresh',
   harness.dispatchChange(field);
 
   assert.equal(harness.requests.length, 2);
-  harness.requests[0].resolve({ok: true});
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('success')});
   await flushPromises();
   assert.equal(harness.timers.size, 0);
 
-  harness.requests[1].resolve({ok: true});
+  harness.requests[1].resolve({ok: true, text: () => Promise.resolve('success')});
   await flushPromises();
   const timer = Array.from(harness.timers.entries()).find(([, item]) => item.delay === 250);
   assert.ok(timer);
@@ -151,7 +151,7 @@ test('a response is ignored when the delivery-country value changes without anot
 
   harness.dispatchChange(field);
   field.value = 'GB';
-  harness.requests[0].resolve({ok: true});
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('success')});
   await flushPromises();
 
   assert.equal(harness.timers.size, 0);
@@ -166,7 +166,7 @@ test('a response is ignored after WooCommerce replaces the delivery-country fiel
   harness.dispatchChange(oldField);
   oldField.isConnected = false;
   harness.setShippingCountry(createField('US'));
-  harness.requests[0].resolve({ok: true});
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('success')});
   await flushPromises();
 
   assert.equal(harness.timers.size, 0);
@@ -179,7 +179,7 @@ test('the delayed checkout refresh is ignored when the country changes after the
   harness.setShippingCountry(field);
 
   harness.dispatchChange(field);
-  harness.requests[0].resolve({ok: true});
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('success')});
   await flushPromises();
   const timer = Array.from(harness.timers.entries()).find(([, item]) => item.delay === 250);
   assert.ok(timer);
@@ -188,6 +188,25 @@ test('the delayed checkout refresh is ignored when the country changes after the
   harness.runTimer(timer[0]);
 
   assert.deepEqual(harness.triggeredEvents, []);
+});
+
+
+test('an HTTP 200 nonce error does not refresh checkout', async () => {
+  const harness = createHarness();
+  const field = createField('US');
+  harness.setShippingCountry(field);
+
+  harness.dispatchChange(field);
+  harness.requests[0].resolve({
+    ok: true,
+    text: () => Promise.resolve('{"success":false,"data":"Invalid security token sent."}')
+  });
+  await flushPromises();
+
+  assert.equal(harness.timers.size, 0);
+  assert.deepEqual(harness.triggeredEvents, []);
+  assert.equal(harness.warnings.length, 1);
+  assert.match(String(harness.warnings[0][0]), /unexpected response/i);
 });
 
 test('stale request failures are ignored while the current failure is reported', async () => {
