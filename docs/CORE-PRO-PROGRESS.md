@@ -3275,3 +3275,18 @@ The registration-data editor response handler previously called `response.starts
 Added six regression tests for response type validation, JSON errors, VAT validation failures, plain success, unexpected strings, transport failures, and the PHP response contract. The test's unexpected-response assertion was narrowed to the fallback branch after the initial CI run exposed a test-boundary issue; the follow-up run passed.
 
 **Validation status:** Static run #49467367433 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 304 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49466975029 for this code is still running on PHP 8.2 and PHP 8.5; both jobs were in Dynamic Rules browser acceptance at the latest check, with no failures reported in completed steps. Runtime run #49466629616 for package 262 passed on PHP 8.2; PHP 8.5 had reached browser diagnostics upload at the latest check. Local Herd acceptance has not been run.
+
+## 264. Admin reports — validate AJAX payload before rendering (2026-12-15)
+
+**Source commit:** `bc7e87e60c0e8ae4cd3c4ab9cae8fbbcd6aacbe5`.
+**Regression-test commits:** `6c430a4d05bc6b2d8b1fd744a10865d81c8e0145`, `fd3ec5e14efcdc35c9322727ec067d6aa5f2ec9f`.
+**Test file:** `tests/js/admin-reports-response-validation.test.js`.
+
+The reports endpoint can return a WordPress JSON error object even when the HTTP request itself succeeds. The reports UI previously assumed every response was a delimited string and immediately called `split('*')`, then parsed selected JSON fragments without checking that they were arrays.
+
+1. Added a shared report-response error path that releases the tracked request, hides the loader, restores report opacity, and shows the shared admin request-error notification.
+2. The callback now rejects non-string responses and payloads with fewer than 16 segments before changing report DOM.
+3. All eight JSON chart/export segments are parsed and verified as arrays before summaries, charts, or export snapshots are updated. The expected delimited response format and existing page-generation/request-identity guards remain unchanged.
+4. Added seven regression tests for WordPress JSON errors, short responses, malformed/non-array data, valid payload rendering, transport failures, and the PHP endpoint response contract. A follow-up test-only correction aligned the assertion with the shared indexed parsing loop.
+
+**Validation status:** Static run #49468168286 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 311 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49467890208 passed on both PHP 8.2 and PHP 8.5, including WordPress/WooCommerce runtime smoke tests, Dynamic Rules browser acceptance, HTTP/API checks, MyISAM Price Storage, MCP Adapter transport, and activation/deactivation checks. Local Herd acceptance has not been run.
