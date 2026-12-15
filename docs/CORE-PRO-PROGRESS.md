@@ -3241,3 +3241,20 @@ Both the customer-change request and the initial synchronization request now det
 Added five regression tests covering both JSON-error paths, the empty success-response contract, transport errors, and the PHP handler implementation.
 
 **Validation status:** Static run #49466293142 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 293 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49466270506 is still running on PHP 8.2 and PHP 8.5; its latest checked jobs were at WordPress/WooCommerce installation and PHP setup, with no failures reported in completed steps. Runtime run #49465909500 for package 260 and #49465605287 for package 259 remain in browser acceptance on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 262. Admin AJAX page reload — reject JSON errors before replacing page content (2026-12-15)
+
+**Source commit:** `b68a9f39b44adddcb08ec64324da8545253c46fb`.
+**Regression-test commit:** `3ee42f48d7906a5843500d5d159954363bb358a8`.
+**Test file:** `tests/js/admin-page-reload-api-error.test.js`.
+
+The `ajax_page_reload()` handler previously inserted every HTTP 200 response into `#wpbody-content` as HTML. Its PHP endpoint `b2bking_get_page_content()` can instead return a WordPress JSON error for nonce or capability failures, and an empty body for an unsupported/empty page response. Those responses should not replace the working admin page or leave its loading overlay active.
+
+1. The client now accepts only a non-empty string response before replacing `#wpbody-content`.
+2. JSON error objects, other non-string responses, and empty strings remove the blocking overlay, show the shared admin request-error notification, and return without changing page content or running reinitialization.
+3. Valid HTML responses retain the existing DOM replacement, `b2bking_ajax_page_loaded` event, and admin initialization flow.
+4. The transport-level `.fail()` path remains unchanged.
+
+Added five regression tests covering JSON-error rejection, valid HTML reinitialization, unexpected/empty responses, transport failure cleanup, and the PHP endpoint's response contract.
+
+**Validation status:** Static run #49466654479 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 298 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49466629616 is still running on PHP 8.2 and PHP 8.5; both jobs were at WooCommerce/plugin installation at the latest check with no failures reported in completed steps. Runtime run #49466270506 for package 261 remains in Dynamic Rules browser acceptance on both PHP versions. Runtime run #49465909500 for package 260 passed on PHP 8.2; PHP 8.5 is still completing HTTP checks. Local Herd acceptance has not been run.
