@@ -2724,6 +2724,14 @@
 	        };
 
 			jQuery.post(ajaxurl, datavar, function(response){
+				if (typeof response !== 'string' || response.trim() === '') {
+					jQuery('#b2bking_admin_overlay').remove();
+					showB2BKingAdminRequestError(
+						'Admin page content reload',
+						(response && response.data) || b2bking.error
+					);
+					return;
+				}
 
 				// response is the HTML content of the page
 				jQuery('#wpbody-content').html(response);
