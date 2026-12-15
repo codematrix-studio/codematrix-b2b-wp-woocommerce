@@ -3738,6 +3738,28 @@ codematrix_runtime_assert(
 	'Customer Pricing group percentage tier table calculates the discount from the group sale price 70.00, not the group regular price 80.00'
 );
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
+
+/*
+ * An individual customer's own sale price is the base for percentage tiers,
+ * even when the underlying WooCommerce product is not on sale.
+ */
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id, '80.00' );
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '70.00' );
+update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id, '5:25;' );
+$GLOBALS['b2bking_data'] = array();
+add_filter( 'disable_multirun_check_tables', '__return_true' );
+ob_start();
+B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+$customer_pricing_individual_sale_table_html = ob_get_clean();
+remove_filter( 'disable_multirun_check_tables', '__return_true' );
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_individual_sale_table_html, '25%' )
+	&& false === strpos( $customer_pricing_individual_sale_table_html, '34%' ),
+	'Customer Pricing individual percentage tier table calculates the discount from the individual sale price 70.00, not the individual regular price 80.00'
+);
+delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
+delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 if ( null === $customer_pricing_percentage_previous_post ) {
 	unset( $GLOBALS['post'] );
 } else {
