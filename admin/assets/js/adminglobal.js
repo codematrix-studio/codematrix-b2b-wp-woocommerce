@@ -4024,21 +4024,20 @@
 		  	            chosen_group: $('#b2bking_customergroup').val(),
 		  	        };
 
-		  			$.post(ajaxurl, datavar, function(response){
+		  						$.post(ajaxurl, datavar, function(response){
 				if (response === 'success') {
-
-						Swal.fire(
-		    	            b2bking.users_have_been_moved, 
-		    	            "", 
-		    	            "success"
-		    	        );
+					Swal.fire(
+						b2bking.users_have_been_moved,
+						"",
+						"success"
+					);
 				} else {
-				showB2BKingAdminRequestError(
-									'Bulk user group assignment',
-									(response && response.data) || b2bking.error
-								);
+					showB2BKingAdminRequestError(
+						'Bulk user group assignment',
+						(response && response.data) || b2bking.error
+					);
 				}
-}).fail(function(xhr, status, error) {
+			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk user group assignment', error || status);
 			});
 			  }
@@ -4066,22 +4065,20 @@
   	    	            chosen_option: $('#b2bking_categorybulk').val(),
   	    	        };
 
-  	    			$.post(ajaxurl, datavar, function(response){
+  	    						$.post(ajaxurl, datavar, function(response){
 				if (response === 'success') {
-
-
-						Swal.fire(
-		    	            b2bking.categories_have_been_set, 
-		    	            "", 
-		    	            "success"
-		    	        );
+					Swal.fire(
+						b2bking.categories_have_been_set,
+						"",
+						"success"
+					);
 				} else {
-				showB2BKingAdminRequestError(
-									'Bulk category assignment',
-									(response && response.data) || b2bking.error
-								);
+					showB2BKingAdminRequestError(
+						'Bulk category assignment',
+						(response && response.data) || b2bking.error
+					);
 				}
-}).fail(function(xhr, status, error) {
+			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk category assignment', error || status);
 			});
     		  }
@@ -4109,21 +4106,20 @@
 		  	            option_second: $('#b2bking_set_user_subaccounts_second').val(),
 		  	        };
 
-		  			$.post(ajaxurl, datavar, function(response){
+		  						$.post(ajaxurl, datavar, function(response){
 				if (response === 'success') {
-
-						Swal.fire(
-		    	            b2bking.subaccounts_have_been_set, 
-		    	            "", 
-		    	            "success"
-		    	        );
+					Swal.fire(
+						b2bking.subaccounts_have_been_set,
+						"",
+						"success"
+					);
 				} else {
-				showB2BKingAdminRequestError(
-									'Bulk subaccount assignment',
-									(response && response.data) || b2bking.error
-								);
+					showB2BKingAdminRequestError(
+						'Bulk subaccount assignment',
+						(response && response.data) || b2bking.error
+					);
 				}
-}).fail(function(xhr, status, error) {
+			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk subaccount assignment', error || status);
 			});
     		  }
@@ -4151,21 +4147,20 @@
 		  	            option_first: $('#b2bking_set_subaccounts_regular_input').val(),
 		  	        };
 
-		  			$.post(ajaxurl, datavar, function(response){
+		  						$.post(ajaxurl, datavar, function(response){
 				if (response === 'success') {
-
-							Swal.fire(
-			    	            b2bking.subaccounts_have_been_set, 
-			    	            "", 
-			    	            "success"
-			    	        );
+					Swal.fire(
+						b2bking.subaccounts_have_been_set,
+						"",
+						"success"
+					);
 				} else {
-				showB2BKingAdminRequestError(
-									'Bulk regular-account restoration',
-									(response && response.data) || b2bking.error
-								);
+					showB2BKingAdminRequestError(
+						'Bulk regular-account restoration',
+						(response && response.data) || b2bking.error
+					);
 				}
-}).fail(function(xhr, status, error) {
+			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Bulk regular-account restoration', error || status);
 			});
     		  }
