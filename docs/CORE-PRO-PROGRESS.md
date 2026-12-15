@@ -3199,3 +3199,17 @@ The admin actions for approving, rejecting and deactivating user registrations p
 Added seven regression tests covering the three success-only navigation paths, three JSON-error paths, transport-failure handling, and all three PHP response contracts. The approval test now scopes its error assertion to the AJAX callback, not the earlier required-group validation branch.
 
 **Validation status:** Static run #49465289217 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 278 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49465183965 is still running on PHP 8.2 and PHP 8.5; no failures have been reported in its completed steps. Earlier runtime runs for packages 255 and 257 also remain active; the Dynamic Rules browser acceptance stage has been unusually slow. Local Herd acceptance has not been run.
+
+## 259. Registration attachment downloads — validate AJAX URL responses (2026-12-15)
+
+**Source commits:** `4767e4ad2433e07216b7db1f5a51e1de44f284fd`, `acb9fa66b1afbc6684c69e1ed4cb4696921caef3`.
+**Regression-test commit:** `84ffdce2356fbb4ffa8c7dae5994a23ba1ddb470`.
+**Test file:** `tests/js/admin-registration-attachment-download-api-error.test.js`.
+
+The registration-attachment download path expected every HTTP 200 response to be a URL string and immediately called `url.split()`. The PHP handler can instead return a WordPress JSON error object for an invalid nonce or insufficient permissions, or an empty response when the attachment URL is unavailable.
+
+The client now verifies that the response is a non-empty HTTP(S) URL before creating or clicking a download link. Invalid JSON, empty or non-HTTP URL values are reported through the shared admin request-error notification and return without touching the DOM. The filename is extracted without query/fragment data, and the unrelated `revokeObjectURL()` call was removed because the response is a normal server URL rather than a Blob URL. Transport failures remain handled by the existing `.fail()` callback.
+
+Added five regression tests for URL validation, application-level errors, safe filename extraction, transport failure handling, and the PHP response contract.
+
+**Validation status:** Static run #49465684433 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 283 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49465605287 is still running on PHP 8.2 and PHP 8.5; its latest checked jobs were in WooCommerce installation and WordPress runtime smoke-test stages, with no failures reported in completed steps. Runtime run #49465183965 for package 258 is still in Dynamic Rules browser acceptance on both PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
