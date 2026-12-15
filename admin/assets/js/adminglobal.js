@@ -5293,6 +5293,11 @@
 			$.post(ajaxurl, datavar, function(response){
 				if (response === 'success'){
 					window.location.reload();
+				} else {
+					showB2BKingAdminRequestError(
+						'Posts-per-page preference save',
+						(response && response.data) || b2bking.error
+					);
 				}
 			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Posts-per-page preference save', error || status);
@@ -5314,6 +5319,11 @@
 			$.post(ajaxurl, datavar, function(response){
 				if (response === 'success'){
 					window.location.reload();
+				} else {
+					showB2BKingAdminRequestError(
+						'Dashboard data refresh',
+						(response && response.data) || b2bking.error
+					);
 				}
 			}).fail(function(xhr, status, error) {
 				showB2BKingAdminRequestError('Dashboard data refresh', error || status);
