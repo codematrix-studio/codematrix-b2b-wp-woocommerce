@@ -218,6 +218,7 @@ test('Unified B2B admin has no separate Core installer or activation prompt', as
 const crmFixtureUserId = process.env.CRM_FIXTURE_USER_ID;
 const crmFixtureGroupId = process.env.CRM_FIXTURE_GROUP_ID;
 const crmFixtureAttachmentId = process.env.CRM_FIXTURE_ATTACHMENT_ID;
+const crmFixtureProductIds = (process.env.CRM_FIXTURE_PRODUCT_IDS || '').split(',').map(value => Number(value)).filter(value => Number.isInteger(value) && value > 0);
 
 test('Global admin notice handlers are not duplicated when adminnotice.js reloads', async ({ page }) => {
 
@@ -566,4 +567,77 @@ test('Registration approval UI approves the pending CRM fixture customer', async
   await expect(page.locator('#b2bking_registration_data_container .b2bking_user_registration_user_data_container_element_approval_button_approve')).toHaveCount(0);
   await expect(page.locator('#b2bking_crm_hub_container .b2bking-crm-status--active')).toBeVisible();
   expect(pageErrors, 'Registration approval uncaught browser errors').toEqual([]);
+});
+
+
+test('Customer Pricing CRM editor saves all fixture prices and removes a cleared price', async ({ page }) => {
+  test.skip(!crmFixtureUserId || crmFixtureProductIds.length < 2, 'Customer Pricing browser fixtures are not seeded');
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseUrl}/wp-admin/user-edit.php?user_id=${crmFixtureUserId}`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'Customer Pricing fixture profile HTTP status').toBe(200);
+
+  const editor = page.locator('.b2bking-customer-pricing').first();
+  await expect(editor).toBeVisible();
+  const rows = editor.locator('.b2bking-customer-pricing-row[data-product-id]');
+  for (const productId of crmFixtureProductIds.slice(0, 2)) {
+    await expect(rows.filter({ has: page.locator(`[data-product-id="${productId}"]`) })).toHaveCount(1);
+  }
+
+  const expectedPrices = ['123.45', '234.56'];
+  const saveResponses = crmFixtureProductIds.slice(0, 2).map(productId =>
+    page.waitForResponse(response =>
+      response.url().includes('admin-ajax.php') &&
+      (response.request().postData() || '').includes('b2bking_crm_pricing_save') &&
+      (response.request().postData() || '').includes(`product_id=${productId}`)
+    )
+  );
+
+  for (let index = 0; index < 2; index++) {
+    const row = editor.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[index]}"]`);
+    await row.locator('.b2bking-customer-regular').fill(expectedPrices[index]);
+  }
+
+  const saveAll = editor.locator('.b2bking-customer-pricing-save-all');
+  await saveAll.click();
+  const responses = await Promise.all(saveResponses);
+  for (const saveResponse of responses) {
+    expect(saveResponse.status(), 'Customer Pricing Save All AJAX HTTP status').toBe(200);
+    expect((await saveResponse.json()).success, 'Customer Pricing Save All AJAX success').toBe(true);
+  }
+  await expect(editor.locator('.b2bking-customer-pricing-save-all-status')).toHaveText('Saved');
+  await expect(saveAll).toBeEnabled();
+
+  await page.reload({ waitUntil: 'networkidle' });
+  const reloadedEditor = page.locator('.b2bking-customer-pricing').first();
+  for (let index = 0; index < 2; index++) {
+    const row = reloadedEditor.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[index]}"]`);
+    await expect(row.locator('.b2bking-customer-regular')).toHaveValue(expectedPrices[index]);
+  }
+
+  const firstRow = reloadedEditor.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[0]}"]`);
+  const clearResponsePromise = page.waitForResponse(response =>
+    response.url().includes('admin-ajax.php') &&
+    (response.request().postData() || '').includes('b2bking_crm_pricing_save') &&
+    (response.request().postData() || '').includes(`product_id=${crmFixtureProductIds[0]}`)
+  );
+  await firstRow.locator('.b2bking-customer-price-clear').click();
+  const clearResponse = await clearResponsePromise;
+  expect(clearResponse.status(), 'Customer Pricing clear AJAX HTTP status').toBe(200);
+  expect((await clearResponse.json()).success, 'Customer Pricing clear AJAX success').toBe(true);
+  await expect(firstRow).toHaveCount(0);
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(
+    page.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[0]}"]`)
+  ).toHaveCount(0);
+  await expect(
+    page.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[1]}"] .b2bking-customer-regular`
+  ).toHaveValue(expectedPrices[1]);
+
+  expect(pageErrors, 'Customer Pricing Save All/clear uncaught browser errors').toEqual([]);
 });
