@@ -73,14 +73,14 @@ test('the plain success response shows the existing registration-data success di
 });
 
 test('unexpected string responses are reported instead of being treated as success', () => {
-  const fallbackBranch = section(
-    updateHandler,
-    "} else if (response === 'success') {",
-    "}).fail(function(xhr, status, error)"
-  );
-  assert.match(fallbackBranch, /showB2BKingAdminRequestError\(/);
+  const successCheck = updateHandler.indexOf("} else if (response === 'success') {");
+  const errorStart = updateHandler.indexOf('} else {', successCheck);
+  const errorEnd = updateHandler.indexOf("}).fail(function(xhr, status, error)", errorStart);
+  assert.ok(successCheck !== -1 && errorStart !== -1 && errorEnd !== -1);
+  const fallbackBranch = updateHandler.slice(errorStart, errorEnd);
+  assert.match(fallbackBranch, /showB2BKingAdminRequestError\\(/);
   assert.match(fallbackBranch, /'Registration data update'/);
-  assert.doesNotMatch(fallbackBranch, /b2bking\.user_has_been_updated/);
+  assert.doesNotMatch(fallbackBranch, /b2bking\\.user_has_been_updated|Swal\\.fire/);
 });
 
 test('transport failures remain handled separately and PHP response contracts remain unchanged', () => {
