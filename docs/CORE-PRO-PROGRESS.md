@@ -3400,3 +3400,19 @@ The frontend approval and rejection handlers previously navigated/reloaded after
 4. Added five regression tests covering response validation, navigation ordering, failure recovery, and the PHP endpoint response contract.
 
 **Validation status:** Static CI run #49480005866 is queued. Local Herd acceptance has not been run.
+
+
+## 272. Conversation messages — validate AJAX response before reload (2026-12-15)
+
+**Source commit:** `48e2ad3f8dcf13e419aff9b3955c3597a222c6e9`.
+**Regression-test commit:** `9f1cf4eedeabbb32b3edbe2e09dfe5f5b3766cd8`.
+**Test file:** `tests/js/public-conversation-message-response-validation.test.js`.
+
+The frontend message-sending handler previously reloaded the conversation page after any HTTP 200 response. The PHP `b2bkingconversationmessage()` endpoint returns a WordPress JSON error for an invalid nonce, but its successful path intentionally returns an empty response body. An application-level error could therefore be mistaken for a successful message submission.
+
+1. The client now reads the response body before deciding whether to reload.
+2. Only the endpoint's expected empty success response triggers the reload; non-empty responses, including WordPress JSON errors, use the existing catch path.
+3. The catch path continues to restore the original send button so the user can retry.
+4. Added four regression tests for response validation, the empty-body success contract, button recovery, and the PHP endpoint implementation.
+
+**Validation status:** Awaiting static and runtime CI for this package. Local Herd acceptance has not been run.
