@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractQuoteRequestFailureHandler() {
-  const responseMarker = 'let conversationurl = response;';
+  const responseMarker = 'let conversationurl;';
   const responseIndex = source.lastIndexOf(responseMarker);
   assert.notEqual(responseIndex, -1, 'No-file quote response handler must exist');
 
@@ -73,7 +73,7 @@ test('a rejected no-file quote request restores the submit button with a localiz
 
 
 test('a failed quote submission after attachment upload restores the quote button', () => {
-  const conversationMarker = 'let conversationurl = response;';
+  const conversationMarker = 'let conversationurl;';
   const conversationIndex = source.indexOf(conversationMarker);
   assert.notEqual(conversationIndex, -1, 'Attachment quote submission response handler must exist');
 
