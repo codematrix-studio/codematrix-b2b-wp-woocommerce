@@ -5374,137 +5374,129 @@ class B2bking {
 	}
 
 	public function b2bkingloginsubaccount(){
-		// Check security nonce. 
+		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+			wp_send_json_error( 'Invalid security token sent.' );
 		}
 
-		$subaccount_id = sanitize_text_field($_POST['customer']);
-		$user_id = get_current_user_id();
+		$subaccount_id = sanitize_text_field( $_POST['customer'] );
+		$subaccount = get_userdata( $subaccount_id );
+		if ( ! $subaccount ) {
+			wp_send_json_error( 'Selected subaccount does not exist.' );
+		}
 
+		$user_id = get_current_user_id();
 		$security_pass = 'no';
 
-		// first make sure that the current account is indeed the parent of the account, OR the parent of the parent (3 way)
-		$account_type = get_user_meta($subaccount_id,'b2bking_account_type', true);
-		if ($account_type === 'subaccount'){
-			$parent = get_user_meta($subaccount_id, 'b2bking_account_parent', true);
-			if (empty($parent) || $parent === 'none'){
+		// Confirm that the current account is the parent or permitted parent-level account.
+		$account_type = get_user_meta( $subaccount_id, 'b2bking_account_type', true );
+		if ( $account_type === 'subaccount' ) {
+			$parent = get_user_meta( $subaccount_id, 'b2bking_account_parent', true );
+			if ( empty( $parent ) || $parent === 'none' ) {
 				$parent = -1;
 			}
 
-			if (intval($parent) === intval($user_id)){
+			if ( intval( $parent ) === intval( $user_id ) ) {
 				$security_pass = 'yes';
 			} else {
-				// check parent of parent
-				$account_type = get_user_meta($parent,'b2bking_account_type', true);
-				if ($account_type === 'subaccount'){
-					$parentsecond = get_user_meta($parent, 'b2bking_account_parent', true);
-					if (empty($parentsecond) || $parentsecond === 'none'){
+				$account_type = get_user_meta( $parent, 'b2bking_account_type', true );
+				if ( $account_type === 'subaccount' ) {
+					$parentsecond = get_user_meta( $parent, 'b2bking_account_parent', true );
+					if ( empty( $parentsecond ) || $parentsecond === 'none' ) {
 						$parentsecond = -1;
 					}
-					if (intval($parentsecond) === intval($user_id)){
+					if ( intval( $parentsecond ) === intval( $user_id ) ) {
 						$security_pass = 'yes';
 					}
 				}
 			}
 		}
 
-		$security_pass = apply_filters('b2bking_allow_subaccount_login', $security_pass, $user_id, $subaccount_id);
+		$security_pass = apply_filters( 'b2bking_allow_subaccount_login', $security_pass, $user_id, $subaccount_id );
+		if ( $security_pass !== 'yes' ) {
+			wp_send_json_error( 'You are not allowed to switch to this subaccount.' );
+		}
 
-		// if assigned OR if all customers setting enabled
-		if ($security_pass === 'yes'){
+		// Do not allow switching into an administrator account.
+		if ( user_can( $subaccount_id, 'manage_options' ) ) {
+			wp_send_json_error( 'Switching to an administrator account is not allowed.' );
+		}
 
-			// check that user is not admin or has backend capabilities
-			if (user_can( $subaccount_id, 'manage_options' ) ){
-				wp_die();
-			}	
+		$agent = get_userdata( $user_id );
+		if ( ! $agent ) {
+			wp_send_json_error( 'The current account could not be verified.' );
+		}
 
-			// checks out, continue
-			wp_set_current_user( $subaccount_id );
-			wp_set_auth_cookie( $subaccount_id );
+		wp_set_current_user( $subaccount_id );
+		wp_set_auth_cookie( $subaccount_id );
 
-			// get the agent's registration date as a secure info point
-			$udata = get_userdata( $user_id );
-            $registered_date = $udata->user_registered;
-			$cookie_data = $subaccount_id.'_'.$user_id.'_'.$registered_date;
+		$registered_date = $agent->user_registered;
+		$cookie_data = $subaccount_id . '_' . $user_id . '_' . $registered_date;
+		setcookie( 'b2bking_switch_cookie', $cookie_data . '_' . wp_hash( $cookie_data, 'auth' ), time() + 86400, '/' );
 
-			setcookie("b2bking_switch_cookie", $cookie_data.'_'.wp_hash($cookie_data, 'auth'), time()+86400, "/");
-
-			WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
-
-		} 
+		WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
 
 		echo 'success';
 		exit();
 	}
 
 	function b2bkingswitchtoagent(){
-		// Check security nonce. 
+		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+			wp_send_json_error( 'Invalid security token sent.' );
 		}
 
-		$agent_id = sanitize_text_field($_POST['agent']);
-		$date_registered = sanitize_text_field($_POST['agentdate']);
+		$agent_id = sanitize_text_field( $_POST['agent'] );
+		$date_registered = sanitize_text_field( $_POST['agentdate'] );
 
 		$customer_id = get_current_user_id();
-		$switch_cookie = isset($_COOKIE['b2bking_switch_cookie']) ? sanitize_text_field(wp_unslash($_COOKIE['b2bking_switch_cookie'])) : '';
-		$switch_details = explode('_', $switch_cookie);
-		$valid_switch_cookie = count($switch_details) === 4 &&
-			intval($switch_details[0]) === $customer_id &&
-			intval($switch_details[1]) === intval($agent_id) &&
+		$switch_cookie = isset( $_COOKIE['b2bking_switch_cookie'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['b2bking_switch_cookie'] ) ) : '';
+		$switch_details = explode( '_', $switch_cookie );
+		$valid_switch_cookie = count( $switch_details ) === 4 &&
+			intval( $switch_details[0] ) === $customer_id &&
+			intval( $switch_details[1] ) === intval( $agent_id ) &&
 			$switch_details[2] === $date_registered &&
-			hash_equals(wp_hash($switch_details[0].'_'.$switch_details[1].'_'.$switch_details[2], 'auth'), $switch_details[3]);
+			hash_equals( wp_hash( $switch_details[0] . '_' . $switch_details[1] . '_' . $switch_details[2], 'auth' ), $switch_details[3] );
 
-		// check that the user (agent) is indeed the parent account of this customer, OR the parent of his parent
+		// Confirm that the current subaccount belongs to the agent or an allowed parent-level account.
 		$security_pass = 'no';
-
-		$account_type = get_user_meta($customer_id,'b2bking_account_type', true);
-		if ($account_type === 'subaccount'){
-			$parent = get_user_meta($customer_id, 'b2bking_account_parent', true);
-			if (empty($parent) || $parent === 'none'){
+		$account_type = get_user_meta( $customer_id, 'b2bking_account_type', true );
+		if ( $account_type === 'subaccount' ) {
+			$parent = get_user_meta( $customer_id, 'b2bking_account_parent', true );
+			if ( empty( $parent ) || $parent === 'none' ) {
 				$parent = -1;
 			}
 
-			if (intval($parent) === intval($agent_id)){
+			if ( intval( $parent ) === intval( $agent_id ) ) {
 				$security_pass = 'yes';
 			} else {
-				// check parent of parent
-				$account_type = get_user_meta($parent,'b2bking_account_type', true);
-				if ($account_type === 'subaccount'){
-					$parentsecond = get_user_meta($parent, 'b2bking_account_parent', true);
-					if (empty($parentsecond) || $parentsecond === 'none'){
+				$account_type = get_user_meta( $parent, 'b2bking_account_type', true );
+				if ( $account_type === 'subaccount' ) {
+					$parentsecond = get_user_meta( $parent, 'b2bking_account_parent', true );
+					if ( empty( $parentsecond ) || $parentsecond === 'none' ) {
 						$parentsecond = -1;
 					}
-
-					if (intval($parentsecond) === intval($agent_id)){
+					if ( intval( $parentsecond ) === intval( $agent_id ) ) {
 						$security_pass = 'yes';
 					}
 				}
 			}
 		}
 
-		$security_pass = apply_filters('b2bking_allow_switchagent_login', $security_pass, $customer_id, $agent_id);
+		$security_pass = apply_filters( 'b2bking_allow_switchagent_login', $security_pass, $customer_id, $agent_id );
+		if ( $security_pass !== 'yes' ) {
+			wp_send_json_error( 'You are not allowed to switch back to this account.' );
+		}
 
-		if ($security_pass === 'yes'){
+		$agent = get_userdata( $agent_id );
+		if ( ! $agent || $agent->user_registered !== $date_registered || ! $valid_switch_cookie ) {
+			wp_send_json_error( 'The account-switch verification failed.' );
+		}
 
-			// get the agent's registration date as a secure info point
-			$udata = get_userdata( $agent_id );
-            $registered_date = $udata->user_registered;
-
-            if ($registered_date === $date_registered && $valid_switch_cookie){
-
-	            // checks out, continue
-	            wp_set_current_user( $agent_id );
-	            wp_set_auth_cookie( $agent_id );
-
-				setcookie("b2bking_switch_cookie", "", time()-3600, "/");
-				WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
-            }
-
-		} 
+		wp_set_current_user( $agent_id );
+		wp_set_auth_cookie( $agent_id );
+		setcookie( 'b2bking_switch_cookie', '', time() - 3600, '/' );
+		WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
 
 		echo 'success';
 		exit();
