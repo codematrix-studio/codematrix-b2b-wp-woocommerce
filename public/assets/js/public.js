@@ -2249,7 +2249,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (!response.ok){
 						throw new Error('Order approval request failed: ' + response.status);
 					}
-
+					return response.text();
+				})
+				.then(function(response){
+					if (typeof response !== 'string' || response.trim() !== 'success'){
+						throw new Error('Order approval returned an unexpected response.');
+					}
 					if (parseInt(b2bking_display_settings.approve_order_redirect_payment) === 0){
 						window.location.reload();
 					} else {
@@ -2311,6 +2316,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			.then(function(response){
 				if (!response.ok){
 					throw new Error('Order rejection request failed: ' + response.status);
+				}
+				return response.text();
+			})
+			.then(function(response){
+				if (typeof response !== 'string' || response.trim() !== 'success'){
+					throw new Error('Order rejection returned an unexpected response.');
 				}
 				window.location.reload();
 			})
