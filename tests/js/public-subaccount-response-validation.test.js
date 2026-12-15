@@ -62,8 +62,8 @@ test('failed subaccount updates retain the existing button recovery path', () =>
 
 
 test('subaccount deletion reads the AJAX body and redirects only for the exact success response', () => {
-  assert.match(deleteSubaccount, /return response\\.text\\(\\)/);
-  assert.match(deleteSubaccount, /response\\.trim\\(\\) !== 'success'/);
+  assert.ok(deleteSubaccount.includes('return response.text()'));
+  assert.ok(deleteSubaccount.includes("response.trim() !== 'success'"));
   assert.ok(
     deleteSubaccount.indexOf("response.trim() !== 'success'") <
     deleteSubaccount.indexOf('window.location = b2bking_display_settings.subaccountsurl')
@@ -71,7 +71,7 @@ test('subaccount deletion reads the AJAX body and redirects only for the exact s
 });
 
 test('failed subaccount deletion restores the button and clears its pending marker', () => {
-  assert.match(deleteSubaccount, /\\.catch\\(function\\(error\\)/);
-  assert.match(deleteSubaccount, /deleteSubaccountButton\\.innerHTML = deleteSubaccountButtonOriginal/);
-  assert.match(deleteSubaccount, /delete deleteSubaccountButton\\.dataset\\.requestPending/);
+  assert.ok(deleteSubaccount.includes('.catch(function(error)'));
+  assert.ok(deleteSubaccount.includes('deleteSubaccountButton.innerHTML = deleteSubaccountButtonOriginal'));
+  assert.ok(deleteSubaccount.includes('delete deleteSubaccountButton.dataset.requestPending'));
 });
