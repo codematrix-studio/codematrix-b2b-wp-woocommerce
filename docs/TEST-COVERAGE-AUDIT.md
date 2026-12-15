@@ -793,3 +793,20 @@ The complete browser suite passed **36/36 tests** on both PHP versions. Runtime 
 An initial test attempt exposed two test-environment issues: after profile reload the CRM Hub defaults to Overview, so the Pricing tab must be reopened; and the floating Ubuntu runner image returned HTTP 403 while installing Chromium dependencies. The test now explicitly reopens Pricing, and Runtime CI is pinned to Ubuntu 24.04. No production pricing logic was changed in this package.
 
 **Boundary:** this verifies the CRM editor's Save All and clear lifecycle in disposable CI. Local Herd, live-store acceptance, third-party admin compatibility and production data migration remain **NOT TESTED**.
+
+
+## Customer Pricing — B2B group and B2C percentage tiers — Runtime CI #49665286840 / Static CI #49665286845 (2026-12-15)
+
+**Test commit:** `7aa2267a29ff6fb05cf9d57bb8e0fe08c89b5ec1`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Added a disposable WooCommerce product and isolated cart/user fixtures to verify percentage-based quantity tiers for both audiences:
+
+- B2B group: regular group price 80.00, 25% tier at quantity 5; expected and actual calculated price **60.00**.
+- B2C: regular product price 100.00, 10% tier at quantity 5; expected and actual calculated price **90.00**.
+
+The assertions capture and verify the actual return value from `B2bking_Public::b2bking_tiered_pricing_fixed_price()`. The test restores the cart, current user, global pricing data and option, then deletes the temporary product.
+
+**Validation status:** Runtime CI [#49665286840](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286840) passed on PHP 8.2 and 8.5; Static CI [#49665286845](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49665286845) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete Playwright browser suite passed 36/36 on the PHP 8.5 runtime job. No production pricing code changed in this package.
+
+**Boundary:** this verifies the percentage-tier calculation at quantity 5 for one B2B group and B2C customer in disposable runtime fixtures. Other thresholds, sale-price bases, individual customer percentage tiers, variation tiers and live-store/local Herd behavior remain separate coverage items.
