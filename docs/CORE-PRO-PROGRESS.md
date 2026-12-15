@@ -3150,3 +3150,17 @@ The client now requires the plain `success` response before showing the duplicat
 Added five regression tests covering success-only reload behavior, WordPress JSON errors, transport failures, request payload preservation, and the PHP response contract.
 
 **Validation status:** Static run #49464380861 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 260 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49464361390 is running on PHP 8.2 and PHP 8.5; its latest checked jobs were still initializing containers and had no reported failures. Runtime run #49463970246 for package 254 remains active in Dynamic Rules browser acceptance on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
+
+## 256. Admin cache clearing — handle WordPress JSON errors (2026-12-15)
+
+**Source commit:** `764a5e83cfe3c160b4f93a5359db1a756767789b`.
+**Regression-test commit:** `defdb5c1e4bad1c814d46c4120944c23e6a4710a`.
+**Test file:** `tests/js/admin-cache-clearing-api-error.test.js`.
+
+The cache-clearing UI previously showed the success dialog for any HTTP 200 response. The PHP `b2bkingclearcaches()` handler returns `wp_send_json_error()` for invalid nonces and insufficient permissions, while returning the plain `success` string only after clearing B2BKing transients.
+
+The client now shows the success dialog only for the plain `success` response. Application-level JSON errors use the shared admin request-error notification; the existing transport-level `.fail()` handler remains unchanged. The initial in-progress toast is retained.
+
+Added four regression tests for success-only notification, WordPress JSON errors, transport failures, and the PHP response contract.
+
+**Validation status:** Static run #49464592605 passed on PHP 8.2, 8.3, 8.4 and 8.5. All 264 JavaScript regression tests passed; PHP syntax, standalone PHP validation, JavaScript/JSX syntax, tracked JSON and production-bundle checks passed. Runtime run #49464574080 is running on PHP 8.2 and PHP 8.5; its jobs are at WordPress/WooCommerce setup and smoke-test stages, with no failures reported in completed steps. Runtime run #49464361390 for package 255 is also still running on PHP 8.2 and PHP 8.5. Local Herd acceptance has not been run.
