@@ -829,6 +829,17 @@
 									var crmPopup = Swal.getPopup();
 									$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
 										if (Swal.getPopup() !== crmPopup) return;
+										if (typeof response !== 'string' || response.trim() === '') {
+											var responseMessage = response && typeof response.data === 'string'
+												? response.data
+												: (b2bking.ea_network_error || b2bking.error || 'The CRM panel returned an invalid response.');
+											if (window.console && typeof window.console.warn === 'function') {
+												window.console.warn('CodeMatrix B2B admin: CRM panel returned an invalid response.', response);
+											}
+											Swal.update({ text: responseMessage, showCloseButton: true, showConfirmButton: false });
+											Swal.hideLoading();
+											return;
+										}
 										Swal.update({ html: response, showCloseButton: true, showConfirmButton: false });
 										Swal.hideLoading();
 										$(document).trigger('b2bking_crm_panel_loaded');
