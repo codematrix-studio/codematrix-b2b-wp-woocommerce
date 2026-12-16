@@ -873,3 +873,19 @@ Both fixtures use a group/individual regular price of 80.00 and a standard WooCo
 **Validation:** Runtime CI [#49778145319](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145319) — SUCCESS on PHP 8.2 and 8.5 (successful second attempt; both runtime smoke and browser acceptance passed). Static CI [#49778145276](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145276) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Boundary:** this confirms the group and individual sale-price calculations for the configured 70.00 base, 25% tier and quantity 5 in disposable runtime fixtures. Other sale-price/tier combinations, third-party price filters and local Herd/live-store acceptance remain **NOT TESTED**.
+
+
+## WooCommerce Blocks — variation cart-item quantity metadata without undefined parent variable (2026-12-16)
+
+**Production fix commit:** `946a6ffc95aaa68f1c93a9b942a2647ea947e8b3`.
+**Regression-test commit:** `748aa34ca58cc99a8d54a38838584f164158c94e`.
+**Source file:** `includes/class-b2bking.php`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+When WooCommerce builds cart-item data for a variation, `add_custom_cart_item_data()` now resolves the parent product from the supplied parent `$product_id` before calling the variation-specific min/max quantity helper. The variation-specific branch runs only when both the variation and parent product objects were loaded; this removes the previous reference to an undefined `$parent_product`.
+
+The runtime regression invokes the actual `B2bking` plugin instance's cart-item-data method with a disposable variation and empty test cart. It temporarily disables Dynamic Rules calculations so the fixture isolates the parent-product argument, captures PHP warnings, and asserts that no warning mentioning `$parent_product` occurs and an array of cart-item data is returned. The test restores the error handler, filter and cart afterward.
+
+**Validation:** Full Runtime CI [#49779683664](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49779683664) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance. For the explicit regression-test commit, Runtime smoke tests in [#49780401080](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401080) passed on PHP 8.2 and 8.5; Static CI [#49780401176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401176) passed on PHP 8.2, 8.3, 8.4 and 8.5. The full Runtime/browser workflow for the regression-test commit was still running when this entry was written.
+
+**Boundary:** this covers the variation cart-item-data callback and the previously undefined parent variable in disposable WordPress/WooCommerce CI. Other Blocks quantity behaviors and local Herd/live-store acceptance remain separate / **NOT TESTED**.
