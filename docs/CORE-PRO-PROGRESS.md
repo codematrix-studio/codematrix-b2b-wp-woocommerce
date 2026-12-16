@@ -3699,14 +3699,27 @@ The JS lifecycle test now verifies the queued state and replay path. A determini
 **Validation:** Static CI [#49782543851](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543851) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49782543733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543733) passed on PHP 8.2 and 8.5, including the delayed-request Playwright test, Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 
-## 284. Dynamic Rules — cancel stale loading timer when a new list load begins (2026-12-16)
+## 284. Dynamic Rules — cancel stale loading and entrance-animation timers (2026-12-16)
 
-**Production fix commit:** `dca93100a4a198fb230242e02fe38540298126a1`.
-**Regression-test commit:** `0dbd988b3be3efab1489509cc17ca38d5fa5b5bb`.
+**Production fix commit:** `cb643f295f0ab9e0ff308cebf204018f111f3313`.
+**Regression-test commit:** `da77321be280664bac84237ad28f2cc497c954cc`.
 **Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`.
 
-Fixed a loading-state race: a delayed hide callback from the previous list request could fire during the next loading cycle and hide the spinner/content state too early. Starting a new `showLoading()` cycle now cancels the old `loadingTimeout` and clears the reference before recording the new start time.
+Fixed two overlapping-timer cases in the Dynamic Rules list. A delayed hide callback from the previous request could hide the next loading state too early, and a pending entrance animation could be applied to cards rendered by a newer list result.
 
-Added a lifecycle regression assertion that checks the cancellation/reset order relative to the start of the new loading cycle.
+Every new `showLoading()` cycle now cancels the previous `loadingTimeout` and `animationTimeout`, clears both references and only then records the new start time. The lifecycle regression verifies that both prior timers are cancelled and reset before the next cycle begins.
 
-**Validation:** Static CI [#49783822306](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783822306) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49783800403](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783800403) passed on PHP 8.2 and 8.5, including browser acceptance and the complete runtime integration sequence. Local Herd and live-store acceptance have not been run.
+**Validation:** Static CI [#49786938510](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49786938510) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49787176297](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787176297) passed on PHP 8.2 and 8.5, including browser acceptance and all runtime integration checks. Local Herd and live-store acceptance have not been run.
+
+
+## 285. Dynamic Rules — make saved preferences safe when localStorage is blocked (2026-12-16)
+
+**Production fix commit:** `01b1d6ed4aa46a666f98aa828e004763bfc9dff7`.
+**Regression-test commit:** `dcbef3416f3fa5601a82b68a97ecc91488319a8e`.
+**Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`.
+
+Replaced unguarded preference reads/writes with `getStoredPreference()` and `setStoredPreference()`, which catch browser storage-access exceptions so a blocked `localStorage` cannot interrupt the Dynamic Rules admin page. Stored view is now restricted to `grid` and `list`; stored items-per-page is accepted only for the options actually rendered by the interface (20, 50, 100). Invalid values fall back to the defaults.
+
+The JS regression executes the actual preference methods in a VM with a `localStorage` accessor that throws, then verifies the UI state falls back without throwing. It also checks normal persistence and invalid stored values.
+
+**Validation:** Static CI [#49787545476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787545476) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49787176297](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787176297) passed on PHP 8.2 and 8.5, including browser acceptance and the complete runtime integration sequence. Local Herd and live-store acceptance have not been run.
