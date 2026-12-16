@@ -138,6 +138,74 @@ class B2BKing_Group_Rules_Pro {
     }
 
     /**
+     * Update the two compatibility status keys across a bulk selection as one
+     * logical operation. If any write fails, restore every selected rule.
+     *
+     * @param array $rule_ids Group Rule post IDs.
+     * @param bool  $enabled  Target enabled state.
+     * @return array{success:bool,rollback_success:bool}
+     */
+    private function persist_bulk_rule_status($rule_ids, $enabled) {
+        if (!is_array($rule_ids) || empty($rule_ids)) {
+            return array('success' => false, 'rollback_success' => true);
+        }
+
+        $status = $enabled ? '1' : '0';
+        $meta_keys = array('b2bking_post_status_enabled', 'b2bking_rule_enabled');
+        $snapshots = array();
+
+        // Validate all posts and capture every prior value before the first write.
+        foreach ($rule_ids as $rule_id) {
+            $rule_id = is_int($rule_id) ? $rule_id : 0;
+            $post = $rule_id > 0 ? get_post($rule_id) : null;
+            if (!$post || $post->post_type !== 'b2bking_grule') {
+                return array('success' => false, 'rollback_success' => true);
+            }
+
+            $snapshots[$rule_id] = array();
+            foreach ($meta_keys as $meta_key) {
+                $exists = metadata_exists('post', $rule_id, $meta_key);
+                $snapshots[$rule_id][$meta_key] = array(
+                    'exists' => $exists,
+                    'value' => $exists ? get_post_meta($rule_id, $meta_key, true) : null,
+                );
+            }
+        }
+
+        foreach (array_keys($snapshots) as $rule_id) {
+            foreach ($meta_keys as $meta_key) {
+                update_post_meta($rule_id, $meta_key, $status);
+                if (!metadata_exists('post', $rule_id, $meta_key) ||
+                    (string) get_post_meta($rule_id, $meta_key, true) !== $status) {
+                    $rollback_success = true;
+
+                    // Restore every selected rule, including keys not yet changed.
+                    foreach ($snapshots as $snapshot_rule_id => $snapshot) {
+                        foreach ($snapshot as $snapshot_meta_key => $previous) {
+                            if ($previous['exists']) {
+                                update_post_meta($snapshot_rule_id, $snapshot_meta_key, $previous['value']);
+                                $restored = metadata_exists('post', $snapshot_rule_id, $snapshot_meta_key) &&
+                                    serialize(get_post_meta($snapshot_rule_id, $snapshot_meta_key, true)) === serialize($previous['value']);
+                            } else {
+                                delete_post_meta($snapshot_rule_id, $snapshot_meta_key);
+                                $restored = !metadata_exists('post', $snapshot_rule_id, $snapshot_meta_key);
+                            }
+
+                            if (!$restored) {
+                                $rollback_success = false;
+                            }
+                        }
+                    }
+
+                    return array('success' => false, 'rollback_success' => $rollback_success);
+                }
+            }
+        }
+
+        return array('success' => true, 'rollback_success' => true);
+    }
+
+    /**
      * Restore the post fields changed before a metadata save failed.
      *
      * @param int   $rule_id  Group Rule post ID.
@@ -1147,15 +1215,15 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('No rules selected');
         }
 
-        foreach ($rule_ids as $rule_id) {
-            $post = get_post($rule_id);
-            if (!$post || $post->post_type !== 'b2bking_grule') {
-                continue;
-            }
-            update_post_meta($rule_id, 'b2bking_rule_enabled', '1');
-            update_post_meta($rule_id, 'b2bking_post_status_enabled', '1');
+        $status_result = $this->persist_bulk_rule_status($rule_ids, true);
+        if (!$status_result['success']) {
+            $message = $status_result['rollback_success']
+                ? 'Failed to enable selected rules. Previous statuses were restored.'
+                : 'Failed to enable selected rules and restore all previous statuses. Please review the selected rules.';
+            wp_send_json_error($message);
+            wp_die();
         }
-        
+
         // Bust rules cache
         delete_transient(self::RULES_CACHE_KEY);
 
@@ -1184,15 +1252,15 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('No rules selected');
         }
 
-        foreach ($rule_ids as $rule_id) {
-            $post = get_post($rule_id);
-            if (!$post || $post->post_type !== 'b2bking_grule') {
-                continue;
-            }
-            update_post_meta($rule_id, 'b2bking_rule_enabled', '0');
-            update_post_meta($rule_id, 'b2bking_post_status_enabled', '0');
+        $status_result = $this->persist_bulk_rule_status($rule_ids, false);
+        if (!$status_result['success']) {
+            $message = $status_result['rollback_success']
+                ? 'Failed to disable selected rules. Previous statuses were restored.'
+                : 'Failed to disable selected rules and restore all previous statuses. Please review the selected rules.';
+            wp_send_json_error($message);
+            wp_die();
         }
-        
+
         // Bust rules cache
         delete_transient(self::RULES_CACHE_KEY);
 
