@@ -94,3 +94,51 @@ test('Group Rule editor preview escapes rule names and customer group labels bef
   assert.ok(previewHtml.includes('&lt;svg onload=alert(2)&gt;'));
   assert.ok(previewHtml.includes('<strong>'));
 });
+
+test('Group Rule editor save notification escapes localized text before inserting HTML', () => {
+  const helper = extractBetween(
+    'function escapeGroupRuleEditorPreviewText(value) {',
+    'function updateRulePreview() {',
+    'Group Rule preview escaping helper'
+  );
+  const notificationFunction = extractBetween(
+    'function showSaveSuccessNotification() {',
+    '// Gold Border Functionality',
+    'Group Rule save notification renderer'
+  );
+  const injectedTranslation = '<img src=x onerror=alert(3)>';
+  let notificationHtml = '';
+  let attachedNotification = null;
+
+  function jquery(selector) {
+    if (typeof selector === 'string' && selector.charAt(0) === '<') {
+      notificationHtml = selector;
+      return {
+        0: { isConnected: true },
+        addClass() { return this; }
+      };
+    }
+    if (selector === '.b2bking_group_rule_pro_editor_header') {
+      return { before(notification) { attachedNotification = notification; } };
+    }
+    if (selector === '.b2bking_group_rule_pro_editor_save_success_notification') {
+      return { remove() {} };
+    }
+    throw new Error('Unexpected jQuery selector: ' + selector);
+  }
+
+  const context = {
+    jQuery: jquery,
+    b2bking: { grpro_rule_saved_successfully: injectedTranslation },
+    b2bkingGroupRuleEditorNotificationTimeout: null,
+    b2bkingGroupRuleEditorGeneration: 1,
+    clearTimeout() {},
+    setTimeout() { return 123; }
+  };
+
+  vm.runInNewContext(helper + notificationFunction + '\nshowSaveSuccessNotification();', context);
+
+  assert.ok(attachedNotification);
+  assert.equal(notificationHtml.includes(injectedTranslation), false);
+  assert.ok(notificationHtml.includes('&lt;img src=x onerror=alert(3)&gt;'));
+});
