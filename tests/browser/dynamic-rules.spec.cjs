@@ -542,6 +542,10 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await expect(page.locator('#b2bking_dynamic_rule_pro_editor_save_top .btn-text')).toHaveText('Update Rule');
 
   await openDynamicRulesList(page);
+  await page.waitForFunction(() => {
+    const instance = window.b2bkingDynamicRulesProInstance;
+    return instance && !instance.isLoading && !instance.pendingLoad;
+  });
   await page.locator('#filter_toggle').click();
   await expect(page.locator('.b2bking_rulespro_filters')).toHaveClass(/show-filters/);
 
