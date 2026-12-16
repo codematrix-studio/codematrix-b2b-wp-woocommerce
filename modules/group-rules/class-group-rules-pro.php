@@ -206,6 +206,77 @@ class B2BKing_Group_Rules_Pro {
     }
 
     /**
+     * Persist the requested order and restore every original position if a
+     * database update fails part-way through the selection.
+     *
+     * @param array $ordered_rule_ids Group Rule IDs in the requested order.
+     * @param array $target_orders    Menu-order values to assign.
+     * @return array{success:bool,rollback_success:bool}
+     */
+    private function persist_rule_order($ordered_rule_ids, $target_orders) {
+        global $wpdb;
+
+        if (!is_array($ordered_rule_ids) || !is_array($target_orders) ||
+            count($ordered_rule_ids) !== count($target_orders)) {
+            return array('success' => false, 'rollback_success' => true);
+        }
+
+        if (empty($ordered_rule_ids)) {
+            return array('success' => true, 'rollback_success' => true);
+        }
+
+        $original_orders = array();
+        foreach ($ordered_rule_ids as $index => $rule_id) {
+            if (!is_int($rule_id) || $rule_id <= 0 || isset($original_orders[$rule_id]) ||
+                !isset($target_orders[$index]) || !is_int($target_orders[$index])) {
+                return array('success' => false, 'rollback_success' => true);
+            }
+
+            $post = get_post($rule_id);
+            if (!$post || $post->post_type !== 'b2bking_grule') {
+                return array('success' => false, 'rollback_success' => true);
+            }
+
+            $original_orders[$rule_id] = (int) $post->menu_order;
+        }
+
+        foreach ($ordered_rule_ids as $index => $rule_id) {
+            $result = $wpdb->update(
+                $wpdb->posts,
+                array('menu_order' => $target_orders[$index]),
+                array('ID' => $rule_id),
+                array('%d'),
+                array('%d')
+            );
+
+            if ($result === false) {
+                $rollback_success = true;
+                foreach ($original_orders as $restore_rule_id => $original_order) {
+                    $wpdb->update(
+                        $wpdb->posts,
+                        array('menu_order' => $original_order),
+                        array('ID' => $restore_rule_id),
+                        array('%d'),
+                        array('%d')
+                    );
+                    clean_post_cache($restore_rule_id);
+
+                    if ((int) get_post_field('menu_order', $restore_rule_id) !== $original_order) {
+                        $rollback_success = false;
+                    }
+                }
+
+                return array('success' => false, 'rollback_success' => $rollback_success);
+            }
+
+            // Direct SQL bypasses wp_update_post(); invalidate post/query caches.
+            clean_post_cache($rule_id);
+        }
+
+        return array('success' => true, 'rollback_success' => true);
+    }
+
+    /**
      * Restore the post fields changed before a metadata save failed.
      *
      * @param int   $rule_id  Group Rule post ID.
@@ -809,21 +880,13 @@ class B2BKing_Group_Rules_Pro {
             $min = $existing_orders[0];
             $existing_orders = range($min, $min + count($existing_orders) - 1);
         }
-        foreach ($ordered_rule_ids as $index => $rule_id) {
-            if (!isset($existing_orders[$index])) {
-                break;
-            }
-            $wpdb->update(
-                $wpdb->posts,
-                array('menu_order' => $existing_orders[$index]),
-                array('ID' => $rule_id),
-                array('%d'),
-                array('%d')
-            );
-
-            // Direct SQL bypasses wp_update_post(); invalidate the post and
-            // posts-query caches so the new menu_order is visible immediately.
-            clean_post_cache($rule_id);
+        $order_result = $this->persist_rule_order($ordered_rule_ids, $existing_orders);
+        if (!$order_result['success']) {
+            $message = $order_result['rollback_success']
+                ? 'Failed to update rule order. The previous order was restored.'
+                : 'Failed to update rule order and restore every previous position. Please review the rule list.';
+            wp_send_json_error($message);
+            wp_die();
         }
 
         // Clear rules list cache only (avoid heavy global cache flush)
