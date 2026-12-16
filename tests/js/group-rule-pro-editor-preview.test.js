@@ -73,6 +73,8 @@ test('Group Rule editor preview escapes rule names and customer group labels bef
     b2bking: {
       currency_symbol: '$',
       grpro_total_amount_spent: 'Total amount spent',
+      grpro_amount_spent_rolling: 'Amount spent in last %d days',
+      grpro_number_orders_rolling: 'Number of orders in last %d days',
       grpro_greater_than: 'Greater than',
       grpro_is: 'is',
       grpro_move_to_arrow: '→ Move to',
