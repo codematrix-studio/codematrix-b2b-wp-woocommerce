@@ -3839,7 +3839,9 @@ The notification now passes the localized string through `escapeGroupRuleEditorP
 
 The Group Rules list intentionally inserts `threshold_formatted` as HTML so WooCommerce's `wc_price()` markup can display correctly. When WooCommerce formatting was unavailable, the backend returned the raw threshold value; malformed legacy metadata could therefore reach the HTML template without sanitization.
 
-Added `sanitize_threshold_display()` to preserve allowed price markup while applying WordPress `wp_kses_post()` to the final display value. Non-scalar values are rejected. A runtime regression verifies that WooCommerce amount/`bdi` markup remains available while an event-handler attribute and script tag are removed.
+Added `sanitize_threshold_display()` to preserve allowed price markup while applying WordPress KSES filtering to the final display value. Non-scalar values are rejected. A runtime regression verifies that WooCommerce amount/`bdi` markup remains available while an event-handler attribute and script tag are removed.
+
+**Follow-up fix:** `fa8677ba2df129289ac34348330a4c8701b5e78a` explicitly adds the safe `bdi` element (with only its `dir` attribute) to the standard post allow-list before calling `wp_kses()`. The first runtime attempt showed that the default allow-list in the CI WordPress environment did not retain this WooCommerce price wrapper.
 
 **Validation:** Static and runtime CI results for the regression-test commit are being checked. Local Herd/live-admin acceptance has not been run.
 
