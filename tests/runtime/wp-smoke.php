@@ -5629,19 +5629,21 @@ foreach ( array( 10, 30 ) as $position ) {
 }
 $group_rules_order_failed_id = $group_rules_order_test_ids[1];
 $group_rules_order_failure_injected = false;
+$group_rules_order_update_count = 0;
 $group_rules_order_queries = array();
-$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id, &$group_rules_order_failure_injected, &$group_rules_order_queries ) {
-    if ( is_string( $query ) && stripos( $query, 'UPDATE' ) === 0 ) {
-        $group_rules_order_queries[] = $query;
-    }
-    $update_prefix = 'UPDATE ' . $wpdb->posts . ' SET ';
+$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id, &$group_rules_order_failure_injected, &$group_rules_order_update_count, &$group_rules_order_queries ) {
     if (
-        ! $group_rules_order_failure_injected
-        && stripos( $query, $update_prefix ) === 0
-        && preg_match( "/WHERE\\s+`?ID`?\\s*=\\s*['\"]?" . $group_rules_order_failed_id . "['\"]?(?:\\s|$)/i", $query )
+        is_string( $query )
+        && stripos( $query, 'UPDATE' ) === 0
+        && false !== strpos( $query, $wpdb->posts )
+        && false !== stripos( $query, 'menu_order' )
     ) {
-        $group_rules_order_failure_injected = true;
-        return 'UPDATE codematrix_missing_group_rules_order_table SET menu_order = 0 WHERE ID = ' . $group_rules_order_failed_id;
+        $group_rules_order_queries[] = $query;
+        ++$group_rules_order_update_count;
+        if ( ! $group_rules_order_failure_injected && 2 === $group_rules_order_update_count ) {
+            $group_rules_order_failure_injected = true;
+            return 'UPDATE codematrix_missing_group_rules_order_table SET menu_order = 0 WHERE ID = ' . $group_rules_order_failed_id;
+        }
     }
     return $query;
 };
