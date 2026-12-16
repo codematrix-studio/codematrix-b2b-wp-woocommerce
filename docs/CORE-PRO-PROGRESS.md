@@ -3791,3 +3791,17 @@ Added `escapeGroupRuleEditorPreviewText()` and applied it to every dynamic text 
 
 **Validation:** Static CI [#49876536027](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876536027) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the preview-injection regression test. Full Runtime CI [#49876339240](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876339240) was still running at the time of this entry; no success is claimed yet. Local Herd and live-admin acceptance have not been run.
 
+## 291. Group Rules Pro — roll back rule post fields when metadata persistence fails (2026-12-16)
+
+**Production fix commit:** `2a38edc4f12ec1b588eda061a542bd17c429d75e`.
+**Runtime regression-test commit:** `4f1475c76cb4d9110313cae96f226c73abe83593`.
+**Files:** `modules/group-rules/class-group-rules-pro.php`, `tests/runtime/wp-smoke.php`.
+
+The editor updates an existing rule's post title and publishes it before writing the current and legacy metadata set. The metadata writer already snapshots and restores metadata when any write fails, but the post row was not restored. A failed update could therefore leave the rule with a changed title or status even though the save request returned an error.
+
+The handler now snapshots the existing rule's original title and status before updating the post. If metadata persistence fails, it restores the metadata snapshot and then restores the original post title/status. A new rule is still deleted on a failed metadata save. If restoring the existing post itself fails, the AJAX response reports that separately instead of claiming the entire record was restored.
+
+The runtime regression creates a disposable draft Group Rule, changes its title and status, forces an update of `b2bking_rule_name` to fail through WordPress's `update_post_metadata` filter, verifies that `persist_rule_meta()` reports failure and then asserts that the previous metadata, title and draft status are restored.
+
+**Validation:** Static CI [#49877401209](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401209) was still running at the time of this entry. Full Runtime CI [#49877401310](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401310) was still running at the time of this entry. No passing result is claimed yet. Local Herd/live-admin acceptance has not been run.
+
