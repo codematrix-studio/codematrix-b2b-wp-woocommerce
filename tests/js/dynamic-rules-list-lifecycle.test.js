@@ -161,7 +161,7 @@ test('Dynamic Rules page delays are registered through its cancellable timeout s
   );
 });
 
-test('Dynamic Rules new loading cycle cancels a deferred hide from the previous request', () => {
+test('Dynamic Rules new loading cycle cancels deferred hide and entrance-animation timers', () => {
   const showLoading = extractBetween(
     '        showLoading() {',
     '        hideLoading() {',
@@ -169,11 +169,15 @@ test('Dynamic Rules new loading cycle cancels a deferred hide from the previous 
   );
   const cancelPreviousHide = showLoading.indexOf('this.clearPageTimeout(this.loadingTimeout);');
   const resetPreviousHide = showLoading.indexOf('this.loadingTimeout = null;');
+  const cancelPreviousAnimation = showLoading.indexOf('this.clearPageTimeout(this.animationTimeout);');
+  const resetPreviousAnimation = showLoading.indexOf('this.animationTimeout = null;');
   const startNewCycle = showLoading.indexOf('this.loadingStartTime = Date.now();');
 
   assert.ok(cancelPreviousHide !== -1, 'A new loading cycle must cancel any scheduled hide timer');
-  assert.ok(resetPreviousHide > cancelPreviousHide, 'The cancelled timer reference must be cleared');
-  assert.ok(startNewCycle > resetPreviousHide, 'The new loading duration must start after clearing the old hide timer');
+  assert.ok(resetPreviousHide > cancelPreviousHide, 'The cancelled hide timer reference must be cleared');
+  assert.ok(cancelPreviousAnimation > resetPreviousHide, 'A new loading cycle must cancel the prior result entrance animation');
+  assert.ok(resetPreviousAnimation > cancelPreviousAnimation, 'The cancelled animation timer reference must be cleared');
+  assert.ok(startNewCycle > resetPreviousAnimation, 'The new loading duration must start after clearing the old timers');
 });
 
 test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell leaves the page', () => {
