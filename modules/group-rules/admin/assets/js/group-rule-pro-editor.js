@@ -767,7 +767,7 @@ function showSaveSuccessNotification() {
         '<svg class="b2bking_group_rule_pro_editor_save_success_notification_icon" width="20" height="20" viewBox="0 0 20 20" fill="none">' +
         '<path d="M16.6667 5L7.50004 14.1667L3.33337 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
         '</svg>' +
-        '<span class="b2bking_group_rule_pro_editor_save_success_notification_text">' + b2bking.grpro_rule_saved_successfully + '</span>' +
+        '<span class="b2bking_group_rule_pro_editor_save_success_notification_text">' + escapeGroupRuleEditorPreviewText(b2bking.grpro_rule_saved_successfully) + '</span>' +
         '</div>' +
         '</div>');
 
