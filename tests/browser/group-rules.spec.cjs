@@ -22,13 +22,14 @@ function matchesGroupRuleDelete(response) {
   return matchesGroupRuleAction(response, 'b2bking_group_rules_pro_delete_rule');
 }
 
-function matchesGroupRulesAjax(response) {
+function matchesGroupRulesAjax(response, expected = {}) {
   const requestBody = response.request().postData() || '';
   const params = new URLSearchParams(requestBody);
 
   return response.url().includes('/wp-admin/admin-ajax.php') &&
     params.get('action') === 'b2bking_group_rules_pro_load_rules' &&
-    response.status() === 200;
+    response.status() === 200 &&
+    Object.entries(expected).every(([key, value]) => params.get(key) === value);
 }
 
 test('Group Rules editor keeps its controllers when the editor script is loaded again', async ({ page }) => {
@@ -348,6 +349,90 @@ test('Group Rules editor aborts stale save callbacks and timers when AJAX naviga
     'No timer from the departed Group Rules editor may fire'
   ).toBe(false);
   expect(pageErrors, 'Uncaught Group Rules editor lifecycle browser errors').toEqual([]);
+});
+
+test('Group Rules list queues a search refresh while an older request is active', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
+
+  const initialLoadPromise = page.waitForResponse(response =>
+    matchesGroupRulesAjax(response, { search: '' })
+  );
+  await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_group_rules_pro`);
+  await expect(page.locator('#b2bking_group_rules_pro_main_container')).toBeVisible({ timeout: 10000 });
+  await initialLoadPromise;
+  await page.waitForFunction(() => {
+    const instance = window.b2bkingGroupRulesProInstance;
+    return instance && !instance.isLoading && !instance.pendingLoad;
+  });
+
+  await expect(page.locator('#filter_toggle')).toBeVisible();
+  await page.locator('#filter_toggle').click();
+  await expect(page.locator('.b2bking_grulespro_filters')).toHaveClass(/show-filters/);
+
+  let initialListRequestIntercepted = false;
+  let initialListRequestReleased = false;
+  let continueInitialListRequest = null;
+  const groupRulesAjaxUrl = '**/wp-admin/admin-ajax.php';
+
+  await page.route(groupRulesAjaxUrl, async route => {
+    const requestParams = new URLSearchParams(route.request().postData() || '');
+    if (
+      !initialListRequestIntercepted &&
+      requestParams.get('action') === 'b2bking_group_rules_pro_load_rules' &&
+      requestParams.get('search') === ''
+    ) {
+      initialListRequestIntercepted = true;
+      await new Promise(resolve => {
+        continueInitialListRequest = async () => {
+          if (initialListRequestReleased) {
+            return;
+          }
+          initialListRequestReleased = true;
+          await route.continue();
+          resolve();
+        };
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  const searchTerm = `CM Group Rules queued search ${Date.now()}`;
+  try {
+    await page.evaluate(() => window.b2bkingGroupRulesProInstance.loadRules());
+    await expect.poll(() => initialListRequestIntercepted).toBe(true);
+
+    const queuedSearchResponsePromise = page.waitForResponse(response =>
+      matchesGroupRulesAjax(response, { search: searchTerm })
+    );
+    await page.locator('#rule_search').fill(searchTerm);
+    await expect.poll(() =>
+      page.evaluate(() => window.b2bkingGroupRulesProInstance.pendingLoad)
+    ).toBe(true);
+
+    await continueInitialListRequest();
+    const queuedSearchResponse = await queuedSearchResponsePromise;
+    const payload = await queuedSearchResponse.json();
+
+    expect(payload.success, 'Queued Group Rules search request succeeds').toBe(true);
+    expect(
+      await page.evaluate(() => {
+        const instance = window.b2bkingGroupRulesProInstance;
+        return !instance.isLoading && !instance.pendingLoad;
+      }),
+      'The latest Group Rules list request completes and clears its queued state'
+    ).toBe(true);
+  } finally {
+    if (continueInitialListRequest && !initialListRequestReleased) {
+      await continueInitialListRequest();
+    }
+    await page.unroute(groupRulesAjaxUrl);
+  }
+
+  expect(pageErrors, 'Uncaught Group Rules browser JavaScript errors').toEqual([]);
 });
 
 test('Group Rules editor creates, updates, lists and deletes a real rule through the browser', async ({ page }) => {
