@@ -418,12 +418,11 @@ test('Group Rules list queues a search refresh while an older request is active'
     const payload = await queuedSearchResponse.json();
 
     expect(payload.success, 'Queued Group Rules search request succeeds').toBe(true);
-    expect(
-      await page.evaluate(() => {
+    await expect.poll(() =>
+      page.evaluate(() => {
         const instance = window.b2bkingGroupRulesProInstance;
         return !instance.isLoading && !instance.pendingLoad;
-      }),
-      'The latest Group Rules list request completes and clears its queued state'
+      })
     ).toBe(true);
   } finally {
     if (continueInitialListRequest && !initialListRequestReleased) {
