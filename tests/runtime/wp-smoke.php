@@ -3867,6 +3867,34 @@ codematrix_runtime_assert(
 );
 
 /*
+ * Verify the resulting cart unit price, not only the rendered percentage,
+ * for group and individual sale-price tiers on a variation.
+ */
+$customer_pricing_variation_cart_previous = WC()->cart;
+$customer_pricing_variation_cart = new WC_Cart();
+$customer_pricing_variation_cart_product = wc_get_product( $customer_pricing_percentage_variation_id );
+$customer_pricing_variation_cart->cart_contents = array(
+	'ci-customer-group-sale-variation' => array(
+		'key'          => 'ci-customer-group-sale-variation',
+		'product_id'   => $customer_pricing_parent_id,
+		'variation_id' => $customer_pricing_percentage_variation_id,
+		'quantity'     => 5,
+		'data'         => $customer_pricing_variation_cart_product,
+		'variation'    => array(),
+	),
+);
+WC()->cart = $customer_pricing_variation_cart;
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_group_sale_variation_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'80.00',
+	$customer_pricing_variation_cart_product
+);
+codematrix_runtime_assert(
+	52.5 === (float) $customer_pricing_group_sale_variation_cart_price,
+	'Customer Pricing applies the 25 percent group tier to variation group sale price 70.00 in the cart; actual: ' . wp_json_encode( $customer_pricing_group_sale_variation_cart_price )
+);
+
+/*
  * An individual variation sale price must also be used as the base for
  * percentage tiers when the underlying WooCommerce variation is not on sale.
  */
@@ -3885,6 +3913,15 @@ codematrix_runtime_assert(
 	&& false === strpos( $customer_pricing_individual_variation_table_html, '34%' ),
 	'Customer Pricing individual variation percentage tier table calculates the discount from individual sale price 70.00, not individual regular price 80.00'
 );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_individual_sale_variation_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'80.00',
+	$customer_pricing_variation_cart_product
+);
+codematrix_runtime_assert(
+	52.5 === (float) $customer_pricing_individual_sale_variation_cart_price,
+	'Customer Pricing applies the 25 percent individual tier to variation individual sale price 70.00 in the cart; actual: ' . wp_json_encode( $customer_pricing_individual_sale_variation_cart_price )
+);
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_individual_sale_only_variation_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
@@ -3898,6 +3935,16 @@ codematrix_runtime_assert(
 	&& false === strpos( $customer_pricing_individual_sale_only_variation_html, '34%' ),
 	'Customer Pricing individual variation sale-only price remains the percentage-tier base when no individual regular price is configured'
 );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_individual_sale_only_variation_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'80.00',
+	$customer_pricing_variation_cart_product
+);
+codematrix_runtime_assert(
+	52.5 === (float) $customer_pricing_individual_sale_only_variation_cart_price,
+	'Customer Pricing applies the 25 percent individual tier to variation individual sale-only price 70.00 in the cart; actual: ' . wp_json_encode( $customer_pricing_individual_sale_only_variation_cart_price )
+);
+WC()->cart = $customer_pricing_variation_cart_previous;
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 
