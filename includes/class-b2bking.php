@@ -1705,7 +1705,8 @@ class B2bking {
 		$get_product_values = true;
 		if (!empty($variation_id) && $variation_id !== null && $variation_id !== 0){
 			$product = wc_get_product($variation_id);
-			if ($product){
+			$parent_product = wc_get_product($product_id);
+			if ($product && $parent_product){
 				$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
 				$get_product_values = false;
 			}
