@@ -1683,11 +1683,15 @@
                         this.closeBulkActions();
                     } else {
                         this.showMessage('error', response.data || b2bking.grpro_failed_to_delete_rules);
+                        // A failed response can follow a partial server-side deletion.
+                        this.loadRules();
                     }
                 },
                 error: () => {
                     if (!this.isCurrentPage(generation)) return;
                     this.showMessage('error', b2bking.grpro_failed_to_delete_rules);
+                    // The request may have reached the server before the connection failed.
+                    this.loadRules();
                 }
             });
         }
