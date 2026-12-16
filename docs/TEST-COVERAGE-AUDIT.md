@@ -957,3 +957,20 @@ The regression test executes the actual preference methods in an isolated VM wit
 **Validation:** Static CI [#49787545476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787545476) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49787176297](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787176297) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and all runtime integration checks.
 
 **Boundary:** this verifies the guarded preference helpers and allowed values in isolated JS tests and the full Dynamic Rules browser/runtime CI. Local Herd/live-admin acceptance remains **NOT TESTED**.
+
+
+## Group Rules Pro — guard preference storage and validate persisted values (2026-12-16)
+
+**Production fix commit:** `e0b9afa4e6b4896a5f15ed07aa2ba18f861dc21b`.
+**Regression-test commit:** `bce139145793fc3b0863c83fcf7a701afaaeed93`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-preference-storage.test.js`.
+
+Group Rules Pro used direct `localStorage` reads/writes for saved view, filter visibility and page size. A browser that blocks storage access could interrupt initialization or a preference interaction, and malformed saved page sizes were accepted without validation.
+
+Added guarded `getStoredPreference()` and `setStoredPreference()` helpers. Storage failures now return safe defaults and do not interrupt the admin UI. The stored view is restricted to `grid` / `list`, and page size to the actual choices 20, 50 and 100.
+
+The regression test executes the actual class methods in an isolated VM with a throwing `localStorage` accessor. It verifies fallback behavior, successful normal persistence, and rejection of invalid view/page-size values.
+
+**Validation:** Static CI [#49788501790](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788501790) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49788467563](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788467563) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and full runtime integration checks.
+
+**Boundary:** this covers the Group Rules Pro preference methods and browser/runtime integration in disposable CI. Local Herd/live-admin acceptance remains **NOT TESTED**.
