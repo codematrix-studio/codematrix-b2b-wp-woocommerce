@@ -97,6 +97,49 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('Shared CRM admin script waits for all required UI libraries', async ({ page }) => {
+  const pageErrors = [];
+  const assetResponses = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (/sweetalert2\.all\.min\.js|popper\.min\.js|tippy\.min\.js|select2\.min\.js|adminglobal\.js/.test(response.url())) {
+      assetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/profile.php`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'WordPress profile page HTTP status').toBe(200);
+  await expect(page.locator('#wpbody-content')).toBeVisible();
+  await page.waitForFunction(() =>
+    typeof window.Swal?.fire === 'function' &&
+    typeof window.Popper !== 'undefined' &&
+    typeof window.tippy === 'function' &&
+    typeof window.jQuery?.fn?.select2 === 'function' &&
+    typeof window.b2bking !== 'undefined'
+  );
+
+  const scripts = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => ({ id: node.id, src: node.src })));
+  const indexOf = needle => scripts.findIndex(item => item.src.includes(needle));
+  const jqueryIndex = scripts.findIndex(item => item.id === 'jquery-core-js' || item.src.includes('/wp-includes/js/jquery/jquery.min.js'));
+  const positions = {
+    jquery: jqueryIndex,
+    select2: indexOf('/select2/select2.min.js'),
+    sweetalert: indexOf('/sweetalert/sweetalert2.all.min.js'),
+    popper: indexOf('/popper/popper.min.js'),
+    tippy: indexOf('/popper/tippy.min.js'),
+    admin: indexOf('/admin/assets/js/adminglobal.js')
+  };
+
+  expect(positions.jquery, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
+  expect(positions.select2, JSON.stringify(positions)).toBeGreaterThan(positions.jquery);
+  expect(positions.sweetalert, JSON.stringify(positions)).toBeGreaterThan(positions.jquery);
+  expect(positions.popper, JSON.stringify(positions)).toBeGreaterThan(positions.jquery);
+  expect(positions.tippy, JSON.stringify(positions)).toBeGreaterThan(positions.popper);
+  expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(Math.max(positions.select2, positions.sweetalert, positions.tippy));
+  expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
+  expect(pageErrors, 'WordPress profile uncaught browser JavaScript errors').toEqual([]);
+});
+
 for (const screen of [
   { label: 'WordPress profile', path: '/wp-admin/profile.php' },
   { label: 'WordPress user edit', path: '/wp-admin/user-edit.php?user_id=1' },
