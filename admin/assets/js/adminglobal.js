@@ -54,6 +54,22 @@
 			}, { signal: b2bkingAdminEventsController.signal });
 		}
 
+		function getB2BKingAdminLocalStorageItem(key) {
+			try {
+				return window.localStorage.getItem(key);
+			} catch (error) {
+				return null;
+			}
+		}
+
+		function setB2BKingAdminLocalStorageItem(key, value) {
+			try {
+				window.localStorage.setItem(key, String(value));
+			} catch (error) {
+				// Collapsible pricing groups must remain usable when browser storage is blocked.
+			}
+		}
+
 		// Compact only classic product forms that would reach PHP's input-variable limit.
 		var productForm = document.querySelector('form#post');
 		var productPostType = productForm ? productForm.querySelector('[name="post_type"]') : null;
@@ -5934,7 +5950,7 @@
 		    e.stopPropagation();
 		    var $container = $(this).closest('.b2bking-group-pricing-container');
 		    $container.toggleClass('collapsed').find('.b2bking-group-content').slideToggle(300);
-		    localStorage.setItem('b2bking_group_' + $container.data('group-id'), $container.hasClass('collapsed') ? 'collapsed' : 'expanded');
+		    setB2BKingAdminLocalStorageItem('b2bking_group_' + $container.data('group-id'), $container.hasClass('collapsed') ? 'collapsed' : 'expanded');
 		});
 
 		// Expand / Collapse all groups within the nearest scope
@@ -5957,7 +5973,7 @@
 		// Restore saved states on load AND after WooCommerce loads variation panels
 		function b2bkingRestoreGroupStates() {
 		    $('.b2bking-group-pricing-container').each(function() {
-		        if (localStorage.getItem('b2bking_group_' + $(this).data('group-id')) === 'collapsed') {
+		        if (getB2BKingAdminLocalStorageItem('b2bking_group_' + $(this).data('group-id')) === 'collapsed') {
 		            $(this).addClass('collapsed').find('.b2bking-group-content').hide();
 		        }
 		    });
