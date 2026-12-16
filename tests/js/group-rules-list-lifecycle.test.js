@@ -1,0 +1,128 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const repositoryRoot = path.resolve(__dirname, '../..');
+const source = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/group-rules/admin/assets/js/group-rules-pro.js'),
+  'utf8'
+);
+
+function extractBetween(startMarker, endMarker, label) {
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, label + ': start marker must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, label + ': end marker must exist');
+  return source.slice(start, end);
+}
+
+test('Group Rules list queues one refresh when search changes during an active request', () => {
+  const loadRules = extractBetween(
+    '        loadRules() {',
+    '        clearFilters() {',
+    'Group Rules loadRules'
+  );
+  const cleanup = extractBetween(
+    '        cleanupPage() {',
+    '        bindEvents() {',
+    'Group Rules page cleanup'
+  );
+
+  assert.match(source, /this\.pendingLoad = false;/);
+  assert.match(loadRules, /if \(this\.isLoading\) \{\s*\/\/[^\n]*\n\s*this\.pendingLoad = true;\s*return;\s*\}/);
+  assert.equal(
+    loadRules.split('if (!this.isCurrentPage(generation) || this.pendingLoad) return;').length - 1,
+    2,
+    'Success and error callbacks must skip stale list responses while a newer reload is queued'
+  );
+  assert.match(loadRules, /if \(this\.pendingLoad\) \{\s*this\.pendingLoad = false;\s*this\.loadRules\(\);\s*\}/);
+  assert.match(cleanup, /this\.pendingLoad = false;/);
+
+  const filterValues = {
+    '#rules_search': '',
+    '#rule_search': '',
+    '#source_group_filter': '',
+    '#target_group_filter': '',
+    '#condition_filter': '',
+    '#status_filter': ''
+  };
+  const requests = [];
+  function jquery(selector) {
+    return {
+      is() {
+        return true;
+      },
+      val() {
+        return filterValues[selector] || '';
+      }
+    };
+  }
+  jquery.ajax = options => {
+    requests.push(options);
+    return { abort() {} };
+  };
+
+  const GroupRulesLoader = vm.runInNewContext(
+    `(class GroupRulesLoader {\n${loadRules}\n})`,
+    {
+      $: jquery,
+      ajaxurl: '/wp-admin/admin-ajax.php',
+      b2bking: { security: 'test-nonce' }
+    }
+  );
+  const instance = new GroupRulesLoader();
+  Object.assign(instance, {
+    pageGeneration: 1,
+    isLoading: false,
+    pendingLoad: false,
+    loadRulesRequest: null,
+    currentPage: 1,
+    itemsPerPage: 20,
+    rules: [],
+    totalItems: 0,
+    totalPages: 0,
+    isCurrentPage(generation) {
+      return generation === this.pageGeneration;
+    },
+    showLoading() {},
+    hideLoading() {},
+    renderRules() {},
+    renderPagination() {},
+    showMessage() {}
+  });
+
+  instance.loadRules();
+  assert.equal(requests.length, 1);
+  assert.equal(instance.isLoading, true);
+
+  filterValues['#rule_search'] = 'newest rule';
+  instance.loadRules();
+  assert.equal(instance.pendingLoad, true);
+  assert.equal(requests.length, 1, 'A second request waits for the active request to complete');
+
+  requests[0].success({
+    success: true,
+    data: { rules: ['stale'], total_items: 1, total_pages: 1, current_page: 1 }
+  });
+  assert.deepEqual(instance.rules, [], 'The older response must not replace the latest requested result');
+
+  requests[0].complete();
+  assert.equal(requests.length, 2, 'Completing the older request starts exactly one queued reload');
+  assert.equal(requests[1].data.search, 'newest rule');
+  assert.equal(instance.pendingLoad, false);
+  assert.equal(instance.isLoading, true);
+
+  requests[1].success({
+    success: true,
+    data: { rules: ['newest'], total_items: 1, total_pages: 1, current_page: 1 }
+  });
+  requests[1].complete();
+
+  assert.deepEqual(instance.rules, ['newest']);
+  assert.equal(instance.isLoading, false);
+  assert.equal(instance.pendingLoad, false);
+});
