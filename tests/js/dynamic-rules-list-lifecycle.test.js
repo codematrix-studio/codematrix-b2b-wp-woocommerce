@@ -26,6 +26,7 @@ test('Dynamic Rules manager owns the active list root, generation and page timer
     'this.pageGeneration = 0;',
     'this.pageTimeouts = new Set();',
     'this.loadRulesRequest = null;',
+    'this.pendingLoad = false;',
     'this.loadingTimeout = null;',
     'this.animationTimeout = null;',
     'this.bulkActionsTimeout = null;'
@@ -76,6 +77,7 @@ test('Dynamic Rules page cleanup invalidates callbacks before releasing page res
   assert.match(cleanup, /this\.clearPageTimers\(\)/);
   assert.match(cleanup, /this\.loadRulesRequest\.abort\(\)/);
   assert.match(cleanup, /this\.loadRulesRequest = null/);
+  assert.match(cleanup, /this\.pendingLoad = false/);
   assert.match(cleanup, /this\.eventController\.abort\(\)/);
   assert.match(cleanup, /this\.eventController = null/);
   assert.match(cleanup, /removeClass\('loading b2bking_bulk_actions_active'\)/);
@@ -92,16 +94,23 @@ test('Dynamic Rules list load callbacks reject stale page generations and track 
     '        clearFilters() {',
     'Dynamic Rules loadRules'
   );
-  assert.match(loadRules, /if \(!this\.isCurrentPage\(this\.pageGeneration\) \|\| this\.isLoading\) return/);
+  assert.match(loadRules, /if \(!this\.isCurrentPage\(this\.pageGeneration\)\) return/);
+  assert.match(loadRules, /if \(this\.isLoading\) \{\s*this\.pendingLoad = true;\s*return;\s*\}/);
   assert.match(loadRules, /const generation = this\.pageGeneration/);
   assert.match(loadRules, /const request = \$\.ajax\(/);
   assert.equal(
+    loadRules.split('if (!this.isCurrentPage(generation) || this.pendingLoad) return;').length - 1,
+    2,
+    'Success and error callbacks must ignore stale list responses when a newer reload is queued'
+  );
+  assert.equal(
     loadRules.split('if (!this.isCurrentPage(generation)) return;').length - 1,
-    3,
-    'Success, error and complete callbacks must all reject stale list generations'
+    1,
+    'The complete callback must still reject stale page generations'
   );
   assert.match(loadRules, /this\.loadRulesRequest = request/);
   assert.match(loadRules, /if \(this\.loadRulesRequest === request\) \{\s*this\.loadRulesRequest = null;\s*\}/);
+  assert.match(loadRules, /if \(this\.pendingLoad\) \{\s*this\.pendingLoad = false;\s*this\.loadRules\(\);\s*\}/);
 });
 
 test('Dynamic Rules mutations ignore late callbacks after the list page has changed', () => {
