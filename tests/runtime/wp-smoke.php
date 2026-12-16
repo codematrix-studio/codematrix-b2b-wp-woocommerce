@@ -5708,6 +5708,55 @@ codematrix_runtime_assert(
     && true === $group_rules_bulk_restored,
     'Group Rules bulk status update rolls every selected rule back when a later metadata write fails'
 );
+$group_rules_delete_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'delete_group_rules' );
+$group_rules_delete_method->setAccessible( true );
+$group_rules_delete_ids = array();
+foreach ( array( 'first', 'blocked' ) as $suffix ) {
+    $delete_rule_id = wp_insert_post(
+        array(
+            'post_type' => 'b2bking_grule',
+            'post_status' => 'publish',
+            'post_title' => 'CI Group Rules delete ' . $suffix,
+        ),
+        true
+    );
+    codematrix_runtime_assert( !is_wp_error( $delete_rule_id ) && $delete_rule_id > 0, 'Group Rules delete fixture ' . $suffix . ' is created' );
+    $group_rules_delete_ids[] = (int) $delete_rule_id;
+}
+$group_rules_delete_blocked_id = $group_rules_delete_ids[1];
+$group_rules_pre_delete_filter = static function ( $check, $post, $force_delete ) use ( $group_rules_delete_blocked_id ) {
+    if ( (int) $post->ID === $group_rules_delete_blocked_id ) {
+        return false;
+    }
+    return $check;
+};
+add_filter( 'pre_delete_post', $group_rules_pre_delete_filter, 10, 3 );
+$group_rules_partial_delete_result = $group_rules_delete_method->invoke( $group_rules_instance, $group_rules_delete_ids );
+remove_filter( 'pre_delete_post', $group_rules_pre_delete_filter, 10 );
+codematrix_runtime_assert(
+    false === $group_rules_partial_delete_result['success']
+    && array( $group_rules_delete_ids[0] ) === $group_rules_partial_delete_result['deleted_ids']
+    && array( $group_rules_delete_blocked_id ) === $group_rules_partial_delete_result['failed_ids']
+    && null === get_post( $group_rules_delete_ids[0] )
+    && get_post( $group_rules_delete_blocked_id ) instanceof WP_Post,
+    'Group Rules bulk deletion reports a partial failure and preserves the rule that WordPress refused to delete'
+);
+$group_rules_delete_success_result = $group_rules_delete_method->invoke( $group_rules_instance, array( $group_rules_delete_blocked_id ) );
+codematrix_runtime_assert(
+    true === $group_rules_delete_success_result['success']
+    && array( $group_rules_delete_blocked_id ) === $group_rules_delete_success_result['deleted_ids']
+    && null === get_post( $group_rules_delete_blocked_id ),
+    'Group Rules bulk deletion reports success after every selected rule is removed'
+);
+$group_rules_other_post_id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'CI non-Group-Rule delete guard' ), true );
+$group_rules_wrong_type_delete_result = $group_rules_delete_method->invoke( $group_rules_instance, array( (int) $group_rules_other_post_id ) );
+codematrix_runtime_assert(
+    false === $group_rules_wrong_type_delete_result['success']
+    && array( (int) $group_rules_other_post_id ) === $group_rules_wrong_type_delete_result['failed_ids']
+    && get_post( $group_rules_other_post_id ) instanceof WP_Post,
+    'Group Rules bulk deletion refuses to delete a post outside the Group Rules post type'
+);
+wp_delete_post( $group_rules_other_post_id, true );
 $group_rules_toggle_test_id = wp_insert_post(
     array(
         'post_type' => 'b2bking_grule',
