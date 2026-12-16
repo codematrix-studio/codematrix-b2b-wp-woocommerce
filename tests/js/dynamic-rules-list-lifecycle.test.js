@@ -95,7 +95,7 @@ test('Dynamic Rules list load callbacks reject stale page generations and track 
     'Dynamic Rules loadRules'
   );
   assert.match(loadRules, /if \(!this\.isCurrentPage\(this\.pageGeneration\)\) return/);
-  assert.match(loadRules, /if \\(this\\.isLoading\\) \\{\\s*(?:\\/\\/[^\\n]*\\n\\s*)*this\\.pendingLoad = true;\\s*return;\\s*\\}/);
+  assert.match(loadRules, /if \(this\.isLoading\) \{\s*(?:\/\/[^\n]*\n\s*)*this\.pendingLoad = true;\s*return;\s*\}/);
   assert.match(loadRules, /const generation = this\.pageGeneration/);
   assert.match(loadRules, /const request = \$\.ajax\(/);
   assert.equal(
