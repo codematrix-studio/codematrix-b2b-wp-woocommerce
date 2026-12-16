@@ -15681,7 +15681,7 @@ class B2bking_Admin{
 			}
 
 			wp_enqueue_script('b2bking-popper', plugins_url('../includes/assets/lib/popper/popper.min.js', __FILE__) );
-			wp_enqueue_script('b2bking-tippy', plugins_url('../includes/assets/lib/popper/tippy.min.js', __FILE__) );
+			wp_enqueue_script('b2bking-tippy', plugins_url('../includes/assets/lib/popper/tippy.min.js', __FILE__), array('b2bking-popper') );
 
 
 			// compatibility with welaunch single variations plugin
