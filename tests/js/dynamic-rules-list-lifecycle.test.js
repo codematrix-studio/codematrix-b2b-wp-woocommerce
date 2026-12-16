@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const repositoryRoot = path.resolve(__dirname, '../..');
 const source = fs.readFileSync(
@@ -207,6 +208,63 @@ test('Dynamic Rules preferences tolerate blocked local storage and reject invali
     'Dynamic Rules saved page-size preference'
   );
   assert.match(loadSavedItemsPerPage, /\[20, 50, 100\]\.includes\(savedItemsPerPage\)/);
+
+  const preferenceMethods = extractBetween(
+    '        getStoredPreference(key, fallback = null) {',
+    '        escapeHtml(text) {',
+    'Dynamic Rules preference methods'
+  );
+  const blockedWindow = {};
+  Object.defineProperty(blockedWindow, 'localStorage', {
+    get() {
+      throw new Error('Storage access blocked');
+    }
+  });
+  const blockedMethods = vm.runInNewContext(`({\n${preferenceMethods}\n})`, { window: blockedWindow });
+  const blockedInstance = Object.assign({
+    itemsPerPage: 20,
+    switchView(view) {
+      this.selectedView = view;
+    }
+  }, blockedMethods);
+
+  assert.equal(blockedInstance.getStoredPreference('view', 'grid'), 'grid');
+  assert.equal(blockedInstance.setStoredPreference('view', 'list'), false);
+  assert.doesNotThrow(() => blockedInstance.loadSavedView());
+  assert.equal(blockedInstance.selectedView, 'grid');
+  assert.doesNotThrow(() => blockedInstance.loadSavedFilterPreference());
+  assert.equal(blockedInstance.filtersEnabled, false);
+  assert.doesNotThrow(() => blockedInstance.loadSavedItemsPerPage());
+  assert.equal(blockedInstance.itemsPerPage, 20);
+
+  const values = new Map([
+    ['b2bking_dynamic_rules_pro_view', 'list'],
+    ['b2bking_dynamic_rules_pro_items_per_page', '50']
+  ]);
+  const writableWindow = {
+    localStorage: {
+      getItem(key) {
+        return values.has(key) ? values.get(key) : null;
+      },
+      setItem(key, value) {
+        values.set(key, value);
+      }
+    }
+  };
+  const writableMethods = vm.runInNewContext(`({\n${preferenceMethods}\n})`, { window: writableWindow });
+  const writableInstance = Object.assign({
+    itemsPerPage: 20,
+    switchView(view) {
+      this.selectedView = view;
+    }
+  }, writableMethods);
+  writableInstance.loadSavedView();
+  writableInstance.loadSavedItemsPerPage();
+  writableInstance.saveItemsPerPage();
+
+  assert.equal(writableInstance.selectedView, 'list');
+  assert.equal(writableInstance.itemsPerPage, 50);
+  assert.equal(values.get('b2bking_dynamic_rules_pro_items_per_page'), '50');
 });
 
 test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell leaves the page', () => {
