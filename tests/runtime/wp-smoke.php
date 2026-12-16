@@ -5656,7 +5656,10 @@ codematrix_runtime_assert(
     false === $group_rules_order_result['success']
     && true === $group_rules_order_result['rollback_success']
     && true === $group_rules_order_restored,
-    'Group Rules order update restores every original position when a later SQL update fails'
+    'Group Rules order update restores every original position when a later SQL update fails; result=' . wp_json_encode( $group_rules_order_result )
+    . '; first_order=' . get_post_field( 'menu_order', $group_rules_order_test_ids[0] )
+    . '; second_order=' . get_post_field( 'menu_order', $group_rules_order_test_ids[1] )
+    . '; failure_injected=' . ( $group_rules_order_failure_injected ? 'yes' : 'no' )
 );
 foreach ( $group_rules_order_test_ids as $order_rule_id ) {
     wp_delete_post( $order_rule_id, true );
