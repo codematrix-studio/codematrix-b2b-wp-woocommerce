@@ -631,10 +631,8 @@
             const generation = this.pageGeneration;
             this.isLoading = true;
 
-            // Only show loading if not already shown (to avoid double loading states)
-            if (!$('#rules_loading').is(':visible')) {
-                this.showLoading();
-            }
+            // Every request starts a fresh cycle and cancels callbacks from the previous result.
+            this.showLoading();
 
             // Read current search and filters when this request actually starts.
             const searchTerm = $('#rules_search').val() || $('#rule_search').val() || '';
