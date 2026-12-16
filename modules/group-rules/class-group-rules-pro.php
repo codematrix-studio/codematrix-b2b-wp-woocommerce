@@ -137,6 +137,35 @@ class B2BKing_Group_Rules_Pro {
         }
     }
 
+    /**
+     * Restore the post fields changed before a metadata save failed.
+     *
+     * @param int   $rule_id  Group Rule post ID.
+     * @param array $snapshot Original post title and status.
+     * @return bool Whether the original post fields were restored.
+     */
+    private function restore_rule_post_snapshot($rule_id, $snapshot) {
+        if ((int) $rule_id <= 0 || !is_array($snapshot) ||
+            !isset($snapshot['post_title'], $snapshot['post_status'])) {
+            return false;
+        }
+
+        $result = wp_update_post(array(
+            'ID' => (int) $rule_id,
+            'post_title' => (string) $snapshot['post_title'],
+            'post_status' => (string) $snapshot['post_status'],
+        ), true);
+
+        if (is_wp_error($result) || (int) $result !== (int) $rule_id) {
+            return false;
+        }
+
+        $restored_post = get_post((int) $rule_id);
+        return $restored_post &&
+            $restored_post->post_title === (string) $snapshot['post_title'] &&
+            $restored_post->post_status === (string) $snapshot['post_status'];
+    }
+
     public function register_admin_menu() {
         add_submenu_page(
             'b2bking',
@@ -926,6 +955,7 @@ class B2BKing_Group_Rules_Pro {
         }
         
         // Create or update rule
+        $existing_rule_snapshot = null;
         if ($rule_id > 0) {
             // Only update Group Rules records; never allow this endpoint to edit arbitrary posts.
             $existing_rule = get_post($rule_id);
@@ -933,6 +963,13 @@ class B2BKing_Group_Rules_Pro {
                 wp_send_json_error('Invalid rule.');
                 wp_die();
             }
+
+            // The post row is updated before metadata. Keep its original fields
+            // so a failed metadata transaction can roll back the complete rule.
+            $existing_rule_snapshot = array(
+                'post_title' => (string) $existing_rule->post_title,
+                'post_status' => (string) $existing_rule->post_status,
+            );
 
             // Update existing rule
             $post_data = array(
@@ -1001,10 +1038,14 @@ class B2BKing_Group_Rules_Pro {
         }
 
         if (!$this->persist_rule_meta($rule_id, $rule_meta, $rule_meta_deletes)) {
-            // A failed new rule must not remain published without complete metadata.
             if (!$is_update) {
+                // A failed new rule must not remain published without complete metadata.
                 wp_delete_post($rule_id, true);
+            } elseif (!$this->restore_rule_post_snapshot($rule_id, $existing_rule_snapshot)) {
+                wp_send_json_error('Failed to save rule metadata and restore the original rule record.');
+                wp_die();
             }
+
             wp_send_json_error('Failed to save rule metadata. Previous data was restored.');
             wp_die();
         }
