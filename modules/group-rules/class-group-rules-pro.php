@@ -947,8 +947,9 @@ class B2BKing_Group_Rules_Pro {
         }
 
         // The destination must be an existing, published B2BKing group.
-        $target_group_id = self::parse_group_id($rule_target_group);
-        $target_group = $target_group_id !== '' ? get_post((int) $target_group_id) : null;
+        // Validate the complete ID instead of allowing numeric-prefix coercion.
+        $target_group_id = self::get_valid_group_id($rule_target_group);
+        $target_group = $target_group_id > 0 ? get_post($target_group_id) : null;
         if (!$target_group || $target_group->post_type !== 'b2bking_group' || $target_group->post_status !== 'publish') {
             wp_send_json_error('Invalid target group.');
             wp_die();
@@ -2176,6 +2177,38 @@ class B2BKing_Group_Rules_Pro {
 		return $rules;
 	}
 
+
+    /**
+     * Parse a numeric or group_ID destination without accepting numeric prefixes.
+     *
+     * @param mixed $raw_group_id Untrusted destination group value.
+     * @return int Valid positive group ID, or 0 when invalid.
+     */
+    private static function get_valid_group_id($raw_group_id) {
+        if (!is_string($raw_group_id) && !is_int($raw_group_id)) {
+            return 0;
+        }
+
+        $raw_group_id = (string) $raw_group_id;
+        if (strpos($raw_group_id, 'group_') === 0) {
+            $raw_group_id = substr($raw_group_id, 6);
+        }
+
+        if ($raw_group_id === '' || !ctype_digit($raw_group_id)) {
+            return 0;
+        }
+
+        $normalized_id = ltrim($raw_group_id, '0');
+        if ($normalized_id === '') {
+            return 0;
+        }
+
+        $group_id = filter_var($normalized_id, FILTER_VALIDATE_INT, array(
+            'options' => array('min_range' => 1)
+        ));
+
+        return $group_id === false ? 0 : $group_id;
+    }
 
 	private static function parse_group_id($raw){
 		if (empty($raw)){
