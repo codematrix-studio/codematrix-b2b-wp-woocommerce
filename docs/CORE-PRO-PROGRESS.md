@@ -3886,4 +3886,21 @@ Moved persistence into `persist_rule_order()`. It snapshots the original positio
 
 Added a runtime regression with two disposable rules. A WordPress query filter deliberately makes the second SQL update fail after the first succeeds; the test verifies that both original positions are restored.
 
-**Validation:** Runtime and static CI for the regression-test commit are starting. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The WordPress/WooCommerce runtime smoke-test step in [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including the injected second-update failure and order restoration. The full runtime workflow's browser acceptance and remaining HTTP checks are still running. Local Herd/live-admin acceptance has not been run.
+
+
+## 298. Group Rules Pro — report partial failures during bulk deletion (2026-12-17)
+
+**Backend commit:** `0f7888c426d729e3578d5fd5d999c0dfc28e0424`.
+**Runtime regression-test commit:** `5add3b56fd08cf64e08a94b9f7be2219fc8e6e69`.
+**Admin UI commit:** `6de5da52d3fbdcaeb558f6e49c3da41b36c19d42`.
+**JavaScript regression-test commit:** `621a209efca3e225c56abdda5acef415bea850d6`.
+**Files:** `modules/group-rules/class-group-rules-pro.php`, `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/runtime/wp-smoke.php`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+The bulk-delete endpoint previously ignored the return value of `wp_delete_post()` and skipped records that were missing or not Group Rules, then unconditionally returned success. A failed deletion in the middle of a selection could therefore leave records in place while the administrator saw a successful result.
+
+Added `delete_group_rules()` to validate every selected ID and post type, collect deleted and failed IDs, and invalidate the list cache whenever at least one record was actually removed. The endpoint now reports a partial failure instead of false success. The admin UI reloads the authoritative list after a failed response or transport error because some deletions may already have completed.
+
+The runtime regression forces WordPress to refuse deletion of one selected Group Rule, verifies the other selected rule is removed and the failure is reported, then verifies successful cleanup and rejects an ordinary post. The JavaScript regression verifies list refresh after both a partial-failure response and a transport error.
+
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the standalone JavaScript regression. The runtime smoke-test step in [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5. Browser acceptance and remaining runtime HTTP checks are still running. Local Herd/live-admin acceptance has not been run.
