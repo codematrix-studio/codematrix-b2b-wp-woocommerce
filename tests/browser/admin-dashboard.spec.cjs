@@ -327,6 +327,12 @@ test('Global admin notice handlers are not duplicated when adminnotice.js reload
       .find(url => url.includes('/admin/assets/js/adminnotice.js'))
   );
   expect(scriptUrl, 'Global admin notice script URL from Resource Timing').toBeTruthy();
+  const scriptOrder = await page.locator('script[src]').evaluateAll(scripts => scripts.map(script => ({ id: script.id, src: script.src })));
+  const jqueryIndex = scriptOrder.findIndex(item => item.id === 'jquery-core-js' || item.src.includes('/wp-includes/js/jquery/jquery.min.js'));
+  const noticeIndex = scriptOrder.findIndex(item => item.src.includes('/admin/assets/js/adminnotice.js'));
+  expect(jqueryIndex, 'WordPress jQuery core must be present before adminnotice.js').toBeGreaterThanOrEqual(0);
+  expect(noticeIndex, 'Global admin notice script must be present').toBeGreaterThan(jqueryIndex);
+
 
   await page.evaluate(() => {
     // adminnotice.js uses native delegated document.body click listeners.
