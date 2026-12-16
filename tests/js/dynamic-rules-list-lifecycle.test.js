@@ -180,6 +180,35 @@ test('Dynamic Rules new loading cycle cancels deferred hide and entrance-animati
   assert.ok(startNewCycle > resetPreviousAnimation, 'The new loading duration must start after clearing the old timers');
 });
 
+test('Dynamic Rules preferences tolerate blocked local storage and reject invalid stored values', () => {
+  const storageHelpers = extractBetween(
+    '        getStoredPreference(key, fallback = null) {',
+    '        loadSavedView() {',
+    'Dynamic Rules preference storage helpers'
+  );
+  assert.match(storageHelpers, /try \{\s*const value = window\.localStorage\.getItem\(key\);\s*return value === null \? fallback : value;\s*\} catch \(error\) \{\s*return fallback;\s*\}/);
+  assert.match(storageHelpers, /try \{\s*window\.localStorage\.setItem\(key, String\(value\)\);\s*return true;\s*\} catch \(error\) \{/);
+  assert.equal(
+    (source.match(/window\.localStorage\.(?:getItem|setItem)\(/g) || []).length,
+    2,
+    'All Dynamic Rules preference storage access must pass through the guarded helpers'
+  );
+
+  const loadSavedView = extractBetween(
+    '        loadSavedView() {',
+    '        loadSavedFilterPreference() {',
+    'Dynamic Rules saved view preference'
+  );
+  assert.match(loadSavedView, /savedView === 'list' \? 'list' : 'grid'/);
+
+  const loadSavedItemsPerPage = extractBetween(
+    '        loadSavedItemsPerPage() {',
+    '        saveItemsPerPage() {',
+    'Dynamic Rules saved page-size preference'
+  );
+  assert.match(loadSavedItemsPerPage, /\[20, 50, 100\]\.includes\(savedItemsPerPage\)/);
+});
+
 test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell leaves the page', () => {
   const initializer = extractBetween(
     '    function initializeDynamicRulesProPage() {',
