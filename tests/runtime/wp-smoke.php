@@ -5601,6 +5601,44 @@ wp_update_post(
     )
 );
 $group_rules_instance = B2BKing_Group_Rules_Pro::get_instance();
+
+$group_rules_toggle_test_id = wp_insert_post(
+    array(
+        'post_type' => 'b2bking_grule',
+        'post_status' => 'publish',
+        'post_title' => 'CI Group Rules atomic status toggle',
+    ),
+    true
+);
+codematrix_runtime_assert(
+    !is_wp_error( $group_rules_toggle_test_id ) && $group_rules_toggle_test_id > 0,
+    'Group Rules status-toggle fixture is created'
+);
+update_post_meta( $group_rules_toggle_test_id, 'b2bking_post_status_enabled', 0 );
+update_post_meta( $group_rules_toggle_test_id, 'b2bking_rule_enabled', 0 );
+$group_rules_toggle_meta_filter = static function ( $check, $object_id, $meta_key ) use ( $group_rules_toggle_test_id ) {
+    if ( (int) $object_id === (int) $group_rules_toggle_test_id && 'b2bking_rule_enabled' === $meta_key ) {
+        return false;
+    }
+    return $check;
+};
+add_filter( 'update_post_metadata', $group_rules_toggle_meta_filter, 10, 5 );
+$group_rules_toggle_saved = $group_rules_persist_meta_method->invoke(
+    $group_rules_instance,
+    $group_rules_toggle_test_id,
+    array(
+        'b2bking_post_status_enabled' => 1,
+        'b2bking_rule_enabled' => 1,
+    )
+);
+remove_filter( 'update_post_metadata', $group_rules_toggle_meta_filter, 10 );
+codematrix_runtime_assert(
+    false === $group_rules_toggle_saved
+    && '0' === get_post_meta( $group_rules_toggle_test_id, 'b2bking_post_status_enabled', true )
+    && '0' === get_post_meta( $group_rules_toggle_test_id, 'b2bking_rule_enabled', true ),
+    'Group Rules status update restores both legacy and current metadata when one write fails'
+);
+wp_delete_post( $group_rules_toggle_test_id, true );
 $group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_meta' );
 $group_rules_persist_meta_method->setAccessible( true );
 $group_rules_rollback_meta_filter = static function ( $check, $object_id, $meta_key ) use ( $group_rules_rollback_test_id ) {
