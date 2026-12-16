@@ -93,6 +93,7 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(popperIndex, 'Popper must be enqueued on the B2BKing dashboard').toBeGreaterThanOrEqual(0);
   expect(tippyIndex, 'Tippy must be enqueued on the B2BKing dashboard').toBeGreaterThan(popperIndex);
   expect(assetResponses.length, 'Both tooltip dependencies must respond').toBe(2);
+  expect(assetResponses.some(item => /select2|selectWoo/i.test(item.url)), 'A Select2-compatible script must load').toBe(true);
   expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
@@ -102,7 +103,7 @@ test('Shared CRM admin script waits for all required UI libraries', async ({ pag
   const assetResponses = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
-    if (/sweetalert2\.all\.min\.js|popper\.min\.js|tippy\.min\.js|select2\.min\.js|adminglobal\.js/.test(response.url())) {
+    if (/sweetalert2\.all\.min\.js|popper\.min\.js|tippy\.min\.js|select2(?:\.full)?\.min\.js|selectWoo\.full\.min\.js|adminglobal\.js/.test(response.url())) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
   });
