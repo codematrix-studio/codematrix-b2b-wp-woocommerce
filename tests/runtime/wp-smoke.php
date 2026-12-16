@@ -5602,6 +5602,8 @@ wp_update_post(
 );
 $group_rules_instance = B2BKing_Group_Rules_Pro::get_instance();
 
+$group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_meta' );
+$group_rules_persist_meta_method->setAccessible( true );
 $group_rules_toggle_test_id = wp_insert_post(
     array(
         'post_type' => 'b2bking_grule',
@@ -5639,8 +5641,6 @@ codematrix_runtime_assert(
     'Group Rules status update restores both legacy and current metadata when one write fails'
 );
 wp_delete_post( $group_rules_toggle_test_id, true );
-$group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_meta' );
-$group_rules_persist_meta_method->setAccessible( true );
 $group_rules_rollback_meta_filter = static function ( $check, $object_id, $meta_key ) use ( $group_rules_rollback_test_id ) {
     if ( (int) $object_id === (int) $group_rules_rollback_test_id && 'b2bking_rule_name' === $meta_key ) {
         return false;
