@@ -3758,6 +3758,15 @@ codematrix_runtime_assert(
 	'Customer Pricing individual percentage tier table calculates the discount from the individual sale price 70.00, not the individual regular price 80.00'
 );
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+ob_start();
+B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+$customer_pricing_sale_only_table_html = ob_get_clean();
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_sale_only_table_html, '25%' )
+	&& false === strpos( $customer_pricing_sale_only_table_html, '34%' ),
+	'Customer Pricing individual sale-only price remains the percentage-tier base when no individual regular price is configured'
+);
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 if ( null === $customer_pricing_percentage_previous_post ) {
@@ -3824,6 +3833,18 @@ codematrix_runtime_assert(
 	'Customer Pricing individual variation percentage tier table calculates the discount from individual sale price 70.00, not individual regular price 80.00'
 );
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_individual_sale_only_variation_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
+	wc_get_product( $customer_pricing_parent_id ),
+	wc_get_product( $customer_pricing_percentage_variation_id )
+);
+$customer_pricing_individual_sale_only_variation_html = $customer_pricing_individual_sale_only_variation_result['availability_html'];
+codematrix_runtime_assert(
+	false !== strpos( $customer_pricing_individual_sale_only_variation_html, '25%' )
+	&& false === strpos( $customer_pricing_individual_sale_only_variation_html, '34%' ),
+	'Customer Pricing individual variation sale-only price remains the percentage-tier base when no individual regular price is configured'
+);
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id );
 
