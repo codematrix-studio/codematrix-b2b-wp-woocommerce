@@ -3637,3 +3637,18 @@ Added two isolated runtime cases for an individual sale price configured without
 The assertions ensure the tier-table percentage uses the configured individual sale price rather than falling back to the product's default price. Temporary metadata, global pricing state and the variation fixture are cleaned up.
 
 **Validation:** Runtime CI [#49748247034](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247034) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49748247116](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247116) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. No production-code change was made in this package. Local Herd and live-store acceptance have not been run.
+
+
+## 280. Customer Pricing — verify sale-price percentage tiers in the cart (2026-12-16)
+
+**Test commit:** `c9d15cc4a42d17a33b8c1e51685c22365a177f64`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Added final cart-price assertions for percentage-based quantity tiers using configured sale prices:
+
+1. B2B group sale price 70.00 and 25% discount at quantity 5 return unit price **52.50**.
+2. Individual customer sale price 70.00 and 25% discount at quantity 5 also return unit price **52.50**.
+
+This complements the earlier tier-table HTML assertions: it checks the actual price returned by the pricing callback, not only the displayed percentage.
+
+**Validation:** Runtime CI [#49778145319](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145319) passed on PHP 8.2 and 8.5 on its successful second attempt, including runtime smoke and browser acceptance. Static CI [#49778145276](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145276) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
