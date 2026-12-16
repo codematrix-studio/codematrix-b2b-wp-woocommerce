@@ -3736,3 +3736,29 @@ Replaced direct Group Rules Pro preference reads/writes with guarded `getStoredP
 Added a VM regression test using a throwing `localStorage` accessor; it also verifies normal persistence and rejects invalid stored values.
 
 **Validation:** Static CI [#49788501790](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788501790) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49788467563](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788467563) passed on PHP 8.2 and 8.5, including browser acceptance and all runtime integration steps. Local Herd and live-store acceptance have not been run.
+
+
+## 287. Group Rules Pro — queue list refreshes while an earlier request is active (2026-12-16)
+
+**Production fix commit:** `8a68daf869e77e2e324bb5c2a50c004389940d68`.
+**Regression-test commit:** `f3eca57156754f9298af701bfde16a03bbb0c75a`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+Fixed the Group Rules Pro list loader so search/filter refreshes are not dropped when an AJAX list request is already active. A single `pendingLoad` flag records the need to refresh; the older response is not rendered while that flag is set; the completion handler starts one follow-up request using the latest filter inputs. Page cleanup resets the pending state.
+
+Added a VM regression around the actual `loadRules()` method with a controllable AJAX stub. It checks queuing, suppression of stale results, exactly one follow-up request, and rendering of the response for the latest search term.
+
+**Validation:** Runtime CI [#49789381342](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789381342) passed on PHP 8.2 and 8.5. Static CI [#49789449053](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789449053) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd/live-admin acceptance has not been run.
+
+
+## 288. Group Rules Pro — cancel stale timers when a new loading cycle starts (2026-12-16)
+
+**Production fix commit:** `9582962a4fefb587624445ce9fc3d13689faeb1a`.
+**Regression-test commit:** `59470e48724137f83e7defe9a0817ebf92241be4`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+A new Group Rules Pro loading cycle now cancels the previous cycle's deferred loading-hide and entrance-animation timers before recording the new start time. This prevents an old result's delayed callbacks from changing the interface while a newer result is loading.
+
+Added a lifecycle assertion against the actual `showLoading()` method, checking that both timer IDs are cancelled and cleared before the new cycle begins.
+
+**Validation:** Runtime CI [#49789869101](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789869101) passed on PHP 8.2 and 8.5. Static CI [#49789868978](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789868978) passed on PHP 8.2, 8.3, 8.4 and 8.5; the explicit timer-regression test also passed in Static CI [#49862267254](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49862267254) on all four PHP versions. Local Herd/live-admin acceptance has not been run.
