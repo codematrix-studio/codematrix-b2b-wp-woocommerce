@@ -1783,7 +1783,7 @@ set_error_handler(
 	}
 );
 try {
-	$customer_pricing_variation_cart_item_data = b2bking()->add_custom_cart_item_data(
+	$customer_pricing_variation_cart_item_data = $GLOBALS['b2bking_plugin']->add_custom_cart_item_data(
 		array(),
 		$customer_pricing_parent_id,
 		$customer_pricing_sale_only_variation_id
