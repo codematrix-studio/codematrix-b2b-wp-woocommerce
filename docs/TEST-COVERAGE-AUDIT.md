@@ -927,16 +927,33 @@ Added source-level lifecycle assertions and a deterministic Playwright reproduct
 **Boundary:** this verifies that a queued list refresh is sent after the older request completes for the tested search flow. Other filter combinations and local Herd/live-admin acceptance remain **NOT TESTED**.
 
 
-## Dynamic Rules — cancel stale loading-hide timer when a new load starts (2026-12-16)
+## Dynamic Rules — cancel stale loading and entrance-animation timers when a new load starts (2026-12-16)
 
-**Production fix commit:** `dca93100a4a198fb230242e02fe38540298126a1`.
-**Regression-test commit:** `0dbd988b3be3efab1489509cc17ca38d5fa5b5bb`.
+**Production fix commit:** `cb643f295f0ab9e0ff308cebf204018f111f3313`.
+**Regression-test commit:** `da77321be280664bac84237ad28f2cc497c954cc`.
 **Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`.
 
-A deferred `hideLoading()` callback from a previous list request could remain scheduled when a new loading cycle began. If the next request took longer than the remainder of the earlier timer, the old callback could hide the loading UI while the new request was still active.
+Two callbacks from a previous list result could overlap a later request: a deferred `hideLoading()` callback could hide the new loading UI, and an uncompleted entrance-animation timer could apply its animation to cards rendered by a subsequent result.
 
-`showLoading()` now cancels the existing page-owned `loadingTimeout` and clears its reference before starting a new loading interval. The new lifecycle regression asserts that cancellation and state reset happen before `loadingStartTime` is set for the next cycle.
+`showLoading()` now cancels both the previous page-owned `loadingTimeout` and `animationTimeout`, clears their references, and only then records the start time of the new loading cycle. The lifecycle regression verifies that both timers are cancelled and reset before the next cycle starts.
 
-**Validation:** Static CI [#49783822306](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783822306) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49783800403](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783800403) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and the full runtime integration sequence.
+**Validation:** Static CI [#49786938510](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49786938510) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49787176297](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787176297) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and all runtime integration checks.
 
-**Boundary:** this covers cancellation of the prior list-loading hide timer when a new Dynamic Rules loading cycle starts. It does not establish every possible overlapping UI animation or local Herd/live-admin behavior; those remain **NOT TESTED**.
+**Boundary:** this covers cancellation of prior loading and entrance-animation timers when a new Dynamic Rules loading cycle starts. Other overlapping UI animations and local Herd/live-admin behavior remain **NOT TESTED**.
+
+
+## Dynamic Rules — guard preference storage and validate saved values (2026-12-16)
+
+**Production fix commit:** `01b1d6ed4aa46a666f98aa828e004763bfc9dff7`.
+**Regression-test commit:** `dcbef3416f3fa5601a82b68a97ecc91488319a8e`.
+**Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`.
+
+Dynamic Rules previously accessed `localStorage` directly when loading and saving the selected view, filter visibility and page size. A browser that blocks storage access could throw during page initialization or a user interaction. Saved values were also trusted without checking that they matched the available interface options.
+
+Added guarded `getStoredPreference()` and `setStoredPreference()` helpers. Storage read/write exceptions now fall back safely without interrupting the admin UI. The saved view is restricted to `grid` or `list`; saved page sizes are accepted only when they are one of the actual options: 20, 50 or 100.
+
+The regression test executes the actual preference methods in an isolated VM with a `localStorage` getter that throws, confirms safe fallbacks and no uncaught exception, then tests normal storage reads/writes and rejects an unknown view and unsupported page size.
+
+**Validation:** Static CI [#49787545476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787545476) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49787176297](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787176297) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and all runtime integration checks.
+
+**Boundary:** this verifies the guarded preference helpers and allowed values in isolated JS tests and the full Dynamic Rules browser/runtime CI. Local Herd/live-admin acceptance remains **NOT TESTED**.
