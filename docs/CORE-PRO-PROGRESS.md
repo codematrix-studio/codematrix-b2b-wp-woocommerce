@@ -3805,3 +3805,17 @@ The runtime regression creates a disposable draft Group Rule, changes its title 
 
 **Validation:** Static CI [#49877401209](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401209) was still running at the time of this entry. Full Runtime CI [#49877401310](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401310) was still running at the time of this entry. No passing result is claimed yet. Local Herd/live-admin acceptance has not been run.
 
+## 292. Group Rules Pro — reject partially numeric destination IDs (2026-12-16)
+
+**Production fix commit:** `4cb9ccf49e320eafae94ebeea1dade1e131a1ad2`.
+**Runtime regression-test commit:** `a454b05059f8de5fec4a78ff027381ff5758d797`.
+**Files:** `modules/group-rules/class-group-rules-pro.php`, `tests/runtime/wp-smoke.php`.
+
+The save handler previously passed the destination group value through the legacy `parse_group_id()`, which removes `group_` and then casts the result to an integer. Inputs such as `group_123abc` could therefore be interpreted as group ID 123 and pass the existence check.
+
+Added a strict `get_valid_group_id()` parser for the save endpoint. It accepts a positive decimal ID with or without the optional `group_` prefix, normalizes leading zeroes and rejects suffixes, zero, overflow and non-scalar request values. The legacy parser remains unchanged for existing stored data and evaluator compatibility.
+
+The runtime regression covers valid prefixed/numeric IDs and rejects partially numeric strings, zero, integer overflow and arrays.
+
+**Validation:** Static CI [#49877708414](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877708414) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all standalone JavaScript tests and PHP syntax checks. Full Runtime CI [#49877708366](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877708366) was still running at the time of this entry; no runtime pass is claimed yet. Local Herd/live-admin acceptance has not been run.
+
