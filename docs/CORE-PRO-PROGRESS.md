@@ -3775,7 +3775,7 @@ Every newly started AJAX list request now starts a fresh loading cycle. The exis
 
 The lifecycle regression counts loading-cycle starts: one for the initial request, none for a refresh queued behind it, and a second one when the queued request actually starts.
 
-**Validation:** Static CI [#49875752086](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49875752086) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49875744694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49875744694) was still running at the time of this entry; no success is claimed yet. Local Herd and live-admin acceptance have not been run.
+**Validation:** Static CI [#49875752086](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49875752086) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49875744694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49875744694) passed on PHP 8.2 and 8.5, including browser acceptance. Local Herd and live-admin acceptance have not been run.
 
 
 ## 290. Group Rule editor — escape dynamic text in the preview (2026-12-16)
@@ -3789,7 +3789,7 @@ The Group Rule editor builds a preview string and inserts it with jQuery `.html(
 
 Added `escapeGroupRuleEditorPreviewText()` and applied it to every dynamic text value inserted into the preview while preserving the intended `<strong>` formatting. Added a VM regression with HTML-like payloads in both the rule name and target-group label. The test fixture also supplies the rolling-period translation strings that the preview's condition-label map reads during initialization.
 
-**Validation:** Static CI [#49876536027](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876536027) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the preview-injection regression test. Full Runtime CI [#49876339240](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876339240) was still running at the time of this entry; no success is claimed yet. Local Herd and live-admin acceptance have not been run.
+**Validation:** Static CI [#49876536027](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876536027) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the preview-injection regression test. Full Runtime CI [#49876339240](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876339240) passed on PHP 8.2 and 8.5, including browser acceptance. Local Herd and live-admin acceptance have not been run.
 
 ## 291. Group Rules Pro — roll back rule post fields when metadata persistence fails (2026-12-16)
 
@@ -3803,7 +3803,7 @@ The handler now snapshots the existing rule's original title and status before u
 
 The runtime regression creates a disposable draft Group Rule, changes its title and status, forces an update of `b2bking_rule_name` to fail through WordPress's `update_post_metadata` filter, verifies that `persist_rule_meta()` reports failure and then asserts that the previous metadata, title and draft status are restored.
 
-**Validation:** Static CI [#49877401209](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401209) was still running at the time of this entry. Full Runtime CI [#49877401310](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401310) was still running at the time of this entry. No passing result is claimed yet. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49877401209](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401209) passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime smoke tests in [#49877401310](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877401310) passed on PHP 8.2 and 8.5; browser acceptance was still running at the time of this update. Local Herd/live-admin acceptance has not been run.
 
 ## 292. Group Rules Pro — reject partially numeric destination IDs (2026-12-16)
 
@@ -3817,5 +3817,5 @@ Added a strict `get_valid_group_id()` parser for the save endpoint. It accepts a
 
 The runtime regression covers valid prefixed/numeric IDs and rejects partially numeric strings, zero, integer overflow and arrays.
 
-**Validation:** Static CI [#49877708414](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877708414) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all standalone JavaScript tests and PHP syntax checks. Full Runtime CI [#49877708366](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877708366) was still running at the time of this entry; no runtime pass is claimed yet. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49877720269](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877720269) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the target-ID regression. Runtime smoke tests in [#49877720246](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877720246) passed on PHP 8.2 and 8.5; browser acceptance was still running at the time of this update. Local Herd/live-admin acceptance has not been run.
 
