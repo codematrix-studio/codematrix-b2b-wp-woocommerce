@@ -5607,6 +5607,57 @@ $group_rules_persist_meta_method->setAccessible( true );
 
 $group_rules_bulk_status_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_bulk_rule_status' );
 $group_rules_bulk_status_method->setAccessible( true );
+
+$group_rules_order_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_order' );
+$group_rules_order_method->setAccessible( true );
+$group_rules_order_test_ids = array();
+foreach ( array( 10, 30 ) as $position ) {
+    $order_rule_id = wp_insert_post(
+        array(
+            'post_type' => 'b2bking_grule',
+            'post_status' => 'publish',
+            'post_title' => 'CI Group Rules order rollback ' . $position,
+            'menu_order' => $position,
+        ),
+        true
+    );
+    codematrix_runtime_assert(
+        !is_wp_error( $order_rule_id ) && $order_rule_id > 0,
+        'Group Rules order rollback fixture at position ' . $position . ' is created'
+    );
+    $group_rules_order_test_ids[] = (int) $order_rule_id;
+}
+$group_rules_order_failed_id = $group_rules_order_test_ids[1];
+$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id ) {
+    $update_prefix = 'UPDATE ' . $wpdb->posts . ' SET ';
+    if (
+        stripos( $query, $update_prefix ) === 0
+        && preg_match( '/WHERE\\s+`?ID`?\\s*=\\s*' . $group_rules_order_failed_id . '(?:\\s|$)/i', $query )
+    ) {
+        return 'UPDATE codematrix_missing_group_rules_order_table SET menu_order = 0 WHERE ID = ' . $group_rules_order_failed_id;
+    }
+    return $query;
+};
+add_filter( 'query', $group_rules_order_query_filter, 10, 1 );
+$group_rules_order_result = $group_rules_order_method->invoke(
+    $group_rules_instance,
+    $group_rules_order_test_ids,
+    array( 30, 10 )
+);
+remove_filter( 'query', $group_rules_order_query_filter, 10 );
+$group_rules_order_restored = (
+    10 === (int) get_post_field( 'menu_order', $group_rules_order_test_ids[0] )
+    && 30 === (int) get_post_field( 'menu_order', $group_rules_order_test_ids[1] )
+);
+codematrix_runtime_assert(
+    false === $group_rules_order_result['success']
+    && true === $group_rules_order_result['rollback_success']
+    && true === $group_rules_order_restored,
+    'Group Rules order update restores every original position when a later SQL update fails'
+);
+foreach ( $group_rules_order_test_ids as $order_rule_id ) {
+    wp_delete_post( $order_rule_id, true );
+}
 $group_rules_bulk_test_ids = array();
 foreach ( array( 'first', 'second' ) as $suffix ) {
     $bulk_rule_id = wp_insert_post(
