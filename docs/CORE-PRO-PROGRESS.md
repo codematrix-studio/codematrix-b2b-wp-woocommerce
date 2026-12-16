@@ -3762,3 +3762,32 @@ A new Group Rules Pro loading cycle now cancels the previous cycle's deferred lo
 Added a lifecycle assertion against the actual `showLoading()` method, checking that both timer IDs are cancelled and cleared before the new cycle begins.
 
 **Validation:** Runtime CI [#49789869101](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789869101) passed on PHP 8.2 and 8.5. Static CI [#49789868978](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789868978) passed on PHP 8.2, 8.3, 8.4 and 8.5; the explicit timer-regression test also passed in Static CI [#49862267254](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49862267254) on all four PHP versions. Local Herd/live-admin acceptance has not been run.
+
+## 289. Group Rules Pro — start a fresh loading cycle for every list request (2026-12-16)
+
+**Production fix commit:** `df5e861b43f8ed7af9a186df8ca3780139124145`.
+**Regression-test commit:** `82cf67505cc547e3654189284a351f14cf06646f`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+The list loader previously checked the legacy server-rendered `#rules_loading` element before deciding whether to call `showLoading()`. The script actually manages a separate `.b2bking_group_rules_pro_loading_container`, so the legacy element did not reliably describe the active loading state. A new request could therefore skip the fresh loading cycle and leave delayed callbacks from the preceding result active.
+
+Every newly started AJAX list request now starts a fresh loading cycle. The existing `showLoading()` method cancels the previous loading-hide and entrance-animation timers. A queued refresh still waits for the active request to complete and starts its own cycle only when the follow-up request begins.
+
+The lifecycle regression counts loading-cycle starts: one for the initial request, none for a refresh queued behind it, and a second one when the queued request actually starts.
+
+**Validation:** Static CI [#49875752086](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49875752086) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49875744694](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49875744694) was still running at the time of this entry; no success is claimed yet. Local Herd and live-admin acceptance have not been run.
+
+
+## 290. Group Rule editor — escape dynamic text in the preview (2026-12-16)
+
+**Production fix commit:** `6eaeb17c4773e1d7819929a6ce27c9a86b823e7a`.
+**Regression-test commit:** `11d1878dc6771f262469aed4bcabd0720da40fac`.
+**Test-fixture correction commit:** `adb5fdef016a6aa9c12c79fa554b386f471bcc8e`.
+**Files:** `modules/group-rules/admin/assets/js/group-rule-pro-editor.js`, `tests/js/group-rule-pro-editor-preview.test.js`.
+
+The Group Rule editor builds a preview string and inserts it with jQuery `.html()`. Rule names and customer-group labels were included in that HTML without escaping. Although the PHP template correctly emitted group names as text, the preview renderer could turn that text back into active markup.
+
+Added `escapeGroupRuleEditorPreviewText()` and applied it to every dynamic text value inserted into the preview while preserving the intended `<strong>` formatting. Added a VM regression with HTML-like payloads in both the rule name and target-group label. The test fixture also supplies the rolling-period translation strings that the preview's condition-label map reads during initialization.
+
+**Validation:** Static CI [#49876536027](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876536027) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the preview-injection regression test. Full Runtime CI [#49876339240](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49876339240) was still running at the time of this entry; no success is claimed yet. Local Herd and live-admin acceptance have not been run.
+
