@@ -1339,6 +1339,52 @@ class B2BKing_Group_Rules_Pro {
     }
     
     /**
+     * Delete selected Group Rules and report every record that could not be removed.
+     * Deletion is not transactional, so partial completion must be reported accurately.
+     *
+     * @param array $rule_ids Group Rule post IDs.
+     * @return array{success:bool,deleted_ids:array,failed_ids:array}
+     */
+    private function delete_group_rules($rule_ids) {
+        if (!is_array($rule_ids) || empty($rule_ids)) {
+            return array('success' => false, 'deleted_ids' => array(), 'failed_ids' => array());
+        }
+
+        $deleted_ids = array();
+        $failed_ids = array();
+        foreach ($rule_ids as $raw_rule_id) {
+            $rule_id = $this->get_valid_group_rule_id($raw_rule_id);
+            if ($rule_id <= 0) {
+                $failed_ids[] = 0;
+                continue;
+            }
+
+            $post = get_post($rule_id);
+            if (!$post || $post->post_type !== 'b2bking_grule') {
+                $failed_ids[] = $rule_id;
+                continue;
+            }
+
+            if (wp_delete_post($rule_id, true)) {
+                $deleted_ids[] = $rule_id;
+            } else {
+                $failed_ids[] = $rule_id;
+            }
+        }
+
+        // A partial deletion still changes the list and must invalidate its cache.
+        if (!empty($deleted_ids)) {
+            delete_transient(self::RULES_CACHE_KEY);
+        }
+
+        return array(
+            'success' => empty($failed_ids),
+            'deleted_ids' => $deleted_ids,
+            'failed_ids' => $failed_ids,
+        );
+    }
+
+    /**
      * AJAX: Bulk delete rules
      */
     public function ajax_bulk_delete() {
@@ -1347,33 +1393,32 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Invalid nonce.');
             wp_die();
         }
-        
+
         if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) {
             wp_send_json_error('Insufficient permissions');
         }
-        
-        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
 
+        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
+            wp_die();
         }
 
-        foreach ($rule_ids as $rule_id) {
-            $post = get_post($rule_id);
-            if (!$post || $post->post_type !== 'b2bking_grule') {
-                continue;
-            }
-            wp_delete_post($rule_id, true);
+        $delete_result = $this->delete_group_rules($rule_ids);
+        if (!$delete_result['success']) {
+            $message = sprintf(
+                esc_html__('Could not delete %1$d of %2$d selected rules. Some rules may already have been deleted.', 'b2bking'),
+                count($delete_result['failed_ids']),
+                count($rule_ids)
+            );
+            wp_send_json_error($message);
+            wp_die();
         }
-        
-        // Bust rules cache
-        delete_transient(self::RULES_CACHE_KEY);
 
         wp_send_json_success(array(
             'message' => esc_html__('Rules deleted successfully', 'b2bking')
         ));
     }
-    
     /**
      * Format condition display text with proper operators
      * This is the single source of truth for condition display formatting
