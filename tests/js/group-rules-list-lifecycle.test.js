@@ -200,6 +200,64 @@ test('Group Rules bulk status failures reload actual mixed server state', () => 
   });
 });
 
+test('Group Rules bulk delete failures reload the authoritative list', () => {
+  const bulkDelete = extractBetween(
+    '        bulkDeleteRules() {',
+    '\n\n    }\n\n    // Keep one manager instance',
+    'Group Rules bulk deletion handler'
+  );
+  const scenarios = [
+    { callback: 'success', response: { success: false, data: 'Partial deletion' } },
+    { callback: 'error' }
+  ];
+
+  scenarios.forEach(scenario => {
+    let request;
+    const jquery = function() { return {}; };
+    jquery.ajax = options => { request = options; return {}; };
+    const Manager = vm.runInNewContext(
+      `(class BulkDeleteManager {\n${bulkDelete}\n})`,
+      {
+        $: jquery,
+        ajaxurl: '/wp-admin/admin-ajax.php',
+        confirm: () => true,
+        b2bking: {
+          security: 'test-nonce',
+          grpro_confirm_delete_rules: 'Delete %d rules?',
+          grpro_deleting_rules: 'Deleting %d rules',
+          grpro_failed_to_delete_rules: 'Delete failed',
+          grpro_rules_deleted_successfully: 'Deleted %d rules'
+        }
+      }
+    );
+    const instance = new Manager();
+    let reloadCalls = 0;
+    let closeCalls = 0;
+    const messages = [];
+    Object.assign(instance, {
+      pageGeneration: 1,
+      getSelectedRuleIds() { return [21, 22]; },
+      isCurrentPage(generation) { return generation === this.pageGeneration; },
+      showMessage(type, message) { messages.push({ type, message }); },
+      loadRules() { reloadCalls += 1; },
+      closeBulkActions() { closeCalls += 1; }
+    });
+
+    instance.bulkDeleteRules();
+    assert.ok(request, 'Bulk delete must create an AJAX request');
+    assert.equal(request.data.action, 'b2bking_group_rules_pro_bulk_delete');
+    if (scenario.callback === 'success') {
+      request.success(scenario.response);
+    } else {
+      request.error();
+    }
+
+    assert.equal(reloadCalls, 1, 'A failed or uncertain deletion must reload the authoritative list');
+    assert.equal(closeCalls, 0, 'The bulk-actions panel remains available after a failed deletion');
+    assert.equal(messages.at(-1).type, 'error', 'The failure must remain visible to the administrator');
+  });
+});
+
 test('Group Rules new loading cycle cancels stale loading and animation timers', () => {
   const showLoading = extractBetween(
     '        showLoading() {',
