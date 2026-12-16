@@ -3622,3 +3622,18 @@ The tier-table discount percentage now uses the B2B group's sale price as its re
 The individual customer's configured sale price is now used as the base for percentage discounts in the tier table even when the underlying WooCommerce product/variation is not on sale. Disposable simple-product and variation fixtures use individual regular price 80.00, sale price 70.00 and a 25% tier at quantity 5; both tables must display 25%, not approximately 34%.
 
 **Validation:** Runtime CI [#49670481065](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670481065) and [#49671882032](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671882032) passed on PHP 8.2 and 8.5. Static CI [#49670480972](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670480972) and [#49671881929](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671881929) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
+
+
+## 279. Customer Pricing — individual sale-only price in simple and variation tier tables (2026-12-16)
+
+**Test commit:** `5c0067896976e93531dfb6f4fc229ce8f1a514fc`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Added two isolated runtime cases for an individual sale price configured without an individual regular-price value:
+
+1. Simple product: remove the individual regular-price metadata, retain the individual sale price and tier rule, then verify that the rendered table shows the expected 25% discount.
+2. Variation: repeat the same sale-only setup for a disposable variation and verify the same percentage.
+
+The assertions ensure the tier-table percentage uses the configured individual sale price rather than falling back to the product's default price. Temporary metadata, global pricing state and the variation fixture are cleaned up.
+
+**Validation:** Runtime CI [#49748247034](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247034) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49748247116](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247116) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. No production-code change was made in this package. Local Herd and live-store acceptance have not been run.
