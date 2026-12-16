@@ -5629,7 +5629,11 @@ foreach ( array( 10, 30 ) as $position ) {
 }
 $group_rules_order_failed_id = $group_rules_order_test_ids[1];
 $group_rules_order_failure_injected = false;
-$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id, &$group_rules_order_failure_injected ) {
+$group_rules_order_queries = array();
+$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id, &$group_rules_order_failure_injected, &$group_rules_order_queries ) {
+    if ( is_string( $query ) && stripos( $query, 'UPDATE' ) === 0 ) {
+        $group_rules_order_queries[] = $query;
+    }
     $update_prefix = 'UPDATE ' . $wpdb->posts . ' SET ';
     if (
         ! $group_rules_order_failure_injected
@@ -5660,6 +5664,7 @@ codematrix_runtime_assert(
     . '; first_order=' . get_post_field( 'menu_order', $group_rules_order_test_ids[0] )
     . '; second_order=' . get_post_field( 'menu_order', $group_rules_order_test_ids[1] )
     . '; failure_injected=' . ( $group_rules_order_failure_injected ? 'yes' : 'no' )
+    . '; update_queries=' . wp_json_encode( $group_rules_order_queries )
 );
 foreach ( $group_rules_order_test_ids as $order_rule_id ) {
     wp_delete_post( $order_rule_id, true );
