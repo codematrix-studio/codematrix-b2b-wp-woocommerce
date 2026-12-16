@@ -1,0 +1,94 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const repositoryRoot = path.resolve(__dirname, '../..');
+const source = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/group-rules/admin/assets/js/group-rule-pro-editor.js'),
+  'utf8'
+);
+
+function extractBetween(startMarker, endMarker, label) {
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, label + ': start marker must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, label + ': end marker must exist');
+  return source.slice(start, end);
+}
+
+test('Group Rule editor preview escapes rule names and customer group labels before inserting HTML', () => {
+  const helper = extractBetween(
+    'function escapeGroupRuleEditorPreviewText(value) {',
+    'function updateRulePreview() {',
+    'Group Rule preview escaping helper'
+  );
+  const preview = extractBetween(
+    'function updateRulePreview() {',
+    '// Save guard is per-form',
+    'Group Rule preview renderer'
+  );
+
+  const values = {
+    '#b2bking_rule_name': '<img src=x onerror=alert(1)>',
+    '#b2bking_rule_select_applies': 'total_spent',
+    '#b2bking_rule_operator': 'greater',
+    '#b2bking_rule_rolling_days': '90',
+    '#b2bking_rule_threshold': '100',
+    '#b2bking_rule_threshold_min': '',
+    '#b2bking_rule_threshold_max': '',
+    'input[name="b2bking_rule_target_group"]:checked': 'group_7',
+    'input[name="b2bking_rule_source_groups"]:checked': 'all_groups'
+  };
+  const injectedGroupName = '<svg onload=alert(2)>';
+  let previewHtml = '';
+
+  function jquery(selector) {
+    return {
+      val() {
+        return Object.prototype.hasOwnProperty.call(values, selector) ? values[selector] : '';
+      },
+      map() {
+        return { get() { return []; } };
+      },
+      text() {
+        return String(selector).includes('.group-option[data-group=')
+          ? injectedGroupName
+          : '';
+      },
+      html(value) {
+        previewHtml = value;
+        return this;
+      },
+      addClass() { return this; },
+      removeClass() { return this; }
+    };
+  }
+
+  const context = {
+    jQuery: jquery,
+    b2bking: {
+      currency_symbol: '$',
+      grpro_total_amount_spent: 'Total amount spent',
+      grpro_greater_than: 'Greater than',
+      grpro_is: 'is',
+      grpro_move_to_arrow: '→ Move to',
+      grpro_when: 'When',
+      grpro_configure_rule_preview: 'Configure rule preview',
+      grpro_all_groups: 'All groups',
+      grpro_move_to: 'Move to %s',
+      grpro_selected_group: 'selected group'
+    }
+  };
+
+  vm.runInNewContext(helper + preview + '\nupdateRulePreview();', context);
+
+  assert.equal(previewHtml.includes('<img src=x onerror=alert(1)>'), false);
+  assert.equal(previewHtml.includes('<svg onload=alert(2)>'), false);
+  assert.ok(previewHtml.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(previewHtml.includes('&lt;svg onload=alert(2)&gt;'));
+  assert.ok(previewHtml.includes('<strong>'));
+});
