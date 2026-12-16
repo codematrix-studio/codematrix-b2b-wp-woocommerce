@@ -3610,3 +3610,15 @@ The test now stores and checks the actual return values from the pricing method 
 The tier-table discount percentage now uses the B2B group's sale price as its reference when one is configured, for both simple products and variations. Added a disposable variation regression fixture with group regular price 80.00, group sale price 70.00 and a 25% quantity-tier discount. The rendered table must show 25%, not the incorrect ~34% produced by comparing against the regular group price.
 
 **Validation:** Runtime CI [#49668557217](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557217) passed on PHP 8.2 and 8.5. Static CI [#49668557128](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557128) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
+
+
+## 278. Customer Pricing — individual sale-price base in simple and variation tier tables (2026-12-15)
+
+**Production fix commit:** `6b83a8c0d34a54ccb1c596108010ff7978cd3638`.
+**Simple-product regression-test commit:** `5b9c7a13e40aa406638409b85a03e3f78ae7eb97`.
+**Variation regression-test commit:** `951c5997d37aee925d8d391b2f5def167ffb7824`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+The individual customer's configured sale price is now used as the base for percentage discounts in the tier table even when the underlying WooCommerce product/variation is not on sale. Disposable simple-product and variation fixtures use individual regular price 80.00, sale price 70.00 and a 25% tier at quantity 5; both tables must display 25%, not approximately 34%.
+
+**Validation:** Runtime CI [#49670481065](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670481065) and [#49671882032](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671882032) passed on PHP 8.2 and 8.5. Static CI [#49670480972](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670480972) and [#49671881929](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671881929) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
