@@ -93,7 +93,6 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(popperIndex, 'Popper must be enqueued on the B2BKing dashboard').toBeGreaterThanOrEqual(0);
   expect(tippyIndex, 'Tippy must be enqueued on the B2BKing dashboard').toBeGreaterThan(popperIndex);
   expect(assetResponses.length, 'Both tooltip dependencies must respond').toBe(2);
-  expect(assetResponses.some(item => /select2|selectWoo/i.test(item.url)), 'A Select2-compatible script must load').toBe(true);
   expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
@@ -103,7 +102,7 @@ test('Shared CRM admin script waits for all required UI libraries', async ({ pag
   const assetResponses = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
-    if (/sweetalert2\.all\.min\.js|popper\.min\.js|tippy\.min\.js|select2(?:\.full)?\.min\.js|selectWoo\.full\.min\.js|adminglobal\.js/.test(response.url())) {
+    if (/sweetalert2\.all\.min\.js|popper\.min\.js|tippy\.min\.js|select2(?:\.full)?\.min\.js|selectWoo\.full\.min\.js|adminglobal\.js/i.test(response.url())) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
   });
@@ -124,7 +123,10 @@ test('Shared CRM admin script waits for all required UI libraries', async ({ pag
   const jqueryIndex = scripts.findIndex(item => item.id === 'jquery-core-js' || item.src.includes('/wp-includes/js/jquery/jquery.min.js'));
   const positions = {
     jquery: jqueryIndex,
-    select2: indexOf('/select2/select2.min.js'),
+    select2: scripts.findIndex(item =>
+      ['select2-js', 'wc-select2-js', 'selectWoo-js'].includes(item.id) ||
+      /\/(?:select2\/select2(?:\.full)?|selectWoo\/selectWoo\.full)\.min\.js(?:[?#]|$)/i.test(item.src)
+    ),
     sweetalert: indexOf('/sweetalert/sweetalert2.all.min.js'),
     popper: indexOf('/popper/popper.min.js'),
     tippy: indexOf('/popper/tippy.min.js'),
@@ -137,6 +139,7 @@ test('Shared CRM admin script waits for all required UI libraries', async ({ pag
   expect(positions.popper, JSON.stringify(positions)).toBeGreaterThan(positions.jquery);
   expect(positions.tippy, JSON.stringify(positions)).toBeGreaterThan(positions.popper);
   expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(Math.max(positions.select2, positions.sweetalert, positions.tippy));
+  expect(assetResponses.some(item => /select2|selectWoo/i.test(item.url)), 'A WooCommerce Select2-compatible script must load').toBe(true);
   expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
   expect(pageErrors, 'WordPress profile uncaught browser JavaScript errors').toEqual([]);
 });
