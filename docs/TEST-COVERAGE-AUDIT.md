@@ -830,3 +830,17 @@ The test calls the variation tier-table method, checks the rendered availability
 **Validation:** Runtime CI [#49668557217](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557217) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49668557128](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49668557128) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Boundary:** this covers the specified group sale-price percentage display for a simple product and a variation in disposable CI. Individual customer sale-price combinations, other tier thresholds, third-party price filters and local Herd/live-store acceptance remain separate coverage items / **NOT TESTED**.
+
+
+## Customer Pricing — individual sale-price base in simple and variation tier tables (2026-12-15)
+
+**Production fix commit:** `6b83a8c0d34a54ccb1c596108010ff7978cd3638`.
+**Simple-product regression-test commit:** `5b9c7a13e40aa406638409b85a03e3f78ae7eb97`.
+**Variation regression-test commit:** `951c5997d37aee925d8d391b2f5def167ffb7824`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+The percentage discount shown in the tier table now uses the individual customer's sale price when configured, even if the underlying WooCommerce product or variation is not itself on sale. Added disposable simple-product and variation fixtures with individual regular price 80.00, individual sale price 70.00 and a 25% tier at quantity 5. Both rendered tables must show **25%**, not approximately 34% calculated from the regular individual price. The variation test invokes `b2bking_show_tiered_pricing_table_variation()`; both fixtures clean up their temporary individual-price metadata.
+
+**Validation:** Runtime CI [#49670481065](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670481065) passed on PHP 8.2 and 8.5; Runtime CI including the variation regression [#49671882032](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671882032) passed on PHP 8.2 and 8.5. Static CI [#49670480972](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670480972) and [#49671881929](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671881929) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Boundary:** this verifies the discount percentage displayed for one individual regular/sale price pair and one quantity threshold on simple and variation products in disposable CI. It does not establish all threshold combinations, interactions with third-party price filters, live-store behavior or local Herd acceptance; those remain **NOT TESTED**.
