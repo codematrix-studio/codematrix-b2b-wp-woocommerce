@@ -15568,6 +15568,32 @@ class B2bking_Admin{
 		
 	}
 
+	/**
+	 * Build the shared admin script dependency list from the handles actually enqueued.
+	 *
+	 * @param string $hook                    Current admin screen hook.
+	 * @param bool   $is_b2bking_admin_screen Whether B2BKing dashboard libraries are available.
+	 * @param bool   $load_sweetalert         Whether the shared SweetAlert2 handle is enqueued.
+	 * @return array
+	 */
+	private static function get_global_admin_script_dependencies( $hook, $is_b2bking_admin_screen, $load_sweetalert ) {
+		$dependencies = array( 'jquery', 'wp-color-picker', 'b2bking-popper', 'b2bking-tippy' );
+
+		if ( $load_sweetalert ) {
+			$dependencies[] = 'b2bking-sweetalert2';
+		}
+
+		if ( $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {
+			$dependencies[] = 'select2';
+		}
+
+		if ( $is_b2bking_admin_screen ) {
+			$dependencies[] = 'chartist-plugin-tooltip';
+		}
+
+		return $dependencies;
+	}
+
 	function load_global_admin_resources( $hook ){
 
 		wp_enqueue_style ( 'b2bking_global_admin_style', plugins_url('assets/css/adminglobal.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
@@ -15692,10 +15718,7 @@ class B2bking_Admin{
 			
 			// Enqueue color picker
 			wp_enqueue_style( 'wp-color-picker' );
-			$global_admin_dependencies = array('wp-color-picker', 'b2bking-sweetalert2', 'b2bking-popper', 'b2bking-tippy', 'select2');
-			if ( $is_b2bking_admin_screen ) {
-				$global_admin_dependencies[] = 'chartist-plugin-tooltip';
-			}
+			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_admin_screen, !$do_not_load );
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
