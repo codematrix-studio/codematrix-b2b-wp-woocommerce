@@ -925,3 +925,18 @@ Added source-level lifecycle assertions and a deterministic Playwright reproduct
 **Validation:** Static CI [#49782543851](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543851) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49782543733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543733) — SUCCESS on PHP 8.2 and 8.5, including the delayed-request browser regression, Dynamic Rules HTTP, Price Storage MyISAM, MCP Adapter HTTP transport, plugin reactivation and activation without WooCommerce.
 
 **Boundary:** this verifies that a queued list refresh is sent after the older request completes for the tested search flow. Other filter combinations and local Herd/live-admin acceptance remain **NOT TESTED**.
+
+
+## Dynamic Rules — cancel stale loading-hide timer when a new load starts (2026-12-16)
+
+**Production fix commit:** `dca93100a4a198fb230242e02fe38540298126a1`.
+**Regression-test commit:** `0dbd988b3be3efab1489509cc17ca38d5fa5b5bb`.
+**Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`.
+
+A deferred `hideLoading()` callback from a previous list request could remain scheduled when a new loading cycle began. If the next request took longer than the remainder of the earlier timer, the old callback could hide the loading UI while the new request was still active.
+
+`showLoading()` now cancels the existing page-owned `loadingTimeout` and clears its reference before starting a new loading interval. The new lifecycle regression asserts that cancellation and state reset happen before `loadingStartTime` is set for the next cycle.
+
+**Validation:** Static CI [#49783822306](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783822306) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49783800403](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783800403) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and the full runtime integration sequence.
+
+**Boundary:** this covers cancellation of the prior list-loading hide timer when a new Dynamic Rules loading cycle starts. It does not establish every possible overlapping UI animation or local Herd/live-admin behavior; those remain **NOT TESTED**.
