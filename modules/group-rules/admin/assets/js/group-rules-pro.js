@@ -18,6 +18,7 @@
             this.pageTimeouts = new Set();
             this.loadRulesRequest = null;
             this.isLoading = false;
+            this.pendingLoad = false;
             this.searchTimeout = null;
             this.orderUpdateTimeout = null;
             this.loadingTimeout = null;
@@ -162,6 +163,7 @@
             }
             this.loadRulesRequest = null;
             this.isLoading = false;
+            this.pendingLoad = false;
 
             if (this.eventController) {
                 this.eventController.abort();
@@ -618,19 +620,25 @@
         }
 
         loadRules() {
-            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+            if (this.isLoading) {
+                // Keep the latest search/filter state instead of dropping a refresh during an active request.
+                this.pendingLoad = true;
+                return;
+            }
 
+            this.pendingLoad = false;
             const generation = this.pageGeneration;
             this.isLoading = true;
-            
+
             // Only show loading if not already shown (to avoid double loading states)
             if (!$('#rules_loading').is(':visible')) {
                 this.showLoading();
             }
-            
-            // Get search term from either search input
+
+            // Read current search and filters when this request actually starts.
             const searchTerm = $('#rules_search').val() || $('#rule_search').val() || '';
-            
+
             const request = $.ajax({
                 url: ajaxurl,
                 type: 'POST',
@@ -646,7 +654,7 @@
                     per_page: this.itemsPerPage
                 },
                 success: (response) => {
-                    if (!this.isCurrentPage(generation)) return;
+                    if (!this.isCurrentPage(generation) || this.pendingLoad) return;
                     if (response.success) {
                         this.rules = response.data.rules || [];
                         this.totalItems = response.data.total_items || 0;
@@ -661,7 +669,7 @@
                     }
                 },
                 error: (xhr, status, error) => {
-                    if (!this.isCurrentPage(generation)) return;
+                    if (!this.isCurrentPage(generation) || this.pendingLoad) return;
                     this.hideLoading();
                     this.showMessage('error', b2bking.grpro_error_loading_rules);
                     console.error('AJAX Error:', error);
@@ -671,6 +679,10 @@
                     this.isLoading = false;
                     if (this.loadRulesRequest === request) {
                         this.loadRulesRequest = null;
+                    }
+                    if (this.pendingLoad) {
+                        this.pendingLoad = false;
+                        this.loadRules();
                     }
                 }
             });
