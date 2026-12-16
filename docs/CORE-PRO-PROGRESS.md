@@ -3855,3 +3855,18 @@ The individual status-toggle endpoint previously wrote the legacy `b2bking_post_
 The endpoint now updates both keys through the existing `persist_rule_meta()` operation. It verifies the writes and restores the previous metadata snapshot when either update fails; the endpoint reports an error instead of returning false success. The test creates an isolated published rule, forces the second metadata write to fail, and verifies that both status values remain at their original disabled state.
 
 **Validation:** Static and WordPress/WooCommerce runtime CI are running for the regression-test commit. Local Herd/live-admin acceptance has not been run.
+
+
+## 296. Group Rules Pro — make bulk status changes atomic and reload actual state after errors (2026-12-17)
+
+**Production commits:** `fb60ba1045c971ca9e9250cad7a3dbae1ab81c4a` (server-side bulk transaction), `4442dd19f91857575c290ad4b110d59b36246bb5` (admin UI refresh).
+**Regression-test commits:** `245dd60389027bcbce4a2d34003c6cc36f6769af` (WordPress runtime rollback test), `3b22f0097fbe91ea87a2c68b4322b56ddd2a9ec5` (JavaScript failure-path test).
+**File:** `modules/group-rules/class-group-rules-pro.php`, `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/runtime/wp-smoke.php`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+Bulk enable/disable previously updated each rule's compatibility metadata independently. A later failed write could leave earlier rules changed and could leave the failing rule with conflicting metadata, while the endpoint still returned success.
+
+Added a bulk status persistence operation that validates all selected Group Rule posts, snapshots both status keys for every selected rule before writing, verifies each update, and restores every selected key if any write fails. The AJAX handlers now return an error and distinguish a successful rollback from a failed rollback.
+
+The admin UI previously forced all selected controls to the opposite state on failure. That was incorrect for a mixed selection and for transport errors where the server may already have committed the request. It now reloads the list from the server after either kind of failure. Added runtime rollback coverage for a failure on a later selected rule and JavaScript coverage for failed responses and transport errors in both bulk actions.
+
+**Validation:** CI runs for the PHP/runtime and JavaScript/static regression commits are being checked. Local Herd/live-admin acceptance has not been run.
