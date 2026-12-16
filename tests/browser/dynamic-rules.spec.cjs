@@ -545,16 +545,60 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await page.locator('#filter_toggle').click();
   await expect(page.locator('.b2bking_rulespro_filters')).toHaveClass(/show-filters/);
 
-  const listSearchResponsePromise = page.waitForResponse(response =>
-    matchesRulesAjax(response, { search: updatedRuleName })
-  );
-  await page.locator('#rule_search').fill(updatedRuleName);
-  const listSearchResponse = await listSearchResponsePromise;
-  const listPayload = await listSearchResponse.json();
-  expect(listPayload.success, JSON.stringify(listPayload)).toBe(true);
-  await expect(
-    page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: updatedRuleName })
-  ).toHaveCount(1);
+  // Hold an older list request open while the user enters a new search term.
+  // The list manager must queue the newer request instead of dropping it.
+  let initialListRequestIntercepted = false;
+  let initialListRequestReleased = false;
+  let continueInitialListRequest = null;
+  const dynamicRulesAjaxUrl = '**/wp-admin/admin-ajax.php';
+  await page.route(dynamicRulesAjaxUrl, async route => {
+    const requestParams = new URLSearchParams(route.request().postData() || '');
+    if (
+      !initialListRequestIntercepted &&
+      requestParams.get('action') === 'b2bking_dynamic_rules_pro_load_rules' &&
+      requestParams.get('search') === ''
+    ) {
+      initialListRequestIntercepted = true;
+      await new Promise(resolve => {
+        continueInitialListRequest = async () => {
+          if (initialListRequestReleased) {
+            return;
+          }
+          initialListRequestReleased = true;
+          await route.continue();
+          resolve();
+        };
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  try {
+    await page.evaluate(() => window.b2bkingDynamicRulesProInstance.loadRules());
+    await expect.poll(() => initialListRequestIntercepted).toBe(true);
+
+    const listSearchResponsePromise = page.waitForResponse(response =>
+      matchesRulesAjax(response, { search: updatedRuleName })
+    );
+    await page.locator('#rule_search').fill(updatedRuleName);
+    await expect.poll(() =>
+      page.evaluate(() => window.b2bkingDynamicRulesProInstance.pendingLoad)
+    ).toBe(true);
+
+    await continueInitialListRequest();
+    const listSearchResponse = await listSearchResponsePromise;
+    const listPayload = await listSearchResponse.json();
+    expect(listPayload.success, JSON.stringify(listPayload)).toBe(true);
+    await expect(
+      page.locator('.b2bking_dynamic_rules_pro_rule_card').filter({ hasText: updatedRuleName })
+    ).toHaveCount(1);
+  } finally {
+    if (continueInitialListRequest && !initialListRequestReleased) {
+      await continueInitialListRequest();
+    }
+    await page.unroute(dynamicRulesAjaxUrl);
+  }
 
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
