@@ -3819,3 +3819,14 @@ The runtime regression covers valid prefixed/numeric IDs and rejects partially n
 
 **Validation:** Static CI [#49877720269](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877720269) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the target-ID regression. Runtime smoke tests in [#49877720246](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49877720246) passed on PHP 8.2 and 8.5; browser acceptance was still running at the time of this update. Local Herd/live-admin acceptance has not been run.
 
+## 293. Group Rule editor — escape the save-success notification text (2026-12-17)
+
+**Production fix commit:** `ee0160b7a9a9e8c71027c3d60e39c597d8c0ca99`.
+**Regression-test commit:** `385e2217f088c92557c387c0c55d2fcfa287470e`.
+**Files:** `modules/group-rules/admin/assets/js/group-rule-pro-editor.js`, `tests/js/group-rule-pro-editor-preview.test.js`.
+
+The editor's save-success notification assembled HTML by concatenating the localized `grpro_rule_saved_successfully` string directly into a `<span>`. A translation containing markup could therefore be interpreted as HTML even though the rule preview itself already escaped dynamic text.
+
+The notification now passes the localized string through `escapeGroupRuleEditorPreviewText()` before HTML insertion. Added a VM regression that supplies an HTML-like translation value, executes the actual notification renderer and verifies that the raw markup is absent while its escaped text is present.
+
+**Validation:** CI runs for the regression-test commit are being started by GitHub Actions. Local Herd/live-admin acceptance has not been run.
