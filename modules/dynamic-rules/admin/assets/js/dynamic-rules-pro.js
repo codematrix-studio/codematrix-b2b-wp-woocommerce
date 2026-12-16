@@ -1504,6 +1504,9 @@
         }
 
         showLoading() {
+            // Cancel a deferred hide from the previous request before starting a new loading cycle.
+            this.clearPageTimeout(this.loadingTimeout);
+            this.loadingTimeout = null;
             this.loadingStartTime = Date.now();
             
             // Add loading class to body for CSS control
