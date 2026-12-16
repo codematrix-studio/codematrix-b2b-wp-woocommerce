@@ -18,6 +18,7 @@
             this.pageTimeouts = new Set();
             this.loadRulesRequest = null;
             this.isLoading = false;
+            this.pendingLoad = false;
             this.searchTimeout = null;
             this.orderUpdateTimeout = null;
             this.loadingTimeout = null;
@@ -160,6 +161,7 @@
             }
             this.loadRulesRequest = null;
             this.isLoading = false;
+            this.pendingLoad = false;
 
             if (this.eventController) {
                 this.eventController.abort();
@@ -430,7 +432,7 @@
                     enabled: enabled ? 'true' : 'false'
                 },
                 success: (response) => {
-                    if (!this.isCurrentPage(generation)) return;
+                    if (!this.isCurrentPage(generation) || this.pendingLoad) return;
                     if (response.success) {
                         const statusText = enabled ? b2bking.grpro_enabled : b2bking.grpro_disabled;
                         this.showMessage('success', response.data.message || b2bking.grpro_rule_status_updated.replace('%s', statusText));
@@ -606,8 +608,15 @@
         }
 
         loadRules() {
-            if (!this.isCurrentPage(this.pageGeneration) || this.isLoading) return;
+            if (!this.isCurrentPage(this.pageGeneration)) return;
+            if (this.isLoading) {
+                // Do not drop search/filter changes made while an older list request is in flight.
+                // The completion callback will retry with the latest input values.
+                this.pendingLoad = true;
+                return;
+            }
 
+            this.pendingLoad = false;
             const generation = this.pageGeneration;
             this.isLoading = true;
 
@@ -649,7 +658,7 @@
                     }
                 },
                 error: (xhr, status, error) => {
-                    if (!this.isCurrentPage(generation)) return;
+                    if (!this.isCurrentPage(generation) || this.pendingLoad) return;
                     this.hideLoading();
                     this.showMessage('error', b2bking.grpro_error_loading_rules);
                     console.error('AJAX Error:', error);
@@ -659,6 +668,10 @@
                     this.isLoading = false;
                     if (this.loadRulesRequest === request) {
                         this.loadRulesRequest = null;
+                    }
+                    if (this.pendingLoad) {
+                        this.pendingLoad = false;
+                        this.loadRules();
                     }
                 }
             });
