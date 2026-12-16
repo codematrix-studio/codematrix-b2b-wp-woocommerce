@@ -133,6 +133,73 @@ test('Group Rules list queues one refresh when search changes during an active r
   assert.equal(instance.pendingLoad, false);
 });
 
+
+
+test('Group Rules bulk status failures reload actual mixed server state', () => {
+  const bulkActions = extractBetween(
+    '        bulkEnableRules() {',
+    '        bulkDeleteRules() {',
+    'Group Rules bulk status actions'
+  );
+  const scenarios = [
+    { method: 'bulkEnableRules', callback: 'success', response: { success: false }, optimistic: true },
+    { method: 'bulkEnableRules', callback: 'error', optimistic: true },
+    { method: 'bulkDisableRules', callback: 'success', response: { success: false }, optimistic: false },
+    { method: 'bulkDisableRules', callback: 'error', optimistic: false }
+  ];
+
+  scenarios.forEach(scenario => {
+    let request;
+    const jquery = function() { return {}; };
+    jquery.ajax = options => {
+      request = options;
+      return {};
+    };
+    const Manager = vm.runInNewContext(
+      `(class BulkStatusManager {\n${bulkActions}\n})`,
+      {
+        $: jquery,
+        ajaxurl: '/wp-admin/admin-ajax.php',
+        b2bking: {
+          security: 'test-nonce',
+          grpro_settings_saved_successfully: 'Saved',
+          grpro_failed_to_save_settings: 'Failed',
+          grpro_error_saving_settings: 'Request error'
+        }
+      }
+    );
+    const instance = new Manager();
+    const visualUpdates = [];
+    let reloadCalls = 0;
+    Object.assign(instance, {
+      pageGeneration: 1,
+      getSelectedRuleIds() { return [11, 12]; },
+      isCurrentPage(generation) { return generation === this.pageGeneration; },
+      updateMultipleRulesVisualState(ids, enabled) { visualUpdates.push(enabled); },
+      updateMultipleRulesData() {},
+      closeBulkActions() {},
+      showMessage() {},
+      loadRules() { reloadCalls += 1; }
+    });
+
+    instance[scenario.method]();
+    assert.ok(request, scenario.method + ' must create an AJAX request');
+    assert.deepEqual(visualUpdates, [scenario.optimistic], 'The selected controls receive the optimistic state');
+    if (scenario.callback === 'success') {
+      request.success(scenario.response);
+    } else {
+      request.error();
+    }
+
+    assert.equal(reloadCalls, 1, scenario.method + ' must reload the authoritative state after failure');
+    assert.deepEqual(
+      visualUpdates,
+      [scenario.optimistic],
+      'Failure must not force every selected rule to the same state when the previous selection could be mixed'
+    );
+  });
+});
+
 test('Group Rules new loading cycle cancels stale loading and animation timers', () => {
   const showLoading = extractBetween(
     '        showLoading() {',
