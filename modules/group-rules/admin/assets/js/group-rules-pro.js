@@ -731,7 +731,7 @@
             }
             
             // Save preference to localStorage
-            localStorage.setItem('b2bking_group_rules_pro_filters_enabled', this.filtersEnabled);
+            this.setStoredPreference('b2bking_group_rules_pro_filters_enabled', this.filtersEnabled);
         }
 
         updateFilterIndicators() {
@@ -1366,28 +1366,47 @@
             }
 
             // Save preference to localStorage
-            localStorage.setItem('b2bking_group_rules_pro_view', view);
+            this.setStoredPreference('b2bking_group_rules_pro_view', view);
+        }
+
+        getStoredPreference(key, fallback = null) {
+            try {
+                const value = window.localStorage.getItem(key);
+                return value === null ? fallback : value;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        setStoredPreference(key, value) {
+            try {
+                window.localStorage.setItem(key, String(value));
+                return true;
+            } catch (error) {
+                // Saved preferences are optional and must not interrupt the admin UI.
+                return false;
+            }
         }
 
         loadSavedView() {
-            const savedView = localStorage.getItem('b2bking_group_rules_pro_view') || 'grid';
-            this.switchView(savedView);
+            const savedView = this.getStoredPreference('b2bking_group_rules_pro_view', 'grid');
+            this.switchView(savedView === 'list' ? 'list' : 'grid');
         }
 
         loadSavedFilterPreference() {
-            const savedFilterState = localStorage.getItem('b2bking_group_rules_pro_filters_enabled');
+            const savedFilterState = this.getStoredPreference('b2bking_group_rules_pro_filters_enabled');
             this.filtersEnabled = savedFilterState === 'true';
         }
 
         loadSavedItemsPerPage() {
-            const savedItemsPerPage = localStorage.getItem('b2bking_group_rules_pro_items_per_page');
-            if (savedItemsPerPage) {
-                this.itemsPerPage = parseInt(savedItemsPerPage);
+            const savedItemsPerPage = Number(this.getStoredPreference('b2bking_group_rules_pro_items_per_page'));
+            if ([20, 50, 100].includes(savedItemsPerPage)) {
+                this.itemsPerPage = savedItemsPerPage;
             }
         }
 
         saveItemsPerPage() {
-            localStorage.setItem('b2bking_group_rules_pro_items_per_page', this.itemsPerPage.toString());
+            this.setStoredPreference('b2bking_group_rules_pro_items_per_page', this.itemsPerPage);
         }
 
         escapeHtml(text) {
