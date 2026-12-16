@@ -263,6 +263,19 @@ test('Dynamic Rules preferences tolerate blocked local storage and reject invali
   assert.equal(writableInstance.selectedView, 'list');
   assert.equal(writableInstance.itemsPerPage, 50);
   assert.equal(values.get('b2bking_dynamic_rules_pro_items_per_page'), '50');
+
+  values.set('b2bking_dynamic_rules_pro_view', 'unknown-view');
+  values.set('b2bking_dynamic_rules_pro_items_per_page', '35');
+  const invalidPreferenceInstance = new WritablePreferenceStorage();
+  invalidPreferenceInstance.itemsPerPage = 20;
+  invalidPreferenceInstance.switchView = function(view) {
+    this.selectedView = view;
+  };
+  invalidPreferenceInstance.loadSavedView();
+  invalidPreferenceInstance.loadSavedItemsPerPage();
+
+  assert.equal(invalidPreferenceInstance.selectedView, 'grid');
+  assert.equal(invalidPreferenceInstance.itemsPerPage, 20);
 });
 
 test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell leaves the page', () => {
