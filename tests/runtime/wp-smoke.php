@@ -5604,6 +5604,56 @@ $group_rules_instance = B2BKing_Group_Rules_Pro::get_instance();
 
 $group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_meta' );
 $group_rules_persist_meta_method->setAccessible( true );
+
+$group_rules_bulk_status_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_bulk_rule_status' );
+$group_rules_bulk_status_method->setAccessible( true );
+$group_rules_bulk_test_ids = array();
+foreach ( array( 'first', 'second' ) as $suffix ) {
+    $bulk_rule_id = wp_insert_post(
+        array(
+            'post_type' => 'b2bking_grule',
+            'post_status' => 'publish',
+            'post_title' => 'CI Group Rules bulk status ' . $suffix,
+        ),
+        true
+    );
+    codematrix_runtime_assert(
+        !is_wp_error( $bulk_rule_id ) && $bulk_rule_id > 0,
+        'Group Rules bulk status fixture ' . $suffix . ' is created'
+    );
+    update_post_meta( $bulk_rule_id, 'b2bking_post_status_enabled', '0' );
+    update_post_meta( $bulk_rule_id, 'b2bking_rule_enabled', '0' );
+    $group_rules_bulk_test_ids[] = (int) $bulk_rule_id;
+}
+$group_rules_bulk_meta_filter = static function ( $check, $object_id, $meta_key ) use ( $group_rules_bulk_test_ids ) {
+    if ( (int) $object_id === $group_rules_bulk_test_ids[1] && 'b2bking_rule_enabled' === $meta_key ) {
+        return false;
+    }
+    return $check;
+};
+add_filter( 'update_post_metadata', $group_rules_bulk_meta_filter, 10, 5 );
+$group_rules_bulk_status_result = $group_rules_bulk_status_method->invoke(
+    $group_rules_instance,
+    $group_rules_bulk_test_ids,
+    true
+);
+remove_filter( 'update_post_metadata', $group_rules_bulk_meta_filter, 10 );
+$group_rules_bulk_restored = true;
+foreach ( $group_rules_bulk_test_ids as $bulk_rule_id ) {
+    if (
+        '0' !== get_post_meta( $bulk_rule_id, 'b2bking_post_status_enabled', true )
+        || '0' !== get_post_meta( $bulk_rule_id, 'b2bking_rule_enabled', true )
+    ) {
+        $group_rules_bulk_restored = false;
+    }
+    wp_delete_post( $bulk_rule_id, true );
+}
+codematrix_runtime_assert(
+    false === $group_rules_bulk_status_result['success']
+    && true === $group_rules_bulk_status_result['rollback_success']
+    && true === $group_rules_bulk_restored,
+    'Group Rules bulk status update rolls every selected rule back when a later metadata write fails'
+);
 $group_rules_toggle_test_id = wp_insert_post(
     array(
         'post_type' => 'b2bking_grule',
