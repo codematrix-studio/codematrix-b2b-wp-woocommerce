@@ -1773,6 +1773,9 @@ $customer_pricing_sale_only_variation_id = $customer_pricing_variations['a'];
  */
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_variation_parent_warning = '';
+$customer_pricing_variation_previous_cart = WC()->cart;
+WC()->cart = new WC_Cart();
+add_filter( 'b2bking_disable_dynamic_rules', '__return_true' );
 set_error_handler(
 	static function ( $severity, $message ) use ( &$customer_pricing_variation_parent_warning ) {
 		if ( E_WARNING === $severity && false !== strpos( $message, '$parent_product' ) ) {
@@ -1790,6 +1793,8 @@ try {
 	);
 } finally {
 	restore_error_handler();
+	remove_filter( 'b2bking_disable_dynamic_rules', '__return_true' );
+	WC()->cart = $customer_pricing_variation_previous_cart;
 }
 codematrix_runtime_assert(
 	'' === $customer_pricing_variation_parent_warning && is_array( $customer_pricing_variation_cart_item_data ),
