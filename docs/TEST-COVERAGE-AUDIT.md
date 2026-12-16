@@ -974,3 +974,33 @@ The regression test executes the actual class methods in an isolated VM with a t
 **Validation:** Static CI [#49788501790](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788501790) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49788467563](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788467563) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance and full runtime integration checks.
 
 **Boundary:** this covers the Group Rules Pro preference methods and browser/runtime integration in disposable CI. Local Herd/live-admin acceptance remains **NOT TESTED**.
+
+
+## Group Rules Pro — queue a list refresh when filters change during an active request (2026-12-16)
+
+**Production fix commit:** `8a68daf869e77e2e324bb5c2a50c004389940d68`.
+**Regression-test commit:** `f3eca57156754f9298af701bfde16a03bbb0c75a`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+Group Rules Pro previously returned immediately when a list request was already running. A search or filter change made during that request could be lost, leaving stale results on screen. The manager now sets a single pending-refresh flag, ignores the older request's success/error result while a newer refresh is pending, and starts one new request from the completion handler using the latest search and filter values. Page cleanup resets the flag.
+
+The regression test executes the actual `loadRules()` method in an isolated VM with a controllable AJAX stub. It verifies that the second call is queued rather than sent immediately, the first response does not replace current results, exactly one follow-up request starts after completion with the latest search term, and the second response updates the list.
+
+**Validation:** Runtime CI [#49789381342](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789381342) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49789449053](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789449053) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Boundary:** this covers one queued list refresh for a changed search term through the real list-loader method. Other filter combinations and local Herd/live-admin acceptance remain **NOT TESTED**.
+
+
+## Group Rules Pro — cancel stale loading and entrance-animation timers (2026-12-16)
+
+**Production fix commit:** `9582962a4fefb587624445ce9fc3d13689faeb1a`.
+**Regression-test commit:** `59470e48724137f83e7defe9a0817ebf92241be4`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-list-lifecycle.test.js`.
+
+Starting a new Group Rules loading cycle now cancels the previous result's deferred loading-hide callback and entrance-animation callback before recording the new cycle's start time. This prevents callbacks owned by an older list result from changing the interface during a newer load.
+
+The lifecycle regression extracts the actual `showLoading()` method and asserts both timer cancellations and reference resets occur before the new loading cycle starts.
+
+**Validation:** Runtime CI [#49789869101](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789869101) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49789868978](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789868978) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. The explicit timer-regression test also passed in Static CI [#49862267254](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49862267254) on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Boundary:** this verifies the order of cancellation operations in the actual loading method and the production fix in disposable CI. Local Herd/live-admin acceptance remains **NOT TESTED**.
