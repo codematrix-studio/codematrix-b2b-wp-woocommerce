@@ -5634,7 +5634,7 @@ $group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group
     if (
         ! $group_rules_order_failure_injected
         && stripos( $query, $update_prefix ) === 0
-        && preg_match( '/WHERE\\s+`?ID`?\\s*=\\s*' . $group_rules_order_failed_id . '(?:\\s|$)/i', $query )
+        && preg_match( "/WHERE\\s+`?ID`?\\s*=\\s*['\"]?" . $group_rules_order_failed_id . "['\"]?(?:\\s|$)/i", $query )
     ) {
         $group_rules_order_failure_injected = true;
         return 'UPDATE codematrix_missing_group_rules_order_table SET menu_order = 0 WHERE ID = ' . $group_rules_order_failed_id;
