@@ -3652,3 +3652,16 @@ Added final cart-price assertions for percentage-based quantity tiers using conf
 This complements the earlier tier-table HTML assertions: it checks the actual price returned by the pricing callback, not only the displayed percentage.
 
 **Validation:** Runtime CI [#49778145319](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145319) passed on PHP 8.2 and 8.5 on its successful second attempt, including runtime smoke and browser acceptance. Static CI [#49778145276](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145276) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
+
+
+## 281. WooCommerce Blocks — variation cart-item data resolves its parent product (2026-12-16)
+
+**Production fix commit:** `946a6ffc95aaa68f1c93a9b942a2647ea947e8b3`.
+**Regression-test commit:** `748aa34ca58cc99a8d54a38838584f164158c94e`.
+**Files:** `includes/class-b2bking.php`, `tests/runtime/wp-smoke.php`.
+
+Fixed the variation branch of `add_custom_cart_item_data()`: it now loads the variable parent from the supplied parent product ID before invoking the variation-specific min/max helper. The previous code passed `$parent_product` without assigning it, causing an undefined-variable warning when WooCommerce built cart-item data for a variation.
+
+Added an isolated runtime regression that calls the actual method on the `B2bking` plugin instance with a disposable variation and empty cart. Dynamic Rules calculations are temporarily disabled so the test focuses on the parent-product argument. The test captures PHP warnings and asserts that no warning mentioning `$parent_product` is emitted, while the method returns cart-item data. State is restored after the call.
+
+**Validation:** Full Runtime CI [#49779683664](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49779683664) passed on PHP 8.2 and 8.5, including browser acceptance. The explicit regression-test commit's Runtime smoke stage [#49780401080](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401080) passed on PHP 8.2 and 8.5; Static CI [#49780401176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401176) passed on PHP 8.2, 8.3, 8.4 and 8.5. Its complete Playwright workflow was still running at the time of this update. Local Herd/live-store acceptance has not been run.
