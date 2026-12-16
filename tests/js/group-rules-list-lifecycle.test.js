@@ -75,6 +75,7 @@ test('Group Rules list queues one refresh when search changes during an active r
     }
   );
   const instance = new GroupRulesLoader();
+  let showLoadingCalls = 0;
   Object.assign(instance, {
     pageGeneration: 1,
     isLoading: false,
@@ -88,7 +89,9 @@ test('Group Rules list queues one refresh when search changes during an active r
     isCurrentPage(generation) {
       return generation === this.pageGeneration;
     },
-    showLoading() {},
+    showLoading() {
+      showLoadingCalls += 1;
+    },
     hideLoading() {},
     renderRules() {},
     renderPagination() {},
@@ -98,11 +101,13 @@ test('Group Rules list queues one refresh when search changes during an active r
   instance.loadRules();
   assert.equal(requests.length, 1);
   assert.equal(instance.isLoading, true);
+  assert.equal(showLoadingCalls, 1, 'Starting a request must begin a fresh loading cycle even when the legacy loader is visible');
 
   filterValues['#rule_search'] = 'newest rule';
   instance.loadRules();
   assert.equal(instance.pendingLoad, true);
   assert.equal(requests.length, 1, 'A second request waits for the active request to complete');
+  assert.equal(showLoadingCalls, 1, 'A queued refresh must not start a loading cycle before the active request completes');
 
   requests[0].success({
     success: true,
@@ -113,6 +118,7 @@ test('Group Rules list queues one refresh when search changes during an active r
   requests[0].complete();
   assert.equal(requests.length, 2, 'Completing the older request starts exactly one queued reload');
   assert.equal(requests[1].data.search, 'newest rule');
+  assert.equal(showLoadingCalls, 2, 'The follow-up request must start a fresh loading cycle');
   assert.equal(instance.pendingLoad, false);
   assert.equal(instance.isLoading, true);
 
