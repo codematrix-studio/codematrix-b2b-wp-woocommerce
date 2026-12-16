@@ -3872,3 +3872,18 @@ Added a bulk status persistence operation that validates all selected Group Rule
 The admin UI previously forced all selected controls to the opposite state on failure. That was incorrect for a mixed selection and for transport errors where the server may already have committed the request. It now reloads the list from the server after either kind of failure. Added runtime rollback coverage for a failure on a later selected rule and JavaScript coverage for failed responses and transport errors in both bulk actions.
 
 **Validation:** CI runs for the PHP/runtime and JavaScript/static regression commits are being checked. Local Herd/live-admin acceptance has not been run.
+
+
+## 297. Group Rules Pro — roll back a partially failed drag-and-drop order update (2026-12-17)
+
+**Production fix commit:** `d96bdfd5fef67fcca5c29b1e1f9d2f6407d9fb21`.
+**Runtime regression-test commit:** `3cbdbab5315011c92f74132ffb353940aa32e869`.
+**Files:** `modules/group-rules/class-group-rules-pro.php`, `tests/runtime/wp-smoke.php`.
+
+The order endpoint validated the complete submitted list before updating records, but ignored the return value from each direct SQL `menu_order` update. A database error on a later row could therefore leave earlier rules reordered while the endpoint still reported success.
+
+Moved persistence into `persist_rule_order()`. It snapshots the original position of every selected Group Rule, verifies each SQL update result, and restores all original positions if an update fails. Post caches are cleared after both successful writes and rollback attempts. The endpoint reports whether rollback was successful instead of returning a false success.
+
+Added a runtime regression with two disposable rules. A WordPress query filter deliberately makes the second SQL update fail after the first succeeds; the test verifies that both original positions are restored.
+
+**Validation:** Runtime and static CI for the regression-test commit are starting. Local Herd/live-admin acceptance has not been run.
