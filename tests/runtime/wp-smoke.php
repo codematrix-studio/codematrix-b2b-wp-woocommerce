@@ -5628,12 +5628,15 @@ foreach ( array( 10, 30 ) as $position ) {
     $group_rules_order_test_ids[] = (int) $order_rule_id;
 }
 $group_rules_order_failed_id = $group_rules_order_test_ids[1];
-$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id ) {
+$group_rules_order_failure_injected = false;
+$group_rules_order_query_filter = static function ( $query ) use ( $wpdb, $group_rules_order_failed_id, &$group_rules_order_failure_injected ) {
     $update_prefix = 'UPDATE ' . $wpdb->posts . ' SET ';
     if (
-        stripos( $query, $update_prefix ) === 0
+        ! $group_rules_order_failure_injected
+        && stripos( $query, $update_prefix ) === 0
         && preg_match( '/WHERE\\s+`?ID`?\\s*=\\s*' . $group_rules_order_failed_id . '(?:\\s|$)/i', $query )
     ) {
+        $group_rules_order_failure_injected = true;
         return 'UPDATE codematrix_missing_group_rules_order_table SET menu_order = 0 WHERE ID = ' . $group_rules_order_failed_id;
     }
     return $query;
