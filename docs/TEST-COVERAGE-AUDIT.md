@@ -907,3 +907,21 @@ The tests call `B2bking_Public::b2bking_tiered_pricing_fixed_price()` with a car
 **Validation:** Runtime CI [#49781256096](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781256096) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance. Static CI [#49781255935](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781255935) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Boundary:** this confirms the three stated sale-price calculations for one variation, threshold and discount in disposable CI. Other price-filter combinations and local Herd/live-store acceptance remain **NOT TESTED**.
+
+
+## Dynamic Rules — queue list reloads when search/filter changes during an active request (2026-12-16)
+
+**Production fix commit:** `4dead85fd84b947ff5d2d072b3998098f0d796df`.
+**Lifecycle regression-test commit:** `d70dfb807fe2108150876079f7b4e24ba96b3b28`.
+**Deterministic browser-test commit:** `04cc12c0e9f167adfc3f71b2fd79cb234292abe9`.
+**Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`, `tests/browser/dynamic-rules.spec.cjs`.
+
+The list loader previously returned immediately when `isLoading` was true. A search or filter change arriving while an earlier list request was in flight could therefore be dropped, leaving the old list visible and causing the browser search to wait for a response that was never sent.
+
+The manager now records one pending reload when `loadRules()` is called during an active request. The active request's success/error callbacks do not apply stale list data while a newer reload is queued. Its `complete` callback releases the current request and performs one reload using the latest search/filter input values. Page cleanup resets the pending flag so it cannot leak into a later admin page.
+
+Added source-level lifecycle assertions and a deterministic Playwright reproduction: the test deliberately holds an empty-search AJAX request, enters a new search term while that request is active, verifies that a reload is queued, releases the old request and confirms that a second AJAX request with the new search term completes and displays the matching rule.
+
+**Validation:** Static CI [#49782543851](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543851) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49782543733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543733) — SUCCESS on PHP 8.2 and 8.5, including the delayed-request browser regression, Dynamic Rules HTTP, Price Storage MyISAM, MCP Adapter HTTP transport, plugin reactivation and activation without WooCommerce.
+
+**Boundary:** this verifies that a queued list refresh is sent after the older request completes for the tested search flow. Other filter combinations and local Herd/live-admin acceptance remain **NOT TESTED**.
