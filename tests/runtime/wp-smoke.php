@@ -5561,6 +5561,20 @@ codematrix_runtime_assert(
     'Group Rules target group ID parser accepts only complete positive numeric IDs'
 );
 
+$group_rules_threshold_sanitizer_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'sanitize_threshold_display' );
+$group_rules_threshold_sanitizer_method->setAccessible( true );
+$group_rules_threshold_sanitized = $group_rules_threshold_sanitizer_method->invoke(
+    null,
+    '<span class="woocommerce-Price-amount amount"><bdi>100</bdi></span><img src=x onerror=alert(4)><script>alert(5)</script>'
+);
+codematrix_runtime_assert(
+    false !== strpos( $group_rules_threshold_sanitized, '<span class="woocommerce-Price-amount amount">' )
+    && false !== strpos( $group_rules_threshold_sanitized, '<bdi>100</bdi>' )
+    && false === stripos( $group_rules_threshold_sanitized, 'onerror' )
+    && false === stripos( $group_rules_threshold_sanitized, '<script' ),
+    'Group Rules threshold formatting preserves WooCommerce price markup while stripping unsafe HTML'
+);
+
 // A failed metadata save must also restore the post title and status changed by the editor.
 $group_rules_rollback_test_id = wp_insert_post(
     array(
