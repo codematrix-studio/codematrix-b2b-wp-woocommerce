@@ -166,6 +166,20 @@ class B2BKing_Group_Rules_Pro {
             $restored_post->post_status === (string) $snapshot['post_status'];
     }
 
+    /**
+     * Keep WooCommerce's formatted price markup while removing unsafe HTML.
+     *
+     * @param mixed $threshold_display Formatted threshold value.
+     * @return string Safe HTML for the Group Rules list.
+     */
+    private static function sanitize_threshold_display($threshold_display) {
+        if (!is_scalar($threshold_display)) {
+            return '';
+        }
+
+        return wp_kses_post((string) $threshold_display);
+    }
+
     public function register_admin_menu() {
         add_submenu_page(
             'b2bking',
@@ -501,6 +515,8 @@ class B2BKing_Group_Rules_Pro {
                 }
             }
             
+            $threshold_display = self::sanitize_threshold_display($threshold_display);
+
             // Build concise description (avoid redundancy), allow override via filter
             $raw_description = $rule->post_content;
             if (trim((string) $raw_description) === '') {
