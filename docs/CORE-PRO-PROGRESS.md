@@ -3665,3 +3665,19 @@ Fixed the variation branch of `add_custom_cart_item_data()`: it now loads the va
 Added an isolated runtime regression that calls the actual method on the `B2bking` plugin instance with a disposable variation and empty cart. Dynamic Rules calculations are temporarily disabled so the test focuses on the parent-product argument. The test captures PHP warnings and asserts that no warning mentioning `$parent_product` is emitted, while the method returns cart-item data. State is restored after the call.
 
 **Validation:** Full Runtime CI [#49779683664](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49779683664) passed on PHP 8.2 and 8.5. Full Runtime CI for the explicit regression-test commit [#49780401080](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401080) also passed on PHP 8.2 and 8.5, including browser acceptance. Static CI [#49780401176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401176) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd/live-store acceptance has not been run.
+
+
+## 282. Customer Pricing — verify sale-based percentage-tier prices for variations in the cart (2026-12-16)
+
+**Test commit:** `7f8767e10e984fbae5ae6828b28c66662c64657c`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Extended cart-price coverage to a disposable WooCommerce variation. The actual tier-pricing callback must return unit price **52.50** for a 70.00 sale-price base with a 25% discount at quantity 5 in each of these cases:
+
+1. B2B group sale price, with group regular price 80.00.
+2. Individual customer sale price, with individual regular price 80.00.
+3. Individual sale price only, with no individual regular-price metadata.
+
+The fixture puts the variation in an isolated cart at quantity 5 and calls `b2bking_tiered_pricing_fixed_price()`. This checks the resulting cart price and complements the existing variation tier-table percentage tests.
+
+**Validation:** Runtime CI [#49781256096](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781256096) passed on PHP 8.2 and 8.5, including browser acceptance. Static CI [#49781255935](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781255935) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
