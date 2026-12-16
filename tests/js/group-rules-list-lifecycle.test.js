@@ -126,3 +126,22 @@ test('Group Rules list queues one refresh when search changes during an active r
   assert.equal(instance.isLoading, false);
   assert.equal(instance.pendingLoad, false);
 });
+
+test('Group Rules new loading cycle cancels stale loading and animation timers', () => {
+  const showLoading = extractBetween(
+    '        showLoading() {',
+    '        hideLoading() {',
+    'Group Rules showLoading'
+  );
+  const cancelLoading = showLoading.indexOf('this.clearPageTimeout(this.loadingTimeout);');
+  const resetLoading = showLoading.indexOf('this.loadingTimeout = null;');
+  const cancelAnimation = showLoading.indexOf('this.clearPageTimeout(this.animationTimeout);');
+  const resetAnimation = showLoading.indexOf('this.animationTimeout = null;');
+  const startNewCycle = showLoading.indexOf('this.loadingStartTime = Date.now();');
+
+  assert.ok(cancelLoading !== -1, 'A new loading cycle must cancel the previous hide timer');
+  assert.ok(resetLoading > cancelLoading, 'The previous hide timer reference must be cleared');
+  assert.ok(cancelAnimation > resetLoading, 'A new loading cycle must cancel the previous entrance animation');
+  assert.ok(resetAnimation > cancelAnimation, 'The previous animation timer reference must be cleared');
+  assert.ok(startNewCycle > resetAnimation, 'The new loading cycle must start after stale callbacks are cancelled');
+});
