@@ -5545,6 +5545,48 @@ $group_rules_rule_id = wp_insert_post(
 	)
 );
 codematrix_runtime_assert( $group_rules_rule_id > 0, 'Group Rules PRO rule is created as a published Group Rule record' );
+
+// A failed metadata save must also restore the post title and status changed by the editor.
+$group_rules_rollback_test_id = wp_insert_post(
+    array(
+        'post_type' => 'b2bking_grule',
+        'post_status' => 'draft',
+        'post_title' => 'CI Group Rules original title',
+    ),
+    true
+);
+codematrix_runtime_assert(
+    ! is_wp_error( $group_rules_rollback_test_id ) && $group_rules_rollback_test_id > 0,
+    'Group Rules rollback fixture is created'
+);
+$group_rules_rollback_original = get_post( $group_rules_rollback_test_id );
+$group_rules_rollback_snapshot = array(
+    'post_title' => $group_rules_rollback_original->post_title,
+    'post_status' => $group_rules_rollback_original->post_status,
+);
+wp_update_post(
+    array(
+        'ID' => $group_rules_rollback_test_id,
+        'post_title' => 'CI Group Rules partially updated title',
+        'post_status' => 'publish',
+    )
+);
+$group_rules_rollback_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'restore_rule_post_snapshot' );
+$group_rules_rollback_method->setAccessible( true );
+$group_rules_rollback_restored = $group_rules_rollback_method->invoke(
+    B2BKing_Group_Rules_Pro::get_instance(),
+    $group_rules_rollback_test_id,
+    $group_rules_rollback_snapshot
+);
+$group_rules_rollback_post = get_post( $group_rules_rollback_test_id );
+codematrix_runtime_assert(
+    true === $group_rules_rollback_restored
+    && 'CI Group Rules original title' === $group_rules_rollback_post->post_title
+    && 'draft' === $group_rules_rollback_post->post_status,
+    'Group Rules post rollback restores the original title and status'
+);
+wp_delete_post( $group_rules_rollback_test_id, true );
+
 update_post_meta( $group_rules_rule_id, 'b2bking_post_status_enabled', 1 );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_source_groups', 'all_groups' );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_applies', 'total_spent' );
