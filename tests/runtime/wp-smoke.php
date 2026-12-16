@@ -1766,6 +1766,36 @@ B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_use
 B2bking_Globalhelper::set_user_product_tiers( $dynamic_product_id, $dynamic_user_id, array() );
 
 $customer_pricing_sale_only_variation_id = $customer_pricing_variations['a'];
+
+/*
+ * Variation cart-item limits require the actual parent product object.
+ * Capture the PHP warning that previously came from an undefined variable.
+ */
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_variation_parent_warning = '';
+set_error_handler(
+	static function ( $severity, $message ) use ( &$customer_pricing_variation_parent_warning ) {
+		if ( E_WARNING === $severity && false !== strpos( $message, '$parent_product' ) ) {
+			$customer_pricing_variation_parent_warning = $message;
+			return true;
+		}
+		return false;
+	}
+);
+try {
+	$customer_pricing_variation_cart_item_data = b2bking()->add_custom_cart_item_data(
+		array(),
+		$customer_pricing_parent_id,
+		$customer_pricing_sale_only_variation_id
+	);
+} finally {
+	restore_error_handler();
+}
+codematrix_runtime_assert(
+	'' === $customer_pricing_variation_parent_warning && is_array( $customer_pricing_variation_cart_item_data ),
+	'Customer Pricing variation cart-item data resolves the parent product before calculating quantity limits; warning: ' . $customer_pricing_variation_parent_warning
+);
+
 $customer_pricing_sale_only_variation_saved = B2bking_Globalhelper::set_user_product_prices(
 	$customer_pricing_sale_only_variation_id,
 	$dynamic_user_id,
