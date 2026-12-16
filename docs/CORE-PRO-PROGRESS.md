@@ -3723,3 +3723,16 @@ Replaced unguarded preference reads/writes with `getStoredPreference()` and `set
 The JS regression executes the actual preference methods in a VM with a `localStorage` accessor that throws, then verifies the UI state falls back without throwing. It also checks normal persistence and invalid stored values.
 
 **Validation:** Static CI [#49787545476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787545476) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49787176297](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49787176297) passed on PHP 8.2 and 8.5, including browser acceptance and the complete runtime integration sequence. Local Herd and live-store acceptance have not been run.
+
+
+## 286. Group Rules Pro — guard saved preferences when localStorage is blocked (2026-12-16)
+
+**Production fix commit:** `e0b9afa4e6b4896a5f15ed07aa2ba18f861dc21b`.
+**Regression-test commit:** `bce139145793fc3b0863c83fcf7a701afaaeed93`.
+**Files:** `modules/group-rules/admin/assets/js/group-rules-pro.js`, `tests/js/group-rules-preference-storage.test.js`.
+
+Replaced direct Group Rules Pro preference reads/writes with guarded `getStoredPreference()` / `setStoredPreference()` methods. A browser-blocked `localStorage` now falls back safely instead of interrupting page initialization or preference changes. Saved view is restricted to grid/list, and page size to the actual select options 20/50/100.
+
+Added a VM regression test using a throwing `localStorage` accessor; it also verifies normal persistence and rejects invalid stored values.
+
+**Validation:** Static CI [#49788501790](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788501790) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49788467563](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49788467563) passed on PHP 8.2 and 8.5, including browser acceptance and all runtime integration steps. Local Herd and live-store acceptance have not been run.
