@@ -432,7 +432,7 @@
                     enabled: enabled ? 'true' : 'false'
                 },
                 success: (response) => {
-                    if (!this.isCurrentPage(generation) || this.pendingLoad) return;
+                    if (!this.isCurrentPage(generation)) return;
                     if (response.success) {
                         const statusText = enabled ? b2bking.grpro_enabled : b2bking.grpro_disabled;
                         this.showMessage('success', response.data.message || b2bking.grpro_rule_status_updated.replace('%s', statusText));
@@ -643,7 +643,7 @@
                     per_page: this.itemsPerPage
                 },
                 success: (response) => {
-                    if (!this.isCurrentPage(generation)) return;
+                    if (!this.isCurrentPage(generation) || this.pendingLoad) return;
                     if (response.success) {
                         this.rules = response.data.rules || [];
                         this.totalItems = response.data.total_items || 0;
