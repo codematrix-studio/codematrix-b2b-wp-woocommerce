@@ -3829,7 +3829,7 @@ The editor's save-success notification assembled HTML by concatenating the local
 
 The notification now passes the localized string through `escapeGroupRuleEditorPreviewText()` before HTML insertion. Added a VM regression that supplies an HTML-like translation value, executes the actual notification renderer and verifies that the raw markup is absent while its escaped text is present.
 
-**Validation:** CI runs for the regression-test commit are being started by GitHub Actions. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 ## 294. Group Rules Pro — sanitize formatted threshold HTML (2026-12-17)
 
@@ -3843,7 +3843,7 @@ Added `sanitize_threshold_display()` to preserve allowed price markup while appl
 
 **Follow-up fix:** `fa8677ba2df129289ac34348330a4c8701b5e78a` explicitly adds the safe `bdi` element (with only its `dir` attribute) to the standard post allow-list before calling `wp_kses()`. The first runtime attempt showed that the default allow-list in the CI WordPress environment did not retain this WooCommerce price wrapper.
 
-**Validation:** Static and runtime CI results for the regression-test commit are being checked. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 ## 295. Group Rules Pro — keep legacy and current status metadata in sync (2026-12-17)
 
@@ -3856,7 +3856,7 @@ The individual status-toggle endpoint previously wrote the legacy `b2bking_post_
 
 The endpoint now updates both keys through the existing `persist_rule_meta()` operation. It verifies the writes and restores the previous metadata snapshot when either update fails; the endpoint reports an error instead of returning false success. The test creates an isolated published rule, forces the second metadata write to fail, and verifies that both status values remain at their original disabled state.
 
-**Validation:** Static and WordPress/WooCommerce runtime CI are running for the regression-test commit. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 
 ## 296. Group Rules Pro — make bulk status changes atomic and reload actual state after errors (2026-12-17)
@@ -3871,7 +3871,7 @@ Added a bulk status persistence operation that validates all selected Group Rule
 
 The admin UI previously forced all selected controls to the opposite state on failure. That was incorrect for a mixed selection and for transport errors where the server may already have committed the request. It now reloads the list from the server after either kind of failure. Added runtime rollback coverage for a failure on a later selected rule and JavaScript coverage for failed responses and transport errors in both bulk actions.
 
-**Validation:** CI runs for the PHP/runtime and JavaScript/static regression commits are being checked. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 
 ## 297. Group Rules Pro — roll back a partially failed drag-and-drop order update (2026-12-17)
@@ -3886,7 +3886,7 @@ Moved persistence into `persist_rule_order()`. It snapshots the original positio
 
 Added a runtime regression with two disposable rules. A WordPress query filter deliberately makes the second SQL update fail after the first succeeds; the test verifies that both original positions are restored.
 
-**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The WordPress/WooCommerce runtime smoke-test step in [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including the injected second-update failure and order restoration. The full runtime workflow's browser acceptance and remaining HTTP checks are still running. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 
 ## 298. Group Rules Pro — report partial failures during bulk deletion (2026-12-17)
@@ -3903,4 +3903,4 @@ Added `delete_group_rules()` to validate every selected ID and post type, collec
 
 The runtime regression forces WordPress to refuse deletion of one selected Group Rule, verifies the other selected rule is removed and the failure is reported, then verifies successful cleanup and rejects an ordinary post. The JavaScript regression verifies list refresh after both a partial-failure response and a transport error.
 
-**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the standalone JavaScript regression. The runtime smoke-test step in [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5. Browser acceptance and remaining runtime HTTP checks are still running. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
