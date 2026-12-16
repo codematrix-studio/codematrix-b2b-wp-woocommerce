@@ -3830,3 +3830,15 @@ The editor's save-success notification assembled HTML by concatenating the local
 The notification now passes the localized string through `escapeGroupRuleEditorPreviewText()` before HTML insertion. Added a VM regression that supplies an HTML-like translation value, executes the actual notification renderer and verifies that the raw markup is absent while its escaped text is present.
 
 **Validation:** CI runs for the regression-test commit are being started by GitHub Actions. Local Herd/live-admin acceptance has not been run.
+
+## 294. Group Rules Pro — sanitize formatted threshold HTML (2026-12-17)
+
+**Production fix commit:** `c1c5ab6c54eec03e87f66bd2c0a80b9fadd9ddf7`.
+**Runtime regression-test commit:** `e09d39a40db6596c8914aa2da52a74abc97467b1`.
+**Files:** `modules/group-rules/class-group-rules-pro.php`, `tests/runtime/wp-smoke.php`.
+
+The Group Rules list intentionally inserts `threshold_formatted` as HTML so WooCommerce's `wc_price()` markup can display correctly. When WooCommerce formatting was unavailable, the backend returned the raw threshold value; malformed legacy metadata could therefore reach the HTML template without sanitization.
+
+Added `sanitize_threshold_display()` to preserve allowed price markup while applying WordPress `wp_kses_post()` to the final display value. Non-scalar values are rejected. A runtime regression verifies that WooCommerce amount/`bdi` markup remains available while an event-handler attribute and script tag are removed.
+
+**Validation:** Static and runtime CI results for the regression-test commit are being checked. Local Herd/live-admin acceptance has not been run.
