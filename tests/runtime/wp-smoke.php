@@ -24,6 +24,37 @@ codematrix_runtime_assert( class_exists( 'B2bking_Shopify_Rest' ), 'Shopify REST
 codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is loaded' );
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
+codematrix_runtime_assert( class_exists( 'B2BKing_Admin' ), 'B2BKing admin class is loaded for asset dependency checks' );
+$admin_dependency_method = new ReflectionMethod( 'B2BKing_Admin', 'get_global_admin_script_dependencies' );
+$admin_dependency_method->setAccessible( true );
+$admin_profile_dependencies = $admin_dependency_method->invoke( null, 'profile.php', false, true );
+codematrix_runtime_assert(
+    in_array( 'jquery', $admin_profile_dependencies, true )
+    && in_array( 'wp-color-picker', $admin_profile_dependencies, true )
+    && in_array( 'b2bking-sweetalert2', $admin_profile_dependencies, true )
+    && in_array( 'b2bking-popper', $admin_profile_dependencies, true )
+    && in_array( 'b2bking-tippy', $admin_profile_dependencies, true )
+    && in_array( 'select2', $admin_profile_dependencies, true )
+    && ! in_array( 'chartist-plugin-tooltip', $admin_profile_dependencies, true ),
+    'Shared profile admin dependencies include only libraries enqueued on profile screens'
+);
+$admin_shell_no_sweetalert_dependencies = $admin_dependency_method->invoke( null, 'toplevel_page_b2bking', true, false );
+codematrix_runtime_assert(
+    ! in_array( 'b2bking-sweetalert2', $admin_shell_no_sweetalert_dependencies, true )
+    && in_array( 'b2bking-popper', $admin_shell_no_sweetalert_dependencies, true )
+    && in_array( 'b2bking-tippy', $admin_shell_no_sweetalert_dependencies, true )
+    && in_array( 'select2', $admin_shell_no_sweetalert_dependencies, true )
+    && in_array( 'chartist-plugin-tooltip', $admin_shell_no_sweetalert_dependencies, true ),
+    'B2BKing admin shell does not require SweetAlert2 when that handle is intentionally omitted'
+);
+$admin_select2_compatibility_dependencies = $admin_dependency_method->invoke( null, 'woocommerce_page_woocommerce_single_variations_options_options', false, true );
+codematrix_runtime_assert(
+    ! in_array( 'select2', $admin_select2_compatibility_dependencies, true )
+    && in_array( 'b2bking-sweetalert2', $admin_select2_compatibility_dependencies, true )
+    && in_array( 'b2bking-tippy', $admin_select2_compatibility_dependencies, true ),
+    'Welaunch single-variations compatibility screen does not depend on the intentionally skipped Select2 handle'
+);
+
 if ( '1' !== getenv( 'B2BKING_PRICE_STORAGE_ONLY' ) ) {
 /*
  * Verify Dynamic Rules quantity callbacks were registered during the normal
