@@ -220,13 +220,12 @@ test('Dynamic Rules preferences tolerate blocked local storage and reject invali
       throw new Error('Storage access blocked');
     }
   });
-  const blockedMethods = vm.runInNewContext(`({\n${preferenceMethods}\n})`, { window: blockedWindow });
-  const blockedInstance = Object.assign({
-    itemsPerPage: 20,
-    switchView(view) {
-      this.selectedView = view;
-    }
-  }, blockedMethods);
+  const BlockedPreferenceStorage = vm.runInNewContext(`(class PreferenceStorage {\n${preferenceMethods}\n})`, { window: blockedWindow });
+  const blockedInstance = new BlockedPreferenceStorage();
+  blockedInstance.itemsPerPage = 20;
+  blockedInstance.switchView = function(view) {
+    this.selectedView = view;
+  };
 
   assert.equal(blockedInstance.getStoredPreference('view', 'grid'), 'grid');
   assert.equal(blockedInstance.setStoredPreference('view', 'list'), false);
@@ -251,13 +250,12 @@ test('Dynamic Rules preferences tolerate blocked local storage and reject invali
       }
     }
   };
-  const writableMethods = vm.runInNewContext(`({\n${preferenceMethods}\n})`, { window: writableWindow });
-  const writableInstance = Object.assign({
-    itemsPerPage: 20,
-    switchView(view) {
-      this.selectedView = view;
-    }
-  }, writableMethods);
+  const WritablePreferenceStorage = vm.runInNewContext(`(class PreferenceStorage {\n${preferenceMethods}\n})`, { window: writableWindow });
+  const writableInstance = new WritablePreferenceStorage();
+  writableInstance.itemsPerPage = 20;
+  writableInstance.switchView = function(view) {
+    this.selectedView = view;
+  };
   writableInstance.loadSavedView();
   writableInstance.loadSavedItemsPerPage();
   writableInstance.saveItemsPerPage();
