@@ -856,3 +856,20 @@ Extended the individual sale-price tier-table coverage for the case where an ind
 **Validation:** Runtime CI [#49748247034](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247034) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49748247116](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247116) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. No production-code change was made in this package.
 
 **Boundary:** this verifies the sale-only fallback for the specified simple-product and variation tier-table scenarios in disposable CI. Local Herd, live-store behavior and other price-filter combinations remain **NOT TESTED**.
+
+
+## Customer Pricing — percentage tiers use group and individual sale prices in the cart (2026-12-16)
+
+**Test commit:** `c9d15cc4a42d17a33b8c1e51685c22365a177f64`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Added two runtime assertions for the final unit price returned by the actual tier-pricing callback, in addition to the previously covered displayed tier-table percentage:
+
+- B2B group sale price 70.00 with a 25% quantity tier at quantity 5 must return **52.50**.
+- Individual customer sale price 70.00 with a 25% quantity tier at quantity 5 must return **52.50**.
+
+Both fixtures use a group/individual regular price of 80.00 and a standard WooCommerce product price of 100.00, so the assertion distinguishes the configured sale-price base from both possible regular-price fallbacks.
+
+**Validation:** Runtime CI [#49778145319](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145319) — SUCCESS on PHP 8.2 and 8.5 (successful second attempt; both runtime smoke and browser acceptance passed). Static CI [#49778145276](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49778145276) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Boundary:** this confirms the group and individual sale-price calculations for the configured 70.00 base, 25% tier and quantity 5 in disposable runtime fixtures. Other sale-price/tier combinations, third-party price filters and local Herd/live-store acceptance remain **NOT TESTED**.
