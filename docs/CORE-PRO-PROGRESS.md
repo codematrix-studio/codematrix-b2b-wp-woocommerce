@@ -3842,3 +3842,16 @@ The Group Rules list intentionally inserts `threshold_formatted` as HTML so WooC
 Added `sanitize_threshold_display()` to preserve allowed price markup while applying WordPress `wp_kses_post()` to the final display value. Non-scalar values are rejected. A runtime regression verifies that WooCommerce amount/`bdi` markup remains available while an event-handler attribute and script tag are removed.
 
 **Validation:** Static and runtime CI results for the regression-test commit are being checked. Local Herd/live-admin acceptance has not been run.
+
+## 295. Group Rules Pro — keep legacy and current status metadata in sync (2026-12-17)
+
+**Production fix commit:** `cd71907fbdf9ec03fd76707084710aaea3ba2f90`.
+**Runtime regression-test commit:** `fb99fc070651285f97e7416969b0edbeea8120ba`.
+**Test fixture-order correction commit:** `823d8b79230b77142f225b7f33dfbfbfa82d4b06`.
+**Files:** `modules/group-rules/class-group-rules-pro.php`, `tests/runtime/wp-smoke.php`.
+
+The individual status-toggle endpoint previously wrote the legacy `b2bking_post_status_enabled` and current `b2bking_rule_enabled` metadata keys independently, then reported success without checking either write. If one metadata update failed, the list and the evaluator could read different enabled states.
+
+The endpoint now updates both keys through the existing `persist_rule_meta()` operation. It verifies the writes and restores the previous metadata snapshot when either update fails; the endpoint reports an error instead of returning false success. The test creates an isolated published rule, forces the second metadata write to fail, and verifies that both status values remain at their original disabled state.
+
+**Validation:** Static and WordPress/WooCommerce runtime CI are running for the regression-test commit. Local Herd/live-admin acceptance has not been run.
