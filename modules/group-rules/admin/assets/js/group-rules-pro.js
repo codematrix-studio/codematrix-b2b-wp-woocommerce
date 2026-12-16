@@ -1591,15 +1591,15 @@
                         // Close bulk actions panel after successful operation
                         this.closeBulkActions();
                     } else {
-                        // Revert visual state on failure
-                        this.updateMultipleRulesVisualState(selectedIds, false);
+                        // The previous state may have been mixed; reload the server's actual values.
+                        this.loadRules();
                         this.showMessage('error', b2bking.grpro_failed_to_save_settings);
                     }
                 },
                 error: () => {
                     if (!this.isCurrentPage(generation)) return;
-                    // Revert visual state on error.
-                    this.updateMultipleRulesVisualState(selectedIds, false);
+                    // A transport error may arrive after the server committed the request.
+                    this.loadRules();
                     this.showMessage('error', b2bking.grpro_error_saving_settings);
                 }
             });
@@ -1630,15 +1630,15 @@
                         // Close bulk actions panel after successful operation
                         this.closeBulkActions();
                     } else {
-                        // Revert visual state on failure
-                        this.updateMultipleRulesVisualState(selectedIds, true);
+                        // The previous state may have been mixed; reload the server's actual values.
+                        this.loadRules();
                         this.showMessage('error', b2bking.grpro_failed_to_save_settings);
                     }
                 },
                 error: () => {
                     if (!this.isCurrentPage(generation)) return;
-                    // Revert visual state on error.
-                    this.updateMultipleRulesVisualState(selectedIds, true);
+                    // A transport error may arrive after the server committed the request.
+                    this.loadRules();
                     this.showMessage('error', b2bking.grpro_error_saving_settings);
                 }
             });
