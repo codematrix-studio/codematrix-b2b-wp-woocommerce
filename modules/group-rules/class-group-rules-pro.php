@@ -608,15 +608,17 @@ class B2BKing_Group_Rules_Pro {
             wp_die();
         }
 
-        // Update the rule status using both old and new meta keys
+        // Update current and legacy status keys as one logical operation.
+        // A failed metadata write restores the previous values instead of
+        // leaving the list and evaluator with conflicting enabled states.
         $status = $enabled ? 1 : 0;
-        
-        // Update both old and new meta keys for full compatibility
-        update_post_meta($rule_id, 'b2bking_post_status_enabled', $status);
-        update_post_meta($rule_id, 'b2bking_rule_enabled', $status);
-        
-        // Clear cache for this post
-        wp_cache_delete($rule_id, 'post_meta');
+        if (!$this->persist_rule_meta($rule_id, array(
+            'b2bking_post_status_enabled' => $status,
+            'b2bking_rule_enabled' => $status,
+        ))) {
+            wp_send_json_error('Failed to update rule status. Previous status was restored.');
+            wp_die();
+        }
 
         // Bust rules cache
         delete_transient(self::RULES_CACHE_KEY);
