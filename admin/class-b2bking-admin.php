@@ -15692,7 +15692,7 @@ class B2bking_Admin{
 			
 			// Enqueue color picker
 			wp_enqueue_style( 'wp-color-picker' );
-			$global_admin_dependencies = array('wp-color-picker');
+			$global_admin_dependencies = array('wp-color-picker', 'b2bking-sweetalert2', 'b2bking-popper', 'b2bking-tippy', 'select2');
 			if ( $is_b2bking_admin_screen ) {
 				$global_admin_dependencies[] = 'chartist-plugin-tooltip';
 			}
