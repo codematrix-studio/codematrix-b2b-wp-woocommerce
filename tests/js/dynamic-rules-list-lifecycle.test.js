@@ -161,6 +161,21 @@ test('Dynamic Rules page delays are registered through its cancellable timeout s
   );
 });
 
+test('Dynamic Rules new loading cycle cancels a deferred hide from the previous request', () => {
+  const showLoading = extractBetween(
+    '        showLoading() {',
+    '        hideLoading() {',
+    'Dynamic Rules showLoading'
+  );
+  const cancelPreviousHide = showLoading.indexOf('this.clearPageTimeout(this.loadingTimeout);');
+  const resetPreviousHide = showLoading.indexOf('this.loadingTimeout = null;');
+  const startNewCycle = showLoading.indexOf('this.loadingStartTime = Date.now();');
+
+  assert.ok(cancelPreviousHide !== -1, 'A new loading cycle must cancel any scheduled hide timer');
+  assert.ok(resetPreviousHide > cancelPreviousHide, 'The cancelled timer reference must be cleared');
+  assert.ok(startNewCycle > resetPreviousHide, 'The new loading duration must start after clearing the old hide timer');
+});
+
 test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell leaves the page', () => {
   const initializer = extractBetween(
     '    function initializeDynamicRulesProPage() {',
