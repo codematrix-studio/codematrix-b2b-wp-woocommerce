@@ -245,7 +245,13 @@ class B2BKing_Group_Rules_Pro {
             return '';
         }
 
-        return wp_kses_post((string) $threshold_display);
+        $allowed_html = wp_kses_allowed_html('post');
+        // WooCommerce wraps formatted prices in <bdi>; retain the safe
+        // directional-isolation element even on WordPress versions whose
+        // default post allow-list does not include it.
+        $allowed_html['bdi'] = array('dir' => true);
+
+        return wp_kses((string) $threshold_display, $allowed_html);
     }
 
     public function register_admin_menu() {
