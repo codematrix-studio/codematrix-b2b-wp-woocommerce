@@ -1,6 +1,6 @@
 # Test coverage audit
 
-**Актуально на:** 2026-12-07  
+**Актуально на:** 2026-12-16  
 **Ветка:** `main`  
 **Scope:** automated coverage of the unified Core + PRO plugin. This document is not a claim of full product acceptance.
 
@@ -844,3 +844,15 @@ The percentage discount shown in the tier table now uses the individual customer
 **Validation:** Runtime CI [#49670481065](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670481065) passed on PHP 8.2 and 8.5; Runtime CI including the variation regression [#49671882032](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671882032) passed on PHP 8.2 and 8.5. Static CI [#49670480972](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49670480972) and [#49671881929](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49671881929) passed on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Boundary:** this verifies the discount percentage displayed for one individual regular/sale price pair and one quantity threshold on simple and variation products in disposable CI. It does not establish all threshold combinations, interactions with third-party price filters, live-store behavior or local Herd acceptance; those remain **NOT TESTED**.
+
+
+## Customer Pricing — individual sale-only price in simple and variation tier tables (2026-12-16)
+
+**Test commit:** `5c0067896976e93531dfb6f4fc229ce8f1a514fc`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Extended the individual sale-price tier-table coverage for the case where an individual sale price is configured but the individual regular-price metadata is absent. Separate disposable fixtures verify this for a simple product and a variation. Both rendered tables must display the configured 25% quantity discount rather than calculate the percentage from the product's default price. The fixture removes the individual regular-price metadata before rendering and restores/cleans up temporary metadata and variation state afterward.
+
+**Validation:** Runtime CI [#49748247034](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247034) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49748247116](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49748247116) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. No production-code change was made in this package.
+
+**Boundary:** this verifies the sale-only fallback for the specified simple-product and variation tier-table scenarios in disposable CI. Local Herd, live-store behavior and other price-filter combinations remain **NOT TESTED**.
