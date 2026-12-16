@@ -5546,6 +5546,21 @@ $group_rules_rule_id = wp_insert_post(
 );
 codematrix_runtime_assert( $group_rules_rule_id > 0, 'Group Rules PRO rule is created as a published Group Rule record' );
 
+// Destination group identifiers must be fully numeric after the optional group_ prefix.
+$group_rules_group_id_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'get_valid_group_id' );
+$group_rules_group_id_method->setAccessible( true );
+codematrix_runtime_assert(
+    123 === $group_rules_group_id_method->invoke( null, 'group_123' )
+    && 123 === $group_rules_group_id_method->invoke( null, '123' )
+    && 123 === $group_rules_group_id_method->invoke( null, 'group_000123' )
+    && 0 === $group_rules_group_id_method->invoke( null, 'group_123abc' )
+    && 0 === $group_rules_group_id_method->invoke( null, '123abc' )
+    && 0 === $group_rules_group_id_method->invoke( null, 'group_0' )
+    && 0 === $group_rules_group_id_method->invoke( null, 'group_999999999999999999999' )
+    && 0 === $group_rules_group_id_method->invoke( null, array( 'group_123' ) ),
+    'Group Rules target group ID parser accepts only complete positive numeric IDs'
+);
+
 // A failed metadata save must also restore the post title and status changed by the editor.
 $group_rules_rollback_test_id = wp_insert_post(
     array(
