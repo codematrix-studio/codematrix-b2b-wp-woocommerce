@@ -5571,19 +5571,37 @@ wp_update_post(
         'post_status' => 'publish',
     )
 );
+$group_rules_instance = B2BKing_Group_Rules_Pro::get_instance();
+$group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_meta' );
+$group_rules_persist_meta_method->setAccessible( true );
+$group_rules_rollback_meta_filter = static function ( $check, $object_id, $meta_key ) use ( $group_rules_rollback_test_id ) {
+    if ( (int) $object_id === (int) $group_rules_rollback_test_id && 'b2bking_rule_name' === $meta_key ) {
+        return false;
+    }
+    return $check;
+};
+add_filter( 'update_post_metadata', $group_rules_rollback_meta_filter, 10, 5 );
+$group_rules_rollback_meta_saved = $group_rules_persist_meta_method->invoke(
+    $group_rules_instance,
+    $group_rules_rollback_test_id,
+    array( 'b2bking_rule_name' => 'CI Group Rules value that must fail' )
+);
+remove_filter( 'update_post_metadata', $group_rules_rollback_meta_filter, 10 );
 $group_rules_rollback_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'restore_rule_post_snapshot' );
 $group_rules_rollback_method->setAccessible( true );
 $group_rules_rollback_restored = $group_rules_rollback_method->invoke(
-    B2BKing_Group_Rules_Pro::get_instance(),
+    $group_rules_instance,
     $group_rules_rollback_test_id,
     $group_rules_rollback_snapshot
 );
 $group_rules_rollback_post = get_post( $group_rules_rollback_test_id );
 codematrix_runtime_assert(
-    true === $group_rules_rollback_restored
+    false === $group_rules_rollback_meta_saved
+    && true === $group_rules_rollback_restored
     && 'CI Group Rules original title' === $group_rules_rollback_post->post_title
-    && 'draft' === $group_rules_rollback_post->post_status,
-    'Group Rules post rollback restores the original title and status'
+    && 'draft' === $group_rules_rollback_post->post_status
+    && ! metadata_exists( 'post', $group_rules_rollback_test_id, 'b2bking_rule_name' ),
+    'Group Rules failed metadata persistence restores metadata, original title, and original status'
 );
 wp_delete_post( $group_rules_rollback_test_id, true );
 
