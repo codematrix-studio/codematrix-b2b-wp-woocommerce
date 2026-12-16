@@ -3681,3 +3681,19 @@ Extended cart-price coverage to a disposable WooCommerce variation. The actual t
 The fixture puts the variation in an isolated cart at quantity 5 and calls `b2bking_tiered_pricing_fixed_price()`. This checks the resulting cart price and complements the existing variation tier-table percentage tests.
 
 **Validation:** Runtime CI [#49781256096](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781256096) passed on PHP 8.2 and 8.5, including browser acceptance. Static CI [#49781255935](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781255935) passed on PHP 8.2, 8.3, 8.4 and 8.5. Local Herd and live-store acceptance have not been run.
+
+
+## 283. Dynamic Rules — preserve search/filter refreshes during an active list request (2026-12-16)
+
+**Production fix commit:** `4dead85fd84b947ff5d2d072b3998098f0d796df`.
+**Lifecycle regression-test commit:** `d70dfb807fe2108150876079f7b4e24ba96b3b28`.
+**Deterministic browser-test commit:** `04cc12c0e9f167adfc3f71b2fd79cb234292abe9`.
+**Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`, `tests/browser/dynamic-rules.spec.cjs`.
+
+Fixed a race in the Dynamic Rules list: when a search or filter refresh arrived during an active AJAX list request, `loadRules()` previously returned without scheduling another request. The UI could remain on the stale results and a browser search could wait indefinitely for its expected response.
+
+The manager now sets a single `pendingLoad` flag when a list reload is requested while another is active. The old request's success/error callbacks skip stale results when this flag is set. In `complete`, the manager clears the old request state and performs one fresh load using the latest field values. Page cleanup clears the flag.
+
+The JS lifecycle test now verifies the queued state and replay path. A deterministic Playwright scenario holds the first empty-search request, changes the search input while it is in flight, then releases the first request and confirms that the follow-up AJAX request contains the new term and returns the matching rule.
+
+**Validation:** Static CI [#49782543851](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543851) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49782543733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543733) passed on PHP 8.2 and 8.5, including the delayed-request Playwright test, Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
