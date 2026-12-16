@@ -3697,3 +3697,16 @@ The manager now sets a single `pendingLoad` flag when a list reload is requested
 The JS lifecycle test now verifies the queued state and replay path. A deterministic Playwright scenario holds the first empty-search request, changes the search input while it is in flight, then releases the first request and confirms that the follow-up AJAX request contains the new term and returns the matching rule.
 
 **Validation:** Static CI [#49782543851](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543851) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49782543733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49782543733) passed on PHP 8.2 and 8.5, including the delayed-request Playwright test, Dynamic Rules admin-ajax HTTP, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
+
+
+## 284. Dynamic Rules — cancel stale loading timer when a new list load begins (2026-12-16)
+
+**Production fix commit:** `dca93100a4a198fb230242e02fe38540298126a1`.
+**Regression-test commit:** `0dbd988b3be3efab1489509cc17ca38d5fa5b5bb`.
+**Files:** `modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js`, `tests/js/dynamic-rules-list-lifecycle.test.js`.
+
+Fixed a loading-state race: a delayed hide callback from the previous list request could fire during the next loading cycle and hide the spinner/content state too early. Starting a new `showLoading()` cycle now cancels the old `loadingTimeout` and clears the reference before recording the new start time.
+
+Added a lifecycle regression assertion that checks the cancellation/reset order relative to the start of the new loading cycle.
+
+**Validation:** Static CI [#49783822306](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783822306) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full Runtime CI [#49783800403](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49783800403) passed on PHP 8.2 and 8.5, including browser acceptance and the complete runtime integration sequence. Local Herd and live-store acceptance have not been run.
