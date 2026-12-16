@@ -45,6 +45,31 @@ for (const screen of [
 }
 
 
+test('B2BKing settings scripts load jQuery and Semantic UI before admin.js', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'B2BKing settings page HTTP status').toBe(200);
+  await expect(page.locator('#wpbody-content')).toBeVisible();
+  await page.waitForFunction(() =>
+    typeof window.jQuery !== 'undefined' &&
+    typeof window.jQuery.fn.accordion === 'function' &&
+    typeof window.jQuery.fn.dropdown === 'function' &&
+    typeof window.jQuery.fn.tab === 'function'
+  );
+
+  const scripts = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => ({ id: node.id, src: node.src })));
+  const jqueryIndex = scripts.findIndex(item => item.id === 'jquery-core-js' || item.src.includes('/wp-includes/js/jquery/jquery.min.js'));
+  const semanticIndex = scripts.findIndex(item => item.src.includes('/semantic.min.js'));
+  const adminIndex = scripts.findIndex(item => item.src.includes('/admin/assets/js/admin.js'));
+
+  expect(jqueryIndex, 'WordPress jQuery core script must be present').toBeGreaterThanOrEqual(0);
+  expect(semanticIndex, 'Semantic UI must be loaded').toBeGreaterThan(jqueryIndex);
+  expect(adminIndex, 'B2BKing admin.js must be loaded after Semantic UI').toBeGreaterThan(semanticIndex);
+  expect(pageErrors, 'B2BKing settings uncaught browser JavaScript errors').toEqual([]);
+});
+
 test('Admin Tippy waits for its Popper dependency before initialization', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];
