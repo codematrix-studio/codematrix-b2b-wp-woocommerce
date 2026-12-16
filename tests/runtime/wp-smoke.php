@@ -3737,6 +3737,15 @@ codematrix_runtime_assert(
 	&& false === strpos( $customer_pricing_group_sale_table_html, '34%' ),
 	'Customer Pricing group percentage tier table calculates the discount from the group sale price 70.00, not the group regular price 80.00'
 );
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_group_sale_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'80.00',
+	wc_get_product( $customer_pricing_percentage_product_id )
+);
+codematrix_runtime_assert(
+	52.5 === (float) $customer_pricing_group_sale_cart_price,
+	'Customer Pricing applies the 25 percent group tier to the group sale price 70.00 in the cart; actual: ' . wp_json_encode( $customer_pricing_group_sale_cart_price )
+);
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 
 /*
@@ -3756,6 +3765,15 @@ codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_individual_sale_table_html, '25%' )
 	&& false === strpos( $customer_pricing_individual_sale_table_html, '34%' ),
 	'Customer Pricing individual percentage tier table calculates the discount from the individual sale price 70.00, not the individual regular price 80.00'
+);
+$GLOBALS['b2bking_data'] = array();
+$customer_pricing_individual_sale_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+	'80.00',
+	wc_get_product( $customer_pricing_percentage_product_id )
+);
+codematrix_runtime_assert(
+	52.5 === (float) $customer_pricing_individual_sale_cart_price,
+	'Customer Pricing applies the 25 percent individual tier to the individual sale price 70.00 in the cart; actual: ' . wp_json_encode( $customer_pricing_individual_sale_cart_price )
 );
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
