@@ -889,3 +889,21 @@ The runtime regression invokes the actual `B2bking` plugin instance's cart-item-
 **Validation:** Full Runtime CI [#49779683664](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49779683664) passed on PHP 8.2 and 8.5. For the explicit regression-test commit, full Runtime CI [#49780401080](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401080) also passed on PHP 8.2 and 8.5, including browser acceptance. Static CI [#49780401176](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49780401176) passed on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Boundary:** this covers the variation cart-item-data callback and the previously undefined parent variable in disposable WordPress/WooCommerce CI. Other Blocks quantity behaviors and local Herd/live-store acceptance remain separate / **NOT TESTED**.
+
+
+## Customer Pricing — sale-based percentage tier prices in variation carts (2026-12-16)
+
+**Test commit:** `7f8767e10e984fbae5ae6828b28c66662c64657c`.
+**Test file:** `tests/runtime/wp-smoke.php`.
+
+Extended cart-price assertions from simple products to a disposable WooCommerce variation. With a 70.00 sale-price base and a 25% tier at quantity 5, the actual unit-price callback must return **52.50** for all three cases:
+
+- B2B group sale price, with the group regular price at 80.00.
+- Individual customer sale price, with the individual regular price at 80.00.
+- Individual sale price only, with no individual regular-price metadata.
+
+The tests call `B2bking_Public::b2bking_tiered_pricing_fixed_price()` with a cart containing the selected variation and quantity 5. They therefore verify the calculated cart price, not only the percentage rendered in the tier table.
+
+**Validation:** Runtime CI [#49781256096](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781256096) — SUCCESS on PHP 8.2 and 8.5, including browser acceptance. Static CI [#49781255935](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49781255935) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Boundary:** this confirms the three stated sale-price calculations for one variation, threshold and discount in disposable CI. Other price-filter combinations and local Herd/live-store acceptance remain **NOT TESTED**.
