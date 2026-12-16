@@ -340,6 +340,18 @@ function updateTargetGroupSelection() {
     }
 }
 
+function escapeGroupRuleEditorPreviewText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(character) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[character];
+    });
+}
+
 function updateRulePreview() {
     var ruleName = jQuery('#b2bking_rule_name').val();
     var conditionType = jQuery('#b2bking_rule_select_applies').val();
@@ -441,35 +453,35 @@ function updateRulePreview() {
     var previewText = '';
     
     if (conditionType) {
-        previewParts.push('<strong>' + conditionText + '</strong>');
+        previewParts.push('<strong>' + escapeGroupRuleEditorPreviewText(conditionText) + '</strong>');
     }
     
     if (operator && conditionType) {
-        previewParts.push(b2bking.grpro_is + ' <strong>' + operatorText + '</strong>');
+        previewParts.push(escapeGroupRuleEditorPreviewText(b2bking.grpro_is) + ' <strong>' + escapeGroupRuleEditorPreviewText(operatorText) + '</strong>');
     }
     
     if ((threshold || (thresholdMin && thresholdMax)) && operator && conditionType) {
-        previewParts.push('<strong>' + valueText + '</strong>');
+        previewParts.push('<strong>' + escapeGroupRuleEditorPreviewText(valueText) + '</strong>');
     }
     
     if (targetGroup && previewParts.length > 0) {
-        previewParts.push(b2bking.grpro_move_to_arrow + ' <strong>' + targetGroupText + '</strong>');
+        previewParts.push(escapeGroupRuleEditorPreviewText(b2bking.grpro_move_to_arrow) + ' <strong>' + escapeGroupRuleEditorPreviewText(targetGroupText) + '</strong>');
     }
     
     if (sourceGroupsConfigured && previewParts.length > 0) {
-        previewParts.unshift(b2bking.grpro_when + ' <strong>' + sourceGroupsText + '</strong>');
+        previewParts.unshift(escapeGroupRuleEditorPreviewText(b2bking.grpro_when) + ' <strong>' + escapeGroupRuleEditorPreviewText(sourceGroupsText) + '</strong>');
     }
     
     if (previewParts.length > 0) {
         previewText = previewParts.join(' ');
     } else {
-        previewText = b2bking.grpro_configure_rule_preview;
+        previewText = escapeGroupRuleEditorPreviewText(b2bking.grpro_configure_rule_preview);
     }
     
     // Add rule name if provided, with visual separation
     var fullPreviewText = '';
     if (ruleName && ruleName.trim() !== '') {
-        fullPreviewText = '<div style="font-size: 15px; font-weight: 600; color: #191821; margin-bottom: 8px;">' + ruleName + '</div>' + previewText;
+        fullPreviewText = '<div style="font-size: 15px; font-weight: 600; color: #191821; margin-bottom: 8px;">' + escapeGroupRuleEditorPreviewText(ruleName) + '</div>' + previewText;
     } else {
         fullPreviewText = previewText;
     }
