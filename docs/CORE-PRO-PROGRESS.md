@@ -3904,3 +3904,18 @@ Added `delete_group_rules()` to validate every selected ID and post type, collec
 The runtime regression forces WordPress to refuse deletion of one selected Group Rule, verifies the other selected rule is removed and the failure is reported, then verifies successful cleanup and rejects an ordinary post. The JavaScript regression verifies list refresh after both a partial-failure response and a transport error.
 
 **Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
+
+
+## 299. Admin assets — declare the Tippy-to-Popper dependency (2026-12-17)
+
+**Production commit:** `fd29b39f6b0f6840b95ccae581d50b1cfd170376`.
+**Browser regression-test commit:** `b90c366e27b038fcbab839f4309c70afca3d4336`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/browser/admin-dashboard.spec.cjs`.
+
+The bundled Tippy UMD build imports `@popperjs/core` from the global `Popper` object in a browser. The admin enqueue registered Popper and Tippy as separate script handles but did not declare the dependency between them. Their current enqueue-call order happened to place Popper first, but WordPress had no dependency-graph contract to preserve that order when scripts are reordered or other enqueue callbacks are added.
+
+The Tippy handle now declares `b2bking-popper` as a WordPress script dependency. Added a browser regression that opens the B2BKing Dashboard, checks that both assets load successfully, verifies the DOM script order, confirms `window.Popper` and `window.tippy` are initialized, and asserts that no uncaught browser errors occur.
+
+This change does not remove or replace either third-party library and does not alter the B2BKing AJAX navigation asset set. The earlier dependency review confirmed that Chartist must remain available on B2BKing navigation shells because Dashboard/Reports content can be inserted through AJAX without a full page reload; narrowing it based only on the current URL would break that path.
+
+**Validation:** Static and WordPress/WooCommerce runtime CI for the source and browser regression commits are running. Local Herd/live-admin acceptance has not been run.
