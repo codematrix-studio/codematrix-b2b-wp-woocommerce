@@ -45,6 +45,33 @@ for (const screen of [
 }
 
 
+test('Admin Tippy waits for its Popper dependency before initialization', async ({ page }) => {
+  const pageErrors = [];
+  const assetResponses = [];
+
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (response.url().includes('/popper/popper.min.js') || response.url().includes('/popper/tippy.min.js')) {
+      assetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dashboard`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'Dashboard page HTTP status').toBe(200);
+  await expect(page.locator('#wpbody-content')).toBeVisible();
+  await page.waitForFunction(() => typeof window.Popper !== 'undefined' && typeof window.tippy === 'function');
+
+  const scriptOrder = await page.locator('script[src]').evaluateAll(scripts => scripts.map(script => script.src));
+  const popperIndex = scriptOrder.findIndex(url => url.includes('/popper/popper.min.js'));
+  const tippyIndex = scriptOrder.findIndex(url => url.includes('/popper/tippy.min.js'));
+
+  expect(popperIndex, 'Popper must be enqueued on the B2BKing dashboard').toBeGreaterThanOrEqual(0);
+  expect(tippyIndex, 'Tippy must be enqueued on the B2BKing dashboard').toBeGreaterThan(popperIndex);
+  expect(assetResponses.length, 'Both tooltip dependencies must respond').toBe(2);
+  expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
+  expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
+});
+
 for (const screen of [
   { label: 'WordPress profile', path: '/wp-admin/profile.php' },
   { label: 'WordPress user edit', path: '/wp-admin/user-edit.php?user_id=1' },
