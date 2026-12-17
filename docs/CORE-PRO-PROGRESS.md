@@ -1,3 +1,19 @@
+## 326. JavaScript — cream bulk-order variation visibility bindings (2026-12-17)
+
+**Source commit:** `f99d5eab8e43a9ca73d2ce9bf1bbfbf7ba06c3c4`.
+**Final regression-test commit:** `1b16568ce1597bf295e265452ee1af83fb9f6490`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the cream bulk-order variation-visibility click handler, changed the DOM button, parent product ID, matching variation rows and parent container references to `const`. In the back-to-top click handler, changed its DOM button reference to `const`. Added bounded regression tests for both handlers, including assertions that visibility toggles still add and remove the existing row classes and that the back-to-top action remains present. No runtime behavior was intentionally changed.
+
+**Validation status at entry:**
+- Production bundle workflow #143 ([run 50046071107](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50046071107)) — **QUEUED**.
+- Static CI #2664 ([run 50046105275](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50046105275)) — **QUEUED**; this run includes the final regression-test commit.
+- Runtime CI #1162 ([run 50046071092](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50046071092)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 325. JavaScript — bulk-order save-list handler bindings (2026-12-17)
 
 **Source commits:** `65645c0d5e1cc6bbb40618e75dc8486ea392bf98`, `01e59a1ca67886c28724cd08122bcbe256d14213`, `502f182b0d5d79c0d157ea080340d201f5aea819`.
