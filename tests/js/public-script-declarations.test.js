@@ -38,6 +38,7 @@ const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
+const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -227,8 +228,16 @@ test('create subaccount handler uses immutable input bindings', () => {
   }
 });
 
+test('delete subaccount handler uses immutable request bindings', () => {
+  for (const name of ['deleteSubaccountButton', 'deleteSubaccountButtonOriginal', 'datavar', 'requestBody']) {
+    assert.ok(deleteSubaccountHandler.includes('const ' + name + ' ='));
+    assert.ok(!deleteSubaccountHandler.includes('var ' + name + ' ='));
+    assert.ok(!deleteSubaccountHandler.includes('let ' + name + ' ='));
+  }
+});
+
 test('update subaccount handler uses immutable input bindings', () => {
-  for (const name of ['updateButton', 'subaccountId', 'name', 'lastName', 'jobTitle', 'phone', 'checkboxBuy', 'checkboxBuyApproval', 'checkboxViewOrders', 'checkboxViewSubscriptions', 'checkboxViewOffers', 'checkboxViewConversations', 'checkboxViewLists', 'updateButtonOriginal', 'datavar']) {
+  for (const name of ['updateButton', 'subaccountId', 'name', 'lastName', 'jobTitle', 'phone', 'checkboxBuy', 'checkboxBuyApproval', 'checkboxViewOrders', 'checkboxViewSubscriptions', 'checkboxViewOffers', 'checkboxViewConversations', 'checkboxViewLists', 'updateButtonOriginal', 'datavar', 'customfields']) {
     assert.ok(updateSubaccountHandler.includes('const ' + name + ' ='));
     assert.ok(!updateSubaccountHandler.includes('var ' + name + ' ='));
     assert.ok(!updateSubaccountHandler.includes('let ' + name + ' ='));
