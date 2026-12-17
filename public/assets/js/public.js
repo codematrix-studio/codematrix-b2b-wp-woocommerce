@@ -330,7 +330,7 @@
 		// Переключение панели создания обращения без зависимости от jQuery.
 		document.body.addEventListener('click', function(event){
 			if (event.target.closest('#b2bking_myaccount_make_inquiry_button')){
-				var makeInquiryButton = document.getElementById('b2bking_myaccount_make_inquiry_button');
+				const makeInquiryButton = document.getElementById('b2bking_myaccount_make_inquiry_button');
 				if (makeInquiryButton) makeInquiryButton.style.display = 'none';
 
 				document.querySelectorAll('.b2bking_myaccount_individual_conversation_container').forEach(function(element){
