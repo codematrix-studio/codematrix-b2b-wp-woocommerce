@@ -40,6 +40,7 @@ const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/
 const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
 const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[1].split("// on click 'save list'")[0];
 const bulkOrderSaveListHandler = bulkOrderSection.split("// on click 'save list' in bulk order form")[1].split('// Each bulk-order product search input owns its own debounce timer')[0];
+const bulkOrderProductSelectionHandler = bulkOrderSection.split('// Выбор найденного товара в строке bulk-order без jQuery.')[1].split('// Сброс выбранного товара в строке bulk-order.')[0];
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
@@ -87,6 +88,14 @@ test('bulk order shared state and initial price values use block scope', () => {
     assert.ok(bulkOrderSection.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+  }
+});
+
+test('bulk order product selection uses immutable DOM lookups', () => {
+  for (const name of ['result', 'parent', 'productClass', 'productID', 'productField']) {
+    assert.ok(bulkOrderProductSelectionHandler.includes('const ' + name + ' ='));
+    assert.ok(!bulkOrderProductSelectionHandler.includes('var ' + name + ' ='));
+    assert.ok(!bulkOrderProductSelectionHandler.includes('let ' + name + ' ='));
   }
 });
 
