@@ -1,3 +1,19 @@
+## 302. JavaScript — finish offer PDF mutable state scoping (2026-12-17)
+
+**Source commit:** `ceef0fdce10cff9847730c606bdb535d6e7518ff`.
+**Final regression-test commit:** `1027ed6b76ff9da334955a58d36852671cda5603`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the last three mutable `var` declarations in the offer PDF handler to `let`: `custom_content_left_1` (overwritten by an offer-specific value), `docDefinition` (replaced for Thai, Japanese and custom-font output), and `leftToPass` (clamped before the loader timeout). Regression assertions verify both the declarations and their later reassignment. The offer-add and offer-download handlers now use `const` for immutable bindings and `let` for the mutable local state touched in these passes.
+
+**Validation status at entry:**
+- Production bundle workflow #95 ([run 50039684276](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039684276)) — **QUEUED**. Earlier workflow #94 was cancelled after a newer source commit triggered #95.
+- Static CI #2541 ([run 50039684419](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039684419)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1114 ([run 50039684291](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039684291)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 301. JavaScript — offer PDF mutable state scoping (2026-12-17)
 
 **Source commit:** `b6ff26c104f3b1bdb7dd7b5b45edc16f0fc0524d`.
