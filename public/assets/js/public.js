@@ -807,7 +807,7 @@
 	        	        if (typeof b2bkingwcfm_display_settings !== 'undefined') {
 	        	        	const vendors = [];
 	        	        	$('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').each(function(){
-	        	        		let value = $(this).text();
+	        	        		const value = $(this).text();
 	        	        		if (!vendors.includes(value)){
 	        	        			vendors.push(value);
 	        	        		}
@@ -818,7 +818,7 @@
 	        	        // if nothing yet, check additional structures
 	        	        const vendors2 = [];
 	        	        $('.wcfm_dashboard_item_title').each(function(){
-	        	        	let value = $(this).text();
+	        	        	const value = $(this).text();
 	        	        	if (!vendors2.includes(value)){
 	        	        		vendors2.push(value);
 	        	        	}
@@ -834,7 +834,7 @@
 			        		if (datavar.vendor === undefined){
     			        		const vendors = [];
     			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-    			        			let value = $(this).text();
+    			        			const value = $(this).text();
     			        			if (!vendors.includes(value)){
     			        				vendors.push(value);
     			        			}
@@ -844,7 +844,7 @@
 			        		if (datavar.vendor === undefined){
     			        		const vendors2 = [];
     			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-    			        			let value = $(this).text();
+    			        			const value = $(this).text();
     			        			if (!vendors2.includes(value)){
     			        				vendors2.push(value);
     			        			}
@@ -857,7 +857,7 @@
 	        	        if (typeof b2bkingdokan_display_settings !== 'undefined') {
 	        	        	const vendors = [];
 	        	        	$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-	        	        		let value = $(this).text();
+	        	        		const value = $(this).text();
 	        	        		if (!vendors.includes(value)){
 	        	        			vendors.push(value);
 	        	        		}
