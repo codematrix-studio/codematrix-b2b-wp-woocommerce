@@ -507,7 +507,7 @@
 			// If MarketKing addon exists
 			if (typeof marketking_display_settings !== 'undefined') {
 				// check number of vendors
-				var vendorsNr = $('#marketking_number_vendors_cart').val();
+				const vendorsNr = $('#marketking_number_vendors_cart').val();
 				if (parseInt(vendorsNr) > 1){
 					alert(marketking_display_settings.request_many_vendors);
 					return;
