@@ -67,6 +67,27 @@ const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete 
 const subaccountApprovalHandler = subaccountsSection.split('// Показываем настройку согласования заказов только при разрешённой покупке.')[1].split("document.addEventListener('click', function(event){")[0];
 
 
+test('checkout registration timer is initialized before the first visibility callback', () => {
+  const registrationSection = source.split('/* Custom Registration Fields START */')[1]
+    .split('/* Custom Registration Fields END */')[0];
+  const timerDeclaration = registrationSection.indexOf(
+    'let b2bkingRegistrationSelectedRoleStateTimer = null;'
+  );
+  const initialVisibilityCall = registrationSection.indexOf('showHideRegistrationFields();');
+
+  assert.notEqual(timerDeclaration, -1, 'Selected-role timer declaration must exist');
+  assert.notEqual(initialVisibilityCall, -1, 'Initial registration visibility callback must exist');
+  assert.ok(
+    timerDeclaration < initialVisibilityCall,
+    'The timer must be initialized before showHideRegistrationFields() first accesses it'
+  );
+  assert.equal(
+    (registrationSection.match(/let b2bkingRegistrationSelectedRoleStateTimer = null;/g) || []).length,
+    1,
+    'Selected-role timer must have one declaration'
+  );
+});
+
 test('Cream multi-add handler scopes request state and selected controls', () => {
   for (const name of ['eventButton', 'multiple_add', 'multiple_productids']) {
     assert.ok(bulkOrderCreamMultiAddHandler.includes('const ' + name + ' ='));
