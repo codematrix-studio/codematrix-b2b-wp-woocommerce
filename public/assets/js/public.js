@@ -2655,10 +2655,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 							return response.text();
 						})
 						.then(function(response) {							let display = '';
-							let results = response;
+							const results = response;
 							if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)){
 								if (parseInt(results) !== 1234){ // 1234 Integer for Empty
-									let resultsObject = JSON.parse(results);
+									const resultsObject = JSON.parse(results);
 									Object.keys(resultsObject).forEach(function (key) {
 									    if (key.includes('B2BKINGPRICE')) {
 									        prices[key] = resultsObject[key];
@@ -2685,9 +2685,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 									        } else {
 									            productId = key;
 									        }
-									        let productName = resultsObject[key];
+									        const productName = resultsObject[key];
 									        if (parseInt(b2bking_display_settings.bulkorderformimages) === 1) {
-									            let img = productId + 'B2BKINGIMAGE';
+									            const img = productId + 'B2BKINGIMAGE';
 									            if (resultsObject[img] !== 'no' && resultsObject[img] !== '' && resultsObject[img] !== null) {
 									                display += '<div class="b2bking_livesearch_product_result productid_' + productId + '">' + productName + '<img class="b2bking_livesearch_image" src="' + resultsObject[img] + '"></div>';
 									            } else {
