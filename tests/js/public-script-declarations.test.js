@@ -71,6 +71,16 @@ test('bulk order save-list handler uses block-scoped bindings', () => {
   }
 });
 
+test('bulk order product data maps use immutable references', () => {
+  for (const name of ['prices', 'stock', 'pricetiers', 'urls', 'images']) {
+    assert.ok(bulkOrderSection.includes('const ' + name + ' = Object;'));
+    assert.ok(!bulkOrderSection.includes('var ' + name + ' = Object;'));
+    assert.ok(!bulkOrderSection.includes('let ' + name + ' = Object;'));
+  }
+  assert.ok(bulkOrderSection.includes("prices[key] = resultsObject[key];"));
+  assert.ok(bulkOrderSection.includes("stock[key] = resultsObject[key];"));
+});
+
 test('bulk order product search response uses immutable bindings', () => {
   for (const declaration of [
     'const results = response;',
