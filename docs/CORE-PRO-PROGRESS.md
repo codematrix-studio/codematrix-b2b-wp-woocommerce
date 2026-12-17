@@ -4007,6 +4007,21 @@ Converted all 52 local `var` declarations in the Price Storage admin module to `
 
 Extended the lifecycle regression test to prohibit `var` declarations and assert the intended mutable bindings. Existing checks for delayed notice scrolling, page-generation guards and cleanup remain in place. No request behavior or timer lifecycle was changed.
 
-**Validation:** Static CI [#49987821524](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987821524) passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI [#49987815224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987815224) completed successfully on PHP 8.2. PHP 8.5 passed runtime smoke, browser acceptance, admin-AJAX and MyISAM Price Storage checks and is running the MCP Adapter HTTP transport step. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49987821524](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987821524) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full WordPress/WooCommerce runtime CI [#49987815224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987815224) completed successfully on PHP 8.2 and 8.5, including browser acceptance, admin-AJAX, MyISAM Price Storage, MCP Adapter HTTP, reactivation, and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 **Status:** Price Storage is modernized and static-regression verified; runtime/browser validation is still in progress.
+
+
+## 305. Admin dashboard — modernize local declarations in admin.js (2026-12-17)
+
+**Production commit:** `2a7879225152db102935e4a76654d35b575e2cf9`.
+**Regression-test commits:** `0d1e8e08c5100fe186d0a3d969e0396b2088857f`, `74e2f786e0f6d5985863c009d78a8edbfa986bab`.
+**Files:** `admin/assets/js/admin.js`, `tests/js/admin-script-declarations.test.js`.
+
+Replaced all 70 local `var` declarations with `const` or `let`. Five bindings that are reassigned remain mutable: the restored accordion state, email toggle prior state, settings-search focus target, search target collection, and accordion title resolved per match. Other local references and response values use `const`. The script's jQuery, Semantic UI, WordPress Media and tab interactions were not otherwise changed.
+
+Added a regression test to prohibit `var` declarations and verify representative immutable/mutable bindings. Existing dashboard browser coverage continues to verify that jQuery and Semantic UI load before `admin.js`.
+
+**Validation:** Static CI [#49988588980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49988588980) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the complete JavaScript regression suite. Runtime CI [#49988305224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49988305224) passed WordPress/WooCommerce runtime smoke on PHP 8.2 and 8.5; both jobs are currently in browser acceptance. Local Herd/live-admin acceptance has not been run.
+
+**Status:** local declarations modernized and static-regression verified. Runtime/browser validation remains in progress.
