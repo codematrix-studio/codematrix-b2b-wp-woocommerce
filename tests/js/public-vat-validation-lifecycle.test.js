@@ -110,7 +110,7 @@ test('the click response and error callbacks verify the snapshot before changing
   assert.notEqual(resetStart, -1);
 
   const clickBlock = source.slice(clickHandlerStart, resetStart);
-  assert.ok(clickBlock.includes('var vatValidationSnapshot = b2bking_begin_vat_validation('));
+  assert.ok(clickBlock.includes('const vatValidationSnapshot = b2bking_begin_vat_validation('));
   assert.ok(clickBlock.includes('if (!b2bking_is_current_vat_validation(vatValidationSnapshot))'));
   assert.ok(clickBlock.includes('b2bking_display_settings.validatevat'));
 
