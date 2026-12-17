@@ -33,6 +33,7 @@ const offersDownloadHandler = source.split('/* Offers START*/')[1].split('// off
 const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].split('/* Request a custom quote END*/')[0];
 const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroffiles){')[1].split('// no files')[0];
 const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split('quote_button_loader();')[0];
+const customRegistrationFieldsSection = source.split('/* Custom Registration Fields START */')[1].split('/* Custom Registration Fields END */')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -212,6 +213,14 @@ test('offer download handler uses immutable setup bindings', () => {
   assert.ok(offersDownloadHandler.includes("custom_content_left_1 = b2bking_display_settings.custom_content_left_1[offernr];"));
   assert.ok(offersDownloadHandler.includes('docDefinition = {'));
   assert.ok(offersDownloadHandler.includes('leftToPass = 1;'));
+});
+
+test('registration field setup uses immutable local bindings', () => {
+  for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleSelector']) {
+    assert.ok(customRegistrationFieldsSection.includes('const ' + name + ' ='));
+    assert.ok(!customRegistrationFieldsSection.includes('var ' + name + ' ='));
+    assert.ok(!customRegistrationFieldsSection.includes('let ' + name + ' ='));
+  }
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
