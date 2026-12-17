@@ -2325,21 +2325,21 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
-			var rejectOrderButton = event.target.closest('#b2bking_reject_order, #b2bking_reject_order_subaccount');
+			const rejectOrderButton = event.target.closest('#b2bking_reject_order, #b2bking_reject_order_subaccount');
 			if (!rejectOrderButton || rejectOrderButton.disabled){
 				return;
 			}
 
-			var orderNumberField = document.querySelector('#b2bking_order_number');
-			var isSubaccountCancellation = rejectOrderButton.id === 'b2bking_reject_order_subaccount';
-			var confirmationMessage = isSubaccountCancellation
+			const orderNumberField = document.querySelector('#b2bking_order_number');
+			const isSubaccountCancellation = rejectOrderButton.id === 'b2bking_reject_order_subaccount';
+			const confirmationMessage = isSubaccountCancellation
 				? b2bking_display_settings.cancel_order_confirm
 				: b2bking_display_settings.reject_order_confirm;
 
 			if (!window.confirm(confirmationMessage)){
 				return;
 			}
-			var rejectOrderWasDisabled = rejectOrderButton.disabled;
+			const rejectOrderWasDisabled = rejectOrderButton.disabled;
 			rejectOrderButton.disabled = true;
 
 			var rejectionReason = '';
