@@ -13,6 +13,7 @@ const source = fs.readFileSync(
 const accountingSubtotalState = source.split('function b2bking_get_accountingsubtotals_area_id')[0];
 const vatPreferenceHelper = source.split('function b2bking_get_vat(){')[1].split('// Blocks Cart')[0];
 const themeIntegrationSetup = source.split('// Интеграции с темами')[1].split('// Amedeo:')[0];
+const amedeoHandler = source.split('// Amedeo:')[1].split('// Riode:')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -37,4 +38,12 @@ test('VAT preference helper uses immutable local bindings', () => {
 
 test('theme integration body reference is immutable', () => {
   assert.match(themeIntegrationSetup, /const integrationBody = document\.body;/);
+});
+
+
+test('Amedeo quantity guard uses immutable local bindings', () => {
+  assert.doesNotMatch(amedeoHandler, /\\bvar\\s+[A-Za-z_$][\\w$]*/);
+  for (const name of ['button', 'parent', 'input', 'minValue', 'stepValue', 'currentValue']) {
+    assert.match(amedeoHandler, new RegExp('const ' + name + ' ='));
+  }
 });
