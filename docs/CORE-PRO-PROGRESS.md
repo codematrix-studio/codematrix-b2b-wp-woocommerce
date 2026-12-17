@@ -1,3 +1,19 @@
+## 292. JavaScript — offer PDF content bindings (2026-12-17)
+
+**Source commit:** `fabab455970c0ade223a23133b03291b50c26aae`.
+**Final regression-test commit:** `a0ca4637c604eb5dc9c193afddcef9c6f05c0319`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the offer PDF download handler cleanup. Changed five read-only bindings to `const`: row `tempvalues` (still populated with `.push()`), image object `imgobj`, PDF table `bodyarray` (still populated with `.push()`), `mention_offer_requester` and `custom_content_after_logo_left_1`. The replaceable `customtexttitle` and `contentarray` remain mutable. Extended the focused declaration test with these five names.
+
+**Validation status at entry:**
+- Production bundle workflow #85 ([run 50038657109](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038657109)) — **IN PROGRESS**.
+- Static CI #2511 ([run 50038657048](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038657048)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1104 ([run 50038657044](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038657044)) — **IN PROGRESS** on PHP 8.2 and 8.5.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 291. JavaScript — offer PDF thumbnail bindings (2026-12-17)
 
 **Source commit:** `c196c81fca9a30ab018a04e3c7e1b5b7279efa27`.
