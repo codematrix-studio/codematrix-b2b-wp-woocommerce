@@ -219,7 +219,7 @@ test('offer download handler uses immutable setup bindings', () => {
 });
 
 test('create subaccount handler uses immutable input bindings', () => {
-  for (const name of ['createSubaccountButton', 'email', 'password', 'name', 'lastName']) {
+  for (const name of ['createSubaccountButton', 'email', 'password', 'name', 'lastName', 'buttonoriginal', 'datavar', 'customfields', 'checkboxBuy', 'checkboxBuyApproval']) {
     assert.ok(createSubaccountHandler.includes('const ' + name + ' ='));
     assert.ok(!createSubaccountHandler.includes('var ' + name + ' ='));
     assert.ok(!createSubaccountHandler.includes('let ' + name + ' ='));
