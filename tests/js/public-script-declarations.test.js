@@ -253,6 +253,18 @@ test('subaccount approval handler uses immutable bindings', () => {
   }
 });
 
+test('subaccount order rejection uses immutable local bindings', () => {
+  for (const declaration of [
+    "const rejectOrderButton = event.target.closest('#b2bking_reject_order, #b2bking_reject_order_subaccount');",
+    "const orderNumberField = document.querySelector('#b2bking_order_number');",
+    "const isSubaccountCancellation = rejectOrderButton.id === 'b2bking_reject_order_subaccount';",
+    "const confirmationMessage = isSubaccountCancellation",
+    "const rejectOrderWasDisabled = rejectOrderButton.disabled;"
+  ]) {
+    assert.ok(subaccountsSection.includes(declaration));
+  }
+});
+
 test('registration field setup uses immutable local bindings', () => {
   for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleSelector', 'selectedRoleContainer']) {
     assert.ok(customRegistrationFieldsSection.includes('const ' + name + ' ='));
