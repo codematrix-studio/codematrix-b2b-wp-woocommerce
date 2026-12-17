@@ -1,3 +1,19 @@
+## 306. JavaScript — VAT country comparison bindings (2026-12-17)
+
+**Source commit:** `33fdecff52a9f070126d5995f5b8cb419a9270e6`.
+**Final regression-test commit:** `29f9b536f585b3c2f8bc6f7c6abf5d6b5b0ccb0f`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the Custom Registration Fields cleanup. Changed five read-only values to `const`: normalized `vatCountriesValue` and `billingCountryValue` after checkout updates, the VAT country selector string, the event's `vatCountryField` reference and its `previousCountry` snapshot. The current country value remains a separate assignment and is handled in a later pass. Added exact regression assertions for all five declarations.
+
+**Validation status at entry:**
+- Production bundle workflow #99 ([run 50040171469](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040171469)) — **SUCCESS**; generated `public.min.js`.
+- Static CI #2553 ([run 50040171431](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040171431)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1118 ([run 50040171311](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040171311)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 305. JavaScript — registration country and checkout listeners (2026-12-17)
 
 **Source commit:** `6baa3927dbb32e383cdf2387ebdbedf9412aebb1`.
