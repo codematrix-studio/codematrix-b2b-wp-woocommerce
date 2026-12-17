@@ -48,6 +48,8 @@ const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_su
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
 const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
 const bulkOrderTotalsFirstPass = bulkOrderSection.split('function calculateBulkOrderTotals()')[1].split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[0];
+const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
+const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
@@ -617,4 +619,22 @@ test('custom quote submission uses immutable local references', () => {
   assert.match(quoteSendHandler, /currentnr\s*\+\+/);
   assert.doesNotMatch(quoteSendHandler, /\blet\s+id\s*=/);
   assert.equal((quoteSendHandler.match(/const id = 'b2bking_field_'\+item;/g) || []).length, 3);
+});
+
+
+test('bulk order cream variation visibility uses immutable DOM references', () => {
+  for (const name of ['button', 'parentId', 'variations', 'parentContainer']) {
+    assert.ok(bulkOrderVariationVisibilityHandler.includes('const ' + name + ' ='));
+    assert.ok(!bulkOrderVariationVisibilityHandler.includes('var ' + name + ' ='));
+    assert.ok(!bulkOrderVariationVisibilityHandler.includes('let ' + name + ' ='));
+  }
+  assert.ok(bulkOrderVariationVisibilityHandler.includes("row.classList.remove('b2bking_bulkorder_form_container_content_line_cream_hidden')"));
+  assert.ok(bulkOrderVariationVisibilityHandler.includes("row.classList.add('b2bking_bulkorder_form_container_content_line_cream_hidden')"));
+});
+
+test('bulk order back-to-top handler uses an immutable click target', () => {
+  assert.ok(bulkOrderBackTopHandler.includes("const button = event.target.closest('.b2bking_bulkorder_back_top');"));
+  assert.ok(!bulkOrderBackTopHandler.includes("var button = event.target.closest('.b2bking_bulkorder_back_top');"));
+  assert.ok(!bulkOrderBackTopHandler.includes("let button = event.target.closest('.b2bking_bulkorder_back_top');"));
+  assert.ok(bulkOrderBackTopHandler.includes("window.scrollTo({top: 0, behavior: 'smooth'});"));
 });
