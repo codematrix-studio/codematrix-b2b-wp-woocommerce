@@ -232,14 +232,14 @@
 		}
 
 		function set_table_size_classes(){
-			var element = document.querySelector('.b2bking_bulkorder_form_container_top');
+			const element = document.querySelector('.b2bking_bulkorder_form_container_top');
 			if (!element){
 				return;
 			}
 
-			var width = element.getBoundingClientRect().width;
-			var containers = document.querySelectorAll('.b2bking_bulkorder_form_container');
-			var breakpoints = [
+			const width = element.getBoundingClientRect().width;
+			const containers = document.querySelectorAll('.b2bking_bulkorder_form_container');
+			const breakpoints = [
 				{width: 1050, className: 'b2bking_form_size_1050'},
 				{width: 900, className: 'b2bking_form_size_900'},
 				{width: 750, className: 'b2bking_form_size_750'},
