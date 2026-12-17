@@ -206,8 +206,8 @@
 			if (input) input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
 
-		var isIndigo = $('#b2bking_indigo_order_form').val();
-		var isCream = $('#b2bking_indigo_order_form.b2bking_cream_order_form').val();
+		const isIndigo = $('#b2bking_indigo_order_form').val();
+		const isCream = $('#b2bking_indigo_order_form.b2bking_cream_order_form').val();
 
 		function line_has_sumup_variations(line){
 			const classes = $(line).attr('class').split(/\s+/);
