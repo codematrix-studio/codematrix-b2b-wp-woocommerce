@@ -1,3 +1,19 @@
+## 303. JavaScript — registration field setup bindings (2026-12-17)
+
+**Source commit:** `39de50649b0caae6284770407f8e7e505c46f373`.
+**Final regression-test commit:** `2f5ff498a2f2bed484cf644d7648554a715799fc`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Started modernizing the Custom Registration Fields section. Changed five read-only bindings to `const`: VAT `optionalLabel` and `requiredMarker`, registration `selectedRoleDropdown` and `selectedValue`, and the delayed callback's `selectedRoleSelector`. Added a bounded section extraction and regression assertions for these five declarations.
+
+**Validation status at entry:**
+- Production bundle workflow #96 ([run 50039924943](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039924943)) — **QUEUED**.
+- Static CI #2544 ([run 50039924878](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039924878)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1115 ([run 50039924937](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039924937)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 302. JavaScript — finish offer PDF mutable state scoping (2026-12-17)
 
 **Source commit:** `ceef0fdce10cff9847730c606bdb535d6e7518ff`.
