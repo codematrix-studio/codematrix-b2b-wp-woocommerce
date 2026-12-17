@@ -16,6 +16,10 @@ const themeIntegrationSetup = source.split('// Интеграции с тема�
 const amedeoHandler = source.split('// Amedeo:')[1].split('// Riode:')[0];
 const riodeStepHandler = source.split('// Riode: сохраняем шаг поля')[1].split('// Porto:')[0];
 const portoHandler = source.split('// Porto:')[1].split('// Riode: синхронизируем')[0];
+const riodeCartSyncHandler = source.split('// Riode: синхронизируем количество')[1].split('// Riode: обновляем data-quantity')[0];
+const riodeButtonSyncHandler = source.split('// Riode: обновляем data-quantity')[1].split('// Divi:')[0];
+const diviHandler = source.split('// Divi:')[1].split('// Greenshift:')[0];
+const greenshiftHandler = source.split('// Greenshift:')[1].split('var isIndigo')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -65,4 +69,33 @@ test('Porto quantity integration uses immutable local bindings', () => {
     assert.match(portoHandler, new RegExp('const ' + name + ' ='));
   }
   assert.match(portoHandler, /woocommerce-variations-table/);
+});
+
+
+test('Riode cart-button synchronization uses immutable local bindings', () => {
+  assert.doesNotMatch(riodeCartSyncHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['button', 'parent', 'input']) {
+    assert.match(riodeCartSyncHandler, new RegExp('const ' + name + ' ='));
+  }
+});
+
+test('Riode quantity-button synchronization uses immutable local bindings', () => {
+  assert.doesNotMatch(riodeButtonSyncHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['control', 'parent', 'input', 'buttonParent', 'addButton']) {
+    assert.match(riodeButtonSyncHandler, new RegExp('const ' + name + ' ='));
+  }
+});
+
+test('Divi quantity integration uses immutable local bindings', () => {
+  assert.doesNotMatch(diviHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['control', 'parent', 'input']) {
+    assert.match(diviHandler, new RegExp('const ' + name + ' ='));
+  }
+});
+
+test('Greenshift quantity integration uses immutable local bindings', () => {
+  assert.doesNotMatch(greenshiftHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['control', 'parent', 'input']) {
+    assert.match(greenshiftHandler, new RegExp('const ' + name + ' ='));
+  }
 });
