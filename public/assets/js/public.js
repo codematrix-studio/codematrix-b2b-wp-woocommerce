@@ -272,28 +272,28 @@
 		/* Conversations START */
 
 		// При открытии переписки прокручиваем контейнер к последнему сообщению.
-		var conversationMessagesContainer = document.getElementById('b2bking_conversation_messages_container');
+		const conversationMessagesContainer = document.getElementById('b2bking_conversation_messages_container');
 		if (conversationMessagesContainer){
 			conversationMessagesContainer.scrollTop = conversationMessagesContainer.scrollHeight;
 		}
 
 		// On clicking "Send message" inside conversation in My account
 		document.body.addEventListener('click', function(event){
-			var messageButton = event.target.closest('#b2bking_conversation_message_submit');
+			const messageButton = event.target.closest('#b2bking_conversation_message_submit');
 			if (!messageButton) return;
-			var messageButtonOriginal = messageButton.innerHTML;
+			const messageButtonOriginal = messageButton.innerHTML;
 			// loader icon
 			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(messageButton).find('.b2bking_myaccount_conversation_endpoint_button_icon'));
 			$(messageButton).find('.b2bking_myaccount_conversation_endpoint_button_icon').remove();
 			// Run ajax request
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingconversationmessage',
 	            security: b2bking_display_settings.security,
 	            message: $('#b2bking_conversation_user_new_message').val(),
 	            conversationid: $('#b2bking_conversation_id').val(),
 	        };
 
-			var requestBody = new URLSearchParams(datavar);
+			const requestBody = new URLSearchParams(datavar);
 
 			fetch(b2bking_display_settings.ajaxurl, {
 				method: 'POST',
