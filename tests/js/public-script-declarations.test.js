@@ -224,8 +224,8 @@ test('bulk-order quantity helpers use explicit mutable and immutable bindings', 
 
   assert.ok(bulkOrderQuantityStockHandler.includes('let productID = 0;'));
   assert.ok(!bulkOrderQuantityStockHandler.includes('var productID = 0;'));
-  assert.ok(bulkOrderQuantityStockHandler.includes(String.raw`const classList = classes.split(/\\s+/);`));
-  assert.ok(!bulkOrderQuantityStockHandler.includes(String.raw`var classList = classes.split(/\\s+/);`));
+  assert.ok(bulkOrderQuantityStockHandler.includes(String.raw`const classList = classes.split(/\s+/);`));
+  assert.ok(!bulkOrderQuantityStockHandler.includes(String.raw`var classList = classes.split(/\s+/);`));
   assert.ok(bulkOrderQuantityStockHandler.includes('let cartQuantity = 0;'));
   assert.ok(!bulkOrderQuantityStockHandler.includes('var cartQuantity = 0;'));
   assert.ok(bulkOrderQuantityStockHandler.includes('const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);'));
