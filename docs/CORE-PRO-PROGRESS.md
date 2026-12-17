@@ -1,3 +1,19 @@
+## 299. JavaScript — offer add AJAX payload binding (2026-12-17)
+
+**Source commit:** `12a9f640e5e25aa0aa3851b5d130f2518429d316`.
+**Final regression-test commit:** `644429d6ec6adbaf61311cac3df0a7093ce11396`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the offer-add handler's `datavar` binding from `var` to `const`. The object itself remains mutable: the handler adds `product_attributes` and builds request fields from its properties; only the local reference is immutable. Extended the offer-add regression test to cover the binding.
+
+**Validation status at entry:**
+- Production bundle workflow #92 ([run 50039410844](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039410844)) — **QUEUED**.
+- Static CI #2532 ([run 50039410803](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039410803)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1111 ([run 50039410935](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039410935)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 298. JavaScript — offer add handler immutable references (2026-12-17)
 
 **Source commit:** `82551cea3233c36fe6ffc80a812804c1df429abc`.
