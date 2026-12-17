@@ -1,3 +1,22 @@
+## 286. Public JavaScript — no-file quote vendor collections and values (2026-12-17)
+
+**Source commits:** `b17ce5c38cda73185bf1f82e8ab34be04d4135fd` (five vendor arrays), `27c5c18bf8d78b5b6f86d526ea10feb9b86406f1` (five vendor values).
+**Final regression-test commit:** `627151b42a878d735e91ffd67d2b1e5739fce0cd`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the no-attachment branch of custom quote submission:
+- Changed five vendor collection arrays (three `vendors`, two `vendors2`) from `var` to `const`. Their contents remain mutable through the existing `.push()` calls.
+- Changed five callback-local `value` bindings from `let` to `const`; these values are read and appended to the corresponding arrays, not reassigned.
+- Added regression assertions scoped to the no-file branch, checking all five arrays, all five immutable value bindings, and their existing collection operations.
+
+**Validation status at this entry:**
+- Production bundle workflow #79 ([run 50034860612](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034860612)) — **SUCCESS**.
+- Static CI #2491 ([run 50034910411](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034910411)) — **IN_PROGRESS** on PHP 8.2, 8.3, 8.4 and 8.5; production-bundle verification had passed in all four jobs when recorded; regression tests were still running.
+- Runtime CI #1098 ([run 50034860566](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034860566)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 285. Public JavaScript — quote upload vendor collection bindings (2026-12-17)
 
 **Source commit:** `ba197af6813fad475a11e2b2dbae670c06550e36`.
