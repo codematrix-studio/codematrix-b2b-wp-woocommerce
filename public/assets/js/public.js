@@ -2488,13 +2488,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			let priceListString = '';
 			Object.entries(prices).forEach(function(entry){
-				var idString = entry[0];
-				var price = entry[1];
-				var id = idString.split('B2BKINGPRICE')[0];
+				const idString = entry[0];
+				const price = entry[1];
+				const id = idString.split('B2BKINGPRICE')[0];
 				priceListString += id + ':' + price + '|';
 			});
 
-			var data = new URLSearchParams({
+			const data = new URLSearchParams({
 				action: 'b2bking_bulkorder_save_list',
 				security: b2bking_display_settings.security,
 				productstring: productString,
