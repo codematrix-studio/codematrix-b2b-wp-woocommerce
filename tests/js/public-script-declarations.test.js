@@ -640,14 +640,14 @@ test('bulk order back-to-top handler uses an immutable click target', () => {
 });
 
 test('accounting subtotal helpers use correctly scoped state bindings', () => {
-  assert.match(accountingSubtotalState, /let scopeId = b2bking_accountingsubtotals_scope_ids\\.get\\(areaElement\\);/);
-  assert.doesNotMatch(accountingSubtotalState, /\\bvar\\s+scopeId\\s*=/);
+  assert.match(accountingSubtotalState, /let scopeId = b2bking_accountingsubtotals_scope_ids\.get\(areaElement\);/);
+  assert.doesNotMatch(accountingSubtotalState, /\bvar\s+scopeId\s*=/);
   const formatter = source.split('function b2bking_format_price_via_ajax')[1].split('// Read VAT toggle preference')[0];
-  assert.match(formatter, /const current_request_id = b2bking_accountingsubtotals_request_ids\\[areaId\\];/);
-  assert.match(formatter, /const datavar = new URLSearchParams\\(\\{/);
-  assert.doesNotMatch(formatter, /\\bvar\\s+(?:current_request_id|datavar)\\s*=/);
-  assert.match(formatter, /current_request_id === b2bking_accountingsubtotals_request_ids\\[areaId\\]/);
-  assert.match(formatter, /body: datavar\\.toString\\(\\)/);
+  assert.match(formatter, /const current_request_id = b2bking_accountingsubtotals_request_ids\[areaId\];/);
+  assert.match(formatter, /const datavar = new URLSearchParams\(\{/);
+  assert.doesNotMatch(formatter, /\bvar\s+(?:current_request_id|datavar)\s*=/);
+  assert.match(formatter, /current_request_id === b2bking_accountingsubtotals_request_ids\[areaId\]/);
+  assert.match(formatter, /body: datavar\.toString\(\)/);
 });
 
 test('bulk-order mode snapshots use immutable declarations', () => {
@@ -659,10 +659,9 @@ test('bulk-order mode snapshots use immutable declarations', () => {
   assert.ok(source.includes('if (isIndigo !== undefined){'));
 });
 
-
 test('custom quote location and email field use correctly scoped bindings', () => {
   assert.match(quoteSendHandler, /let location = 'standard';/);
-  assert.doesNotMatch(quoteSendHandler, /\\bvar\\s+location\\s*=/);
-  assert.match(source, /const emailField = document\\.getElementById\\('b2bking_request_custom_quote_email'\\);/);
-  assert.doesNotMatch(source, /\\bvar\\s+emailField\\s*=/);
+  assert.doesNotMatch(quoteSendHandler, /\bvar\s+location\s*=/);
+  assert.match(source, /const emailField = document\.getElementById\('b2bking_request_custom_quote_email'\);/);
+  assert.doesNotMatch(source, /\bvar\s+emailField\s*=/);
 });
