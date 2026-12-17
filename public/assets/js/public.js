@@ -981,7 +981,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				const offerId = offerButton.value;
 				
 				// Check for unselected required dropdowns and trigger validation
-				var hasUnselectedDropdowns = false;
+				let hasUnselectedDropdowns = false;
 				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
 					const selectedValue = $(this).val();
 					if (!selectedValue || selectedValue === '') {
