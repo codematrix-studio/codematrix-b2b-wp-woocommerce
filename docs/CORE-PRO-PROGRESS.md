@@ -1,3 +1,19 @@
+## 282. Public JavaScript — immutable bindings in custom quote submission (2026-12-17)
+
+**Source commit:** `f49c754eea3c0b27a18cb4a5c865d40400e3fbc5`.
+**Regression-test commit:** `98d9b3937008e0744d2c51286e53bfeea6373326`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five local bindings in the custom quote submission handler from `var` to `const`: `quoteButton`, `requiredids`, `checkboxfield`, `quotetextids` and `quotecheckboxids`. These references are not reassigned. Mutable values and the request/upload logic were left unchanged. Added a focused regression test that checks the five bindings in the bounded custom-quote handler section.
+
+**Validation status:**
+- Production bundle workflow #74 ([run 50031749440](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50031749440)) — **SUCCESS**; refreshed `public.min.js`.
+- Static CI #2472 ([run 50031817187](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50031817187)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5. Production-bundle verification and all standalone JavaScript regression tests passed in all four jobs.
+- Runtime CI #1093 ([run 50031749511](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50031749511)) — **IN PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 281. Public JavaScript — поэтапная модернизация локальных объявлений (2026-12-17)
 
 **Исходный код:** `public/assets/js/public.js`.
