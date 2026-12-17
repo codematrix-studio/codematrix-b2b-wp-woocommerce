@@ -1,3 +1,19 @@
+## 320. JavaScript — update and delete subaccount request bindings (2026-12-17)
+
+**Source commit:** `fb0f4a1492139e71342aecf75e0c1500aee3c588`.
+**Final regression-test commit:** `0831f0d0dc22c49ba1fc442f5092eb4614fafdd7`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Finished the update-subaccount handler's custom-field list binding by changing `customfields` to `const`; its per-field `value` remains mutable because it may fall back from an input to a select. In the delete-subaccount handler, changed `deleteSubaccountButton`, `deleteSubaccountButtonOriginal`, the AJAX `datavar` object and `requestBody` to `const`. Added a bounded delete-handler extraction and regression test.
+
+**Validation status at entry:**
+- Production bundle workflow #115 ([run 50041973287](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041973287)) — **PENDING**.
+- Static CI #2602 ([run 50041998718](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041998718)) — **QUEUED**.
+- Runtime CI #1134 ([run 50041973207](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041973207)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 319. JavaScript — subaccount update permissions and payload bindings (2026-12-17)
 
 **Source commits:** `67be278eaa53f538566a7771b6193b72948bb51f`, `45d03dfe5a55f3b3a06a931c5f676c5f36df8539`.
