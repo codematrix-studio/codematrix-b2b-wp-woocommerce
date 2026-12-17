@@ -92,7 +92,7 @@ test('bulk order shared state and initial price values use block scope', () => {
 });
 
 test('bulk order product selection uses immutable DOM lookups', () => {
-  for (const name of ['result', 'parent', 'productClass', 'productID', 'productField']) {
+  for (const name of ['result', 'parent', 'productClass', 'productID', 'productField', 'quantityField', 'livesearch', 'clearButton']) {
     assert.ok(bulkOrderProductSelectionHandler.includes('const ' + name + ' ='));
     assert.ok(!bulkOrderProductSelectionHandler.includes('var ' + name + ' ='));
     assert.ok(!bulkOrderProductSelectionHandler.includes('let ' + name + ' ='));
