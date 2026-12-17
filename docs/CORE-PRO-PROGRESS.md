@@ -4864,3 +4864,19 @@ Added a regression test to prohibit `var` declarations and verify representative
 **Validation:** Static CI [#50055061178](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50055061178) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the full standalone JavaScript regression suite, PHP syntax, JavaScript/JSX syntax and JSON checks.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+
+## 334. Bulk-order template and request bindings (2026-12-17)
+
+**Production commit:** `c914211ab26ce3da8b27bff85df942276eae79fb`.
+**Regression-test commit:** `4ec3bd6fa18ba469bd1e0aad282cac7c48a67654`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+В подготовке строки цены для новой строки bulk-order `pricetextvar` переведена на `let`, поскольку она переназначается настройками accounting subtotals и quote. В сохранении списка `productString` переведена на `let`, поскольку накапливает выбранные товары. В обработчике поиска товара объект параметров AJAX `datavar` переведён на `const`: объект создаётся один раз и передаётся в URLSearchParams без переназначения.
+
+Добавлены регрессионные проверки фактической изменяемости всех трёх переменных. Изменения не затрагивают формат запроса, HTML шаблона или поведение сохранения списка.
+
+**Validation:** Minification workflow for production `public.js` passed. Static CI [#50057350347](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057350347) was still running at the time of this entry; no full-suite pass is claimed yet.
+
+**Локальная проверка:** Herd/browser acceptance не запускались.
