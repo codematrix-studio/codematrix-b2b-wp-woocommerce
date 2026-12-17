@@ -2439,19 +2439,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
-			var saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button');
+			const saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button');
 			if (!saveButton || saveButton.dataset.requestPending === '1'){
 				return;
 			}
 
-			var title = window.prompt(b2bking_display_settings.save_list_name, "");
+			const title = window.prompt(b2bking_display_settings.save_list_name, "");
 			if (title === '' || title === null){
 				return;
 			}
 
 			var productString = '';
 			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productElement){
-				var selectedProductClass = Array.from(productElement.classList).find(function(className){
+				const selectedProductClass = Array.from(productElement.classList).find(function(className){
 					return className.includes('b2bking_selected_product_id_');
 				});
 
@@ -2459,8 +2459,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 					return;
 				}
 
-				var productID = selectedProductClass.split('_')[4];
-				var quantityField = productElement.parentElement
+				const productID = selectedProductClass.split('_')[4];
+				const quantityField = productElement.parentElement
 					? productElement.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
 					: null;
 				var quantity = quantityField ? quantityField.value : '';
