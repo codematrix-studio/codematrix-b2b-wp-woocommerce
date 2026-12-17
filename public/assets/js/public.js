@@ -530,7 +530,7 @@
 			const quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
 			if (!quoteButton) return;
 		
-			var location = 'standard';
+			let location = 'standard';
 			if (quoteButton.classList.contains('b2bking_shortcode_send')){
 				location = 'shortcode';
 			}
@@ -928,7 +928,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		function validateEmail(email) {
-			var emailField = document.getElementById('b2bking_request_custom_quote_email');
+			const emailField = document.getElementById('b2bking_request_custom_quote_email');
 			if (!emailField) {
 				return true;
 			}
