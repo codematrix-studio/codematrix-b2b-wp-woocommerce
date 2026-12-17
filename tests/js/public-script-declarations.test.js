@@ -47,6 +47,7 @@ const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order p
 const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
 const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
+const bulkOrderTotalsFirstPass = bulkOrderSection.split('function calculateBulkOrderTotals()')[1].split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
@@ -93,6 +94,19 @@ test('bulk order shared state and initial price values use block scope', () => {
     assert.ok(bulkOrderSection.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+  }
+});
+
+test('bulk order totals first pass uses immutable product lookups', () => {
+  assert.equal((bulkOrderTotalsFirstPass.match(/const classList =/g) || []).length, 2);
+  assert.doesNotMatch(bulkOrderTotalsFirstPass, /\\bvar\\s+classList\\s*=/);
+  for (const declaration of [
+    "const productID = item.split('_')[4];",
+    "const quantity = window.B2bkingTieredPricingUtils.parseQuantity($(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(), 0);",
+    "const index = productID + 'B2BKINGPRICE';",
+    "const indexTiers = productID + 'B2BTIERPRICE';"
+  ]) {
+    assert.ok(bulkOrderTotalsFirstPass.includes(declaration));
   }
 });
 
