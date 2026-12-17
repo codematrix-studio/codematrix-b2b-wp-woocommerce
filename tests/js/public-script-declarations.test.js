@@ -45,6 +45,7 @@ const bulkOrderProductClearHandler = bulkOrderSection.split('// Сброс вы�
 const bulkOrderAddCartHandler = bulkOrderSection.split('// on click add to cart')[1].split('function get_sumupvar_qty_other_elements')[0];
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
+const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
@@ -92,6 +93,17 @@ test('bulk order shared state and initial price values use block scope', () => {
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
   }
+});
+
+test('bulk order quantity change handler scopes fallback state', () => {
+  assert.ok(bulkOrderQuantityChangeHandler.includes('const quantityField = event.target;'));
+  assert.ok(bulkOrderQuantityChangeHandler.includes("const max = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).attr('max'), -1);"));
+  for (const name of ['textinput', 'classes', 'theme']) {
+    assert.ok(bulkOrderQuantityChangeHandler.includes('let ' + name + ' ='));
+    assert.ok(!bulkOrderQuantityChangeHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderQuantityChangeHandler.includes("textinput = $(quantityField).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');"));
+  assert.ok(bulkOrderQuantityChangeHandler.includes("theme = 'cream';"));
 });
 
 test('bulk order variation quantity helper scopes loop and total state', () => {
