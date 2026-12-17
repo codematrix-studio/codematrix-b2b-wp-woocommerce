@@ -210,14 +210,14 @@
 		var isCream = $('#b2bking_indigo_order_form.b2bking_cream_order_form').val();
 
 		function line_has_sumup_variations(line){
-			var classes = $(line).attr('class').split(/\s+/);
+			const classes = $(line).attr('class').split(/\s+/);
 
-			var variationClass = null;
+			let variationClass = null;
 			
 			// Iterate through each class to find the variation class
-			for (var i = 0; i < classes.length; i++) {
+			for (let i = 0; i < classes.length; i++) {
 			    // Check if the class matches the pattern "sum_up_variations_"
-			    var match = classes[i].match(/^sum_up_variations_(\d+)$/);
+			    const match = classes[i].match(/^sum_up_variations_(\d+)$/);
 			    if (match) {
 			        variationClass = classes[i];
 			        break;
