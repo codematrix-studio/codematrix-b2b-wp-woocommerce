@@ -648,7 +648,7 @@
 			        if (quotefileids !== ''){
 			        	// if there are files
 			        	const nroffiles = parseInt(quotefileidssplit.length);
-			        	var currentnr = 1;
+			        	let currentnr = 1;
 			        	if (currentnr <= nroffiles){
 			        		quotefileidssplit.forEach(function(item, index, array){
 
