@@ -2734,20 +2734,20 @@ fetch(b2bking_display_settings.ajaxurl, {
 		const step = Object;
 		const val = Object;
 
-		var currentline;
+		let currentline;
 
 		// In WooCommerce AJAX add to cart, if 2 add to cart calls run at approx the same time, the WC function sets the cart to specific contents
 		// The second WC function that runs can replace the first, and products will be missing
 		// The solution we apply is to always wait until a call finishes before we start a new one.
 		// we track if it's clear or not
-		var addCartClear = 'yes';
+		let addCartClear = 'yes';
 
 		// let's populate prices initially from the html value
-		let initialhtmlprices = $('#b2bking_initial_prices').val();
+		const initialhtmlprices = $('#b2bking_initial_prices').val();
 		if (initialhtmlprices !== undefined){
-			let htmlprices = initialhtmlprices.split('|');
+			const htmlprices = initialhtmlprices.split('|');
 			htmlprices.forEach(function(textinput) {
-				let idprice = textinput.split('-');
+				const idprice = textinput.split('-');
 				if (idprice[0] !== ''){
 					prices[idprice[0]+'B2BKINGPRICE'] = parseFloat(idprice[1]);
 					pricetiers[idprice[0]+'B2BTIERPRICE'] = idprice[2];
