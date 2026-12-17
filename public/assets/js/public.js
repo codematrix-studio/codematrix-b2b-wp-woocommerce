@@ -1686,10 +1686,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (!countryField) {
 				countryField = document.getElementById('shipping-country');
 			}
-			var country = countryField ? countryField.value : undefined;
-			var vatValidationSnapshot = b2bking_begin_vat_validation(vatnumber, country, vatNumberField, countryField);
+			const country = countryField ? countryField.value : undefined;
+			const vatValidationSnapshot = b2bking_begin_vat_validation(vatnumber, country, vatNumberField, countryField);
 			
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingvalidatevat',
 	            security: b2bking_display_settings.security,
 	            vat: vatnumber,
@@ -1761,7 +1761,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    var expires;
 
 		    if (days) {
-		        var date = new Date();
+		        const date = new Date();
 		        date.setTime(date.getTime() + (days * 24 * 60 * 60 * parseFloat(b2bking_display_settings.cookie_expiration_days)));
 		        expires = "; expires=" + date.toGMTString();
 		    } else {
@@ -1838,7 +1838,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		let b2bkingDeliveryCountryVatGeneration = 0;
 
 		function exempt_vat_delivery_country(){
-			var shippingCountryField = document.querySelector('#shipping_country');
+			const shippingCountryField = document.querySelector('#shipping_country');
 			if (!shippingCountryField) {
 				return;
 			}
