@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function getLifecycleSource() {
-  const startMarker = 'var b2bking_bulkorder_search_states = new WeakMap();';
+  const startMarker = 'const b2bking_bulkorder_search_states = new WeakMap();';
   const endMarker = '// При включённом режиме целых значений убираем дробную часть количества.';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Bulk-order search lifecycle helper must exist');
@@ -206,8 +206,8 @@ test('scheduled searches re-check the input and parent before running their call
 
 test('all three bulk-order search variants use per-input state and no shared timestamp gate', () => {
   const searchBlocks = [
-    source.slice(source.indexOf("var productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')"),
-      source.indexOf("var prices = Object")),
+    source.slice(source.indexOf("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')"),
+      source.indexOf("// on click add to cart")),
     source.slice(source.indexOf("var classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)')"),
       source.indexOf('// cream multiselect checkbox')),
     source.slice(source.indexOf("var creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream')"),
