@@ -47,7 +47,7 @@ const bulkOrderProductSearchHandler = bulkOrderSection
   .split("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')")[1]
   .split('// on click add to cart')[0];
 const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
-const bulkOrderPriceTemplateState = bulkOrderSection.split('// On clicking "new line", prepend newline to button container')[0];
+const bulkOrderPriceTemplateState = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[0];
 const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[1].split("// on click 'save list'")[0];
 const bulkOrderSaveListHandler = bulkOrderSection.split("// on click 'save list' in bulk order form")[1].split('// Each bulk-order product search input owns its own debounce timer')[0];
 const bulkOrderProductSelectionHandler = bulkOrderSection.split('// Выбор найденного товара в строке bulk-order без jQuery.')[1].split('// Сброс выбранного товара в строке bulk-order.')[0];
