@@ -403,7 +403,7 @@ class B2BKing_Group_Rules_Pro {
         wp_enqueue_script(
             'b2bking-group-rules-pro-js',
             $plugin_url . 'admin/assets/js/group-rules-pro.js',
-            array('jquery'),
+            array('jquery', 'jquery-ui-sortable', 'b2bking-sweetalert2'),
             B2BKING_VERSION,
             true
         );
