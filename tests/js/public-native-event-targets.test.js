@@ -24,7 +24,7 @@ function extractBlock(startMarker, endMarker, description) {
 function assertUsesCapturedTarget(block, targetName, description) {
   assert.match(
     block,
-    new RegExp(`var ${targetName} = event\\.target;`),
+    new RegExp(`(?:const|let|var) ${targetName} = event\\.target;`),
     `${description} must capture event.target before using the element`
   );
   assert.doesNotMatch(
