@@ -1,3 +1,19 @@
+## 312. JavaScript — checkout required validation bindings (2026-12-17)
+
+**Source commit:** `5657ff03628c5113c5a643acf76b6231c2811735`.
+**Final regression-test commit:** `55b574c5adb02372059f333ea610d0ff66a68482`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the Custom Registration Fields checkout-required validation handler, changed `fields` and four branch-local `parent`/`text` bindings from mutable declarations to `const`. These values are read only while the mutable `invalid` flag remains `let`. Added a bounded extraction of the checkout-validation subhandler and assertions for the exact declaration counts.
+
+**Validation status at entry:**
+- Production bundle workflow #105 ([run 50040961712](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040961712)) — **PENDING**.
+- Static CI #2573 ([run 50040961733](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040961733)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1124 ([run 50040961803](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040961803)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 311. JavaScript — cookie and delivery-country state scoping (2026-12-17)
 
 **Source commit:** `afebf2b0d92d998bb4bede8e05a4810f32de78b5`.
