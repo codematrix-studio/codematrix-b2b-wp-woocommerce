@@ -2850,7 +2850,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					// foreach line if it has selected class, get selected product ID 
 				    if (item.includes('b2bking_selected_product_id_')) {
 				    	const productID = item.split('_')[4];
-				    	let quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
+				    	const quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
 				    	if (quantity > 0){
 				    		// set product
 				    		productString+=productID+':'+quantity+'|';
@@ -2860,12 +2860,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 			// if not empty, send
 			if (productString !== ''){
-				var bulkorderAddButtonOriginal = bulkorderAddButton.innerHTML;
+				const bulkorderAddButtonOriginal = bulkorderAddButton.innerHTML;
 				bulkorderAddButton.dataset.requestPending = '1';
 				// replace icon with loader in the clicked bulk-order form only
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(bulkorderAddButton).find('.b2bking_bulkorder_form_container_bottom_add_button_icon'));
 				$(bulkorderAddButton).find('.b2bking_bulkorder_form_container_bottom_add_button_icon').remove();
-				var datavar = {
+				const datavar = {
 		            action: 'b2bking_bulkorder_add_cart',
 		            security: b2bking_display_settings.security,
 		            productstring: productString,
@@ -2889,7 +2889,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 						window.location = b2bking_display_settings.carturl;
 					} else {
 						// show "added to cart text"
-						let svg = '<svg class="b2bking_bulkorder_form_container_bottom_add_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 21 19"><path fill="#fff" d="M18.401 11.875H7.714l.238 1.188h9.786c.562 0 .978.53.854 1.087l-.202.901a2.082 2.082 0 011.152 1.87c0 1.159-.93 2.096-2.072 2.079-1.087-.016-1.981-.914-2.01-2.02a2.091 2.091 0 01.612-1.543H8.428c.379.378.614.903.614 1.485 0 1.18-.967 2.131-2.14 2.076-1.04-.05-1.886-.905-1.94-1.964a2.085 2.085 0 011.022-1.914L3.423 2.375H.875A.883.883 0 010 1.485V.89C0 .399.392 0 .875 0h3.738c.416 0 .774.298.857.712l.334 1.663h14.32c.562 0 .978.53.854 1.088l-1.724 7.719a.878.878 0 01-.853.693zm-3.526-5.64h-1.75V4.75a.589.589 0 00-.583-.594h-.584a.589.589 0 00-.583.594v1.484h-1.75a.589.589 0 00-.583.594v.594c0 .328.26.594.583.594h1.75V9.5c0 .328.261.594.583.594h.584a.589.589 0 00.583-.594V8.016h1.75a.589.589 0 00.583-.594v-.594a.589.589 0 00-.583-.594z"></path></svg>';
+						const svg = '<svg class="b2bking_bulkorder_form_container_bottom_add_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 21 19"><path fill="#fff" d="M18.401 11.875H7.714l.238 1.188h9.786c.562 0 .978.53.854 1.087l-.202.901a2.082 2.082 0 011.152 1.87c0 1.159-.93 2.096-2.072 2.079-1.087-.016-1.981-.914-2.01-2.02a2.091 2.091 0 01.612-1.543H8.428c.379.378.614.903.614 1.485 0 1.18-.967 2.131-2.14 2.076-1.04-.05-1.886-.905-1.94-1.964a2.085 2.085 0 011.022-1.914L3.423 2.375H.875A.883.883 0 010 1.485V.89C0 .399.392 0 .875 0h3.738c.416 0 .774.298.857.712l.334 1.663h14.32c.562 0 .978.53.854 1.088l-1.724 7.719a.878.878 0 01-.853.693zm-3.526-5.64h-1.75V4.75a.589.589 0 00-.583-.594h-.584a.589.589 0 00-.583.594v1.484h-1.75a.589.589 0 00-.583.594v.594c0 .328.26.594.583.594h1.75V9.5c0 .328.261.594.583.594h.584a.589.589 0 00.583-.594V8.016h1.75a.589.589 0 00.583-.594v-.594a.589.589 0 00-.583-.594z"></path></svg>';
 						$(bulkorderAddButton).html(svg + b2bking_display_settings.added_cart);
 						delete bulkorderAddButton.dataset.requestPending;
 						$( document.body ).trigger( 'wc_fragment_refresh' );
