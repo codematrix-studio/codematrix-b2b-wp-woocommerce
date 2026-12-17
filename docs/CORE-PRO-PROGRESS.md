@@ -1,3 +1,20 @@
+## 284. Public JavaScript — custom quote attachment upload bindings (2026-12-17)
+
+**Source commit:** `019e61ff595c8417059b9b1228f82daf7b7d442a`.
+**Regression-test commit:** `26592fe5478c36cc20cb6f459c65253e31fccfbf`.
+**Generated-bundle commit:** `569ddc34850589cb2e11b4b8872b83e65bc6364b`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five local declarations in the custom quote attachment-upload path from `var` to `const`: `nroffiles`, `fd`, `file`, `individual_file` and `contentType`. The FormData object remains mutable through its existing `.append()` calls; the file counter `currentnr` and other mutable state were left unchanged. Extended the bounded quote-handler regression test to assert all five declarations and retain the upload/property-update checks.
+
+**Validation status at this entry:**
+- Production bundle workflow #76 ([run 50033345782](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033345782)) — **SUCCESS**; refreshed `public.min.js` from the current main source.
+- Static CI #2479 ([run 50033364079](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033364079)) — **COMPLETED** on PHP 8.2, 8.3, 8.4 and 8.5; test commit `26592fe5478c36cc20cb6f459c65253e31fccfbf`. This run validates the source/tests before the generated-bundle commit; do not treat it as a byte-parity check of the later generated-bundle commit.
+- Runtime CI #1095 ([run 50033345758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033345758)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 283. Public JavaScript — custom quote request payload bindings (2026-12-17)
 
 **Source commit:** `e51a8263184ad0d517510a1f2c71fe9b53ca6e4e`.
