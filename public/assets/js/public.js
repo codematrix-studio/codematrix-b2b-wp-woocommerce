@@ -3393,16 +3393,16 @@ fetch(b2bking_display_settings.ajaxurl, {
 			// add to cart button MULTIPLE addition
 			document.body.addEventListener('click', function(event){
 				if (!event.target.closest('#b2bking_cream_add_selected.active')) return;
-				var eventButton = event.target.closest('#b2bking_cream_add_selected.active');
+				const eventButton = event.target.closest('#b2bking_cream_add_selected.active');
 				if (eventButton.dataset.requestPending === '1') return;
 
-				var multiple_add = [];
-				var multiple_productids = [];
-				var stop_general = false;
+				const multiple_add = [];
+				const multiple_productids = [];
+				let stop_general = false;
 
 				jQuery('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
-						var button = $(this).parent().parent().parent().find('.b2bking_bulkorder_cream_add');
+						const button = $(this).parent().parent().parent().find('.b2bking_bulkorder_cream_add');
 						if ($(button).hasClass('b2bking_none_in_stock')){
 							return true; // equivalent to continue to skip to next item;
 						}
