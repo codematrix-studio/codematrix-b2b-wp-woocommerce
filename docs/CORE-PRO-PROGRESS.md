@@ -3965,3 +3965,18 @@ Updated the lifecycle regression tests to assert the `const` modal/search bindin
 **Validation:** Static CI [#49986961589](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986961589) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. Full WordPress/WooCommerce runtime CI [#49986871960](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986871960) is running on PHP 8.2 and 8.5; both jobs have completed installation and are proceeding to browser acceptance. Local Herd/live-admin acceptance has not been run.
 
 **Status:** first narrow JavaScript modernization pass complete. Continue module-by-module; do not mass-convert the large global admin or public bundles in one change.
+
+
+## 302. Tiered Pricing — modernize the shared fractional-quantity utility (2026-12-17)
+
+**Production commit:** `40d1e30c4c2a1c7544a2dac81eecb6e3ca3905af`.
+**Regression-test commits:** `245cbd97505c4a318bd3fb3576235b1e821148c6`, `48e2bbb51eafd274316774827d831d384bf256da`, `62f181adebc3278a018d1fe34e411605d2870d20`.
+**Files:** `public/assets/js/tiered-pricing-utils.js`, `tests/js/tiered-pricing-utils.test.js`.
+
+Converted all 15 function-scoped `var` declarations in the shared tier utility to block-scoped declarations. Immutable intermediate values use `const`; only the running total and loop index use `let`. The module remains UMD/CommonJS-compatible and preserves its four exported helper names and calculation behavior.
+
+Added a regression test that prevents `var` declarations from returning and verifies the two mutable bindings. Existing tests continue to cover localized fractional parsing, range matching, and minimum/step alignment.
+
+**Validation:** Static CI [#49987307818](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987307818) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the full JavaScript regression suite. WordPress/WooCommerce runtime CI [#49987144500](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987144500) is running on PHP 8.2 and 8.5; both jobs passed the runtime smoke tests and are in browser acceptance. Local Herd/live-admin acceptance has not been run.
+
+**Status:** this small shared helper is modernized. Continue with isolated admin modules before attempting the large `adminglobal.js` or `public.js` files.
