@@ -1523,7 +1523,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				// New for My Account VAT
 				if (parseInt(b2bking_display_settings.myaccountloggedin) === 1){
 					// check VAT countries
-					let vatCountries = $('#b2bking_custom_billing_vat_countries_field input').prop('placeholder');
+					const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').prop('placeholder');
 					const billingCountry = $('#billing_country').val();
 					if (vatCountries !== undefined){
 						if ( (! (vatCountries.includes(billingCountry))) || billingCountry.trim().length === 0){
@@ -1586,14 +1586,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// При смене страны плательщика обновляем checkout после штатной задержки WooCommerce.
 		document.body.addEventListener('change', function(event){
-			var countryField = event.target;
+			const countryField = event.target;
 			if (!countryField.matches('#billing_country')) return;
 			b2bking_schedule_billing_country_checkout_refresh(countryField);
 		});
 
 		// Обновление checkout при смене платёжного метода оставляем под настройкой плагина.
 		document.body.addEventListener('change', function(event){
-			var paymentMethodField = event.target;
+			const paymentMethodField = event.target;
 			if (!paymentMethodField.matches('input[name="payment_method"]')) return;
 			b2bking_schedule_payment_method_checkout_refresh(paymentMethodField);
 		});
@@ -1601,8 +1601,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		$( document ).on( 'updated_checkout', function() {
 
 		    // check VAT countries
-		    var vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();
-		    var billingCountry = $('#billing_country').val();
+		    const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();
+		    const billingCountry = $('#billing_country').val();
 		    if (vatCountries !== undefined){
 		    	var vatCountriesValue = String(vatCountries == null ? '' : vatCountries);
 		    	var billingCountryValue = billingCountry == null ? '' : String(billingCountry);
