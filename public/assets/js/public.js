@@ -1374,7 +1374,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			pdfMake.createPdf(docDefinition).download(b2bking_display_settings.offer_file_name + '.pdf', function() { 
 				// set a minimum of 600ms show time for the loader icon
 				const finaltime = Date.now();
-				var differenceTime = finaltime-initialclicktime;
+				const differenceTime = finaltime-initialclicktime;
 				var leftToPass = 600-differenceTime;
 				if (leftToPass < 1){
 					leftToPass = 1; // should not be negative
