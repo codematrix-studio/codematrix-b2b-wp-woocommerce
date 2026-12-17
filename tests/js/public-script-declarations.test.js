@@ -45,11 +45,15 @@ const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
 const subaccountApprovalHandler = subaccountsSection.split('// Показываем настройку согласования заказов только при разрешённой покупке.')[1].split("document.addEventListener('click', function(event){")[0];
 
-test('bulk order save-list handler uses immutable lookup bindings', () => {
-  for (const name of ['saveButton', 'title', 'selectedProductClass', 'productID', 'quantityField']) {
+test('bulk order save-list handler uses block-scoped bindings', () => {
+  for (const name of ['saveButton', 'title', 'selectedProductClass', 'productID', 'quantityField', 'quantity', 'buttonOriginal', 'buttonIcon', 'loader']) {
     assert.ok(bulkOrderSaveListHandler.includes('const ' + name + ' ='));
     assert.ok(!bulkOrderSaveListHandler.includes('var ' + name + ' ='));
+    assert.ok(!bulkOrderSaveListHandler.includes('let ' + name + ' ='));
   }
+  assert.ok(bulkOrderSaveListHandler.includes("let priceListString = '';"));
+  assert.ok(!bulkOrderSaveListHandler.includes("var priceListString = '';"));
+  assert.ok(bulkOrderSaveListHandler.includes("priceListString += id + ':' + price + '|';"));
 });
 
 test('bulk order add-line handler uses immutable template bindings', () => {
