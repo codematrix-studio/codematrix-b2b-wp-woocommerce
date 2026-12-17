@@ -3977,7 +3977,7 @@ Converted all 15 function-scoped `var` declarations in the shared tier utility t
 
 Added a regression test that prevents `var` declarations from returning and verifies the two mutable bindings. Existing tests continue to cover localized fractional parsing, range matching, and minimum/step alignment.
 
-**Validation:** Static CI [#49987307818](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987307818) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the full JavaScript regression suite. WordPress/WooCommerce runtime CI [#49987144500](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987144500) is running on PHP 8.2 and 8.5; both jobs passed the runtime smoke tests and are in browser acceptance. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49987307818](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987307818) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the full JavaScript regression suite. Full WordPress/WooCommerce runtime CI [#49987144500](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987144500) completed successfully on PHP 8.2 and 8.5, including browser acceptance and all HTTP/lifecycle checks. Local Herd/live-admin acceptance has not been run.
 
 **Status:** this small shared helper is modernized. Continue with isolated admin modules before attempting the large `adminglobal.js` or `public.js` files.
 
@@ -3992,7 +3992,7 @@ Converted all 26 local `var` declarations in the Registration Files admin module
 
 Added lifecycle regression coverage for the explicit state bindings, timer/listener cleanup, and the intentional non-abort policy for an in-flight server migration slice. The runner still ignores completion callbacks after the page has detached and does not schedule another slice.
 
-**Validation:** Static CI [#49987634540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987634540) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. WordPress/WooCommerce runtime CI [#49987593317](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987593317) is running on PHP 8.2 and 8.5. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49987634540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987634540) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. Full WordPress/WooCommerce runtime CI [#49987593317](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987593317) completed successfully on PHP 8.2 and 8.5, including browser acceptance and all HTTP/lifecycle checks. Local Herd/live-admin acceptance has not been run.
 
 **Status:** Registration Files is modernized and static-regression verified. Runtime/browser validation remains in progress.
 
@@ -4007,6 +4007,6 @@ Converted all 52 local `var` declarations in the Price Storage admin module to `
 
 Extended the lifecycle regression test to prohibit `var` declarations and assert the intended mutable bindings. Existing checks for delayed notice scrolling, page-generation guards and cleanup remain in place. No request behavior or timer lifecycle was changed.
 
-**Validation:** Static CI [#49987821524](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987821524) passed on PHP 8.2, 8.3, 8.4 and 8.5. WordPress/WooCommerce runtime CI [#49987815224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987815224) passed its runtime smoke steps on PHP 8.2 and 8.5 and is proceeding through browser acceptance. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49987821524](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987821524) passed on PHP 8.2, 8.3, 8.4 and 8.5. Runtime CI [#49987815224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987815224) completed successfully on PHP 8.2. PHP 8.5 passed runtime smoke, browser acceptance, admin-AJAX and MyISAM Price Storage checks and is running the MCP Adapter HTTP transport step. Local Herd/live-admin acceptance has not been run.
 
 **Status:** Price Storage is modernized and static-regression verified; runtime/browser validation is still in progress.
