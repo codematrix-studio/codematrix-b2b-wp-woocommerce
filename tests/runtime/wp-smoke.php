@@ -55,6 +55,44 @@ codematrix_runtime_assert(
     'Welaunch single-variations compatibility screen does not depend on the intentionally skipped Select2 handle'
 );
 
+$runtime_registered_script_dependencies = static function ( $handle ) {
+    $scripts = wp_scripts();
+    if ( ! isset( $scripts->registered[ $handle ] ) ) {
+        return array();
+    }
+    return (array) $scripts->registered[ $handle ]->deps;
+};
+
+codematrix_runtime_assert( class_exists( 'B2BKing_Dynamic_Rules_Pro' ), 'Dynamic Rules admin module is loaded for dependency checks' );
+$runtime_dynamic_rules_module = B2BKing_Dynamic_Rules_Pro::get_instance();
+$runtime_dynamic_rules_module->enqueue_scripts( 'b2bking_page_b2bking_dynamic_rules_pro' );
+$runtime_dynamic_rules_module->enqueue_scripts( 'b2bking_page_b2bking_dynamic_rule_pro_editor' );
+$runtime_dynamic_rules_dependencies = $runtime_registered_script_dependencies( 'b2bking-dynamic-rules-pro-js' );
+$runtime_dynamic_rule_editor_dependencies = $runtime_registered_script_dependencies( 'b2bking-dynamic-rule-pro-editor-js' );
+codematrix_runtime_assert(
+    in_array( 'jquery', $runtime_dynamic_rules_dependencies, true )
+    && in_array( 'jquery-ui-sortable', $runtime_dynamic_rules_dependencies, true )
+    && in_array( 'b2bking-sweetalert2', $runtime_dynamic_rules_dependencies, true ),
+    'Dynamic Rules list script declares jQuery UI Sortable and SweetAlert2 dependencies'
+);
+codematrix_runtime_assert(
+    in_array( 'jquery', $runtime_dynamic_rule_editor_dependencies, true )
+    && in_array( 'b2bking-sweetalert2', $runtime_dynamic_rule_editor_dependencies, true )
+    && in_array( 'select2', $runtime_dynamic_rule_editor_dependencies, true ),
+    'Dynamic Rule editor declares its Select2 dependency alongside jQuery and SweetAlert2'
+);
+
+codematrix_runtime_assert( class_exists( 'B2BKing_Group_Rules_Pro' ), 'Group Rules admin module is loaded for dependency checks' );
+$runtime_group_rules_module = B2BKing_Group_Rules_Pro::get_instance();
+$runtime_group_rules_module->enqueue_scripts( 'b2bking_page_b2bking_group_rules_pro' );
+$runtime_group_rules_dependencies = $runtime_registered_script_dependencies( 'b2bking-group-rules-pro-js' );
+codematrix_runtime_assert(
+    in_array( 'jquery', $runtime_group_rules_dependencies, true )
+    && in_array( 'jquery-ui-sortable', $runtime_group_rules_dependencies, true )
+    && in_array( 'b2bking-sweetalert2', $runtime_group_rules_dependencies, true ),
+    'Group Rules list script declares jQuery UI Sortable and SweetAlert2 dependencies'
+);
+
 if ( '1' !== getenv( 'B2BKING_PRICE_STORAGE_ONLY' ) ) {
 /*
  * Verify Dynamic Rules quantity callbacks were registered during the normal
