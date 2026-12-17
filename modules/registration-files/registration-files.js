@@ -1,18 +1,18 @@
 (function ($) {
 	'use strict';
 
-	var cfg = window.b2bkingRegistrationFiles || {};
-	var text = cfg.strings || {};
-	var current = cfg.status || {};
-	var watching = current.status === 'running';
-	var finished = false;
-	var pollTimer = null;
-	var runner = false;
-	var runStepTimer = null;
-	var activeRunnerRequest = null;
-	var detachedModal = null;
-	var eventController = new AbortController();
-	var pageActive = true;
+	const cfg = window.b2bkingRegistrationFiles || {};
+	const text = cfg.strings || {};
+	let current = cfg.status || {};
+	let watching = current.status === 'running';
+	let finished = false;
+	let pollTimer = null;
+	let runner = false;
+	let runStepTimer = null;
+	let activeRunnerRequest = null;
+	let detachedModal = null;
+	const eventController = new AbortController();
+	let pageActive = true;
 
 	function el(id) {
 		return document.getElementById(id);
@@ -45,8 +45,8 @@
 	// AJAX navigation can request this module more than once. Clean up the
 	// previous screen's listeners/timers, but retain the modal when this screen
 	// is simply re-evaluating without replacing its Registration Files root.
-	var previousRuntime = window.b2bkingRegistrationFilesRuntime;
-	var pageModal = el('b2brf') ? el('b2brf-modal') : null;
+	const previousRuntime = window.b2bkingRegistrationFilesRuntime;
+	const pageModal = el('b2brf') ? el('b2brf-modal') : null;
 	if (previousRuntime && typeof previousRuntime.cleanup === 'function') {
 		previousRuntime.cleanup(pageModal);
 	}
@@ -68,7 +68,7 @@
 	}
 
 	function request(action) {
-		var xhr = $.post(cfg.ajaxUrl, {action: 'b2bking_registration_files_' + action, nonce: cfg.nonce, retry: cfg.retry ? 1 : 0});
+		const xhr = $.post(cfg.ajaxUrl, {action: 'b2bking_registration_files_' + action, nonce: cfg.nonce, retry: cfg.retry ? 1 : 0});
 		if (action === 'run_step') {
 			activeRunnerRequest = xhr;
 		}
@@ -78,7 +78,7 @@
 			}
 			return response.data;
 		}, function (xhr) {
-			var message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
+			const message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
 			return $.Deferred().reject(message || text.requestFailed).promise();
 		}).always(function () {
 			if (activeRunnerRequest === xhr) {
@@ -107,8 +107,8 @@
 	}
 
 	function doneTitle() {
-		var protectedCount = Number(current.protected || 0);
-		var leftCount = Number(current.remote || 0) + Number(current.other || 0);
+		const protectedCount = Number(current.protected || 0);
+		const leftCount = Number(current.remote || 0) + Number(current.other || 0);
 		if (!protectedCount) {
 			return text.checked;
 		}
@@ -116,9 +116,9 @@
 	}
 
 	function render() {
-		var running = current.status === 'running';
-		var total = Number(current.total || 0);
-		var done = Math.min(Number(current.done || 0), total);
+		const running = current.status === 'running';
+		const total = Number(current.total || 0);
+		const done = Math.min(Number(current.done || 0), total);
 
 		el('b2brf-bar').style.width = (total ? Math.round(100 * done / total) : 0) + '%';
 		el('b2brf-count').textContent = ofTotal(text.progress, done, total);
@@ -132,14 +132,13 @@
 	}
 
 	function showDone() {
-		var notes = el('b2brf-done-notes');
+		const notes = el('b2brf-done-notes');
 		el('b2brf-done-title').textContent = doneTitle();
 		notes.textContent = '';
 		[['missing', text.missing], ['remote', text.remote], ['other', text.other]].forEach(function (item) {
-			var count = Number(current[item[0]] || 0);
-			var line;
-			if (count) {
-				line = document.createElement('p');
+			const count = Number(current[item[0]] || 0);
+				if (count) {
+				const line = document.createElement('p');
 				line.className = 'b2brf-muted';
 				line.textContent = plural(item[1], count);
 				notes.appendChild(line);
@@ -220,7 +219,7 @@
 	}
 
 	$(function () {
-		var modal = el('b2brf-modal');
+		const modal = el('b2brf-modal');
 		if (!modal || !el('b2brf')) {
 			return;
 		}
@@ -237,7 +236,7 @@
 		}, {signal: eventController.signal});
 
 		modal.addEventListener('click', function (event) {
-			var start = event.target.closest('[data-start]');
+			const start = event.target.closest('[data-start]');
 			if (start) {
 				start.disabled = true;
 				request('start').done(function (status) {
