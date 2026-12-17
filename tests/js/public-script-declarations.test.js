@@ -245,7 +245,11 @@ test('registration field setup uses immutable local bindings', () => {
     "const vatNumberBlocksField = document.getElementById('shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid);",
     "const vatnumberblocks = vatNumberBlocksField ? vatNumberBlocksField.value : '';",
     "const registrationVatField = document.getElementById('b2bking_vat_number_registration_field');",
-    "const containerVatField = document.querySelector('.b2bking_vat_field_container input[type=\"text\"]');"
+    "const containerVatField = document.querySelector('.b2bking_vat_field_container input[type=\"text\"]');",
+    "const country = countryField ? countryField.value : undefined;",
+    "const vatValidationSnapshot = b2bking_begin_vat_validation(vatnumber, country, vatNumberField, countryField);",
+    "const date = new Date();",
+    "const shippingCountryField = document.querySelector('#shipping_country');"
   ]) {
     assert.ok(customRegistrationFieldsSection.includes(declaration));
   }
@@ -261,6 +265,8 @@ test('registration field setup uses immutable local bindings', () => {
   }
   assert.ok(customRegistrationFieldsSection.includes('b2bkingVatValidationGeneration += 1;'));
   assert.ok(customRegistrationFieldsSection.includes('++b2bkingDeliveryCountryVatGeneration'));
+  assert.ok(customRegistrationFieldsSection.includes("const datavar = {"));
+  assert.ok(customRegistrationFieldsSection.includes("action: 'b2bkingvalidatevat',"));
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
