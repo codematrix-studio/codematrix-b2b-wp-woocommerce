@@ -37,6 +37,7 @@ const customRegistrationFieldsSection = source.split('/* Custom Registration Fie
 const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add validation via JS to checkout')[1].split('// force select a country on registration')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
+const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -223,6 +224,14 @@ test('create subaccount handler uses immutable input bindings', () => {
     assert.ok(createSubaccountHandler.includes('const ' + name + ' ='));
     assert.ok(!createSubaccountHandler.includes('var ' + name + ' ='));
     assert.ok(!createSubaccountHandler.includes('let ' + name + ' ='));
+  }
+});
+
+test('update subaccount handler uses immutable input bindings', () => {
+  for (const name of ['updateButton', 'subaccountId', 'name', 'lastName', 'jobTitle']) {
+    assert.ok(updateSubaccountHandler.includes('const ' + name + ' ='));
+    assert.ok(!updateSubaccountHandler.includes('var ' + name + ' ='));
+    assert.ok(!updateSubaccountHandler.includes('let ' + name + ' ='));
   }
 });
 
