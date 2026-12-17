@@ -1,3 +1,19 @@
+## 301. JavaScript — offer PDF mutable state scoping (2026-12-17)
+
+**Source commit:** `b6ff26c104f3b1bdb7dd7b5b45edc16f0fc0524d`.
+**Final regression-test commit:** `2f417adc85dfeda65c9e24df5f1f19d7c9013d2f`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five genuinely mutable bindings in the offer PDF handler from `var` to `let`: `thumbnr`, `customtext`, `customtextvendor`, `customtexttitle` and `contentarray`. These values are incremented, normalized or reassigned later in the handler, so they remain mutable. Added regression assertions for the block-scoped declarations and representative updates.
+
+**Validation status at entry:**
+- Production bundle workflow #94 ([run 50039591398](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039591398)) — **QUEUED**.
+- Static CI #2538 ([run 50039591850](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039591850)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1113 ([run 50039591857](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039591857)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 300. JavaScript — offer add validation flag scoping (2026-12-17)
 
 **Source commit:** `a379ff478f88b6e029e126b19e41a0612845ee1c`.
