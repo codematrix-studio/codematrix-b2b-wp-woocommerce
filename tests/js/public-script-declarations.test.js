@@ -220,8 +220,8 @@ test('bulk order product search response uses immutable bindings', () => {
     "const img = productId + 'B2BKINGIMAGE';"
   ]) {
     assert.ok(bulkOrderProductSearchHandler.includes(declaration));
-    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
-    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+    assert.ok(!bulkOrderProductSearchHandler.includes(declaration.replace('const ', 'var ')));
+    assert.ok(!bulkOrderProductSearchHandler.includes(declaration.replace('const ', 'let ')));
   }
 });
 
