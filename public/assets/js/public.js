@@ -350,7 +350,7 @@
 					element.style.display = 'none';
 				});
 
-				var makeInquiryButton = document.getElementById('b2bking_myaccount_make_inquiry_button');
+				const makeInquiryButton = document.getElementById('b2bking_myaccount_make_inquiry_button');
 				if (makeInquiryButton) makeInquiryButton.style.display = 'inline-flex';
 
 				document.querySelectorAll('.b2bking_myaccount_individual_conversation_container').forEach(function(element){
