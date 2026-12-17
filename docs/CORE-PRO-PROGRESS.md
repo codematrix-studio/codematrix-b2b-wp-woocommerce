@@ -1,3 +1,19 @@
+## 300. JavaScript — offer add validation flag scoping (2026-12-17)
+
+**Source commit:** `a379ff478f88b6e029e126b19e41a0612845ee1c`.
+**Final regression-test commit:** `762fb3344c1aa7f91d4d2125dbafd477e90ba07b`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the offer-add handler's mutable `hasUnselectedDropdowns` flag from function-scoped `var` to block-scoped `let`. The flag is set to `true` when a required dropdown is empty, so it must not be `const`. Added regression assertions for the `let` declaration, the state update and the absence of the old `var` declaration.
+
+**Validation status at entry:**
+- Production bundle workflow #93 ([run 50039489427](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039489427)) — **QUEUED**.
+- Static CI #2535 ([run 50039489531](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039489531)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1112 ([run 50039489245](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039489245)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 299. JavaScript — offer add AJAX payload binding (2026-12-17)
 
 **Source commit:** `12a9f640e5e25aa0aa3851b5d130f2518429d316`.
