@@ -1435,9 +1435,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
-			var optionalLabel = document.querySelector('.b2bking_vat_field_required_1 .optional');
+			const optionalLabel = document.querySelector('.b2bking_vat_field_required_1 .optional');
 			if (optionalLabel){
-				var requiredMarker = document.createElement('abbr');
+				const requiredMarker = document.createElement('abbr');
 				requiredMarker.className = 'required';
 				requiredMarker.title = 'required';
 				requiredMarker.textContent = '*';
@@ -1469,8 +1469,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        },125);
 
 				// Show all fields of the selected role. Set required.
-				var selectedRoleDropdown = document.getElementById('b2bking_registration_roles_dropdown');
-				let selectedValue = selectedRoleDropdown ? selectedRoleDropdown.value : $('#b2bking_registration_roles_dropdown').val();
+				const selectedRoleDropdown = document.getElementById('b2bking_registration_roles_dropdown');
+				const selectedValue = selectedRoleDropdown ? selectedRoleDropdown.value : $('#b2bking_registration_roles_dropdown').val();
 				$('.b2bking_custom_registration_'+selectedValue).css('display','block');
 				$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required').prop('required','true');
 				$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required select').prop('required','true');
@@ -1487,7 +1487,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 							return;
 						}
 
-						var selectedRoleSelector = '.b2bking_custom_registration_' + selectedValue;
+						const selectedRoleSelector = '.b2bking_custom_registration_' + selectedValue;
 					var selectedRoleContainer = document.querySelector(selectedRoleSelector);
 					if (!selectedRoleContainer || !selectedRoleContainer.isConnected) {
 						return;
