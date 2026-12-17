@@ -3995,3 +3995,18 @@ Added lifecycle regression coverage for the explicit state bindings, timer/liste
 **Validation:** Static CI [#49987634540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987634540) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. WordPress/WooCommerce runtime CI [#49987593317](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987593317) is running on PHP 8.2 and 8.5. Local Herd/live-admin acceptance has not been run.
 
 **Status:** Registration Files is modernized and static-regression verified. Runtime/browser validation remains in progress.
+
+
+## 304. Price Storage — modernize local state and retain lifecycle guarantees (2026-12-17)
+
+**Production commit:** `c55862c6edbeb35ae3e3c31fb6da4c94af6cbfa4`.
+**Regression-test commit:** `7f103d08fa12688a9a1b31483c3dfb7dc50135e1`.
+**Files:** `modules/price-storage/price-storage.js`, `tests/js/price-storage-lifecycle.test.js`.
+
+Converted all 52 local `var` declarations in the Price Storage admin module to `const` and `let`. The active migration state, polling/browser-runner flags, timer handles, detached modal, previous state, count labels/bounds and page-active flag remain mutable; configuration, controller, DOM references and per-callback values are constant.
+
+Extended the lifecycle regression test to prohibit `var` declarations and assert the intended mutable bindings. Existing checks for delayed notice scrolling, page-generation guards and cleanup remain in place. No request behavior or timer lifecycle was changed.
+
+**Validation:** Static CI [#49987821524](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987821524) passed on PHP 8.2, 8.3, 8.4 and 8.5. WordPress/WooCommerce runtime CI [#49987815224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987815224) passed its runtime smoke steps on PHP 8.2 and 8.5 and is proceeding through browser acceptance. Local Herd/live-admin acceptance has not been run.
+
+**Status:** Price Storage is modernized and static-regression verified; runtime/browser validation is still in progress.
