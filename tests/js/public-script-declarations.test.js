@@ -173,10 +173,12 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
 
 
 test('custom quote submission uses immutable local references', () => {
-  for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids', 'quotefileids', 'quotetextidssplit', 'quotecheckboxidssplit', 'quotefileidssplit', 'datavar']) {
+  for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids', 'quotefileids', 'quotetextidssplit', 'quotecheckboxidssplit', 'quotefileidssplit', 'datavar', 'nroffiles', 'fd', 'file', 'individual_file', 'contentType']) {
     assert.match(quoteSendHandler, new RegExp('\\bconst\\s+' + name + '\\s*='));
     assert.doesNotMatch(quoteSendHandler, new RegExp('\\b(?:var|let)\\s+' + name + '\\s*='));
   }
   assert.match(quoteSendHandler, /datavar\[[^\]]+\]\s*=/);
   assert.match(quoteSendHandler, /datavar\.vendor\s*=/);
+  assert.match(quoteSendHandler, /fd\.append\(['"]file['"], individual_file\)/);
+  assert.match(quoteSendHandler, /currentnr\s*\+\+/);
 });
