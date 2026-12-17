@@ -1,3 +1,19 @@
+## 317. JavaScript — remaining create-subaccount profile bindings (2026-12-17)
+
+**Source commit:** `972dc22d8c7a0291cf6351a208c4d7ac85561459`.
+**Final regression-test commit:** `6bf0ef27da55085751153f0203075565fa74fe02`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the create-subaccount handler cleanup. Changed five read-only bindings to `const`: `jobTitle`, `phone`, and the `checkboxViewOrders`, `checkboxViewSubscriptions` and `checkboxViewOffers` permission snapshots. Extended the focused regression test to cover all fifteen immutable create-handler bindings changed in entries 315–317.
+
+**Validation status at entry:**
+- Production bundle workflow #110 ([run 50041527937](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041527937)) — **QUEUED**.
+- Static CI #2589 ([run 50041546089](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041546089)) — **QUEUED**.
+- Runtime CI #1129 ([run 50041527941](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041527941)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 316. JavaScript — new subaccount request bindings (2026-12-17)
 
 **Source commit:** `93aa95feed6c972d7a00e2f2f8c0d337898b623a`.
