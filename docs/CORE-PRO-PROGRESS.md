@@ -1,3 +1,17 @@
+## 281. Public JavaScript — поэтапная модернизация локальных объявлений (2026-12-17)
+
+**Исходный код:** `public/assets/js/public.js`.
+**Основные source commits:** `6008917633dde69fcc0e7f4bd8e9d5b928853cc0` (variation helper), `d2f8519dbbea46766f126bd60668e2036668d0c4` (responsive table sizing), `1ff9d2c4144e21f29a936a41b1232d6ec1cd5cd4` (conversation message), `58156b1ce198b83b98d74ca13815c2b4cba89c4c` and `dceb382343a019b17ace8d1015eac5ed39d911e9` (conversation panel), `f0ca4bccdc494e83f4b769ca6952e40e308265e4` (new inquiry), `4307ccc0a85010a949006b7dcc2345a6b85309f7` (Dokan), `95d352a21c6e9f5f7d919f6c7080f71430cad725` (WCFM), `8d40d00ea78c915967a893c9a34fdcd70f6c43e3` (MarketKing).
+**Regression tests:** `tests/js/public-script-declarations.test.js`; latest test commit `9b5b1553045f5f517204b2096e130ab776fd51e7`.
+**Generated production bundle:** `public/assets/js/public.min.js`, refreshed by commit `be641a31b1d118a309c842a718ad27645a885be5`.
+
+This pass changes only local declaration scope where the binding is not reassigned: mutable values remain `let`, immutable references use `const`. Covered areas include variation class handling, responsive table sizing, theme quantity integrations, conversation message/panel/new-inquiry handlers and quote vendor checks for Dokan, WCFM and MarketKing. Existing WordPress/WooCommerce selectors, event contracts and integration behavior were not intentionally changed. Regression tests were added or updated to protect the declaration changes and existing button-recovery expectations.
+
+**Validation status:** Static CI #2463 ([run 50028244292](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50028244292)) — FAILED on PHP 8.2, 8.3, 8.4 and 8.5 at the standalone JavaScript regression-test step. Production-bundle parity verification, PHP syntax checks and standalone PHP validation passed; two declaration tests for WCFM/MarketKing failed because their extracted source sections include neighboring handler code and therefore make an over-broad `let` assertion. JavaScript syntax and JSON checks were skipped after the test failure. This is a test-boundary issue to correct and rerun; it is not a passing CI result. No current Runtime CI result is recorded for this pass. Local Herd/browser acceptance remains **NOT TESTED**.
+
+**Next step:** correct the WCFM/MarketKing test section boundaries, rerun the complete Static CI, then continue the next small JavaScript block only after the regression suite is green.
+
+---
 ## 280. Dynamic Rules browser acceptance — reuse the authenticated test session (2026-12-16)
 
 **Test fix commit:** `c3ce4295b4418d89038c1d0bbb84290c832577b3`.
