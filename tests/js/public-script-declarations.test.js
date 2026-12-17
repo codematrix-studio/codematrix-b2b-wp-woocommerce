@@ -37,6 +37,9 @@ const customRegistrationFieldsSection = source.split('/* Custom Registration Fie
 const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add validation via JS to checkout')[1].split('// force select a country on registration')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
+const bulkOrderProductSearchHandler = bulkOrderSection
+  .split("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')")[1]
+  .split('// on click add to cart')[0];
 const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
 const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[1].split("// on click 'save list'")[0];
 const bulkOrderSaveListHandler = bulkOrderSection.split("// on click 'save list' in bulk order form")[1].split('// Each bulk-order product search input owns its own debounce timer')[0];
@@ -216,7 +219,7 @@ test('bulk order product search response uses immutable bindings', () => {
     'const productName = resultsObject[key];',
     "const img = productId + 'B2BKINGIMAGE';"
   ]) {
-    assert.ok(bulkOrderSection.includes(declaration));
+    assert.ok(bulkOrderProductSearchHandler.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
   }
