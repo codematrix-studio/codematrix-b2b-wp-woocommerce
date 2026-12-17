@@ -1,3 +1,19 @@
+## 304. JavaScript — registration role and checkout bindings (2026-12-17)
+
+**Source commit:** `3a9c30bca1af5488962b81568e59c30d21080f11`.
+**Final regression-test commit:** `69523637308bfca442378b3836cd030e39297e76`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the Custom Registration Fields cleanup. Changed five read-only values to `const`: `selectedRoleContainer`, the registration VAT `vatCountries` value, My Account `billingCountry`, the captured checkout `selectedCountry`, and the captured `selectedPaymentMethod`. Kept the role-change country lookup as `let` because it is reassigned when the selector value is undefined. Extended the bounded regression test with exact declaration assertions.
+
+**Validation status at entry:**
+- Production bundle workflow #97 ([run 50040008797](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040008797)) — **PENDING**.
+- Static CI #2547 ([run 50040008789](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040008789)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1116 ([run 50040008812](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040008812)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 303. JavaScript — registration field setup bindings (2026-12-17)
 
 **Source commit:** `39de50649b0caae6284770407f8e7e505c46f373`.
