@@ -1,18 +1,18 @@
 (function () {
 	'use strict';
 
-	var cfg = window.b2bkingPriceStorage || {};
-	var current = cfg.status || {};
-	var pollTimer = null;
-	var browserRunner = false;
-	var browserStepTimer = null;
-	var noticeScrollTimer = null;
-	var detachedModal = null;
-	var eventController = new AbortController();
-	var pageActive = true;
-	var previousState = current.state || 'standard';
-	var totalLabel = cfg.countLabel || '';
-	var totalBounded = !!cfg.countBounded;
+	const cfg = window.b2bkingPriceStorage || {};
+	let current = cfg.status || {};
+	let pollTimer = null;
+	let browserRunner = false;
+	let browserStepTimer = null;
+	let noticeScrollTimer = null;
+	let detachedModal = null;
+	const eventController = new AbortController();
+	let pageActive = true;
+	let previousState = current.state || 'standard';
+	let totalLabel = cfg.countLabel || '';
+	let totalBounded = !!cfg.countBounded;
 
 	function el(id) {
 		return document.getElementById(id);
@@ -42,8 +42,8 @@
 	// This screen can be revisited through the admin AJAX loader. Abort the previous
 	// page's handlers/timers, preserving its modal only when the replacement markup
 	// still contains the Price Storage root (same page re-evaluation).
-	var previousRuntime = window.b2bkingPriceStorageRuntime;
-	var pageModal = el('b2bps') ? el('b2bps-modal') : null;
+	const previousRuntime = window.b2bkingPriceStorageRuntime;
+	const pageModal = el('b2bps') ? el('b2bps-modal') : null;
 	if (previousRuntime && typeof previousRuntime.cleanup === 'function') {
 		previousRuntime.cleanup(pageModal);
 	}
@@ -53,11 +53,11 @@
 	};
 
 	function request(action, data) {
-		var payload = Object.assign({
+		const payload = Object.assign({
 			action: 'b2bking_price_storage_' + action,
 			nonce: cfg.nonce
 		}, data || {});
-		var body = new URLSearchParams();
+		const body = new URLSearchParams();
 
 		Object.keys(payload).forEach(function (key) {
 			body.append(key, payload[key]);
@@ -85,7 +85,7 @@
 	}
 
 	function showStep(name) {
-		var modal = el('b2bps-modal');
+		const modal = el('b2bps-modal');
 		if (!modal) {
 			return;
 		}
@@ -95,7 +95,7 @@
 	}
 
 	function openModal(step) {
-		var modal = el('b2bps-modal');
+		const modal = el('b2bps-modal');
 		if (!modal) {
 			return;
 		}
@@ -104,14 +104,14 @@
 	}
 
 	function closeModal() {
-		var modal = el('b2bps-modal');
+		const modal = el('b2bps-modal');
 		if (modal) {
 			modal.hidden = true;
 		}
 	}
 
 	function isRunning(status) {
-		var state = (status || current).state;
+		const state = (status || current).state;
 		return state === 'optimizing' || state === 'moving-back';
 	}
 
@@ -124,37 +124,37 @@
 	}
 
 	function renderCard() {
-		var section = el('b2bps-section');
+		const section = el('b2bps-section');
 		if (!section) {
 			return;
 		}
 
-		var state = current.state || 'standard';
-		var running = isRunning(current);
-		var resumable = running && current.job && ['error', 'paused'].indexOf(current.job.status) !== -1;
-		var relevant = !!cfg.canRun && (running || state === 'high-performance' || !!cfg.recommended);
+		const state = current.state || 'standard';
+		const running = isRunning(current);
+		const resumable = running && current.job && ['error', 'paused'].indexOf(current.job.status) !== -1;
+		const relevant = !!cfg.canRun && (running || state === 'high-performance' || !!cfg.recommended);
 		section.hidden = !relevant;
 		if (!relevant) {
 			return;
 		}
 
-		var learnMore = ' <a href="' + cfg.docsUrl + '" target="_blank">Learn more</a>';
+		const learnMore = ' <a href="' + cfg.docsUrl + '" target="_blank">Learn more</a>';
 		el('b2bps-intro').innerHTML = state === 'high-performance' && !running
 			? 'Customer prices are stored in a dedicated table, so product pages load faster.' + learnMore
 			: 'Your store has a large number of customer prices. Optimizing moves them to a dedicated table, so product pages load faster.' + learnMore;
 
 		if (resumable) {
-			var recoveryLabel = current.job.status === 'paused' ? 'Paused' : 'Needs attention';
+			const recoveryLabel = current.job.status === 'paused' ? 'Paused' : 'Needs attention';
 			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-run">' + recoveryLabel + '</span>';
 		} else if (running) {
-			var label = state === 'optimizing' ? 'Optimizing' : 'Switching back';
+			const label = state === 'optimizing' ? 'Optimizing' : 'Switching back';
 			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-run">' + label + '&hellip; ' + Math.floor(Number(current.progress || 0)) + '%</span>';
 		} else if (state === 'high-performance') {
 			el('b2bps-status').innerHTML = '<span class="b2bps-pill is-ok">&#10003; Optimized</span>';
 		} else {
 			el('b2bps-status').innerHTML = '<span class="b2bps-pill">Standard</span>';
 		}
-		var optimizeButton = el('b2bps-optimize');
+		const optimizeButton = el('b2bps-optimize');
 		optimizeButton.hidden = state === 'high-performance' || (running && !resumable);
 		Array.prototype.forEach.call(optimizeButton.childNodes, function (node) {
 			if (node.nodeType === 3) {
@@ -169,20 +169,20 @@
 		if (!el('b2bps-bar')) {
 			return;
 		}
-		var state = current.state || 'standard';
-		var job = current.job || {};
-		var progress = Math.max(0, Math.min(100, Number(current.progress || 0)));
+		const state = current.state || 'standard';
+		const job = current.job || {};
+		const progress = Math.max(0, Math.min(100, Number(current.progress || 0)));
 		el('b2bps-progress-title').innerHTML = state === 'moving-back' ? 'Switching back&hellip;' : 'Optimizing&hellip;';
 		el('b2bps-bar').style.width = progress.toFixed(1) + '%';
 		el('b2bps-pct').textContent = Math.floor(progress) + '%';
 
-		var done = state === 'moving-back' ? Math.min(Number(job.target || 0), Number(job.moved || 0)) : processed(job);
-		var total = state === 'moving-back' ? number(job.target || 0) : (totalBounded ? '' : totalLabel);
+		const done = state === 'moving-back' ? Math.min(Number(job.target || 0), Number(job.moved || 0)) : processed(job);
+		const total = state === 'moving-back' ? number(job.target || 0) : (totalBounded ? '' : totalLabel);
 		el('b2bps-eta').textContent = total ? '· ' + number(done) + ' of ' + total + ' prices' : '';
 	}
 
 	function showError(message) {
-		var interrupted = ['optimizing', 'moving-back', 'high-performance'].indexOf(current.state) !== -1;
+		const interrupted = ['optimizing', 'moving-back', 'high-performance'].indexOf(current.state) !== -1;
 		if (el('b2bps-error-title')) {
 			el('b2bps-error-title').textContent = interrupted
 				? 'Migration stopped. Customer prices remain available.'
@@ -214,27 +214,27 @@
 	}
 
 	function refreshNotice() {
-		var notice = el('b2bps-notice');
-		var wrapper = el('b2bking_admin_wrapper') || el('b2bking_admin_wrapper_import');
+		const notice = el('b2bps-notice');
+		const wrapper = el('b2bking_admin_wrapper') || el('b2bking_admin_wrapper_import');
 		if (!notice || !wrapper) {
 			return;
 		}
 		if (notice.nextElementSibling !== wrapper) {
 			wrapper.parentNode.insertBefore(notice, wrapper);
 		}
-		var show = !!cfg.canRun && !!cfg.recommended && (current.state || 'standard') === 'standard' && !cfg.dismissed;
+		const show = !!cfg.canRun && !!cfg.recommended && (current.state || 'standard') === 'standard' && !cfg.dismissed;
 		notice.hidden = !show;
 		if (!show) {
 			return;
 		}
 		notice.style.marginLeft = '0px';
-		var box = wrapper.getBoundingClientRect();
+		const box = wrapper.getBoundingClientRect();
 		notice.style.maxWidth = Math.min(box.width, 1300) + 'px';
 		notice.style.marginLeft = (box.left - notice.getBoundingClientRect().left) + 'px';
 	}
 
 	function applyStatus(status) {
-		var oldState = previousState;
+		const oldState = previousState;
 		current = status || current;
 		previousState = current.state || 'standard';
 		renderCard();
@@ -297,9 +297,9 @@
 	}
 
 	function shouldUseBrowserRunner(status) {
-		var job = status && status.job ? status.job : {};
-		var now = Math.floor(Date.now() / 1000);
-		var terminalRecovery = job.status === 'complete' && ['optimizing', 'moving-back'].indexOf(status.state) !== -1;
+		const job = status && status.job ? status.job : {};
+		const now = Math.floor(Date.now() / 1000);
+		const terminalRecovery = job.status === 'complete' && ['optimizing', 'moving-back'].indexOf(status.state) !== -1;
 		if (!cfg.canRun || (['running', 'waiting', 'finalizing'].indexOf(job.status) === -1 && !terminalRecovery) || (Number(job.next_attempt || 0) > now)) {
 			return false;
 		}
@@ -341,8 +341,8 @@
 	}
 
 	function setupNotice() {
-		var notice = el('b2bps-notice');
-		var wrapper = el('b2bking_admin_wrapper') || el('b2bking_admin_wrapper_import');
+		const notice = el('b2bps-notice');
+		const wrapper = el('b2bking_admin_wrapper') || el('b2bking_admin_wrapper_import');
 		if (!notice || !wrapper) {
 			return;
 		}
@@ -360,7 +360,7 @@
 		}, {signal: eventController.signal});
 
 		notice.querySelector('.b2bps-sn-button').addEventListener('click', function (event) {
-			var item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
+			const item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
 			if (!item) {
 				return;
 			}
@@ -374,7 +374,7 @@
 				if (!pageActive || eventController.signal.aborted) {
 					return;
 				}
-				var section = el('b2bps-section');
+				const section = el('b2bps-section');
 				if (section && section.isConnected) {
 					section.scrollIntoView({behavior: 'smooth', block: 'center'});
 				}
@@ -385,8 +385,8 @@
 	function initialize() {
 		setupNotice();
 
-		var root = el('b2bps');
-		var modal = el('b2bps-modal');
+		const root = el('b2bps');
+		const modal = el('b2bps-modal');
 		if (!root || !modal) {
 			return;
 		}
@@ -413,7 +413,7 @@
 				if (!pageActive) {
 					return;
 				}
-				var compatible = analysis.scan_ok !== false && analysis.collation_ok && analysis.innodb_ok && analysis.postmeta_supported;
+				const compatible = analysis.scan_ok !== false && analysis.collation_ok && analysis.innodb_ok && analysis.postmeta_supported;
 				if (!compatible) {
 					showError(analysis.scan_error || 'The database does not meet the storage pre-flight requirements.');
 					return;
@@ -444,7 +444,7 @@
 		}, {signal: eventController.signal});
 
 		modal.addEventListener('click', function (event) {
-			var go = event.target.closest('[data-go]');
+			const go = event.target.closest('[data-go]');
 			if (go) {
 				go.disabled = true;
 				if (go.getAttribute('data-go') === 'restore') {
@@ -493,7 +493,7 @@
 
 		window.addEventListener('load', function () {
 			if (new URLSearchParams(window.location.search).get('tab') === 'caches') {
-				var item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
+				const item = document.querySelector('#b2bking_admin_menu .item[data-tab="caches"]');
 				if (item) {
 					item.click();
 				}
