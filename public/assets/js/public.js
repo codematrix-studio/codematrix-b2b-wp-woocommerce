@@ -527,7 +527,7 @@
 		});
 
 		document.body.addEventListener('click', function(event){
-			var quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
+			const quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
 			if (!quoteButton) return;
 		
 			var location = 'standard';
@@ -566,10 +566,10 @@
 
 
 			// check all custom fields
-				var requiredids = jQuery('#b2bking_quote_required_ids').val();
+				const requiredids = jQuery('#b2bking_quote_required_ids').val();
 				let requiredidssplit = requiredids.split(',');
 				requiredidssplit.forEach(function(item){
-					var checkboxfield = jQuery('input[name^="b2bking_custom_field_'+item+'_option_"]');
+					const checkboxfield = jQuery('input[name^="b2bking_custom_field_'+item+'_option_"]');
 					if (checkboxfield.length){
 						if (!checkboxfield.is(':checked')){
 							checkboxfield.first().prop('required', true);
@@ -601,8 +601,8 @@
 
 					
 					// run ajax request
-					var quotetextids = jQuery('#b2bking_quote_text_ids').val();
-					var quotecheckboxids = jQuery('#b2bking_quote_checkbox_ids').val();
+					const quotetextids = jQuery('#b2bking_quote_text_ids').val();
+					const quotecheckboxids = jQuery('#b2bking_quote_checkbox_ids').val();
 					var quotefileids = jQuery('#b2bking_quote_file_ids').val();
 
 					let quotetextidssplit = quotetextids.split(',');
