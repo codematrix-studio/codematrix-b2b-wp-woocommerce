@@ -2463,7 +2463,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				const quantityField = productElement.parentElement
 					? productElement.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
 					: null;
-				var quantity = quantityField ? quantityField.value : '';
+				const quantity = quantityField ? quantityField.value : '';
 
 				if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1){
 					productString += productID + ':' + quantity + '|';
@@ -2476,17 +2476,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			saveButton.dataset.requestPending = '1';
-			var buttonOriginal = saveButton.innerHTML;
-			var buttonIcon = saveButton.querySelector('.b2bking_bulkorder_form_container_bottom_save_button_icon');
+			const buttonOriginal = saveButton.innerHTML;
+			const buttonIcon = saveButton.querySelector('.b2bking_bulkorder_form_container_bottom_save_button_icon');
 			if (buttonIcon){
-				var loader = document.createElement('img');
+				const loader = document.createElement('img');
 				loader.className = 'b2bking_loader_icon_button';
 				loader.src = b2bking_display_settings.loadertransparenturl;
 				buttonIcon.parentNode.insertBefore(loader, buttonIcon);
 				buttonIcon.remove();
 			}
 
-			var priceListString = '';
+			let priceListString = '';
 			Object.entries(prices).forEach(function(entry){
 				var idString = entry[0];
 				var price = entry[1];
