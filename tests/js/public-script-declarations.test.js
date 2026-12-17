@@ -54,6 +54,11 @@ test('bulk order save-list handler uses block-scoped bindings', () => {
   assert.ok(bulkOrderSaveListHandler.includes("let priceListString = '';"));
   assert.ok(!bulkOrderSaveListHandler.includes("var priceListString = '';"));
   assert.ok(bulkOrderSaveListHandler.includes("priceListString += id + ':' + price + '|';"));
+  for (const name of ['idString', 'price', 'id', 'data']) {
+    assert.ok(bulkOrderSaveListHandler.includes('const ' + name + ' ='));
+    assert.ok(!bulkOrderSaveListHandler.includes('var ' + name + ' ='));
+    assert.ok(!bulkOrderSaveListHandler.includes('let ' + name + ' ='));
+  }
 });
 
 test('bulk order add-line handler uses immutable template bindings', () => {
