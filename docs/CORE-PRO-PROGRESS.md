@@ -1,3 +1,19 @@
+## 319. JavaScript — subaccount update permissions and payload bindings (2026-12-17)
+
+**Source commits:** `67be278eaa53f538566a7771b6193b72948bb51f`, `45d03dfe5a55f3b3a06a931c5f676c5f36df8539`.
+**Final regression-test commit:** `2f7005934e6fa1d1d0dc409fe699bc45b7912ed7`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the update-subaccount handler cleanup. Changed `phone`, all seven permission snapshots, `updateButtonOriginal` and the AJAX `datavar` object reference to `const`. The object continues to receive custom-field properties; the mutable custom-field `value` fallback remains unchanged. Expanded the bounded update-handler regression test to cover all fifteen immutable bindings.
+
+**Validation status at entry:**
+- Production bundle workflow #114 ([run 50041852291](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041852291)) — **QUEUED**.
+- Static CI #2599 ([run 50041873352](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041873352)) — **QUEUED**.
+- Runtime CI #1133 ([run 50041852436](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041852436)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 318. JavaScript — finish create-subaccount permissions; start update handler (2026-12-17)
 
 **Source commits:** `847b73d0e7bdca918b2ef3d59a3ed2d7f1aa18ca`, `94436a493df9236a5f84cbb9c315bcb6f2a03ec9`.
