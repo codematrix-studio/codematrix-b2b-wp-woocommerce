@@ -40,10 +40,20 @@ const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/
 const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
 const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[1].split("// on click 'save list'")[0];
 const bulkOrderSaveListHandler = bulkOrderSection.split("// on click 'save list' in bulk order form")[1].split('// Each bulk-order product search input owns its own debounce timer')[0];
+const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
 const subaccountApprovalHandler = subaccountsSection.split('// Показываем настройку согласования заказов только при разрешённой покупке.')[1].split("document.addEventListener('click', function(event){")[0];
+
+test('bulk order search helpers use correctly scoped state bindings', () => {
+  assert.ok(bulkOrderSearchStateHelpers.includes('const b2bking_bulkorder_search_states = new WeakMap();'));
+  assert.ok(!bulkOrderSearchStateHelpers.includes('var b2bking_bulkorder_search_states ='));
+  assert.ok(bulkOrderSearchStateHelpers.includes('let state = b2bking_bulkorder_search_states.get(input);'));
+  assert.ok(bulkOrderSearchStateHelpers.includes('state = {requestId: 0, timerId: null};'));
+  assert.ok(bulkOrderSearchStateHelpers.includes('const timerId = window.setTimeout(function(){'));
+  assert.ok(!bulkOrderSearchStateHelpers.includes('var timerId = window.setTimeout'));
+});
 
 test('bulk order save-list handler uses block-scoped bindings', () => {
   for (const name of ['saveButton', 'title', 'selectedProductClass', 'productID', 'quantityField', 'quantity', 'buttonOriginal', 'buttonIcon', 'loader']) {
