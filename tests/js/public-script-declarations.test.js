@@ -79,6 +79,13 @@ test('bulk order product data maps use immutable references', () => {
   }
   assert.ok(bulkOrderSection.includes("prices[key] = resultsObject[key];"));
   assert.ok(bulkOrderSection.includes("stock[key] = resultsObject[key];"));
+  for (const name of ['min', 'max', 'step', 'val']) {
+    assert.ok(bulkOrderSection.includes('const ' + name + ' = Object;'));
+    assert.ok(!bulkOrderSection.includes('var ' + name + ' = Object;'));
+    assert.ok(!bulkOrderSection.includes('let ' + name + ' = Object;'));
+  }
+  assert.ok(bulkOrderSection.includes("min[productID+'B2BKINGMIN']"));
+  assert.ok(bulkOrderSection.includes("max[productID+'B2BKINGMAX']"));
 });
 
 test('bulk order product search response uses immutable bindings', () => {
