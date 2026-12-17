@@ -240,7 +240,12 @@ test('registration field setup uses immutable local bindings', () => {
     "const vatInput = event.target.closest('#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type=\"text\"], [id*=\"-b2bking-b2bking_custom_field_\"]');",
     "const vatFieldId = $('#b2bking_vat_number_registration_field_number').val();",
     "const validateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');",
-    "const validatedVat = document.cookie.match(/(?:^|;\\s*)b2bking_validated_vat_number=([^;]*)/);"
+    "const validatedVat = document.cookie.match(/(?:^|;\\s*)b2bking_validated_vat_number=([^;]*)/);",
+    "const vatnumberfieldid = $('#b2bking_vat_number_registration_field_number').val();",
+    "const vatNumberBlocksField = document.getElementById('shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid);",
+    "const vatnumberblocks = vatNumberBlocksField ? vatNumberBlocksField.value : '';",
+    "const registrationVatField = document.getElementById('b2bking_vat_number_registration_field');",
+    "const containerVatField = document.querySelector('.b2bking_vat_field_container input[type=\"text\"]');"
   ]) {
     assert.ok(customRegistrationFieldsSection.includes(declaration));
   }
