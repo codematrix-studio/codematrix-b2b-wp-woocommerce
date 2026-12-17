@@ -14,6 +14,7 @@ const accountingSubtotalState = source.split('function b2bking_get_accountingsub
 const vatPreferenceHelper = source.split('function b2bking_get_vat(){')[1].split('// Blocks Cart')[0];
 const themeIntegrationSetup = source.split('// Интеграции с темами')[1].split('// Amedeo:')[0];
 const amedeoHandler = source.split('// Amedeo:')[1].split('// Riode:')[0];
+const riodeStepHandler = source.split('// Riode: сохраняем шаг поля')[1].split('// Porto:')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -45,5 +46,13 @@ test('Amedeo quantity guard uses immutable local bindings', () => {
   assert.doesNotMatch(amedeoHandler, /\\bvar\\s+[A-Za-z_$][\\w$]*/);
   for (const name of ['button', 'parent', 'input', 'minValue', 'stepValue', 'currentValue']) {
     assert.match(amedeoHandler, new RegExp('const ' + name + ' ='));
+  }
+});
+
+
+test('Riode quantity-step handler uses immutable local bindings', () => {
+  assert.doesNotMatch(riodeStepHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['button', 'parent', 'input', 'currentValue']) {
+    assert.match(riodeStepHandler, new RegExp('const ' + name + ' ='));
   }
 });
