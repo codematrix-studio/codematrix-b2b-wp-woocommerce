@@ -228,7 +228,7 @@ test('create subaccount handler uses immutable input bindings', () => {
 });
 
 test('update subaccount handler uses immutable input bindings', () => {
-  for (const name of ['updateButton', 'subaccountId', 'name', 'lastName', 'jobTitle']) {
+  for (const name of ['updateButton', 'subaccountId', 'name', 'lastName', 'jobTitle', 'phone', 'checkboxBuy', 'checkboxBuyApproval', 'checkboxViewOrders', 'checkboxViewSubscriptions']) {
     assert.ok(updateSubaccountHandler.includes('const ' + name + ' ='));
     assert.ok(!updateSubaccountHandler.includes('var ' + name + ' ='));
     assert.ok(!updateSubaccountHandler.includes('let ' + name + ' ='));
