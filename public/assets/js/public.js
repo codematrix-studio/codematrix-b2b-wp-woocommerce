@@ -2280,7 +2280,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (confirm(b2bking_display_settings.approve_order_confirm)){
 				const approveOrderWasDisabled = approveOrderButton.disabled;
 				approveOrderButton.disabled = true;
-				var datavar = {
+				const datavar = {
 		            action: 'b2bking_approve_order',
 		            security: b2bking_display_settings.security,
 		            orderid: orderid
