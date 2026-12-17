@@ -71,6 +71,19 @@ test('bulk order save-list handler uses block-scoped bindings', () => {
   }
 });
 
+test('bulk order product search response uses immutable bindings', () => {
+  for (const declaration of [
+    'const results = response;',
+    'const resultsObject = JSON.parse(results);',
+    'const productName = resultsObject[key];',
+    "const img = productId + 'B2BKINGIMAGE';"
+  ]) {
+    assert.ok(bulkOrderSection.includes(declaration));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+  }
+});
+
 test('bulk order product search uses immutable filter snapshots', () => {
   for (const declaration of [
     "const searchValue = String(inputValue || '');",
