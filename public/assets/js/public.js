@@ -2399,11 +2399,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 		/* Ограничиваем количество в Indigo bulk-order по min/max. */
 		if (parseInt(b2bking_display_settings.form_enforce_qty, 10) === 1){
 			document.body.addEventListener('input', function(event){
-				var input = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty_indigo');
+				const input = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty_indigo');
 				if (!input) return;
-				var value = parseFloat(input.value);
-				var min = parseFloat(input.getAttribute('min'));
-				var max = parseFloat(input.getAttribute('max'));
+				const value = parseFloat(input.value);
+				const min = parseFloat(input.getAttribute('min'));
+				const max = parseFloat(input.getAttribute('max'));
 				if (value < min){
 					input.value = min;
 				} else if (value > max){
