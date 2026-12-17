@@ -1,3 +1,19 @@
+## 297. JavaScript — offer PDF elapsed-time binding (2026-12-17)
+
+**Source commit:** `30e9b5c7951486e24027542fb21afa1c61969016`.
+**Final regression-test commit:** `a72dc092c83e8bf774dd1e574938ca6482728b9d`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed `differenceTime` to `const` in the PDF download completion callback. The elapsed-time calculation is read-only; `leftToPass` remains mutable because it is clamped to a minimum positive delay before scheduling the loader reset. Added `differenceTime` to the bounded immutable-binding regression test.
+
+**Validation status at entry:**
+- Production bundle workflow #90 ([run 50039214290](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039214290)) — **QUEUED**.
+- Static CI #2526 ([run 50039214136](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039214136)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1109 ([run 50039214212](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039214212)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 296. JavaScript — offer PDF image and callback bindings (2026-12-17)
 
 **Source commit:** `ab1ad725af66948629e620a867db74d9ae0ff53b`.
