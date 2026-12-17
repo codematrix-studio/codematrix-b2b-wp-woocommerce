@@ -2261,24 +2261,24 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Показываем настройку согласования заказов только при разрешённой покупке.
 		function showHideApproval(){
-			var buyPermission = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]');
+			const buyPermission = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]');
 			document.querySelectorAll('.b2bking_checkbox_permission_approval').forEach(function(element){
 				element.style.display = buyPermission && buyPermission.checked ? 'flex' : 'none';
 			});
 		}
 		showHideApproval();
-		var buyPermissionField = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]');
+		const buyPermissionField = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]');
 		if (buyPermissionField) buyPermissionField.addEventListener('change', showHideApproval);
 
 		// click on approve / reject order
 		document.body.addEventListener('click', function(event){
-			var approveOrderButton = event.target.closest('#b2bking_approve_order');
+			const approveOrderButton = event.target.closest('#b2bking_approve_order');
 			if (!approveOrderButton || approveOrderButton.disabled) return;
 
-			let orderid = $('#b2bking_order_number').val();
+			const orderid = $('#b2bking_order_number').val();
 
 			if (confirm(b2bking_display_settings.approve_order_confirm)){
-				var approveOrderWasDisabled = approveOrderButton.disabled;
+				const approveOrderWasDisabled = approveOrderButton.disabled;
 				approveOrderButton.disabled = true;
 				var datavar = {
 		            action: 'b2bking_approve_order',
