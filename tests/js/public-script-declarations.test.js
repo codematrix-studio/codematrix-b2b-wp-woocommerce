@@ -617,8 +617,8 @@ test('custom quote submission uses immutable local references', () => {
   assert.match(quoteSendHandler, /datavar\.vendor\s*=/);
   assert.match(quoteSendHandler, /fd\.append\(['"]file['"], individual_file\)/);
   assert.match(quoteSendHandler, /let currentnr = 1;/);
-  assert.doesNotMatch(quoteSendHandler, /\\bvar\\s+currentnr\\s*=/);
-  assert.match(quoteSendHandler, /currentnr\\s*\\+\\+/);
+  assert.doesNotMatch(quoteSendHandler, /\bvar\s+currentnr\s*=/);
+  assert.match(quoteSendHandler, /currentnr\s*\+\+/);
   assert.doesNotMatch(quoteSendHandler, /\blet\s+id\s*=/);
   assert.equal((quoteSendHandler.match(/const id = 'b2bking_field_'\+item;/g) || []).length, 3);
 });
