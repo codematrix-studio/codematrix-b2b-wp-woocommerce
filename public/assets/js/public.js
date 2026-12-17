@@ -975,7 +975,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// On clicking "add offer to cart"
 		document.body.addEventListener('click', function(event){
-			var offerButton = event.target.closest('.b2bking_offer_add');
+			const offerButton = event.target.closest('.b2bking_offer_add');
 			if (!offerButton) return;
 			if (b2bking_display_settings.disableofferadd !== 1){
 				const offerId = offerButton.value;
@@ -999,15 +999,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 				
 				// Collect selected attribute values from dropdowns with product mapping
-				var productAttributes = {};
+				const productAttributes = {};
 				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
 					const attributeId = $(this).attr('id');
 					const selectedValue = $(this).val();
 					if (attributeId && selectedValue && selectedValue !== '') {
 						// Extract product ID and attribute name from unique ID (e.g., "pa_color_2906" -> product: 2906, attribute: pa_color)
 						const parts = attributeId.split('_');
-						var productId = parts[parts.length - 1];
-						var originalAttributeName = parts.slice(0, -1).join('_');
+						const productId = parts[parts.length - 1];
+						const originalAttributeName = parts.slice(0, -1).join('_');
 						
 						if (!productAttributes[productId]) {
 							productAttributes[productId] = {};
@@ -1017,7 +1017,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				});
 				
 				// Preserve the original button markup for a retry after a failed request.
-				var offerButtonOriginal = offerButton.innerHTML;
+				const offerButtonOriginal = offerButton.innerHTML;
 				// replace icon with loader
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
 				$(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
