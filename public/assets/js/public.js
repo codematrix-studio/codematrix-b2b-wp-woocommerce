@@ -164,7 +164,7 @@
 			else input.stepDown(1);
 			input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
- 		// Riode: синхронизируем количество с кнопкой добавления в корзину.
+		// Riode: синхронизируем количество с кнопкой добавления в корзину.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-riode')) return;
 			const button = event.target.closest('.add_to_cart_button');
