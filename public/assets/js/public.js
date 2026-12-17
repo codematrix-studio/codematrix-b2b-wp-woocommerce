@@ -2962,14 +2962,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// on product or quantity change, calculate totals
 		document.body.addEventListener('input', function(event){
 			if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty')) return;
-			var quantityField = event.target;
+			const quantityField = event.target;
 			// enforce max (stock)
-			var max = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).attr('max'), -1);
+			const max = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).attr('max'), -1);
 
 
-			var textinput = $(quantityField).parent().find('.b2bking_bulkorder_form_container_content_line_product');
-			var classes = $(textinput).attr('class');
-			var theme = '';
+			let textinput = $(quantityField).parent().find('.b2bking_bulkorder_form_container_content_line_product');
+			let classes = $(textinput).attr('class');
+			let theme = '';
 			if (classes === undefined){
 				textinput = $(quantityField).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
 				classes = $(textinput).attr('class');
