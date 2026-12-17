@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractRegistrationRoleLifecycle() {
-  const startMarker = 'var b2bkingRegistrationSelectedRoleStateTimer = null;';
+  const startMarker = 'let b2bkingRegistrationSelectedRoleStateTimer = null;';
   const endMarker = '// При смене страны плательщика обновляем checkout после штатной задержки WooCommerce.';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Registration role timer state must exist');
