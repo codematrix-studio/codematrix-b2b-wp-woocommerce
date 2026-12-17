@@ -1,3 +1,21 @@
+## 289. JavaScript — offer PDF download handler setup bindings (2026-12-17)
+
+**Source commit:** `1111f83c4ec179f4a28dc57a35e9bccf6f7de9e2`.
+**Final regression-test commit:** `5ba41e819f5a8a5a0cfb769b5937104a883d8457`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the offer PDF download click handler, changed five read-only local bindings to `const`: `offerDownloadButton`, `buttondownload`, `initialclicktime`, `logoimg` and `offernr`. The mutable thumbnail counter, image references that are reassigned, custom text normalization and PDF document state were left unchanged. Added a bounded regression test for the five declarations.
+
+**Test correction:** the first assertion draft used over-escaped dynamic regular expressions. Replaced those assertions with direct declaration-string checks in final test commit `5ba41e819f5a8a5a0cfb769b5937104a883d8457`; no production JS changes were made by that correction.
+
+**Validation status at entry:**
+- Production bundle workflow #82 ([run 50038182273](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038182273)) — **SUCCESS**; generated `public.min.js`.
+- Static CI #2501 ([run 50038182351](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038182351)), #2502 ([run 50038201340](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038201340)) and final test run #2503 ([run 50038245347](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038245347)) — **PENDING** at the time of this entry.
+- Runtime CI #1101 ([run 50038182368](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038182368)) — **IN PROGRESS** on PHP 8.2 and 8.5.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 288. JavaScript — offer add handler immutable bindings (2026-12-17)
 
 **Source commit:** `a76b3e31572d3a8cec3ad8f058b7060cf009d338`.
