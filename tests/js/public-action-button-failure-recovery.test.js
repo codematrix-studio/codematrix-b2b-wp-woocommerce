@@ -34,14 +34,14 @@ test('New inquiry restores its original button after request failure', () => {
 });
 
 test('Offer add restores its original button after request failure', () => {
-  const code = section("var offerButton = event.target.closest('.b2bking_offer_add')", "// offer download");
+  const code = section("const offerButton = event.target.closest('.b2bking_offer_add')", "// offer download");
   assert.match(code, /var offerButtonOriginal = offerButton\.innerHTML/);
   assert.match(code, /offerButton\.isConnected/);
   assert.match(code, /offerButton\.innerHTML = offerButtonOriginal/);
 });
 
 test('Subaccount deletion restores its original button after request failure', () => {
-  const code = section("var deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')", "/* Subaccounts END */");
+  const code = section("const deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')", "/* Subaccounts END */");
   assert.match(code, /var deleteSubaccountButtonOriginal = deleteSubaccountButton\.innerHTML/);
   assert.match(code, /deleteSubaccountButton\.isConnected/);
   assert.match(code, /deleteSubaccountButton\.innerHTML = deleteSubaccountButtonOriginal/);
