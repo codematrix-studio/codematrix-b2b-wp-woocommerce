@@ -1237,25 +1237,25 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 			if (custom_content_after_logo_left_1.length !== 0){
-				let custom_content = { text: custom_content_after_logo_left_1, fontSize: 12, bold: true, margin: [0, 0, 0, 20], alignment:'left' };
+				const custom_content = { text: custom_content_after_logo_left_1, fontSize: 12, bold: true, margin: [0, 0, 0, 20], alignment:'left' };
 				contentarray.unshift(custom_content);
 			}
 
 			if (mention_offer_requester.length !== 0){
-				let custom_content = { text: mention_offer_requester + jQuery(this).data('customer'), fontSize: 14, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
+				const custom_content = { text: mention_offer_requester + jQuery(this).data('customer'), fontSize: 14, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
 				contentarray.unshift(custom_content);
 			}
 			
 			if (custom_content_after_logo_left_2.length !== 0){
-				let custom_content = { text: custom_content_after_logo_left_2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
+				const custom_content = { text: custom_content_after_logo_left_2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
 				contentarray.unshift(custom_content);
 			}
 			if (custom_content_after_logo_center_1.length !== 0){
-				let custom_content = { text: custom_content_after_logo_center_1, fontSize: 12, bold: true, margin: [0, 0, 0, 20], alignment:'center' };
+				const custom_content = { text: custom_content_after_logo_center_1, fontSize: 12, bold: true, margin: [0, 0, 0, 20], alignment:'center' };
 				contentarray.unshift(custom_content);
 			}
 			if (custom_content_after_logo_center_2.length !== 0){
-				let custom_content = { text: custom_content_after_logo_center_2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
+				const custom_content = { text: custom_content_after_logo_center_2, fontSize: 12, bold: true, margin: [0, 12, 0, 12], alignment:'center' };
 				contentarray.unshift(custom_content);
 			}
 
