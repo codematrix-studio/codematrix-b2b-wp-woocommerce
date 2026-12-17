@@ -1,3 +1,19 @@
+## 298. JavaScript — offer add handler immutable references (2026-12-17)
+
+**Source commit:** `82551cea3233c36fe6ffc80a812804c1df429abc`.
+**Final regression-test commit:** `f112ee27b09ef434ca4ee5bb01a24101b8751904`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the offer-add click handler, changed five read-only bindings to `const`: `offerButton`, `productAttributes`, `productId`, `originalAttributeName` and `offerButtonOriginal`. The `productAttributes` object remains mutable through property updates; only its binding is immutable. Existing mutable validation state and request payload construction were left unchanged. Added these names to the handler-specific regression test.
+
+**Validation status at entry:**
+- Production bundle workflow #91 ([run 50039301458](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039301458)) — **QUEUED**. Earlier build #90 was cancelled after a newer source commit triggered build #91.
+- Static CI #2529 ([run 50039301246](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039301246)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1110 ([run 50039301440](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039301440)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 297. JavaScript — offer PDF elapsed-time binding (2026-12-17)
 
 **Source commit:** `30e9b5c7951486e24027542fb21afa1c61969016`.
