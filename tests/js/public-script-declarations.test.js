@@ -235,7 +235,12 @@ test('registration field setup uses immutable local bindings', () => {
     "const billingCountryValue = billingCountry == null ? '' : String(billingCountry);",
     "const vatCountrySelector = '.woocommerce-checkout #billing_country, .wc-block-checkout #billing-country, .wc-block-checkout #shipping-country';",
     "const vatCountryField = event.target.closest(vatCountrySelector);",
-    "const previousCountry = vatCountryField.dataset.b2bkingVatCountry;"
+    "const previousCountry = vatCountryField.dataset.b2bkingVatCountry;",
+    "const currentCountry = vatCountryField.value;",
+    "const vatInput = event.target.closest('#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type=\"text\"], [id*=\"-b2bking-b2bking_custom_field_\"]');",
+    "const vatFieldId = $('#b2bking_vat_number_registration_field_number').val();",
+    "const validateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');",
+    "const validatedVat = document.cookie.match(/(?:^|;\\s*)b2bking_validated_vat_number=([^;]*)/);"
   ]) {
     assert.ok(customRegistrationFieldsSection.includes(declaration));
   }
