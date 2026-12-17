@@ -14,22 +14,6 @@ Changed five persistent mutable state bindings in Custom Registration Fields fro
 
 ---
 
-## 308. JavaScript — registration timers and validation generations (2026-12-17)
-
-**Source commit:** `15535b3b87148b065c19b6dabc6c46d1dfe3d8af`.
-**Final regression-test commit:** `a2a25981fbcbb5d25c60d88504eb9181a74dcaea`.
-**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
-
-Changed five persistent mutable state bindings in Custom Registration Fields from `var` to `let`: selected-role state timer, billing-country checkout timer, payment-method checkout timer, VAT-validation generation counter and delivery-country VAT generation counter. All are reassigned or incremented by their respective handlers. Added regression assertions for the block-scoped declarations and generation updates.
-
-**Validation status at entry:**
-- Production bundle workflow #101 ([run 50040390511](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040390511)) — **QUEUED**.
-- Static CI #2559 ([run 50040390553](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040390553)) — **QUEUED**; final regression-test run expected after test commit.
-- Runtime CI #1120 ([run 50040390579](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040390579)) — **QUEUED**.
-- Local Herd/browser acceptance — **NOT TESTED**.
-
----
-
 ## 307. JavaScript — VAT field change handler bindings (2026-12-17)
 
 **Source commit:** `72f5d8e367274a665ba11dcec0105d2c19dca63f`.
