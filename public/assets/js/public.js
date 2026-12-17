@@ -134,12 +134,12 @@
 		// Riode: сохраняем шаг поля при нажатии кнопок плюс/минус.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-riode')) return;
-			var button = event.target.closest('.quantity-plus, .quantity-minus');
+			const button = event.target.closest('.quantity-plus, .quantity-minus');
 			if (!button) return;
-			var parent = button.parentElement;
-			var input = parent ? parent.querySelector('input') : null;
+			const parent = button.parentElement;
+			const input = parent ? parent.querySelector('input') : null;
 			if (!input) return;
-			var currentValue = input.value;
+			const currentValue = input.value;
 			if (button.matches('.quantity-plus')){
 				input.value = parseFloat(currentValue) - 1;
 				input.stepUp(1);
