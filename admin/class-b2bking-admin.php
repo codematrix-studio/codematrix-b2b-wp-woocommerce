@@ -16317,11 +16317,11 @@ class B2bking_Admin{
 
 		wp_enqueue_script('jquery');
 
-		wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
+		wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), array('jquery'), false, true);
 		wp_enqueue_style( 'semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.css', __FILE__));
 
 		wp_enqueue_style ( 'b2bking_admin_style', plugins_url('assets/css/adminstyle.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
-		wp_enqueue_script( 'b2bking_admin_script', plugins_url('assets/js/admin.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
+		wp_enqueue_script( 'b2bking_admin_script', plugins_url('assets/js/admin.js', __FILE__), array('jquery', 'semantic'), B2BKING_VERSION, true);
 
 		wp_enqueue_style( 'b2bking_style', plugins_url('../includes/assets/css/style.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION); 
 
