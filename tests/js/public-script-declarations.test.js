@@ -24,6 +24,7 @@ const variationClassHelper = source.split('function line_has_sumup_variations(li
 const tableSizingHelper = source.split('function set_table_size_classes()')[1].split('// Устанавливаем CSS-классы')[0];
 const conversationMessageSection = source.split('/* Conversations START */')[1].split('// Переключение панели создания обращения')[0];
 const conversationPanelHandler = source.split('// Переключение панели создания обращения')[1].split('// On clicking "Send inquiry" button')[0];
+const dokanQuoteVendorCheck = source.split('/* Request a custom quote START*/')[1].split('// If WCFM addon exists')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -139,4 +140,13 @@ test('conversation panel toggle scopes each button reference locally', () => {
     (conversationPanelHandler.match(/const makeInquiryButton =/g) || []).length,
     2
   );
+});
+
+
+test('Dokan quote vendor check uses immutable local bindings', () => {
+  assert.doesNotMatch(dokanQuoteVendorCheck, /\bvar\s+[A-Za-z_$][\w$]*/);
+  assert.doesNotMatch(dokanQuoteVendorCheck, /\blet\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['vendors', 'value', 'vendorsNr']) {
+    assert.match(dokanQuoteVendorCheck, new RegExp('const ' + name + ' ='));
+  }
 });
