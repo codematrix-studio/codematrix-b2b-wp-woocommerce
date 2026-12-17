@@ -174,11 +174,13 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
 
 
 test('custom quote attachment vendor collections use immutable references', () => {
-  assert.doesNotMatch(quoteUploadVendorSection, /\\bvar\\s+vendors2?\\s*=/);
-  assert.equal((quoteUploadVendorSection.match(/const vendors = \\[\\];/g) || []).length, 3);
-  assert.equal((quoteUploadVendorSection.match(/const vendors2 = \\[\\];/g) || []).length, 2);
-  assert.match(quoteUploadVendorSection, /vendors\\.push\\(value\\)/);
-  assert.match(quoteUploadVendorSection, /vendors2\\.push\\(value\\)/);
+  assert.doesNotMatch(quoteUploadVendorSection, /\bvar\s+vendors2?\s*=/);
+  const vendorDeclarations = quoteUploadVendorSection.match(/const vendors2? = \[\];/g) || [];
+  assert.equal(vendorDeclarations.length, 5);
+  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors = [];').length, 3);
+  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors2 = [];').length, 2);
+  assert.match(quoteUploadVendorSection, /vendors\.push\(value\)/);
+  assert.match(quoteUploadVendorSection, /vendors2\.push\(value\)/);
 });
 
 test('custom quote submission uses immutable local references', () => {
