@@ -798,11 +798,19 @@ test('Select and add a variable-product variation through the storefront', async
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
 
+  const addToCartResponsePromise = page.waitForResponse(response => {
+    const request = response.request();
+    const responseUrl = new URL(response.url());
+    return request.method() === 'POST' &&
+      responseUrl.searchParams.get('pagename') === 'cm-browser-variable-product-test';
+  });
   await addToCart.click();
-  // Variable-product pages also expose an empty screen-reader reset alert and
-  // a variation-price alert. Verify the add-to-cart result in the cart instead
-  // of querying the ambiguous generic ARIA alert role.
+  const addToCartResponse = await addToCartResponsePromise;
+  expect(addToCartResponse.status()).toBeLessThan(400);
 
+  // Variable-product pages also expose an empty screen-reader reset alert and
+  // a variation-price alert. Verify the completed add-to-cart request in the cart
+  // instead of querying the ambiguous generic ARIA alert role.
   await page.goto(`${baseUrl}/?pagename=cm-browser-cart-test`);
   await expect(page.locator('form.woocommerce-cart-form')).toBeVisible();
   const variationCartRow = page.locator('tr.cart_item').filter({
