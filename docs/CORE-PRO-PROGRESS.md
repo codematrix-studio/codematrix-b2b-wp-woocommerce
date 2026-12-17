@@ -1,3 +1,19 @@
+## 318. JavaScript — finish create-subaccount permissions; start update handler (2026-12-17)
+
+**Source commits:** `847b73d0e7bdca918b2ef3d59a3ed2d7f1aa18ca`, `94436a493df9236a5f84cbb9c315bcb6f2a03ec9`.
+**Final regression-test commit:** `619b451f12d618ec3afebd0410a7ccb01ec8d49e`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Completed the create-subaccount handler's read-only permission snapshots by changing `checkboxViewConversations` and `checkboxViewLists` to `const`. Began the update-subaccount handler cleanup and changed `updateButton`, `subaccountId`, `name`, `lastName` and `jobTitle` to `const`. Added separate bounded tests for create and update handlers.
+
+**Validation status at entry:**
+- Production bundle workflow #112 ([run 50041689209](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041689209)) — **QUEUED**.
+- Static CI #2594 ([run 50041711778](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041711778)) — **QUEUED**.
+- Runtime CI #1131 ([run 50041689187](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041689187)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 317. JavaScript — remaining create-subaccount profile bindings (2026-12-17)
 
 **Source commit:** `972dc22d8c7a0291cf6351a208c4d7ac85561459`.
