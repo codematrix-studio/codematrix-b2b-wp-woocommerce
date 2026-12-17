@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractVatLifecycle() {
-  const startMarker = 'var b2bkingVatValidationGeneration = 0;';
+  const startMarker = 'let b2bkingVatValidationGeneration = 0;';
   const endMarker = '// VALIDATE VAT AT CHECKOUT REGISTRATION';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'VAT validation generation must exist');
