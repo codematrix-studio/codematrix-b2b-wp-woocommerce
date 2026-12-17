@@ -4796,3 +4796,16 @@ Added a regression test to prohibit `var` declarations and verify representative
 **Validation:** Static CI [#49988588980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49988588980) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the complete JavaScript regression suite. Runtime CI [#49988305224](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49988305224) passed WordPress/WooCommerce runtime smoke on PHP 8.2 and 8.5; both jobs are currently in browser acceptance. Local Herd/live-admin acceptance has not been run.
 
 **Status:** local declarations modernized and static-regression verified. Runtime/browser validation remains in progress.
+
+
+## 329. Custom quote — clarify local binding mutability (2026-12-17)
+
+**Production commit:** `47ec2a8da7e4b427ccc720ef3a2ba9dfb1bd0ea1`.
+**Regression-test commit:** `d1f0d98808d7179c72fbeb07798edca330fb8047`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+В обработчике отправки запроса коммерческого предложения переменная `location` переведена с `var` на `let`, поскольку значение меняется в зависимости от места вызова. В `validateEmail()` ссылка на DOM-поле `emailField` переведена на `const`: сама ссылка не переназначается. Логика проверки email и отправки запроса не менялась.
+
+Добавлен регрессионный тест на оба объявления. Проверка полного JS-набора после предыдущего прохода выявила 31 сбой из 390 тестов; среди причин есть устаревшие структурные ожидания в тестах и несоответствия в VAT lifecycle assertions. Runtime CI предыдущего прохода также завершился ошибкой; причины требуют отдельного разбора. Эти изменения пока не объявляются прошедшими CI.
+
+**Локальная проверка:** Herd/browser acceptance не запускались.
