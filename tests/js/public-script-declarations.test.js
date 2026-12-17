@@ -182,6 +182,8 @@ test('custom quote no-file vendor collections use immutable references', () => {
   assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors2 = [];').length, 2);
   assert.match(quoteNoFileVendorSection, /vendors\.push\(value\)/);
   assert.match(quoteNoFileVendorSection, /vendors2\.push\(value\)/);
+  assert.doesNotMatch(quoteNoFileVendorSection, /\\blet\\s+value\\s*=/);
+  assert.equal((quoteNoFileVendorSection.match(/const value = \\$\\(this\\)\\.text\\(\\);/g) || []).length, 5);
 });
 
 test('custom quote attachment vendor collections use immutable references', () => {
