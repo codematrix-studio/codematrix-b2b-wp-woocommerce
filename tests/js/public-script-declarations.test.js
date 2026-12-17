@@ -26,6 +26,7 @@ const conversationMessageSection = source.split('/* Conversations START */')[1].
 const conversationPanelHandler = source.split('// Переключение панели создания обращения')[1].split('// On clicking "Send inquiry" button')[0];
 const dokanQuoteVendorCheck = source.split('/* Request a custom quote START*/')[1].split('// If WCFM addon exists')[0];
 const wcfmQuoteVendorCheck = source.split('// If WCFM addon exists')[1].split('// If MarketKing addon exists')[0];
+const marketKingQuoteVendorCheck = source.split('// If MarketKing addon exists')[1].split('// show hidden elements above the button')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -159,4 +160,11 @@ test('WCFM quote vendor check uses immutable local bindings', () => {
   assert.match(wcfmQuoteVendorCheck, /const vendors =/);
   assert.equal((wcfmQuoteVendorCheck.match(/const value =/g) || []).length, 2);
   assert.match(wcfmQuoteVendorCheck, /const vendorsNr =/);
+});
+
+
+test('MarketKing quote vendor count uses an immutable local binding', () => {
+  assert.doesNotMatch(marketKingQuoteVendorCheck, /\bvar\s+[A-Za-z_$][\w$]*/);
+  assert.doesNotMatch(marketKingQuoteVendorCheck, /\blet\s+[A-Za-z_$][\w$]*/);
+  assert.match(marketKingQuoteVendorCheck, /const vendorsNr =/);
 });
