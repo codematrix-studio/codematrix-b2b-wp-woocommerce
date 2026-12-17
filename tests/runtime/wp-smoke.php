@@ -93,6 +93,22 @@ codematrix_runtime_assert(
     'Group Rules list script declares jQuery UI Sortable and SweetAlert2 dependencies'
 );
 
+$runtime_admin_asset_class = new ReflectionClass( 'B2bking_Admin' );
+$runtime_admin_asset_instance = $runtime_admin_asset_class->newInstanceWithoutConstructor();
+$runtime_admin_asset_enqueue_method = new ReflectionMethod( 'B2bking_Admin', 'load_admin_resources' );
+$runtime_admin_asset_enqueue_method->invoke( $runtime_admin_asset_instance, 'toplevel_page_b2bking' );
+$runtime_semantic_dependencies = $runtime_registered_script_dependencies( 'semantic' );
+$runtime_admin_script_dependencies = $runtime_registered_script_dependencies( 'b2bking_admin_script' );
+codematrix_runtime_assert(
+    in_array( 'jquery', $runtime_semantic_dependencies, true ),
+    'Dashboard Semantic UI script declares its jQuery dependency'
+);
+codematrix_runtime_assert(
+    in_array( 'jquery', $runtime_admin_script_dependencies, true )
+    && in_array( 'semantic', $runtime_admin_script_dependencies, true ),
+    'Dashboard admin.js declares jQuery and Semantic UI dependencies'
+);
+
 if ( '1' !== getenv( 'B2BKING_PRICE_STORAGE_ONLY' ) ) {
 /*
  * Verify Dynamic Rules quantity callbacks were registered during the normal
