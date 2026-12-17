@@ -44,6 +44,7 @@ const bulkOrderProductSelectionHandler = bulkOrderSection.split('// Выбор �
 const bulkOrderProductClearHandler = bulkOrderSection.split('// Сброс выбранного товара в строке bulk-order.')[1].split('// on click add to cart')[0];
 const bulkOrderAddCartHandler = bulkOrderSection.split('// on click add to cart')[1].split('function get_sumupvar_qty_other_elements')[0];
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
+const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
@@ -91,6 +92,16 @@ test('bulk order shared state and initial price values use block scope', () => {
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
   }
+});
+
+test('bulk order variation quantity helper scopes loop and total state', () => {
+  assert.ok(bulkOrderVariationQuantityHelper.includes("const classes = $(textinputparent).attr('class').split(/\\s+/);"));
+  assert.ok(bulkOrderVariationQuantityHelper.includes('for (let i = 0; i < classes.length; i++) {'));
+  assert.ok(bulkOrderVariationQuantityHelper.includes('const match = classes[i].match(/^sum_up_variations_(\\d+)$/);'));
+  assert.ok(bulkOrderVariationQuantityHelper.includes("const matchingElements = $('.' + variationClass).not(textinputparent);"));
+  assert.ok(bulkOrderVariationQuantityHelper.includes('let totalQuantity = 0;'));
+  assert.ok(bulkOrderVariationQuantityHelper.includes('totalQuantity += quantity;'));
+  assert.doesNotMatch(bulkOrderVariationQuantityHelper, /\\bvar\\s+(?:classes|match|matchingElements|totalQuantity)\\s*=/);
 });
 
 test('bulk order add-to-cart uses immutable input snapshots', () => {
