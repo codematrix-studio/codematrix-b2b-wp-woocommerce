@@ -4848,3 +4848,19 @@ Added a regression test to prohibit `var` declarations and verify representative
 **Validation:** Static CI [#50054702980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50054702980) passed on PHP 8.2, 8.3, 8.4 and 8.5. All standalone validation tests, the complete JavaScript regression suite, JavaScript/JSX syntax checks and tracked JSON validation passed.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+
+## 333. Bulk-order quantity handling — clarify mutable and immutable bindings (2026-12-17)
+
+**Production commits:** `fb4803d0271e00cff0dd5fc85b84d0c07a660946`, `3eda3995f2ac77f363398472483e247122b95cea`.
+**Regression-test commits:** `14ca973bf88a9a24d6c71852eb543552f4b46273`, `059b7fcd1896c0a8bd35da30ff1e411c632ee42a`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+В расчёте количества bulk-order переменные приведены к фактической изменяемости: `productID` и `cartQuantity` используют `let`, список классов и рассчитанное количество корзины — `const`. В helper суммирования связанных вариаций `variationClass` использует `let`, так как значение определяется внутри цикла. Логика ограничения остатков, суммирования количества и расчёта итогов не менялась.
+
+Добавлен регрессионный тест, который проверяет объявления в ограниченных фрагментах helper и обработчика количества, а не ищет совпадения по всему большому файлу.
+
+**Validation:** Static CI [#50055061178](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50055061178) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the full standalone JavaScript regression suite, PHP syntax, JavaScript/JSX syntax and JSON checks.
+
+**Локальная проверка:** Herd/browser acceptance не запускались.
