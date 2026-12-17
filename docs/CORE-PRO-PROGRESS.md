@@ -3962,7 +3962,7 @@ Replaced all 40 function-scoped `var` declarations in the Customer Pricing admin
 
 Updated the lifecycle regression tests to assert the `const` modal/search bindings and to prevent new `var` declarations from being introduced in this module. Existing coverage for detached DOM, stale modal responses, search debounce cleanup and completion of save requests remains in place.
 
-**Validation:** Static CI [#49986961589](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986961589) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. Full WordPress/WooCommerce runtime CI [#49986871960](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986871960) is running on PHP 8.2 and 8.5; both jobs have completed installation and are proceeding to browser acceptance. Local Herd/live-admin acceptance has not been run.
+**Validation:** Static CI [#49986961589](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986961589) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. Full WordPress/WooCommerce runtime CI [#49986871960](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986871960) completed successfully on PHP 8.2 and 8.5, including browser acceptance and all remaining HTTP/lifecycle checks. Local Herd/live-admin acceptance has not been run.
 
 **Status:** first narrow JavaScript modernization pass complete. Continue module-by-module; do not mass-convert the large global admin or public bundles in one change.
 
