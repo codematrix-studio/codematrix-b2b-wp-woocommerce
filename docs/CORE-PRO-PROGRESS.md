@@ -1,3 +1,19 @@
+## 311. JavaScript — cookie and delivery-country state scoping (2026-12-17)
+
+**Source commit:** `afebf2b0d92d998bb4bede8e05a4810f32de78b5`.
+**Final regression-test commit:** `6e83aa7fb77738aa21bcf00e3c991098f6188c74`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In Custom Registration Fields, changed mutable `expires` and required-field `invalid` flags from `var` to `let`; both are assigned in later branches. Changed the delivery-country snapshot `selectedCountry`, request-generation snapshot `requestGeneration` and URLSearchParams `datavar` reference to `const`. Added regression assertions for all five declarations and their mutable state updates.
+
+**Validation status at entry:**
+- Production bundle workflow #104 ([run 50040802279](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040802279)) — **QUEUED**.
+- Static CI #2570 ([run 50040802198](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040802198)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1123 ([run 50040801995](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040801995)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 310. JavaScript — VAT validation request bindings (2026-12-17)
 
 **Source commit:** `90cd7b5d53317b0062bee6d7a1a5fe569b0925fe`.
