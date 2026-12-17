@@ -71,6 +71,20 @@ test('bulk order save-list handler uses block-scoped bindings', () => {
   }
 });
 
+test('bulk order product search uses immutable filter snapshots', () => {
+  for (const declaration of [
+    "const searchValue = String(inputValue || '');",
+    "const excludeval = $('.b2bking_bulkorder_exclude').val();",
+    "const productlistval = $('.b2bking_bulkorder_product_list').val();",
+    "const tagval = $('.b2bking_bulkorder_tag').val();",
+    "const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();"
+  ]) {
+    assert.ok(bulkOrderSection.includes(declaration));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+  }
+});
+
 test('bulk order input and product-search lookups use const', () => {
   for (const declaration of [
     "const quantityField = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty');",
