@@ -978,12 +978,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			var offerButton = event.target.closest('.b2bking_offer_add');
 			if (!offerButton) return;
 			if (b2bking_display_settings.disableofferadd !== 1){
-				let offerId = offerButton.value;
+				const offerId = offerButton.value;
 				
 				// Check for unselected required dropdowns and trigger validation
 				var hasUnselectedDropdowns = false;
 				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
-					var selectedValue = $(this).val();
+					const selectedValue = $(this).val();
 					if (!selectedValue || selectedValue === '') {
 						hasUnselectedDropdowns = true;
 						// Trigger browser validation for this field
@@ -1001,11 +1001,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 				// Collect selected attribute values from dropdowns with product mapping
 				var productAttributes = {};
 				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
-					var attributeId = $(this).attr('id');
-					var selectedValue = $(this).val();
+					const attributeId = $(this).attr('id');
+					const selectedValue = $(this).val();
 					if (attributeId && selectedValue && selectedValue !== '') {
 						// Extract product ID and attribute name from unique ID (e.g., "pa_color_2906" -> product: 2906, attribute: pa_color)
-						var parts = attributeId.split('_');
+						const parts = attributeId.split('_');
 						var productId = parts[parts.length - 1];
 						var originalAttributeName = parts.slice(0, -1).join('_');
 						
