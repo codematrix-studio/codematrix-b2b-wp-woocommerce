@@ -1,3 +1,21 @@
+## 287. Public JavaScript — custom quote field identifiers (2026-12-17)
+
+**Source commit:** `40fc7b5b2f866915c41eb144cb9d84faffa39793`.
+**Final regression-test commit:** `9df7519169e0260e51ad2b4ead2d896fcd824b6f`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed four one-time local bindings in the custom quote submission handler from `let` to `const`: `requiredidssplit` and three `id` values used to address custom fields/file inputs. The mutable checkbox `value`, request payload object properties, and upload counter remain unchanged. The regression test verifies the immutable split binding, exactly three immutable field IDs, and absence of a mutable `let id` declaration in the handler.
+
+**Test correction:** an intermediate test version had over-escaped regular expressions and failed in Static CI #2495 ([run 50035088220](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035088220)). The assertions were corrected in final test commit `9df7519169e0260e51ad2b4ead2d896fcd824b6f`; production code was not changed as part of the test correction.
+
+**Validation status:**
+- Production bundle workflow #80 ([run 50035071479](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035071479)) — **SUCCESS**; rebuilt `public.min.js`.
+- Static CI #2496 ([run 50035210930](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035210930)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5; all matrix jobs passed, including JavaScript regression tests and exact production-bundle verification.
+- Runtime CI #1099 ([run 50035071463](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035071463)) — **IN PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 286. Public JavaScript — no-file quote vendor collections and values (2026-12-17)
 
 **Source commits:** `b17ce5c38cda73185bf1f82e8ab34be04d4135fd` (five vendor arrays), `27c5c18bf8d78b5b6f86d526ea10feb9b86406f1` (five vendor values).
