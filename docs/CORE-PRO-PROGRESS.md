@@ -1,3 +1,19 @@
+## 313. JavaScript — registration submit guard lookups (2026-12-17)
+
+**Source commit:** `c9d13308776aafbc95b63b6f3c789b323dac0426`.
+**Final regression-test commit:** `24a32071c0c9c4f3914892805453f8dcc27ae8f0`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the three final registration submit guard lookups to `const`: `submitButton`, `countryContainer` and `countryField`. Added exact declaration checks in the Custom Registration Fields regression test.
+
+**Validation status at entry:**
+- Production bundle workflow #106 ([run 50041046859](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041046859)) — **QUEUED**.
+- Static CI #2576 ([run 50041046855](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041046855)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1125 ([run 50041046968](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041046968)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 312. JavaScript — checkout required validation bindings (2026-12-17)
 
 **Source commit:** `5657ff03628c5113c5a643acf76b6231c2811735`.
