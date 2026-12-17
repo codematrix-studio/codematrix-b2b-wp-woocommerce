@@ -71,6 +71,20 @@ test('bulk order save-list handler uses block-scoped bindings', () => {
   }
 });
 
+test('bulk order input and product-search lookups use const', () => {
+  for (const declaration of [
+    "const quantityField = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty');",
+    "const value = quantityField.value;",
+    "const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');",
+    "const searchToken = b2bking_begin_bulkorder_search(productSearchField);",
+    "const parent = $(productSearchField).parent();"
+  ]) {
+    assert.ok(bulkOrderSection.includes(declaration));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+  }
+});
+
 test('bulk order add-line handler uses immutable template bindings', () => {
   for (const declaration of [
     "const button = event.target.closest('.b2bking_bulkorder_form_container_newline_button');",
