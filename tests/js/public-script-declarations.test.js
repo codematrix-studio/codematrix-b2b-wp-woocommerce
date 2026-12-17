@@ -21,6 +21,7 @@ const riodeButtonSyncHandler = source.split('// Riode: обновляем data-q
 const diviHandler = source.split('// Divi:')[1].split('// Greenshift:')[0];
 const greenshiftHandler = source.split('// Greenshift:')[1].split('var isIndigo')[0];
 const variationClassHelper = source.split('function line_has_sumup_variations(line)')[1].split('function set_table_size_classes()')[0];
+const tableSizingHelper = source.split('function set_table_size_classes()')[1].split('// Устанавливаем CSS-классы')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -108,4 +109,15 @@ test('variation class helper uses explicit block-scoped state', () => {
   assert.match(variationClassHelper, /let variationClass =/);
   assert.match(variationClassHelper, /for \(let i = 0;/);
   assert.match(variationClassHelper, /const match =/);
+});
+
+
+test('responsive table sizing uses immutable local declarations', () => {
+  assert.doesNotMatch(tableSizingHelper, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['element', 'width', 'containers', 'breakpoints']) {
+    assert.match(tableSizingHelper, new RegExp('const ' + name + ' ='));
+  }
+  for (const breakpoint of [1050, 900, 750, 665, 500]) {
+    assert.match(tableSizingHelper, new RegExp('width: ' + breakpoint));
+  }
 });
