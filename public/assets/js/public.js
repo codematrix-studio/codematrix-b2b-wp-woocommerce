@@ -1758,7 +1758,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 
 		function createCookie(name, value, days) {
-		    var expires;
+		    let expires;
 
 		    if (days) {
 		        const date = new Date();
@@ -1843,8 +1843,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
-			var selectedCountry = String(shippingCountryField.value || '');
-			var requestGeneration = ++b2bkingDeliveryCountryVatGeneration;
+			const selectedCountry = String(shippingCountryField.value || '');
+			const requestGeneration = ++b2bkingDeliveryCountryVatGeneration;
 
 			function isCurrentDeliveryCountryVatRequest(){
 				return requestGeneration === b2bkingDeliveryCountryVatGeneration &&
@@ -1853,7 +1853,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					document.querySelector('#shipping_country') === shippingCountryField;
 			}
 
-			var datavar = new URLSearchParams({
+			const datavar = new URLSearchParams({
 				action: 'b2bkingcheckdeliverycountryvat',
 				security: b2bking_display_settings.security,
 				deliverycountry: selectedCountry,
@@ -1905,7 +1905,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			jQuery(function($){
 			    document.body.addEventListener('click', function(e){
 					if (!e.target.closest('form.woocommerce-checkout #place_order')) return;
-			   		var invalid = 'no';
+			   		let invalid = 'no';
 			        var fields = $(".b2bking_custom_field_req_required");
 			        $.each(fields, function(i, field) {
 				       	if ($(field).parent().parent().css('display') !== 'none' && $(field).parent().css('display') !== 'none'){
