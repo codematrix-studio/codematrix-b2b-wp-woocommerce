@@ -2723,11 +2723,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		});
 
-		var prices = Object;
-		var stock = Object;
-		var pricetiers = Object;
-		var urls = Object;
-		var images = Object;
+		const prices = Object;
+		const stock = Object;
+		const pricetiers = Object;
+		const urls = Object;
+		const images = Object;
 
 		var min = Object;
 		var max = Object;
