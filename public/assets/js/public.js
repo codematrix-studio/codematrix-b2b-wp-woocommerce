@@ -2729,10 +2729,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 		const urls = Object;
 		const images = Object;
 
-		var min = Object;
-		var max = Object;
-		var step = Object;
-		var val = Object;
+		const min = Object;
+		const max = Object;
+		const step = Object;
+		const val = Object;
 
 		var currentline;
 
