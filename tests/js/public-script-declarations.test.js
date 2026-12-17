@@ -68,11 +68,13 @@ const subaccountApprovalHandler = subaccountsSection.split('// Показыва�
 
 
 test('Cream multi-add handler scopes request state and selected controls', () => {
-  for (const name of ['eventButton', 'multiple_add', 'multiple_productids', 'button']) {
+  for (const name of ['eventButton', 'multiple_add', 'multiple_productids']) {
     assert.ok(bulkOrderCreamMultiAddHandler.includes('const ' + name + ' ='));
     assert.ok(!bulkOrderCreamMultiAddHandler.includes('var ' + name + ' ='));
     assert.ok(!bulkOrderCreamMultiAddHandler.includes('let ' + name + ' ='));
   }
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("const button = $(this).parent().parent().parent().find('.b2bking_bulkorder_cream_add');"));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var button = $(this).parent().parent().parent().find('.b2bking_bulkorder_cream_add');"));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('let stop_general = false;'));
   assert.ok(!bulkOrderCreamMultiAddHandler.includes('var stop_general = false;'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('stop_general = true;'));
