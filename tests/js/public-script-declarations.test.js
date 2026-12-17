@@ -47,6 +47,7 @@ const bulkOrderProductSearchHandler = bulkOrderSection
   .split("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')")[1]
   .split('// on click add to cart')[0];
 const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
+const bulkOrderPriceTemplateState = bulkOrderSection.split('// On clicking "new line"')[0];
 const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[1].split("// on click 'save list'")[0];
 const bulkOrderSaveListHandler = bulkOrderSection.split("// on click 'save list' in bulk order form")[1].split('// Each bulk-order product search input owns its own debounce timer')[0];
 const bulkOrderProductSelectionHandler = bulkOrderSection.split('// Выбор найденного товара в строке bulk-order без jQuery.')[1].split('// Сброс выбранного товара в строке bulk-order.')[0];
@@ -71,6 +72,21 @@ test('bulk order search helpers use correctly scoped state bindings', () => {
   assert.ok(bulkOrderSearchStateHelpers.includes('state = {requestId: 0, timerId: null};'));
   assert.ok(bulkOrderSearchStateHelpers.includes('const timerId = window.setTimeout(function(){'));
   assert.ok(!bulkOrderSearchStateHelpers.includes('var timerId = window.setTimeout'));
+});
+
+test('bulk-order template and search request state use correct mutability', () => {
+  assert.ok(bulkOrderPriceTemplateState.includes("let pricetextvar = b2bking_display_settings.currency_symbol+'0';"));
+  assert.ok(!bulkOrderPriceTemplateState.includes("var pricetextvar ="));
+  assert.ok(bulkOrderPriceTemplateState.includes('pricetextvar = b2bking_display_settings.price0;'));
+  assert.ok(bulkOrderPriceTemplateState.includes('pricetextvar = b2bking_display_settings.quote_text;'));
+
+  assert.ok(bulkOrderSaveListHandler.includes("let productString = '';"));
+  assert.ok(!bulkOrderSaveListHandler.includes("var productString = '';"));
+  assert.ok(bulkOrderSaveListHandler.includes("productString += productID + ':' + quantity + '|';"));
+
+  assert.ok(bulkOrderProductSearchHandler.includes('const datavar = {'));
+  assert.ok(!bulkOrderProductSearchHandler.includes('var datavar = {'));
+  assert.ok(bulkOrderProductSearchHandler.includes('const requestBody = new URLSearchParams(datavar);'));
 });
 
 test('bulk order save-list handler uses block-scoped bindings', () => {
