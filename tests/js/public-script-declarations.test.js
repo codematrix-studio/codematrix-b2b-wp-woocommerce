@@ -197,7 +197,7 @@ test('custom quote attachment vendor collections use immutable references', () =
 });
 
 test('custom quote submission uses immutable local references', () => {
-  for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids', 'quotefileids', 'quotetextidssplit', 'quotecheckboxidssplit', 'quotefileidssplit', 'datavar', 'nroffiles', 'fd', 'file', 'individual_file', 'contentType']) {
+  for (const name of ['quoteButton', 'requiredids', 'requiredidssplit', 'checkboxfield', 'quotetextids', 'quotecheckboxids', 'quotefileids', 'quotetextidssplit', 'quotecheckboxidssplit', 'quotefileidssplit', 'datavar', 'nroffiles', 'fd', 'file', 'individual_file', 'contentType']) {
     assert.match(quoteSendHandler, new RegExp('\\bconst\\s+' + name + '\\s*='));
     assert.doesNotMatch(quoteSendHandler, new RegExp('\\b(?:var|let)\\s+' + name + '\\s*='));
   }
@@ -205,4 +205,6 @@ test('custom quote submission uses immutable local references', () => {
   assert.match(quoteSendHandler, /datavar\.vendor\s*=/);
   assert.match(quoteSendHandler, /fd\.append\(['"]file['"], individual_file\)/);
   assert.match(quoteSendHandler, /currentnr\s*\+\+/);
+  assert.doesNotMatch(quoteSendHandler, /\\blet\\s+id\\s*=/);
+  assert.equal((quoteSendHandler.match(/const id = 'b2bking_field_'\\+item;/g) || []).length, 3);
 });
