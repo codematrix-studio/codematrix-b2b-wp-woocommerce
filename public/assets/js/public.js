@@ -2011,8 +2011,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				let phone = $('input[name="b2bking_subaccounts_new_account_phone_number"]').val().trim();
 				
 				// checkboxes are true or false
-				let checkboxBuy = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').prop('checked'); 
-				let checkboxBuyApproval = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy_approval"]').prop('checked'); 
+				const checkboxBuy = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').prop('checked'); 
+				const checkboxBuyApproval = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy_approval"]').prop('checked'); 
 				let checkboxViewOrders = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_orders"]').prop('checked');
 				let checkboxViewSubscriptions = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_subscriptions"]').prop('checked');
 				let checkboxViewOffers = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_offers"]').prop('checked');
@@ -2021,13 +2021,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				// replace icon with loader
 				// store icon
-				var buttonoriginal = createSubaccountButton.innerHTML;
+				const buttonoriginal = createSubaccountButton.innerHTML;
 				createSubaccountButton.dataset.requestPending = '1';
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(createSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
 				$(createSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
 
 				// send AJAX account creation request
-				var datavar = {
+				const datavar = {
 		            action: 'b2bking_create_subaccount',
 		            security: b2bking_display_settings.security,
 		            username: username,
@@ -2047,7 +2047,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        };
 
 		        // get custom fields
-		        let customfields = jQuery('#b2bking_custom_new_subaccount_fields').val().split(';');
+		        const customfields = jQuery('#b2bking_custom_new_subaccount_fields').val().split(';');
 		        customfields.forEach(function(textinput) {
 		        	let value = jQuery('input[name="'+textinput+'"]').val();
 		        	if (value === '' || value === undefined){
