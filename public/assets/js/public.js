@@ -364,9 +364,9 @@
 
 		// On clicking "Send inquiry" button
 		document.body.addEventListener('click', function(event){
-			var inquiryButton = event.target.closest('#b2bking_myaccount_send_inquiry_button');
+			const inquiryButton = event.target.closest('#b2bking_myaccount_send_inquiry_button');
 			if (!inquiryButton) return;
-			var inquiryButtonOriginal = inquiryButton.innerHTML;
+			const inquiryButtonOriginal = inquiryButton.innerHTML;
 			// if textarea empty OR title empty
 			if (!$.trim($("#b2bking_myaccount_textarea_conversation_start").val()) || !$.trim($("#b2bking_myaccount_title_conversation_start").val())) {
 				// Show "Text area or title is empty" message
@@ -375,7 +375,7 @@
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(inquiryButton).find('.b2bking_myaccount_start_conversation_button_icon'));
 				$(inquiryButton).find('.b2bking_myaccount_start_conversation_button_icon').remove();
 				// Run ajax request
-				var datavar = {
+				const datavar = {
 		            action: 'b2bkingsendinquiry',
 		            security: b2bking_display_settings.security,
 		            message: $('#b2bking_myaccount_textarea_conversation_start').val(),
@@ -400,7 +400,7 @@
 
 
 
-				var requestBody = new URLSearchParams(datavar);
+				const requestBody = new URLSearchParams(datavar);
 
 				fetch(b2bking_display_settings.ajaxurl, {
 					method: 'POST',
@@ -422,7 +422,7 @@
 						response.trim().charAt(0) === '{' || response.trim().charAt(0) === '[') {
 						throw new Error('Unexpected new conversation response.');
 					}
-					var conversationUrl;
+					let conversationUrl;
 					try {
 						conversationUrl = new URL(response.trim(), window.location.href);
 					} catch (error) {
