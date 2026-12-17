@@ -1447,7 +1447,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			document.querySelectorAll('.b2bking_vat_field_required_1 input').forEach(function(field){ field.setAttribute('required', 'required'); });
 		}
 
-		var b2bkingRegistrationSelectedRoleStateTimer = null;
+		let b2bkingRegistrationSelectedRoleStateTimer = null;
 
 		function showHideRegistrationFields(){
 
@@ -1538,8 +1538,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// Debounce checkout refreshes per field and ignore delayed work for replaced checkout elements.
-		var b2bkingBillingCountryCheckoutTimer = null;
-		var b2bkingPaymentMethodCheckoutTimer = null;
+		let b2bkingBillingCountryCheckoutTimer = null;
+		let b2bkingPaymentMethodCheckoutTimer = null;
 
 		function b2bking_schedule_billing_country_checkout_refresh(countryField) {
 			if (b2bkingBillingCountryCheckoutTimer !== null) {
@@ -1613,7 +1613,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		} );
 
 		// A later VAT/country change invalidates any in-flight validation response.
-		var b2bkingVatValidationGeneration = 0;
+		let b2bkingVatValidationGeneration = 0;
 
 		function b2bking_begin_vat_validation(vatNumber, country, vatField, countryField){
 			b2bkingVatValidationGeneration += 1;
@@ -1835,7 +1835,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 		}
 		// Ignore responses and delayed refreshes belonging to an older delivery country.
-		var b2bkingDeliveryCountryVatGeneration = 0;
+		let b2bkingDeliveryCountryVatGeneration = 0;
 
 		function exempt_vat_delivery_country(){
 			var shippingCountryField = document.querySelector('#shipping_country');
