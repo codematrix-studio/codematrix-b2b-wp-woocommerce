@@ -1,4 +1,4 @@
-(function ($) {
+(function () {
 	'use strict';
 
 	const cfg = window.b2bkingRegistrationFiles || {};
@@ -68,25 +68,37 @@
 	}
 
 	function request(action) {
-		const xhr = $.post(cfg.ajaxUrl, {action: 'b2bking_registration_files_' + action, nonce: cfg.nonce, retry: cfg.retry ? 1 : 0});
-		if (action === 'run_step') {
-			activeRunnerRequest = xhr;
-		}
-		return xhr.then(function (response) {
-			if (!response || !response.success) {
-				return $.Deferred().reject((response && response.data && response.data.message) || text.requestFailed).promise();
-			}
-			return response.data;
-		}, function (xhr) {
-			const message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
-			return $.Deferred().reject(message || text.requestFailed).promise();
-		}).always(function () {
-			if (activeRunnerRequest === xhr) {
+		const body = new URLSearchParams({
+			action: 'b2bking_registration_files_' + action,
+			nonce: cfg.nonce,
+			retry: cfg.retry ? '1' : '0'
+		});
+		const promise = fetch(cfg.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+			body: body.toString()
+		}).then(function (response) {
+			return response.json().then(function (payload) {
+				if (!response.ok || !payload || !payload.success) {
+					const message = payload && payload.data && payload.data.message;
+					throw new Error(message || text.requestFailed);
+				}
+				return payload.data;
+			}, function () {
+				throw new Error(text.requestFailed);
+			});
+		});
+		const trackedPromise = promise.finally(function () {
+			if (activeRunnerRequest === trackedPromise) {
 				activeRunnerRequest = null;
 			}
 		});
+		if (action === 'run_step') {
+			activeRunnerRequest = trackedPromise;
+		}
+		return trackedPromise;
 	}
-
 	function showStep(name) {
 		Array.prototype.forEach.call(el('b2brf-modal').querySelectorAll('.b2brf-step'), function (step) {
 			step.hidden = step.getAttribute('data-step') !== name;
@@ -150,11 +162,11 @@
 	function startPolling() {
 		if (!pollTimer) {
 			pollTimer = window.setInterval(function () {
-				request('status').done(function (status) {
+				request('status').then(function (status) {
 					if (pageActive) {
 						apply(status);
 					}
-				});
+				}).catch(function () {});
 			}, 3000);
 		}
 	}
@@ -172,7 +184,7 @@
 			stopRunner();
 			return;
 		}
-		request('run_step').done(function (status) {
+		request('run_step').then(function (status) {
 			if (!pageActive) {
 				return;
 			}
@@ -186,7 +198,7 @@
 					runStep();
 				}, 300);
 			}
-		}).fail(function () {
+		}).catch(function () {
 			stopRunner();
 		});
 	}
@@ -218,7 +230,7 @@
 		render();
 	}
 
-	$(function () {
+	function init() {
 		const modal = el('b2brf-modal');
 		if (!modal || !el('b2brf')) {
 			return;
@@ -239,7 +251,7 @@
 			const start = event.target.closest('[data-start]');
 			if (start) {
 				start.disabled = true;
-				request('start').done(function (status) {
+				request('start').then(function (status) {
 					if (!pageActive) {
 						return;
 					}
@@ -247,7 +259,7 @@
 					watching = true;
 					showStep('progress');
 					apply(status);
-				}).fail(function (message) {
+				}).catch(function (message) {
 					if (!pageActive) {
 						return;
 					}
@@ -269,5 +281,11 @@
 		}, {signal: eventController.signal});
 
 		apply(current);
-	});
-})(jQuery);
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init, {once: true});
+	} else {
+		init();
+	}
+})();
