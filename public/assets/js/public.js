@@ -456,16 +456,16 @@
 			// If DOKAN addon exists
 			if (typeof b2bkingdokan_display_settings !== 'undefined') {
 				// check number of vendors
-				var vendors = [];
+				const vendors = [];
 				$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-					let value = $(this).text().trim();
+					const value = $(this).text().trim();
 					if (value.length !== 0){
 						if (!vendors.includes(value)){
 							vendors.push(value);
 						}
 					}
 				});
-				var vendorsNr = vendors.length;
+				const vendorsNr = vendors.length;
 				if (parseInt(vendorsNr) > 1){
 					alert(b2bkingdokan_display_settings.request_many_vendors);
 					return;
