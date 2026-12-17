@@ -2532,10 +2532,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 		// Each bulk-order product search input owns its own debounce timer and request generation.
 		// Searches in different rows/forms must never cancel or suppress one another.
-		var b2bking_bulkorder_search_states = new WeakMap();
+		const b2bking_bulkorder_search_states = new WeakMap();
 
 		function b2bking_begin_bulkorder_search(input){
-			var state = b2bking_bulkorder_search_states.get(input);
+			let state = b2bking_bulkorder_search_states.get(input);
 			if (!state){
 				state = {requestId: 0, timerId: null};
 				b2bking_bulkorder_search_states.set(input, state);
@@ -2565,7 +2565,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return null;
 			}
 
-			var timerId = window.setTimeout(function(){
+			const timerId = window.setTimeout(function(){
 				if (token.state.timerId === timerId){
 					token.state.timerId = null;
 				}
