@@ -284,6 +284,13 @@ test('registration field setup uses immutable local bindings', () => {
   assert.equal((checkoutRequiredValidation.match(/const parent =/g) || []).length, 2);
   assert.equal((checkoutRequiredValidation.match(/const text =/g) || []).length, 2);
   assert.doesNotMatch(checkoutRequiredValidation, /\\blet\\s+(?:parent|text)\\s*=/);
+  for (const declaration of ["let vatnumber = '';","let vatNumberField = null;","let countryField = document.getElementById('billing_country');"]) {
+    assert.ok(customRegistrationFieldsSection.includes(declaration));
+  }
+  assert.doesNotMatch(customRegistrationFieldsSection, /\\bvar\\s+(?:vatnumber|vatNumberField|countryField)\\s*=/);
+  assert.ok(customRegistrationFieldsSection.includes('vatnumber = vatnumberblocks.trim();'));
+  assert.ok(customRegistrationFieldsSection.includes('vatNumberField = vatNumberBlocksField;'));
+  assert.ok(customRegistrationFieldsSection.includes("countryField = document.getElementById('shipping-country');"));
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
