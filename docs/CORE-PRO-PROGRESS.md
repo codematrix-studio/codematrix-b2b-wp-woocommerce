@@ -4833,3 +4833,18 @@ Added a regression test to prohibit `var` declarations and verify representative
 
 **CI:** запуск для последнего коммита ещё не получен/не завершён на момент записи. Результат не объявляется успешным.
 **Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+
+## 332. Public JavaScript regression suite — align lifecycle and binding tests with current source (2026-12-17)
+
+**Test commits:** `cefa919430e300bbf0f809fd2489f81dbf6a8559`, `727a91ef1cbf408f573c18407b8986f24a11dc12`, `20f405d070c33c39821c6772fe559b38ada99fc6`, `79974ec86538439dc1b95a0d3c8d382ae0e4cac5`, `13f2b994c7b11f6481c286d105cd6f7350e18904`, `20b11ca88e1d0aed03e8b73aafc5852e9d256c65`, `fabf51a3287bfcfa0399ea18d5d48c6c8449e93c`, `477e67fdc4752da4e4e06dfdbb77a0fc16fa2e81`, `80d3764abb47cd631e7ab87f74d96c7cd54d758f`.
+**Files:** `tests/js/public-action-button-failure-recovery.test.js`, `tests/js/public-order-account-retry-guards.test.js`, `tests/js/public-bulkorder-search-lifecycle.test.js`, `tests/js/public-vat-validation-lifecycle.test.js`, `tests/js/public-script-declarations.test.js`, `tests/js/public-native-event-targets.test.js`.
+
+После CI-разбора устаревшие тестовые маркеры приведены к фактическим `const`/`var` объявлениям в `public/assets/js/public.js`. Lifecycle-тест bulk-order search теперь извлекает актуальный helper и реальные границы всех трёх поисковых обработчиков. Проверка immutable bindings ограничена конкретным product-search handler, чтобы объявления из соседних обработчиков не давали ложных срабатываний. Проверки VAT snapshot и event.target учитывают действующие объявления и проверяют сам снимок элемента, а не конкретное ключевое слово объявления.
+
+Производственный `public.js` в этом проходе не менялся: исправлялись только неверные ожидания и границы регрессионных тестов. Поведение обработчиков не ослаблялось.
+
+**Validation:** Static CI [#50054702980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50054702980) passed on PHP 8.2, 8.3, 8.4 and 8.5. All standalone validation tests, the complete JavaScript regression suite, JavaScript/JSX syntax checks and tracked JSON validation passed.
+
+**Локальная проверка:** Herd/browser acceptance не запускались.
