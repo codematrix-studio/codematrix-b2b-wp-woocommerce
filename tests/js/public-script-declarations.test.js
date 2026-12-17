@@ -28,6 +28,7 @@ const quoteRequestVendorSection = source.split('/* Request a custom quote START*
 const dokanQuoteVendorCheck = quoteRequestVendorSection.split('// If DOKAN addon exists')[1].split('// If WCFM addon exists')[0];
 const wcfmQuoteVendorCheck = quoteRequestVendorSection.split('// If WCFM addon exists')[1].split('// If MarketKing addon exists')[0];
 const marketKingQuoteVendorCheck = quoteRequestVendorSection.split('// If MarketKing addon exists')[1];
+const offersAddHandler = source.split('/* Offers START*/')[1].split('// offer download')[0];
 const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].split('/* Request a custom quote END*/')[0];
 const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroffiles){')[1].split('// no files')[0];
 const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split('quote_button_loader();')[0];
@@ -173,6 +174,14 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
   assert.match(marketKingQuoteVendorCheck, /const vendorsNr =/);
 });
 
+
+test('offer add handler uses immutable local references', () => {
+  assert.doesNotMatch(offersAddHandler, /\b(?:var|let)\s+(?:offerId|selectedValue|attributeId|parts)\s*=/);
+  assert.match(offersAddHandler, /const offerId = offerButton\.value;/);
+  assert.equal((offersAddHandler.match(/const selectedValue = \$\(this\)\.val\(\);/g) || []).length, 2);
+  assert.match(offersAddHandler, /const attributeId = \$\(this\)\.attr\('id'\);/);
+  assert.match(offersAddHandler, /const parts = attributeId\.split\('_'\);/);
+});
 
 test('custom quote no-file vendor collections use immutable references', () => {
   assert.doesNotMatch(quoteNoFileVendorSection, /\bvar\s+vendors2?\s*=/);
