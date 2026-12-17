@@ -185,7 +185,7 @@ test('offer add handler uses immutable local references', () => {
 });
 
 test('offer download handler uses immutable setup bindings', () => {
-  for (const name of ['offerDownloadButton', 'buttondownload', 'initialclicktime', 'logoimg', 'offernr']) {
+  for (const name of ['offerDownloadButton', 'buttondownload', 'initialclicktime', 'logoimg', 'offernr', 'logodatasrc', 'logodatasrcth', 'canvas', 'imageDataUrl', 'dataURL']) {
     assert.ok(offersDownloadHandler.includes('const ' + name + ' ='));
     assert.ok(!offersDownloadHandler.includes('var ' + name + ' ='));
     assert.ok(!offersDownloadHandler.includes('let ' + name + ' ='));
