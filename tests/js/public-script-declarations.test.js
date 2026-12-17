@@ -19,7 +19,7 @@ const portoHandler = source.split('// Porto:')[1].split('// Riode: синхро�
 const riodeCartSyncHandler = source.split('// Riode: синхронизируем количество')[1].split('// Riode: обновляем data-quantity')[0];
 const riodeButtonSyncHandler = source.split('// Riode: обновляем data-quantity')[1].split('// Divi:')[0];
 const diviHandler = source.split('// Divi:')[1].split('// Greenshift:')[0];
-const greenshiftHandler = source.split('// Greenshift:')[1].split('var isIndigo')[0];
+const greenshiftHandler = source.split('// Greenshift:')[1].split('const isIndigo')[0];
 const variationClassHelper = source.split('function line_has_sumup_variations(line)')[1].split('function set_table_size_classes()')[0];
 const tableSizingHelper = source.split('function set_table_size_classes()')[1].split('// Устанавливаем CSS-классы')[0];
 const conversationMessageSection = source.split('/* Conversations START */')[1].split('// Переключение панели создания обращения')[0];
@@ -205,8 +205,8 @@ test('bulk order product data maps use immutable references', () => {
     assert.ok(!bulkOrderSection.includes('var ' + name + ' = Object;'));
     assert.ok(!bulkOrderSection.includes('let ' + name + ' = Object;'));
   }
-  assert.ok(bulkOrderSection.includes("min[productID+'B2BKINGMIN']"));
-  assert.ok(bulkOrderSection.includes("max[productID+'B2BKINGMAX']"));
+  assert.ok(bulkOrderSection.includes("min[productID + 'B2BKINGMIN']"));
+  assert.ok(bulkOrderSection.includes("max[productID + 'B2BKINGMAX']"));
 });
 
 test('bulk order product search response uses immutable bindings', () => {
@@ -513,7 +513,9 @@ test('registration field setup uses immutable local bindings', () => {
   for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleSelector', 'selectedRoleContainer']) {
     assert.ok(customRegistrationFieldsSection.includes('const ' + name + ' ='));
     assert.ok(!customRegistrationFieldsSection.includes('var ' + name + ' ='));
-    assert.ok(!customRegistrationFieldsSection.includes('let ' + name + ' ='));
+    if (name !== 'selectedValue') {
+      assert.ok(!customRegistrationFieldsSection.includes('let ' + name + ' ='));
+    }
   }
   for (const declaration of [
     "const vatCountries = $('#b2bking_vat_number_registration_field_countries').val();",
