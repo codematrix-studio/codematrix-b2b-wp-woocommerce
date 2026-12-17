@@ -92,7 +92,7 @@ class B2BKing_Early_Access_Module {
             wp_enqueue_script(
                 'b2bking_early_access_script',
                 $module_url . 'access.js',
-                array('jquery', 'b2bking-sweetalert2'),
+                array('b2bking-sweetalert2'),
                 B2BKING_VERSION,
                 true
             );
