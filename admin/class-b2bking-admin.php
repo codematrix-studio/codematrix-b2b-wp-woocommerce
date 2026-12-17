@@ -15558,7 +15558,7 @@ class B2bking_Admin{
 	}
 
 	function load_global_admin_notice_resource(){
-		wp_enqueue_script( 'b2bking_global_admin_notice_script', plugins_url('assets/js/adminnotice.js', __FILE__), array('jquery'), B2BKING_VERSION, true);
+		wp_enqueue_script( 'b2bking_global_admin_notice_script', plugins_url('assets/js/adminnotice.js', __FILE__), array(), B2BKING_VERSION, true);
 
 		// Send data to JS
 		$data_js = array(
