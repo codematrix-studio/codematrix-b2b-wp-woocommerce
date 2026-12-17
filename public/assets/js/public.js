@@ -475,9 +475,9 @@
 			// If WCFM addon exists
 			if (typeof b2bkingwcfm_display_settings !== 'undefined') {
 				// check number of vendors
-				var vendors = [];
+				const vendors = [];
 				$('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').each(function(){
-					let value = $(this).text().trim();
+					const value = $(this).text().trim();
 					if (value.length !== 0){
 						if (!vendors.includes(value)){
 							vendors.push(value);
@@ -488,7 +488,7 @@
 				if (vendors.length == 0){
 					// try different structure
 					$('.wcfm_dashboard_item_title').each(function(){
-						let value = $(this).text().trim();
+						const value = $(this).text().trim();
 						if (value.length !== 0){
 							if (!vendors.includes(value)){
 								vendors.push(value);
@@ -497,7 +497,7 @@
 					});
 				}
 
-				var vendorsNr = vendors.length;
+				const vendorsNr = vendors.length;
 				if (parseInt(vendorsNr) > 1){
 					alert(b2bkingwcfm_display_settings.request_many_vendors);
 					return;
