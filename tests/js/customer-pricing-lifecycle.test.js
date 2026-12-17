@@ -58,7 +58,7 @@ test('product pricing modal ignores responses from a closed or superseded modal'
   );
 
   assert.match(block, /customerPricingProductModalGeneration\+\+/);
-  assert.match(block, /var modalGeneration = customerPricingProductModalGeneration/);
+  assert.match(block, /const modalGeneration = customerPricingProductModalGeneration/);
   assert.match(block, /var modalPopup = Swal\.getPopup\(\)/);
   assert.equal((block.match(/modalGeneration !== Number\(window\.b2bkingCustomerPricingProductModalGeneration\)/g) || []).length, 2);
   assert.match(block, /!modalPopup\.isConnected/);
@@ -84,6 +84,13 @@ test('reloading Customer Pricing closes only its own old modal and advances moda
   assert.match(controllerSetup, /previousPopup\.classList\.contains\('b2bking-crm-swal-popup'\)/);
 });
 
+
+test('Customer Pricing uses block-scoped declarations for local state', () => {
+  assert.doesNotMatch(source, /\\bvar\\s+[A-Za-z_$][\\w$]*/);
+  assert.match(source, /let customerPricingProductModalGeneration =/);
+  assert.match(source, /let allSucceeded = true/);
+  assert.match(source, /let remaining = requests\\.length/);
+});
 
 test('Customer Pricing search debounce timers are cleared on script re-evaluation', () => {
   const setup = source.slice(0, source.indexOf('function addNativeDelegatedHandler'));
