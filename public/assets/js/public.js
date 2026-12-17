@@ -2581,17 +2581,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// При включённом режиме целых значений убираем дробную часть количества.
 		document.body.addEventListener('input', function(event){
-			var quantityField = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty');
+			const quantityField = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty');
 			if (!quantityField || parseInt(b2bking_display_settings.force_step_1, 10) !== 1) return;
-			var value = quantityField.value;
+			const value = quantityField.value;
 			if (value !== '' && Number(value) % 1 !== 0) quantityField.value = parseInt(value, 10);
 		});
 
 		document.body.addEventListener('input', function(event){
-			var productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
+			const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
 			if (!productSearchField) return;
-			var searchToken = b2bking_begin_bulkorder_search(productSearchField);
-			let parent = $(productSearchField).parent();
+			const searchToken = b2bking_begin_bulkorder_search(productSearchField);
+			const parent = $(productSearchField).parent();
 			let inputValue = $(productSearchField).val();
 			var searchValue = String(inputValue || '');
 			let searchbyval = $('#b2bking_bulkorder_searchby_select').val();
