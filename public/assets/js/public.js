@@ -2342,12 +2342,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const rejectOrderWasDisabled = rejectOrderButton.disabled;
 			rejectOrderButton.disabled = true;
 
-			var rejectionReason = '';
+			let rejectionReason = '';
 			if (!isSubaccountCancellation){
 				rejectionReason = window.prompt(b2bking_display_settings.reject_order_email, '') || '';
 			}
 
-			var datavar = new URLSearchParams({
+			const datavar = new URLSearchParams({
 				action: 'b2bking_reject_order',
 				security: b2bking_display_settings.security,
 				orderid: orderNumberField ? orderNumberField.value : '',
