@@ -1131,7 +1131,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 	  		// get all thumbnails 
 	  		const thumbnails = [];
-	  		var thumbnr = 0;
+	  		let thumbnr = 0;
 	  		
 		  	if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 		  		// get field;
@@ -1152,14 +1152,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  	}
 
 		  	thumbnr = 0;
-			var customtext = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text').text();
+			let customtext = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text').text();
 			customtext = customtext.replace('\t','').trim();
 
-			var customtextvendor = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text_vendor').text();
+			let customtextvendor = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text_vendor').text();
 			customtextvendor = customtextvendor.replace('\t','').trim();
 
 
-			var customtexttitle = b2bking_display_settings.offer_custom_text;
+			let customtexttitle = b2bking_display_settings.offer_custom_text;
 			if (customtext.length === 0 && customtextvendor.length === 0){
 				customtexttitle = '';
 			}
@@ -1210,7 +1210,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					};
 
 
-			var contentarray =[
+			let contentarray =[
 					{ text: b2bking_display_settings.offer_details, fontSize: 14, bold: true, margin: [0, 20, 0, 20] },
 					{
 						style: 'tableExample',
