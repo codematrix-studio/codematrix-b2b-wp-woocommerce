@@ -1,3 +1,19 @@
+## 290. JavaScript — offer PDF image preparation bindings (2026-12-17)
+
+**Source commit:** `66b34042200887f6346ac4f810829b7a1bf4d622`.
+**Final regression-test commit:** `ba64c81df865b10650bb6162d9244ede27ae713a`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the offer PDF download handler cleanup. Changed five read-only bindings to `const`: `logodatasrc`, `logodatasrcth`, the image-export `canvas`, `imageDataUrl` and `dataURL`. Canvas dimensions, DOM image sources and thumbnail state remain intentionally mutable where they are properties or reassigned values. Extended the bounded regression test to cover all ten immutable setup/image bindings from entries 289–290.
+
+**Validation status at entry:**
+- Production bundle workflow #83 ([run 50038436495](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038436495)) — **SUCCESS**; generated `public.min.js`.
+- Static CI #2505 ([run 50038436305](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038436305)) and #2506 ([run 50038452998](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038452998)) — **IN PROGRESS**.
+- Runtime CI #1102 ([run 50038436445](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038436445)) — **IN PROGRESS** on PHP 8.2 and 8.5.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 289. JavaScript — offer PDF download handler setup bindings (2026-12-17)
 
 **Source commit:** `1111f83c4ec179f4a28dc57a35e9bccf6f7de9e2`.
