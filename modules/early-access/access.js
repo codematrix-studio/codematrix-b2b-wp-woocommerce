@@ -11,7 +11,8 @@
         const controller = timeout ? new AbortController() : null;
         const timer = controller ? window.setTimeout(() => controller.abort(), timeout) : null;
 
-        return fetch(typeof ajaxurl !== 'undefined' ? ajaxurl : (b2bking_early_access.ajax_url || ''), {
+        const endpoint = typeof ajaxurl !== 'undefined' ? ajaxurl : (typeof b2bking_early_access !== 'undefined' ? b2bking_early_access.ajax_url : '');
+        return fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
             headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
