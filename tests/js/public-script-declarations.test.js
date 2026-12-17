@@ -20,6 +20,7 @@ const riodeCartSyncHandler = source.split('// Riode: синхронизируе�
 const riodeButtonSyncHandler = source.split('// Riode: обновляем data-quantity')[1].split('// Divi:')[0];
 const diviHandler = source.split('// Divi:')[1].split('// Greenshift:')[0];
 const greenshiftHandler = source.split('// Greenshift:')[1].split('var isIndigo')[0];
+const variationClassHelper = source.split('function line_has_sumup_variations(line)')[1].split('function set_table_size_classes()')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -98,4 +99,13 @@ test('Greenshift quantity integration uses immutable local bindings', () => {
   for (const name of ['control', 'parent', 'input']) {
     assert.match(greenshiftHandler, new RegExp('const ' + name + ' ='));
   }
+});
+
+
+test('variation class helper uses explicit block-scoped state', () => {
+  assert.doesNotMatch(variationClassHelper, /\bvar\s+[A-Za-z_$][\w$]*/);
+  assert.match(variationClassHelper, /const classes =/);
+  assert.match(variationClassHelper, /let variationClass =/);
+  assert.match(variationClassHelper, /for \(let i = 0;/);
+  assert.match(variationClassHelper, /const match =/);
 });
