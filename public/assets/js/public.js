@@ -2413,7 +2413,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// On clicking "new line", prepend newline to button container
-		var pricetextvar = b2bking_display_settings.currency_symbol+'0';
+		let pricetextvar = b2bking_display_settings.currency_symbol+'0';
 		if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
 			pricetextvar = b2bking_display_settings.price0;
 		}
@@ -2449,7 +2449,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				return;
 			}
 
-			var productString = '';
+			let productString = '';
 			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productElement){
 				const selectedProductClass = Array.from(productElement.classList).find(function(className){
 					return className.includes('b2bking_selected_product_id_');
@@ -2619,7 +2619,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 						// run search AJAX function 
 						const formids = getIdsInForm();
 						inputValue = inputValue.trim();
-						var datavar = {
+						const datavar = {
 				            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 				            security: b2bking_display_settings.security,
 				            searchValue: inputValue,
