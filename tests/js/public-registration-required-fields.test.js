@@ -13,12 +13,17 @@ const source = fs.readFileSync(
 
 function extractRegistrationRoleLifecycle() {
   const startMarker = 'let b2bkingRegistrationSelectedRoleStateTimer = null;';
+  const functionMarker = 'function showHideRegistrationFields(){';
   const endMarker = '// При смене страны плательщика обновляем checkout после штатной задержки WooCommerce.';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Registration role timer state must exist');
-  const end = source.indexOf(endMarker, start + startMarker.length);
+  const functionStart = source.indexOf(functionMarker, start + startMarker.length);
+  assert.notEqual(functionStart, -1, 'Registration field visibility function must exist');
+  const end = source.indexOf(endMarker, functionStart + functionMarker.length);
   assert.notEqual(end, -1, 'Registration field function must end before checkout country handling');
-  return source.slice(start, end);
+
+  return source.slice(start, start + startMarker.length) + '\\n' +
+    source.slice(functionStart, end);
 }
 
 function createField() {
