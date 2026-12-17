@@ -15,6 +15,7 @@ const vatPreferenceHelper = source.split('function b2bking_get_vat(){')[1].split
 const themeIntegrationSetup = source.split('// Интеграции с темами')[1].split('// Amedeo:')[0];
 const amedeoHandler = source.split('// Amedeo:')[1].split('// Riode:')[0];
 const riodeStepHandler = source.split('// Riode: сохраняем шаг поля')[1].split('// Porto:')[0];
+const portoHandler = source.split('// Porto:')[1].split('// Riode: синхронизируем')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -55,4 +56,13 @@ test('Riode quantity-step handler uses immutable local bindings', () => {
   for (const name of ['button', 'parent', 'input', 'currentValue']) {
     assert.match(riodeStepHandler, new RegExp('const ' + name + ' ='));
   }
+});
+
+
+test('Porto quantity integration uses immutable local bindings', () => {
+  assert.doesNotMatch(portoHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['button', 'parent', 'input']) {
+    assert.match(portoHandler, new RegExp('const ' + name + ' ='));
+  }
+  assert.match(portoHandler, /woocommerce-variations-table/);
 });
