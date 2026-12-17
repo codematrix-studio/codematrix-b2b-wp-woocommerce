@@ -71,6 +71,25 @@ test('bulk order save-list handler uses block-scoped bindings', () => {
   }
 });
 
+test('bulk order shared state and initial price values use block scope', () => {
+  assert.ok(bulkOrderSection.includes('let currentline;'));
+  assert.ok(!bulkOrderSection.includes('var currentline;'));
+  assert.ok(bulkOrderSection.includes('currentline = parent;'));
+  assert.ok(bulkOrderSection.includes("let addCartClear = 'yes';"));
+  assert.ok(!bulkOrderSection.includes("var addCartClear = 'yes';"));
+  assert.ok(bulkOrderSection.includes("addCartClear = 'no';"));
+  assert.ok(bulkOrderSection.includes("addCartClear = 'yes';"));
+  for (const declaration of [
+    "const initialhtmlprices = $('#b2bking_initial_prices').val();",
+    "const htmlprices = initialhtmlprices.split('|');",
+    "const idprice = textinput.split('-');"
+  ]) {
+    assert.ok(bulkOrderSection.includes(declaration));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
+    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+  }
+});
+
 test('bulk order product data maps use immutable references', () => {
   for (const name of ['prices', 'stock', 'pricetiers', 'urls', 'images']) {
     assert.ok(bulkOrderSection.includes('const ' + name + ' = Object;'));
