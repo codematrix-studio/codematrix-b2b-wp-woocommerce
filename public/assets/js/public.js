@@ -117,14 +117,14 @@
 		// Amedeo: не допускаем уменьшение количества ниже минимального значения.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-amedeo')) return;
-			var button = event.target.closest('.eltdf-quantity-minus');
+			const button = event.target.closest('.eltdf-quantity-minus');
 			if (!button) return;
-			var parent = button.parentElement;
-			var input = parent ? parent.querySelector('input') : null;
+			const parent = button.parentElement;
+			const input = parent ? parent.querySelector('input') : null;
 			if (!input) return;
-			var minValue = parseFloat(input.getAttribute('data-min'));
-			var stepValue = parseFloat(input.getAttribute('data-step'));
-			var currentValue = parseFloat(input.value);
+			const minValue = parseFloat(input.getAttribute('data-min'));
+			const stepValue = parseFloat(input.getAttribute('data-step'));
+			const currentValue = parseFloat(input.value);
 			if ((currentValue - stepValue) < minValue){
 				event.preventDefault();
 				event.stopPropagation();
