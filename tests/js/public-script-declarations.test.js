@@ -182,6 +182,11 @@ test('offer add handler uses immutable local references', () => {
   assert.equal((offersAddHandler.match(/const selectedValue = \$\(this\)\.val\(\);/g) || []).length, 2);
   assert.match(offersAddHandler, /const attributeId = \$\(this\)\.attr\('id'\);/);
   assert.match(offersAddHandler, /const parts = attributeId\.split\('_'\);/);
+  for (const name of ['offerButton', 'productAttributes', 'productId', 'originalAttributeName', 'offerButtonOriginal']) {
+    assert.ok(offersAddHandler.includes('const ' + name + ' ='));
+    assert.ok(!offersAddHandler.includes('var ' + name + ' ='));
+    assert.ok(!offersAddHandler.includes('let ' + name + ' ='));
+  }
 });
 
 test('offer download handler uses immutable setup bindings', () => {
