@@ -101,7 +101,15 @@ test('bulk order variation quantity helper scopes loop and total state', () => {
   assert.ok(bulkOrderVariationQuantityHelper.includes("const matchingElements = $('.' + variationClass).not(textinputparent);"));
   assert.ok(bulkOrderVariationQuantityHelper.includes('let totalQuantity = 0;'));
   assert.ok(bulkOrderVariationQuantityHelper.includes('totalQuantity += quantity;'));
-  assert.doesNotMatch(bulkOrderVariationQuantityHelper, /\\bvar\\s+(?:classes|match|matchingElements|totalQuantity)\\s*=/);
+  for (const declaration of [
+    "const checkbox = $(this).find('.b2bking_cream_select_checkbox');",
+    "const input = $(this).find('.b2bking_bulkorder_form_container_content_line_qty[type=\"number\"]');",
+    "const quantity = window.B2bkingTieredPricingUtils.parseQuantity(input.val(), 0);"
+  ]) {
+    assert.ok(bulkOrderVariationQuantityHelper.includes(declaration));
+    assert.ok(!bulkOrderVariationQuantityHelper.includes(declaration.replace('const ', 'var ')));
+  }
+  assert.doesNotMatch(bulkOrderVariationQuantityHelper, /\\bvar\\s+(?:classes|match|matchingElements|totalQuantity|checkbox|input|quantity)\\s*=/);
 });
 
 test('bulk order add-to-cart uses immutable input snapshots', () => {
