@@ -1,3 +1,35 @@
+## 325. JavaScript — bulk-order save-list handler bindings (2026-12-17)
+
+**Source commits:** `65645c0d5e1cc6bbb40618e75dc8486ea392bf98`, `01e59a1ca67886c28724cd08122bcbe256d14213`, `502f182b0d5d79c0d157ea080340d201f5aea819`.
+**Final regression-test commits:** `57c2b36a29545cd5b1f107de31ae9fc8faf181d5`, `fa36b64def20c3278cce9763352054fef748de97`, `ed2afe57f8c1b5981d908e777375f67dd0c4a0b6`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the bulk-order save-list handler, changed read-only lookups and snapshots to `const`: `saveButton`, `title`, `selectedProductClass`, `productID`, `quantityField`, `quantity`, `buttonOriginal`, `buttonIcon`, `loader`, `idString`, `price`, `id` and the `URLSearchParams` request object reference `data`. Kept `productString` and `priceListString` mutable because they accumulate serialized values. Added a bounded save-list handler regression test covering all declarations and the price-list append operation.
+
+**Validation status at entry:**
+- Production bundle workflow #124 ([run 50043007165](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50043007165)) — **QUEUED**.
+- Static CI #2624 ([run 50043025628](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50043025628)) — **QUEUED**.
+- Runtime CI #1143 ([run 50043007008](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50043007008)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
+## 324. JavaScript — bulk-order quantity clamp and add-line handlers (2026-12-17)
+
+**Source commits:** `27b9063b5f696c0220a94077bb2accbfae06c422`, `1c9e35b2b2e314789169cf6c683b27e5017d268c`.
+**Final regression-test commits:** `b4625164d846b8845d397f0980a4fd58b5345610`, `1e9b92da4fbc931eb65a0e70a146dbeac866eceb`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Started the Bulk order form cleanup. In the Indigo quantity clamp, changed the input reference and parsed `value`, `min` and `max` snapshots to `const`. In the add-line handler, changed `button`, `templateElement`, `insertionPoint` and the generated `template` string to `const`. Added bounded handler extraction and focused declaration tests.
+
+**Validation status at entry:**
+- The production build for source commit `1c9e35b2b2e314789169cf6c683b27e5017d268c` was superseded by a newer JS commit and cancelled; the current production build is recorded in entry 325.
+- Static CI #2618 ([run 50042825376](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042825376)) — **QUEUED**.
+- Runtime CI #1140 ([run 50042800444](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042800444)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 323. JavaScript — subaccount approval payload binding (2026-12-17)
 
 **Source commit:** `7e697a9a606e9ec49a155ba53b59fd51c8a70bbb`.
