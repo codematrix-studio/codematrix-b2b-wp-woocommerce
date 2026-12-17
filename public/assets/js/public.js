@@ -12,10 +12,10 @@
 
 		// Reusable debounced function for accountingsubtotals AJAX calls
 		// Each area has its own timer and request ID to prevent interference
-		var b2bking_accountingsubtotals_timers = {};
-		var b2bking_accountingsubtotals_request_ids = {};
-		var b2bking_accountingsubtotals_scope_ids = new WeakMap();
-		var b2bking_accountingsubtotals_next_scope_id = 0;
+		const b2bking_accountingsubtotals_timers = {};
+		const b2bking_accountingsubtotals_request_ids = {};
+		const b2bking_accountingsubtotals_scope_ids = new WeakMap();
+		let b2bking_accountingsubtotals_next_scope_id = 0;
 
 		function b2bking_get_accountingsubtotals_area_id(areaId, areaElement){
 			if (!areaId){
