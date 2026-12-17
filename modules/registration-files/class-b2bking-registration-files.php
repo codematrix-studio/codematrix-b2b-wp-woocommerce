@@ -1727,7 +1727,7 @@ class B2bking_Registration_Files {
 		}
 		$base = plugin_dir_url( __FILE__ );
 		wp_enqueue_style( 'b2bking-registration-files', $base . 'registration-files.css', array(), B2BKING_VERSION );
-		wp_enqueue_script( 'b2bking-registration-files', $base . 'registration-files.js', array( 'jquery' ), B2BKING_VERSION, true );
+		wp_enqueue_script( 'b2bking-registration-files', $base . 'registration-files.js', array(), B2BKING_VERSION, true );
 		wp_localize_script(
 			'b2bking-registration-files',
 			'b2bkingRegistrationFiles',
