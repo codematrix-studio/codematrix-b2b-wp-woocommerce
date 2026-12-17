@@ -216,10 +216,18 @@ test('offer download handler uses immutable setup bindings', () => {
 });
 
 test('registration field setup uses immutable local bindings', () => {
-  for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleSelector']) {
+  for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleSelector', 'selectedRoleContainer']) {
     assert.ok(customRegistrationFieldsSection.includes('const ' + name + ' ='));
     assert.ok(!customRegistrationFieldsSection.includes('var ' + name + ' ='));
     assert.ok(!customRegistrationFieldsSection.includes('let ' + name + ' ='));
+  }
+  for (const declaration of [
+    "const vatCountries = $('#b2bking_vat_number_registration_field_countries').val();",
+    "const billingCountry = $('#billing_country').val();",
+    "const selectedCountry = String(countryField.value || '');",
+    "const selectedPaymentMethod = String(paymentMethodField.value || '');"
+  ]) {
+    assert.ok(customRegistrationFieldsSection.includes(declaration));
   }
 });
 
