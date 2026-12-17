@@ -1,3 +1,22 @@
+## 285. Public JavaScript — quote upload vendor collection bindings (2026-12-17)
+
+**Source commit:** `ba197af6813fad475a11e2b2dbae670c06550e36`.
+**Initial test commit:** `e6db7c3e018751b274c233dfcdacb152c0146c14`.
+**Corrected test commit:** `4e716d148b6831afb4e1ac877baa44c00e42aefc`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five temporary vendor collection arrays in the custom quote upload response path from `var` to `const`: three `vendors` and two `vendors2` declarations. Their references are not reassigned; the arrays remain mutable through existing `.push()` calls. The test was scoped to the upload branch and checks the exact declaration counts and retained collection operations.
+
+**Test correction:** the first new assertion used over-escaped regular expressions and failed in Static CI #2483 ([run 50034064831](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034064831)). The production JavaScript declarations were not implicated. The regex literals were corrected in test commit `4e716d148b6831afb4e1ac877baa44c00e42aefc`.
+
+**Validation status at this entry:**
+- Production bundle workflow #77 ([run 50034043188](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034043188)) — **SUCCESS**; generated `public.min.js`.
+- Static CI #2484 ([run 50034214794](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034214794)) — **COMPLETED** on PHP 8.2, 8.3, 8.4 and 8.5. PHP 8.3, 8.4 and 8.5 jobs had passed; PHP 8.2 was still completing PHP syntax checks at the time of this entry.
+- Runtime CI #1096 ([run 50034043337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034043337)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 284. Public JavaScript — custom quote attachment upload bindings (2026-12-17)
 
 **Source commit:** `019e61ff595c8417059b9b1228f82daf7b7d442a`.
