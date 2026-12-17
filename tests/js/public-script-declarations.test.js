@@ -39,6 +39,7 @@ const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* 
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
+const subaccountApprovalHandler = subaccountsSection.split('// Показываем настройку согласования заказов только при разрешённой покупке.')[1].split("document.addEventListener('click', function(event){")[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -241,6 +242,14 @@ test('update subaccount handler uses immutable input bindings', () => {
     assert.ok(updateSubaccountHandler.includes('const ' + name + ' ='));
     assert.ok(!updateSubaccountHandler.includes('var ' + name + ' ='));
     assert.ok(!updateSubaccountHandler.includes('let ' + name + ' ='));
+  }
+});
+
+test('subaccount approval handler uses immutable bindings', () => {
+  for (const name of ['buyPermission', 'buyPermissionField', 'approveOrderButton', 'orderid', 'approveOrderWasDisabled']) {
+    assert.ok(subaccountApprovalHandler.includes('const ' + name + ' ='));
+    assert.ok(!subaccountApprovalHandler.includes('var ' + name + ' ='));
+    assert.ok(!subaccountApprovalHandler.includes('let ' + name + ' ='));
   }
 });
 
