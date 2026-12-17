@@ -31,7 +31,7 @@
 		});
 	}
 
-	$( document ).ready(function() {
+	function init() {
 		// These delegated listeners are attached to the stable document.body and
 		// remain valid when the admin AJAX loader replaces only the page content.
 		// Do not register another set if this global script is evaluated again.
@@ -156,6 +156,11 @@
 			sendNoticeDismissal('b2bking_dismiss_customers_howto_admin_notice');
 		});
 
-	});
+	}
 
-})(jQuery);
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init, {once: true});
+	} else {
+		init();
+	}
+})();
