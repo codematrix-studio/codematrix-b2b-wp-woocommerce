@@ -263,6 +263,11 @@ test('subaccount order rejection uses immutable local bindings', () => {
   ]) {
     assert.ok(subaccountsSection.includes(declaration));
   }
+  assert.ok(subaccountsSection.includes("let rejectionReason = '';"));
+  assert.ok(!subaccountsSection.includes("var rejectionReason = '';"));
+  assert.ok(subaccountsSection.includes('const datavar = new URLSearchParams({'));
+  assert.ok(subaccountsSection.includes("reason: rejectionReason,"));
+  assert.ok(subaccountsSection.includes("rejectionReason = window.prompt(b2bking_display_settings.reject_order_email, '') || '';"));
 });
 
 test('registration field setup uses immutable local bindings', () => {
