@@ -34,6 +34,7 @@ const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].sp
 const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroffiles){')[1].split('// no files')[0];
 const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split('quote_button_loader();')[0];
 const customRegistrationFieldsSection = source.split('/* Custom Registration Fields START */')[1].split('/* Custom Registration Fields END */')[0];
+const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add validation via JS to checkout')[1].split('// force select a country on registration')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -275,6 +276,11 @@ test('registration field setup uses immutable local bindings', () => {
   assert.ok(customRegistrationFieldsSection.includes("let invalid = 'no';"));
   assert.ok(!customRegistrationFieldsSection.includes("var invalid = 'no';"));
   assert.ok(customRegistrationFieldsSection.includes("invalid = 'yes';"));
+  assert.ok(checkoutRequiredValidation.includes('const fields = $(".b2bking_custom_field_req_required");'));
+  assert.ok(!checkoutRequiredValidation.includes('var fields ='));
+  assert.equal((checkoutRequiredValidation.match(/const parent =/g) || []).length, 2);
+  assert.equal((checkoutRequiredValidation.match(/const text =/g) || []).length, 2);
+  assert.doesNotMatch(checkoutRequiredValidation, /\\blet\\s+(?:parent|text)\\s*=/);
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
