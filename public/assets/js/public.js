@@ -2833,23 +2833,23 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// on click add to cart
 		document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_add_button').forEach(function(button){
 			button.addEventListener('click', function(){
-			var bulkorderAddButton = this;
+			const bulkorderAddButton = this;
 			if (bulkorderAddButton.dataset.requestPending === '1') return;
-			let invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;
+			const invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;
 			if (invalidQuantity){
 				invalidQuantity.reportValidity();
 				return;
 			}
 
 			let productString = ''; 
-			let listval = $(this).val();
+			const listval = $(this).val();
 			// loop through all bulk order form lines
 			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
-				var classList = $(textinput).attr('class').split(/\s+/);
+				const classList = $(textinput).attr('class').split(/\s+/);
 				$.each(classList, function(index, item) {
 					// foreach line if it has selected class, get selected product ID 
 				    if (item.includes('b2bking_selected_product_id_')) {
-				    	let productID = item.split('_')[4];
+				    	const productID = item.split('_')[4];
 				    	let quantity = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
 				    	if (quantity > 0){
 				    		// set product
