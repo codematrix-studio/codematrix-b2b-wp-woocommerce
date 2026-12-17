@@ -22,7 +22,7 @@ function extractRegistrationRoleLifecycle() {
   const end = source.indexOf(endMarker, functionStart + functionMarker.length);
   assert.notEqual(end, -1, 'Registration field function must end before checkout country handling');
 
-  return source.slice(start, start + startMarker.length) + '\\n' +
+  return source.slice(start, start + startMarker.length) + '\n' +
     source.slice(functionStart, end);
 }
 
