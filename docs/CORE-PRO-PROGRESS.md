@@ -3980,3 +3980,18 @@ Added a regression test that prevents `var` declarations from returning and veri
 **Validation:** Static CI [#49987307818](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987307818) passed on PHP 8.2, 8.3, 8.4 and 8.5, including the full JavaScript regression suite. WordPress/WooCommerce runtime CI [#49987144500](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987144500) is running on PHP 8.2 and 8.5; both jobs passed the runtime smoke tests and are in browser acceptance. Local Herd/live-admin acceptance has not been run.
 
 **Status:** this small shared helper is modernized. Continue with isolated admin modules before attempting the large `adminglobal.js` or `public.js` files.
+
+
+## 303. Registration Files — modernize module state and preserve migration lifecycle (2026-12-17)
+
+**Production commit:** `91e7d328ea4f3ce9d98af32ac6517c8a061d78aa`.
+**Regression-test commit:** `35b574efed36a1853f7cedf0cd8b472d760c7516`.
+**Files:** `modules/registration-files/registration-files.js`, `tests/js/registration-files-lifecycle.test.js`.
+
+Converted all 26 local `var` declarations in the Registration Files admin module to `const`/`let`. Configuration, request references, event controller and DOM bindings are constant; the active status, polling/runner flags, timers, in-flight request reference, detached modal and page-active flag remain mutable.
+
+Added lifecycle regression coverage for the explicit state bindings, timer/listener cleanup, and the intentional non-abort policy for an in-flight server migration slice. The runner still ignores completion callbacks after the page has detached and does not schedule another slice.
+
+**Validation:** Static CI [#49987634540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987634540) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. WordPress/WooCommerce runtime CI [#49987593317](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49987593317) is running on PHP 8.2 and 8.5. Local Herd/live-admin acceptance has not been run.
+
+**Status:** Registration Files is modernized and static-regression verified. Runtime/browser validation remains in progress.
