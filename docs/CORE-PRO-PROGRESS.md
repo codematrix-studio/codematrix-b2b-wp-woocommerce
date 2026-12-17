@@ -1,3 +1,19 @@
+## 293. JavaScript — offer PDF custom text settings (2026-12-17)
+
+**Source commit:** `e1f2da395b93d4bce5b923e6a81ee4ae38edb5f2`.
+**Final regression-test commit:** `b31b77cc23cf448eb2c94f8620327dece937cad3`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the offer PDF download handler cleanup. Changed five read-only configuration bindings to `const`: `custom_content_after_logo_left_2`, `custom_content_after_logo_center_1`, `custom_content_after_logo_center_2`, `custom_content_center_1` and `custom_content_center_2`. The per-offer `custom_content_left_1` override remains mutable because it is replaced when a matching offer-specific value exists. Added these names to the focused regression test.
+
+**Validation status at entry:**
+- Production bundle workflow #86 ([run 50038747907](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038747907)) — **IN PROGRESS**.
+- Static CI #2514 ([run 50038747832](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038747832)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1105 ([run 50038747972](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038747972)) — **IN PROGRESS** on PHP 8.2 and 8.5.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 292. JavaScript — offer PDF content bindings (2026-12-17)
 
 **Source commit:** `fabab455970c0ade223a23133b03291b50c26aae`.
