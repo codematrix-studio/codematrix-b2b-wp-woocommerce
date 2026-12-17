@@ -647,15 +647,15 @@
 
 			        if (quotefileids !== ''){
 			        	// if there are files
-			        	var nroffiles = parseInt(quotefileidssplit.length);
+			        	const nroffiles = parseInt(quotefileidssplit.length);
 			        	var currentnr = 1;
 			        	if (currentnr <= nroffiles){
 			        		quotefileidssplit.forEach(function(item, index, array){
 
 			        			let id = 'b2bking_field_'+item;
-			        			var fd = new FormData();
-			        			var file = jQuery('#b2bking_field_'+item);
-			        			var individual_file = file[0].files[0];
+			        			const fd = new FormData();
+			        			const file = jQuery('#b2bking_field_'+item);
+			        			const individual_file = file[0].files[0];
 			        			fd.append("file", individual_file);
 			        			fd.append('action', 'b2bkingquoteupload'); 
 			        			fd.append('security', b2bking_display_settings.security); 
@@ -670,7 +670,7 @@
 			        			})
 			        			.then(function(fetchResponse){
 			        				if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
-			        				var contentType = fetchResponse.headers.get('content-type') || '';
+			        				const contentType = fetchResponse.headers.get('content-type') || '';
 			        				return contentType.indexOf('application/json') !== -1 ? fetchResponse.json() : fetchResponse.text();
 			        			})
 			        			.then(function(response){
