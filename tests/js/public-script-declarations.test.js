@@ -24,9 +24,10 @@ const variationClassHelper = source.split('function line_has_sumup_variations(li
 const tableSizingHelper = source.split('function set_table_size_classes()')[1].split('// Устанавливаем CSS-классы')[0];
 const conversationMessageSection = source.split('/* Conversations START */')[1].split('// Переключение панели создания обращения')[0];
 const conversationPanelHandler = source.split('// Переключение панели создания обращения')[1].split('// On clicking "Send inquiry" button')[0];
-const dokanQuoteVendorCheck = source.split('/* Request a custom quote START*/')[1].split('// If WCFM addon exists')[0];
-const wcfmQuoteVendorCheck = source.split('// If WCFM addon exists')[1].split('// If MarketKing addon exists')[0];
-const marketKingQuoteVendorCheck = source.split('// If MarketKing addon exists')[1].split('// show hidden elements above the button')[0];
+const quoteRequestVendorSection = source.split('/* Request a custom quote START*/')[1].split('// show hidden elements above the button')[0];
+const dokanQuoteVendorCheck = quoteRequestVendorSection.split('// If DOKAN addon exists')[1].split('// If WCFM addon exists')[0];
+const wcfmQuoteVendorCheck = quoteRequestVendorSection.split('// If WCFM addon exists')[1].split('// If MarketKing addon exists')[0];
+const marketKingQuoteVendorCheck = quoteRequestVendorSection.split('// If MarketKing addon exists')[1];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
