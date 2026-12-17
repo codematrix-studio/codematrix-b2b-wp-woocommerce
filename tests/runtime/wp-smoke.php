@@ -63,6 +63,9 @@ $runtime_registered_script_dependencies = static function ( $handle ) {
     return (array) $scripts->registered[ $handle ]->deps;
 };
 
+require_once dirname( __DIR__, 2 ) . '/modules/dynamic-rules/class-dynamic-rules-pro.php';
+require_once dirname( __DIR__, 2 ) . '/modules/group-rules/class-group-rules-pro.php';
+require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-dynamic-rule-conditions.php';
 codematrix_runtime_assert( class_exists( 'B2BKing_Dynamic_Rules_Pro' ), 'Dynamic Rules admin module is loaded for dependency checks' );
 $runtime_dynamic_rules_module = B2BKing_Dynamic_Rules_Pro::get_instance();
 $runtime_dynamic_rules_module->enqueue_scripts( 'b2bking_page_b2bking_dynamic_rules_pro' );
