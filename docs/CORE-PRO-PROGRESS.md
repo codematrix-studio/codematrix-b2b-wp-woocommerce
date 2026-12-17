@@ -4877,6 +4877,6 @@ Added a regression test to prohibit `var` declarations and verify representative
 
 Добавлены регрессионные проверки фактической изменяемости всех трёх переменных. Изменения не затрагивают формат запроса, HTML шаблона или поведение сохранения списка.
 
-**Validation:** Minification workflow for production `public.js` passed. Static CI [#50057350347](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057350347) was still running at the time of this entry; no full-suite pass is claimed yet.
+**Validation:** Minification workflow for production `public.js` passed. Initial static CI [#50057350347](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057350347) exposed an incorrect test extraction boundary (the template declaration was located before the selected comment marker). The boundary was corrected in test commit `927ce503b14be3a3111d973338c45506727daa82`. Replacement static CI [#50057460143](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057460143) is running; full-suite pass is not yet claimed.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
