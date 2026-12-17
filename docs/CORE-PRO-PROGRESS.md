@@ -1,3 +1,19 @@
+## 283. Public JavaScript — custom quote request payload bindings (2026-12-17)
+
+**Source commit:** `e51a8263184ad0d517510a1f2c71fe9b53ca6e4e`.
+**Regression-test commit:** `afe7ae21f41697d36bb0d379f10b4378b42a3641`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five more declarations in the custom quote submission handler to `const`: `quotefileids`, `quotetextidssplit`, `quotecheckboxidssplit`, `quotefileidssplit` and `datavar`. The payload object itself remains mutable: existing code still adds custom-field values, file upload responses and vendor values to its properties. The test now checks both immutable bindings and the retained property-update paths.
+
+**Validation status:**
+- Production bundle workflow #75 ([run 50032926532](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50032926532)) — **SUCCESS**; regenerated `public.min.js` (commit `342414c`).
+- Static CI #2476 ([run 50032991375](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50032991375)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5, tested commit `afe7ae21f41697d36bb0d379f10b4378b42a3641`.
+- Runtime CI #1094 ([run 50032926508](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50032926508)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 282. Public JavaScript — immutable bindings in custom quote submission (2026-12-17)
 
 **Source commit:** `f49c754eea3c0b27a18cb4a5c865d40400e3fbc5`.
