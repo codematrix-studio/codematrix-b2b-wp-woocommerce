@@ -692,7 +692,7 @@
 
 			        			        		// check other structures too as fallback
 			        			        		if (datavar.vendor === undefined){
-				        			        		var vendors = [];
+				        			        		const vendors = [];
 				        			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
 				        			        			let value = $(this).text();
 				        			        			if (!vendors.includes(value)){
@@ -702,7 +702,7 @@
 				        			        		datavar.vendor = vendors[0];
 				        			        	}
         	        			        		if (datavar.vendor === undefined){
-        		        			        		var vendors2 = [];
+        		        			        		const vendors2 = [];
         		        			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
         		        			        			let value = $(this).text();
         		        			        			if (!vendors2.includes(value)){
@@ -715,7 +715,7 @@
 
 	        			        	        // If DOKAN addon exists, pass vendor
 	        			        	        if (typeof b2bkingdokan_display_settings !== 'undefined') {
-	        			        	        	var vendors = [];
+	        			        	        	const vendors = [];
 	        			        	        	$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
 	        			        	        		let value = $(this).text();
 	        			        	        		if (!vendors.includes(value)){
@@ -727,7 +727,7 @@
 
 	        			        	        // If WCFM addon exists, pass vendor
 	        			        	        if (typeof b2bkingwcfm_display_settings !== 'undefined') {
-	        			        	        	var vendors = [];
+	        			        	        	const vendors = [];
 	        			        	        	$('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').each(function(){
 	        			        	        		let value = $(this).text();
 	        			        	        		if (!vendors.includes(value)){
@@ -739,7 +739,7 @@
 
 	        			        	        if (datavar.vendor === undefined){
 	        			        	        	// if nothing yet, check additional structures
-	        			        	        	var vendors2 = [];
+	        			        	        	const vendors2 = [];
 	        			        	        	$('.wcfm_dashboard_item_title').each(function(){
 	        			        	        		let value = $(this).text();
 	        			        	        		if (!vendors2.includes(value)){
