@@ -96,9 +96,9 @@
 		// filter works even when edge caches/CDNs strip cookies on admin-ajax.php POSTs.
 		// URL takes priority (matches what server-side rendered), cookie is the fallback.
 		function b2bking_get_vat(){
-			var u = new URL(window.location.href).searchParams.get('vat');
+			const u = new URL(window.location.href).searchParams.get('vat');
 			if (u === 'incl' || u === 'excl') return u;
-			var m = document.cookie.match(/(?:^|;\s*)b2bking_vat_display=(incl|excl)/);
+			const m = document.cookie.match(/(?:^|;\s*)b2bking_vat_display=(incl|excl)/);
 			return m ? m[1] : '';
 		}
 
@@ -112,7 +112,7 @@
 		
 
 		// Интеграции с темами: нативные делегированные обработчики количества.
-		var integrationBody = document.body;
+		const integrationBody = document.body;
 
 		// Amedeo: не допускаем уменьшение количества ниже минимального значения.
 		integrationBody.addEventListener('click', function(event){
