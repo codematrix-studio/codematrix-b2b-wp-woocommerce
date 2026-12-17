@@ -2977,7 +2977,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			let productID = 0;
-			var classList = classes.split(/\s+/);
+			const classList = classes.split(/\s+/);
 			$.each(classList, function(index, item) {
 				// foreach line if it has selected class, get selected product ID 
 			    if (item.includes('b2bking_selected_product_id_')) {
