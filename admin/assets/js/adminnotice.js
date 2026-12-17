@@ -3,7 +3,7 @@
 * JavaScript file that controls global admin notices (enables permanent dismissal)
 *
 */
-(function($){
+(function(){
 
 	"use strict";
 
