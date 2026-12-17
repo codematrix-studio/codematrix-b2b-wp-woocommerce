@@ -1,3 +1,19 @@
+## 310. JavaScript — VAT validation request bindings (2026-12-17)
+
+**Source commit:** `90cd7b5d53317b0062bee6d7a1a5fe569b0925fe`.
+**Final regression-test commit:** `a67393e1f1e376836f2529cd7ea08ac18f88434e`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five read-only bindings in the registration VAT validation path to `const`: the resolved `country`, `vatValidationSnapshot`, cookie `date`, `shippingCountryField` and the AJAX `datavar` payload object reference. Kept `countryField` mutable because it falls back from billing country to shipping country when needed. Added focused declarations assertions, including the VAT validation action payload.
+
+**Validation status at entry:**
+- Production bundle workflow #103 ([run 50040692127](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040692127)) — **QUEUED**.
+- Static CI #2567 ([run 50040692103](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040692103)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1122 ([run 50040692195](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040692195)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 309. JavaScript — VAT validation field lookup bindings (2026-12-17)
 
 **Source commit:** `f23d49fe5725f89e90e5ee180e1173e4e02527d8`.
