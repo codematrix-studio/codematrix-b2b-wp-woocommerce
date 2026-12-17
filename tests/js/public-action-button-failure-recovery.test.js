@@ -19,8 +19,8 @@ function section(startMarker, endMarker) {
 }
 
 test('Conversation message restores its original button after request failure', () => {
-  const code = section("var messageButton = event.target.closest('#b2bking_conversation_message_submit')", "/* Conversations END */");
-  assert.match(code, /var messageButtonOriginal = messageButton\.innerHTML/);
+  const code = section("const messageButton = event.target.closest('#b2bking_conversation_message_submit')", "/* Conversations END */");
+  assert.match(code, /const messageButtonOriginal = messageButton\.innerHTML/);
   assert.match(code, /messageButton\.isConnected/);
   assert.match(code, /messageButton\.innerHTML = messageButtonOriginal/);
 });
