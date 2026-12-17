@@ -2914,7 +2914,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// Get all classes of the element
 		    const classes = $(textinputparent).attr('class').split(/\s+/);
 
-		    var variationClass = null;
+		    let variationClass = null;
 		    
 		    // Iterate through each class to find the variation class
 		    for (let i = 0; i < classes.length; i++) {
@@ -2976,7 +2976,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				theme = 'cream';
 			}
 
-			var productID = 0;
+			let productID = 0;
 			var classList = classes.split(/\s+/);
 			$.each(classList, function(index, item) {
 				// foreach line if it has selected class, get selected product ID 
@@ -2986,14 +2986,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 
 			let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).val(), 0);
-			var cartQuantity = 0;
+			let cartQuantity = 0;
 
 			if (b2bking_display_settings.cart_quantities[productID] !== undefined){
 				cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
 				totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 			}
 
-			var totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+			const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
 			if (totalCartQuantity !== 0){
 				cartQuantity = totalCartQuantity;
 				totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
