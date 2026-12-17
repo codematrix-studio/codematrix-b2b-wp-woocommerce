@@ -658,3 +658,11 @@ test('bulk-order mode snapshots use immutable declarations', () => {
   assert.ok(source.includes('if (isIndigo === undefined){'));
   assert.ok(source.includes('if (isIndigo !== undefined){'));
 });
+
+
+test('custom quote location and email field use correctly scoped bindings', () => {
+  assert.match(quoteSendHandler, /let location = 'standard';/);
+  assert.doesNotMatch(quoteSendHandler, /\\bvar\\s+location\\s*=/);
+  assert.match(source, /const emailField = document\\.getElementById\\('b2bking_request_custom_quote_email'\\);/);
+  assert.doesNotMatch(source, /\\bvar\\s+emailField\\s*=/);
+});
