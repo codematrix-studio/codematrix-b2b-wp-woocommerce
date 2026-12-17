@@ -343,7 +343,8 @@
             const featureId = element.dataset.featureId;
             const generation = this.pageGeneration;
             const pageRoot = this.pageRoot;
-            const isCurrentButton = () => this.isCurrentPage(generation, pageRoot, element);
+            const buttonElement = element;
+            const isCurrentButton = () => this.isCurrentPage(generation, pageRoot, buttonElement);
 
             if (!isCurrentButton()) {
                 return;
@@ -434,7 +435,8 @@
 
             const generation = this.pageGeneration;
             const pageRoot = this.pageRoot;
-            const isCurrentForm = () => this.isCurrentPage(generation, pageRoot, form);
+            const formElement = form;
+            const isCurrentForm = () => this.isCurrentPage(generation, pageRoot, formElement);
             if (!isCurrentForm()) {
                 return;
             }
