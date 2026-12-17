@@ -2760,15 +2760,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Выбор найденного товара в строке bulk-order без jQuery.
 		document.body.addEventListener('click', function(event){
-			var result = event.target.closest('.b2bking_livesearch_product_result');
+			const result = event.target.closest('.b2bking_livesearch_product_result');
 			if (!result) return;
-			var parent = result.parentElement && result.parentElement.parentElement;
+			const parent = result.parentElement && result.parentElement.parentElement;
 			if (!parent) return;
 			currentline = parent;
-			var productClass = Array.from(result.classList).find(function(className){ return className.indexOf('productid_') !== -1; });
+			const productClass = Array.from(result.classList).find(function(className){ return className.indexOf('productid_') !== -1; });
 			if (productClass){
-				var productID = productClass.split('_')[1];
-				var productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
+				const productID = productClass.split('_')[1];
+				const productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
 				var quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
 				var livesearch = parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch');
 				if (!productField || !quantityField) return;
