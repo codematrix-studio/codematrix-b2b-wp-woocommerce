@@ -649,3 +649,12 @@ test('accounting subtotal helpers use correctly scoped state bindings', () => {
   assert.match(formatter, /current_request_id === b2bking_accountingsubtotals_request_ids\\[areaId\\]/);
   assert.match(formatter, /body: datavar\\.toString\\(\\)/);
 });
+
+test('bulk-order mode snapshots use immutable declarations', () => {
+  assert.ok(source.includes("const isIndigo = $('#b2bking_indigo_order_form').val();"));
+  assert.ok(source.includes("const isCream = $('#b2bking_indigo_order_form.b2bking_cream_order_form').val();"));
+  assert.ok(!source.includes("var isIndigo ="));
+  assert.ok(!source.includes("var isCream ="));
+  assert.ok(source.includes('if (isIndigo === undefined){'));
+  assert.ok(source.includes('if (isIndigo !== undefined){'));
+});
