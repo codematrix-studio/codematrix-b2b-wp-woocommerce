@@ -1906,16 +1906,16 @@ fetch(b2bking_display_settings.ajaxurl, {
 			    document.body.addEventListener('click', function(e){
 					if (!e.target.closest('form.woocommerce-checkout #place_order')) return;
 			   		let invalid = 'no';
-			        var fields = $(".b2bking_custom_field_req_required");
+			        const fields = $(".b2bking_custom_field_req_required");
 			        $.each(fields, function(i, field) {
 				       	if ($(field).parent().parent().css('display') !== 'none' && $(field).parent().css('display') !== 'none'){
 				       		if (!field.value || field.type === 'checkbox'){
-				       			let parent = $(field).parent();
+				       			const parent = $(field).parent();
 
-				       			let text = parent.find('label').text().slice(0,-2);
+				       			const text = parent.find('label').text().slice(0,-2);
 				       			if (text === ''){
-				       				let parent = $(field).parent().parent();
-				       				let text = parent.find('label').text().slice(0,-2);
+				       				const parent = $(field).parent().parent();
+				       				const text = parent.find('label').text().slice(0,-2);
 				       				alert(text + ' ' + b2bking_display_settings.is_required);
 				       			} else {
 				       				alert(text + ' ' + b2bking_display_settings.is_required);
