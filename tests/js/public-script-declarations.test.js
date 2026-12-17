@@ -36,10 +36,24 @@ const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split(
 const customRegistrationFieldsSection = source.split('/* Custom Registration Fields START */')[1].split('/* Custom Registration Fields END */')[0];
 const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add validation via JS to checkout')[1].split('// force select a country on registration')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
+const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
+const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
 const subaccountApprovalHandler = subaccountsSection.split('// Показываем настройку согласования заказов только при разрешённой покупке.')[1].split("document.addEventListener('click', function(event){")[0];
+
+test('bulk order quantity clamp uses immutable input snapshots', () => {
+  for (const declaration of [
+    "const input = event.target.closest('.b2bking_bulkorder_form_container_content_line_qty_indigo');",
+    "const value = parseFloat(input.value);",
+    "const min = parseFloat(input.getAttribute('min'));",
+    "const max = parseFloat(input.getAttribute('max'));"
+  ]) {
+    assert.ok(bulkOrderQtyClampHandler.includes(declaration));
+  }
+  assert.doesNotMatch(bulkOrderQtyClampHandler, /\\bvar\\s+(?:input|value|min|max)\\s*=/);
+});
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
