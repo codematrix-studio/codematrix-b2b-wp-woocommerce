@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractFormatterSource() {
-  const startMarker = 'var b2bking_accountingsubtotals_timers = {};';
+  const startMarker = 'const b2bking_accountingsubtotals_timers = {};';
   const endMarker = '// Read VAT toggle preference, sent with AJAX search calls';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Accounting subtotal formatter must exist');
