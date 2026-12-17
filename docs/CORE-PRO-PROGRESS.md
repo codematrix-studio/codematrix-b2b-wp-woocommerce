@@ -1,3 +1,19 @@
+## 305. JavaScript — registration country and checkout listeners (2026-12-17)
+
+**Source commit:** `6baa3927dbb32e383cdf2387ebdbedf9412aebb1`.
+**Final regression-test commit:** `3bc35209fe687cbda7c3a5b0b5295ff6b53563e9`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the Custom Registration Fields cleanup. Changed five read-only bindings to `const`: the My Account VAT-country placeholder, the billing-country and payment-method event targets, and the VAT-country list and billing-country values read after WooCommerce's `updated_checkout` event. Added exact declaration checks to the focused registration-section regression test.
+
+**Validation status at entry:**
+- Production bundle workflow #98 ([run 50040096587](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040096587)) — **IN PROGRESS**.
+- Static CI #2550 ([run 50040096776](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040096776)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1117 ([run 50040096675](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040096675)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 304. JavaScript — registration role and checkout bindings (2026-12-17)
 
 **Source commit:** `3a9c30bca1af5488962b81568e59c30d21080f11`.
