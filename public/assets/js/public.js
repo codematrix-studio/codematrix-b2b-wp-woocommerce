@@ -2158,7 +2158,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        };
 
 	        // get custom fields
-	        let customfields = jQuery('#b2bking_custom_new_subaccount_fields').val().split(';');
+	        const customfields = jQuery('#b2bking_custom_new_subaccount_fields').val().split(';');
 	        customfields.forEach(function(textinput) {
 	        	let value = jQuery('input[name="'+textinput+'"]').val();
 	        	if (value === '' || value === undefined){
@@ -2208,23 +2208,23 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// on clicking delete user, run same function as reject user
 		document.body.addEventListener('click', function(event){
-			var deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete');
+			const deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete');
 			if (!deleteSubaccountButton || deleteSubaccountButton.dataset.requestPending === '1') return;
 			if (confirm(b2bking_display_settings.are_you_sure_delete)){
 				deleteSubaccountButton.dataset.requestPending = '1';
-				var deleteSubaccountButtonOriginal = deleteSubaccountButton.innerHTML;
+				const deleteSubaccountButtonOriginal = deleteSubaccountButton.innerHTML;
 				// replace icon with loader
 				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
 				$(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
 
-				var datavar = {
+				const datavar = {
 		            action: 'b2bkingrejectuser',
 		            security: b2bking_display_settings.security,
 		            user: $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim(),
 		            issubaccount: 'yes',
 		        };
 
-				var requestBody = new URLSearchParams(datavar);
+				const requestBody = new URLSearchParams(datavar);
 
 				fetch(b2bking_display_settings.ajaxurl, {
 					method: 'POST',
