@@ -1,3 +1,19 @@
+## 314. JavaScript — mutable VAT validation state (2026-12-17)
+
+**Source commit:** `b08cbb48c46f074e722a429b46c4edf1206c46c4`.
+**Final regression-test commit:** `8e4467a1f8a5aaec61c0e62f443cb4a9436bee08`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the three remaining mutable bindings in the registration VAT validation handler from `var` to `let`: `vatnumber`, `vatNumberField` and the billing/shipping `countryField`. Each is populated or replaced in conditional branches. Added regression checks for the declarations and their fallback assignments.
+
+**Validation status at entry:**
+- Production bundle workflow #107 ([run 50041150982](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041150982)) — **QUEUED**.
+- Static CI #2579 ([run 50041151023](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041151023)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1126 ([run 50041151734](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041151734)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 313. JavaScript — registration submit guard lookups (2026-12-17)
 
 **Source commit:** `c9d13308776aafbc95b63b6f3c789b323dac0426`.
