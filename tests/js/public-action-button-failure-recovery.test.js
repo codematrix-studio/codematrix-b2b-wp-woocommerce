@@ -26,8 +26,8 @@ test('Conversation message restores its original button after request failure', 
 });
 
 test('New inquiry restores its original button after request failure', () => {
-  const code = section("var inquiryButton = event.target.closest('#b2bking_myaccount_send_inquiry_button')", "/* Conversations END */");
-  assert.match(code, /var inquiryButtonOriginal = inquiryButton\.innerHTML/);
+  const code = section("const inquiryButton = event.target.closest('#b2bking_myaccount_send_inquiry_button')", "/* Conversations END */");
+  assert.match(code, /const inquiryButtonOriginal = inquiryButton\.innerHTML/);
   assert.match(code, /inquiryButton\.isConnected/);
   assert.match(code, /inquiryButton\.innerHTML = inquiryButtonOriginal/);
   assert.match(code, /find\('\.b2bking_myaccount_start_conversation_button_icon'\)/);
