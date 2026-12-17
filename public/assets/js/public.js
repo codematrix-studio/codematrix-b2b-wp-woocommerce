@@ -2605,8 +2605,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const productlistval = $('.b2bking_bulkorder_product_list').val();
 			const tagval = $('.b2bking_bulkorder_tag').val();
 			const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();
-			var sortby = $('.b2bking_bulkorder_sortby').val();
-			var instock = $('.b2bking_bulkorder_instock').val();
+			const sortby = $('.b2bking_bulkorder_sortby').val();
+			const instock = $('.b2bking_bulkorder_instock').val();
 
 
 			if (inputValue.length > 0){ // min x chars
@@ -2617,7 +2617,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					// if in the last 2 seconds there's been no new searches or input
 					if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)){
 						// run search AJAX function 
-						let formids = getIdsInForm();
+						const formids = getIdsInForm();
 						inputValue = inputValue.trim();
 						var datavar = {
 				            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
@@ -3303,7 +3303,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			// get pricing details that will allow to calculate subtotals
 			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
 				let inputValue = $(textinput).val().split(' (')[0];
-				var datavar = {
+				const datavar = {
 		            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 		            security: b2bking_display_settings.security,
 		            searchValue: inputValue,
