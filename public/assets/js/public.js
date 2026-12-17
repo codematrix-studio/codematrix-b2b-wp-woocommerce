@@ -1971,7 +1971,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		// Keep the pending state and loader local to the clicked subaccount form.
 		// On clicking "Create new subaccount"
 		document.body.addEventListener('click', function(event){
-			var createSubaccountButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
+			const createSubaccountButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
 			if (!createSubaccountButton || createSubaccountButton.dataset.requestPending === '1') return;
 			// clear displayed validation errors
 			$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html('');
@@ -1981,8 +1981,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (parseInt(b2bking_display_settings.disable_username_subaccounts) === 0){
 				username = $('input[name="b2bking_subaccounts_new_account_username"]').val().trim();
 			}
-			let email = $('input[name="b2bking_subaccounts_new_account_email_address"]').val().trim();
-			let password = $('input[name="b2bking_subaccounts_new_account_password"]').val().trim();
+			const email = $('input[name="b2bking_subaccounts_new_account_email_address"]').val().trim();
+			const password = $('input[name="b2bking_subaccounts_new_account_password"]').val().trim();
 
 			if (parseInt(b2bking_display_settings.disable_username_subaccounts) === 0){
 				// check against regex
@@ -2005,8 +2005,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				// proceed with AJAX account registration request
 
 				// get all other data
-				let name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
-				let lastName = $('input[name="b2bking_subaccounts_new_account_last_name"]').val().trim();
+				const name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
+				const lastName = $('input[name="b2bking_subaccounts_new_account_last_name"]').val().trim();
 				let jobTitle = $('input[name="b2bking_subaccounts_new_account_job_title"]').val().trim();
 				let phone = $('input[name="b2bking_subaccounts_new_account_phone_number"]').val().trim();
 				
