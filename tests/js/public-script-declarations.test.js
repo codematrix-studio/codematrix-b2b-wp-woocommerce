@@ -42,6 +42,7 @@ const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление 
 const bulkOrderSaveListHandler = bulkOrderSection.split("// on click 'save list' in bulk order form")[1].split('// Each bulk-order product search input owns its own debounce timer')[0];
 const bulkOrderProductSelectionHandler = bulkOrderSection.split('// Выбор найденного товара в строке bulk-order без jQuery.')[1].split('// Сброс выбранного товара в строке bulk-order.')[0];
 const bulkOrderProductClearHandler = bulkOrderSection.split('// Сброс выбранного товара в строке bulk-order.')[1].split('// on click add to cart')[0];
+const bulkOrderAddCartHandler = bulkOrderSection.split('// on click add to cart')[1].split('function get_sumupvar_qty_other_elements')[0];
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
@@ -104,6 +105,15 @@ test('bulk order add-to-cart uses immutable input snapshots', () => {
   }
   assert.ok(bulkOrderSection.includes("let productString = '';"));
   assert.ok(bulkOrderSection.includes("productString+=productID+':'+quantity+'|';"));
+});
+
+test('bulk order add-to-cart request uses immutable local bindings', () => {
+  for (const name of ['quantity', 'bulkorderAddButtonOriginal', 'datavar', 'svg']) {
+    assert.ok(bulkOrderAddCartHandler.includes('const ' + name + ' ='));
+    assert.ok(!bulkOrderAddCartHandler.includes('var ' + name + ' ='));
+    assert.ok(!bulkOrderAddCartHandler.includes('let ' + name + ' ='));
+  }
+  assert.ok(bulkOrderAddCartHandler.includes("action: 'b2bking_bulkorder_add_cart',"));
 });
 
 test('bulk order product clear handler uses immutable DOM lookups', () => {
