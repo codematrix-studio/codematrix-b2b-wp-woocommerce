@@ -185,13 +185,13 @@ test('offer add handler uses immutable local references', () => {
 });
 
 test('offer download handler uses immutable setup bindings', () => {
-  for (const name of ['offerDownloadButton', 'buttondownload', 'initialclicktime', 'logoimg', 'offernr', 'logodatasrc', 'logodatasrcth', 'canvas', 'imageDataUrl', 'dataURL', 'thumbnails', 'field', 'itemsArray', 'idimg', 'datau', 'tempvalues', 'imgobj', 'bodyarray', 'mention_offer_requester', 'custom_content_after_logo_left_1', 'custom_content_after_logo_left_2', 'custom_content_after_logo_center_1', 'custom_content_after_logo_center_2', 'custom_content_center_1', 'custom_content_center_2']) {
+  for (const name of ['offerDownloadButton', 'buttondownload', 'initialclicktime', 'logoimg', 'offernr', 'logodatasrc', 'logodatasrcth', 'canvas', 'imageDataUrl', 'dataURL', 'thumbnails', 'field', 'itemsArray', 'idimg', 'datau', 'tempvalues', 'imgobj', 'bodyarray', 'mention_offer_requester', 'custom_content_after_logo_left_1', 'custom_content_after_logo_left_2', 'custom_content_after_logo_center_1', 'custom_content_after_logo_center_2', 'custom_content_center_1', 'custom_content_center_2', 'custom_content_left_2']) {
     assert.ok(offersDownloadHandler.includes('const ' + name + ' ='));
     assert.ok(!offersDownloadHandler.includes('var ' + name + ' ='));
     assert.ok(!offersDownloadHandler.includes('let ' + name + ' ='));
   }
-  assert.equal(offersDownloadHandler.split('const custom_content =').length - 1, 5);
-  assert.equal(offersDownloadHandler.split('let custom_content =').length - 1, 4);
+  assert.equal(offersDownloadHandler.split('const custom_content =').length - 1, 9);
+  assert.equal(offersDownloadHandler.split('let custom_content =').length - 1, 0);
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
