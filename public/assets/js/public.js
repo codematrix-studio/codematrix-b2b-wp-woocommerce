@@ -2113,14 +2113,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// On clicking "Update subaccount"
 		document.body.addEventListener('click', function(event){
-			var updateButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button');
+			const updateButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button');
 			if (!updateButton || updateButton.dataset.requestPending === '1') return;
 			updateButton.dataset.requestPending = '1';
 			// get details and permissions
-			let subaccountId = $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim();
-			let name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
-			let lastName = $('input[name="b2bking_subaccounts_new_account_last_name"]').val().trim();
-			let jobTitle = $('input[name="b2bking_subaccounts_new_account_job_title"]').val().trim();
+			const subaccountId = $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim();
+			const name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
+			const lastName = $('input[name="b2bking_subaccounts_new_account_last_name"]').val().trim();
+			const jobTitle = $('input[name="b2bking_subaccounts_new_account_job_title"]').val().trim();
 			let phone = $('input[name="b2bking_subaccounts_new_account_phone_number"]').val().trim();
 
 			// checkboxes are true or false
