@@ -1655,8 +1655,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validating);
 
-			var vatnumber = '';
-			var vatNumberField = null;
+			let vatnumber = '';
+			let vatNumberField = null;
 
 			const vatnumberfieldid = $('#b2bking_vat_number_registration_field_number').val();
 			if (vatnumberfieldid && vatnumberfieldid.trim() !== '') {
@@ -1682,7 +1682,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			}
 
-			var countryField = document.getElementById('billing_country');
+			let countryField = document.getElementById('billing_country');
 			if (!countryField) {
 				countryField = document.getElementById('shipping-country');
 			}
