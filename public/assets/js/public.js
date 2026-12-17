@@ -2423,12 +2423,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Добавление строки из HTML-шаблона bulk-order.
 		document.addEventListener('click', function(event){
-			var button = event.target.closest('.b2bking_bulkorder_form_container_newline_button');
+			const button = event.target.closest('.b2bking_bulkorder_form_container_newline_button');
 			if (!button) return;
-			var templateElement = document.querySelector('.b2bking_bulkorder_form_newline_template');
-			var insertionPoint = document.querySelector('.b2bking_bulkorder_form_container_newline_container');
+			const templateElement = document.querySelector('.b2bking_bulkorder_form_newline_template');
+			const insertionPoint = document.querySelector('.b2bking_bulkorder_form_container_newline_container');
 			if (!templateElement || !insertionPoint) return;
-			var template = templateElement.innerHTML.replace('pricetext', pricetextvar).replace('display:none', 'display:initial');
+			const template = templateElement.innerHTML.replace('pricetext', pricetextvar).replace('display:none', 'display:initial');
 			insertionPoint.insertAdjacentHTML('beforebegin', template);
 		});
 
