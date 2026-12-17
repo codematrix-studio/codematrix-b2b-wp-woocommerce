@@ -153,10 +153,10 @@
 		// Porto: исключаем таблицу вариаций, где кнопками управляет сам WooCommerce.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-porto')) return;
-			var button = event.target.closest('.quantity button.plus, .quantity button.minus');
+			const button = event.target.closest('.quantity button.plus, .quantity button.minus');
 			if (!button || button.closest('.woocommerce-variations-table')) return;
-			var parent = button.parentElement;
-			var input = parent ? parent.querySelector('input') : null;
+			const parent = button.parentElement;
+			const input = parent ? parent.querySelector('input') : null;
 			if (!input) return;
 			event.preventDefault();
 			event.stopPropagation();
