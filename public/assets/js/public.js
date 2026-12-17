@@ -2912,14 +2912,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		function get_sumupvar_qty_other_elements(textinputparent) {
 		// Get all classes of the element
-		    var classes = $(textinputparent).attr('class').split(/\s+/);
+		    const classes = $(textinputparent).attr('class').split(/\s+/);
 
 		    var variationClass = null;
 		    
 		    // Iterate through each class to find the variation class
-		    for (var i = 0; i < classes.length; i++) {
+		    for (let i = 0; i < classes.length; i++) {
 		        // Check if the class matches the pattern "sum_up_variations_"
-		        var match = classes[i].match(/^sum_up_variations_(\d+)$/);
+		        const match = classes[i].match(/^sum_up_variations_(\d+)$/);
 		        if (match) {
 		            variationClass = classes[i];
 		            break;
@@ -2928,9 +2928,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		    if (variationClass) {
 		        // Find all elements that have the same variation class, excluding the current element
-		        var matchingElements = $('.' + variationClass).not(textinputparent);
+		        const matchingElements = $('.' + variationClass).not(textinputparent);
 		        
-		        var totalQuantity = 0;
+		        let totalQuantity = 0;
 
 		        // Iterate over matching elements to sum up the quantities
 		        matchingElements.each(function() {
