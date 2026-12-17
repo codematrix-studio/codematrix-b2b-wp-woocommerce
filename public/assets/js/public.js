@@ -164,45 +164,45 @@
 			else input.stepDown(1);
 			input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
-		// Riode: синхронизируем количество с кнопкой добавления в корзину.
+ 		// Riode: синхронизируем количество с кнопкой добавления в корзину.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-riode')) return;
-			var button = event.target.closest('.add_to_cart_button');
+			const button = event.target.closest('.add_to_cart_button');
 			if (!button) return;
-			var parent = button.parentElement;
-			var input = parent ? parent.querySelector('input[name="quantity"]') : null;
+			const parent = button.parentElement;
+			const input = parent ? parent.querySelector('input[name="quantity"]') : null;
 			if (input) button.setAttribute('data-quantity', input.value);
 		});
 
 		// Riode: обновляем data-quantity при использовании кнопок изменения количества.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-riode')) return;
-			var control = event.target.closest('.d-icon-plus, .d-icon-minus');
+			const control = event.target.closest('.d-icon-plus, .d-icon-minus');
 			if (!control) return;
-			var parent = control.parentElement;
-			var input = parent ? parent.querySelector('input[name="quantity"]') : null;
-			var buttonParent = parent && parent.parentElement;
-			var addButton = buttonParent ? buttonParent.querySelector('.add_to_cart_button') : null;
+			const parent = control.parentElement;
+			const input = parent ? parent.querySelector('input[name="quantity"]') : null;
+			const buttonParent = parent && parent.parentElement;
+			const addButton = buttonParent ? buttonParent.querySelector('.add_to_cart_button') : null;
 			if (input && addButton) addButton.setAttribute('data-quantity', input.value);
 		});
 
 		// Divi: уведомляем WooCommerce о смене количества после клика по кнопкам темы.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-Divi')) return;
-			var control = event.target.closest('.quantity .plus, .quantity .minus');
+			const control = event.target.closest('.quantity .plus, .quantity .minus');
 			if (!control) return;
-			var parent = control.parentElement;
-			var input = parent ? parent.querySelector('input[name="quantity"]') : null;
+			const parent = control.parentElement;
+			const input = parent ? parent.querySelector('input[name="quantity"]') : null;
 			if (input) input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
 
 		// Greenshift: уведомляем WooCommerce о смене количества после клика по кнопкам темы.
 		integrationBody.addEventListener('click', function(event){
 			if (!document.body.classList.contains('theme-greenshift')) return;
-			var control = event.target.closest('.quantity .sub, .quantity .add');
+			const control = event.target.closest('.quantity .sub, .quantity .add');
 			if (!control) return;
-			var parent = control.parentElement;
-			var input = parent ? parent.querySelector('input[name="quantity"]') : null;
+			const parent = control.parentElement;
+			const input = parent ? parent.querySelector('input[name="quantity"]') : null;
 			if (input) input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
 
