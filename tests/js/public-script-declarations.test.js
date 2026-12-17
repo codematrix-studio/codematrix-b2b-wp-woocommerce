@@ -251,6 +251,8 @@ test('subaccount approval handler uses immutable bindings', () => {
     assert.ok(!subaccountApprovalHandler.includes('var ' + name + ' ='));
     assert.ok(!subaccountApprovalHandler.includes('let ' + name + ' ='));
   }
+  assert.ok(subaccountApprovalHandler.includes('const datavar = {'));
+  assert.ok(!subaccountApprovalHandler.includes('var datavar = {'));
 });
 
 test('subaccount order rejection uses immutable local bindings', () => {
