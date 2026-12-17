@@ -1097,13 +1097,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const offernr = buttondownload.parent().parent().parent().find('#b2bking_offer_id').val();
 
 			// if images are lazy-loaded, replace
-			let logodatasrc = jQuery('#b2bking_img_logo').attr('data-src');
+			const logodatasrc = jQuery('#b2bking_img_logo').attr('data-src');
 			if (logodatasrc !== undefined && logodatasrc !== ''){
 				jQuery('#b2bking_img_logo').attr('src', logodatasrc);
 			}
 
 			jQuery('.b2bking_hidden_img').each(function(i){
-				let logodatasrcth = jQuery(this).attr('data-src');
+				const logodatasrcth = jQuery(this).attr('data-src');
 				if (logodatasrcth !== undefined && logodatasrcth !== ''){
 					jQuery(this).attr('src', logodatasrcth);
 				}
@@ -1115,11 +1115,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 
 				try {
-					var canvas = document.createElement('canvas');
+					const canvas = document.createElement('canvas');
 					canvas.width = image.naturalWidth;
 					canvas.height = image.naturalHeight;
 					canvas.getContext('2d').drawImage(image, 0, 0);
-					var imageDataUrl = canvas.toDataURL('image/png');
+					const imageDataUrl = canvas.toDataURL('image/png');
 					return imageDataUrl.indexOf('data:image/') === 0 ? imageDataUrl : '';
 				} catch (error) {
 					return '';
@@ -1127,7 +1127,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			var imgToExport = document.getElementById('b2bking_img_logo');
-			var dataURL = getImageDataUrl(imgToExport);
+			const dataURL = getImageDataUrl(imgToExport);
 
 	  		// get all thumbnails 
 	  		var thumbnails = [];
