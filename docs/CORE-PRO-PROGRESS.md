@@ -1,3 +1,19 @@
+## 315. JavaScript — create subaccount input bindings (2026-12-17)
+
+**Source commit:** `a0c3e05bf05e6c705eaa7e4dd3f126299da07fce`.
+**Final regression-test commit:** `ee37da2101f61ea43e25f953b6d54b1a1368455c`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Started the Subaccounts section. In the create-subaccount handler, changed five read-only bindings to `const`: the clicked `createSubaccountButton`, `email`, `password`, `name` and `lastName`. Kept `username` mutable because it is initialized with a sentinel and replaced when username input is enabled. Added a bounded create-subaccount handler extraction and regression assertions for all five immutable bindings.
+
+**Validation status at entry:**
+- Production bundle workflow #108 ([run 50041280611](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041280611)) — **QUEUED**.
+- Static CI #2583 ([run 50041318335](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041318335)) — **QUEUED**.
+- Runtime CI #1127 ([run 50041280597](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041280597)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 314. JavaScript — mutable VAT validation state (2026-12-17)
 
 **Source commit:** `b08cbb48c46f074e722a429b46c4edf1206c46c4`.
