@@ -20,7 +20,7 @@ function section(startMarker, endMarker) {
 
 test('Subaccount creation scopes its loader and restores the clicked button', () => {
   const code = section('// On clicking "Create new subaccount"', '// On clicking "Update subaccount"');
-  assert.match(code, /var createSubaccountButton = event\.target\.closest/);
+  assert.match(code, /const createSubaccountButton = event\.target\.closest/);
   assert.match(code, /createSubaccountButton\.dataset\.requestPending === '1'/);
   assert.match(code, /createSubaccountButton\.innerHTML = buttonoriginal/);
   assert.match(code, /delete createSubaccountButton\.dataset\.requestPending/);
