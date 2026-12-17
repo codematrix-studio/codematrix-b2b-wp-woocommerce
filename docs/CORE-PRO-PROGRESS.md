@@ -1,3 +1,19 @@
+## 316. JavaScript — new subaccount request bindings (2026-12-17)
+
+**Source commit:** `93aa95feed6c972d7a00e2f2f8c0d337898b623a`.
+**Final regression-test commit:** `142be9b6533e07ce193f39020af0f6b52eccdf27`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Continued the Subaccounts cleanup. In the create-subaccount handler, changed five read-only bindings to `const`: `buttonoriginal`, the AJAX payload object reference `datavar`, `customfields`, `checkboxBuy` and `checkboxBuyApproval`. The payload object is still populated with dynamic custom-field properties; only its local reference is immutable. Kept custom-field `value` mutable because it falls back from input to select. Extended the focused handler regression test to cover all ten immutable bindings changed in entries 315–316.
+
+**Validation status at entry:**
+- Production bundle workflow #109 ([run 50041413533](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041413533)) — **QUEUED**.
+- Static CI #2586 ([run 50041436772](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041436772)) — **QUEUED**.
+- Runtime CI #1128 ([run 50041413610](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50041413610)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 315. JavaScript — create subaccount input bindings (2026-12-17)
 
 **Source commit:** `a0c3e05bf05e6c705eaa7e4dd3f126299da07fce`.
