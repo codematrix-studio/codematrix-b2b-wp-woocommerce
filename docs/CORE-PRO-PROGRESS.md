@@ -3906,16 +3906,27 @@ The runtime regression forces WordPress to refuse deletion of one selected Group
 **Validation:** Static CI [#49916392669](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392669) passed on PHP 8.2, 8.3, 8.4 and 8.5. The complete WordPress/WooCommerce runtime workflow [#49916392711](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49916392711) passed on PHP 8.2 and 8.5, including PHP smoke tests, Group Rules/Dynamic Rules browser acceptance, admin-AJAX HTTP checks, MyISAM Price Storage, MCP Adapter HTTP transport, deactivation/reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 
-## 299. Admin assets — declare the Tippy-to-Popper dependency (2026-12-17)
 
-**Production commit:** `fd29b39f6b0f6840b95ccae581d50b1cfd170376`.
-**Browser regression-test commit:** `b90c366e27b038fcbab839f4309c70afca3d4336`.
-**Files:** `admin/class-b2bking-admin.php`, `tests/browser/admin-dashboard.spec.cjs`.
+## 299. Admin assets — make the shared script dependency graph explicit (2026-12-17)
 
-The bundled Tippy UMD build imports `@popperjs/core` from the global `Popper` object in a browser. The admin enqueue registered Popper and Tippy as separate script handles but did not declare the dependency between them. Their current enqueue-call order happened to place Popper first, but WordPress had no dependency-graph contract to preserve that order when scripts are reordered or other enqueue callbacks are added.
+**Production commits:**
+- `fd29b39f6b0f6840b95ccae581d50b1cfd170376` — Tippy depends on Popper.
+- `91f39ebea4360649852738d9724d231dc07daa2a` — Semantic UI depends on jQuery; `b2bking_admin_script` depends on jQuery and Semantic UI.
+- `71f2992538b08cda514d9968932f65496b8ed550` — shared admin script dependencies are built from the handles actually enqueued on the current screen.
+- `85ff67fbfe77be43f7fec77267c5d81ec2b4f216` — global admin notice script depends on jQuery.
 
-The Tippy handle now declares `b2bking-popper` as a WordPress script dependency. Added a browser regression that opens the B2BKing Dashboard, checks that both assets load successfully, verifies the DOM script order, confirms `window.Popper` and `window.tippy` are initialized, and asserts that no uncaught browser errors occur.
+**Browser regression-test commits:** `b90c366e27b038fcbab839f4309c70afca3d4336`, `6053e17257a71e74ee95d49217f7f02d8ae7d37c`, `dde0f8b6401856620d8faba0717dd3f845461735`, `6d63f980992aa28a0ea38b426e19fd69b617fcf3`, `babf8950ac689598389597d06923e54e54330378`, `65338e52d34d84ae1f861e0ff133c401cd4dfe78`.
+**Runtime regression-test commit:** `fdfd3cc9d91bb953fcc5030b816cc9259347302a`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/browser/admin-dashboard.spec.cjs`, `tests/runtime/wp-smoke.php`.
 
-This change does not remove or replace either third-party library and does not alter the B2BKing AJAX navigation asset set. The earlier dependency review confirmed that Chartist must remain available on B2BKing navigation shells because Dashboard/Reports content can be inserted through AJAX without a full page reload; narrowing it based only on the current URL would break that path.
+The first dependency review found several places where enqueue-call order was relied on without declaring the WordPress script dependency. Tippy requires the global Popper object; Semantic UI and the main B2BKing admin script require jQuery; the shared admin script uses SweetAlert2, Popper/Tippy, Select2 and, on B2BKing screens, Chartist tooltip; the global admin notice script starts through jQuery.
 
-**Validation:** Static and WordPress/WooCommerce runtime CI for the source and browser regression commits are running. Local Herd/live-admin acceptance has not been run.
+The final shared dependency builder, `get_global_admin_script_dependencies()`, only includes handles actually enqueued for the current screen. SweetAlert2 is omitted on the existing conflict/compatibility screens, Select2 is omitted on the Welaunch single-variations screen, and Chartist tooltip remains limited to B2BKing admin screens. Runtime tests cover the normal profile, a B2BKing screen without SweetAlert2, and the Welaunch screen without Select2. This avoids adding a dependency on a handle that the same screen intentionally skips.
+
+Browser regressions verify Popper executes before Tippy, jQuery and Semantic UI execute before `admin.js`, shared UI libraries are available before `adminglobal.js`, and jQuery is present before `adminnotice.js`. The profile-page Select2 assertion accepts the real WooCommerce `wc-select2`/`selectWoo` handles and the bundled compatible file names instead of assuming the CodeMatrix copy is always the active script.
+
+**Compatibility decisions:** no UI library was removed or replaced. Chartist remains available on B2BKing AJAX navigation shells because Dashboard/Reports content may be inserted without a full page reload. WooCommerce-provided Select2 handles are accepted rather than overwritten. Plugin Update Checker remains stored as an unused bundled library; its old license/updater integration remains removed, and the library is not part of this asset cleanup.
+
+**Validation:** Static CI [#49936030918](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49936030918) passed PHP 8.2, 8.3, 8.4 and 8.5. Full WordPress/WooCommerce runtime CI [#49936030908](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49936030908) passed on PHP 8.2 and 8.5, including all 40 browser tests, Dynamic Rules HTTP, MyISAM Price Storage, MCP Adapter HTTP, reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
+
+**Status:** first admin-asset dependency-graph pass complete. The wider third-party dependency inventory and repo-wide JavaScript modernization remain open. No mass rename or broad library removal was performed.
