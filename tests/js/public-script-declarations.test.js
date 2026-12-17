@@ -10,7 +10,7 @@ const source = fs.readFileSync(
   'utf8'
 );
 
-const accountingSubtotalState = source.split('function b2bking_get_accountingsubtotals_area_id')[0];
+const accountingSubtotalState = source.split('function b2bking_format_price_via_ajax')[0];
 const vatPreferenceHelper = source.split('function b2bking_get_vat(){')[1].split('// Blocks Cart')[0];
 const themeIntegrationSetup = source.split('// Интеграции с темами')[1].split('// Amedeo:')[0];
 const amedeoHandler = source.split('// Amedeo:')[1].split('// Riode:')[0];
