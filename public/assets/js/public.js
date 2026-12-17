@@ -1126,7 +1126,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			}
 
-			var imgToExport = document.getElementById('b2bking_img_logo');
+			const imgToExport = document.getElementById('b2bking_img_logo');
 			const dataURL = getImageDataUrl(imgToExport);
 
 	  		// get all thumbnails 
@@ -1141,7 +1141,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  		itemsArray.forEach(function(item){
 		  			if (item !== 'no'){
 		  				const idimg = 'b2bking_img_logo'+thumbnr+offernr;
-						var imgToExport = document.getElementById(idimg);
+						const imgToExport = document.getElementById(idimg);
 						thumbnr++;
 						const datau = getImageDataUrl(imgToExport);
 						thumbnails.push(datau === '' ? 'no' : datau);
@@ -1293,8 +1293,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			  if (Array.isArray(content)) {
 			    return content.map(item => reverseArabicText(item));
 			  } else if (typeof content === 'object' && content !== null) {
-			    let newObj = {};
-			    for (let key in content) {
+			    const newObj = {};
+			    for (const key in content) {
 			      newObj[key] = reverseArabicText(content[key]);
 			    }
 			    return newObj;
@@ -1373,7 +1373,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			
 			pdfMake.createPdf(docDefinition).download(b2bking_display_settings.offer_file_name + '.pdf', function() { 
 				// set a minimum of 600ms show time for the loader icon
-				var finaltime = Date.now();
+				const finaltime = Date.now();
 				var differenceTime = finaltime-initialclicktime;
 				var leftToPass = 600-differenceTime;
 				if (leftToPass < 1){
