@@ -10,19 +10,31 @@ const source = fs.readFileSync(
   'utf8'
 );
 
-const accountingSubtotalHelpers = source.split('function b2bking_get_vat()')[0];
+const accountingSubtotalState = source.split('function b2bking_get_accountingsubtotals_area_id')[0];
+const vatPreferenceHelper = source.split('function b2bking_get_vat(){')[1].split('// Blocks Cart')[0];
+const themeIntegrationSetup = source.split('// Интеграции с темами')[1].split('// Amedeo:')[0];
 
-test('accounting subtotal helper state uses block-scoped declarations', () => {
-  assert.doesNotMatch(accountingSubtotalHelpers, /\bvar\s+[A-Za-z_$][\w$]*/);
+test('accounting subtotal state uses block-scoped declarations', () => {
+  assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
   for (const name of [
     'b2bking_accountingsubtotals_timers',
     'b2bking_accountingsubtotals_request_ids',
     'b2bking_accountingsubtotals_scope_ids'
   ]) {
-    assert.match(accountingSubtotalHelpers, new RegExp('const ' + name + ' ='));
+    assert.match(accountingSubtotalState, new RegExp('const ' + name + ' ='));
   }
   assert.match(
-    accountingSubtotalHelpers,
+    accountingSubtotalState,
     /let b2bking_accountingsubtotals_next_scope_id =/
   );
+});
+
+test('VAT preference helper uses immutable local bindings', () => {
+  assert.doesNotMatch(vatPreferenceHelper, /\bvar\s+[A-Za-z_$][\w$]*/);
+  assert.match(vatPreferenceHelper, /const u =/);
+  assert.match(vatPreferenceHelper, /const m =/);
+});
+
+test('theme integration body reference is immutable', () => {
+  assert.match(themeIntegrationSetup, /const integrationBody = document\.body;/);
 });
