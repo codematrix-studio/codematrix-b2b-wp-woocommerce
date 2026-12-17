@@ -46,6 +46,7 @@ const bulkOrderAddCartHandler = bulkOrderSection.split('// on click add to cart'
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
+const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
@@ -93,6 +94,18 @@ test('bulk order shared state and initial price values use block scope', () => {
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
   }
+});
+
+test('bulk order form ID helper uses immutable references', () => {
+  for (const declaration of [
+    'const ids = [];',
+    "const classList = $(textinput).attr('class').split(/\\s+/);",
+    "const productID = item.split('_')[4];"
+  ]) {
+    assert.ok(bulkOrderGetIdsHelper.includes(declaration));
+  }
+  assert.ok(bulkOrderGetIdsHelper.includes('ids.push(productID);'));
+  assert.doesNotMatch(bulkOrderGetIdsHelper, /\\bvar\\s+(?:ids|classList|productID)\\s*=/);
 });
 
 test('bulk order quantity change handler scopes fallback state', () => {
