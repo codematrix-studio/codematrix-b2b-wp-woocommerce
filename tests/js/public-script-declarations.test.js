@@ -13,7 +13,7 @@ const source = fs.readFileSync(
 const accountingSubtotalHelpers = source.split('function b2bking_get_vat()')[0];
 
 test('accounting subtotal helper state uses block-scoped declarations', () => {
-  assert.doesNotMatch(accountingSubtotalHelpers, /\\bvar\\s+[A-Za-z_$][\\w$]*/);
+  assert.doesNotMatch(accountingSubtotalHelpers, /\bvar\s+[A-Za-z_$][\w$]*/);
   for (const name of [
     'b2bking_accountingsubtotals_timers',
     'b2bking_accountingsubtotals_request_ids',
