@@ -13,7 +13,7 @@ const adminNoticeSource = fs.readFileSync(
 );
 
 const helperStart = adminNoticeSource.indexOf('function sendNoticeDismissal(action) {');
-const helperEnd = adminNoticeSource.indexOf('\n\t$( document ).ready', helperStart);
+const helperEnd = adminNoticeSource.indexOf('\n\tfunction init() {', helperStart);
 assert.notEqual(helperStart, -1, 'Expected shared notice-dismissal helper');
 assert.notEqual(helperEnd, -1, 'Expected end of shared notice-dismissal helper');
 const helperSource = adminNoticeSource.slice(helperStart, helperEnd);
