@@ -190,6 +190,8 @@ test('offer download handler uses immutable setup bindings', () => {
     assert.ok(!offersDownloadHandler.includes('var ' + name + ' ='));
     assert.ok(!offersDownloadHandler.includes('let ' + name + ' ='));
   }
+  assert.equal(offersDownloadHandler.split('const custom_content =').length - 1, 5);
+  assert.equal(offersDownloadHandler.split('let custom_content =').length - 1, 4);
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
