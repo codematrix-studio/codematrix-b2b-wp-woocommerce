@@ -11,7 +11,7 @@ Changed five temporary vendor collection arrays in the custom quote upload respo
 
 **Validation status at this entry:**
 - Production bundle workflow #77 ([run 50034043188](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034043188)) — **SUCCESS**; generated `public.min.js`.
-- Static CI #2484 ([run 50034214794](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034214794)) — **COMPLETED** on PHP 8.2, 8.3, 8.4 and 8.5. PHP 8.3, 8.4 and 8.5 jobs had passed; PHP 8.2 was still completing PHP syntax checks at the time of this entry.
+- Static CI #2484 ([run 50034214794](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034214794)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5; all four matrix jobs passed, including JavaScript regression tests and production-bundle verification.
 - Runtime CI #1096 ([run 50034043337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034043337)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
 - Local Herd/browser acceptance — **NOT TESTED**.
 
