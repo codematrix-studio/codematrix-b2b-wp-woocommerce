@@ -4822,3 +4822,14 @@ Added a regression test to prohibit `var` declarations and verify representative
 На момент записи CI для последней группы тестовых изменений ещё не завершён. Предыдущий запуск подтвердил, что после исправления синтаксиса тестового файла остаются отдельные устаревшие ожидания в тестах регистрации и интеграций; часть из них исправлена этим проходом. Не заявлять набор тестов успешным до завершения CI.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+## 331. Registration, checkout and VAT lifecycle test markers (2026-12-17)
+
+**Test commits:** `4b7b4af51b087c6f8c99531482089e120cb74b89`, `59881c9593efd8dc9eea5e2e599a64bc59f4d1b3`.
+**Files:** `tests/js/public-registration-required-fields.test.js`, `tests/js/public-vat-validation-lifecycle.test.js`, `tests/js/public-checkout-refresh-lifecycle.test.js`.
+
+Тестовые harness-маркеры таймера регистрации, VAT generation и checkout refresh приведены к фактическим объявлениям `let` в `public/assets/js/public.js`. Это исправляет ситуацию, когда тест искал старое объявление `var` и завершался до проверки поведения callback. В предыдущем CI были также обнаружены отдельные устаревшие проверки в тестах bulk-order и других обработчиков; они остаются в списке разбора.
+
+**CI:** запуск для последнего коммита ещё не получен/не завершён на момент записи. Результат не объявляется успешным.
+**Локальная проверка:** Herd/browser acceptance не запускались.
