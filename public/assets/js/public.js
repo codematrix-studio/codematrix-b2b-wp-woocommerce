@@ -1938,11 +1938,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// force select a country on registration
 		document.body.addEventListener('click', function(event){
-			var submitButton = event.target.closest('button.woocommerce-form-register__submit');
+			const submitButton = event.target.closest('button.woocommerce-form-register__submit');
 			if (!submitButton) return;
 
-			var countryContainer = document.querySelector('.b2bking_country_field_selector');
-			var countryField = document.querySelector('.b2bking_country_field_selector select');
+			const countryContainer = document.querySelector('.b2bking_country_field_selector');
+			const countryField = document.querySelector('.b2bking_country_field_selector select');
 			if (countryContainer && countryContainer.parentElement && window.getComputedStyle(countryContainer.parentElement).display !== 'none' && countryField && countryField.value === 'default'){
 				event.preventDefault();
 				alert(b2bking_display_settings.must_select_country);
