@@ -1658,10 +1658,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			var vatnumber = '';
 			var vatNumberField = null;
 
-			var vatnumberfieldid = $('#b2bking_vat_number_registration_field_number').val();
+			const vatnumberfieldid = $('#b2bking_vat_number_registration_field_number').val();
 			if (vatnumberfieldid && vatnumberfieldid.trim() !== '') {
-				var vatNumberBlocksField = document.getElementById('shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid);
-				var vatnumberblocks = vatNumberBlocksField ? vatNumberBlocksField.value : '';
+				const vatNumberBlocksField = document.getElementById('shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid);
+				const vatnumberblocks = vatNumberBlocksField ? vatNumberBlocksField.value : '';
 				if (vatnumberblocks && vatnumberblocks.trim() !== '') {
 					vatnumber = vatnumberblocks.trim();
 					vatNumberField = vatNumberBlocksField;
@@ -1669,12 +1669,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			if (!vatnumber) {
-				var registrationVatField = document.getElementById('b2bking_vat_number_registration_field');
+				const registrationVatField = document.getElementById('b2bking_vat_number_registration_field');
 				if (registrationVatField && registrationVatField.value && registrationVatField.value.trim() !== '') {
 					vatnumber = registrationVatField.value.trim();
 					vatNumberField = registrationVatField;
 				} else {
-					var containerVatField = document.querySelector('.b2bking_vat_field_container input[type="text"]');
+					const containerVatField = document.querySelector('.b2bking_vat_field_container input[type="text"]');
 					if (containerVatField && containerVatField.value && containerVatField.value.trim() !== '') {
 						vatnumber = containerVatField.value.trim();
 						vatNumberField = containerVatField;
