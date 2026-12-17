@@ -28,6 +28,7 @@ const quoteRequestVendorSection = source.split('/* Request a custom quote START*
 const dokanQuoteVendorCheck = quoteRequestVendorSection.split('// If DOKAN addon exists')[1].split('// If WCFM addon exists')[0];
 const wcfmQuoteVendorCheck = quoteRequestVendorSection.split('// If WCFM addon exists')[1].split('// If MarketKing addon exists')[0];
 const marketKingQuoteVendorCheck = quoteRequestVendorSection.split('// If MarketKing addon exists')[1];
+const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].split('/* Request a custom quote END*/')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -168,4 +169,12 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
   assert.doesNotMatch(marketKingQuoteVendorCheck, /\bvar\s+[A-Za-z_$][\w$]*/);
   assert.doesNotMatch(marketKingQuoteVendorCheck, /\blet\s+[A-Za-z_$][\w$]*/);
   assert.match(marketKingQuoteVendorCheck, /const vendorsNr =/);
+});
+
+
+test('custom quote submission uses immutable local references', () => {
+  for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids']) {
+    assert.match(quoteSendHandler, new RegExp('\\bconst\\s+' + name + '\\s*='));
+    assert.doesNotMatch(quoteSendHandler, new RegExp('\\b(?:var|let)\\s+' + name + '\\s*='));
+  }
 });
