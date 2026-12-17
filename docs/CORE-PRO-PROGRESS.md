@@ -4877,6 +4877,21 @@ Added a regression test to prohibit `var` declarations and verify representative
 
 Добавлены регрессионные проверки фактической изменяемости всех трёх переменных. CI выявил неверную границу тестового фрагмента: объявление `pricetextvar` находится перед комментарием обработчика добавления строки, поэтому исходный фрагмент его не включал. Первая корректировка границы также не захватила объявление. В коммите `37bc8485411b2edd50983af93549b43e52552be0` граница перенесена на следующий маркер — добавление HTML-шаблона — чтобы тест включал инициализацию цены вместе с последующими переназначениями. Производственный JavaScript в этих исправлениях не менялся.
 
-**Validation:** Minification workflow for production `public.js` passed ([#50057320769](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057320769)). Static CI [#50057460143](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057460143) failed because the test fragment omitted the declaration; the same assertion failed in all four PHP matrix jobs. Corrected test commit `37bc8485411b2edd50983af93549b43e52552be0` has Static CI [#50058112969](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50058112969) queued/in progress; a passing result is not yet claimed.
+**Validation:** Minification workflow for production `public.js` passed ([#50057320769](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057320769)). Initial Static CI [#50057460143](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057460143) failed because the test fragment omitted the declaration. After correcting the extraction boundary, Static CI [#50058112969](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50058112969) passed on PHP 8.2, 8.3, 8.4 and 8.5. Documentation commit Static CI [#50058174146](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50058174146) also passed on all four PHP versions.
+
+**Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+## 335. Cream bulk-order multi-add — scoped state bindings (2026-12-17)
+
+**Production commit:** `5bdbe96368b1259aac12015b786301564ab37553`.
+**Regression-test commit:** `3555cdcb550c6add249babf698440f9038664c9f`.
+**Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+
+В обработчике массового добавления Cream bulk-order переменные приведены к фактической изменяемости: ссылка на нажатую кнопку и ссылки на массивы выбранных товаров используют `const`; локальная кнопка каждой строки также использует `const`; флаг `stop_general` использует `let`, поскольку меняется при ошибках валидации. Сами массивы остаются изменяемыми через `push()` — неизменность ссылки не ограничивает содержимое. Порядок проверки атрибутов, проверка остатков, запрос доступного количества и восстановление состояния кнопки не менялись.
+
+Добавлен отдельный тест на ограниченный фрагмент именно этого обработчика. Он проверяет типы объявлений и фактические операции с флагом и массивами.
+
+**Validation:** Static CI для production-коммита [#50060827214](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060827214) и JS minification [#50060827272](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060827272) запущены; результат ещё не подтверждён. Тестовый коммит также получил Static CI [#50060826942](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060826942), он выполняется. Не заявлять проверки успешными до завершения всех запусков.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
