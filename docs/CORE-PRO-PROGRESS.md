@@ -3930,3 +3930,23 @@ Browser regressions verify Popper executes before Tippy, jQuery and Semantic UI 
 **Validation:** Static CI [#49936030918](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49936030918) passed PHP 8.2, 8.3, 8.4 and 8.5. Full WordPress/WooCommerce runtime CI [#49936030908](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49936030908) passed on PHP 8.2 and 8.5, including all 40 browser tests, Dynamic Rules HTTP, MyISAM Price Storage, MCP Adapter HTTP, reactivation and activation without WooCommerce. Local Herd/live-admin acceptance has not been run.
 
 **Status:** first admin-asset dependency-graph pass complete. The wider third-party dependency inventory and repo-wide JavaScript modernization remain open. No mass rename or broad library removal was performed.
+
+
+## 300. Admin assets — declare direct dependencies for module and dashboard scripts (2026-12-17)
+
+**Production commits:**
+- `4b771f1e2d5bd3f58e61ff78ba43467392207b0e` — Dynamic Rules list declares jQuery UI Sortable and SweetAlert2.
+- `262cf52d403ac3f5eb9cffed21251762fba1c6ec` — Dynamic Rule editor declares Select2.
+- `cd224b277151c299fce9367268ac6d0e535f99b4` — Group Rules list declares jQuery UI Sortable and SweetAlert2.
+- `f6f69bf669d9af6ad4f0a34037b5e7ab53a349d6` — dashboard Semantic UI and `admin.js` declare jQuery and Semantic UI dependencies.
+
+**Runtime regression-test commits:** `d2af280240defb6da2e9edb6dfc59a52cd0b605a`, `605b949712d347ac3f448ee05d465d3cb8f4ea96`, `463527ba8ec1058241aeae80c4bdde9c40d7beca`.
+**Files:** `modules/dynamic-rules/class-dynamic-rules-pro.php`, `modules/group-rules/class-group-rules-pro.php`, `admin/class-b2bking-admin.php`, `tests/runtime/wp-smoke.php`.
+
+The wider admin-asset scan found three additional missing direct dependencies. The Dynamic Rules and Group Rules list scripts call SweetAlert2 and jQuery UI Sortable but declared only jQuery. The Dynamic Rule editor initializes Select2 fields without declaring the Select2 handle. The older top-level dashboard enqueue path also loaded Semantic UI and `admin.js` without declaring their jQuery/Semantic UI requirements.
+
+Added explicit dependencies to the scripts that consume those libraries. Runtime smoke now invokes the module enqueue methods, reads their registered WordPress script handles, and verifies the direct dependency arrays. It also invokes the dashboard resource enqueue method and checks the Semantic UI and `admin.js` dependency chain. The test loads module class files only when their classes are absent, avoiding duplicate declarations when the normal plugin bootstrap has already included them.
+
+**Validation:** Static CI [#49986152111](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986152111) passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP runtime smoke-test step in [#49986152038](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986152038) passed on PHP 8.2 and 8.5, including the new dependency assertions. Browser acceptance and the remaining HTTP/lifecycle checks are still running. Local Herd/live-admin acceptance has not been run.
+
+**Status:** module and dashboard dependency corrections are implemented and runtime-smoke verified. Continue the wider third-party dependency inventory before starting mass JavaScript modernization. No libraries were removed or replaced.
