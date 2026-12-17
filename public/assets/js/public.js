@@ -1604,8 +1604,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();
 		    const billingCountry = $('#billing_country').val();
 		    if (vatCountries !== undefined){
-		    	var vatCountriesValue = String(vatCountries == null ? '' : vatCountries);
-		    	var billingCountryValue = billingCountry == null ? '' : String(billingCountry);
+		    	const vatCountriesValue = String(vatCountries == null ? '' : vatCountries);
+		    	const billingCountryValue = billingCountry == null ? '' : String(billingCountry);
 		    	setVatFieldVisibility(
 		    		billingCountryValue.trim().length > 0 && vatCountriesValue.includes(billingCountryValue)
 		    	);
@@ -1788,14 +1788,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 		}
 
 		// Only re-run validation when the country value actually changes.
-		var vatCountrySelector = '.woocommerce-checkout #billing_country, .wc-block-checkout #billing-country, .wc-block-checkout #shipping-country';
+		const vatCountrySelector = '.woocommerce-checkout #billing_country, .wc-block-checkout #billing-country, .wc-block-checkout #shipping-country';
 		document.querySelectorAll(vatCountrySelector).forEach(function(field){
 			field.dataset.b2bkingVatCountry = field.value;
 		});
 		document.body.addEventListener('change', function(event){
-			var vatCountryField = event.target.closest(vatCountrySelector);
+			const vatCountryField = event.target.closest(vatCountrySelector);
 			if (!vatCountryField) return;
-			var previousCountry = vatCountryField.dataset.b2bkingVatCountry;
+			const previousCountry = vatCountryField.dataset.b2bkingVatCountry;
 			var currentCountry = vatCountryField.value;
 			vatCountryField.dataset.b2bkingVatCountry = currentCountry;
 			if (previousCountry !== undefined && previousCountry === currentCountry) {
