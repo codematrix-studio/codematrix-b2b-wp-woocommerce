@@ -1231,9 +1231,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const mention_offer_requester = b2bking_display_settings.mention_offer_requester;
 
 			const custom_content_after_logo_left_1 = b2bking_display_settings.custom_content_after_logo_left_1;
-			var custom_content_after_logo_left_2 = b2bking_display_settings.custom_content_after_logo_left_2;
-			var custom_content_after_logo_center_1 = b2bking_display_settings.custom_content_after_logo_center_1;
-			var custom_content_after_logo_center_2 = b2bking_display_settings.custom_content_after_logo_center_2;
+			const custom_content_after_logo_left_2 = b2bking_display_settings.custom_content_after_logo_left_2;
+			const custom_content_after_logo_center_1 = b2bking_display_settings.custom_content_after_logo_center_1;
+			const custom_content_after_logo_center_2 = b2bking_display_settings.custom_content_after_logo_center_2;
 
 
 			if (custom_content_after_logo_left_1.length !== 0){
@@ -1263,8 +1263,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				contentarray.unshift(imgobj);
 			}
 
-			var custom_content_center_1 = b2bking_display_settings.custom_content_center_1;
-			var custom_content_center_2 = b2bking_display_settings.custom_content_center_2;
+			const custom_content_center_1 = b2bking_display_settings.custom_content_center_1;
+			const custom_content_center_2 = b2bking_display_settings.custom_content_center_2;
 			var custom_content_left_1 = b2bking_display_settings.custom_content_left_1;
 			var custom_content_left_2 = b2bking_display_settings.custom_content_left_2;
 
