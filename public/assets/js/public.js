@@ -1265,7 +1265,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			const custom_content_center_1 = b2bking_display_settings.custom_content_center_1;
 			const custom_content_center_2 = b2bking_display_settings.custom_content_center_2;
-			var custom_content_left_1 = b2bking_display_settings.custom_content_left_1;
+			let custom_content_left_1 = b2bking_display_settings.custom_content_left_1;
 			const custom_content_left_2 = b2bking_display_settings.custom_content_left_2;
 
 			if (typeof b2bking_display_settings.custom_content_left_1[offernr] !== 'undefined') {
@@ -1309,7 +1309,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				contentarray = reverseArabicText(contentarray);
 			}
 			
-			var docDefinition = {
+			let docDefinition = {
 				content: contentarray
 			};
 
@@ -1375,7 +1375,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				// set a minimum of 600ms show time for the loader icon
 				const finaltime = Date.now();
 				const differenceTime = finaltime-initialclicktime;
-				var leftToPass = 600-differenceTime;
+				let leftToPass = 600-differenceTime;
 				if (leftToPass < 1){
 					leftToPass = 1; // should not be negative
 				}
