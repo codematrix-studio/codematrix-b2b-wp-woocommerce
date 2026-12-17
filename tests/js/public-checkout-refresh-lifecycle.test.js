@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractCheckoutRefreshLifecycle() {
-  const startMarker = 'var b2bkingBillingCountryCheckoutTimer = null;';
+  const startMarker = 'let b2bkingBillingCountryCheckoutTimer = null;';
   const endMarker = '// Hook into updated checkout for WooCommerce';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Checkout refresh timers must exist');
