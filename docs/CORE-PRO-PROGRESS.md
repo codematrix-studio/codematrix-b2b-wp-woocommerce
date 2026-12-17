@@ -3950,3 +3950,18 @@ Added explicit dependencies to the scripts that consume those libraries. Runtime
 **Validation:** Static CI [#49986152111](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986152111) passed on PHP 8.2, 8.3, 8.4 and 8.5. The PHP runtime smoke-test step in [#49986152038](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986152038) passed on PHP 8.2 and 8.5, including the new dependency assertions. Browser acceptance and the remaining HTTP/lifecycle checks are still running. Local Herd/live-admin acceptance has not been run.
 
 **Status:** module and dashboard dependency corrections are implemented and runtime-smoke verified. Continue the wider third-party dependency inventory before starting mass JavaScript modernization. No libraries were removed or replaced.
+
+
+## 301. Customer Pricing — modernize local state declarations (2026-12-17)
+
+**Production commit:** `e305b76ed16e1d0140d4064d7c89df33319dcfe1`.
+**Regression-test commits:** `3cc7059ae336836938f5ddb53357671f43b2102f`, `82ae488447ac8d4b9d24b095ec2443f5c81a868c`.
+**Files:** `modules/customer-pricing/customer-pricing.js`, `tests/js/customer-pricing-lifecycle.test.js`.
+
+Replaced all 40 function-scoped `var` declarations in the Customer Pricing admin script with block-scoped declarations. Immutable local bindings use `const`; only the product-modal generation counter and the save-all completion state (`allSucceeded`, `remaining`) use `let` because their values are incremented or changed by asynchronous callbacks.
+
+Updated the lifecycle regression tests to assert the `const` modal/search bindings and to prevent new `var` declarations from being introduced in this module. Existing coverage for detached DOM, stale modal responses, search debounce cleanup and completion of save requests remains in place.
+
+**Validation:** Static CI [#49986961589](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986961589) passed on PHP 8.2, 8.3, 8.4 and 8.5, including all JavaScript regression tests. Full WordPress/WooCommerce runtime CI [#49986871960](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49986871960) is running on PHP 8.2 and 8.5; both jobs have completed installation and are proceeding to browser acceptance. Local Herd/live-admin acceptance has not been run.
+
+**Status:** first narrow JavaScript modernization pass complete. Continue module-by-module; do not mass-convert the large global admin or public bundles in one change.
