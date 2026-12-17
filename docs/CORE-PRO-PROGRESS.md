@@ -1,3 +1,19 @@
+## 288. JavaScript — offer add handler immutable bindings (2026-12-17)
+
+**Source commit:** `a76b3e31572d3a8cec3ad8f058b7060cf009d338`.
+**Final regression-test commit:** `0ccf83f9fc051f08f8a45da97df1f61559200e90`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the `Offers` add-to-cart handler, changed five local bindings to `const`: `offerId`, both `selectedValue` declarations, `attributeId` and `parts`. Each is read-only within its respective callback/scope. Mutable state and object updates remain unchanged. Added a focused regression test for the exact declaration count and names.
+
+**Validation status:**
+- Production bundle workflow #81 ([run 50035405124](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035405124)) — **SUCCESS**; generated `public.min.js`.
+- Static CI #2499 ([run 50035431516](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035431516)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5; all matrix jobs passed, including regression tests and production-bundle verification.
+- Runtime CI #1100 ([run 50035404922](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50035404922)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 287. Public JavaScript — custom quote field identifiers (2026-12-17)
 
 **Source commit:** `40fc7b5b2f866915c41eb144cb9d84faffa39793`.
