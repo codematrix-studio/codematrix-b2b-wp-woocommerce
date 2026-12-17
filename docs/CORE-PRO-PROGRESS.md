@@ -1,3 +1,19 @@
+## 323. JavaScript — subaccount approval payload binding (2026-12-17)
+
+**Source commit:** `7e697a9a606e9ec49a155ba53b59fd51c8a70bbb`.
+**Final regression-test commit:** `70244cae97ec0ba2ae4199d6e330cfe25e04b3fa`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the remaining approval-order AJAX payload reference `datavar` from `var` to `const`. The object contents remain unchanged; only the local binding is immutable. Added a regression assertion to the bounded Subaccounts approval-handler test. Together with the preceding passes, the Subaccounts section now has no remaining `var` declarations: mutable local state uses `let`, and read-only bindings use `const`.
+
+**Validation status at entry:**
+- Production bundle workflow #119 ([run 50042521485](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042521485)) — **QUEUED**.
+- Static CI #2613 ([run 50042548608](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042548608)) — **QUEUED**.
+- Runtime CI #1138 ([run 50042521480](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042521480)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 322. JavaScript — subaccount order rejection state bindings (2026-12-17)
 
 **Source commit:** `67e908c6819faaf662dc6e702987e51c6df9caee`.
