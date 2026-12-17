@@ -1796,7 +1796,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const vatCountryField = event.target.closest(vatCountrySelector);
 			if (!vatCountryField) return;
 			const previousCountry = vatCountryField.dataset.b2bkingVatCountry;
-			var currentCountry = vatCountryField.value;
+			const currentCountry = vatCountryField.value;
 			vatCountryField.dataset.b2bkingVatCountry = currentCountry;
 			if (previousCountry !== undefined && previousCountry === currentCountry) {
 				return;
@@ -1806,21 +1806,21 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// A changed VAT number must be validated again, including in Blocks checkout.
 		document.body.addEventListener('change', function(event){
-			var vatInput = event.target.closest('#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type="text"], [id*="-b2bking-b2bking_custom_field_"]');
+			const vatInput = event.target.closest('#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type="text"], [id*="-b2bking-b2bking_custom_field_"]');
 			if (!vatInput) return;
-			var vatFieldId = $('#b2bking_vat_number_registration_field_number').val();
+			const vatFieldId = $('#b2bking_vat_number_registration_field_number').val();
 			if (vatInput.id.indexOf('-b2bking-b2bking_custom_field_') !== -1 && vatInput.id !== 'billing-b2bking-b2bking_custom_field_' + vatFieldId && vatInput.id !== 'shipping-b2bking-b2bking_custom_field_' + vatFieldId) {
 				return;
 			}
 			// Invalidate a pending response even before a successful validation cookie exists.
 			b2bking_invalidate_vat_validation();
-			var validateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');
+			const validateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');
 			if (validateButton && validateButton.textContent === b2bking_display_settings.validating) {
 				validateButton.disabled = false;
 				validateButton.textContent = b2bking_display_settings.validatevat;
 			}
 
-			var validatedVat = document.cookie.match(/(?:^|;\s*)b2bking_validated_vat_number=([^;]*)/);
+			const validatedVat = document.cookie.match(/(?:^|;\s*)b2bking_validated_vat_number=([^;]*)/);
 			if (validatedVat && decodeURIComponent(validatedVat[1]) !== vatInput.value.trim()) {
 				resetVatValidation(false);
 			}
