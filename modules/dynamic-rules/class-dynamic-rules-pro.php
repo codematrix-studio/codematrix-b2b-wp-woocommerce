@@ -162,7 +162,7 @@ class B2BKing_Dynamic_Rules_Pro {
                 wp_enqueue_script(
                     'b2bking-dynamic-rule-pro-editor-js',
                     $plugin_url . 'admin/assets/js/dynamic-rule-pro-editor.js',
-                    array('jquery', 'b2bking-sweetalert2'),
+                    array('jquery', 'b2bking-sweetalert2', 'select2'),
                     B2BKING_VERSION,
                     true
                 );
