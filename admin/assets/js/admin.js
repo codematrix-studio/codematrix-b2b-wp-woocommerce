@@ -15,10 +15,10 @@
 
 		// accordions
 		$('.ui.accordion').not('.b2bking_settings_accordion').accordion();
-		var otherSettingsAccordion = $('.b2bking_settings_accordion');
+		const otherSettingsAccordion = $('.b2bking_settings_accordion');
 		otherSettingsAccordion.accordion({ exclusive: false });
-		var settingsAccordionStorageKey = 'b2bking_settings_accordion_state_' + window.location.pathname;
-		var settingsSavedNoticeKey = 'b2bking_settings_saved_notice';
+		const settingsAccordionStorageKey = 'b2bking_settings_accordion_state_' + window.location.pathname;
+		const settingsSavedNoticeKey = 'b2bking_settings_saved_notice';
 
 		function getB2BKingSessionStorageItem(key){
 			try {
@@ -45,11 +45,11 @@
 		}
 
 		function rememberB2BKingSettingsAccordionState(){
-			var state = [];
+			let state = [];
 
 			otherSettingsAccordion.each(function(){
-				var accordion = $(this);
-				var openPanels = [];
+				const accordion = $(this);
+				const openPanels = [];
 
 				accordion.children('.title.active').each(function(){
 					openPanels.push($(this).prevAll('.title').length);
@@ -62,7 +62,7 @@
 		}
 
 		function restoreB2BKingSettingsAccordionState(){
-			var state;
+			let state;
 			try {
 				state = JSON.parse(getB2BKingSessionStorageItem(settingsAccordionStorageKey) || '[]');
 			} catch (error) {
@@ -73,8 +73,8 @@
 			}
 
 			otherSettingsAccordion.each(function(accordionIndex){
-				var accordion = $(this);
-				var openPanels = state[accordionIndex];
+				const accordion = $(this);
+				const openPanels = state[accordionIndex];
 
 				if (!Array.isArray(openPanels)){
 					return;
@@ -89,9 +89,9 @@
 		}
 
 		function updateOtherSettingsAccordionButton(){
-			var toggle = $('.b2bking_settings_accordion_toggle_all');
-			var titles = otherSettingsAccordion.children('.title:visible');
-			var expanded = titles.length && titles.length === titles.filter('.active').length;
+			const toggle = $('.b2bking_settings_accordion_toggle_all');
+			const titles = otherSettingsAccordion.children('.title:visible');
+			const expanded = titles.length && titles.length === titles.filter('.active').length;
 
 			if (expanded){
 				toggle.text(toggle.data('collapse-label'));
@@ -102,7 +102,7 @@
 
 		document.querySelectorAll('.b2bking_settings_accordion_toggle_all').forEach(function(toggle) {
 			toggle.addEventListener('click', function() {
-				var titles = otherSettingsAccordion.children('.title:visible');
+				const titles = otherSettingsAccordion.children('.title:visible');
 
 				if (titles.length === titles.filter('.active').length) {
 					titles.filter('.active').each(function() {
@@ -130,11 +130,11 @@
 
 		function updateB2BKingEmailCustomEditors(){
 			$('.b2bking_email_custom_toggle').each(function(){
-				var enabled = $(this).is(':checked');
-				var box = $(this).closest('.b2bking_email_custom_box');
+				const enabled = $(this).is(':checked');
+				const box = $(this).closest('.b2bking_email_custom_box');
 				box.toggleClass('b2bking_email_custom_enabled', enabled);
 				box.find('.b2bking_email_custom_content').prop('readonly', !enabled);
-				var status = box.find('.b2bking_email_custom_status');
+				const status = box.find('.b2bking_email_custom_status');
 				status.text(enabled ? status.data('custom-label') : status.data('default-label'));
 			});
 		}
@@ -151,21 +151,21 @@
 			if (!resetButton) {
 				return;
 			}
-			var textarea = $(resetButton).closest('.b2bking_email_custom_box').find('.b2bking_email_custom_content');
+			const textarea = $(resetButton).closest('.b2bking_email_custom_box').find('.b2bking_email_custom_content');
 			textarea.val(textarea.attr('data-default-content')).trigger('input');
 		});
 
 		document.addEventListener('click', async function(event){
-			var eventTarget = event.target instanceof Element ? event.target : null;
-			var button = eventTarget ? eventTarget.closest('.b2bking_email_send_test') : null;
+			const eventTarget = event.target instanceof Element ? event.target : null;
+			const button = eventTarget ? eventTarget.closest('.b2bking_email_send_test') : null;
 			if (!button || button.disabled) return;
 
-			var emailId = button.dataset.emailId;
-			var recipient = window.prompt(b2bking.send_test_email_prompt, b2bking.user_email || '');
+			const emailId = button.dataset.emailId;
+			const recipient = window.prompt(b2bking.send_test_email_prompt, b2bking.user_email || '');
 			if (!recipient) return;
 
 			button.disabled = true;
-			var requestBody = new URLSearchParams({
+			const requestBody = new URLSearchParams({
 				action: 'b2bking_send_test_email',
 				security: b2bking.security,
 				email_id: emailId || '',
@@ -173,7 +173,7 @@
 			});
 
 			try {
-				var response = await fetch(b2bking.admin_url + 'admin-ajax.php', {
+				const response = await fetch(b2bking.admin_url + 'admin-ajax.php', {
 					method: 'POST',
 					credentials: 'same-origin',
 					headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
@@ -182,7 +182,7 @@
 				if (!response.ok) {
 					throw new Error('Test email request failed');
 				}
-				var result = await response.json();
+				const result = await response.json();
 				if (!result || result.success !== true) {
 					throw new Error((result && result.data && result.data.message) || 'Test email request failed');
 				}
@@ -217,8 +217,8 @@
 				event.preventDefault();
 				event.stopPropagation();
 
-				var input = $(this).find('.b2bking_email_title_enabled');
-				var wasChecked = $(this).data('b2bking-was-checked');
+				const input = $(this).find('.b2bking_email_title_enabled');
+				let wasChecked = $(this).data('b2bking-was-checked');
 				if (typeof wasChecked === 'undefined') {
 					wasChecked = input.is(':checked');
 				}
@@ -231,22 +231,22 @@
 		});
 
 		document.addEventListener('change', function(event) {
-			var input = event.target instanceof Element ? event.target.closest('.b2bking_email_title_enabled') : null;
+			const input = event.target instanceof Element ? event.target.closest('.b2bking_email_title_enabled') : null;
 			if (!input) {
 				return;
 			}
-			var emailId = $(input).data('email-id');
-			var checked = $(input).is(':checked');
+			const emailId = $(input).data('email-id');
+			const checked = $(input).is(':checked');
 			$('.b2bking_email_panel_enabled[data-email-id="' + emailId + '"]').prop('checked', checked);
 		});
 
 		document.addEventListener('change', function(event) {
-			var input = event.target instanceof Element ? event.target.closest('.b2bking_email_panel_enabled') : null;
+			const input = event.target instanceof Element ? event.target.closest('.b2bking_email_panel_enabled') : null;
 			if (!input) {
 				return;
 			}
-			var emailId = $(input).data('email-id');
-			var checked = $(input).is(':checked');
+			const emailId = $(input).data('email-id');
+			const checked = $(input).is(':checked');
 			$('.b2bking_email_title_enabled[data-email-id="' + emailId + '"]').prop('checked', checked);
 		});
 
@@ -254,17 +254,17 @@
 		document.getElementById('b2bking-logo-upload-btn-whitelabel')?.addEventListener('click', function(e) {
 	       e.preventDefault();
 
-	       var image = wp.media({ 
+	       const image = wp.media({ 
 	           title: 'Upload Image',
 	           multiple: false
 	       }).open()
 	       .on('select', function(e){
 	           // This will return the selected image from the Media Uploader, the result is an object
-	           var uploaded_image = image.state().get('selection').first();
+	           const uploaded_image = image.state().get('selection').first();
 	           // Convert uploaded_image to a JSON object 
-	           var b2bking_image_url = uploaded_image.toJSON().url;
+	           const b2bking_image_url = uploaded_image.toJSON().url;
 	           // Assign the url value to the input field
-	           var field = document.getElementById('b2bking_whitelabel_logo_setting');
+	           const field = document.getElementById('b2bking_whitelabel_logo_setting');
 			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
 	       });
 	   	});
@@ -273,17 +273,17 @@
    		document.getElementById('b2bking-logo-upload-btn-whitelabelicon')?.addEventListener('click', function(e) {
    	       e.preventDefault();
 
-   	       var image = wp.media({ 
+   	       const image = wp.media({ 
    	           title: 'Upload Image',
    	           multiple: false
    	       }).open()
    	       .on('select', function(e){
    	           // This will return the selected image from the Media Uploader, the result is an object
-   	           var uploaded_image = image.state().get('selection').first();
+   	           const uploaded_image = image.state().get('selection').first();
    	           // Convert uploaded_image to a JSON object 
-   	           var b2bking_image_url = uploaded_image.toJSON().url;
+   	           const b2bking_image_url = uploaded_image.toJSON().url;
    	           // Assign the url value to the input field
-   	           var field = document.getElementById('b2bking_whitelabel_icon_setting');
+   	           const field = document.getElementById('b2bking_whitelabel_icon_setting');
 			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
    	       });
    	   	});
@@ -292,17 +292,17 @@
 		document.getElementById('b2bking-logo-upload-btn')?.addEventListener('click', function(e) {
 	       e.preventDefault();
 
-	       var image = wp.media({ 
+	       const image = wp.media({ 
 	           title: 'Upload Image',
 	           multiple: false
 	       }).open()
 	       .on('select', function(e){
 	           // This will return the selected image from the Media Uploader, the result is an object
-	           var uploaded_image = image.state().get('selection').first();
+	           const uploaded_image = image.state().get('selection').first();
 	           // Convert uploaded_image to a JSON object 
-	           var b2bking_image_url = uploaded_image.toJSON().url;
+	           const b2bking_image_url = uploaded_image.toJSON().url;
 	           // Assign the url value to the input field
-	           var field = document.getElementById('b2bking_offers_logo_setting');
+	           const field = document.getElementById('b2bking_offers_logo_setting');
 			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
 	       });
 	   	});
@@ -310,26 +310,26 @@
    		document.getElementById('b2bking-logoimg-upload-btn')?.addEventListener('click', function(e) {
    	       e.preventDefault();
 
-   	       var image = wp.media({ 
+   	       const image = wp.media({ 
    	           title: 'Upload Image',
    	           multiple: false
    	       }).open()
    	       .on('select', function(e){
    	           // This will return the selected image from the Media Uploader, the result is an object
-   	           var uploaded_image = image.state().get('selection').first();
+   	           const uploaded_image = image.state().get('selection').first();
    	           // Convert uploaded_image to a JSON object 
-   	           var b2bking_image_url = uploaded_image.toJSON().url;
+   	           const b2bking_image_url = uploaded_image.toJSON().url;
    	           // Assign the url value to the input field
-   	           var field = document.getElementById('b2bking_offers_image_setting');
+   	           const field = document.getElementById('b2bking_offers_image_setting');
 			   if (field) { field.value = b2bking_image_url; field.dispatchEvent(new Event('change', { bubbles: true })); }
    	       });
    	   	});
 		
 		// Tab transition effect
-		var previous = $('.ui.tab.segment.active');
+		const previous = $('.ui.tab.segment.active');
 	    $(".menu .item").tab({
 	        onVisible: function (e) {
-	            var current = $('.ui.tab.segment.active');
+	            const current = $('.ui.tab.segment.active');
 	            // hide the current and show the previous, so that we can animate them
 	            previous.show();
 	            current.hide();
@@ -448,8 +448,8 @@
 
 		function showHideVisibilitySettings(){
 			let selectedValue = jQuery("input[name=b2bking_all_products_visible_all_users_setting]").is(':checked');
-			var advancedTitle = otherSettingsAccordion.children('.title.b2bking_advanced_visibility');
-			var advancedContent = otherSettingsAccordion.children('.content.b2bking_advanced_visibility');
+			const advancedTitle = otherSettingsAccordion.children('.title.b2bking_advanced_visibility');
+			const advancedContent = otherSettingsAccordion.children('.content.b2bking_advanced_visibility');
 			if(selectedValue) {
 		      	$("input[name=b2bking_hidden_has_priority_setting], input[name=b2bking_product_visibility_cache_setting]").parent().parent().parent().hide();
 		      	$('.b2bking_visibility_instructions_message').hide();
@@ -487,8 +487,8 @@
 
 		// Settings search
 		(function(){
-			var searchInput = $('#b2bking_settings_search');
-			var lastFocusedElement = null;
+			const searchInput = $('#b2bking_settings_search');
+			let lastFocusedElement = null;
 
 			if (!searchInput.length){
 				return;
@@ -499,7 +499,7 @@
 			}
 
 			function getSearchText($element){
-				var text = $element.text() || '';
+				const text = $element.text() || '';
 				$element.find('[data-tip]').each(function(){
 					text += ' ' + ($(this).attr('data-tip') || '');
 				});
@@ -507,10 +507,10 @@
 			}
 
 				function getSearchTargets(){
-					var targets = [];
+					let targets = [];
 
 					$('#b2bking_tabs_wrapper .ui.tab.segment').each(function(){
-						var $tab = $(this);
+						const $tab = $(this);
 
 					$tab.find('table.form-table tr').each(function(){
 						targets.push({
@@ -550,11 +550,11 @@
 			}
 
 			function focusFirstMatch(firstMatch){
-				var $tab = firstMatch.$tab;
-				var tabName = $tab.data('tab');
-				var $menuItem = $('#b2bking_admin_menu .item[data-tab="' + tabName + '"]');
-				var $element = firstMatch.$element;
-				var $accordionTitle = $element.hasClass('title') ? $element : $element.closest('.b2bking_settings_accordion > .content').prev('.title');
+				const $tab = firstMatch.$tab;
+				const tabName = $tab.data('tab');
+				const $menuItem = $('#b2bking_admin_menu .item[data-tab="' + tabName + '"]');
+				const $element = firstMatch.$element;
+				let $accordionTitle = $element.hasClass('title') ? $element : $element.closest('.b2bking_settings_accordion > .content').prev('.title');
 
 				if ($menuItem.length){
 					$menuItem.trigger('click');
@@ -579,10 +579,10 @@
 			}
 
 				function applySearch(term){
-					var normalizedTerm = normalizeText(term);
-					var targets;
-					var matches = [];
-					var tabsWithMatches = {};
+					const normalizedTerm = normalizeText(term);
+					let targets;
+					const matches = [];
+					const tabsWithMatches = {};
 
 						clearHighlights();
 
@@ -594,7 +594,7 @@
 					targets = getSearchTargets();
 
 						targets.forEach(function(target){
-							var $accordionTitle;
+							let $accordionTitle;
 
 							if (getSearchText(target.$element).indexOf(normalizedTerm) === -1){
 							return;
@@ -645,11 +645,11 @@
 			if (!settingBlock) {
 				return;
 			}
-			var val = settingBlock.getAttribute('data-value');
-			var setting = settingBlock.getAttribute('data-setting');
+			const val = settingBlock.getAttribute('data-value');
+			const setting = settingBlock.getAttribute('data-setting');
 			jQuery('#' + setting).val(val).trigger('change');
 
-			var check = val === 'enabled';
+			const check = val === 'enabled';
 			jQuery('input[name="' + setting + '"]').prop('checked', check).trigger('change');
 
 			jQuery(settingBlock).addClass('active');
