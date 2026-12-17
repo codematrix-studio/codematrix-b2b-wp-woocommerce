@@ -32,6 +32,14 @@ test('clickable tier ranges align to the product minimum and fractional step', (
 	assert.equal(utils.alignQuantity(4, 1, 0.3, 'floor'), 4);
 });
 
+test('tiered pricing utility uses block-scoped local declarations', () => {
+	const root = path.resolve(__dirname, '../..');
+	const source = fs.readFileSync(path.join(root, 'public/assets/js/tiered-pricing-utils.js'), 'utf8');
+	assert.doesNotMatch(source, /\\bvar\\s+[A-Za-z_$][\\w$]*/);
+	assert.match(source, /let total = 0/);
+	assert.match(source, /for \\(let i = 0/);
+});
+
 test('development and production storefront scripts use the shared tier helpers', () => {
 	const root = path.resolve(__dirname, '../..');
 	const source = fs.readFileSync(path.join(root, 'public/assets/js/public.js'), 'utf8');
