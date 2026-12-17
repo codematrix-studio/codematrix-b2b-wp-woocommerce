@@ -225,7 +225,12 @@ test('registration field setup uses immutable local bindings', () => {
     "const vatCountries = $('#b2bking_vat_number_registration_field_countries').val();",
     "const billingCountry = $('#billing_country').val();",
     "const selectedCountry = String(countryField.value || '');",
-    "const selectedPaymentMethod = String(paymentMethodField.value || '');"
+    "const selectedPaymentMethod = String(paymentMethodField.value || '');",
+    "const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').prop('placeholder');",
+    "const countryField = event.target;",
+    "const paymentMethodField = event.target;",
+    "const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();",
+    "const billingCountry = $('#billing_country').val();"
   ]) {
     assert.ok(customRegistrationFieldsSection.includes(declaration));
   }
