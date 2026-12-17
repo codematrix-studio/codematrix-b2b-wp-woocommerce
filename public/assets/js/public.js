@@ -1023,7 +1023,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				$(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
 
 				// run ajax request
-				var datavar = {
+				const datavar = {
 			            action: 'b2bkingaddoffer',
 			            security: b2bking_display_settings.security,
 			            offer: offerId,
