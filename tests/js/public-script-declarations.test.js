@@ -29,6 +29,7 @@ const dokanQuoteVendorCheck = quoteRequestVendorSection.split('// If DOKAN addon
 const wcfmQuoteVendorCheck = quoteRequestVendorSection.split('// If WCFM addon exists')[1].split('// If MarketKing addon exists')[0];
 const marketKingQuoteVendorCheck = quoteRequestVendorSection.split('// If MarketKing addon exists')[1];
 const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].split('/* Request a custom quote END*/')[0];
+const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroffiles){')[1].split('// no files')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -171,6 +172,14 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
   assert.match(marketKingQuoteVendorCheck, /const vendorsNr =/);
 });
 
+
+test('custom quote attachment vendor collections use immutable references', () => {
+  assert.doesNotMatch(quoteUploadVendorSection, /\\bvar\\s+vendors2?\\s*=/);
+  assert.equal((quoteUploadVendorSection.match(/const vendors = \\[\\];/g) || []).length, 3);
+  assert.equal((quoteUploadVendorSection.match(/const vendors2 = \\[\\];/g) || []).length, 2);
+  assert.match(quoteUploadVendorSection, /vendors\\.push\\(value\\)/);
+  assert.match(quoteUploadVendorSection, /vendors2\\.push\\(value\\)/);
+});
 
 test('custom quote submission uses immutable local references', () => {
   for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids', 'quotefileids', 'quotetextidssplit', 'quotecheckboxidssplit', 'quotefileidssplit', 'datavar', 'nroffiles', 'fd', 'file', 'individual_file', 'contentType']) {
