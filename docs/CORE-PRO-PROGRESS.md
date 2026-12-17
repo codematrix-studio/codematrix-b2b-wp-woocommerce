@@ -9,7 +9,7 @@ Changed five local declarations in the custom quote attachment-upload path from 
 
 **Validation status at this entry:**
 - Production bundle workflow #76 ([run 50033345782](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033345782)) — **SUCCESS**; refreshed `public.min.js` from the current main source.
-- Static CI #2479 ([run 50033364079](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033364079)) — **COMPLETED** on PHP 8.2, 8.3, 8.4 and 8.5; test commit `26592fe5478c36cc20cb6f459c65253e31fccfbf`. This run validates the source/tests before the generated-bundle commit; do not treat it as a byte-parity check of the later generated-bundle commit.
+- Static CI #2479 ([run 50033364079](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033364079)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5; all four matrix jobs passed, test commit `26592fe5478c36cc20cb6f459c65253e31fccfbf`. This run validates the source/tests before the generated-bundle commit; do not treat it as a byte-parity check of the later generated-bundle commit.
 - Runtime CI #1095 ([run 50033345758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50033345758)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
 - Local Herd/browser acceptance — **NOT TESTED**.
 
