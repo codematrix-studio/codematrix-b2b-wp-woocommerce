@@ -603,13 +603,13 @@
 					// run ajax request
 					const quotetextids = jQuery('#b2bking_quote_text_ids').val();
 					const quotecheckboxids = jQuery('#b2bking_quote_checkbox_ids').val();
-					var quotefileids = jQuery('#b2bking_quote_file_ids').val();
+					const quotefileids = jQuery('#b2bking_quote_file_ids').val();
 
-					let quotetextidssplit = quotetextids.split(',');
-					let quotecheckboxidssplit = quotecheckboxids.split(',');
-					let quotefileidssplit = quotefileids.split(',');
+					const quotetextidssplit = quotetextids.split(',');
+					const quotecheckboxidssplit = quotecheckboxids.split(',');
+					const quotefileidssplit = quotefileids.split(',');
 
-					var datavar = {
+					const datavar = {
 			            action: 'b2bkingrequestquotecart',
 			            security: b2bking_display_settings.security,
 			            message: jQuery('#b2bking_request_custom_quote_textarea').val(),
