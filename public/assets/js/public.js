@@ -4777,11 +4777,11 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Переключение видимости вариаций в cream bulk-order.
 		document.body.addEventListener('click', function(event){
-			var button = event.target.closest('.b2bking_cream_view_options_button');
+			const button = event.target.closest('.b2bking_cream_view_options_button');
 			if (!button) return;
-			var parentId = button.value;
-			var variations = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId);
-			var parentContainer = button.parentElement && button.parentElement.parentElement
+			const parentId = button.value;
+			const variations = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId);
+			const parentContainer = button.parentElement && button.parentElement.parentElement
 				? button.parentElement.parentElement.parentElement
 				: null;
 
@@ -4828,7 +4828,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Возврат к началу bulk-order списка.
 		document.body.addEventListener('click', function(event){
-			var button = event.target.closest('.b2bking_bulkorder_back_top');
+			const button = event.target.closest('.b2bking_bulkorder_back_top');
 			if (!button) return;
 			window.scrollTo({top: 0, behavior: 'smooth'});
 		});
