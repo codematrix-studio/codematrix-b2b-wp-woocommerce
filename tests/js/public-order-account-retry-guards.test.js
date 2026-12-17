@@ -35,7 +35,7 @@ test('Order approval blocks duplicate requests and restores the button after fai
 });
 
 test('Order rejection blocks duplicate requests and restores the button after failure', () => {
-  const code = section("var rejectOrderButton = event.target.closest", '/* Subaccounts END */');
+  const code = section("const rejectOrderButton = event.target.closest", '/* Subaccounts END */');
   assert.match(code, /rejectOrderButton\.disabled/);
   assert.match(code, /rejectOrderButton\.disabled = true/);
   assert.match(code, /rejectOrderButton\.disabled = rejectOrderWasDisabled/);
@@ -50,7 +50,7 @@ test('Return-to-agent action blocks duplicates and restores the button after fai
 
 test('Classic bulk-order add-to-cart uses the clicked form button and restores it after failure', () => {
   const code = section('// on click add to cart', 'function get_sumupvar_qty_other_elements');
-  assert.match(code, /var bulkorderAddButton = this/);
+  assert.match(code, /const bulkorderAddButton = this/);
   assert.match(code, /bulkorderAddButton\.dataset\.requestPending === '1'/);
   assert.match(code, /bulkorderAddButton\.innerHTML = bulkorderAddButtonOriginal/);
   assert.match(code, /\$\(bulkorderAddButton\)\.html\(svg/);
@@ -81,14 +81,14 @@ test('Purchase-list deletion prevents duplicate requests and unlocks after failu
 
 
 test('Subaccount deletion prevents duplicate requests and unlocks after failure', () => {
-  const code = section("var deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')", '/* Subaccounts END */');
+  const code = section("const deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')", '/* Subaccounts END */');
   assert.match(code, /deleteSubaccountButton\.dataset\.requestPending === '1'/);
   assert.match(code, /deleteSubaccountButton\.dataset\.requestPending = '1'/);
   assert.match(code, /delete deleteSubaccountButton\.dataset\.requestPending/);
 });
 
 test('Bulk-order list saving prevents duplicate submissions and restores its state', () => {
-  const code = section("var saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button')", '// Each bulk-order product search input');
+  const code = section("const saveButton = event.target.closest('.b2bking_bulkorder_form_container_bottom_save_button')", '// Each bulk-order product search input');
   assert.match(code, /saveButton\.dataset\.requestPending === '1'/);
   assert.match(code, /saveButton\.dataset\.requestPending = '1'/);
   assert.match(code, /delete saveButton\.dataset\.requestPending/);
