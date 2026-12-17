@@ -18,11 +18,21 @@ function extract(startMarker, endMarker, label) {
   return source.slice(start, end);
 }
 
+test('Price Storage uses immutable configuration bindings and explicit mutable page state', () => {
+  assert.doesNotMatch(source, /\bvar\s+[A-Za-z_$][\w$]*/);
+  for (const name of ['cfg', 'eventController', 'previousRuntime', 'pageModal']) {
+    assert.match(source, new RegExp('const ' + name + ' ='));
+  }
+  for (const name of ['current', 'pollTimer', 'browserRunner', 'browserStepTimer', 'noticeScrollTimer', 'detachedModal', 'pageActive', 'previousState', 'totalLabel', 'totalBounded']) {
+    assert.match(source, new RegExp('let ' + name + ' ='));
+  }
+});
+
 test('Price Storage cleanup clears the delayed notice scroll callback', () => {
   const setup = source.slice(0, source.indexOf('function request(action, data)'));
   const cleanup = extract('function cleanup(preserveModal) {', '// This screen can be revisited', 'Price Storage cleanup');
 
-  assert.match(setup, /var noticeScrollTimer = null/);
+  assert.match(setup, /let noticeScrollTimer = null/);
   assert.match(cleanup, /if \(noticeScrollTimer\)/);
   assert.match(cleanup, /window\.clearTimeout\(noticeScrollTimer\)/);
   assert.match(cleanup, /noticeScrollTimer = null/);
