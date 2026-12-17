@@ -1083,18 +1083,18 @@ fetch(b2bking_display_settings.ajaxurl, {
 		
 		// offer download
 		document.body.addEventListener('click', function(event){
-			var offerDownloadButton = event.target.closest('.b2bking_offer_download');
+			const offerDownloadButton = event.target.closest('.b2bking_offer_download');
 			if (!offerDownloadButton) return;
 
-			var buttondownload = $(offerDownloadButton);
-			var initialclicktime = Date.now();
+			const buttondownload = $(offerDownloadButton);
+			const initialclicktime = Date.now();
 
 			// replace icon with loader
 			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore(buttondownload.find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
 			buttondownload.find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').css('display','none');
 
-			var logoimg = b2bking_display_settings.offers_logo;
-			var offernr = buttondownload.parent().parent().parent().find('#b2bking_offer_id').val();
+			const logoimg = b2bking_display_settings.offers_logo;
+			const offernr = buttondownload.parent().parent().parent().find('#b2bking_offer_id').val();
 
 			// if images are lazy-loaded, replace
 			let logodatasrc = jQuery('#b2bking_img_logo').attr('data-src');
