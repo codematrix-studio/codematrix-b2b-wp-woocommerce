@@ -567,7 +567,7 @@
 
 			// check all custom fields
 				const requiredids = jQuery('#b2bking_quote_required_ids').val();
-				let requiredidssplit = requiredids.split(',');
+				const requiredidssplit = requiredids.split(',');
 				requiredidssplit.forEach(function(item){
 					const checkboxfield = jQuery('input[name^="b2bking_custom_field_'+item+'_option_"]');
 					if (checkboxfield.length){
@@ -629,12 +629,12 @@
 			        datavar.quotefileids = quotefileids;
 
 			        quotetextidssplit.forEach(function(item){
-			        	let id = 'b2bking_field_'+item;
+			        	const id = 'b2bking_field_'+item;
 			        	datavar[id] = jQuery('#b2bking_field_'+item).val();
 			        });
 
 			        quotecheckboxidssplit.forEach(function(item){
-			        	let id = 'b2bking_field_'+item;
+			        	const id = 'b2bking_field_'+item;
 			        	let value = '';
 
 			        	jQuery('input[name^="b2bking_custom_field_'+item+'_option_"]:checked').each(function() {
@@ -652,7 +652,7 @@
 			        	if (currentnr <= nroffiles){
 			        		quotefileidssplit.forEach(function(item, index, array){
 
-			        			let id = 'b2bking_field_'+item;
+			        			const id = 'b2bking_field_'+item;
 			        			const fd = new FormData();
 			        			const file = jQuery('#b2bking_field_'+item);
 			        			const individual_file = file[0].files[0];
