@@ -1,3 +1,19 @@
+## 309. JavaScript — VAT validation field lookup bindings (2026-12-17)
+
+**Source commit:** `f23d49fe5725f89e90e5ee180e1173e4e02527d8`.
+**Final regression-test commit:** `25260a3801de34a8bec5915f6d62b03a702ef3b4`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five read-only lookup bindings in the VAT validation click handler to `const`: `vatnumberfieldid`, `vatNumberBlocksField`, `vatnumberblocks`, `registrationVatField` and `containerVatField`. Kept `vatnumber` and `vatNumberField` mutable because the handler selects and assigns them from alternative registration/shipping VAT inputs. Added exact declaration assertions to the registration-section test.
+
+**Validation status at entry:**
+- Production bundle workflow #102 ([run 50040581887](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040581887)) — **QUEUED**.
+- Static CI #2564 ([run 50040581948](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040581948)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1121 ([run 50040581925](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040581925)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 308. JavaScript — registration timers and validation generations (2026-12-17)
 
 **Source commit:** `15535b3b87148b065c19b6dabc6c46d1dfe3d8af`.
