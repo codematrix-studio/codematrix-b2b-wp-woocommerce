@@ -11,7 +11,7 @@ In the no-attachment branch of custom quote submission:
 
 **Validation status at this entry:**
 - Production bundle workflow #79 ([run 50034860612](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034860612)) — **SUCCESS**.
-- Static CI #2491 ([run 50034910411](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034910411)) — **IN_PROGRESS** on PHP 8.2, 8.3, 8.4 and 8.5; production-bundle verification had passed in all four jobs when recorded; regression tests were still running.
+- Static CI #2491 ([run 50034910411](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034910411)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5; all four matrix jobs passed, including JavaScript regression tests and production-bundle verification.
 - Runtime CI #1098 ([run 50034860566](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50034860566)) — **IN_PROGRESS** on PHP 8.2 and 8.5 at the time of this entry.
 - Local Herd/browser acceptance — **NOT TESTED**.
 
