@@ -23,6 +23,7 @@ const greenshiftHandler = source.split('// Greenshift:')[1].split('var isIndigo'
 const variationClassHelper = source.split('function line_has_sumup_variations(line)')[1].split('function set_table_size_classes()')[0];
 const tableSizingHelper = source.split('function set_table_size_classes()')[1].split('// Устанавливаем CSS-классы')[0];
 const conversationMessageSection = source.split('/* Conversations START */')[1].split('// Переключение панели создания обращения')[0];
+const conversationPanelHandler = source.split('// Переключение панели создания обращения')[1].split('// On clicking "Send inquiry" button')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -129,4 +130,13 @@ test('conversation message setup uses immutable local declarations', () => {
   for (const name of ['conversationMessagesContainer', 'messageButton', 'messageButtonOriginal', 'datavar', 'requestBody']) {
     assert.match(conversationMessageSection, new RegExp('const ' + name + ' ='));
   }
+});
+
+
+test('conversation panel toggle scopes each button reference locally', () => {
+  assert.doesNotMatch(conversationPanelHandler, /\bvar\s+[A-Za-z_$][\w$]*/);
+  assert.equal(
+    (conversationPanelHandler.match(/const makeInquiryButton =/g) || []).length,
+    2
+  );
 });
