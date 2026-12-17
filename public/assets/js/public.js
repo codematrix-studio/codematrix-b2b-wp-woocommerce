@@ -2935,16 +2935,16 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        // Iterate over matching elements to sum up the quantities
 		        matchingElements.each(function() {
 		            // Find the checkbox with the specific class inside the matching element
-		            var checkbox = $(this).find('.b2bking_cream_select_checkbox');
+		            const checkbox = $(this).find('.b2bking_cream_select_checkbox');
 		            
 		            // Check if the checkbox is checked
 		            if (checkbox.length > 0 && checkbox.is(':checked')) {
 		                // Find the input with the specific class inside the matching element
-		                var input = $(this).find('.b2bking_bulkorder_form_container_content_line_qty[type="number"]');
+		                const input = $(this).find('.b2bking_bulkorder_form_container_content_line_qty[type="number"]');
 		                
 		                // Get the value of the input and add it to the total quantity
 		                if (input.length > 0) {
-		                    var quantity = window.B2bkingTieredPricingUtils.parseQuantity(input.val(), 0);
+		                    const quantity = window.B2bkingTieredPricingUtils.parseQuantity(input.val(), 0);
 		                    if (!isNaN(quantity)) {
 		                        totalQuantity += quantity;
 		                    }
