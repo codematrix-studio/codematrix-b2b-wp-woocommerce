@@ -2593,7 +2593,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const searchToken = b2bking_begin_bulkorder_search(productSearchField);
 			const parent = $(productSearchField).parent();
 			let inputValue = $(productSearchField).val();
-			var searchValue = String(inputValue || '');
+			const searchValue = String(inputValue || '');
 			let searchbyval = $('#b2bking_bulkorder_searchby_select').val();
 			if (typeof(searchbyval) === "undefined"){
 				searchbyval = 'productname';
@@ -2601,10 +2601,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 			parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<img class="b2bking_loader_img" src="'+b2bking_display_settings.loaderurl+'">');
 			parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').css('display','block');
 
-			var excludeval = $('.b2bking_bulkorder_exclude').val();
-			var productlistval = $('.b2bking_bulkorder_product_list').val();
-			var tagval = $('.b2bking_bulkorder_tag').val();
-			var categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();
+			const excludeval = $('.b2bking_bulkorder_exclude').val();
+			const productlistval = $('.b2bking_bulkorder_product_list').val();
+			const tagval = $('.b2bking_bulkorder_tag').val();
+			const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();
 			var sortby = $('.b2bking_bulkorder_sortby').val();
 			var instock = $('.b2bking_bulkorder_instock').val();
 
