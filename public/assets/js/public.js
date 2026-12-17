@@ -1167,12 +1167,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 			
 	
 
-			var bodyarray = [];
+			const bodyarray = [];
 			bodyarray.push([{ text: b2bking_display_settings.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking_display_settings.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking_display_settings.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking_display_settings.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
 
 			// get values
 			jQuery(this).parent().parent().parent().find('.b2bking_myaccount_individual_offer_element_line').each(function(i){
-				let tempvalues = [];
+				const tempvalues = [];
 
 				if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 					if (thumbnails[thumbnr] !== 'no'){
@@ -1203,7 +1203,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			bodyarray.push(['','',{ text: b2bking_display_settings.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery(this).parent().parent().parent().find('.b2bking_myaccount_individual_offer_bottom_line_total strong').text(), margin: [7, 7, 7, 7], bold: true }]);
 
-			let imgobj = dataURL === '' ? null : {
+			const imgobj = dataURL === '' ? null : {
 						image: dataURL,
 						width: parseInt(b2bking_display_settings.offerlogowidth),
 						margin: [0, parseInt(b2bking_display_settings.offerlogotopmargin), 0, 30]
@@ -1228,9 +1228,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 				];
 
-			var mention_offer_requester = b2bking_display_settings.mention_offer_requester;
+			const mention_offer_requester = b2bking_display_settings.mention_offer_requester;
 
-			var custom_content_after_logo_left_1 = b2bking_display_settings.custom_content_after_logo_left_1;
+			const custom_content_after_logo_left_1 = b2bking_display_settings.custom_content_after_logo_left_1;
 			var custom_content_after_logo_left_2 = b2bking_display_settings.custom_content_after_logo_left_2;
 			var custom_content_after_logo_center_1 = b2bking_display_settings.custom_content_after_logo_center_1;
 			var custom_content_after_logo_center_2 = b2bking_display_settings.custom_content_after_logo_center_2;
