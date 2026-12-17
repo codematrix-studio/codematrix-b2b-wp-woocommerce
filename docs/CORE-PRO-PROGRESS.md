@@ -1,3 +1,19 @@
+## 322. JavaScript — subaccount order rejection state bindings (2026-12-17)
+
+**Source commit:** `67e908c6819faaf662dc6e702987e51c6df9caee`.
+**Final regression-test commit:** `d027eaeb5bc446aa13c3915188b239abe43f1a0d`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the subaccount order rejection/cancellation handler, changed `rejectionReason` from `var` to `let` because the prompt result is assigned conditionally. Changed the `URLSearchParams` request payload binding `datavar` to `const`. The regression test now verifies the mutable declaration, the conditional assignment and the immutable request payload reference.
+
+**Validation status at entry:**
+- Production bundle workflow #118 ([run 50042351735](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042351735)) — **QUEUED**.
+- Static CI #2610 ([run 50042398105](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042398105)) — **QUEUED**.
+- Runtime CI #1137 ([run 50042351616](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042351616)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 321. JavaScript — subaccount approval handler bindings (2026-12-17)
 
 **Source commit:** `bf5b47e2a885d0527206f8b93f2c45eede5974b1`.
