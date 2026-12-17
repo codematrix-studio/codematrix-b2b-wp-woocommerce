@@ -59,7 +59,7 @@ test('product pricing modal ignores responses from a closed or superseded modal'
 
   assert.match(block, /customerPricingProductModalGeneration\+\+/);
   assert.match(block, /const modalGeneration = customerPricingProductModalGeneration/);
-  assert.match(block, /var modalPopup = Swal\.getPopup\(\)/);
+  assert.match(block, /const modalPopup = Swal\.getPopup\(\)/);
   assert.equal((block.match(/modalGeneration !== Number\(window\.b2bkingCustomerPricingProductModalGeneration\)/g) || []).length, 2);
   assert.match(block, /!modalPopup\.isConnected/);
   assert.match(block, /Swal\.getPopup\(\) !== modalPopup/);
@@ -86,10 +86,10 @@ test('reloading Customer Pricing closes only its own old modal and advances moda
 
 
 test('Customer Pricing uses block-scoped declarations for local state', () => {
-  assert.doesNotMatch(source, /\\bvar\\s+[A-Za-z_$][\\w$]*/);
+  assert.doesNotMatch(source, /\bvar\s+[A-Za-z_$][\w$]*/);
   assert.match(source, /let customerPricingProductModalGeneration =/);
   assert.match(source, /let allSucceeded = true/);
-  assert.match(source, /let remaining = requests\\.length/);
+  assert.match(source, /let remaining = requests\.length/);
 });
 
 test('Customer Pricing search debounce timers are cleared on script re-evaluation', () => {
@@ -107,7 +107,7 @@ test('Customer Pricing search debounce removes itself and ignores detached searc
     'Customer Pricing search debounce'
   );
 
-  assert.match(block, /var previousTimer = \$input\.data\('b2bking-search-timer'\)/);
+  assert.match(block, /const previousTimer = \$input\.data\('b2bking-search-timer'\)/);
   assert.match(block, /customerPricingDebounceTimers\.delete\(previousTimer\)/);
   assert.match(block, /customerPricingDebounceTimers\.delete\(timerId\)/);
   assert.match(block, /if \(!isConnectedPricingElement\(\$input\)\)/);
