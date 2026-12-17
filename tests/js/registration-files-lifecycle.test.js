@@ -41,7 +41,8 @@ test('Registration Files cleanup clears page timers and listeners without aborti
 
 test('Registration Files runner ignores a completed request after the page has been detached', () => {
   const runStep = extract('function runStep() {', 'function apply(status) {', 'Registration Files run step');
-  assert.match(runStep, /request\('run_step'\)\.done\(function \(status\) \{[\s\S]*?if \(!pageActive\) \{\s*return;/);
+  assert.match(runStep, /request\('run_step'\)\.then\(function \(status\) \{[\s\S]*?if \(!pageActive\) \{\s*return;/);
   assert.match(runStep, /if \(runner && current\.status === 'running'\)/);
   assert.match(runStep, /runStepTimer = window\.setTimeout/);
+  assert.match(runStep, /\.catch\(function \(\) \{\s*stopRunner\(\);/);
 });
