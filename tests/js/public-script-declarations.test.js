@@ -37,6 +37,12 @@ const customRegistrationFieldsSection = source.split('/* Custom Registration Fie
 const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add validation via JS to checkout')[1].split('// force select a country on registration')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
+const sumUpVariationHelper = source
+  .split('function get_sumupvar_qty_other_elements(textinputparent)')[1]
+  .split('// on product or quantity change, calculate totals')[0];
+const bulkOrderQuantityStockHandler = source
+  .split('// on product or quantity change, calculate totals')[1]
+  .split('function getIdsInForm()')[0];
 const bulkOrderProductSearchHandler = bulkOrderSection
   .split("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')")[1]
   .split('// on click add to cart')[0];
@@ -210,6 +216,20 @@ test('bulk order product data maps use immutable references', () => {
   }
   assert.ok(bulkOrderSection.includes("min[productID + 'B2BKINGMIN']"));
   assert.ok(bulkOrderSection.includes("max[productID + 'B2BKINGMAX']"));
+});
+
+test('bulk-order quantity helpers use explicit mutable and immutable bindings', () => {
+  assert.ok(sumUpVariationHelper.includes('let variationClass = null;'));
+  assert.ok(!sumUpVariationHelper.includes('var variationClass = null;'));
+
+  assert.ok(bulkOrderQuantityStockHandler.includes('let productID = 0;'));
+  assert.ok(!bulkOrderQuantityStockHandler.includes('var productID = 0;'));
+  assert.ok(bulkOrderQuantityStockHandler.includes(String.raw`const classList = classes.split(/\\s+/);`));
+  assert.ok(!bulkOrderQuantityStockHandler.includes(String.raw`var classList = classes.split(/\\s+/);`));
+  assert.ok(bulkOrderQuantityStockHandler.includes('let cartQuantity = 0;'));
+  assert.ok(!bulkOrderQuantityStockHandler.includes('var cartQuantity = 0;'));
+  assert.ok(bulkOrderQuantityStockHandler.includes('const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);'));
+  assert.ok(!bulkOrderQuantityStockHandler.includes('var totalCartQuantity ='));
 });
 
 test('bulk order product search response uses immutable bindings', () => {
