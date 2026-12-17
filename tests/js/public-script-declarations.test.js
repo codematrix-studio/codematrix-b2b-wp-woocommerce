@@ -38,10 +38,23 @@ const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
 const bulkOrderQtyClampHandler = bulkOrderSection.split('/* Ограничиваем количество в Indigo bulk-order по min/max. */')[1].split('// On clicking "new line"')[0];
+const bulkOrderAddLineHandler = bulkOrderSection.split('// Добавление строки из HTML-шаблона bulk-order.')[1].split("// on click 'save list'")[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
 const updateSubaccountHandler = subaccountsSection.split('// On clicking "Update subaccount"')[1].split('// Возврат к списку субаккаунтов из формы редактирования.')[0];
 const deleteSubaccountHandler = subaccountsSection.split('// on clicking delete user, run same function as reject user')[1].split('// Показываем настройку согласования заказов только при разрешённой покупке.')[0];
 const subaccountApprovalHandler = subaccountsSection.split('// Показываем настройку согласования заказов только при разрешённой покупке.')[1].split("document.addEventListener('click', function(event){")[0];
+
+test('bulk order add-line handler uses immutable template bindings', () => {
+  for (const declaration of [
+    "const button = event.target.closest('.b2bking_bulkorder_form_container_newline_button');",
+    "const templateElement = document.querySelector('.b2bking_bulkorder_form_newline_template');",
+    "const insertionPoint = document.querySelector('.b2bking_bulkorder_form_container_newline_container');",
+    "const template = templateElement.innerHTML.replace('pricetext', pricetextvar).replace('display:none', 'display:initial');"
+  ]) {
+    assert.ok(bulkOrderAddLineHandler.includes(declaration));
+  }
+  assert.doesNotMatch(bulkOrderAddLineHandler, /\\bvar\\s+(?:button|templateElement|insertionPoint|template)\\s*=/);
+});
 
 test('bulk order quantity clamp uses immutable input snapshots', () => {
   for (const declaration of [
