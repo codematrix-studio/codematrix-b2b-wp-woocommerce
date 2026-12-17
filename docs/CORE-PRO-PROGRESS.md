@@ -1,3 +1,19 @@
+## 296. JavaScript — offer PDF image and callback bindings (2026-12-17)
+
+**Source commit:** `ab1ad725af66948629e620a867db74d9ae0ff53b`.
+**Final regression-test commit:** `ca93b3b0d9ce6e0c61b99572f690ed655fecb726`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five read-only bindings in the offer PDF path to `const`: both `imgToExport` declarations (the logo and individual thumbnail are scoped in separate functions), recursive helper object `newObj`, the PDF callback timestamp `finaltime`, and the `for...in` iteration binding `key`. Object property writes to `newObj` remain unchanged. Extended the regression test to cover the two image references, helper object, timestamp and immutable loop binding.
+
+**Validation status at entry:**
+- Production bundle workflow #89 ([run 50039049138](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039049138)) — **QUEUED**.
+- Static CI #2523 ([run 50039048984](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039048984)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1108 ([run 50039048937](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50039048937)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 295. JavaScript — finish offer PDF custom content bindings (2026-12-17)
 
 **Source commit:** `2864b81577165e07f88d16aa3a6b3360932aa538`.
