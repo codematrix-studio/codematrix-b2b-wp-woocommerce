@@ -1,3 +1,19 @@
+## 321. JavaScript — subaccount approval handler bindings (2026-12-17)
+
+**Source commit:** `bf5b47e2a885d0527206f8b93f2c45eede5974b1`.
+**Final regression-test commit:** `02b4d4db315865cfcab3523a2f13b402012066e2`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the Subaccounts order-approval flow, changed the two purchase-permission lookups, `approveOrderButton`, `orderid` and `approveOrderWasDisabled` to `const`. The prior button-disabled state is retained for error recovery but is not reassigned locally. Added a bounded approval-handler regression test for these five bindings.
+
+**Validation status at entry:**
+- Production bundle workflow #116 ([run 50042090830](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042090830)) — **PENDING**.
+- Static CI #2604 ([run 50042090928](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042090928)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1135 ([run 50042090822](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50042090822)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 320. JavaScript — update and delete subaccount request bindings (2026-12-17)
 
 **Source commit:** `fb0f4a1492139e71342aecf75e0c1500aee3c588`.
