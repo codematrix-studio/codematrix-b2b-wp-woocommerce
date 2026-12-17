@@ -173,7 +173,7 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
 
 
 test('custom quote submission uses immutable local references', () => {
-  for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids']) {
+  for (const name of ['quoteButton', 'requiredids', 'checkboxfield', 'quotetextids', 'quotecheckboxids', 'quotefileids', 'quotetextidssplit', 'quotecheckboxidssplit', 'quotefileidssplit', 'datavar']) {
     assert.match(quoteSendHandler, new RegExp('\\bconst\\s+' + name + '\\s*='));
     assert.doesNotMatch(quoteSendHandler, new RegExp('\\b(?:var|let)\\s+' + name + '\\s*='));
   }
