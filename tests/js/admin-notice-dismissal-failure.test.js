@@ -38,6 +38,10 @@ function createContext(fetchImplementation) {
   return { context, warnings };
 }
 
+test('admin notice script has no jQuery reference', () => {
+  assert.doesNotMatch(adminNoticeSource, /\bjQuery\b|\$[),]/);
+});
+
 test('notice dismissal sends the action and nonce with same-origin credentials', async () => {
   let request;
   const { context, warnings } = createContext(async (url, options) => {
