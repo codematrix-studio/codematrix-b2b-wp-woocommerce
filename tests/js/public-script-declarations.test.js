@@ -77,7 +77,11 @@ test('bulk order product search uses immutable filter snapshots', () => {
     "const excludeval = $('.b2bking_bulkorder_exclude').val();",
     "const productlistval = $('.b2bking_bulkorder_product_list').val();",
     "const tagval = $('.b2bking_bulkorder_tag').val();",
-    "const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();"
+    "const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();",
+    "const sortby = $('.b2bking_bulkorder_sortby').val();",
+    "const instock = $('.b2bking_bulkorder_instock').val();",
+    "const formids = getIdsInForm();",
+    "const datavar = {\\n\\t\\t            action: 'b2bking_ajax_search',"
   ]) {
     assert.ok(bulkOrderSection.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
