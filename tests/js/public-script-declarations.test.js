@@ -81,7 +81,7 @@ test('bulk order product search uses immutable filter snapshots', () => {
     "const sortby = $('.b2bking_bulkorder_sortby').val();",
     "const instock = $('.b2bking_bulkorder_instock').val();",
     "const formids = getIdsInForm();",
-    "const datavar = {\\n\\t\\t            action: 'b2bking_ajax_search',"
+    "const datavar = {\n\t\t            action: 'b2bking_ajax_search',"
   ]) {
     assert.ok(bulkOrderSection.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
