@@ -1,3 +1,19 @@
+## 307. JavaScript — VAT field change handler bindings (2026-12-17)
+
+**Source commit:** `72f5d8e367274a665ba11dcec0105d2c19dca63f`.
+**Final regression-test commit:** `b061f7746d2dfaf57a281f0e5d1ba6d18eadc354`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed five read-only values in the Custom Registration Fields VAT handlers to `const`: `currentCountry`, `vatInput`, `vatFieldId`, `validateButton` and the `validatedVat` cookie match. Kept `vatnumber`, `vatNumberField` and the billing/shipping `countryField` as mutable state because they are assigned in conditional branches. Extended the focused regression test with exact declaration assertions.
+
+**Validation status at entry:**
+- Production bundle workflow #100 ([run 50040308735](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040308735)) — **QUEUED**.
+- Static CI #2556 ([run 50040308634](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040308634)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1119 ([run 50040308730](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50040308730)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 306. JavaScript — VAT country comparison bindings (2026-12-17)
 
 **Source commit:** `33fdecff52a9f070126d5995f5b8cb419a9270e6`.
