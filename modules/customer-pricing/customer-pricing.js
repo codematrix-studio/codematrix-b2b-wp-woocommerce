@@ -1,5 +1,5 @@
 jQuery(function($) {
-	var customerPricing = window.b2bking_customer_pricing || {};
+	const customerPricing = window.b2bking_customer_pricing || {};
 
 	// The admin AJAX loader may evaluate this file again after replacing a page.
 	// Abort old handlers and clear pending search timers before binding the new page.
@@ -12,16 +12,16 @@ jQuery(function($) {
 	if (window.b2bkingCustomerPricingEventController) {
 		window.b2bkingCustomerPricingEventController.abort();
 		if (typeof Swal !== 'undefined' && typeof Swal.getPopup === 'function') {
-			var previousPopup = Swal.getPopup();
+			const previousPopup = Swal.getPopup();
 			if (previousPopup && previousPopup.classList.contains('b2bking-crm-swal-popup')) {
 				Swal.close();
 			}
 		}
 	}
-	var customerPricingEventController = new AbortController();
-	var customerPricingDebounceTimers = new Set();
+	const customerPricingEventController = new AbortController();
+	const customerPricingDebounceTimers = new Set();
 	window.b2bkingCustomerPricingDebounceTimers = customerPricingDebounceTimers;
-	var customerPricingProductModalGeneration = Number(window.b2bkingCustomerPricingProductModalGeneration || 0) + 1;
+	let customerPricingProductModalGeneration = Number(window.b2bkingCustomerPricingProductModalGeneration || 0) + 1;
 	window.b2bkingCustomerPricingEventController = customerPricingEventController;
 	window.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration;
 
@@ -31,8 +31,8 @@ jQuery(function($) {
 
 	function addNativeDelegatedHandler(type, selector, handler) {
 		document.addEventListener(type, function(event) {
-			var target = event.target instanceof Element ? event.target : null;
-			var matchedElement = target ? target.closest(selector) : null;
+			const target = event.target instanceof Element ? event.target : null;
+			const matchedElement = target ? target.closest(selector) : null;
 			if (matchedElement) {
 				handler.call(matchedElement, event);
 			}
@@ -60,8 +60,8 @@ jQuery(function($) {
 	function loadCrmPricing($wrap, page) {
 		if (!isConnectedPricingElement($wrap)) { return; }
 		$wrap.data('b2bking-loaded', true);
-		var $table = $wrap.find('.b2bking-customer-pricing-table');
-		var requestId = Number($wrap.data('b2bking-request-id') || 0) + 1;
+		const $table = $wrap.find('.b2bking-customer-pricing-table');
+		const requestId = Number($wrap.data('b2bking-request-id') || 0) + 1;
 		$wrap.data('b2bking-request-id', requestId);
 		$table.html('<div class="b2bking-crm-empty-state">' + escapeHtml(setting('loading', 'Loading...')) + '</div>');
 		$.post(ajaxurl, {
@@ -100,7 +100,7 @@ jQuery(function($) {
 
 	function initCrmPricing($scope) {
 		($scope || $(document)).find('.b2bking-customer-pricing').each(function() {
-			var $wrap = $(this);
+			const $wrap = $(this);
 			if (!$wrap.data('b2bking-loaded')) {
 				loadCrmPricing($wrap, 1);
 			}
@@ -129,13 +129,13 @@ jQuery(function($) {
 	});
 
 	addNativeDelegatedHandler('input', '.b2bking-customer-pricing-search', function() {
-		var $input = $(this);
-		var previousTimer = $input.data('b2bking-search-timer');
+		const $input = $(this);
+		const previousTimer = $input.data('b2bking-search-timer');
 		if (previousTimer) {
 			window.clearTimeout(previousTimer);
 			customerPricingDebounceTimers.delete(previousTimer);
 		}
-		var timerId = window.setTimeout(function() {
+		const timerId = window.setTimeout(function() {
 			customerPricingDebounceTimers.delete(timerId);
 			if (!isConnectedPricingElement($input)) {
 				return;
@@ -158,14 +158,14 @@ jQuery(function($) {
 	});
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-price-save', function() {
-		var $row = $(this).closest('[data-product-id][data-user-id]');
-		var $status = $row.find('.b2bking-customer-price-status');
+		const $row = $(this).closest('[data-product-id][data-user-id]');
+		const $status = $row.find('.b2bking-customer-price-status');
 		saveCustomerPrice($row, $status, false, $(this));
 	});
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-price-clear', function() {
-		var $row = $(this).closest('[data-product-id][data-user-id]');
-		var $status = $row.find('.b2bking-customer-price-status');
+		const $row = $(this).closest('[data-product-id][data-user-id]');
+		const $status = $row.find('.b2bking-customer-price-status');
 		$row.find('.b2bking-customer-regular, .b2bking-customer-sale').val('');
 		$row.next('.b2bking-customer-pricing-tiers-row').find('.b2bking-customer-pricing-tier-list').empty();
 		updateTierButton($row);
@@ -183,7 +183,7 @@ jQuery(function($) {
 	});
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-tiers-toggle', function() {
-		var $panel = $(this).closest('[data-product-id][data-user-id]').next('.b2bking-customer-pricing-tiers-row');
+		const $panel = $(this).closest('[data-product-id][data-user-id]').next('.b2bking-customer-pricing-tiers-row');
 		if (!$panel.find('.b2bking-customer-pricing-tier').length) {
 			$panel.find('.b2bking-customer-pricing-tier-list').append(tierRowHtml('', ''));
 		}
@@ -191,13 +191,13 @@ jQuery(function($) {
 	});
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-tier-add', function() {
-		var $panel = $(this).closest('.b2bking-customer-pricing-tiers-row');
+		const $panel = $(this).closest('.b2bking-customer-pricing-tiers-row');
 		$panel.find('.b2bking-customer-pricing-tier-list').append(tierRowHtml('', ''));
 		updateTierButton($panel.prev('[data-product-id][data-user-id]'));
 	});
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-tier-remove', function() {
-		var $panel = $(this).closest('.b2bking-customer-pricing-tiers-row');
+		const $panel = $(this).closest('.b2bking-customer-pricing-tiers-row');
 		$(this).closest('.b2bking-customer-pricing-tier').remove();
 		updateTierButton($panel.prev('[data-product-id][data-user-id]'));
 	});
@@ -207,17 +207,17 @@ jQuery(function($) {
 	});
 
 	function saveAllPrices($button, $container, rowSelector, $status) {
-		var $rows = $container.find(rowSelector);
+		const $rows = $container.find(rowSelector);
 		if (!$rows.length) { return; }
 
 		$button.prop('disabled', true);
 		$status.text(setting('saving', 'Saving...')).show();
 
-		var requests = $rows.map(function() {
+		const requests = $rows.map(function() {
 			return saveCustomerPrice($(this), $(this).find('.b2bking-customer-price-status'), true);
 		}).get();
-		var allSucceeded = true;
-		var remaining = requests.length;
+		let allSucceeded = true;
+		let remaining = requests.length;
 
 		$.each(requests, function(index, request) {
 			request.done(function(response) {
@@ -237,14 +237,14 @@ jQuery(function($) {
 	}
 
 	addNativeDelegatedHandler('click', '.b2bking-customer-pricing-save-all', function() {
-		var $button = $(this);
-		var $table = $button.closest('.b2bking-customer-pricing-table');
+		const $button = $(this);
+		const $table = $button.closest('.b2bking-customer-pricing-table');
 		saveAllPrices($button, $table, '.b2bking-customer-pricing-row[data-product-id][data-user-id]', $table.find('.b2bking-customer-pricing-save-all-status'));
 	});
 
 	addNativeDelegatedHandler('click', '.b2bking-product-customer-prices-save-all', function() {
-		var $button = $(this);
-		var $modal = $button.closest('.b2bking-product-pricing-modal');
+		const $button = $(this);
+		const $modal = $button.closest('.b2bking-product-pricing-modal');
 		saveAllPrices($button, $modal, '.b2bking-product-pricing-row[data-product-id][data-user-id]', $modal.find('.b2bking-product-customer-prices-save-all-status'));
 	});
 
@@ -262,7 +262,7 @@ jQuery(function($) {
 			if (!isConnectedPricingElement($row)) {
 				return;
 			}
-			var success = !!(response && response.success);
+			const success = !!(response && response.success);
 			updateTierButton($row);
 			if (!quiet) {
 				if ($button && success) {
@@ -282,10 +282,10 @@ jQuery(function($) {
 	}
 
 	function getTiers($row) {
-		var tiers = [];
+		const tiers = [];
 		$row.next('.b2bking-customer-pricing-tiers-row').find('.b2bking-customer-pricing-tier').each(function() {
-			var quantity = $(this).find('.b2bking-customer-tier-quantity').val();
-			var price = $(this).find('.b2bking-customer-tier-price').val();
+			const quantity = $(this).find('.b2bking-customer-tier-quantity').val();
+			const price = $(this).find('.b2bking-customer-tier-price').val();
 			if (quantity !== '' || price !== '') {
 				tiers.push({ quantity: quantity, price: price });
 			}
@@ -294,7 +294,7 @@ jQuery(function($) {
 	}
 
 	function updateTierButton($row) {
-		var count = getTiers($row).length;
+		const count = getTiers($row).length;
 		$row.find('.b2bking-customer-pricing-tiers-toggle').text(count ? setting('tiers_label', 'Tiers') + ' (' + count + ')' : setting('tiers_label', 'Tiers'));
 	}
 
@@ -316,10 +316,10 @@ jQuery(function($) {
 
 	addNativeDelegatedHandler('click', '.b2bking-product-customer-prices', function() {
 		if (typeof Swal === 'undefined') { return; }
-		var productId = $(this).data('product-id');
+		const productId = $(this).data('product-id');
 		customerPricingProductModalGeneration++;
 		window.b2bkingCustomerPricingProductModalGeneration = customerPricingProductModalGeneration;
-		var modalGeneration = customerPricingProductModalGeneration;
+		const modalGeneration = customerPricingProductModalGeneration;
 		Swal.fire({
 			width: 760,
 			padding: 0,
@@ -328,7 +328,7 @@ jQuery(function($) {
 			customClass: { popup: 'b2bking-crm-swal-popup', closeButton: 'b2bking-crm-close-btn' },
 			didOpen: function() {
 				Swal.showLoading();
-				var modalPopup = Swal.getPopup();
+				const modalPopup = Swal.getPopup();
 				$.post(ajaxurl, { action: 'b2bking_product_customer_prices', security: setting('security'), product_id: productId }).done(function(response) {
 					if (modalGeneration !== Number(window.b2bkingCustomerPricingProductModalGeneration) ||
 						!modalPopup || !modalPopup.isConnected ||
@@ -354,7 +354,7 @@ jQuery(function($) {
 	});
 
 	function initUserSearch() {
-		var $select = $('.b2bking-customer-price-user-search');
+		const $select = $('.b2bking-customer-price-user-search');
 		if (!$select.length || !$select.select2) { return; }
 		$select.select2({
 			placeholder: setting('type_to_search_users', 'Type to search users...'),
@@ -378,11 +378,11 @@ jQuery(function($) {
 				}
 			}
 		}).on('select2:select', function(e) {
-			var productId = $('.b2bking-product-pricing-modal').data('product-id');
-			var userId = e.params.data.id;
+			const productId = $('.b2bking-product-pricing-modal').data('product-id');
+			const userId = e.params.data.id;
 			if ($('.b2bking-product-pricing-row[data-user-id="' + userId + '"]').length) { return; }
 			$('.b2bking-product-pricing-rows .b2bking-crm-empty-state').remove();
-			var row = 
+			const row = 
 				'<div class="b2bking-product-pricing-row" data-product-id="' + productId + '" data-user-id="' + userId + '">' +
 				'<span>' + escapeHtml(e.params.data.text) + '</span>' +
 				'<input type="text" class="b2bking-customer-regular short wc_input_price">' +
