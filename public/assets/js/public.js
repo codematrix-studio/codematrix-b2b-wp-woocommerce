@@ -2802,13 +2802,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// Сброс выбранного товара в строке bulk-order.
 		document.body.addEventListener('click', function(event){
-			var clearButton = event.target.closest('.b2bking_bulkorder_clear');
+			const clearButton = event.target.closest('.b2bking_bulkorder_clear');
 			if (!clearButton) return;
-			var parent = clearButton.parentElement;
+			const parent = clearButton.parentElement;
 			if (!parent) return;
 			currentline = parent;
-			var productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
-			var quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+			const productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
+			const quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
 			if (productField){
 				productField.disabled = false;
 				productField.readOnly = false;
