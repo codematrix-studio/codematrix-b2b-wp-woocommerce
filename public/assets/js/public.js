@@ -25,7 +25,7 @@
 			// The same product may appear in more than one bulk-order form on a page.
 			// Scope its formatter generation to the actual subtotal/total DOM element.
 			if (areaElement && (typeof areaElement === 'object' || typeof areaElement === 'function')){
-				var scopeId = b2bking_accountingsubtotals_scope_ids.get(areaElement);
+				let scopeId = b2bking_accountingsubtotals_scope_ids.get(areaElement);
 				if (scopeId === undefined){
 					scopeId = ++b2bking_accountingsubtotals_next_scope_id;
 					b2bking_accountingsubtotals_scope_ids.set(areaElement, scopeId);
@@ -51,11 +51,11 @@
 			
 			// Increment request ID to track latest request for this area
 			b2bking_accountingsubtotals_request_ids[areaId]++;
-			var current_request_id = b2bking_accountingsubtotals_request_ids[areaId];
+			const current_request_id = b2bking_accountingsubtotals_request_ids[areaId];
 			
 			// Set new timer to make AJAX call after 500ms
 			b2bking_accountingsubtotals_timers[areaId] = setTimeout(function(){
-				var datavar = new URLSearchParams({
+				const datavar = new URLSearchParams({
 					action: 'b2bking_accountingsubtotals',
 					security: b2bking_display_settings.security,
 					pricesent: price,
