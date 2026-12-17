@@ -267,6 +267,14 @@ test('registration field setup uses immutable local bindings', () => {
   assert.ok(customRegistrationFieldsSection.includes('++b2bkingDeliveryCountryVatGeneration'));
   assert.ok(customRegistrationFieldsSection.includes("const datavar = {"));
   assert.ok(customRegistrationFieldsSection.includes("action: 'b2bkingvalidatevat',"));
+  assert.ok(customRegistrationFieldsSection.includes('let expires;'));
+  assert.ok(!customRegistrationFieldsSection.includes('var expires;'));
+  assert.ok(customRegistrationFieldsSection.includes("const selectedCountry = String(shippingCountryField.value || '');"));
+  assert.ok(customRegistrationFieldsSection.includes('const requestGeneration = ++b2bkingDeliveryCountryVatGeneration;'));
+  assert.ok(customRegistrationFieldsSection.includes('const datavar = new URLSearchParams({'));
+  assert.ok(customRegistrationFieldsSection.includes("let invalid = 'no';"));
+  assert.ok(!customRegistrationFieldsSection.includes("var invalid = 'no';"));
+  assert.ok(customRegistrationFieldsSection.includes("invalid = 'yes';"));
 });
 
 test('custom quote no-file vendor collections use immutable references', () => {
