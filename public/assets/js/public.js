@@ -1393,6 +1393,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 
 		/* Custom Registration Fields START */
+		let b2bkingRegistrationSelectedRoleStateTimer = null;
 		// Dropdown
 		addCountryRequired(); // woocommerce_form_field does not allow required for country, so we add it here
 		// On load, show hide fields depending on dropdown option
@@ -1446,8 +1447,6 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 			document.querySelectorAll('.b2bking_vat_field_required_1 input').forEach(function(field){ field.setAttribute('required', 'required'); });
 		}
-
-		let b2bkingRegistrationSelectedRoleStateTimer = null;
 
 		function showHideRegistrationFields(){
 
