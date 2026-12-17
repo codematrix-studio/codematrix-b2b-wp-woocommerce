@@ -187,6 +187,9 @@ test('offer add handler uses immutable local references', () => {
     assert.ok(!offersAddHandler.includes('var ' + name + ' ='));
     assert.ok(!offersAddHandler.includes('let ' + name + ' ='));
   }
+  assert.ok(offersAddHandler.includes('let hasUnselectedDropdowns = false;'));
+  assert.ok(!offersAddHandler.includes('var hasUnselectedDropdowns = false;'));
+  assert.ok(offersAddHandler.includes('hasUnselectedDropdowns = true;'));
 });
 
 test('offer download handler uses immutable setup bindings', () => {
