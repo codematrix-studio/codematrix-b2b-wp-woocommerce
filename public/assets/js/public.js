@@ -1488,7 +1488,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 						}
 
 						const selectedRoleSelector = '.b2bking_custom_registration_' + selectedValue;
-					var selectedRoleContainer = document.querySelector(selectedRoleSelector);
+					const selectedRoleContainer = document.querySelector(selectedRoleSelector);
 					if (!selectedRoleContainer || !selectedRoleContainer.isConnected) {
 						return;
 					}
@@ -1506,7 +1506,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					// if country dropdown selection exists / is enabled
 
 					// check VAT available countries and selected country. If vat not available, remove vat and required
-					let vatCountries = $('#b2bking_vat_number_registration_field_countries').val();
+					const vatCountries = $('#b2bking_vat_number_registration_field_countries').val();
 					let selectedCountry = $('.b2bking_country_field_selector').find('select, input[type="hidden"]').first().val();
 					if (selectedCountry === undefined){
 						selectedCountry = $('select#billing_country').val();
@@ -1524,7 +1524,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				if (parseInt(b2bking_display_settings.myaccountloggedin) === 1){
 					// check VAT countries
 					let vatCountries = $('#b2bking_custom_billing_vat_countries_field input').prop('placeholder');
-					let billingCountry = $('#billing_country').val();
+					const billingCountry = $('#billing_country').val();
 					if (vatCountries !== undefined){
 						if ( (! (vatCountries.includes(billingCountry))) || billingCountry.trim().length === 0){
 							setVatFieldVisibility(false);
@@ -1547,7 +1547,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				b2bkingBillingCountryCheckoutTimer = null;
 			}
 
-			var selectedCountry = String(countryField.value || '');
+			const selectedCountry = String(countryField.value || '');
 			b2bkingBillingCountryCheckoutTimer = window.setTimeout(function() {
 				b2bkingBillingCountryCheckoutTimer = null;
 				if (!countryField.isConnected ||
@@ -1570,7 +1570,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				b2bkingPaymentMethodCheckoutTimer = null;
 			}
 
-			var selectedPaymentMethod = String(paymentMethodField.value || '');
+			const selectedPaymentMethod = String(paymentMethodField.value || '');
 			b2bkingPaymentMethodCheckoutTimer = window.setTimeout(function() {
 				b2bkingPaymentMethodCheckoutTimer = null;
 				if (!paymentMethodField.isConnected ||
