@@ -3058,18 +3058,18 @@ fetch(b2bking_display_settings.ajaxurl, {
 			let textinput = currentline.find('.b2bking_bulkorder_form_container_content_line_product');
 			let textinputparent = $(textinput).parent();
 
-			var classList = $(textinput).attr('class').split(/\s+/);
+			const classList = $(textinput).attr('class').split(/\s+/);
 			$.each(classList, function(index, item) {
 				// foreach line if it has selected class, get selected product ID 
 			    if (item.includes('b2bking_selected_product_id_')) {
-			    	let productID = item.split('_')[4];
-			    	let quantity = window.B2bkingTieredPricingUtils.parseQuantity($(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(), 0);
+			    	const productID = item.split('_')[4];
+			    	const quantity = window.B2bkingTieredPricingUtils.parseQuantity($(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(), 0);
 			    	if (quantity > 0){
-	    				let index = productID + 'B2BKINGPRICE';
+	    				const index = productID + 'B2BKINGPRICE';
 	    				let price = parseFloat(prices[index]);
 
 	    				// find if there's tiered pricing
-	    				let indexTiers = productID + 'B2BTIERPRICE';    				
+	    				const indexTiers = productID + 'B2BTIERPRICE';    				
 	    				let tieredprice = pricetiers[indexTiers];
 	    				// if have tiered price
 
@@ -3155,7 +3155,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				    	if ($(textinput).val() === ''){
 				    		if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
 				    			// Get productID from class list for empty input case
-				    			var classList = $(textinput).attr('class').split(/\s+/);
+				    			const classList = $(textinput).attr('class').split(/\s+/);
 				    			var emptyProductID = 'unknown';
 				    			$.each(classList, function(index, item) {
 				    				if (item.includes('b2bking_selected_product_id_')) {
