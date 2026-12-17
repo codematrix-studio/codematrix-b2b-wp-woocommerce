@@ -2769,14 +2769,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (productClass){
 				const productID = productClass.split('_')[1];
 				const productField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_product');
-				var quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
-				var livesearch = parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch');
+				const quantityField = parent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+				const livesearch = parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch');
 				if (!productField || !quantityField) return;
 				productField.value = result.textContent;
 				productField.style.color = b2bking_display_settings.colorsetting;
 				productField.style.fontWeight = 'bold';
 				productField.classList.add('b2bking_selected_product_id_' + productID);
-				var clearButton = document.createElement('button');
+				const clearButton = document.createElement('button');
 				clearButton.className = 'b2bking_bulkorder_clear';
 				clearButton.textContent = b2bking_display_settings.clearx;
 				productField.insertAdjacentElement('afterend', clearButton);
