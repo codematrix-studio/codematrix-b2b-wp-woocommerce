@@ -30,6 +30,7 @@ const wcfmQuoteVendorCheck = quoteRequestVendorSection.split('// If WCFM addon e
 const marketKingQuoteVendorCheck = quoteRequestVendorSection.split('// If MarketKing addon exists')[1];
 const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].split('/* Request a custom quote END*/')[0];
 const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroffiles){')[1].split('// no files')[0];
+const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split('quote_button_loader();')[0];
 
 test('accounting subtotal state uses block-scoped declarations', () => {
   assert.doesNotMatch(accountingSubtotalState, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -172,6 +173,16 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
   assert.match(marketKingQuoteVendorCheck, /const vendorsNr =/);
 });
 
+
+test('custom quote no-file vendor collections use immutable references', () => {
+  assert.doesNotMatch(quoteNoFileVendorSection, /\bvar\s+vendors2?\s*=/);
+  const vendorDeclarations = quoteNoFileVendorSection.match(/const vendors2? = \[\];/g) || [];
+  assert.equal(vendorDeclarations.length, 5);
+  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors = [];').length, 3);
+  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors2 = [];').length, 2);
+  assert.match(quoteNoFileVendorSection, /vendors\.push\(value\)/);
+  assert.match(quoteNoFileVendorSection, /vendors2\.push\(value\)/);
+});
 
 test('custom quote attachment vendor collections use immutable references', () => {
   assert.doesNotMatch(quoteUploadVendorSection, /\bvar\s+vendors2?\s*=/);
