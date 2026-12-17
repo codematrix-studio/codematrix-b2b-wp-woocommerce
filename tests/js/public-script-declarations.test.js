@@ -177,4 +177,6 @@ test('custom quote submission uses immutable local references', () => {
     assert.match(quoteSendHandler, new RegExp('\\bconst\\s+' + name + '\\s*='));
     assert.doesNotMatch(quoteSendHandler, new RegExp('\\b(?:var|let)\\s+' + name + '\\s*='));
   }
+  assert.match(quoteSendHandler, /datavar\[[^\]]+\]\s*=/);
+  assert.match(quoteSendHandler, /datavar\.vendor\s*=/);
 });
