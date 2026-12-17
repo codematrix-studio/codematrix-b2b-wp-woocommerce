@@ -1,3 +1,19 @@
+## 295. JavaScript — finish offer PDF custom content bindings (2026-12-17)
+
+**Source commit:** `2864b81577165e07f88d16aa3a6b3360932aa538`.
+**Final regression-test commit:** `7dd28ee3f60f51b143831b5d825311e883968e61`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Converted the remaining four block-local `custom_content` declarations from `let` to `const`, completing all nine conditional blocks in the offer PDF handler. Also changed `custom_content_left_2` to `const`. Kept `custom_content_left_1` mutable because an offer-specific setting can overwrite its value. Updated the regression test to require exactly nine `const custom_content` declarations and zero `let custom_content` declarations.
+
+**Validation status at entry:**
+- Production bundle workflow #88 ([run 50038925751](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038925751)) — **QUEUED**.
+- Static CI #2520 ([run 50038925779](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038925779)) — **QUEUED**; final regression-test run expected after test commit.
+- Runtime CI #1107 ([run 50038925785](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50038925785)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 294. JavaScript — offer PDF custom content block bindings (2026-12-17)
 
 **Source commit:** `db8f733545752953919251a8f00927eaca5a5552`.
