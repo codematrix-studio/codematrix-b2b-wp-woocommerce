@@ -4870,13 +4870,13 @@ Added a regression test to prohibit `var` declarations and verify representative
 ## 334. Bulk-order template and request bindings (2026-12-17)
 
 **Production commit:** `c914211ab26ce3da8b27bff85df942276eae79fb`.
-**Regression-test commit:** `4ec3bd6fa18ba469bd1e0aad282cac7c48a67654`.
+**Regression-test commits:** `4ec3bd6fa18ba469bd1e0aad282cac7c48a67654`, `927ce503b14be3a3111d973338c45506727daa82`, `37bc8485411b2edd50983af93549b43e52552be0`.
 **Files:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
 
 В подготовке строки цены для новой строки bulk-order `pricetextvar` переведена на `let`, поскольку она переназначается настройками accounting subtotals и quote. В сохранении списка `productString` переведена на `let`, поскольку накапливает выбранные товары. В обработчике поиска товара объект параметров AJAX `datavar` переведён на `const`: объект создаётся один раз и передаётся в URLSearchParams без переназначения.
 
-Добавлены регрессионные проверки фактической изменяемости всех трёх переменных. Изменения не затрагивают формат запроса, HTML шаблона или поведение сохранения списка.
+Добавлены регрессионные проверки фактической изменяемости всех трёх переменных. CI выявил неверную границу тестового фрагмента: объявление `pricetextvar` находится перед комментарием обработчика добавления строки, поэтому исходный фрагмент его не включал. Первая корректировка границы также не захватила объявление. В коммите `37bc8485411b2edd50983af93549b43e52552be0` граница перенесена на следующий маркер — добавление HTML-шаблона — чтобы тест включал инициализацию цены вместе с последующими переназначениями. Производственный JavaScript в этих исправлениях не менялся.
 
-**Validation:** Minification workflow for production `public.js` passed. Initial static CI [#50057350347](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057350347) exposed an incorrect test extraction boundary (the template declaration was located before the selected comment marker). The boundary was corrected in test commit `927ce503b14be3a3111d973338c45506727daa82`. Replacement static CI [#50057460143](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057460143) is running; full-suite pass is not yet claimed.
+**Validation:** Minification workflow for production `public.js` passed ([#50057320769](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057320769)). Static CI [#50057460143](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50057460143) failed because the test fragment omitted the declaration; the same assertion failed in all four PHP matrix jobs. Corrected test commit `37bc8485411b2edd50983af93549b43e52552be0` has Static CI [#50058112969](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50058112969) queued/in progress; a passing result is not yet claimed.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
