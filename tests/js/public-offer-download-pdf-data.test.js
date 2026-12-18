@@ -190,8 +190,10 @@ test('PDF customer label reads the customer data from the clicked button', () =>
 
 
 test('PDF download restores the button when PDF generation throws synchronously', () => {
-  assert.ok(source.includes("try {\\n\\t\\t\\t\\tpdfMake.createPdf(docDefinition).download("));
-  const start = source.indexOf('CodeMatrix B2B: PDF generation failed.');
+  const downloadCall = source.indexOf('pdfMake.createPdf(docDefinition).download(');
+  assert.notEqual(downloadCall, -1, 'PDF download call must exist');
+  assert.ok(source.lastIndexOf('try {', downloadCall) !== -1, 'PDF download call must be protected');
+  const start = source.indexOf('CodeMatrix B2B: PDF generation failed.', downloadCall);
   assert.notEqual(start, -1, 'PDF generation failure must be reported');
   const block = source.slice(start - 500, start);
   assert.ok(block.includes('buttondownload.innerHTML ='));
