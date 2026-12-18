@@ -48,9 +48,10 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
+            node scripts/build-pdf-font-vfs.mjs
             ./node_modules/.bin/esbuild public/assets/js/public.js --minify --outfile=public/assets/js/public.min.js --log-level=error
 
-            if git diff --quiet -- public/assets/js/public.min.js; then
+            if git diff --quiet -- public/assets/js/public.min.js includes/assets/lib/pdfmake/vfs_fonts_*.js; then
               echo "Production public bundle is already up to date."
               exit 0
             fi
