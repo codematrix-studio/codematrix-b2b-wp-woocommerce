@@ -30,22 +30,38 @@ function createField() {
   return {
     isConnected: true,
     required: false,
+    removeAttribute(name) {
+      if (name === 'required') {
+        this.required = false;
+      }
+    },
     setAttribute(name, value) {
       if (name === 'required') {
-        this.required = value === 'required';
+        this.required = value === 'required' || value === 'true';
       }
     }
   };
 }
 
-function createRoleContainer(field) {
+function createRoleContainer(requiredWrapper, billingStateField, role) {
+  const classes = new Set([
+    'b2bking_custom_registration_container',
+    'b2bking_custom_registration_' + role
+  ]);
+
   return {
     isConnected: true,
-    contains(candidate) {
-      return candidate === field;
+    style: {display: 'block'},
+    classList: {
+      contains(name) {
+        return classes.has(name);
+      }
     },
-    querySelectorAll() {
-      return [field];
+    contains(candidate) {
+      return candidate === requiredWrapper || candidate === billingStateField;
+    },
+    querySelectorAll(selector) {
+      return selector.includes('#billing_state') ? [billingStateField] : [requiredWrapper];
     }
   };
 }
@@ -60,11 +76,18 @@ function createHarness() {
   };
   const fields = {
     role_a: createField(),
-    role_b: createField()
+    role_b: createField(),
+    all_roles: createField()
+  };
+  const requiredWrappers = {
+    role_a: createField(),
+    role_b: createField(),
+    all_roles: createField()
   };
   const containers = {
-    role_a: createRoleContainer(fields.role_a),
-    role_b: createRoleContainer(fields.role_b)
+    role_a: createRoleContainer(requiredWrappers.role_a, fields.role_a, 'role_a'),
+    role_b: createRoleContainer(requiredWrappers.role_b, fields.role_b, 'role_b'),
+    all_roles: createRoleContainer(requiredWrappers.all_roles, fields.all_roles, 'allroles')
   };
 
   function schedule(callback, delay) {
@@ -99,9 +122,26 @@ function createHarness() {
       getElementById(id) {
         return id === 'b2bking_registration_roles_dropdown' ? dropdown : null;
       },
-      querySelector(selector) {
-        const match = selector.match(/^\.b2bking_custom_registration_(.+)$/);
-        return match ? (containers[match[1]] || null) : null;
+      querySelectorAll(selector) {
+        if (selector === '.b2bking_custom_registration_container') {
+          return Object.values(containers);
+        }
+        if (selector === '.b2bking_custom_field_req_required, .b2bking_custom_field_req_required select, .b2bking_custom_field_req_required #billing_state') {
+          return [...Object.values(requiredWrappers), ...Object.values(fields)];
+        }
+        if (selector === '.b2bking_custom_registration_allroles') {
+          return [containers.all_roles];
+        }
+        if (selector === '.b2bking_custom_registration_allroles .b2bking_custom_field_req_required, .b2bking_custom_registration_allroles .b2bking_custom_field_req_required select') {
+          return [requiredWrappers.all_roles];
+        }
+        if (selector === '.b2bking_custom_registration_allroles .b2bking_custom_field_req_required #billing_state') {
+          return [fields.all_roles];
+        }
+        return [];
+      },
+      querySelector() {
+        return null;
       }
     },
     b2bking_display_settings: {
@@ -137,6 +177,25 @@ function createHarness() {
     }
   };
 }
+
+
+test('registration visibility uses native DOM and displays only the selected role', () => {
+  const harness = createHarness();
+
+  const registrationFunction = source
+    .split('function showHideRegistrationFields(){')[1]
+    .split('// Debounce checkout refreshes per field')[0];
+  assert.doesNotMatch(registrationFunction, /\\bjQuery\\b|\\$\\s*\\(/);
+
+  harness.context.showHideRegistrationFields();
+
+  assert.equal(harness.containers.role_a.style.display, 'block');
+  assert.equal(harness.containers.role_b.style.display, 'none');
+  assert.equal(harness.containers.all_roles.style.display, 'block');
+  assert.equal(harness.requiredWrappers.role_a.required, true);
+  assert.equal(harness.requiredWrappers.role_b.required, false);
+  assert.equal(harness.requiredWrappers.all_roles.required, true);
+});
 
 test('a quick registration-role switch cancels the old billing-state timer', () => {
   const harness = createHarness();
