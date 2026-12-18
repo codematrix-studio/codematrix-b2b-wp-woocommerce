@@ -1452,29 +1452,43 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			if(parseInt(b2bking_display_settings.enable_registration_fields_checkout) === 1){
 
+				// Hide custom fields and remove required state before applying the selected role.
+				document.querySelectorAll('.b2bking_custom_registration_container').forEach(function(container){
+					container.style.display = 'none';
+				});
+				document.querySelectorAll('.b2bking_custom_field_req_required, .b2bking_custom_field_req_required select, .b2bking_custom_field_req_required #billing_state').forEach(function(field){
+					field.removeAttribute('required');
+				});
 
-				// Hide all custom fields. Remove 'required' for hidden fields with required
-				$('.b2bking_custom_registration_container').css('display','none');
-				$('.b2bking_custom_field_req_required').removeAttr('required');
-				$('.b2bking_custom_field_req_required select').removeAttr('required');
-				$('.b2bking_custom_field_req_required #billing_state').removeAttr('required');
-				
-				// Show fields of all roles. Set required
-				$('.b2bking_custom_registration_allroles').css('display','block');
-				$('.b2bking_custom_registration_allroles .b2bking_custom_field_req_required').prop('required','true');
-				$('.b2bking_custom_registration_allroles .b2bking_custom_field_req_required select').prop('required','true');
-				setTimeout(function(){
-					$('.b2bking_custom_registration_allroles .b2bking_custom_field_req_required #billing_state').prop('required','true');
-		        },125);
+				// Show fields shared by all roles.
+				document.querySelectorAll('.b2bking_custom_registration_allroles').forEach(function(container){
+					container.style.display = 'block';
+				});
+				document.querySelectorAll('.b2bking_custom_registration_allroles .b2bking_custom_field_req_required, .b2bking_custom_registration_allroles .b2bking_custom_field_req_required select').forEach(function(field){
+					field.setAttribute('required', 'true');
+				});
+				window.setTimeout(function(){
+					document.querySelectorAll('.b2bking_custom_registration_allroles .b2bking_custom_field_req_required #billing_state').forEach(function(field){
+						field.setAttribute('required', 'true');
+					});
+				}, 125);
 
-				// Show all fields of the selected role. Set required.
+				// Show fields for the selected role without building a CSS selector from user-controlled values.
 				const selectedRoleDropdown = document.getElementById('b2bking_registration_roles_dropdown');
-				const selectedValue = selectedRoleDropdown ? selectedRoleDropdown.value : $('#b2bking_registration_roles_dropdown').val();
-				$('.b2bking_custom_registration_'+selectedValue).css('display','block');
-				$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required').prop('required','true');
-				$('.b2bking_custom_registration_'+selectedValue+' .b2bking_custom_field_req_required select').prop('required','true');
+				const selectedValue = selectedRoleDropdown ? selectedRoleDropdown.value : undefined;
+				const selectedRoleClass = 'b2bking_custom_registration_' + selectedValue;
+				document.querySelectorAll('.b2bking_custom_registration_container').forEach(function(container){
+					if (!container.classList.contains(selectedRoleClass)) {
+						return;
+					}
 
-				// A previous role's delayed state callback must not mark hidden fields as required.
+					container.style.display = 'block';
+					container.querySelectorAll('.b2bking_custom_field_req_required, .b2bking_custom_field_req_required select').forEach(function(field){
+						field.setAttribute('required', 'true');
+					});
+				});
+
+				// A previous role's delayed callback must not mark fields in a newly selected role as required.
 				if (b2bkingRegistrationSelectedRoleStateTimer !== null) {
 					window.clearTimeout(b2bkingRegistrationSelectedRoleStateTimer);
 					b2bkingRegistrationSelectedRoleStateTimer = null;
@@ -1486,46 +1500,56 @@ fetch(b2bking_display_settings.ajaxurl, {
 							return;
 						}
 
-						const selectedRoleSelector = '.b2bking_custom_registration_' + selectedValue;
-					const selectedRoleContainer = document.querySelector(selectedRoleSelector);
-					if (!selectedRoleContainer || !selectedRoleContainer.isConnected) {
-						return;
-					}
-
-					selectedRoleContainer.querySelectorAll('.b2bking_custom_field_req_required #billing_state').forEach(function(field) {
-						if (field.isConnected && selectedRoleContainer.contains(field)) {
-							field.setAttribute('required', 'required');
+						const selectedRoleContainer = Array.from(document.querySelectorAll('.b2bking_custom_registration_container')).find(function(container){
+							return container.classList.contains(selectedRoleClass);
+						});
+						if (!selectedRoleContainer || !selectedRoleContainer.isConnected) {
+							return;
 						}
-					});
-					},225);
+
+						selectedRoleContainer.querySelectorAll('.b2bking_custom_field_req_required #billing_state').forEach(function(field) {
+							if (field.isConnected && selectedRoleContainer.contains(field)) {
+								field.setAttribute('required', 'required');
+							}
+						});
+					}, 225);
 				}
 
-				// if there is more than 1 country
+				// Check VAT availability against the selected registration country.
 				if(parseInt(b2bking_display_settings.number_of_countries) !== 1){
-					// if country dropdown selection exists / is enabled
-
-					// check VAT available countries and selected country. If vat not available, remove vat and required
-					const vatCountries = $('#b2bking_vat_number_registration_field_countries').val();
-					let selectedCountry = $('.b2bking_country_field_selector').find('select, input[type="hidden"]').first().val();
-					if (selectedCountry === undefined){
-						selectedCountry = $('select#billing_country').val();
+					const vatCountriesField = document.getElementById('b2bking_vat_number_registration_field_countries');
+					const vatCountries = vatCountriesField
+						? (vatCountriesField.multiple
+							? Array.from(vatCountriesField.selectedOptions).map(function(option){ return option.value; })
+							: vatCountriesField.value)
+						: undefined;
+					const selectedCountryField = document.querySelector('.b2bking_country_field_selector select, .b2bking_country_field_selector input[type="hidden"]');
+					let selectedCountry = selectedCountryField ? selectedCountryField.value : undefined;
+					if (selectedCountry === undefined) {
+						const billingCountryField = document.querySelector('select#billing_country');
+						selectedCountry = billingCountryField ? billingCountryField.value : undefined;
 					}
-					if (vatCountries !== undefined && selectedCountry !== undefined){
-						if ( (! (vatCountries.includes(selectedCountry))) || selectedCountry.trim().length === 0 ){
-							// hide and remove required
-							$('.b2bking_vat_number_registration_field_container').css('display','none');
-							$('#b2bking_vat_number_registration_field').removeAttr('required');
+					if (vatCountries !== undefined && selectedCountry !== undefined) {
+						if (!vatCountries.includes(selectedCountry) || selectedCountry.trim().length === 0) {
+							document.querySelectorAll('.b2bking_vat_number_registration_field_container').forEach(function(container){
+								container.style.display = 'none';
+							});
+							const vatField = document.getElementById('b2bking_vat_number_registration_field');
+						if (vatField) {
+							vatField.removeAttribute('required');
+						}
 						}
 					}
 				}
 
-				// New for My Account VAT
+				// Apply My Account VAT visibility using the saved list of supported countries.
 				if (parseInt(b2bking_display_settings.myaccountloggedin) === 1){
-					// check VAT countries
-					const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').prop('placeholder');
-					const billingCountry = $('#billing_country').val();
-					if (vatCountries !== undefined){
-						if ( (! (vatCountries.includes(billingCountry))) || billingCountry.trim().length === 0){
+					const vatCountriesField = document.querySelector('#b2bking_custom_billing_vat_countries_field input');
+					const vatCountries = vatCountriesField ? vatCountriesField.placeholder : undefined;
+					const billingCountryField = document.querySelector('#billing_country');
+					const billingCountry = billingCountryField ? billingCountryField.value : undefined;
+					if (vatCountries !== undefined && billingCountry !== undefined){
+						if (!vatCountries.includes(billingCountry) || billingCountry.trim().length === 0){
 							setVatFieldVisibility(false);
 						} else {
 							setVatFieldVisibility(true);
@@ -1533,7 +1557,6 @@ fetch(b2bking_display_settings.ajaxurl, {
 					}
 				}
 			}
-			
 		}
 
 		// Debounce checkout refreshes per field and ignore delayed work for replaced checkout elements.
