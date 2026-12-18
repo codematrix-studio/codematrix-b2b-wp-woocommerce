@@ -2696,6 +2696,8 @@ const datavar = {
 						// run search AJAX function 
 						const formids = getIdsInForm();
 						inputValue = inputValue.trim();
+						const bulkOrderContainer = document.querySelector('.b2bking_bulkorder_form_container');
+						const nonadaptive = bulkOrderContainer && bulkOrderContainer.classList.contains('nonadaptive') ? 1 : 0;
 						const datavar = {
 				            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 				            security: b2bking_display_settings.security,
@@ -2711,7 +2713,7 @@ const datavar = {
 				            idsinform: JSON.stringify(formids),
 				            dataType: 'json',
 				            is_product: b2bking_display_settings.bulkorder_is_product,
-				            nonadaptive: (document.querySelector('.b2bking_bulkorder_form_container') || {classList: {contains: function(){ return false; }}}).classList.contains('nonadaptive') ? 1 : 0
+				            nonadaptive: nonadaptive
 
 				        };
 
