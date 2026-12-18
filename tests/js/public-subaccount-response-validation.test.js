@@ -45,6 +45,26 @@ test('subaccount creation keeps the existing maximum-limit and legacy error resp
   assert.ok(createSubaccount.indexOf('window.location = b2bking_display_settings.subaccountsurl') !== -1);
 });
 
+test('subaccount creation reads form fields and permissions using native DOM', () => {
+  assert.ok(createSubaccount.includes("document.querySelector('input[name=\\"b2bking_subaccounts_new_account_username\\"]')"));
+  assert.ok(createSubaccount.includes("document.querySelector('input[name=\\"b2bking_subaccounts_new_account_email_address\\"]')"));
+  assert.ok(createSubaccount.includes("document.querySelector('input[name=\\"b2bking_subaccounts_new_account_container_content_element_checkbox_buy\\"]').checked"));
+  assert.ok(createSubaccount.includes('customFieldsInput.value.split(\';\')'));
+  assert.ok(createSubaccount.includes('document.querySelector(\'input[name="\'+textinput+\'"]\')'));
+  assert.ok(createSubaccount.includes('document.querySelector(\'select[name="\'+textinput+\'"]\')'));
+  assert.equal(createSubaccount.includes('$('), false);
+  assert.equal(createSubaccount.includes('jQuery('), false);
+});
+
+test('subaccount creation preserves native validation output and button loader handling', () => {
+  assert.ok(createSubaccount.includes('setValidationErrorsHtml(validationErrors)'));
+  assert.ok(createSubaccount.includes('setValidationErrorsText(b2bking_display_settings.newSubaccountAccountError)'));
+  assert.ok(createSubaccount.includes('validationErrorsContainers.forEach'));
+  assert.ok(createSubaccount.includes('createSubaccountButton.querySelector'));
+  assert.ok(createSubaccount.includes('document.createElement(\'img\')'));
+  assert.ok(createSubaccount.includes('createSubaccountIcon.parentNode.removeChild(createSubaccountIcon)'));
+});
+
 test('subaccount update reads the response body and redirects only when the returned ID matches', () => {
   assert.match(updateSubaccount, /return response\.text\(\)/);
   assert.match(updateSubaccount, /response\.trim\(\) !== String\(subaccountId\)/);
