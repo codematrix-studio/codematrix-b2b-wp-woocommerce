@@ -242,6 +242,19 @@ test('bulk order add-to-cart request uses immutable local bindings', () => {
   assert.ok(bulkOrderAddCartHandler.includes("action: 'b2bking_bulkorder_add_cart',"));
 });
 
+test('bulk order add-to-cart reads form state through native DOM and retains WooCommerce refresh bridge', () => {
+  assert.ok(bulkOrderAddCartHandler.includes("document.getElementById('b2bking_purchase_list_quantity_rules')"));
+  assert.ok(bulkOrderAddCartHandler.includes("document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')"));
+  assert.ok(bulkOrderAddCartHandler.includes('const listval = bulkorderAddButton.value;'));
+  assert.ok(bulkOrderAddCartHandler.includes('Array.from(textinput.classList)'));
+  assert.ok(bulkOrderAddCartHandler.includes("textinput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')"));
+  assert.ok(bulkOrderAddCartHandler.includes("bulkorderAddButton.querySelector('.b2bking_bulkorder_form_container_bottom_add_button_icon')"));
+  assert.ok(bulkOrderAddCartHandler.includes("document.createElement('img')"));
+  assert.ok(bulkOrderAddCartHandler.includes('bulkorderAddButton.innerHTML = svg + b2bking_display_settings.added_cart;'));
+  assert.equal((bulkOrderAddCartHandler.match(/jQuery\\s*\\(|\\$\\s*\\(/g) || []).length, 1);
+  assert.ok(bulkOrderAddCartHandler.includes("$( document.body ).trigger( 'wc_fragment_refresh' );"));
+});
+
 test('bulk order product clear handler uses immutable DOM lookups', () => {
   for (const name of ['clearButton', 'parent', 'productField', 'quantityField']) {
     assert.ok(bulkOrderProductClearHandler.includes('const ' + name + ' ='));
