@@ -2002,15 +2002,22 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const createSubaccountButton = event.target.closest('.b2bking_subaccounts_new_account_container_content_bottom_button');
 			if (!createSubaccountButton || createSubaccountButton.dataset.requestPending === '1') return;
 			// clear displayed validation errors
-			$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html('');
+			const validationErrorsContainers = document.querySelectorAll('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors');
+			function setValidationErrorsHtml(value){
+				validationErrorsContainers.forEach(function(element){ element.innerHTML = value; });
+			}
+			function setValidationErrorsText(value){
+				validationErrorsContainers.forEach(function(element){ element.textContent = value; });
+			}
+			setValidationErrorsHtml('');
 			let validationErrors = '';
 			// get username and email and password
 			let username = 123;
 			if (parseInt(b2bking_display_settings.disable_username_subaccounts) === 0){
-				username = $('input[name="b2bking_subaccounts_new_account_username"]').val().trim();
+				username = document.querySelector('input[name="b2bking_subaccounts_new_account_username"]').value.trim();
 			}
-			const email = $('input[name="b2bking_subaccounts_new_account_email_address"]').val().trim();
-			const password = $('input[name="b2bking_subaccounts_new_account_password"]').val().trim();
+			const email = document.querySelector('input[name="b2bking_subaccounts_new_account_email_address"]').value.trim();
+			const password = document.querySelector('input[name="b2bking_subaccounts_new_account_password"]').value.trim();
 
 			if (parseInt(b2bking_display_settings.disable_username_subaccounts) === 0){
 				// check against regex
@@ -2028,31 +2035,37 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			if (validationErrors !== ''){
 				// show errors
-				$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(validationErrors);
+				setValidationErrorsHtml(validationErrors);
 			} else {
 				// proceed with AJAX account registration request
 
 				// get all other data
-				const name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
-				const lastName = $('input[name="b2bking_subaccounts_new_account_last_name"]').val().trim();
-				const jobTitle = $('input[name="b2bking_subaccounts_new_account_job_title"]').val().trim();
-				const phone = $('input[name="b2bking_subaccounts_new_account_phone_number"]').val().trim();
+				const name = document.querySelector('input[name="b2bking_subaccounts_new_account_name"]').value.trim();
+				const lastName = document.querySelector('input[name="b2bking_subaccounts_new_account_last_name"]').value.trim();
+				const jobTitle = document.querySelector('input[name="b2bking_subaccounts_new_account_job_title"]').value.trim();
+				const phone = document.querySelector('input[name="b2bking_subaccounts_new_account_phone_number"]').value.trim();
 				
 				// checkboxes are true or false
-				const checkboxBuy = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').prop('checked'); 
-				const checkboxBuyApproval = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy_approval"]').prop('checked'); 
-				const checkboxViewOrders = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_orders"]').prop('checked');
-				const checkboxViewSubscriptions = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_subscriptions"]').prop('checked');
-				const checkboxViewOffers = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_offers"]').prop('checked');
-				const checkboxViewConversations = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_conversations"]').prop('checked');
-				const checkboxViewLists = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_lists"]').prop('checked');
+				const checkboxBuy = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').checked; 
+				const checkboxBuyApproval = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy_approval"]').checked; 
+				const checkboxViewOrders = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_orders"]').checked;
+				const checkboxViewSubscriptions = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_subscriptions"]').checked;
+				const checkboxViewOffers = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_offers"]').checked;
+				const checkboxViewConversations = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_conversations"]').checked;
+				const checkboxViewLists = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_lists"]').checked;
 
 				// replace icon with loader
 				// store icon
 				const buttonoriginal = createSubaccountButton.innerHTML;
 				createSubaccountButton.dataset.requestPending = '1';
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(createSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
-				$(createSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
+				const createSubaccountIcon = createSubaccountButton.querySelector('.b2bking_subaccounts_new_account_container_content_bottom_button_icon');
+				if (createSubaccountIcon && createSubaccountIcon.parentNode){
+					const loaderIcon = document.createElement('img');
+					loaderIcon.className = 'b2bking_loader_icon_button';
+					loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+					createSubaccountIcon.parentNode.insertBefore(loaderIcon, createSubaccountIcon);
+					createSubaccountIcon.parentNode.removeChild(createSubaccountIcon);
+				}
 
 				// send AJAX account creation request
 				const datavar = {
@@ -2075,11 +2088,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 		        };
 
 		        // get custom fields
-		        const customfields = jQuery('#b2bking_custom_new_subaccount_fields').val().split(';');
+		        const customFieldsInput = document.getElementById('b2bking_custom_new_subaccount_fields');
+		        const customfields = customFieldsInput ? customFieldsInput.value.split(';') : [];
 		        customfields.forEach(function(textinput) {
-		        	let value = jQuery('input[name="'+textinput+'"]').val();
+		        	const inputField = document.querySelector('input[name="'+textinput+'"]');
+		        	let value = inputField ? inputField.value : undefined;
 		        	if (value === '' || value === undefined){
-		        		value = jQuery('select[name="'+textinput+'"]').val();
+		        		const selectField = document.querySelector('select[name="'+textinput+'"]');
+		        		value = selectField ? selectField.value : undefined;
 		        	}
 		        	datavar[textinput] = value;
 		        });
@@ -2103,7 +2119,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				})
 				.then(function(response) {
 					if (typeof response !== 'string') {
-						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').text(b2bking_display_settings.newSubaccountAccountError);
+						setValidationErrorsText(b2bking_display_settings.newSubaccountAccountError);
 						if (createSubaccountButton.isConnected) {
 							createSubaccountButton.innerHTML = buttonoriginal;
 							delete createSubaccountButton.dataset.requestPending;
@@ -2111,14 +2127,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 						return;
 					}
 					if (response === 'error_maximum_subaccounts'){
-						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountMaximumSubaccountsError);
+						setValidationErrorsHtml(b2bking_display_settings.newSubaccountMaximumSubaccountsError);
 						// hide loader, restore button
 						if (createSubaccountButton.isConnected) {
 							createSubaccountButton.innerHTML = buttonoriginal;
 							delete createSubaccountButton.dataset.requestPending;
 						}
 					} else if (response.startsWith('error')){
-						$('.b2bking_subaccounts_new_account_container_content_bottom_validation_errors').html(b2bking_display_settings.newSubaccountAccountError+' '+response.substring(5));
+						setValidationErrorsHtml(b2bking_display_settings.newSubaccountAccountError+' '+response.substring(5));
 						// hide loader, restore button
 						if (createSubaccountButton.isConnected) {
 							createSubaccountButton.innerHTML = buttonoriginal;
