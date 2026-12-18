@@ -222,10 +222,12 @@ test('bulk order variation quantity helper scopes loop and total state', () => {
 test('bulk order add-to-cart uses immutable input snapshots', () => {
   for (const declaration of [
     'const bulkorderAddButton = this;',
-    "const invalidQuantity = $('#b2bking_purchase_list_quantity_rules').length ? $('.b2bking_bulkorder_form_container_content_line_qty:invalid')[0] : null;",
-    'const listval = $(this).val();',
-    "const classList = $(textinput).attr('class').split(/\\s+/);",
-    "const productID = item.split('_')[4];"
+    "const quantityRulesField = document.getElementById('b2bking_purchase_list_quantity_rules');",
+    "const invalidQuantity = quantityRulesField",
+    'const listval = bulkorderAddButton.value;',
+    'const classList = Array.from(textinput.classList);',
+    "const productID = item.split('_')[4];",
+    "const quantityField = textinput.parentElement"
   ]) {
     assert.ok(bulkOrderSection.includes(declaration));
   }
