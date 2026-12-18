@@ -570,6 +570,7 @@
 
 		document.body.addEventListener('click', function(event){
 			const quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
+			const quoteSubmitButton = document.getElementById('b2bking_request_custom_quote_button');
 			if (!quoteButton) return;
 		
 			let location = 'standard';
@@ -782,12 +783,12 @@
 								}
 
 	        			        				// if user is logged in redirect to conversation, else show alert
-	        			        				if($('#b2bking_request_custom_quote_name').length){
+	        			        				if (quoteNameField){
 	        			        					if (parseInt(b2bking_display_settings.quote_request_success_message) === 1){
 	        			        						alert(b2bking_display_settings.quote_request_success);
 	        			        					}
 
-	        			        					$('#b2bking_request_custom_quote_button').css('display','none');
+	        			        					if (quoteSubmitButton) quoteSubmitButton.style.display = 'none';
 	        			        					window.location.reload();
 	        			        				} else {
 	        			        				    window.location = conversationurl;
@@ -864,12 +865,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 								}
 
 	        				// if user is logged in redirect to conversation, else show alert
-	        				if($('#b2bking_request_custom_quote_name').length || parseInt(b2bking_display_settings.quote_without_message) === 1){
+	        				if (quoteNameField || parseInt(b2bking_display_settings.quote_without_message) === 1){
 	        					if (parseInt(b2bking_display_settings.quote_request_success_message) === 1){
 	        						alert(b2bking_display_settings.quote_request_success);
 	        					}
 	        					
-	        					$('#b2bking_request_custom_quote_button').css('display','none');
+	        					if (quoteSubmitButton) quoteSubmitButton.style.display = 'none';
 	        					if (b2bking_display_settings.quote_request_url_redirect === ''){
 	        						window.location.reload();
 	        					} else {
@@ -892,7 +893,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 					
 				} else {
 
-					$('#b2bking_request_custom_quote_email')[0].reportValidity();
+					if (quoteEmailField) quoteEmailField.reportValidity();
 
 					//alert(b2bking_display_settings.quote_request_invalid_email);
 				}
