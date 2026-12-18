@@ -587,7 +587,7 @@ test('subaccount order rejection uses immutable local bindings', () => {
 });
 
 test('registration field setup uses immutable local bindings', () => {
-  for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleSelector', 'selectedRoleContainer']) {
+  for (const name of ['optionalLabel', 'requiredMarker', 'selectedRoleDropdown', 'selectedValue', 'selectedRoleClass', 'selectedRoleContainer']) {
     assert.ok(customRegistrationFieldsSection.includes('const ' + name + ' ='));
     assert.ok(!customRegistrationFieldsSection.includes('var ' + name + ' ='));
     if (name !== 'selectedValue') {
@@ -595,11 +595,16 @@ test('registration field setup uses immutable local bindings', () => {
     }
   }
   for (const declaration of [
-    "const vatCountries = $('#b2bking_vat_number_registration_field_countries').val();",
     "const billingCountry = $('#billing_country').val();",
     "const selectedCountry = String(countryField.value || '');",
     "const selectedPaymentMethod = String(paymentMethodField.value || '');",
-    "const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').prop('placeholder');",
+    "const selectedRoleClass = 'b2bking_custom_registration_' + selectedValue;",
+    "const vatCountriesField = document.getElementById('b2bking_vat_number_registration_field_countries');",
+    "const selectedCountryField = document.querySelector('.b2bking_country_field_selector select, .b2bking_country_field_selector input[type=\\\"hidden\\\"]');",
+    "const billingCountryField = document.querySelector('select#billing_country');",
+    "const vatCountriesField = document.querySelector('#b2bking_custom_billing_vat_countries_field input');",
+    "const vatCountries = vatCountriesField ? vatCountriesField.placeholder : undefined;",
+    "const billingCountryField = document.querySelector('#billing_country');",
     "const countryField = event.target;",
     "const paymentMethodField = event.target;",
     "const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();",
