@@ -13,7 +13,7 @@ const source = fs.readFileSync(
 
 function extractDeliveryCountryVatLifecycle() {
   const startMarker = '// Check if delivery country is different than shop country.';
-  const endMarker = '// add validation via JS to checkout';
+  const endMarker = '// Validate visible custom required fields before the classic checkout is submitted.';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Delivery-country VAT request generation must exist');
   const end = source.indexOf(endMarker, start + startMarker.length);
