@@ -1116,8 +1116,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  	if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 		  		// get field;
 		  		const thumbnailField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str') : null;
-		  		const field = thumbnailField ? thumbnailField.value : undefined;
-		  		const itemsArray = field.split('|');
+		  		const field = thumbnailField ? thumbnailField.value : '';
+		  		const itemsArray = typeof field === 'string' && field !== '' ? field.split('|') : [];
 		  		// foreach condition, add condition, add new item
 		  		itemsArray.forEach(function(item){
 		  			if (item !== 'no'){
@@ -1164,7 +1164,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				const itemName = itemNameField ? itemNameField.textContent : '';
 
 				if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
-					if (thumbnails[thumbnr] !== 'no'){
+					if (thumbnails[thumbnr] && thumbnails[thumbnr] !== 'no'){
 						// add name + images
 						tempvalues.push([{ text: itemName, margin: [7, 7, 7, 7] },{
 								image: thumbnails[thumbnr],
