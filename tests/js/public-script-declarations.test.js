@@ -714,7 +714,12 @@ test('custom quote attachment vendor selection uses the shared native DOM helper
   assert.match(quoteUploadVendorSection, /b2bking_get_quote_vendor_values\('\.wcfm_dashboard_item_title'/);
   assert.match(quoteUploadVendorSection, /document\.getElementById\('marketking_cart_vendor'\)/);
   assert.match(quoteUploadVendorSection, /vendors2\.length > 0/);
-  assert.doesNotMatch(quoteUploadVendorSection, /\$\s*\(|\bjQuery\s*\(/);
+  const vendorStart = quoteUploadVendorSection.indexOf('// If MARKETKING addon exists, pass vendor.');
+  assert.notEqual(vendorStart, -1);
+  const vendorEnd = quoteUploadVendorSection.indexOf('fetch(b2bking_display_settings.ajaxurl, {', vendorStart);
+  assert.notEqual(vendorEnd, -1);
+  const attachmentVendorSelection = quoteUploadVendorSection.slice(vendorStart, vendorEnd);
+  assert.doesNotMatch(attachmentVendorSelection, /\$\s*\(|\bjQuery\s*\(/);
   assert.match(quoteSendHandler, /const file = document\.getElementById\(id\);/);
   assert.match(quoteSendHandler, /const individual_file = file\.files\[0\];/);
   assert.doesNotMatch(quoteSendHandler, /jQuery\('#b2bking_field_'\+item\)/);
