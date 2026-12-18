@@ -51,22 +51,11 @@ function createHarness() {
         output.consoleLogs.push(args);
       }
     },
-    $(selector) {
-      if (selector === '.b2bking_subaccounts_new_account_container_content_bottom_validation_errors') {
-        return {
-          html(value) {
-            output.validationMessage = value;
-          }
-        };
-      }
-      if (selector === '.b2bking_subaccounts_new_account_container_content_bottom_button') {
-        return {
-          html(value) {
-            output.restoredButton = value;
-          }
-        };
-      }
-      throw new Error('Unexpected selector: ' + selector);
+    setValidationErrorsHtml(value) {
+      output.validationMessage = value;
+    },
+    setValidationErrorsText(value) {
+      output.validationMessage = value;
     }
   };
 
