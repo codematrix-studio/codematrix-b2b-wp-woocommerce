@@ -753,8 +753,10 @@ test('accounting subtotal helpers use correctly scoped state bindings', () => {
 });
 
 test('bulk-order mode snapshots use immutable declarations', () => {
-  assert.ok(source.includes("const isIndigo = $('#b2bking_indigo_order_form').val();"));
-  assert.ok(source.includes("const isCream = $('#b2bking_indigo_order_form.b2bking_cream_order_form').val();"));
+  assert.ok(source.includes("const indigoOrderForm = document.querySelector('#b2bking_indigo_order_form');"));
+  assert.ok(source.includes('const isIndigo = indigoOrderForm ? indigoOrderForm.value : undefined;'));
+  assert.ok(source.includes("const creamOrderForm = document.querySelector('#b2bking_indigo_order_form.b2bking_cream_order_form');"));
+  assert.ok(source.includes('const isCream = creamOrderForm ? creamOrderForm.value : undefined;'));
   assert.ok(!source.includes("var isIndigo ="));
   assert.ok(!source.includes("var isCream ="));
   assert.ok(source.includes('if (isIndigo === undefined){'));
