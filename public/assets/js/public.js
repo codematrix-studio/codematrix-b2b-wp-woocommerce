@@ -1051,7 +1051,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 		
 		// offer download
-		document.body.addEventListener('click', async function(event){
+		document.body.addEventListener('click', function(event){
 			const offerDownloadButton = event.target.closest('.b2bking_offer_download');
 			if (!offerDownloadButton) return;
 
@@ -1095,21 +1095,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			});
 
-			async function getImageDataUrl(image){
-				if (!image) return '';
-				if (!image.complete){
-					await new Promise(function(resolve){
-						const finish = function(){
-							image.removeEventListener('load', finish);
-							image.removeEventListener('error', finish);
-							resolve();
-						};
-						image.addEventListener('load', finish);
-						image.addEventListener('error', finish);
-						if (image.complete) finish();
-					});
-				}
-				if (!image.complete || image.naturalWidth === 0 || image.naturalHeight === 0) return '';
+			function getImageDataUrl(image){
+				if (!image || !image.complete || image.naturalWidth === 0 || image.naturalHeight === 0) return '';
 				try {
 					const canvas = document.createElement('canvas');
 					canvas.width = image.naturalWidth;
@@ -1124,8 +1111,26 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			}
 
+			function waitForImage(image) {
+				if (!image || image.complete) return Promise.resolve();
+				return new Promise(function(resolve){
+					const finish = function(){
+						image.removeEventListener('load', finish);
+						image.removeEventListener('error', finish);
+						resolve();
+					};
+					image.addEventListener('load', finish);
+					image.addEventListener('error', finish);
+					if (image.complete) finish();
+				});
+			}
+
+			const imagesToWaitFor = Array.from(document.querySelectorAll('.b2bking_hidden_img'));
+			if (logoImage) imagesToWaitFor.push(logoImage);
+			Promise.all(imagesToWaitFor.map(waitForImage)).then(function(){
+
 			const imgToExport = document.getElementById('b2bking_img_logo');
-			const dataURL = await getImageDataUrl(imgToExport);
+			const dataURL = getImageDataUrl(imgToExport);
 
 	  		// get all thumbnails 
 	  		const thumbnails = [];
@@ -1137,17 +1142,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  		const field = thumbnailField ? thumbnailField.value : '';
 		  		const itemsArray = typeof field === 'string' && field !== '' ? field.split('|') : [];
 		  		// foreach condition, add condition, add new item
-		  		for (const item of itemsArray){
+		  		itemsArray.forEach(function(item){
 		  			if (item !== 'no'){
 		  				const idimg = 'b2bking_img_logo'+thumbnr+offernr;
 						const imgToExport = document.getElementById(idimg);
 						thumbnr++;
-						const datau = await getImageDataUrl(imgToExport);
+						const datau = getImageDataUrl(imgToExport);
 						thumbnails.push(datau === '' ? 'no' : datau);
 			  			} else {
 			  				thumbnails.push('no');
 			  			}
-		  		}		  	}
+		  		});		  	}
 
 		  	thumbnr = 0;
 			const customTextField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text') : null;
@@ -1427,6 +1432,10 @@ function hasPdfFontFiles(fontFiles, virtualFiles) {
 					window.console.warn('CodeMatrix B2B: PDF generation failed.', error);
 				}
 			}
+		}).catch(function(error){
+				buttondownload.innerHTML = '<svg class="b2bking_myaccount_individual_offer_bottom_line_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 23 23" style="display: block;"><path fill="#fff" d="M11.5 1.438a10.063 10.063 0 1 0 0 20.125 10.063 10.063 0 0 0 0-20.125Zm-1.438 14.08L6.47 11.924l1.143-1.143 2.45 2.451 5.326-5.326 1.148 1.14-6.474 6.472Z"></path></svg> PDF';
+				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: PDF preparation failed.', error);
+			});
 		});
 		
 
