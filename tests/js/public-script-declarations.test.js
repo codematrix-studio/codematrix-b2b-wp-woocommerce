@@ -707,14 +707,17 @@ test('custom quote no-file vendor selection uses the shared native DOM helper', 
   assert.match(source, /if \(!values\.includes\(value\)\)/);
 });
 
-test('custom quote attachment vendor collections use immutable references', () => {
-  assert.doesNotMatch(quoteUploadVendorSection, /\bvar\s+vendors2?\s*=/);
-  const vendorDeclarations = quoteUploadVendorSection.match(/const vendors2? = \[\];/g) || [];
-  assert.equal(vendorDeclarations.length, 5);
-  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors = [];').length, 3);
-  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors2 = [];').length, 2);
-  assert.match(quoteUploadVendorSection, /vendors\.push\(value\)/);
-  assert.match(quoteUploadVendorSection, /vendors2\.push\(value\)/);
+test('custom quote attachment vendor selection uses the shared native DOM helper', () => {
+  assert.doesNotMatch(quoteUploadVendorSection, /\bvar\s+/);
+  assert.match(quoteUploadVendorSection, /b2bking_get_quote_vendor_values\('\.variation dd\.variation-Vendor/);
+  assert.match(quoteUploadVendorSection, /b2bking_get_quote_vendor_values\('\.variation dd\.variation-Store/);
+  assert.match(quoteUploadVendorSection, /b2bking_get_quote_vendor_values\('\.wcfm_dashboard_item_title'/);
+  assert.match(quoteUploadVendorSection, /document\.getElementById\('marketking_cart_vendor'\)/);
+  assert.match(quoteUploadVendorSection, /vendors2\.length > 0/);
+  assert.doesNotMatch(quoteUploadVendorSection, /\$\s*\(|\bjQuery\s*\(/);
+  assert.match(quoteSendHandler, /const file = document\.getElementById\(id\);/);
+  assert.match(quoteSendHandler, /const individual_file = file\.files\[0\];/);
+  assert.doesNotMatch(quoteSendHandler, /jQuery\('#b2bking_field_'\+item\)/);
 });
 
 test('custom quote submission uses immutable local references', () => {
