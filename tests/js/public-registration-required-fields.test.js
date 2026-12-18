@@ -185,7 +185,7 @@ test('registration visibility uses native DOM and displays only the selected rol
   const registrationFunction = source
     .split('function showHideRegistrationFields(){')[1]
     .split('// Debounce checkout refreshes per field')[0];
-  assert.doesNotMatch(registrationFunction, /\\bjQuery\\b|\\$\\s*\\(/);
+  assert.doesNotMatch(registrationFunction, /jQuery|\$\s*\(/);
 
   harness.context.showHideRegistrationFields();
 
