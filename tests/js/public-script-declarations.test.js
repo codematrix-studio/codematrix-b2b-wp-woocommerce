@@ -438,12 +438,19 @@ test('Greenshift quantity integration uses immutable local bindings', () => {
 });
 
 
-test('variation class helper uses explicit block-scoped state', () => {
+test('variation class helper uses native DOM access and explicit block-scoped state', () => {
   assert.doesNotMatch(variationClassHelper, /\bvar\s+[A-Za-z_$][\w$]*/);
   assert.match(variationClassHelper, /const classes =/);
+  assert.match(variationClassHelper, /line\.getAttribute\('class'\)/);
+  assert.match(variationClassHelper, /line && typeof line\.getAttribute === 'function'/);
+  assert.doesNotMatch(variationClassHelper, /(?:[$]|jQuery)\s*\(/);
   assert.match(variationClassHelper, /let variationClass =/);
   assert.match(variationClassHelper, /for \(let i = 0;/);
   assert.match(variationClassHelper, /const match =/);
+  assert.ok(source.includes('line_has_sumup_variations(textinputparent[0])'));
+  assert.ok(source.includes('line_has_sumup_variations(quantityLine)'));
+  assert.ok(source.includes('line_has_sumup_variations(checkboxLine)'));
+  assert.doesNotMatch(source, /line_has_sumup_variations\(jQuery\(/);
 });
 
 
