@@ -2303,7 +2303,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const approveOrderButton = event.target.closest('#b2bking_approve_order');
 			if (!approveOrderButton || approveOrderButton.disabled) return;
 
-			const orderid = $('#b2bking_order_number').val();
+			const orderNumberField = document.getElementById('b2bking_order_number');
+			const orderid = orderNumberField ? orderNumberField.value : undefined;
 
 			if (confirm(b2bking_display_settings.approve_order_confirm)){
 				const approveOrderWasDisabled = approveOrderButton.disabled;
@@ -2335,7 +2336,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 					if (parseInt(b2bking_display_settings.approve_order_redirect_payment) === 0){
 						window.location.reload();
 					} else {
-						window.location = $('#b2bking_pay_now_url').val();
+						const payNowField = document.getElementById('b2bking_pay_now_url');
+						window.location = payNowField ? payNowField.value : undefined;
 					}
 				})
 				.catch(function(error){
