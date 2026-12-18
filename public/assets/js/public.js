@@ -1921,40 +1921,50 @@ fetch(b2bking_display_settings.ajaxurl, {
 			});
 		}
 
-		// add validation via JS to checkout
+		// Validate visible custom required fields before the classic checkout is submitted.
 		if (parseInt(b2bking_display_settings.disable_checkout_required_validation) === 0){
+			document.body.addEventListener('click', function(event){
+				if (!event.target.closest('form.woocommerce-checkout #place_order')) return;
 
-			jQuery(function($){
-			    document.body.addEventListener('click', function(e){
-					if (!e.target.closest('form.woocommerce-checkout #place_order')) return;
-			   		let invalid = 'no';
-			        const fields = $(".b2bking_custom_field_req_required");
-			        $.each(fields, function(i, field) {
-				       	if ($(field).parent().parent().css('display') !== 'none' && $(field).parent().css('display') !== 'none'){
-				       		if (!field.value || field.type === 'checkbox'){
-				       			const parent = $(field).parent();
+				let invalid = false;
+				document.querySelectorAll('.b2bking_custom_field_req_required').forEach(function(field){
+					const fieldParent = field.parentElement;
+					const fieldGrandparent = fieldParent ? fieldParent.parentElement : null;
+					if (!fieldParent || !fieldGrandparent) {
+						return;
+					}
 
-				       			const text = parent.find('label').text().slice(0,-2);
-				       			if (text === ''){
-				       				const parent = $(field).parent().parent();
-				       				const text = parent.find('label').text().slice(0,-2);
-				       				alert(text + ' ' + b2bking_display_settings.is_required);
-				       			} else {
-				       				alert(text + ' ' + b2bking_display_settings.is_required);
-				       			}
-				       			invalid = 'yes';
-				       		}
-				       	}
-			       }); 
-			    	
-			    	if (invalid === 'yes'){
-			    		e.preventDefault();
-			    		$('#b2bking_js_based_invalid').val('invalid');
-			    	} else {
-			    		$('#b2bking_js_based_invalid').val('0');
-			    	}     	
-	   
-			    });
+					if (window.getComputedStyle(fieldGrandparent).display === 'none' ||
+						window.getComputedStyle(fieldParent).display === 'none') {
+						return;
+					}
+
+					if (!field.value || field.type === 'checkbox') {
+						const getFieldLabelText = function(container){
+							return Array.from(container.querySelectorAll('label'))
+								.map(function(label){ return label.textContent || ''; })
+								.join('')
+								.slice(0, -2);
+						};
+
+						let labelText = getFieldLabelText(fieldParent);
+						if (labelText === '') {
+							labelText = getFieldLabelText(fieldGrandparent);
+						}
+
+						alert(labelText + ' ' + b2bking_display_settings.is_required);
+						invalid = true;
+					}
+				});
+
+				const invalidField = document.getElementById('b2bking_js_based_invalid');
+				if (invalidField) {
+					invalidField.value = invalid ? 'invalid' : '0';
+				}
+
+				if (invalid) {
+					event.preventDefault();
+				}
 			});
 		}
 
