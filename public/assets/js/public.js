@@ -2654,31 +2654,45 @@ const datavar = {
 			const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
 			if (!productSearchField) return;
 			const searchToken = b2bking_begin_bulkorder_search(productSearchField);
-			const parent = $(productSearchField).parent();
-			let inputValue = $(productSearchField).val();
+			const parent = productSearchField.parentElement;
+			let inputValue = productSearchField.value;
 			const searchValue = String(inputValue || '');
-			let searchbyval = $('#b2bking_bulkorder_searchby_select').val();
+			const searchByField = document.getElementById('b2bking_bulkorder_searchby_select');
+			let searchbyval = searchByField ? searchByField.value : undefined;
 			if (typeof(searchbyval) === "undefined"){
 				searchbyval = 'productname';
 			}
-			parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<img class="b2bking_loader_img" src="'+b2bking_display_settings.loaderurl+'">');
-			parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').css('display','block');
+			const liveSearchContainer = parent ? parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch') : null;
+			if (liveSearchContainer){
+				liveSearchContainer.innerHTML = '<img class="b2bking_loader_img" src="'+b2bking_display_settings.loaderurl+'">';
+				liveSearchContainer.style.display = 'block';
+			}
 
-			const excludeval = $('.b2bking_bulkorder_exclude').val();
-			const productlistval = $('.b2bking_bulkorder_product_list').val();
-			const tagval = $('.b2bking_bulkorder_tag').val();
-			const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();
-			const sortby = $('.b2bking_bulkorder_sortby').val();
-			const instock = $('.b2bking_bulkorder_instock').val();
+			const excludeField = document.querySelector('.b2bking_bulkorder_exclude');
+			const excludeval = excludeField ? excludeField.value : undefined;
+			const productListField = document.querySelector('.b2bking_bulkorder_product_list');
+			const productlistval = productListField ? productListField.value : undefined;
+			const tagField = document.querySelector('.b2bking_bulkorder_tag');
+			const tagval = tagField ? tagField.value : undefined;
+			let categoryContainer = productSearchField;
+			for (let i = 0; i < 4 && categoryContainer; i++){
+				categoryContainer = categoryContainer.parentElement;
+			}
+			const categoryField = categoryContainer ? categoryContainer.querySelector('.b2bking_bulkorder_category') : null;
+			const categoryval = categoryField ? categoryField.value : undefined;
+			const sortByField = document.querySelector('.b2bking_bulkorder_sortby');
+			const sortby = sortByField ? sortByField.value : undefined;
+			const inStockField = document.querySelector('.b2bking_bulkorder_instock');
+			const instock = inStockField ? inStockField.value : undefined;
 
 
 			if (inputValue.length > 0){ // min x chars
 
 				// set timer for 600ms before loading the ajax search (resource consuming)
-				b2bking_schedule_bulkorder_search(productSearchField, parent[0], searchToken, searchValue, 600, function(){
+				b2bking_schedule_bulkorder_search(productSearchField, parent, searchToken, searchValue, 600, function(){
 
 					// if in the last 2 seconds there's been no new searches or input
-					if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)){
+					if (b2bking_is_current_bulkorder_search(productSearchField, parent, searchToken, searchValue)){
 						// run search AJAX function 
 						const formids = getIdsInForm();
 						inputValue = inputValue.trim();
@@ -2689,7 +2703,7 @@ const datavar = {
 				            exclude: excludeval,
 				            tag: tagval,
 				            productlist: productlistval,
-				            purchaselistid: $('#purchase_list_id').val(),
+				            purchaselistid: (document.getElementById('purchase_list_id') || {}).value,
 				            category: categoryval,
 				            sortby: sortby,
 				            instock: instock,
@@ -2697,7 +2711,7 @@ const datavar = {
 				            idsinform: JSON.stringify(formids),
 				            dataType: 'json',
 				            is_product: b2bking_display_settings.bulkorder_is_product,
-				            nonadaptive: jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0
+				            nonadaptive: (document.querySelector('.b2bking_bulkorder_form_container') || {classList: {contains: function(){ return false; }}}).classList.contains('nonadaptive') ? 1 : 0
 
 				        };
 
@@ -2719,7 +2733,7 @@ const datavar = {
 						})
 						.then(function(response) {							let display = '';
 							const results = response;
-							if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)){
+							if (b2bking_is_current_bulkorder_search(productSearchField, parent, searchToken, searchValue)){
 								if (parseInt(results) !== 1234){ // 1234 Integer for Empty
 									const resultsObject = JSON.parse(results);
 									Object.keys(resultsObject).forEach(function (key) {
@@ -2767,22 +2781,22 @@ const datavar = {
 									display = '<span class="b2bking_classic_noproducts_found">'+b2bking_display_settings.no_products_found+'</span>';
 								}
 								
-								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html(display);
+								if (liveSearchContainer) liveSearchContainer.innerHTML = display;
 							}
 
 			
 						})
 						.catch(function(error) {
 							console.warn('CodeMatrix B2B: bulk-order product search failed.', error);
-							if (b2bking_is_current_bulkorder_search(productSearchField, parent[0], searchToken, searchValue)) {
-								parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').html('<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>');
+							if (b2bking_is_current_bulkorder_search(productSearchField, parent, searchToken, searchValue)) {
+								if (liveSearchContainer) liveSearchContainer.innerHTML = '<span class="b2bking_classic_noproducts_found">' + b2bking_display_settings.no_products_found + '</span>';
 							}
 						});
 					}
 				});
 				
 			} else {
-				parent.find('.b2bking_bulkorder_form_container_content_line_livesearch').css('display','none');
+				if (liveSearchContainer) liveSearchContainer.style.display = 'none';
 			}
 		});
 
