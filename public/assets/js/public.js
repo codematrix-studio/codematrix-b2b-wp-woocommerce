@@ -1682,7 +1682,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			let vatnumber = '';
 			let vatNumberField = null;
 
-			const vatnumberfieldid = $('#b2bking_vat_number_registration_field_number').val();
+			const vatNumberFieldIdField = document.getElementById('b2bking_vat_number_registration_field_number');
+			const vatnumberfieldid = vatNumberFieldIdField ? vatNumberFieldIdField.value : undefined;
 			if (vatnumberfieldid && vatnumberfieldid.trim() !== '') {
 				const vatNumberBlocksField = document.getElementById('shipping-b2bking-b2bking_custom_field_' + vatnumberfieldid);
 				const vatnumberblocks = vatNumberBlocksField ? vatNumberBlocksField.value : '';
@@ -1802,12 +1803,22 @@ fetch(b2bking_display_settings.ajaxurl, {
 			b2bking_invalidate_vat_validation();
 			eraseCookie('b2bking_validated_vat_status');
 			eraseCookie('b2bking_validated_vat_number');
-			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validatevat);
-			$('#b2bking_vat_number_registration_field').prop('readonly', false);
-			if (clearVatField) {
-				$('#b2bking_vat_number_registration_field').val('');
+
+			const validateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');
+			if (validateButton) {
+				validateButton.textContent = b2bking_display_settings.validatevat;
+				validateButton.disabled = false;
 			}
-			$('#b2bking_checkout_registration_validate_vat_button').prop('disabled', false);
+
+			const vatNumberField = document.getElementById('b2bking_vat_number_registration_field');
+			if (vatNumberField) {
+				vatNumberField.readOnly = false;
+				if (clearVatField) {
+					vatNumberField.value = '';
+				}
+			}
+
+			// WooCommerce listens for update_checkout as a jQuery event.
 			$(document.body).trigger("update_checkout");
 		}
 
@@ -1832,7 +1843,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 		document.body.addEventListener('change', function(event){
 			const vatInput = event.target.closest('#b2bking_vat_number_registration_field, .b2bking_vat_field_container input[type="text"], [id*="-b2bking-b2bking_custom_field_"]');
 			if (!vatInput) return;
-			const vatFieldId = $('#b2bking_vat_number_registration_field_number').val();
+			const vatFieldIdField = document.getElementById('b2bking_vat_number_registration_field_number');
+			const vatFieldId = vatFieldIdField ? vatFieldIdField.value : undefined;
 			if (vatInput.id.indexOf('-b2bking-b2bking_custom_field_') !== -1 && vatInput.id !== 'billing-b2bking-b2bking_custom_field_' + vatFieldId && vatInput.id !== 'shipping-b2bking-b2bking_custom_field_' + vatFieldId) {
 				return;
 			}

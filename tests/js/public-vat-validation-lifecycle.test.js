@@ -21,6 +21,16 @@ function extractVatLifecycle() {
   return source.slice(start, end);
 }
 
+function extractResetVatFunction() {
+  const startMarker = 'function resetVatValidation(clearVatField) {';
+  const endMarker = '// Only re-run validation when the country value actually changes.';
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'VAT reset function must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, 'VAT reset function must end before country-change handling');
+  return source.slice(start, end);
+}
+
 function createField(value) {
   return {
     value,
@@ -116,4 +126,95 @@ test('the click response and error callbacks verify the snapshot before changing
 
   const resetBlock = source.slice(resetStart, source.indexOf('// Only re-run validation when the country value actually changes.', resetStart));
   assert.ok(resetBlock.includes('b2bking_invalidate_vat_validation()'));
+});
+
+
+function createResetHarness({includeButton = true, includeVatField = true} = {}) {
+  const calls = [];
+  const body = {};
+  const elements = {};
+  if (includeButton) {
+    elements.b2bking_checkout_registration_validate_vat_button = {
+      textContent: 'Validating…',
+      disabled: true
+    };
+  }
+  if (includeVatField) {
+    elements.b2bking_vat_number_registration_field = {
+      value: 'DE123456789',
+      readOnly: true
+    };
+  }
+  const document = {
+    body,
+    getElementById(id) {
+      return elements[id] || null;
+    }
+  };
+  const context = {
+    document,
+    b2bking_display_settings: {validatevat: 'Validate VAT'},
+    b2bking_invalidate_vat_validation() {
+      calls.push('invalidate');
+    },
+    eraseCookie(name) {
+      calls.push('erase:' + name);
+    },
+    $(target) {
+      assert.equal(target, body);
+      return {
+        trigger(eventName) {
+          calls.push('trigger:' + eventName);
+        }
+      };
+    }
+  };
+
+  vm.runInNewContext(extractResetVatFunction(), context);
+
+  return {
+    calls,
+    elements,
+    reset(clearVatField) {
+      context.resetVatValidation(clearVatField);
+    }
+  };
+}
+
+test('VAT reset restores the button and clears the VAT number when requested', () => {
+  const harness = createResetHarness();
+
+  harness.reset(true);
+
+  assert.equal(harness.elements.b2bking_checkout_registration_validate_vat_button.textContent, 'Validate VAT');
+  assert.equal(harness.elements.b2bking_checkout_registration_validate_vat_button.disabled, false);
+  assert.equal(harness.elements.b2bking_vat_number_registration_field.readOnly, false);
+  assert.equal(harness.elements.b2bking_vat_number_registration_field.value, '');
+  assert.deepEqual(harness.calls, [
+    'invalidate',
+    'erase:b2bking_validated_vat_status',
+    'erase:b2bking_validated_vat_number',
+    'trigger:update_checkout'
+  ]);
+});
+
+test('VAT reset keeps the entered number when field clearing is not requested', () => {
+  const harness = createResetHarness();
+
+  harness.reset(false);
+
+  assert.equal(harness.elements.b2bking_vat_number_registration_field.readOnly, false);
+  assert.equal(harness.elements.b2bking_vat_number_registration_field.value, 'DE123456789');
+});
+
+test('VAT reset safely handles checkout fragments without the VAT fields', () => {
+  const harness = createResetHarness({includeButton: false, includeVatField: false});
+
+  assert.doesNotThrow(() => harness.reset(true));
+  assert.deepEqual(harness.calls, [
+    'invalidate',
+    'erase:b2bking_validated_vat_status',
+    'erase:b2bking_validated_vat_number',
+    'trigger:update_checkout'
+  ]);
 });
