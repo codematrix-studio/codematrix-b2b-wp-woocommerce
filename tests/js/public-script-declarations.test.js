@@ -305,12 +305,18 @@ test('bulk order product search response uses immutable bindings', () => {
 test('bulk order product search uses immutable filter snapshots', () => {
   for (const declaration of [
     "const searchValue = String(inputValue || '');",
-    "const excludeval = $('.b2bking_bulkorder_exclude').val();",
-    "const productlistval = $('.b2bking_bulkorder_product_list').val();",
-    "const tagval = $('.b2bking_bulkorder_tag').val();",
-    "const categoryval = $(productSearchField).parent().parent().parent().parent().find('.b2bking_bulkorder_category').val();",
-    "const sortby = $('.b2bking_bulkorder_sortby').val();",
-    "const instock = $('.b2bking_bulkorder_instock').val();",
+    "const excludeField = document.querySelector('.b2bking_bulkorder_exclude');",
+    "const excludeval = excludeField ? excludeField.value : undefined;",
+    "const productListField = document.querySelector('.b2bking_bulkorder_product_list');",
+    "const productlistval = productListField ? productListField.value : undefined;",
+    "const tagField = document.querySelector('.b2bking_bulkorder_tag');",
+    "const tagval = tagField ? tagField.value : undefined;",
+    "const categoryField = categoryContainer ? categoryContainer.querySelector('.b2bking_bulkorder_category') : null;",
+    "const categoryval = categoryField ? categoryField.value : undefined;",
+    "const sortByField = document.querySelector('.b2bking_bulkorder_sortby');",
+    "const sortby = sortByField ? sortByField.value : undefined;",
+    "const inStockField = document.querySelector('.b2bking_bulkorder_instock');",
+    "const instock = inStockField ? inStockField.value : undefined;",
     "const formids = getIdsInForm();",
     "const datavar = {\n\t\t            action: 'b2bking_ajax_search',"
   ]) {
@@ -326,7 +332,7 @@ test('bulk order input and product-search lookups use const', () => {
     "const value = quantityField.value;",
     "const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');",
     "const searchToken = b2bking_begin_bulkorder_search(productSearchField);",
-    "const parent = $(productSearchField).parent();"
+    "const parent = productSearchField.parentElement;"
   ]) {
     assert.ok(bulkOrderSection.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
