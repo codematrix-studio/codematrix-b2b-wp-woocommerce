@@ -2276,10 +2276,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 					deleteSubaccountIcon.parentNode.removeChild(deleteSubaccountIcon);
 				}
 
-				const datavar = {
+								const subaccountIdField = document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button');
+				const subaccountId = subaccountIdField ? subaccountIdField.value.trim() : '';
+const datavar = {
 		            action: 'b2bkingrejectuser',
 		            security: b2bking_display_settings.security,
-		            user: (document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button') || {}).value || '',
+		            user: subaccountId,
 		            issubaccount: 'yes',
 		        };
 
