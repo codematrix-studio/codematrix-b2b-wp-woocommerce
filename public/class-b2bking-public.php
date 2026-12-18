@@ -12223,6 +12223,8 @@ class B2bking_Public{
 		$pdf_download_language = apply_filters('b2bking_pdf_downloads_language', 'english');
 		if ($pdf_download_language === 'thai') {
 			wp_enqueue_script('vfsfonts_thai', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts_thai.js', __FILE__), array('vfsfonts'), false, true);
+		} elseif ($pdf_download_language === 'japanese') {
+			wp_enqueue_script('vfsfonts_japanese', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts_japanese.js', __FILE__), array('vfsfonts'), false, true);
 		}
 
 		ob_start();

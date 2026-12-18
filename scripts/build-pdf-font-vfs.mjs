@@ -22,4 +22,19 @@ function buildVfs(outputName, fontNames, required = true) {
 }
 
 buildVfs('vfs_fonts_thai.js', ['Sarabun-Regular.ttf', 'Sarabun-Bold.ttf', 'Sarabun-Italic.ttf', 'Sarabun-BoldItalic.ttf']);
-buildVfs('vfs_fonts_japanese.js', ['NotoSansJP-Regular.otf'], false);
+async function buildRemoteVfs(outputName, fontName, url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error('Could not download PDF font ' + fontName + ': HTTP ' + response.status);
+  }
+  const vfs = { [fontName]: Buffer.from(await response.arrayBuffer()).toString('base64') };
+  const source = 'this.pdfMake = this.pdfMake || {}; this.pdfMake.vfs = Object.assign(this.pdfMake.vfs || {}, ' + JSON.stringify(vfs) + ');\\n';
+  writeFileSync(path.join(outputDir, outputName), source);
+}
+
+buildVfs('vfs_fonts_thai.js', ['Sarabun-Regular.ttf', 'Sarabun-Bold.ttf', 'Sarabun-Italic.ttf', 'Sarabun-BoldItalic.ttf']);
+await buildRemoteVfs(
+  'vfs_fonts_japanese.js',
+  'NotoSansJP-Regular.otf',
+  'https://raw.githubusercontent.com/notofonts/noto-cjk/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf'
+);

@@ -262,3 +262,12 @@ test('Thai PDF fonts are loaded from a separate licensed VFS bundle', () => {
   assert.ok(source.includes("hasPdfFontFiles(['Sarabun-Regular.ttf'"));
   assert.ok(source.includes("font: 'Sarabun'"));
 });
+
+
+test('Japanese PDF font is conditionally loaded from its separate VFS bundle', () => {
+  const php = fs.readFileSync(path.resolve(__dirname, '../../public/class-b2bking-public.php'), 'utf8');
+  assert.ok(php.includes("$pdf_download_language === 'japanese'"));
+  assert.ok(php.includes("'vfsfonts_japanese'"));
+  assert.ok(source.includes("hasPdfFontFiles(['NotoSansJP-Regular.otf']"));
+  assert.ok(source.includes("font: 'NotoSansJP'"));
+});

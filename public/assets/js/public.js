@@ -1357,21 +1357,21 @@ function hasPdfFontFiles(fontFiles, virtualFiles) {
 				}
 			}
 
-			if(b2bking_display_settings.pdf_download_lang === 'japanese' && hasPdfFontFiles(['Noto.ttf'], pdfMake.vfs)){
+			if(b2bking_display_settings.pdf_download_lang === 'japanese' && hasPdfFontFiles(['NotoSansJP-Regular.otf'], pdfMake.vfs)){
 
 				pdfMake.fonts = {
-				  Noto: {
-				    normal: 'Noto.ttf',
-				    bold: 'Noto.ttf',
-				    italics: 'Noto.ttf',
-				    bolditalics: 'Noto.ttf'
+				  NotoSansJP: {
+				    normal: 'NotoSansJP-Regular.otf',
+				    bold: 'NotoSansJP-Regular.otf',
+				    italics: 'NotoSansJP-Regular.otf',
+				    bolditalics: 'NotoSansJP-Regular.otf'
 				  }
 				};
 
 				docDefinition = {
 				  content: contentarray,
 				  defaultStyle: {
-				    font: 'Noto'
+				    font: 'NotoSansJP'
 				  }
 				}
 			}
@@ -1401,7 +1401,7 @@ function hasPdfFontFiles(fontFiles, virtualFiles) {
 			if (b2bking_display_settings.pdf_download_lang === 'thai' && !hasPdfFontFiles(['Sarabun-Regular.ttf', 'Sarabun-Bold.ttf', 'Sarabun-Italic.ttf', 'Sarabun-BoldItalic.ttf'], pdfMake.vfs)) {
 				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Sarabun PDF fonts are not embedded in pdfMake VFS; using the default font.');
 			}
-			if (b2bking_display_settings.pdf_download_lang === 'japanese' && !hasPdfFontFiles(['Noto.ttf'], pdfMake.vfs)) {
+			if (b2bking_display_settings.pdf_download_lang === 'japanese' && !hasPdfFontFiles(['NotoSansJP-Regular.otf'], pdfMake.vfs)) {
 				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Japanese PDF font is not embedded in pdfMake VFS; using the default font.');
 			}
 			if (customPdfFont !== '' && customPdfFont !== 'standard' && !hasPdfFontFiles([customPdfFont], pdfMake.vfs)) {
