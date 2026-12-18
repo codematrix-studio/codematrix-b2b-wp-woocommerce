@@ -584,16 +584,16 @@
 			}
 
 			// Check all required custom fields.
-			const requiredIdsField = document.getElementById('b2bking_quote_required_ids');
-			const requiredIds = requiredIdsField ? requiredIdsField.value : '';
-			requiredIds.split(',').forEach(function(item){
-				const checkboxFields = document.querySelectorAll('input[name^="b2bking_custom_field_' + item + '_option_"]');
-				if (checkboxFields.length){
-					const hasCheckedOption = Array.prototype.some.call(checkboxFields, function(field){
+			const requiredidsField = document.getElementById('b2bking_quote_required_ids');
+			const requiredids = requiredidsField ? requiredidsField.value : '';
+			requiredids.split(',').forEach(function(item){
+				const checkboxfield = document.querySelectorAll('input[name^="b2bking_custom_field_' + item + '_option_"]');
+				if (checkboxfield.length){
+					const hasCheckedOption = Array.prototype.some.call(checkboxfield, function(field){
 						return field.checked;
 					});
 					if (!hasCheckedOption){
-						const firstCheckboxField = checkboxFields[0];
+						const firstCheckboxField = checkboxfield[0];
 						firstCheckboxField.required = true;
 						firstCheckboxField.reportValidity();
 						setTimeout(function(){
