@@ -2161,27 +2161,33 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (!updateButton || updateButton.dataset.requestPending === '1') return;
 			updateButton.dataset.requestPending = '1';
 			// get details and permissions
-			const subaccountId = $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim();
-			const name = $('input[name="b2bking_subaccounts_new_account_name"]').val().trim();
-			const lastName = $('input[name="b2bking_subaccounts_new_account_last_name"]').val().trim();
-			const jobTitle = $('input[name="b2bking_subaccounts_new_account_job_title"]').val().trim();
-			const phone = $('input[name="b2bking_subaccounts_new_account_phone_number"]').val().trim();
+			const subaccountId = updateButton.value.trim();
+			const name = document.querySelector('input[name="b2bking_subaccounts_new_account_name"]').value.trim();
+			const lastName = document.querySelector('input[name="b2bking_subaccounts_new_account_last_name"]').value.trim();
+			const jobTitle = document.querySelector('input[name="b2bking_subaccounts_new_account_job_title"]').value.trim();
+			const phone = document.querySelector('input[name="b2bking_subaccounts_new_account_phone_number"]').value.trim();
 
 			// checkboxes are true or false
-			const checkboxBuy = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').prop('checked'); 
-			const checkboxBuyApproval = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy_approval"]').prop('checked'); 
-			const checkboxViewOrders = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_orders"]').prop('checked');
-			const checkboxViewSubscriptions = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_subscriptions"]').prop('checked');
-			const checkboxViewOffers = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_offers"]').prop('checked');
-			const checkboxViewConversations = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_conversations"]').prop('checked');
-			const checkboxViewLists = $('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_lists"]').prop('checked');
+			const checkboxBuy = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').checked; 
+			const checkboxBuyApproval = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy_approval"]').checked; 
+			const checkboxViewOrders = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_orders"]').checked;
+			const checkboxViewSubscriptions = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_subscriptions"]').checked;
+			const checkboxViewOffers = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_offers"]').checked;
+			const checkboxViewConversations = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_conversations"]').checked;
+			const checkboxViewLists = document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_view_lists"]').checked;
 
 			// Preserve the exact button markup so it can be restored after a failed request.
 			const updateButtonOriginal = updateButton.innerHTML;
 
 			// replace icon with loader
-			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore('.b2bking_subaccounts_edit_account_container_content_bottom_button .b2bking_subaccounts_new_account_container_content_bottom_button_icon');
-			$('.b2bking_subaccounts_edit_account_container_content_bottom_button .b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
+			const updateSubaccountIcon = updateButton.querySelector('.b2bking_subaccounts_new_account_container_content_bottom_button_icon');
+			if (updateSubaccountIcon && updateSubaccountIcon.parentNode){
+				const loaderIcon = document.createElement('img');
+				loaderIcon.className = 'b2bking_loader_icon_button';
+				loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+				updateSubaccountIcon.parentNode.insertBefore(loaderIcon, updateSubaccountIcon);
+				updateSubaccountIcon.parentNode.removeChild(updateSubaccountIcon);
+			}
 
 			// send AJAX account creation request
 			const datavar = {
@@ -2202,11 +2208,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        };
 
 	        // get custom fields
-	        const customfields = jQuery('#b2bking_custom_new_subaccount_fields').val().split(';');
+	        const customFieldsInput = document.getElementById('b2bking_custom_new_subaccount_fields');
+	        const customfields = customFieldsInput ? customFieldsInput.value.split(';') : [];
 	        customfields.forEach(function(textinput) {
-	        	let value = jQuery('input[name="'+textinput+'"]').val();
+	        	const inputField = document.querySelector('input[name="'+textinput+'"]');
+	        	let value = inputField ? inputField.value : undefined;
 	        	if (value === '' || value === undefined){
-	        		value = jQuery('select[name="'+textinput+'"]').val();
+	        		const selectField = document.querySelector('select[name="'+textinput+'"]');
+	        		value = selectField ? selectField.value : undefined;
 	        	}
 
 	        	datavar[textinput] = value;
