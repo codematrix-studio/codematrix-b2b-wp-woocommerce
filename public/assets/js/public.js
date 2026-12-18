@@ -978,33 +978,6 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 		}
 
-		function quote_button_loader(){
-			jQuery('#b2bking_request_custom_quote_button').attr('disabled', true);
-			jQuery('#b2bking_request_custom_quote_button').html(b2bking_display_settings.sending_please_wait);
-
-			// potentially problematic on certain themes 
-			/*
-			// add loader
-			var newbuttonhtml = '<img class="b2bking_loader_icon_button_quote" src="'+b2bking_display_settings.loadertransparenturl+'">'+b2bking_display_settings.sending_please_wait;
-			jQuery('#b2bking_request_custom_quote_button').html(newbuttonhtml);
-
-			// determine if loader icon color needs to be changed from white to black
-			var textcolor = jQuery('#b2bking_request_custom_quote_button').css('color');
-			textcolor = textcolor.split('(')[1].split(')')[0];
-
-			var r = parseInt(textcolor.split(',')[0]);  // extract red
-			var g = parseInt(textcolor.split(',')[1].trim());  // extract red
-			var b = parseInt(textcolor.split(',')[2].trim());  // extract red
-
-			var luma = 0.2126 * r + 0.7152 * g + 0.0722 * b; // per ITU-R BT.709
-
-			if (luma < 55) {
-			    // change color of loader to black
-			    jQuery('.b2bking_loader_icon_button_quote').css('filter','invert(1)');
-			}
-			*/
-		}
-
 		/* Request a custom quote END*/
 
 		/* Offers START*/
