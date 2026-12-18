@@ -190,7 +190,7 @@ function runAttachmentVendorSelection({ fields = {}, matches = {}, addons = {} }
 
 test('attachment vendor selection uses the shared native helper and contains no jQuery', () => {
   const block = extractAttachmentVendorSelection();
-  assert.ok(block.includes("document.getElementById('marketking_cart_vendor')") === false);
+  assert.ok(block.includes("document.getElementById('marketking_cart_vendor')"));
   assert.ok(block.includes("b2bking_get_quote_vendor_values('.variation dd.variation-Vendor"));
   assert.ok(block.includes("b2bking_get_quote_vendor_values('.variation dd.variation-Store"));
   assert.ok(block.includes("b2bking_get_quote_vendor_values('.wcfm_dashboard_item_title'"));
