@@ -20,6 +20,14 @@ assert.notEqual(start, -1, 'Expected new-inquiry handler');
 assert.notEqual(end, -1, 'Expected end of conversations section');
 const handler = js.slice(start, end);
 
+test('new inquiry uses native DOM APIs instead of jQuery', () => {
+  assert.match(handler, /inquiryMessageField\.value\.trim\(\)/);
+  assert.match(handler, /inquiryButton\.querySelector\('\.b2bking_myaccount_start_conversation_button_icon'\)/);
+  assert.match(handler, /document\.getElementById\('b2bking_myaccount_conversation_type'\)/);
+  assert.match(handler, /document\.getElementById\('b2bking_myaccount_conversation_vendor'\)/);
+  assert.doesNotMatch(handler, /(?:\\$|jQuery)\\s*\\(/);
+});
+
 test('new inquiry rejects empty and non-string AJAX responses before navigation', () => {
   assert.ok(handler.includes("typeof response !== 'string'"));
   assert.ok(handler.includes("response.trim() === ''"));
