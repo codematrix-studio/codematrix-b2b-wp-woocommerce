@@ -2267,13 +2267,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 				deleteSubaccountButton.dataset.requestPending = '1';
 				const deleteSubaccountButtonOriginal = deleteSubaccountButton.innerHTML;
 				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon'));
-				$(deleteSubaccountButton).find('.b2bking_subaccounts_new_account_container_content_bottom_button_icon').remove();
+				const deleteSubaccountIcon = deleteSubaccountButton.querySelector('.b2bking_subaccounts_new_account_container_content_bottom_button_icon');
+				if (deleteSubaccountIcon && deleteSubaccountIcon.parentNode){
+					const loaderIcon = document.createElement('img');
+					loaderIcon.className = 'b2bking_loader_icon_button';
+					loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+					deleteSubaccountIcon.parentNode.insertBefore(loaderIcon, deleteSubaccountIcon);
+					deleteSubaccountIcon.parentNode.removeChild(deleteSubaccountIcon);
+				}
 
 				const datavar = {
 		            action: 'b2bkingrejectuser',
 		            security: b2bking_display_settings.security,
-		            user: $('.b2bking_subaccounts_edit_account_container_content_bottom_button').val().trim(),
+		            user: (document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button') || {}).value || '',
 		            issubaccount: 'yes',
 		        };
 
