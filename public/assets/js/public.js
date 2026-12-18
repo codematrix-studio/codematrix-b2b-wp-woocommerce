@@ -102,12 +102,15 @@
 			return m ? m[1] : '';
 		}
 
-		// Blocks Cart - Moved buttons below cart
-		if (jQuery('.wp-block-woocommerce-cart').length === 1){
-			
-			jQuery('.b2bking_add_cart_to_purchase_list_button').detach().insertAfter('.wp-block-woocommerce-cart');
-			jQuery('.b2bking_add_cart_to_purchase_list_button').css('float','right');
-			jQuery('.b2bking_add_cart_to_purchase_list_button').css('margin-bottom', '5px');
+		// Blocks Cart - Move purchase-list buttons below the cart without jQuery.
+		const cartBlocks = document.querySelectorAll('.wp-block-woocommerce-cart');
+		if (cartBlocks.length === 1){
+			const cartButtons = document.querySelectorAll('.b2bking_add_cart_to_purchase_list_button');
+			cartButtons.forEach(function(button){
+				button.style.float = 'right';
+				button.style.marginBottom = '5px';
+			});
+			cartBlocks[0].after(...cartButtons);
 		}
 		
 
@@ -206,8 +209,10 @@
 			if (input) input.dispatchEvent(new Event('input', {bubbles:true}));
 		});
 
-		const isIndigo = $('#b2bking_indigo_order_form').val();
-		const isCream = $('#b2bking_indigo_order_form.b2bking_cream_order_form').val();
+		const indigoOrderForm = document.querySelector('#b2bking_indigo_order_form');
+		const isIndigo = indigoOrderForm ? indigoOrderForm.value : undefined;
+		const creamOrderForm = document.querySelector('#b2bking_indigo_order_form.b2bking_cream_order_form');
+		const isCream = creamOrderForm ? creamOrderForm.value : undefined;
 
 		function line_has_sumup_variations(line){
 			const classes = $(line).attr('class').split(/\s+/);
