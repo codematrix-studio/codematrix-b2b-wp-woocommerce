@@ -250,7 +250,7 @@ test('PDF language and custom fonts fall back safely when font files are absent 
   );
   assert.deepEqual(Array.from(result), [false, true]);
   assert.ok(source.includes("hasPdfFontFiles(['Sarabun-Regular.ttf'"));
-  assert.ok(source.includes("hasPdfFontFiles(['Noto.ttf']"));
+  assert.ok(source.includes("hasPdfFontFiles(['NotoSansJP-Regular.otf']"));
   assert.ok(source.includes("hasPdfFontFiles([customPdfFont], pdfMake.vfs)"));
 });
 
