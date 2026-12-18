@@ -551,6 +551,23 @@ test('offer download handler uses immutable setup bindings', () => {
   assert.ok(offersDownloadHandler.includes("custom_content_left_1 = b2bking_display_settings.custom_content_left_1[offernr];"));
   assert.ok(offersDownloadHandler.includes('docDefinition = {'));
   assert.ok(offersDownloadHandler.includes('leftToPass = 1;'));
+  const offerDownloadSetup = offersDownloadHandler.split('function getImageDataUrl(image)')[0];
+  assert.ok(offerDownloadSetup.includes('const buttondownload = offerDownloadButton;'));
+  assert.ok(offerDownloadSetup.includes('const offerDownloadContainer = buttondownload.parentElement'));
+  assert.ok(offerDownloadSetup.includes("buttondownload.querySelector('.b2bking_myaccount_individual_offer_bottom_line_button_icon')"));
+  assert.ok(offerDownloadSetup.includes("document.createElement('img')"));
+  assert.ok(offerDownloadSetup.includes("document.getElementById('b2bking_img_logo')"));
+  assert.ok(offerDownloadSetup.includes("logoImage.getAttribute('data-src')"));
+  assert.ok(offerDownloadSetup.includes("logoImage.setAttribute('src', logodatasrc)"));
+  assert.ok(offerDownloadSetup.includes("document.querySelectorAll('.b2bking_hidden_img')"));
+  assert.ok(offerDownloadSetup.includes('image.getAttribute(\'data-src\')'));
+  assert.ok(offerDownloadSetup.includes("offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str')"));
+  assert.ok(offerDownloadSetup.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text')"));
+  assert.ok(offerDownloadSetup.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text_vendor')"));
+  assert.equal(offerDownloadSetup.includes('$('), false);
+  assert.equal(offerDownloadSetup.includes('jQuery('), false);
+  assert.ok(offersDownloadHandler.includes('buttondownload.innerHTML ='));
+  assert.ok(offersDownloadHandler.includes("buttondownload.querySelector('.b2bking_loader_icon_button')"));
 });
 
 test('create subaccount handler uses immutable input bindings', () => {
