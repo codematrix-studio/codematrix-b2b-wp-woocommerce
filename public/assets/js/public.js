@@ -1326,7 +1326,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 				content: contentarray
 			};
 
-			if(b2bking_display_settings.pdf_download_lang === 'thai'){
+function hasPdfFontFiles(fontFiles, virtualFiles) {
+				const availableFiles = virtualFiles && typeof virtualFiles === 'object' ? virtualFiles : {};
+				return fontFiles.every(function(file){
+					return Object.prototype.hasOwnProperty.call(availableFiles, file);
+				});
+			}
+
+						if(b2bking_display_settings.pdf_download_lang === 'thai' && hasPdfFontFiles(['THSarabunNew.ttf', 'THSarabunNew-Bold.ttf', 'THSarabunNew-Italic.ttf', 'THSarabunNew-BoldItalic.ttf'], pdfMake.vfs)){
 
 				pdfMake.fonts = {
 				  THSarabunNew: {
@@ -1345,7 +1352,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			}
 
-			if(b2bking_display_settings.pdf_download_lang === 'japanese'){
+			if(b2bking_display_settings.pdf_download_lang === 'japanese' && hasPdfFontFiles(['Noto.ttf'], pdfMake.vfs)){
 
 				pdfMake.fonts = {
 				  Noto: {
@@ -1365,7 +1372,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			const customPdfFont = getPdfText(b2bking_display_settings.pdf_download_font);
-			if(customPdfFont !== '' && customPdfFont !== 'standard'){
+			if(customPdfFont !== '' && customPdfFont !== 'standard' && hasPdfFontFiles([customPdfFont], pdfMake.vfs)){
 
 				pdfMake.fonts = {
 				  Customfont: {
@@ -1385,6 +1392,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			
+			
+			if (b2bking_display_settings.pdf_download_lang === 'thai' && !hasPdfFontFiles(['THSarabunNew.ttf', 'THSarabunNew-Bold.ttf', 'THSarabunNew-Italic.ttf', 'THSarabunNew-BoldItalic.ttf'], pdfMake.vfs)) {
+				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Thai PDF fonts are not embedded in pdfMake VFS; using the default font.');
+			}
+			if (b2bking_display_settings.pdf_download_lang === 'japanese' && !hasPdfFontFiles(['Noto.ttf'], pdfMake.vfs)) {
+				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Japanese PDF font is not embedded in pdfMake VFS; using the default font.');
+			}
+			if (customPdfFont !== '' && customPdfFont !== 'standard' && !hasPdfFontFiles([customPdfFont], pdfMake.vfs)) {
+				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Custom PDF font is not embedded in pdfMake VFS; using the default font.');
+			}
+
 			const pdfFileName = getPdfText(b2bking_display_settings.offer_file_name) || 'offer';
 			try {
 				pdfMake.createPdf(docDefinition).download(pdfFileName + '.pdf', function() { 
