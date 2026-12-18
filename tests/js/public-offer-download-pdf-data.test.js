@@ -71,7 +71,7 @@ test('PDF table data is collected from the clicked offer container without jQuer
   const block = extractPdfTableData();
   assert.ok(block.includes("offerDownloadContainer.querySelectorAll('.b2bking_myaccount_individual_offer_element_line')"));
   assert.ok(block.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_bottom_line_total strong')"));
-  assert.equal(/\\bjQuery\\s*\\(|\\$\\s*\\(/.test(block), false);
+  assert.equal(/\bjQuery\s*\(|\$\s*\(/.test(block), false);
 });
 
 test('PDF table preserves product names, quantities, prices, thumbnails and total', () => {
@@ -134,5 +134,5 @@ test('PDF customer label reads the customer data from the clicked button', () =>
   const handler = source.slice(start, end);
 
   assert.ok(handler.includes('buttondownload.dataset ? buttondownload.dataset.customer : undefined'));
-  assert.equal(/\\bjQuery\\s*\\(|\\$\\s*\\(/.test(handler), false);
+  assert.equal(/\bjQuery\s*\(|\$\s*\(/.test(handler), false);
 });
