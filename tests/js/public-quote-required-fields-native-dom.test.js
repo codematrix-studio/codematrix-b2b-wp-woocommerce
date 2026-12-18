@@ -70,7 +70,7 @@ test('quote required-field validation uses native DOM without jQuery', () => {
   assert.match(validation, /document\.getElementById\('b2bking_request_custom_quote_email'\)/);
   assert.match(validation, /document\.getElementById\('b2bking_quote_required_ids'\)/);
   assert.match(validation, /document\.querySelectorAll\('input\[name\^=/);
-  assert.match(validation, /Array\.prototype\.some\.call\(checkboxFields/);
+  assert.match(validation, /Array\.prototype\.some\.call\(checkboxfield/);
   assert.doesNotMatch(validation, /\$\s*\(|\bjQuery\s*\(/);
 });
 
