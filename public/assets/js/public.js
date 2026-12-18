@@ -283,14 +283,22 @@
 			if (!messageButton) return;
 			const messageButtonOriginal = messageButton.innerHTML;
 			// loader icon
-			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(messageButton).find('.b2bking_myaccount_conversation_endpoint_button_icon'));
-			$(messageButton).find('.b2bking_myaccount_conversation_endpoint_button_icon').remove();
+			const messageIcon = messageButton.querySelector('.b2bking_myaccount_conversation_endpoint_button_icon');
+			if (messageIcon){
+				const loaderIcon = document.createElement('img');
+				loaderIcon.className = 'b2bking_loader_icon_button';
+				loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+				messageIcon.parentNode.insertBefore(loaderIcon, messageIcon);
+				messageIcon.remove();
+			}
 			// Run ajax request
+			const messageField = document.getElementById('b2bking_conversation_user_new_message');
+			const conversationIdField = document.getElementById('b2bking_conversation_id');
 			const datavar = {
 	            action: 'b2bkingconversationmessage',
 	            security: b2bking_display_settings.security,
-	            message: $('#b2bking_conversation_user_new_message').val(),
-	            conversationid: $('#b2bking_conversation_id').val(),
+	            message: messageField ? messageField.value : undefined,
+	            conversationid: conversationIdField ? conversationIdField.value : undefined,
 	        };
 
 			const requestBody = new URLSearchParams(datavar);
@@ -367,35 +375,45 @@
 			const inquiryButton = event.target.closest('#b2bking_myaccount_send_inquiry_button');
 			if (!inquiryButton) return;
 			const inquiryButtonOriginal = inquiryButton.innerHTML;
+			const inquiryMessageField = document.getElementById('b2bking_myaccount_textarea_conversation_start');
+			const inquiryTitleField = document.getElementById('b2bking_myaccount_title_conversation_start');
 			// if textarea empty OR title empty
-			if (!$.trim($("#b2bking_myaccount_textarea_conversation_start").val()) || !$.trim($("#b2bking_myaccount_title_conversation_start").val())) {
+			if (!inquiryMessageField || !inquiryMessageField.value.trim() || !inquiryTitleField || !inquiryTitleField.value.trim()) {
 				// Show "Text area or title is empty" message
 			} else {
 				// loader icon
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(inquiryButton).find('.b2bking_myaccount_start_conversation_button_icon'));
-				$(inquiryButton).find('.b2bking_myaccount_start_conversation_button_icon').remove();
+				const inquiryIcon = inquiryButton.querySelector('.b2bking_myaccount_start_conversation_button_icon');
+				if (inquiryIcon){
+					const loaderIcon = document.createElement('img');
+					loaderIcon.className = 'b2bking_loader_icon_button';
+					loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+					inquiryIcon.parentNode.insertBefore(loaderIcon, inquiryIcon);
+					inquiryIcon.remove();
+				}
 				// Run ajax request
+				const inquiryTypeField = document.getElementById('b2bking_myaccount_conversation_type');
+				const inquiryVendorField = document.getElementById('b2bking_myaccount_conversation_vendor');
 				const datavar = {
 		            action: 'b2bkingsendinquiry',
 		            security: b2bking_display_settings.security,
-		            message: $('#b2bking_myaccount_textarea_conversation_start').val(),
-		            title: $('#b2bking_myaccount_title_conversation_start').val(),
-		            type: $("#b2bking_myaccount_conversation_type").children("option:selected").val(),
+		            message: inquiryMessageField.value,
+		            title: inquiryTitleField.value,
+		            type: inquiryTypeField ? inquiryTypeField.value : undefined,
 		        };
 
 		        // If DOKAN addon exists, pass vendor
 		        if (typeof b2bkingdokan_display_settings !== 'undefined') {
-		        	datavar.vendor = $('#b2bking_myaccount_conversation_vendor').val();
+		        	datavar.vendor = inquiryVendorField ? inquiryVendorField.value : undefined;
 		        }
 
 		        // If WCFM addon exists, pass vendor
 		        if (typeof b2bkingwcfm_display_settings !== 'undefined') {
-		        	datavar.vendor = $('#b2bking_myaccount_conversation_vendor').val();
+		        	datavar.vendor = inquiryVendorField ? inquiryVendorField.value : undefined;
 		        }
 
 		        // If MarketKing addon exists, pass vendor
 		        if (typeof marketking_display_settings !== 'undefined') {
-		        	datavar.vendor = $('#b2bking_myaccount_conversation_vendor').val();
+		        	datavar.vendor = inquiryVendorField ? inquiryVendorField.value : undefined;
 		        }
 
 
