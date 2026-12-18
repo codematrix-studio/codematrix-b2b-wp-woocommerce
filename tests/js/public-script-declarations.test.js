@@ -507,12 +507,18 @@ test('MarketKing quote vendor count uses an immutable local binding', () => {
 });
 
 
-test('offer add handler uses immutable local references', () => {
-  assert.doesNotMatch(offersAddHandler, /\b(?:var|let)\s+(?:offerId|selectedValue|attributeId|parts)\s*=/);
+test('offer add handler uses native DOM for required selections and product attributes', () => {
+  assert.doesNotMatch(offersAddHandler, /\bvar\s+(?:offerId|selectedValue|attributeId|parts)\s*=/);
   assert.match(offersAddHandler, /const offerId = offerButton\.value;/);
-  assert.equal((offersAddHandler.match(/const selectedValue = \$\(this\)\.val\(\);/g) || []).length, 2);
-  assert.match(offersAddHandler, /const attributeId = \$\(this\)\.attr\('id'\);/);
+  assert.match(offersAddHandler, /const offerContainer = offerButton\.closest\('\.b2bking_myaccount_individual_offer_container'\);/);
+  assert.match(offersAddHandler, /const offerSelects = offerContainer \? offerContainer\.querySelectorAll\('\.b2bking_offer_select'\) : \[\];/);
+  assert.equal((offersAddHandler.match(/const selectedValue = select\.value;/g) || []).length, 2);
+  assert.match(offersAddHandler, /const attributeId = select\.id;/);
+  assert.match(offersAddHandler, /select\.reportValidity\(\)/);
   assert.match(offersAddHandler, /const parts = attributeId\.split\('_'\);/);
+  assert.match(offersAddHandler, /const offerButtonIcon = offerButton\.querySelector\(/);
+  assert.match(offersAddHandler, /offerButtonIcon\.parentNode\.insertBefore\(loaderIcon, offerButtonIcon\)/);
+  assert.match(offersAddHandler, /offerButtonIcon\.remove\(\)/);
   for (const name of ['offerButton', 'productAttributes', 'productId', 'originalAttributeName', 'offerButtonOriginal', 'datavar']) {
     assert.ok(offersAddHandler.includes('const ' + name + ' ='));
     assert.ok(!offersAddHandler.includes('var ' + name + ' ='));
@@ -521,6 +527,8 @@ test('offer add handler uses immutable local references', () => {
   assert.ok(offersAddHandler.includes('let hasUnselectedDropdowns = false;'));
   assert.ok(!offersAddHandler.includes('var hasUnselectedDropdowns = false;'));
   assert.ok(offersAddHandler.includes('hasUnselectedDropdowns = true;'));
+  assert.equal(offersAddHandler.includes('$('), false);
+  assert.equal(offersAddHandler.includes('jQuery('), false);
 });
 
 test('offer download handler uses immutable setup bindings', () => {
