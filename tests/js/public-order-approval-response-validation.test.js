@@ -34,7 +34,12 @@ test('order approval checks the plain success response before reload or payment 
     approval.indexOf("response.trim() !== 'success'") <
     approval.indexOf('window.location.reload()')
   );
-  assert.ok(approval.includes("window.location = $('#b2bking_pay_now_url').val()"));
+  assert.ok(approval.includes("const orderNumberField = document.getElementById('b2bking_order_number');"));
+  assert.ok(approval.includes('const orderid = orderNumberField ? orderNumberField.value : undefined;'));
+  assert.ok(approval.includes("const payNowField = document.getElementById('b2bking_pay_now_url');"));
+  assert.ok(approval.includes('window.location = payNowField ? payNowField.value : undefined;'));
+  assert.equal(approval.includes('$('), false);
+  assert.equal(approval.includes('jQuery('), false);
 });
 
 test('order approval retains button recovery for application-level errors', () => {
