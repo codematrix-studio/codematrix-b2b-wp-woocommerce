@@ -569,7 +569,8 @@ test('offer download handler uses immutable setup bindings', () => {
   assert.ok(offersDownloadHandler.includes('thumbnr++'));
   assert.ok(offersDownloadHandler.includes('contentarray = reverseArabicText(contentarray)'));
   assert.ok(offersDownloadHandler.includes("customtexttitle = '';"));
-  assert.ok(offersDownloadHandler.includes("custom_content_left_1 = b2bking_display_settings.custom_content_left_1[offernr];"));
+  assert.ok(offersDownloadHandler.includes('custom_content_left_1 = getPdfText(customContentLeft1[offernr]);'));
+  assert.ok(offersDownloadHandler.includes('Object.prototype.hasOwnProperty.call(customContentLeft1, offernr)'));
   assert.ok(offersDownloadHandler.includes('docDefinition = {'));
   assert.ok(offersDownloadHandler.includes('leftToPass = 1;'));
   const offerDownloadSetup = offersDownloadHandler.split('function getImageDataUrl(image)')[0];
