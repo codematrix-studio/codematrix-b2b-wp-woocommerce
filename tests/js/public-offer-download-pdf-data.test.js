@@ -96,7 +96,7 @@ test('PDF table safely handles a missing thumbnail field', () => {
 test('PDF text normalization preserves multilingual strings and handles empty values', () => {
   const helper = extractPdfTextHelper();
   const normalize = (value) => vm.runInNewContext(
-    helper + '\\ngetPdfText(' + (typeof value === 'undefined' ? 'undefined' : JSON.stringify(value)) + ')'
+    helper + '\ngetPdfText(' + (typeof value === 'undefined' ? 'undefined' : JSON.stringify(value)) + ')'
   );
 
   assert.equal(normalize(null), '');
@@ -238,7 +238,7 @@ test('RTL PDF processing reverses Arabic text nodes without changing image data 
 function extractPdfFontHelper() {
   const start = source.indexOf('function hasPdfFontFiles(fontFiles, virtualFiles)');
   assert.notEqual(start, -1, 'PDF font availability helper must exist');
-  const end = source.indexOf('\n\n\t\t\tif (b2bking_display_settings.pdf_download_lang', start);
+  const end = source.indexOf('if(b2bking_display_settings.pdf_download_lang', start);
   assert.notEqual(end, -1, 'PDF font helper boundary must exist');
   return source.slice(start, end);
 }
