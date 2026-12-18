@@ -194,3 +194,19 @@ test('classic bulk-order quantity constraints cover rows inserted after page loa
   assert.match(block, /Math\.max\(min, Math\.min\(value, max\)\)/);
   assert.doesNotMatch(block, /input\.addEventListener/);
 });
+
+test('WooCommerce Blocks cart buttons move below the cart using native DOM APIs', () => {
+  const block = extractBlock(
+    '// Blocks Cart - Move purchase-list buttons below the cart without jQuery.',
+    '// Интеграции с темами:',
+    'WooCommerce Blocks cart button placement'
+  );
+
+  assert.match(block, /document\\.querySelectorAll\\('\\.wp-block-woocommerce-cart'\\)/);
+  assert.match(block, /cartBlocks\\.length === 1/);
+  assert.match(block, /document\\.querySelectorAll\\('\\.b2bking_add_cart_to_purchase_list_button'\\)/);
+  assert.match(block, /button\\.style\\.float = 'right'/);
+  assert.match(block, /button\\.style\\.marginBottom = '5px'/);
+  assert.match(block, /cartBlocks\\[0\\]\\.after\\(\\.\\.\\.cartButtons\\)/);
+  assert.doesNotMatch(block, /(?:[$]|jQuery)\\s*\\(/);
+});
