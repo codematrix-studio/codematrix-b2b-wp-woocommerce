@@ -215,7 +215,9 @@
 		const isCream = creamOrderForm ? creamOrderForm.value : undefined;
 
 		function line_has_sumup_variations(line){
-			const classes = $(line).attr('class').split(/\s+/);
+			const classes = line && typeof line.getAttribute === 'function'
+				? (line.getAttribute('class') || '').split(/\s+/)
+				: [];
 
 			let variationClass = null;
 			
@@ -3310,7 +3312,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		    				total = total + subtotal;
 		    				total = parseFloat(total.toFixed(b2bking_display_settings.woo_price_decimals));
 
-		    				if (line_has_sumup_variations(textinputparent)){
+		    				if (line_has_sumup_variations(textinputparent[0])){
 
 			    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').attr('data-value', subtotal);
 
@@ -4247,7 +4249,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 				activate_multiselect();
 
 				// if current element is part of sum_up_variations, recalculate bulk order totals
-				if (line_has_sumup_variations(jQuery(quantityField).parent().parent().parent())){
+				const quantityLine = quantityField.parentElement && quantityField.parentElement.parentElement
+					? quantityField.parentElement.parentElement.parentElement
+					: null;
+				if (line_has_sumup_variations(quantityLine)){
 					if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
 						calculateBulkOrderTotals();
 					}
@@ -4263,7 +4268,10 @@ fetch(b2bking_display_settings.ajaxurl, {
 				activate_multiselect();
 
 				// if current element is part of sum_up_variations, recalculate bulk order totals
-				if (line_has_sumup_variations(jQuery(checkbox).parent().parent().parent())){
+				const checkboxLine = checkbox.parentElement && checkbox.parentElement.parentElement
+					? checkbox.parentElement.parentElement.parentElement
+					: null;
+				if (line_has_sumup_variations(checkboxLine)){
 					if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
 						calculateBulkOrderTotals();
 					}
