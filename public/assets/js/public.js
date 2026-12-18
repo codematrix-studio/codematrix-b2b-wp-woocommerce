@@ -1373,7 +1373,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 			
 			const pdfFileName = getPdfText(b2bking_display_settings.offer_file_name) || 'offer';
-			pdfMake.createPdf(docDefinition).download(pdfFileName + '.pdf', function() { 
+			try {
+				pdfMake.createPdf(docDefinition).download(pdfFileName + '.pdf', function() { 
 				// set a minimum of 600ms show time for the loader icon
 				const finaltime = Date.now();
 				const differenceTime = finaltime-initialclicktime;
@@ -1389,6 +1390,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}, leftToPass);
 			});
 			
+			} catch (error) {
+				buttondownload.innerHTML = '<svg class="b2bking_myaccount_individual_offer_bottom_line_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 23 23" style="display: block;"><path fill="#fff" d="M11.5 1.438a10.063 10.063 0 1 0 0 20.125 10.063 10.063 0 0 0 0-20.125Zm-1.438 14.08L6.47 11.924l1.143-1.143 2.45 2.451 5.326-5.326 1.148 1.14-6.474 6.472Z"></path></svg> PDF';
+				if (window.console && typeof window.console.warn === 'function') {
+					window.console.warn('CodeMatrix B2B: PDF generation failed.', error);
+				}
+			}
 		});
 		
 
