@@ -1338,21 +1338,21 @@ function hasPdfFontFiles(fontFiles, virtualFiles) {
 				});
 			}
 
-						if(b2bking_display_settings.pdf_download_lang === 'thai' && hasPdfFontFiles(['THSarabunNew.ttf', 'THSarabunNew-Bold.ttf', 'THSarabunNew-Italic.ttf', 'THSarabunNew-BoldItalic.ttf'], pdfMake.vfs)){
+						if(b2bking_display_settings.pdf_download_lang === 'thai' && hasPdfFontFiles(['Sarabun-Regular.ttf', 'Sarabun-Bold.ttf', 'Sarabun-Italic.ttf', 'Sarabun-BoldItalic.ttf'], pdfMake.vfs)){
 
 				pdfMake.fonts = {
-				  THSarabunNew: {
-				    normal: 'THSarabunNew.ttf',
-				    bold: 'THSarabunNew-Bold.ttf',
-				    italics: 'THSarabunNew-Italic.ttf',
-				    bolditalics: 'THSarabunNew-BoldItalic.ttf'
+				  Sarabun: {
+				    normal: 'Sarabun-Regular.ttf',
+				    bold: 'Sarabun-Bold.ttf',
+				    italics: 'Sarabun-Italic.ttf',
+				    bolditalics: 'Sarabun-BoldItalic.ttf'
 				  }
 				};
 
 				docDefinition = {
 				  content: contentarray,
 				  defaultStyle: {
-				    font: 'THSarabunNew'
+				    font: 'Sarabun'
 				  }
 				}
 			}
@@ -1398,8 +1398,8 @@ function hasPdfFontFiles(fontFiles, virtualFiles) {
 
 			
 			
-			if (b2bking_display_settings.pdf_download_lang === 'thai' && !hasPdfFontFiles(['THSarabunNew.ttf', 'THSarabunNew-Bold.ttf', 'THSarabunNew-Italic.ttf', 'THSarabunNew-BoldItalic.ttf'], pdfMake.vfs)) {
-				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Thai PDF fonts are not embedded in pdfMake VFS; using the default font.');
+			if (b2bking_display_settings.pdf_download_lang === 'thai' && !hasPdfFontFiles(['Sarabun-Regular.ttf', 'Sarabun-Bold.ttf', 'Sarabun-Italic.ttf', 'Sarabun-BoldItalic.ttf'], pdfMake.vfs)) {
+				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Sarabun PDF fonts are not embedded in pdfMake VFS; using the default font.');
 			}
 			if (b2bking_display_settings.pdf_download_lang === 'japanese' && !hasPdfFontFiles(['Noto.ttf'], pdfMake.vfs)) {
 				window.console && typeof window.console.warn === 'function' && window.console.warn('CodeMatrix B2B: Japanese PDF font is not embedded in pdfMake VFS; using the default font.');

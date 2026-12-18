@@ -249,7 +249,16 @@ test('PDF language and custom fonts fall back safely when font files are absent 
     helper + '\n[hasPdfFontFiles(["Noto.ttf"], {Roboto: "font"}), hasPdfFontFiles(["Roboto-Regular.ttf"], {"Roboto-Regular.ttf": "font"})]'
   );
   assert.deepEqual(Array.from(result), [false, true]);
-  assert.ok(source.includes("hasPdfFontFiles(['THSarabunNew.ttf'"));
+  assert.ok(source.includes("hasPdfFontFiles(['Sarabun-Regular.ttf'"));
   assert.ok(source.includes("hasPdfFontFiles(['Noto.ttf']"));
   assert.ok(source.includes("hasPdfFontFiles([customPdfFont], pdfMake.vfs)"));
+});
+
+
+test('Thai PDF fonts are loaded from a separate licensed VFS bundle', () => {
+  const php = fs.readFileSync(path.resolve(__dirname, '../../public/class-b2bking-public.php'), 'utf8');
+  assert.ok(php.includes("$pdf_download_language === 'thai'"));
+  assert.ok(php.includes("'vfsfonts_thai'"));
+  assert.ok(source.includes("hasPdfFontFiles(['Sarabun-Regular.ttf'"));
+  assert.ok(source.includes("font: 'Sarabun'"));
 });

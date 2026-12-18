@@ -12220,6 +12220,11 @@ class B2bking_Public{
 		wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 		wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), $deps = array(), $ver = false, $in_footer =true);
 
+		$pdf_download_language = apply_filters('b2bking_pdf_downloads_language', 'english');
+		if ($pdf_download_language === 'thai') {
+			wp_enqueue_script('vfsfonts_thai', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts_thai.js', __FILE__), array('vfsfonts'), false, true);
+		}
+
 		ob_start();
 
 		// Get user login and user group
