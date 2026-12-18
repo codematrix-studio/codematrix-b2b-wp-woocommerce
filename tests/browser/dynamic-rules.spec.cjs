@@ -789,6 +789,16 @@ test('storefront serves the production bundle with native registration visibilit
   expect(publicBundle).toContain('.b2bking_custom_registration_allroles');
   expect(publicBundle).toContain('classList.contains');
 
+  const checkoutValidationIndex = publicBundle.indexOf('b2bking_js_based_invalid');
+  expect(checkoutValidationIndex).toBeGreaterThan(-1);
+  const checkoutValidationBundle = publicBundle.slice(
+    Math.max(0, checkoutValidationIndex - 1500),
+    checkoutValidationIndex + 100
+  );
+  expect(checkoutValidationBundle).toContain('getComputedStyle');
+  expect(checkoutValidationBundle).toContain('.b2bking_custom_field_req_required');
+  expect(checkoutValidationBundle).toContain('form.woocommerce-checkout #place_order');
+
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
 });
 
