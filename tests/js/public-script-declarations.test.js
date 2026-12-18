@@ -610,7 +610,6 @@ test('registration field setup uses immutable local bindings', () => {
     "const paymentMethodField = event.target;",
     "const vatCountriesField = document.querySelector('#b2bking_custom_billing_vat_countries_field input');",
     "const vatCountries = vatCountriesField ? vatCountriesField.value : undefined;",
-    "const billingCountry = $('#billing_country').val();",
     "const vatCountriesValue = String(vatCountries == null ? '' : vatCountries);",
     "const billingCountryValue = billingCountry == null ? '' : String(billingCountry);",
     "const vatCountrySelector = '.woocommerce-checkout #billing_country, .wc-block-checkout #billing-country, .wc-block-checkout #shipping-country';",

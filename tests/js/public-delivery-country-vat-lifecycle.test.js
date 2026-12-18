@@ -22,7 +22,7 @@ function extractDeliveryCountryVatLifecycle() {
 }
 
 const vatCheckoutUpdatedHandler = source
-  .split('// Hook into updated checkout for WooCommerce')[1]
+  .split('// WooCommerce emits updated_checkout through its jQuery event system.')[1]
   .split('// A later VAT/country change invalidates any in-flight validation response.')[0];
 
 function createField(value) {

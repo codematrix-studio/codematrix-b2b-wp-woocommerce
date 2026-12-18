@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractUpdatedCheckoutVatHandler() {
-  const startMarker = '// Hook into updated checkout for WooCommerce';
+  const startMarker = '// WooCommerce emits updated_checkout through its jQuery event system.';
   const endMarker = '// A later VAT/country change invalidates any in-flight validation response';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'WooCommerce updated_checkout VAT handler must exist');
@@ -25,20 +25,27 @@ function createHarness(initialValues = {}) {
   const handlers = {};
   const visibilityChanges = [];
   const values = Object.assign({}, initialValues);
-  const document = {};
-
-  function $(selector) {
-    if (selector === document) {
-      return {
-        on(eventName, callback) {
-          handlers[eventName] = callback;
-        }
-      };
+  const document = {
+    querySelector(selector) {
+      assert.equal(selector, '#b2bking_custom_billing_vat_countries_field input');
+      return Object.prototype.hasOwnProperty.call(values, selector)
+        ? {value: values[selector]}
+        : null;
+    },
+    getElementById(id) {
+      assert.equal(id, 'billing_country');
+      const selector = '#billing_country';
+      return Object.prototype.hasOwnProperty.call(values, selector)
+        ? {value: values[selector]}
+        : null;
     }
+  };
 
+  function $(target) {
+    assert.equal(target, document);
     return {
-      val() {
-        return values[selector];
+      on(eventName, callback) {
+        handlers[eventName] = callback;
       }
     };
   }
