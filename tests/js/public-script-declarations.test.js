@@ -561,9 +561,9 @@ test('offer download handler uses immutable setup bindings', () => {
   assert.ok(offerDownloadSetup.includes("logoImage.setAttribute('src', logodatasrc)"));
   assert.ok(offerDownloadSetup.includes("document.querySelectorAll('.b2bking_hidden_img')"));
   assert.ok(offerDownloadSetup.includes('image.getAttribute(\'data-src\')'));
-  assert.ok(offerDownloadSetup.includes("offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str')"));
-  assert.ok(offerDownloadSetup.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text')"));
-  assert.ok(offerDownloadSetup.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text_vendor')"));
+  assert.ok(offersDownloadHandler.includes("offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str')"));
+  assert.ok(offersDownloadHandler.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text')"));
+  assert.ok(offersDownloadHandler.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text_vendor')"));
   assert.equal(offerDownloadSetup.includes('$('), false);
   assert.equal(offerDownloadSetup.includes('jQuery('), false);
   assert.ok(offersDownloadHandler.includes('buttondownload.innerHTML ='));
