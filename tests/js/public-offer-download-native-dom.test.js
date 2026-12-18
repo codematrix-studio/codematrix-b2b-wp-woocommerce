@@ -132,7 +132,9 @@ test('offer download initialization uses native DOM without jQuery', () => {
   assert.ok(setup.includes("document.getElementById('b2bking_img_logo')"));
   assert.ok(setup.includes("document.querySelectorAll('.b2bking_hidden_img')"));
   assert.ok(setup.includes("offerDownloadContainer.querySelector('#b2bking_offer_id')"));
-  assert.ok(setup.includes("offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str')"));
+  assert.ok(source.includes("offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str')"));
+  assert.ok(source.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text')"));
+  assert.ok(source.includes("offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text_vendor')"));
   assert.equal(setup.includes('$('), false);
   assert.equal(setup.includes('jQuery('), false);
 });
