@@ -35,6 +35,9 @@ const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroff
 const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split('quote_button_loader();')[0];
 const customRegistrationFieldsSection = source.split('/* Custom Registration Fields START */')[1].split('/* Custom Registration Fields END */')[0];
 const checkoutRequiredValidation = customRegistrationFieldsSection.split('// Validate visible custom required fields before the classic checkout is submitted.')[1].split('// force select a country on registration')[0];
+const vatValidationClickHandler = customRegistrationFieldsSection
+  .split('// VALIDATE VAT AT CHECKOUT REGISTRATION')[1]
+  .split('function createCookie(name, value, days)')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
 const sumUpVariationHelper = source
@@ -675,6 +678,11 @@ test('registration field setup uses immutable local bindings', () => {
   assert.doesNotMatch(customRegistrationFieldsSection, /\\bvar\\s+(?:vatnumber|vatNumberField|countryField)\\s*=/);
   assert.ok(customRegistrationFieldsSection.includes('vatnumber = vatnumberblocks.trim();'));
   assert.ok(customRegistrationFieldsSection.includes('vatNumberField = vatNumberBlocksField;'));
+  assert.equal(vatValidationClickHandler.includes('jQuery'), false);
+  const vatClickHandlerWithoutEventBridge = vatValidationClickHandler.replace('$(document.body).trigger("update_checkout");', '');
+  assert.equal(vatClickHandlerWithoutEventBridge.includes('$('), false);
+  assert.ok(vatValidationClickHandler.includes('$(document.body).trigger("update_checkout");'));
+  assert.ok(vatValidationClickHandler.includes("document.querySelector('.wc-block-components-address-form-wrapper')"));
   assert.ok(customRegistrationFieldsSection.includes("countryField = document.getElementById('shipping-country');"));
 });
 

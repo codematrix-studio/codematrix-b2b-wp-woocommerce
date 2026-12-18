@@ -21,6 +21,16 @@ function extractVatLifecycle() {
   return source.slice(start, end);
 }
 
+function extractVatClickHandler() {
+  const startMarker = '// VALIDATE VAT AT CHECKOUT REGISTRATION';
+  const endMarker = 'function createCookie(name, value, days) {';
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'VAT click handler must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, 'VAT click handler must end before cookie helpers');
+  return source.slice(start, end);
+}
+
 function extractResetVatFunction() {
   const startMarker = 'function resetVatValidation(clearVatField) {';
   const endMarker = '// Only re-run validation when the country value actually changes.';
@@ -217,4 +227,208 @@ test('VAT reset safely handles checkout fragments without the VAT fields', () =>
     'erase:b2bking_validated_vat_number',
     'trigger:update_checkout'
   ]);
+});
+
+
+function createVatClickHarness(options = {}) {
+  const calls = [];
+  const requests = [];
+  const warnings = [];
+  const handlers = {};
+  const button = {textContent: 'Validate VAT', disabled: false};
+  const registrationVatField = createField(options.registrationVatValue || '');
+  registrationVatField.readOnly = false;
+  const blocksVatField = createField(options.blocksVatValue || '');
+  const containerVatField = createField(options.containerVatValue || '');
+  const vatNumberFieldIdField = {value: options.vatNumberFieldId || '42'};
+  const billingCountryField = createField(options.billingCountry === undefined ? 'DE' : options.billingCountry);
+  const shippingCountryField = createField(options.shippingCountry || 'GB');
+  const fields = {
+    b2bking_checkout_registration_validate_vat_button: button,
+    b2bking_vat_number_registration_field_number: vatNumberFieldIdField,
+    b2bking_vat_number_registration_field: options.includeRegistrationVatField === false ? null : registrationVatField,
+    billing_country: options.includeBillingCountry === false ? null : billingCountryField,
+    'shipping-country': shippingCountryField
+  };
+  if (options.includeBlocksVatField !== false) {
+    fields['shipping-b2bking-b2bking_custom_field_' + vatNumberFieldIdField.value] = blocksVatField;
+  }
+  const body = {
+    addEventListener(type, handler) {
+      handlers[type] = handler;
+    }
+  };
+  const document = {
+    body,
+    getElementById(id) {
+      return fields[id] || null;
+    },
+    querySelector(selector) {
+      if (selector === '.b2bking_vat_field_container input[type="text"]') {
+        return options.includeContainerVatField ? containerVatField : null;
+      }
+      if (selector === '.wc-block-components-address-form-wrapper') {
+        return options.hasBlocksAddressForm ? {} : null;
+      }
+      return null;
+    }
+  };
+  let snapshotIsCurrent = true;
+  const snapshots = [];
+  const consoleApi = {warn(...args) { warnings.push(args); }};
+  const context = {
+    document,
+    URLSearchParams,
+    window: {console: consoleApi, location: {reload() { calls.push('reload'); }}},
+    console: consoleApi,
+    b2bking_display_settings: {
+      ajaxurl: '/wp-admin/admin-ajax.php',
+      security: 'test-nonce',
+      validating: 'Validating…',
+      validatevat: 'Validate VAT',
+      vatvalid: 'VAT is valid',
+      vatinvalid: 'VAT is invalid',
+      vatinvalidcountry: 'VAT country is invalid'
+    },
+    b2bking_begin_vat_validation(vat, country, vatField, countryField) {
+      const snapshot = {vat, country, vatField, countryField};
+      snapshots.push(snapshot);
+      return snapshot;
+    },
+    b2bking_is_current_vat_validation() { return snapshotIsCurrent; },
+    createCookie(name, value) { calls.push('cookie:' + name + '=' + value); },
+    eraseCookie(name) { calls.push('erase:' + name); },
+    fetch(url, requestOptions) {
+      return new Promise((resolve, reject) => requests.push({url, options: requestOptions, resolve, reject}));
+    },
+    $(target) {
+      assert.equal(target, body);
+      return {trigger(eventName) { calls.push('trigger:' + eventName); }};
+    },
+    wp: {data: {dispatch(storeName) {
+      return {invalidateResolutionForStore() { calls.push('invalidate:' + storeName); }};
+    }}}
+  };
+  vm.runInNewContext(extractVatClickHandler(), context);
+
+  return {
+    button, registrationVatField, blocksVatField, containerVatField,
+    requests, calls, warnings, snapshots,
+    dispatchClick(insideButton = true) {
+      const target = {closest(selector) {
+        assert.equal(selector, '#b2bking_checkout_registration_validate_vat_button');
+        return insideButton ? button : null;
+      }};
+      handlers.click({target});
+    },
+    setSnapshotCurrent(value) { snapshotIsCurrent = value; }
+  };
+}
+
+async function flushVatClickPromises() {
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+}
+
+test('VAT validation handler ignores clicks outside the validate button', () => {
+  const harness = createVatClickHarness();
+  harness.dispatchClick(false);
+  assert.equal(harness.requests.length, 0);
+  assert.equal(harness.button.textContent, 'Validate VAT');
+});
+
+test('VAT validation prefers the configured Blocks field and posts the selected country', () => {
+  const harness = createVatClickHarness({
+    blocksVatValue: '  BLOCKS-123  ',
+    registrationVatValue: 'REGISTERED-456'
+  });
+  harness.dispatchClick();
+
+  const request = harness.requests[0];
+  const body = new URLSearchParams(request.options.body);
+  assert.equal(harness.button.textContent, 'Validating…');
+  assert.equal(request.url, '/wp-admin/admin-ajax.php');
+  assert.equal(request.options.method, 'POST');
+  assert.equal(request.options.credentials, 'same-origin');
+  assert.equal(body.get('action'), 'b2bkingvalidatevat');
+  assert.equal(body.get('security'), 'test-nonce');
+  assert.equal(body.get('vat'), 'BLOCKS-123');
+  assert.equal(body.get('country'), 'DE');
+  assert.equal(harness.snapshots[0].vatField, harness.blocksVatField);
+});
+
+test('valid VAT response locks the field, stores validation and refreshes Checkout Blocks', async () => {
+  const harness = createVatClickHarness({
+    blocksVatValue: 'BLOCKS-123',
+    registrationVatValue: 'REGISTERED-456',
+    hasBlocksAddressForm: true
+  });
+  harness.dispatchClick();
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('valid')});
+  await flushVatClickPromises();
+
+  assert.equal(harness.registrationVatField.readOnly, true);
+  assert.equal(harness.button.disabled, true);
+  assert.equal(harness.button.textContent, 'VAT is valid');
+  assert.ok(harness.calls.includes('cookie:b2bking_validated_vat_status=validated_vat'));
+  assert.ok(harness.calls.includes('cookie:b2bking_validated_vat_number=BLOCKS-123'));
+  assert.ok(harness.calls.includes('trigger:update_checkout'));
+  assert.ok(harness.calls.includes('invalidate:wc/store/cart'));
+  assert.ok(harness.calls.includes('invalidate:wc/store/checkout'));
+  assert.ok(harness.calls.includes('reload'));
+});
+
+test('valid VAT response does not reload classic checkout without the Blocks address form', async () => {
+  const harness = createVatClickHarness({registrationVatValue: 'REGISTERED-456'});
+  harness.dispatchClick();
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('valid')});
+  await flushVatClickPromises();
+
+  assert.equal(harness.registrationVatField.readOnly, true);
+  assert.equal(harness.calls.includes('reload'), false);
+  assert.equal(harness.snapshots[0].vatField, harness.registrationVatField);
+});
+
+test('invalid VAT response updates the button and removes the validation-status cookie', async () => {
+  const harness = createVatClickHarness({registrationVatValue: 'REGISTERED-456'});
+  harness.dispatchClick();
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('invalid')});
+  await flushVatClickPromises();
+
+  assert.equal(harness.button.textContent, 'VAT is invalid');
+  assert.ok(harness.calls.includes('erase:b2bking_validated_vat_status'));
+});
+
+test('invalid-country VAT response displays the dedicated country message', async () => {
+  const harness = createVatClickHarness({registrationVatValue: 'REGISTERED-456'});
+  harness.dispatchClick();
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('invalidcountry')});
+  await flushVatClickPromises();
+
+  assert.equal(harness.button.textContent, 'VAT country is invalid');
+  assert.ok(harness.calls.includes('erase:b2bking_validated_vat_status'));
+});
+
+test('VAT validation request failure restores the button and reports the error', async () => {
+  const harness = createVatClickHarness({registrationVatValue: 'REGISTERED-456'});
+  harness.dispatchClick();
+  harness.requests[0].reject(new Error('network failure'));
+  await flushVatClickPromises();
+
+  assert.equal(harness.button.disabled, false);
+  assert.equal(harness.button.textContent, 'Validate VAT');
+  assert.equal(harness.warnings.length, 1);
+});
+
+test('stale VAT validation responses do not update controls or validation cookies', async () => {
+  const harness = createVatClickHarness({registrationVatValue: 'REGISTERED-456'});
+  harness.dispatchClick();
+  harness.setSnapshotCurrent(false);
+  harness.requests[0].resolve({ok: true, text: () => Promise.resolve('valid')});
+  await flushVatClickPromises();
+
+  assert.equal(harness.button.disabled, false);
+  assert.equal(harness.button.textContent, 'Validating…');
+  assert.equal(harness.registrationVatField.readOnly, false);
+  assert.deepEqual(harness.calls, []);
 });

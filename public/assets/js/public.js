@@ -1675,13 +1675,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		// VALIDATE VAT AT CHECKOUT REGISTRATION
 		document.body.addEventListener('click', function(event){
-			if (!event.target.closest('#b2bking_checkout_registration_validate_vat_button')) return;
-
-			$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.validating);
+			const validateButton = event.target.closest('#b2bking_checkout_registration_validate_vat_button');
+			if (!validateButton) return;
+			validateButton.textContent = b2bking_display_settings.validating;
 
 			let vatnumber = '';
 			let vatNumberField = null;
-
 			const vatNumberFieldIdField = document.getElementById('b2bking_vat_number_registration_field_number');
 			const vatnumberfieldid = vatNumberFieldIdField ? vatNumberFieldIdField.value : undefined;
 			if (vatnumberfieldid && vatnumberfieldid.trim() !== '') {
@@ -1708,12 +1707,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			let countryField = document.getElementById('billing_country');
-			if (!countryField) {
-				countryField = document.getElementById('shipping-country');
-			}
+			if (!countryField) countryField = document.getElementById('shipping-country');
 			const country = countryField ? countryField.value : undefined;
 			const vatValidationSnapshot = b2bking_begin_vat_validation(vatnumber, country, vatNumberField, countryField);
-			
 			const datavar = {
 	            action: 'b2bkingvalidatevat',
 	            security: b2bking_display_settings.security,
@@ -1724,59 +1720,51 @@ fetch(b2bking_display_settings.ajaxurl, {
 			fetch(b2bking_display_settings.ajaxurl, {
 				method: 'POST',
 				credentials: 'same-origin',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-				},
+				headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
 				body: new URLSearchParams(datavar).toString()
 			})
 			.then(function(response){
-				if (!response.ok){
-					throw new Error('VAT validation request failed: ' + response.status);
-				}
+				if (!response.ok) throw new Error('VAT validation request failed: ' + response.status);
 				return response.text();
 			})
 			.then(function(response){
-				if (!b2bking_is_current_vat_validation(vatValidationSnapshot)){
-					return;
-				}
+				if (!b2bking_is_current_vat_validation(vatValidationSnapshot)) return;
+				const currentValidateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');
+
 				if (response === 'valid'){
 					createCookie('b2bking_validated_vat_status','validated_vat', false);
 					createCookie('b2bking_validated_vat_number', vatnumber, false);
-					$('#b2bking_vat_number_registration_field').prop('readonly', true);
-					$('#b2bking_checkout_registration_validate_vat_button').prop('disabled', true);
-					$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.vatvalid);
-					// refresh checkout for prices
-					$(document.body).trigger("update_checkout");
-					// refresh checkout blocks
-					wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
-					wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
-						
-					// appears that page refresh is needed to make the vat refresh work with blocks
-					if (jQuery('.wc-block-components-address-form-wrapper') !== undefined){
-						window.location.reload();
+					const currentVatNumberField = document.getElementById('b2bking_vat_number_registration_field');
+					if (currentVatNumberField) currentVatNumberField.readOnly = true;
+					if (currentValidateButton) {
+						currentValidateButton.disabled = true;
+						currentValidateButton.textContent = b2bking_display_settings.vatvalid;
 					}
 
+					// Keep the existing WooCommerce update_checkout event bridge.
+					$(document.body).trigger("update_checkout");
+					wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
+					wp.data.dispatch('wc/store/checkout').invalidateResolutionForStore();
+					// Refresh only when the Checkout Blocks address form is present.
+					if (document.querySelector('.wc-block-components-address-form-wrapper')) {
+						window.location.reload();
+					}
 				} else if (response === 'invalid'){
-
 					eraseCookie('b2bking_validated_vat_status');
-
-					$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.vatinvalid);
-				}
-				 else if (response === 'invalidcountry'){
-
+					if (currentValidateButton) currentValidateButton.textContent = b2bking_display_settings.vatinvalid;
+				} else if (response === 'invalidcountry'){
 					eraseCookie('b2bking_validated_vat_status');
-
-					$('#b2bking_checkout_registration_validate_vat_button').text(b2bking_display_settings.vatinvalidcountry);
+					if (currentValidateButton) currentValidateButton.textContent = b2bking_display_settings.vatinvalidcountry;
 				}
 			})
 			.catch(function(error){
-				if (!b2bking_is_current_vat_validation(vatValidationSnapshot)){
-					return;
+				if (!b2bking_is_current_vat_validation(vatValidationSnapshot)) return;
+				const currentValidateButton = document.getElementById('b2bking_checkout_registration_validate_vat_button');
+				if (currentValidateButton) {
+					currentValidateButton.disabled = false;
+					currentValidateButton.textContent = b2bking_display_settings.validatevat;
 				}
-				$('#b2bking_checkout_registration_validate_vat_button')
-					.prop('disabled', false)
-					.text(b2bking_display_settings.validatevat);
-				if (window.console && typeof window.console.warn === 'function'){
+				if (window.console && typeof window.console.warn === 'function') {
 					console.warn('B2BKing VAT validation failed:', error);
 				}
 			});
