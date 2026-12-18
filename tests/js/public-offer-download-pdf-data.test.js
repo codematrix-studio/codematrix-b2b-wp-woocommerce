@@ -14,7 +14,7 @@ const source = fs.readFileSync(
 function extractPdfTableData() {
   const start = source.indexOf('// get values');
   assert.notEqual(start, -1, 'PDF table data block must exist');
-  const end = source.indexOf('const imgobj = dataURL;', start);
+  const end = source.indexOf('const imgobj = dataURL === ''', start);
   assert.notEqual(end, -1, 'PDF table data block boundary must exist');
   return source.slice(start, end);
 }
