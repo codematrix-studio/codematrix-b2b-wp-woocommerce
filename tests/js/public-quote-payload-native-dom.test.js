@@ -105,31 +105,36 @@ function extractCheckboxQuotePayload() {
 
 function buildCheckboxPayload(options) {
   const block = extractCheckboxQuotePayload();
-  return vm.runInNewContext(
-    '(function() {\\nconst datavar = {};\\nconst quotecheckboxidssplit = ["44"];\\n' +
-      block +
-      '\\nreturn datavar;\\n})()',
-    {
-      document: {
-        querySelectorAll(selector) {
-          assert.equal(
-            selector,
-            'input[name^="b2bking_custom_field_44_option_"]:checked'
-          );
-          return options;
-        }
+  const script = [
+    '(function() {',
+    'const datavar = {};',
+    'const quotecheckboxidssplit = ["44"];',
+    block,
+    'return datavar;',
+    '})()'
+  ].join('\n');
+
+  return vm.runInNewContext(script, {
+    document: {
+      querySelectorAll(selector) {
+        assert.equal(
+          selector,
+          'input[name^="b2bking_custom_field_44_option_"]:checked'
+        );
+        return options;
       }
     }
-  );
+  });
 }
 
 test('quote checkbox payload reads checked options and their label text through native DOM', () => {
   const block = extractCheckboxQuotePayload();
-  assert.match(block, /document\\.querySelectorAll\\('input\\[name\\^=/);
-  assert.match(block, /field\\.parentElement\\.querySelector\\('span'\\)/);
-  assert.match(block, /optionLabel \\? optionLabel\\.textContent : ''/);
-  assert.match(block, /\\.join\\(', '\\)/);
-  assert.doesNotMatch(block, /\\$\\s*\\(|\\bjQuery\\s*\\(/);
+  assert.ok(block.includes("document.querySelectorAll('input[name^="));
+  assert.ok(block.includes("field.parentElement.querySelector('span')"));
+  assert.ok(block.includes("return optionLabel ? optionLabel.textContent : ''"));
+  assert.ok(block.includes(".join(', ')"));
+  assert.equal(block.includes('$('), false);
+  assert.equal(block.includes('jQuery('), false);
 });
 
 test('quote checkbox payload joins selected option labels in DOM order', () => {
