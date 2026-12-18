@@ -595,7 +595,8 @@ test('registration field setup uses immutable local bindings', () => {
     }
   }
   for (const declaration of [
-    "const billingCountry = $('#billing_country').val();",
+    "const billingCountryField = document.getElementById('billing_country');",
+    "const billingCountry = billingCountryField ? billingCountryField.value : undefined;",
     "const selectedCountry = String(countryField.value || '');",
     "const selectedPaymentMethod = String(paymentMethodField.value || '');",
     "const selectedRoleClass = 'b2bking_custom_registration_' + selectedValue;",
@@ -607,7 +608,8 @@ test('registration field setup uses immutable local bindings', () => {
     "const billingCountryField = document.querySelector('#billing_country');",
     "const countryField = event.target;",
     "const paymentMethodField = event.target;",
-    "const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();",
+    "const vatCountriesField = document.querySelector('#b2bking_custom_billing_vat_countries_field input');",
+    "const vatCountries = vatCountriesField ? vatCountriesField.value : undefined;",
     "const billingCountry = $('#billing_country').val();",
     "const vatCountriesValue = String(vatCountries == null ? '' : vatCountries);",
     "const billingCountryValue = billingCountry == null ? '' : String(billingCountry);",
