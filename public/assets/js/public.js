@@ -963,7 +963,19 @@ fetch(b2bking_display_settings.ajaxurl, {
 
 		function quote_button_reset(message){
 			alert(message || 'The file could not be uploaded securely. Please try again.');
-			jQuery('#b2bking_request_custom_quote_button').prop('disabled', false).text(b2bking_display_settings.send_quote_request);
+			const quoteRequestButton = document.getElementById('b2bking_request_custom_quote_button');
+			if (quoteRequestButton){
+				quoteRequestButton.disabled = false;
+				quoteRequestButton.textContent = b2bking_display_settings.send_quote_request;
+			}
+		}
+
+		function quote_button_loader(){
+			const quoteRequestButton = document.getElementById('b2bking_request_custom_quote_button');
+			if (quoteRequestButton){
+				quoteRequestButton.disabled = true;
+				quoteRequestButton.innerHTML = b2bking_display_settings.sending_please_wait;
+			}
 		}
 
 		function quote_button_loader(){
