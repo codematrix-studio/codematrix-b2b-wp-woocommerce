@@ -251,7 +251,7 @@ test('bulk order add-to-cart reads form state through native DOM and retains Woo
   assert.ok(bulkOrderAddCartHandler.includes("bulkorderAddButton.querySelector('.b2bking_bulkorder_form_container_bottom_add_button_icon')"));
   assert.ok(bulkOrderAddCartHandler.includes("document.createElement('img')"));
   assert.ok(bulkOrderAddCartHandler.includes('bulkorderAddButton.innerHTML = svg + b2bking_display_settings.added_cart;'));
-  assert.equal((bulkOrderAddCartHandler.match(/jQuery\\s*\\(|\\$\\s*\\(/g) || []).length, 1);
+  assert.equal((bulkOrderAddCartHandler.match(/\bjQuery\s*\(|\$\s*\(/g) || []).length, 1);
   assert.ok(bulkOrderAddCartHandler.includes("$( document.body ).trigger( 'wc_fragment_refresh' );"));
 });
 
