@@ -1055,26 +1055,37 @@ fetch(b2bking_display_settings.ajaxurl, {
 			const offerDownloadButton = event.target.closest('.b2bking_offer_download');
 			if (!offerDownloadButton) return;
 
-			const buttondownload = $(offerDownloadButton);
+			const buttondownload = offerDownloadButton;
+			const offerDownloadContainer = buttondownload.parentElement && buttondownload.parentElement.parentElement
+				? buttondownload.parentElement.parentElement.parentElement
+				: null;
 			const initialclicktime = Date.now();
 
 			// replace icon with loader
-			$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore(buttondownload.find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
-			buttondownload.find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').css('display','none');
-
-			const logoimg = b2bking_display_settings.offers_logo;
-			const offernr = buttondownload.parent().parent().parent().find('#b2bking_offer_id').val();
-
-			// if images are lazy-loaded, replace
-			const logodatasrc = jQuery('#b2bking_img_logo').attr('data-src');
-			if (logodatasrc !== undefined && logodatasrc !== ''){
-				jQuery('#b2bking_img_logo').attr('src', logodatasrc);
+			const offerDownloadIcon = buttondownload.querySelector('.b2bking_myaccount_individual_offer_bottom_line_button_icon');
+			if (offerDownloadIcon){
+				const loaderIcon = document.createElement('img');
+				loaderIcon.className = 'b2bking_loader_icon_button';
+				loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+				offerDownloadIcon.parentNode.insertBefore(loaderIcon, offerDownloadIcon);
+				offerDownloadIcon.style.display = 'none';
 			}
 
-			jQuery('.b2bking_hidden_img').each(function(i){
-				const logodatasrcth = jQuery(this).attr('data-src');
+			const logoimg = b2bking_display_settings.offers_logo;
+			const offerIdField = offerDownloadContainer ? offerDownloadContainer.querySelector('#b2bking_offer_id') : null;
+			const offernr = offerIdField ? offerIdField.value : undefined;
+
+			// if images are lazy-loaded, replace
+			const logoImage = document.getElementById('b2bking_img_logo');
+			const logodatasrc = logoImage ? logoImage.getAttribute('data-src') : undefined;
+			if (logodatasrc !== undefined && logodatasrc !== ''){
+				logoImage.setAttribute('src', logodatasrc);
+			}
+
+			document.querySelectorAll('.b2bking_hidden_img').forEach(function(image){
+				const logodatasrcth = image.getAttribute('data-src');
 				if (logodatasrcth !== undefined && logodatasrcth !== ''){
-					jQuery(this).attr('src', logodatasrcth);
+					image.setAttribute('src', logodatasrcth);
 				}
 			});
 
@@ -1104,7 +1115,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 	  		
 		  	if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 		  		// get field;
-		  		const field = buttondownload.parent().parent().parent().find('.b2bking_offers_thumbnails_str').val();
+		  		const thumbnailField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str') : null;
+		  		const field = thumbnailField ? thumbnailField.value : '';
 		  		const itemsArray = field.split('|');
 		  		// foreach condition, add condition, add new item
 		  		itemsArray.forEach(function(item){
@@ -1121,10 +1133,12 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  	}
 
 		  	thumbnr = 0;
-			let customtext = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text').text();
+			const customTextField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text') : null;
+			let customtext = customTextField ? customTextField.textContent : '';
 			customtext = customtext.replace('\t','').trim();
 
-			let customtextvendor = buttondownload.parent().parent().parent().find('.b2bking_myaccount_individual_offer_custom_text_vendor').text();
+			const customTextVendorField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text_vendor') : null;
+			let customtextvendor = customTextVendorField ? customTextVendorField.textContent : '';
 			customtextvendor = customtextvendor.replace('\t','').trim();
 
 
@@ -1350,8 +1364,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 				setTimeout(function(){
 					// replace loader with icon
-					$(buttondownload).html('<svg class="b2bking_myaccount_individual_offer_bottom_line_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 23 23" style="display: block;"><path fill="#fff" d="M11.5 1.438a10.063 10.063 0 1 0 0 20.125 10.063 10.063 0 0 0 0-20.125Zm-1.438 14.08L6.47 11.924l1.143-1.143 2.45 2.451 5.326-5.326 1.148 1.14-6.474 6.472Z"></path></svg> PDF');
-					$(buttondownload).find('.b2bking_loader_icon_button').css('display','none');
+					buttondownload.innerHTML = '<svg class="b2bking_myaccount_individual_offer_bottom_line_button_icon" xmlns="http://www.w3.org/2000/svg" width="21" height="19" fill="none" viewBox="0 0 23 23" style="display: block;"><path fill="#fff" d="M11.5 1.438a10.063 10.063 0 1 0 0 20.125 10.063 10.063 0 0 0 0-20.125Zm-1.438 14.08L6.47 11.924l1.143-1.143 2.45 2.451 5.326-5.326 1.148 1.14-6.474 6.472Z"></path></svg> PDF';
+					const downloadLoader = buttondownload.querySelector('.b2bking_loader_icon_button');
+					if (downloadLoader) downloadLoader.style.display = 'none';
 				}, leftToPass);
 			});
 			
