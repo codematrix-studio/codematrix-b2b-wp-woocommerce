@@ -184,7 +184,7 @@ test('PDF customer label reads the customer data from the clicked button', () =>
   const end = source.indexOf('/* Offers END */', start);
   const handler = source.slice(start, end);
 
-  assert.ok(handler.includes('buttondownload.dataset ? buttondownload.dataset.customer : '''));
+  assert.ok(handler.includes("buttondownload.dataset ? buttondownload.dataset.customer : ''"));
   assert.equal(/\bjQuery\s*\(|\$\s*\(/.test(handler), false);
 });
 
