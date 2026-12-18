@@ -202,11 +202,12 @@ test('WooCommerce Blocks cart buttons move below the cart using native DOM APIs'
     'WooCommerce Blocks cart button placement'
   );
 
-  assert.match(block, /document\\.querySelectorAll\\('\\.wp-block-woocommerce-cart'\\)/);
-  assert.match(block, /cartBlocks\\.length === 1/);
-  assert.match(block, /document\\.querySelectorAll\\('\\.b2bking_add_cart_to_purchase_list_button'\\)/);
-  assert.match(block, /button\\.style\\.float = 'right'/);
-  assert.match(block, /button\\.style\\.marginBottom = '5px'/);
-  assert.match(block, /cartBlocks\\[0\\]\\.after\\(\\.\\.\\.cartButtons\\)/);
-  assert.doesNotMatch(block, /(?:[$]|jQuery)\\s*\\(/);
+  assert.ok(block.includes("document.querySelectorAll('.wp-block-woocommerce-cart')"));
+  assert.ok(block.includes('cartBlocks.length === 1'));
+  assert.ok(block.includes("document.querySelectorAll('.b2bking_add_cart_to_purchase_list_button')"));
+  assert.ok(block.includes("button.style.float = 'right'"));
+  assert.ok(block.includes("button.style.marginBottom = '5px'"));
+  assert.ok(block.includes('cartBlocks[0].after(...cartButtons)'));
+  assert.equal(block.includes('$('), false);
+  assert.equal(block.includes('jQuery('), false);
 });
