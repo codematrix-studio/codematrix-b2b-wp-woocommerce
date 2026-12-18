@@ -198,3 +198,37 @@ test('PDF download restores the button when PDF generation throws synchronously'
   const block = source.slice(start - 500, start);
   assert.ok(block.includes('buttondownload.innerHTML ='));
 });
+
+
+test('PDF image conversion waits for lazy-loaded images and handles unavailable canvas contexts', () => {
+  assert.ok(source.includes("document.body.addEventListener('click', async function(event)"));
+  assert.ok(source.includes('async function getImageDataUrl(image)'));
+  assert.ok(source.includes("image.addEventListener('load', finish)"));
+  assert.ok(source.includes("image.addEventListener('error', finish)"));
+  assert.ok(source.includes("const context = canvas.getContext('2d')"));
+  assert.ok(source.includes('const dataURL = await getImageDataUrl(imgToExport)'));
+  assert.ok(source.includes('const datau = await getImageDataUrl(imgToExport)'));
+});
+
+function extractArabicHelper() {
+  const start = source.indexOf('function reverseArabicText(content, isText = false)');
+  assert.notEqual(start, -1, 'RTL text helper must exist');
+  const end = source.indexOf('\n\n\t\t\tif (parseInt(b2bking_display_settings.offers_rtl)', start);
+  assert.notEqual(end, -1, 'RTL helper boundary must exist');
+  return source.slice(start, end);
+}
+
+test('RTL PDF processing reverses Arabic text nodes without changing image data or link URLs', () => {
+  const helper = extractArabicHelper();
+  const input = {
+    text: 'عرض',
+    link: 'https://example.test/عرض',
+    image: 'data:image/png;base64,abc123',
+    table: {body: [[{text: 'طلب'}]]}
+  };
+  const output = vm.runInNewContext(helper + '\nreverseArabicText(input)', {input});
+  assert.equal(output.text, 'ضرع');
+  assert.equal(output.link, input.link);
+  assert.equal(output.image, input.image);
+  assert.equal(output.table.body[0][0].text, 'بلط');
+});
