@@ -145,3 +145,130 @@ test('no-file vendor selection uses no jQuery in the vendor branch', () => {
   assert.ok(block.indexOf('b2bkingwcfm_display_settings') < block.indexOf('marketking_display_settings'));
   assert.ok(block.indexOf('marketking_display_settings') < block.indexOf('b2bkingdokan_display_settings'));
 });
+
+
+function extractAttachmentVendorSelection() {
+  const startMarker = '// If MARKETKING addon exists, pass vendor.';
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Attachment quote vendor block must exist');
+  const end = source.indexOf('fetch(b2bking_display_settings.ajaxurl, {', start);
+  assert.notEqual(end, -1, 'Attachment quote vendor block boundary must exist');
+  return source.slice(start, end);
+}
+
+function runAttachmentVendorSelection({ fields = {}, matches = {}, addons = {} } = {}) {
+  const code = [
+    '(function(){',
+    'const datavar = {};',
+    extractQuoteVendorHelper(),
+    extractAttachmentVendorSelection(),
+    'return datavar;',
+    '})()'
+  ].join('\n');
+
+  const context = {
+    document: {
+      querySelectorAll(selector) {
+        return Object.prototype.hasOwnProperty.call(matches, selector)
+          ? matches[selector]
+          : [];
+      },
+      getElementById(id) {
+        return Object.prototype.hasOwnProperty.call(fields, id)
+          ? fields[id]
+          : null;
+      }
+    }
+  };
+
+  if (addons.wcfm) context.b2bkingwcfm_display_settings = {};
+  if (addons.marketking) context.marketking_display_settings = {};
+  if (addons.dokan) context.b2bkingdokan_display_settings = {};
+
+  return vm.runInNewContext(code, context);
+}
+
+test('attachment vendor selection uses the shared native helper and contains no jQuery', () => {
+  const block = extractAttachmentVendorSelection();
+  assert.ok(block.includes("document.getElementById('marketking_cart_vendor')") === false);
+  assert.ok(block.includes("b2bking_get_quote_vendor_values('.variation dd.variation-Vendor"));
+  assert.ok(block.includes("b2bking_get_quote_vendor_values('.variation dd.variation-Store"));
+  assert.ok(block.includes("b2bking_get_quote_vendor_values('.wcfm_dashboard_item_title'"));
+  assert.equal(block.includes('$('), false);
+  assert.equal(block.includes('jQuery('), false);
+  assert.equal((block.match(/b2bking_get_quote_vendor_values\('\.variation dd\.variation-Vendor/g) || []).length, 2);
+});
+
+test('attachment vendor selection preserves MarketKing, Dokan, then WCFM precedence', () => {
+  const result = runAttachmentVendorSelection({
+    addons: { marketking: true, dokan: true, wcfm: true },
+    fields: {
+      marketking_cart_vendor: { value: 'MarketKing cart vendor' }
+    },
+    matches: {
+      '.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p': [
+        { textContent: 'Dokan variation vendor' }
+      ],
+      '.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value': [
+        { textContent: 'WCFM store vendor' }
+      ],
+      '.wcfm_dashboard_item_title': [
+        { textContent: 'WCFM dashboard vendor' }
+      ]
+    }
+  });
+
+  assert.equal(result.vendor, 'WCFM store vendor');
+});
+
+test('attachment vendor selection falls back to WCFM dashboard when the store details are absent', () => {
+  const result = runAttachmentVendorSelection({
+    addons: { wcfm: true },
+    matches: {
+      '.wcfm_dashboard_item_title': [
+        { textContent: 'Dashboard vendor' }
+      ]
+    }
+  });
+
+  assert.equal(result.vendor, 'Dashboard vendor');
+});
+
+test('attachment MarketKing fallback reads variation vendor only when cart vendor is undefined', () => {
+  const fallbackResult = runAttachmentVendorSelection({
+    addons: { marketking: true },
+    matches: {
+      '.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p': [
+        { textContent: 'Variation vendor' }
+      ]
+    }
+  });
+  const emptyCartValueResult = runAttachmentVendorSelection({
+    addons: { marketking: true },
+    fields: {
+      marketking_cart_vendor: { value: '' }
+    },
+    matches: {
+      '.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p': [
+        { textContent: 'Variation vendor' }
+      ]
+    }
+  });
+
+  assert.equal(fallbackResult.vendor, 'Variation vendor');
+  assert.equal(emptyCartValueResult.vendor, '');
+});
+
+test('quote attachment input reads the selected file through native DOM', () => {
+  const quoteFilesStart = source.indexOf("if (quotefileids !== ''){");
+  const fileLookupStart = source.indexOf("const file = document.getElementById(id);", quoteFilesStart);
+  const appendEnd = source.indexOf('fd.append("file", individual_file);', fileLookupStart);
+  assert.notEqual(quoteFilesStart, -1);
+  assert.notEqual(fileLookupStart, -1);
+  assert.notEqual(appendEnd, -1);
+  const fileBlock = source.slice(fileLookupStart, appendEnd);
+
+  assert.ok(fileBlock.includes('const individual_file = file.files[0];'));
+  assert.equal(fileBlock.includes('$('), false);
+  assert.equal(fileBlock.includes('jQuery('), false);
+});
