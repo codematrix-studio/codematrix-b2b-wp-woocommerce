@@ -660,18 +660,16 @@
 			        });
 
 			        quotecheckboxidssplit.forEach(function(item){
-			        	const id = 'b2bking_field_'+item;
-			        	let value = '';
+		        	const id = 'b2bking_field_'+item;
+		        	const checkedOptions = document.querySelectorAll('input[name^="b2bking_custom_field_' + item + '_option_"]:checked');
+		        	const value = Array.prototype.map.call(checkedOptions, function(field){
+		        		const optionLabel = field.parentElement ? field.parentElement.querySelector('span') : null;
+		        		return optionLabel ? optionLabel.textContent : '';
+		        	}).join(', ');
+		        	datavar[id] = value;
+		        });
 
-			        	jQuery('input[name^="b2bking_custom_field_'+item+'_option_"]:checked').each(function() {
-			        	   value+=jQuery(this).parent().find('span').text()+', ';
-			        	});
-			        	value = value.slice(0, -2);
-
-			        	datavar[id] = value;
-			        });
-
-			        if (quotefileids !== ''){
+		        if (quotefileids !== ''){
 			        	// if there are files
 			        	const nroffiles = parseInt(quotefileidssplit.length);
 			        	let currentnr = 1;
