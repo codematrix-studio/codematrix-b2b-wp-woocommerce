@@ -1078,13 +1078,13 @@ fetch(b2bking_display_settings.ajaxurl, {
 			// if images are lazy-loaded, replace
 			const logoImage = document.getElementById('b2bking_img_logo');
 			const logodatasrc = logoImage ? logoImage.getAttribute('data-src') : undefined;
-			if (logodatasrc !== undefined && logodatasrc !== ''){
+			if (logodatasrc){
 				logoImage.setAttribute('src', logodatasrc);
 			}
 
 			document.querySelectorAll('.b2bking_hidden_img').forEach(function(image){
 				const logodatasrcth = image.getAttribute('data-src');
-				if (logodatasrcth !== undefined && logodatasrcth !== ''){
+				if (logodatasrcth){
 					image.setAttribute('src', logodatasrcth);
 				}
 			});
@@ -1116,7 +1116,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  	if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 		  		// get field;
 		  		const thumbnailField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_offers_thumbnails_str') : null;
-		  		const field = thumbnailField ? thumbnailField.value : '';
+		  		const field = thumbnailField ? thumbnailField.value : undefined;
 		  		const itemsArray = field.split('|');
 		  		// foreach condition, add condition, add new item
 		  		itemsArray.forEach(function(item){
