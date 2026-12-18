@@ -768,6 +768,30 @@ test('Bulk enable, disable and delete Dynamic Rules through the browser list', a
 
 
 
+
+test('storefront serves the production bundle with native registration visibility logic', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const publicBundleResponsePromise = page.waitForResponse(response =>
+    response.request().resourceType() === 'script' &&
+    response.url().includes('/public/assets/js/public.min.js')
+  );
+
+  await page.goto(`${baseUrl}/?pagename=cm-browser-variable-product-test`);
+
+  const publicBundleResponse = await publicBundleResponsePromise;
+  expect(publicBundleResponse.status()).toBe(200);
+  expect(publicBundleResponse.url()).toContain('/public/assets/js/public.min.js');
+
+  const publicBundle = await publicBundleResponse.text();
+  expect(publicBundle).toContain('.b2bking_custom_registration_container');
+  expect(publicBundle).toContain('.b2bking_custom_registration_allroles');
+  expect(publicBundle).toContain('classList.contains');
+
+  expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
+});
+
 test('Select and add a variable-product variation through the storefront', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
