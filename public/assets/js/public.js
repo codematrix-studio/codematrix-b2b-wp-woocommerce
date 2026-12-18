@@ -548,6 +548,15 @@
 			}
 		});
 
+		function b2bking_serialize_quote_request_data(data){
+			const params = new URLSearchParams();
+			Object.keys(data).forEach(function(key){
+				const value = data[key];
+				params.append(key, value == null ? '' : String(value));
+			});
+			return params.toString();
+		}
+
 		function b2bking_get_quote_vendor_values(selector){
 			const values = [];
 			document.querySelectorAll(selector).forEach(function(field){
@@ -790,7 +799,7 @@
 								method: 'POST',
 								credentials: 'same-origin',
 								headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
-								body: $.param(datavar),
+								body: b2bking_serialize_quote_request_data(datavar),
 							})
 							.then(function(fetchResponse){
 								if (!fetchResponse.ok) throw new Error('HTTP ' + fetchResponse.status);
@@ -872,7 +881,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 	        				method: 'POST',
 	        				credentials: 'same-origin',
 	        				headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
-	        				body: $.param(datavar),
+	        				body: b2bking_serialize_quote_request_data(datavar),
 	        			})
 	        			.then(function(response){
 	        				if (!response.ok) throw new Error('HTTP ' + response.status);
