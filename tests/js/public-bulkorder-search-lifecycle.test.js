@@ -79,6 +79,14 @@ function extractClassicProductSearchHandler() {
   return source.slice(start, end);
 }
 
+function extractIndigoClassicSearchHandler() {
+  const start = source.indexOf('// search indigo form');
+  assert.notEqual(start, -1, 'Indigo classic search handler must exist');
+  const end = source.indexOf('// cream multiselect checkbox', start);
+  assert.notEqual(end, -1, 'Indigo classic search handler boundary must exist');
+  return source.slice(start, end);
+}
+
 test('classic bulk-order product search reads inputs and controls through native DOM', () => {
   const block = extractClassicProductSearchHandler();
 
@@ -105,6 +113,25 @@ test('classic bulk-order search retains independent debounce and stale-response 
   assert.ok(block.includes('b2bking_is_current_bulkorder_search(productSearchField, parent, searchToken, searchValue)'));
   assert.ok(block.includes('new URLSearchParams(datavar)'));
   assert.ok(block.includes("action: 'b2bking_ajax_search'"));
+});
+
+
+test('Indigo classic search reads controls through native DOM and retains request isolation', () => {
+  const block = extractIndigoClassicSearchHandler();
+
+  assert.ok(block.includes("const classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)')"));
+  assert.ok(block.includes('classicSearchField.parentElement.parentElement.parentElement'));
+  assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_form_container_content_indigo')"));
+  assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_exclude')"));
+  assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_product_list')"));
+  assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_category')"));
+  assert.ok(block.includes("document.getElementById('purchase_list_id')"));
+  assert.ok(block.includes("bulkOrderContainer.classList.contains('nonadaptive')"));
+  assert.ok(block.includes('indigoContent.innerHTML = html'));
+  assert.ok(block.includes('b2bking_schedule_bulkorder_search(classicSearchField, mainthisparent, searchToken, searchValue, 400'));
+  assert.equal(block.includes('mainthisparent[0]'), false);
+  assert.equal(block.includes('$('), false);
+  assert.equal(block.includes('jQuery('), false);
 });
 
 test('bulk-order searches in separate rows keep independent request generations', () => {
@@ -248,7 +275,7 @@ test('all three bulk-order search variants use per-input state and no shared tim
   const searchBlocks = [
     source.slice(source.indexOf("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')"),
       source.indexOf("// on click add to cart")),
-    source.slice(source.indexOf("var classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)')"),
+    source.slice(source.indexOf("const classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)')"),
       source.indexOf('// cream multiselect checkbox')),
     source.slice(source.indexOf("var creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream')"),
       source.indexOf('// pagination'))
