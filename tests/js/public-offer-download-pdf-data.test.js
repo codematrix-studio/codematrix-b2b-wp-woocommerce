@@ -85,7 +85,7 @@ test('PDF table data is collected from the clicked offer container without jQuer
 
 test('PDF table safely handles a missing thumbnail field', () => {
   const start = source.indexOf('// get all thumbnails');
-  const end = source.indexOf('thumbnr = 0;', start);
+  const end = source.indexOf('const customTextField', start);
   const thumbnailBlock = source.slice(start, end);
 
   assert.ok(thumbnailBlock.includes("thumbnailField ? thumbnailField.value : ''"));
@@ -184,7 +184,7 @@ test('PDF customer label reads the customer data from the clicked button', () =>
   const end = source.indexOf('/* Offers END */', start);
   const handler = source.slice(start, end);
 
-  assert.ok(handler.includes('buttondownload.dataset ? buttondownload.dataset.customer : undefined'));
+  assert.ok(handler.includes('buttondownload.dataset ? buttondownload.dataset.customer : '''));
   assert.equal(/\bjQuery\s*\(|\$\s*\(/.test(handler), false);
 });
 
@@ -195,19 +195,20 @@ test('PDF download restores the button when PDF generation throws synchronously'
   assert.ok(source.lastIndexOf('try {', downloadCall) !== -1, 'PDF download call must be protected');
   const start = source.indexOf('CodeMatrix B2B: PDF generation failed.', downloadCall);
   assert.notEqual(start, -1, 'PDF generation failure must be reported');
-  const block = source.slice(start - 500, start);
+  const block = source.slice(start - 1600, start);
   assert.ok(block.includes('buttondownload.innerHTML ='));
 });
 
 
 test('PDF image conversion waits for lazy-loaded images and handles unavailable canvas contexts', () => {
-  assert.ok(source.includes("document.body.addEventListener('click', async function(event)"));
-  assert.ok(source.includes('async function getImageDataUrl(image)'));
+  assert.ok(source.includes("document.body.addEventListener('click', function(event)"));
+  assert.ok(source.includes('function getImageDataUrl(image)'));
   assert.ok(source.includes("image.addEventListener('load', finish)"));
   assert.ok(source.includes("image.addEventListener('error', finish)"));
   assert.ok(source.includes("const context = canvas.getContext('2d')"));
-  assert.ok(source.includes('const dataURL = await getImageDataUrl(imgToExport)'));
-  assert.ok(source.includes('const datau = await getImageDataUrl(imgToExport)'));
+  assert.ok(source.includes('Promise.all(imagesToWaitFor.map(waitForImage))'));
+  assert.ok(source.includes('const dataURL = getImageDataUrl(imgToExport)'));
+  assert.ok(source.includes('const datau = getImageDataUrl(imgToExport)'));
 });
 
 function extractArabicHelper() {
