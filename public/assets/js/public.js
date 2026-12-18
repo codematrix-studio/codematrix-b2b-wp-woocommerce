@@ -1199,7 +1199,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 				? offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_bottom_line_total strong')
 				: null;
 			const offerTotal = getPdfText(offerTotalField ? offerTotalField.textContent : '');
-			bodyarray.push(['','',{ text: b2bking_display_settings.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: offerTotal, margin: [7, 7, 7, 7], bold: true }]);
+			bodyarray.push(['','',{ text: getPdfText(b2bking_display_settings.offer_total)+': ', margin: [7, 7, 7, 7], bold: true },{ text: offerTotal, margin: [7, 7, 7, 7], bold: true }]);
 
 			const imgobj = dataURL === '' ? null : {
 						image: dataURL,
@@ -1240,7 +1240,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			if (mention_offer_requester.length !== 0){
-				const offerCustomer = buttondownload.dataset ? buttondownload.dataset.customer : undefined;
+				const offerCustomer = getPdfText(buttondownload.dataset ? buttondownload.dataset.customer : '');
 				const custom_content = { text: mention_offer_requester + offerCustomer, fontSize: 14, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
 				contentarray.unshift(custom_content);
 			}
