@@ -55,7 +55,7 @@ jobs:
               exit 0
             fi
 
-            git add public/assets/js/public.min.js includes/assets/lib/pdfmake/vfs_fonts_thai.js includes/assets/lib/pdfmake/vfs_fonts_japanese.js
+            git add public/assets/js/public.min.js includes/assets/lib/pdfmake/vfs_fonts_*.js
             git commit -m "build: refresh public production bundle"
 
             if git push origin HEAD:main; then
