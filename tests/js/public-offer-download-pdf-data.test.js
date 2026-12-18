@@ -74,6 +74,16 @@ test('PDF table data is collected from the clicked offer container without jQuer
   assert.equal(/\bjQuery\s*\(|\$\s*\(/.test(block), false);
 });
 
+test('PDF table safely handles a missing thumbnail field', () => {
+  const start = source.indexOf('// get all thumbnails');
+  const end = source.indexOf('thumbnr = 0;', start);
+  const thumbnailBlock = source.slice(start, end);
+
+  assert.ok(thumbnailBlock.includes("thumbnailField ? thumbnailField.value : ''"));
+  assert.ok(thumbnailBlock.includes("typeof field === 'string' && field !== '' ? field.split('|') : []"));
+  assert.ok(extractPdfTableData().includes("thumbnails[thumbnr] && thumbnails[thumbnr] !== 'no'"));
+});
+
 test('PDF table preserves product names, quantities, prices, thumbnails and total', () => {
   const body = runPdfTableData({
     rows: [
