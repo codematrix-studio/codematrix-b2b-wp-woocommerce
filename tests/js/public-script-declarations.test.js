@@ -738,6 +738,11 @@ test('custom quote submission uses immutable local references', () => {
   assert.match(quoteSendHandler, /currentnr\s*\+\+/);
   assert.doesNotMatch(quoteSendHandler, /\blet\s+id\s*=/);
   assert.equal((quoteSendHandler.match(/const id = 'b2bking_field_'\+item;/g) || []).length, 3);
+  assert.ok(quoteSendHandler.includes("const quoteSubmitButton = document.getElementById('b2bking_request_custom_quote_button');"));
+  assert.ok(quoteSendHandler.includes("if (quoteSubmitButton) quoteSubmitButton.style.display = 'none';"));
+  assert.ok(quoteSendHandler.includes('if (quoteEmailField) quoteEmailField.reportValidity();'));
+  assert.equal(quoteSendHandler.includes('$('), false);
+  assert.equal(quoteSendHandler.includes('jQuery('), false);
 });
 
 
