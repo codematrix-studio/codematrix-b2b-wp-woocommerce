@@ -21,6 +21,10 @@ function extractDeliveryCountryVatLifecycle() {
   return source.slice(start, end);
 }
 
+const vatCheckoutUpdatedHandler = source
+  .split('// Hook into updated checkout for WooCommerce')[1]
+  .split('// A later VAT/country change invalidates any in-flight validation response.')[0];
+
 function createField(value) {
   return {
     value,
@@ -225,4 +229,89 @@ test('stale request failures are ignored while the current failure is reported',
   await flushPromises();
   assert.equal(harness.warnings.length, 1);
   assert.match(String(harness.warnings[0][0]), /delivery country VAT check failed/i);
+});
+
+
+function createVatCheckoutUpdatedHarness({vatCountries, billingCountry, hasVatField = true, hasBillingCountryField = true} = {}) {
+  const document = {
+    querySelector(selector) {
+      assert.equal(selector, '#b2bking_custom_billing_vat_countries_field input');
+      return hasVatField ? {value: vatCountries} : null;
+    },
+    getElementById(id) {
+      assert.equal(id, 'billing_country');
+      return hasBillingCountryField ? {value: billingCountry} : null;
+    }
+  };
+  let updatedCheckoutHandler = null;
+  const visibilityCalls = [];
+  const context = {
+    document,
+    setVatFieldVisibility(isVisible) {
+      visibilityCalls.push(isVisible);
+    },
+    $(target) {
+      assert.equal(target, document);
+      return {
+        on(eventName, handler) {
+          assert.equal(eventName, 'updated_checkout');
+          updatedCheckoutHandler = handler;
+        }
+      };
+    }
+  };
+
+  vm.runInNewContext(vatCheckoutUpdatedHandler, context);
+
+  return {
+    visibilityCalls,
+    runUpdatedCheckout() {
+      assert.equal(typeof updatedCheckoutHandler, 'function');
+      updatedCheckoutHandler();
+    }
+  };
+}
+
+test('updated_checkout recalculates VAT visibility from the replacement checkout fields', () => {
+  const harness = createVatCheckoutUpdatedHarness({
+    vatCountries: 'US,CA,GB',
+    billingCountry: 'CA'
+  });
+
+  harness.runUpdatedCheckout();
+
+  assert.deepEqual(harness.visibilityCalls, [true]);
+});
+
+test('updated_checkout hides VAT fields when the billing country is unsupported', () => {
+  const harness = createVatCheckoutUpdatedHarness({
+    vatCountries: 'US,CA,GB',
+    billingCountry: 'DE'
+  });
+
+  harness.runUpdatedCheckout();
+
+  assert.deepEqual(harness.visibilityCalls, [false]);
+});
+
+test('updated_checkout hides VAT fields when the billing country is empty', () => {
+  const harness = createVatCheckoutUpdatedHarness({
+    vatCountries: 'US,CA,GB',
+    billingCountry: ''
+  });
+
+  harness.runUpdatedCheckout();
+
+  assert.deepEqual(harness.visibilityCalls, [false]);
+});
+
+test('updated_checkout does not change VAT visibility when the supported-country field is absent', () => {
+  const harness = createVatCheckoutUpdatedHarness({
+    billingCountry: 'CA',
+    hasVatField: false
+  });
+
+  harness.runUpdatedCheckout();
+
+  assert.deepEqual(harness.visibilityCalls, []);
 });
