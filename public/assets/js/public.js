@@ -548,6 +548,17 @@
 			}
 		});
 
+		function b2bking_get_quote_vendor_values(selector){
+			const values = [];
+			document.querySelectorAll(selector).forEach(function(field){
+				const value = field.textContent;
+				if (!values.includes(value)){
+					values.push(value);
+				}
+			});
+			return values;
+		}
+
 		document.body.addEventListener('click', function(event){
 			const quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
 			if (!quoteButton) return;
@@ -827,69 +838,35 @@
 			        } else {
 			        	// no files
 
-	        	        // If WCFM addon exists, pass vendor
-	        	        if (typeof b2bkingwcfm_display_settings !== 'undefined') {
-	        	        	const vendors = [];
-	        	        	$('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').each(function(){
-	        	        		const value = $(this).text();
-	        	        		if (!vendors.includes(value)){
-	        	        			vendors.push(value);
-	        	        		}
-	        	        	});
-	        	        	datavar.vendor = vendors[0];
-	        	        }
+			        // If WCFM addon exists, pass vendor
+			        if (typeof b2bkingwcfm_display_settings !== 'undefined') {
+			        	const vendors = b2bking_get_quote_vendor_values('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value');
+			        	datavar.vendor = vendors[0];
+			        }
 
-	        	        // if nothing yet, check additional structures
-	        	        const vendors2 = [];
-	        	        $('.wcfm_dashboard_item_title').each(function(){
-	        	        	const value = $(this).text();
-	        	        	if (!vendors2.includes(value)){
-	        	        		vendors2.push(value);
-	        	        	}
-	        	        });
-	        	        if (!jQuery.isEmptyObject(vendors2)){
-	        	        	datavar.vendor = vendors2[0];
-	        	        }
+			        // Fall back to the WCFM dashboard structure when present.
+			        const vendors2 = b2bking_get_quote_vendor_values('.wcfm_dashboard_item_title');
+			        if (vendors2.length > 0){
+			        	datavar.vendor = vendors2[0];
+			        }
 
-	        	        // If MARKETKING addon exists, pass vendor
-			        	if (typeof marketking_display_settings !== 'undefined') {
-			        		datavar.vendor = $('#marketking_cart_vendor').val();
-			        		// check other structures too as fallback
-			        		if (datavar.vendor === undefined){
-    			        		const vendors = [];
-    			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-    			        			const value = $(this).text();
-    			        			if (!vendors.includes(value)){
-    			        				vendors.push(value);
-    			        			}
-    			        		});
-    			        		datavar.vendor = vendors[0];
-    			        	}
-			        		if (datavar.vendor === undefined){
-    			        		const vendors2 = [];
-    			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-    			        			const value = $(this).text();
-    			        			if (!vendors2.includes(value)){
-    			        				vendors2.push(value);
-    			        			}
-    			        		});
-    			        		datavar.vendor = vendors2[0];
-    			        	}
+			        // If MARKETKING addon exists, pass vendor and use cart metadata as fallback.
+			        if (typeof marketking_display_settings !== 'undefined') {
+			        	const marketKingCartVendorField = document.getElementById('marketking_cart_vendor');
+			        	datavar.vendor = marketKingCartVendorField ? marketKingCartVendorField.value : undefined;
+			        	if (datavar.vendor === undefined){
+			        		const vendors = b2bking_get_quote_vendor_values('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p');
+				        	datavar.vendor = vendors[0];
 			        	}
+			        }
 
-	        	        // If DOKAN addon exists, pass vendor
-	        	        if (typeof b2bkingdokan_display_settings !== 'undefined') {
-	        	        	const vendors = [];
-	        	        	$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-	        	        		const value = $(this).text();
-	        	        		if (!vendors.includes(value)){
-	        	        			vendors.push(value);
-	        	        		}
-	        	        	});
-	        	        	datavar.vendor = vendors[0];
-	        	        }
+			        // If DOKAN addon exists, pass vendor.
+			        if (typeof b2bkingdokan_display_settings !== 'undefined') {
+			        	const vendors = b2bking_get_quote_vendor_values('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p');
+			        	datavar.vendor = vendors[0];
+			        }
 
-	        	        quote_button_loader();
+			        quote_button_loader();
 
 fetch(b2bking_display_settings.ajaxurl, {
 	        				method: 'POST',
