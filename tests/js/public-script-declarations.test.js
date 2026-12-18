@@ -662,6 +662,7 @@ test('registration field setup uses immutable local bindings', () => {
   assert.ok(checkoutRequiredValidation.includes('const getFieldLabelText = function(container){'));
   assert.ok(checkoutRequiredValidation.includes('let labelText = getFieldLabelText(fieldParent);'));
   assert.ok(checkoutRequiredValidation.includes("invalidField.value = invalid ? 'invalid' : '0';"));
+  assert.ok(checkoutRequiredValidation.includes('if (field.type === \'checkbox\')'));
   assert.doesNotMatch(checkoutRequiredValidation, /jQuery|\\$\\s*\\(/);
   assert.doesNotMatch(checkoutRequiredValidation, /\\bvar\\s+/);
   for (const declaration of ["let vatnumber = '';","let vatNumberField = null;","let countryField = document.getElementById('billing_country');"]) {
