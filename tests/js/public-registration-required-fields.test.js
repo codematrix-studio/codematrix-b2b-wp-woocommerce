@@ -264,3 +264,148 @@ test('a delayed callback does not update a detached role container or billing-st
   detachedFieldHarness.runTimer(detachedFieldTimer[0]);
   assert.equal(detachedFieldHarness.fields.role_a.required, false);
 });
+
+function extractCheckoutRequiredValidation() {
+  const startMarker = '// Validate visible custom required fields before the classic checkout is submitted.';
+  const endMarker = '// force select a country on registration';
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Checkout required-field validation block must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, 'Checkout validation block must end before registration country validation');
+  return source.slice(start, end);
+}
+
+function createCheckoutField({
+  value = '',
+  type = 'text',
+  parentDisplay = 'block',
+  grandparentDisplay = 'block',
+  parentLabels = ['Company *'],
+  grandparentLabels = []
+} = {}) {
+  const parent = {
+    style: {display: parentDisplay},
+    parentElement: null,
+    querySelectorAll(selector) {
+      return selector === 'label' ? parentLabels.map(textContent => ({textContent})) : [];
+    }
+  };
+  const grandparent = {
+    style: {display: grandparentDisplay},
+    querySelectorAll(selector) {
+      return selector === 'label' ? grandparentLabels.map(textContent => ({textContent})) : [];
+    }
+  };
+  parent.parentElement = grandparent;
+
+  return {value, type, parentElement: parent};
+}
+
+function createCheckoutValidationHarness(fields, validationEnabled = 0) {
+  const alerts = [];
+  const invalidField = {value: 'not-set'};
+  let clickHandler = null;
+  const context = {
+    b2bking_display_settings: {
+      disable_checkout_required_validation: validationEnabled,
+      is_required: 'is required'
+    },
+    document: {
+      body: {
+        addEventListener(eventName, callback) {
+          if (eventName === 'click') {
+            clickHandler = callback;
+          }
+        }
+      },
+      querySelectorAll(selector) {
+        return selector === '.b2bking_custom_field_req_required' ? fields : [];
+      },
+      getElementById(id) {
+        return id === 'b2bking_js_based_invalid' ? invalidField : null;
+      }
+    },
+    window: {
+      getComputedStyle(element) {
+        return element.style || {display: 'block'};
+      }
+    },
+    alert(message) {
+      alerts.push(message);
+    }
+  };
+
+  vm.runInNewContext(extractCheckoutRequiredValidation(), context);
+
+  return {
+    alerts,
+    invalidField,
+    click(targetMatches = true) {
+      assert.equal(typeof clickHandler, 'function', 'Checkout click handler must be registered');
+      let prevented = false;
+      clickHandler({
+        target: {
+          closest(selector) {
+            return targetMatches && selector === 'form.woocommerce-checkout #place_order' ? {} : null;
+          }
+        },
+        preventDefault() {
+          prevented = true;
+        }
+      });
+      return {prevented};
+    }
+  };
+}
+
+test('classic checkout blocks submission when a visible required field is empty', () => {
+  const harness = createCheckoutValidationHarness([createCheckoutField({value: ''})]);
+  const result = harness.click();
+
+  assert.equal(result.prevented, true);
+  assert.equal(harness.invalidField.value, 'invalid');
+  assert.deepEqual(harness.alerts, ['Company is required']);
+});
+
+test('classic checkout ignores required fields inside hidden containers', () => {
+  const harness = createCheckoutValidationHarness([
+    createCheckoutField({value: '', parentDisplay: 'none'})
+  ]);
+  const result = harness.click();
+
+  assert.equal(result.prevented, false);
+  assert.equal(harness.invalidField.value, '0');
+  assert.deepEqual(harness.alerts, []);
+});
+
+test('classic checkout falls back to the grandparent label when the direct label is empty', () => {
+  const harness = createCheckoutValidationHarness([
+    createCheckoutField({value: '', parentLabels: ['* '], grandparentLabels: ['VAT ID *']})
+  ]);
+  const result = harness.click();
+
+  assert.equal(result.prevented, true);
+  assert.equal(harness.invalidField.value, 'invalid');
+  assert.deepEqual(harness.alerts, ['VAT ID is required']);
+});
+
+test('classic checkout preserves the existing checkbox-required validation behavior', () => {
+  const harness = createCheckoutValidationHarness([
+    createCheckoutField({value: '1', type: 'checkbox', parentLabels: ['Terms *']})
+  ]);
+  const result = harness.click();
+
+  assert.equal(result.prevented, true);
+  assert.equal(harness.invalidField.value, 'invalid');
+  assert.deepEqual(harness.alerts, ['Terms is required']);
+});
+
+test('classic checkout does not validate clicks outside the place-order button', () => {
+  const harness = createCheckoutValidationHarness([createCheckoutField({value: ''})]);
+  const result = harness.click(false);
+
+  assert.equal(result.prevented, false);
+  assert.equal(harness.invalidField.value, 'not-set');
+  assert.deepEqual(harness.alerts, []);
+});
+
