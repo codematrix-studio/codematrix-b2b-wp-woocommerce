@@ -23,7 +23,7 @@ const createSubaccount = section(
   '// On clicking "Update subaccount"'
 );
 const updateSubaccount = section(
-  "action: 'b2bking_update_subaccount'",
+  '// On clicking "Update subaccount"',
   '// Возврат к списку субаккаунтов'
 );
 const deleteSubaccount = section(
@@ -78,6 +78,24 @@ test('failed subaccount updates retain the existing button recovery path', () =>
   assert.match(updateSubaccount, /\.catch\(function\(error\)/);
   assert.match(updateSubaccount, /updateButton\.innerHTML = updateButtonOriginal/);
   assert.match(updateSubaccount, /delete updateButton\.dataset\.requestPending/);
+});
+
+test('subaccount update reads its fields, permissions and custom values using native DOM', () => {
+  assert.ok(updateSubaccount.includes('const subaccountId = updateButton.value.trim();'));
+  assert.ok(updateSubaccount.includes(`document.querySelector('input[name="b2bking_subaccounts_new_account_name"]')`));
+  assert.ok(updateSubaccount.includes(`document.querySelector('input[name="b2bking_subaccounts_new_account_phone_number"]')`));
+  assert.ok(updateSubaccount.includes(`document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').checked`));
+  assert.ok(updateSubaccount.includes("customFieldsInput.value.split(';')"));
+  assert.ok(updateSubaccount.includes(`document.querySelector('input[name="'+textinput+'"]')`));
+  assert.ok(updateSubaccount.includes(`document.querySelector('select[name="'+textinput+'"]')`));
+  assert.equal(updateSubaccount.includes('$('), false);
+  assert.equal(updateSubaccount.includes('jQuery('), false);
+});
+
+test('subaccount update replaces the loader using the clicked button native DOM', () => {
+  assert.ok(updateSubaccount.includes("updateButton.querySelector('.b2bking_subaccounts_new_account_container_content_bottom_button_icon')"));
+  assert.ok(updateSubaccount.includes("document.createElement('img')"));
+  assert.ok(updateSubaccount.includes('updateSubaccountIcon.parentNode.removeChild(updateSubaccountIcon)'));
 });
 
 
