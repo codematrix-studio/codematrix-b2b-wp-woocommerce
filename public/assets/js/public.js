@@ -942,13 +942,15 @@ fetch(b2bking_display_settings.ajaxurl, {
 				const offerId = offerButton.value;
 				
 				// Check for unselected required dropdowns and trigger validation
+				const offerContainer = offerButton.closest('.b2bking_myaccount_individual_offer_container');
+				const offerSelects = offerContainer ? offerContainer.querySelectorAll('.b2bking_offer_select') : [];
 				let hasUnselectedDropdowns = false;
-				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
-					const selectedValue = $(this).val();
+				offerSelects.forEach(function(select){
+					const selectedValue = select.value;
 					if (!selectedValue || selectedValue === '') {
 						hasUnselectedDropdowns = true;
 						// Trigger browser validation for this field
-						this.reportValidity();
+						select.reportValidity();
 					}
 				});
 				
@@ -961,9 +963,9 @@ fetch(b2bking_display_settings.ajaxurl, {
 				
 				// Collect selected attribute values from dropdowns with product mapping
 				const productAttributes = {};
-				$(offerButton).closest('.b2bking_myaccount_individual_offer_container').find('.b2bking_offer_select').each(function(){
-					const attributeId = $(this).attr('id');
-					const selectedValue = $(this).val();
+				offerSelects.forEach(function(select){
+					const attributeId = select.id;
+					const selectedValue = select.value;
 					if (attributeId && selectedValue && selectedValue !== '') {
 						// Extract product ID and attribute name from unique ID (e.g., "pa_color_2906" -> product: 2906, attribute: pa_color)
 						const parts = attributeId.split('_');
@@ -980,8 +982,14 @@ fetch(b2bking_display_settings.ajaxurl, {
 				// Preserve the original button markup for a retry after a failed request.
 				const offerButtonOriginal = offerButton.innerHTML;
 				// replace icon with loader
-				$('<img class="b2bking_loader_icon_button" src="'+b2bking_display_settings.loadertransparenturl+'">').insertBefore($(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon'));
-				$(offerButton).find('.b2bking_myaccount_individual_offer_bottom_line_button_icon').remove();
+				const offerButtonIcon = offerButton.querySelector('.b2bking_myaccount_individual_offer_bottom_line_button_icon');
+				if (offerButtonIcon){
+					const loaderIcon = document.createElement('img');
+					loaderIcon.className = 'b2bking_loader_icon_button';
+					loaderIcon.src = b2bking_display_settings.loadertransparenturl;
+					offerButtonIcon.parentNode.insertBefore(loaderIcon, offerButtonIcon);
+					offerButtonIcon.remove();
+				}
 
 				// run ajax request
 				const datavar = {
