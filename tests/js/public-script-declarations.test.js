@@ -34,7 +34,7 @@ const quoteSendHandler = source.split('/* Request a custom quote START*/')[1].sp
 const quoteUploadVendorSection = quoteSendHandler.split('if (currentnr === nroffiles){')[1].split('// no files')[0];
 const quoteNoFileVendorSection = quoteSendHandler.split('// no files')[1].split('quote_button_loader();')[0];
 const customRegistrationFieldsSection = source.split('/* Custom Registration Fields START */')[1].split('/* Custom Registration Fields END */')[0];
-const checkoutRequiredValidation = customRegistrationFieldsSection.split('// add validation via JS to checkout')[1].split('// force select a country on registration')[0];
+const checkoutRequiredValidation = customRegistrationFieldsSection.split('// Validate visible custom required fields before the classic checkout is submitted.')[1].split('// force select a country on registration')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
 const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
 const sumUpVariationHelper = source
