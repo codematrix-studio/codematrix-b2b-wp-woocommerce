@@ -4156,7 +4156,7 @@ const datavar = {
 const searchToken = b2bking_begin_bulkorder_search(classicSearchField);
 const searchValue = String(classicSearchField.value || '');
 
-        if (mainthisparent){ // min x chars{ // min x chars
+        if (mainthisparent){ // min x chars
 
 		        	// show loader
 		        	const indigoContent = mainthisparent.querySelector('.b2bking_bulkorder_form_container_content_indigo');
