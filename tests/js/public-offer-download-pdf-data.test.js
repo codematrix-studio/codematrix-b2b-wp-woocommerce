@@ -187,3 +187,12 @@ test('PDF customer label reads the customer data from the clicked button', () =>
   assert.ok(handler.includes('buttondownload.dataset ? buttondownload.dataset.customer : undefined'));
   assert.equal(/\bjQuery\s*\(|\$\s*\(/.test(handler), false);
 });
+
+
+test('PDF download restores the button when PDF generation throws synchronously', () => {
+  assert.ok(source.includes("try {\\n\\t\\t\\t\\tpdfMake.createPdf(docDefinition).download("));
+  const start = source.indexOf('CodeMatrix B2B: PDF generation failed.');
+  assert.notEqual(start, -1, 'PDF generation failure must be reported');
+  const block = source.slice(start - 500, start);
+  assert.ok(block.includes('buttondownload.innerHTML ='));
+});
