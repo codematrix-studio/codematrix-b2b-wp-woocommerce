@@ -19,7 +19,7 @@ function section(startMarker, endMarker) {
 }
 
 const createSubaccount = section(
-  "action: 'b2bking_create_subaccount'",
+  '// On clicking "Create new subaccount"',
   '// On clicking "Update subaccount"'
 );
 const updateSubaccount = section(
