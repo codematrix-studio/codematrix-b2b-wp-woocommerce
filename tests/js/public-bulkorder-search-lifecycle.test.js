@@ -120,7 +120,9 @@ test('Indigo classic search reads controls through native DOM and retains reques
   const block = extractIndigoClassicSearchHandler();
 
   assert.ok(block.includes("const classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)')"));
-  assert.ok(block.includes('classicSearchField.parentElement.parentElement.parentElement'));
+  assert.ok(block.includes('const searchFieldParent = classicSearchField.parentElement;'));
+  assert.ok(block.includes('const searchFieldGrandparent = searchFieldParent ? searchFieldParent.parentElement : null;'));
+  assert.ok(block.includes('const mainthisparent = searchFieldGrandparent ? searchFieldGrandparent.parentElement : null;'));
   assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_form_container_content_indigo')"));
   assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_exclude')"));
   assert.ok(block.includes("mainthisparent.querySelector('.b2bking_bulkorder_product_list')"));
