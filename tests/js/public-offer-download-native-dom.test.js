@@ -58,9 +58,6 @@ function runOfferDownloadSetup() {
         : null;
     }
   };
-  const row = { parentElement: null };
-  const wrapper = { parentElement: row };
-  row.parentElement = wrapper;
   const container = {
     querySelector(selector) {
       queryLog.push(['container', selector]);
@@ -68,7 +65,8 @@ function runOfferDownloadSetup() {
       return null;
     }
   };
-  wrapper.parentElement = container;
+  const row = { parentElement: container };
+  const wrapper = { parentElement: row };
   button.parentElement = wrapper;
   icon.parentNode = {
     insertBefore(element, reference) {
