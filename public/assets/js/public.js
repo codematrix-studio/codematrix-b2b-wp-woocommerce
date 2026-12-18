@@ -561,58 +561,56 @@
 				location = 'productpage';
 			}			
 
-			// if no fields are empty
+			// Validate quote request fields using native form controls.
 			let empty = 'no';
-			if ($('#b2bking_request_custom_quote_name').val() === ''){
-
-				$('#b2bking_request_custom_quote_name').prop('required', true);
-				$('#b2bking_request_custom_quote_name')[0].reportValidity();
-
+			const quoteNameField = document.getElementById('b2bking_request_custom_quote_name');
+			if (quoteNameField && quoteNameField.value === ''){
+				quoteNameField.required = true;
+				quoteNameField.reportValidity();
 				setTimeout(function(){
-					$('#b2bking_request_custom_quote_name').prop('required', false);
+					quoteNameField.required = false;
 				}, 800);
-
-				empty = 'yes';		
-			}
-			if ($('#b2bking_request_custom_quote_email').val() === ''){
-
-				$('#b2bking_request_custom_quote_email').prop('required', true);
-				$('#b2bking_request_custom_quote_email')[0].reportValidity();
-
-				setTimeout(function(){
-					$('#b2bking_request_custom_quote_email').prop('required', false);
-				}, 800);
-
-				empty = 'yes';		
+				empty = 'yes';
 			}
 
+			const quoteEmailField = document.getElementById('b2bking_request_custom_quote_email');
+			if (quoteEmailField && quoteEmailField.value === ''){
+				quoteEmailField.required = true;
+				quoteEmailField.reportValidity();
+				setTimeout(function(){
+					quoteEmailField.required = false;
+				}, 800);
+				empty = 'yes';
+			}
 
-			// check all custom fields
-				const requiredids = jQuery('#b2bking_quote_required_ids').val();
-				const requiredidssplit = requiredids.split(',');
-				requiredidssplit.forEach(function(item){
-					const checkboxfield = jQuery('input[name^="b2bking_custom_field_'+item+'_option_"]');
-					if (checkboxfield.length){
-						if (!checkboxfield.is(':checked')){
-							checkboxfield.first().prop('required', true);
-							checkboxfield.first()[0].reportValidity();
-
-							setTimeout(function(){
-								checkboxfield.first().prop('required', false);
-							}, 800);
-
-							empty = 'yes';
-						}
-					} else if ($('#b2bking_field_'+item).val() === ''){
-
-						$('#b2bking_field_'+item).prop('required', true);
-						$('#b2bking_field_'+item)[0].reportValidity();
-
-					setTimeout(function(){
-						$('#b2bking_field_'+item).prop('required', false);
-					}, 800);
-
-					empty = 'yes';
+			// Check all required custom fields.
+			const requiredIdsField = document.getElementById('b2bking_quote_required_ids');
+			const requiredIds = requiredIdsField ? requiredIdsField.value : '';
+			requiredIds.split(',').forEach(function(item){
+				const checkboxFields = document.querySelectorAll('input[name^="b2bking_custom_field_' + item + '_option_"]');
+				if (checkboxFields.length){
+					const hasCheckedOption = Array.prototype.some.call(checkboxFields, function(field){
+						return field.checked;
+					});
+					if (!hasCheckedOption){
+						const firstCheckboxField = checkboxFields[0];
+						firstCheckboxField.required = true;
+						firstCheckboxField.reportValidity();
+						setTimeout(function(){
+							firstCheckboxField.required = false;
+						}, 800);
+						empty = 'yes';
+					}
+				} else {
+					const customField = document.getElementById('b2bking_field_' + item);
+					if (customField && customField.value === ''){
+						customField.required = true;
+						customField.reportValidity();
+						setTimeout(function(){
+							customField.required = false;
+						}, 800);
+						empty = 'yes';
+					}
 				}
 			});
 
