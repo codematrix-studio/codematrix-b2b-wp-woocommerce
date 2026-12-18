@@ -68,11 +68,13 @@ function createSearchInput(value) {
 }
 
 function extractClassicProductSearchHandler() {
-  const startMarker = "document.body.addEventListener('input', function(event){\\n\\t\\t\\tconst productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')";
-  const endMarker = "\\n\\t\\t});\\n\\n\\t\\tconst prices = Object;";
-  const start = source.indexOf(startMarker);
-  assert.notEqual(start, -1, 'Classic bulk-order product search handler must exist');
-  const end = source.indexOf(endMarker, start + startMarker.length);
+  const fieldMarker = "const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')";
+  const listenerMarker = "document.body.addEventListener('input', function(event){";
+  const fieldIndex = source.indexOf(fieldMarker);
+  assert.notEqual(fieldIndex, -1, 'Classic bulk-order product search field must exist');
+  const start = source.lastIndexOf(listenerMarker, fieldIndex);
+  assert.notEqual(start, -1, 'Classic bulk-order product search listener must exist');
+  const end = source.indexOf('const prices = Object;', fieldIndex);
   assert.notEqual(end, -1, 'Classic product search handler must end before price state initialization');
   return source.slice(start, end);
 }
