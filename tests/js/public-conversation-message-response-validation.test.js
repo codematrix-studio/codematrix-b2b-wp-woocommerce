@@ -28,6 +28,13 @@ const handler = section(
   '// Переключение панели создания обращения'
 );
 
+test('conversation message handler uses native DOM APIs instead of jQuery', () => {
+  assert.match(handler, /messageButton\.querySelector\('\.b2bking_myaccount_conversation_endpoint_button_icon'\)/);
+  assert.match(handler, /document\.getElementById\('b2bking_conversation_user_new_message'\)/);
+  assert.match(handler, /document\.getElementById\('b2bking_conversation_id'\)/);
+  assert.doesNotMatch(handler, /(?:\\$|jQuery)\\s*\\(/);
+});
+
 test('conversation message handler reads the response body before reloading', () => {
   assert.ok(handler.includes('return response.text()'));
   assert.ok(handler.includes("if (response.trim() !== '')"));
