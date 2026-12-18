@@ -126,7 +126,7 @@ function runOfferDownloadSetup() {
 test('offer download initialization uses native DOM without jQuery', () => {
   const setup = extractOfferDownloadSetup();
 
-  assert.ok(setup.includes('offerDownloadButton.parentElement'));
+  assert.ok(setup.includes('buttondownload.parentElement'));
   assert.ok(setup.includes("buttondownload.querySelector('.b2bking_myaccount_individual_offer_bottom_line_button_icon')"));
   assert.ok(setup.includes("document.createElement('img')"));
   assert.ok(setup.includes("document.getElementById('b2bking_img_logo')"));
