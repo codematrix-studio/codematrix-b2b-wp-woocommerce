@@ -653,14 +653,17 @@ test('registration field setup uses immutable local bindings', () => {
   assert.ok(customRegistrationFieldsSection.includes("const selectedCountry = String(shippingCountryField.value || '');"));
   assert.ok(customRegistrationFieldsSection.includes('const requestGeneration = ++b2bkingDeliveryCountryVatGeneration;'));
   assert.ok(customRegistrationFieldsSection.includes('const datavar = new URLSearchParams({'));
-  assert.ok(customRegistrationFieldsSection.includes("let invalid = 'no';"));
-  assert.ok(!customRegistrationFieldsSection.includes("var invalid = 'no';"));
-  assert.ok(customRegistrationFieldsSection.includes("invalid = 'yes';"));
-  assert.ok(checkoutRequiredValidation.includes('const fields = $(".b2bking_custom_field_req_required");'));
-  assert.ok(!checkoutRequiredValidation.includes('var fields ='));
-  assert.equal((checkoutRequiredValidation.match(/const parent =/g) || []).length, 2);
-  assert.equal((checkoutRequiredValidation.match(/const text =/g) || []).length, 2);
-  assert.doesNotMatch(checkoutRequiredValidation, /\\blet\\s+(?:parent|text)\\s*=/);
+  assert.ok(checkoutRequiredValidation.includes('let invalid = false;'));
+  assert.ok(checkoutRequiredValidation.includes('invalid = true;'));
+  assert.ok(checkoutRequiredValidation.includes("document.querySelectorAll('.b2bking_custom_field_req_required')"));
+  assert.ok(checkoutRequiredValidation.includes('const fieldParent = field.parentElement;'));
+  assert.ok(checkoutRequiredValidation.includes('const fieldGrandparent = fieldParent ? fieldParent.parentElement : null;'));
+  assert.ok(checkoutRequiredValidation.includes('window.getComputedStyle(fieldGrandparent).display'));
+  assert.ok(checkoutRequiredValidation.includes('const getFieldLabelText = function(container){'));
+  assert.ok(checkoutRequiredValidation.includes('let labelText = getFieldLabelText(fieldParent);'));
+  assert.ok(checkoutRequiredValidation.includes("invalidField.value = invalid ? 'invalid' : '0';"));
+  assert.doesNotMatch(checkoutRequiredValidation, /jQuery|\\$\\s*\\(/);
+  assert.doesNotMatch(checkoutRequiredValidation, /\\bvar\\s+/);
   for (const declaration of ["let vatnumber = '';","let vatNumberField = null;","let countryField = document.getElementById('billing_country');"]) {
     assert.ok(customRegistrationFieldsSection.includes(declaration));
   }
