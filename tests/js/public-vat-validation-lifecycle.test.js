@@ -124,7 +124,7 @@ test('a newer validation or explicit invalidation suppresses an older response',
 });
 
 test('the click response and error callbacks verify the snapshot before changing VAT state', () => {
-  const clickHandlerStart = source.indexOf("if (!event.target.closest('#b2bking_checkout_registration_validate_vat_button')) return;");
+  const clickHandlerStart = source.indexOf("const validateButton = event.target.closest('#b2bking_checkout_registration_validate_vat_button');");
   const resetStart = source.indexOf('function resetVatValidation(clearVatField) {');
   assert.notEqual(clickHandlerStart, -1);
   assert.notEqual(resetStart, -1);
