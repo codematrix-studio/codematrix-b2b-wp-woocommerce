@@ -3417,7 +3417,7 @@ const datavar = {
 							return response.text();
 						})
 						.then(function(response) {
-					let results = response;
+					const results = response;
 					if (results !== '"empty"'){
 						let resultsObject = JSON.parse(results);
 						Object.keys(resultsObject).forEach(function (index) {
@@ -4150,13 +4150,13 @@ const datavar = {
 				const classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)');
 				if (!classicSearchField) return;
 
-				const mainthisparent = classicSearchField.parentElement && classicSearchField.parentElement.parentElement
-	? classicSearchField.parentElement.parentElement.parentElement
-	: null;
-const searchToken = b2bking_begin_bulkorder_search(classicSearchField);
-const searchValue = String(classicSearchField.value || '');
+								const searchFieldParent = classicSearchField.parentElement;
+				const searchFieldGrandparent = searchFieldParent ? searchFieldParent.parentElement : null;
+				const mainthisparent = searchFieldGrandparent ? searchFieldGrandparent.parentElement : null;
+				const searchToken = b2bking_begin_bulkorder_search(classicSearchField);
+				const searchValue = String(classicSearchField.value || '');
 
-        if (mainthisparent){ // min x chars
+				if (mainthisparent){ // min x chars
 
 		        	// show loader
 		        	const indigoContent = mainthisparent.querySelector('.b2bking_bulkorder_form_container_content_indigo');
