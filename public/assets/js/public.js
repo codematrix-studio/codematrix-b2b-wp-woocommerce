@@ -618,28 +618,32 @@
 			if (empty === 'no'){
 
 				// validate email
-				if (validateEmail($('#b2bking_request_custom_quote_email').val())){
+				if (validateEmail(quoteEmailField ? quoteEmailField.value : undefined)){
 
 					
 					// run ajax request
-					const quotetextids = jQuery('#b2bking_quote_text_ids').val();
-					const quotecheckboxids = jQuery('#b2bking_quote_checkbox_ids').val();
-					const quotefileids = jQuery('#b2bking_quote_file_ids').val();
+					const quoteTextIdsField = document.getElementById('b2bking_quote_text_ids');
+					const quoteCheckboxIdsField = document.getElementById('b2bking_quote_checkbox_ids');
+					const quoteFileIdsField = document.getElementById('b2bking_quote_file_ids');
+					const quotetextids = quoteTextIdsField ? quoteTextIdsField.value : undefined;
+					const quotecheckboxids = quoteCheckboxIdsField ? quoteCheckboxIdsField.value : undefined;
+					const quotefileids = quoteFileIdsField ? quoteFileIdsField.value : undefined;
 
 					const quotetextidssplit = quotetextids.split(',');
 					const quotecheckboxidssplit = quotecheckboxids.split(',');
 					const quotefileidssplit = quotefileids.split(',');
 
+					const quoteMessageField = document.getElementById('b2bking_request_custom_quote_textarea');
 					const datavar = {
 			            action: 'b2bkingrequestquotecart',
 			            security: b2bking_display_settings.security,
-			            message: jQuery('#b2bking_request_custom_quote_textarea').val(),
-			            name: jQuery('#b2bking_request_custom_quote_name').val(),
-			            email: jQuery('#b2bking_request_custom_quote_email').val(),
+			            message: quoteMessageField ? quoteMessageField.value : undefined,
+			            name: quoteNameField ? quoteNameField.value : undefined,
+			            email: quoteEmailField ? quoteEmailField.value : undefined,
 			            title: b2bking_display_settings.custom_quote_request,
 			            location: location,
 			            type: 'quote',
-			        };
+		        };
 
 			        if (location === 'productpage'){
 			        	datavar.product = quoteButton.value;
@@ -651,7 +655,8 @@
 
 			        quotetextidssplit.forEach(function(item){
 			        	const id = 'b2bking_field_'+item;
-			        	datavar[id] = jQuery('#b2bking_field_'+item).val();
+			        	const quoteTextField = document.getElementById(id);
+		        	datavar[id] = quoteTextField ? quoteTextField.value : undefined;
 			        });
 
 			        quotecheckboxidssplit.forEach(function(item){
