@@ -21,14 +21,13 @@ function buildVfs(outputName, fontNames, required = true) {
   writeFileSync(outputPath, source);
 }
 
-buildVfs('vfs_fonts_thai.js', ['Sarabun-Regular.ttf', 'Sarabun-Bold.ttf', 'Sarabun-Italic.ttf', 'Sarabun-BoldItalic.ttf']);
 async function buildRemoteVfs(outputName, fontName, url) {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error('Could not download PDF font ' + fontName + ': HTTP ' + response.status);
   }
   const vfs = { [fontName]: Buffer.from(await response.arrayBuffer()).toString('base64') };
-  const source = 'this.pdfMake = this.pdfMake || {}; this.pdfMake.vfs = Object.assign(this.pdfMake.vfs || {}, ' + JSON.stringify(vfs) + ');\\n';
+  const source = 'this.pdfMake = this.pdfMake || {}; this.pdfMake.vfs = Object.assign(this.pdfMake.vfs || {}, ' + JSON.stringify(vfs) + ');\n';
   writeFileSync(path.join(outputDir, outputName), source);
 }
 
