@@ -482,12 +482,10 @@
 			if (typeof b2bkingdokan_display_settings !== 'undefined') {
 				// check number of vendors
 				const vendors = [];
-				$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-					const value = $(this).text().trim();
-					if (value.length !== 0){
-						if (!vendors.includes(value)){
-							vendors.push(value);
-						}
+				document.querySelectorAll('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').forEach(function(field){
+					const value = field.textContent.trim();
+					if (value.length !== 0 && !vendors.includes(value)){
+						vendors.push(value);
 					}
 				});
 				const vendorsNr = vendors.length;
@@ -501,23 +499,19 @@
 			if (typeof b2bkingwcfm_display_settings !== 'undefined') {
 				// check number of vendors
 				const vendors = [];
-				$('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').each(function(){
-					const value = $(this).text().trim();
-					if (value.length !== 0){
-						if (!vendors.includes(value)){
-							vendors.push(value);
-						}
+				document.querySelectorAll('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').forEach(function(field){
+					const value = field.textContent.trim();
+					if (value.length !== 0 && !vendors.includes(value)){
+						vendors.push(value);
 					}
 				});
 
-				if (vendors.length == 0){
+				if (vendors.length === 0){
 					// try different structure
-					$('.wcfm_dashboard_item_title').each(function(){
-						const value = $(this).text().trim();
-						if (value.length !== 0){
-							if (!vendors.includes(value)){
-								vendors.push(value);
-							}
+					document.querySelectorAll('.wcfm_dashboard_item_title').forEach(function(field){
+						const value = field.textContent.trim();
+						if (value.length !== 0 && !vendors.includes(value)){
+							vendors.push(value);
 						}
 					});
 				}
@@ -532,7 +526,8 @@
 			// If MarketKing addon exists
 			if (typeof marketking_display_settings !== 'undefined') {
 				// check number of vendors
-				const vendorsNr = $('#marketking_number_vendors_cart').val();
+				const marketKingVendorCountField = document.getElementById('marketking_number_vendors_cart');
+				const vendorsNr = marketKingVendorCountField ? marketKingVendorCountField.value : undefined;
 				if (parseInt(vendorsNr) > 1){
 					alert(marketking_display_settings.request_many_vendors);
 					return;
@@ -540,15 +535,17 @@
 			}
 
 			// show hidden elements above the button
-			$('#b2bking_request_custom_quote_textarea, #b2bking_request_custom_quote_textarea_abovetext, .b2bking_custom_quote_field_container, .b2bking_request_custom_quote_text_label, #b2bking_request_custom_quote_name, #b2bking_request_custom_quote_email, .b2bking_custom_quote_field, .b2bking_before_quote_request_form').css('display','block');
+			document.querySelectorAll('#b2bking_request_custom_quote_textarea, #b2bking_request_custom_quote_textarea_abovetext, .b2bking_custom_quote_field_container, .b2bking_request_custom_quote_text_label, #b2bking_request_custom_quote_name, #b2bking_request_custom_quote_email, .b2bking_custom_quote_field, .b2bking_before_quote_request_form').forEach(function(element){
+				element.style.display = 'block';
+			});
 			// replace the button text with "Send custom quote request"
-			$('#b2bking_request_custom_quote_button').text(b2bking_display_settings.send_quote_request);
-
-			// On clicking "Send custom quote request"
-			$('#b2bking_request_custom_quote_button').addClass('b2bking_send_custom_quote_button');
-
-			$('#b2bking_request_custom_quote_button').removeClass('b2bking_button_quote_shortcode');
-
+			const quoteRequestButton = document.getElementById('b2bking_request_custom_quote_button');
+			if (quoteRequestButton){
+				quoteRequestButton.textContent = b2bking_display_settings.send_quote_request;
+				// On clicking "Send custom quote request"
+				quoteRequestButton.classList.add('b2bking_send_custom_quote_button');
+				quoteRequestButton.classList.remove('b2bking_button_quote_shortcode');
+			}
 		});
 
 		document.body.addEventListener('click', function(event){
