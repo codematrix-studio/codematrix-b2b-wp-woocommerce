@@ -1619,19 +1619,21 @@ fetch(b2bking_display_settings.ajaxurl, {
 			if (!paymentMethodField.matches('input[name="payment_method"]')) return;
 			b2bking_schedule_payment_method_checkout_refresh(paymentMethodField);
 		});
-		// Hook into updated checkout for WooCommerce
+		// WooCommerce emits updated_checkout through its jQuery event system.
+		// Keep the event bridge, but read replacement checkout fields with native DOM APIs.
 		$( document ).on( 'updated_checkout', function() {
+			const vatCountriesField = document.querySelector('#b2bking_custom_billing_vat_countries_field input');
+			const vatCountries = vatCountriesField ? vatCountriesField.value : undefined;
+			const billingCountryField = document.getElementById('billing_country');
+			const billingCountry = billingCountryField ? billingCountryField.value : undefined;
 
-		    // check VAT countries
-		    const vatCountries = $('#b2bking_custom_billing_vat_countries_field input').val();
-		    const billingCountry = $('#billing_country').val();
-		    if (vatCountries !== undefined){
-		    	const vatCountriesValue = String(vatCountries == null ? '' : vatCountries);
-		    	const billingCountryValue = billingCountry == null ? '' : String(billingCountry);
-		    	setVatFieldVisibility(
-		    		billingCountryValue.trim().length > 0 && vatCountriesValue.includes(billingCountryValue)
-		    	);
-		    }
+			if (vatCountries !== undefined){
+				const vatCountriesValue = String(vatCountries == null ? '' : vatCountries);
+				const billingCountryValue = billingCountry == null ? '' : String(billingCountry);
+				setVatFieldVisibility(
+					billingCountryValue.trim().length > 0 && vatCountriesValue.includes(billingCountryValue)
+				);
+			}
 		} );
 
 		// A later VAT/country change invalidates any in-flight validation response.
