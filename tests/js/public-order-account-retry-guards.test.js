@@ -24,7 +24,9 @@ test('Subaccount creation scopes its loader and restores the clicked button', ()
   assert.match(code, /createSubaccountButton\.dataset\.requestPending === '1'/);
   assert.match(code, /createSubaccountButton\.innerHTML = buttonoriginal/);
   assert.match(code, /delete createSubaccountButton\.dataset\.requestPending/);
-  assert.match(code, /find\('\.b2bking_subaccounts_new_account_container_content_bottom_button_icon'\)/);
+  assert.match(code, /createSubaccountButton\.querySelector\('\.b2bking_subaccounts_new_account_container_content_bottom_button_icon'\)/);
+  assert.match(code, /document\.createElement\('img'\)/);
+  assert.match(code, /createSubaccountIcon\.parentNode\.removeChild\(createSubaccountIcon\)/);
 });
 
 test('Order approval blocks duplicate requests and restores the button after failure', () => {
