@@ -27,7 +27,7 @@ const updateSubaccount = section(
   '// Возврат к списку субаккаунтов'
 );
 const deleteSubaccount = section(
-  "action: 'b2bkingrejectuser'",
+  '// on clicking delete user, run same function as reject user',
   '// Показываем настройку согласования заказов'
 );
 
@@ -112,4 +112,14 @@ test('failed subaccount deletion restores the button and clears its pending mark
   assert.ok(deleteSubaccount.includes('.catch(function(error)'));
   assert.ok(deleteSubaccount.includes('deleteSubaccountButton.innerHTML = deleteSubaccountButtonOriginal'));
   assert.ok(deleteSubaccount.includes('delete deleteSubaccountButton.dataset.requestPending'));
+});
+
+test('subaccount deletion reads the trimmed ID and uses native DOM for its loader', () => {
+  assert.ok(deleteSubaccount.includes("document.querySelector('.b2bking_subaccounts_edit_account_container_content_bottom_button')"));
+  assert.ok(deleteSubaccount.includes("subaccountIdField.value.trim()"));
+  assert.ok(deleteSubaccount.includes('user: subaccountId'));
+  assert.ok(deleteSubaccount.includes("deleteSubaccountButton.querySelector('.b2bking_subaccounts_new_account_container_content_bottom_button_icon')"));
+  assert.ok(deleteSubaccount.includes("document.createElement('img')"));
+  assert.equal(deleteSubaccount.includes('$('), false);
+  assert.equal(deleteSubaccount.includes('jQuery('), false);
 });
