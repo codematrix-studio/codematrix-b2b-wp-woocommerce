@@ -67,6 +67,44 @@ function createSearchInput(value) {
   return { input, parent };
 }
 
+function extractClassicProductSearchHandler() {
+  const startMarker = "document.body.addEventListener('input', function(event){\\n\\t\\t\\tconst productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')";
+  const endMarker = "\\n\\t\\t});\\n\\n\\t\\tconst prices = Object;";
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Classic bulk-order product search handler must exist');
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, 'Classic product search handler must end before price state initialization');
+  return source.slice(start, end);
+}
+
+test('classic bulk-order product search reads inputs and controls through native DOM', () => {
+  const block = extractClassicProductSearchHandler();
+
+  assert.ok(block.includes('const parent = productSearchField.parentElement;'));
+  assert.ok(block.includes('let inputValue = productSearchField.value;'));
+  assert.ok(block.includes("document.getElementById('b2bking_bulkorder_searchby_select')"));
+  assert.ok(block.includes("parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch')"));
+  assert.ok(block.includes("document.querySelector('.b2bking_bulkorder_exclude')"));
+  assert.ok(block.includes("document.querySelector('.b2bking_bulkorder_product_list')"));
+  assert.ok(block.includes("categoryContainer.querySelector('.b2bking_bulkorder_category')"));
+  assert.ok(block.includes("document.getElementById('purchase_list_id')"));
+  assert.ok(block.includes("bulkOrderContainer.classList.contains('nonadaptive')"));
+  assert.ok(block.includes('liveSearchContainer.innerHTML = display'));
+  assert.equal(block.includes('parent[0]'), false);
+  assert.equal(block.includes('$('), false);
+  assert.equal(block.includes('jQuery('), false);
+});
+
+test('classic bulk-order search retains independent debounce and stale-response guards', () => {
+  const block = extractClassicProductSearchHandler();
+
+  assert.ok(block.includes('b2bking_begin_bulkorder_search(productSearchField)'));
+  assert.ok(block.includes('b2bking_schedule_bulkorder_search(productSearchField, parent, searchToken, searchValue, 600'));
+  assert.ok(block.includes('b2bking_is_current_bulkorder_search(productSearchField, parent, searchToken, searchValue)'));
+  assert.ok(block.includes('new URLSearchParams(datavar)'));
+  assert.ok(block.includes("action: 'b2bking_ajax_search'"));
+});
+
 test('bulk-order searches in separate rows keep independent request generations', () => {
   const harness = createLifecycleHarness();
   const first = createSearchInput('adapter');
