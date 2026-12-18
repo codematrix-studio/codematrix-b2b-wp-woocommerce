@@ -17,7 +17,7 @@ function buildVfs(outputName, fontNames, required = true) {
     return;
   }
   const vfs = Object.fromEntries(available.map((name) => [name, readFileSync(path.join(fontDir, name)).toString('base64')]));
-  const source = 'this.pdfMake = this.pdfMake || {}; this.pdfMake.vfs = Object.assign(this.pdfMake.vfs || {}, ' + JSON.stringify(vfs) + ');\\n';
+  const source = 'this.pdfMake = this.pdfMake || {}; this.pdfMake.vfs = Object.assign(this.pdfMake.vfs || {}, ' + JSON.stringify(vfs) + ');\n';
   writeFileSync(outputPath, source);
 }
 
