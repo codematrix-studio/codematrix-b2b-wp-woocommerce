@@ -11,6 +11,14 @@ const source = fs.readFileSync(
   'utf8'
 );
 
+function extractPdfTextHelper() {
+  const start = source.indexOf('function getPdfText(value)');
+  assert.notEqual(start, -1, 'PDF text normalizer must exist');
+  const end = source.indexOf('\n\t\t\t}', start);
+  assert.notEqual(end, -1, 'PDF text normalizer boundary must exist');
+  return source.slice(start, end + 5);
+}
+
 function extractPdfTableData() {
   const start = source.indexOf('// get values');
   assert.notEqual(start, -1, 'PDF table data block must exist');
@@ -48,6 +56,7 @@ function runPdfTableData({rows, total, thumbnails, imagesSetting}) {
 
   const script = [
     '(function(){',
+    extractPdfTextHelper(),
     'const bodyarray = [];',
     'let thumbnr = 0;',
     extractPdfTableData(),
@@ -82,6 +91,38 @@ test('PDF table safely handles a missing thumbnail field', () => {
   assert.ok(thumbnailBlock.includes("thumbnailField ? thumbnailField.value : ''"));
   assert.ok(thumbnailBlock.includes("typeof field === 'string' && field !== '' ? field.split('|') : []"));
   assert.ok(extractPdfTableData().includes("thumbnails[thumbnr] && thumbnails[thumbnr] !== 'no'"));
+});
+
+test('PDF text normalization preserves multilingual strings and handles empty values', () => {
+  const helper = extractPdfTextHelper();
+  const normalize = (value) => vm.runInNewContext(
+    helper + '\\ngetPdfText(' + (typeof value === 'undefined' ? 'undefined' : JSON.stringify(value)) + ')'
+  );
+
+  assert.equal(normalize(null), '');
+  assert.equal(normalize(undefined), '');
+  assert.equal(normalize(0), '0');
+  assert.equal(normalize('Коммерческое предложение'), 'Коммерческое предложение');
+  assert.equal(normalize('عرض السعر'), 'عرض السعر');
+  assert.equal(normalize('見積書'), '見積書');
+  assert.equal(normalize({en: 'Offer', ru: 'Предложение'}), '');
+});
+
+test('PDF table converts missing row text values to empty strings', () => {
+  const body = runPdfTableData({
+    rows: [createOfferRow(null, null, undefined, '')],
+    total: null,
+    thumbnails: [],
+    imagesSetting: 1
+  });
+
+  assert.deepEqual(body[0], [
+    {text: '', margin: [7, 7, 7, 7]},
+    {text: '', margin: [7, 7, 7, 7]},
+    {text: '', margin: [7, 7, 7, 7]},
+    {text: '', margin: [7, 7, 7, 7]}
+  ]);
+  assert.equal(body[1][3].text, '');
 });
 
 test('PDF table preserves product names, quantities, prices, thumbnails and total', () => {
