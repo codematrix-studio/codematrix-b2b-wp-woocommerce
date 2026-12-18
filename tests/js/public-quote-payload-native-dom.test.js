@@ -91,3 +91,63 @@ test('product-page quote payload keeps its product identifier', () => {
   assert.equal(result.datavar.location, 'productpage');
   assert.equal(result.datavar.product, 'product-42');
 });
+
+
+function extractCheckboxQuotePayload() {
+  const startMarker = 'quotecheckboxidssplit.forEach(function(item){';
+  const endMarker = "if (quotefileids !== ''){";
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Native quote checkbox payload loop must exist');
+  const end = source.indexOf(endMarker, start);
+  assert.notEqual(end, -1, 'Quote file-upload payload boundary must exist');
+  return source.slice(start, end);
+}
+
+function buildCheckboxPayload(options) {
+  const block = extractCheckboxQuotePayload();
+  return vm.runInNewContext(
+    '(function() {\\nconst datavar = {};\\nconst quotecheckboxidssplit = ["44"];\\n' +
+      block +
+      '\\nreturn datavar;\\n})()',
+    {
+      document: {
+        querySelectorAll(selector) {
+          assert.equal(
+            selector,
+            'input[name^="b2bking_custom_field_44_option_"]:checked'
+          );
+          return options;
+        }
+      }
+    }
+  );
+}
+
+test('quote checkbox payload reads checked options and their label text through native DOM', () => {
+  const block = extractCheckboxQuotePayload();
+  assert.match(block, /document\\.querySelectorAll\\('input\\[name\\^=/);
+  assert.match(block, /field\\.parentElement\\.querySelector\\('span'\\)/);
+  assert.match(block, /optionLabel \\? optionLabel\\.textContent : ''/);
+  assert.match(block, /\\.join\\(', '\\)/);
+  assert.doesNotMatch(block, /\\$\\s*\\(|\\bjQuery\\s*\\(/);
+});
+
+test('quote checkbox payload joins selected option labels in DOM order', () => {
+  const options = [
+    { parentElement: { querySelector: () => ({ textContent: 'Red' }) } },
+    { parentElement: { querySelector: () => ({ textContent: 'Blue' }) } }
+  ];
+  const result = buildCheckboxPayload(options);
+  assert.equal(result.b2bking_field_44, 'Red, Blue');
+});
+
+test('quote checkbox payload preserves empty labels and safely handles no selected options', () => {
+  const options = [
+    { parentElement: { querySelector: () => ({ textContent: 'First' }) } },
+    { parentElement: { querySelector: () => null } },
+    { parentElement: null }
+  ];
+  const result = buildCheckboxPayload(options);
+  assert.equal(result.b2bking_field_44, 'First, , ');
+  assert.equal(buildCheckboxPayload([]).b2bking_field_44, '');
+});
