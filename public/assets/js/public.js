@@ -1051,7 +1051,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 		});
 		
 		// offer download
-		document.body.addEventListener('click', function(event){
+		document.body.addEventListener('click', async function(event){
 			const offerDownloadButton = event.target.closest('.b2bking_offer_download');
 			if (!offerDownloadButton) return;
 
@@ -1095,16 +1095,28 @@ fetch(b2bking_display_settings.ajaxurl, {
 				}
 			});
 
-			function getImageDataUrl(image){
-				if (!image || !image.complete || image.naturalWidth === 0 || image.naturalHeight === 0){
-					return '';
+			async function getImageDataUrl(image){
+				if (!image) return '';
+				if (!image.complete){
+					await new Promise(function(resolve){
+						const finish = function(){
+							image.removeEventListener('load', finish);
+							image.removeEventListener('error', finish);
+							resolve();
+						};
+						image.addEventListener('load', finish);
+						image.addEventListener('error', finish);
+						if (image.complete) finish();
+					});
 				}
-
+				if (!image.complete || image.naturalWidth === 0 || image.naturalHeight === 0) return '';
 				try {
 					const canvas = document.createElement('canvas');
 					canvas.width = image.naturalWidth;
 					canvas.height = image.naturalHeight;
-					canvas.getContext('2d').drawImage(image, 0, 0);
+					const context = canvas.getContext('2d');
+					if (!context) return '';
+					context.drawImage(image, 0, 0);
 					const imageDataUrl = canvas.toDataURL('image/png');
 					return imageDataUrl.indexOf('data:image/') === 0 ? imageDataUrl : '';
 				} catch (error) {
@@ -1113,7 +1125,7 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			const imgToExport = document.getElementById('b2bking_img_logo');
-			const dataURL = getImageDataUrl(imgToExport);
+			const dataURL = await getImageDataUrl(imgToExport);
 
 	  		// get all thumbnails 
 	  		const thumbnails = [];
@@ -1125,18 +1137,17 @@ fetch(b2bking_display_settings.ajaxurl, {
 		  		const field = thumbnailField ? thumbnailField.value : '';
 		  		const itemsArray = typeof field === 'string' && field !== '' ? field.split('|') : [];
 		  		// foreach condition, add condition, add new item
-		  		itemsArray.forEach(function(item){
+		  		for (const item of itemsArray){
 		  			if (item !== 'no'){
 		  				const idimg = 'b2bking_img_logo'+thumbnr+offernr;
 						const imgToExport = document.getElementById(idimg);
 						thumbnr++;
-						const datau = getImageDataUrl(imgToExport);
+						const datau = await getImageDataUrl(imgToExport);
 						thumbnails.push(datau === '' ? 'no' : datau);
-		  			} else {
-		  				thumbnails.push('no');
-		  			}
-		  		});
-		  	}
+			  			} else {
+			  				thumbnails.push('no');
+			  			}
+		  		}		  	}
 
 		  	thumbnr = 0;
 			const customTextField = offerDownloadContainer ? offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_custom_text') : null;
@@ -1289,16 +1300,18 @@ fetch(b2bking_display_settings.ajaxurl, {
 				contentarray.unshift(custom_content);
 			}
 
-			function reverseArabicText(content) {
+			function reverseArabicText(content, isText = false) {
 			  if (Array.isArray(content)) {
-			    return content.map(item => reverseArabicText(item));
+			    return content.map(item => reverseArabicText(item, isText));
 			  } else if (typeof content === 'object' && content !== null) {
 			    const newObj = {};
 			    for (const key in content) {
-			      newObj[key] = reverseArabicText(content[key]);
+			      newObj[key] = key === 'text'
+			        ? reverseArabicText(content[key], true)
+			        : reverseArabicText(content[key], false);
 			    }
 			    return newObj;
-			  } else if (typeof content === 'string' && /[\u0600-\u06FF]/.test(content)) {
+			  } else if (isText && typeof content === 'string' && /[\u0600-\u06FF]/.test(content)) {
 			    return content.split('').reverse().join('');
 			  } else {
 			    return content;
