@@ -25,7 +25,7 @@ test('new inquiry uses native DOM APIs instead of jQuery', () => {
   assert.match(handler, /inquiryButton\.querySelector\('\.b2bking_myaccount_start_conversation_button_icon'\)/);
   assert.match(handler, /document\.getElementById\('b2bking_myaccount_conversation_type'\)/);
   assert.match(handler, /document\.getElementById\('b2bking_myaccount_conversation_vendor'\)/);
-  assert.doesNotMatch(handler, /(?:\\$|jQuery)\\s*\\(/);
+  assert.doesNotMatch(handler, /(?:[$]|jQuery)\s*\(/);
 });
 
 test('new inquiry rejects empty and non-string AJAX responses before navigation', () => {
