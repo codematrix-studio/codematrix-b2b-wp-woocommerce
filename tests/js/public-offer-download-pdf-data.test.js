@@ -232,3 +232,23 @@ test('RTL PDF processing reverses Arabic text nodes without changing image data 
   assert.equal(output.image, input.image);
   assert.equal(output.table.body[0][0].text, 'بلط');
 });
+
+
+function extractPdfFontHelper() {
+  const start = source.indexOf('function hasPdfFontFiles(fontFiles, virtualFiles)');
+  assert.notEqual(start, -1, 'PDF font availability helper must exist');
+  const end = source.indexOf('\n\n\t\t\tif (b2bking_display_settings.pdf_download_lang', start);
+  assert.notEqual(end, -1, 'PDF font helper boundary must exist');
+  return source.slice(start, end);
+}
+
+test('PDF language and custom fonts fall back safely when font files are absent from VFS', () => {
+  const helper = extractPdfFontHelper();
+  const result = vm.runInNewContext(
+    helper + '\n[hasPdfFontFiles(["Noto.ttf"], {Roboto: "font"}), hasPdfFontFiles(["Roboto-Regular.ttf"], {"Roboto-Regular.ttf": "font"})]'
+  );
+  assert.deepEqual(Array.from(result), [false, true]);
+  assert.ok(source.includes("hasPdfFontFiles(['THSarabunNew.ttf'"));
+  assert.ok(source.includes("hasPdfFontFiles(['Noto.ttf']"));
+  assert.ok(source.includes("hasPdfFontFiles([customPdfFont], pdfMake.vfs)"));
+});
