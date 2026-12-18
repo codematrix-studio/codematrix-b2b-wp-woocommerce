@@ -1154,37 +1154,46 @@ fetch(b2bking_display_settings.ajaxurl, {
 			bodyarray.push([{ text: b2bking_display_settings.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking_display_settings.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking_display_settings.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking_display_settings.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
 
 			// get values
-			jQuery(this).parent().parent().parent().find('.b2bking_myaccount_individual_offer_element_line').each(function(i){
+			const offerRows = offerDownloadContainer
+				? offerDownloadContainer.querySelectorAll('.b2bking_myaccount_individual_offer_element_line')
+				: [];
+
+			offerRows.forEach(function(offerRow){
 				const tempvalues = [];
+				const itemNameField = offerRow.querySelector('.b2bking_myaccount_individual_offer_element_line_item_name');
+				const itemName = itemNameField ? itemNameField.textContent : '';
 
 				if (parseInt(b2bking_display_settings.offers_images_setting) === 1){
 					if (thumbnails[thumbnr] !== 'no'){
 						// add name + images
-						tempvalues.push([{ text: jQuery(this).find('.b2bking_myaccount_individual_offer_element_line_item_name').first().text(), margin: [7, 7, 7, 7] },{
+						tempvalues.push([{ text: itemName, margin: [7, 7, 7, 7] },{
 								image: thumbnails[thumbnr],
 								width: 40,
 								margin: [15, 5, 5, 5]
 							}]);
 					} else {
 						// add name only
-						tempvalues.push({ text: jQuery(this).find('.b2bking_myaccount_individual_offer_element_line_item_name').first().text(), margin: [7, 7, 7, 7] });
+						tempvalues.push({ text: itemName, margin: [7, 7, 7, 7] });
 					}
 					thumbnr++;
 				} else {
 					// add name only
-					tempvalues.push({ text: jQuery(this).find('.b2bking_myaccount_individual_offer_element_line_item_name').first().text(), margin: [7, 7, 7, 7] });
+					tempvalues.push({ text: itemName, margin: [7, 7, 7, 7] });
 				}
 
+				[2, 3, 4].forEach(function(itemNumber){
+					const itemField = offerRow.querySelector('.b2bking_myaccount_individual_offer_element_line_item:nth-child(' + itemNumber + ')');
+					tempvalues.push({ text: itemField ? itemField.textContent : '', margin: [7, 7, 7, 7] });
+				});
 
-				tempvalues.push({ text: jQuery(this).find('.b2bking_myaccount_individual_offer_element_line_item:nth-child(2)').text(), margin: [7, 7, 7, 7] });
-				tempvalues.push({ text: jQuery(this).find('.b2bking_myaccount_individual_offer_element_line_item:nth-child(3)').text(), margin: [7, 7, 7, 7] });
-				tempvalues.push({ text: jQuery(this).find('.b2bking_myaccount_individual_offer_element_line_item:nth-child(4)').text(), margin: [7, 7, 7, 7] });
 				bodyarray.push(tempvalues);
 			});
 
-
-
-			bodyarray.push(['','',{ text: b2bking_display_settings.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery(this).parent().parent().parent().find('.b2bking_myaccount_individual_offer_bottom_line_total strong').text(), margin: [7, 7, 7, 7], bold: true }]);
+			const offerTotalField = offerDownloadContainer
+				? offerDownloadContainer.querySelector('.b2bking_myaccount_individual_offer_bottom_line_total strong')
+				: null;
+			const offerTotal = offerTotalField ? offerTotalField.textContent : '';
+			bodyarray.push(['','',{ text: b2bking_display_settings.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: offerTotal, margin: [7, 7, 7, 7], bold: true }]);
 
 			const imgobj = dataURL === '' ? null : {
 						image: dataURL,
@@ -1225,7 +1234,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 			}
 
 			if (mention_offer_requester.length !== 0){
-				const custom_content = { text: mention_offer_requester + jQuery(this).data('customer'), fontSize: 14, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
+				const offerCustomer = buttondownload.dataset ? buttondownload.dataset.customer : undefined;
+				const custom_content = { text: mention_offer_requester + offerCustomer, fontSize: 14, bold: true, margin: [0, 12, 0, 12], alignment:'left' };
 				contentarray.unshift(custom_content);
 			}
 			
