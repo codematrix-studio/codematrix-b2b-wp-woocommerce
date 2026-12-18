@@ -586,7 +586,8 @@
 			// Check all required custom fields.
 			const requiredidsField = document.getElementById('b2bking_quote_required_ids');
 			const requiredids = requiredidsField ? requiredidsField.value : '';
-			requiredids.split(',').forEach(function(item){
+			const requiredidssplit = requiredids.split(',');
+			requiredidssplit.forEach(function(item){
 				const checkboxfield = document.querySelectorAll('input[name^="b2bking_custom_field_' + item + '_option_"]');
 				if (checkboxfield.length){
 					const hasCheckedOption = Array.prototype.some.call(checkboxfield, function(field){
