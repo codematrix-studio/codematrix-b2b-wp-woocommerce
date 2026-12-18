@@ -163,6 +163,7 @@ function createHarness() {
     context,
     dropdown,
     fields,
+    requiredWrappers,
     containers,
     timers,
     clearedTimers,
