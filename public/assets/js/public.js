@@ -698,8 +698,8 @@
 
 			        			const id = 'b2bking_field_'+item;
 			        			const fd = new FormData();
-			        			const file = jQuery('#b2bking_field_'+item);
-			        			const individual_file = file[0].files[0];
+			        			const file = document.getElementById(id);
+			        			const individual_file = file.files[0];
 			        			fd.append("file", individual_file);
 			        			fd.append('action', 'b2bkingquoteupload'); 
 			        			fd.append('security', b2bking_display_settings.security); 
@@ -730,72 +730,37 @@
 			        			        if (currentnr === nroffiles){
 			        			        	// it is the last file
 
-			        			        	// If MARKETKING addon exists, pass vendor
-			        			        	if (typeof marketking_display_settings !== 'undefined') {
-			        			        		datavar.vendor = $('#marketking_cart_vendor').val();
+			        			        	// If MARKETKING addon exists, pass vendor.
+								if (typeof marketking_display_settings !== 'undefined') {
+									const marketKingCartVendorField = document.getElementById('marketking_cart_vendor');
+									datavar.vendor = marketKingCartVendorField ? marketKingCartVendorField.value : undefined;
+									if (datavar.vendor === undefined){
+										const vendors = b2bking_get_quote_vendor_values('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p');
+										datavar.vendor = vendors[0];
+									}
+								}
 
-			        			        		// check other structures too as fallback
-			        			        		if (datavar.vendor === undefined){
-				        			        		const vendors = [];
-				        			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-				        			        			let value = $(this).text();
-				        			        			if (!vendors.includes(value)){
-				        			        				vendors.push(value);
-				        			        			}
-				        			        		});
-				        			        		datavar.vendor = vendors[0];
-				        			        	}
-        	        			        		if (datavar.vendor === undefined){
-        		        			        		const vendors2 = [];
-        		        			        		$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-        		        			        			let value = $(this).text();
-        		        			        			if (!vendors2.includes(value)){
-        		        			        				vendors2.push(value);
-        		        			        			}
-        		        			        		});
-        		        			        		datavar.vendor = vendors2[0];
-        		        			        	}
-			        			        	}
+								// If DOKAN addon exists, pass vendor.
+								if (typeof b2bkingdokan_display_settings !== 'undefined') {
+									const vendors = b2bking_get_quote_vendor_values('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p');
+									datavar.vendor = vendors[0];
+								}
 
-	        			        	        // If DOKAN addon exists, pass vendor
-	        			        	        if (typeof b2bkingdokan_display_settings !== 'undefined') {
-	        			        	        	const vendors = [];
-	        			        	        	$('.variation dd.variation-Vendor, .variation-Vendor .item-variation-value p').each(function(){
-	        			        	        		let value = $(this).text();
-	        			        	        		if (!vendors.includes(value)){
-	        			        	        			vendors.push(value);
-	        			        	        		}
-	        			        	        	});
-	        			        	        	datavar.vendor = vendors[0];
-	        			        	        }
+								// If WCFM addon exists, pass vendor.
+								if (typeof b2bkingwcfm_display_settings !== 'undefined') {
+									const vendors = b2bking_get_quote_vendor_values('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value');
+									datavar.vendor = vendors[0];
+								}
 
-	        			        	        // If WCFM addon exists, pass vendor
-	        			        	        if (typeof b2bkingwcfm_display_settings !== 'undefined') {
-	        			        	        	const vendors = [];
-	        			        	        	$('.variation dd.variation-Store, .wc-block-components-product-details__vendor .wc-block-components-product-details__value').each(function(){
-	        			        	        		let value = $(this).text();
-	        			        	        		if (!vendors.includes(value)){
-	        			        	        			vendors.push(value);
-	        			        	        		}
-	        			        	        	});
-	        			        	        	datavar.vendor = vendors[0];
-	        			        	        }
+								if (datavar.vendor === undefined){
+									// if nothing yet, check additional structures
+									const vendors2 = b2bking_get_quote_vendor_values('.wcfm_dashboard_item_title');
+									if (vendors2.length > 0){
+										datavar.vendor = vendors2[0];
+									}
+								}
 
-	        			        	        if (datavar.vendor === undefined){
-	        			        	        	// if nothing yet, check additional structures
-	        			        	        	const vendors2 = [];
-	        			        	        	$('.wcfm_dashboard_item_title').each(function(){
-	        			        	        		let value = $(this).text();
-	        			        	        		if (!vendors2.includes(value)){
-	        			        	        			vendors2.push(value);
-	        			        	        		}
-	        			        	        	});
-	        			        	        	if (!jQuery.isEmptyObject(vendors2)){
-	        			        	        		datavar.vendor = vendors2[0];
-	        			        	        	}
-	        			        	        }
-	        			        	        
-	        			        			fetch(b2bking_display_settings.ajaxurl, {
+								fetch(b2bking_display_settings.ajaxurl, {
 								method: 'POST',
 								credentials: 'same-origin',
 								headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
