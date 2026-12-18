@@ -55,7 +55,10 @@ test('Classic bulk-order add-to-cart uses the clicked form button and restores i
   assert.match(code, /const bulkorderAddButton = this/);
   assert.match(code, /bulkorderAddButton\.dataset\.requestPending === '1'/);
   assert.match(code, /bulkorderAddButton\.innerHTML = bulkorderAddButtonOriginal/);
-  assert.match(code, /\$\(bulkorderAddButton\)\.html\(svg/);
+  assert.match(code, /bulkorderAddButton\.innerHTML = svg \+ b2bking_display_settings\.added_cart/);
+  assert.match(code, /document\.createElement\('img'\)/);
+  assert.match(code, /bulkorderAddButtonIcon\.parentNode\.removeChild\(bulkorderAddButtonIcon\)/);
+  assert.match(code, /\$\( document\.body \)\.trigger\( 'wc_fragment_refresh' \)/);
 });
 
 test('Subaccount update blocks duplicate submissions and restores retry state', () => {
