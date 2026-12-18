@@ -30,7 +30,7 @@ test('New inquiry restores its original button after request failure', () => {
   assert.match(code, /const inquiryButtonOriginal = inquiryButton\.innerHTML/);
   assert.match(code, /inquiryButton\.isConnected/);
   assert.match(code, /inquiryButton\.innerHTML = inquiryButtonOriginal/);
-  assert.match(code, /find\('\.b2bking_myaccount_start_conversation_button_icon'\)/);
+  assert.match(code, /querySelector\('\.b2bking_myaccount_start_conversation_button_icon'\)/);
 });
 
 test('Offer add restores its original button after request failure', () => {
