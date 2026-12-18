@@ -83,10 +83,15 @@ test('Purchase-list deletion prevents duplicate requests and unlocks after failu
 
 
 test('Subaccount deletion prevents duplicate requests and unlocks after failure', () => {
-  const code = section("const deleteSubaccountButton = event.target.closest('.b2bking_subaccounts_edit_account_container_content_bottom_button_delete')", '/* Subaccounts END */');
+  const code = section("// on clicking delete user, run same function as reject user", '/* Subaccounts END */');
   assert.match(code, /deleteSubaccountButton\.dataset\.requestPending === '1'/);
   assert.match(code, /deleteSubaccountButton\.dataset\.requestPending = '1'/);
   assert.match(code, /delete deleteSubaccountButton\.dataset\.requestPending/);
+  assert.match(code, /deleteSubaccountButton\.querySelector\('\.b2bking_subaccounts_new_account_container_content_bottom_button_icon'\)/);
+  assert.match(code, /document\.createElement\('img'\)/);
+  assert.match(code, /deleteSubaccountIcon\.parentNode\.removeChild\(deleteSubaccountIcon\)/);
+  assert.equal(code.includes('$('), false);
+  assert.equal(code.includes('jQuery('), false);
 });
 
 test('Bulk-order list saving prevents duplicate submissions and restores its state', () => {
