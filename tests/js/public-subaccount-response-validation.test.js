@@ -46,12 +46,12 @@ test('subaccount creation keeps the existing maximum-limit and legacy error resp
 });
 
 test('subaccount creation reads form fields and permissions using native DOM', () => {
-  assert.ok(createSubaccount.includes("document.querySelector('input[name=\\"b2bking_subaccounts_new_account_username\\"]')"));
-  assert.ok(createSubaccount.includes("document.querySelector('input[name=\\"b2bking_subaccounts_new_account_email_address\\"]')"));
-  assert.ok(createSubaccount.includes("document.querySelector('input[name=\\"b2bking_subaccounts_new_account_container_content_element_checkbox_buy\\"]').checked"));
-  assert.ok(createSubaccount.includes('customFieldsInput.value.split(\';\')'));
-  assert.ok(createSubaccount.includes('document.querySelector(\'input[name="\'+textinput+\'"]\')'));
-  assert.ok(createSubaccount.includes('document.querySelector(\'select[name="\'+textinput+\'"]\')'));
+  assert.ok(createSubaccount.includes(String.raw`document.querySelector('input[name="b2bking_subaccounts_new_account_username"]')`));
+  assert.ok(createSubaccount.includes(String.raw`document.querySelector('input[name="b2bking_subaccounts_new_account_email_address"]')`));
+  assert.ok(createSubaccount.includes(String.raw`document.querySelector('input[name="b2bking_subaccounts_new_account_container_content_element_checkbox_buy"]').checked`));
+  assert.ok(createSubaccount.includes("customFieldsInput.value.split(';')"));
+  assert.ok(createSubaccount.includes(String.raw`document.querySelector('input[name="'+textinput+'"]')`));
+  assert.ok(createSubaccount.includes(String.raw`document.querySelector('select[name="'+textinput+'"]')`));
   assert.equal(createSubaccount.includes('$('), false);
   assert.equal(createSubaccount.includes('jQuery('), false);
 });
