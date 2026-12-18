@@ -693,16 +693,18 @@ test('registration field setup uses immutable local bindings', () => {
   assert.ok(customRegistrationFieldsSection.includes("countryField = document.getElementById('shipping-country');"));
 });
 
-test('custom quote no-file vendor collections use immutable references', () => {
-  assert.doesNotMatch(quoteNoFileVendorSection, /\bvar\s+vendors2?\s*=/);
-  const vendorDeclarations = quoteNoFileVendorSection.match(/const vendors2? = \[\];/g) || [];
-  assert.equal(vendorDeclarations.length, 5);
-  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors = [];').length, 3);
-  assert.equal(vendorDeclarations.filter((declaration) => declaration === 'const vendors2 = [];').length, 2);
-  assert.match(quoteNoFileVendorSection, /vendors\.push\(value\)/);
-  assert.match(quoteNoFileVendorSection, /vendors2\.push\(value\)/);
-  assert.doesNotMatch(quoteNoFileVendorSection, /\blet\s+value\s*=/);
-  assert.equal((quoteNoFileVendorSection.match(/const value = \$\(this\)\.text\(\);/g) || []).length, 5);
+test('custom quote no-file vendor selection uses the shared native DOM helper', () => {
+  assert.doesNotMatch(quoteNoFileVendorSection, /\bvar\s+/);
+  assert.match(quoteNoFileVendorSection, /b2bking_get_quote_vendor_values\('\.variation dd\.variation-Store/);
+  assert.match(quoteNoFileVendorSection, /b2bking_get_quote_vendor_values\('\.wcfm_dashboard_item_title'/);
+  assert.match(quoteNoFileVendorSection, /document\.getElementById\('marketking_cart_vendor'\)/);
+  assert.match(quoteNoFileVendorSection, /b2bking_get_quote_vendor_values\('\.variation dd\.variation-Vendor/);
+  assert.match(quoteNoFileVendorSection, /vendors2\.length > 0/);
+  assert.match(quoteNoFileVendorSection, /datavar\.vendor = vendors\[0\]/);
+  assert.doesNotMatch(quoteNoFileVendorSection, /\$\s*\(|\bjQuery\s*\(/);
+  assert.match(source, /function b2bking_get_quote_vendor_values\(selector\)/);
+  assert.match(source, /const value = field\.textContent;/);
+  assert.match(source, /if \(!values\.includes\(value\)\)/);
 });
 
 test('custom quote attachment vendor collections use immutable references', () => {
