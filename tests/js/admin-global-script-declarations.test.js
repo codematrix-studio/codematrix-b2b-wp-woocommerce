@@ -864,3 +864,15 @@ test('All Products Except visibility uses immutable rule and DOM references', ()
   assert.ok(!allProductsExceptVisibilityInitializer.includes('var allProductsExceptOption ='));
   assert.ok(!allProductsExceptVisibilityInitializer.includes('var hideForRuleTypes ='));
 });
+
+
+const select2AllProductsExceptFilter = source
+  .split('// Add Select2 event handler to filter out the "All products except..." option')[1]
+  .split('function updateDynamicRulesOptionsConditions()')[0];
+
+test('All Products Except Select2 filter uses immutable rule snapshots', () => {
+  assert.ok(select2AllProductsExceptFilter.includes("const selectedWhat = $('#b2bking_rule_select_what').val();"));
+  assert.ok(select2AllProductsExceptFilter.includes('const hideForRuleTypes = ['));
+  assert.ok(!select2AllProductsExceptFilter.includes('var selectedWhat ='));
+  assert.ok(!select2AllProductsExceptFilter.includes('var hideForRuleTypes ='));
+});
