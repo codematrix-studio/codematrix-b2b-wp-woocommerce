@@ -827,20 +827,20 @@
 					if (!document.documentElement.dataset.b2bkingCustomerTableHandlersBound) {
 						document.documentElement.dataset.b2bkingCustomerTableHandlersBound = '1';
 						document.addEventListener('click', function(event) {
-							var target = event.target;
-						var approvalBadge = target.closest('#b2bking_admin_customers_table .approval_badge.pending');
+							const target = event.target;
+						const approvalBadge = target.closest('#b2bking_admin_customers_table .approval_badge.pending');
 						if (approvalBadge && !target.closest('a')) {
-							var approvalLink = approvalBadge.querySelector('a');
+							const approvalLink = approvalBadge.querySelector('a');
 							if (approvalLink && approvalLink.href) {
 								window.location.href = approvalLink.href;
 							}
 							return;
 						}
 
-						var crmIcon = target.closest('#b2bking_admin_customers_table .b2bking-crm-icon');
+						const crmIcon = target.closest('#b2bking_admin_customers_table .b2bking-crm-icon');
 						if (crmIcon) {
 							event.stopPropagation();
-							var tab = crmIcon.dataset.tab || 'overview';
+							const tab = crmIcon.dataset.tab || 'overview';
 							var userId = crmIcon.dataset.userId;
 							Swal.fire({
 								width: 700,
