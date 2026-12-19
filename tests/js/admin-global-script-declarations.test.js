@@ -106,3 +106,20 @@ test('customer table click handler captures immutable DOM and CRM references', (
   assert.ok(customerTableClickHandler.includes("target.closest('#b2bking_admin_customers_table .b2bking-crm-icon')"));
   assert.ok(customerTableClickHandler.includes("crmIcon.dataset.tab || 'overview'"));
 });
+
+
+const customerTableExportHandler = source
+  .split('// Export and column-visibility dropdown interactions use one native document listener.')[1]
+  .split('// Column visibility — custom dropdown using DataTables column API.')[0];
+
+test('customer table export handler captures immutable click and menu references', () => {
+  for (const name of ['target', 'exportToggle', 'exportMenu']) {
+    assert.ok(customerTableExportHandler.includes('const ' + name + ' ='));
+    assert.ok(!customerTableExportHandler.includes('var ' + name + ' ='));
+    assert.ok(!customerTableExportHandler.includes('let ' + name + ' ='));
+  }
+
+  assert.equal((customerTableExportHandler.match(/const exportMenu = document\.getElementById\('b2bking_dt_export_menu'\);/g) || []).length, 3);
+  assert.ok(customerTableExportHandler.includes("target.closest('#b2bking_dt_export_toggle')"));
+  assert.ok(customerTableExportHandler.includes("customersTable.button('.buttons-' + exportItem.dataset.export).trigger();"));
+});
