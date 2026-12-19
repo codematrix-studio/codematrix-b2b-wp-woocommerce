@@ -1346,8 +1346,8 @@ function saveRule() {
             window.b2bkingDynamicRuleEditorSubmitting = false;
 
             // Ensure minimum loading time of 0.5 seconds
-            var elapsedTime = Date.now() - loadingStartTime;
-            var minLoadingTime = 500; // 0.5 seconds
+            const elapsedTime = Date.now() - loadingStartTime;
+            const minLoadingTime = 500; // 0.5 seconds
             
             if (elapsedTime < minLoadingTime) {
                 if (b2bkingDynamicRuleEditorRestoreButtonTimeout) {
@@ -1384,7 +1384,7 @@ function saveRule() {
 function clearCardError($field) {
     if (!$field || !$field.length) return;
     
-    var $card = $field.closest('.b2bking-card');
+    const $card = $field.closest('.b2bking-card');
     if ($card.length) {
         $card.find('.card-error-badge').remove();
         $field.removeClass('error');
@@ -1400,11 +1400,11 @@ function validateDynamicRuleForm() {
         if (!$field || !$field.length) return;
         
         // Find the parent card
-        var $card = $field.closest('.b2bking-card');
+        const $card = $field.closest('.b2bking-card');
         if (!$card.length) return;
         
         // Add error badge to card header if it doesn't exist
-        var $cardHeader = $card.find('.card-header');
+        const $cardHeader = $card.find('.card-header');
         if ($cardHeader.length && !$cardHeader.find('.card-error-badge').length) {
             var $errorBadge = jQuery('<span class="card-error-badge">' + b2bking.drpro_required + '</span>');
             $cardHeader.append($errorBadge);

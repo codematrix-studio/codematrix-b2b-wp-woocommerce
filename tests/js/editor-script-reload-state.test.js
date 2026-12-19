@@ -443,3 +443,25 @@ test('Dynamic Rules save response uses const for new-rule and URL snapshots', ()
   assert.ok(saveFunction.includes('const updatingText = b2bking.drpro_updating;'));
   assert.doesNotMatch(saveFunction, /var (wasNewRule|newRuleId|currentUrl|updateText|updatingText) =/);
 });
+
+
+test('Dynamic Rules save timing and validation DOM references use const', () => {
+  const saveFunction = dynamicEditor.slice(
+    dynamicEditor.indexOf('function saveRule() {'),
+    dynamicEditor.indexOf('function clearCardError($field) {')
+  );
+  const clearCardError = dynamicEditor.slice(
+    dynamicEditor.indexOf('function clearCardError($field) {'),
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {')
+  );
+  const validation = dynamicEditor.slice(dynamicEditor.indexOf('function validateDynamicRuleForm() {'));
+
+  assert.ok(saveFunction.includes('const elapsedTime = Date.now() - loadingStartTime;'));
+  assert.ok(saveFunction.includes('const minLoadingTime = 500;'));
+  assert.ok(clearCardError.includes("const $card = $field.closest('.b2bking-card');"));
+  assert.ok(validation.includes("const $card = $field.closest('.b2bking-card');"));
+  assert.ok(validation.includes("const $cardHeader = $card.find('.card-header');"));
+  assert.doesNotMatch(saveFunction, /var (elapsedTime|minLoadingTime) =/);
+  assert.doesNotMatch(clearCardError, /var \$card =/);
+  assert.doesNotMatch(validation, /var (\$card|\$cardHeader) =/);
+});
