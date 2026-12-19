@@ -1213,6 +1213,9 @@ test('Cream search indicator uses scoped DOM and ancestor-loop bindings', () => 
   assert.ok(bulkOrderCreamSearchIndicatorHandler.includes("const clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');"));
   assert.ok(!bulkOrderCreamSearchIndicatorHandler.includes("var clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');"));
   assert.ok(bulkOrderCreamSearchIndicatorHandler.includes("const searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');"));
+  assert.ok(bulkOrderCreamSearchIndicatorHandler.includes('const hasValue = searchField.value.length !== 0;'));
+  assert.ok(!bulkOrderCreamSearchIndicatorHandler.includes('var hasValue = searchField.value.length !== 0;'));
+  assert.ok(bulkOrderCreamSearchIndicatorHandler.includes("clearIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_show', hasValue);"));
   assert.ok(!bulkOrderCreamSearchIndicatorHandler.includes("var searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');"));
 });
 
