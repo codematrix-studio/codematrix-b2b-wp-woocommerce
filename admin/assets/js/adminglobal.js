@@ -5829,10 +5829,10 @@
 						$option.data('price', data.price);
 						
 						// Populate the price field
-						var $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');
+						const $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');
 						$priceInput.val(data.price);
 						// set qty to 1
-						var $qtyInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_quantity');
+						const $qtyInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_quantity');
 						$qtyInput.val(1);
 						offerCalculateTotals();
 					}
@@ -5840,14 +5840,14 @@
 				
 				// Update text input when selection changes
 				$selector.on('change', function() {
-					var selectedIds = $(this).val();
+					const selectedIds = $(this).val();
 					if (selectedIds && selectedIds.length > 0) {
 						$textInput.val(selectedIds[0]); // Take first (and only) selection
 						
 						// Get the selected option and populate price
-						var $selectedOption = $(this).find('option:selected');
+						const $selectedOption = $(this).find('option:selected');
 						if ($selectedOption.length > 0) {
-							var price = $selectedOption.data('price');
+							const price = $selectedOption.data('price');
 							if (price) {
 								var $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');
 								$priceInput.val(price);
