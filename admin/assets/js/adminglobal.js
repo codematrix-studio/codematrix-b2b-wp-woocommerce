@@ -4889,10 +4889,10 @@
 		    	icon.addEventListener('click', function(){
 
 		    		// get current id
-		    		let roleid = $(this).parent().parent().find('.roleid').val();
-		    		let buildid = 'b2bking_rshortcode_form_'+roleid;
+		    		const roleid = $(this).parent().parent().find('.roleid').val();
+		    		const buildid = 'b2bking_rshortcode_form_'+roleid;
 
-		    		var copyText = document.getElementById(buildid);
+		    		const copyText = document.getElementById(buildid);
 		    		copyText.select();
 		    		copyText.setSelectionRange(0, 99999); /* For mobile devices */
 
@@ -4904,7 +4904,7 @@
 		    });
 		    document.querySelectorAll('.b2bking_rinclude_login_form').forEach(function(input) {
 		    	input.addEventListener('change', function(){
-		    		let shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');
+		    		const shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');
 		    		let shortcode = shortcodeinput.val();
 
 		    		if ($(this).is(':checked')){
@@ -4959,10 +4959,10 @@
 		    	icon.addEventListener('click', function(){
 
 		    		// get current id
-		    		let roleid = $(this).parent().parent().find('.roleid').val();
-		    		let buildid = 'b2bking_rshortcode_form_'+roleid;
+		    		const roleid = $(this).parent().parent().find('.roleid').val();
+		    		const buildid = 'b2bking_rshortcode_form_'+roleid;
 
-		    		var copyText = document.getElementById(buildid);
+		    		const copyText = document.getElementById(buildid);
 		    		copyText.select();
 		    		copyText.setSelectionRange(0, 99999); /* For mobile devices */
 
