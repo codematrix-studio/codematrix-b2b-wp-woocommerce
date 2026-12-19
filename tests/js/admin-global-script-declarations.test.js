@@ -1935,3 +1935,31 @@ test('report export uses immutable source and parsed report arrays while retaini
     assert.ok(!reportExportFunction.includes('let ' + name + ' ='));
   }
 });
+
+
+const variableStockVisibilityInitializer = source
+  .split('function quantityseparatestockvariable(){')[1]
+  .split('// separate stock simple')[0];
+const simpleStockVisibilityInitializer = source
+  .split('function quantityseparatestocksimple(){')[1]
+  .split("addNativeDelegatedHandler('click', '#b2bking_clear_caches_button'")[0];
+const subaccountTransferHandler = source
+  .split('// On clicking transfer subaccounts')[1]
+  .split('// On clicking update b2bking user data (registration data)')[0];
+
+test('stock visibility and subaccount feedback use immutable value snapshots', () => {
+  for (const declaration of [
+    'const val = $(this).val();',
+    "const id = $(this).attr('id');",
+    "const fieldnr = id.split('_')[3];"
+  ]) {
+    assert.ok(variableStockVisibilityInitializer.includes(declaration));
+  }
+  assert.ok(simpleStockVisibilityInitializer.includes("const val = $('#_separate_stock_quantities_b2b').val();"));
+  assert.ok(subaccountTransferHandler.includes('const message = response && response.data && response.data.message ? response.data.message'));
+  assert.ok(!variableStockVisibilityInitializer.includes('let val ='));
+  assert.ok(!variableStockVisibilityInitializer.includes('let id ='));
+  assert.ok(!variableStockVisibilityInitializer.includes('let fieldnr ='));
+  assert.ok(!simpleStockVisibilityInitializer.includes('let val ='));
+  assert.ok(!subaccountTransferHandler.includes('let message ='));
+});
