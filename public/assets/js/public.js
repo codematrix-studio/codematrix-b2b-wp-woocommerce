@@ -3665,18 +3665,18 @@ const datavar = {
 			        	multiple_add.forEach(function(pair) {
 			        	    const button = pair[0];
 			        	    const qty = pair[1];
-			        	    var productID = pair[2];
+			        	    const productID = pair[2];
 			        	    if (!Object.prototype.hasOwnProperty.call(quantities_addable, productID)){
 			        		throw new Error('Bulk-order stock lookup omitted product ' + productID + '.');
 			        	    }
-			        	    var qtyaddable = Number(quantities_addable[productID]);
+			        	    const qtyaddable = Number(quantities_addable[productID]);
 			        	    if (!Number.isFinite(qtyaddable)){
 			        		throw new Error('Bulk-order stock lookup returned an invalid quantity for product ' + productID + '.');
 			        	    }
 
 			        	    // Call your function or perform other operations
-			        	    var multiple_param = 'yes';
-			        	    var addition = stock_order_form_add(qtyaddable, button, qty, productID, multiple_param);
+			        	    const multiple_param = 'yes';
+			        	    const addition = stock_order_form_add(qtyaddable, button, qty, productID, multiple_param);
 			        	    if (addition){
 			        		additions.push(addition);
 			        	    }
