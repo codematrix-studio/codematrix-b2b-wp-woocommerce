@@ -3526,7 +3526,7 @@ const datavar = {
 				const stepButton = plusButton || minusButton;
 				if (!stepButton) return;
 
-				var quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;
+				const quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;
 				if (!quantityInput) return;
 
 				if (plusButton){
@@ -3592,16 +3592,16 @@ const datavar = {
 
 						let textinput = $(button).parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
 
-						var classes = $(textinput).attr('class');
-						var theme = '';
+						let classes = $(textinput).attr('class');
+						let theme = '';
 						if (classes === undefined){
 							textinput = $(button).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
 							classes = $(textinput).attr('class');
 							theme = 'cream';
 						}
 
-						var productID = 0;
-						var classList = classes.split(/\s+/);
+						let productID = 0;
+						const classList = classes.split(/\s+/);
 						$.each(classList, function(index, item) {
 							// foreach line if it has selected class, get selected product ID 
 						    if (item.includes('b2bking_selected_product_id_')) {
