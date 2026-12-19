@@ -137,3 +137,18 @@ test('Dynamic Rules cleanup and type-description helpers use const snapshots', (
   assert.match(dynamicEditor, /function cleanupRuleIndividualEditor\(\)[\s\S]*?const controller = window\[controllerName\];/);
   assert.match(dynamicEditor, /function showHideRuleTypeDescription\(\)[\s\S]*?const ruleType = jQuery\('#b2bking_rule_select_what_pro'\)\.val\(\)[\s\S]*?const \$description = jQuery\('#b2bking_rule_type_description'\)[\s\S]*?const descriptions = \{[\s\S]*?const infoIcon =/);
 });
+
+
+test('Dynamic Rules delegated listeners and click handlers use const snapshots', () => {
+  const bindEvents = dynamicEditor.slice(
+    dynamicEditor.indexOf('function bindEditorEvents() {'),
+    dynamicEditor.indexOf('function isCardVisible(cardId) {')
+  );
+
+  assert.ok(bindEvents.includes('const target = event.target instanceof Element ? event.target : null;'));
+  assert.ok(bindEvents.includes('const matchedElement = target ? target.closest(selector) : null;'));
+  assert.ok(bindEvents.includes("const appliesValue = jQuery(this).data('applies');"));
+  assert.ok(bindEvents.includes("const quantityValue = jQuery(this).data('quantity-value');"));
+  assert.ok(bindEvents.includes("const paymentMinmax = jQuery(this).data('payment-minmax');"));
+  assert.doesNotMatch(bindEvents, /var (target|matchedElement|appliesValue|quantityValue|paymentMinmax) =/);
+});

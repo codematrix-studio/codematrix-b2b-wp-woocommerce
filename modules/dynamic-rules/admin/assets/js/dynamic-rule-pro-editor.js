@@ -310,8 +310,8 @@ function bindEditorEvents() {
     function addNativeEditorListener(types, selector, handler) {
         (Array.isArray(types) ? types : [types]).forEach(function(type) {
             document.addEventListener(type, function(event) {
-                var target = event.target instanceof Element ? event.target : null;
-                var matchedElement = target ? target.closest(selector) : null;
+                const target = event.target instanceof Element ? event.target : null;
+                const matchedElement = target ? target.closest(selector) : null;
                 if (matchedElement) {
                     handler.call(matchedElement, event);
                 }
@@ -358,7 +358,7 @@ function bindEditorEvents() {
     
     // Action grid selection for Applies To
     addNativeEditorListener('click', '.applies-option', function() {
-        var appliesValue = jQuery(this).data('applies');
+        const appliesValue = jQuery(this).data('applies');
         
         // Remove selected class from all options in this grid
         jQuery(this).closest('.action-grid').find('.applies-option').removeClass('selected');
@@ -378,7 +378,7 @@ function bindEditorEvents() {
     
     // Action grid selection for Quantity/Value
     addNativeEditorListener('click', '[data-quantity-value]', function() {
-        var quantityValue = jQuery(this).data('quantity-value');
+        const quantityValue = jQuery(this).data('quantity-value');
         
         // Remove selected class from all options in this grid
         jQuery(this).closest('.action-grid').find('.applies-option').removeClass('selected');
@@ -401,7 +401,7 @@ function bindEditorEvents() {
     
     // Action grid selection for Payment Method Min/Max
     addNativeEditorListener('click', '[data-payment-minmax]', function() {
-        var paymentMinmax = jQuery(this).data('payment-minmax');
+        const paymentMinmax = jQuery(this).data('payment-minmax');
         
         // Remove selected class from all options in this grid
         jQuery(this).closest('.action-grid').find('.applies-option').removeClass('selected');
