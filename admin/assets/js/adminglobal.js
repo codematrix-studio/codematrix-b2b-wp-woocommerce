@@ -1939,10 +1939,10 @@
 			const netsalestotal = JSON.parse(data[2]);
 			const ordernumbers = JSON.parse(data[3]);
 
-			let itemnumbers = JSON.parse(data[12]);
-			let refunds = JSON.parse(data[13]);
-			let coupons = JSON.parse(data[14]);
-			let shipping = JSON.parse(data[15]);
+			const itemnumbers = JSON.parse(data[12]);
+			const refunds = JSON.parse(data[13]);
+			const coupons = JSON.parse(data[14]);
+			const shipping = JSON.parse(data[15]);
 
 			// show table temporarily
 			jQuery('#b2bking_admin_reports_export_table').css('display','');
@@ -1969,7 +1969,7 @@
 			});
 
 			// make table into datatables
-			let filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();
+			const filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();
 			const reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({
 				dom: 'Bfrtip',
 				buttons: {
