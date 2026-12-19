@@ -1331,3 +1331,28 @@ test('placeholder save keeps immutable text and request snapshots for failure re
   assert.ok(placeholderSaveFunction.includes('startingtextfield.text(startingtext).css(\'display\', \'none\');'));
   assert.ok(placeholderSaveFunction.includes('edittextinput.val(editedtext).css(\'display\', \'block\');'));
 });
+
+
+const roleQuickEditOpenHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_role'")[1]
+  .split('// save label text on focusout, eand on enter')[0];
+const roleQuickEditCloseHandler = source
+  .split("addNativeDelegatedHandler('focusout', '.b2bking_edit_role_input'")[1]
+  .split("addNativeDelegatedHandler('keypress', '.b2bking_edit_role_input'")[0];
+
+test('role quick edit open and close use immutable DOM references', () => {
+  for (const declaration of [
+    'const row = $(this).parent();',
+    "const startingtextfield = row.find('.b2bking_text');",
+    "const edittextinput = row.find('.b2bking_edit_role_input');"
+  ]) {
+    assert.ok(roleQuickEditOpenHandler.includes(declaration));
+  }
+  assert.ok(roleQuickEditCloseHandler.includes('const row = $(this).parent();'));
+  assert.ok(roleQuickEditCloseHandler.includes("const startingtextfield = row.find('.b2bking_text');"));
+  assert.ok(!roleQuickEditOpenHandler.includes('let row ='));
+  assert.ok(!roleQuickEditOpenHandler.includes('let startingtextfield ='));
+  assert.ok(!roleQuickEditOpenHandler.includes('let edittextinput ='));
+  assert.ok(!roleQuickEditCloseHandler.includes('let row ='));
+  assert.ok(!roleQuickEditCloseHandler.includes('let startingtextfield ='));
+});
