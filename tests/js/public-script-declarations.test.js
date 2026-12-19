@@ -1155,4 +1155,21 @@ test('native Indigo/Cream filter selection uses scoped DOM and loop bindings', (
   assert.ok(!bulkOrderNativeFilterSelectionHandler.includes("var attributeList = item.closest('.b2bking_bulkorder_filters_list_attributes');"));
   assert.ok(bulkOrderNativeFilterSelectionHandler.includes("item.style.textDecoration = 'underline';"));
   assert.ok(bulkOrderNativeFilterSelectionHandler.includes("searchField.dispatchEvent(new Event('input', { bubbles: true }));"));
+
+  for (const declaration of [
+    "const attributeValue = attributeList.querySelector('.b2bking_attribute_value');",
+    "const categoryValue = mainContainer.querySelector('.b2bking_bulkorder_category');",
+    "const sortList = item.closest('.b2bking_bulkorder_filters_list_sortby');",
+    "const sortValue = mainContainer.querySelector('.b2bking_bulkorder_sortby');",
+    "const stockList = item.closest('.b2bking_bulkorder_filters_list_instock');"
+  ]) {
+    assert.ok(bulkOrderNativeFilterSelectionHandler.includes(declaration));
+  }
+  for (const name of ['attributeValue', 'categoryValue', 'sortList', 'sortValue', 'stockList']) {
+    assert.ok(!bulkOrderNativeFilterSelectionHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderNativeFilterSelectionHandler.includes("attributeValue.value = item.value;"));
+  assert.ok(bulkOrderNativeFilterSelectionHandler.includes("categoryValue.value = item.value;"));
+  assert.ok(bulkOrderNativeFilterSelectionHandler.includes("sortValue.setAttribute('value', item.getAttribute('value'));"));
+  assert.ok(bulkOrderNativeFilterSelectionHandler.includes("stockList.querySelectorAll('li')"));
 });
