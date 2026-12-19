@@ -196,11 +196,11 @@
 		}
 		const availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
 		const availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
-		var availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
+		const availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
 
-		var pages_have_assets = ['group_rules_pro','group_rules_pro_log','group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor','early_access'];
+		const pages_have_assets = ['group_rules_pro','group_rules_pro_log','group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor','early_access'];
 		
-		var page_css_assets = {
+		const page_css_assets = {
 			'group_rules_pro': 'group-rules-pro.css',
 			'group_rule_pro_editor': 'group-rule-pro-editor.css',
 			'group_rules_pro_log': 'group-rules-pro-log.css',
