@@ -4565,15 +4565,15 @@ const datavar = {
 
 			// Native search icon state and clear control for the cream order form.
 			document.body.addEventListener('input', function(event){
-				var searchField = event.target.closest('.b2bking_bulkorder_search_text_cream');
+				const searchField = event.target.closest('.b2bking_bulkorder_search_text_cream');
 				if (!searchField) return;
 
-				var container = searchField;
-				for (var level = 0; level < 4 && container; level++) container = container.parentElement;
+				let container = searchField;
+				for (let level = 0; level < 4 && container; level++) container = container.parentElement;
 				if (!container) return;
 
-				var clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');
-				var searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');
+				const clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');
+				const searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');
 				var hasValue = searchField.value.length !== 0;
 				if (clearIcon){
 					clearIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_show', hasValue);
