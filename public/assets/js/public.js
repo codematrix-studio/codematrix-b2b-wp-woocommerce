@@ -6105,13 +6105,13 @@ const datavar = {
 
 	    // bulk variations table hide show variations
 	       	function set_table_visible_variations() {
-	       	    var selectedAttributes = {};
-	       	    var visibleVariations = 0;
+	       	    const selectedAttributes = {};
+	       	    let visibleVariations = 0;
        	    
        	    // Collect all selected attribute values
        	    $('.variations select').each(function() {
-       	        var attributeName = $(this).attr('id');
-       	        var selectedValue = $(this).val();
+       	        const attributeName = $(this).attr('id');
+       	        let selectedValue = $(this).val();
        	        
        	        if (selectedValue) {
        	            // Apply the same transformation to match the class names
@@ -6122,7 +6122,7 @@ const datavar = {
        	    
        	    // Show/hide rows based on selected attributes
        	    $('.b2bking_bulkorder_form_container_content_line').each(function() {
-       	        var $row = $(this);
+       	        const $row = $(this);
        	        var showRow = true;
        	        
        	        $.each(selectedAttributes, function(attribute, value) {
