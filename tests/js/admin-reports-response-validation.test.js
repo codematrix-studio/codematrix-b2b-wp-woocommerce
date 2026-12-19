@@ -37,7 +37,7 @@ const phpHandler = section(
 test('reports response errors release the request, hide the loader, restore opacity and notify', () => {
   const helper = section(
     reports,
-    'var reportResponseError = function(error) {',
+    'const reportResponseError = function(error) {',
     '\n\t\t\t};'
   );
   assert.ok(helper.includes('b2bkingReportsDataRequest = null;'));
