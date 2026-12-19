@@ -5225,11 +5225,11 @@
 		});
 
 		function save_label_text(element){
-			let row = $(element).parent();
-			let startingtextfield = row.find('.b2bking_text');
-			let edittextinput = row.find('.b2bking_edit_label_input');
-			let startingtext = startingtextfield.text();
-			let editedtext = edittextinput.val();
+			const row = $(element).parent();
+			const startingtextfield = row.find('.b2bking_text');
+			const edittextinput = row.find('.b2bking_edit_label_input');
+			const startingtext = startingtextfield.text();
+			const editedtext = edittextinput.val();
 
 			// hide field, show input edit
 			startingtextfield.css('display','block');
