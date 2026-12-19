@@ -932,11 +932,11 @@
 
 					// Export and column-visibility dropdown interactions use one native document listener.
 					document.addEventListener('click', function(event) {
-						var target = event.target;
-						var exportToggle = target.closest('#b2bking_dt_export_toggle');
+						const target = event.target;
+						const exportToggle = target.closest('#b2bking_dt_export_toggle');
 						if (exportToggle) {
 							event.stopPropagation();
-							var exportMenu = document.getElementById('b2bking_dt_export_menu');
+							const exportMenu = document.getElementById('b2bking_dt_export_menu');
 							if (exportMenu) {
 								exportMenu.style.display = window.getComputedStyle(exportMenu).display === 'none' ? 'block' : 'none';
 							}
@@ -946,7 +946,7 @@
 						var exportItem = target.closest('.b2bking-dt-dropdown-item[data-export]');
 						if (exportItem) {
 							customersTable.button('.buttons-' + exportItem.dataset.export).trigger();
-							var exportMenu = document.getElementById('b2bking_dt_export_menu');
+							const exportMenu = document.getElementById('b2bking_dt_export_menu');
 							if (exportMenu) {
 								exportMenu.style.display = 'none';
 							}
@@ -965,7 +965,7 @@
 						}
 
 						if (!target.closest('#b2bking_dt_export_toggle, #b2bking_dt_export_menu')) {
-							var exportMenu = document.getElementById('b2bking_dt_export_menu');
+							const exportMenu = document.getElementById('b2bking_dt_export_menu');
 							if (exportMenu) {
 								exportMenu.style.display = 'none';
 							}
