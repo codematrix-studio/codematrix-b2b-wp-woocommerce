@@ -339,3 +339,25 @@ test('Group Rule save response uses const for immutable URL and label snapshots'
   assert.ok(saveFunction.includes('const updatingText = b2bking.grpro_updating;'));
   assert.doesNotMatch(saveFunction, /var (wasNewRule|newRuleId|currentUrl|updateText|updatingText) =/);
 });
+
+
+test('Group Rule preview and description helpers use const for immutable snapshots', () => {
+  const previewFunction = extractBetween(
+    'function updateRulePreview() {',
+    'function saveRule() {',
+    'Group Rule preview renderer'
+  );
+  const descriptionFunction = extractBetween(
+    'function updateFieldDescription() {',
+    'function updateSourceOptionSelection() {',
+    'Group Rule field description helper'
+  );
+
+  assert.ok(previewFunction.includes("const selectedGroup = jQuery('.group-option[data-group=\\\"' + targetGroup + '\\\"] .group-name').text();"));
+  assert.ok(previewFunction.includes('const previewParts = [];'));
+  assert.ok(descriptionFunction.includes('const currencySymbol = (typeof b2bking_group_rule_pro_editor'));
+  assert.ok(descriptionFunction.includes("const isIntegerThreshold = conditionType && ("));
+  assert.ok(descriptionFunction.includes("const thresholdStep = isIntegerThreshold ? '1' : '0.01';"));
+  assert.doesNotMatch(previewFunction, /var (selectedGroup|previewParts) =/);
+  assert.doesNotMatch(descriptionFunction, /var (currencySymbol|isIntegerThreshold|thresholdStep) =/);
+});

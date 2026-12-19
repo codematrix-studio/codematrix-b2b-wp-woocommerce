@@ -293,14 +293,14 @@ function updateBetweenValuesVisibility() {
 
 function updateFieldDescription() {
     const conditionType = jQuery('#b2bking_rule_select_applies').val();
-    var currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
+    const currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
         : '$';
     var prefix = currencySymbol;
-    var isIntegerThreshold = conditionType && (
+    const isIntegerThreshold = conditionType && (
         conditionType.includes('order_count') || conditionType.includes('days_since')
     );
-    var thresholdStep = isIntegerThreshold ? '1' : '0.01';
+    const thresholdStep = isIntegerThreshold ? '1' : '0.01';
     jQuery('#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max').attr('step', thresholdStep);
     
     // Update prefix based on condition type
@@ -434,7 +434,7 @@ function updateRulePreview() {
     // Build target group text
     var targetGroupText = '';
     if (targetGroup) {
-        var selectedGroup = jQuery('.group-option[data-group="' + targetGroup + '"] .group-name').text();
+        const selectedGroup = jQuery('.group-option[data-group="' + targetGroup + '"] .group-name').text();
         targetGroupText = selectedGroup || b2bking.grpro_selected_group;
     }
     
@@ -449,7 +449,7 @@ function updateRulePreview() {
     }
     
     // Progressive preview - show what's configured so far
-    var previewParts = [];
+    const previewParts = [];
     var previewText = '';
     
     if (conditionType) {
