@@ -1817,3 +1817,22 @@ test('admin navigation module state uses mutable block-scoped bindings', () => {
   assert.ok(source.includes('++b2bkingPageSwitchRequestId'));
   assert.ok(source.includes('b2bkingPageSwitchRequest = pageSwitchRequest;'));
 });
+
+
+test('admin navigation timer and reports request state uses mutable bindings', () => {
+  for (const declaration of [
+    'let b2bkingPageSwitchLoadingTimer = null;',
+    'let b2bkingPageSwitchCssTimer = null;',
+    'let b2bkingPageSwitchRenderTimer = null;',
+    'let b2bkingReportsDataRequest = null;'
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  for (const name of ['b2bkingPageSwitchLoadingTimer', 'b2bkingPageSwitchCssTimer', 'b2bkingPageSwitchRenderTimer', 'b2bkingReportsDataRequest']) {
+    assert.ok(!source.includes('var ' + name + ' ='));
+  }
+  assert.ok(source.includes('b2bkingPageSwitchLoadingTimer = null;'));
+  assert.ok(source.includes('b2bkingPageSwitchCssTimer = null;'));
+  assert.ok(source.includes('b2bkingPageSwitchRenderTimer = null;'));
+  assert.ok(source.includes('b2bkingReportsDataRequest = reportsRequest;'));
+});
