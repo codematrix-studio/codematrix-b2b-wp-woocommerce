@@ -1286,4 +1286,9 @@ test('bulk-order pagination uses immutable click and request snapshots', () => {
   assert.ok(bulkOrderPaginationLogic.includes("datavar['attr_' + item] = $('.b2bking_attribute_value_' + item).val();"));
   assert.ok(bulkOrderPaginationLogic.includes('body: $.param(datavar)'));
   assert.ok(bulkOrderPaginationLogic.includes('contentContainer.html(previousPageContent);'));
+  assert.ok(bulkOrderPaginationLogic.includes('const results = response;'));
+  assert.ok(!bulkOrderPaginationLogic.includes('let results = response;'));
+  assert.ok(bulkOrderPaginationLogic.includes('const resultsObject = JSON.parse(results);'));
+  assert.ok(!bulkOrderPaginationLogic.includes('let resultsObject = JSON.parse(results);'));
+  assert.ok(bulkOrderPaginationLogic.includes('html = resultsObject[index];'));
 });
