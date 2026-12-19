@@ -466,3 +466,29 @@ test('registration shortcode button reuses an immutable SVG template', () => {
   assert.ok(source.includes("b2bking.registration_form_shortcodes_text"));
   assert.ok(source.includes("b2bking.bulkorder_form_shortcodes_text"));
 });
+
+
+const productFormCompactionInitializer = source
+  .split('// Compact only classic product forms that would reach PHP\'s input-variable limit.')[1]
+  .split("var buttonclass = 'b2bking-btn-gray';")[0];
+
+test('product form compaction uses immutable form and FormData snapshots', () => {
+  for (const declaration of [
+    "const productForm = document.querySelector('form#post');",
+    "const productPostType = productForm ? productForm.querySelector('[name=\"post_type\"]') : null;",
+    "const maxInputVars = parseInt(b2bking.product_form_max_input_vars, 10);",
+    "const formData = event.formData;",
+    "const originalEntries = Array.from(formData.entries());"
+  ]) {
+    assert.ok(productFormCompactionInitializer.includes(declaration));
+  }
+
+  for (const name of ['productForm', 'productPostType', 'maxInputVars', 'formData', 'originalEntries']) {
+    assert.ok(!productFormCompactionInitializer.includes('var ' + name + ' ='));
+    assert.ok(!productFormCompactionInitializer.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(productFormCompactionInitializer.includes("productPostType.value === 'product'"));
+  assert.ok(productFormCompactionInitializer.includes("productForm.addEventListener('formdata'"));
+  assert.ok(productFormCompactionInitializer.includes('originalEntries.length < maxInputVars'));
+});
