@@ -1718,3 +1718,13 @@ test('registration profile fields distinguish mutable values from immutable inpu
   assert.ok(!registrationDataUpdateHandler.includes('var textarea ='));
   assert.ok(!registrationDataUpdateHandler.includes('var errordetails ='));
 });
+
+
+test('placeholder Enter handler uses an immutable key code and offer selector mode remains mutable', () => {
+  assert.ok(placeholderEnterHandler.includes('const code = e.keyCode || e.which;'));
+  assert.ok(!placeholderEnterHandler.includes('var code ='));
+  assert.ok(offerProductSelectorInitializer.includes('let isTextMode = false;'));
+  assert.ok(!offerProductSelectorInitializer.includes('var isTextMode ='));
+  assert.ok(offerProductSelectorInitializer.includes('isTextMode = false;'));
+  assert.ok(offerProductSelectorInitializer.includes('isTextMode = true;'));
+});
