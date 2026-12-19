@@ -830,11 +830,11 @@ function checkAllFormElements() {
 
 function checkElementContent($element) {
     var hasContent = false;
-    var elementType = $element.prop('tagName').toLowerCase();
-    var elementValue = $element.val();
+    const elementType = $element.prop('tagName').toLowerCase();
+    const elementValue = $element.val();
     
     if (elementType === 'input') {
-        var inputType = $element.attr('type');
+        const inputType = $element.attr('type');
         if (inputType === 'checkbox' || inputType === 'radio') {
             hasContent = $element.is(':checked');
         } else {
@@ -842,8 +842,8 @@ function checkElementContent($element) {
         }
     } else if (elementType === 'select') {
         // Check if it's not the default "select x" option
-        var firstOption = $element.find('option:first');
-        var firstOptionText = firstOption.text().toLowerCase();
+        const firstOption = $element.find('option:first');
+        const firstOptionText = firstOption.text().toLowerCase();
         var isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
         
         if (isDefaultOption) {

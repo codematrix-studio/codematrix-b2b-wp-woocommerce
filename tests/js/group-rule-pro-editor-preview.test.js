@@ -384,3 +384,15 @@ test('Group Rule source selection and validation helpers use const for DOM snaps
   assert.doesNotMatch(sourceSelection, /var \$selectedGroups =/);
   assert.doesNotMatch(validation, /var form =/);
 });
+
+
+test('Group Rule content checker uses const for immutable input and option snapshots', () => {
+  const contentChecker = source.slice(source.indexOf('function checkElementContent($element) {'));
+
+  assert.ok(contentChecker.includes("const elementType = $element.prop('tagName').toLowerCase();"));
+  assert.ok(contentChecker.includes('const elementValue = $element.val();'));
+  assert.ok(contentChecker.includes("const inputType = $element.attr('type');"));
+  assert.ok(contentChecker.includes("const firstOption = $element.find('option:first');"));
+  assert.ok(contentChecker.includes('const firstOptionText = firstOption.text().toLowerCase();'));
+  assert.doesNotMatch(contentChecker, /var (elementType|elementValue|inputType|firstOption|firstOptionText) =/);
+});
