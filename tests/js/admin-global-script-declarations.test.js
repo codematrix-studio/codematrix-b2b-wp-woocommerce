@@ -618,3 +618,16 @@ test('reports quick-link date formatting uses mutable block-scoped day and month
   assert.ok(!reportsQuickLinksHandler.includes('var day ='));
   assert.ok(!reportsQuickLinksHandler.includes('var month ='));
 });
+
+
+const topMenuNavigationHandler = source
+  .split('// Native delegated handler keeps plugin menu navigation available after admin AJAX updates.')[1]
+  .split('// separate stock variable')[0];
+
+test('admin top-menu navigation uses mutable target and immutable URL parts', () => {
+  assert.ok(topMenuNavigationHandler.includes("let switchTo = pagePart[1];"));
+  assert.ok(topMenuNavigationHandler.includes("let targetPage = '';"));
+  assert.ok(topMenuNavigationHandler.includes("const postPart = href.split('post_type=');"));
+  assert.ok(!topMenuNavigationHandler.includes("var targetPage ="));
+  assert.ok(!topMenuNavigationHandler.includes("var postPart ="));
+});
