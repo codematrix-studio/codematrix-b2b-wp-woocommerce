@@ -1003,8 +1003,8 @@
 			if (!document.documentElement.dataset.b2bkingCrmHandlersBound) {
 				document.documentElement.dataset.b2bkingCrmHandlersBound = '1';
 
-				var crmPost = function(data) {
-					var body = new URLSearchParams();
+				const crmPost = function(data) {
+					const body = new URLSearchParams();
 					Object.keys(data).forEach(function(key) {
 						body.set(key, data[key] === undefined || data[key] === null ? '' : String(data[key]));
 					});
@@ -1016,8 +1016,8 @@
 					});
 				};
 
-				var crmTriggerDownload = function(url, filename) {
-					var link = document.createElement('a');
+				const crmTriggerDownload = function(url, filename) {
+					const link = document.createElement('a');
 					link.href = url;
 					if (filename !== undefined) {
 						link.download = filename;
@@ -1028,7 +1028,7 @@
 				};
 
 				document.addEventListener('click', async function(event) {
-					var eventTarget = event.target instanceof Element ? event.target : null;
+					const eventTarget = event.target instanceof Element ? event.target : null;
 					var target = eventTarget ? eventTarget.closest(
 						'.b2bking-crm-tab-btn, .b2bking-crm-save-notes, .b2bking-crm-file-dl-reg, ' +
 						'.b2bking-crm-file-dl, .b2bking-crm-file-view, .b2bking-crm-file-del, .b2bking-crm-upload-btn'
