@@ -844,3 +844,23 @@ test('one-time fee visibility uses immutable rule and DOM references', () => {
   assert.ok(!oneTimeFeeVisibilityInitializer.includes('var appliesSelect ='));
   assert.ok(!oneTimeFeeVisibilityInitializer.includes('var cartOptgroup ='));
 });
+
+
+const allProductsExceptVisibilityInitializer = source
+  .split('function updateAllProductsExceptVisibility() {')[1]
+  .split('// Add Select2 event handler to filter out the "All products except..." option')[0];
+
+test('All Products Except visibility uses immutable rule and DOM references', () => {
+  for (const declaration of [
+    "const selectedWhat = $('#b2bking_rule_select_what').val();",
+    "const appliesSelect = $('#b2bking_rule_select_applies');",
+    "const allProductsExceptOption = $('#b2bking_excluding_multiple_options');",
+    'const hideForRuleTypes = ['
+  ]) {
+    assert.ok(allProductsExceptVisibilityInitializer.includes(declaration));
+  }
+  assert.ok(!allProductsExceptVisibilityInitializer.includes('var selectedWhat ='));
+  assert.ok(!allProductsExceptVisibilityInitializer.includes('var appliesSelect ='));
+  assert.ok(!allProductsExceptVisibilityInitializer.includes('var allProductsExceptOption ='));
+  assert.ok(!allProductsExceptVisibilityInitializer.includes('var hideForRuleTypes ='));
+});
