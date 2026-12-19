@@ -75,6 +75,9 @@ const bulkOrderPlusMinusHandler = bulkOrderSection
 const bulkOrderAddMultipleCartHandler = bulkOrderSection
   .split('function orderformaddmultiple(additions, addSelectedButton)')[1]
   .split('// add to cart button')[0];
+const bulkOrderSingleIndigoAddHandler = bulkOrderSection
+  .split('// add to cart button')[1]
+  .split('function stock_order_form_add(qtyaddable')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -994,4 +997,24 @@ test('Cream multi-add cart submission uses immutable request and response snapsh
   assert.equal((bulkOrderAddMultipleCartHandler.match(/currentqtycorner = parseFloat\\(/g) || []).length, 2);
   assert.ok(bulkOrderAddMultipleCartHandler.includes('const newqtyaddable = qtyaddable-qty;'));
   assert.ok(!bulkOrderAddMultipleCartHandler.includes('let newqtyaddable = qtyaddable-qty;'));
+});
+
+
+test('single Indigo add-to-cart handler uses scoped click and fallback bindings', () => {
+  for (const declaration of [
+    "const eventButton = event.target.closest('.b2bking_bulkorder_indigo_add');",
+    'const currentTarget = eventButton;',
+    'const legacyButtonContext = currentTarget;',
+    'const previousButtonContent = thisbutton.html();',
+    "let classes = $(textinput).attr('class');"
+  ]) {
+    assert.ok(bulkOrderSingleIndigoAddHandler.includes(declaration));
+  }
+  for (const name of ['eventButton', 'currentTarget', 'legacyButtonContext', 'previousButtonContent']) {
+    assert.ok(!bulkOrderSingleIndigoAddHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(!bulkOrderSingleIndigoAddHandler.includes("var classes = $(textinput).attr('class');"));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes("classes = $(textinput).attr('class');"));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes("$(this).hasClass('configure')"));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes("thisbutton.html(previousButtonContent);"));
 });
