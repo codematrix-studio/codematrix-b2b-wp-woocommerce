@@ -314,9 +314,9 @@ function updateFieldDescription() {
 }
 
 function updateSourceOptionSelection() {
-    var allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
-    var $selectedGroups = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked');
-    var selectedGroupCount = $selectedGroups.length;
+    const allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
+    const $selectedGroups = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked');
+    const selectedGroupCount = $selectedGroups.length;
 
     jQuery('.source-option').removeClass('selected');
     if (allGroupsSelected) {
@@ -326,7 +326,7 @@ function updateSourceOptionSelection() {
         $selectedGroups.each(function() {
             jQuery(this).closest('.source-option').addClass('selected');
         });
-        var selectedValue = selectedGroupCount > 1 ? 'multiple_options' :
+        const selectedValue = selectedGroupCount > 1 ? 'multiple_options' :
             (selectedGroupCount === 1 ? 'group_' + $selectedGroups.first().val() : '');
         jQuery('#b2bking_rule_source_groups_proxy').val(selectedValue);
     }
@@ -663,7 +663,7 @@ function saveRule() {
 }
 
 function validateGroupRuleForm() {
-    var form = document.getElementById('b2bking_group_rule_pro_editor_form');
+    const form = document.getElementById('b2bking_group_rule_pro_editor_form');
 
     // Clear previous custom validity
     jQuery('#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max, #b2bking_rule_rolling_days').each(function(){

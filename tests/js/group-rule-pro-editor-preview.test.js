@@ -361,3 +361,26 @@ test('Group Rule preview and description helpers use const for immutable snapsho
   assert.doesNotMatch(previewFunction, /var (selectedGroup|previewParts) =/);
   assert.doesNotMatch(descriptionFunction, /var (currencySymbol|isIntegerThreshold|thresholdStep) =/);
 });
+
+
+test('Group Rule source selection and validation helpers use const for DOM snapshots', () => {
+  const sourceSelection = extractBetween(
+    'function updateSourceOptionSelection() {',
+    'function updateTargetGroupSelection() {',
+    'Group Rule source selection helper'
+  );
+  const validation = extractBetween(
+    'function validateGroupRuleForm() {',
+    'function scrollEditorToTop() {',
+    'Group Rule form validation helper'
+  );
+
+  assert.match(sourceSelection, /const allGroupsSelected = jQuery\('input\[name="b2bking_rule_source_groups"\]:checked'\)\.val\(\) === 'all_groups';/);
+  assert.match(sourceSelection, /const \$selectedGroups = jQuery\('input\[name="b2bking_rule_source_group_ids\[\]"\]:checked'\);/);
+  assert.ok(sourceSelection.includes('const selectedGroupCount = $selectedGroups.length;'));
+  assert.ok(sourceSelection.includes('const selectedValue = selectedGroupCount > 1 ?'));
+  assert.ok(validation.includes("const form = document.getElementById('b2bking_group_rule_pro_editor_form');"));
+  assert.doesNotMatch(sourceSelection, /var (allGroupsSelected|selectedGroupCount|selectedValue) =/);
+  assert.doesNotMatch(sourceSelection, /var \$selectedGroups =/);
+  assert.doesNotMatch(validation, /var form =/);
+});
