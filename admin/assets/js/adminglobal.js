@@ -2009,10 +2009,10 @@
 		   	}
 
 		   	if (quicklink === 'lastmonth'){
-		   		var date = new Date(), y = date.getFullYear(), m = date.getMonth()-1;
+		   		const date = new Date(), y = date.getFullYear(), m = date.getMonth()-1;
 
-		   		var firstDay = new Date(y, m, 1);
-		   		var lastDay = new Date(y, m + 1, 0);
+		   		const firstDay = new Date(y, m, 1);
+		   		const lastDay = new Date(y, m + 1, 0);
 		   	}
 
 		   	if (quicklink === 'thisyear'){
