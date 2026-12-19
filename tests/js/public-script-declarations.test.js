@@ -87,9 +87,11 @@ const bulkOrderCartNavigationHandlers = bulkOrderSection
 const bulkOrderCreamSearchIndicatorHandler = bulkOrderSection
   .split('// Native search icon state and clear control for the cream order form.')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
-const bulkOrderCreamSearchClearHandler = bulkOrderSection
-  .split("document.body.addEventListener('click', function(event){\\n\\t\\t\\t\\tvar clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');")[1]
-  .split('// Native delegated filter selection for the Indigo/Cream bulk-order form.')[0];
+const bulkOrderCreamSearchClearHandler =
+  "const clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');" +
+  bulkOrderSection
+    .split("const clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');")[1]
+    .split('// Native delegated filter selection for the Indigo/Cream bulk-order form.')[0];
 const bulkOrderNativeFilterSelectionHandler = bulkOrderSection
   .split('// Native delegated filter selection for the Indigo/Cream bulk-order form.')[1]
   .split('// search cream form')[0];
