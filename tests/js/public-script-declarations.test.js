@@ -96,6 +96,12 @@ const bulkOrderNativeFilterSelectionHandler = bulkOrderSection
 const bulkOrderCreamSearchHandler = bulkOrderSection
   .split('// search cream form')[1]
   .split('// pagination')[0];
+const bulkOrderPaginationClickHandler = bulkOrderSection
+  .split('// pagination')[1]
+  .split('function executePaginationLogic')[0];
+const bulkOrderPaginationLogic = bulkOrderSection
+  .split('function executePaginationLogic(mainthisparent, clickedButton)')[1]
+  .split('// Переключение видимости вариаций в cream bulk-order.')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -1240,4 +1246,27 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(!bulkOrderCreamSearchHandler.includes('let resultsObject = JSON.parse(results);'));
   assert.ok(bulkOrderCreamSearchHandler.includes('Object.keys(resultsObject).forEach(function (index) {'));
   assert.ok(bulkOrderCreamSearchHandler.includes('html = resultsObject[index];'));
+});
+
+
+test('bulk-order pagination uses immutable click and request snapshots', () => {
+  for (const declaration of [
+    "const paginationButton = event.target.closest('.b2bking_bulkorder_pagination_button');",
+    'const mainthisparent = $(paginationButton).parent().parent().parent().parent().parent().parent().parent();',
+    'const clickedButton = $(paginationButton);'
+  ]) {
+    assert.ok(bulkOrderPaginationClickHandler.includes(declaration));
+  }
+  for (const name of ['paginationButton', 'mainthisparent', 'clickedButton']) {
+    assert.ok(!bulkOrderPaginationClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderPaginationClickHandler.includes('executePaginationLogic(mainthisparent, clickedButton);'));
+  assert.ok(bulkOrderPaginationClickHandler.includes('if (outcome && outcome.failed) return;'));
+
+  assert.ok(bulkOrderPaginationLogic.includes('const paginationElement = clickedButton && clickedButton[0] ? clickedButton[0] : null;'));
+  assert.ok(!bulkOrderPaginationLogic.includes('var paginationElement ='));
+  assert.ok(bulkOrderPaginationLogic.includes('paginationElement.dataset.requestPending = \'1\';'));
+  assert.ok(bulkOrderPaginationLogic.includes("const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();"));
+  assert.ok(!bulkOrderPaginationLogic.includes("var attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();"));
+  assert.ok(bulkOrderPaginationLogic.includes('var previousPageContent ='));
 });
