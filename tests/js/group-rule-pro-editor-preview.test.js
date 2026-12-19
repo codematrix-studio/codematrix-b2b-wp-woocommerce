@@ -142,3 +142,35 @@ test('Group Rule editor save notification escapes localized text before insertin
   assert.equal(notificationHtml.includes(injectedTranslation), false);
   assert.ok(notificationHtml.includes('&lt;img src=x onerror=alert(3)&gt;'));
 });
+
+test('Group Rule editor captures immutable DOM and generation snapshots with const', () => {
+  const initializer = extractBetween(
+    'function initGruleIndividualEditor() {',
+    'function initializeFormState() {',
+    'Group Rule editor initializer'
+  );
+  const delegatedHelper = extractBetween(
+    'function addNativeEditorListener(types, selector, handler) {',
+    '// Rule name change - immediate preview updates.',
+    'Group Rule delegated-listener helper'
+  );
+  const ruleNameHandler = extractBetween(
+    "addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name'",
+    '// Condition type change',
+    'Group Rule name listener'
+  );
+  const rollingDaysHandler = extractBetween(
+    "addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_rolling_days'",
+    '// Threshold values change',
+    'Group Rule rolling-days listener'
+  );
+
+  assert.ok(initializer.includes("const editorRoot = document.querySelector('.b2bking-rule-builder');"));
+  assert.ok(!initializer.includes('var editorRoot ='));
+  assert.ok(delegatedHelper.includes('const target = event.target instanceof Element ? event.target : null;'));
+  assert.ok(delegatedHelper.includes('const matchedElement = target ? target.closest(selector) : null;'));
+  assert.ok(!delegatedHelper.includes('var target ='));
+  assert.ok(!delegatedHelper.includes('var matchedElement ='));
+  assert.ok(ruleNameHandler.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
+  assert.ok(rollingDaysHandler.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
+});

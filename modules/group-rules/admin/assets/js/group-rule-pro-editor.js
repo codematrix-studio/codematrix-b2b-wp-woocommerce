@@ -79,7 +79,7 @@ jQuery(document).ready(function($) {
 // Grule Individual Editor Functions
 function initGruleIndividualEditor() {
     // Check if we're on the Editor page.
-    var editorRoot = document.querySelector('.b2bking-rule-builder');
+    const editorRoot = document.querySelector('.b2bking-rule-builder');
     if (!editorRoot) {
         return;
     }
@@ -135,8 +135,8 @@ function bindEditorEvents() {
     function addNativeEditorListener(types, selector, handler) {
         (Array.isArray(types) ? types : [types]).forEach(function(type) {
             document.addEventListener(type, function(event) {
-                var target = event.target instanceof Element ? event.target : null;
-                var matchedElement = target ? target.closest(selector) : null;
+                const target = event.target instanceof Element ? event.target : null;
+                const matchedElement = target ? target.closest(selector) : null;
                 if (matchedElement) {
                     handler.call(matchedElement, event);
                 }
@@ -148,7 +148,7 @@ function bindEditorEvents() {
         if (b2bkingGroupRuleEditorRuleNameTimeout) {
             clearTimeout(b2bkingGroupRuleEditorRuleNameTimeout);
         }
-        var editorGeneration = b2bkingGroupRuleEditorGeneration;
+        const editorGeneration = b2bkingGroupRuleEditorGeneration;
         b2bkingGroupRuleEditorRuleNameTimeout = setTimeout(function() {
             b2bkingGroupRuleEditorRuleNameTimeout = null;
             if (editorGeneration === b2bkingGroupRuleEditorGeneration && document.getElementById('b2bking_group_rule_pro_editor_form')) {
@@ -177,7 +177,7 @@ function bindEditorEvents() {
         if (b2bkingGroupRuleEditorRollingDaysTimeout) {
             clearTimeout(b2bkingGroupRuleEditorRollingDaysTimeout);
         }
-        var editorGeneration = b2bkingGroupRuleEditorGeneration;
+        const editorGeneration = b2bkingGroupRuleEditorGeneration;
         b2bkingGroupRuleEditorRollingDaysTimeout = setTimeout(function() {
             b2bkingGroupRuleEditorRollingDaysTimeout = null;
             if (editorGeneration === b2bkingGroupRuleEditorGeneration && document.getElementById('b2bking_group_rule_pro_editor_form')) {
