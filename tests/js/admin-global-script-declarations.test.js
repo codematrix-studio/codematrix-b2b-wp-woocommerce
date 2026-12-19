@@ -427,7 +427,7 @@ const topMenuNavigationHandler = source
   .split('// separate stock variable')[0];
 
 test('plugin top-menu navigation distinguishes immutable links from mutable destination state', () => {
-  for (const name of ['link', 'currentIsB2BKing', 'href', 'pagePart']) {
+  for (const name of ['link', 'currentIsB2BKing', 'href', 'pagePart', 'postPart']) {
     assert.ok(topMenuNavigationHandler.includes('const ' + name + ' ='));
     assert.ok(!topMenuNavigationHandler.includes('var ' + name + ' ='));
     assert.ok(!topMenuNavigationHandler.includes('let ' + name + ' ='));
@@ -437,6 +437,8 @@ test('plugin top-menu navigation distinguishes immutable links from mutable dest
   assert.ok(!topMenuNavigationHandler.includes('var switchTo ='));
   assert.ok(!topMenuNavigationHandler.includes('const switchTo ='));
   assert.ok(topMenuNavigationHandler.includes("switchTo = postPart[1];"));
+  assert.ok(topMenuNavigationHandler.includes("let targetPage = '';"));
+  assert.ok(!topMenuNavigationHandler.includes('var targetPage ='));
   assert.ok(topMenuNavigationHandler.includes('page_switch(targetPage);'));
   assert.ok(topMenuNavigationHandler.includes('link.classList.add(\'current\');'));
 });
@@ -617,19 +619,6 @@ test('reports quick-link date formatting uses mutable block-scoped day and month
   assert.ok(reportsQuickLinkDateFormatting.includes('month = lastDay.getMonth()+1;'));
   assert.ok(!reportsQuickLinksHandler.includes('var day ='));
   assert.ok(!reportsQuickLinksHandler.includes('var month ='));
-});
-
-
-const topMenuNavigationHandler = source
-  .split('// Native delegated handler keeps plugin menu navigation available after admin AJAX updates.')[1]
-  .split('// separate stock variable')[0];
-
-test('admin top-menu navigation uses mutable target and immutable URL parts', () => {
-  assert.ok(topMenuNavigationHandler.includes("let switchTo = pagePart[1];"));
-  assert.ok(topMenuNavigationHandler.includes("let targetPage = '';"));
-  assert.ok(topMenuNavigationHandler.includes("const postPart = href.split('post_type=');"));
-  assert.ok(!topMenuNavigationHandler.includes("var targetPage ="));
-  assert.ok(!topMenuNavigationHandler.includes("var postPart ="));
 });
 
 
