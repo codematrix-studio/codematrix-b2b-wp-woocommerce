@@ -229,3 +229,16 @@ test('CRM Hub upload refresh keeps an immutable popup and panel response snapsho
   assert.ok(crmHubInteractionBlock.includes('if (Swal.getPopup() !== crmPopup)'));
   assert.ok(crmHubInteractionBlock.includes('Swal.update({ html: panelHtml'));
 });
+
+
+test('CRM Hub file deletion uses immutable request and response references', () => {
+  for (const name of ['removeResponse', 'removeResult']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes("action: 'b2bking_crm_remove_file'"));
+  assert.ok(crmHubInteractionBlock.includes('if (!removeResponse.ok || !removeResult.success)'));
+  assert.ok(crmHubInteractionBlock.includes("showB2BKingAdminRequestError('CRM file deletion', error)"));
+});
