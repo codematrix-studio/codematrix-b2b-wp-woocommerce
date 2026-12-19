@@ -228,7 +228,7 @@ test('admin page identity helper requires the active generation and controller',
 
 
 test('navigation return-link markup uses immutable string snapshots', () => {
-  for (const name of ['backLink', 'linkstext', 'linkstext3', 'linkstext4', 'linkstext5']) {
+  for (const name of ['backLink', 'linkstext', 'linkstext3', 'linkstext4', 'linkstext5', 'linkstext6', 'linkstext7', 'linkstext8', 'linkstext9']) {
     assert.ok(adminSource.includes('const ' + name + ' ='));
     assert.ok(!adminSource.includes('var ' + name + ' ='));
   }
