@@ -1784,7 +1784,7 @@
 			
 			// Load CSS if not present
 			if (!document.querySelector('link[href*="group-rules-pro-log.css"]')) {
-				var css = document.createElement('link');
+				const css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/group-rules/admin/assets/css/group-rules-pro-log.css';
 				document.head.appendChild(css);
