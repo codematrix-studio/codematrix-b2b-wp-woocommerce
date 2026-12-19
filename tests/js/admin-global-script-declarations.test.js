@@ -186,3 +186,17 @@ test('CRM Hub notes and registration-download requests keep immutable response s
   assert.ok(crmHubInteractionBlock.includes('action: \'b2bkinghandledownloadrequest\''));
   assert.ok(crmHubInteractionBlock.includes('if (!registrationResponse.ok)'));
 });
+
+
+test('CRM Hub attachment actions keep immutable URL, response and row references', () => {
+  for (const name of ['registrationUrl', 'downloadUrl', 'fileResponse', 'fileResult', 'fileRow']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes('const registrationUrl = (await registrationResponse.text()).trim();'));
+  assert.ok(crmHubInteractionBlock.includes('downloadUrl.searchParams.set(\'attachment\', registrationAttachment)'));
+  assert.ok(crmHubInteractionBlock.includes('const fileResult = await fileResponse.json();'));
+  assert.ok(crmHubInteractionBlock.includes('if (fileRow && fileRow.isConnected)'));
+});
