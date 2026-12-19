@@ -57,6 +57,9 @@ const tieredPriceHoverFunction = source
 const tieredRangePriceTextHelper = source
   .split('function b2bkingGetRangePriceText')[1]
   .split('/* Purchase Lists END */')[0];
+const checkoutRegistrationVisibilityHelper = source
+  .split('function showHideCheckout(){')[1]
+  .split('// Переносим диапазон ступенчатой цены внутрь пустого ценового поля.')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1640,4 +1643,22 @@ test('tiered price display and range text helpers use scoped bindings', () => {
   assert.ok(tieredRangePriceTextHelper.includes("raw = $ins.text();"));
   assert.ok(tieredRangePriceTextHelper.includes("raw = $clone.text();"));
   assert.ok(tieredRangePriceTextHelper.includes("return raw.replace(' – ', ' - ').split(' - ').pop().trim();"));
+});
+
+
+test('checkout registration visibility helper uses immutable DOM snapshots', () => {
+  for (const declaration of [
+    "const createAccountCheckbox = document.getElementById('createaccount');",
+    'const shouldShowFields = !createAccountCheckbox || createAccountCheckbox.checked;',
+    "const registrationFields = document.querySelectorAll('#b2bking_checkout_registration_main_container_fields, .b2bking_registration_roles_dropdown_section');",
+    "const requiredFields = document.querySelectorAll('.b2bking_custom_field_req_required');"
+  ]) {
+    assert.ok(checkoutRegistrationVisibilityHelper.includes(declaration));
+  }
+  for (const name of ['createAccountCheckbox', 'shouldShowFields', 'registrationFields', 'requiredFields']) {
+    assert.ok(!checkoutRegistrationVisibilityHelper.includes('var ' + name + ' ='));
+  }
+  assert.ok(checkoutRegistrationVisibilityHelper.includes("element.style.display = shouldShowFields ? 'block' : 'none';"));
+  assert.ok(checkoutRegistrationVisibilityHelper.includes("element.setAttribute('required', 'required');"));
+  assert.ok(checkoutRegistrationVisibilityHelper.includes("element.removeAttribute('required');"));
 });
