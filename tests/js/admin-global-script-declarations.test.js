@@ -1850,3 +1850,21 @@ test('admin toolbar and searchbar HTML snapshots use immutable bindings', () => 
   assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(toolbarhtml\)/g) || []).length, 6);
   assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(searchbarhtml\)/g) || []).length, 3);
 });
+
+
+test('reports request uses immutable filter and parsed-response references', () => {
+  for (const declaration of [
+    "const customers = jQuery('#b2bking_reports_days_select').val();",
+    "const firstday = jQuery('.b2bking_reports_date_input_from').val();",
+    "const lastday = jQuery('.b2bking_reports_date_input_to').val();",
+    "const data = response.split('*');",
+    'const parsedArrays = {};'
+  ]) {
+    assert.ok(reportsRequestInitializer.includes(declaration));
+  }
+  for (const name of ['customers', 'firstday', 'lastday', 'data', 'parsedArrays']) {
+    assert.ok(!reportsRequestInitializer.includes('let ' + name + ' ='));
+    assert.ok(!reportsRequestInitializer.includes('var ' + name + ' ='));
+  }
+  assert.ok(reportsRequestInitializer.includes('parsedArrays[index] = JSON.parse(data[index]);'));
+});
