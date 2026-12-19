@@ -147,6 +147,15 @@ test('Cream multi-add handler scopes request state and selected controls', () =>
   assert.ok(!bulkOrderCreamMultiAddHandler.includes('var button = pair[0];'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('const qty = pair[1];'));
   assert.ok(!bulkOrderCreamMultiAddHandler.includes('var qty = pair[1];'));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const productID = pair[2];'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var productID = pair[2];'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const qtyaddable = Number(quantities_addable[productID]);'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var qtyaddable ='));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("const multiple_param = 'yes';"));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var multiple_param = 'yes';"));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const addition = stock_order_form_add(qtyaddable, button, qty, productID, multiple_param);'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var addition = stock_order_form_add('));
 });
 
 test('bulk order search helpers use correctly scoped state bindings', () => {
