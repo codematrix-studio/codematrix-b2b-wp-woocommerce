@@ -1610,4 +1610,15 @@ test('tiered price hover helper scopes product and quantity snapshots', () => {
   }
   assert.ok(!tieredPriceHoverFunction.includes('var totalpricevalue2 ='));
   assert.ok(tieredPriceHoverFunction.includes('totalpricevalue2 = 0;'));
+
+  assert.ok(tieredPriceHoverFunction.includes("const rangeText = $(this).data('range').toString();"));
+  assert.ok(tieredPriceHoverFunction.includes('const priceColumn = parseInt(b2bking_display_settings.is_enabled_discount_table) === 1 ? 3 : 2;'));
+  assert.ok(tieredPriceHoverFunction.includes("const priceCell = $(this).parent().find('td:nth-child(' + priceColumn + ')');"));
+  assert.ok(tieredPriceHoverFunction.includes("let textuse = priceCell.find('ins').text();"));
+  assert.ok(tieredPriceHoverFunction.includes('textuse = priceCell.text();'));
+  assert.ok(tieredPriceHoverFunction.includes("const totalpricevalue = priceCell.find('.b2bking_hidden_tier_value').val() * inputQuantity;"));
+  for (const name of ['rangeText', 'priceColumn', 'priceCell', 'totalpricevalue']) {
+    assert.ok(!tieredPriceHoverFunction.includes('var ' + name + ' ='));
+  }
+  assert.ok(!tieredPriceHoverFunction.includes('var textuse ='));
 });
