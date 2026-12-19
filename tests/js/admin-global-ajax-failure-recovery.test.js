@@ -75,7 +75,7 @@ test('Early Access script failure clears the loading flag and reports the failur
 });
 
 test('Reports data request failure releases its request reference and respects page lifecycle', () => {
-  const code = section('var reportsRequest = $.post(ajaxurl, datavar, function(response){', "addNativeDelegatedHandler('click', '#b2bking_export_report_button'");
+  const code = section('const reportsRequest = $.post(ajaxurl, datavar, function(response){', "addNativeDelegatedHandler('click', '#b2bking_export_report_button'");
   assert.match(code, /reportsRequest\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /!isCurrentAdminPage\(requestGeneration, requestController\)/);
   assert.match(code, /b2bkingReportsDataRequest !== reportsRequest/);
