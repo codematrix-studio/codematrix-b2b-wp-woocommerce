@@ -1798,3 +1798,22 @@ test('report and rule queue module state uses mutable block-scoped bindings', ()
   assert.ok(source.includes('rules_in_queue--;'));
   assert.ok(source.includes('latest_reports_data = data;'));
 });
+
+
+test('admin navigation module state uses mutable block-scoped bindings', () => {
+  for (const declaration of [
+    'let page_slug = b2bking.pageslug;',
+    "let old_page_slug = 'none';",
+    'let b2bkingPageSwitchRequestId = 0;',
+    'let b2bkingPageSwitchRequest = null;'
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  for (const name of ['page_slug', 'old_page_slug', 'b2bkingPageSwitchRequestId', 'b2bkingPageSwitchRequest']) {
+    assert.ok(!source.includes('var ' + name + ' ='));
+  }
+  assert.ok(source.includes('page_slug = new_page_slug;'));
+  assert.ok(source.includes('old_page_slug = page_slug;'));
+  assert.ok(source.includes('++b2bkingPageSwitchRequestId'));
+  assert.ok(source.includes('b2bkingPageSwitchRequest = pageSwitchRequest;'));
+});
