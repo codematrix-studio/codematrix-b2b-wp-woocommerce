@@ -3976,20 +3976,20 @@ const datavar = {
 					$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', 0);
 
 				} else if (qtyaddable >= qty && qty !== 0){
-					var datavar = {
+					const datavar = {
 			            action: 'b2bking_bulkorder_add_cart_item',
 			            security: b2bking_display_settings.security,
 			            productid: productID,
 			            productqty: qty,
 			        };
-			        var attributes = [];
+			        const attributes = [];
 			        jQuery('.variation_'+productID).each(function (index) {
 			        	attributes.push($(this).attr('id')+'='+$(this).val());
 			        });
 			        datavar.attributes = attributes;
 
 			        // custom data for custom integrations/ custom fields etc
-			        var customdata = [];
+			        const customdata = [];
 			        jQuery('.customdata_'+productID).each(function (index) {
 			        	customdata.push($(this).val());
 			        });
