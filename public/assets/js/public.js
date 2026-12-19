@@ -4679,12 +4679,8 @@ const datavar = {
 		        			const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();
 		        			const attributes = attributesval.split(',');
 
-		        			// multiselect
-		        			if (jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length) {
-		        				var multiselect = 'yes';
-		        			} else {
-		        				var multiselect = 'no';
-		        			}
+		        					        			// multiselect
+		        			const multiselect = jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';
 
 		        			const datavar = {
 					            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
@@ -4728,11 +4724,11 @@ const datavar = {
 
 								// 1. populate data for prices
 								let display = '';
-								let results = response;
+								const results = response;
 								let html = '';
 								if (b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)){
 									if (parseInt(results) !== 1234){ // 1234 Integer for Empty
-										let resultsObject = JSON.parse(results);
+										const resultsObject = JSON.parse(results);
 										Object.keys(resultsObject).forEach(function (index) {
 											if (index.includes('B2BKINGPRICE')){
 												prices[index] = resultsObject[index];
