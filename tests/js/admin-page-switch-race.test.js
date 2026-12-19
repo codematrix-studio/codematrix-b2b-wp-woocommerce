@@ -225,3 +225,11 @@ test('admin page identity helper requires the active generation and controller',
   assert.match(block, /controller === b2bkingAdminEventsController/);
   assert.match(block, /!controller\.signal\.aborted/);
 });
+
+
+test('navigation return-link markup uses immutable string snapshots', () => {
+  for (const name of ['backLink', 'linkstext', 'linkstext3', 'linkstext4', 'linkstext5']) {
+    assert.ok(adminSource.includes('const ' + name + ' ='));
+    assert.ok(!adminSource.includes('var ' + name + ' ='));
+  }
+});
