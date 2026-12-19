@@ -738,3 +738,22 @@ test('logged-out group settings save uses an immutable request reference', () =>
   assert.ok(!loggedOutGroupSettingsHandler.includes('var datavar ='));
   assert.ok(!loggedOutGroupSettingsHandler.includes('let name ='));
 });
+
+
+const userSearchDropdownInitializer = source
+  .split('function initializeUserSearchDropdown($select, placeholder) {')[1]
+  .split('// Initialize Select2 for all instances of b2bking_all_users_dropdown')[0];
+const categoryAddUserHandler = source
+  .split("addNativeDelegatedHandler('click', '#b2bking_category_add_user'")[1]
+  .split('/* Product Visibility */')[0];
+
+test('user search and category visibility handlers use immutable response and DOM references', () => {
+  assert.ok(userSearchDropdownInitializer.includes('const results = data.data.map(function(item) {'));
+  assert.ok(userSearchDropdownInitializer.includes('const data = e.params.data;'));
+  assert.ok(!userSearchDropdownInitializer.includes('var results ='));
+  assert.ok(!userSearchDropdownInitializer.includes('var data ='));
+  for (const name of ['$button', '$container', '$select']) {
+    assert.ok(categoryAddUserHandler.includes('const ' + name + ' ='));
+    assert.ok(!categoryAddUserHandler.includes('var ' + name + ' ='));
+  }
+});
