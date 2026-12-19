@@ -216,7 +216,7 @@ test('late reports responses cannot update page content after navigation or a ne
 
 test('admin page identity helper requires the active generation and controller', () => {
   const start = adminSource.indexOf('function isCurrentAdminPage(generation, controller) {');
-  const end = adminSource.indexOf('var availablepages =', start);
+  const end = adminSource.indexOf('const availablepages =', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const block = adminSource.slice(start, end);
