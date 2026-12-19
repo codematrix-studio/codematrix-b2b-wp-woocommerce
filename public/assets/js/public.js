@@ -4791,12 +4791,12 @@ const datavar = {
 
 		// pagination
 		document.body.addEventListener('click', function(event){
-			var paginationButton = event.target.closest('.b2bking_bulkorder_pagination_button');
+			const paginationButton = event.target.closest('.b2bking_bulkorder_pagination_button');
 			if (!paginationButton) return;
-		    var mainthisparent = $(paginationButton).parent().parent().parent().parent().parent().parent().parent();
+		    const mainthisparent = $(paginationButton).parent().parent().parent().parent().parent().parent().parent();
 		    
 		    // Store the current clicked pagination button
-		    var clickedButton = $(paginationButton);
+		    const clickedButton = $(paginationButton);
 		    
 		    // Check if the checkbox exists and is checked
 		    if ($('.b2bking_auto_add_to_cart').hasClass('active') && $('#b2bking_auto_add_to_cart_checkbox').length && $('#b2bking_auto_add_to_cart_checkbox').is(':checked')) {
@@ -4817,7 +4817,7 @@ const datavar = {
 		});
 
 		function executePaginationLogic(mainthisparent, clickedButton) {
-			var paginationElement = clickedButton && clickedButton[0] ? clickedButton[0] : null;
+			const paginationElement = clickedButton && clickedButton[0] ? clickedButton[0] : null;
 			if (!paginationElement || paginationElement.dataset.requestPending === '1') return;
 			paginationElement.dataset.requestPending = '1';
 
@@ -4826,7 +4826,7 @@ const datavar = {
 			    scrollTop: jQuery('.b2bking_bulkorder_form_container').offset().top - 150
 			}, 100);
 			
-		    var attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();
+		    const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();
 		    var attributes = attributesval.split(',');
 
 		    var multiselect = $('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';
