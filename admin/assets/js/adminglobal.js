@@ -2371,7 +2371,7 @@
 
 
 		addNativeDelegatedHandler('click', '#b2bking_clear_caches_button', function(){
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingclearcaches',
 	            security: b2bking.security,
 	        };
@@ -2417,8 +2417,8 @@
 
 		// In admin emails, modify email path for theme folder.
 		if (($('#woocommerce_b2bking_new_customer_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_your_account_approved_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_customer_requires_approval_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_message_email_enabled').val() !== undefined)){
-			var text = $('.template_html').html();
-			var newtext = text.replace("/woocommerce/", "/");
+			const text = $('.template_html').html();
+			const newtext = text.replace("/woocommerce/", "/");
 			$('.template_html').html(newtext);
 			$('.template_html p a:nth-child(2)').remove();
 			$('.template_html a').remove();
@@ -2426,7 +2426,7 @@
 
 		/* Special Groups: B2C Users and Guests - Payment and Shipping Methods */
 		addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button', function(){
-			var datavar = {
+			let datavar = {
 	            action: 'b2bking_b2c_special_group_save_settings',
 	            security: b2bking.security,
 	        };
@@ -2484,7 +2484,7 @@
 		})
 
 		// settings have changed, you should save them
-		var b2bkingSettingsNativeControls = '.toplevel_page_b2bking #b2bking_admin_wrapper input[type="checkbox"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="radio"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="color"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="text"], .toplevel_page_b2bking #b2bking_admin_wrapper textarea';
+		const b2bkingSettingsNativeControls = '.toplevel_page_b2bking #b2bking_admin_wrapper input[type="checkbox"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="radio"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="color"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="text"], .toplevel_page_b2bking #b2bking_admin_wrapper textarea';
 		function markB2bkingSettingsAsChanged() {
 			jQuery('#b2bking-admin-submit').addClass('active');
 			jQuery('#b2bking-admin-submit').val(b2bking.click_to_save_settings);
