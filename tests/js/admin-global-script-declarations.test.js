@@ -980,3 +980,20 @@ test('offer modern selector row bindings and selected price are immutable snapsh
   assert.ok(!offerItemsInitializer.includes('let $toggleButton ='));
   assert.ok(!offerProductPriceHandler.includes('let price ='));
 });
+
+
+const offerTotalsAndHiddenFieldInitializer = source
+  .split('function offerCalculateTotals(){')[1]
+  .split('function offerRetrieveHiddenField(){')[0];
+
+test('offer totals use a mutable currency symbol and immutable quantity/price snapshots', () => {
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes('let currency_symbol_used = b2bking.currency_symbol;'));
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes('currency_symbol_used = b2bking.modified_currency_symbol;'));
+  assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('var currency_symbol_used ='));
+  assert.equal((offerTotalsAndHiddenFieldInitializer.match(/const quantity = \$\(this\)\.val\(\);/g) || []).length, 2);
+  assert.equal((offerTotalsAndHiddenFieldInitializer.match(/const price = \$\(this\)\.parent\(\)\.parent\(\)\.find\('\.b2bking_offer_item_price'\)\.val\(\);/g) || []).length, 2);
+  assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('let quantity ='));
+  assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('let price ='));
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("let field = '';"));
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("let name = $(this).parent().parent().find('.b2bking_offer_item_name').val();"));
+});
