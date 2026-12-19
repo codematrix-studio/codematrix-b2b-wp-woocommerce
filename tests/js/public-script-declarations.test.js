@@ -1403,6 +1403,10 @@ test('subaccount login and return-agent handlers use immutable snapshots', () =>
   assert.ok(!returnAgentHandler.includes('var datavar = new URLSearchParams({'));
   assert.ok(returnAgentHandler.includes('agent: returnAgentButton.value,'));
   assert.ok(returnAgentHandler.includes('returnAgentButton.disabled = returnAgentWasDisabled;'));
+  assert.ok(returnAgentHandler.includes('const returnAgentWasDisabled = returnAgentButton.disabled;'));
+  assert.ok(!returnAgentHandler.includes('var returnAgentWasDisabled ='));
+  assert.ok(returnAgentHandler.includes("const registeredField = document.querySelector('#b2bking_return_agent_registered');"));
+  assert.ok(!returnAgentHandler.includes('var registeredField ='));
 });
 
 
