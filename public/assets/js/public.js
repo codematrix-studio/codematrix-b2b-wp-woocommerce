@@ -4167,10 +4167,10 @@ const datavar = {
 			// cream order form go cart
 
 			document.body.addEventListener('click', function(event){
-				var currentTarget = event.target.closest('.b2bking_orderform_cart');
+				const currentTarget = event.target.closest('.b2bking_orderform_cart');
 				if (!currentTarget) return;
 
-				var mainthisparent = $(currentTarget).parent().parent().parent();
+				const mainthisparent = $(currentTarget).parent().parent().parent();
 
 				if (!$(mainthisparent).find('.b2bking_orderform_cart').hasClass('b2bking_orderform_cart_inactive')){
 					window.location = b2bking_display_settings.carturl;
@@ -4178,10 +4178,10 @@ const datavar = {
 			});
 
 			document.body.addEventListener('click', function(event){
-				var currentTarget = event.target.closest('.b2bking_orderform_carticon');
+				const currentTarget = event.target.closest('.b2bking_orderform_carticon');
 				if (!currentTarget) return;
 
-				var mainthisparent = $(currentTarget).parent().parent().parent();
+				const mainthisparent = $(currentTarget).parent().parent().parent();
 
 				if (!$(mainthisparent).find('.b2bking_orderform_carticon').hasClass('b2bking_orderform_carticon_inactive')){
 					window.location = b2bking_display_settings.carturl;
@@ -4189,7 +4189,7 @@ const datavar = {
 			});
 
 			document.body.addEventListener('click', function(event){
-				var currentTarget = event.target.closest('.b2bking_orderform_checkout');
+				const currentTarget = event.target.closest('.b2bking_orderform_checkout');
 				if (!currentTarget) return;
 
 				var mainthisparent = $(currentTarget).parent().parent().parent();
