@@ -4451,7 +4451,7 @@
         		const productid = values[4];
         		const groupid = values[6];
 
-				var datavar = {
+				const datavar = {
 		            action: 'b2bkingbulksetvariationprices',
 		            security: b2bking.security,
 		            price: value,
@@ -4470,8 +4470,8 @@
 
         // print user registration data
         addNativeDelegatedHandler('click', '#b2bking_print_user_data', function(){
-        	var printContents = document.getElementById('b2bking_registration_data_container').innerHTML;
-			var originalContents = document.body.innerHTML;
+        	const printContents = document.getElementById('b2bking_registration_data_container').innerHTML;
+			const originalContents = document.body.innerHTML;
 
 			document.body.innerHTML = printContents;
 
