@@ -4358,7 +4358,7 @@
 			        		const key = 'field_' + item;
 			        		const checkboxInputs = $('input[name="b2bking_custom_field_' + item + '[]"]');
 			        		if (checkboxInputs.length !== 0) {
-			        			var values = {};
+			        			const values = {};
 			        			checkboxInputs.each(function() {
 			        				values[$(this).data('option-index')] = $(this).val();
 			        			});
@@ -4366,9 +4366,9 @@
 			        			return;
 			        		}
 
-			        		var value;
-			        		var input = $('input[name=b2bking_custom_field_' + item + ']');
-			        		var textarea = $('textarea[name=b2bking_custom_field_' + item + ']');
+			        		let value;
+			        		const input = $('input[name=b2bking_custom_field_' + item + ']');
+			        		const textarea = $('textarea[name=b2bking_custom_field_' + item + ']');
 			        		if (input.length !== 0) {
 			        			value = input.val();
 			        		} else if (textarea.length !== 0) {
@@ -4391,7 +4391,7 @@
 						}
 
 						if (response.startsWith('vatfailed')) {
-							var errordetails = response.length > 9 ? response.slice(9).slice(0, -7) : '';
+							let errordetails = response.length > 9 ? response.slice(9).slice(0, -7) : '';
 							if (errordetails.trim().length > 1) {
 								errordetails = 'Validation error: ' + errordetails;
 							}
