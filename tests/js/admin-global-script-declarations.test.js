@@ -1963,3 +1963,16 @@ test('stock visibility and subaccount feedback use immutable value snapshots', (
   assert.ok(!simpleStockVisibilityInitializer.includes('let val ='));
   assert.ok(!subaccountTransferHandler.includes('let message ='));
 });
+
+
+const b2cSpecialGroupSettingsHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button'")[1]
+  .split('// settings have changed, you should save them')[0];
+
+test('B2C special group settings uses an immutable request object reference', () => {
+  assert.ok(b2cSpecialGroupSettingsHandler.includes('const datavar = {'));
+  assert.ok(!b2cSpecialGroupSettingsHandler.includes('let datavar ='));
+  assert.ok(!b2cSpecialGroupSettingsHandler.includes('var datavar ='));
+  assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = 1;"));
+  assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = 0;"));
+});
