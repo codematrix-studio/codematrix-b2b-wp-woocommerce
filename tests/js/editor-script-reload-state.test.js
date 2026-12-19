@@ -298,3 +298,18 @@ test('Dynamic Rules preview uses const for audience, user and group identifiers'
   assert.ok(preview.includes("const groupId = customerGroup.replace('group_', '');"));
   assert.doesNotMatch(preview, /var (selectedAudiences|audienceNames|selectedUsers|userNames|groupId) =/);
 });
+
+
+test('Dynamic Rules preview uses const for quantity, payment and tiered-price snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes("const quantityValue = jQuery('#b2bking_rule_quantity_value_pro').val();"));
+  assert.ok(preview.includes("const percentAmount = jQuery('#b2bking_rule_paymentmethod_percentamount_pro').val();"));
+  assert.ok(preview.includes('const prices = [];'));
+  assert.ok(preview.includes("const priceInput = jQuery(this).find('.b2bking-price-tier-price').val();"));
+  assert.ok(preview.includes("const priceValue = parseFloat(priceInput.toString().replace(/[^0-9.-]/g, ''));"));
+  assert.doesNotMatch(preview, /var (quantityValue|percentAmount|prices|priceInput|priceValue) =/);
+});

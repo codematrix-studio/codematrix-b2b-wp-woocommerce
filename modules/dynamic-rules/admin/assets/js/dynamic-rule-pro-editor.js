@@ -985,7 +985,7 @@ function updateRulePreview() {
     if (howMuch && isCardVisible('#how-much-card')) {
         // Special handling for minimum_order and maximum_order - check if it's quantity or value
         if (ruleType === 'minimum_order' || ruleType === 'maximum_order') {
-            var quantityValue = jQuery('#b2bking_rule_quantity_value_pro').val();
+            const quantityValue = jQuery('#b2bking_rule_quantity_value_pro').val();
             if (quantityValue === 'value') {
                 // Show with currency symbol for value
                 howMuchText = '$' + howMuch;
@@ -996,7 +996,7 @@ function updateRulePreview() {
         }
         // Special handling for payment method discount - check if it's amount or percentage
         else if (ruleType === 'payment_method_discount') {
-            var percentAmount = jQuery('#b2bking_rule_paymentmethod_percentamount_pro').val();
+            const percentAmount = jQuery('#b2bking_rule_paymentmethod_percentamount_pro').val();
             if (percentAmount === 'percentage') {
                 howMuchText = howMuch + '%';
             } else if (percentAmount === 'amount') {
@@ -1016,12 +1016,12 @@ function updateRulePreview() {
     // Build tiered price range text (for tiered_price rule type)
     var tieredPriceRangeText = '';
     if (ruleType === 'tiered_price' && isCardVisible('#price-tiers-card')) {
-        var prices = [];
+        const prices = [];
         jQuery('#b2bking_price_tiers_container_pro .b2bking-price-tier-row').each(function() {
-            var priceInput = jQuery(this).find('.b2bking-price-tier-price').val();
+            const priceInput = jQuery(this).find('.b2bking-price-tier-price').val();
             if (priceInput && priceInput.trim() !== '') {
                 // Parse price value (handle currency symbols, commas, etc.)
-                var priceValue = parseFloat(priceInput.toString().replace(/[^0-9.-]/g, ''));
+                const priceValue = parseFloat(priceInput.toString().replace(/[^0-9.-]/g, ''));
                 if (!isNaN(priceValue) && priceValue > 0) {
                     prices.push(priceValue);
                 }
