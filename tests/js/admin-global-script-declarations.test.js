@@ -350,3 +350,22 @@ test('Group Rules Pro log loader keeps its stylesheet reference immutable', () =
   assert.ok(groupRulesProLogInitializer.includes("css.href = b2bking.plugin_url + '/modules/group-rules/admin/assets/css/group-rules-pro-log.css';"));
   assert.ok(groupRulesProLogInitializer.includes('document.head.appendChild(css);'));
 });
+
+
+const reportsRequestInitializer = source
+  .split("function reports_set_chart(preload = 'yes'){")[1]
+  .split("addNativeDelegatedHandler('click', '#b2bking_export_report_button'")[0];
+
+test('reports loader captures immutable page, request and error-handler snapshots', () => {
+  for (const name of ['requestGeneration', 'requestController', 'reportResponseError', 'datavar', 'reportsRequest']) {
+    assert.ok(reportsRequestInitializer.includes('const ' + name + ' ='));
+    assert.ok(!reportsRequestInitializer.includes('var ' + name + ' ='));
+    assert.ok(!reportsRequestInitializer.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(reportsRequestInitializer.includes('!isCurrentAdminPage(requestGeneration, requestController)'));
+  assert.ok(reportsRequestInitializer.includes('const reportsRequest = $.post(ajaxurl, datavar, function(response){'));
+  assert.ok(reportsRequestInitializer.includes('b2bkingReportsDataRequest = reportsRequest;'));
+  assert.ok(reportsRequestInitializer.includes('reportsRequest.fail(function(xhr, status, error)'));
+  assert.ok(reportsRequestInitializer.includes('latest_reports_data = data;'));
+});
