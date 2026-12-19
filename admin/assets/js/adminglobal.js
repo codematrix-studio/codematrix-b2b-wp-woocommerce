@@ -147,8 +147,8 @@
 		var b2bkingReportsDataRequest = null;
 
 		function showB2BKingAdminRequestError(context, error) {
-			var title = b2bking.error || 'Request failed';
-			var message = b2bking.ea_network_error || 'The request could not be completed. Please try again.';
+			const title = b2bking.error || 'Request failed';
+			const message = b2bking.ea_network_error || 'The request could not be completed. Please try again.';
 
 			// Keep technical details out of the visible message and browser console.
 			if (window.console && typeof window.console.warn === 'function') {
@@ -165,18 +165,18 @@
 			}
 
 			// SweetAlert may not be available on every WordPress admin screen.
-			var notice = document.createElement('div');
+			const notice = document.createElement('div');
 			notice.className = 'notice notice-error';
 			notice.setAttribute('role', 'alert');
 			notice.textContent = message;
-			var target = document.getElementById('wpbody-content') || document.getElementById('wpbody');
+			const target = document.getElementById('wpbody-content') || document.getElementById('wpbody');
 			if (target) {
 				target.insertBefore(notice, target.firstChild);
 			}
 		}
 
 		function b2bkingAdminSelect2Transport(params, success, failure, context) {
-			var request = jQuery.ajax(params);
+			const request = jQuery.ajax(params);
 			request.done(success);
 			request.fail(function(xhr, status, error) {
 				if (status !== 'abort') {
