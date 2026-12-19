@@ -5901,7 +5901,7 @@ const datavar = {
 
 
 		// payment method discounts fees on order pay page
-		var b2bkingOrderPayRefreshGeneration = 0;
+		let b2bkingOrderPayRefreshGeneration = 0;
 
 		if (b2bking_display_settings.have_payment_method_rules === 'yes'){
 			document.body.addEventListener('click', function(event){
@@ -5913,9 +5913,9 @@ const datavar = {
 
 			// Serialize Store API payment-method session updates. If the shopper changes
 			// methods while a request is in flight, send only the latest pending choice next.
-			var b2bkingBlocksPaymentMethodUpdateGeneration = 0;
-			var b2bkingBlocksPaymentMethodUpdateInFlight = false;
-			var b2bkingBlocksPaymentMethodUpdatePending = null;
+			let b2bkingBlocksPaymentMethodUpdateGeneration = 0;
+			let b2bkingBlocksPaymentMethodUpdateInFlight = false;
+			let b2bkingBlocksPaymentMethodUpdatePending = null;
 
 			function b2bking_send_pending_blocks_payment_method_update() {
 				if (b2bkingBlocksPaymentMethodUpdateInFlight || !b2bkingBlocksPaymentMethodUpdatePending) {
