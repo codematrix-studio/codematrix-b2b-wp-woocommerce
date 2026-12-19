@@ -11,7 +11,7 @@ const source = fs.readFileSync(
 );
 
 test('Cream bulk-order pagination preserves and restores the previous page on request failure', () => {
-  const loaderMarker = 'var previousPageContent = $(mainthisparent).find(\'.b2bking_bulkorder_form_container_content_indigo\').html();';
+  const loaderMarker = 'const previousPageContent = $(mainthisparent).find(\'.b2bking_bulkorder_form_container_content_indigo\').html();';
   const loaderIndex = source.indexOf(loaderMarker);
   assert.notEqual(loaderIndex, -1, 'The current page must be preserved before showing the loader');
 
