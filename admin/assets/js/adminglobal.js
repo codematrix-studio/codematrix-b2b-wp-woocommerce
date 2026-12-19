@@ -3286,12 +3286,12 @@
 		}
 
 		function updateAllProductsExceptVisibility() {
-			var selectedWhat = $('#b2bking_rule_select_what').val();
-			var appliesSelect = $('#b2bking_rule_select_applies');
-			var allProductsExceptOption = $('#b2bking_excluding_multiple_options');
+			const selectedWhat = $('#b2bking_rule_select_what').val();
+			const appliesSelect = $('#b2bking_rule_select_applies');
+			const allProductsExceptOption = $('#b2bking_excluding_multiple_options');
 			
 			// Rule types that should hide the "All products except..." option
-			var hideForRuleTypes = [
+			const hideForRuleTypes = [
 				'minimum_order',      // Minimum Order
 				'maximum_order',      // Maximum Order
 				'free_shipping',      // Free Shipping
