@@ -4552,12 +4552,12 @@ const datavar = {
 			});
 
 			document.body.addEventListener('click', function(event){
-				var button = event.target.closest('.b2bking_orderform_attributes');
+				const button = event.target.closest('.b2bking_orderform_attributes');
 				if (!button) return;
-				var mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
-				var filtersIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon img');
+				const mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
+				const filtersIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon img');
 				if (filtersIcon && filtersIcon.getAttribute('src') === b2bking_display_settings.filters_close){
-					var filtersButton = mainContainer.querySelector('.b2bking_orderform_filters');
+					const filtersButton = mainContainer.querySelector('.b2bking_orderform_filters');
 					if (filtersButton) toggleCreamFilterPanel(filtersButton, 'filters');
 				}
 				toggleCreamFilterPanel(button, 'attributes');
