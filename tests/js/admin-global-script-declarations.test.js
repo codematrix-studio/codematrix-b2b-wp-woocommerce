@@ -158,3 +158,17 @@ test('CRM Hub helpers and delegated events capture immutable local references', 
   assert.ok(crmHubInteractionBlock.includes('link.click()'));
   assert.ok(crmHubInteractionBlock.includes('eventTarget.closest('));
 });
+
+
+test('CRM Hub tab and notes actions capture immutable event and panel state', () => {
+  for (const name of ['target', 'panel', 'tab', 'notesWrap', 'notesField']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes("target.matches('.b2bking-crm-tab-btn')"));
+  assert.ok(crmHubInteractionBlock.includes("panel.querySelectorAll('.b2bking-crm-tab-btn')"));
+  assert.ok(crmHubInteractionBlock.includes("target.matches('.b2bking-crm-save-notes')"));
+  assert.ok(crmHubInteractionBlock.includes("notes: notesField ? notesField.value : ''"));
+});
