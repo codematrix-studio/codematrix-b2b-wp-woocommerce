@@ -1668,3 +1668,27 @@ test('offer selector prepopulation keeps mutable search state block-scoped', () 
   assert.ok(!offerProductPrepopulationHandler.includes('var matchingProduct ='));
   assert.ok(!offerProductPrepopulationHandler.includes('for (var i ='));
 });
+
+
+const offerSelectorObserverInitializer = source
+  .split('// Re-initialize selectors when offer rows are inserted')[1]
+  .split('// Group price collapse show/hide toggles')[0];
+const groupHeaderToggleHandler = source
+  .split("// Group price collapse show/hide toggles")[1]
+  .split('// Expand / Collapse all groups within the nearest scope')[0];
+const expandAllGroupsHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking-expand-all'")[1]
+  .split("addNativeDelegatedHandler('click', '.b2bking-collapse-all'")[0];
+
+test('offer prepopulation and group controls use immutable DOM references with a mutable observer flag', () => {
+  assert.ok(offerProductPrepopulationHandler.includes('const newOption = new Option('));
+  assert.ok(offerProductSelectorInitializer.includes("const $toggleButton = $inputContainer.find('.b2bking-toggle-input');"));
+  assert.ok(!offerProductPrepopulationHandler.includes('var newOption ='));
+  assert.ok(!offerProductSelectorInitializer.includes('var $toggleButton = $inputContainer'));
+  assert.ok(offerSelectorObserverInitializer.includes('let hasNewOfferRow = false;'));
+  assert.ok(!offerSelectorObserverInitializer.includes('var hasNewOfferRow ='));
+  assert.ok(groupHeaderToggleHandler.includes("const $container = $(this).closest('.b2bking-group-pricing-container');"));
+  assert.ok(expandAllGroupsHandler.includes("const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');"));
+  assert.ok(!groupHeaderToggleHandler.includes('var $container ='));
+  assert.ok(!expandAllGroupsHandler.includes('var $containers ='));
+});
