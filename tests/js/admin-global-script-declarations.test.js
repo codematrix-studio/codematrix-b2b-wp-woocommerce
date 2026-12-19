@@ -737,3 +737,15 @@ test('admin AJAX page reload uses immutable URL and request snapshots', () => {
   assert.ok(!ajaxPageReloadHandler.includes('var userid ='));
   assert.ok(!ajaxPageReloadHandler.includes('var datavar ='));
 });
+
+
+const loggedOutGroupSettingsHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button'")[1]
+  .split('/* Conversations */')[0];
+
+test('logged-out group settings save uses an immutable request reference', () => {
+  assert.ok(loggedOutGroupSettingsHandler.includes('const datavar = {'));
+  assert.ok(loggedOutGroupSettingsHandler.includes("const name = $(this).attr('name');"));
+  assert.ok(!loggedOutGroupSettingsHandler.includes('var datavar ='));
+  assert.ok(!loggedOutGroupSettingsHandler.includes('let name ='));
+});
