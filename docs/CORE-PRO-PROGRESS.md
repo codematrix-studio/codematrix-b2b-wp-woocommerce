@@ -1,3 +1,26 @@
+## 341. JavaScript — regression suite alignment and CI verification (2026-12-19)
+
+**Branch:** `main`
+**Head at completion:** `0badcf9faa831a995e148a91be7432058b69fdb5`
+
+Aligned the regression suite with the immutable-binding cleanup completed in stages 339–340. Corrected stale expectations for `const` and `let` in the registration-field handlers, offer selectors, report parsing/export, product variation handlers, sortable-list recovery and toolbar interactions. Corrected the malformed quoted HTML assertion and scoped the toolbar outside-click test to the actual toolbar listener. Added the missing test-section extraction for the placeholder Enter handler.
+
+**Scope:** regression tests only. No production PHP or JavaScript source was changed during this validation repair.
+
+**Test files updated:**
+- `tests/js/admin-global-script-declarations.test.js`
+- `tests/js/admin-global-ajax-failure-recovery.test.js`
+- `tests/js/admin-registration-attachment-download-api-error.test.js`
+- `tests/js/admin-reports-export-lifecycle.test.js`
+- `tests/js/admin-reports-response-validation.test.js`
+
+**Validation status**
+- Static checks #3306 ([run 50529218572](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50529218572)) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5. Each matrix completed PHP syntax checks, standalone validation, the JavaScript regression suite (**674 passed, 0 failed**), JS/JSX syntax checks and JSON validation.
+- WordPress/WooCommerce runtime smoke #1423 ([run 50525073394](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50525073394)) — **SUCCESS** on source commit `a00898d8`. No production source files changed after that source commit.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 340. JavaScript — second-pass immutable snapshots in reports and admin UI (2026-12-19)
 
 **Branch:** `main`
