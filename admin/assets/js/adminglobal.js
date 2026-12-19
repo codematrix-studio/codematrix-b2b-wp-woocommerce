@@ -5337,7 +5337,7 @@
 				$(this).parent().parent().removeClass('b2bking_row_selected')
 			}
 
-			let selectedcount = get_selected_count();
+			const selectedcount = get_selected_count();
 			if (selectedcount > 0) {
 				// show X selected message
 				$('.b2bking_toolbar_selected_count').removeClass('b2bking_toolbar_selected_inactive');
@@ -5450,7 +5450,7 @@
 		addNativeDelegatedHandler('click', '.b2bking_show_per_page_number', function(){
 			const value = parseInt($(this).text());
 			// save and show "saved successfully"
-			var datavar = {
+			const datavar = {
 		        action: 'b2bking_save_posts_per_page',
 		        security: b2bking.security,
 		        value: value,
@@ -5477,7 +5477,7 @@
 
 		// refresh dashboard data
 		addNativeDelegatedHandler('click', '#b2bking_refresh_data_container', function(){
-			var datavar = {
+			const datavar = {
 		        action: 'b2bking_refresh_dashboard_data',
 		        security: b2bking.security,
 		    };
@@ -5498,8 +5498,8 @@
 
 		// backend pricing save customer when searching in backend orders
 		$('#customer_user.wc-customer-search').on('change', function(){
-			let customer = $(this).val();
-			var datavar = {
+			const customer = $(this).val();
+			const datavar = {
 	            action: 'b2bkingsaveordercustomer',
 	            security: b2bking.security,
 	            customer: customer
