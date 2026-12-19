@@ -4738,7 +4738,7 @@
 					        		});
 
 					        		// set delay so that if select all / enable disable is clicked, there's not a rapid fire of 20 toasts
-					        		let current_time = Date.now(); // milliseconds
+					        		const current_time = Date.now(); // milliseconds
 					        		// if 1000ms passed, you can fire it again
 					        		if ((current_time - last_toast_success_fired_time) > 250) {
 					        			Toast.fire({
@@ -4770,7 +4770,7 @@
 						})
 
 						// set delay so that if select all / enable disable is clicked, there's not a rapid fire of 20 toasts
-						let current_time = Date.now(); // milliseconds
+						const current_time = Date.now(); // milliseconds
 						// if 1000ms passed, you can fire it again
 						if ((current_time - last_toast_success_fired_time) > 250) {
 							Toast.fire({
@@ -4801,7 +4801,7 @@
 
 			// add or remove *
 			// call ajax
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingchangefieldrequired',
 	            enabled: $(this).is(':checked'),
 	            security: b2bking.security,
@@ -4814,8 +4814,8 @@
 	        	$(this).parent().parent().find('.b2bking_preview .required').css('display','none');
 	        }
 
-	        var checkbox = $(this);
-			var previousRequired = !datavar.enabled;
+	        const checkbox = $(this);
+			const previousRequired = !datavar.enabled;
 	        	        
 			$.post(ajaxurl, datavar, function(response){
 				if (response === 'success'){
