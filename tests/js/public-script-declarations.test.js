@@ -1487,4 +1487,19 @@ test('product-page purchase-list add click uses immutable form and button refere
   }
   assert.ok(purchaseListProductPageAddClickHandler.includes("if (!select || !input || !status) return;"));
   assert.ok(purchaseListProductPageAddClickHandler.includes("if (!wrap) return;"));
+
+  for (const declaration of [
+    'const selected = select.value;',
+    "const productId = select.getAttribute('data-product-id');",
+    "const quantityInput = document.querySelector('form.cart input[name=\"quantity\"]');",
+    'const quantity = quantityInput && quantityInput.value ? quantityInput.value : 1;',
+    'const variationData = {};'
+  ]) {
+    assert.ok(purchaseListProductPageAddClickHandler.includes(declaration));
+  }
+  for (const name of ['selected', 'productId', 'quantityInput', 'quantity', 'variationData']) {
+    assert.ok(!purchaseListProductPageAddClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListProductPageAddClickHandler.includes("variationData[field.name] = field.value;"));
+  assert.ok(purchaseListProductPageAddClickHandler.includes('variation_data:JSON.stringify(variationData)'));
 });
