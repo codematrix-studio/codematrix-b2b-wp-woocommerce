@@ -51,6 +51,9 @@ const purchaseListBatchSearchHandler = source
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
+const purchaseListProductPageChangeHandler = source
+  .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[1]
+  .split("document.body.addEventListener('input', function(event){")[0];
 const subaccountLoginHandler = subaccountSwitchHandlers
   .split('// when clicking shop as customer')[1]
   .split("document.addEventListener('click', function(event){")[0];
@@ -1405,4 +1408,22 @@ test('product-page purchase-list state helper uses immutable DOM snapshots', () 
   assert.ok(purchaseListProductPageStateHelper.includes('input.hidden = !creating;'));
   assert.ok(purchaseListProductPageStateHelper.includes('button.textContent = creating ?'));
   assert.ok(purchaseListProductPageStateHelper.includes('button.disabled = creating ?'));
+});
+
+
+test('product-page purchase-list change handler uses immutable event snapshots', () => {
+  for (const declaration of [
+    "const select = event.target.closest('.b2bking_purchaselist_productpage_select');",
+    "const wrap = select.closest('.b2bking_purchaselist_productpage_wrap');",
+    "const status = wrap.querySelector('.b2bking_purchaselist_productpage_status');",
+    "const nameInput = wrap.querySelector('.b2bking_purchaselist_productpage_name');"
+  ]) {
+    assert.ok(purchaseListProductPageChangeHandler.includes(declaration));
+  }
+  for (const name of ['select', 'wrap', 'status', 'nameInput']) {
+    assert.ok(!purchaseListProductPageChangeHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListProductPageChangeHandler.includes("if (status) status.textContent = '';"));
+  assert.ok(purchaseListProductPageChangeHandler.includes('updateProductPagePurchaseList(wrap);'));
+  assert.ok(purchaseListProductPageChangeHandler.includes('if (nameInput) nameInput.focus();'));
 });
