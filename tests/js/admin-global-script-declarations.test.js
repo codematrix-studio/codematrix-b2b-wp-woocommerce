@@ -1876,7 +1876,10 @@ test('reports request uses immutable filter and parsed-response references', () 
     'const net_total_wc = data[5];',
     'const order_number = data[6];',
     'const items_purchased = data[7];',
-    'const average_order_value = data[8];'
+    'const average_order_value = data[8];',
+    'const refund_amount = data[9];',
+    'const coupons_amount = data[10];',
+    'const shipping_charges = data[11];'
   ]) {
     assert.ok(reportsRequestInitializer.includes(declaration));
   }
