@@ -1798,10 +1798,10 @@
 		function reports_set_chart(preload = 'yes'){
 			// Invalidate the previous export snapshot while new filters are loading.
 			latest_reports_data = null;
-			var requestGeneration = b2bkingAdminPageGeneration;
-			var requestController = b2bkingAdminEventsController;
+			const requestGeneration = b2bkingAdminPageGeneration;
+			const requestController = b2bkingAdminEventsController;
 
-			var reportResponseError = function(error) {
+			const reportResponseError = function(error) {
 				b2bkingReportsDataRequest = null;
 				$('.b2bking_reports_icon_loader').hide();
 				$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);
@@ -1823,7 +1823,7 @@
 			b2bkingReportsDataRequest = null;
 
 			if (firstday !== '' && lastday !== '' && isCurrentAdminPage(requestGeneration, requestController)){
-				var datavar = {
+				const datavar = {
 					action: 'b2bking_reports_get_data',
 					security: b2bking.security,
 					customers: customers,
@@ -1831,7 +1831,7 @@
 					lastday: lastday
 				};
 
-				var reportsRequest = $.post(ajaxurl, datavar, function(response){
+				const reportsRequest = $.post(ajaxurl, datavar, function(response){
 					// Do not let a late response update DOM belonging to a different AJAX page.
 					if (!isCurrentAdminPage(requestGeneration, requestController) ||
 						b2bkingReportsDataRequest !== reportsRequest) {
