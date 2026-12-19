@@ -763,7 +763,7 @@ test('Dynamic Rules Select2 delegated handlers use const for event and choice sn
     dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
   );
 
-  assert.equal((initializer.match(/const target = event\\.target instanceof Element \\? event\\.target : null;/g) || []).length, 3);
+  assert.equal(initializer.split('const target = event.target instanceof Element ? event.target : null;').length - 1, 3);
   assert.ok(initializer.includes('const removeButton = target ? target.closest('));
   assert.ok(initializer.includes('const choice = removeButton.closest('));
   assert.doesNotMatch(initializer, /var (target|removeButton|choice) =/);
