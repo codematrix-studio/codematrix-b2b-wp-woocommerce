@@ -286,3 +286,25 @@ test('Group Rule Pro editor separates mutable rule ID from immutable DOM and URL
   assert.ok(groupRuleProEditorInitializer.includes("existingScript.remove();"));
   assert.ok(groupRuleProEditorInitializer.includes("showB2BKingAdminRequestError('Group Rule Pro editor script loading'"));
 });
+
+
+const dynamicRuleProEditorInitializer = source
+  .split('function initB2BKingDynamicRuleProEditor(){')[1]
+  .split('function initB2BKingEarlyAccess(){')[0];
+
+test('Dynamic Rule Pro editor separates mutable rule ID from immutable DOM and URL snapshots', () => {
+  assert.ok(dynamicRuleProEditorInitializer.includes('let ruleId = 0;'));
+  assert.ok(!dynamicRuleProEditorInitializer.includes('var ruleId = 0;'));
+  assert.ok(!dynamicRuleProEditorInitializer.includes('const ruleId = 0;'));
+
+  for (const name of ['urlParams', 'existingRuleIdInput', 'css', 'existingScript']) {
+    assert.ok(dynamicRuleProEditorInitializer.includes('const ' + name + ' ='));
+    assert.ok(!dynamicRuleProEditorInitializer.includes('var ' + name + ' ='));
+    assert.ok(!dynamicRuleProEditorInitializer.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(dynamicRuleProEditorInitializer.includes("ruleId = parseInt(urlParams.get('rule_id'), 10) || 0;"));
+  assert.ok(dynamicRuleProEditorInitializer.includes("existingRuleIdInput.val(ruleId);"));
+  assert.ok(dynamicRuleProEditorInitializer.includes("existingScript.remove();"));
+  assert.ok(dynamicRuleProEditorInitializer.includes("showB2BKingAdminRequestError('Dynamic Rule Pro editor script loading'"));
+});
