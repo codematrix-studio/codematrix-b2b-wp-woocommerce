@@ -4574,7 +4574,7 @@ const datavar = {
 
 				const clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');
 				const searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');
-				var hasValue = searchField.value.length !== 0;
+				const hasValue = searchField.value.length !== 0;
 				if (clearIcon){
 					clearIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_show', hasValue);
 					clearIcon.classList.toggle('b2bking_bulkorder_cream_search_icon_hide', !hasValue);
