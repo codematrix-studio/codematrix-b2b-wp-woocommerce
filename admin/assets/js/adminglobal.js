@@ -5009,16 +5009,16 @@
 
 		addNativeDelegatedHandler('input', '.b2bking_edit_placeholder_input', function(){
 			const row = $(this).parent().parent();
-			let newtext = $(this).val();
-			let previewinput = row.find('.b2bking_field_preview input');
+			const newtext = $(this).val();
+			const previewinput = row.find('.b2bking_field_preview input');
 			previewinput.attr('placeholder',newtext);
 
 		});
 
 		function save_placeholder_text(element){
-			let row = $(element).parent();
-			let startingtextfield = row.find('.b2bking_text');
-			let edittextinput = row.find('.b2bking_edit_placeholder_input');
+			const row = $(element).parent();
+			const startingtextfield = row.find('.b2bking_text');
+			const edittextinput = row.find('.b2bking_edit_placeholder_input');
 			let startingtext = startingtextfield.text();
 			let editedtext = edittextinput.val();
 
