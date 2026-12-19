@@ -200,3 +200,18 @@ test('CRM Hub attachment actions keep immutable URL, response and row references
   assert.ok(crmHubInteractionBlock.includes('const fileResult = await fileResponse.json();'));
   assert.ok(crmHubInteractionBlock.includes('if (fileRow && fileRow.isConnected)'));
 });
+
+
+test('CRM Hub upload flow captures immutable media and upload-response references', () => {
+  for (const name of ['userId', 'frame', 'attachment', 'uploadResponse', 'uploadResult']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes('const frame = wp.media({'));
+  assert.ok(crmHubInteractionBlock.includes("frame.on('select', async function()"));
+  assert.ok(crmHubInteractionBlock.includes('const attachment = frame.state().get(\'selection\').first().toJSON();'));
+  assert.ok(crmHubInteractionBlock.includes("action: 'b2bking_crm_upload_file'"));
+  assert.ok(crmHubInteractionBlock.includes('if (!uploadResponse.ok || !uploadResult.success)'));
+});
