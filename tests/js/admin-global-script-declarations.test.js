@@ -1240,3 +1240,20 @@ test('registration status toggle preserves immutable request and rollback snapsh
   assert.ok(!registrationStatusToggleHandler.includes('let poststate ='));
   assert.ok(registrationStatusToggleHandler.includes('checkbox.prop(\'checked\', previousEnabled);'));
 });
+
+
+const requiredStatusToggleHandler = source
+  .split("addNativeDelegatedHandler('change', '.b2bking_switch_input_required'")[1]
+  .split('// on clicking Registration Form Shortcodes button')[0];
+
+test('registration status success timers and required-field rollback use immutable snapshots', () => {
+  assert.equal((registrationStatusToggleHandler.match(/const current_time = Date.now\(\);/g) || []).length, 2);
+  assert.ok(!registrationStatusToggleHandler.includes('let current_time ='));
+  assert.ok(requiredStatusToggleHandler.includes('const datavar = {'));
+  assert.ok(requiredStatusToggleHandler.includes('const checkbox = $(this);'));
+  assert.ok(requiredStatusToggleHandler.includes('const previousRequired = !datavar.enabled;'));
+  assert.ok(!requiredStatusToggleHandler.includes('var datavar ='));
+  assert.ok(!requiredStatusToggleHandler.includes('var checkbox ='));
+  assert.ok(!requiredStatusToggleHandler.includes('var previousRequired ='));
+  assert.ok(requiredStatusToggleHandler.includes("checkbox.prop('checked', previousRequired);"));
+});
