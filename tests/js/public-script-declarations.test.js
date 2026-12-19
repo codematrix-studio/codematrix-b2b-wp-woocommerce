@@ -114,6 +114,21 @@ test('Cream multi-add handler scopes request state and selected controls', () =>
   assert.ok(bulkOrderCreamMultiAddHandler.includes('stop_general = true;'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('multiple_add.push([button, qty, productID]);'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('multiple_productids.push(productID);'));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("let classes = $(textinput).attr('class');"));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("classes = $(textinput).attr('class');"));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var classes = $(textinput).attr('class');"));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("let theme = '';"));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("theme = 'cream';"));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var theme = '';"));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('let productID = 0;'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("productID = item.split('_')[4];"));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var productID = 0;'));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const classList = classes.split(/\\s+/);'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var classList = classes.split(/\\s+/);'));
 });
 
 test('bulk order search helpers use correctly scoped state bindings', () => {
@@ -915,5 +930,7 @@ test('bulk-order purchase-list lookup and cream step controls use scoped binding
   assert.ok(bulkOrderPlusMinusHandler.includes('if (!stepButton) return;'));
   assert.ok(bulkOrderPlusMinusHandler.includes('quantityInput.stepUp(1);'));
   assert.ok(bulkOrderPlusMinusHandler.includes('quantityInput.stepDown(1);'));
+  assert.ok(bulkOrderPlusMinusHandler.includes("const quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;"));
+  assert.ok(!bulkOrderPlusMinusHandler.includes("var quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;"));
   assert.ok(bulkOrderPlusMinusHandler.includes("quantityInput.dispatchEvent(new Event('input', { bubbles: true }));"));
 });
