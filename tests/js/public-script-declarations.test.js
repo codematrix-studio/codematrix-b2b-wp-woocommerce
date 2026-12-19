@@ -1625,6 +1625,13 @@ test('tiered table click handler uses immutable range snapshots', () => {
   assert.ok(tieredTableClickHandler.includes('const quantityInput = document.querySelector(\'input[name=quantity]\');'));
   assert.ok(tieredTableClickHandler.includes('const min = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute(\'min\'), 1);'));
   assert.ok(tieredTableClickHandler.includes('const max = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute(\'max\'), 999999999);'));
+  assert.ok(tieredTableClickHandler.includes("const stepAttribute = quantityInput.getAttribute('step');"));
+  assert.ok(tieredTableClickHandler.includes("const step = stepAttribute === 'any' ? 0 : window.B2bkingTieredPricingUtils.parseQuantity(stepAttribute, 1);"));
+  assert.ok(tieredTableClickHandler.includes("const direction = values.length === 2 && !useLowestQuantity ? 'floor' : 'ceil';"));
+  for (const name of ['stepAttribute', 'step', 'direction']) {
+    assert.ok(!tieredTableClickHandler.includes('var ' + name + ' ='));
+  }
+
 });
 
 
