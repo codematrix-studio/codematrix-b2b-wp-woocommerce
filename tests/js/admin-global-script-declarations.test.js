@@ -1752,3 +1752,16 @@ test('dashboard chart series use one mutable binding per period-dependent value'
   assert.ok(dashboardChartInitializer.includes('chart = [chart];'));
   assert.ok(!dashboardChartInitializer.includes('var chart ='));
 });
+
+
+test('admin navigation page lists and CSS asset map are immutable configuration references', () => {
+  assert.ok(source.includes("const availableposts = ['b2bking_conversation'"));
+  assert.ok(source.includes("const pages_have_assets = ['group_rules_pro'"));
+  assert.ok(source.includes('const page_css_assets = {'));
+  assert.ok(!source.includes('var availableposts ='));
+  assert.ok(!source.includes('var pages_have_assets ='));
+  assert.ok(!source.includes('var page_css_assets ='));
+  assert.ok(source.includes('availableposts.includes('));
+  assert.ok(source.includes('pages_have_assets.includes('));
+  assert.ok(source.includes('const cssFile = page_css_assets[switchto];'));
+});
