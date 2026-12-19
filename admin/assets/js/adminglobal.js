@@ -4025,7 +4025,7 @@
 		        };
 
 				$.post(ajaxurl, datavar, function(response){
-					var responseUrl = typeof response === 'string' ? response.trim() : '';
+					const responseUrl = typeof response === 'string' ? response.trim() : '';
 					if (!responseUrl || (responseUrl.indexOf('http://') !== 0 && responseUrl.indexOf('https://') !== 0)) {
 						showB2BKingAdminRequestError(
 							'Registration attachment download',
@@ -4034,10 +4034,10 @@
 						return;
 					}
 
-					var url = responseUrl;
-					var a = document.createElement('a');
+					const url = responseUrl;
+					const a = document.createElement('a');
 					a.href = url;
-					var fileName = url.split(/[?#]/)[0].split('/').pop() || 'attachment';
+					const fileName = url.split(/[?#]/)[0].split('/').pop() || 'attachment';
 					a.download = fileName;
 					document.body.appendChild(a);
 					a.click();
@@ -4059,7 +4059,7 @@
 		addNativeDelegatedHandler('change', '#b2bking_custom_field_billing_connection_metabox_select', updateAddToBilling);
 		// Billing field connection, show add to billing only if default connection is none
 		function updateAddToBilling(){
-			let billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();
+			const billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();
 			if (billingConnectionSelected === 'none' || billingConnectionSelected === 'billing_vat'){
 				$('.b2bking_add_to_billing_container').css('display', '');
 			} else {
