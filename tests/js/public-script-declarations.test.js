@@ -60,6 +60,9 @@ const tieredRangePriceTextHelper = source
 const checkoutRegistrationVisibilityHelper = source
   .split('function showHideCheckout(){')[1]
   .split('// Переносим диапазон ступенчатой цены внутрь пустого ценового поля.')[0];
+const tieredRangePriceInsertionHandler = source
+  .split('// Переносим диапазон ступенчатой цены внутрь пустого ценового поля.')[1]
+  .split('// Support Required Multiple Quantity Step for Individual Variations')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1661,4 +1664,22 @@ test('checkout registration visibility helper uses immutable DOM snapshots', () 
   assert.ok(checkoutRegistrationVisibilityHelper.includes("element.style.display = shouldShowFields ? 'block' : 'none';"));
   assert.ok(checkoutRegistrationVisibilityHelper.includes("element.setAttribute('required', 'required');"));
   assert.ok(checkoutRegistrationVisibilityHelper.includes("element.removeAttribute('required');"));
+});
+
+
+test('tiered range insertion uses immutable product and DOM references', () => {
+  for (const declaration of [
+    "const productClass = Array.from(priceElement.classList).find(function(className){",
+    "const productId = productClass.split('_')[4];",
+    "const range = document.querySelector('.b2bking_tiered_price_range_replaced_' + productId);",
+    "const target = document.querySelector('.b2bking_both_prices_price.b2bking_b2b_price_price.b2bking_b2b_price_id_' + productId);"
+  ]) {
+    assert.ok(tieredRangePriceInsertionHandler.includes(declaration));
+  }
+  for (const name of ['productClass', 'productId', 'range', 'target']) {
+    assert.ok(!tieredRangePriceInsertionHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(tieredRangePriceInsertionHandler.includes("if (priceElement.value !== undefined && priceElement.value.length === 0)"));
+  assert.ok(tieredRangePriceInsertionHandler.includes('target.innerHTML = range.innerHTML;'));
+  assert.ok(tieredRangePriceInsertionHandler.includes('range.remove();'));
 });
