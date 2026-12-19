@@ -192,13 +192,13 @@ test('new report filters abort the previous read request and track the latest re
   const block = adminSource.slice(start, end);
 
   const abortPrevious = block.indexOf('b2bkingReportsDataRequest.abort();');
-  const request = block.indexOf('var reportsRequest = $.post(');
+  const request = block.indexOf('const reportsRequest = $.post(');
   const trackRequest = block.indexOf('b2bkingReportsDataRequest = reportsRequest;');
   assert.ok(abortPrevious !== -1 && request !== -1 && trackRequest !== -1);
   assert.ok(abortPrevious < request, 'Previous filter request must be aborted before a new request starts');
   assert.ok(request < trackRequest, 'The latest jqXHR must be tracked after creation');
-  assert.match(block, /var requestGeneration = b2bkingAdminPageGeneration/);
-  assert.match(block, /var requestController = b2bkingAdminEventsController/);
+  assert.match(block, /const requestGeneration = b2bkingAdminPageGeneration/);
+  assert.match(block, /const requestController = b2bkingAdminEventsController/);
 });
 
 test('late reports responses cannot update page content after navigation or a newer filter request', () => {
