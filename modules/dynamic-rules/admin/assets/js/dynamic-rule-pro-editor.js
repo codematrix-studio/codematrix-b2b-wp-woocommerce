@@ -1454,7 +1454,7 @@ function validateDynamicRuleForm() {
                              'payment_method_discount', 'rename_purchase_order', 'tax_exemption_user'].indexOf(ruleType) === -1;
     
     if (requiresAppliesTo) {
-        var $appliesTo = jQuery('#b2bking_rule_select_applies_pro');
+        const $appliesTo = jQuery('#b2bking_rule_select_applies_pro');
         if (!$appliesTo.val()) {
             markCardAsInvalid($appliesTo);
             if ($appliesTo[0] && $appliesTo[0].reportValidity) {
@@ -1465,7 +1465,7 @@ function validateDynamicRuleForm() {
     }
     
     // Validate customer group
-    var $customerGroup = jQuery('#b2bking_rule_select_who_pro');
+    const $customerGroup = jQuery('#b2bking_rule_select_who_pro');
     if (!$customerGroup.val()) {
         markCardAsInvalid($customerGroup);
         if ($customerGroup[0] && $customerGroup[0].reportValidity) {
@@ -1475,10 +1475,10 @@ function validateDynamicRuleForm() {
     }
     
     // Validate how much - only required for certain rule types
-    var requiresHowMuch = ['discount_amount', 'discount_percentage', 'raise_price', 'bogo_discount', 'fixed_price', 'minimum_order', 'maximum_order', 'required_multiple', 'payment_method_minmax_order', 'payment_method_discount', 'add_tax_percentage', 'add_tax_amount'].indexOf(ruleType) !== -1;
+    const requiresHowMuch = ['discount_amount', 'discount_percentage', 'raise_price', 'bogo_discount', 'fixed_price', 'minimum_order', 'maximum_order', 'required_multiple', 'payment_method_minmax_order', 'payment_method_discount', 'add_tax_percentage', 'add_tax_amount'].indexOf(ruleType) !== -1;
     
     if (requiresHowMuch) {
-        var $howMuch = jQuery('#b2bking_rule_select_howmuch_pro');
+        const $howMuch = jQuery('#b2bking_rule_select_howmuch_pro');
         if (!$howMuch.val()) {
             markCardAsInvalid($howMuch);
             if ($howMuch[0] && $howMuch[0].reportValidity) {
@@ -1489,7 +1489,7 @@ function validateDynamicRuleForm() {
     }
     
     // Validate quantity/value - only required for min/max order rules
-    var requiresQuantityValue = ['minimum_order', 'maximum_order'].indexOf(ruleType) !== -1;
+    const requiresQuantityValue = ['minimum_order', 'maximum_order'].indexOf(ruleType) !== -1;
     
     if (requiresQuantityValue) {
         var $quantityValue = jQuery('#b2bking_rule_quantity_value_pro');

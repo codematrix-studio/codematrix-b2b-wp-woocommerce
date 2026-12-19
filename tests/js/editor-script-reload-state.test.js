@@ -480,3 +480,18 @@ test('Dynamic Rules validation helper uses const for field and rule-condition sn
   assert.ok(validation.includes('const requiresAppliesTo = ['));
   assert.doesNotMatch(validation, /var (\$errorBadge|\$ruleName|\$ruleTypeSelect|ruleType|requiresAppliesTo) =/);
 });
+
+
+test('Dynamic Rules validation uses const for applies-to, customer and quantity snapshots', () => {
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+
+  assert.ok(validation.includes("const $appliesTo = jQuery('#b2bking_rule_select_applies_pro');"));
+  assert.ok(validation.includes("const $customerGroup = jQuery('#b2bking_rule_select_who_pro');"));
+  assert.ok(validation.includes('const requiresHowMuch = ['));
+  assert.ok(validation.includes("const $howMuch = jQuery('#b2bking_rule_select_howmuch_pro');"));
+  assert.ok(validation.includes("const requiresQuantityValue = ['minimum_order', 'maximum_order'].indexOf(ruleType) !== -1;"));
+  assert.doesNotMatch(validation, /var (\$appliesTo|\$customerGroup|requiresHowMuch|\$howMuch|requiresQuantityValue) =/);
+});
