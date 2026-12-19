@@ -1319,3 +1319,15 @@ test('placeholder preview and save use immutable DOM references', () => {
   assert.ok(placeholderSaveFunction.includes('let startingtext = startingtextfield.text();'));
   assert.ok(placeholderSaveFunction.includes('let editedtext = edittextinput.val();'));
 });
+
+
+test('placeholder save keeps immutable text and request snapshots for failure recovery', () => {
+  assert.ok(placeholderSaveFunction.includes('const startingtext = startingtextfield.text();'));
+  assert.ok(placeholderSaveFunction.includes('const editedtext = edittextinput.val();'));
+  assert.ok(placeholderSaveFunction.includes('const datavar = {'));
+  assert.ok(!placeholderSaveFunction.includes('let startingtext ='));
+  assert.ok(!placeholderSaveFunction.includes('let editedtext ='));
+  assert.ok(!placeholderSaveFunction.includes('var datavar ='));
+  assert.ok(placeholderSaveFunction.includes('startingtextfield.text(startingtext).css(\'display\', \'none\');'));
+  assert.ok(placeholderSaveFunction.includes('edittextinput.val(editedtext).css(\'display\', \'block\');'));
+});
