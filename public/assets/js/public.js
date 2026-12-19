@@ -3785,7 +3785,7 @@ const datavar = {
 							$('.b2bking_orderform_checkout').removeClass('b2bking_orderform_checkout_inactive');
 						}
 
-						let newqtyaddable = qtyaddable-qty;
+						const newqtyaddable = qtyaddable-qty;
 				
 						if (newqtyaddable > 0){
 							// set button to 'Add more'
