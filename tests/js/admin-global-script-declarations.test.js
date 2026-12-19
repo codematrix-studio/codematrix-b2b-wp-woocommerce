@@ -420,3 +420,23 @@ test('dashboard chart uses immutable selector, date and SVG definitions referenc
   assert.ok(dashboardChartInitializer.includes("chart.on('created', function(ctx)"));
   assert.ok(dashboardChartInitializer.includes("defs.elem('linearGradient'"));
 });
+
+
+const topMenuNavigationHandler = source
+  .split('// Native delegated handler keeps plugin menu navigation available after admin AJAX updates.')[1]
+  .split('// separate stock variable')[0];
+
+test('plugin top-menu navigation distinguishes immutable links from mutable destination state', () => {
+  for (const name of ['link', 'currentIsB2BKing', 'href', 'pagePart']) {
+    assert.ok(topMenuNavigationHandler.includes('const ' + name + ' ='));
+    assert.ok(!topMenuNavigationHandler.includes('var ' + name + ' ='));
+    assert.ok(!topMenuNavigationHandler.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(topMenuNavigationHandler.includes('let switchTo = pagePart[1];'));
+  assert.ok(!topMenuNavigationHandler.includes('var switchTo ='));
+  assert.ok(!topMenuNavigationHandler.includes('const switchTo ='));
+  assert.ok(topMenuNavigationHandler.includes("switchTo = postPart[1];"));
+  assert.ok(topMenuNavigationHandler.includes('page_switch(targetPage);'));
+  assert.ok(topMenuNavigationHandler.includes('link.classList.add(\'current\');'));
+});
