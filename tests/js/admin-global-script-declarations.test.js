@@ -440,3 +440,20 @@ test('plugin top-menu navigation distinguishes immutable links from mutable dest
   assert.ok(topMenuNavigationHandler.includes('page_switch(targetPage);'));
   assert.ok(topMenuNavigationHandler.includes('link.classList.add(\'current\');'));
 });
+
+
+const adminSettingsInteractionHandlers = source
+  .split("addNativeDelegatedHandler('click', '#b2bking_clear_caches_button'")[1]
+  .split('function markB2bkingSettingsAsChanged()')[0];
+
+test('admin settings handlers use immutable values and mutable checkbox payload state', () => {
+  assert.ok(adminSettingsInteractionHandlers.includes("const datavar = {\n\t            action: 'b2bkingclearcaches',"));
+  assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bkingclearcaches',"));
+  assert.ok(adminSettingsInteractionHandlers.includes("const text = $('.template_html').html();"));
+  assert.ok(adminSettingsInteractionHandlers.includes('const newtext = text.replace("/woocommerce/", "/");'));
+  assert.ok(adminSettingsInteractionHandlers.includes("let datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
+  assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
+  assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 1;'));
+  assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 0;'));
+  assert.ok(adminSettingsInteractionHandlers.includes("const b2bkingSettingsNativeControls = '.toplevel_page_b2bking"));
+});
