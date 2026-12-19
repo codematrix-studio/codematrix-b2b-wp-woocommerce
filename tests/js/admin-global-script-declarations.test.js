@@ -337,3 +337,16 @@ test('Group Rules Pro, Dynamic Rules Pro and Early Access use immutable CSS link
     assert.ok(module.code.includes(module.href));
   }
 });
+
+
+const groupRulesProLogInitializer = source
+  .split('function initB2BKingGroupRulesProLog(){')[1]
+  .split('//  Rules Pro Functions END')[0];
+
+test('Group Rules Pro log loader keeps its stylesheet reference immutable', () => {
+  assert.ok(groupRulesProLogInitializer.includes("const css = document.createElement('link');"));
+  assert.ok(!groupRulesProLogInitializer.includes("var css = document.createElement('link');"));
+  assert.ok(!groupRulesProLogInitializer.includes("let css = document.createElement('link');"));
+  assert.ok(groupRulesProLogInitializer.includes("css.href = b2bking.plugin_url + '/modules/group-rules/admin/assets/css/group-rules-pro-log.css';"));
+  assert.ok(groupRulesProLogInitializer.includes('document.head.appendChild(css);'));
+});
