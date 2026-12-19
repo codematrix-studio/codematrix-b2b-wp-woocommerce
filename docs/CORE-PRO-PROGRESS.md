@@ -1,3 +1,33 @@
+## 339. JavaScript — complete block-scoped binding cleanup in admin UI (2026-12-19)
+
+**Branch:** `main`
+**Head at completion:** `58ed33ced9c07d8d1dd8413561075029274be1b0`
+
+**Scope:** `admin/assets/js/adminglobal.js` and `tests/js/admin-global-script-declarations.test.js`.
+
+Completed the incremental binding cleanup across:
+- Dynamic Rules: visibility selectors, condition parsing/serialization, add/delete handlers, one-time fee and All Products Except filtering.
+- Offers: item-row creation, total calculation, hidden-field retrieval, PDF and email actions, modern Select2 selector initialization, selected product/price handling and prepopulation.
+- User/registration administration: registration form data update, approval/rejection/deactivation/download actions, billing visibility, bulk group/subaccount operations, role and label quick-edit, shortcode copy controls and registration print snapshots.
+- Product administration: tier/variation identifiers, bulk variation price updates and sortable lists with failed-request row restoration.
+- Toolbar/search: bulk selection, tag/brand mutual exclusion with checkbox rollback, pagination preference, dashboard refresh and order customer synchronization.
+- Charts: reports chart reuses one mutable Chartist reference; dashboard chart series are declared once with `let` and assigned by period branch.
+- Module-level admin state: converted the mutable observer, controllers, page generation, report caches, request IDs/handles and timers to `let`; the admin timeout Set binding is `const`.
+- Static page configuration (`availableposts`, `pages_have_assets`, `page_css_assets`) is now `const`.
+
+**Result:** a scan of `admin/assets/js/adminglobal.js` found **zero `var` declarations**. Bindings that are reassigned or mutated as scalar state remain `let`; immutable references and configuration are `const`. Regression coverage was extended throughout the existing JS declaration test file, including state-mutability assertions and request/DOM rollback checks. Test-helper identifiers were also scanned for duplicate declarations; none were found.
+
+**Representative source commits:** `93878ad0fd`, `6b3a4480b2`, `3f461e168e`, `fecd25a1b5`, `e3d12c41dd`, `20f20c2e97`, `3b31f7f546`, `173ab5ff5c`, `0baa292e9c`, `04e7e4a2d3`, `63323042bb`, `f729025064`, `2233482f39`, `2d47d1ee68`, `b775db5144`, `5d0e4425d6`.
+**Latest test/record commit:** `58ed33ced9`.
+
+**Validation status**
+- Static checks #3276 ([run 50524480671](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50524480671)) — **QUEUED** for head `58ed33ce` at the time of this entry.
+- WordPress/WooCommerce runtime smoke #1411 ([run 50524473346](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50524473346)) — **QUEUED** at the time of this entry; its head is immediately before the final test-only commit.
+- Local Herd/browser acceptance — **NOT TESTED**.
+- Admin JS is enqueued directly from `admin/assets/js/adminglobal.js`; no separate minified bundle was regenerated for this source-only admin change.
+
+---
+
 ## 338. JavaScript — Admin UI, reporting and offer PDF bindings (2026-12-19)
 
 **Source commits**
