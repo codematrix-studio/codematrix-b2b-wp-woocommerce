@@ -5597,7 +5597,7 @@
 			$rulesContainer.css('position', 'relative').prepend($toggleButton);
 			
 			// Toggle functionality for rules
-			var isTextMode = false;
+			let isTextMode = false;
 			$toggleButton[0].addEventListener('click', function(e) {
 				e.preventDefault();
 				e.stopPropagation();
