@@ -1040,7 +1040,8 @@ test('offer retrieval and user settings use immutable input snapshots', () => {
   ]) {
     assert.ok(offerRetrieveHiddenFieldInitializer.includes(declaration));
   }
-  assert.ok(offerRetrieveHiddenFieldInitializer.includes('addNewOfferItem();'));\n  assert.ok(source.includes('offerItemsCounter++;'));
+  assert.ok(offerRetrieveHiddenFieldInitializer.includes('addNewOfferItem();'));
+  assert.ok(source.includes('offerItemsCounter++;'));
   assert.ok(userShippingPaymentInitializer.includes("const selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();"));
   assert.ok(registrationFieldChoicesInitializer.includes("const selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();"));
   assert.ok(!userShippingPaymentInitializer.includes('let selectedValue ='));
