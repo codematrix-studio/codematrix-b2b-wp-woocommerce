@@ -2342,9 +2342,9 @@
 
 		function quantityseparatestockvariable(){
 			
-			let val = $(this).val();
-			let id = $(this).attr('id');
-			let fieldnr = id.split('_')[3];
+			const val = $(this).val();
+			const id = $(this).attr('id');
+			const fieldnr = id.split('_')[3];
 
 			if (val === 'yes'){
 				$('.variable_stock_b2b_'+fieldnr+'_field').css('display','block');
@@ -2363,7 +2363,7 @@
 
 		function quantityseparatestocksimple(){
 			
-			let val = $('#_separate_stock_quantities_b2b').val();
+			const val = $('#_separate_stock_quantities_b2b').val();
 			if (val === 'yes'){
 				$('._stock_b2b_field').css('display','block');
 			} else if (val === 'no'){
@@ -4317,7 +4317,7 @@
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
-		  				let message = response && response.data && response.data.message ? response.data.message : (response && typeof response.data === 'string' ? response.data : b2bking.error);
+		  				const message = response && response.data && response.data.message ? response.data.message : (response && typeof response.data === 'string' ? response.data : b2bking.error);
 						Swal.fire(
 				            response && response.success ? (message || b2bking.subaccounts_have_been_transferred) : message,
 				            "",
