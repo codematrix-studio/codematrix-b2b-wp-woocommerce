@@ -71,15 +71,15 @@
 		}
 
 		// Compact only classic product forms that would reach PHP's input-variable limit.
-		var productForm = document.querySelector('form#post');
-		var productPostType = productForm ? productForm.querySelector('[name="post_type"]') : null;
-		var maxInputVars = parseInt(b2bking.product_form_max_input_vars, 10);
+		const productForm = document.querySelector('form#post');
+		const productPostType = productForm ? productForm.querySelector('[name="post_type"]') : null;
+		const maxInputVars = parseInt(b2bking.product_form_max_input_vars, 10);
 		if (productForm && productPostType && productPostType.value === 'product' &&
 			b2bking.compact_oversized_product_forms === 'yes' && maxInputVars > 0 &&
 			typeof window.FormData !== 'undefined' && typeof window.TextEncoder !== 'undefined') {
 			productForm.addEventListener('formdata', function(event) {
-				var formData = event.formData;
-				var originalEntries = Array.from(formData.entries());
+				const formData = event.formData;
+				const originalEntries = Array.from(formData.entries());
 				if (originalEntries.length < maxInputVars) {
 					return;
 				}
