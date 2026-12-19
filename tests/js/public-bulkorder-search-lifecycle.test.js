@@ -279,7 +279,7 @@ test('all three bulk-order search variants use per-input state and no shared tim
       source.indexOf("// on click add to cart")),
     source.slice(source.indexOf("const classicSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo:not(.b2bking_bulkorder_search_text_cream)')"),
       source.indexOf('// cream multiselect checkbox')),
-    source.slice(source.indexOf("var creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream')"),
+    source.slice(source.indexOf("const creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream')"),
       source.indexOf('// pagination'))
   ];
 
