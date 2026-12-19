@@ -762,7 +762,7 @@ function bindEditorEvents() {
         }
         
         // Find the checkbox within this toggle-group and toggle it
-        var $checkbox = jQuery(this).find('input[type="checkbox"]');
+        const $checkbox = jQuery(this).find('input[type="checkbox"]');
         if ($checkbox.length > 0) {
             $checkbox.prop('checked', !$checkbox.prop('checked'));
             $checkbox[0].dispatchEvent(new Event('change', { bubbles: true }));
@@ -773,7 +773,7 @@ function bindEditorEvents() {
 
 // Helper function to check if a card is visible
 function isCardVisible(cardId) {
-    var $card = jQuery(cardId);
+    const $card = jQuery(cardId);
     if (!$card.length) {
         return false;
     }
@@ -794,14 +794,14 @@ function clearPreviewRefreshFallbackTimers() {
 
 function refreshPreviewReliably(options) {
     options = options || {};
-    var attempts = Math.max(1, options.attempts || 3);
-    var delay = options.delay || 200;
+    const attempts = Math.max(1, options.attempts || 3);
+    const delay = options.delay || 200;
     
     clearPreviewRefreshFallbackTimers();
     
     for (var i = 0; i < attempts; i++) {
         (function(attemptIndex) {
-            var timeoutId = scheduleDynamicRuleEditorTimeout(function() {
+            const timeoutId = scheduleDynamicRuleEditorTimeout(function() {
                 updateRulePreview();
             }, delay * attemptIndex);
             previewRefreshFallbackTimers.push(timeoutId);

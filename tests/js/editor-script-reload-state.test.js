@@ -215,3 +215,28 @@ test('Dynamic Rules non-EU country selection uses const for source and derived a
   assert.ok(handler.includes('const newValues = euValues.concat(nonEUValues);'));
   assert.doesNotMatch(handler, /var (currentValues|allValues|euValues|nonEUValues|newValues) =/);
 });
+
+
+test('Dynamic Rules card and preview retry helpers use const for immutable snapshots', () => {
+  const bindEvents = dynamicEditor.slice(
+    dynamicEditor.indexOf("addNativeEditorListener('click', '.form-group.toggle-group'"),
+    dynamicEditor.indexOf('function isCardVisible(cardId) {')
+  );
+  const cardVisibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function isCardVisible(cardId) {'),
+    dynamicEditor.indexOf('function refreshPreviewReliably(options) {')
+  );
+  const refresh = dynamicEditor.slice(
+    dynamicEditor.indexOf('function refreshPreviewReliably(options) {'),
+    dynamicEditor.indexOf('function scrollEditorToTop() {')
+  );
+
+  assert.ok(bindEvents.includes('const $checkbox = jQuery(this).find('));
+  assert.ok(cardVisibility.includes('const $card = jQuery(cardId);'));
+  assert.ok(refresh.includes('const attempts = Math.max(1, options.attempts || 3);'));
+  assert.ok(refresh.includes('const delay = options.delay || 200;'));
+  assert.ok(refresh.includes('const timeoutId = scheduleDynamicRuleEditorTimeout(function()'));
+  assert.doesNotMatch(bindEvents, /var \$checkbox =/);
+  assert.doesNotMatch(cardVisibility, /var \$card =/);
+  assert.doesNotMatch(refresh, /var (attempts|delay|timeoutId) =/);
+});
