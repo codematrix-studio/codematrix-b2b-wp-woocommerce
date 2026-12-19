@@ -1130,3 +1130,17 @@ test('registration data update uses immutable form and checkbox references', () 
   assert.ok(!registrationDataUpdateHandler.includes('var checkboxInputs ='));
   assert.ok(registrationDataUpdateHandler.includes('var value;'));
 });
+
+
+const productTierVariationHandlers = source
+  .split('// on clicking "add tier" in the product page')[1]
+  .split('// print user registration data')[0];
+
+test('product tier and variation handlers use immutable selector identifiers', () => {
+  assert.equal((productTierVariationHandlers.match(/const groupid =/g) || []).length, 3);
+  assert.ok(productTierVariationHandlers.includes("const variationid = $(this).parent().find('.b2bking_variationid').val();"));
+  assert.ok(productTierVariationHandlers.includes("const do_variation_action = $( 'select.variation_actions' ).val();"));
+  assert.ok(!productTierVariationHandlers.includes('var groupid ='));
+  assert.ok(!productTierVariationHandlers.includes('var variationid ='));
+  assert.ok(!productTierVariationHandlers.includes('var do_variation_action ='));
+});
