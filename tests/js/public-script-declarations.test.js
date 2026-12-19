@@ -75,6 +75,9 @@ const orderPayRefreshMethodsHandler = source
 const classicBulkOrderQuantityNormalizer = source
   .split('// Normalize classic bulk-order quantities, including rows inserted after initial render.')[1]
   .split('// Увеличение изображения товара в bulk-order форме.')[0];
+const indigoImageMousemoveHandler = source
+  .split('// Увеличение изображения товара в bulk-order форме.')[1]
+  .split('// Capture нужен, потому что mouseleave не всплывает до document.')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1780,4 +1783,23 @@ test('classic bulk-order quantity normalizer uses immutable limits and mutable p
   assert.ok(!classicBulkOrderQuantityNormalizer.includes('var value ='));
   assert.ok(classicBulkOrderQuantityNormalizer.includes('value = Math.round((value - min) / step) * step + min;'));
   assert.ok(classicBulkOrderQuantityNormalizer.includes('input.value = Math.max(min, Math.min(value, max));'));
+});
+
+
+test('Indigo bulk-order image preview uses immutable DOM and geometry snapshots', () => {
+  for (const declaration of [
+    "const image = event.target.closest('.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image');",
+    "const container = image.closest('.b2bking_bulkorder_indigo_product_container');",
+    "const preview = container ? container.querySelector('.b2bking_image_preview') : null;",
+    "const imageSource = image.getAttribute('src');",
+    'const bounds = container.getBoundingClientRect();'
+  ]) {
+    assert.ok(indigoImageMousemoveHandler.includes(declaration));
+  }
+  for (const name of ['image', 'container', 'preview', 'imageSource', 'bounds']) {
+    assert.ok(!indigoImageMousemoveHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(indigoImageMousemoveHandler.includes("imageSource.replace('-150x150', '')"));
+  assert.ok(indigoImageMousemoveHandler.includes('(event.clientX - bounds.left + 20)'));
+  assert.ok(indigoImageMousemoveHandler.includes('(event.clientY - bounds.top + 20)'));
 });
