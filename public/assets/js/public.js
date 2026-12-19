@@ -5922,16 +5922,16 @@ const datavar = {
 					return;
 				}
 
-				var update = b2bkingBlocksPaymentMethodUpdatePending;
+				const update = b2bkingBlocksPaymentMethodUpdatePending;
 				b2bkingBlocksPaymentMethodUpdatePending = null;
 
-				var selectedInput = document.querySelector('input[name="radio-control-wc-payment-method-options"]:checked');
+				const selectedInput = document.querySelector('input[name="radio-control-wc-payment-method-options"]:checked');
 				if (!selectedInput || !selectedInput.isConnected || String(selectedInput.value) !== update.paymentMethod) {
 					return;
 				}
 
 				b2bkingBlocksPaymentMethodUpdateInFlight = true;
-				var b2bkingBlocksPaymentMethodUpdateSucceeded = false;
+				let b2bkingBlocksPaymentMethodUpdateSucceeded = false;
 				fetch(b2bking_display_settings.ajaxurl, {
 					method: 'POST',
 					credentials: 'same-origin',
@@ -5966,7 +5966,7 @@ const datavar = {
 			}
 
 			document.body.addEventListener('change', function(event) {
-				var paymentMethodInput = event.target;
+				const paymentMethodInput = event.target;
 				if (!paymentMethodInput.matches('input[name="radio-control-wc-payment-method-options"]')) {
 					return;
 				}
