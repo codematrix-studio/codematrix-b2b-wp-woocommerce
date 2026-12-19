@@ -545,17 +545,17 @@ function saveRule() {
     };
     
     // Add rule ID if editing
-    var ruleId = jQuery('input[name="rule_id"]').val();
+    const ruleId = jQuery('input[name="rule_id"]').val();
     if (ruleId) {
         formData.rule_id = ruleId;
     }
     
     // Show loading state for both buttons
-    var saveButton = jQuery('#b2bking_group_rule_pro_editor_save');
-    var saveButtonTop = jQuery('#b2bking_group_rule_pro_editor_save_top');
+    const saveButton = jQuery('#b2bking_group_rule_pro_editor_save');
+    const saveButtonTop = jQuery('#b2bking_group_rule_pro_editor_save_top');
     var originalText = saveButton.find('.btn-text').text();
-    var loadingStartTime = Date.now();
-    var isEditing = jQuery('input[name="rule_id"]').val() ? true : false;
+    const loadingStartTime = Date.now();
+    const isEditing = jQuery('input[name="rule_id"]').val() ? true : false;
     
     // Disable both buttons
     saveButton.prop('disabled', true);
