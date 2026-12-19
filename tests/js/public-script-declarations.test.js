@@ -1884,7 +1884,7 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   }
   assert.ok(!bulkVariationVisibilityHelper.includes('var visibleVariations ='));
   assert.ok(!bulkVariationVisibilityHelper.includes('var selectedValue ='));
-  assert.ok(bulkVariationVisibilityHelper.includes("selectedValue = selectedValue.replace('"', 'in');"));
+  assert.ok(bulkVariationVisibilityHelper.includes(`selectedValue = selectedValue.replace('"', 'in');`));
   assert.ok(bulkVariationVisibilityHelper.includes('selectedAttributes[attributeName] = selectedValue;'));
   assert.ok(bulkVariationVisibilityHelper.includes('visibleVariations++;'));
   assert.ok(bulkVariationVisibilityHelper.includes("showRow = false;"));
