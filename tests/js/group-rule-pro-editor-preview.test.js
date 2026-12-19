@@ -396,3 +396,27 @@ test('Group Rule content checker uses const for immutable input and option snaps
   assert.ok(contentChecker.includes('const firstOptionText = firstOption.text().toLowerCase();'));
   assert.doesNotMatch(contentChecker, /var (elementType|elementValue|inputType|firstOption|firstOptionText) =/);
 });
+
+
+test('Group Rule gold-border and content helpers use const for immutable DOM snapshots', () => {
+  const goldBorder = extractBetween(
+    'function bindGoldBorderEvents() {',
+    'function checkAllFormElements() {',
+    'Group Rule gold-border event helper'
+  );
+  const notification = extractBetween(
+    'function showSaveSuccessNotification() {',
+    '// Gold Border Functionality',
+    'Group Rule save notification helper'
+  );
+  const contentChecker = source.slice(source.indexOf('function checkElementContent($element) {'));
+
+  assert.ok(goldBorder.includes('const fieldSelector ='));
+  assert.ok(goldBorder.includes('const target = event.target instanceof Element ? event.target : null;'));
+  assert.ok(goldBorder.includes('const field = target ? target.closest(fieldSelector) : null;'));
+  assert.ok(notification.includes('const header = jQuery('));
+  assert.ok(contentChecker.includes("const isDefaultOption = firstOptionText.includes('select')"));
+  assert.doesNotMatch(goldBorder, /var (fieldSelector|target|field) =/);
+  assert.doesNotMatch(notification, /var header =/);
+  assert.doesNotMatch(contentChecker, /var isDefaultOption =/);
+});

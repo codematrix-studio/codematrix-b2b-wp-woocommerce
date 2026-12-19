@@ -758,7 +758,7 @@ function showMessageEditor(type, message, time = 3000, hidepreview = false) {
 }
 
 function showSaveSuccessNotification() {
-    var header = jQuery('.b2bking_group_rule_pro_editor_header');
+    const header = jQuery('.b2bking_group_rule_pro_editor_header');
 
     jQuery('.b2bking_group_rule_pro_editor_save_success_notification').remove();
 
@@ -801,14 +801,14 @@ function bindGoldBorderEvents() {
     b2bkingGroupRuleGoldBorderEventController = new AbortController();
 
     // One delegated path covers the rule name and both existing/dynamically added condition fields.
-    var fieldSelector = '#b2bking_group_rule_pro_editor_main_container #b2bking_rule_name, ' +
+    const fieldSelector = '#b2bking_group_rule_pro_editor_main_container #b2bking_rule_name, ' +
         '#b2bking_group_rule_pro_editor_main_container .condition-builder input, ' +
         '#b2bking_group_rule_pro_editor_main_container .condition-builder select';
 
     ['input', 'change', 'keyup'].forEach(function(type) {
         document.addEventListener(type, function(event) {
-            var target = event.target instanceof Element ? event.target : null;
-            var field = target ? target.closest(fieldSelector) : null;
+            const target = event.target instanceof Element ? event.target : null;
+            const field = target ? target.closest(fieldSelector) : null;
             if (field) {
                 checkElementContent(jQuery(field));
             }
@@ -844,7 +844,7 @@ function checkElementContent($element) {
         // Check if it's not the default "select x" option
         const firstOption = $element.find('option:first');
         const firstOptionText = firstOption.text().toLowerCase();
-        var isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
+        const isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
         
         if (isDefaultOption) {
             hasContent = elementValue && elementValue !== '' && elementValue !== firstOption.val();
