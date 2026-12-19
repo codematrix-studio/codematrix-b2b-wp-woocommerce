@@ -492,3 +492,25 @@ test('product form compaction uses immutable form and FormData snapshots', () =>
   assert.ok(productFormCompactionInitializer.includes("productForm.addEventListener('formdata'"));
   assert.ok(productFormCompactionInitializer.includes('originalEntries.length < maxInputVars'));
 });
+
+
+test('product form compaction uses immutable entry references while mutating collection contents', () => {
+  for (const declaration of [
+    'const compactEntries = [];',
+    'const compactNames = {};',
+    'const name = entry[0];',
+    'const value = entry[1];',
+    'const json = JSON.stringify({v: 1, entries: compactEntries});'
+  ]) {
+    assert.ok(productFormCompactionInitializer.includes(declaration));
+  }
+
+  for (const name of ['compactEntries', 'compactNames', 'name', 'value', 'json']) {
+    assert.ok(!productFormCompactionInitializer.includes('var ' + name + ' ='));
+    assert.ok(!productFormCompactionInitializer.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(productFormCompactionInitializer.includes('compactEntries.push([name, value]);'));
+  assert.ok(productFormCompactionInitializer.includes('compactNames[name] = true;'));
+  assert.ok(productFormCompactionInitializer.includes('entries: compactEntries'));
+});
