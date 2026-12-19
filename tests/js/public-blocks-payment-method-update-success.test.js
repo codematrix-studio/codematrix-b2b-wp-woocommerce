@@ -19,7 +19,7 @@ assert.notEqual(end, -1, 'Payment method change listener must follow the functio
 const handler = source.slice(start, end);
 
 test('Blocks payment method update tracks a successful HTTP response', () => {
-  assert.ok(handler.includes('var b2bkingBlocksPaymentMethodUpdateSucceeded = false'));
+  assert.ok(handler.includes('let b2bkingBlocksPaymentMethodUpdateSucceeded = false'));
   assert.ok(handler.includes("if (!response.ok)"));
   assert.ok(handler.includes('b2bkingBlocksPaymentMethodUpdateSucceeded = true'));
   assert.ok(
