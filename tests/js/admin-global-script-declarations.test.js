@@ -1257,3 +1257,19 @@ test('registration status success timers and required-field rollback use immutab
   assert.ok(!requiredStatusToggleHandler.includes('var previousRequired ='));
   assert.ok(requiredStatusToggleHandler.includes("checkbox.prop('checked', previousRequired);"));
 });
+
+
+const shortcodeModalHandlers = source
+  .split('// on clicking Registration Form Shortcodes button')[1]
+  .split('/* registration fields on click quick edit PLACEHOLDER */')[0];
+
+test('registration and bulk-order shortcode modals use immutable copy references', () => {
+  assert.equal((shortcodeModalHandlers.match(/const roleid =/g) || []).length, 2);
+  assert.equal((shortcodeModalHandlers.match(/const buildid =/g) || []).length, 2);
+  assert.equal((shortcodeModalHandlers.match(/const copyText = document.getElementById\(buildid\);/g) || []).length, 2);
+  assert.ok(shortcodeModalHandlers.includes("const shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');"));
+  assert.ok(shortcodeModalHandlers.includes('let shortcode = shortcodeinput.val();'));
+  assert.ok(!shortcodeModalHandlers.includes('var copyText ='));
+  assert.ok(!shortcodeModalHandlers.includes('let roleid ='));
+  assert.ok(!shortcodeModalHandlers.includes('let buildid ='));
+});
