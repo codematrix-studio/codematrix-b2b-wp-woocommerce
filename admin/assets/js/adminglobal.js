@@ -3366,9 +3366,9 @@
 			$('#b2bking_rule_select_conditions_container').css('display','inline-block');
 			$('.b2bking_rule_conditions_information_box').css('display','flex');
 
-			let selectedWhat = $("#b2bking_rule_select_what").val();
-			let selectedWho = $("#b2bking_rule_select_who").val();
-			let selectedApplies = $("#b2bking_rule_select_applies").val();
+			const selectedWhat = $("#b2bking_rule_select_what").val();
+			const selectedWho = $("#b2bking_rule_select_who").val();
+			const selectedApplies = $("#b2bking_rule_select_applies").val();
 			// Select Discount Amount or Percentage
 			if (selectedWhat === 'discount_amount' || selectedWhat === 'discount_percentage'){
 				// if select Cart: cart_total_quantity and cart_total_value
