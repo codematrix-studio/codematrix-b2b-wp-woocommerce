@@ -66,6 +66,9 @@ const tieredRangePriceInsertionHandler = source
 const variationRequiredMultipleHandler = source
   .split('// Support Required Multiple Quantity Step for Individual Variations')[1]
   .split('// WooCommerce handles its own added_to_cart event.')[0];
+const blocksPaymentMethodUpdateHandler = source
+  .split('// Serialize Store API payment-method session updates.')[1]
+  .split('function refreshmethods()')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1720,4 +1723,23 @@ test('variation Required Multiple handler uses immutable form and utility snapsh
 
   assert.ok(variationRequiredMultipleHandler.includes("const roundedUpQuantity = quantityUtils.alignQuantity(quantity, minQuantity, step, 'ceil');"));
   assert.ok(!variationRequiredMultipleHandler.includes('var roundedUpQuantity ='));
+});
+
+
+test('Blocks payment-method updates use scoped request snapshots and mutable success state', () => {
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('const update = b2bkingBlocksPaymentMethodUpdatePending;'));
+  assert.ok(!blocksPaymentMethodUpdateHandler.includes('var update ='));
+
+  assert.ok(blocksPaymentMethodUpdateHandler.includes("const selectedInput = document.querySelector('input[name=\"radio-control-wc-payment-method-options\"]:checked');"));
+  assert.ok(!blocksPaymentMethodUpdateHandler.includes('var selectedInput ='));
+
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('let b2bkingBlocksPaymentMethodUpdateSucceeded = false;'));
+  assert.ok(!blocksPaymentMethodUpdateHandler.includes('var b2bkingBlocksPaymentMethodUpdateSucceeded = false;'));
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bkingBlocksPaymentMethodUpdateSucceeded = true;'));
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('if (b2bkingBlocksPaymentMethodUpdateSucceeded &&'));
+
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('const paymentMethodInput = event.target;'));
+  assert.ok(!blocksPaymentMethodUpdateHandler.includes('var paymentMethodInput = event.target;'));
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('paymentMethod: String(paymentMethodInput.value || \'\'),'));
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bking_send_pending_blocks_payment_method_update();'));
 });
