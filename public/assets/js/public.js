@@ -3327,7 +3327,7 @@ const datavar = {
 			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
 				let textinputparent = $(textinput).parent();
 
-				var classList = $(textinput).attr('class').split(/\s+/);
+				const classList = $(textinput).attr('class').split(/\s+/);
 				$.each(classList, function(index, item) {
 					// foreach line if it has selected class, get selected product ID 
 				    if (item.includes('b2bking_selected_product_id_')) {
@@ -3357,7 +3357,7 @@ const datavar = {
 		    					}
 
 		    					// additionally, get sum up variations quantity (other variations of the same product)
-		    					var sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
+		    					const sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
 		    					totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, sumupvarqty);
 
 		    					// get all ranges
@@ -3369,7 +3369,7 @@ const datavar = {
 		    						let tier_values = item.split(':');
 		    						tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);
 
-		    						var tempvalue = tier_values[1];
+		    						let tempvalue = tier_values[1];
 		    						if (tempvalue !== undefined){
 		    							tempvalue = tempvalue.toString().replace(',', '.');
 		    						}
@@ -3405,7 +3405,7 @@ const datavar = {
 			    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').attr('data-value', subtotal);
 
 			    				if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-			    					var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+			    					const subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
 			    					if (subtotalElement){
 			    						b2bking_format_price_via_ajax(subtotal, function(response){
 			    							subtotalElement.innerHTML = response;
@@ -3423,7 +3423,7 @@ const datavar = {
 
 
 			if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-				var currentBulkOrderForm = currentline && currentline.length
+				const currentBulkOrderForm = currentline && currentline.length
 					? currentline.closest('.b2bking_bulkorder_form_container')[0]
 					: null;
 				var bottomTotalElement = currentBulkOrderForm
