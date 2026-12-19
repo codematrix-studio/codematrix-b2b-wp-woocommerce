@@ -590,7 +590,7 @@
 				{ selector: '.b2bking_go_edit_roles', page: 'edit_b2bking_custom_role', after: function() { $('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8); } },
 				{ selector: '.b2bking_go_edit_fields', page: 'edit_b2bking_custom_field', after: function() { $('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9); } },
 				{ selector: '.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_go_edit_groups', page: 'edit_b2bking_group', after: function() {
-					var backLink = '<a href="' + b2bking.groupspage + '" class="page-title-action b2bking_go_groups">' + b2bking.goback_text + '</a>';
+					const backLink = '<a href="' + b2bking.groupspage + '" class="page-title-action b2bking_go_groups">' + b2bking.goback_text + '</a>';
 					setTimeout(function() { $('.page-title-action').after(backLink); }, 650);
 				} }
 			];
@@ -615,24 +615,24 @@
 			}
 		});
 
-		var linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
+		const linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.edit-php.post-type-b2bking_group .page-title-action').after(linkstext);
 		}, 650);
 
-		var linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action b2bking_go_edit_groups">'+b2bking.goback_text+'</a>';
+		const linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action b2bking_go_edit_groups">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_group .page-title-action').after(linkstext3);
 		}, 650);
 
 		// Кнопка возврата из редактирования правила группы.
-		var linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action b2bking_go_edit_grules">'+b2bking.goback_text+'</a>';
+		const linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action b2bking_go_edit_grules">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4);
 		}, 650);
 
 		// Кнопки возврата из редактирования сущностей.
-		var linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action b2bking_go_edit_conversations">'+b2bking.goback_text+'</a>';
+		const linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action b2bking_go_edit_conversations">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5);
 		}, 650);
