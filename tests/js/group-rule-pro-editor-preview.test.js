@@ -442,3 +442,25 @@ test('Group Rule save timing and required-field validation use const snapshots',
   assert.doesNotMatch(saveFunction, /var (elapsedTime|minLoadingTime) =/);
   assert.doesNotMatch(validation, /var (operator|minEl|maxEl) =/);
 });
+
+
+test('Group Rule rolling validation and success notification use const references', () => {
+  const validation = extractBetween(
+    'function validateGroupRuleForm() {',
+    'function scrollEditorToTop() {',
+    'Group Rule form validation helper'
+  );
+  const notification = extractBetween(
+    'function showSaveSuccessNotification() {',
+    '// Gold Border Functionality',
+    'Group Rule save notification helper'
+  );
+
+  assert.ok(validation.includes("const singleEl = document.getElementById('b2bking_rule_threshold');"));
+  assert.ok(validation.includes("const conditionType = jQuery('#b2bking_rule_select_applies').val();"));
+  assert.ok(validation.includes("const rollingEl = document.getElementById('b2bking_rule_rolling_days');"));
+  assert.ok(notification.includes('const notification = jQuery('));
+  assert.ok(notification.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
+  assert.doesNotMatch(validation, /var (singleEl|conditionType|rollingEl) =/);
+  assert.doesNotMatch(notification, /var (notification|editorGeneration) =/);
+});

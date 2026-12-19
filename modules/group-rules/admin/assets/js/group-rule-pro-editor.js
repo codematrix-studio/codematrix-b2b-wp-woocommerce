@@ -682,15 +682,15 @@ function validateGroupRuleForm() {
             maxEl.setCustomValidity(b2bking.grpro_between_values_required);
         }
     } else {
-        var singleEl = document.getElementById('b2bking_rule_threshold');
+        const singleEl = document.getElementById('b2bking_rule_threshold');
         if (!jQuery(singleEl).val()) {
             singleEl.setCustomValidity(b2bking.grpro_threshold_value_required);
         }
     }
 
-    var conditionType = jQuery('#b2bking_rule_select_applies').val();
+    const conditionType = jQuery('#b2bking_rule_select_applies').val();
     if ((conditionType === 'spent_rolling' || conditionType === 'order_count_rolling')) {
-        var rollingEl = document.getElementById('b2bking_rule_rolling_days');
+        const rollingEl = document.getElementById('b2bking_rule_rolling_days');
         if (!jQuery(rollingEl).val()) {
             rollingEl.setCustomValidity(b2bking.grpro_rolling_period_required);
         }
@@ -762,7 +762,7 @@ function showSaveSuccessNotification() {
 
     jQuery('.b2bking_group_rule_pro_editor_save_success_notification').remove();
 
-    var notification = jQuery('<div class="b2bking_group_rule_pro_editor_save_success_notification">' +
+    const notification = jQuery('<div class="b2bking_group_rule_pro_editor_save_success_notification">' +
         '<div class="b2bking_group_rule_pro_editor_save_success_notification_content">' +
         '<svg class="b2bking_group_rule_pro_editor_save_success_notification_icon" width="20" height="20" viewBox="0 0 20 20" fill="none">' +
         '<path d="M16.6667 5L7.50004 14.1667L3.33337 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -776,7 +776,7 @@ function showSaveSuccessNotification() {
     if (b2bkingGroupRuleEditorNotificationTimeout) {
         clearTimeout(b2bkingGroupRuleEditorNotificationTimeout);
     }
-    var editorGeneration = b2bkingGroupRuleEditorGeneration;
+    const editorGeneration = b2bkingGroupRuleEditorGeneration;
     b2bkingGroupRuleEditorNotificationTimeout = setTimeout(function() {
         b2bkingGroupRuleEditorNotificationTimeout = null;
         if (editorGeneration === b2bkingGroupRuleEditorGeneration && notification[0].isConnected) {
