@@ -4638,7 +4638,7 @@ const datavar = {
 
 				const stockList = item.closest('.b2bking_bulkorder_filters_list_instock');
 				if (stockList){
-					var stockValue = mainContainer.querySelector('.b2bking_bulkorder_instock');
+					const stockValue = mainContainer.querySelector('.b2bking_bulkorder_instock');
 					if (stockValue) stockValue.setAttribute('value', item.getAttribute('value'));
 					if (searchField) searchField.dispatchEvent(new Event('input', { bubbles: true }));
 					stockList.querySelectorAll('li').forEach(function(option){ option.style.textDecoration = 'none'; });
@@ -4648,12 +4648,12 @@ const datavar = {
 
 			// search cream form
 			document.body.addEventListener('input', function(event){
-				var creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream');
+				const creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream');
 				if (!creamSearchField) return;
 
-				var searchToken = b2bking_begin_bulkorder_search(creamSearchField);
-				var searchValue = String(creamSearchField.value || '');
-				var mainthis = $(creamSearchField);
+				const searchToken = b2bking_begin_bulkorder_search(creamSearchField);
+				const searchValue = String(creamSearchField.value || '');
+				const mainthis = $(creamSearchField);
 				var mainthisparent = $(mainthis).parent().parent().parent().parent();
 
 		        if (mainthis.length > 0){ // min x chars
