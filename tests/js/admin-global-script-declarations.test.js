@@ -172,3 +172,17 @@ test('CRM Hub tab and notes actions capture immutable event and panel state', ()
   assert.ok(crmHubInteractionBlock.includes("target.matches('.b2bking-crm-save-notes')"));
   assert.ok(crmHubInteractionBlock.includes("notes: notesField ? notesField.value : ''"));
 });
+
+
+test('CRM Hub notes and registration-download requests keep immutable response snapshots', () => {
+  for (const name of ['status', 'notesResponse', 'notesResult', 'registrationAttachment', 'registrationResponse']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes('const notesResult = await notesResponse.json();'));
+  assert.ok(crmHubInteractionBlock.includes('if (!notesResponse.ok)'));
+  assert.ok(crmHubInteractionBlock.includes('action: \'b2bkinghandledownloadrequest\''));
+  assert.ok(crmHubInteractionBlock.includes('if (!registrationResponse.ok)'));
+});
