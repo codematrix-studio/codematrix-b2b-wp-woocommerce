@@ -585,9 +585,9 @@ function saveRule() {
                 showSaveSuccessNotification();
                 scrollEditorToTop();
 
-                var wasNewRule = !ruleId && response.data && response.data.rule_id;
+                const wasNewRule = !ruleId && response.data && response.data.rule_id;
                 if (wasNewRule) {
-                    var newRuleId = response.data.rule_id;
+                    const newRuleId = response.data.rule_id;
 
                     if (!jQuery('input[name="rule_id"]').length) {
                         jQuery('#b2bking_group_rule_pro_editor_form').append('<input type="hidden" name="rule_id" value="' + newRuleId + '">');
@@ -595,14 +595,14 @@ function saveRule() {
                         jQuery('input[name="rule_id"]').val(newRuleId);
                     }
 
-                    var currentUrl = new URL(window.location.href);
+                    const currentUrl = new URL(window.location.href);
                     currentUrl.searchParams.set('rule_id', newRuleId);
                     window.history.pushState({}, '', currentUrl.toString());
 
                     jQuery('.b2bking_group_rule_pro_editor_header_text h1').text(b2bking.grpro_edit_group_rule);
 
-                    var updateText = b2bking.grpro_update_rule;
-                    var updatingText = b2bking.grpro_updating;
+                    const updateText = b2bking.grpro_update_rule;
+                    const updatingText = b2bking.grpro_updating;
 
                     jQuery('#b2bking_group_rule_pro_editor_save .btn-text').text(updateText);
                     jQuery('#b2bking_group_rule_pro_editor_save_top .btn-text').text(updateText);
