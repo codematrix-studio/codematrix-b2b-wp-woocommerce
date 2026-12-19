@@ -5607,13 +5607,13 @@ const datavar = {
 		// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.
 		if (parseInt(b2bking_display_settings.table_is_clickable, 10) === 1){
 			document.body.addEventListener('click', function(event){
-				var row = event.target.closest('.b2bking_tiered_price_table tbody tr');
+				const row = event.target.closest('.b2bking_tiered_price_table tbody tr');
 				if (!row) return;
-				var rangeCell = row.querySelector('td:nth-child(1)');
-				var rangeValue = rangeCell ? rangeCell.getAttribute('data-range') : '';
+				const rangeCell = row.querySelector('td:nth-child(1)');
+				const rangeValue = rangeCell ? rangeCell.getAttribute('data-range') : '';
 				if (!rangeValue || !window.B2bkingTieredPricingUtils) return;
-				var rangeText = String(rangeValue);
-				var values = rangeText.replace(' – ', ' - ').split(' - ');
+				const rangeText = String(rangeValue);
+				const values = rangeText.replace(' – ', ' - ').split(' - ');
 				var useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity, 10) === 1;
 				var upperValueText = values.length === 2 ? values[1].trim() : '';
 				var exclusiveUpper = upperValueText.charAt(0) === '<';
