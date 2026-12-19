@@ -5105,16 +5105,16 @@
 		
 		addNativeDelegatedHandler('change', '.b2bking_edit_role_input', function(){
 			// save
-			let newrole = $(this).val();
-			let newtext = $(this).find('option:selected').text();
-			var previousRoleText = $(this).parent().find('.b2bking_text').text();
-			var roleSelect = $(this);
+			const newrole = $(this).val();
+			const newtext = $(this).find('option:selected').text();
+			const previousRoleText = $(this).parent().find('.b2bking_text').text();
+			const roleSelect = $(this);
 			
 			$(this).parent().find('.b2bking_text').text(newtext).css('display','block');
 			$(this).css('display','none');
 
 			// save and show "saved successfully"
-			var datavar = {
+			const datavar = {
 		        action: 'b2bkingsavefieldrole',
 		        security: b2bking.security,
 		        fieldid: $(this).parent().parent().attr('id').split('-')[1],
