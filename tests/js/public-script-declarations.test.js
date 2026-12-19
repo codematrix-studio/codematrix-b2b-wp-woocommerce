@@ -42,6 +42,9 @@ const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* 
 const subaccountSwitchHandlers = source
   .split('// Subaccounts Login as Sub')[1]
   .split('/* Purchase Lists START */')[0];
+const purchaseListsClickHandlers = source
+  .split('/* Purchase Lists START */')[1]
+  .split('// purchase lists data table')[0];
 const subaccountLoginHandler = subaccountSwitchHandlers
   .split('// when clicking shop as customer')[1]
   .split("document.addEventListener('click', function(event){")[0];
@@ -1326,4 +1329,23 @@ test('subaccount login and return-agent handlers use immutable snapshots', () =>
   assert.ok(!returnAgentHandler.includes('var datavar = new URLSearchParams({'));
   assert.ok(returnAgentHandler.includes('agent: returnAgentButton.value,'));
   assert.ok(returnAgentHandler.includes('returnAgentButton.disabled = returnAgentWasDisabled;'));
+});
+
+
+test('Purchase Lists product navigation and download handlers use immutable snapshots', () => {
+  assert.ok(purchaseListsClickHandlers.includes("const product = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');"));
+  assert.ok(purchaseListsClickHandlers.includes("const url = product.getAttribute('data-url');"));
+  assert.ok(!purchaseListsClickHandlers.includes('var product ='));
+  assert.ok(!purchaseListsClickHandlers.includes('var url ='));
+  assert.ok(purchaseListsClickHandlers.includes("if (url) window.open(url, '_blank');"));
+
+  assert.ok(purchaseListsClickHandlers.includes("const button = event.target.closest('.b2bking_download_list_button');"));
+  assert.ok(purchaseListsClickHandlers.includes("const listClass = Array.from(button.classList).find(function(className){"));
+  assert.ok(purchaseListsClickHandlers.includes("const listId = listClass.split('_')[1];"));
+  for (const name of ['button', 'listClass', 'listId']) {
+    assert.ok(!purchaseListsClickHandlers.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListsClickHandlers.includes('event.stopPropagation();'));
+  assert.ok(purchaseListsClickHandlers.includes('event.preventDefault();'));
+  assert.ok(purchaseListsClickHandlers.includes('encodeURIComponent(listId)'));
 });
