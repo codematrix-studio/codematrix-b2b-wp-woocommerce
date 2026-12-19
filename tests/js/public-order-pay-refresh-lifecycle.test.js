@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractOrderPayRefreshLifecycle() {
-  const startMarker = 'var b2bkingOrderPayRefreshGeneration = 0;';
+  const startMarker = 'let b2bkingOrderPayRefreshGeneration = 0;';
   const endMarker = '// Normalize classic bulk-order quantities, including rows inserted after initial render.';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Order-pay refresh generation must exist');
