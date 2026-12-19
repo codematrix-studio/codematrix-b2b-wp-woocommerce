@@ -2257,8 +2257,8 @@ function initializeSelect2Search() {
         b2bkingDynamicRuleContentRemoveController = new AbortController();
 
         document.addEventListener('mousedown', function(event) {
-            var target = event.target instanceof Element ? event.target : null;
-            var removeButton = target ? target.closest('#b2bking_content_selector_pro ~ .select2-container .select2-selection__choice__remove') : null;
+            const target = event.target instanceof Element ? event.target : null;
+            const removeButton = target ? target.closest('#b2bking_content_selector_pro ~ .select2-container .select2-selection__choice__remove') : null;
             if (!removeButton) {
                 return;
             }
@@ -2266,7 +2266,7 @@ function initializeSelect2Search() {
             event.preventDefault();
             event.stopImmediatePropagation();
 
-            var choice = removeButton.closest('.select2-selection__choice');
+            const choice = removeButton.closest('.select2-selection__choice');
             var data = choice ? jQuery(choice).data('data') : null;
             if (data && data.id !== undefined) {
                 var $select = jQuery('#b2bking_content_selector_pro');
@@ -2397,7 +2397,7 @@ function initializeSelect2Search() {
         }
         b2bkingDynamicRuleSearchEventController = new AbortController();
         document.addEventListener('change', function(event) {
-            var target = event.target instanceof Element ? event.target : null;
+            const target = event.target instanceof Element ? event.target : null;
             var checkbox = target ? target.closest('#search_tags_pro, #search_brands_pro') : null;
             if (!checkbox) {
                 return;
@@ -2463,7 +2463,7 @@ function initializeSelect2Search() {
         // This initializer runs outside bindEditorEvents(), so use its own
         // controller instead of the editor-scoped addNativeEditorListener helper.
         document.addEventListener('change', function(event) {
-            var target = event.target instanceof Element ? event.target : null;
+            const target = event.target instanceof Element ? event.target : null;
             var checkbox = target ? target.closest('.b2bking_content_search_types input[type="checkbox"]') : null;
             if (!checkbox) {
                 return;

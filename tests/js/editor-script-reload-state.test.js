@@ -755,3 +755,16 @@ test('Dynamic Rules selector visibility helpers use const for selection and DOM 
   assert.doesNotMatch(searchVisibility, /var (appliesTo|searchContainer) =/);
   assert.doesNotMatch(userVisibility, /var (who|multipleOptionsSelector|specificUsersSelector) =/);
 });
+
+
+test('Dynamic Rules Select2 delegated handlers use const for event and choice snapshots', () => {
+  const initializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSelect2Search() {'),
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
+  );
+
+  assert.equal((initializer.match(/const target = event\\.target instanceof Element \\? event\\.target : null;/g) || []).length, 3);
+  assert.ok(initializer.includes('const removeButton = target ? target.closest('));
+  assert.ok(initializer.includes('const choice = removeButton.closest('));
+  assert.doesNotMatch(initializer, /var (target|removeButton|choice) =/);
+});
