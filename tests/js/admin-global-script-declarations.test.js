@@ -562,3 +562,21 @@ test('reports current-month shortcut uses immutable date boundaries', () => {
   assert.ok(!currentMonthQuickLink.includes('var firstDay ='));
   assert.ok(!currentMonthQuickLink.includes('var lastDay ='));
 });
+
+
+const thisYearQuickLink = reportsQuickLinksHandler
+  .split("if (quicklink === 'thisyear'){")[1]
+  .split("if (quicklink === 'lastyear'){")[0];
+
+test('reports current-year shortcut uses immutable date boundaries', () => {
+  for (const declaration of [
+    'const date = new Date(), y = date.getFullYear();',
+    'const firstDay = new Date(y, 0, 1);',
+    'const lastDay = new Date(y, 11, 31);'
+  ]) {
+    assert.ok(thisYearQuickLink.includes(declaration));
+  }
+  assert.ok(!thisYearQuickLink.includes('var date ='));
+  assert.ok(!thisYearQuickLink.includes('var firstDay ='));
+  assert.ok(!thisYearQuickLink.includes('var lastDay ='));
+});
