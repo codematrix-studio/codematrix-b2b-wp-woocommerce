@@ -5019,8 +5019,8 @@
 			const row = $(element).parent();
 			const startingtextfield = row.find('.b2bking_text');
 			const edittextinput = row.find('.b2bking_edit_placeholder_input');
-			let startingtext = startingtextfield.text();
-			let editedtext = edittextinput.val();
+			const startingtext = startingtextfield.text();
+			const editedtext = edittextinput.val();
 
 			// hide field, show input edit
 			startingtextfield.css('display','block');
@@ -5034,7 +5034,7 @@
 			row.find('.b2bking_edit_icon_hover_placeholder').css('display','');
 
 			// save and show "saved successfully"
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingsavefieldplaceholder',
 	            security: b2bking.security,
 	            fieldid: $(element).parent().parent().attr('id').split('-')[1],
