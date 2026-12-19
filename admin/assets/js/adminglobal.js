@@ -2505,12 +2505,12 @@
 
 		// Shared function to generate PDF document definition for offers
 		function generateOfferPdfDefinition() {
-			var logoimg = b2bking.offers_logo;
+			const logoimg = b2bking.offers_logo;
 
-			var imgToExport = document.getElementById('b2bking_img_logo');
-			var dataURL = '';
+			const imgToExport = document.getElementById('b2bking_img_logo');
+			let dataURL = '';
 			if (imgToExport && imgToExport.width > 0 && imgToExport.height > 0) {
-				var canvas = document.createElement('canvas');
+				const canvas = document.createElement('canvas');
 				canvas.width = imgToExport.width; 
 				canvas.height = imgToExport.height; 
 				canvas.getContext('2d').drawImage(imgToExport, 0, 0);
@@ -2518,7 +2518,7 @@
 			} 
 
 			// get all thumbnails 
-			var thumbnails = [];
+			const thumbnails = [];
 			var thumbnr = 0;
 			if (parseInt(b2bking.offers_images_setting) === 1){
 				let field = $('#b2bking_offers_thumbnails_str').val();
