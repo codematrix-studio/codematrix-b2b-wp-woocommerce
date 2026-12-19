@@ -413,3 +413,18 @@ test('Dynamic Rules save handler uses const for tiered-price and info-table row 
   assert.ok(saveFunction.includes("const text = jQuery(this).find('.b2bking-info-table-text').val();"));
   assert.doesNotMatch(saveFunction, /var (price|infoTableRowsLabel|infoTableRowsText|label|text) =/);
 });
+
+
+test('Dynamic Rules save handler uses const for rule and button state snapshots', () => {
+  const saveFunction = dynamicEditor.slice(
+    dynamicEditor.indexOf('function saveRule() {'),
+    dynamicEditor.indexOf('function clearCardError($field) {')
+  );
+
+  assert.ok(saveFunction.includes("const ruleId = jQuery('input[name="rule_id"]').val();"));
+  assert.ok(saveFunction.includes("const saveButton = jQuery('#b2bking_dynamic_rule_pro_editor_save');"));
+  assert.ok(saveFunction.includes("const saveButtonTop = jQuery('#b2bking_dynamic_rule_pro_editor_save_top');"));
+  assert.ok(saveFunction.includes('const loadingStartTime = Date.now();'));
+  assert.ok(saveFunction.includes("const isEditing = jQuery('input[name="rule_id"]').val() ? true : false;"));
+  assert.doesNotMatch(saveFunction, /var (ruleId|saveButton|saveButtonTop|loadingStartTime|isEditing) =/);
+});
