@@ -2027,18 +2027,18 @@
 		   		const lastDay = new Date(y, 11, 31);
 		   	}
 
-		   	var day = firstDay.getDate();
+		   	let day = firstDay.getDate();
 		   	if (day<10) { day="0"+day;}
 
-		   	var month = firstDay.getMonth()+1;
+		   	let month = firstDay.getMonth()+1;
 		   	if (month<10) { month="0"+month;}
 
 		   	jQuery('.b2bking_reports_date_input_from').val(firstDay.getFullYear()+'-'+month+'-'+day);
 
-		   	var day = lastDay.getDate();
+		   	day = lastDay.getDate();
 		   	if (day<10) { day="0"+day;}
 
-		   	var month = lastDay.getMonth()+1;
+		   	month = lastDay.getMonth()+1;
 		   	if (month<10) { month="0"+month;}
 
 		   	jQuery('.b2bking_reports_date_input_to').val(lastDay.getFullYear()+'-'+month+'-'+day);
