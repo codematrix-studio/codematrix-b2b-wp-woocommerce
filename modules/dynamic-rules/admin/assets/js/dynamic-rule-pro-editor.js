@@ -2267,10 +2267,10 @@ function initializeSelect2Search() {
             event.stopImmediatePropagation();
 
             const choice = removeButton.closest('.select2-selection__choice');
-            var data = choice ? jQuery(choice).data('data') : null;
+            const data = choice ? jQuery(choice).data('data') : null;
             if (data && data.id !== undefined) {
-                var $select = jQuery('#b2bking_content_selector_pro');
-                var newValues = (($select.val() || []).filter(function(value) {
+                const $select = jQuery('#b2bking_content_selector_pro');
+                const newValues = (($select.val() || []).filter(function(value) {
                     return String(value) !== String(data.id);
                 }));
                 // Select2 publishes its change notification through jQuery.
@@ -2280,7 +2280,7 @@ function initializeSelect2Search() {
 
         // Update hidden input when selection changes
         jQuery('#b2bking_content_selector_pro').on('change', function() {
-            var selectedIds = jQuery(this).val();
+            const selectedIds = jQuery(this).val();
             if (selectedIds && selectedIds.length > 0) {
                 jQuery('#b2bking_rule_select_applies_multiple_options_pro').val(selectedIds.join(','));
             } else {
@@ -2344,7 +2344,7 @@ function initializeSelect2Search() {
             }
             
             var $select = jQuery(this);
-            var unselectedValue = e.params.data.id;
+            const unselectedValue = e.params.data.id;
             
             scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened

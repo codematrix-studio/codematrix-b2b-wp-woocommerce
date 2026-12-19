@@ -768,3 +768,18 @@ test('Dynamic Rules Select2 delegated handlers use const for event and choice sn
   assert.ok(initializer.includes('const choice = removeButton.closest('));
   assert.doesNotMatch(initializer, /var (target|removeButton|choice) =/);
 });
+
+
+test('Dynamic Rules Select2 selection handlers use const for selected-value snapshots', () => {
+  const initializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSelect2Search() {'),
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
+  );
+
+  assert.ok(initializer.includes("const data = choice ? jQuery(choice).data('data') : null;"));
+  assert.ok(initializer.includes("const $select = jQuery('#b2bking_content_selector_pro');"));
+  assert.ok(initializer.includes('const newValues = (($select.val() || []).filter(function(value) {'));
+  assert.ok(initializer.includes('const selectedIds = jQuery(this).val();'));
+  assert.ok(initializer.includes('const unselectedValue = e.params.data.id;'));
+  assert.doesNotMatch(initializer, /var (data|newValues|selectedIds|unselectedValue) =/);
+});
