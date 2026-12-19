@@ -1,3 +1,20 @@
+## 337. JavaScript — Admin page-switch immutable references (2026-12-19)
+
+**Source commits:** `5ddb437d26942461e6b246a4deff5513f3332af3`, `141055632e2944bbf89136221f75d04d7a1866c8`.
+**Regression-test commits:** `e017812947b5d72d900151d2c5ce04af6b165f9d`, `0d0f1a45455ce4d532ee2847634f2afba6993a86`.
+**Test-extractor corrections:** `b6585feec3af548083e018a966a599a0cf8d78cf`, `0167c224b4c1abf5dda170b10998142a1734dce0`, `5e377afb8b8c0cb0cdca8ef50092e6fd6e107106`, `fb208b00acaf45facb988ff122cc65e33c09d390`.
+
+Changed seven non-reassigned local bindings in the admin AJAX page-switch flow to `const`: the page-switch request, CSS polling callback, CSS filename/link/load-state snapshots, dashboard preloader markup and navigation response generation snapshot. Mutable navigation slug state remains mutable. No AJAX payload, request ordering, timer behavior, CSS polling condition, DOM update or callback sequencing was intentionally changed.
+
+Updated the related page-switch regression assertions and corrected stale source-section markers in the admin JavaScript tests. The latter had continued to expect previous `var` declarations after the corresponding source bindings had already become `const`.
+
+**Validation status:**
+- Static checks #3105 ([run 50515330337](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50515330337)) — **SUCCESS** across PHP 8.2, 8.3, 8.4 and 8.5, including PHP syntax, standalone validation and JavaScript regression tests.
+- WordPress/WooCommerce runtime smoke #1331 ([run 50515261069](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50515261069)) — **IN PROGRESS** at this entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 336. JavaScript — Bulk Order pagination bindings (2026-12-19)
 
 **Source commits:** `9ca4c3fb0107d0d730b5fe8580d23b62993a3220`, `09a3f76148b0e7f43e53c7f95e9bb5f8b486987e`, `a7bb5b08b88c7f7f3c04d7106803268fdab30b1f`.
