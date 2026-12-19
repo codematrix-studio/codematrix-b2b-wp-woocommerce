@@ -1837,4 +1837,14 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   assert.ok(bulkVariationVisibilityHelper.includes('visibleVariations++;'));
   assert.ok(bulkVariationVisibilityHelper.includes("showRow = false;"));
   assert.ok(bulkVariationVisibilityHelper.includes("trigger('input')"));
+
+  assert.ok(bulkVariationVisibilityHelper.includes('let showRow = true;'));
+  assert.ok(bulkVariationVisibilityHelper.includes('showRow = false;'));
+  assert.ok(!bulkVariationVisibilityHelper.includes('var showRow = true;'));
+
+  assert.ok(bulkVariationVisibilityHelper.includes("const attributeClass = attribute + '_' + value;"));
+  assert.ok(bulkVariationVisibilityHelper.includes("const anyClass = attribute + '_any';"));
+  assert.ok(!bulkVariationVisibilityHelper.includes('var attributeClass ='));
+  assert.ok(!bulkVariationVisibilityHelper.includes('var anyClass ='));
+  assert.ok(bulkVariationVisibilityHelper.includes('if (!$row.hasClass(attributeClass) && !$row.hasClass(anyClass))'));
 });
