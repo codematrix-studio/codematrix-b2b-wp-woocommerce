@@ -1475,7 +1475,7 @@
 			}
 
 			if (!document.querySelector('link[href*="group-rules-pro.css"]')) {
-				var css = document.createElement('link');
+				const css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/group-rules/admin/assets/css/group-rules-pro.css';
 				document.head.appendChild(css);
@@ -1600,7 +1600,7 @@
 			}
 
 			if (!document.querySelector('link[href*="dynamic-rules-pro.css"]')) {
-				var css = document.createElement('link');
+				const css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/dynamic-rules/admin/assets/css/dynamic-rules-pro.css';
 				document.head.appendChild(css);
@@ -1727,7 +1727,7 @@
 			}
 
 			if (!document.querySelector('link[href*="access.css"]')) {
-				var css = document.createElement('link');
+				const css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/early-access/access.css';
 				document.head.appendChild(css);
