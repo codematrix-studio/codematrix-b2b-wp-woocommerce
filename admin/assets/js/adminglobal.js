@@ -1812,9 +1812,9 @@
 				show_reports_preloader();
 			}
 
-			let customers = jQuery('#b2bking_reports_days_select').val();
-			let firstday = jQuery('.b2bking_reports_date_input_from').val();
-			let lastday = jQuery('.b2bking_reports_date_input_to').val();
+			const customers = jQuery('#b2bking_reports_days_select').val();
+			const firstday = jQuery('.b2bking_reports_date_input_from').val();
+			const lastday = jQuery('.b2bking_reports_date_input_to').val();
 
 			// A newer filter selection supersedes the previous read-only report request.
 			if (b2bkingReportsDataRequest && typeof b2bkingReportsDataRequest.abort === 'function') {
@@ -1842,13 +1842,13 @@
 						return;
 					}
 
-					let data = response.split('*');
+					const data = response.split('*');
 					if (data.length < 16) {
 						reportResponseError(b2bking.error);
 						return;
 					}
 
-					let parsedArrays = {};
+					const parsedArrays = {};
 					try {
 						[0, 1, 2, 3, 12, 13, 14, 15].forEach(function(index) {
 							parsedArrays[index] = JSON.parse(data[index]);
