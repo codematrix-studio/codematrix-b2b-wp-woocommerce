@@ -4612,7 +4612,7 @@ const datavar = {
 				const searchField = mainContainer.querySelector('.b2bking_bulkorder_search_text_indigo');
 				const attributeList = item.closest('.b2bking_bulkorder_filters_list_attributes');
 				if (attributeList){
-					var attributeValue = attributeList.querySelector('.b2bking_attribute_value');
+					const attributeValue = attributeList.querySelector('.b2bking_attribute_value');
 					if (attributeValue) attributeValue.value = item.value;
 					if (searchField) searchField.dispatchEvent(new Event('input', { bubbles: true }));
 					attributeList.querySelectorAll('li').forEach(function(option){ option.style.textDecoration = 'none'; });
@@ -4620,23 +4620,23 @@ const datavar = {
 				}
 
 				if (item.closest('.b2bking_bulkorder_filters_list') && !attributeList){
-					var categoryValue = mainContainer.querySelector('.b2bking_bulkorder_category');
+					const categoryValue = mainContainer.querySelector('.b2bking_bulkorder_category');
 					if (categoryValue) categoryValue.value = item.value;
 					if (searchField) searchField.dispatchEvent(new Event('input', { bubbles: true }));
 					mainContainer.querySelectorAll('.b2bking_bulkorder_filters_list li').forEach(function(option){ option.style.textDecoration = 'none'; });
 					item.style.textDecoration = 'underline';
 				}
 
-				var sortList = item.closest('.b2bking_bulkorder_filters_list_sortby');
+				const sortList = item.closest('.b2bking_bulkorder_filters_list_sortby');
 				if (sortList){
-					var sortValue = mainContainer.querySelector('.b2bking_bulkorder_sortby');
+					const sortValue = mainContainer.querySelector('.b2bking_bulkorder_sortby');
 					if (sortValue) sortValue.setAttribute('value', item.getAttribute('value'));
 					if (searchField) searchField.dispatchEvent(new Event('input', { bubbles: true }));
 					sortList.querySelectorAll('li').forEach(function(option){ option.style.textDecoration = 'none'; });
 					item.style.textDecoration = 'underline';
 				}
 
-				var stockList = item.closest('.b2bking_bulkorder_filters_list_instock');
+				const stockList = item.closest('.b2bking_bulkorder_filters_list_instock');
 				if (stockList){
 					var stockValue = mainContainer.querySelector('.b2bking_bulkorder_instock');
 					if (stockValue) stockValue.setAttribute('value', item.getAttribute('value'));
