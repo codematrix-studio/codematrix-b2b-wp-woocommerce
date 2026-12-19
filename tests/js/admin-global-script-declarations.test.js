@@ -631,3 +631,24 @@ test('admin top-menu navigation uses mutable target and immutable URL parts', ()
   assert.ok(!topMenuNavigationHandler.includes("var targetPage ="));
   assert.ok(!topMenuNavigationHandler.includes("var postPart ="));
 });
+
+
+const offerPdfInitializer = source
+  .split('function generateOfferPdfDefinition() {')[1]
+  .split("addNativeDelegatedHandler('click', '.b2bking_email_offer_button'")[0];
+
+test('offer PDF logo setup uses immutable references and a mutable data URL', () => {
+  for (const declaration of [
+    'const logoimg = b2bking.offers_logo;',
+    "const imgToExport = document.getElementById('b2bking_img_logo');",
+    "const canvas = document.createElement('canvas');",
+    'const thumbnails = [];'
+  ]) {
+    assert.ok(offerPdfInitializer.includes(declaration));
+  }
+  assert.ok(offerPdfInitializer.includes("let dataURL = '';"));
+  assert.ok(!offerPdfInitializer.includes('var logoimg ='));
+  assert.ok(!offerPdfInitializer.includes("var imgToExport = document.getElementById('b2bking_img_logo');"));
+  assert.ok(!offerPdfInitializer.includes("var canvas = document.createElement('canvas');"));
+  assert.ok(!offerPdfInitializer.includes('var thumbnails ='));
+});
