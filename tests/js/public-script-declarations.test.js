@@ -63,6 +63,9 @@ const checkoutRegistrationVisibilityHelper = source
 const tieredRangePriceInsertionHandler = source
   .split('// Переносим диапазон ступенчатой цены внутрь пустого ценового поля.')[1]
   .split('// Support Required Multiple Quantity Step for Individual Variations')[0];
+const variationRequiredMultipleHandler = source
+  .split('// Support Required Multiple Quantity Step for Individual Variations')[1]
+  .split('// WooCommerce handles its own added_to_cart event.')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1682,4 +1685,24 @@ test('tiered range insertion uses immutable product and DOM references', () => {
   assert.ok(tieredRangePriceInsertionHandler.includes("if (priceElement.value !== undefined && priceElement.value.length === 0)"));
   assert.ok(tieredRangePriceInsertionHandler.includes('target.innerHTML = range.innerHTML;'));
   assert.ok(tieredRangePriceInsertionHandler.includes('range.remove();'));
+});
+
+
+test('variation Required Multiple handler uses immutable form and utility snapshots', () => {
+  for (const declaration of [
+    "const $form = $(this).closest('.variations_form');",
+    "const quantityInput = $form.find('[name=quantity]');",
+    'const quantityUtils = window.B2bkingTieredPricingUtils;',
+    'const minQuantity = Math.max(0, quantityUtils.parseQuantity(variation.min_qty, 1));'
+  ]) {
+    assert.ok(variationRequiredMultipleHandler.includes(declaration));
+  }
+  for (const name of ['$form', 'quantityInput', 'quantityUtils', 'minQuantity']) {
+    assert.ok(!variationRequiredMultipleHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(variationRequiredMultipleHandler.includes('maxQuantity = Math.max(minQuantity, maxQuantity);'));
+  assert.ok(variationRequiredMultipleHandler.includes('step = 1;'));
+  assert.ok(variationRequiredMultipleHandler.includes("quantityInput.attr('step', step)") || variationRequiredMultipleHandler.includes(".attr('step', step)"));
+  assert.ok(variationRequiredMultipleHandler.includes(".attr('min', minQuantity)"));
+  assert.ok(variationRequiredMultipleHandler.includes(".attr('max', maxQuantity)"));
 });
