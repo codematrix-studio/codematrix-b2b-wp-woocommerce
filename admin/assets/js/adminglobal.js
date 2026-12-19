@@ -2074,7 +2074,7 @@
 
 				    $('#b2bking_dashboard_blue_button').text($('#b2bking_reports_days_select option:selected').text());
 
-				    var chart = new Chartist.Line('.campaign', {
+				    let chart = new Chartist.Line('.campaign', {
 				        labels: labelsdraw,
 				        series: [
 				            salestotal,commissiontotal
@@ -2098,7 +2098,7 @@
 				        },
 				    });
 
-				    var chart = new Chartist.Line('.campaign2', {
+				    chart = new Chartist.Line('.campaign2', {
 				        labels: labelsdraw,
 				        series: [
 				            [],ordernumbers
@@ -2148,7 +2148,7 @@
 				        });
 				    });
 
-				    var chart = [chart];
+				    chart = [chart];
 
 				}
 		   	
