@@ -51,6 +51,9 @@ const purchaseListBatchSearchHandler = source
 const tieredTableClickHandler = source
   .split('// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.')[1]
   .split('function setHoverColorTable')[0];
+const tieredPriceHoverFunction = source
+  .split("function setHoverColorTable(quantity = 'no')")[1]
+  .split("function b2bkingGetRangePriceText")[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1555,4 +1558,24 @@ test('tiered table click handler uses immutable range snapshots', () => {
   assert.ok(tieredTableClickHandler.includes("let setqty = values.length === 2"));
   assert.ok(tieredTableClickHandler.includes("setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);"));
   assert.ok(tieredTableClickHandler.includes("quantityInput.dispatchEvent(new Event('change', {bubbles: true}));"));
+});
+
+
+test('tiered price hover helper scopes product and quantity snapshots', () => {
+  assert.ok(tieredPriceHoverFunction.includes("const tableClass = $('.b2bking_shop_table').attr('class');"));
+  assert.ok(!tieredPriceHoverFunction.includes("var tableClass = $('.b2bking_shop_table').attr('class');"));
+
+  assert.ok(tieredPriceHoverFunction.includes('let productid = 0;'));
+  assert.ok(tieredPriceHoverFunction.includes("productid = parseInt(item.split('_')[2]);"));
+  assert.ok(!tieredPriceHoverFunction.includes('var productid = 0;'));
+
+  assert.ok(tieredPriceHoverFunction.includes('let inputQuantity = 0;'));
+  assert.ok(tieredPriceHoverFunction.includes('inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(inputValue, 0);'));
+  assert.ok(tieredPriceHoverFunction.includes('inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(selectValue, 0);'));
+  assert.ok(!tieredPriceHoverFunction.includes('var inputQuantity = 0;'));
+
+  assert.ok(tieredPriceHoverFunction.includes("const inputValue = $('input[name=quantity]').val();"));
+  assert.ok(tieredPriceHoverFunction.includes("const selectValue = $('select[name=quantity]').val();"));
+  assert.ok(!tieredPriceHoverFunction.includes("var inputValue = $('input[name=quantity]').val();"));
+  assert.ok(!tieredPriceHoverFunction.includes("var selectValue = $('select[name=quantity]').val();"));
 });
