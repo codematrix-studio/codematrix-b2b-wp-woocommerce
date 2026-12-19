@@ -1913,9 +1913,9 @@ function showHideDiscountOptions() {
     const infoTableRule = ['info_table'];
     const taxExemptionUserRule = ['tax_exemption_user'];
     const taxExemptionRule = ['tax_exemption'];
-    var addTaxPercentageRule = ['add_tax_percentage'];
-    var addTaxAmountRule = ['add_tax_amount'];
-    var isAddTaxRule = addTaxPercentageRule.indexOf(ruleType) !== -1 || addTaxAmountRule.indexOf(ruleType) !== -1;
+    const addTaxPercentageRule = ['add_tax_percentage'];
+    const addTaxAmountRule = ['add_tax_amount'];
+    const isAddTaxRule = addTaxPercentageRule.indexOf(ruleType) !== -1 || addTaxAmountRule.indexOf(ruleType) !== -1;
 
     oneTimeOption.toggle(isAddTaxRule);
     if (!isAddTaxRule && jQuery('#b2bking_rule_select_applies_pro').val() === 'one_time') {
@@ -2097,8 +2097,8 @@ function showHideDiscountOptions() {
     }
     
     // Hide/show "excluding_multiple_options" option for specific rule types
-    var excludingOption = jQuery('.applies-option[data-applies="excluding_multiple_options"]');
-    var excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');
+    const excludingOption = jQuery('.applies-option[data-applies="excluding_multiple_options"]');
+    const excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');
     var hideExcludingTypes = ['minimum_order', 'maximum_order', 'required_multiple'];
     var shouldHideExcluding = hideExcludingTypes.indexOf(ruleType) !== -1;
     

@@ -705,3 +705,18 @@ test('Dynamic Rules visibility uses const for shipping, info and tax rule groups
   assert.ok(visibility.includes("const taxExemptionRule = ['tax_exemption'];"));
   assert.doesNotMatch(visibility, /var (shippingMethodRestrictionRule|renamePaymentMethodRule|infoTableRule|taxExemptionUserRule|taxExemptionRule) =/);
 });
+
+
+test('Dynamic Rules visibility uses const for tax conditions and excluding-option references', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const addTaxPercentageRule = ['add_tax_percentage'];"));
+  assert.ok(visibility.includes("const addTaxAmountRule = ['add_tax_amount'];"));
+  assert.ok(visibility.includes('const isAddTaxRule = addTaxPercentageRule.indexOf(ruleType)'));
+  assert.ok(visibility.includes("const excludingOption = jQuery('.applies-option[data-applies="excluding_multiple_options"]');"));
+  assert.ok(visibility.includes("const excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');"));
+  assert.doesNotMatch(visibility, /var (addTaxPercentageRule|addTaxAmountRule|isAddTaxRule|excludingOption|excludingSelectOption) =/);
+});
