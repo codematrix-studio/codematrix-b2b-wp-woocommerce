@@ -1903,11 +1903,11 @@ function showHideDiscountOptions() {
     const minMaxOrderRules = ['minimum_order', 'maximum_order'];
     const requiredMultipleRule = ['required_multiple'];
     const replacePricesQuoteRule = ['replace_prices_quote'];
-    var quotesProductsRule = ['quotes_products'];
-    var setCurrencyRule = ['set_currency_symbol'];
-    var paymentMethodMinmaxRule = ['payment_method_minmax_order'];
-    var paymentMethodDiscountRule = ['payment_method_discount'];
-    var paymentMethodRestrictionRule = ['payment_method_restriction'];
+    const quotesProductsRule = ['quotes_products'];
+    const setCurrencyRule = ['set_currency_symbol'];
+    const paymentMethodMinmaxRule = ['payment_method_minmax_order'];
+    const paymentMethodDiscountRule = ['payment_method_discount'];
+    const paymentMethodRestrictionRule = ['payment_method_restriction'];
     var shippingMethodRestrictionRule = ['shipping_method_restriction'];
     var renamePaymentMethodRule = ['rename_purchase_order'];
     var infoTableRule = ['info_table'];
