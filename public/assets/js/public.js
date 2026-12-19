@@ -3426,7 +3426,7 @@ const datavar = {
 				const currentBulkOrderForm = currentline && currentline.length
 					? currentline.closest('.b2bking_bulkorder_form_container')[0]
 					: null;
-				var bottomTotalElement = currentBulkOrderForm
+				const bottomTotalElement = currentBulkOrderForm
 					? currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')
 					: document.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount');
 
