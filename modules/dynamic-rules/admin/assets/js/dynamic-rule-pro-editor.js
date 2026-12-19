@@ -171,7 +171,7 @@ window.b2bkingDynamicRuleEditorFallbackTimer = setTimeout(function() {
     window.b2bkingDynamicRuleEditorFallbackTimer = null;
     if (jQuery('.b2bking-rule-builder').length > 0 && !jQuery('#b2bking_rule_countries_pro').hasClass('select2-hidden-accessible')) {
         // If editor is present but countries Select2 isn't initialized, initialize it
-        var ruleType = jQuery('#b2bking_rule_select_what_pro').val();
+        const ruleType = jQuery('#b2bking_rule_select_what_pro').val();
         if (ruleType === 'tax_exemption_user' || ruleType === 'tax_exemption') {
             if (jQuery('#countries-card').is(':visible')) {
                 initializeCountriesSelect2();
@@ -183,7 +183,7 @@ window.b2bkingDynamicRuleEditorFallbackTimer = setTimeout(function() {
 // Rule Individual Editor  Functions
 function initRuleIndividualEditor() {
     // Check if we're on the Editor page.
-    var editorRoot = document.querySelector('.b2bking-rule-builder');
+    const editorRoot = document.querySelector('.b2bking-rule-builder');
     if (!editorRoot) {
         return;
     }
@@ -231,10 +231,10 @@ function initializeFormState() {
     
     // Initialize conditional visibility for Pay Tax in Cart on page load
     scheduleDynamicRuleEditorTimeout(function() {
-        var showtaxValue = jQuery('#b2bking_rule_showtax_pro').val();
+        const showtaxValue = jQuery('#b2bking_rule_showtax_pro').val();
         if (showtaxValue === 'display_only' && jQuery('#b2bking_rule_select_what_pro').val() === 'tax_exemption_user') {
             jQuery('#tax-shipping-container').show();
-            var taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();
+            const taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();
             if (taxShippingValue === 'yes') {
                 jQuery('#tax-shipping-rate-container').show();
             }
@@ -269,7 +269,7 @@ function initializeFormState() {
 // Show/hide rule type description
 function showHideRuleTypeDescription() {
     var ruleType = jQuery('#b2bking_rule_select_what_pro').val();
-    var $description = jQuery('#b2bking_rule_type_description');
+    const $description = jQuery('#b2bking_rule_type_description');
     
     // Return early if description container doesn't exist yet
     if ($description.length === 0) {

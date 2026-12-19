@@ -123,3 +123,11 @@ test('Dynamic Rules editor timers and card-number animation frames are owned by 
     'Only the global editor fallback and explicitly tracked save-button restore may use raw setTimeout'
   );
 });
+
+
+test('Dynamic Rules initializer uses const for immutable page and tax snapshots', () => {
+  assert.match(dynamicEditor, /window\.b2bkingDynamicRuleEditorFallbackTimer = setTimeout\(function\(\) \{[\s\S]*?const ruleType = jQuery\('#b2bking_rule_select_what_pro'\)\.val\(\);/);
+  assert.match(dynamicEditor, /function initRuleIndividualEditor\(\)[\s\S]*?const editorRoot = document\.querySelector\('\.b2bking-rule-builder'\);/);
+  assert.match(dynamicEditor, /function initializeFormState\(\)[\s\S]*?const showtaxValue = jQuery\('#b2bking_rule_showtax_pro'\)\.val\(\)[\s\S]*?const taxShippingValue = jQuery\('#b2bking_rule_tax_shipping_pro'\)\.val\(\)/);
+  assert.match(dynamicEditor, /function showHideRuleTypeDescription\(\)[\s\S]*?const \$description = jQuery\('#b2bking_rule_type_description'\);/);
+});
