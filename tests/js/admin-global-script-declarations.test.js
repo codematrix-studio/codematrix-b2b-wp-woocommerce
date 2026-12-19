@@ -416,6 +416,17 @@ test('dashboard chart uses immutable selector, date and SVG definitions referenc
     assert.ok(!dashboardChartInitializer.includes('var ' + name + ' ='));
   }
 
+  for (const declaration of [
+    'const last = new Date();',
+    'const month = last.getMonth();',
+    'const year = last.getFullYear();',
+    'const lastMonthDays = new Date(year, month, 0).getDate();'
+  ]) {
+    assert.ok(dashboardChartInitializer.includes(declaration));
+  }
+  for (const name of ['last', 'month', 'year', 'lastMonthDays']) {
+    assert.ok(!dashboardChartInitializer.includes('let ' + name + ' ='));
+  }
   assert.ok(dashboardChartInitializer.includes('labelsdraw = [1, 2, 3, 4, 5, 6, 7, 8];'));
   assert.ok(dashboardChartInitializer.includes("chart.on('created', function(ctx)"));
   assert.ok(dashboardChartInitializer.includes("defs.elem('linearGradient'"));
