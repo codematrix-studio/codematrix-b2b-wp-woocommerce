@@ -2002,9 +2002,9 @@
 		   	let quicklink = jQuery(this).prop('hreflang');
 
 		   	if (quicklink === 'thismonth'){
-		   		var date = new Date(), y = date.getFullYear(), m = date.getMonth();
-		   		var firstDay = new Date(y, m, 1);
-		   		var lastDay = new Date(y, m + 1, 0);
+		   		const date = new Date(), y = date.getFullYear(), m = date.getMonth();
+		   		const firstDay = new Date(y, m, 1);
+		   		const lastDay = new Date(y, m + 1, 0);
 
 		   	}
 
