@@ -561,23 +561,23 @@ function bindEditorEvents() {
     // Select all non-EU countries button
     addNativeEditorListener('click', '.b2bking-select-non-eu-countries', function(e) {
         e.preventDefault();
-        var currentValues = countriesSelectElement.val() || [];
-        var allValues = countriesSelectElement.find('option').map(function() {
+        const currentValues = countriesSelectElement.val() || [];
+        const allValues = countriesSelectElement.find('option').map(function() {
             return jQuery(this).val();
         }).get();
 
         // Get all EU countries that are currently selected
-        var euValues = jQuery.grep(currentValues, function(value) {
+        const euValues = jQuery.grep(currentValues, function(value) {
             return euCountriesList.indexOf(value) !== -1;
         });
 
         // Get all non-EU countries
-        var nonEUValues = jQuery.grep(allValues, function(value) {
+        const nonEUValues = jQuery.grep(allValues, function(value) {
             return euCountriesList.indexOf(value) === -1;
         });
 
         // Combine currently selected EU countries with all non-EU countries
-        var newValues = euValues.concat(nonEUValues);
+        const newValues = euValues.concat(nonEUValues);
         countriesSelectElement.val(newValues).trigger('change');
     });
     

@@ -197,3 +197,21 @@ test('Dynamic Rules EU country selection uses const for source and derived array
   assert.doesNotMatch(euHandler, /var (currentValues|allValues|nonEUValues|newValues) =/);
   assert.ok(bindEvents.includes("const taxShippingContainer = jQuery('#tax-shipping-container');"));
 });
+
+
+test('Dynamic Rules non-EU country selection uses const for source and derived arrays', () => {
+  const bindEvents = dynamicEditor.slice(
+    dynamicEditor.indexOf('function bindEditorEvents() {'),
+    dynamicEditor.indexOf('function isCardVisible(cardId) {')
+  );
+  const start = bindEvents.indexOf("addNativeEditorListener('click', '.b2bking-select-non-eu-countries'");
+  const end = bindEvents.indexOf('// Requires change', start);
+  const handler = bindEvents.slice(start, end);
+
+  assert.ok(handler.includes('const currentValues = countriesSelectElement.val() || [];'));
+  assert.ok(handler.includes("const allValues = countriesSelectElement.find('option').map(function()"));
+  assert.ok(handler.includes('const euValues = jQuery.grep(currentValues, function(value)'));
+  assert.ok(handler.includes('const nonEUValues = jQuery.grep(allValues, function(value)'));
+  assert.ok(handler.includes('const newValues = euValues.concat(nonEUValues);'));
+  assert.doesNotMatch(handler, /var (currentValues|allValues|euValues|nonEUValues|newValues) =/);
+});
