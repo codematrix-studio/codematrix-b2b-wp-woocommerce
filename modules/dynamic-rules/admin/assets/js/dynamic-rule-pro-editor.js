@@ -2642,11 +2642,11 @@ function initializeMultipleOptionsSelector() {
             }
             
             const $select = jQuery(this);
-            var unselectedValue = e.params.data.id;
+            const unselectedValue = e.params.data.id;
             
             scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened
-                var currentValues = $select.val() || [];
+                const currentValues = $select.val() || [];
                 
                 $select.select2('destroy');
                 $select.select2({
@@ -2667,13 +2667,13 @@ function initializeMultipleOptionsSelector() {
 // Initialize card toggles
 function initializeCardToggles() {
     // Check if conditions card has content and auto-expand if needed
-    var conditionsValue = jQuery('#b2bking_rule_select_conditions_pro').val();
+    const conditionsValue = jQuery('#b2bking_rule_select_conditions_pro').val();
     if (conditionsValue && conditionsValue.trim() !== '') {
         toggleCard('conditions-card-body', true);
     }
     
     // Check if priority card has content and auto-expand if needed
-    var priorityValue = jQuery('#b2bking_standard_rule_priority_pro').val();
+    const priorityValue = jQuery('#b2bking_standard_rule_priority_pro').val();
     if (priorityValue && priorityValue.trim() !== '') {
         toggleCard('priority-card-body', true);
     }
@@ -2684,7 +2684,7 @@ function initializeCardToggles() {
     b2bkingDynamicRuleCardEventController = new AbortController();
 
     document.addEventListener('click', function(event) {
-        var target = event.target instanceof Element ? event.target : null;
+        const target = event.target instanceof Element ? event.target : null;
         if (!target) {
             return;
         }

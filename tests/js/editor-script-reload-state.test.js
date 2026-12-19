@@ -816,3 +816,23 @@ test('Dynamic Rules multi-option selector uses const for initial and event refer
   assert.equal(initializer.split('const $select = jQuery(this);').length - 1, 2);
   assert.doesNotMatch(initializer, /var (existingValues|valuesArray) =/);
 });
+
+
+test('Dynamic Rules multi-option and card-toggle helpers use const for stable snapshots', () => {
+  const multiOption = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeMultipleOptionsSelector() {'),
+    dynamicEditor.indexOf('function initializeCardToggles() {')
+  );
+  const cardToggles = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeCardToggles() {'),
+    dynamicEditor.indexOf('function toggleCard(targetId, show) {')
+  );
+
+  assert.ok(multiOption.includes('const unselectedValue = e.params.data.id;'));
+  assert.ok(multiOption.includes('const currentValues = $select.val() || [];'));
+  assert.ok(cardToggles.includes("const conditionsValue = jQuery('#b2bking_rule_select_conditions_pro').val();"));
+  assert.ok(cardToggles.includes("const priorityValue = jQuery('#b2bking_standard_rule_priority_pro').val();"));
+  assert.ok(cardToggles.includes('const target = event.target instanceof Element ? event.target : null;'));
+  assert.doesNotMatch(multiOption, /var (unselectedValue|currentValues) =/);
+  assert.doesNotMatch(cardToggles, /var (conditionsValue|priorityValue|target) =/);
+});
