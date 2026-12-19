@@ -25,9 +25,9 @@
 		}
 
 		function scheduleAdminPageTimeout(callback, delay) {
-			var generation = b2bkingAdminPageGeneration;
-			var controller = b2bkingAdminEventsController;
-			var timerId = window.setTimeout(function() {
+			const generation = b2bkingAdminPageGeneration;
+			const controller = b2bkingAdminEventsController;
+			const timerId = window.setTimeout(function() {
 				b2bkingAdminPageTimeouts.delete(timerId);
 				if (generation !== b2bkingAdminPageGeneration ||
 					controller !== b2bkingAdminEventsController ||
@@ -46,8 +46,8 @@
 			}
 
 			document.body.addEventListener(type, function(event) {
-				var target = event.target instanceof Element ? event.target : null;
-				var matchedElement = target ? target.closest(selector) : null;
+				const target = event.target instanceof Element ? event.target : null;
+				const matchedElement = target ? target.closest(selector) : null;
 				if (matchedElement) {
 					handler.call(matchedElement, event);
 				}
