@@ -45,6 +45,9 @@ const subaccountSwitchHandlers = source
 const purchaseListsClickHandlers = source
   .split('/* Purchase Lists START */')[1]
   .split('// purchase lists data table')[0];
+const purchaseListBatchSearchHandler = source
+  .split('// if this is a purchase list')[1]
+  .split("document.body.addEventListener('click', function(event) {")[0];
 const subaccountLoginHandler = subaccountSwitchHandlers
   .split('// when clicking shop as customer')[1]
   .split("document.addEventListener('click', function(event){")[0];
@@ -1348,4 +1351,26 @@ test('Purchase Lists product navigation and download handlers use immutable snap
   assert.ok(purchaseListsClickHandlers.includes('event.stopPropagation();'));
   assert.ok(purchaseListsClickHandlers.includes('event.preventDefault();'));
   assert.ok(purchaseListsClickHandlers.includes('encodeURIComponent(listId)'));
+});
+
+
+test('Purchase Lists batch product lookup uses immutable request and response references', () => {
+  assert.ok(purchaseListBatchSearchHandler.includes('const searchTerms = [];'));
+  assert.ok(!purchaseListBatchSearchHandler.includes('var searchTerms = [];'));
+  assert.ok(purchaseListBatchSearchHandler.includes('searchTerms.push(inputValue);'));
+
+  assert.ok(purchaseListBatchSearchHandler.includes("const textInputs = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product');"));
+  assert.ok(!purchaseListBatchSearchHandler.includes('var textInputs ='));
+  assert.ok(purchaseListBatchSearchHandler.includes('textInputs.forEach(function(textinput)'));
+
+  assert.ok(purchaseListBatchSearchHandler.includes('const batchData = {'));
+  assert.ok(!purchaseListBatchSearchHandler.includes('var batchData = {'));
+  assert.ok(purchaseListBatchSearchHandler.includes('searchValues: searchTerms,'));
+  assert.ok(purchaseListBatchSearchHandler.includes('body: $.param(batchData),'));
+
+  assert.ok(purchaseListBatchSearchHandler.includes('const results = response[inputValue];'));
+  assert.ok(!purchaseListBatchSearchHandler.includes('let results = response[inputValue];'));
+  assert.ok(purchaseListBatchSearchHandler.includes('const resultsObject = JSON.parse(results);'));
+  assert.ok(!purchaseListBatchSearchHandler.includes('let resultsObject = JSON.parse(results);'));
+  assert.ok(purchaseListBatchSearchHandler.includes("stock[index] = resultsObject[index];"));
 });
