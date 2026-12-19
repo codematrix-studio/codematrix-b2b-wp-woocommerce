@@ -5503,11 +5503,11 @@ const datavar = {
 			const input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
 			const status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
 			if (!select || !input || !status) return;
-			var selected = select.value;
-			var productId = select.getAttribute('data-product-id');
-			var quantityInput = document.querySelector('form.cart input[name="quantity"]');
-			var quantity = quantityInput && quantityInput.value ? quantityInput.value : 1;
-			var variationData = {};
+			const selected = select.value;
+			const productId = select.getAttribute('data-product-id');
+			const quantityInput = document.querySelector('form.cart input[name="quantity"]');
+			const quantity = quantityInput && quantityInput.value ? quantityInput.value : 1;
+			const variationData = {};
 			var cartForm = document.querySelector('form.cart');
 			if (cartForm){
 				cartForm.querySelectorAll('select[name^="attribute_"], input[type="radio"][name^="attribute_"]:checked, input[type="hidden"][name^="attribute_"]').forEach(function(field){
