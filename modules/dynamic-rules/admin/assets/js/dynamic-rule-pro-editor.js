@@ -2772,10 +2772,10 @@ function toggleCard(targetId, show) {
 
 // Initialize existing conditions from saved data
 function initializeExistingConditions() {
-    var conditionsValue = jQuery('#b2bking_rule_select_conditions_pro').val();
+    const conditionsValue = jQuery('#b2bking_rule_select_conditions_pro').val();
     
     if (conditionsValue && conditionsValue.trim() !== '') {
-        var conditions = conditionsValue.split('|');
+        const conditions = conditionsValue.split('|');
         
         // Clear any existing condition containers first
         jQuery('.b2bking_rule_condition_container').remove();
@@ -2783,10 +2783,10 @@ function initializeExistingConditions() {
         // Create conditions from saved data
         conditions.forEach(function(condition, index) {
             if (condition.trim() !== '') {
-                var parts = condition.split(';');
+                const parts = condition.split(';');
                 if (parts.length === 3) {
-                    var name = parts[0];
-                    var operator = parts[1];
+                    const name = parts[0];
+                    const operator = parts[1];
                     var number = parts[2];
                     
                     // Create condition container for each condition

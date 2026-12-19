@@ -868,3 +868,18 @@ test('Dynamic Rules toggle helpers use const for card and button elements', () =
   assert.ok(toggleCard.includes("const toggleText = toggleBtn.find('.toggle-text');"));
   assert.doesNotMatch(toggleCard, /var (cardBody|toggleIcon|toggleText) =/);
 });
+
+
+test('Dynamic Rules existing-condition restoration uses const for parsed condition snapshots', () => {
+  const initializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeExistingConditions() {'),
+    dynamicEditor.indexOf('function initializePriceTiers() {')
+  );
+
+  assert.ok(initializer.includes("const conditionsValue = jQuery('#b2bking_rule_select_conditions_pro').val();"));
+  assert.ok(initializer.includes("const conditions = conditionsValue.split('|');"));
+  assert.ok(initializer.includes("const parts = condition.split(';');"));
+  assert.ok(initializer.includes('const name = parts[0];'));
+  assert.ok(initializer.includes('const operator = parts[1];'));
+  assert.doesNotMatch(initializer, /var (conditionsValue|conditions|parts|name|operator) =/);
+});
