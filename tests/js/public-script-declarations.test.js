@@ -117,8 +117,10 @@ const purchaseListProductPageStateHelper = source
 const purchaseListProductPageChangeHandler = source
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[1]
   .split("document.body.addEventListener('input', function(event){")[0];
-const purchaseListProductPageInputHandler = source
-  .split("document.body.addEventListener('input', function(event){\n\t\t\tconst input = event.target.closest('.b2bking_purchaselist_productpage_name');")[1]
+const purchaseListProductPageSection = source
+  .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[1];
+const purchaseListProductPageInputHandler = purchaseListProductPageSection
+  .split("document.body.addEventListener('input', function(event){")[1]
   .split("document.body.addEventListener('keydown', function(event){")[0];
 const purchaseListProductPageKeydownHandler = source
   .split("document.body.addEventListener('keydown', function(event){", source.indexOf("// Выбор списка, ввод названия нового списка"))
@@ -1468,8 +1470,8 @@ test('Purchase Lists batch product lookup uses immutable request and response re
   assert.ok(!purchaseListBatchSearchHandler.includes('var productID = 0;'));
   assert.ok(purchaseListBatchSearchHandler.includes("productID = item.split('_')[4];"));
 
-  assert.ok(purchaseListBatchSearchHandler.includes("const classList = $(textinput).attr('class').split(/\\\\s+/);"));
-  assert.ok(!purchaseListBatchSearchHandler.includes("var classList = $(textinput).attr('class').split(/\\\\s+/);"));
+  assert.ok(purchaseListBatchSearchHandler.includes("const classList = $(textinput).attr('class').split(/\\s+/);"));
+  assert.ok(!purchaseListBatchSearchHandler.includes("var classList = $(textinput).attr('class').split(/\\s+/);"));
 });
 
 
