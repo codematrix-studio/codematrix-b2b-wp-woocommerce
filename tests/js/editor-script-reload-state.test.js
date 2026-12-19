@@ -167,3 +167,15 @@ test('Dynamic Rules payment and country handlers use const configuration snapsho
   assert.ok(bindEvents.includes("const showtaxValue = jQuery(this).val();"));
   assert.doesNotMatch(bindEvents, /var (percentamount|discountsurcharge|countriesSelectElement|euCountriesList|showtaxValue) =/);
 });
+
+
+test('Dynamic Rules change handlers use const for selected and tax values', () => {
+  const bindEvents = dynamicEditor.slice(
+    dynamicEditor.indexOf('function bindEditorEvents() {'),
+    dynamicEditor.indexOf('function isCardVisible(cardId) {')
+  );
+
+  assert.equal((bindEvents.match(/const selectedValues = jQuery\(this\)\.val\(\);/g) || []).length, 3);
+  assert.equal((bindEvents.match(/const taxShippingValue = jQuery\([^;]+\)\.val\(\);/g) || []).length, 2);
+  assert.doesNotMatch(bindEvents, /var (selectedValues|taxShippingValue) =/);
+});

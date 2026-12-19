@@ -596,7 +596,7 @@ function bindEditorEvents() {
         if (showtaxValue === 'display_only') {
             taxShippingContainer.show();
             // Check current shipping value to show/hide shipping rate
-            var taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();
+            const taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();
             if (taxShippingValue === 'yes') {
                 jQuery('#tax-shipping-rate-container').show();
             } else {
@@ -614,7 +614,7 @@ function bindEditorEvents() {
     
     // Tax Shipping change (conditional show/hide for shipping rate)
     addNativeEditorListener('change', '#b2bking_rule_tax_shipping_pro', function() {
-        var taxShippingValue = jQuery(this).val();
+        const taxShippingValue = jQuery(this).val();
         if (taxShippingValue === 'yes' && jQuery('#b2bking_rule_select_what_pro').val() === 'tax_exemption_user') {
             jQuery('#tax-shipping-rate-container').show();
         } else {
@@ -662,7 +662,7 @@ function bindEditorEvents() {
     
     // Multiple options selector change
     jQuery('.b2bking-pro-select-multiple-options').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
-        var selectedValues = jQuery(this).val();
+        const selectedValues = jQuery(this).val();
         jQuery('#b2bking_rule_who_multiple_options_pro').val(selectedValues ? selectedValues.join(',') : '');
         updateRulePreview();
         // Check for gold border
@@ -671,7 +671,7 @@ function bindEditorEvents() {
     
     // Specific users selector change
     jQuery('#b2bking_specific_users_selector_pro').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
-        var selectedValues = jQuery(this).val();
+        const selectedValues = jQuery(this).val();
         // Format user IDs with 'user_' prefix
         var formattedValues = selectedValues ? selectedValues.map(function(id) {
             return 'user_' + id;
@@ -684,7 +684,7 @@ function bindEditorEvents() {
     
     // Content selector change
     jQuery('#b2bking_content_selector_pro').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
-        var selectedValues = jQuery(this).val();
+        const selectedValues = jQuery(this).val();
         jQuery('#b2bking_rule_select_applies_multiple_options_pro').val(selectedValues ? selectedValues.join(',') : '');
         updateRulePreview();
         // Check for gold border
