@@ -5835,23 +5835,23 @@ const datavar = {
 			const quantityInput = $form.find('[name=quantity]');
 			const quantityUtils = window.B2bkingTieredPricingUtils;
 			const minQuantity = Math.max(0, quantityUtils.parseQuantity(variation.min_qty, 1));
-			var maxQuantity = variation.max_qty === '' || variation.max_qty === null || typeof variation.max_qty === 'undefined'
+			let maxQuantity = variation.max_qty === '' || variation.max_qty === null || typeof variation.max_qty === 'undefined'
 				? 999999999
 				: quantityUtils.parseQuantity(variation.max_qty, 999999999);
 			maxQuantity = Math.max(minQuantity, maxQuantity);
 
-			var step = variation.step === '' || variation.step === null || typeof variation.step === 'undefined'
+			let step = variation.step === '' || variation.step === null || typeof variation.step === 'undefined'
 				? 1
 				: quantityUtils.parseQuantity(variation.step, 1);
 			if (step <= 0) {
 				step = 1;
 			}
 
-			var quantity = quantityUtils.parseQuantity(quantityInput.val(), minQuantity);
+			let quantity = quantityUtils.parseQuantity(quantityInput.val(), minQuantity);
 			quantity = Math.min(maxQuantity, Math.max(minQuantity, quantity));
 
 			// Align to the variation minimum so fractional steps remain valid.
-			var roundedUpQuantity = quantityUtils.alignQuantity(quantity, minQuantity, step, 'ceil');
+			const roundedUpQuantity = quantityUtils.alignQuantity(quantity, minQuantity, step, 'ceil');
 			if (roundedUpQuantity <= maxQuantity + 1e-8) {
 				quantity = roundedUpQuantity;
 			} else {
