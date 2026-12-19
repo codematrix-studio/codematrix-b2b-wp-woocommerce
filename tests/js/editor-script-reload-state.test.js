@@ -660,3 +660,18 @@ test('Dynamic Rules visibility uses const for priority card and initial rule gro
   assert.ok(visibility.includes("const unpurchasableRule = ['unpurchasable'];"));
   assert.doesNotMatch(visibility, /var (priorityCard|discountRules|standardRules|hiddenPriceRule|unpurchasableRule) =/);
 });
+
+
+test('Dynamic Rules visibility uses const for tiered and ordering rule groups', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const tieredPriceRule = ['tiered_price'];"));
+  assert.ok(visibility.includes("const freeShippingRule = ['free_shipping'];"));
+  assert.ok(visibility.includes("const minMaxOrderRules = ['minimum_order', 'maximum_order'];"));
+  assert.ok(visibility.includes("const requiredMultipleRule = ['required_multiple'];"));
+  assert.ok(visibility.includes("const replacePricesQuoteRule = ['replace_prices_quote'];"));
+  assert.doesNotMatch(visibility, /var (tieredPriceRule|freeShippingRule|minMaxOrderRules|requiredMultipleRule|replacePricesQuoteRule) =/);
+});

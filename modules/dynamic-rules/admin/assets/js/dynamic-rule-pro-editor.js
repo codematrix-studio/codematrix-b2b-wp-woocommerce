@@ -1898,11 +1898,11 @@ function showHideDiscountOptions() {
     const standardRules = ['raise_price', 'bogo_discount', 'fixed_price'];
     const hiddenPriceRule = ['hidden_price'];
     const unpurchasableRule = ['unpurchasable'];
-    var tieredPriceRule = ['tiered_price'];
-    var freeShippingRule = ['free_shipping'];
-    var minMaxOrderRules = ['minimum_order', 'maximum_order'];
-    var requiredMultipleRule = ['required_multiple'];
-    var replacePricesQuoteRule = ['replace_prices_quote'];
+    const tieredPriceRule = ['tiered_price'];
+    const freeShippingRule = ['free_shipping'];
+    const minMaxOrderRules = ['minimum_order', 'maximum_order'];
+    const requiredMultipleRule = ['required_multiple'];
+    const replacePricesQuoteRule = ['replace_prices_quote'];
     var quotesProductsRule = ['quotes_products'];
     var setCurrencyRule = ['set_currency_symbol'];
     var paymentMethodMinmaxRule = ['payment_method_minmax_order'];
