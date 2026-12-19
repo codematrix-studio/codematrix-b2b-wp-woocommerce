@@ -630,3 +630,18 @@ test('Dynamic Rules card visibility uses const for info, country and tax card re
   assert.ok(visibility.includes("const taxNameCard = jQuery('#tax-name-card');"));
   assert.doesNotMatch(visibility, /var (informationTableRowsCard|countriesCard|requiresCard|payTaxInCartCard|taxNameCard) =/);
 });
+
+
+test('Dynamic Rules card visibility uses const for tax, discount and condition card references', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const taxableCard = jQuery('#taxable-card');"));
+  assert.ok(visibility.includes("const oneTimeOption = jQuery('.b2bking-one-time-option');"));
+  assert.ok(visibility.includes("const discountCard = jQuery('#discount_options_card');"));
+  assert.ok(visibility.includes("const additionalOptionsCard = jQuery('#additional-options-card');"));
+  assert.ok(visibility.includes("const conditionsCard = jQuery('#conditions-card');"));
+  assert.doesNotMatch(visibility, /var (taxableCard|oneTimeOption|discountCard|additionalOptionsCard|conditionsCard) =/);
+});

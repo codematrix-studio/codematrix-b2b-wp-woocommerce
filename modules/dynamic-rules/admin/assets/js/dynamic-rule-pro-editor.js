@@ -1850,11 +1850,11 @@ function showHideDiscountOptions() {
     const requiresCard = jQuery('#requires-card');
     const payTaxInCartCard = jQuery('#pay-tax-in-cart-card');
     const taxNameCard = jQuery('#tax-name-card');
-    var taxableCard = jQuery('#taxable-card');
-    var oneTimeOption = jQuery('.b2bking-one-time-option');
-    var discountCard = jQuery('#discount_options_card');
-    var additionalOptionsCard = jQuery('#additional-options-card');
-    var conditionsCard = jQuery('#conditions-card');
+    const taxableCard = jQuery('#taxable-card');
+    const oneTimeOption = jQuery('.b2bking-one-time-option');
+    const discountCard = jQuery('#discount_options_card');
+    const additionalOptionsCard = jQuery('#additional-options-card');
+    const conditionsCard = jQuery('#conditions-card');
     var priorityCard = jQuery('#priority-card');
     
     // Reset all cards to default state (hidden initially, will show based on rule type)
