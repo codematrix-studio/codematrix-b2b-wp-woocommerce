@@ -1765,3 +1765,18 @@ test('admin navigation page lists and CSS asset map are immutable configuration 
   assert.ok(source.includes('pages_have_assets.includes('));
   assert.ok(source.includes('const cssFile = page_css_assets[switchto];'));
 });
+
+
+test('admin module event and offer observer state uses block-scoped bindings', () => {
+  for (const declaration of [
+    'let b2bkingOfferProductSelectorObserver = null;',
+    'let b2bkingAdminEventsController = null;',
+    'let b2bkingAdminPageGeneration = 0;',
+    'const b2bkingAdminPageTimeouts = new Set();'
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  for (const name of ['b2bkingOfferProductSelectorObserver', 'b2bkingAdminEventsController', 'b2bkingAdminPageGeneration', 'b2bkingAdminPageTimeouts']) {
+    assert.ok(!source.includes('var ' + name + ' ='));
+  }
+});
