@@ -585,3 +585,18 @@ test('Dynamic Rules country initialization and card visibility use const for DOM
   assert.doesNotMatch(countryInitialization, /var (\$countriesSelect|dataCountries) =/);
   assert.doesNotMatch(visibility, /var (ruleType|appliesToCard|forWhoCard) =/);
 });
+
+
+test('Dynamic Rules card visibility uses const for additional card references', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const quantityValueCard = jQuery('#quantity-value-card');"));
+  assert.ok(visibility.includes("const howMuchCard = jQuery('#how-much-card');"));
+  assert.ok(visibility.includes("const priceTiersCard = jQuery('#price-tiers-card');"));
+  assert.ok(visibility.includes("const currencyCard = jQuery('#currency-card');"));
+  assert.ok(visibility.includes("const paymentMethodCard = jQuery('#payment-method-card');"));
+  assert.doesNotMatch(visibility, /var (quantityValueCard|howMuchCard|priceTiersCard|currencyCard|paymentMethodCard) =/);
+});

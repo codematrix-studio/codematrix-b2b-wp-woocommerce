@@ -1835,11 +1835,11 @@ function showHideDiscountOptions() {
     // Get all card elements
     const appliesToCard = jQuery('#applies-to-card');
     const forWhoCard = jQuery('#for-who-card');
-    var quantityValueCard = jQuery('#quantity-value-card');
-    var howMuchCard = jQuery('#how-much-card');
-    var priceTiersCard = jQuery('#price-tiers-card');
-    var currencyCard = jQuery('#currency-card');
-    var paymentMethodCard = jQuery('#payment-method-card');
+    const quantityValueCard = jQuery('#quantity-value-card');
+    const howMuchCard = jQuery('#how-much-card');
+    const priceTiersCard = jQuery('#price-tiers-card');
+    const currencyCard = jQuery('#currency-card');
+    const paymentMethodCard = jQuery('#payment-method-card');
     var paymentMethodMinmaxCard = jQuery('#payment-method-minmax-card');
     var shippingMethodCard = jQuery('#shipping-method-card');
     var amountPercentageCard = jQuery('#amount-percentage-card');
