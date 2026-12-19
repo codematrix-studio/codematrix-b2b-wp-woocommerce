@@ -78,6 +78,9 @@ const classicBulkOrderQuantityNormalizer = source
 const indigoImageMousemoveHandler = source
   .split('// Увеличение изображения товара в bulk-order форме.')[1]
   .split('// Capture нужен, потому что mouseleave не всплывает до document.')[0];
+const indigoImageMouseleaveHandler = source
+  .split('// Capture нужен, потому что mouseleave не всплывает до document.')[1]
+  .split('// bulk variations table hide show variations')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1802,4 +1805,14 @@ test('Indigo bulk-order image preview uses immutable DOM and geometry snapshots'
   assert.ok(indigoImageMousemoveHandler.includes("imageSource.replace('-150x150', '')"));
   assert.ok(indigoImageMousemoveHandler.includes('(event.clientX - bounds.left + 20)'));
   assert.ok(indigoImageMousemoveHandler.includes('(event.clientY - bounds.top + 20)'));
+});
+
+
+test('Indigo bulk-order image preview mouseleave uses immutable DOM references', () => {
+  assert.ok(indigoImageMouseleaveHandler.includes("const container = event.target.closest('.b2bking_bulkorder_indigo_product_container');"));
+  assert.ok(indigoImageMouseleaveHandler.includes("const preview = container ? container.querySelector('.b2bking_image_preview') : null;"));
+  assert.ok(!indigoImageMouseleaveHandler.includes('var container ='));
+  assert.ok(!indigoImageMouseleaveHandler.includes('var preview ='));
+  assert.ok(indigoImageMouseleaveHandler.includes("if (preview) preview.style.display = 'none';"));
+  assert.ok(indigoImageMouseleaveHandler.includes('}, true);'));
 });
