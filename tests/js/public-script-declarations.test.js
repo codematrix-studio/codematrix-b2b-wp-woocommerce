@@ -66,6 +66,12 @@ const bulkOrderTotalsSecondPass = bulkOrderSection
   .split('function calculateBulkOrderTotals()')[1]
   .split("// if this is indigo order form")[0]
   .split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[1];
+const bulkOrderPurchaseListProductDataHandler = bulkOrderSection
+  .split("console.warn('CodeMatrix B2B: purchase-list product data lookup failed.', error);")[1]
+  .split('// Plus/minus controls use native DOM and preserve the input event contract.')[0];
+const bulkOrderPlusMinusHandler = bulkOrderSection
+  .split('// Plus/minus controls use native DOM and preserve the input event contract.')[1]
+  .split('// add to cart button MULTIPLE addition')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -884,4 +890,30 @@ test('bulk order totals second pass uses correctly scoped bindings', () => {
   assert.ok(bulkOrderTotalsSecondPass.includes("const bottomTotalElement = currentBulkOrderForm"));
   assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+bottomTotalElement\\s*=/);
   assert.ok(bulkOrderTotalsSecondPass.includes('bottomTotalElement.innerHTML = response;'));
+});
+
+
+test('bulk-order purchase-list lookup and cream step controls use scoped bindings', () => {
+  assert.ok(bulkOrderPurchaseListProductDataHandler.includes('let productID = 0;'));
+  assert.ok(!bulkOrderPurchaseListProductDataHandler.includes('var productID = 0;'));
+  assert.ok(bulkOrderPurchaseListProductDataHandler.includes("productID = item.split('_')[4];"));
+  assert.ok(bulkOrderPurchaseListProductDataHandler.includes("stock[productID+'B2BKINGSTOCK']"));
+
+  assert.ok(bulkOrderPurchaseListProductDataHandler.includes("const classList = $(textinput).attr('class').split(/\\s+/);"));
+  assert.ok(!bulkOrderPurchaseListProductDataHandler.includes("var classList = $(textinput).attr('class').split(/\\s+/);"));
+
+  for (const declaration of [
+    "const plusButton = event.target.closest('.b2bking_cream_input_plus_button');",
+    "const minusButton = event.target.closest('.b2bking_cream_input_minus_button');",
+    "const stepButton = plusButton || minusButton;"
+  ]) {
+    assert.ok(bulkOrderPlusMinusHandler.includes(declaration));
+  }
+  for (const name of ['plusButton', 'minusButton', 'stepButton']) {
+    assert.ok(!bulkOrderPlusMinusHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderPlusMinusHandler.includes('if (!stepButton) return;'));
+  assert.ok(bulkOrderPlusMinusHandler.includes('quantityInput.stepUp(1);'));
+  assert.ok(bulkOrderPlusMinusHandler.includes('quantityInput.stepDown(1);'));
+  assert.ok(bulkOrderPlusMinusHandler.includes("quantityInput.dispatchEvent(new Event('input', { bubbles: true }));"));
 });
