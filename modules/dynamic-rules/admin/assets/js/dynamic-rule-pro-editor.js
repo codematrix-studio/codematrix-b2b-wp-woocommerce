@@ -127,7 +127,7 @@ function cleanupRuleIndividualEditor() {
         'b2bkingDynamicRuleContentRemoveController',
         'b2bkingDynamicRuleGoldBorderEventController'
     ].forEach(function(controllerName) {
-        var controller = window[controllerName];
+        const controller = window[controllerName];
         if (controller) {
             controller.abort();
             window[controllerName] = null;
@@ -268,7 +268,7 @@ function initializeFormState() {
 
 // Show/hide rule type description
 function showHideRuleTypeDescription() {
-    var ruleType = jQuery('#b2bking_rule_select_what_pro').val();
+    const ruleType = jQuery('#b2bking_rule_select_what_pro').val();
     const $description = jQuery('#b2bking_rule_type_description');
     
     // Return early if description container doesn't exist yet
@@ -277,7 +277,7 @@ function showHideRuleTypeDescription() {
     }
     
     // Define descriptions for rule types that need them
-    var descriptions = {
+    const descriptions = {
         'free_shipping': b2bking.drpro_free_shipping_description,
         'payment_method_restriction': b2bking.drpro_payment_method_restriction_description,
         'shipping_method_restriction': b2bking.drpro_shipping_method_restriction_description
@@ -285,7 +285,7 @@ function showHideRuleTypeDescription() {
     
     if (descriptions[ruleType]) {
         // Info icon SVG
-        var infoIcon = '<svg class="b2bking-rule-type-description-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16V12M12 8H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+        const infoIcon = '<svg class="b2bking-rule-type-description-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16V12M12 8H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
         $description.html('<span class="b2bking-rule-type-description-icon-wrapper">' + infoIcon + '</span><span class="b2bking-rule-type-description-text">' + descriptions[ruleType] + '</span>').show();
     } else {
         $description.hide();

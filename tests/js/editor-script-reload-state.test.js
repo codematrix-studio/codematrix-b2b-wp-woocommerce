@@ -131,3 +131,9 @@ test('Dynamic Rules initializer uses const for immutable page and tax snapshots'
   assert.match(dynamicEditor, /function initializeFormState\(\)[\s\S]*?const showtaxValue = jQuery\('#b2bking_rule_showtax_pro'\)\.val\(\)[\s\S]*?const taxShippingValue = jQuery\('#b2bking_rule_tax_shipping_pro'\)\.val\(\)/);
   assert.match(dynamicEditor, /function showHideRuleTypeDescription\(\)[\s\S]*?const \$description = jQuery\('#b2bking_rule_type_description'\);/);
 });
+
+
+test('Dynamic Rules cleanup and type-description helpers use const snapshots', () => {
+  assert.match(dynamicEditor, /function cleanupRuleIndividualEditor\(\)[\s\S]*?const controller = window\[controllerName\];/);
+  assert.match(dynamicEditor, /function showHideRuleTypeDescription\(\)[\s\S]*?const ruleType = jQuery\('#b2bking_rule_select_what_pro'\)\.val\(\)[\s\S]*?const \$description = jQuery\('#b2bking_rule_type_description'\)[\s\S]*?const descriptions = \{[\s\S]*?const infoIcon =/);
+});
