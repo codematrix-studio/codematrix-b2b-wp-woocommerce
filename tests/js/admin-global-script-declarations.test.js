@@ -536,7 +536,7 @@ const customerTableInitializer = source
   .split('// CRM Hub interactions use delegated native events')[0];
 
 test('customer table handlers use immutable DOM and CRM references', () => {
-  for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup', 'responseMessage', 'searchToggle', 'searchInput', 'exportItem', 'colvisButton']) {
+  for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup', 'responseMessage', 'searchToggle', 'searchInput', 'exportItem', 'colvisButton', '$lengthSelect', '$lengthWrapper', 'colvisMenu']) {
     assert.ok(customerTableInitializer.includes('const ' + name + ' ='));
     assert.ok(!customerTableInitializer.includes('var ' + name + ' ='));
   }
