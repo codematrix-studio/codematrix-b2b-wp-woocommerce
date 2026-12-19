@@ -8,14 +8,14 @@
 	"use strict";
 
 	$( document ).ready(function() {
-		var b2bkingOfferProductSelectorObserver = null;
+		let b2bkingOfferProductSelectorObserver = null;
 
 		// One controller owns all delegated listeners registered by initialize_elements().
 		// AJAX page navigation calls initialize_elements() again, so the previous set
 		// must be aborted before binding listeners for the replacement page.
-		var b2bkingAdminEventsController = null;
-		var b2bkingAdminPageGeneration = 0;
-		var b2bkingAdminPageTimeouts = new Set();
+		let b2bkingAdminEventsController = null;
+		let b2bkingAdminPageGeneration = 0;
+		const b2bkingAdminPageTimeouts = new Set();
 
 		function clearAdminPageTimeouts() {
 			b2bkingAdminPageTimeouts.forEach(function(timerId) {
