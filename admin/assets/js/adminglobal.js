@@ -3263,11 +3263,11 @@
 		updateAllProductsExceptVisibility();
 
 		function updateOneTimeFeeVisibility() {
-			var selectedWhat = $('#b2bking_rule_select_what').val();
-			var oneTimeOption = $('#b2bking_one_time');
-			var taxOptgroup = $('#b2bking_tax_options_optgroup');
-			var appliesSelect = $('#b2bking_rule_select_applies');
-			var cartOptgroup = $('#b2bking_cart_total_optgroup');
+			const selectedWhat = $('#b2bking_rule_select_what').val();
+			const oneTimeOption = $('#b2bking_one_time');
+			const taxOptgroup = $('#b2bking_tax_options_optgroup');
+			const appliesSelect = $('#b2bking_rule_select_applies');
+			const cartOptgroup = $('#b2bking_cart_total_optgroup');
 			
 			// Check if it's a tax rule
 			if (selectedWhat === 'add_tax_percentage' || selectedWhat === 'add_tax_amount') {
