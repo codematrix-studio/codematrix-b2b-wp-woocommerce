@@ -87,6 +87,9 @@ const bulkOrderCartNavigationHandlers = bulkOrderSection
 const bulkOrderCreamSearchIndicatorHandler = bulkOrderSection
   .split('// Native search icon state and clear control for the cream order form.')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
+const bulkOrderCreamSearchClearHandler = bulkOrderSection
+  .split("document.body.addEventListener('click', function(event){\\n\\t\\t\\t\\tvar clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');")[1]
+  .split('// Native delegated filter selection for the Indigo/Cream bulk-order form.')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -1113,4 +1116,21 @@ test('Cream search indicator uses scoped DOM and ancestor-loop bindings', () => 
   assert.ok(!bulkOrderCreamSearchIndicatorHandler.includes("var clearIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_clear');"));
   assert.ok(bulkOrderCreamSearchIndicatorHandler.includes("const searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');"));
   assert.ok(!bulkOrderCreamSearchIndicatorHandler.includes("var searchIcon = container.querySelector('.b2bking_bulkorder_cream_search_icon_search');"));
+});
+
+
+test('Cream search clear handler uses scoped DOM and ancestor-loop bindings', () => {
+  assert.ok(bulkOrderCreamSearchClearHandler.includes("const clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');"));
+  assert.ok(!bulkOrderCreamSearchClearHandler.includes("var clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');"));
+
+  assert.ok(bulkOrderCreamSearchClearHandler.includes('let container = clearButton;'));
+  assert.ok(!bulkOrderCreamSearchClearHandler.includes('var container = clearButton;'));
+  assert.ok(bulkOrderCreamSearchClearHandler.includes('for (let level = 0; level < 4 && container; level++)'));
+  assert.ok(!bulkOrderCreamSearchClearHandler.includes('for (var level = 0; level < 4 && container; level++)'));
+
+  assert.ok(bulkOrderCreamSearchClearHandler.includes("const searchField = container.querySelector('.b2bking_bulkorder_search_text_cream');"));
+  assert.ok(!bulkOrderCreamSearchClearHandler.includes("var searchField = container.querySelector('.b2bking_bulkorder_search_text_cream');"));
+  assert.ok(bulkOrderCreamSearchClearHandler.includes("searchField.value = '';"));
+  assert.ok(bulkOrderCreamSearchClearHandler.includes("searchField.dispatchEvent(new Event('input', { bubbles: true }));"));
+  assert.ok(bulkOrderCreamSearchClearHandler.includes('searchField.focus();'));
 });
