@@ -72,7 +72,7 @@ test('CSS polling and delayed dashboard rendering stop when their navigation is 
 });
 
 test('navigation after-callback does not modify a page opened by a newer request', () => {
-  const marker = 'var afterRequestId = b2bkingPageSwitchRequestId;';
+  const marker = 'const afterRequestId = b2bkingPageSwitchRequestId;';
   const start = adminSource.indexOf(marker);
   assert.notEqual(start, -1);
 
