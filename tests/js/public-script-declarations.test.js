@@ -1017,4 +1017,23 @@ test('single Indigo add-to-cart handler uses scoped click and fallback bindings'
   assert.ok(bulkOrderSingleIndigoAddHandler.includes("classes = $(textinput).attr('class');"));
   assert.ok(bulkOrderSingleIndigoAddHandler.includes("$(this).hasClass('configure')"));
   assert.ok(bulkOrderSingleIndigoAddHandler.includes("thisbutton.html(previousButtonContent);"));
+
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes('let productID = 0;'));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes("productID = item.split('_')[4];"));
+  assert.ok(!bulkOrderSingleIndigoAddHandler.includes('var productID = 0;'));
+
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes('const classList = classes.split(/\\s+/);'));
+  assert.ok(!bulkOrderSingleIndigoAddHandler.includes('var classList = classes.split(/\\s+/);'));
+
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes('const datavar = {'));
+  assert.ok(!bulkOrderSingleIndigoAddHandler.includes('var datavar = {'));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes('body: requestBody.toString()'));
+
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes('let qtyaddable = 9999999;'));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes('qtyaddable = parseInt(response, 10);'));
+  assert.ok(!bulkOrderSingleIndigoAddHandler.includes('var qtyaddable = 9999999;'));
+
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes("let theme = '';"));
+  assert.ok(bulkOrderSingleIndigoAddHandler.includes("theme = 'cream';"));
+  assert.ok(!bulkOrderSingleIndigoAddHandler.includes("var theme = '';"));
 });
