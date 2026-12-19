@@ -1029,7 +1029,7 @@
 
 				document.addEventListener('click', async function(event) {
 					const eventTarget = event.target instanceof Element ? event.target : null;
-					var target = eventTarget ? eventTarget.closest(
+					const target = eventTarget ? eventTarget.closest(
 						'.b2bking-crm-tab-btn, .b2bking-crm-save-notes, .b2bking-crm-file-dl-reg, ' +
 						'.b2bking-crm-file-dl, .b2bking-crm-file-view, .b2bking-crm-file-del, .b2bking-crm-upload-btn'
 					) : null;
@@ -1038,11 +1038,11 @@
 					}
 
 					if (target.matches('.b2bking-crm-tab-btn')) {
-						var panel = target.closest('.b2bking-crm-panel');
+						const panel = target.closest('.b2bking-crm-panel');
 						if (!panel) {
 							return;
 						}
-					var tab = target.dataset.tab;
+					const tab = target.dataset.tab;
 					panel.querySelectorAll('.b2bking-crm-tab-btn').forEach(function(button) {
 						button.classList.toggle('active', button === target);
 					});
@@ -1054,8 +1054,8 @@
 					}
 
 					if (target.matches('.b2bking-crm-save-notes')) {
-						var notesWrap = target.closest('.b2bking-crm-notes-wrap');
-						var notesField = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-textarea') : null;
+						const notesWrap = target.closest('.b2bking-crm-notes-wrap');
+						const notesField = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-textarea') : null;
 						var status = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-status') : null;
 						target.disabled = true;
 						try {
