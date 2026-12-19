@@ -939,11 +939,11 @@ function updateRulePreview() {
             customerGroupText = b2bking.drpro_guest_visitors;
         } else if (customerGroup === 'multiple_options') {
             // Check if multiple audiences are selected
-            var selectedAudiences = jQuery('.b2bking-pro-select-multiple-options').val();
+            const selectedAudiences = jQuery('.b2bking-pro-select-multiple-options').val();
             if (selectedAudiences && selectedAudiences.length > 0) {
                 if (selectedAudiences.length <= 2) {
                     // Show actual audience names for 1-2 selections
-                    var audienceNames = selectedAudiences.map(function(audienceId) {
+                    const audienceNames = selectedAudiences.map(function(audienceId) {
                         var option = jQuery('.b2bking-pro-select-multiple-options option[value="' + audienceId + '"]');
                         return option.text() || b2bking.drpro_audience + ' ' + audienceId;
                     });
@@ -957,11 +957,11 @@ function updateRulePreview() {
                 }
         } else if (customerGroup === 'specific_users') {
             // Check if specific users are selected
-            var selectedUsers = jQuery('#b2bking_specific_users_selector_pro').val();
+            const selectedUsers = jQuery('#b2bking_specific_users_selector_pro').val();
             if (selectedUsers && selectedUsers.length > 0) {
                 if (selectedUsers.length <= 2) {
                     // Show actual user names for 1-2 users
-                    var userNames = selectedUsers.map(function(userId) {
+                    const userNames = selectedUsers.map(function(userId) {
                         var option = jQuery('#b2bking_specific_users_selector_pro option[value="' + userId + '"]');
                         return option.text() || b2bking.drpro_user + ' ' + userId;
                     });
@@ -974,7 +974,7 @@ function updateRulePreview() {
                 customerGroupText = b2bking.drpro_specific_users;
             }
         } else if (customerGroup.startsWith('group_')) {
-            var groupId = customerGroup.replace('group_', '');
+            const groupId = customerGroup.replace('group_', '');
             var groupName = jQuery('#b2bking_rule_select_who_pro option[value="' + customerGroup + '"]').text();
             customerGroupText = groupName || b2bking.drpro_selected_b2b_group;
         }

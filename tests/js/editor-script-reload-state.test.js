@@ -283,3 +283,18 @@ test('Dynamic Rules preview uses const for currency and item-name snapshots', ()
   assert.equal((preview.match(/const itemNames = selectedItems\.map\(function\(itemId\)/g) || []).length, 2);
   assert.doesNotMatch(preview, /var (currencyCode|selectedItems|itemNames) =/);
 });
+
+
+test('Dynamic Rules preview uses const for audience, user and group identifiers', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes("const selectedAudiences = jQuery('.b2bking-pro-select-multiple-options').val();"));
+  assert.ok(preview.includes("const audienceNames = selectedAudiences.map(function(audienceId)"));
+  assert.ok(preview.includes("const selectedUsers = jQuery('#b2bking_specific_users_selector_pro').val();"));
+  assert.ok(preview.includes("const userNames = selectedUsers.map(function(userId)"));
+  assert.ok(preview.includes("const groupId = customerGroup.replace('group_', '');"));
+  assert.doesNotMatch(preview, /var (selectedAudiences|audienceNames|selectedUsers|userNames|groupId) =/);
+});
