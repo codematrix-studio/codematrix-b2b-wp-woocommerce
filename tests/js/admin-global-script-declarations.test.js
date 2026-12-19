@@ -42,3 +42,31 @@ test('native delegated handler uses immutable event target references', () => {
   assert.ok(addNativeDelegatedHandler.includes('handler.call(matchedElement, event);'));
   assert.ok(addNativeDelegatedHandler.includes('{ signal: b2bkingAdminEventsController.signal }'));
 });
+
+
+const showAdminRequestError = source
+  .split('function showB2BKingAdminRequestError(context, error) {')[1]
+  .split('function b2bkingAdminSelect2Transport(params, success, failure, context) {')[0];
+
+const select2Transport = source
+  .split('function b2bkingAdminSelect2Transport(params, success, failure, context) {')[1]
+  .split('function isCurrentAdminPage(generation, controller) {')[0];
+
+test('admin request error fallback uses immutable message and notice references', () => {
+  for (const name of ['title', 'message', 'notice', 'target']) {
+    assert.ok(showAdminRequestError.includes('const ' + name + ' ='));
+    assert.ok(!showAdminRequestError.includes('var ' + name + ' ='));
+    assert.ok(!showAdminRequestError.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(showAdminRequestError.includes('notice.textContent = message;'));
+  assert.ok(showAdminRequestError.includes('target.insertBefore(notice, target.firstChild);'));
+});
+
+test('Select2 transport keeps the request reference immutable', () => {
+  assert.ok(select2Transport.includes('const request = jQuery.ajax(params);'));
+  assert.ok(!select2Transport.includes('var request = jQuery.ajax(params);'));
+  assert.ok(!select2Transport.includes('let request = jQuery.ajax(params);'));
+  assert.ok(select2Transport.includes('request.done(success);'));
+  assert.ok(select2Transport.includes('return request;'));
+});
