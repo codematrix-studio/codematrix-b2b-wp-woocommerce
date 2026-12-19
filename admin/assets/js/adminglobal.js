@@ -4567,7 +4567,7 @@
 	        			});
  			          },
  			          error: function(xhr, status, error){
- 							var previousRows = $tbody.data('b2bkingPreviousSortRows') || [];
+ 							const previousRows = $tbody.data('b2bkingPreviousSortRows') || [];
  							if (previousRows.length) {
  								previousRows.forEach(function(row) {
  									$tbody.append(row);
@@ -4670,8 +4670,8 @@
 	 	/* registration fields opacity */
 	 	function set_registration_fields_opacity(){
  		 	jQuery('tr.type-b2bking_custom_field, tr.type-b2bking_custom_role, tr.type-b2bking_offer, tr.type-b2bking_grule, tr.type-b2bking_rule, tr.type-b2bking_quote_field').each(function(){
- 		 		let row = $(this);
- 				let checkbox = $(this).find('.b2bking_status .b2bking_switch_input');
+ 		 		const row = $(this);
+ 				const checkbox = $(this).find('.b2bking_status .b2bking_switch_input');
  				if (checkbox.is(':checked')){
  					row.css('opacity','1');
  				} else {
