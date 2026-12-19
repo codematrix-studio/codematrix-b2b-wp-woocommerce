@@ -1614,6 +1614,17 @@ test('tiered table click handler uses immutable range snapshots', () => {
   assert.ok(tieredTableClickHandler.includes("let setqty = values.length === 2"));
   assert.ok(tieredTableClickHandler.includes("setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);"));
   assert.ok(tieredTableClickHandler.includes("quantityInput.dispatchEvent(new Event('change', {bubbles: true}));"));
+
+  assert.ok(tieredTableClickHandler.includes("const exclusiveUpper = upperValueText.charAt(0) === '<';"));
+  assert.ok(tieredTableClickHandler.includes('let setqty = values.length === 2'));
+  assert.ok(tieredTableClickHandler.includes('setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);'));
+  for (const name of ['exclusiveUpper', 'quantityInput', 'min', 'max']) {
+    assert.ok(!tieredTableClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(!tieredTableClickHandler.includes('var setqty ='));
+  assert.ok(tieredTableClickHandler.includes('const quantityInput = document.querySelector(\'input[name=quantity]\');'));
+  assert.ok(tieredTableClickHandler.includes('const min = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute(\'min\'), 1);'));
+  assert.ok(tieredTableClickHandler.includes('const max = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute(\'max\'), 999999999);'));
 });
 
 
