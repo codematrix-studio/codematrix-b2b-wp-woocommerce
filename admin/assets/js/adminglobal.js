@@ -2525,13 +2525,13 @@
 				let itemsArray = field.split('|');
 				itemsArray.forEach(function(item){
 					if (item !== 'no'){
-						var idimg = 'b2bking_img_logo'+thumbnr;
-						var imgToExport = document.getElementById(idimg);
-						var canvas = document.createElement('canvas');
+						const idimg = 'b2bking_img_logo'+thumbnr;
+						const imgToExport = document.getElementById(idimg);
+						const canvas = document.createElement('canvas');
 						canvas.width = imgToExport.width; 
 						canvas.height = imgToExport.height; 
 						canvas.getContext('2d').drawImage(imgToExport, 0, 0);
-						let datau = canvas.toDataURL("image/png"); 
+						const datau = canvas.toDataURL("image/png"); 
 						thumbnr++;
 						thumbnails.push(datau);
 					} else {
