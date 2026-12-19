@@ -1560,6 +1560,7 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(!contentSelectorInitializer.includes('var searchTypes ='));
   assert.ok(!contentSelectorInitializer.includes('var selectedIds ='));
   assert.ok(contentSelectorInitializer.includes('let isTextMode = false;'));
+  assert.ok(!contentSelectorInitializer.includes('var isTextMode ='));
 });
 
 
