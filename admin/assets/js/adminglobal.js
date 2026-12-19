@@ -980,11 +980,11 @@
 
 					// Column visibility — custom dropdown using DataTables column API.
 					function bkBuildColvisMenu() {
-						var $menu = $('#b2bking_dt_colvis_menu').empty();
+						const $menu = $('#b2bking_dt_colvis_menu').empty();
 						customersTable.columns().every(function() {
-							var col = this;
-							var title = $(col.header()).text().trim();
-							var item = $('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
+							const col = this;
+							const title = $(col.header()).text().trim();
+							const item = $('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
 								.toggleClass('b2bking-dt-colvis-active', col.visible())
 								.text(title);
 							item[0].addEventListener('click', function(event) {
