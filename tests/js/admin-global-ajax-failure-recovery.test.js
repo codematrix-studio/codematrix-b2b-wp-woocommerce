@@ -334,19 +334,19 @@ test('shared Select2 transport does not replace Select2 response processing or r
 
 
 test('disable-AJAX recovery button reports a failed setting request', () => {
-  const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'var pageSwitchRequest = jQuery.post(');
+  const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'const pageSwitchRequest = jQuery.post(');
   assert.match(code, /b2bking_disable_ajax_loading[\s\S]*?\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /Disable AJAX loading setting/);
 });
 
 test('disable-AJAX recovery button restores its original label and enabled state after failure', () => {
-  const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'var pageSwitchRequest = jQuery.post(');
+  const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'const pageSwitchRequest = jQuery.post(');
   assert.match(code, /originalButtonText/);
   assert.match(code, /\.text\(originalButtonText\)\.prop\('disabled', false\)/);
 });
 
 test('disable-AJAX request locks the button during the pending request to prevent duplicate submissions', () => {
-  const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'var pageSwitchRequest = jQuery.post(');
+  const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'const pageSwitchRequest = jQuery.post(');
   assert.match(code, /\.prop\('disabled', true\)/);
 });
 
