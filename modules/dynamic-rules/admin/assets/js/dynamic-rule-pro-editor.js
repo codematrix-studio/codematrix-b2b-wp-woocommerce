@@ -1625,10 +1625,10 @@ function validateDynamicRuleForm() {
     }
     
     // Initialize conditional visibility for Pay Tax in Cart
-    var showtaxValue = jQuery('#b2bking_rule_showtax_pro').val();
+    const showtaxValue = jQuery('#b2bking_rule_showtax_pro').val();
     if (showtaxValue === 'display_only') {
         jQuery('#tax-shipping-container').show();
-        var taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();
+        const taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();
         if (taxShippingValue === 'yes') {
             jQuery('#tax-shipping-rate-container').show();
         }
@@ -1689,13 +1689,13 @@ function showMessageEditor(type, message, time = 3000, hidepreview = false) {
 }
 
 function showSaveSuccessNotification() {
-    var header = jQuery('.b2bking_dynamic_rule_pro_editor_header');
+    const header = jQuery('.b2bking_dynamic_rule_pro_editor_header');
     
     // Remove any existing notification
     jQuery('.b2bking_dynamic_rule_pro_editor_save_success_notification').remove();
     
     // Create notification element
-    var notification = jQuery('<div class="b2bking_dynamic_rule_pro_editor_save_success_notification">' +
+    const notification = jQuery('<div class="b2bking_dynamic_rule_pro_editor_save_success_notification">' +
         '<div class="b2bking_dynamic_rule_pro_editor_save_success_notification_content">' +
         '<svg class="b2bking_dynamic_rule_pro_editor_save_success_notification_icon" width="20" height="20" viewBox="0 0 20 20" fill="none">' +
         '<path d="M16.6667 5L7.50004 14.1667L3.33337 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -1719,7 +1719,7 @@ function updateCardNumbers() {
         return;
     }
 
-    var generation = b2bkingDynamicRuleEditorGeneration;
+    const generation = b2bkingDynamicRuleEditorGeneration;
     updateCardNumbersPending = true;
     window.b2bkingDynamicRuleEditorCardNumbersPending = true;
 

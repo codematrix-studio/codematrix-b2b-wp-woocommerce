@@ -540,3 +540,28 @@ test('Dynamic Rules country and tax validation use const for field snapshots', (
   assert.ok(validation.includes("const $taxName = jQuery('#b2bking_rule_taxname_pro');"));
   assert.doesNotMatch(validation, /var (\$paymentMethodName|requiresCountries|\$countries|requiresTaxName|\$taxName) =/);
 });
+
+
+test('Dynamic Rules notification and card lifecycle use const for stable references', () => {
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+  const notification = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showSaveSuccessNotification() {'),
+    dynamicEditor.indexOf('function updateCardNumbers() {')
+  );
+  const cardNumbers = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateCardNumbers() {'),
+    dynamicEditor.indexOf('function initializeCountriesSelect2(retryCount) {')
+  );
+
+  assert.ok(validation.includes("const showtaxValue = jQuery('#b2bking_rule_showtax_pro').val();"));
+  assert.ok(validation.includes("const taxShippingValue = jQuery('#b2bking_rule_tax_shipping_pro').val();"));
+  assert.ok(notification.includes("const header = jQuery('.b2bking_dynamic_rule_pro_editor_header');"));
+  assert.ok(notification.includes('const notification = jQuery('));
+  assert.ok(cardNumbers.includes('const generation = b2bkingDynamicRuleEditorGeneration;'));
+  assert.doesNotMatch(validation, /var (showtaxValue|taxShippingValue) =/);
+  assert.doesNotMatch(notification, /var (header|notification) =/);
+  assert.doesNotMatch(cardNumbers, /var generation =/);
+});
