@@ -420,3 +420,25 @@ test('Group Rule gold-border and content helpers use const for immutable DOM sna
   assert.doesNotMatch(notification, /var header =/);
   assert.doesNotMatch(contentChecker, /var isDefaultOption =/);
 });
+
+
+test('Group Rule save timing and required-field validation use const snapshots', () => {
+  const saveFunction = extractBetween(
+    'function saveRule() {',
+    'function validateGroupRuleForm() {',
+    'Group Rule save handler'
+  );
+  const validation = extractBetween(
+    'function validateGroupRuleForm() {',
+    'function scrollEditorToTop() {',
+    'Group Rule form validation helper'
+  );
+
+  assert.ok(saveFunction.includes('const elapsedTime = Date.now() - loadingStartTime;'));
+  assert.ok(saveFunction.includes('const minLoadingTime = 500;'));
+  assert.ok(validation.includes("const operator = jQuery('#b2bking_rule_operator').val();"));
+  assert.ok(validation.includes("const minEl = document.getElementById('b2bking_rule_threshold_min');"));
+  assert.ok(validation.includes("const maxEl = document.getElementById('b2bking_rule_threshold_max');"));
+  assert.doesNotMatch(saveFunction, /var (elapsedTime|minLoadingTime) =/);
+  assert.doesNotMatch(validation, /var (operator|minEl|maxEl) =/);
+});

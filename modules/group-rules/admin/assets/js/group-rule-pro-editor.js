@@ -630,8 +630,8 @@ function saveRule() {
             }
 
             // Ensure minimum loading time of 0.5 seconds
-            var elapsedTime = Date.now() - loadingStartTime;
-            var minLoadingTime = 500; // 0.5 seconds
+            const elapsedTime = Date.now() - loadingStartTime;
+            const minLoadingTime = 500; // 0.5 seconds
             
             if (elapsedTime < minLoadingTime) {
                 if (b2bkingGroupRuleEditorRestoreButtonTimeout) {
@@ -671,10 +671,10 @@ function validateGroupRuleForm() {
     });
 
     // Conditional validations via customValidity so native bubble is used
-    var operator = jQuery('#b2bking_rule_operator').val();
+    const operator = jQuery('#b2bking_rule_operator').val();
     if (operator === 'between') {
-        var minEl = document.getElementById('b2bking_rule_threshold_min');
-        var maxEl = document.getElementById('b2bking_rule_threshold_max');
+        const minEl = document.getElementById('b2bking_rule_threshold_min');
+        const maxEl = document.getElementById('b2bking_rule_threshold_max');
         if (!jQuery(minEl).val()) {
             minEl.setCustomValidity(b2bking.grpro_between_values_required);
         }
