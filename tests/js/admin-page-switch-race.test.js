@@ -26,7 +26,7 @@ test('admin page switch aborts the previous AJAX request before starting a new o
   const block = extractPageSwitch();
   const requestId = block.indexOf('const pageSwitchRequestId = ++b2bkingPageSwitchRequestId;');
   const abort = block.indexOf('b2bkingPageSwitchRequest.abort();');
-  const post = block.indexOf('var pageSwitchRequest = jQuery.post(');
+  const post = block.indexOf('const pageSwitchRequest = jQuery.post(');
 
   assert.notEqual(requestId, -1);
   assert.notEqual(abort, -1);
@@ -63,7 +63,7 @@ test('superseded page-switch responses cannot render or initialize a previous pa
 
 test('CSS polling and delayed dashboard rendering stop when their navigation is superseded', () => {
   const block = extractPageSwitch();
-  const cssFunction = block.slice(block.indexOf('var checkCSS = function()'));
+  const cssFunction = block.slice(block.indexOf('const checkCSS = function()'));
   const renderTimer = block.slice(block.indexOf('b2bkingPageSwitchRenderTimer = setTimeout'));
 
   assert.match(cssFunction, /pageSwitchRequestId !== b2bkingPageSwitchRequestId/);
