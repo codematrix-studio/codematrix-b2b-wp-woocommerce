@@ -5966,7 +5966,7 @@
 		});
 		addNativeDelegatedHandler('click', '.b2bking-collapse-all', function(e) {
 		    e.preventDefault();
-		    var $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
+		    const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
 		    $containers.addClass('collapsed').find('.b2bking-group-content').hide();
 		});
 
