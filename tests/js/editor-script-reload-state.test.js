@@ -735,3 +735,23 @@ test('Dynamic Rules exclusion handling uses const for option filtering snapshots
   assert.ok(visibility.includes("const nameText = excludingOption.find('.applies-name').text();"));
   assert.doesNotMatch(visibility, /var (hideExcludingTypes|shouldHideExcluding|currentAppliesTo|descText|nameText) =/);
 });
+
+
+test('Dynamic Rules selector visibility helpers use const for selection and DOM snapshots', () => {
+  const searchVisibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideSearchContainer() {'),
+    dynamicEditor.indexOf('function showHideUserSelectors() {')
+  );
+  const userVisibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideUserSelectors() {'),
+    dynamicEditor.indexOf('function initializeSelect2Search() {')
+  );
+
+  assert.ok(searchVisibility.includes("const appliesTo = jQuery('#b2bking_rule_select_applies_pro').val();"));
+  assert.ok(searchVisibility.includes("const searchContainer = jQuery('#b2bking_rule_select_applies_multiple_options_container_pro');"));
+  assert.ok(userVisibility.includes("const who = jQuery('#b2bking_rule_select_who_pro').val();"));
+  assert.ok(userVisibility.includes("const multipleOptionsSelector = jQuery('#b2bking_select_multiple_options_selector_pro');"));
+  assert.ok(userVisibility.includes("const specificUsersSelector = jQuery('#b2bking_specific_users_selector_container_pro');"));
+  assert.doesNotMatch(searchVisibility, /var (appliesTo|searchContainer) =/);
+  assert.doesNotMatch(userVisibility, /var (who|multipleOptionsSelector|specificUsersSelector) =/);
+});

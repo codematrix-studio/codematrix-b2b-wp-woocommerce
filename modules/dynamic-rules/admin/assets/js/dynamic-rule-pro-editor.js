@@ -2161,8 +2161,8 @@ function showHideDiscountOptions() {
 
 // Show/hide search container based on applies to selection
 function showHideSearchContainer() {
-    var appliesTo = jQuery('#b2bking_rule_select_applies_pro').val();
-    var searchContainer = jQuery('#b2bking_rule_select_applies_multiple_options_container_pro');
+    const appliesTo = jQuery('#b2bking_rule_select_applies_pro').val();
+    const searchContainer = jQuery('#b2bking_rule_select_applies_multiple_options_container_pro');
     
     if (appliesTo === 'multiple_options' || appliesTo === 'excluding_multiple_options') {
         searchContainer.show();
@@ -2177,9 +2177,9 @@ function showHideSearchContainer() {
 
 // Show/hide user selectors based on who selection
 function showHideUserSelectors() {
-    var who = jQuery('#b2bking_rule_select_who_pro').val();
-    var multipleOptionsSelector = jQuery('#b2bking_select_multiple_options_selector_pro');
-    var specificUsersSelector = jQuery('#b2bking_specific_users_selector_container_pro');
+    const who = jQuery('#b2bking_rule_select_who_pro').val();
+    const multipleOptionsSelector = jQuery('#b2bking_select_multiple_options_selector_pro');
+    const specificUsersSelector = jQuery('#b2bking_specific_users_selector_container_pro');
     
     if (who === 'multiple_options') {
         multipleOptionsSelector.show();
