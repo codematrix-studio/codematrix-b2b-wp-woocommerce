@@ -69,6 +69,9 @@ const variationRequiredMultipleHandler = source
 const blocksPaymentMethodUpdateHandler = source
   .split('// Serialize Store API payment-method session updates.')[1]
   .split('function refreshmethods()')[0];
+const orderPayRefreshMethodsHandler = source
+  .split('function refreshmethods(){')[1]
+  .split('// Normalize classic bulk-order quantities')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1742,4 +1745,17 @@ test('Blocks payment-method updates use scoped request snapshots and mutable suc
   assert.ok(!blocksPaymentMethodUpdateHandler.includes('var paymentMethodInput = event.target;'));
   assert.ok(blocksPaymentMethodUpdateHandler.includes('paymentMethod: String(paymentMethodInput.value || \'\'),'));
   assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bking_send_pending_blocks_payment_method_update();'));
+});
+
+
+test('order-pay refresh keeps changing payment method values mutable', () => {
+  assert.ok(orderPayRefreshMethodsHandler.includes("let paymentMethod = $('input[name=\"payment_method\"]:checked').val();"));
+  assert.ok(orderPayRefreshMethodsHandler.includes("paymentMethod = b2bking_display_settings.paymentmethod;"));
+  assert.ok(!orderPayRefreshMethodsHandler.includes("var paymentMethod = $('input[name=\"payment_method\"]:checked').val();"));
+
+  assert.ok(orderPayRefreshMethodsHandler.includes('let paymentMethodTitle ='));
+  assert.ok(orderPayRefreshMethodsHandler.includes('paymentMethodTitle ='));
+  assert.ok(!orderPayRefreshMethodsHandler.includes('var paymentMethodTitle ='));
+  assert.ok(orderPayRefreshMethodsHandler.includes('payment_method: paymentMethod,'));
+  assert.ok(orderPayRefreshMethodsHandler.includes('payment_method_title: paymentMethodTitle,'));
 });
