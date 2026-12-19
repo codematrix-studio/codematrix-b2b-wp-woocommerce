@@ -35,7 +35,7 @@ test('report export snapshot starts unavailable until a valid response is receiv
 test('starting a new report request invalidates the previous export snapshot before aborting old work', () => {
   const invalidate = reportsRequest.indexOf('latest_reports_data = null;');
   const abortPrevious = reportsRequest.indexOf('b2bkingReportsDataRequest.abort();');
-  const request = reportsRequest.indexOf('var reportsRequest = $.post(');
+  const request = reportsRequest.indexOf('const reportsRequest = $.post(');
 
   assert.ok(invalidate !== -1 && abortPrevious !== -1 && request !== -1);
   assert.ok(invalidate < abortPrevious && invalidate < request);
