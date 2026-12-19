@@ -1223,3 +1223,20 @@ test('admin sorting recovery and registration opacity use immutable DOM snapshot
   assert.ok(!registrationFieldOpacityInitializer.includes('let row ='));
   assert.ok(!registrationFieldOpacityInitializer.includes('let checkbox ='));
 });
+
+
+const registrationStatusToggleHandler = source
+  .split("addNativeDelegatedHandler('change', '.b2bking_switch_input'")[1]
+  .split("addNativeDelegatedHandler('change', '.b2bking_switch_input_required'")[0];
+
+test('registration status toggle preserves immutable request and rollback snapshots', () => {
+  assert.equal((registrationStatusToggleHandler.match(/const datavar = \{/g) || []).length, 2);
+  assert.ok(registrationStatusToggleHandler.includes('const checkbox = $(this);'));
+  assert.ok(registrationStatusToggleHandler.includes('const previousEnabled = !datavar.enabled;'));
+  assert.ok(registrationStatusToggleHandler.includes("const poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');"));
+  assert.ok(!registrationStatusToggleHandler.includes('var datavar ='));
+  assert.ok(!registrationStatusToggleHandler.includes('var checkbox ='));
+  assert.ok(!registrationStatusToggleHandler.includes('var previousEnabled ='));
+  assert.ok(!registrationStatusToggleHandler.includes('let poststate ='));
+  assert.ok(registrationStatusToggleHandler.includes('checkbox.prop(\'checked\', previousEnabled);'));
+});
