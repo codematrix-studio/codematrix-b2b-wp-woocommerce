@@ -57,6 +57,10 @@ const purchaseListProductPageChangeHandler = source
 const purchaseListProductPageInputHandler = source
   .split("document.body.addEventListener('input', function(event){")[1]
   .split("document.body.addEventListener('keydown', function(event){")[0];
+const purchaseListProductPageKeydownHandler = source
+  .split("document.body.addEventListener('keydown', function(event){", source.indexOf("// Выбор списка, ввод названия нового списка"))
+  .join("document.body.addEventListener('keydown', function(event){")
+  .split('// Инициализируем состояние всех блоков списка покупок')[0];
 const subaccountLoginHandler = subaccountSwitchHandlers
   .split('// when clicking shop as customer')[1]
   .split("document.addEventListener('click', function(event){")[0];
@@ -1445,4 +1449,21 @@ test('product-page purchase-list input handler uses immutable event snapshots', 
   }
   assert.ok(purchaseListProductPageInputHandler.includes("if (status) status.textContent = '';"));
   assert.ok(purchaseListProductPageInputHandler.includes('updateProductPagePurchaseList(wrap);'));
+});
+
+
+test('product-page purchase-list keydown handler uses immutable event snapshots', () => {
+  for (const declaration of [
+    "const input = event.target.closest('.b2bking_purchaselist_productpage_name');",
+    "const wrap = input.closest('.b2bking_purchaselist_productpage_wrap');",
+    "const button = wrap ? wrap.querySelector('.b2bking_purchaselist_productpage_add_button') : null;"
+  ]) {
+    assert.ok(purchaseListProductPageKeydownHandler.includes(declaration));
+  }
+  for (const name of ['input', 'wrap', 'button']) {
+    assert.ok(!purchaseListProductPageKeydownHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListProductPageKeydownHandler.includes("if (!input || event.key !== 'Enter') return;"));
+  assert.ok(purchaseListProductPageKeydownHandler.includes('event.preventDefault();'));
+  assert.ok(purchaseListProductPageKeydownHandler.includes('if (button) button.click();'));
 });
