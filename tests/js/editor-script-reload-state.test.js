@@ -525,3 +525,18 @@ test('Dynamic Rules payment and shipping validation use const for field snapshot
   assert.ok(validation.includes("const $shippingMethod = jQuery('#b2bking_rule_shippingmethod_pro');"));
   assert.doesNotMatch(validation, /var (requiresPaymentMethodOther|\$paymentMethodOther|\$paymentMethodPercentAmount|\$paymentMethodDiscountSurcharge|\$shippingMethod) =/);
 });
+
+
+test('Dynamic Rules country and tax validation use const for field snapshots', () => {
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+
+  assert.ok(validation.includes("const $paymentMethodName = jQuery('#b2bking_rule_paymentmethod_name_pro');"));
+  assert.ok(validation.includes("const requiresCountries = ['tax_exemption_user', 'tax_exemption'].indexOf(ruleType) !== -1;"));
+  assert.ok(validation.includes("const $countries = jQuery('#b2bking_rule_countries_pro');"));
+  assert.ok(validation.includes("const requiresTaxName = ['add_tax_percentage', 'add_tax_amount'].indexOf(ruleType) !== -1;"));
+  assert.ok(validation.includes("const $taxName = jQuery('#b2bking_rule_taxname_pro');"));
+  assert.doesNotMatch(validation, /var (\$paymentMethodName|requiresCountries|\$countries|requiresTaxName|\$taxName) =/);
+});

@@ -1588,7 +1588,7 @@ function validateDynamicRuleForm() {
     
     // Validate payment method name for rename_purchase_order
     if (ruleType === 'rename_purchase_order') {
-        var $paymentMethodName = jQuery('#b2bking_rule_paymentmethod_name_pro');
+        const $paymentMethodName = jQuery('#b2bking_rule_paymentmethod_name_pro');
         if (!$paymentMethodName.val().trim()) {
             markCardAsInvalid($paymentMethodName);
             if ($paymentMethodName[0] && $paymentMethodName[0].reportValidity) {
@@ -1599,9 +1599,9 @@ function validateDynamicRuleForm() {
     }
     
     // Validate countries for tax_exemption_user and tax_exemption
-    var requiresCountries = ['tax_exemption_user', 'tax_exemption'].indexOf(ruleType) !== -1;
+    const requiresCountries = ['tax_exemption_user', 'tax_exemption'].indexOf(ruleType) !== -1;
     if (requiresCountries) {
-        var $countries = jQuery('#b2bking_rule_countries_pro');
+        const $countries = jQuery('#b2bking_rule_countries_pro');
         if (!$countries.val() || $countries.val().length === 0) {
             markCardAsInvalid($countries);
             if ($countries[0] && $countries[0].reportValidity) {
@@ -1612,9 +1612,9 @@ function validateDynamicRuleForm() {
     }
     
     // Validate tax name for add_tax_percentage and add_tax_amount
-    var requiresTaxName = ['add_tax_percentage', 'add_tax_amount'].indexOf(ruleType) !== -1;
+    const requiresTaxName = ['add_tax_percentage', 'add_tax_amount'].indexOf(ruleType) !== -1;
     if (requiresTaxName) {
-        var $taxName = jQuery('#b2bking_rule_taxname_pro');
+        const $taxName = jQuery('#b2bking_rule_taxname_pro');
         if (!$taxName.val().trim()) {
             markCardAsInvalid($taxName);
             if ($taxName[0] && $taxName[0].reportValidity) {
