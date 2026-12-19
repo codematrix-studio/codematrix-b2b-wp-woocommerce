@@ -2970,7 +2970,7 @@
 				username = $select.data('selected-user-login');
 				if (!username) {
 					// Fallback: try to get from Select2 data
-					var selectedData = $select.select2('data');
+					const selectedData = $select.select2('data');
 					if (selectedData && selectedData.length > 0 && selectedData[0].user_login) {
 						username = selectedData[0].user_login;
 					}
@@ -2992,7 +2992,7 @@
 
 			// Get content and check if username already exists
 			let content = $("#b2bking_category_users_textarea").val();
-			let usersarray = content.split(',');
+			const usersarray = content.split(',');
 			let exists = 0;
 
 			$.each( usersarray, function( i, val ) {
