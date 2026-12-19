@@ -219,7 +219,7 @@
 		window.page_switch = function(switchto, userid = 0, ruleid = 0){
 
 			// Only the latest navigation request may render into #wpbody-content.
-			var pageSwitchRequestId = ++b2bkingPageSwitchRequestId;
+			const pageSwitchRequestId = ++b2bkingPageSwitchRequestId;
 
 			// Stop any previous request and page-specific timers before starting a new navigation.
 			if (b2bkingPageSwitchRequest && typeof b2bkingPageSwitchRequest.abort === 'function') {
@@ -248,7 +248,7 @@
 			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
 
 			// 2. Get page content
-			var datavar = {
+			const datavar = {
 		        action: 'b2bking_get_page_content',
 		        security: b2bking.security,
 		        page: switchto,
@@ -263,7 +263,7 @@
 					return;
 				}
 				if (jQuery('#b2bking_admin_overlay').length > 0) {
-					var errorHtml = '<div style="' +
+					const errorHtml = '<div style="' +
 						'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(25, 24, 33, 0.95); ' +
 						'display: flex; align-items: center; justify-content: center; z-index: 999999; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;' +
 						'">' +
@@ -316,7 +316,7 @@
 					jQuery('#b2bking_admin_overlay').html(errorHtml);
 					
 					// Native hover listeners for the temporary admin error overlay.
-					var disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');
+					const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');
 					if (disableAjaxButton) {
 						disableAjaxButton.addEventListener('mouseenter', function() {
 							jQuery(this).css('transform', 'translateY(-2px)').css('box-shadow', '0 6px 16px rgba(144, 106, 29, 0.4)');
@@ -336,7 +336,7 @@
 					
 					if (disableAjaxButton) {
 						disableAjaxButton.addEventListener('click', function() {
-							var originalButtonText = jQuery(this).text();
+							const originalButtonText = jQuery(this).text();
 							jQuery(this).text('Disabling...').prop('disabled', true);
 							jQuery.post(ajaxurl, {
 								action: 'b2bking_disable_ajax_loading',
