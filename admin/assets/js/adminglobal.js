@@ -1167,25 +1167,25 @@
 
 					if (target.matches('.b2bking-crm-upload-btn')) {
 						event.preventDefault();
-						var userId = target.dataset.userId;
+						const userId = target.dataset.userId;
 						if (typeof wp === 'undefined' || !wp.media) {
 							return;
 						}
-					var frame = wp.media({
+					const frame = wp.media({
 							title: b2bking.select_file,
 							button: { text: b2bking.use_file },
 							multiple: false
 						});
 					frame.on('select', async function() {
-						var attachment = frame.state().get('selection').first().toJSON();
+						const attachment = frame.state().get('selection').first().toJSON();
 						try {
-							var uploadResponse = await crmPost({
+							const uploadResponse = await crmPost({
 								action: 'b2bking_crm_upload_file',
 								security: b2bking.security,
 								attachment_id: attachment.id,
 								user_id: userId
 							});
-							var uploadResult = await uploadResponse.json();
+							const uploadResult = await uploadResponse.json();
 							if (!uploadResponse.ok || !uploadResult.success) {
 								throw new Error('CRM file upload request failed');
 							}
