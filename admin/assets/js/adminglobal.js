@@ -1970,7 +1970,7 @@
 
 			// make table into datatables
 			let filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();
-			var reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({
+			const reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({
 				dom: 'Bfrtip',
 				buttons: {
 				    buttons: [
