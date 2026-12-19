@@ -1535,3 +1535,29 @@ test('initial order customer synchronization uses immutable customer and request
   assert.ok(!initialOrderCustomerSync.includes('var datavar ='));
   assert.ok(initialOrderCustomerSync.includes('if (customeruser !== undefined)'));
 });
+
+
+const userSelectorChangeHandler = source
+  .split("$('#b2bking_user_selector').on('change', function() {")[1]
+  .split('// Initialize content selector with AJAX search')[0];
+const contentSelectorInitializer = source
+  .split("if ($('#b2bking_content_selector').length) {")[1]
+  .split('// Function to initialize offer product selectors')[0];
+
+test('dynamic rule user/content selectors use immutable selected IDs and DOM references', () => {
+  assert.ok(userSelectorChangeHandler.includes('const selectedIds = $(this).val();'));
+  assert.ok(!userSelectorChangeHandler.includes('var selectedIds ='));
+  for (const declaration of [
+    "const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');",
+    "const $toggleButton = $('<button type="button" class="b2bking-toggle-input b2bking-rules-toggle"",
+    'const searchTypes = [];',
+    'const selectedIds = $(this).val();'
+  ]) {
+    assert.ok(contentSelectorInitializer.includes(declaration));
+  }
+  assert.ok(!contentSelectorInitializer.includes('var $rulesContainer ='));
+  assert.ok(!contentSelectorInitializer.includes('var $toggleButton ='));
+  assert.ok(!contentSelectorInitializer.includes('var searchTypes ='));
+  assert.ok(!contentSelectorInitializer.includes('var selectedIds ='));
+  assert.ok(contentSelectorInitializer.includes('let isTextMode = false;'));
+});
