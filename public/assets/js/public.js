@@ -5105,24 +5105,24 @@ const datavar = {
 		
 		// Открытие карточки товара из строки purchase list.
 		document.body.addEventListener('click', function(event){
-			var product = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
+			const product = event.target.closest('.b2bking_bulkorder_form_container_content_line_product');
 			if (!product) return;
-			var url = product.getAttribute('data-url');
+			const url = product.getAttribute('data-url');
 			if (url) window.open(url, '_blank');
 		});
 
 		// Download Purchase Lists
 		// Скачивание прайс-листа из списка покупок.
 		document.addEventListener('click', function(event){
-			var button = event.target.closest('.b2bking_download_list_button');
+			const button = event.target.closest('.b2bking_download_list_button');
 			if (!button) return;
 			event.stopPropagation();
 			event.preventDefault();
-			var listClass = Array.from(button.classList).find(function(className){
+			const listClass = Array.from(button.classList).find(function(className){
 				return className.indexOf('id_') !== -1;
 			});
 			if (!listClass) return;
-			var listId = listClass.split('_')[1];
+			const listId = listClass.split('_')[1];
 			window.location = b2bking_display_settings.ajaxurl + '?action=b2bkingdownloadpurchaselist&list=' + encodeURIComponent(listId) + '&security=' + encodeURIComponent(b2bking_display_settings.security);
 		});
 
