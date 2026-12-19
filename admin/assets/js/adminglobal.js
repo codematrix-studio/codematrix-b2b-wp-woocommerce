@@ -5758,7 +5758,7 @@
 				$inputContainer.append($toggleButton);
 				
 				// Toggle functionality
-				var isTextMode = false;
+				let isTextMode = false;
 				$toggleButton[0].addEventListener('click', function(e) {
 					e.preventDefault();
 					e.stopPropagation();
@@ -5849,7 +5849,7 @@
 						if ($selectedOption.length > 0) {
 							const price = $selectedOption.data('price');
 							if (price) {
-								var $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');
+								const $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');
 								$priceInput.val(price);
 							}
 						}
@@ -5868,7 +5868,7 @@
 				if (existingValue) {
 					if (existingValue.startsWith('product_')) {
 						// It's a product ID, try to pre-populate the dropdown
-						var productId = existingValue.replace('product_', '');
+						const productId = existingValue.replace('product_', '');
 
 						// Use exact search with the "exact" prefix
 						$.post(ajaxurl, {
@@ -5879,8 +5879,8 @@
 						}, function(response) {
 							if (response.success && response.data.length > 0) {
 								// Find the exact match for our product ID
-								var matchingProduct = null;
-								for (var i = 0; i < response.data.length; i++) {
+								let matchingProduct = null;
+								for (let i = 0; i < response.data.length; i++) {
 									if (response.data[i].id === existingValue) {
 										matchingProduct = response.data[i];
 										break;
