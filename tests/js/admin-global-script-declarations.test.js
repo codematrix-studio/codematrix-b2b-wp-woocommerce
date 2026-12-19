@@ -1453,3 +1453,22 @@ test('label save uses immutable DOM and text snapshots for failure recovery', ()
   assert.ok(saveLabelTextFunction.includes("startingtextfield.text(startingtext).css('display', 'none');"));
   assert.ok(saveLabelTextFunction.includes("edittextinput.val(editedtext).css('display', 'block');"));
 });
+
+
+const labelEnterKeyHandler = source
+  .split("addNativeDelegatedHandler('keypress', '.b2bking_edit_label_input'")[1]
+  .split('// on click duplicate')[0];
+const duplicateLabelHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_duplicate_icon_hover_label'")[1]
+  .split('function save_label_text(element){')[0];
+
+test('role rollback, label Enter and label requests use immutable references', () => {
+  assert.equal((roleSaveHandler.match(/const roleRow = roleSelect.parent\(\);/g) || []).length, 2);
+  assert.ok(!roleSaveHandler.includes('var roleRow ='));
+  assert.ok(labelEnterKeyHandler.includes('const code = e.keyCode || e.which;'));
+  assert.ok(!labelEnterKeyHandler.includes('var code ='));
+  assert.ok(duplicateLabelHandler.includes('const datavar = {'));
+  assert.ok(saveLabelTextFunction.includes('const datavar = {'));
+  assert.ok(!duplicateLabelHandler.includes('var datavar ='));
+  assert.ok(!saveLabelTextFunction.includes('var datavar ='));
+});
