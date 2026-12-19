@@ -54,6 +54,9 @@ const tieredTableClickHandler = source
 const tieredPriceHoverFunction = source
   .split("function setHoverColorTable(quantity = 'no')")[1]
   .split("function b2bkingGetRangePriceText")[0];
+const tieredRangePriceTextHelper = source
+  .split('function b2bkingGetRangePriceText')[1]
+  .split('/* Purchase Lists END */')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1621,4 +1624,20 @@ test('tiered price hover helper scopes product and quantity snapshots', () => {
     assert.ok(!tieredPriceHoverFunction.includes('var ' + name + ' ='));
   }
   assert.ok(!tieredPriceHoverFunction.includes('var textuse ='));
+});
+
+
+test('tiered price display and range text helpers use scoped bindings', () => {
+  assert.ok(tieredPriceHoverFunction.includes("const activeprice = $('.b2bking_tiered_active_price').text();"));
+  assert.ok(!tieredPriceHoverFunction.includes("var activeprice = $('.b2bking_tiered_active_price').text();"));
+
+  assert.ok(tieredRangePriceTextHelper.includes("const $ins = $el.find('ins').first();"));
+  assert.ok(!tieredRangePriceTextHelper.includes("var $ins = $el.find('ins').first();"));
+  assert.ok(tieredRangePriceTextHelper.includes('let raw;'));
+  assert.ok(!tieredRangePriceTextHelper.includes('var raw;'));
+  assert.ok(tieredRangePriceTextHelper.includes("const $clone = $el.clone();"));
+  assert.ok(!tieredRangePriceTextHelper.includes("var $clone = $el.clone();"));
+  assert.ok(tieredRangePriceTextHelper.includes("raw = $ins.text();"));
+  assert.ok(tieredRangePriceTextHelper.includes("raw = $clone.text();"));
+  assert.ok(tieredRangePriceTextHelper.includes("return raw.replace(' – ', ' - ').split(' - ').pop().trim();"));
 });
