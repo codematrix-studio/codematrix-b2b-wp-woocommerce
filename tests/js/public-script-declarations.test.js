@@ -48,6 +48,9 @@ const purchaseListsClickHandlers = source
 const purchaseListBatchSearchHandler = source
   .split('// if this is a purchase list')[1]
   .split("document.body.addEventListener('click', function(event) {")[0];
+const tieredTableClickHandler = source
+  .split('// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.')[1]
+  .split('function setHoverColorTable')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1533,4 +1536,23 @@ test('product-page purchase-list add click uses immutable form and button refere
   }
   assert.ok(purchaseListProductPageAddClickHandler.includes('group.appendChild(option);'));
   assert.ok(purchaseListProductPageAddClickHandler.includes('doAddToList({action:'));
+});
+
+
+test('tiered table click handler uses immutable range snapshots', () => {
+  for (const declaration of [
+    "const row = event.target.closest('.b2bking_tiered_price_table tbody tr');",
+    "const rangeCell = row.querySelector('td:nth-child(1)');",
+    "const rangeValue = rangeCell ? rangeCell.getAttribute('data-range') : '';",
+    'const rangeText = String(rangeValue);',
+    "const values = rangeText.replace(' – ', ' - ').split(' - ');"
+  ]) {
+    assert.ok(tieredTableClickHandler.includes(declaration));
+  }
+  for (const name of ['row', 'rangeCell', 'rangeValue', 'rangeText', 'values']) {
+    assert.ok(!tieredTableClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(tieredTableClickHandler.includes("let setqty = values.length === 2"));
+  assert.ok(tieredTableClickHandler.includes("setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);"));
+  assert.ok(tieredTableClickHandler.includes("quantityInput.dispatchEvent(new Event('change', {bubbles: true}));"));
 });
