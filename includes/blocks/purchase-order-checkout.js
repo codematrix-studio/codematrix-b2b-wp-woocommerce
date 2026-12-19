@@ -96,7 +96,7 @@ const Content = ({ eventRegistration, emitResponse }) => {
         setAttachmentId('');
         setIsUploading(true);
         setUploadError('');
-        var formData = new FormData();
+        const formData = new FormData();
         formData.append('action', 'b2bking_checkout_ajax_file_upload');
         formData.append('b2bking_registration_file', 'po');
         formData.append('security', b2bking_po_settings.security);
@@ -109,7 +109,7 @@ const Content = ({ eventRegistration, emitResponse }) => {
             .then(function(id) {
                 // Ignore stale replies when another file was selected or the current upload was removed.
                 if (uploadRequest !== uploadRequestRef.current) return;
-                var parsedId = parseInt(id, 10);
+                const parsedId = parseInt(id, 10);
                 if (parsedId > 0) {
                     setAttachmentId(String(parsedId));
                 } else {
@@ -141,12 +141,12 @@ const Content = ({ eventRegistration, emitResponse }) => {
         e.preventDefault();
         e.stopPropagation();
         setIsHighlighted(false);
-        var file = e.dataTransfer.files[0];
+        const file = e.dataTransfer.files[0];
         if (file) uploadFile(file);
     }
 
     function handleFileInputChange(e) {
-        var file = e.target.files[0];
+        const file = e.target.files[0];
         if (file) uploadFile(file);
     }
 

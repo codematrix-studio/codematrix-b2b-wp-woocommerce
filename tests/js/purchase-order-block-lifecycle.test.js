@@ -65,3 +65,13 @@ test('Purchase Order cleanup does not abort an in-flight server-side upload', ()
   assert.doesNotMatch(cleanupBlock, /AbortController|\.abort\(/);
   assert.match(cleanupBlock, /uploadRequestRef\.current\+\+/);
 });
+
+test('Purchase Order upload bindings use immutable local references', () => {
+  assert.ok(purchaseOrderSource.includes('const formData = new FormData();'));
+  assert.ok(purchaseOrderSource.includes('const parsedId = parseInt(id, 10);'));
+  assert.equal(
+    (purchaseOrderSource.match(/const file = (?:e\.dataTransfer|e\.target)\.files\[0\];/g) || []).length,
+    2
+  );
+  assert.doesNotMatch(purchaseOrderSource, /\bvar\s+(?:formData|parsedId|file)\s*=/);
+});
