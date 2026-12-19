@@ -1373,4 +1373,15 @@ test('Purchase Lists batch product lookup uses immutable request and response re
   assert.ok(purchaseListBatchSearchHandler.includes('const resultsObject = JSON.parse(results);'));
   assert.ok(!purchaseListBatchSearchHandler.includes('let resultsObject = JSON.parse(results);'));
   assert.ok(purchaseListBatchSearchHandler.includes("stock[index] = resultsObject[index];"));
+
+  const inputValueBindings = purchaseListBatchSearchHandler.split('\\n').filter(line => line.trim().startsWith('const inputValue = $(textinput).val().split('));
+  assert.equal(inputValueBindings.length, 2);
+  assert.doesNotMatch(purchaseListBatchSearchHandler, /\\blet\\s+inputValue\\s*=/);
+
+  assert.ok(purchaseListBatchSearchHandler.includes('let productID = 0;'));
+  assert.ok(!purchaseListBatchSearchHandler.includes('var productID = 0;'));
+  assert.ok(purchaseListBatchSearchHandler.includes("productID = item.split('_')[4];"));
+
+  assert.ok(purchaseListBatchSearchHandler.includes("const classList = $(textinput).attr('class').split(/\\\\s+/);"));
+  assert.ok(!purchaseListBatchSearchHandler.includes("var classList = $(textinput).attr('class').split(/\\\\s+/);"));
 });
