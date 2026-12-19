@@ -1056,16 +1056,16 @@
 					if (target.matches('.b2bking-crm-save-notes')) {
 						const notesWrap = target.closest('.b2bking-crm-notes-wrap');
 						const notesField = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-textarea') : null;
-						var status = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-status') : null;
+						const status = notesWrap ? notesWrap.querySelector('.b2bking-crm-notes-status') : null;
 						target.disabled = true;
 						try {
-							var notesResponse = await crmPost({
+							const notesResponse = await crmPost({
 								action: 'b2bking_crm_save_notes',
 								security: b2bking.security,
 								user_id: target.dataset.userId,
 								notes: notesField ? notesField.value : ''
 							});
-							var notesResult = await notesResponse.json();
+							const notesResult = await notesResponse.json();
 							if (!notesResponse.ok) {
 								throw new Error('CRM notes request failed');
 							}
@@ -1088,10 +1088,10 @@
 					}
 
 					if (target.matches('.b2bking-crm-file-dl-reg')) {
-						var registrationAttachment = target.dataset.attachment;
+						const registrationAttachment = target.dataset.attachment;
 						if (parseInt(b2bking.download_go_to_file, 10) === 1) {
 							try {
-								var registrationResponse = await crmPost({
+								const registrationResponse = await crmPost({
 									action: 'b2bkinghandledownloadrequest',
 									security: b2bking.security,
 									attachment: registrationAttachment
