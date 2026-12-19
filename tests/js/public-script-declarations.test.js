@@ -48,6 +48,9 @@ const purchaseListsClickHandlers = source
 const purchaseListBatchSearchHandler = source
   .split('// if this is a purchase list')[1]
   .split("document.body.addEventListener('click', function(event) {")[0];
+const purchaseListProductPageStateHelper = source
+  .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
+  .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
 const subaccountLoginHandler = subaccountSwitchHandlers
   .split('// when clicking shop as customer')[1]
   .split("document.addEventListener('click', function(event){")[0];
@@ -1384,4 +1387,22 @@ test('Purchase Lists batch product lookup uses immutable request and response re
 
   assert.ok(purchaseListBatchSearchHandler.includes("const classList = $(textinput).attr('class').split(/\\\\s+/);"));
   assert.ok(!purchaseListBatchSearchHandler.includes("var classList = $(textinput).attr('class').split(/\\\\s+/);"));
+});
+
+
+test('product-page purchase-list state helper uses immutable DOM snapshots', () => {
+  for (const declaration of [
+    "const select = wrap.querySelector('.b2bking_purchaselist_productpage_select');",
+    "const input = wrap.querySelector('.b2bking_purchaselist_productpage_name');",
+    "const button = wrap.querySelector('.b2bking_purchaselist_productpage_add_button');",
+    "const creating = select.value === 'create';"
+  ]) {
+    assert.ok(purchaseListProductPageStateHelper.includes(declaration));
+  }
+  for (const name of ['select', 'input', 'button', 'creating']) {
+    assert.ok(!purchaseListProductPageStateHelper.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListProductPageStateHelper.includes('input.hidden = !creating;'));
+  assert.ok(purchaseListProductPageStateHelper.includes('button.textContent = creating ?'));
+  assert.ok(purchaseListProductPageStateHelper.includes('button.disabled = creating ?'));
 });
