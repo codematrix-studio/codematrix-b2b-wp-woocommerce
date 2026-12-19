@@ -63,7 +63,7 @@ test('Purchase-list update restores the replaced icon after request failure', ()
 
 test('Subaccount login button becomes available again after request failure', () => {
   const code = section("// Subaccounts Login as Sub", "/* Purchase Lists START */");
-  assert.match(code, /var loginButtonWasDisabled = loginButton\.disabled/);
+  assert.match(code, /const loginButtonWasDisabled = loginButton\.disabled/);
   assert.match(code, /loginButton\.disabled = true/);
   assert.match(code, /loginButton\.isConnected/);
   assert.match(code, /loginButton\.disabled = loginButtonWasDisabled/);
