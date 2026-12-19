@@ -696,3 +696,26 @@ test('offer PDF document definition remains mutable for font overrides', () => {
   assert.ok(offerPdfInitializer.includes("if(b2bking.pdf_download_lang === 'thai')"));
   assert.ok(offerPdfInitializer.includes("if(b2bking.pdf_download_font !== 'standard')"));
 });
+
+
+const emailOfferHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_email_offer_button'")[1]
+  .split("addNativeDelegatedHandler('click', '.b2bking_make_offer'")[0];
+const downloadOfferHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_download_offer_button'")[1]
+  .split('function ajax_page_reload()')[0];
+
+test('offer email and download handlers use immutable request and document references', () => {
+  for (const declaration of [
+    "const attachPdf = $('#b2bking_email_offer_attach_pdf').is(':checked');",
+    'const datavar = {',
+    'const docDefinition = generateOfferPdfDefinition();'
+  ]) {
+    assert.ok(emailOfferHandler.includes(declaration));
+  }
+  assert.ok(!emailOfferHandler.includes('var attachPdf ='));
+  assert.ok(!emailOfferHandler.includes('var datavar ='));
+  assert.ok(!emailOfferHandler.includes('var docDefinition ='));
+  assert.ok(downloadOfferHandler.includes('const docDefinition = generateOfferPdfDefinition();'));
+  assert.ok(!downloadOfferHandler.includes('var docDefinition ='));
+});
