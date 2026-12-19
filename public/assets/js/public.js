@@ -3246,7 +3246,7 @@ const datavar = {
 	    						let tier_values = item.split(':');
 	    						tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);
 
-	    						var tempvalue = tier_values[1];
+	    						let tempvalue = tier_values[1];
 	    						if (tempvalue !== undefined){
 	    							tempvalue = tempvalue.toString().replace(',', '.');
 	    						}
@@ -3275,7 +3275,7 @@ const datavar = {
 	    				$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal').attr('data-value', subtotal);
 
 	    				if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-	    					var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+	    					const subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
 	    					if (subtotalElement){
 	    						b2bking_format_price_via_ajax(subtotal, function(response){
 	    							subtotalElement.innerHTML = response;
@@ -3287,7 +3287,7 @@ const datavar = {
 
 			    	} else {
 			    		if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-			    			var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+			    			const subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
 			    			if (subtotalElement){
 			    				b2bking_format_price_via_ajax(0, function(response){
 			    					subtotalElement.innerHTML = response;
@@ -3303,14 +3303,14 @@ const datavar = {
 				    		if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
 				    			// Get productID from class list for empty input case
 				    			const classList = $(textinput).attr('class').split(/\s+/);
-				    			var emptyProductID = 'unknown';
+				    			let emptyProductID = 'unknown';
 				    			$.each(classList, function(index, item) {
 				    				if (item.includes('b2bking_selected_product_id_')) {
 				    					emptyProductID = item.split('_')[4];
 				    					return false;
 				    				}
 				    			});
-				    			var subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
+				    			const subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];
 				    			if (subtotalElement){
 				    				b2bking_format_price_via_ajax(0, function(response){
 				    					subtotalElement.innerHTML = response;
