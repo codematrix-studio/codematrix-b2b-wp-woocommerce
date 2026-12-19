@@ -1145,14 +1145,14 @@
 					if (target.matches('.b2bking-crm-file-del')) {
 						const fileRow = target.closest('.b2bking-crm-file-row');
 						try {
-							var removeResponse = await crmPost({
+							const removeResponse = await crmPost({
 								action: 'b2bking_crm_remove_file',
 								security: b2bking.security,
 								attachment_id: target.dataset.attachment,
 								user_id: target.dataset.userId,
 								registration: target.dataset.registration === '1' ? 1 : 0
 							});
-							var removeResult = await removeResponse.json();
+							const removeResult = await removeResponse.json();
 							if (!removeResponse.ok || !removeResult.success) {
 								throw new Error('CRM file deletion request failed');
 							}
