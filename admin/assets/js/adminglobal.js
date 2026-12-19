@@ -4684,18 +4684,18 @@
 			set_registration_fields_opacity();
 
 			// call ajax
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingchangefield',
 	            enabled: $(this).is(':checked'),
 	            security: b2bking.security,
 	            fieldid: $(this).attr('id').split('_')[3]
 	        };
 
-	        var checkbox = $(this);
-			var previousEnabled = !datavar.enabled;
+	        const checkbox = $(this);
+			const previousEnabled = !datavar.enabled;
 
 	        // for dynamic rules, show/hide "disabled / draft" status.
-	        let poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');
+	        const poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');
 	        if (datavar.enabled){
 	        	$(poststate).text(b2bking.enabled);
 	        } else {
@@ -4716,7 +4716,7 @@
 						if (rules_in_queue <= 0){
 							rules_in_queue = 0;
 							// call ajax
-							var datavar = {
+							const datavar = {
 					            action: 'b2bking_clear_rules_caches',
 					            security: b2bking.security,
 					        };
