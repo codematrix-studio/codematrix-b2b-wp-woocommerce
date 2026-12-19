@@ -1626,3 +1626,25 @@ test('offer Select2 initialization uses immutable toggle, results and selection 
   assert.ok(!offerProductSelectorInitializer.includes('var $option ='));
   assert.ok(offerProductSelectorInitializer.includes('var isTextMode = false;'));
 });
+
+
+const offerProductSelectionHandlers = offerProductSelectorInitializer
+  .split('// Handle when options are selected from AJAX results')[1]
+  .split('// Pre-populate if text input has a value')[0];
+
+test('offer product selection handlers use immutable product and price snapshots', () => {
+  for (const declaration of [
+    "const $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');",
+    "const $qtyInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_quantity');",
+    'const selectedIds = $(this).val();',
+    "const $selectedOption = $(this).find('option:selected');",
+    "const price = $selectedOption.data('price');"
+  ]) {
+    assert.ok(offerProductSelectionHandlers.includes(declaration));
+  }
+  assert.ok(!offerProductSelectionHandlers.includes('var $priceInput ='));
+  assert.ok(!offerProductSelectionHandlers.includes('var $qtyInput ='));
+  assert.ok(!offerProductSelectionHandlers.includes('var selectedIds ='));
+  assert.ok(!offerProductSelectionHandlers.includes('var $selectedOption ='));
+  assert.ok(!offerProductSelectionHandlers.includes('var price ='));
+});
