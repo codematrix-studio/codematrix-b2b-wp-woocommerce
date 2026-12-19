@@ -1431,3 +1431,25 @@ test('label quick edit uses immutable source text and live-preview snapshots', (
   assert.ok(!labelQuickEditPreviewHandler.includes('let newtext ='));
   assert.ok(!labelQuickEditPreviewHandler.includes('let previewinput ='));
 });
+
+
+const saveLabelTextFunction = source
+  .split('function save_label_text(element){')[1]
+  .split('function show_success_toast(text){')[0];
+
+test('label save uses immutable DOM and text snapshots for failure recovery', () => {
+  for (const declaration of [
+    'const row = $(element).parent();',
+    "const startingtextfield = row.find('.b2bking_text');",
+    "const edittextinput = row.find('.b2bking_edit_label_input');",
+    'const startingtext = startingtextfield.text();',
+    'const editedtext = edittextinput.val();'
+  ]) {
+    assert.ok(saveLabelTextFunction.includes(declaration));
+  }
+  for (const name of ['row', 'startingtextfield', 'edittextinput', 'startingtext', 'editedtext']) {
+    assert.ok(!saveLabelTextFunction.includes('let ' + name + ' ='));
+  }
+  assert.ok(saveLabelTextFunction.includes("startingtextfield.text(startingtext).css('display', 'none');"));
+  assert.ok(saveLabelTextFunction.includes("edittextinput.val(editedtext).css('display', 'block');"));
+});
