@@ -1845,11 +1845,11 @@ function showHideDiscountOptions() {
     const amountPercentageCard = jQuery('#amount-percentage-card');
     const discountSurchargeCard = jQuery('#discount-surcharge-card');
     const paymentMethodNameCard = jQuery('#payment-method-name-card');
-    var informationTableRowsCard = jQuery('#information-table-rows-card');
-    var countriesCard = jQuery('#countries-card');
-    var requiresCard = jQuery('#requires-card');
-    var payTaxInCartCard = jQuery('#pay-tax-in-cart-card');
-    var taxNameCard = jQuery('#tax-name-card');
+    const informationTableRowsCard = jQuery('#information-table-rows-card');
+    const countriesCard = jQuery('#countries-card');
+    const requiresCard = jQuery('#requires-card');
+    const payTaxInCartCard = jQuery('#pay-tax-in-cart-card');
+    const taxNameCard = jQuery('#tax-name-card');
     var taxableCard = jQuery('#taxable-card');
     var oneTimeOption = jQuery('.b2bking-one-time-option');
     var discountCard = jQuery('#discount_options_card');
