@@ -98,19 +98,19 @@
 				});
 
 				const json = JSON.stringify({v: 1, entries: compactEntries});
-				var bytes = new TextEncoder().encode(json);
-				var binary = '';
-				for (var offset = 0; offset < bytes.length; offset += 32768) {
+				const bytes = new TextEncoder().encode(json);
+				let binary = '';
+				for (let offset = 0; offset < bytes.length; offset += 32768) {
 					binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 32768));
 				}
-				var payload = window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+				const payload = window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 				Object.keys(compactNames).forEach(function(name) {
 					formData.delete(name);
 				});
 
 				productForm.querySelectorAll('#postcustomstuff tr').forEach(function(row) {
-					var keyField = row.querySelector('[name^="meta["][name$="[key]"]');
+					const keyField = row.querySelector('[name^="meta["][name$="[key]"]');
 					var valueField = row.querySelector('[name^="meta["][name$="[value]"]');
 					if (keyField && valueField && keyField.value.indexOf('b2bking_') === 0 &&
 						keyField.value === keyField.defaultValue && valueField.value === valueField.defaultValue) {
