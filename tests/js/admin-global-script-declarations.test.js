@@ -1897,7 +1897,12 @@ test('report export uses immutable source and parsed report arrays while retaini
     'const labels = JSON.parse(data[0]);',
     'const grosssalestotal = JSON.parse(data[1]);',
     'const netsalestotal = JSON.parse(data[2]);',
-    'const ordernumbers = JSON.parse(data[3]);'
+    'const ordernumbers = JSON.parse(data[3]);',
+    'const itemnumbers = JSON.parse(data[12]);',
+    'const refunds = JSON.parse(data[13]);',
+    'const coupons = JSON.parse(data[14]);',
+    'const shipping = JSON.parse(data[15]);',
+    "const filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();"
   ]) {
     assert.ok(reportExportFunction.includes(declaration));
   }
