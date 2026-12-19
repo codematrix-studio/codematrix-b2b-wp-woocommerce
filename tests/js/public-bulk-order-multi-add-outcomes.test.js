@@ -41,7 +41,7 @@ test('Cream multi-add rejects stock responses that omit a requested product', ()
 });
 
 test('Cream multi-add converts and validates each returned stock quantity', () => {
-  assert.match(stockResponseHandler, /var qtyaddable = Number\(quantities_addable\[productID\]\)/);
+  assert.match(stockResponseHandler, /const qtyaddable = Number\(quantities_addable\[productID\]\)/);
   assert.match(stockResponseHandler, /!Number\.isFinite\(qtyaddable\)/);
 });
 
