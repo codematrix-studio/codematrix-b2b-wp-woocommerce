@@ -4878,10 +4878,10 @@ const datavar = {
 		.then(function(response) {
 
 		        // 1. populate data for prices
-		        let results = response;
+		        const results = response;
 		        let html = '';
 		        if (parseInt(results) !== 1234) { // 1234 Integer for Empty
-		            let resultsObject = JSON.parse(results);
+		            const resultsObject = JSON.parse(results);
 		            Object.keys(resultsObject).forEach(function(index) {
 		                if (index.includes('B2BKINGPRICE')) {
 		                    prices[index] = resultsObject[index];
