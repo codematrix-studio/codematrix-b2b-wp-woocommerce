@@ -1703,3 +1703,18 @@ test('collapse-all group pricing handler uses an immutable container reference',
   assert.ok(!collapseAllGroupsHandler.includes('var $containers ='));
   assert.ok(!collapseAllGroupsHandler.includes('let $containers ='));
 });
+
+
+test('registration profile fields distinguish mutable values from immutable input references', () => {
+  assert.ok(registrationDataUpdateHandler.includes('const values = {};'));
+  assert.ok(registrationDataUpdateHandler.includes('values[$(this).data(\'option-index\')] = $(this).val();'));
+  assert.ok(registrationDataUpdateHandler.includes('let value;'));
+  assert.ok(registrationDataUpdateHandler.includes("const input = $('input[name=b2bking_custom_field_' + item + ']');"));
+  assert.ok(registrationDataUpdateHandler.includes("const textarea = $('textarea[name=b2bking_custom_field_' + item + ']');"));
+  assert.ok(registrationDataUpdateHandler.includes("let errordetails = response.length > 9 ? response.slice(9).slice(0, -7) : '';"));
+  assert.ok(!registrationDataUpdateHandler.includes('var values ='));
+  assert.ok(!registrationDataUpdateHandler.includes('var value;'));
+  assert.ok(!registrationDataUpdateHandler.includes('var input ='));
+  assert.ok(!registrationDataUpdateHandler.includes('var textarea ='));
+  assert.ok(!registrationDataUpdateHandler.includes('var errordetails ='));
+});
