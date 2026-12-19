@@ -637,22 +637,22 @@
 			$('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5);
 		}, 650);
 
-		var linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action b2bking_go_edit_offers">'+b2bking.goback_text+'</a>';
+		const linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action b2bking_go_edit_offers">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6);
 		}, 650);
 
-		var linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action b2bking_go_edit_rules">'+b2bking.goback_text+'</a>';
+		const linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action b2bking_go_edit_rules">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7);
 		}, 650);
 
-		var linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_roles">'+b2bking.goback_text+'</a>';
+		const linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_roles">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8);
 		}, 650);
 
-		var linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_fields">'+b2bking.goback_text+'</a>';
+		const linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_fields">'+b2bking.goback_text+'</a>';
 		setTimeout(function(){
 			$('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9);
 		}, 650);
