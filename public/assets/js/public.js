@@ -5812,13 +5812,13 @@ const datavar = {
 		// Переносим диапазон ступенчатой цены внутрь пустого ценового поля.
 		document.querySelectorAll('.b2bking_both_prices_price.b2bking_b2b_price_price').forEach(function(priceElement){
 			if (priceElement.value !== undefined && priceElement.value.length === 0){
-				var productClass = Array.from(priceElement.classList).find(function(className){
+				const productClass = Array.from(priceElement.classList).find(function(className){
 					return className.indexOf('b2bking_b2b_price_id_') === 0;
 				});
 				if (!productClass) return;
-				var productId = productClass.split('_')[4];
-				var range = document.querySelector('.b2bking_tiered_price_range_replaced_' + productId);
-				var target = document.querySelector('.b2bking_both_prices_price.b2bking_b2b_price_price.b2bking_b2b_price_id_' + productId);
+				const productId = productClass.split('_')[4];
+				const range = document.querySelector('.b2bking_tiered_price_range_replaced_' + productId);
+				const target = document.querySelector('.b2bking_both_prices_price.b2bking_b2b_price_price.b2bking_b2b_price_id_' + productId);
 				if (range && target){
 					target.innerHTML = range.innerHTML;
 					range.remove();
