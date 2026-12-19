@@ -880,4 +880,8 @@ test('bulk order totals second pass uses correctly scoped bindings', () => {
   assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+currentBulkOrderForm\\s*=/);
   assert.ok(bulkOrderTotalsSecondPass.includes("currentline.closest('.b2bking_bulkorder_form_container')[0]"));
   assert.ok(bulkOrderTotalsSecondPass.includes("currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')"));
+
+  assert.ok(bulkOrderTotalsSecondPass.includes("const bottomTotalElement = currentBulkOrderForm"));
+  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+bottomTotalElement\\s*=/);
+  assert.ok(bulkOrderTotalsSecondPass.includes('bottomTotalElement.innerHTML = response;'));
 });
