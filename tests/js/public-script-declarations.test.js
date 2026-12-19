@@ -118,7 +118,7 @@ const purchaseListProductPageChangeHandler = source
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[1]
   .split("document.body.addEventListener('input', function(event){")[0];
 const purchaseListProductPageInputHandler = source
-  .split("document.body.addEventListener('input', function(event){")[1]
+  .split("document.body.addEventListener('input', function(event){\n\t\t\tconst input = event.target.closest('.b2bking_purchaselist_productpage_name');")[1]
   .split("document.body.addEventListener('keydown', function(event){")[0];
 const purchaseListProductPageKeydownHandler = source
   .split("document.body.addEventListener('keydown', function(event){", source.indexOf("// Выбор списка, ввод названия нового списка"))
@@ -1460,7 +1460,7 @@ test('Purchase Lists batch product lookup uses immutable request and response re
   assert.ok(!purchaseListBatchSearchHandler.includes('let resultsObject = JSON.parse(results);'));
   assert.ok(purchaseListBatchSearchHandler.includes("stock[index] = resultsObject[index];"));
 
-  const inputValueBindings = purchaseListBatchSearchHandler.split('\\n').filter(line => line.trim().startsWith('const inputValue = $(textinput).val().split('));
+  const inputValueBindings = purchaseListBatchSearchHandler.split('\n').filter(line => line.trim().startsWith('const inputValue = $(textinput).val().split('));
   assert.equal(inputValueBindings.length, 2);
   assert.doesNotMatch(purchaseListBatchSearchHandler, /\\blet\\s+inputValue\\s*=/);
 
@@ -1921,7 +1921,7 @@ test('payment method refresh and Blocks queue state remains mutable with let', (
   }
   assert.ok(source.includes('b2bkingOrderPayRefreshGeneration += 1') || source.includes('++b2bkingOrderPayRefreshGeneration'));
   assert.ok(paymentMethodSharedState.includes('b2bkingBlocksPaymentMethodUpdatePending = null;'));
-  assert.ok(paymentMethodSharedState.includes('b2bkingBlocksPaymentMethodUpdateInFlight = true;'));
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bkingBlocksPaymentMethodUpdateInFlight = true;'));
   assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bkingBlocksPaymentMethodUpdateGeneration += 1;'));
 });
 
