@@ -1406,7 +1406,7 @@ function validateDynamicRuleForm() {
         // Add error badge to card header if it doesn't exist
         const $cardHeader = $card.find('.card-header');
         if ($cardHeader.length && !$cardHeader.find('.card-error-badge').length) {
-            var $errorBadge = jQuery('<span class="card-error-badge">' + b2bking.drpro_required + '</span>');
+            const $errorBadge = jQuery('<span class="card-error-badge">' + b2bking.drpro_required + '</span>');
             $cardHeader.append($errorBadge);
         }
         
@@ -1425,7 +1425,7 @@ function validateDynamicRuleForm() {
     jQuery('.b2bking-custom-rule-type-dropdown').removeClass('error');
     
     // Validate rule name
-    var $ruleName = jQuery('#b2bking_rule_name_pro');
+    const $ruleName = jQuery('#b2bking_rule_name_pro');
     if (!$ruleName.val().trim()) {
         markCardAsInvalid($ruleName);
         if ($ruleName[0] && $ruleName[0].reportValidity) {
@@ -1435,7 +1435,7 @@ function validateDynamicRuleForm() {
     }
     
     // Validate rule type
-    var $ruleTypeSelect = jQuery('#b2bking_rule_select_what_pro');
+    const $ruleTypeSelect = jQuery('#b2bking_rule_select_what_pro');
     if (!$ruleTypeSelect.val()) {
         markCardAsInvalid($ruleTypeSelect);
         if ($ruleTypeSelect[0] && $ruleTypeSelect[0].reportValidity) {
@@ -1445,12 +1445,12 @@ function validateDynamicRuleForm() {
     }
     
     // Get rule type for conditional validations
-    var ruleType = $ruleTypeSelect.val();
+    const ruleType = $ruleTypeSelect.val();
     
     // Validate applies to - only required for rule types that show the applies to card
     // Rule types that DON'T require applies_to: replace_prices_quote, set_currency_symbol, 
     // payment_method_minmax_order, payment_method_discount, rename_purchase_order, tax_exemption_user
-    var requiresAppliesTo = ['replace_prices_quote', 'set_currency_symbol', 'payment_method_minmax_order', 
+    const requiresAppliesTo = ['replace_prices_quote', 'set_currency_symbol', 'payment_method_minmax_order', 
                              'payment_method_discount', 'rename_purchase_order', 'tax_exemption_user'].indexOf(ruleType) === -1;
     
     if (requiresAppliesTo) {

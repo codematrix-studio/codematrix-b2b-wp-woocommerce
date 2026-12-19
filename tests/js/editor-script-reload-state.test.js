@@ -465,3 +465,18 @@ test('Dynamic Rules save timing and validation DOM references use const', () => 
   assert.doesNotMatch(clearCardError, /var \$card =/);
   assert.doesNotMatch(validation, /var (\$card|\$cardHeader) =/);
 });
+
+
+test('Dynamic Rules validation helper uses const for field and rule-condition snapshots', () => {
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+
+  assert.ok(validation.includes('const $errorBadge = jQuery('));
+  assert.ok(validation.includes("const $ruleName = jQuery('#b2bking_rule_name_pro');"));
+  assert.ok(validation.includes("const $ruleTypeSelect = jQuery('#b2bking_rule_select_what_pro');"));
+  assert.ok(validation.includes('const ruleType = $ruleTypeSelect.val();'));
+  assert.ok(validation.includes('const requiresAppliesTo = ['));
+  assert.doesNotMatch(validation, /var (\$errorBadge|\$ruleName|\$ruleTypeSelect|ruleType|requiresAppliesTo) =/);
+});
