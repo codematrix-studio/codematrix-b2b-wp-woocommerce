@@ -357,12 +357,12 @@ function updateRulePreview() {
     const conditionType = jQuery('#b2bking_rule_select_applies').val();
     const operator = jQuery('#b2bking_rule_operator').val();
     const rollingDays = jQuery('#b2bking_rule_rolling_days').val();
-    var threshold = jQuery('#b2bking_rule_threshold').val();
-    var currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
+    const threshold = jQuery('#b2bking_rule_threshold').val();
+    const currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
         : '$';
-    var thresholdMin = jQuery('#b2bking_rule_threshold_min').val();
-    var thresholdMax = jQuery('#b2bking_rule_threshold_max').val();
+    const thresholdMin = jQuery('#b2bking_rule_threshold_min').val();
+    const thresholdMax = jQuery('#b2bking_rule_threshold_max').val();
     const targetGroup = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
     const allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
     const selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
@@ -400,7 +400,7 @@ function updateRulePreview() {
     // Build operator text
     var operatorText = '';
     if (operator) {
-        var operatorLabels = {
+        const operatorLabels = {
             'greater': b2bking.grpro_greater_than,
             'greater_equal': b2bking.grpro_greater_than_or_equal,
             'less': b2bking.grpro_less_than,

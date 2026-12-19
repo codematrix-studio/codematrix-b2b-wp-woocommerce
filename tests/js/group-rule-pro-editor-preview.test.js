@@ -275,3 +275,19 @@ test('Group Rule preview uses const for immutable group and condition-label snap
   assert.ok(previewFunction.includes('const conditionLabels = {'));
   assert.doesNotMatch(previewFunction, /var (targetGroup|allGroupsSelected|selectedSourceGroupIds|sourceGroupsConfigured|conditionLabels) =/);
 });
+
+
+test('Group Rule preview uses const for immutable threshold and operator snapshots', () => {
+  const previewFunction = extractBetween(
+    'function updateRulePreview() {',
+    'function saveRule() {',
+    'Group Rule preview renderer'
+  );
+
+  assert.ok(previewFunction.includes("const threshold = jQuery('#b2bking_rule_threshold').val();"));
+  assert.ok(previewFunction.includes('const currencySymbol = (typeof b2bking_group_rule_pro_editor'));
+  assert.ok(previewFunction.includes("const thresholdMin = jQuery('#b2bking_rule_threshold_min').val();"));
+  assert.ok(previewFunction.includes("const thresholdMax = jQuery('#b2bking_rule_threshold_max').val();"));
+  assert.ok(previewFunction.includes('const operatorLabels = {'));
+  assert.doesNotMatch(previewFunction, /var (threshold|currencySymbol|thresholdMin|thresholdMax|operatorLabels) =/);
+});
