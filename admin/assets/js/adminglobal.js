@@ -3323,8 +3323,8 @@
 
 		// Add Select2 event handler to filter out the "All products except..." option
 		$('#b2bking_rule_select_applies').on('select2:open', function() {
-			var selectedWhat = $('#b2bking_rule_select_what').val();
-			var hideForRuleTypes = [
+			const selectedWhat = $('#b2bking_rule_select_what').val();
+			const hideForRuleTypes = [
 				'minimum_order', 'maximum_order', 'free_shipping', 
 				'required_multiple', 'tax_exemption'
 			];
