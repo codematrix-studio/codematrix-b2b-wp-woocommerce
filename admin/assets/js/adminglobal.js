@@ -4999,7 +4999,7 @@
 		});
 
 		addNativeDelegatedHandler('keypress', '.b2bking_edit_placeholder_input', function(e) {
-		    var code = e.keyCode || e.which;
+		    const code = e.keyCode || e.which;
 		    if(code==13){
 		        $(this).blur();
 		        e.preventDefault();
