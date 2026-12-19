@@ -5628,10 +5628,10 @@ const datavar = {
 				if (!quantityInput) return;
 				const min = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('min'), 1);
 				const max = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('max'), 999999999);
-				var stepAttribute = quantityInput.getAttribute('step');
-				var step = stepAttribute === 'any' ? 0 : window.B2bkingTieredPricingUtils.parseQuantity(stepAttribute, 1);
+				const stepAttribute = quantityInput.getAttribute('step');
+				const step = stepAttribute === 'any' ? 0 : window.B2bkingTieredPricingUtils.parseQuantity(stepAttribute, 1);
 				if (step > 0){
-					var direction = values.length === 2 && !useLowestQuantity ? 'floor' : 'ceil';
+					const direction = values.length === 2 && !useLowestQuantity ? 'floor' : 'ceil';
 					setqty = window.B2bkingTieredPricingUtils.alignQuantity(setqty, min, step, direction);
 				}
 				quantityInput.value = Number(Math.min(max, Math.max(min, setqty)).toFixed(8));
