@@ -327,3 +327,17 @@ test('Dynamic Rules tiered-price preview uses const for numeric snapshots', () =
   assert.equal((preview.match(/const minFormatted = parseFloat\(minPrice\.toFixed\(2\)\);/g) || []).length, 2);
   assert.doesNotMatch(preview, /var (minPrice|maxPrice|usePercentage|minFormatted) =/);
 });
+
+
+test('Dynamic Rules payment preview uses const for method configuration snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.equal((preview.match(/const maxFormatted = parseFloat\(maxPrice\.toFixed\(2\)\);/g) || []).length, 2);
+  assert.ok(preview.includes('const paymentShippingRuleTypes = ['));
+  assert.ok(preview.includes("const paymentMethodSelector = jQuery('#b2bking_rule_paymentmethod_pro');"));
+  assert.ok(preview.includes('const selectedPaymentMethodId = paymentMethodSelector.val();'));
+  assert.doesNotMatch(preview, /var (maxFormatted|paymentShippingRuleTypes|paymentMethodSelector|selectedPaymentMethodId) =/);
+});

@@ -1039,13 +1039,13 @@ function updateRulePreview() {
             if (usePercentage) {
                 // Format as percentage range
                 const minFormatted = parseFloat(minPrice.toFixed(2));
-                var maxFormatted = parseFloat(maxPrice.toFixed(2));
+                const maxFormatted = parseFloat(maxPrice.toFixed(2));
                 tieredPriceRangeText = minFormatted + '% - ' + maxFormatted + '%';
             } else {
                 // Format as amount range
                 // Use simple currency formatting (WooCommerce currency symbol handling would require additional setup)
                 const minFormatted = parseFloat(minPrice.toFixed(2));
-                var maxFormatted = parseFloat(maxPrice.toFixed(2));
+                const maxFormatted = parseFloat(maxPrice.toFixed(2));
                 tieredPriceRangeText = '$' + minFormatted + '-$' + maxFormatted;
             }
         }
@@ -1080,10 +1080,10 @@ function updateRulePreview() {
     
     // Get payment method name for payment method related rules
     var paymentMethodName = '';
-    var paymentShippingRuleTypes = ['rename_purchase_order', 'payment_method_minmax_order', 'payment_method_discount', 'payment_method_restriction'];
+    const paymentShippingRuleTypes = ['rename_purchase_order', 'payment_method_minmax_order', 'payment_method_discount', 'payment_method_restriction'];
     if (paymentShippingRuleTypes.indexOf(ruleType) !== -1 && isCardVisible('#payment-method-card')) {
-        var paymentMethodSelector = jQuery('#b2bking_rule_paymentmethod_pro');
-        var selectedPaymentMethodId = paymentMethodSelector.val();
+        const paymentMethodSelector = jQuery('#b2bking_rule_paymentmethod_pro');
+        const selectedPaymentMethodId = paymentMethodSelector.val();
         if (selectedPaymentMethodId) {
             var selectedPaymentOption = paymentMethodSelector.find('option[value="' + selectedPaymentMethodId + '"]');
             if (selectedPaymentOption.length) {
