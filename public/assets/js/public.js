@@ -4192,7 +4192,7 @@ const datavar = {
 				const currentTarget = event.target.closest('.b2bking_orderform_checkout');
 				if (!currentTarget) return;
 
-				var mainthisparent = $(currentTarget).parent().parent().parent();
+				const mainthisparent = $(currentTarget).parent().parent().parent();
 
 				if (!$(mainthisparent).find('.b2bking_orderform_checkout').hasClass('b2bking_orderform_checkout_inactive')){
 					window.location = b2bking_display_settings.checkouturl;
@@ -4339,7 +4339,7 @@ const datavar = {
 			// cream multiselect checkbox
 			document.addEventListener('input', function(event){
 				if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty_cream')) return;
-				var quantityField = event.target;
+				const quantityField = event.target;
 				let value = parseFloat(jQuery(quantityField).val());
 				if (value === 0){
 					jQuery(quantityField).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
@@ -4362,7 +4362,7 @@ const datavar = {
 			});
 			document.addEventListener('input', function(event){
 				if (!event.target.matches('.b2bking_cream_select_checkbox')) return;
-				var checkbox = event.target;
+				const checkbox = event.target;
 
 				currentline = $(checkbox).parent().parent().parent();
 
@@ -4409,7 +4409,7 @@ const datavar = {
 			}
 
 			function activate_multiselect(){
-				var activenr = get_cream_active_items_nr();
+				const activenr = get_cream_active_items_nr();
 				if (activenr > 0){
 					jQuery('#b2bking_cream_add_selected, .b2bking_auto_add_to_cart').addClass('active');
 					if (b2bking_display_settings.cream_multiselect_total === 'number'){
@@ -4440,7 +4440,7 @@ const datavar = {
 				let total = parseFloat(totalval);
 				
 				if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-					var creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');
+					const creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');
 					if (creamBottomTotalElement){
 						b2bking_format_price_via_ajax(total, function(response){
 							creamBottomTotalElement.innerHTML = response;
