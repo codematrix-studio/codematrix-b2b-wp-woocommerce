@@ -81,6 +81,9 @@ const bulkOrderSingleIndigoAddHandler = bulkOrderSection
 const bulkOrderStockAddHandler = bulkOrderSection
   .split('function stock_order_form_add(qtyaddable')[1]
   .split('function orderformadd(datavar')[0];
+const bulkOrderCartNavigationHandlers = bulkOrderSection
+  .split('// cream order form go cart')[1]
+  .split('// search indigo form')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -1057,4 +1060,20 @@ test('stock_order_form_add uses immutable request and collection bindings', () =
   assert.ok(bulkOrderStockAddHandler.includes('const customdata = [];'));
   assert.ok(!bulkOrderStockAddHandler.includes('var customdata = [];'));
   assert.ok(bulkOrderStockAddHandler.includes('customdata.push($(this).val());'));
+});
+
+
+test('cart and checkout navigation handlers use immutable target snapshots', () => {
+  for (const declaration of [
+    "const currentTarget = event.target.closest('.b2bking_orderform_cart');",
+    "const currentTarget = event.target.closest('.b2bking_orderform_carticon');",
+    "const currentTarget = event.target.closest('.b2bking_orderform_checkout');",
+    'const mainthisparent = $(currentTarget).parent().parent().parent();'
+  ]) {
+    assert.ok(bulkOrderCartNavigationHandlers.includes(declaration));
+  }
+  assert.equal(bulkOrderCartNavigationHandlers.split('const currentTarget = event.target.closest(').length - 1, 3);
+  assert.equal(bulkOrderCartNavigationHandlers.split('const mainthisparent = $(currentTarget)').length - 1, 2);
+  assert.ok(bulkOrderCartNavigationHandlers.includes('window.location = b2bking_display_settings.carturl;'));
+  assert.ok(bulkOrderCartNavigationHandlers.includes('window.location = b2bking_display_settings.checkouturl;'));
 });
