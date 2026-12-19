@@ -5547,17 +5547,17 @@ const datavar = {
 				.then(function(response){
 					if (response && typeof response === 'object' && response.success === false){ showError(); return; }
 					if (newListTitle){
-						var listId = parseInt(response, 10);
+						const listId = parseInt(response, 10);
 						if (!listId){ showError(); return; }
-						var group = select.querySelector('optgroup');
+						let group = select.querySelector('optgroup');
 					if (!group){
 						group = document.createElement('optgroup');
 						group.label = select.getAttribute('data-lists-label') || '';
-						var createOption = select.querySelector('option[value="create"]');
+						const createOption = select.querySelector('option[value="create"]');
 						if (createOption) select.insertBefore(group, createOption);
 						else select.appendChild(group);
 					}
-					var option = document.createElement('option');
+					const option = document.createElement('option');
 					option.value = String(listId);
 					option.textContent = newListTitle;
 					group.appendChild(option);
@@ -5572,7 +5572,7 @@ const datavar = {
 			}
 
 			if (selected === 'create'){
-				var title = input.value.trim();
+				const title = input.value.trim();
 				if (title === ''){ input.focus(); return; }
 				doAddToList({action:'b2bking_add_product_to_purchase_list',security:b2bking_display_settings.security,product_id:productId,variation_id:variationId,quantity:quantity,list_title:title,variation_data:JSON.stringify(variationData)}, title);
 			} else {
