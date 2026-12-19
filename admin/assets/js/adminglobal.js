@@ -1414,8 +1414,8 @@
 		if (!document.documentElement.dataset.b2bkingRulesProHandlersBound) {
 			document.documentElement.dataset.b2bkingRulesProHandlersBound = '1';
 			document.body.addEventListener('click', function(event) {
-				var target = event.target;
-				var ruleAction = target.closest(
+				const target = event.target;
+				const ruleAction = target.closest(
 					'.b2bking_grulespro_rules_log_btn, ' +
 					'.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, ' +
 					'.b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn, ' +
@@ -1428,7 +1428,7 @@
 					return;
 				}
 
-				var rulePage = '';
+				let rulePage = '';
 				if (ruleAction.matches('.b2bking_grulespro_rules_log_btn')) {
 					rulePage = 'group_rules_pro_log';
 				} else if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, .b2bking_grulespro_add_rule_btn, .b2bking_grulespro_empty_action_btn')) {
@@ -1447,9 +1447,9 @@
 					return;
 				}
 				event.preventDefault();
-				var ruleId = 0;
+				let ruleId = 0;
 				if (ruleAction.matches('.b2bking_group_rules_pro_rule_edit, .b2bking_group_rules_pro_rule_action_edit, .b2bking_dynamic_rules_pro_rule_edit, .b2bking_dynamic_rules_pro_rule_action_edit')) {
-					var href = ruleAction.getAttribute('href');
+					const href = ruleAction.getAttribute('href');
 					if (href) {
 						ruleId = new URLSearchParams(href.split('?')[1] || '').get('rule_id') || 0;
 					}
