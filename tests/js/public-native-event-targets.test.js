@@ -76,13 +76,13 @@ test('Cream checkbox multiselect handler uses the changed checkbox', () => {
 
 test('WooCommerce Blocks payment handler reads the changed input and serializes session updates', () => {
   const block = extractBlock(
-    'var b2bkingBlocksPaymentMethodUpdateGeneration = 0;',
+    'let b2bkingBlocksPaymentMethodUpdateGeneration = 0;',
     'function refreshmethods(){',
     'Checkout Blocks payment method queue'
   );
 
   assert.match(block, /document\.body\.addEventListener\('change'/);
-  assert.match(block, /var paymentMethodInput = event\.target;/);
+  assert.match(block, /const paymentMethodInput = event\.target;/);
   assert.match(block, /paymentMethodInput\.matches\('input\[name="radio-control-wc-payment-method-options"\]'\)/);
   assert.match(block, /payment_method: update\.paymentMethod/);
   assert.match(block, /b2bkingBlocksPaymentMethodUpdateInFlight/);
