@@ -3135,7 +3135,7 @@
 		showHideMultipleUsersSelector();
 		$('#b2bking_rule_select_who').change(showHideMultipleUsersSelector);
 		function showHideMultipleUsersSelector(){
-			let selectedValue = $('#b2bking_rule_select_who').val();
+			const selectedValue = $('#b2bking_rule_select_who').val();
 			if (selectedValue === 'multiple_options'){
 				$('#b2bking_select_multiple_users_selector').css('display','block');
 			} else {
@@ -3151,11 +3151,11 @@
 			}
 
 			if(conditions.trim() !== ''){  
-				let conditionsArray = conditions.split('|');
+				const conditionsArray = conditions.split('|');
 				let i=1;
 				// foreach condition, create selectors
 				conditionsArray.forEach(function(item){
-					let conditionDetails = item.split(';');
+					const conditionDetails = item.split(';');
 					// if condition not empty
 					if (conditionDetails[0] !== ''){
 						$('.b2bking_dynamic_rule_condition_name.b2bking_condition_identifier_'+i).val(conditionDetails[0]);
@@ -3180,10 +3180,10 @@
 			// If condition was added by user
 			if (type === 'user'){
 				// get its current number
-				let classList = $('.b2bking_dynamic_rule_condition_add_button').attr('class').split(/\s+/);
+				const classList = $('.b2bking_dynamic_rule_condition_add_button').attr('class').split(/\s+/);
 				$.each(classList, function(index, item) {
 				    if (item.includes('identifier')) {
-				    	var itemArray = item.split("_");
+				    	const itemArray = item.split("_");
 				    	currentNumber = parseInt(itemArray[3]);
 				    }
 				});
