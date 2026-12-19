@@ -2022,9 +2022,9 @@
 
 		   	}
 		   	if (quicklink === 'lastyear'){
-		   		var date = new Date(), y = date.getFullYear()-1;
-		   		var firstDay = new Date(y, 0, 1);
-		   		var lastDay = new Date(y, 11, 31);
+		   		const date = new Date(), y = date.getFullYear()-1;
+		   		const firstDay = new Date(y, 0, 1);
+		   		const lastDay = new Date(y, 11, 31);
 		   	}
 
 		   	var day = firstDay.getDate();
