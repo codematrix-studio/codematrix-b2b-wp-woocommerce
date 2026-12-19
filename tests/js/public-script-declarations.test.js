@@ -1578,4 +1578,21 @@ test('tiered price hover helper scopes product and quantity snapshots', () => {
   assert.ok(tieredPriceHoverFunction.includes("const selectValue = $('select[name=quantity]').val();"));
   assert.ok(!tieredPriceHoverFunction.includes("var inputValue = $('input[name=quantity]').val();"));
   assert.ok(!tieredPriceHoverFunction.includes("var selectValue = $('select[name=quantity]').val();"));
+
+  assert.ok(tieredPriceHoverFunction.includes('let cartQuantity = 0;'));
+  assert.ok(tieredPriceHoverFunction.includes("cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productid], 0);"));
+  assert.ok(!tieredPriceHoverFunction.includes('var cartQuantity = 0;'));
+
+  assert.ok(tieredPriceHoverFunction.includes('const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);'));
+  assert.ok(!tieredPriceHoverFunction.includes('var totalCartQuantity ='));
+
+  assert.ok(tieredPriceHoverFunction.includes('const totalQuantity = inputQuantity + cartQuantity;'));
+  assert.ok(!tieredPriceHoverFunction.includes('var totalQuantity = inputQuantity + cartQuantity;'));
+
+  assert.ok(tieredPriceHoverFunction.includes('let setOriginalPrice = false;'));
+  assert.ok(tieredPriceHoverFunction.includes('setOriginalPrice = true;'));
+  assert.ok(!tieredPriceHoverFunction.includes('var setOriginalPrice = false;'));
+
+  assert.ok(tieredPriceHoverFunction.includes("const originalPriceAttempt = b2bkingGetRangePriceText($('.summary .b2bking_tiered_range_replaced').first());"));
+  assert.ok(!tieredPriceHoverFunction.includes('var originalPriceAttempt ='));
 });
