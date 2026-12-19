@@ -1228,7 +1228,7 @@ function saveRule() {
     const priceTiersPrice = [];
     jQuery('#b2bking_price_tiers_container_pro .b2bking-price-tier-row').each(function() {
         const quantity = jQuery(this).find('.b2bking-price-tier-quantity').val();
-        var price = jQuery(this).find('.b2bking-price-tier-price').val();
+        const price = jQuery(this).find('.b2bking-price-tier-price').val();
         if (quantity && price) {
             priceTiersQuantity.push(quantity);
             priceTiersPrice.push(price);
@@ -1238,11 +1238,11 @@ function saveRule() {
     formData.rule_price_tiers_price = priceTiersPrice;
     
     // Collect info table rows data
-    var infoTableRowsLabel = [];
-    var infoTableRowsText = [];
+    const infoTableRowsLabel = [];
+    const infoTableRowsText = [];
     jQuery('#b2bking_info_table_rows_container_pro .b2bking-info-table-row').each(function() {
-        var label = jQuery(this).find('.b2bking-info-table-label').val();
-        var text = jQuery(this).find('.b2bking-info-table-text').val();
+        const label = jQuery(this).find('.b2bking-info-table-label').val();
+        const text = jQuery(this).find('.b2bking-info-table-text').val();
         if (label && text) {
             infoTableRowsLabel.push(label);
             infoTableRowsText.push(text);

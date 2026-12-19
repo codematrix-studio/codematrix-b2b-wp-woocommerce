@@ -398,3 +398,18 @@ test('Dynamic Rules save handler uses const for generation, payload and tiered-p
   assert.ok(saveFunction.includes("const quantity = jQuery(this).find('.b2bking-price-tier-quantity').val();"));
   assert.doesNotMatch(saveFunction, /var (editorGeneration|formData|priceTiersQuantity|priceTiersPrice|quantity) =/);
 });
+
+
+test('Dynamic Rules save handler uses const for tiered-price and info-table row snapshots', () => {
+  const saveFunction = dynamicEditor.slice(
+    dynamicEditor.indexOf('function saveRule() {'),
+    dynamicEditor.indexOf('function clearCardError($field) {')
+  );
+
+  assert.ok(saveFunction.includes("const price = jQuery(this).find('.b2bking-price-tier-price').val();"));
+  assert.ok(saveFunction.includes('const infoTableRowsLabel = [];'));
+  assert.ok(saveFunction.includes('const infoTableRowsText = [];'));
+  assert.ok(saveFunction.includes("const label = jQuery(this).find('.b2bking-info-table-label').val();"));
+  assert.ok(saveFunction.includes("const text = jQuery(this).find('.b2bking-info-table-text').val();"));
+  assert.doesNotMatch(saveFunction, /var (price|infoTableRowsLabel|infoTableRowsText|label|text) =/);
+});
