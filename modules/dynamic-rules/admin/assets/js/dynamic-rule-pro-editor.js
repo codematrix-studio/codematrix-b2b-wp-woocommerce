@@ -2099,8 +2099,8 @@ function showHideDiscountOptions() {
     // Hide/show "excluding_multiple_options" option for specific rule types
     const excludingOption = jQuery('.applies-option[data-applies="excluding_multiple_options"]');
     const excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');
-    var hideExcludingTypes = ['minimum_order', 'maximum_order', 'required_multiple'];
-    var shouldHideExcluding = hideExcludingTypes.indexOf(ruleType) !== -1;
+    const hideExcludingTypes = ['minimum_order', 'maximum_order', 'required_multiple'];
+    const shouldHideExcluding = hideExcludingTypes.indexOf(ruleType) !== -1;
     
     if (shouldHideExcluding) {
         // Hide the option in the action-grid
@@ -2115,7 +2115,7 @@ function showHideDiscountOptions() {
         }
         
         // If "excluding_multiple_options" is currently selected, reset to "cart_total"
-        var currentAppliesTo = jQuery('#b2bking_rule_select_applies_pro').val();
+        const currentAppliesTo = jQuery('#b2bking_rule_select_applies_pro').val();
         if (currentAppliesTo === 'excluding_multiple_options') {
             jQuery('#b2bking_rule_select_applies_pro').val('cart_total');
             // Update the action-grid selection
@@ -2139,11 +2139,11 @@ function showHideDiscountOptions() {
                 var optionText = b2bking.drpro_all_products_except_specific_dots;
                 if (excludingOption.length > 0) {
                     // Try to get text from the action-grid option's description or name
-                    var descText = excludingOption.find('.applies-description').text();
+                    const descText = excludingOption.find('.applies-description').text();
                     if (descText) {
                         optionText = descText + '...';
                     } else {
-                        var nameText = excludingOption.find('.applies-name').text();
+                        const nameText = excludingOption.find('.applies-name').text();
                         if (nameText) {
                             optionText = nameText + '...';
                         }

@@ -720,3 +720,18 @@ test('Dynamic Rules visibility uses const for tax conditions and excluding-optio
   assert.ok(visibility.includes("const excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');"));
   assert.doesNotMatch(visibility, /var (addTaxPercentageRule|addTaxAmountRule|isAddTaxRule|excludingOption|excludingSelectOption) =/);
 });
+
+
+test('Dynamic Rules exclusion handling uses const for option filtering snapshots', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const hideExcludingTypes = ['minimum_order', 'maximum_order', 'required_multiple'];"));
+  assert.ok(visibility.includes('const shouldHideExcluding = hideExcludingTypes.indexOf(ruleType) !== -1;'));
+  assert.ok(visibility.includes("const currentAppliesTo = jQuery('#b2bking_rule_select_applies_pro').val();"));
+  assert.ok(visibility.includes("const descText = excludingOption.find('.applies-description').text();"));
+  assert.ok(visibility.includes("const nameText = excludingOption.find('.applies-name').text();"));
+  assert.doesNotMatch(visibility, /var (hideExcludingTypes|shouldHideExcluding|currentAppliesTo|descText|nameText) =/);
+});
