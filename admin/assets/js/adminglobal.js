@@ -2164,6 +2164,9 @@
 
 		function drawDashboardSalesChart(){
 		    const selectValue = parseInt($('#b2bking_dashboard_days_select').val());
+		    let labelsdraw;
+		    let seriesdrawb2b;
+		    let seriesdrawb2c;
 		    $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
 
 		    if (selectValue === 0){
@@ -2179,16 +2182,16 @@
 
 		    if (selectValue === 0){
 		        // set label
-		        var labelsdraw = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
+		        labelsdraw = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
 		        // set series
-		        var seriesdrawb2b = b2bking_dashboard.hours_sales_b2b.concat();
-		        var seriesdrawb2c = b2bking_dashboard.hours_sales_b2c.concat();
+		        seriesdrawb2b = b2bking_dashboard.hours_sales_b2b.concat();
+		        seriesdrawb2c = b2bking_dashboard.hours_sales_b2c.concat();
 
 		    } else if (selectValue === 1){
 		        // set label
 		        const date = new Date();
 		        const d = date.getDate();
-		        var labelsdraw = [d-6, d-5, d-4, d-3, d-2, d-1, d];
+		        labelsdraw = [d-6, d-5, d-4, d-3, d-2, d-1, d];
 		        labelsdraw.forEach(myFunction);
 		        function myFunction(item, index) {
 		          if (parseInt(item)<=0){
@@ -2201,15 +2204,15 @@
 		          }
 		        }
 		        // set series
-		        var seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
-		        var seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
+		        seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
+		        seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
 		        seriesdrawb2b.splice(7,24);
 		        seriesdrawb2c.splice(7,24);
 		        seriesdrawb2b.reverse();
 		        seriesdrawb2c.reverse();
 		    } else if (selectValue === 2){
 		        // set label
-		        var labelsdraw = [];
+		        labelsdraw = [];
 		        let i = 0;
 		        while (i<31){
 		            let now = new Date();
@@ -2219,8 +2222,8 @@
 		            i++;
 		        }
 		        // set series
-		        var seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
-		        var seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
+		        seriesdrawb2b = b2bking_dashboard.days_sales_b2b.concat();
+		        seriesdrawb2c = b2bking_dashboard.days_sales_b2c.concat();
 		        seriesdrawb2b.reverse();
 		        seriesdrawb2c.reverse();
 		    }
@@ -2231,7 +2234,7 @@
 		    	seriesdrawb2c = [0, 3, 1, 2, 8, 1, 5, 1];
 		    }
 
-		    var chart = new Chartist.Line('.campaign', {
+		    let chart = new Chartist.Line('.campaign', {
 		        labels: labelsdraw,
 		        series: [
 		            seriesdrawb2b,
@@ -2285,7 +2288,7 @@
 		        });
 		    });
 
-		    var chart = [chart];
+		    chart = [chart];
 		}
 
 		// Native delegated handler keeps plugin menu navigation available after admin AJAX updates.
