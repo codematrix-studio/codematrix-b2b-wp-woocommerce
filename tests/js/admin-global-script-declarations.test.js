@@ -775,7 +775,7 @@ const productVisibilityInitializer = source
   .split('/* Dynamic Rules */')[0];
 const dynamicRuleVisibilityHelpers = source
   .split('function showHideMultipleAgentsSelector(){')[1]
-  .split('function setUpConditionsFromHidden(){')[0];
+  .split('showHideMultipleUsersSelector();')[0];
 
 test('product and dynamic-rule visibility helpers use immutable selector snapshots', () => {
   assert.ok(productVisibilityInitializer.includes('const selectedValue = $("#b2bking_product_visibility_override")'));
