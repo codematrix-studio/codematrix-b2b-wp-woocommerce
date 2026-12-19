@@ -550,6 +550,7 @@ const reportsQuickLinksHandler = source
 test('reports current-month shortcut uses immutable date boundaries', () => {
   for (const declaration of [
     'const date = new Date(), y = date.getFullYear(), m = date.getMonth();',
+    'const date = new Date(), y = date.getFullYear(), m = date.getMonth()-1;',
     'const firstDay = new Date(y, m, 1);',
     'const lastDay = new Date(y, m + 1, 0);'
   ]) {
