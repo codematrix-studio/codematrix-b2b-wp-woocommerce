@@ -3080,10 +3080,10 @@
 
 					let have_value_conditions = 'no';
 					jQuery('.b2bking_rule_condition_container').each(function(){
-						let value = jQuery(this).find('.b2bking_dynamic_rule_condition_number').val();
+						const value = jQuery(this).find('.b2bking_dynamic_rule_condition_number').val();
 						if(value !== ''){
 							// check if condition is value condition
-							let cond = jQuery(this).find('.b2bking_dynamic_rule_condition_name').val();
+							const cond = jQuery(this).find('.b2bking_dynamic_rule_condition_name').val();
 							if (cond === 'cart_total_value'){
 								have_value_conditions = 'yes';
 							} 
@@ -3228,10 +3228,10 @@
 		addNativeDelegatedHandler('click', '.b2bking_dynamic_rule_condition_delete_button', function () {
 			// get its current number
 			let currentNumber;
-			let classList = $(this).attr('class').split(/\s+/);
+			const classList = $(this).attr('class').split(/\s+/);
 			$.each(classList, function(index, item) {
 			    if (item.includes('identifier')) {
-			    	var itemArray = item.split("_");
+			    	const itemArray = item.split("_");
 			    	currentNumber = parseInt(itemArray[3]);
 			    }
 			});
@@ -3274,7 +3274,7 @@
 				// Show the option if it doesn't exist
 				if (oneTimeOption.length === 0) {
 					// Add the optgroup with option right after the Cart optgroup
-					var taxOptgroupHtml = '<optgroup label="Tax Options" id="b2bking_tax_options_optgroup"><option id="b2bking_one_time" value="one_time">One Time Fee / Tax</option></optgroup>';
+					const taxOptgroupHtml = '<optgroup label="Tax Options" id="b2bking_tax_options_optgroup"><option id="b2bking_one_time" value="one_time">One Time Fee / Tax</option></optgroup>';
 					cartOptgroup.after(taxOptgroupHtml);
 				}
 			} else {
