@@ -694,6 +694,13 @@ test('offer PDF counters and mutable title use let declarations', () => {
 });
 
 
+test('offer PDF custom content objects use immutable bindings while font state remains mutable', () => {
+  assert.equal((offerPdfInitializer.match(/const custom_content = \{/g) || []).length, 9);
+  assert.ok(!offerPdfInitializer.includes('let custom_content ='));
+  assert.ok(offerPdfInitializer.includes('let imgobj = null;'));
+  assert.ok(offerPdfInitializer.includes('let docDefinition = {'));
+});
+
 test('offer PDF document definition remains mutable for font overrides', () => {
   assert.ok(offerPdfInitializer.includes('let docDefinition = {'));
   assert.ok(!offerPdfInitializer.includes('var docDefinition = {'));
