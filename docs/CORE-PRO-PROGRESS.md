@@ -1,3 +1,58 @@
+## 336. JavaScript — Bulk Order pagination bindings (2026-12-19)
+
+**Source commits:** `9ca4c3fb0107d0d730b5fe8580d23b62993a3220`, `09a3f76148b0e7f43e53c7f95e9bb5f8b486987e`, `a7bb5b08b88c7f7f3c04d7106803268fdab30b1f`.
+**Regression-test commits:** `68020bb86465f4843fe157f919b25a84c1fd4697`, `650aa2e86850886f7e3bd76d48a14757e5241a7e`, `4e1f9b1b650a250141483c0825590bbcb84eee4c`.
+**Test-extractor correction:** `794caeed8ca558f87be579c7ac62add415137c75`.
+**Production bundle commit:** `2324b654c9f0cf980ed792414c803742ce3db43c` (workflow #225).
+
+In the pagination click handler and `executePaginationLogic()`, changed the click target, form wrapper, jQuery button wrapper, pagination element, attribute values, attribute array, multiselect mode, request payload object, saved pre-request HTML and error-recovery content container to `const`. The payload object and attribute array continue to receive dynamic properties/items. The parsed response and response object were also changed from `let` to `const`; the HTML buffer remains mutable because it is filled while iterating the response.
+
+Added regression assertions for click routing, the failed multi-add guard, pending-request state, payload serialization, saved-HTML restoration, response parsing and HTML assignment. The Cream search clear-handler test extractor was corrected to use its unique `const clearButton` declaration rather than a whitespace-sensitive fragment.
+
+**Validation status:**
+- Production bundle workflow #225 — **SUCCESS**; refreshed `public.min.js` committed as `2324b65`.
+- Static CI #2935 ([run 50480985487](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50480985487)) — **QUEUED** at this entry.
+- Static CI #2936 ([run 50480994335](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50480994335)) — **QUEUED** at this entry.
+- Runtime CI #1259 ([run 50480882476](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50480882476)) — **IN PROGRESS**; Runtime CI #1260 ([run 50480985418](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50480985418)) — **QUEUED**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
+## 335. JavaScript — Cream Bulk Order search request and response bindings (2026-12-19)
+
+**Source commits:** `79c8c7cea4f7741fa80a9ebff74daceb172deece`, `de2ea7413a7cfbc5e51794526869da2e5f0d3416`, `cbcbc6c37f51a6b99407293cd5de91073aa232af`, `f0f66f3ab69e38ae715cf2e6acd5620d12643d92`.
+**Regression-test commits:** `f524570e3a3e23f4483e0b95e4a095666583de05`, `6333e9ad172555ea88bf61fd602a6f70ced31a83`, `a005b629139f5f692a7f1b67bcbfd9429055d4b8`, `0fe1b1f5f3d5b7613207096ab4dc6d1ccba79481`.
+**Production bundle checkpoint:** workflow #219, bundle commit `e85f838e9fbcae69c0dae692edc5d3c430234105`; later final source changes are included in workflow #225 / commit `2324b654c9f0cf980ed792414c803742ce3db43c`.
+
+Completed the Cream search handler's declaration cleanup. The handler now has no remaining `var` declarations. Read-only input, request and response snapshots use `const`; the `html` buffer remains `let` because the AJAX response loop assigns the received HTML to it. The multiselect mode selection is expressed as one equivalent ternary `const`, preserving the same yes/no condition. Dynamic `attr_*` payload properties are still added to the request object.
+
+The tests cover debounce/search-generation tokens, filters, stock/sort values, dynamic attributes, serialized request payload, parsed response map and HTML rendering. A later pagination/cream-search test run exposed a whitespace-dependent extraction bug in the clear-handler test; fixed separately in record 336.
+
+**Validation status:**
+- Production bundle workflow #219 — **SUCCESS** on its source revision; the latest combined production bundle is recorded in entry 336.
+- Static CI #2920–#2927 — earlier attempts **FAILED** on outdated or malformed test extractors; do not treat those as production-code failures. The clear-handler extraction fix is included in the queued final runs #2935/#2936.
+- Runtime CI — latest applicable run #1259 was **IN PROGRESS** at this entry; no pass is claimed.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
+## 334. JavaScript — Bulk Order cart, multiselect and filter handlers (2026-12-19)
+
+**Source commits:** `116d4f8646824bc5d1c022bfd7029480cc3eed2b`, `3c81869782529901a14a31163fbaa71949c1c3ab`, `420d337ea599c02c5ce2f3a74b35f33b737cea78`, `fda5de0e58b13c43dae95eb7898305fabbabc658`, `7824be809a98c9a648d1ef38f15ce986068bc07c`, `0dcb2550fa011de2827a8902229a5c4fadc369cd`.
+**Regression-test commits:** `783ff83c06a6f6e2537a0032ec2512f034ea657e`, `289de48576d493a037cce3186c2db05648e3294d`, `2ad1e57ceeb11e8d8b7127d66743c2d95f83be1d`, `9a7378f613afa659a7c0a3f8b6546415945f3f85`, `db50cb5ccacf32c0a24ac96e7ccc45f5f433f95f`, `7a2f505dfd8e43251e81892673fd5b6968683483`.
+**Production bundle checkpoint:** workflow #217, bundle commit `2f21c1d9c05fa3ce7af1724b0bb8183a20e689a3`; subsequent source changes are included in workflow #225 / commit `2324b654c9f0cf980ed792414c803742ce3db43c`.
+
+Changed read-only click targets and container/DOM references in the cart, checkout, multiselect, search indicator, search clear and filter selection handlers to `const`; ancestor traversal variables remain `let` because they are advanced through `parentElement`. The delegated filter handler now uses immutable references for selected attribute/category/sort/stock values and lists. Existing activation checks, filter state updates, bubbling input events, search clear/focus behavior and navigation targets remain unchanged.
+
+**Validation status:**
+- Static CI #2911 ([run 50480254518](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50480254518)) — **SUCCESS** across PHP 8.2–8.5 for the earlier cart/multiselect changes and corrected regression suite.
+- Static CI #2918/#2919 and #2920/#2921 — earlier attempts were **QUEUED/FAILED** on intermediate revisions; the later test run history is recorded in entries 335–336.
+- Production bundles were regenerated; latest combined bundle is #225 / `2324b65`.
+- Runtime CI #1252/#1253 — in progress at the time of their respective triggers; no runtime pass is claimed here.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 333. JavaScript — Cream multi-add state bindings (2026-12-19)
 
 **Source commit:** `d53e96970190874cee89bdabededb326730d1e77`.
