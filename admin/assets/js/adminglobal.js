@@ -2784,15 +2784,15 @@
 			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
 
 			// if pageslug contains user, remove it
-			let slugsplit = window.location.href.split('&user=');
-			let switchto = slugsplit[0].split('b2bking_')[1];
+			const slugsplit = window.location.href.split('&user=');
+			const switchto = slugsplit[0].split('b2bking_')[1];
 			let userid = 0;
 			if (slugsplit[1] !== undefined){
 				userid = slugsplit[1];
 			}
 
 			// 2. Get page content
-			var datavar = {
+			const datavar = {
 	            action: 'b2bking_get_page_content',
 	            security: b2bking.security,
 	            page: switchto,
