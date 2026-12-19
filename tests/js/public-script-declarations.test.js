@@ -176,6 +176,23 @@ test('bulk order totals first pass uses immutable product lookups', () => {
   ]) {
     assert.ok(bulkOrderTotalsFirstPass.includes(declaration));
   }
+
+  assert.ok(bulkOrderTotalsFirstPass.includes('let tempvalue = tier_values[1];'));
+  assert.ok(!bulkOrderTotalsFirstPass.includes('var tempvalue ='));
+  assert.ok(!bulkOrderTotalsFirstPass.includes('const tempvalue ='));
+  assert.ok(bulkOrderTotalsFirstPass.includes("tempvalue = tempvalue.toString().replace(',', '.');"));
+
+  assert.ok(bulkOrderTotalsFirstPass.includes("let emptyProductID = 'unknown';"));
+  assert.ok(!bulkOrderTotalsFirstPass.includes("var emptyProductID = 'unknown';"));
+  assert.ok(bulkOrderTotalsFirstPass.includes("emptyProductID = item.split('_')[4];"));
+
+  assert.equal(
+    (bulkOrderTotalsFirstPass.match(/const subtotalElement =/g) || []).length,
+    3
+  );
+  assert.doesNotMatch(bulkOrderTotalsFirstPass, /\\bvar\\s+subtotalElement\\s*=/);
+  assert.ok(bulkOrderTotalsFirstPass.includes('if (subtotalElement){'));
+  assert.ok(bulkOrderTotalsFirstPass.includes('subtotalElement.innerHTML = response;'));
 });
 
 test('bulk order form ID helper uses immutable references', () => {
