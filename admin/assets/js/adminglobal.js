@@ -1273,7 +1273,7 @@
 			set_registration_fields_opacity();
 
 			// toolbar
-			let toolbarhtml = b2bking.toolbarhtml;
+			const toolbarhtml = b2bking.toolbarhtml;
 			if ( ($('body').hasClass('post-type-b2bking_rule') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_rule') ){
 				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
 			}
@@ -1297,7 +1297,7 @@
 			*/
 
 			// searchbar
-			let searchbarhtml = b2bking.searchbarhtml;
+			const searchbarhtml = b2bking.searchbarhtml;
 			if ( ($('body').hasClass('post-type-b2bking_offer') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_offer') ){
 				jQuery(searchbarhtml).insertBefore('.tablenav.top .tablenav-pages');
 			}
