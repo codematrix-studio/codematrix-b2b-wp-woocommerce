@@ -1205,3 +1205,21 @@ test('admin list sorting uses immutable row, table and request snapshots', () =>
   assert.ok(!sortableTypeInitializer.includes('var queryString'));
   assert.ok(sortableTypeInitializer.includes('var previousRows = $tbody.data'));
 });
+
+
+const sortableRecoveryInitializer = source
+  .split('function enable_sortable_type(type){')[1]
+  .split('/* registration fields opacity */')[0];
+const registrationFieldOpacityInitializer = source
+  .split('function set_registration_fields_opacity(){')[1]
+  .split("addNativeDelegatedHandler('change', '.b2bking_switch_input'")[0];
+
+test('admin sorting recovery and registration opacity use immutable DOM snapshots', () => {
+  assert.ok(sortableRecoveryInitializer.includes("const previousRows = $tbody.data('b2bkingPreviousSortRows') || [];"));
+  assert.ok(!sortableRecoveryInitializer.includes('var previousRows ='));
+  assert.ok(sortableRecoveryInitializer.includes('previousRows.forEach(function(row)'));
+  assert.ok(registrationFieldOpacityInitializer.includes('const row = $(this);'));
+  assert.ok(registrationFieldOpacityInitializer.includes("const checkbox = $(this).find('.b2bking_status .b2bking_switch_input');"));
+  assert.ok(!registrationFieldOpacityInitializer.includes('let row ='));
+  assert.ok(!registrationFieldOpacityInitializer.includes('let checkbox ='));
+});
