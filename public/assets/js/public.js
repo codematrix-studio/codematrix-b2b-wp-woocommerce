@@ -3707,7 +3707,7 @@ const datavar = {
 
 			function orderformaddmultiple(additions, addSelectedButton){
 
-				var datavar = {
+				const datavar = {
 		            action: 'b2bking_bulkorder_add_multiple',
 		            security: b2bking_display_settings.security,
 		            additions: JSON.stringify(additions),
@@ -3731,12 +3731,12 @@ const datavar = {
 				})
 				.then(function(response) {
 
-					var subtotal = response;
+					const subtotal = response;
 					additions.forEach(function(pair) {
 
-						var thisbutton = pair.thisbutton;
-						var qtyaddable = pair.qtyaddable;
-						var qty = pair.productqty;
+						const thisbutton = pair.thisbutton;
+						const qtyaddable = pair.qtyaddable;
+						const qty = pair.productqty;
 
 						$(thisbutton).removeClass('b2bking_low_in_stock');
 						$(thisbutton).removeClass('b2bking_none_in_stock');
