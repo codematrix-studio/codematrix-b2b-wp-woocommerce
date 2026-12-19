@@ -420,11 +420,16 @@ test('dashboard chart uses immutable selector, date and SVG definitions referenc
     'const last = new Date();',
     'const month = last.getMonth();',
     'const year = last.getFullYear();',
-    'const lastMonthDays = new Date(year, month, 0).getDate();'
+    'const lastMonthDays = new Date(year, month, 0).getDate();',
+    'const now = new Date();',
+    'const pastDate = new Date(now.setDate(now.getDate() - i));',
+    'const day = pastDate.getDate();'
   ]) {
     assert.ok(dashboardChartInitializer.includes(declaration));
   }
-  for (const name of ['last', 'month', 'year', 'lastMonthDays']) {
+  assert.ok(dashboardChartInitializer.includes('let i = 0;'));
+  assert.ok(dashboardChartInitializer.includes('i++;'));
+    for (const name of ['last', 'month', 'year', 'lastMonthDays']) {
     assert.ok(!dashboardChartInitializer.includes('let ' + name + ' ='));
   }
   assert.ok(dashboardChartInitializer.includes('labelsdraw = [1, 2, 3, 4, 5, 6, 7, 8];'));
