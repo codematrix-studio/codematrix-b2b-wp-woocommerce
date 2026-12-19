@@ -341,3 +341,18 @@ test('Dynamic Rules payment preview uses const for method configuration snapshot
   assert.ok(preview.includes('const selectedPaymentMethodId = paymentMethodSelector.val();'));
   assert.doesNotMatch(preview, /var (maxFormatted|paymentShippingRuleTypes|paymentMethodSelector|selectedPaymentMethodId) =/);
 });
+
+
+test('Dynamic Rules payment and shipping preview use const for selected method snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes('const selectedPaymentOption = paymentMethodSelector.find('));
+  assert.ok(preview.includes("const shippingMethodSelector = jQuery('#b2bking_rule_shippingmethod_pro');"));
+  assert.ok(preview.includes('const selectedShippingMethodId = shippingMethodSelector.val();'));
+  assert.ok(preview.includes('const selectedShippingOption = shippingMethodSelector.find('));
+  assert.ok(preview.includes('const methodText = selectedShippingOption.text().trim();'));
+  assert.doesNotMatch(preview, /var (selectedPaymentOption|shippingMethodSelector|selectedShippingMethodId|selectedShippingOption|methodText) =/);
+});

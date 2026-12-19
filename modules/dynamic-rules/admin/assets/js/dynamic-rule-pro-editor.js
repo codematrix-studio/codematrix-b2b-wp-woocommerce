@@ -1085,7 +1085,7 @@ function updateRulePreview() {
         const paymentMethodSelector = jQuery('#b2bking_rule_paymentmethod_pro');
         const selectedPaymentMethodId = paymentMethodSelector.val();
         if (selectedPaymentMethodId) {
-            var selectedPaymentOption = paymentMethodSelector.find('option[value="' + selectedPaymentMethodId + '"]');
+            const selectedPaymentOption = paymentMethodSelector.find('option[value="' + selectedPaymentMethodId + '"]');
             if (selectedPaymentOption.length) {
                 paymentMethodName = selectedPaymentOption.text().trim();
             }
@@ -1095,13 +1095,13 @@ function updateRulePreview() {
     // Get shipping method name for shipping method restriction rules
     var shippingMethodName = '';
     if (ruleType === 'shipping_method_restriction' && isCardVisible('#shipping-method-card')) {
-        var shippingMethodSelector = jQuery('#b2bking_rule_shippingmethod_pro');
-        var selectedShippingMethodId = shippingMethodSelector.val();
+        const shippingMethodSelector = jQuery('#b2bking_rule_shippingmethod_pro');
+        const selectedShippingMethodId = shippingMethodSelector.val();
         if (selectedShippingMethodId) {
-            var selectedShippingOption = shippingMethodSelector.find('option[value="' + selectedShippingMethodId + '"]');
+            const selectedShippingOption = shippingMethodSelector.find('option[value="' + selectedShippingMethodId + '"]');
             if (selectedShippingOption.length) {
                 // Extract method name (remove zone name in parentheses if present)
-                var methodText = selectedShippingOption.text().trim();
+                const methodText = selectedShippingOption.text().trim();
                 // Format: "Method Name (Zone Name)" -> extract just "Method Name"
                 var methodNameMatch = methodText.match(/^([^(]+)/);
                 if (methodNameMatch) {
