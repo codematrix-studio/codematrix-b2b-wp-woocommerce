@@ -792,3 +792,33 @@ test('product and dynamic-rule visibility helpers use immutable selector snapsho
   assert.ok(!dynamicRuleVisibilityHelpers.includes('let hiddenwhat ='));
   assert.ok(!dynamicRuleVisibilityHelpers.includes('let selectedWhat ='));
 });
+
+
+const multipleUserSelectorInitializer = source
+  .split('function showHideMultipleUsersSelector(){')[1]
+  .split('function setUpConditionsFromHidden(){')[0];
+const dynamicConditionSetup = source
+  .split('function setUpConditionsFromHidden(){')[1]
+  .split('// On Rule selector change, update dynamic rule conditions')[0];
+const addDynamicConditionHandler = dynamicConditionSetup
+  .split('function addNewCondition(buttonNumber = 1, type = \'user\'){')[1]
+  .split('// On clicking "delete condition" in Dynamic rule')[0];
+
+test('dynamic-rule condition setup uses immutable parsed snapshots and mutable counters', () => {
+  assert.ok(multipleUserSelectorInitializer.includes("const selectedValue = $('#b2bking_rule_select_who').val();"));
+  assert.ok(!multipleUserSelectorInitializer.includes('let selectedValue ='));
+  for (const declaration of [
+    "const conditionsArray = conditions.split('|');",
+    "const conditionDetails = item.split(';');",
+    "const classList = $('.b2bking_dynamic_rule_condition_add_button').attr('class').split(/\\s+/);",
+    'const itemArray = item.split("_");'
+  ]) {
+    assert.ok(dynamicConditionSetup.includes(declaration));
+  }
+  assert.ok(dynamicConditionSetup.includes("let conditions = $('#b2bking_rule_select_conditions').val();"));
+  assert.ok(dynamicConditionSetup.includes('let i=1;'));
+  assert.ok(addDynamicConditionHandler.includes('let currentNumber;'));
+  assert.ok(addDynamicConditionHandler.includes('let nextNumber;'));
+  assert.ok(!dynamicConditionSetup.includes('var itemArray ='));
+  assert.ok(!dynamicConditionSetup.includes('let conditionsArray ='));
+});
