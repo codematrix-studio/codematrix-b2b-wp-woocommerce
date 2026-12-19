@@ -51,6 +51,9 @@ const purchaseListBatchSearchHandler = source
 const tieredTableClickHandler = source
   .split('// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.')[1]
   .split('function setHoverColorTable')[0];
+const tieredQuantityInputHandlers = source
+  .split('// Обновляем подсветку ступенчатой цены при изменении количества.')[1]
+  .split('function setHoverColorTable(quantity = \'no\')')[0];
 const tieredPriceHoverFunction = source
   .split("function setHoverColorTable(quantity = 'no')")[1]
   .split("function b2bkingGetRangePriceText")[0];
@@ -1966,4 +1969,23 @@ test('Cream attributes click handler uses immutable button and container snapsho
   assert.ok(creamAttributesClickHandler.includes("filtersIcon.getAttribute('src') === b2bking_display_settings.filters_close"));
   assert.ok(creamAttributesClickHandler.includes("toggleCreamFilterPanel(filtersButton, 'filters');"));
   assert.ok(creamAttributesClickHandler.includes("toggleCreamFilterPanel(button, 'attributes');"));
+});
+
+
+test('tiered pricing quantity listeners use immutable event and threshold snapshots', () => {
+  for (const declaration of [
+    "const field = event.target.closest('input[name=\"quantity\"]');",
+    "const inputField = event.target.closest('input[name=\"quantity\"]');",
+    "const selectField = event.target.closest('select[name=\"quantity\"]');",
+    'const useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity, 10) === 1;',
+    "const upperValueText = values.length === 2 ? values[1].trim() : '';"
+  ]) {
+    assert.ok(tieredQuantityInputHandlers.includes(declaration));
+  }
+  for (const name of ['field', 'inputField', 'selectField', 'useLowestQuantity', 'upperValueText']) {
+    assert.ok(!tieredQuantityInputHandlers.includes('var ' + name + ' ='));
+  }
+  assert.ok(tieredQuantityInputHandlers.includes('setHoverColorTable(field.value);'));
+  assert.ok(tieredQuantityInputHandlers.includes('setHoverColorTable((inputField || selectField).value);'));
+  assert.ok(tieredQuantityInputHandlers.includes("upperValueText.charAt(0) === '<'"));
 });
