@@ -1540,10 +1540,10 @@ function validateDynamicRuleForm() {
     }
     
     // Validate payment method - required for payment_method_discount, payment_method_restriction, rename_purchase_order
-    var requiresPaymentMethodOther = ['payment_method_discount', 'payment_method_restriction', 'rename_purchase_order'].indexOf(ruleType) !== -1;
+    const requiresPaymentMethodOther = ['payment_method_discount', 'payment_method_restriction', 'rename_purchase_order'].indexOf(ruleType) !== -1;
     
     if (requiresPaymentMethodOther) {
-        var $paymentMethodOther = jQuery('#b2bking_rule_paymentmethod_pro');
+        const $paymentMethodOther = jQuery('#b2bking_rule_paymentmethod_pro');
         if (!$paymentMethodOther.val()) {
             markCardAsInvalid($paymentMethodOther);
             if ($paymentMethodOther[0] && $paymentMethodOther[0].reportValidity) {
@@ -1555,7 +1555,7 @@ function validateDynamicRuleForm() {
     
     // Validate amount/percentage and discount/surcharge for payment_method_discount
     if (ruleType === 'payment_method_discount') {
-        var $paymentMethodPercentAmount = jQuery('#b2bking_rule_paymentmethod_percentamount_pro');
+        const $paymentMethodPercentAmount = jQuery('#b2bking_rule_paymentmethod_percentamount_pro');
         if (!$paymentMethodPercentAmount.val()) {
             markCardAsInvalid($paymentMethodPercentAmount);
             if ($paymentMethodPercentAmount[0] && $paymentMethodPercentAmount[0].reportValidity) {
@@ -1564,7 +1564,7 @@ function validateDynamicRuleForm() {
             isValid = false;
         }
         
-        var $paymentMethodDiscountSurcharge = jQuery('#b2bking_rule_paymentmethod_discountsurcharge_pro');
+        const $paymentMethodDiscountSurcharge = jQuery('#b2bking_rule_paymentmethod_discountsurcharge_pro');
         if (!$paymentMethodDiscountSurcharge.val()) {
             markCardAsInvalid($paymentMethodDiscountSurcharge);
             if ($paymentMethodDiscountSurcharge[0] && $paymentMethodDiscountSurcharge[0].reportValidity) {
@@ -1576,7 +1576,7 @@ function validateDynamicRuleForm() {
     
     // Validate shipping method for shipping_method_restriction
     if (ruleType === 'shipping_method_restriction') {
-        var $shippingMethod = jQuery('#b2bking_rule_shippingmethod_pro');
+        const $shippingMethod = jQuery('#b2bking_rule_shippingmethod_pro');
         if (!$shippingMethod.val()) {
             markCardAsInvalid($shippingMethod);
             if ($shippingMethod[0] && $shippingMethod[0].reportValidity) {

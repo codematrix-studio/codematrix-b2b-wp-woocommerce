@@ -510,3 +510,18 @@ test('Dynamic Rules currency and payment validation use const for condition and 
   assert.ok(validation.includes("const $paymentMethodMinMax = jQuery('#b2bking_rule_paymentmethod_minmax_pro');"));
   assert.doesNotMatch(validation, /var (requiresCurrency|\$currency|requiresPaymentMethod|\$paymentMethod|\$paymentMethodMinMax) =/);
 });
+
+
+test('Dynamic Rules payment and shipping validation use const for field snapshots', () => {
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+
+  assert.ok(validation.includes("const requiresPaymentMethodOther = ['payment_method_discount', 'payment_method_restriction', 'rename_purchase_order'].indexOf(ruleType) !== -1;"));
+  assert.ok(validation.includes("const $paymentMethodOther = jQuery('#b2bking_rule_paymentmethod_pro');"));
+  assert.ok(validation.includes("const $paymentMethodPercentAmount = jQuery('#b2bking_rule_paymentmethod_percentamount_pro');"));
+  assert.ok(validation.includes("const $paymentMethodDiscountSurcharge = jQuery('#b2bking_rule_paymentmethod_discountsurcharge_pro');"));
+  assert.ok(validation.includes("const $shippingMethod = jQuery('#b2bking_rule_shippingmethod_pro');"));
+  assert.doesNotMatch(validation, /var (requiresPaymentMethodOther|\$paymentMethodOther|\$paymentMethodPercentAmount|\$paymentMethodDiscountSurcharge|\$shippingMethod) =/);
+});
