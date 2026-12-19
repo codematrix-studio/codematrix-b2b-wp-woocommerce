@@ -957,3 +957,26 @@ test('offer item creation keeps the counter mutable and row snapshots immutable'
   assert.ok(!offerItemsInitializer.includes('let $clonedRow ='));
   assert.ok(!offerItemsInitializer.includes('let $textInput ='));
 });
+
+
+const offerProductPriceHandler = source
+  .split(".off('change.b2bkingOfferProductSelector'")[1]
+  .split('// On click "delete"')[0];
+
+test('offer modern selector row bindings and selected price are immutable snapshots', () => {
+  for (const declaration of [
+    "const $modernSelectorHtml = '<div class=\"b2bking_offer_product_selector_container\"><select class=\"b2bking_offer_product_selector_modern\"",
+    "const $container = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector_container');",
+    "const $inputContainer = $container.closest('.b2bking_offer_input_container');",
+    "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input\""
+  ]) {
+    assert.ok(offerItemsInitializer.includes(declaration));
+  }
+  assert.ok(offerProductPriceHandler.includes("const price = jQuery(this).find('option:selected').data('price');"));
+  assert.ok(offerItemsInitializer.includes('let isTextMode = false;'));
+  assert.ok(!offerItemsInitializer.includes('let $modernSelectorHtml ='));
+  assert.ok(!offerItemsInitializer.includes('let $container ='));
+  assert.ok(!offerItemsInitializer.includes('let $inputContainer ='));
+  assert.ok(!offerItemsInitializer.includes('let $toggleButton ='));
+  assert.ok(!offerProductPriceHandler.includes('let price ='));
+});
