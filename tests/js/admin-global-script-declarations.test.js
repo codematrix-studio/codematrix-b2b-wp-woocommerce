@@ -242,3 +242,25 @@ test('CRM Hub file deletion uses immutable request and response references', () 
   assert.ok(crmHubInteractionBlock.includes('if (!removeResponse.ok || !removeResult.success)'));
   assert.ok(crmHubInteractionBlock.includes("showB2BKingAdminRequestError('CRM file deletion', error)"));
 });
+
+
+const rulesProNavigationHandler = source
+  .split('// Rules Pro navigation is global to the plugin admin area, not limited to the customers table.')[1]
+  .split('function initB2BKingGroupRulesPro(){')[0];
+
+test('Rules Pro navigation uses scoped mutable page state and immutable event references', () => {
+  for (const name of ['target', 'ruleAction', 'href']) {
+    assert.ok(rulesProNavigationHandler.includes('const ' + name + ' ='));
+    assert.ok(!rulesProNavigationHandler.includes('var ' + name + ' ='));
+    assert.ok(!rulesProNavigationHandler.includes('let ' + name + ' ='));
+  }
+  for (const name of ['rulePage', 'ruleId']) {
+    assert.ok(rulesProNavigationHandler.includes('let ' + name + ' ='));
+    assert.ok(!rulesProNavigationHandler.includes('var ' + name + ' ='));
+    assert.ok(!rulesProNavigationHandler.includes('const ' + name + ' ='));
+  }
+
+  assert.ok(rulesProNavigationHandler.includes('.b2bking_grulespro_rules_log_btn'));
+  assert.ok(rulesProNavigationHandler.includes("rulePage = 'dynamic_rule_pro_editor';"));
+  assert.ok(rulesProNavigationHandler.includes('page_switch(rulePage, 0, ruleId);'));
+});
