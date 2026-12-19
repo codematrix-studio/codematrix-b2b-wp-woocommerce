@@ -93,6 +93,12 @@ const bulkVariationVisibilityHelper = source
 const creamFilterPanelToggleHelper = source
   .split('function toggleCreamFilterPanel(button, type){')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
+const creamActiveItemsCountHelper = source
+  .split('function get_cream_active_items_nr(){')[1]
+  .split('function get_cream_active_items_total(){')[0];
+const creamActiveItemsTotalHelper = source
+  .split('function get_cream_active_items_total(){')[1]
+  .split('function activate_multiselect(){')[0];
 const creamFiltersClickHandler =
   "const button = event.target.closest('.b2bking_orderform_filters');" +
   source
@@ -2006,4 +2012,16 @@ test('tiered pricing quantity listeners use immutable event and threshold snapsh
   assert.ok(tieredQuantityInputHandlers.includes('setHoverColorTable(field.value);'));
   assert.ok(tieredQuantityInputHandlers.includes('setHoverColorTable((inputField || selectField).value);'));
   assert.ok(tieredQuantityInputHandlers.includes("upperValueText.charAt(0) === '<'"));
+});
+
+
+test('Cream multiselect totals use mutable block-scoped accumulators', () => {
+  assert.ok(creamActiveItemsCountHelper.includes('let total = 0;'));
+  assert.ok(creamActiveItemsCountHelper.includes("total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());"));
+  assert.ok(!creamActiveItemsCountHelper.includes('var total = 0;'));
+
+  assert.ok(creamActiveItemsTotalHelper.includes('let total = 0;'));
+  assert.ok(creamActiveItemsTotalHelper.includes('if (qty > 0){'));
+  assert.ok(creamActiveItemsTotalHelper.includes("total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));"));
+  assert.ok(!creamActiveItemsTotalHelper.includes('var total = 0;'));
 });
