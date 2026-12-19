@@ -10,7 +10,7 @@ Finished the `calculateBulkOrderTotals()` cleanup by changing the final read-onl
 **Validation status:**
 - Production bundle workflow #203 — **SUCCESS**; refreshed bundle committed as `2a81346`.
 - Static CI #2878 ([run 50479179753](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479179753)) — **SUCCESS** across PHP 8.2–8.5; this run verifies the preceding second-pass batch.
-- Static CI #2880 ([run 50479280780](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479280780)) — **IN PROGRESS** on the final regression-test commit.
+- Static CI #2880 ([run 50479280780](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479280780)) — **SUCCESS** across PHP 8.2–8.5, including production-bundle verification and the final bottom-total regression test.
 - Runtime CI #1238 ([run 50479271013](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479271013)) — **IN PROGRESS**.
 - Local Herd/browser acceptance — **NOT TESTED**.
 
