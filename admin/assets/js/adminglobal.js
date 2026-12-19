@@ -1932,12 +1932,12 @@
 		});
 
 		function create_download_report(format){
-			let data = latest_reports_data;
+			const data = latest_reports_data;
 
-			let labels = JSON.parse(data[0]);
-			let grosssalestotal = JSON.parse(data[1]);
-			let netsalestotal = JSON.parse(data[2]);
-			let ordernumbers = JSON.parse(data[3]);
+			const labels = JSON.parse(data[0]);
+			const grosssalestotal = JSON.parse(data[1]);
+			const netsalestotal = JSON.parse(data[2]);
+			const ordernumbers = JSON.parse(data[3]);
 
 			let itemnumbers = JSON.parse(data[12]);
 			let refunds = JSON.parse(data[13]);
