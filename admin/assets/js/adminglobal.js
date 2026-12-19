@@ -1520,13 +1520,13 @@
 			}
 			
 			// Extract rule ID from URL
-			var ruleId = 0;
-			var urlParams = new URLSearchParams(window.location.search);
+			let ruleId = 0;
+			const urlParams = new URLSearchParams(window.location.search);
 			ruleId = parseInt(urlParams.get('rule_id'), 10) || 0;
 			
 			// Add rule ID to form if it exists and form doesn't already have it
 			if (ruleId && ruleId !== '0') {
-				var existingRuleIdInput = $('input[name="rule_id"]');
+				const existingRuleIdInput = $('input[name="rule_id"]');
 				if (existingRuleIdInput.length === 0) {
 					// Add hidden input field for rule ID
 					$('#b2bking_group_rule_pro_editor_form').append('<input type="hidden" name="rule_id" value="' + ruleId + '">');
@@ -1554,14 +1554,14 @@
 			
 			// Load CSS if not present
 			if (!document.querySelector('link[href*="group-rule-pro-editor.css"]')) {
-				var css = document.createElement('link');
+				const css = document.createElement('link');
 				css.rel = 'stylesheet';
 				css.href = b2bking.plugin_url + '/modules/group-rules/admin/assets/css/group-rule-pro-editor.css';
 				document.head.appendChild(css);
 			}
 			
 			// Load JS - handle both new load and reload scenarios
-			var existingScript = document.querySelector('script[src*="group-rule-pro-editor.js"]');
+			const existingScript = document.querySelector('script[src*="group-rule-pro-editor.js"]');
 			if (existingScript) {
 				existingScript.remove(); // Force reload if script exists but function missing
 			}
