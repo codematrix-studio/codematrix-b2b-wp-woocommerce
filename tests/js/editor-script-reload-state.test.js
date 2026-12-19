@@ -883,3 +883,16 @@ test('Dynamic Rules existing-condition restoration uses const for parsed conditi
   assert.ok(initializer.includes('const operator = parts[1];'));
   assert.doesNotMatch(initializer, /var (conditionsValue|conditions|parts|name|operator) =/);
 });
+
+
+test('Dynamic Rules price-tier listeners use const for event targets and buttons', () => {
+  const priceTiers = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializePriceTiers() {'),
+    dynamicEditor.indexOf('function addPriceTierRow() {')
+  );
+
+  assert.equal(priceTiers.split('const target = event.target instanceof Element ? event.target : null;').length - 1, 3);
+  assert.ok(priceTiers.includes("const addButton = target.closest('#b2bking_add_tier_pro');"));
+  assert.ok(priceTiers.includes("const removeButton = target.closest('.b2bking-remove-tier-btn');"));
+  assert.doesNotMatch(priceTiers, /var (target|addButton|removeButton) =/);
+});

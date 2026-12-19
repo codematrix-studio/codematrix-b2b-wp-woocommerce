@@ -2808,12 +2808,12 @@ function initializePriceTiers() {
     b2bkingDynamicRulePriceTierEventController = new AbortController();
 
     document.addEventListener('click', function(event) {
-        var target = event.target instanceof Element ? event.target : null;
+        const target = event.target instanceof Element ? event.target : null;
         if (!target) {
             return;
         }
 
-        var addButton = target.closest('#b2bking_add_tier_pro');
+        const addButton = target.closest('#b2bking_add_tier_pro');
         if (addButton) {
             event.preventDefault();
             addPriceTierRow();
@@ -2821,7 +2821,7 @@ function initializePriceTiers() {
             return;
         }
 
-        var removeButton = target.closest('.b2bking-remove-tier-btn');
+        const removeButton = target.closest('.b2bking-remove-tier-btn');
         if (removeButton) {
             event.preventDefault();
             var row = jQuery(removeButton).closest('.b2bking-price-tier-row');
@@ -2841,13 +2841,13 @@ function initializePriceTiers() {
     }, { signal: b2bkingDynamicRulePriceTierEventController.signal });
 
     document.addEventListener('input', function(event) {
-        var target = event.target instanceof Element ? event.target : null;
+        const target = event.target instanceof Element ? event.target : null;
         if (target && target.matches('.b2bking-price-tier-price, .b2bking-price-tier-quantity')) {
             updateRulePreview();
         }
     }, { signal: b2bkingDynamicRulePriceTierEventController.signal });
     document.addEventListener('change', function(event) {
-        var target = event.target instanceof Element ? event.target : null;
+        const target = event.target instanceof Element ? event.target : null;
         if (target && target.matches('.b2bking-price-tier-price, .b2bking-price-tier-quantity')) {
             updateRulePreview();
         }
