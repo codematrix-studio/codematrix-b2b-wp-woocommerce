@@ -44,7 +44,7 @@ test('checkout refresh handler is registered only when registration fields use t
 });
 
 test('refreshed registration fields retain the existing checkbox visibility and required-state behavior', () => {
-  assert.match(checkoutRegistration, /var shouldShowFields = !createAccountCheckbox \|\| createAccountCheckbox\.checked/);
+  assert.match(checkoutRegistration, /const shouldShowFields = !createAccountCheckbox \|\| createAccountCheckbox\.checked/);
   assert.match(checkoutRegistration, /element\.style\.display = shouldShowFields \? 'block' : 'none'/);
   assert.match(checkoutRegistration, /element\.setAttribute\('required', 'required'\)/);
   assert.match(checkoutRegistration, /element\.removeAttribute\('required'\)/);
