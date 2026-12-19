@@ -921,8 +921,8 @@
 					}, { signal: b2bkingAdminEventsController.signal });
 
 					// Length select — injected before the info text once DataTables signals fully ready.
-					var $lengthSelect = $('<select id="b2bking_dt_length_select" class="b2bking-dt-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
-					var $lengthWrapper = $('<div id="b2bking_dt_length_wrapper" class="b2bking-dt-length-wrapper"></div>')
+					const $lengthSelect = $('<select id="b2bking_dt_length_select" class="b2bking-dt-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
+					const $lengthWrapper = $('<div id="b2bking_dt_length_wrapper" class="b2bking-dt-length-wrapper"></div>')
 						.append($('<span class="b2bking-dt-length-label">Rows:</span>'))
 						.append($lengthSelect);
 					$('#b2bking_admin_customers_table').one('init.dt', function() {
@@ -957,7 +957,7 @@
 						if (colvisButton) {
 							event.stopPropagation();
 							bkBuildColvisMenu();
-							var colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
+							const colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
 							if (colvisMenu) {
 								colvisMenu.style.display = window.getComputedStyle(colvisMenu).display === 'none' ? 'block' : 'none';
 							}
@@ -971,7 +971,7 @@
 							}
 						}
 						if (!target.closest('#b2bking_dt_colvis_btn, #b2bking_dt_colvis_menu')) {
-							var colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
+							const colvisMenu = document.getElementById('b2bking_dt_colvis_menu');
 							if (colvisMenu) {
 								colvisMenu.style.display = 'none';
 							}
