@@ -6098,8 +6098,8 @@ const datavar = {
 	   // Capture нужен, потому что mouseleave не всплывает до document.
 		document.addEventListener('mouseleave', function(event){
 			if (!event.target.matches || !event.target.matches('.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image')) return;
-			var container = event.target.closest('.b2bking_bulkorder_indigo_product_container');
-			var preview = container ? container.querySelector('.b2bking_image_preview') : null;
+			const container = event.target.closest('.b2bking_bulkorder_indigo_product_container');
+			const preview = container ? container.querySelector('.b2bking_image_preview') : null;
 			if (preview) preview.style.display = 'none';
 		}, true);
 
