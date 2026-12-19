@@ -30,7 +30,7 @@ test('Admin page navigation restores the previous page and ignores stale request
 });
 
 test('CRM panel request failure replaces the loading state only in the active CRM popup', () => {
-  const code = section("const crmIcon = target.closest('#b2bking_admin_customers_table .b2bking-crm-icon')", "var searchToggle = target.closest('#b2bking_dt_search_toggle')");
+  const code = section("const crmIcon = target.closest('#b2bking_admin_customers_table .b2bking-crm-icon')", "const searchToggle = target.closest('#b2bking_dt_search_toggle')");
   assert.match(code, /const crmPopup = Swal\.getPopup\(\)/);
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /if \(Swal\.getPopup\(\) !== crmPopup\) return/);
