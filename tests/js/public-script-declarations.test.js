@@ -1898,4 +1898,19 @@ test('Cream filter panel toggle uses immutable DOM and mode snapshots', () => {
   assert.ok(creamFilterPanelToggleHelper.includes("element.classList.toggle('b2bking_filters_closed', isOpen);"));
   assert.ok(creamFilterPanelToggleHelper.includes("first.style.display = isAttributes ? 'none' : '';"));
   assert.ok(creamFilterPanelToggleHelper.includes("second.style.display = isAttributes ? '' : 'none';"));
+
+  for (const declaration of [
+    "const buttonSelector = isAttributes ? '.b2bking_orderform_attributes' : '.b2bking_orderform_filters';",
+    'const icon = mainContainer.querySelector(iconSelector);',
+    'const panelButton = mainContainer.querySelector(buttonSelector);',
+    "const first = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_first');",
+    "const second = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_second');"
+  ]) {
+    assert.ok(creamFilterPanelToggleHelper.includes(declaration));
+  }
+  for (const name of ['buttonSelector', 'icon', 'panelButton', 'first', 'second']) {
+    assert.ok(!creamFilterPanelToggleHelper.includes('var ' + name + ' ='));
+  }
+  assert.ok(creamFilterPanelToggleHelper.includes("icon.setAttribute('src'"));
+  assert.ok(creamFilterPanelToggleHelper.includes("panelButton.style.background ="));
 });
