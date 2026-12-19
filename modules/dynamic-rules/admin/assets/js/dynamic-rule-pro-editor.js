@@ -2599,13 +2599,13 @@ function initializeSpecificUsersSelector() {
 // Initialize multiple options selector
 function initializeMultipleOptionsSelector() {
     if (jQuery('.b2bking-pro-select-multiple-options').length) {
-        var $selector = jQuery('.b2bking-pro-select-multiple-options');
+        const $selector = jQuery('.b2bking-pro-select-multiple-options');
         var isClearing = false;
         
         // Get existing selected values from the hidden field
-        var existingValues = jQuery('#b2bking_rule_who_multiple_options_pro').val();
+        const existingValues = jQuery('#b2bking_rule_who_multiple_options_pro').val();
         if (existingValues && existingValues.trim() !== '') {
-            var valuesArray = existingValues.split(',');
+            const valuesArray = existingValues.split(',');
             $selector.val(valuesArray);
         }
         
@@ -2617,7 +2617,7 @@ function initializeMultipleOptionsSelector() {
         
         // Handle select2 clear (general X button) by destroying and recreating
         $selector.on('select2:clear', function() {
-            var $select = jQuery(this);
+            const $select = jQuery(this);
             isClearing = true;
             
             scheduleDynamicRuleEditorTimeout(function() {
@@ -2641,7 +2641,7 @@ function initializeMultipleOptionsSelector() {
                 return;
             }
             
-            var $select = jQuery(this);
+            const $select = jQuery(this);
             var unselectedValue = e.params.data.id;
             
             scheduleDynamicRuleEditorTimeout(function() {

@@ -802,3 +802,17 @@ test('Dynamic Rules user Select2 handlers use const for search and selection sna
   assert.doesNotMatch(searchInitializer, /var searchInput =/);
   assert.doesNotMatch(userInitializer, /var (unselectedValue|currentValues) =/);
 });
+
+
+test('Dynamic Rules multi-option selector uses const for initial and event references', () => {
+  const initializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeMultipleOptionsSelector() {'),
+    dynamicEditor.indexOf('function initializeCardToggles() {')
+  );
+
+  assert.ok(initializer.includes("const $selector = jQuery('.b2bking-pro-select-multiple-options');"));
+  assert.ok(initializer.includes("const existingValues = jQuery('#b2bking_rule_who_multiple_options_pro').val();"));
+  assert.ok(initializer.includes("const valuesArray = existingValues.split(',');"));
+  assert.equal(initializer.split('const $select = jQuery(this);').length - 1, 2);
+  assert.doesNotMatch(initializer, /var (existingValues|valuesArray) =/);
+});
