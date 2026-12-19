@@ -5082,7 +5082,7 @@
 			// go back to standard
 			const row = $(this).parent();
 			const startingtextfield = row.find('.b2bking_text');
-			let edittextinput = row.find('.b2bking_edit_role_input');
+			const edittextinput = row.find('.b2bking_edit_role_input');
 
 			// hide field, show input edit
 			startingtextfield.css('display','block');
@@ -5093,7 +5093,7 @@
 		});
 		
 		addNativeDelegatedHandler('keypress', '.b2bking_edit_role_input', function(e) {
-		    var code = e.keyCode || e.which;
+		    const code = e.keyCode || e.which;
 		    if(code==13){
 		        $(this).blur();
 		        e.preventDefault();
@@ -5145,9 +5145,9 @@
 
 		/* registration fields on click quick edit LABEL */
 		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_label', function(){
-			let row = $(this).parent();
-			let startingtextfield = row.find('.b2bking_text');
-			let edittextinput = row.find('.b2bking_edit_label_input');
+			const row = $(this).parent();
+			const startingtextfield = row.find('.b2bking_text');
+			const edittextinput = row.find('.b2bking_edit_label_input');
 			let startingtext = startingtextfield.text();
 
 			// hide field, show input edit
