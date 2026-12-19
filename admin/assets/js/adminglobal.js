@@ -5516,9 +5516,9 @@
 			});
 		});
 		// on document load, also get and set the current customer (useful for editing existing orders)
-		var customeruser = jQuery('#customer_user.wc-customer-search').val();
+		const customeruser = jQuery('#customer_user.wc-customer-search').val();
 		if (customeruser !== undefined){
-			var datavar = {
+			const datavar = {
 	            action: 'b2bkingsaveordercustomer',
 	            security: b2bking.security,
 	            customer: customeruser
