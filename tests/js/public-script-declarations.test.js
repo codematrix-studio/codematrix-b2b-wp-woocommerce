@@ -72,6 +72,9 @@ const bulkOrderPurchaseListProductDataHandler = bulkOrderSection
 const bulkOrderPlusMinusHandler = bulkOrderSection
   .split('// Plus/minus controls use native DOM and preserve the input event contract.')[1]
   .split('// add to cart button MULTIPLE addition')[0];
+const bulkOrderAddMultipleCartHandler = bulkOrderSection
+  .split('function orderformaddmultiple(additions, addSelectedButton)')[1]
+  .split('// add to cart button')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -960,4 +963,26 @@ test('bulk-order purchase-list lookup and cream step controls use scoped binding
   assert.ok(bulkOrderPlusMinusHandler.includes("const quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;"));
   assert.ok(!bulkOrderPlusMinusHandler.includes("var quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;"));
   assert.ok(bulkOrderPlusMinusHandler.includes("quantityInput.dispatchEvent(new Event('input', { bubbles: true }));"));
+});
+
+
+test('Cream multi-add cart submission uses immutable request and response snapshots', () => {
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('const datavar = {'));
+  assert.ok(!bulkOrderAddMultipleCartHandler.includes('var datavar = {'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('const requestBody = new URLSearchParams(datavar);'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('body: requestBody.toString()'));
+
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('const subtotal = response;'));
+  assert.ok(!bulkOrderAddMultipleCartHandler.includes('var subtotal = response;'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes("$('.b2bking_cream_cart_button_price').html(subtotal);"));
+
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('const thisbutton = pair.thisbutton;'));
+  assert.ok(!bulkOrderAddMultipleCartHandler.includes('var thisbutton = pair.thisbutton;'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('const qtyaddable = pair.qtyaddable;'));
+  assert.ok(!bulkOrderAddMultipleCartHandler.includes('var qtyaddable = pair.qtyaddable;'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('const qty = pair.productqty;'));
+  assert.ok(!bulkOrderAddMultipleCartHandler.includes('var qty = pair.productqty;'));
+
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('newqtyaddable = qtyaddable-qty;'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('newqtyaddable > 0'));
 });
