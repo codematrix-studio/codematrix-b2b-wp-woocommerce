@@ -5447,11 +5447,11 @@ const datavar = {
 
 		// Обновляет состояние добавления товара в список покупок на странице товара.
 		function updateProductPagePurchaseList(wrap){
-			var select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
-			var input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
-			var button = wrap.querySelector('.b2bking_purchaselist_productpage_add_button');
+			const select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
+			const input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
+			const button = wrap.querySelector('.b2bking_purchaselist_productpage_add_button');
 			if (!select || !input || !button) return;
-			var creating = select.value === 'create';
+			const creating = select.value === 'create';
 			input.hidden = !creating;
 			button.textContent = creating ? b2bking_display_settings.create_and_add : b2bking_display_settings.add_to_list;
 			button.disabled = creating ? input.value.trim() === '' : !select.value;
