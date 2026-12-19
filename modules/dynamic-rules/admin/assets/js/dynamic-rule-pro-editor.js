@@ -543,18 +543,18 @@ function bindEditorEvents() {
     // Select all EU countries button
     addNativeEditorListener('click', '.b2bking-select-eu-countries', function(e) {
         e.preventDefault();
-        var currentValues = countriesSelectElement.val() || [];
-        var allValues = countriesSelectElement.find('option').map(function() {
+        const currentValues = countriesSelectElement.val() || [];
+        const allValues = countriesSelectElement.find('option').map(function() {
             return jQuery(this).val();
         }).get();
 
         // Get all non-EU countries that are currently selected
-        var nonEUValues = jQuery.grep(allValues, function(value) {
+        const nonEUValues = jQuery.grep(allValues, function(value) {
             return euCountriesList.indexOf(value) === -1 && currentValues.indexOf(value) !== -1;
         });
 
         // Combine EU countries with currently selected non-EU countries
-        var newValues = euCountriesList.concat(nonEUValues);
+        const newValues = euCountriesList.concat(nonEUValues);
         countriesSelectElement.val(newValues).trigger('change');
     });
     
@@ -591,7 +591,7 @@ function bindEditorEvents() {
     // Pay Tax in Cart change (with conditional show/hide)
     addNativeEditorListener('change', '#b2bking_rule_showtax_pro', function() {
         const showtaxValue = jQuery(this).val();
-        var taxShippingContainer = jQuery('#tax-shipping-container');
+        const taxShippingContainer = jQuery('#tax-shipping-container');
         
         if (showtaxValue === 'display_only') {
             taxShippingContainer.show();

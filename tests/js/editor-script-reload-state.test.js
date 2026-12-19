@@ -179,3 +179,21 @@ test('Dynamic Rules change handlers use const for selected and tax values', () =
   assert.equal((bindEvents.match(/const taxShippingValue = jQuery\([^;]+\)\.val\(\);/g) || []).length, 2);
   assert.doesNotMatch(bindEvents, /var (selectedValues|taxShippingValue) =/);
 });
+
+
+test('Dynamic Rules EU country selection uses const for source and derived arrays', () => {
+  const bindEvents = dynamicEditor.slice(
+    dynamicEditor.indexOf('function bindEditorEvents() {'),
+    dynamicEditor.indexOf('function isCardVisible(cardId) {')
+  );
+  const euStart = bindEvents.indexOf("addNativeEditorListener('click', '.b2bking-select-eu-countries'");
+  const nonEuStart = bindEvents.indexOf("addNativeEditorListener('click', '.b2bking-select-non-eu-countries'", euStart);
+  const euHandler = bindEvents.slice(euStart, nonEuStart);
+
+  assert.ok(euHandler.includes('const currentValues = countriesSelectElement.val() || [];'));
+  assert.ok(euHandler.includes("const allValues = countriesSelectElement.find('option').map(function()"));
+  assert.ok(euHandler.includes('const nonEUValues = jQuery.grep(allValues, function(value)'));
+  assert.ok(euHandler.includes('const newValues = euCountriesList.concat(nonEUValues);'));
+  assert.doesNotMatch(euHandler, /var (currentValues|allValues|nonEUValues|newValues) =/);
+  assert.ok(bindEvents.includes("const taxShippingContainer = jQuery('#tax-shipping-container');"));
+});
