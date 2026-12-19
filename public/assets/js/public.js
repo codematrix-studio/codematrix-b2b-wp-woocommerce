@@ -3844,11 +3844,11 @@ const datavar = {
 
 			// add to cart button
 			document.body.addEventListener('click', function(event){
-				var eventButton = event.target.closest('.b2bking_bulkorder_indigo_add');
+				const eventButton = event.target.closest('.b2bking_bulkorder_indigo_add');
 				if (!eventButton || eventButton.dataset.requestPending === '1') return;
-				var currentTarget = eventButton;
+				const currentTarget = eventButton;
 				(function(){
-				var legacyButtonContext = currentTarget;
+				const legacyButtonContext = currentTarget;
 
 				// if configure button
 				if ($(this).hasClass('configure')){
@@ -3894,7 +3894,7 @@ const datavar = {
 				// if does not have none_in_stock class
 				eventButton.dataset.requestPending = '1';
 				let thisbutton = $(this);
-				var previousButtonContent = thisbutton.html();
+				const previousButtonContent = thisbutton.html();
 
 				if (!$(this).hasClass('b2bking_none_in_stock')){
 					$(this).html('<img class="b2bking_loader_icon_button_indigo" src="'+b2bking_display_settings.loadertransparenturl+'">');
@@ -3902,7 +3902,7 @@ const datavar = {
 
 				let textinput = $(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
 
-				var classes = $(textinput).attr('class');
+				let classes = $(textinput).attr('class');
 				var theme = '';
 				if (classes === undefined){
 					textinput = $(this).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
