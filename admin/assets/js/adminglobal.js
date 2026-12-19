@@ -2710,8 +2710,8 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-					var attachPdf = $('#b2bking_email_offer_attach_pdf').is(':checked');
-					var datavar = {
+					const attachPdf = $('#b2bking_email_offer_attach_pdf').is(':checked');
+					const datavar = {
 			            action: 'b2bkingemailoffer',
 			            security: b2bking.security,
 			            offerid: $('#post_ID').val(),
@@ -2721,7 +2721,7 @@
 
 					if (attachPdf) {
 						// Generate PDF and attach
-						var docDefinition = generateOfferPdfDefinition();
+						const docDefinition = generateOfferPdfDefinition();
 						pdfMake.createPdf(docDefinition).getBase64(function(base64) {
 							datavar.pdfdata = base64;
 							$.post(ajaxurl, datavar, function(response){
@@ -2774,7 +2774,7 @@
 
 		// download offer
 		addNativeDelegatedHandler('click', '.b2bking_download_offer_button', function(){
-			var docDefinition = generateOfferPdfDefinition();
+			const docDefinition = generateOfferPdfDefinition();
 			pdfMake.createPdf(docDefinition).download(b2bking.offer_file_name + '.pdf');
 		});
 
