@@ -1152,7 +1152,8 @@ test('registration data update uses immutable form and checkbox references', () 
   assert.ok(!registrationDataUpdateHandler.includes('var datavar ='));
   assert.ok(!registrationDataUpdateHandler.includes('let key ='));
   assert.ok(!registrationDataUpdateHandler.includes('var checkboxInputs ='));
-  assert.ok(registrationDataUpdateHandler.includes('let value;'));\n  assert.ok(!registrationDataUpdateHandler.includes('var value;'));
+  assert.ok(registrationDataUpdateHandler.includes('let value;'));
+  assert.ok(!registrationDataUpdateHandler.includes('var value;'));
 });
 
 
@@ -1227,7 +1228,8 @@ test('admin list sorting uses immutable row, table and request snapshots', () =>
   assert.ok(!sortableTypeInitializer.includes('var $tbody'));
   assert.ok(!sortableTypeInitializer.includes('var order'));
   assert.ok(!sortableTypeInitializer.includes('var queryString'));
-  assert.ok(sortableTypeInitializer.includes('const previousRows = $tbody.data'));\n  assert.ok(!sortableTypeInitializer.includes('var previousRows ='));
+  assert.ok(sortableTypeInitializer.includes('const previousRows = $tbody.data'));
+  assert.ok(!sortableTypeInitializer.includes('var previousRows ='));
 });
 
 
