@@ -1213,4 +1213,21 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(bulkOrderCreamSearchHandler.includes('exclude: excludeval'));
   assert.ok(bulkOrderCreamSearchHandler.includes('productlist: productlistval'));
   assert.ok(bulkOrderCreamSearchHandler.includes('category: categoryval'));
+
+  for (const declaration of [
+    "const sortby = $(mainthisparent).find('.b2bking_bulkorder_sortby').val();",
+    "const instock = $(mainthisparent).find('.b2bking_bulkorder_instock').val();",
+    "const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();",
+    "const attributes = attributesval.split(',');",
+    'const datavar = {'
+  ]) {
+    assert.ok(bulkOrderCreamSearchHandler.includes(declaration));
+  }
+  for (const name of ['sortby', 'instock', 'attributesval', 'attributes', 'datavar']) {
+    assert.ok(!bulkOrderCreamSearchHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderCreamSearchHandler.includes("attributes.forEach(function(item){"));
+  assert.ok(bulkOrderCreamSearchHandler.includes("datavar['attr_'+item] = $('.b2bking_attribute_value_'+item).val();"));
+  assert.ok(bulkOrderCreamSearchHandler.includes('sortby: sortby'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('instock: instock'));
 });
