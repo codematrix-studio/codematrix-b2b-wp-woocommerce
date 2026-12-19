@@ -470,7 +470,7 @@ test('registration shortcode button reuses an immutable SVG template', () => {
 
 const productFormCompactionInitializer = source
   .split('// Compact only classic product forms that would reach PHP\'s input-variable limit.')[1]
-  .split("var buttonclass = 'b2bking-btn-gray';")[0];
+  .split("const buttonclass = 'b2bking-btn-gray';")[0];
 
 test('product form compaction uses immutable form and FormData snapshots', () => {
   for (const declaration of [
