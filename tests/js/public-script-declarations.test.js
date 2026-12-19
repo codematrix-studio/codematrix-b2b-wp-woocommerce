@@ -95,6 +95,11 @@ const creamFiltersClickHandler =
   source
     .split("const button = event.target.closest('.b2bking_orderform_filters');")[1]
     .split("document.body.addEventListener('click', function(event){")[0];
+const creamAttributesClickHandler =
+  "const button = event.target.closest('.b2bking_orderform_attributes');" +
+  source
+    .split("const button = event.target.closest('.b2bking_orderform_attributes');")[1]
+    .split('// Native search icon state and clear control for the cream order form.')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1936,4 +1941,22 @@ test('Cream filters click handler uses immutable button and container snapshots'
   assert.ok(creamFiltersClickHandler.includes("attributesIcon.getAttribute('src') === b2bking_display_settings.filters_close"));
   assert.ok(creamFiltersClickHandler.includes("toggleCreamFilterPanel(attributesButton, 'attributes');"));
   assert.ok(creamFiltersClickHandler.includes("toggleCreamFilterPanel(button, 'filters');"));
+});
+
+
+test('Cream attributes click handler uses immutable button and container snapshots', () => {
+  for (const declaration of [
+    "const button = event.target.closest('.b2bking_orderform_attributes');",
+    'const mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;',
+    "const filtersIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon img');",
+    "const filtersButton = mainContainer.querySelector('.b2bking_orderform_filters');"
+  ]) {
+    assert.ok(creamAttributesClickHandler.includes(declaration));
+  }
+  for (const name of ['button', 'mainContainer', 'filtersIcon', 'filtersButton']) {
+    assert.ok(!creamAttributesClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(creamAttributesClickHandler.includes("filtersIcon.getAttribute('src') === b2bking_display_settings.filters_close"));
+  assert.ok(creamAttributesClickHandler.includes("toggleCreamFilterPanel(filtersButton, 'filters');"));
+  assert.ok(creamAttributesClickHandler.includes("toggleCreamFilterPanel(button, 'attributes');"));
 });
