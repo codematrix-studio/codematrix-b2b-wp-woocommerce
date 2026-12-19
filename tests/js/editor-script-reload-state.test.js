@@ -849,3 +849,22 @@ test('Dynamic Rules card toggle handler uses const for button and expansion snap
   assert.equal((cardToggles.match(/const isCurrentlyExpanded =/g) || []).length, 2);
   assert.doesNotMatch(cardToggles, /var (toggleButton|targetId|isCurrentlyExpanded) =/);
 });
+
+
+test('Dynamic Rules toggle helpers use const for card and button elements', () => {
+  const cardToggles = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeCardToggles() {'),
+    dynamicEditor.indexOf('function toggleCard(targetId, show) {')
+  );
+  const toggleCard = dynamicEditor.slice(
+    dynamicEditor.indexOf('function toggleCard(targetId, show) {'),
+    dynamicEditor.indexOf('function initializeExistingConditions() {')
+  );
+
+  assert.ok(cardToggles.includes("const cardHeader = target.closest('.card-header');"));
+  assert.ok(cardToggles.includes("const toggleBtn = jQuery(cardHeader).find('.card-toggle-btn');"));
+  assert.ok(toggleCard.includes("const cardBody = jQuery('#' + targetId);"));
+  assert.ok(toggleCard.includes("const toggleIcon = toggleBtn.find('.toggle-icon');"));
+  assert.ok(toggleCard.includes("const toggleText = toggleBtn.find('.toggle-text');"));
+  assert.doesNotMatch(toggleCard, /var (cardBody|toggleIcon|toggleText) =/);
+});

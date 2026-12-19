@@ -2697,12 +2697,12 @@ function initializeCardToggles() {
             return;
         }
 
-        var cardHeader = target.closest('.card-header');
+        const cardHeader = target.closest('.card-header');
         if (!cardHeader || target.closest('.card-toggle-btn')) {
             return;
         }
 
-        var toggleBtn = jQuery(cardHeader).find('.card-toggle-btn');
+        const toggleBtn = jQuery(cardHeader).find('.card-toggle-btn');
         if (toggleBtn.length > 0) {
             const targetId = toggleBtn.data('target');
             const isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
@@ -2713,10 +2713,10 @@ function initializeCardToggles() {
 
 // Toggle card visibility
 function toggleCard(targetId, show) {
-    var cardBody = jQuery('#' + targetId);
+    const cardBody = jQuery('#' + targetId);
     var toggleBtn = jQuery('[data-target="' + targetId + '"]');
-    var toggleIcon = toggleBtn.find('.toggle-icon');
-    var toggleText = toggleBtn.find('.toggle-text');
+    const toggleIcon = toggleBtn.find('.toggle-icon');
+    const toggleText = toggleBtn.find('.toggle-text');
     
     if (show) {
         // Show card
