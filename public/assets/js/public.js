@@ -3903,15 +3903,15 @@ const datavar = {
 				let textinput = $(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
 
 				let classes = $(textinput).attr('class');
-				var theme = '';
+				let theme = '';
 				if (classes === undefined){
 					textinput = $(this).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
 					classes = $(textinput).attr('class');
 					theme = 'cream';
 				}
 
-				var productID = 0;
-				var classList = classes.split(/\s+/);
+				let productID = 0;
+				const classList = classes.split(/\s+/);
 				$.each(classList, function(index, item) {
 					// foreach line if it has selected class, get selected product ID 
 				    if (item.includes('b2bking_selected_product_id_')) {
@@ -3922,13 +3922,13 @@ const datavar = {
 				let qty = $(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val();
 
 				// run stock quantity addable check			
-				var datavar = {
+				const datavar = {
 		            action: 'b2bking_get_stock_quantity_addable',
 		            security: b2bking_display_settings.security,
 		            id: productID,
 		        };
 
-		        var qtyaddable = 9999999;
+		        let qtyaddable = 9999999;
 
 		        // check stock first
 		        if (parseInt(b2bking_display_settings.b2bking_orderform_skip_stock_search) === 0){
