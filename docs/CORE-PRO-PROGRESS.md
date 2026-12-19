@@ -1,3 +1,30 @@
+## 340. JavaScript — second-pass immutable snapshots in reports and admin UI (2026-12-19)
+
+**Branch:** `main`
+**Head:** `a782c0deb26c5f4a77bb8150475b96fffe4d6aba`
+
+Continued the block-scoped binding audit after stage 339. Converted additional non-reassigned local snapshots to `const` in:
+- Admin toolbar/searchbar HTML templates.
+- Reports request: selected filters, response split array, parsed-array container, parsed chart series and all displayed metric values.
+- Reports export: cached source data, chart/result arrays and export filename. The HTML row buffer remains `let` because it is concatenated incrementally.
+- Dashboard chart date calculations: date, month, year and month length; loop index remains `let`.
+- Offer PDF custom content objects: all nine conditional content objects now use `const`; `imgobj` and `docDefinition` remain `let` because they are reassigned.
+- Stock visibility handlers: selected values and parsed field ID snapshots.
+- Subaccount-transfer response message.
+- B2C Special Group save: request object reference is `const`, while its checkbox-derived properties continue to be added dynamically.
+
+**Validation invariants:** `admin/assets/js/adminglobal.js` remains free of `var` declarations. The second pass preserves mutable counters, text/HTML buffers, selection-mode flags, chart references and stateful request/timer references as `let`. Regression assertions were added for each touched area, including the mutable report export row and PDF font/object overrides.
+
+**Representative source commits:** `6cc1431de0`, `ad7c7124f1`, `203fd56a6b`, `a96aaf5c6e`, `9edb9a2f38`, `b11930144e`, `683af05262`, `c0916a344e`, `3482180964`, `9260667c2a`, `28c5172e34`, `a00898d8af`.
+**Latest test/record commit:** `a782c0deb2`.
+
+**Validation status**
+- Static checks #3301 ([run 50525077435](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50525077435)) — **QUEUED** for head `a782c0de).
+- Runtime smoke #1423 ([run 50525073394](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50525073394)) — **QUEUED** for the immediately preceding source commit `a00898d8`.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 339. JavaScript — complete block-scoped binding cleanup in admin UI (2026-12-19)
 
 **Branch:** `main`
