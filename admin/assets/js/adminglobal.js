@@ -5674,10 +5674,10 @@
 			
 			// Handle mutual exclusivity between tags and brands
 			addNativeDelegatedHandler('change', '#search_tags, #search_brands', function(event) {
-				var $this = $(this);
-				var $other = $this.attr('id') === 'search_tags' ? $('#search_brands') : $('#search_tags');
-				var previousCurrentChecked = !$this.is(':checked');
-				var previousOtherChecked = $other.is(':checked');
+				const $this = $(this);
+				const $other = $this.attr('id') === 'search_tags' ? $('#search_brands') : $('#search_tags');
+				const previousCurrentChecked = !$this.is(':checked');
+				const previousOtherChecked = $other.is(':checked');
 				function restoreBrandSettingCheckboxes() {
 					$this.prop('checked', previousCurrentChecked);
 					$other.prop('checked', previousOtherChecked);
@@ -5686,7 +5686,7 @@
 				if ($this.is(':checked')) {
 					// If the other one is checked, we're switching - show warning
 					if ($other.is(':checked')) {
-						var message = $this.attr('id') === 'search_brands' 
+						const message = $this.attr('id') === 'search_brands' 
 							? 'Switch to Brands? All existing dynamic rules will be converted from Tags to Brands. This change affects your entire workspace.'
 							: 'Switch to Tags? All existing dynamic rules will be converted from Brands to Tags. This change affects your entire workspace.';
 						
