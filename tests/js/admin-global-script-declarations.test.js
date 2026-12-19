@@ -1273,3 +1273,28 @@ test('registration and bulk-order shortcode modals use immutable copy references
   assert.ok(!shortcodeModalHandlers.includes('let roleid ='));
   assert.ok(!shortcodeModalHandlers.includes('let buildid ='));
 });
+
+
+const placeholderQuickEditHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_placeholder'")[1]
+  .split('// save placeholder text on focusout')[0];
+const placeholderPreviewHandler = source
+  .split("addNativeDelegatedHandler('input', '.b2bking_edit_placeholder_input'")[1]
+  .split('function save_placeholder_text(element){')[0];
+
+test('placeholder quick edit uses immutable initial DOM snapshots', () => {
+  for (const declaration of [
+    'const row = $(this).parent();',
+    "const startingtextfield = row.find('.b2bking_text');",
+    "const edittextinput = row.find('.b2bking_edit_placeholder_input');",
+    'const startingtext = startingtextfield.text();'
+  ]) {
+    assert.ok(placeholderQuickEditHandler.includes(declaration));
+  }
+  assert.ok(placeholderPreviewHandler.includes('const row = $(this).parent().parent();'));
+  assert.ok(!placeholderQuickEditHandler.includes('let row ='));
+  assert.ok(!placeholderQuickEditHandler.includes('let startingtextfield ='));
+  assert.ok(!placeholderQuickEditHandler.includes('let edittextinput ='));
+  assert.ok(!placeholderQuickEditHandler.includes('let startingtext ='));
+  assert.ok(!placeholderPreviewHandler.includes('let row ='));
+});
