@@ -1060,3 +1060,31 @@ test('registration downloads and billing visibility use immutable URL and DOM re
   assert.ok(billingVisibilityInitializer.includes("const billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();"));
   assert.ok(!billingVisibilityInitializer.includes('let billingConnectionSelected ='));
 });
+
+
+const automaticApprovalVisibilityInitializer = source
+  .split('function showHideAutomaticApprovalGroup(){')[1]
+  .split('// show hide multiple roles selector')[0];
+const multipleRolesVisibilityInitializer = source
+  .split('function showHideMultipleRolesSelector(){')[1]
+  .split('// Tools')[0];
+const priceImportBatchHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_price_import_batch_button'")[1]
+  .split('// On clicking download price list')[0];
+
+test('role visibility and price import use immutable selector and flow references', () => {
+  assert.ok(automaticApprovalVisibilityInitializer.includes("const selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();"));
+  assert.ok(multipleRolesVisibilityInitializer.includes("const selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();"));
+  assert.ok(!automaticApprovalVisibilityInitializer.includes('let selectedValue ='));
+  assert.ok(!multipleRolesVisibilityInitializer.includes('let selectedValue ='));
+  for (const declaration of [
+    "const method = $(this).data('method');",
+    "const page = $(this).closest('.b2bking_price_import_page');",
+    "const flow = page.find('.b2bking_price_import_flow[data-method=\"'+method+'\"]');"
+  ]) {
+    assert.ok(priceImportBatchHandler.includes(declaration));
+  }
+  assert.ok(!priceImportBatchHandler.includes('let method ='));
+  assert.ok(!priceImportBatchHandler.includes('let page ='));
+  assert.ok(!priceImportBatchHandler.includes('let flow ='));
+});
