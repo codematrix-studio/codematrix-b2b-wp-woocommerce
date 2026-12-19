@@ -2215,9 +2215,9 @@
 		        labelsdraw = [];
 		        let i = 0;
 		        while (i<31){
-		            let now = new Date();
-		            let pastDate = new Date(now.setDate(now.getDate() - i));
-		            let day = pastDate.getDate();
+		            const now = new Date();
+		            const pastDate = new Date(now.setDate(now.getDate() - i));
+		            const day = pastDate.getDate();
 		            labelsdraw.unshift(day);
 		            i++;
 		        }
