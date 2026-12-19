@@ -1,3 +1,42 @@
+## 331. JavaScript — final bottom-total DOM binding in Bulk Order totals (2026-12-19)
+
+**Source commit:** `aa0c700723ae0e313f16845a8403a768aef76e31`.
+**Regression-test commit:** `179d1da519663493075e7f85044da76d2a123142`.
+**Production bundle commit:** `2a8134632eb0dd96d0f720a43cdab4a0e44f0510`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Finished the `calculateBulkOrderTotals()` cleanup by changing the final read-only `bottomTotalElement` DOM reference from `var` to `const`. Added regression assertions for the declaration and the existing asynchronous price-render target. The selector fallback and AJAX callback behavior are unchanged.
+
+**Validation status:**
+- Production bundle workflow #203 — **SUCCESS**; refreshed bundle committed as `2a81346`.
+- Static CI #2878 ([run 50479179753](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479179753)) — **SUCCESS** across PHP 8.2–8.5; this run verifies the preceding second-pass batch.
+- Static CI #2880 ([run 50479280780](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479280780)) — **IN PROGRESS** on the final regression-test commit.
+- Runtime CI #1238 ([run 50479271013](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479271013)) — **IN PROGRESS**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
+## 330. JavaScript — bulk-order totals second-pass bindings (2026-12-19)
+
+**Source commit:** `a2fb64856a78ce9db2dfefeb7e97f1b5fb4c0148`.
+**Regression-test commit:** `d0793931de43a4b48794980f32dd4153c18367e6`.
+**Correction to regression assertion:** `4b44d144c2e017079fe9f59bd73f21d1cb4ff623`.
+**Production bundle commit:** `32f1c05d171551ba43cbf063875b18d41bf68fae`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the second product-line pass of `calculateBulkOrderTotals()`, changed `classList`, `sumupvarqty` and the accounting subtotal element reference to `const`; changed the tier-price temporary `tempvalue` to `let` because it is normalized conditionally; and changed `currentBulkOrderForm` to `const`. No quantity aggregation, tier selection, subtotal formula, or rendering behavior was intentionally changed.
+
+The initial regression run #2877 exposed an incorrect test expectation: the source obtains the DOM form from `currentline.closest(...)[0]`, not from `currentBulkOrderForm.closest(...)`. The test was corrected without changing production source.
+
+**Validation status:**
+- Production bundle workflow #202 — **SUCCESS**; refreshed bundle committed as `32f1c05`.
+- Static CI #2877 — initial attempt **FAILED** only on the incorrect assertion described above.
+- Static CI #2878 ([run 50479179753](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479179753)) — **SUCCESS** across PHP 8.2–8.5 after the assertion correction.
+- Runtime CI #1237 ([run 50479101183](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479101183)) — **IN PROGRESS** at the time of entry.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 329. JavaScript — bulk-order subtotal bindings (2026-12-19)
 
 **Source commit:** `c2ec6b89a8b3dd23dbcd32503e4bb2a7aab99d94`.
