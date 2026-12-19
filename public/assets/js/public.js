@@ -4673,11 +4673,11 @@ const datavar = {
 		        			const tagval = $(mainthisparent).find('.b2bking_bulkorder_tag').val();
 
 		        			const categoryval = $(mainthisparent).find('.b2bking_bulkorder_category').val();
-		        			var sortby = $(mainthisparent).find('.b2bking_bulkorder_sortby').val();
-		        			var instock = $(mainthisparent).find('.b2bking_bulkorder_instock').val();
+		        			const sortby = $(mainthisparent).find('.b2bking_bulkorder_sortby').val();
+		        			const instock = $(mainthisparent).find('.b2bking_bulkorder_instock').val();
 
-		        			var attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();
-		        			var attributes = attributesval.split(',');
+		        			const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();
+		        			const attributes = attributesval.split(',');
 
 		        			// multiselect
 		        			if (jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length) {
@@ -4686,7 +4686,7 @@ const datavar = {
 		        				var multiselect = 'no';
 		        			}
 
-		        			var datavar = {
+		        			const datavar = {
 					            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 					            security: b2bking_display_settings.security,
 					            searchValue: searchValue,
