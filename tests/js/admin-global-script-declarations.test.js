@@ -1088,3 +1088,22 @@ test('role visibility and price import use immutable selector and flow reference
   assert.ok(!priceImportBatchHandler.includes('let page ='));
   assert.ok(!priceImportBatchHandler.includes('let flow ='));
 });
+
+
+const bulkAccountActionsInitializer = source
+  .split('// On clicking set all users to group')[1]
+  .split('// On clicking update b2bking user data (registration data)')[0];
+
+test('bulk account actions use immutable request object references', () => {
+  assert.equal((bulkAccountActionsInitializer.match(/const datavar = \{/g) || []).length, 5);
+  assert.ok(!bulkAccountActionsInitializer.includes('var datavar ='));
+  for (const action of [
+    "action: 'b2bkingbulksetusers'",
+    "action: 'b2bkingbulksetcategory'",
+    "action: 'b2bkingbulksetsubaccounts'",
+    "action: 'b2bkingbulksetsubaccountsregular'",
+    "action: 'b2bkingtransfersubaccounts'"
+  ]) {
+    assert.ok(bulkAccountActionsInitializer.includes(action));
+  }
+});
