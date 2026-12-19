@@ -1,3 +1,20 @@
+## 329. JavaScript — bulk-order subtotal bindings (2026-12-19)
+
+**Source commit:** `c2ec6b89a8b3dd23dbcd32503e4bb2a7aab99d94`.
+**Regression-test commit:** `062797edce798de883b1497b2df163cf9b87d565`.
+**Production bundle commit:** `7802f07d48393162f9d89f7b86391208e60ab2cc`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+In the first pass of `calculateBulkOrderTotals()`, changed the tier-price temporary `tempvalue` from `var` to `let` because it is normalized conditionally; changed `emptyProductID` from `var` to `let` because the selected product ID is assigned while iterating class tokens; and changed three read-only `subtotalElement` DOM references from `var` to `const`. Added focused regression assertions for all five declaration changes and retained checks for the normalization, selected-product lookup and accounting-subtotal rendering branches. No pricing formula, AJAX payload, callback order, or rendering behavior was intentionally changed.
+
+**Validation status:**
+- Production bundle workflow #201 — **SUCCESS**; refreshed bundle committed as `7802f07`.
+- Static CI #2873 ([run 50478856781](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50478856781)) — **SUCCESS** across PHP 8.2, 8.3, 8.4 and 8.5, including production-bundle verification and the standalone JavaScript regression suite.
+- Runtime CI #1236 ([run 50478842804](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50478842804)) — **IN PROGRESS** at the time of this entry; no runtime result claimed.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 328. JavaScript — bulk-order mode snapshots (2026-12-17)
 
 **Source commit:** `abfe5bbe10edbaaa055216769e48ddb1ce924e0a`.
