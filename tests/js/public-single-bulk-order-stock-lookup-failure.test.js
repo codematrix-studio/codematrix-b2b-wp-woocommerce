@@ -14,7 +14,7 @@ test('Single bulk-order stock lookup restores the original button after request 
   const requestIndex = source.indexOf("action: 'b2bking_get_stock_quantity_addable'");
   assert.notEqual(requestIndex, -1, 'The single-product stock lookup request must exist');
 
-  const handlerStart = source.lastIndexOf("var previousButtonContent = thisbutton.html();", requestIndex);
+  const handlerStart = source.lastIndexOf("const previousButtonContent = thisbutton.html();", requestIndex);
   assert.notEqual(handlerStart, -1, 'The button content must be saved before the loading indicator is shown');
 
   const catchIndex = source.indexOf(".catch(function(error) {", requestIndex);
