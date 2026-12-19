@@ -1497,3 +1497,28 @@ test('bulk toolbar and pagination settings use immutable DOM and input snapshots
   assert.ok(postsPerPageHandler.includes('const value = parseInt($(this).text());'));
   assert.ok(!postsPerPageHandler.includes('let value ='));
 });
+
+
+const customerChangeHandler = source
+  .split("$('#customer_user.wc-customer-search').on('change', function(){")[1]
+  .split('// on document load, also get and set the current customer')[0];
+const postsPerPagePreferenceHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'")[1]
+  .split('// clear search button')[0];
+const dashboardRefreshHandler = source
+  .split("addNativeDelegatedHandler('click', '#b2bking_refresh_data_container'")[1]
+  .split('// backend pricing save customer when searching in backend orders')[0];
+
+test('toolbar counts and order preference requests use immutable snapshots', () => {
+  assert.ok(source.includes('const selectedcount = get_selected_count();'));
+  assert.ok(!source.includes('let selectedcount = get_selected_count();'));
+  assert.ok(postsPerPagePreferenceHandler.includes('const datavar = {'));
+  assert.ok(dashboardRefreshHandler.includes('const datavar = {'));
+  assert.ok(!postsPerPagePreferenceHandler.includes('var datavar ='));
+  assert.ok(!dashboardRefreshHandler.includes('var datavar ='));
+  assert.ok(customerChangeHandler.includes('const customer = $(this).val();'));
+  assert.ok(customerChangeHandler.includes('const datavar = {'));
+  assert.ok(!customerChangeHandler.includes('let customer ='));
+  assert.ok(!customerChangeHandler.includes('var datavar ='));
+  assert.ok(customerChangeHandler.includes('customer: customer'));
+});
