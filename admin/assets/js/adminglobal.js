@@ -3626,8 +3626,8 @@
 
 			// Check all conditions. If selected condition what is display none, change to Cart Total Quantity (available for all)
 			$(".b2bking_dynamic_rule_condition_name").each(function (i) {
-				let selected = $(this).val();
-				let selectedOption = $(this).find("option[value="+selected+"]");
+				const selected = $(this).val();
+				const selectedOption = $(this).find("option[value="+selected+"]");
 				if (selectedOption.css('display')==='none'){
 					$(this).val('cart_total_quantity');
 				}
@@ -3651,10 +3651,10 @@
 			$(".b2bking_dynamic_rule_condition_name").each(function (i) {
 				// get its current number
 				let currentNumber;
-				let classList = $(this).attr('class').split(/\s+/);
+				const classList = $(this).attr('class').split(/\s+/);
 				$.each(classList, function(index, item) {
 				    if (item.includes('identifier')) {
-				    	var itemArray = item.split("_");
+				    	const itemArray = item.split("_");
 				    	currentNumber = parseInt(itemArray[3]);
 				    }
 				});
