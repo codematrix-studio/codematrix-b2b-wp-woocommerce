@@ -352,7 +352,7 @@
 				}
 			}, 7000);
 
-			var pageSwitchRequest = jQuery.post(ajaxurl, datavar, function(response){
+			const pageSwitchRequest = jQuery.post(ajaxurl, datavar, function(response){
 
 				// Ignore late responses from a navigation that has already been superseded.
 				if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
@@ -404,14 +404,14 @@
 						jQuery('#wpbody-content').html('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div><div style="display:none">'+response+'</div>');
 						
 						// Poll for CSS to load
-						var checkCSS = function() {
+						const checkCSS = function() {
 							b2bkingPageSwitchCssTimer = null;
 							if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
 								return;
 							}
-							var cssFile = page_css_assets[switchto];
-							var cssLink = document.querySelector('link[href*="' + cssFile + '"]');
-							var cssLoaded = cssLink && cssLink.sheet;
+							const cssFile = page_css_assets[switchto];
+							const cssLink = document.querySelector('link[href*="' + cssFile + '"]');
+							const cssLoaded = cssLink && cssLink.sheet;
 							
 							if (cssLoaded) {
 								// CSS ready, remove overlay and show content
