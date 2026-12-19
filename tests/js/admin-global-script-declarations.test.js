@@ -1583,3 +1583,28 @@ test('tag/brand mutual exclusion keeps immutable checkbox rollback snapshots', (
   assert.ok(tagBrandExclusivityHandler.includes('restoreBrandSettingCheckboxes();'));
   assert.ok(tagBrandExclusivityHandler.includes('restoreBrandSettingCheckboxes = function()') || tagBrandExclusivityHandler.includes('function restoreBrandSettingCheckboxes()'));
 });
+
+
+const contentSearchRefreshHandler = source
+  .split("addNativeDelegatedHandler('change', '.b2bking_content_search_types input[type=\"checkbox\"]'")[1]
+  .split('}\n\t\t\n\t\t// Function to initialize offer product selectors')[0];
+const offerProductSelectorInitializer = source
+  .split('function initializeOfferProductSelectors() {')[1]
+  .split('// Re-initialize selectors when offer rows are inserted')[0];
+
+test('content search and modern offer selectors use immutable input references', () => {
+  assert.ok(contentSearchRefreshHandler.includes("const searchInput = $('.select2-search__field');"));
+  assert.ok(!contentSearchRefreshHandler.includes('var searchInput ='));
+  for (const declaration of [
+    'const $selector = $(this);',
+    "const $container = $selector.closest('.b2bking_offer_product_selector_container');",
+    "const $textInput = $container.siblings('.b2bking_offer_item_name');",
+    'const existingValue = $textInput.val();'
+  ]) {
+    assert.ok(offerProductSelectorInitializer.includes(declaration));
+  }
+  for (const name of ['$selector', '$container', '$textInput', 'existingValue']) {
+    assert.ok(!offerProductSelectorInitializer.includes('var ' + name + ' ='));
+  }
+  assert.ok(offerProductSelectorInitializer.includes('var isTextMode = false;'));
+});
