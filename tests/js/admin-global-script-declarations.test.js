@@ -140,3 +140,21 @@ test('customer table column-visibility helper uses immutable menu and column sna
   assert.ok(customerTableColvisHelper.includes("col.visible(!col.visible())"));
   assert.ok(customerTableColvisHelper.includes("item.appendTo($menu)"));
 });
+
+
+const crmHubInteractionBlock = source
+  .split('// CRM Hub interactions use delegated native events so dynamically loaded profile panels work.')[1]
+  .split('// Dashboard')[0];
+
+test('CRM Hub helpers and delegated events capture immutable local references', () => {
+  for (const name of ['crmPost', 'body', 'crmTriggerDownload', 'link', 'eventTarget']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes('return fetch(ajaxurl,'));
+  assert.ok(crmHubInteractionBlock.includes('body: body.toString()'));
+  assert.ok(crmHubInteractionBlock.includes('link.click()'));
+  assert.ok(crmHubInteractionBlock.includes('eventTarget.closest('));
+});
