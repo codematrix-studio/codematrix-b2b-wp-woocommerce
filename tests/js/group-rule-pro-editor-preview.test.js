@@ -291,3 +291,19 @@ test('Group Rule preview uses const for immutable threshold and operator snapsho
   assert.ok(previewFunction.includes('const operatorLabels = {'));
   assert.doesNotMatch(previewFunction, /var (threshold|currencySymbol|thresholdMin|thresholdMax|operatorLabels) =/);
 });
+
+
+test('Group Rule save handler uses const for immutable form, guard and request bindings', () => {
+  const saveFunction = extractBetween(
+    'function saveRule() {',
+    'function validateGroupRuleForm() {',
+    'Group Rule save handler'
+  );
+
+  assert.ok(saveFunction.includes("const editorFormElement = document.getElementById('b2bking_group_rule_pro_editor_form');"));
+  assert.ok(saveFunction.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
+  assert.ok(saveFunction.includes('const isCurrentEditorSave = function() {'));
+  assert.match(saveFunction, /const selectedSourceGroupIds = jQuery\('input\[name="b2bking_rule_source_group_ids\[\]"\]:checked'\)\.map/);
+  assert.ok(saveFunction.includes('const formData = {'));
+  assert.doesNotMatch(saveFunction, /var (editorFormElement|editorGeneration|isCurrentEditorSave|selectedSourceGroupIds|formData) =/);
+});

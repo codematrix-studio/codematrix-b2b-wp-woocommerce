@@ -504,13 +504,13 @@ function updateRulePreview() {
 
 // Save guard is per-form so an old request cannot block a newly opened editor.
 function saveRule() {
-    var editorFormElement = document.getElementById('b2bking_group_rule_pro_editor_form');
+    const editorFormElement = document.getElementById('b2bking_group_rule_pro_editor_form');
     if (!editorFormElement || b2bkingGroupRuleEditorSubmittingForm === editorFormElement) {
         return;
     }
 
-    var editorGeneration = b2bkingGroupRuleEditorGeneration;
-    var isCurrentEditorSave = function() {
+    const editorGeneration = b2bkingGroupRuleEditorGeneration;
+    const isCurrentEditorSave = function() {
         return editorGeneration === b2bkingGroupRuleEditorGeneration && editorFormElement.isConnected;
     };
 
@@ -525,11 +525,11 @@ function saveRule() {
     }
         
     // Get form data
-    var selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
+    const selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
         return jQuery(this).val();
     }).get();
 
-    var formData = {
+    const formData = {
         action: 'b2bking_group_rules_pro_save_rule',
         nonce: b2bking.security,
         rule_name: jQuery('#b2bking_rule_name').val(),
