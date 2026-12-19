@@ -1099,7 +1099,7 @@
 								if (!registrationResponse.ok) {
 									throw new Error('CRM registration attachment request failed');
 								}
-								var registrationUrl = (await registrationResponse.text()).trim();
+								const registrationUrl = (await registrationResponse.text()).trim();
 								if (!registrationUrl) {
 									throw new Error('CRM registration attachment URL was empty');
 								}
@@ -1110,7 +1110,7 @@
 						} else if (parseInt(b2bking.download_go_to_file, 10) === 2) {
 							window.open(b2bking.adminurl + 'upload.php?item=' + encodeURIComponent(registrationAttachment), '_blank');
 						} else {
-							var downloadUrl = new URL(b2bking.ajaxurl, window.location.href);
+							const downloadUrl = new URL(b2bking.ajaxurl, window.location.href);
 							downloadUrl.searchParams.set('action', 'b2bkinghandledownloadrequest');
 							downloadUrl.searchParams.set('security', b2bking.security);
 						downloadUrl.searchParams.set('attachment', registrationAttachment);
@@ -1121,13 +1121,13 @@
 
 					if (target.matches('.b2bking-crm-file-dl, .b2bking-crm-file-view')) {
 						try {
-							var fileResponse = await crmPost({
+							const fileResponse = await crmPost({
 								action: 'b2bking_crm_download_file',
 								security: b2bking.security,
 								attachment_id: target.dataset.attachment,
 								user_id: target.dataset.userId
 							});
-							var fileResult = await fileResponse.json();
+							const fileResult = await fileResponse.json();
 							if (!fileResponse.ok || !fileResult.success || !fileResult.data || !fileResult.data.url) {
 								throw new Error('CRM file download request failed');
 							}
@@ -1143,7 +1143,7 @@
 					}
 
 					if (target.matches('.b2bking-crm-file-del')) {
-						var fileRow = target.closest('.b2bking-crm-file-row');
+						const fileRow = target.closest('.b2bking-crm-file-row');
 						try {
 							var removeResponse = await crmPost({
 								action: 'b2bking_crm_remove_file',
