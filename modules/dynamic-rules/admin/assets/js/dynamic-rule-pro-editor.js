@@ -1029,22 +1029,22 @@ function updateRulePreview() {
         });
         
         if (prices.length > 0) {
-            var minPrice = Math.min.apply(Math, prices);
-            var maxPrice = Math.max.apply(Math, prices);
+            const minPrice = Math.min.apply(Math, prices);
+            const maxPrice = Math.max.apply(Math, prices);
             
             // Check if percentage setting is enabled
-            var usePercentage = typeof b2bking_dynamic_rule_pro_editor !== 'undefined' && 
+            const usePercentage = typeof b2bking_dynamic_rule_pro_editor !== 'undefined' && 
                                 b2bking_dynamic_rule_pro_editor.use_percentage_tiered === true;
             
             if (usePercentage) {
                 // Format as percentage range
-                var minFormatted = parseFloat(minPrice.toFixed(2));
+                const minFormatted = parseFloat(minPrice.toFixed(2));
                 var maxFormatted = parseFloat(maxPrice.toFixed(2));
                 tieredPriceRangeText = minFormatted + '% - ' + maxFormatted + '%';
             } else {
                 // Format as amount range
                 // Use simple currency formatting (WooCommerce currency symbol handling would require additional setup)
-                var minFormatted = parseFloat(minPrice.toFixed(2));
+                const minFormatted = parseFloat(minPrice.toFixed(2));
                 var maxFormatted = parseFloat(maxPrice.toFixed(2));
                 tieredPriceRangeText = '$' + minFormatted + '-$' + maxFormatted;
             }

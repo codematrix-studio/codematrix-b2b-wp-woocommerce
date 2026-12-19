@@ -313,3 +313,17 @@ test('Dynamic Rules preview uses const for quantity, payment and tiered-price sn
   assert.ok(preview.includes("const priceValue = parseFloat(priceInput.toString().replace(/[^0-9.-]/g, ''));"));
   assert.doesNotMatch(preview, /var (quantityValue|percentAmount|prices|priceInput|priceValue) =/);
 });
+
+
+test('Dynamic Rules tiered-price preview uses const for numeric snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes('const minPrice = Math.min.apply(Math, prices);'));
+  assert.ok(preview.includes('const maxPrice = Math.max.apply(Math, prices);'));
+  assert.ok(preview.includes('const usePercentage = typeof b2bking_dynamic_rule_pro_editor'));
+  assert.equal((preview.match(/const minFormatted = parseFloat\(minPrice\.toFixed\(2\)\);/g) || []).length, 2);
+  assert.doesNotMatch(preview, /var (minPrice|maxPrice|usePercentage|minFormatted) =/);
+});
