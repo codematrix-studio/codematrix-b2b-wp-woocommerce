@@ -857,7 +857,7 @@
 									$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
 										if (Swal.getPopup() !== crmPopup) return;
 										if (typeof response !== 'string' || response.trim() === '') {
-											var responseMessage = response && typeof response.data === 'string'
+											const responseMessage = response && typeof response.data === 'string'
 												? response.data
 												: (b2bking.ea_network_error || b2bking.error || 'The CRM panel returned an invalid response.');
 											if (window.console && typeof window.console.warn === 'function') {
@@ -887,9 +887,9 @@
 							return;
 						}
 
-						var searchToggle = target.closest('#b2bking_dt_search_toggle');
+						const searchToggle = target.closest('#b2bking_dt_search_toggle');
 						if (searchToggle) {
-							var searchInput = document.getElementById('b2bking_dt_search_input');
+							const searchInput = document.getElementById('b2bking_dt_search_input');
 							if (searchInput) {
 								searchInput.classList.toggle('b2bking-dt-search-collapsed');
 								if (!searchInput.classList.contains('b2bking-dt-search-collapsed')) {
@@ -943,7 +943,7 @@
 							return;
 						}
 
-						var exportItem = target.closest('.b2bking-dt-dropdown-item[data-export]');
+						const exportItem = target.closest('.b2bking-dt-dropdown-item[data-export]');
 						if (exportItem) {
 							customersTable.button('.buttons-' + exportItem.dataset.export).trigger();
 							const exportMenu = document.getElementById('b2bking_dt_export_menu');
@@ -953,7 +953,7 @@
 							return;
 						}
 
-						var colvisButton = target.closest('#b2bking_dt_colvis_btn');
+						const colvisButton = target.closest('#b2bking_dt_colvis_btn');
 						if (colvisButton) {
 							event.stopPropagation();
 							bkBuildColvisMenu();
