@@ -1861,10 +1861,10 @@
 						return;
 					}
 
-					let labels = parsedArrays[0];
-					let grosssalestotal = parsedArrays[1];
-					let netsalestotal = parsedArrays[2];
-					let ordernumbers = parsedArrays[3];
+					const labels = parsedArrays[0];
+					const grosssalestotal = parsedArrays[1];
+					const netsalestotal = parsedArrays[2];
+					const ordernumbers = parsedArrays[3];
 
 					let gross_sales_wc = data[4];
 					let net_total_wc = data[5];
