@@ -1023,3 +1023,15 @@ test('offer retrieval and user settings use immutable input snapshots', () => {
   assert.ok(!userShippingPaymentInitializer.includes('let selectedValue ='));
   assert.ok(!registrationFieldChoicesInitializer.includes('let selectedValue ='));
 });
+
+
+const userRegistrationActionsInitializer = source
+  .split('/* USER REGISTRATION DATA - APPROVE REJECT */')[1]
+  .split('updateAddToBilling();')[0];
+
+test('user registration approval, rejection, deactivation and download use immutable request references', () => {
+  assert.equal((userRegistrationActionsInitializer.match(/const datavar = \{/g) || []).length, 4);
+  assert.ok(!userRegistrationActionsInitializer.includes('var datavar ='));
+  assert.ok(userRegistrationActionsInitializer.includes('const attachment = $(this).val();'));
+  assert.ok(!userRegistrationActionsInitializer.includes('let attachment ='));
+});
