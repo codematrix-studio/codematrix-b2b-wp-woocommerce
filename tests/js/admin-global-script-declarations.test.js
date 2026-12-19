@@ -382,3 +382,17 @@ test('report export keeps the DataTables instance reference immutable through de
   assert.ok(reportExportInitializer.includes("reportstable.destroy();"));
   assert.ok(reportExportInitializer.includes("jQuery('#b2bking_admin_reports_export_table').css('display','none');"));
 });
+
+
+const reportsChartInitializer = source
+  .split('function drawReportsSalesChart(')[1]
+  .split('function drawDashboardSalesChart(')[0];
+
+test('reports chart uses an immutable SVG definitions reference inside its created callback', () => {
+  assert.ok(reportsChartInitializer.includes("const defs = ctx.svg.elem('defs');"));
+  assert.ok(!reportsChartInitializer.includes("var defs = ctx.svg.elem('defs');"));
+  assert.ok(!reportsChartInitializer.includes("let defs = ctx.svg.elem('defs');"));
+  assert.ok(reportsChartInitializer.includes("chart.on('created', function(ctx)"));
+  assert.ok(reportsChartInitializer.includes("defs.elem('linearGradient'"));
+  assert.ok(reportsChartInitializer.includes("'stop-color': 'rgba(64, 196, 255, 1)'"));
+});
