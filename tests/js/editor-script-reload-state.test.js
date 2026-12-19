@@ -270,3 +270,16 @@ test('Dynamic Rules preview uses const for type labels and currency option snaps
   assert.ok(preview.includes('const optionText = selectedOption.text();'));
   assert.doesNotMatch(preview, /var (ruleTypeLabels|currencySelector|selectedCurrencyValue|selectedOption|optionText) =/);
 });
+
+
+test('Dynamic Rules preview uses const for currency and item-name snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes("const currencyCode = optionText.split(' → ')[0].trim();"));
+  assert.equal((preview.match(/const selectedItems = jQuery\('#b2bking_content_selector_pro'\)\.val\(\);/g) || []).length, 2);
+  assert.equal((preview.match(/const itemNames = selectedItems\.map\(function\(itemId\)/g) || []).length, 2);
+  assert.doesNotMatch(preview, /var (currencyCode|selectedItems|itemNames) =/);
+});

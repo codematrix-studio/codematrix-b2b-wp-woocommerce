@@ -869,7 +869,7 @@ function updateRulePreview() {
             if (selectedOption.length) {
                 const optionText = selectedOption.text();
                 // Extract currency code (part before " → ")
-                var currencyCode = optionText.split(' → ')[0].trim();
+                const currencyCode = optionText.split(' → ')[0].trim();
                 if (currencyCode) {
                     setCurrencyWithCode = true;
                     currencyCodeText = currencyCode;
@@ -887,11 +887,11 @@ function updateRulePreview() {
             appliesToText = jQuery('#b2bking_rule_select_applies_pro option:selected').text();
         } else if (appliesTo === 'multiple_options') {
             // Check if specific items are selected
-            var selectedItems = jQuery('#b2bking_content_selector_pro').val();
+            const selectedItems = jQuery('#b2bking_content_selector_pro').val();
             if (selectedItems && selectedItems.length > 0) {
                 if (selectedItems.length <= 2) {
                     // Show actual item names for 1-2 items
-                    var itemNames = selectedItems.map(function(itemId) {
+                    const itemNames = selectedItems.map(function(itemId) {
                         var option = jQuery('#b2bking_content_selector_pro option[value="' + itemId + '"]');
                         return option.text() || b2bking.drpro_item + ' ' + itemId;
                     });
@@ -905,11 +905,11 @@ function updateRulePreview() {
                 }
         } else if (appliesTo === 'excluding_multiple_options') {
             // Check if specific items are selected for exclusion
-            var selectedItems = jQuery('#b2bking_content_selector_pro').val();
+            const selectedItems = jQuery('#b2bking_content_selector_pro').val();
             if (selectedItems && selectedItems.length > 0) {
                 if (selectedItems.length <= 2) {
                     // Show actual item names for 1-2 items
-                    var itemNames = selectedItems.map(function(itemId) {
+                    const itemNames = selectedItems.map(function(itemId) {
                         var option = jQuery('#b2bking_content_selector_pro option[value="' + itemId + '"]');
                         return option.text() || b2bking.drpro_item + ' ' + itemId;
                     });
