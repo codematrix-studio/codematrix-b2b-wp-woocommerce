@@ -3843,11 +3843,11 @@
 
 		function offerRetrieveHiddenField(){
 			// get field;
-			let field = $('#b2bking_admin_offer_textarea').val();
-			let itemsArray = field.split('|');
+			const field = $('#b2bking_admin_offer_textarea').val();
+			const itemsArray = field.split('|');
 			// foreach condition, add condition, add new item
 			itemsArray.forEach(function(item){
-				let itemDetails = item.split(';');
+				const itemDetails = item.split(';');
 				if (itemDetails[0] !== undefined && itemDetails[0] !== ''){
 					$('#b2bking_offer_number_'+offerItemsCounter+' .b2bking_offer_item_name').val(itemDetails[0]);
 					$('#b2bking_offer_number_'+offerItemsCounter+' .b2bking_offer_item_quantity').val(itemDetails[1]);
@@ -3873,7 +3873,7 @@
 		addNativeDelegatedHandler('change', '.b2bking_user_shipping_payment_methods_container_content_override_select', updateUserShippingPayment);
 
 		function updateUserShippingPayment(){
-			let selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();
+			const selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();
 			if (selectedValue === 'default'){
 				// hide shipping and payment methods
 				$('.b2bking_user_payment_shipping_methods_container').css('display','none');
@@ -3891,7 +3891,7 @@
 		addNativeDelegatedHandler('change', '.b2bking_custom_field_settings_metabox_bottom_field_type_select', showHideUserChoices);
 
 		function showHideUserChoices(){
-			let selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();
+			const selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();
 			if (selectedValue === 'select' || selectedValue === 'checkbox' || selectedValue === 'radio'){
 				$('.b2bking_custom_field_settings_metabox_bottom_user_choices').css('display','block');
 			} else {
