@@ -3641,7 +3641,7 @@ const datavar = {
 					$('.b2bking_cream_add_selected_loader_icon').removeClass('b2bking_invisible_img');
 
 					// run ajax request to get quantities addable
-					var datavar = {
+					const datavar = {
 			            action: 'b2bking_get_stock_quantity_addable_multiple',
 			            security: b2bking_display_settings.security,
 			            products: multiple_productids,
@@ -3657,14 +3657,14 @@ const datavar = {
 					return fetchResponse.json();
 				})
 				.then(function(response){
-			        	var quantities_addable = response && response.data;
+			        	const quantities_addable = response && response.data;
 			        	if (!quantities_addable || typeof quantities_addable !== 'object' || Array.isArray(quantities_addable)){
 			        		throw new Error('Bulk-order stock lookup returned an invalid quantity map.');
 			        	}
-			        	var additions = [];
+			        	const additions = [];
 			        	multiple_add.forEach(function(pair) {
-			        	    var button = pair[0];
-			        	    var qty = pair[1];
+			        	    const button = pair[0];
+			        	    const qty = pair[1];
 			        	    var productID = pair[2];
 			        	    if (!Object.prototype.hasOwnProperty.call(quantities_addable, productID)){
 			        		throw new Error('Bulk-order stock lookup omitted product ' + productID + '.');
