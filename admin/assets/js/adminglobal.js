@@ -1190,9 +1190,9 @@
 								throw new Error('CRM file upload request failed');
 							}
 							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
-								var crmPopup = Swal.getPopup();
+								const crmPopup = Swal.getPopup();
 								Swal.showLoading();
-								var panelResponse = await crmPost({
+								const panelResponse = await crmPost({
 									action: 'b2bking_crm_panel',
 									security: b2bking.security,
 									user_id: userId,
@@ -1201,7 +1201,7 @@
 								if (!panelResponse.ok) {
 									throw new Error('CRM files panel request failed');
 								}
-								var panelHtml = await panelResponse.text();
+								const panelHtml = await panelResponse.text();
 								if (Swal.getPopup() !== crmPopup) {
 									return;
 								}
