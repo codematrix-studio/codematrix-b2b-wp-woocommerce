@@ -4976,10 +4976,10 @@
 
 		/* registration fields on click quick edit PLACEHOLDER */
 		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_placeholder', function(){
-			let row = $(this).parent();
-			let startingtextfield = row.find('.b2bking_text');
-			let edittextinput = row.find('.b2bking_edit_placeholder_input');
-			let startingtext = startingtextfield.text();
+			const row = $(this).parent();
+			const startingtextfield = row.find('.b2bking_text');
+			const edittextinput = row.find('.b2bking_edit_placeholder_input');
+			const startingtext = startingtextfield.text();
 
 			// hide field, show input edit
 			startingtextfield.css('display','none');
@@ -5008,7 +5008,7 @@
 		});
 
 		addNativeDelegatedHandler('input', '.b2bking_edit_placeholder_input', function(){
-			let row = $(this).parent().parent();
+			const row = $(this).parent().parent();
 			let newtext = $(this).val();
 			let previewinput = row.find('.b2bking_field_preview input');
 			previewinput.attr('placeholder',newtext);
