@@ -469,7 +469,7 @@ test('admin settings handlers use immutable values and mutable checkbox payload 
   assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bkingclearcaches',"));
   assert.ok(adminSettingsInteractionHandlers.includes("const text = $('.template_html').html();"));
   assert.ok(adminSettingsInteractionHandlers.includes('const newtext = text.replace("/woocommerce/", "/");'));
-  assert.ok(adminSettingsInteractionHandlers.includes("let datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
+  assert.ok(adminSettingsInteractionHandlers.includes("const datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
   assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
   assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 1;'));
   assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 0;'));
@@ -1040,7 +1040,7 @@ test('offer retrieval and user settings use immutable input snapshots', () => {
   ]) {
     assert.ok(offerRetrieveHiddenFieldInitializer.includes(declaration));
   }
-  assert.ok(offerRetrieveHiddenFieldInitializer.includes('offerItemsCounter++'));
+  assert.ok(offerRetrieveHiddenFieldInitializer.includes('addNewOfferItem();'));\n  assert.ok(source.includes('offerItemsCounter++;'));
   assert.ok(userShippingPaymentInitializer.includes("const selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();"));
   assert.ok(registrationFieldChoicesInitializer.includes("const selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();"));
   assert.ok(!userShippingPaymentInitializer.includes('let selectedValue ='));
@@ -1151,7 +1151,7 @@ test('registration data update uses immutable form and checkbox references', () 
   assert.ok(!registrationDataUpdateHandler.includes('var datavar ='));
   assert.ok(!registrationDataUpdateHandler.includes('let key ='));
   assert.ok(!registrationDataUpdateHandler.includes('var checkboxInputs ='));
-  assert.ok(registrationDataUpdateHandler.includes('var value;'));
+  assert.ok(registrationDataUpdateHandler.includes('let value;'));\n  assert.ok(!registrationDataUpdateHandler.includes('var value;'));
 });
 
 
@@ -1160,7 +1160,7 @@ const productTierVariationHandlers = source
   .split('// print user registration data')[0];
 
 test('product tier and variation handlers use immutable selector identifiers', () => {
-  assert.equal((productTierVariationHandlers.match(/const groupid =/g) || []).length, 3);
+  assert.equal((productTierVariationHandlers.match(/const groupid =/g) || []).length, 4);
   assert.ok(productTierVariationHandlers.includes("const variationid = $(this).parent().find('.b2bking_variationid').val();"));
   assert.ok(productTierVariationHandlers.includes("const do_variation_action = $( 'select.variation_actions' ).val();"));
   assert.ok(!productTierVariationHandlers.includes('var groupid ='));
@@ -1226,7 +1226,7 @@ test('admin list sorting uses immutable row, table and request snapshots', () =>
   assert.ok(!sortableTypeInitializer.includes('var $tbody'));
   assert.ok(!sortableTypeInitializer.includes('var order'));
   assert.ok(!sortableTypeInitializer.includes('var queryString'));
-  assert.ok(sortableTypeInitializer.includes('var previousRows = $tbody.data'));
+  assert.ok(sortableTypeInitializer.includes('const previousRows = $tbody.data'));\n  assert.ok(!sortableTypeInitializer.includes('var previousRows ='));
 });
 
 
@@ -1304,6 +1304,9 @@ const placeholderQuickEditHandler = source
 const placeholderPreviewHandler = source
   .split("addNativeDelegatedHandler('input', '.b2bking_edit_placeholder_input'")[1]
   .split('function save_placeholder_text(element){')[0];
+const placeholderEnterHandler = source
+  .split("addNativeDelegatedHandler('keypress', '.b2bking_edit_placeholder_input'")[1]
+  .split("addNativeDelegatedHandler('input', '.b2bking_edit_placeholder_input'")[0];
 
 test('placeholder quick edit uses immutable initial DOM snapshots', () => {
   for (const declaration of [
@@ -1339,8 +1342,8 @@ test('placeholder preview and save use immutable DOM references', () => {
   ]) {
     assert.ok(placeholderSaveFunction.includes(declaration));
   }
-  assert.ok(placeholderSaveFunction.includes('let startingtext = startingtextfield.text();'));
-  assert.ok(placeholderSaveFunction.includes('let editedtext = edittextinput.val();'));
+  assert.ok(placeholderSaveFunction.includes('const startingtext = startingtextfield.text();'));
+  assert.ok(placeholderSaveFunction.includes('const editedtext = edittextinput.val();'));
 });
 
 
@@ -1504,7 +1507,7 @@ const toolbarSearchHandler = source
   .split("addNativeDelegatedHandler('input', '.b2bking_searchbar_input'")[1]
   .split('// toolbar settings open tab')[0];
 const toolbarOutsideClickHandler = source
-  .split("document.addEventListener('click', function(event) {")[1]
+  .split('// Hide toolbar settings on outside click.')[1]
   .split('// on click on number of posts per page')[0];
 const postsPerPageHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'")[1]
@@ -1630,7 +1633,7 @@ test('content search and modern offer selectors use immutable input references',
   for (const name of ['$selector', '$container', '$textInput', 'existingValue']) {
     assert.ok(!offerProductSelectorInitializer.includes('var ' + name + ' ='));
   }
-  assert.ok(offerProductSelectorInitializer.includes('var isTextMode = false;'));
+  assert.ok(offerProductSelectorInitializer.includes('let isTextMode = false;'));
 });
 
 
@@ -1648,7 +1651,7 @@ test('offer Select2 initialization uses immutable toggle, results and selection 
   assert.ok(!offerProductSelectorInitializer.includes('var results ='));
   assert.ok(!offerProductSelectorInitializer.includes('var data ='));
   assert.ok(!offerProductSelectorInitializer.includes('var $option ='));
-  assert.ok(offerProductSelectorInitializer.includes('var isTextMode = false;'));
+  assert.ok(offerProductSelectorInitializer.includes('let isTextMode = false;'));
 });
 
 

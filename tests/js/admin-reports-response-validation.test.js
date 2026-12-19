@@ -56,7 +56,7 @@ test('WordPress JSON error objects are rejected before split or chart DOM update
   const errorBranch = section(
     reports,
     "if (typeof response !== 'string')",
-    '\n\t\t\t\t\tlet data = response.split',
+    '\n\t\t\t\t\tconst data = response.split',
   );
   assert.ok(errorBranch.includes('reportResponseError((response && response.data) || b2bking.error);'));
   assert.ok(errorBranch.includes('return;'));
