@@ -111,7 +111,7 @@
 
 				productForm.querySelectorAll('#postcustomstuff tr').forEach(function(row) {
 					const keyField = row.querySelector('[name^="meta["][name$="[key]"]');
-					var valueField = row.querySelector('[name^="meta["][name$="[value]"]');
+					const valueField = row.querySelector('[name^="meta["][name$="[value]"]');
 					if (keyField && valueField && keyField.value.indexOf('b2bking_') === 0 &&
 						keyField.value === keyField.defaultValue && valueField.value === valueField.defaultValue) {
 						formData.delete(keyField.name);
@@ -119,7 +119,7 @@
 					}
 				});
 
-				var ajaxNonces = originalEntries.filter(function(entry) { return entry[0] === '_ajax_nonce'; });
+				const ajaxNonces = originalEntries.filter(function(entry) { return entry[0] === '_ajax_nonce'; });
 				if (ajaxNonces.length > 1) {
 					formData.set('_ajax_nonce', ajaxNonces[ajaxNonces.length - 1][1]);
 				}
@@ -130,7 +130,7 @@
 			});
 		}
 
-		var buttonclass = 'b2bking-btn-gray';
+		const buttonclass = 'b2bking-btn-gray';
 
 		var last_reports_loading_time = 0;
 		var latest_reports_data = null;
@@ -194,8 +194,8 @@
 				controller === b2bkingAdminEventsController &&
 				!!controller && !controller.signal.aborted;
 		}
-		var availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
-		var availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
+		const availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
+		const availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
 		var availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
 
 		var pages_have_assets = ['group_rules_pro','group_rules_pro_log','group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor','early_access'];
