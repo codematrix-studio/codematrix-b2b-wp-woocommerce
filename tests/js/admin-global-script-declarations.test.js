@@ -719,3 +719,21 @@ test('offer email and download handlers use immutable request and document refer
   assert.ok(downloadOfferHandler.includes('const docDefinition = generateOfferPdfDefinition();'));
   assert.ok(!downloadOfferHandler.includes('var docDefinition ='));
 });
+
+
+const ajaxPageReloadHandler = source
+  .split('function ajax_page_reload(){')[1]
+  .split("addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button'")[0];
+
+test('admin AJAX page reload uses immutable URL and request snapshots', () => {
+  for (const declaration of [
+    "const slugsplit = window.location.href.split('&user=');",
+    "const switchto = slugsplit[0].split('b2bking_')[1];",
+    'let userid = 0;',
+    'const datavar = {'
+  ]) {
+    assert.ok(ajaxPageReloadHandler.includes(declaration));
+  }
+  assert.ok(!ajaxPageReloadHandler.includes('var userid ='));
+  assert.ok(!ajaxPageReloadHandler.includes('var datavar ='));
+});
