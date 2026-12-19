@@ -4586,14 +4586,14 @@ const datavar = {
 			});
 
 			document.body.addEventListener('click', function(event){
-				var clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');
+				const clearButton = event.target.closest('.b2bking_bulkorder_cream_search_icon_clear');
 				if (!clearButton) return;
 
-				var container = clearButton;
-				for (var level = 0; level < 4 && container; level++) container = container.parentElement;
+				let container = clearButton;
+				for (let level = 0; level < 4 && container; level++) container = container.parentElement;
 				if (!container) return;
 
-				var searchField = container.querySelector('.b2bking_bulkorder_search_text_cream');
+				const searchField = container.querySelector('.b2bking_bulkorder_search_text_cream');
 				if (!searchField) return;
 				searchField.value = '';
 				searchField.dispatchEvent(new Event('input', { bubbles: true }));
