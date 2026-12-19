@@ -90,6 +90,9 @@ const bulkVariationVisibilityHelper = source
 const creamFilterPanelToggleHelper = source
   .split('function toggleCreamFilterPanel(button, type){')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
+const creamFiltersClickHandler = source
+  .split("document.body.addEventListener('click', function(event){\\n\\t\\t\\t\\tvar button = event.target.closest('.b2bking_orderform_filters');")[1]
+  .split("document.body.addEventListener('click', function(event){")[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1913,4 +1916,22 @@ test('Cream filter panel toggle uses immutable DOM and mode snapshots', () => {
   }
   assert.ok(creamFilterPanelToggleHelper.includes("icon.setAttribute('src'"));
   assert.ok(creamFilterPanelToggleHelper.includes("panelButton.style.background ="));
+});
+
+
+test('Cream filters click handler uses immutable button and container snapshots', () => {
+  for (const declaration of [
+    "const button = event.target.closest('.b2bking_orderform_filters');",
+    'const mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;',
+    "const attributesIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon_attributes img');",
+    "const attributesButton = mainContainer.querySelector('.b2bking_orderform_attributes');"
+  ]) {
+    assert.ok(creamFiltersClickHandler.includes(declaration));
+  }
+  for (const name of ['button', 'mainContainer', 'attributesIcon', 'attributesButton']) {
+    assert.ok(!creamFiltersClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(creamFiltersClickHandler.includes("attributesIcon.getAttribute('src') === b2bking_display_settings.filters_close"));
+  assert.ok(creamFiltersClickHandler.includes("toggleCreamFilterPanel(attributesButton, 'attributes');"));
+  assert.ok(creamFiltersClickHandler.includes("toggleCreamFilterPanel(button, 'filters');"));
 });
