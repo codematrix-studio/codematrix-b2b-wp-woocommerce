@@ -30,7 +30,7 @@ function section(source, startMarker, endMarker) {
 const panelClickHandler = section(
   adminSource,
   "const crmIcon = target.closest('#b2bking_admin_customers_table .b2bking-crm-icon')",
-  "var searchToggle = target.closest('#b2bking_dt_search_toggle')"
+  "const searchToggle = target.closest('#b2bking_dt_search_toggle')"
 );
 const panelAjaxHandler = section(
   ajaxSource,
