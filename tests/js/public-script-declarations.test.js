@@ -81,6 +81,9 @@ const indigoImageMousemoveHandler = source
 const indigoImageMouseleaveHandler = source
   .split('// Capture нужен, потому что mouseleave не всплывает до document.')[1]
   .split('// bulk variations table hide show variations')[0];
+const bulkVariationVisibilityHelper = source
+  .split('function set_table_visible_variations()')[1]
+  .split("if (b2bking_display_settings.bulkorder_is_product === 'yes')")[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1815,4 +1818,23 @@ test('Indigo bulk-order image preview mouseleave uses immutable DOM references',
   assert.ok(!indigoImageMouseleaveHandler.includes('var preview ='));
   assert.ok(indigoImageMouseleaveHandler.includes("if (preview) preview.style.display = 'none';"));
   assert.ok(indigoImageMouseleaveHandler.includes('}, true);'));
+});
+
+
+test('bulk variation visibility helper scopes selected attributes and row state', () => {
+  assert.ok(bulkVariationVisibilityHelper.includes('const selectedAttributes = {};'));
+  assert.ok(bulkVariationVisibilityHelper.includes('let visibleVariations = 0;'));
+  assert.ok(bulkVariationVisibilityHelper.includes("const attributeName = $(this).attr('id');"));
+  assert.ok(bulkVariationVisibilityHelper.includes("let selectedValue = $(this).val();"));
+  assert.ok(bulkVariationVisibilityHelper.includes("const $row = $(this);"));
+  for (const name of ['selectedAttributes', '$row', 'attributeName']) {
+    assert.ok(!bulkVariationVisibilityHelper.includes('var ' + name + ' ='));
+  }
+  assert.ok(!bulkVariationVisibilityHelper.includes('var visibleVariations ='));
+  assert.ok(!bulkVariationVisibilityHelper.includes('var selectedValue ='));
+  assert.ok(bulkVariationVisibilityHelper.includes("selectedValue = selectedValue.replace('"', 'in');"));
+  assert.ok(bulkVariationVisibilityHelper.includes('selectedAttributes[attributeName] = selectedValue;'));
+  assert.ok(bulkVariationVisibilityHelper.includes('visibleVariations++;'));
+  assert.ok(bulkVariationVisibilityHelper.includes("showRow = false;"));
+  assert.ok(bulkVariationVisibilityHelper.includes("trigger('input')"));
 });
