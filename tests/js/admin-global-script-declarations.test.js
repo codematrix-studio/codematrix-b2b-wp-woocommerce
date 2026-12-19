@@ -1608,3 +1608,21 @@ test('content search and modern offer selectors use immutable input references',
   }
   assert.ok(offerProductSelectorInitializer.includes('var isTextMode = false;'));
 });
+
+
+test('offer Select2 initialization uses immutable toggle, results and selection snapshots', () => {
+  for (const declaration of [
+    "const $inputContainer = $container.closest('.b2bking_offer_input_container');",
+    "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input\"",
+    'const results = data.data.map(function(item) {',
+    'const data = e.params.data;',
+    "const $option = $selector.find('option[value=\"' + data.id + '\"]');"
+  ]) {
+    assert.ok(offerProductSelectorInitializer.includes(declaration));
+  }
+  assert.ok(!offerProductSelectorInitializer.includes('var $inputContainer ='));
+  assert.ok(!offerProductSelectorInitializer.includes('var results ='));
+  assert.ok(!offerProductSelectorInitializer.includes('var data ='));
+  assert.ok(!offerProductSelectorInitializer.includes('var $option ='));
+  assert.ok(offerProductSelectorInitializer.includes('var isTextMode = false;'));
+});
