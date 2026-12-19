@@ -4602,15 +4602,15 @@ const datavar = {
 
 			// Native delegated filter selection for the Indigo/Cream bulk-order form.
 			document.body.addEventListener('click', function(event){
-				var item = event.target.closest('li');
+				const item = event.target.closest('li');
 				if (!item) return;
 
-				var mainContainer = item;
-				for (var level = 0; level < 6 && mainContainer; level++) mainContainer = mainContainer.parentElement;
+				let mainContainer = item;
+				for (let level = 0; level < 6 && mainContainer; level++) mainContainer = mainContainer.parentElement;
 				if (!mainContainer) return;
 
-				var searchField = mainContainer.querySelector('.b2bking_bulkorder_search_text_indigo');
-				var attributeList = item.closest('.b2bking_bulkorder_filters_list_attributes');
+				const searchField = mainContainer.querySelector('.b2bking_bulkorder_search_text_indigo');
+				const attributeList = item.closest('.b2bking_bulkorder_filters_list_attributes');
 				if (attributeList){
 					var attributeValue = attributeList.querySelector('.b2bking_attribute_value');
 					if (attributeValue) attributeValue.value = item.value;
