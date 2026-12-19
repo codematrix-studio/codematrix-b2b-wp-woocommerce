@@ -6002,10 +6002,10 @@ const datavar = {
 
 			$('#place_order').prop('disabled', true);
 			
-			var paymentMethod = $('input[name="payment_method"]:checked').val();
+			let paymentMethod = $('input[name="payment_method"]:checked').val();
 
 			// Get Payment Title and strip out all html tags.
-			var paymentMethodTitle = $(`label[for="payment_method_${paymentMethod}"]`).text().replace(/[\t\n]+/g,'').trim();
+			let paymentMethodTitle = $(`label[for="payment_method_${paymentMethod}"]`).text().replace(/[\t\n]+/g,'').trim();
 
 			// On visiting Pay for order page, take the payment method and payment title which are present in the order.
 			if ( '' !== b2bking_display_settings.paymentmethod ) {
