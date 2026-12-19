@@ -2830,7 +2830,7 @@
 	        };
 
     		$("input:checkbox").each(function(){
-    			let name = $(this).attr('name');
+    			const name = $(this).attr('name');
     			if ($(this).is(':checked')){
     				datavar[name] = 1;
     			} else {
