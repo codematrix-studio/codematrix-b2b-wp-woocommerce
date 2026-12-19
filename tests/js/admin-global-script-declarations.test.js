@@ -1885,3 +1885,25 @@ test('reports request uses immutable filter and parsed-response references', () 
   }
 
 });
+
+
+const reportExportFunction = source
+  .split('function create_download_report(format){')[1]
+  .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[0];
+
+test('report export uses immutable source and parsed report arrays while retaining mutable row HTML', () => {
+  for (const declaration of [
+    'const data = latest_reports_data;',
+    'const labels = JSON.parse(data[0]);',
+    'const grosssalestotal = JSON.parse(data[1]);',
+    'const netsalestotal = JSON.parse(data[2]);',
+    'const ordernumbers = JSON.parse(data[3]);'
+  ]) {
+    assert.ok(reportExportFunction.includes(declaration));
+  }
+  assert.ok(reportExportFunction.includes("let row = '<tr>';"));
+  assert.ok(reportExportFunction.includes("row += '<td>' + item + '</td>';"));
+  for (const name of ['data', 'labels', 'grosssalestotal', 'netsalestotal', 'ordernumbers']) {
+    assert.ok(!reportExportFunction.includes('let ' + name + ' ='));
+  }
+});
