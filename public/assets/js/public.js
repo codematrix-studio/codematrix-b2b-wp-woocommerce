@@ -6123,11 +6123,11 @@ const datavar = {
        	    // Show/hide rows based on selected attributes
        	    $('.b2bking_bulkorder_form_container_content_line').each(function() {
        	        const $row = $(this);
-       	        var showRow = true;
+       	        let showRow = true;
        	        
        	        $.each(selectedAttributes, function(attribute, value) {
-       	            var attributeClass = attribute + '_' + value;
-       	            var anyClass = attribute + '_any';
+       	            const attributeClass = attribute + '_' + value;
+       	            const anyClass = attribute + '_any';
        	            
        	            if (!$row.hasClass(attributeClass) && !$row.hasClass(anyClass)) {
        	                showRow = false;
