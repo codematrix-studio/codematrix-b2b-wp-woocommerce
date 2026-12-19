@@ -1107,3 +1107,26 @@ test('bulk account actions use immutable request object references', () => {
     assert.ok(bulkAccountActionsInitializer.includes(action));
   }
 });
+
+
+const registrationDataUpdateHandler = source
+  .split("addNativeDelegatedHandler('click', '#b2bking_update_registration_data_button'")[1]
+  .split('// on clicking "add tier" in the product page')[0];
+
+test('registration data update uses immutable form and checkbox references', () => {
+  for (const declaration of [
+    "const fields = $('#b2bking_admin_user_fields_string').val();",
+    "const fieldsArray = fields.split(',');",
+    'const datavar = {',
+    "const key = 'field_' + item;",
+    'const checkboxInputs = $(\'input[name="b2bking_custom_field_\' + item + \'[]"]\');'
+  ]) {
+    assert.ok(registrationDataUpdateHandler.includes(declaration));
+  }
+  assert.ok(!registrationDataUpdateHandler.includes('var fields ='));
+  assert.ok(!registrationDataUpdateHandler.includes('var fieldsArray ='));
+  assert.ok(!registrationDataUpdateHandler.includes('var datavar ='));
+  assert.ok(!registrationDataUpdateHandler.includes('let key ='));
+  assert.ok(!registrationDataUpdateHandler.includes('var checkboxInputs ='));
+  assert.ok(registrationDataUpdateHandler.includes('var value;'));
+});
