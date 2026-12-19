@@ -316,11 +316,11 @@ test('Group Rule save handler uses const for immutable edit and loading snapshot
     'Group Rule save handler'
   );
 
-  assert.ok(saveFunction.includes("const ruleId = jQuery('input[name="rule_id"]').val();"));
+  assert.match(saveFunction, /const ruleId = jQuery\('input\[name="rule_id"\]'\)\.val\(\);/);
   assert.ok(saveFunction.includes("const saveButton = jQuery('#b2bking_group_rule_pro_editor_save');"));
   assert.ok(saveFunction.includes("const saveButtonTop = jQuery('#b2bking_group_rule_pro_editor_save_top');"));
   assert.ok(saveFunction.includes('const loadingStartTime = Date.now();'));
-  assert.ok(saveFunction.includes("const isEditing = jQuery('input[name="rule_id"]').val() ? true : false;"));
+  assert.match(saveFunction, /const isEditing = jQuery\('input\[name="rule_id"\]'\)\.val\(\) \? true : false;/);
   assert.doesNotMatch(saveFunction, /var (ruleId|saveButton|saveButtonTop|loadingStartTime|isEditing) =/);
 });
 
