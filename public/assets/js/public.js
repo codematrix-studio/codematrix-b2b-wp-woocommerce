@@ -4380,7 +4380,7 @@ const datavar = {
 			});
 
 			function get_cream_active_items_nr(){
-				var total = 0;
+				let total = 0;
 				jQuery('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
 						total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
@@ -4395,7 +4395,7 @@ const datavar = {
 				return total;
 			}
 			function get_cream_active_items_total(){
-				var total = 0;
+				let total = 0;
 				jQuery('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
 						// make sure to not count something with qty === 0, 
