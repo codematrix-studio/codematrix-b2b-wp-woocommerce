@@ -1517,4 +1517,20 @@ test('product-page purchase-list add click uses immutable form and button refere
   }
   assert.ok(purchaseListProductPageAddClickHandler.includes('requestData.append(key, data[key]);'));
   assert.ok(purchaseListProductPageAddClickHandler.includes("contentType.indexOf('application/json') !== -1 ? JSON.parse(responseText) : responseText"));
+
+  assert.ok(purchaseListProductPageAddClickHandler.includes('const listId = parseInt(response, 10);'));
+  assert.ok(!purchaseListProductPageAddClickHandler.includes('var listId = parseInt(response, 10);'));
+
+  assert.ok(purchaseListProductPageAddClickHandler.includes("let group = select.querySelector('optgroup');"));
+  assert.ok(purchaseListProductPageAddClickHandler.includes("group = document.createElement('optgroup');"));
+  assert.ok(!purchaseListProductPageAddClickHandler.includes("var group = select.querySelector('optgroup');"));
+
+  assert.ok(purchaseListProductPageAddClickHandler.includes("const createOption = select.querySelector('option[value=\"create\"]');"));
+  assert.ok(purchaseListProductPageAddClickHandler.includes("const option = document.createElement('option');"));
+  assert.ok(purchaseListProductPageAddClickHandler.includes('const title = input.value.trim();'));
+  for (const name of ['createOption', 'option', 'title']) {
+    assert.ok(!purchaseListProductPageAddClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListProductPageAddClickHandler.includes('group.appendChild(option);'));
+  assert.ok(purchaseListProductPageAddClickHandler.includes('doAddToList({action:'));
 });
