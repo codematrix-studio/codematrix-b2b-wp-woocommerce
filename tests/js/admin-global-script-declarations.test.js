@@ -308,3 +308,32 @@ test('Dynamic Rule Pro editor separates mutable rule ID from immutable DOM and U
   assert.ok(dynamicRuleProEditorInitializer.includes("existingScript.remove();"));
   assert.ok(dynamicRuleProEditorInitializer.includes("showB2BKingAdminRequestError('Dynamic Rule Pro editor script loading'"));
 });
+
+
+const groupRulesProInitializer = source
+  .split('function initB2BKingGroupRulesPro(){')[1]
+  .split('function initB2BKingGroupRuleProEditor(){')[0];
+const dynamicRulesProInitializer = source
+  .split('function initB2BKingDynamicRulesPro(){')[1]
+  .split('function initB2BKingDynamicRuleProEditor(){')[0];
+const earlyAccessInitializer = source
+  .split('function initB2BKingEarlyAccess(){')[1]
+  .split('function initB2BKingGroupRulesProLog(){')[0];
+
+test('Group Rules Pro, Dynamic Rules Pro and Early Access use immutable CSS link references', () => {
+  const modules = [
+    { code: groupRulesProInitializer, href: 'group-rules-pro.css' },
+    { code: dynamicRulesProInitializer, href: 'dynamic-rules-pro.css' },
+    { code: earlyAccessInitializer, href: 'access.css' }
+  ];
+
+  for (const module of modules) {
+    assert.ok(module.code.includes("const css = document.createElement('link');"));
+    assert.ok(!module.code.includes("var css = document.createElement('link');"));
+    assert.ok(!module.code.includes("let css = document.createElement('link');"));
+    assert.ok(module.code.includes("css.rel = 'stylesheet';"));
+    assert.ok(module.code.includes("css.href = b2bking.plugin_url"));
+    assert.ok(module.code.includes("document.head.appendChild(css);"));
+    assert.ok(module.code.includes(module.href));
+  }
+});
