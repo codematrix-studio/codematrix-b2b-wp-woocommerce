@@ -1144,3 +1144,25 @@ test('product tier and variation handlers use immutable selector identifiers', (
   assert.ok(!productTierVariationHandlers.includes('var variationid ='));
   assert.ok(!productTierVariationHandlers.includes('var do_variation_action ='));
 });
+
+
+const bulkVariationPriceHandler = source
+  .split("addNativeDelegatedHandler('change', '.wc-metaboxes-wrapper #field_to_edit'")[1]
+  .split('// print user registration data')[0];
+
+test('bulk variation price action uses immutable prompt and parsed value snapshots', () => {
+  for (const declaration of [
+    'const value = prompt(woocommerce_admin_meta_boxes_variations.i18n_enter_a_value);',
+    "const values = do_variation_action.split('_');",
+    'const regularsale = values[1];',
+    'const productid = values[4];',
+    'const groupid = values[6];'
+  ]) {
+    assert.ok(bulkVariationPriceHandler.includes(declaration));
+  }
+  assert.ok(!bulkVariationPriceHandler.includes('var value ='));
+  assert.ok(!bulkVariationPriceHandler.includes('var values ='));
+  assert.ok(!bulkVariationPriceHandler.includes('var regularsale ='));
+  assert.ok(!bulkVariationPriceHandler.includes('var productid ='));
+  assert.ok(!bulkVariationPriceHandler.includes('var groupid ='));
+});
