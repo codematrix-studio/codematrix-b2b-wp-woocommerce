@@ -5831,10 +5831,10 @@ const datavar = {
 		// Support Required Multiple Quantity Step for Individual Variations
 		$('body').on('show_variation', '.variations_form, .single_variation_wrap, .woocommerce-variation', function(event, variation) {
 			variation = variation || {};
-			var $form = $(this).closest('.variations_form');
-			var quantityInput = $form.find('[name=quantity]');
-			var quantityUtils = window.B2bkingTieredPricingUtils;
-			var minQuantity = Math.max(0, quantityUtils.parseQuantity(variation.min_qty, 1));
+			const $form = $(this).closest('.variations_form');
+			const quantityInput = $form.find('[name=quantity]');
+			const quantityUtils = window.B2bkingTieredPricingUtils;
+			const minQuantity = Math.max(0, quantityUtils.parseQuantity(variation.min_qty, 1));
 			var maxQuantity = variation.max_qty === '' || variation.max_qty === null || typeof variation.max_qty === 'undefined'
 				? 999999999
 				: quantityUtils.parseQuantity(variation.max_qty, 999999999);
