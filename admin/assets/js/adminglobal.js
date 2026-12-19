@@ -4084,7 +4084,7 @@
 		showHideAutomaticApprovalGroup();
 		addNativeDelegatedHandler('change', '.b2bking_custom_role_settings_metabox_container_element_select', showHideAutomaticApprovalGroup);
 		function showHideAutomaticApprovalGroup(){
-			let selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();
+			const selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();
 			if (selectedValue === 'automatic'){
 				$('.b2bking_automatic_approval_customer_group_container').css('display','block');
 			} else {
@@ -4096,7 +4096,7 @@
 		showHideMultipleRolesSelector();
 		addNativeDelegatedHandler('change', '.b2bking_custom_field_settings_metabox_top_column_registration_role_select', showHideMultipleRolesSelector);
 		function showHideMultipleRolesSelector(){
-			let selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();
+			const selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();
 			if (selectedValue === 'multipleroles'){
 				$('#b2bking_select_multiple_roles_selector').css('display','block');
 			} else {
@@ -4106,12 +4106,12 @@
 
 		// Tools
 		addNativeDelegatedHandler('click', '.b2bking_price_import_batch_button', function() {
-			let method = $(this).data('method');
-			let page = $(this).closest('.b2bking_price_import_page');
+			const method = $(this).data('method');
+			const page = $(this).closest('.b2bking_price_import_page');
 			page.find('.b2bking_price_import_flow').each(function() {
 				$(this).prop('hidden', $(this).data('method') !== method);
 			});
-			let flow = page.find('.b2bking_price_import_flow[data-method="'+method+'"]');
+			const flow = page.find('.b2bking_price_import_flow[data-method="'+method+'"]');
 			flow.find('button').first()[0].focus({preventScroll: true});
 			flow[0].scrollIntoView({block: 'nearest'});
 		});
