@@ -1871,9 +1871,9 @@
 					const order_number = data[6];
 					const items_purchased = data[7];
 					const average_order_value = data[8];
-					let refund_amount = data[9];
-					let coupons_amount = data[10];
-					let shipping_charges = data[11];
+					const refund_amount = data[9];
+					const coupons_amount = data[10];
+					const shipping_charges = data[11];
 					b2bkingReportsDataRequest = null;
 
 					$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html(gross_sales_wc);
