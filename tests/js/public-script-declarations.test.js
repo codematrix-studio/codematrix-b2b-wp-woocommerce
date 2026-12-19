@@ -1595,4 +1595,19 @@ test('tiered price hover helper scopes product and quantity snapshots', () => {
 
   assert.ok(tieredPriceHoverFunction.includes("const originalPriceAttempt = b2bkingGetRangePriceText($('.summary .b2bking_tiered_range_replaced').first());"));
   assert.ok(!tieredPriceHoverFunction.includes('var originalPriceAttempt ='));
+
+  for (const declaration of [
+    "const originalPriceAttempt2 = b2bkingGetRangePriceText($('.b2bking_tiered_range_replaced').first());",
+    "const variation_price = b2bkingGetRangePriceText($('.woocommerce-variation-price .price').first());",
+    "const rangereplaced = jQuery('.b2bking_tiered_price_range_replaced_' + b2bking_display_settings.productid + ':first').text().replace(' – ', ' - ').split(' - ')[1];",
+    "const original_price_display = $('.b2bking_tiered_range_original_price_display').val();",
+    "let totalpricevalue2 = $('.b2bking_tiered_range_original_price').val() * inputQuantity;"
+  ]) {
+    assert.ok(tieredPriceHoverFunction.includes(declaration));
+  }
+  for (const name of ['originalPriceAttempt2', 'variation_price', 'rangereplaced', 'original_price_display']) {
+    assert.ok(!tieredPriceHoverFunction.includes('var ' + name + ' ='));
+  }
+  assert.ok(!tieredPriceHoverFunction.includes('var totalpricevalue2 ='));
+  assert.ok(tieredPriceHoverFunction.includes('totalpricevalue2 = 0;'));
 });
