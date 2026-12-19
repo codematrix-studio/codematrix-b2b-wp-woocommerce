@@ -62,6 +62,10 @@ const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_su
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
 const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
 const bulkOrderTotalsFirstPass = bulkOrderSection.split('function calculateBulkOrderTotals()')[1].split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[0];
+const bulkOrderTotalsSecondPass = bulkOrderSection
+  .split('function calculateBulkOrderTotals()')[1]
+  .split("// if this is indigo order form")[0]
+  .split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[1];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -854,4 +858,26 @@ test('custom quote location and email field use correctly scoped bindings', () =
   assert.doesNotMatch(quoteSendHandler, /\bvar\s+location\s*=/);
   assert.match(source, /const emailField = document\.getElementById\('b2bking_request_custom_quote_email'\);/);
   assert.doesNotMatch(source, /\bvar\s+emailField\s*=/);
+});
+
+
+test('bulk order totals second pass uses correctly scoped bindings', () => {
+  assert.ok(bulkOrderTotalsSecondPass.includes("const classList = $(textinput).attr('class').split(/\\s+/);"));
+  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+classList\\s*=/);
+
+  assert.ok(bulkOrderTotalsSecondPass.includes('const sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);'));
+  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+sumupvarqty\\s*=/);
+
+  assert.ok(bulkOrderTotalsSecondPass.includes('let tempvalue = tier_values[1];'));
+  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+tempvalue\\s*=/);
+  assert.ok(bulkOrderTotalsSecondPass.includes("tempvalue = tempvalue.toString().replace(',', '.');"));
+
+  assert.ok(bulkOrderTotalsSecondPass.includes("const subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];"));
+  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+subtotalElement\\s*=/);
+  assert.ok(bulkOrderTotalsSecondPass.includes('subtotalElement.innerHTML = response;'));
+
+  assert.ok(bulkOrderTotalsSecondPass.includes("const currentBulkOrderForm = currentline && currentline.length"));
+  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+currentBulkOrderForm\\s*=/);
+  assert.ok(bulkOrderTotalsSecondPass.includes("currentBulkOrderForm.closest('.b2bking_bulkorder_form_container')[0]"));
+  assert.ok(bulkOrderTotalsSecondPass.includes("currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')"));
 });
