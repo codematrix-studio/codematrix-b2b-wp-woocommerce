@@ -529,3 +529,15 @@ test('product form payload encoding uses immutable byte and DOM references with 
   assert.ok(productFormCompactionInitializer.includes('binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 32768));'));
   assert.ok(productFormCompactionInitializer.includes('keyField.value === keyField.defaultValue'));
 });
+
+
+const customerTableInitializer = source
+  .split('// Custom toolbar bindings for customers table')[1]
+  .split('// CRM Hub interactions use delegated native events')[0];
+
+test('customer table initialization uses immutable table and CRM references', () => {
+  for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup']) {
+    assert.ok(customerTableInitializer.includes('const ' + name + ' ='));
+    assert.ok(!customerTableInitializer.includes('var ' + name + ' ='));
+  }
+});
