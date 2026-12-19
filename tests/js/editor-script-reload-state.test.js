@@ -565,3 +565,23 @@ test('Dynamic Rules notification and card lifecycle use const for stable referen
   assert.doesNotMatch(notification, /var (header|notification) =/);
   assert.doesNotMatch(cardNumbers, /var generation =/);
 });
+
+
+test('Dynamic Rules country initialization and card visibility use const for DOM snapshots', () => {
+  const countryInitialization = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeCountriesSelect2(retryCount) {'),
+    dynamicEditor.indexOf('function showHideDiscountOptions() {')
+  );
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(countryInitialization.includes("const $countriesSelect = jQuery('#b2bking_rule_countries_pro');"));
+  assert.ok(countryInitialization.includes("const dataCountries = $countriesSelect.data('selected-countries')"));
+  assert.ok(visibility.includes("const ruleType = jQuery('#b2bking_rule_select_what_pro').val();"));
+  assert.ok(visibility.includes("const appliesToCard = jQuery('#applies-to-card');"));
+  assert.ok(visibility.includes("const forWhoCard = jQuery('#for-who-card');"));
+  assert.doesNotMatch(countryInitialization, /var (\$countriesSelect|dataCountries) =/);
+  assert.doesNotMatch(visibility, /var (ruleType|appliesToCard|forWhoCard) =/);
+});

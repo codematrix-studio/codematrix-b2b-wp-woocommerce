@@ -1769,7 +1769,7 @@ function updateCardNumbers() {
 // Initialize Select2 for countries selector
 function initializeCountriesSelect2(retryCount) {
     retryCount = retryCount || 0;
-    var $countriesSelect = jQuery('#b2bking_rule_countries_pro');
+    const $countriesSelect = jQuery('#b2bking_rule_countries_pro');
     if (!$countriesSelect.length) {
         // Retry if element doesn't exist yet (for AJAX-loaded content)
         if (retryCount < 3) {
@@ -1781,7 +1781,7 @@ function initializeCountriesSelect2(retryCount) {
     }
     
     // Read selected countries from data attribute (try multiple methods)
-    var dataCountries = $countriesSelect.data('selected-countries') || 
+    const dataCountries = $countriesSelect.data('selected-countries') || 
                      $countriesSelect.attr('data-selected-countries') ||
                      $countriesSelect[0].getAttribute('data-selected-countries');
     var selectedValues = [];
@@ -1830,11 +1830,11 @@ function initializeCountriesSelect2(retryCount) {
 
 // Show/hide cards based on rule type
 function showHideDiscountOptions() {
-    var ruleType = jQuery('#b2bking_rule_select_what_pro').val();
+    const ruleType = jQuery('#b2bking_rule_select_what_pro').val();
     
     // Get all card elements
-    var appliesToCard = jQuery('#applies-to-card');
-    var forWhoCard = jQuery('#for-who-card');
+    const appliesToCard = jQuery('#applies-to-card');
+    const forWhoCard = jQuery('#for-who-card');
     var quantityValueCard = jQuery('#quantity-value-card');
     var howMuchCard = jQuery('#how-much-card');
     var priceTiersCard = jQuery('#price-tiers-card');
