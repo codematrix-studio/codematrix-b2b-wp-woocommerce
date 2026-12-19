@@ -5007,12 +5007,12 @@ const datavar = {
 		// Subaccounts Login as Sub
 		// when clicking shop as customer
 		document.body.addEventListener('click', function(event){
-			var loginButton = event.target.closest('.b2bking_subaccounts_account_button_login');
+			const loginButton = event.target.closest('.b2bking_subaccounts_account_button_login');
 			if (!loginButton) return;
-			var loginButtonWasDisabled = loginButton.disabled;
+			const loginButtonWasDisabled = loginButton.disabled;
 			loginButton.disabled = true;
-			var customerid = loginButton.value;
-			var datavar = new URLSearchParams({
+			const customerid = loginButton.value;
+			const datavar = new URLSearchParams({
 	            action: 'b2bkingloginsubaccount',
 	            security: b2bking_display_settings.security,
 	            customer: customerid,
@@ -5053,7 +5053,7 @@ const datavar = {
 				return;
 			}
 
-			var returnAgentButton = event.target.closest('#b2bking_return_agent');
+			const returnAgentButton = event.target.closest('#b2bking_return_agent');
 			if (!returnAgentButton || returnAgentButton.disabled){
 				return;
 			}
@@ -5061,7 +5061,7 @@ const datavar = {
 			var returnAgentWasDisabled = returnAgentButton.disabled;
 			returnAgentButton.disabled = true;
 			var registeredField = document.querySelector('#b2bking_return_agent_registered');
-			var datavar = new URLSearchParams({
+			const datavar = new URLSearchParams({
 				action: 'b2bkingswitchtoagent',
 				security: b2bking_display_settings.security,
 				agent: returnAgentButton.value,
