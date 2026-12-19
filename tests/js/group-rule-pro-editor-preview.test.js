@@ -234,3 +234,28 @@ test('Group Rule editor uses const for immutable between-field and description s
   assert.ok(fieldDescription.includes("const conditionType = jQuery('#b2bking_rule_select_applies').val();"));
   assert.ok(!fieldDescription.includes('var conditionType ='));
 });
+
+
+test('Group Rule target and preview input snapshots are immutable const locals', () => {
+  const targetSelection = extractBetween(
+    'function updateTargetGroupSelection() {',
+    'function escapeGroupRuleEditorPreviewText(value) {',
+    'Group Rule target selection helper'
+  );
+  const previewInputs = extractBetween(
+    'function updateRulePreview() {',
+    '// Build condition text',
+    'Group Rule preview input snapshots'
+  );
+
+  assert.ok(targetSelection.includes("const selectedValue = jQuery('input[name=\\"b2bking_rule_target_group\\"]:checked').val() || jQuery('#b2bking_rule_target_group').val();"));
+  assert.ok(!targetSelection.includes('var selectedValue ='));
+  assert.ok(previewInputs.includes("const ruleName = jQuery('#b2bking_rule_name').val();"));
+  assert.ok(previewInputs.includes("const conditionType = jQuery('#b2bking_rule_select_applies').val();"));
+  assert.ok(previewInputs.includes("const operator = jQuery('#b2bking_rule_operator').val();"));
+  assert.ok(previewInputs.includes("const rollingDays = jQuery('#b2bking_rule_rolling_days').val();"));
+  assert.ok(!previewInputs.includes('var ruleName ='));
+  assert.ok(!previewInputs.includes('var conditionType ='));
+  assert.ok(!previewInputs.includes('var operator ='));
+  assert.ok(!previewInputs.includes('var rollingDays ='));
+});

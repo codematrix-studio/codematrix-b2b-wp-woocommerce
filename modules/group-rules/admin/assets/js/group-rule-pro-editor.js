@@ -333,7 +333,7 @@ function updateSourceOptionSelection() {
 }
 
 function updateTargetGroupSelection() {
-    var selectedValue = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
+    const selectedValue = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
     jQuery('.group-option').removeClass('selected');
     if (selectedValue) {
         jQuery('.group-option[data-group="' + selectedValue + '"]').addClass('selected');
@@ -353,10 +353,10 @@ function escapeGroupRuleEditorPreviewText(value) {
 }
 
 function updateRulePreview() {
-    var ruleName = jQuery('#b2bking_rule_name').val();
-    var conditionType = jQuery('#b2bking_rule_select_applies').val();
-    var operator = jQuery('#b2bking_rule_operator').val();
-    var rollingDays = jQuery('#b2bking_rule_rolling_days').val();
+    const ruleName = jQuery('#b2bking_rule_name').val();
+    const conditionType = jQuery('#b2bking_rule_select_applies').val();
+    const operator = jQuery('#b2bking_rule_operator').val();
+    const rollingDays = jQuery('#b2bking_rule_rolling_days').val();
     var threshold = jQuery('#b2bking_rule_threshold').val();
     var currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
