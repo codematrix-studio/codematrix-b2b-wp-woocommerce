@@ -84,11 +84,11 @@
 					return;
 				}
 
-				var compactEntries = [];
-				var compactNames = {};
+				const compactEntries = [];
+				const compactNames = {};
 				originalEntries.forEach(function(entry) {
-					var name = entry[0];
-					var value = entry[1];
+					const name = entry[0];
+					const value = entry[1];
 					if (/^b2bking_[A-Za-z0-9_]+(?:\[\])?$/.test(name) &&
 						name !== 'b2bking_product_form_transport' &&
 						name !== 'b2bking_product_form_payload' && typeof value === 'string') {
@@ -97,7 +97,7 @@
 					}
 				});
 
-				var json = JSON.stringify({v: 1, entries: compactEntries});
+				const json = JSON.stringify({v: 1, entries: compactEntries});
 				var bytes = new TextEncoder().encode(json);
 				var binary = '';
 				for (var offset = 0; offset < bytes.length; offset += 32768) {
