@@ -123,3 +123,20 @@ test('customer table export handler captures immutable click and menu references
   assert.ok(customerTableExportHandler.includes("target.closest('#b2bking_dt_export_toggle')"));
   assert.ok(customerTableExportHandler.includes("customersTable.button('.buttons-' + exportItem.dataset.export).trigger();"));
 });
+
+
+const customerTableColvisHelper = source
+  .split('// Column visibility — custom dropdown using DataTables column API.')[1]
+  .split('// CRM Hub interactions use delegated native events so dynamically loaded profile panels work.')[0];
+
+test('customer table column-visibility helper uses immutable menu and column snapshots', () => {
+  for (const name of ['$menu', 'col', 'title', 'item']) {
+    assert.ok(customerTableColvisHelper.includes('const ' + name + ' ='));
+    assert.ok(!customerTableColvisHelper.includes('var ' + name + ' ='));
+    assert.ok(!customerTableColvisHelper.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(customerTableColvisHelper.includes("customersTable.columns().every(function()"));
+  assert.ok(customerTableColvisHelper.includes("col.visible(!col.visible())"));
+  assert.ok(customerTableColvisHelper.includes("item.appendTo($menu)"));
+});
