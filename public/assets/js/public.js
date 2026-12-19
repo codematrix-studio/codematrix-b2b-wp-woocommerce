@@ -4517,13 +4517,13 @@ const datavar = {
 
 			// Переключение боковых панелей фильтров Cream без jQuery-обработчиков.
 			function toggleCreamFilterPanel(button, type){
-				var mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
+				const mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
 				if (!mainContainer) return;
-				var content = mainContainer.querySelector('.b2bking_bulkorder_form_cream_main_container');
+				const content = mainContainer.querySelector('.b2bking_bulkorder_form_cream_main_container');
 				if (!content) return;
-				var isOpen = content.classList.contains('b2bking_filters_open');
-				var isAttributes = type === 'attributes';
-				var iconSelector = isAttributes ? '#b2bking_bulkorder_cream_filter_icon_attributes img' : '#b2bking_bulkorder_cream_filter_icon img';
+				const isOpen = content.classList.contains('b2bking_filters_open');
+				const isAttributes = type === 'attributes';
+				const iconSelector = isAttributes ? '#b2bking_bulkorder_cream_filter_icon_attributes img' : '#b2bking_bulkorder_cream_filter_icon img';
 				var buttonSelector = isAttributes ? '.b2bking_orderform_attributes' : '.b2bking_orderform_filters';
 				var icon = mainContainer.querySelector(iconSelector);
 				var panelButton = mainContainer.querySelector(buttonSelector);
