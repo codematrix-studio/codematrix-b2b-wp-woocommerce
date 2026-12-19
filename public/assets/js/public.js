@@ -5589,13 +5589,13 @@ const datavar = {
 
 		// Обновляем подсветку ступенчатой цены при изменении количества.
 		document.body.addEventListener('input', function(event){
-			var field = event.target.closest('input[name="quantity"]');
+			const field = event.target.closest('input[name="quantity"]');
 			if (!field || parseInt(b2bking_display_settings.is_enabled_color_tiered, 10) !== 1) return;
 			setHoverColorTable(field.value);
 		});
 		document.body.addEventListener('change', function(event){
-			var inputField = event.target.closest('input[name="quantity"]');
-			var selectField = event.target.closest('select[name="quantity"]');
+			const inputField = event.target.closest('input[name="quantity"]');
+			const selectField = event.target.closest('select[name="quantity"]');
 			if (parseInt(b2bking_display_settings.is_enabled_color_tiered, 10) !== 1) return;
 			if (inputField || selectField){
 				setHoverColorTable((inputField || selectField).value);
@@ -5614,8 +5614,8 @@ const datavar = {
 				if (!rangeValue || !window.B2bkingTieredPricingUtils) return;
 				const rangeText = String(rangeValue);
 				const values = rangeText.replace(' – ', ' - ').split(' - ');
-				var useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity, 10) === 1;
-				var upperValueText = values.length === 2 ? values[1].trim() : '';
+				const useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity, 10) === 1;
+				const upperValueText = values.length === 2 ? values[1].trim() : '';
 				var exclusiveUpper = upperValueText.charAt(0) === '<';
 				var setqty = values.length === 2
 					? (useLowestQuantity
