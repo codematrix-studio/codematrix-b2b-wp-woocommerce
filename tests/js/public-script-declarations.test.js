@@ -87,6 +87,9 @@ const indigoImageMouseleaveHandler = source
 const bulkVariationVisibilityHelper = source
   .split('function set_table_visible_variations()')[1]
   .split("if (b2bking_display_settings.bulkorder_is_product === 'yes')")[0];
+const creamFilterPanelToggleHelper = source
+  .split('function toggleCreamFilterPanel(button, type){')[1]
+  .split("document.body.addEventListener('click', function(event){")[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1874,4 +1877,25 @@ test('payment method refresh and Blocks queue state remains mutable with let', (
   assert.ok(paymentMethodSharedState.includes('b2bkingBlocksPaymentMethodUpdatePending = null;'));
   assert.ok(paymentMethodSharedState.includes('b2bkingBlocksPaymentMethodUpdateInFlight = true;'));
   assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bkingBlocksPaymentMethodUpdateGeneration += 1;'));
+});
+
+
+test('Cream filter panel toggle uses immutable DOM and mode snapshots', () => {
+  for (const declaration of [
+    'const mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;',
+    "const content = mainContainer.querySelector('.b2bking_bulkorder_form_cream_main_container');",
+    "const isOpen = content.classList.contains('b2bking_filters_open');",
+    "const isAttributes = type === 'attributes';",
+    "const iconSelector = isAttributes ? '#b2bking_bulkorder_cream_filter_icon_attributes img' : '#b2bking_bulkorder_cream_filter_icon img';"
+  ]) {
+    assert.ok(creamFilterPanelToggleHelper.includes(declaration));
+  }
+  for (const name of ['mainContainer', 'content', 'isOpen', 'isAttributes', 'iconSelector']) {
+    assert.ok(!creamFilterPanelToggleHelper.includes('var ' + name + ' ='));
+  }
+  assert.ok(creamFilterPanelToggleHelper.includes("content.classList.contains('b2bking_filters_open')"));
+  assert.ok(creamFilterPanelToggleHelper.includes("element.classList.toggle('b2bking_filters_open', !isOpen);"));
+  assert.ok(creamFilterPanelToggleHelper.includes("element.classList.toggle('b2bking_filters_closed', isOpen);"));
+  assert.ok(creamFilterPanelToggleHelper.includes("first.style.display = isAttributes ? 'none' : '';"));
+  assert.ok(creamFilterPanelToggleHelper.includes("second.style.display = isAttributes ? '' : 'none';"));
 });
