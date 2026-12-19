@@ -1411,3 +1411,23 @@ test('role close and label edit handlers use immutable DOM snapshots', () => {
   assert.ok(!labelQuickEditOpenHandler.includes('let startingtextfield ='));
   assert.ok(!labelQuickEditOpenHandler.includes('let edittextinput ='));
 });
+
+
+const labelQuickEditPreviewHandler = source
+  .split("addNativeDelegatedHandler('input', '.b2bking_edit_label_input'")[1]
+  .split('// on click duplicate')[0];
+
+test('label quick edit uses immutable source text and live-preview snapshots', () => {
+  assert.ok(labelQuickEditOpenHandler.includes('const startingtext = startingtextfield.text();'));
+  assert.ok(!labelQuickEditOpenHandler.includes('let startingtext ='));
+  for (const declaration of [
+    'const row = $(this).parent().parent();',
+    'const newtext = $(this).val();',
+    "const previewinput = row.find('.b2bking_field_preview .b2bking_label_text_preview');"
+  ]) {
+    assert.ok(labelQuickEditPreviewHandler.includes(declaration));
+  }
+  assert.ok(!labelQuickEditPreviewHandler.includes('let row ='));
+  assert.ok(!labelQuickEditPreviewHandler.includes('let newtext ='));
+  assert.ok(!labelQuickEditPreviewHandler.includes('let previewinput ='));
+});
