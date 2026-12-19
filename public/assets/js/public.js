@@ -6063,13 +6063,13 @@ const datavar = {
 		// Normalize classic bulk-order quantities, including rows inserted after initial render.
 		if (parseInt(b2bking_display_settings.form_enforce_qty, 10) === 1){
 			document.body.addEventListener('input', function(event){
-				var input = event.target instanceof Element ? event.target : null;
+				const input = event.target instanceof Element ? event.target : null;
 				if (!input || !input.matches('.b2bking_bulkorder_form_container_content_line_qty_classic')) return;
 
-				var min = parseFloat(input.getAttribute('min')) || 0;
-				var max = parseFloat(input.getAttribute('max')) || Infinity;
-				var step = parseFloat(input.getAttribute('step')) || 1;
-				var value = parseFloat(input.value);
+				const min = parseFloat(input.getAttribute('min')) || 0;
+				const max = parseFloat(input.getAttribute('max')) || Infinity;
+				const step = parseFloat(input.getAttribute('step')) || 1;
+				let value = parseFloat(input.value);
 				if (isNaN(value)){
 					input.value = min;
 					return;
