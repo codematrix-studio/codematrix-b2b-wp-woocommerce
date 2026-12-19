@@ -757,3 +757,14 @@ test('user search and category visibility handlers use immutable response and DO
     assert.ok(!categoryAddUserHandler.includes('var ' + name + ' ='));
   }
 });
+
+
+test('category add-user handler keeps only genuinely mutable values writable', () => {
+  assert.ok(categoryAddUserHandler.includes("const selectedData = $select.select2('data');"));
+  assert.ok(categoryAddUserHandler.includes("const usersarray = content.split(',');"));
+  assert.ok(categoryAddUserHandler.includes('let username = "";'));
+  assert.ok(categoryAddUserHandler.includes('let content = $("#b2bking_category_users_textarea").val();'));
+  assert.ok(categoryAddUserHandler.includes('let exists = 0;'));
+  assert.ok(!categoryAddUserHandler.includes('var selectedData ='));
+  assert.ok(!categoryAddUserHandler.includes('let usersarray ='));
+});
