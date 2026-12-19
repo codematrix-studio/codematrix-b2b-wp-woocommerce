@@ -997,3 +997,29 @@ test('offer totals use a mutable currency symbol and immutable quantity/price sn
   assert.ok(offerTotalsAndHiddenFieldInitializer.includes("let field = '';"));
   assert.ok(offerTotalsAndHiddenFieldInitializer.includes("let name = $(this).parent().parent().find('.b2bking_offer_item_name').val();"));
 });
+
+
+const offerRetrieveHiddenFieldInitializer = source
+  .split('function offerRetrieveHiddenField(){')[1]
+  .split('/* USER SHIPPING AND PAYMENT METHODS PANEL */')[0];
+const userShippingPaymentInitializer = source
+  .split('function updateUserShippingPayment(){')[1]
+  .split('/* REGISTRATION FIELD */')[0];
+const registrationFieldChoicesInitializer = source
+  .split('function showHideUserChoices(){')[1]
+  .split('/* USER REGISTRATION DATA - APPROVE REJECT */')[0];
+
+test('offer retrieval and user settings use immutable input snapshots', () => {
+  for (const declaration of [
+    "const field = $('#b2bking_admin_offer_textarea').val();",
+    "const itemsArray = field.split('|');",
+    "const itemDetails = item.split(';');"
+  ]) {
+    assert.ok(offerRetrieveHiddenFieldInitializer.includes(declaration));
+  }
+  assert.ok(offerRetrieveHiddenFieldInitializer.includes('offerItemsCounter++'));
+  assert.ok(userShippingPaymentInitializer.includes("const selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();"));
+  assert.ok(registrationFieldChoicesInitializer.includes("const selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();"));
+  assert.ok(!userShippingPaymentInitializer.includes('let selectedValue ='));
+  assert.ok(!registrationFieldChoicesInitializer.includes('let selectedValue ='));
+});
