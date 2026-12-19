@@ -141,10 +141,10 @@
 		let old_page_slug = 'none';
 		let b2bkingPageSwitchRequestId = 0;
 		let b2bkingPageSwitchRequest = null;
-		var b2bkingPageSwitchLoadingTimer = null;
-		var b2bkingPageSwitchCssTimer = null;
-		var b2bkingPageSwitchRenderTimer = null;
-		var b2bkingReportsDataRequest = null;
+		let b2bkingPageSwitchLoadingTimer = null;
+		let b2bkingPageSwitchCssTimer = null;
+		let b2bkingPageSwitchRenderTimer = null;
+		let b2bkingReportsDataRequest = null;
 
 		function showB2BKingAdminRequestError(context, error) {
 			const title = b2bking.error || 'Request failed';
