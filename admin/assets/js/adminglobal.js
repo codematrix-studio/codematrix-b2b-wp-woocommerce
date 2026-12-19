@@ -4444,12 +4444,12 @@
         addNativeDelegatedHandler('change', '.wc-metaboxes-wrapper #field_to_edit', function(){
         	const do_variation_action = $( 'select.variation_actions' ).val();
         	if (do_variation_action.startsWith('b2bking')){
-        		var value = prompt(woocommerce_admin_meta_boxes_variations.i18n_enter_a_value);
-        		var values = do_variation_action.split('_');
+        		const value = prompt(woocommerce_admin_meta_boxes_variations.i18n_enter_a_value);
+        		const values = do_variation_action.split('_');
 
-        		var regularsale = values[1];
-        		var productid = values[4];
-        		var groupid = values[6];
+        		const regularsale = values[1];
+        		const productid = values[4];
+        		const groupid = values[6];
 
 				var datavar = {
 		            action: 'b2bkingbulksetvariationprices',
