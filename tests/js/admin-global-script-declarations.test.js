@@ -88,3 +88,21 @@ test('admin page navigation keeps immutable request and DOM snapshots', () => {
   assert.ok(pageSwitchHandler.includes("jQuery('#b2bking_admin_overlay').html(errorHtml);"));
   assert.ok(pageSwitchHandler.includes("jQuery(disableAjaxButton).text(originalButtonText).prop('disabled', false);"));
 });
+
+
+const customerTableClickHandler = source
+  .split('// Customer-table interactions use native delegation because DataTables redraws its rows.')[1]
+  .split('// Customer-table controls use native listeners that survive DataTables redraws.')[0];
+
+test('customer table click handler captures immutable DOM and CRM references', () => {
+  for (const name of ['target', 'approvalBadge', 'approvalLink', 'crmIcon', 'tab']) {
+    assert.ok(customerTableClickHandler.includes('const ' + name + ' ='));
+    assert.ok(!customerTableClickHandler.includes('var ' + name + ' ='));
+    assert.ok(!customerTableClickHandler.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(customerTableClickHandler.includes("target.closest('#b2bking_admin_customers_table .approval_badge.pending')"));
+  assert.ok(customerTableClickHandler.includes("approvalBadge.querySelector('a')"));
+  assert.ok(customerTableClickHandler.includes("target.closest('#b2bking_admin_customers_table .b2bking-crm-icon')"));
+  assert.ok(customerTableClickHandler.includes("crmIcon.dataset.tab || 'overview'"));
+});
