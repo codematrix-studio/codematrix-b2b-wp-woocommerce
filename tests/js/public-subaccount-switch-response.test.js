@@ -29,11 +29,11 @@ const switchJs = section(
 );
 const loginHandler = section(
   switchJs,
-  "var loginButton = event.target.closest('.b2bking_subaccounts_account_button_login')",
+  "const loginButton = event.target.closest('.b2bking_subaccounts_account_button_login')",
   "document.addEventListener('click', function(event)"
 );
 const returnHandlerStart = switchJs.indexOf(
-  "var returnAgentButton = event.target.closest('#b2bking_return_agent')"
+  "const returnAgentButton = event.target.closest('#b2bking_return_agent')"
 );
 assert.notEqual(returnHandlerStart, -1, 'Expected return-to-agent handler');
 const returnHandler = switchJs.slice(returnHandlerStart);
