@@ -2195,10 +2195,10 @@
 		        labelsdraw.forEach(myFunction);
 		        function myFunction(item, index) {
 		          if (parseInt(item)<=0){
-		            let last = new Date();
-		            let month = last.getMonth();
-		            let year = last.getFullYear();
-		            let lastMonthDays = new Date(year, month, 0).getDate();
+		            const last = new Date();
+		            const month = last.getMonth();
+		            const year = last.getFullYear();
+		            const lastMonthDays = new Date(year, month, 0).getDate();
 		            console.log(month);
 		            labelsdraw[index] = lastMonthDays+item;
 		          }
