@@ -1268,5 +1268,20 @@ test('bulk-order pagination uses immutable click and request snapshots', () => {
   assert.ok(bulkOrderPaginationLogic.includes('paginationElement.dataset.requestPending = \'1\';'));
   assert.ok(bulkOrderPaginationLogic.includes("const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();"));
   assert.ok(!bulkOrderPaginationLogic.includes("var attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();"));
-  assert.ok(bulkOrderPaginationLogic.includes('var previousPageContent ='));
+  for (const declaration of [
+    "const attributes = attributesval.split(',');",
+    "const multiselect = $('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';",
+    'const datavar = {',
+    "const previousPageContent = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html();",
+    "const contentContainer = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo');"
+  ]) {
+    assert.ok(bulkOrderPaginationLogic.includes(declaration));
+  }
+  for (const name of ['attributes', 'multiselect', 'datavar', 'previousPageContent', 'contentContainer']) {
+    assert.ok(!bulkOrderPaginationLogic.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderPaginationLogic.includes("attributes.forEach(function(item) {"));
+  assert.ok(bulkOrderPaginationLogic.includes("datavar['attr_' + item] = $('.b2bking_attribute_value_' + item).val();"));
+  assert.ok(bulkOrderPaginationLogic.includes('body: $.param(datavar)'));
+  assert.ok(bulkOrderPaginationLogic.includes('contentContainer.html(previousPageContent);'));
 });
