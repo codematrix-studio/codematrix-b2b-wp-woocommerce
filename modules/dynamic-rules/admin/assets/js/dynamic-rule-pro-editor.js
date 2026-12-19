@@ -1908,11 +1908,11 @@ function showHideDiscountOptions() {
     const paymentMethodMinmaxRule = ['payment_method_minmax_order'];
     const paymentMethodDiscountRule = ['payment_method_discount'];
     const paymentMethodRestrictionRule = ['payment_method_restriction'];
-    var shippingMethodRestrictionRule = ['shipping_method_restriction'];
-    var renamePaymentMethodRule = ['rename_purchase_order'];
-    var infoTableRule = ['info_table'];
-    var taxExemptionUserRule = ['tax_exemption_user'];
-    var taxExemptionRule = ['tax_exemption'];
+    const shippingMethodRestrictionRule = ['shipping_method_restriction'];
+    const renamePaymentMethodRule = ['rename_purchase_order'];
+    const infoTableRule = ['info_table'];
+    const taxExemptionUserRule = ['tax_exemption_user'];
+    const taxExemptionRule = ['tax_exemption'];
     var addTaxPercentageRule = ['add_tax_percentage'];
     var addTaxAmountRule = ['add_tax_amount'];
     var isAddTaxRule = addTaxPercentageRule.indexOf(ruleType) !== -1 || addTaxAmountRule.indexOf(ruleType) !== -1;

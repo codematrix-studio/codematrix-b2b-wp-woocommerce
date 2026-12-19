@@ -690,3 +690,18 @@ test('Dynamic Rules visibility uses const for quote, currency and payment rule g
   assert.ok(visibility.includes("const paymentMethodRestrictionRule = ['payment_method_restriction'];"));
   assert.doesNotMatch(visibility, /var (quotesProductsRule|setCurrencyRule|paymentMethodMinmaxRule|paymentMethodDiscountRule|paymentMethodRestrictionRule) =/);
 });
+
+
+test('Dynamic Rules visibility uses const for shipping, info and tax rule groups', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const shippingMethodRestrictionRule = ['shipping_method_restriction'];"));
+  assert.ok(visibility.includes("const renamePaymentMethodRule = ['rename_purchase_order'];"));
+  assert.ok(visibility.includes("const infoTableRule = ['info_table'];"));
+  assert.ok(visibility.includes("const taxExemptionUserRule = ['tax_exemption_user'];"));
+  assert.ok(visibility.includes("const taxExemptionRule = ['tax_exemption'];"));
+  assert.doesNotMatch(visibility, /var (shippingMethodRestrictionRule|renamePaymentMethodRule|infoTableRule|taxExemptionUserRule|taxExemptionRule) =/);
+});
