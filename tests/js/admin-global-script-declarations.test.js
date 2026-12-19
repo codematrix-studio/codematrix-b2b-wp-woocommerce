@@ -598,3 +598,17 @@ test('reports previous-year shortcut uses immutable date boundaries', () => {
   assert.ok(!lastYearQuickLink.includes('var firstDay ='));
   assert.ok(!lastYearQuickLink.includes('var lastDay ='));
 });
+
+
+const reportsQuickLinkDateFormatting = reportsQuickLinksHandler
+  .split('let day = firstDay.getDate();')[1]
+  .split('reports_set_chart();')[0];
+
+test('reports quick-link date formatting uses mutable block-scoped day and month values', () => {
+  assert.ok(reportsQuickLinksHandler.includes('let day = firstDay.getDate();'));
+  assert.ok(reportsQuickLinksHandler.includes('let month = firstDay.getMonth()+1;'));
+  assert.ok(reportsQuickLinkDateFormatting.includes('day = lastDay.getDate();'));
+  assert.ok(reportsQuickLinkDateFormatting.includes('month = lastDay.getMonth()+1;'));
+  assert.ok(!reportsQuickLinksHandler.includes('var day ='));
+  assert.ok(!reportsQuickLinksHandler.includes('var month ='));
+});
