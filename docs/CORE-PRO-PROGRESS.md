@@ -1,3 +1,37 @@
+## 333. JavaScript — Cream multi-add state bindings (2026-12-19)
+
+**Source commit:** `d53e96970190874cee89bdabededb326730d1e77`.
+**Regression-test commit:** `5cecc0f8667d8e6bc64d5ff170828504ffff0974`.
+**Production bundle commit:** `15f690be4c342dd3293491e477388dfd5db51e67`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the cream plus/minus handler's `quantityInput` DOM reference to `const`. In the selected-product portion of the multi-add handler, changed `classes`, `theme` and `productID` to `let` because fallback/lookup assignments update them, and changed the derived `classList` to `const`. The validity checks, product selection, quantity step actions and dispatched `input` event remain unchanged.
+
+**Validation status:**
+- Production bundle workflow #205 — **SUCCESS**; refreshed bundle committed as `15f690b`.
+- Static CI #2888 ([run 50479495597](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479495597)) — **SUCCESS** across PHP 8.2–8.5, including the expanded multi-add regression assertions.
+- Runtime CI #1240 ([run 50479483758](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479483758)) — **IN PROGRESS**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
+## 332. JavaScript — purchase-list product lookup and Cream step controls (2026-12-19)
+
+**Source commit:** `15196eb9fea25a19068f89133496618c8a894877`.
+**Regression-test commit:** `dd82e9cade4fe568855ef9ff4de741bea9d0ed6f`.
+**Production bundle commit:** `8d35a9958996bb502b4ee2eee9ea5b5f964a9698`.
+**Files:** `public/assets/js/public.js`, `public/assets/js/public.min.js`, `tests/js/public-script-declarations.test.js`.
+
+Changed the selected product ID accumulator to `let` and the class-token snapshot to `const`. In the Cream quantity step handler, changed `plusButton`, `minusButton` and `stepButton` to `const`. Added targeted regression assertions for the product-ID lookup, stock lookup and retained stepUp/stepDown plus bubbling `input` event contract.
+
+**Validation status:**
+- Production bundle workflow #204 — **SUCCESS**; refreshed bundle committed as `8d35a99`.
+- Static CI #2886 ([run 50479432085](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479432085)) — **SUCCESS** across PHP 8.2–8.5.
+- Runtime CI #1239 ([run 50479415846](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50479415846)) — **IN PROGRESS**.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 331. JavaScript — final bottom-total DOM binding in Bulk Order totals (2026-12-19)
 
 **Source commit:** `aa0c700723ae0e313f16845a8403a768aef76e31`.
