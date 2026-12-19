@@ -803,7 +803,7 @@
 
 				// Custom toolbar bindings for customers table
 				if ($('#b2bking_admin_customers_table').length) {
-					var customersTable = $('#b2bking_admin_customers_table').DataTable();
+					const customersTable = $('#b2bking_admin_customers_table').DataTable();
 
 					// Clear any saved search state on page load
 					customersTable.search('').draw();
@@ -811,9 +811,9 @@
 
 					// Replace empty-table message with image on each draw;
 					// also re-inject the length wrapper inside dataTables_info (DT overwrites it on draw)
-					var noProductsImg = $('#b2bking_admin_customers_table').data('noproducts-img');
+					const noProductsImg = $('#b2bking_admin_customers_table').data('noproducts-img');
 					customersTable.on('draw', function() {
-						var $empty = $('#b2bking_admin_customers_table tbody td.dataTables_empty');
+						const $empty = $('#b2bking_admin_customers_table tbody td.dataTables_empty');
 						if ($empty.length) {
 							$empty.html('<img src="' + noProductsImg + '" class="b2bking-dt-noresults-img" alt=""><span class="b2bking-dt-noresults-text">' + b2bking.no_customers_found + '</span>');
 						}
@@ -841,7 +841,7 @@
 						if (crmIcon) {
 							event.stopPropagation();
 							const tab = crmIcon.dataset.tab || 'overview';
-							var userId = crmIcon.dataset.userId;
+							const userId = crmIcon.dataset.userId;
 							Swal.fire({
 								width: 700,
 								padding: 0,
@@ -853,7 +853,7 @@
 								hideClass: { popup: 'b2bking-crm-swal-exit', backdrop: 'swal2-backdrop-hide' },
 								didOpen: function() {
 									Swal.showLoading();
-									var crmPopup = Swal.getPopup();
+									const crmPopup = Swal.getPopup();
 									$.post(ajaxurl, { action: 'b2bking_crm_panel', security: b2bking.security, user_id: userId, tab: tab }, function(response) {
 										if (Swal.getPopup() !== crmPopup) return;
 										if (typeof response !== 'string' || response.trim() === '') {
