@@ -2305,12 +2305,12 @@
 				const href = link.href;
 				const pagePart = href.split('page=b2bking_');
 				let switchTo = pagePart[1];
-				var targetPage = '';
+				let targetPage = '';
 
 				if (switchTo && availablepages.includes(switchTo)) {
 					targetPage = switchTo;
 				} else {
-					var postPart = href.split('post_type=');
+					const postPart = href.split('post_type=');
 					switchTo = postPart[1];
 					if (switchTo && availableposts.includes(switchTo)) {
 						targetPage = 'edit_' + switchTo;
