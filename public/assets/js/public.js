@@ -4540,12 +4540,12 @@ const datavar = {
 			}
 
 			document.body.addEventListener('click', function(event){
-				var button = event.target.closest('.b2bking_orderform_filters');
+				const button = event.target.closest('.b2bking_orderform_filters');
 				if (!button) return;
-				var mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
-				var attributesIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon_attributes img');
+				const mainContainer = button.parentElement && button.parentElement.parentElement && button.parentElement.parentElement.parentElement;
+				const attributesIcon = mainContainer && mainContainer.querySelector('#b2bking_bulkorder_cream_filter_icon_attributes img');
 				if (attributesIcon && attributesIcon.getAttribute('src') === b2bking_display_settings.filters_close){
-					var attributesButton = mainContainer.querySelector('.b2bking_orderform_attributes');
+					const attributesButton = mainContainer.querySelector('.b2bking_orderform_attributes');
 					if (attributesButton) toggleCreamFilterPanel(attributesButton, 'attributes');
 				}
 				toggleCreamFilterPanel(button, 'filters');
