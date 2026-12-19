@@ -137,10 +137,10 @@
 		var reportstable;
 		let rules_in_queue = 0;
 		let last_toast_success_fired_time = Date.now();
-		var page_slug = b2bking.pageslug;
-		var old_page_slug = 'none';
-		var b2bkingPageSwitchRequestId = 0;
-		var b2bkingPageSwitchRequest = null;
+		let page_slug = b2bking.pageslug;
+		let old_page_slug = 'none';
+		let b2bkingPageSwitchRequestId = 0;
+		let b2bkingPageSwitchRequest = null;
 		var b2bkingPageSwitchLoadingTimer = null;
 		var b2bkingPageSwitchCssTimer = null;
 		var b2bkingPageSwitchRenderTimer = null;
