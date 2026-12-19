@@ -356,3 +356,18 @@ test('Dynamic Rules payment and shipping preview use const for selected method s
   assert.ok(preview.includes('const methodText = selectedShippingOption.text().trim();'));
   assert.doesNotMatch(preview, /var (selectedPaymentOption|shippingMethodSelector|selectedShippingMethodId|selectedShippingOption|methodText) =/);
 });
+
+
+test('Dynamic Rules preview uses const for method match, display flags and output fragments', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes('const methodNameMatch = methodText.match(/^([^(]+)/);'));
+  assert.ok(preview.includes('const hasPaymentShippingMethod = paymentMethodName || shippingMethodName;'));
+  assert.ok(preview.includes("const actualItems = appliesToText.replace(b2bking.drpro_all_products_except + ' ', '');"));
+  assert.ok(preview.includes('const ruleTypeIcon = window.getRuleTypeIcon ? window.getRuleTypeIcon(ruleType) : getRuleTypeIcon(ruleType);'));
+  assert.ok(preview.includes('const previewParts = [];'));
+  assert.doesNotMatch(preview, /var (methodNameMatch|hasPaymentShippingMethod|actualItems|ruleTypeIcon|previewParts) =/);
+});

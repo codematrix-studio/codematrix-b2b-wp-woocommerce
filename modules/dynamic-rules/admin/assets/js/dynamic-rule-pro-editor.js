@@ -1052,7 +1052,7 @@ function updateRulePreview() {
     }
     
     // Progressive preview - show what's configured so far
-    var previewParts = [];
+    const previewParts = [];
     var previewText = '';
     
     if (ruleType) {
@@ -1103,7 +1103,7 @@ function updateRulePreview() {
                 // Extract method name (remove zone name in parentheses if present)
                 const methodText = selectedShippingOption.text().trim();
                 // Format: "Method Name (Zone Name)" -> extract just "Method Name"
-                var methodNameMatch = methodText.match(/^([^(]+)/);
+                const methodNameMatch = methodText.match(/^([^(]+)/);
                 if (methodNameMatch) {
                     shippingMethodName = methodNameMatch[1].trim();
                 } else {
@@ -1115,7 +1115,7 @@ function updateRulePreview() {
     
     // Add payment or shipping method name to preview if available
     // For payment/shipping method rules, prioritize showing the method name over appliesTo
-    var hasPaymentShippingMethod = paymentMethodName || shippingMethodName;
+    const hasPaymentShippingMethod = paymentMethodName || shippingMethodName;
     
     if (hasPaymentShippingMethod) {
         // Show payment or shipping method name
@@ -1130,7 +1130,7 @@ function updateRulePreview() {
         if (appliesTo && isCardVisible('#applies-to-card')) {
             // Handle special case for "all products except" to avoid highlighting connecting words
             if (appliesToText.startsWith(b2bking.drpro_all_products_except + ' ')) {
-                var actualItems = appliesToText.replace(b2bking.drpro_all_products_except + ' ', '');
+                const actualItems = appliesToText.replace(b2bking.drpro_all_products_except + ' ', '');
                 previewParts.push(b2bking.drpro_on_all_products_except + ' <strong>' + actualItems + '</strong>');
             } else {
                 previewParts.push(b2bking.drpro_on + ' <strong>' + appliesToText + '</strong>');
@@ -1155,7 +1155,7 @@ function updateRulePreview() {
     // Update the preview icon if rule type is selected
     if (ruleType) {
         // Use the existing getRuleTypeIcon function from the dropdown
-        var ruleTypeIcon = window.getRuleTypeIcon ? window.getRuleTypeIcon(ruleType) : getRuleTypeIcon(ruleType);
+        const ruleTypeIcon = window.getRuleTypeIcon ? window.getRuleTypeIcon(ruleType) : getRuleTypeIcon(ruleType);
         jQuery('.preview-icon').html(ruleTypeIcon);
         jQuery('.preview-icon').attr('data-rule-type', ruleType);
     } else {
