@@ -2292,19 +2292,19 @@
 		if (!document.documentElement.dataset.b2bkingTopMenuHandlerBound) {
 			document.documentElement.dataset.b2bkingTopMenuHandlerBound = '1';
 			document.body.addEventListener('click', function(event) {
-				var link = event.target.closest('#toplevel_page_b2bking a');
+				const link = event.target.closest('#toplevel_page_b2bking a');
 				if (!link || b2bking.ajax_pages_load !== 'enabled') {
 					return;
 				}
 
-				var currentIsB2BKing = page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking');
+				const currentIsB2BKing = page_slug.startsWith('b2bking') || b2bking.current_post_type.startsWith('b2bking');
 				if (!currentIsB2BKing) {
 					return;
 				}
 
-				var href = link.href;
-				var pagePart = href.split('page=b2bking_');
-				var switchTo = pagePart[1];
+				const href = link.href;
+				const pagePart = href.split('page=b2bking_');
+				let switchTo = pagePart[1];
 				var targetPage = '';
 
 				if (switchTo && availablepages.includes(switchTo)) {
