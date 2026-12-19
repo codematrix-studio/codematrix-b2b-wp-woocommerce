@@ -1780,3 +1780,21 @@ test('admin module event and offer observer state uses block-scoped bindings', (
     assert.ok(!source.includes('var ' + name + ' ='));
   }
 });
+
+
+test('report and rule queue module state uses mutable block-scoped bindings', () => {
+  for (const declaration of [
+    'let last_reports_loading_time = 0;',
+    'let latest_reports_data = null;',
+    'let rules_in_queue = 0;',
+    'let last_toast_success_fired_time = Date.now();'
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  for (const name of ['last_reports_loading_time', 'latest_reports_data', 'rules_in_queue', 'last_toast_success_fired_time']) {
+    assert.ok(!source.includes('var ' + name + ' ='));
+  }
+  assert.ok(source.includes('rules_in_queue++;'));
+  assert.ok(source.includes('rules_in_queue--;'));
+  assert.ok(source.includes('latest_reports_data = data;'));
+});
