@@ -5148,7 +5148,7 @@
 			const row = $(this).parent();
 			const startingtextfield = row.find('.b2bking_text');
 			const edittextinput = row.find('.b2bking_edit_label_input');
-			let startingtext = startingtextfield.text();
+			const startingtext = startingtextfield.text();
 
 			// hide field, show input edit
 			startingtextfield.css('display','none');
@@ -5179,9 +5179,9 @@
 		});
 
 		addNativeDelegatedHandler('input', '.b2bking_edit_label_input', function(){
-			let row = $(this).parent().parent();
-			let newtext = $(this).val();
-			let previewinput = row.find('.b2bking_field_preview .b2bking_label_text_preview');
+			const row = $(this).parent().parent();
+			const newtext = $(this).val();
+			const previewinput = row.find('.b2bking_field_preview .b2bking_label_text_preview');
 			previewinput.text(newtext);
 
 		});
