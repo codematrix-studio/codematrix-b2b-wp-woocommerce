@@ -3918,7 +3918,7 @@
 				  confirmButtonText: b2bking.yes_confirm
 				}).then((result) => {
 				  if (result.isConfirmed) {
-			  		var datavar = {
+			  		const datavar = {
 			            action: 'b2bkingapproveuser',
 			            security: b2bking.security,
 			            chosen_group: $('.b2bking_user_registration_user_data_container_element_select_group').val(),
@@ -3956,7 +3956,7 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-  				var datavar = {
+  				const datavar = {
   		            action: 'b2bkingrejectuser',
   		            security: b2bking.security,
   		            user: $('#b2bking_user_registration_data_id').val(),
@@ -3991,7 +3991,7 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-					var datavar = {
+					const datavar = {
 			            action: 'b2bkingdeactivateuser',
 			            security: b2bking.security,
 			            user: $('#b2bking_user_registration_data_id').val(),
@@ -4016,9 +4016,9 @@
 
 		// Download registration files
 		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_download', function(){
-			let attachment = $(this).val();
+			const attachment = $(this).val();
 			if (parseInt(b2bking.download_go_to_file) === 1){
-				var datavar = {
+				const datavar = {
 		            action: 'b2bkinghandledownloadrequest',
 		            security: b2bking.security,
 		            attachment: attachment,
