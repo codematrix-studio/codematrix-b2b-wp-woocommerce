@@ -1035,3 +1035,28 @@ test('user registration approval, rejection, deactivation and download use immut
   assert.ok(userRegistrationActionsInitializer.includes('const attachment = $(this).val();'));
   assert.ok(!userRegistrationActionsInitializer.includes('let attachment ='));
 });
+
+
+const registrationDownloadHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_download'")[1]
+  .split('updateAddToBilling();')[0];
+const billingVisibilityInitializer = source
+  .split('function updateAddToBilling(){')[1]
+  .split('// show hide Registration Role Automatic Approval')[0];
+
+test('registration downloads and billing visibility use immutable URL and DOM references', () => {
+  for (const declaration of [
+    "const responseUrl = typeof response === 'string' ? response.trim() : '';",
+    'const url = responseUrl;',
+    "const a = document.createElement('a');",
+    "const fileName = url.split(/[?#]/)[0].split('/').pop() || 'attachment';"
+  ]) {
+    assert.ok(registrationDownloadHandler.includes(declaration));
+  }
+  assert.ok(!registrationDownloadHandler.includes('var responseUrl ='));
+  assert.ok(!registrationDownloadHandler.includes('var url ='));
+  assert.ok(!registrationDownloadHandler.includes('var a ='));
+  assert.ok(!registrationDownloadHandler.includes('var fileName ='));
+  assert.ok(billingVisibilityInitializer.includes("const billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();"));
+  assert.ok(!billingVisibilityInitializer.includes('let billingConnectionSelected ='));
+});
