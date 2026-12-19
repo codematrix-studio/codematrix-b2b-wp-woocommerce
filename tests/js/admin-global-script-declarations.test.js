@@ -768,3 +768,27 @@ test('category add-user handler keeps only genuinely mutable values writable', (
   assert.ok(!categoryAddUserHandler.includes('var selectedData ='));
   assert.ok(!categoryAddUserHandler.includes('let usersarray ='));
 });
+
+
+const productVisibilityInitializer = source
+  .split('function updateProductVisibilityOptions(){')[1]
+  .split('/* Dynamic Rules */')[0];
+const dynamicRuleVisibilityHelpers = source
+  .split('function showHideMultipleAgentsSelector(){')[1]
+  .split('function setUpConditionsFromHidden(){')[0];
+
+test('product and dynamic-rule visibility helpers use immutable selector snapshots', () => {
+  assert.ok(productVisibilityInitializer.includes('const selectedValue = $("#b2bking_product_visibility_override")'));
+  assert.ok(!productVisibilityInitializer.includes('let selectedValue ='));
+  for (const declaration of [
+    "const selectedValue = $('#b2bking_rule_select_agents_who').val();",
+    "const selectedValue = $('#b2bking_rule_select_applies').val();",
+    "const hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];",
+    "const selectedWhat = $('#b2bking_rule_select_what').val();"
+  ]) {
+    assert.ok(dynamicRuleVisibilityHelpers.includes(declaration));
+  }
+  assert.ok(!dynamicRuleVisibilityHelpers.includes('let selectedValue ='));
+  assert.ok(!dynamicRuleVisibilityHelpers.includes('let hiddenwhat ='));
+  assert.ok(!dynamicRuleVisibilityHelpers.includes('let selectedWhat ='));
+});
