@@ -5495,13 +5495,13 @@ const datavar = {
 		document.querySelectorAll('.b2bking_purchaselist_productpage_wrap').forEach(updateProductPagePurchaseList);
 
 		document.body.addEventListener('click', function(event){
-			var button = event.target.closest('.b2bking_purchaselist_productpage_add_button');
+			const button = event.target.closest('.b2bking_purchaselist_productpage_add_button');
 			if (!button || button.disabled || button.dataset.requestPending === '1') return;
-			var wrap = button.closest('.b2bking_purchaselist_productpage_wrap');
+			const wrap = button.closest('.b2bking_purchaselist_productpage_wrap');
 			if (!wrap) return;
-			var select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
-			var input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
-			var status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
+			const select = wrap.querySelector('.b2bking_purchaselist_productpage_select');
+			const input = wrap.querySelector('.b2bking_purchaselist_productpage_name');
+			const status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
 			if (!select || !input || !status) return;
 			var selected = select.value;
 			var productId = select.getAttribute('data-product-id');
