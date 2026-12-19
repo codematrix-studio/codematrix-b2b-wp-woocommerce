@@ -5753,8 +5753,8 @@
 				$textInput.hide();
 				
 				// Add toggle button for switching between dropdown and text input
-				var $inputContainer = $container.closest('.b2bking_offer_input_container');
-				var $toggleButton = $('<button type="button" class="b2bking-toggle-input" title="'+b2bking.switch_to_text+'" style="position: absolute; left: 210px; top: 9px; transform: translateY(-50%); background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
+				const $inputContainer = $container.closest('.b2bking_offer_input_container');
+				const $toggleButton = $('<button type="button" class="b2bking-toggle-input" title="'+b2bking.switch_to_text+'" style="position: absolute; left: 210px; top: 9px; transform: translateY(-50%); background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
 				$inputContainer.append($toggleButton);
 				
 				// Toggle functionality
@@ -5798,7 +5798,7 @@
 						processResults: function (data) {
 							if (data.success) {
 								// Add price data to each result
-								var results = data.data.map(function(item) {
+								const results = data.data.map(function(item) {
 									return {
 										id: item.id,
 										text: item.text,
@@ -5822,10 +5822,10 @@
 				
 				// Handle when options are selected from AJAX results
 				$selector.on('select2:select', function(e) {
-					var data = e.params.data;
+					const data = e.params.data;
 					if (data.price) {
 						// Store price data on the option element
-						var $option = $selector.find('option[value="' + data.id + '"]');
+						const $option = $selector.find('option[value="' + data.id + '"]');
 						$option.data('price', data.price);
 						
 						// Populate the price field
