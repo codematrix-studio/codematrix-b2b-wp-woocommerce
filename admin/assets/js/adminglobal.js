@@ -2432,7 +2432,7 @@
 	        };
 
     		$("input:checkbox").each(function(){
-    			let name = $(this).attr('name');
+    			const name = $(this).attr('name');
     			if ($(this).is(':checked')){
     				datavar[name] = 1;
     			} else {
@@ -2824,7 +2824,7 @@
 		}
 	
 		addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button', function(){
-			var datavar = {
+			const datavar = {
 	            action: 'b2bking_logged_out_special_group_save_settings',
 	            security: b2bking.security,
 	        };
