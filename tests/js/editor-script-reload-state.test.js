@@ -383,3 +383,18 @@ test('Dynamic Rules preview uses const for selected option and group-name refere
   assert.ok(preview.includes('const groupName = jQuery('));
   assert.doesNotMatch(preview, /var (option|groupName) =/);
 });
+
+
+test('Dynamic Rules save handler uses const for generation, payload and tiered-price snapshots', () => {
+  const saveFunction = dynamicEditor.slice(
+    dynamicEditor.indexOf('function saveRule() {'),
+    dynamicEditor.indexOf('function clearCardError($field) {')
+  );
+
+  assert.ok(saveFunction.includes('const editorGeneration = b2bkingDynamicRuleEditorGeneration;'));
+  assert.ok(saveFunction.includes('const formData = {'));
+  assert.ok(saveFunction.includes('const priceTiersQuantity = [];'));
+  assert.ok(saveFunction.includes('const priceTiersPrice = [];'));
+  assert.ok(saveFunction.includes("const quantity = jQuery(this).find('.b2bking-price-tier-quantity').val();"));
+  assert.doesNotMatch(saveFunction, /var (editorGeneration|formData|priceTiersQuantity|priceTiersPrice|quantity) =/);
+});

@@ -1180,7 +1180,7 @@ function saveRule() {
     isSubmitting = true;
     b2bkingDynamicRuleEditorSubmitting = true;
     window.b2bkingDynamicRuleEditorSubmitting = true;
-    var editorGeneration = b2bkingDynamicRuleEditorGeneration;
+    const editorGeneration = b2bkingDynamicRuleEditorGeneration;
 
     // Validate form
     if (!validateDynamicRuleForm()) {
@@ -1191,7 +1191,7 @@ function saveRule() {
     }
         
     // Get form data
-    var formData = {
+    const formData = {
         action: 'b2bking_dynamic_rules_pro_save_rule',
         nonce: b2bking.security,
         rule_name: jQuery('#b2bking_rule_name_pro').val(),
@@ -1224,10 +1224,10 @@ function saveRule() {
     };
     
     // Collect price tiers data
-    var priceTiersQuantity = [];
-    var priceTiersPrice = [];
+    const priceTiersQuantity = [];
+    const priceTiersPrice = [];
     jQuery('#b2bking_price_tiers_container_pro .b2bking-price-tier-row').each(function() {
-        var quantity = jQuery(this).find('.b2bking-price-tier-quantity').val();
+        const quantity = jQuery(this).find('.b2bking-price-tier-quantity').val();
         var price = jQuery(this).find('.b2bking-price-tier-price').val();
         if (quantity && price) {
             priceTiersQuantity.push(quantity);
