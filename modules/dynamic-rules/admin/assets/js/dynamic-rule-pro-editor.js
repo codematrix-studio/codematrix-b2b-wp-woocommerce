@@ -814,13 +814,13 @@ function scrollEditorToTop() {
 }
 
 function updateRulePreview() {
-    var ruleName = jQuery('#b2bking_rule_name_pro').val();
-    var ruleType = jQuery('#b2bking_rule_select_what_pro').val();
+    const ruleName = jQuery('#b2bking_rule_name_pro').val();
+    const ruleType = jQuery('#b2bking_rule_select_what_pro').val();
     
     // Only read values from visible cards
-    var appliesTo = isCardVisible('#applies-to-card') ? jQuery('#b2bking_rule_select_applies_pro').val() : '';
-    var customerGroup = isCardVisible('#for-who-card') ? jQuery('#b2bking_rule_select_who_pro').val() : '';
-    var howMuch = isCardVisible('#how-much-card') ? jQuery('#b2bking_rule_select_howmuch_pro').val() : '';
+    const appliesTo = isCardVisible('#applies-to-card') ? jQuery('#b2bking_rule_select_applies_pro').val() : '';
+    const customerGroup = isCardVisible('#for-who-card') ? jQuery('#b2bking_rule_select_who_pro').val() : '';
+    const howMuch = isCardVisible('#how-much-card') ? jQuery('#b2bking_rule_select_howmuch_pro').val() : '';
     
     
     // Build rule type text

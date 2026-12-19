@@ -240,3 +240,18 @@ test('Dynamic Rules card and preview retry helpers use const for immutable snaps
   assert.doesNotMatch(cardVisibility, /var \$card =/);
   assert.doesNotMatch(refresh, /var (attempts|delay|timeoutId) =/);
 });
+
+
+test('Dynamic Rules preview begins with immutable rule and card-selection snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes("const ruleName = jQuery('#b2bking_rule_name_pro').val();"));
+  assert.ok(preview.includes("const ruleType = jQuery('#b2bking_rule_select_what_pro').val();"));
+  assert.ok(preview.includes("const appliesTo = isCardVisible('#applies-to-card')"));
+  assert.ok(preview.includes("const customerGroup = isCardVisible('#for-who-card')"));
+  assert.ok(preview.includes("const howMuch = isCardVisible('#how-much-card')"));
+  assert.doesNotMatch(preview, /var (ruleName|ruleType|appliesTo|customerGroup|howMuch) =/);
+});
