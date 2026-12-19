@@ -2132,7 +2132,7 @@
 
 				    // Create the gradient definition on created event (always after chart re-render)
 				    chart.on('created', function(ctx) {
-				        var defs = ctx.svg.elem('defs');
+				        const defs = ctx.svg.elem('defs');
 				        defs.elem('linearGradient', {
 				            id: 'gradient',
 				            x1: 0,
