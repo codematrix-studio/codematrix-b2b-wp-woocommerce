@@ -5643,21 +5643,21 @@ const datavar = {
 		function setHoverColorTable(quantity = 'no'){
 
 			$('.b2bking_has_color').removeClass('b2bking_has_color');
-			var tableClass = $('.b2bking_shop_table').attr('class');
+			const tableClass = $('.b2bking_shop_table').attr('class');
 			if (tableClass !== undefined){
-				var productid = 0;
+				let productid = 0;
 				$.each(tableClass.split(/\s+/), function(index, item) {
 					if (item.includes('b2bking_productid_')) {
 						productid = parseInt(item.split('_')[2]);
 					}
 				});
 
-				var inputQuantity = 0;
-				var inputValue = $('input[name=quantity]').val();
+				let inputQuantity = 0;
+				const inputValue = $('input[name=quantity]').val();
 				if (inputValue !== undefined){
 					inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(inputValue, 0);
 				} else {
-					var selectValue = $('select[name=quantity]').val();
+					const selectValue = $('select[name=quantity]').val();
 					if (selectValue !== undefined){
 						inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(selectValue, 0);
 					}
