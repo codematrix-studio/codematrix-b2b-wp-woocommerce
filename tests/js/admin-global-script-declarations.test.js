@@ -1298,3 +1298,24 @@ test('placeholder quick edit uses immutable initial DOM snapshots', () => {
   assert.ok(!placeholderQuickEditHandler.includes('let startingtext ='));
   assert.ok(!placeholderPreviewHandler.includes('let row ='));
 });
+
+
+const placeholderSaveFunction = source
+  .split('function save_placeholder_text(element){')[1]
+  .split('/* registration fields on click quick edit ROLE */')[0];
+
+test('placeholder preview and save use immutable DOM references', () => {
+  assert.ok(placeholderPreviewHandler.includes('const newtext = $(this).val();'));
+  assert.ok(placeholderPreviewHandler.includes("const previewinput = row.find('.b2bking_field_preview input');"));
+  assert.ok(!placeholderPreviewHandler.includes('let newtext ='));
+  assert.ok(!placeholderPreviewHandler.includes('let previewinput ='));
+  for (const declaration of [
+    'const row = $(element).parent();',
+    "const startingtextfield = row.find('.b2bking_text');",
+    "const edittextinput = row.find('.b2bking_edit_placeholder_input');"
+  ]) {
+    assert.ok(placeholderSaveFunction.includes(declaration));
+  }
+  assert.ok(placeholderSaveFunction.includes('let startingtext = startingtextfield.text();'));
+  assert.ok(placeholderSaveFunction.includes('let editedtext = edittextinput.val();'));
+});
