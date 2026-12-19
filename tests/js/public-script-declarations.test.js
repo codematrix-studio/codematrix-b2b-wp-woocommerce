@@ -72,6 +72,9 @@ const blocksPaymentMethodUpdateHandler = source
 const orderPayRefreshMethodsHandler = source
   .split('function refreshmethods(){')[1]
   .split('// Normalize classic bulk-order quantities')[0];
+const classicBulkOrderQuantityNormalizer = source
+  .split('// Normalize classic bulk-order quantities, including rows inserted after initial render.')[1]
+  .split('// Увеличение изображения товара в bulk-order форме.')[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
@@ -1758,4 +1761,23 @@ test('order-pay refresh keeps changing payment method values mutable', () => {
   assert.ok(!orderPayRefreshMethodsHandler.includes('var paymentMethodTitle ='));
   assert.ok(orderPayRefreshMethodsHandler.includes('payment_method: paymentMethod,'));
   assert.ok(orderPayRefreshMethodsHandler.includes('payment_method_title: paymentMethodTitle,'));
+});
+
+
+test('classic bulk-order quantity normalizer uses immutable limits and mutable parsed value', () => {
+  for (const declaration of [
+    'const input = event.target instanceof Element ? event.target : null;',
+    "const min = parseFloat(input.getAttribute('min')) || 0;",
+    "const max = parseFloat(input.getAttribute('max')) || Infinity;",
+    "const step = parseFloat(input.getAttribute('step')) || 1;",
+    'let value = parseFloat(input.value);'
+  ]) {
+    assert.ok(classicBulkOrderQuantityNormalizer.includes(declaration));
+  }
+  for (const name of ['input', 'min', 'max', 'step']) {
+    assert.ok(!classicBulkOrderQuantityNormalizer.includes('var ' + name + ' ='));
+  }
+  assert.ok(!classicBulkOrderQuantityNormalizer.includes('var value ='));
+  assert.ok(classicBulkOrderQuantityNormalizer.includes('value = Math.round((value - min) / step) * step + min;'));
+  assert.ok(classicBulkOrderQuantityNormalizer.includes('input.value = Math.max(min, Math.min(value, max));'));
 });
