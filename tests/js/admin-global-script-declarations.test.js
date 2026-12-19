@@ -897,3 +897,21 @@ test('dynamic-rule validation and deletion handlers use immutable parsed values'
   assert.ok(oneTimeFeeVisibilityInitializer.includes("const taxOptgroupHtml = '<optgroup label=\"Tax Options\""));
   assert.ok(!oneTimeFeeVisibilityInitializer.includes('var taxOptgroupHtml ='));
 });
+
+
+const dynamicRulesOptionsInitializer = source
+  .split('function updateDynamicRulesOptionsConditions(){')[1]
+  .split('function updateConditionsHiddenField(')[0];
+
+test('dynamic-rule option rendering uses immutable selected selector snapshots', () => {
+  for (const declaration of [
+    'const selectedWhat = $("#b2bking_rule_select_what").val();',
+    'const selectedWho = $("#b2bking_rule_select_who").val();',
+    'const selectedApplies = $("#b2bking_rule_select_applies").val();'
+  ]) {
+    assert.ok(dynamicRulesOptionsInitializer.includes(declaration));
+  }
+  assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedWhat ='));
+  assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedWho ='));
+  assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedApplies ='));
+});
