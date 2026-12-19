@@ -1867,4 +1867,13 @@ test('reports request uses immutable filter and parsed-response references', () 
     assert.ok(!reportsRequestInitializer.includes('var ' + name + ' ='));
   }
   assert.ok(reportsRequestInitializer.includes('parsedArrays[index] = JSON.parse(data[index]);'));
+  for (const declaration of [
+    'const labels = parsedArrays[0];',
+    'const grosssalestotal = parsedArrays[1];',
+    'const netsalestotal = parsedArrays[2];',
+    'const ordernumbers = parsedArrays[3];'
+  ]) {
+    assert.ok(reportsRequestInitializer.includes(declaration));
+  }
+
 });
