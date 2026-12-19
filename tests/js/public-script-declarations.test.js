@@ -61,6 +61,9 @@ const purchaseListProductPageKeydownHandler = source
   .split("document.body.addEventListener('keydown', function(event){", source.indexOf("// Выбор списка, ввод названия нового списка"))
   .join("document.body.addEventListener('keydown', function(event){")
   .split('// Инициализируем состояние всех блоков списка покупок')[0];
+const purchaseListProductPageAddClickHandler = source
+  .split('// Инициализируем состояние всех блоков списка покупок на странице товара.')[1]
+  .split('// Tiered Pricing Table Active Color Hover Script')[0];
 const subaccountLoginHandler = subaccountSwitchHandlers
   .split('// when clicking shop as customer')[1]
   .split("document.addEventListener('click', function(event){")[0];
@@ -1466,4 +1469,22 @@ test('product-page purchase-list keydown handler uses immutable event snapshots'
   assert.ok(purchaseListProductPageKeydownHandler.includes("if (!input || event.key !== 'Enter') return;"));
   assert.ok(purchaseListProductPageKeydownHandler.includes('event.preventDefault();'));
   assert.ok(purchaseListProductPageKeydownHandler.includes('if (button) button.click();'));
+});
+
+
+test('product-page purchase-list add click uses immutable form and button references', () => {
+  for (const declaration of [
+    "const button = event.target.closest('.b2bking_purchaselist_productpage_add_button');",
+    "const wrap = button.closest('.b2bking_purchaselist_productpage_wrap');",
+    "const select = wrap.querySelector('.b2bking_purchaselist_productpage_select');",
+    "const input = wrap.querySelector('.b2bking_purchaselist_productpage_name');",
+    "const status = wrap.querySelector('.b2bking_purchaselist_productpage_status');"
+  ]) {
+    assert.ok(purchaseListProductPageAddClickHandler.includes(declaration));
+  }
+  for (const name of ['button', 'wrap', 'select', 'input', 'status']) {
+    assert.ok(!purchaseListProductPageAddClickHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(purchaseListProductPageAddClickHandler.includes("if (!select || !input || !status) return;"));
+  assert.ok(purchaseListProductPageAddClickHandler.includes("if (!wrap) return;"));
 });
