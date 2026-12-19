@@ -28,7 +28,7 @@ test('Empty Cream multi-add selection releases the automatic pagination waiter a
 });
 
 test('Cream multi-add rejects a missing or non-object stock quantity map', () => {
-  assert.match(stockResponseHandler, /var quantities_addable = response && response\.data/);
+  assert.match(stockResponseHandler, /const quantities_addable = response && response\.data/);
   assert.match(stockResponseHandler, /!quantities_addable \|\| typeof quantities_addable !== 'object'/);
 });
 
