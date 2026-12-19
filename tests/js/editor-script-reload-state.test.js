@@ -836,3 +836,16 @@ test('Dynamic Rules multi-option and card-toggle helpers use const for stable sn
   assert.doesNotMatch(multiOption, /var (unselectedValue|currentValues) =/);
   assert.doesNotMatch(cardToggles, /var (conditionsValue|priorityValue|target) =/);
 });
+
+
+test('Dynamic Rules card toggle handler uses const for button and expansion snapshots', () => {
+  const cardToggles = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeCardToggles() {'),
+    dynamicEditor.indexOf('function toggleCard(targetId, show) {')
+  );
+
+  assert.ok(cardToggles.includes("const toggleButton = target.closest('.card-toggle-btn');"));
+  assert.equal((cardToggles.match(/const targetId =/g) || []).length, 2);
+  assert.equal((cardToggles.match(/const isCurrentlyExpanded =/g) || []).length, 2);
+  assert.doesNotMatch(cardToggles, /var (toggleButton|targetId|isCurrentlyExpanded) =/);
+});

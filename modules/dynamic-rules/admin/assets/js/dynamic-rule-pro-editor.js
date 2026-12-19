@@ -2689,10 +2689,10 @@ function initializeCardToggles() {
             return;
         }
 
-        var toggleButton = target.closest('.card-toggle-btn');
+        const toggleButton = target.closest('.card-toggle-btn');
         if (toggleButton) {
-            var targetId = jQuery(toggleButton).data('target');
-            var isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
+            const targetId = jQuery(toggleButton).data('target');
+            const isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
             toggleCard(targetId, !isCurrentlyExpanded);
             return;
         }
@@ -2704,8 +2704,8 @@ function initializeCardToggles() {
 
         var toggleBtn = jQuery(cardHeader).find('.card-toggle-btn');
         if (toggleBtn.length > 0) {
-            var targetId = toggleBtn.data('target');
-            var isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
+            const targetId = toggleBtn.data('target');
+            const isCurrentlyExpanded = jQuery('#' + targetId).is(':visible');
             toggleCard(targetId, !isCurrentlyExpanded);
         }
     }, { signal: b2bkingDynamicRuleCardEventController.signal });
