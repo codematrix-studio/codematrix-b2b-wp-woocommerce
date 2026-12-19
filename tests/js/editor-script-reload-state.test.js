@@ -600,3 +600,18 @@ test('Dynamic Rules card visibility uses const for additional card references', 
   assert.ok(visibility.includes("const paymentMethodCard = jQuery('#payment-method-card');"));
   assert.doesNotMatch(visibility, /var (quantityValueCard|howMuchCard|priceTiersCard|currencyCard|paymentMethodCard) =/);
 });
+
+
+test('Dynamic Rules card visibility uses const for payment and discount card references', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const paymentMethodMinmaxCard = jQuery('#payment-method-minmax-card');"));
+  assert.ok(visibility.includes("const shippingMethodCard = jQuery('#shipping-method-card');"));
+  assert.ok(visibility.includes("const amountPercentageCard = jQuery('#amount-percentage-card');"));
+  assert.ok(visibility.includes("const discountSurchargeCard = jQuery('#discount-surcharge-card');"));
+  assert.ok(visibility.includes("const paymentMethodNameCard = jQuery('#payment-method-name-card');"));
+  assert.doesNotMatch(visibility, /var (paymentMethodMinmaxCard|shippingMethodCard|amountPercentageCard|discountSurchargeCard|paymentMethodNameCard) =/);
+});

@@ -1840,11 +1840,11 @@ function showHideDiscountOptions() {
     const priceTiersCard = jQuery('#price-tiers-card');
     const currencyCard = jQuery('#currency-card');
     const paymentMethodCard = jQuery('#payment-method-card');
-    var paymentMethodMinmaxCard = jQuery('#payment-method-minmax-card');
-    var shippingMethodCard = jQuery('#shipping-method-card');
-    var amountPercentageCard = jQuery('#amount-percentage-card');
-    var discountSurchargeCard = jQuery('#discount-surcharge-card');
-    var paymentMethodNameCard = jQuery('#payment-method-name-card');
+    const paymentMethodMinmaxCard = jQuery('#payment-method-minmax-card');
+    const shippingMethodCard = jQuery('#shipping-method-card');
+    const amountPercentageCard = jQuery('#amount-percentage-card');
+    const discountSurchargeCard = jQuery('#discount-surcharge-card');
+    const paymentMethodNameCard = jQuery('#payment-method-name-card');
     var informationTableRowsCard = jQuery('#information-table-rows-card');
     var countriesCard = jQuery('#countries-card');
     var requiresCard = jQuery('#requires-card');
