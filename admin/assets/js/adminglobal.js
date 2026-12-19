@@ -2016,9 +2016,9 @@
 		   	}
 
 		   	if (quicklink === 'thisyear'){
-		   		var date = new Date(), y = date.getFullYear();
-		   		var firstDay = new Date(y, 0, 1);
-		   		var lastDay = new Date(y, 11, 31);
+		   		const date = new Date(), y = date.getFullYear();
+		   		const firstDay = new Date(y, 0, 1);
+		   		const lastDay = new Date(y, 11, 31);
 
 		   	}
 		   	if (quicklink === 'lastyear'){
