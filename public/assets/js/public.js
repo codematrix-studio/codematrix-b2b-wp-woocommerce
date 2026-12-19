@@ -4524,17 +4524,17 @@ const datavar = {
 				const isOpen = content.classList.contains('b2bking_filters_open');
 				const isAttributes = type === 'attributes';
 				const iconSelector = isAttributes ? '#b2bking_bulkorder_cream_filter_icon_attributes img' : '#b2bking_bulkorder_cream_filter_icon img';
-				var buttonSelector = isAttributes ? '.b2bking_orderform_attributes' : '.b2bking_orderform_filters';
-				var icon = mainContainer.querySelector(iconSelector);
-				var panelButton = mainContainer.querySelector(buttonSelector);
+				const buttonSelector = isAttributes ? '.b2bking_orderform_attributes' : '.b2bking_orderform_filters';
+				const icon = mainContainer.querySelector(iconSelector);
+				const panelButton = mainContainer.querySelector(buttonSelector);
 				if (icon) icon.setAttribute('src', isOpen ? (isAttributes ? b2bking_display_settings.attributes : b2bking_display_settings.filters) : b2bking_display_settings.filters_close);
 				if (panelButton) panelButton.style.background = isOpen ? 'var(--b2bking-order-form-cream-surface, #fff)' : 'var(--b2bking-order-form-cream-surface-hover, #f3f3f3)';
 				mainContainer.querySelectorAll('.b2bking_bulkorder_form_cream_main_container, .b2bking_bulkorder_form_container_cream_filters, .b2bking_bulkorder_form_cream_main_container_content').forEach(function(element){
 					element.classList.toggle('b2bking_filters_open', !isOpen);
 					element.classList.toggle('b2bking_filters_closed', isOpen);
 				});
-				var first = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_first');
-				var second = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_second');
+				const first = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_first');
+				const second = mainContainer.querySelector('.b2bking_bulkorder_form_container_cream_filters_content_second');
 				if (first) first.style.display = isAttributes ? 'none' : '';
 				if (second) second.style.display = isAttributes ? '' : 'none';
 			}
