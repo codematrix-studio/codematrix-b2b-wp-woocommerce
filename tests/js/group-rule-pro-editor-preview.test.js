@@ -209,3 +209,28 @@ test('Group Rule editor keeps immutable handler and visibility snapshots const',
   assert.ok(!rollingVisibility.includes('var conditionType ='));
   assert.ok(!rollingVisibility.includes('var rollingGroup ='));
 });
+
+
+test('Group Rule editor uses const for immutable between-field and description snapshots', () => {
+  const betweenVisibility = extractBetween(
+    'function updateBetweenValuesVisibility() {',
+    'function updateFieldDescription() {',
+    'Group Rule between values visibility helper'
+  );
+  const fieldDescription = extractBetween(
+    'function updateFieldDescription() {',
+    'function updateSourceOptionSelection() {',
+    'Group Rule field description helper'
+  );
+
+  assert.ok(betweenVisibility.includes("const operator = jQuery('#b2bking_rule_operator').val();"));
+  assert.ok(betweenVisibility.includes("const singleGroup = jQuery('#single-value-group');"));
+  assert.ok(betweenVisibility.includes("const singleInput = jQuery('#b2bking_rule_threshold');"));
+  assert.ok(betweenVisibility.includes("const betweenGroup = jQuery('#between-value-group');"));
+  assert.ok(!betweenVisibility.includes('var operator ='));
+  assert.ok(!betweenVisibility.includes('var singleGroup ='));
+  assert.ok(!betweenVisibility.includes('var singleInput ='));
+  assert.ok(!betweenVisibility.includes('var betweenGroup ='));
+  assert.ok(fieldDescription.includes("const conditionType = jQuery('#b2bking_rule_select_applies').val();"));
+  assert.ok(!fieldDescription.includes('var conditionType ='));
+});

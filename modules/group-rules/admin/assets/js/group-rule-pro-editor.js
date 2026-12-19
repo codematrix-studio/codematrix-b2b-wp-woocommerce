@@ -275,10 +275,10 @@ function updateRollingPeriodVisibility() {
 }
 
 function updateBetweenValuesVisibility() {
-    var operator = jQuery('#b2bking_rule_operator').val();
-    var singleGroup = jQuery('#single-value-group');
-    var singleInput = jQuery('#b2bking_rule_threshold');
-    var betweenGroup = jQuery('#between-value-group');
+    const operator = jQuery('#b2bking_rule_operator').val();
+    const singleGroup = jQuery('#single-value-group');
+    const singleInput = jQuery('#b2bking_rule_threshold');
+    const betweenGroup = jQuery('#between-value-group');
 
     if (operator === 'between') {
         singleGroup.hide();
@@ -292,7 +292,7 @@ function updateBetweenValuesVisibility() {
 }
 
 function updateFieldDescription() {
-    var conditionType = jQuery('#b2bking_rule_select_applies').val();
+    const conditionType = jQuery('#b2bking_rule_select_applies').val();
     var currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
         : '$';
