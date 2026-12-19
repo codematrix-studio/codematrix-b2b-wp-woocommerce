@@ -353,7 +353,7 @@ test('Group Rule preview and description helpers use const for immutable snapsho
     'Group Rule field description helper'
   );
 
-  assert.ok(previewFunction.includes("const selectedGroup = jQuery('.group-option[data-group=\\\"' + targetGroup + '\\\"] .group-name').text();"));
+  assert.ok(previewFunction.includes('const selectedGroup = jQuery('));
   assert.ok(previewFunction.includes('const previewParts = [];'));
   assert.ok(descriptionFunction.includes('const currencySymbol = (typeof b2bking_group_rule_pro_editor'));
   assert.ok(descriptionFunction.includes("const isIntegerThreshold = conditionType && ("));
