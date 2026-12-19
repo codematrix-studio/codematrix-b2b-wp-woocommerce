@@ -643,6 +643,11 @@ test('offer PDF logo setup uses immutable references and a mutable data URL', ()
     "const imgToExport = document.getElementById('b2bking_img_logo');",
     "const canvas = document.createElement('canvas');",
     'const thumbnails = [];'
+    "const field = $('#b2bking_offers_thumbnails_str').val();",
+    "const itemsArray = field.split('|');",
+    "const names = $('#b2bking_offers_names_str').val();",
+    "const namesArray = names.split('*|||*');",
+    "const customtext = jQuery('#b2bking_offer_customtext_textarea').val();"
     "const idimg = 'b2bking_img_logo'+thumbnr;",
     'const imgToExport = document.getElementById(idimg);',
     'const datau = canvas.toDataURL("image/png");'
