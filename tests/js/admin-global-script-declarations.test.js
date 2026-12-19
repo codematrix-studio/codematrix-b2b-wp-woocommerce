@@ -1648,3 +1648,23 @@ test('offer product selection handlers use immutable product and price snapshots
   assert.ok(!offerProductSelectionHandlers.includes('var $selectedOption ='));
   assert.ok(!offerProductSelectionHandlers.includes('var price ='));
 });
+
+
+const offerProductChangeHandler = offerProductSelectorInitializer
+  .split("$selector.on('change', function() {")[1]
+  .split('// Pre-populate if text input has a value')[0];
+const offerProductPrepopulationHandler = offerProductSelectorInitializer
+  .split('// Pre-populate if text input has a value')[1];
+
+test('offer selector prepopulation keeps mutable search state block-scoped', () => {
+  assert.ok(offerProductSelectorInitializer.includes('let isTextMode = false;'));
+  assert.ok(!offerProductSelectorInitializer.includes('var isTextMode ='));
+  assert.ok(offerProductChangeHandler.includes("const $priceInput = $selector.closest('.b2bking_offer_line_number').find('.b2bking_offer_item_price');"));
+  assert.ok(!offerProductChangeHandler.includes('var $priceInput ='));
+  assert.ok(offerProductPrepopulationHandler.includes("const productId = existingValue.replace('product_', '');"));
+  assert.ok(offerProductPrepopulationHandler.includes('let matchingProduct = null;'));
+  assert.ok(offerProductPrepopulationHandler.includes('for (let i = 0; i < response.data.length; i++) {'));
+  assert.ok(!offerProductPrepopulationHandler.includes('var productId ='));
+  assert.ok(!offerProductPrepopulationHandler.includes('var matchingProduct ='));
+  assert.ok(!offerProductPrepopulationHandler.includes('for (var i ='));
+});
