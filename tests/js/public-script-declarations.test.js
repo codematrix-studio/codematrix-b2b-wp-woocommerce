@@ -129,6 +129,24 @@ test('Cream multi-add handler scopes request state and selected controls', () =>
 
   assert.ok(bulkOrderCreamMultiAddHandler.includes('const classList = classes.split(/\\s+/);'));
   assert.ok(!bulkOrderCreamMultiAddHandler.includes('var classList = classes.split(/\\s+/);'));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const datavar = {'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var datavar = {'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('body: $.param(datavar),'));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const quantities_addable = response && response.data;'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var quantities_addable ='));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("hasOwnProperty.call(quantities_addable, productID)"));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const additions = [];'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var additions = [];'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('additions.push(addition);'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('orderformaddmultiple(additions, eventButton);'));
+
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const button = pair[0];'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var button = pair[0];'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const qty = pair[1];'));
+  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var qty = pair[1];'));
 });
 
 test('bulk order search helpers use correctly scoped state bindings', () => {
