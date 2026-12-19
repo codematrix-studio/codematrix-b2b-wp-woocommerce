@@ -5065,9 +5065,9 @@
 
 		/* registration fields on click quick edit ROLE */
 		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_role', function(){
-			let row = $(this).parent();
-			let startingtextfield = row.find('.b2bking_text');
-			let edittextinput = row.find('.b2bking_edit_role_input');
+			const row = $(this).parent();
+			const startingtextfield = row.find('.b2bking_text');
+			const edittextinput = row.find('.b2bking_edit_role_input');
 
 			// hide field, show input edit
 			startingtextfield.css('display','none');
@@ -5080,8 +5080,8 @@
 		// save label text on focusout, eand on enter
 		addNativeDelegatedHandler('focusout', '.b2bking_edit_role_input', function(){
 			// go back to standard
-			let row = $(this).parent();
-			let startingtextfield = row.find('.b2bking_text');
+			const row = $(this).parent();
+			const startingtextfield = row.find('.b2bking_text');
 			let edittextinput = row.find('.b2bking_edit_role_input');
 
 			// hide field, show input edit
