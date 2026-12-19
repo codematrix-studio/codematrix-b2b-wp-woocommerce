@@ -1692,3 +1692,14 @@ test('offer prepopulation and group controls use immutable DOM references with a
   assert.ok(!groupHeaderToggleHandler.includes('var $container ='));
   assert.ok(!expandAllGroupsHandler.includes('var $containers ='));
 });
+
+
+const collapseAllGroupsHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking-collapse-all'")[1]
+  .split('// Restore saved states on load AND after WooCommerce loads variation panels')[0];
+
+test('collapse-all group pricing handler uses an immutable container reference', () => {
+  assert.ok(collapseAllGroupsHandler.includes("const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');"));
+  assert.ok(!collapseAllGroupsHandler.includes('var $containers ='));
+  assert.ok(!collapseAllGroupsHandler.includes('let $containers ='));
+});
