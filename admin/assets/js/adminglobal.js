@@ -132,11 +132,11 @@
 
 		const buttonclass = 'b2bking-btn-gray';
 
-		var last_reports_loading_time = 0;
-		var latest_reports_data = null;
+		let last_reports_loading_time = 0;
+		let latest_reports_data = null;
 		var reportstable;
-		var rules_in_queue = 0;
-		var last_toast_success_fired_time = Date.now();
+		let rules_in_queue = 0;
+		let last_toast_success_fired_time = Date.now();
 		var page_slug = b2bking.pageslug;
 		var old_page_slug = 'none';
 		var b2bkingPageSwitchRequestId = 0;
