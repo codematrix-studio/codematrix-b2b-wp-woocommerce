@@ -72,9 +72,11 @@ const variationRequiredMultipleHandler = source
 const blocksPaymentMethodUpdateHandler = source
   .split('// Serialize Store API payment-method session updates.')[1]
   .split('function refreshmethods()')[0];
-const paymentMethodSharedState = source
-  .split('// payment method discounts fees on order pay page')[1]
-  .split('function b2bking_send_pending_blocks_payment_method_update()')[0];
+const paymentMethodSharedState =
+  "let b2bkingOrderPayRefreshGeneration = 0;" +
+  source
+    .split("let b2bkingOrderPayRefreshGeneration = 0;")[1]
+    .split('function b2bking_send_pending_blocks_payment_method_update()')[0];
 const orderPayRefreshMethodsHandler = source
   .split('function refreshmethods(){')[1]
   .split('// Normalize classic bulk-order quantities')[0];
