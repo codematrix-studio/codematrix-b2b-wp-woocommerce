@@ -934,3 +934,26 @@ test('dynamic-rule condition serialization keeps mutable buffers and immutable p
   assert.ok(!conditionsHiddenFieldInitializer.includes('var itemArray ='));
   assert.ok(!conditionsHiddenFieldInitializer.includes('let classList ='));
 });
+
+
+const offerItemsInitializer = source
+  .split('/* Offers */')[1]
+  .split('// on change item, set price per unit')[0];
+
+test('offer item creation keeps the counter mutable and row snapshots immutable', () => {
+  assert.ok(offerItemsInitializer.includes('let offerItemsCounter = 1;'));
+  assert.ok(!offerItemsInitializer.includes('var offerItemsCounter ='));
+  for (const declaration of [
+    'const currentItem = offerItemsCounter;',
+    'const nextItem = currentItem+1;',
+    "const $clonedRow = $('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem);",
+    "const $textInput = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_item_name');"
+  ]) {
+    assert.ok(offerItemsInitializer.includes(declaration));
+  }
+  assert.ok(offerItemsInitializer.includes('let isTextMode = false;'));
+  assert.ok(!offerItemsInitializer.includes('let currentItem ='));
+  assert.ok(!offerItemsInitializer.includes('let nextItem ='));
+  assert.ok(!offerItemsInitializer.includes('let $clonedRow ='));
+  assert.ok(!offerItemsInitializer.includes('let $textInput ='));
+});
