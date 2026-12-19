@@ -5126,14 +5126,14 @@
 
 					show_success_toast();
 				} else {
-					var roleRow = roleSelect.parent();
+					const roleRow = roleSelect.parent();
 					roleRow.find('.b2bking_text').text(previousRoleText).css('display', 'none');
 					roleSelect.css('display', 'block');
 					roleRow.find('.b2bking_edit_icon_hover_role').css('display', 'none');
 					showB2BKingAdminRequestError('Registration field role save', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
-				var roleRow = roleSelect.parent();
+				const roleRow = roleSelect.parent();
 				roleRow.find('.b2bking_text').text(previousRoleText).css('display', 'none');
 				roleSelect.css('display', 'block');
 				roleRow.find('.b2bking_edit_icon_hover_role').css('display', 'none');
@@ -5170,7 +5170,7 @@
 		});
 
 		addNativeDelegatedHandler('keypress', '.b2bking_edit_label_input', function(e) {
-		    var code = e.keyCode || e.which;
+		    const code = e.keyCode || e.which;
 		    if(code==13){
 		        $(this).blur();
 		        e.preventDefault();
@@ -5200,7 +5200,7 @@
 			  if (result.isConfirmed) {
 			  	
 		  		// show alert
-				var datavar = {
+				const datavar = {
 			        action: 'b2bkingduplicatefield',
 			        security: b2bking.security,
 			        fieldid: $(this).parent().parent().attr('id').split('-')[1],
@@ -5244,7 +5244,7 @@
 			row.find('.b2bking_duplicate_icon_hover_label').css('display','');
 
 			// save and show "saved successfully"
-			var datavar = {
+			const datavar = {
 		        action: 'b2bkingsavefieldlabel',
 		        security: b2bking.security,
 		        fieldid: $(element).parent().parent().attr('id').split('-')[1],
