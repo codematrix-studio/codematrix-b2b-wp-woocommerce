@@ -1866,11 +1866,11 @@
 					const netsalestotal = parsedArrays[2];
 					const ordernumbers = parsedArrays[3];
 
-					let gross_sales_wc = data[4];
-					let net_total_wc = data[5];
-					let order_number = data[6];
-					let items_purchased = data[7];
-					let average_order_value = data[8];
+					const gross_sales_wc = data[4];
+					const net_total_wc = data[5];
+					const order_number = data[6];
+					const items_purchased = data[7];
+					const average_order_value = data[8];
 					let refund_amount = data[9];
 					let coupons_amount = data[10];
 					let shipping_charges = data[11];
