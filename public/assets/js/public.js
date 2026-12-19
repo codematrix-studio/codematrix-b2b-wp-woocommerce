@@ -5616,18 +5616,18 @@ const datavar = {
 				const values = rangeText.replace(' – ', ' - ').split(' - ');
 				const useLowestQuantity = parseInt(b2bking_display_settings.tiered_table_use_lowest_quantity, 10) === 1;
 				const upperValueText = values.length === 2 ? values[1].trim() : '';
-				var exclusiveUpper = upperValueText.charAt(0) === '<';
-				var setqty = values.length === 2
+				const exclusiveUpper = upperValueText.charAt(0) === '<';
+				let setqty = values.length === 2
 					? (useLowestQuantity
 						? window.B2bkingTieredPricingUtils.parseQuantity(values[0], 1)
 						: (exclusiveUpper
 							? window.B2bkingTieredPricingUtils.parseQuantity(upperValueText.slice(1), 1) - 0.000001
 							: window.B2bkingTieredPricingUtils.parseQuantity(upperValueText, 1)))
 					: window.B2bkingTieredPricingUtils.parseQuantity(rangeText.split('+')[0], 1);
-				var quantityInput = document.querySelector('input[name=quantity]');
+				const quantityInput = document.querySelector('input[name=quantity]');
 				if (!quantityInput) return;
-				var min = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('min'), 1);
-				var max = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('max'), 999999999);
+				const min = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('min'), 1);
+				const max = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.getAttribute('max'), 999999999);
 				var stepAttribute = quantityInput.getAttribute('step');
 				var step = stepAttribute === 'any' ? 0 : window.B2bkingTieredPricingUtils.parseQuantity(stepAttribute, 1);
 				if (step > 0){
