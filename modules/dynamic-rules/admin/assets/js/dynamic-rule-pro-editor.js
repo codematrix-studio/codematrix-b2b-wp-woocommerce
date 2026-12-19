@@ -1503,10 +1503,10 @@ function validateDynamicRuleForm() {
     }
     
     // Validate currency - only required for set_currency_symbol rule
-    var requiresCurrency = ['set_currency_symbol'].indexOf(ruleType) !== -1;
+    const requiresCurrency = ['set_currency_symbol'].indexOf(ruleType) !== -1;
     
     if (requiresCurrency) {
-        var $currency = jQuery('#b2bking_rule_currency_pro');
+        const $currency = jQuery('#b2bking_rule_currency_pro');
         if (!$currency.val()) {
             markCardAsInvalid($currency);
             if ($currency[0] && $currency[0].reportValidity) {
@@ -1517,10 +1517,10 @@ function validateDynamicRuleForm() {
     }
     
     // Validate payment method - only required for payment_method_minmax_order rule
-    var requiresPaymentMethod = ['payment_method_minmax_order'].indexOf(ruleType) !== -1;
+    const requiresPaymentMethod = ['payment_method_minmax_order'].indexOf(ruleType) !== -1;
     
     if (requiresPaymentMethod) {
-        var $paymentMethod = jQuery('#b2bking_rule_paymentmethod_pro');
+        const $paymentMethod = jQuery('#b2bking_rule_paymentmethod_pro');
         if (!$paymentMethod.val()) {
             markCardAsInvalid($paymentMethod);
             if ($paymentMethod[0] && $paymentMethod[0].reportValidity) {
@@ -1529,7 +1529,7 @@ function validateDynamicRuleForm() {
             isValid = false;
         }
         
-        var $paymentMethodMinMax = jQuery('#b2bking_rule_paymentmethod_minmax_pro');
+        const $paymentMethodMinMax = jQuery('#b2bking_rule_paymentmethod_minmax_pro');
         if (!$paymentMethodMinMax.val()) {
             markCardAsInvalid($paymentMethodMinMax);
             if ($paymentMethodMinMax[0] && $paymentMethodMinMax[0].reportValidity) {

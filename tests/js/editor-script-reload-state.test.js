@@ -495,3 +495,18 @@ test('Dynamic Rules validation uses const for applies-to, customer and quantity 
   assert.ok(validation.includes("const requiresQuantityValue = ['minimum_order', 'maximum_order'].indexOf(ruleType) !== -1;"));
   assert.doesNotMatch(validation, /var (\$appliesTo|\$customerGroup|requiresHowMuch|\$howMuch|requiresQuantityValue) =/);
 });
+
+
+test('Dynamic Rules currency and payment validation use const for condition and field snapshots', () => {
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+
+  assert.ok(validation.includes("const requiresCurrency = ['set_currency_symbol'].indexOf(ruleType) !== -1;"));
+  assert.ok(validation.includes("const $currency = jQuery('#b2bking_rule_currency_pro');"));
+  assert.ok(validation.includes("const requiresPaymentMethod = ['payment_method_minmax_order'].indexOf(ruleType) !== -1;"));
+  assert.ok(validation.includes("const $paymentMethod = jQuery('#b2bking_rule_paymentmethod_pro');"));
+  assert.ok(validation.includes("const $paymentMethodMinMax = jQuery('#b2bking_rule_paymentmethod_minmax_pro');"));
+  assert.doesNotMatch(validation, /var (requiresCurrency|\$currency|requiresPaymentMethod|\$paymentMethod|\$paymentMethodMinMax) =/);
+});
