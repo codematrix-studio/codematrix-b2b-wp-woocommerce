@@ -2163,7 +2163,7 @@
 		}
 
 		function drawDashboardSalesChart(){
-		    var selectValue = parseInt($('#b2bking_dashboard_days_select').val());
+		    const selectValue = parseInt($('#b2bking_dashboard_days_select').val());
 		    $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
 
 		    if (selectValue === 0){
@@ -2186,8 +2186,8 @@
 
 		    } else if (selectValue === 1){
 		        // set label
-		        var date = new Date();
-		        var d = date.getDate();
+		        const date = new Date();
+		        const d = date.getDate();
 		        var labelsdraw = [d-6, d-5, d-4, d-3, d-2, d-1, d];
 		        labelsdraw.forEach(myFunction);
 		        function myFunction(item, index) {
@@ -2269,7 +2269,7 @@
 
 		    // Create the gradient definition on created event (always after chart re-render)
 		    chart.on('created', function(ctx) {
-		        var defs = ctx.svg.elem('defs');
+		        const defs = ctx.svg.elem('defs');
 		        defs.elem('linearGradient', {
 		            id: 'gradient',
 		            x1: 0,
