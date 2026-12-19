@@ -255,3 +255,18 @@ test('Dynamic Rules preview begins with immutable rule and card-selection snapsh
   assert.ok(preview.includes("const howMuch = isCardVisible('#how-much-card')"));
   assert.doesNotMatch(preview, /var (ruleName|ruleType|appliesTo|customerGroup|howMuch) =/);
 });
+
+
+test('Dynamic Rules preview uses const for type labels and currency option snapshots', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(preview.includes('const ruleTypeLabels = {'));
+  assert.ok(preview.includes("const currencySelector = jQuery('#b2bking_rule_currency_pro');"));
+  assert.ok(preview.includes('const selectedCurrencyValue = currencySelector.val();'));
+  assert.ok(preview.includes("const selectedOption = currencySelector.find('option[value="' + selectedCurrencyValue + '"]');"));
+  assert.ok(preview.includes('const optionText = selectedOption.text();'));
+  assert.doesNotMatch(preview, /var (ruleTypeLabels|currencySelector|selectedCurrencyValue|selectedOption|optionText) =/);
+});

@@ -826,7 +826,7 @@ function updateRulePreview() {
     // Build rule type text
     var ruleTypeText = '';
     if (ruleType) {
-        var ruleTypeLabels = {
+        const ruleTypeLabels = {
             'discount_amount': b2bking.drpro_rule_type_discount_amount,
             'discount_percentage': b2bking.drpro_rule_type_discount_percentage,
             'raise_price': b2bking.drpro_rule_type_raise_price,
@@ -861,13 +861,13 @@ function updateRulePreview() {
     var setCurrencyWithCode = false;
     var currencyCodeText = '';
     if (ruleType === 'set_currency_symbol') {
-        var currencySelector = jQuery('#b2bking_rule_currency_pro');
-        var selectedCurrencyValue = currencySelector.val();
+        const currencySelector = jQuery('#b2bking_rule_currency_pro');
+        const selectedCurrencyValue = currencySelector.val();
         if (selectedCurrencyValue) {
             // Get the option text which contains "CHF → Fr" format
-            var selectedOption = currencySelector.find('option[value="' + selectedCurrencyValue + '"]');
+            const selectedOption = currencySelector.find('option[value="' + selectedCurrencyValue + '"]');
             if (selectedOption.length) {
-                var optionText = selectedOption.text();
+                const optionText = selectedOption.text();
                 // Extract currency code (part before " → ")
                 var currencyCode = optionText.split(' → ')[0].trim();
                 if (currencyCode) {
