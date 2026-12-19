@@ -5888,7 +5888,7 @@
 								}
 
 								if (matchingProduct) {
-									var newOption = new Option(matchingProduct.text, matchingProduct.id, true, true);
+									const newOption = new Option(matchingProduct.text, matchingProduct.id, true, true);
 									// Add price data to the option
 									if (matchingProduct.price) {
 										// do not set price when preopulating offer, because we already have customer's price at the time of quote request
@@ -5912,7 +5912,7 @@
 						$textInput.show();
 						
 						// Update toggle button state
-						var $toggleButton = $inputContainer.find('.b2bking-toggle-input');
+						const $toggleButton = $inputContainer.find('.b2bking-toggle-input');
 						if ($toggleButton.length) {
 							$toggleButton.attr('title', b2bking.switch_to_text);
 						}
@@ -5926,7 +5926,7 @@
 			b2bkingOfferProductSelectorObserver.disconnect();
 		}
 		b2bkingOfferProductSelectorObserver = new MutationObserver(function(mutations) {
-			var hasNewOfferRow = false;
+			let hasNewOfferRow = false;
 			mutations.forEach(function(mutation) {
 				mutation.addedNodes.forEach(function(node) {
 					if (node.nodeType !== 1) {
@@ -5948,7 +5948,7 @@
 		// Group price collapse show/hide toggles
 		addNativeDelegatedHandler('click', '.b2bking-group-header, .b2bking-group-toggle', function(e) {
 		    e.stopPropagation();
-		    var $container = $(this).closest('.b2bking-group-pricing-container');
+		    const $container = $(this).closest('.b2bking-group-pricing-container');
 		    $container.toggleClass('collapsed').find('.b2bking-group-content').slideToggle(300);
 		    setB2BKingAdminLocalStorageItem('b2bking_group_' + $container.data('group-id'), $container.hasClass('collapsed') ? 'collapsed' : 'expanded');
 		});
@@ -5961,7 +5961,7 @@
 		}
 		addNativeDelegatedHandler('click', '.b2bking-expand-all', function(e) {
 		    e.preventDefault();
-		    var $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
+		    const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
 		    $containers.removeClass('collapsed').find('.b2bking-group-content').show();
 		});
 		addNativeDelegatedHandler('click', '.b2bking-collapse-all', function(e) {
