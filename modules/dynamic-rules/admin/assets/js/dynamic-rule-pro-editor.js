@@ -421,7 +421,7 @@ function bindEditorEvents() {
     
     // Action grid selection for Amount/Percentage
     addNativeEditorListener('click', '[data-payment-percentamount]', function() {
-        var percentamount = jQuery(this).data('payment-percentamount');
+        const percentamount = jQuery(this).data('payment-percentamount');
         
         // Remove selected class from all options in this grid
         jQuery(this).closest('.action-grid').find('.applies-option').removeClass('selected');
@@ -451,7 +451,7 @@ function bindEditorEvents() {
     
     // Action grid selection for Discount/Surcharge
     addNativeEditorListener('click', '[data-payment-discountsurcharge]', function() {
-        var discountsurcharge = jQuery(this).data('payment-discountsurcharge');
+        const discountsurcharge = jQuery(this).data('payment-discountsurcharge');
         
         // Remove selected class from all options in this grid
         jQuery(this).closest('.action-grid').find('.applies-option').removeClass('selected');
@@ -535,10 +535,10 @@ function bindEditorEvents() {
     });
     
     // Countries select all buttons
-    var countriesSelectElement = jQuery('#b2bking_rule_countries_pro');
+    const countriesSelectElement = jQuery('#b2bking_rule_countries_pro');
     
     // EU countries list (must match PHP array)
-    var euCountriesList = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
+    const euCountriesList = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
     
     // Select all EU countries button
     addNativeEditorListener('click', '.b2bking-select-eu-countries', function(e) {
@@ -590,7 +590,7 @@ function bindEditorEvents() {
     
     // Pay Tax in Cart change (with conditional show/hide)
     addNativeEditorListener('change', '#b2bking_rule_showtax_pro', function() {
-        var showtaxValue = jQuery(this).val();
+        const showtaxValue = jQuery(this).val();
         var taxShippingContainer = jQuery('#tax-shipping-container');
         
         if (showtaxValue === 'display_only') {

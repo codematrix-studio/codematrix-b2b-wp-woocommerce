@@ -152,3 +152,18 @@ test('Dynamic Rules delegated listeners and click handlers use const snapshots',
   assert.ok(bindEvents.includes("const paymentMinmax = jQuery(this).data('payment-minmax');"));
   assert.doesNotMatch(bindEvents, /var (target|matchedElement|appliesValue|quantityValue|paymentMinmax) =/);
 });
+
+
+test('Dynamic Rules payment and country handlers use const configuration snapshots', () => {
+  const bindEvents = dynamicEditor.slice(
+    dynamicEditor.indexOf('function bindEditorEvents() {'),
+    dynamicEditor.indexOf('function isCardVisible(cardId) {')
+  );
+
+  assert.ok(bindEvents.includes("const percentamount = jQuery(this).data('payment-percentamount');"));
+  assert.ok(bindEvents.includes("const discountsurcharge = jQuery(this).data('payment-discountsurcharge');"));
+  assert.ok(bindEvents.includes("const countriesSelectElement = jQuery('#b2bking_rule_countries_pro');"));
+  assert.ok(bindEvents.includes('const euCountriesList = ['));
+  assert.ok(bindEvents.includes("const showtaxValue = jQuery(this).val();"));
+  assert.doesNotMatch(bindEvents, /var (percentamount|discountsurcharge|countriesSelectElement|euCountriesList|showtaxValue) =/);
+});
