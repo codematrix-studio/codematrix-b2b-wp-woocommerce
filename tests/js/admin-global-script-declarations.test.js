@@ -1356,3 +1356,30 @@ test('role quick edit open and close use immutable DOM references', () => {
   assert.ok(!roleQuickEditCloseHandler.includes('let row ='));
   assert.ok(!roleQuickEditCloseHandler.includes('let startingtextfield ='));
 });
+
+
+const roleSaveHandler = source
+  .split("addNativeDelegatedHandler('change', '.b2bking_edit_role_input'")[1]
+  .split('/* registration fields on click quick edit LABEL */')[0];
+
+test('role save uses immutable selected role and rollback request snapshots', () => {
+  for (const declaration of [
+    'const newrole = $(this).val();',
+    "const newtext = $(this).find('option:selected').text();",
+    "const previousRoleText = $(this).parent().find('.b2bking_text').text();",
+    'const roleSelect = $(this);',
+    'const datavar = {'
+  ]) {
+    assert.ok(roleSaveHandler.includes(declaration));
+  }
+  for (const oldDeclaration of [
+    'let newrole =',
+    'let newtext =',
+    'var previousRoleText =',
+    'var roleSelect =',
+    'var datavar ='
+  ]) {
+    assert.ok(!roleSaveHandler.includes(oldDeclaration));
+  }
+  assert.ok(roleSaveHandler.includes('roleSelect.css(\'display\', \'block\');'));
+});
