@@ -5299,7 +5299,7 @@ const datavar = {
 			const textInputs = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product');
 			
 			textInputs.forEach(function(textinput) {
-				let inputValue = $(textinput).val().split(' (')[0];
+				const inputValue = $(textinput).val().split(' (')[0];
 				searchTerms.push(inputValue);
 			});
 			
@@ -5328,7 +5328,7 @@ const datavar = {
 				.then(function(response){
 					// Process each result
 					textInputs.forEach(function(textinput, index) {
-						let inputValue = $(textinput).val().split(' (')[0];
+						const inputValue = $(textinput).val().split(' (')[0];
 						const results = response[inputValue];
 						
 						if (results && results !== '"empty"'){
@@ -5352,8 +5352,8 @@ const datavar = {
 							});
 						}
 
-						var productID = 0;
-						var classList = $(textinput).attr('class').split(/\s+/);
+						let productID = 0;
+						const classList = $(textinput).attr('class').split(/\s+/);
 						$.each(classList, function(index, item) {
 						    if (item.includes('b2bking_selected_product_id_')) {
 						    	productID = item.split('_')[4];
