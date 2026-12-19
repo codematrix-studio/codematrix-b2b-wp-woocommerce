@@ -1383,3 +1383,31 @@ test('role save uses immutable selected role and rollback request snapshots', ()
   }
   assert.ok(roleSaveHandler.includes('roleSelect.css(\'display\', \'block\');'));
 });
+
+
+const roleFocusoutHandler = source
+  .split("addNativeDelegatedHandler('focusout', '.b2bking_edit_role_input'")[1]
+  .split("addNativeDelegatedHandler('keypress', '.b2bking_edit_role_input'")[0];
+const roleEnterHandler = source
+  .split("addNativeDelegatedHandler('keypress', '.b2bking_edit_role_input'")[1]
+  .split("addNativeDelegatedHandler('change', '.b2bking_edit_role_input'")[0];
+const labelQuickEditOpenHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_label'")[1]
+  .split('// save label text on focusout, eand on enter')[0];
+
+test('role close and label edit handlers use immutable DOM snapshots', () => {
+  assert.ok(roleFocusoutHandler.includes("const edittextinput = row.find('.b2bking_edit_role_input');"));
+  assert.ok(!roleFocusoutHandler.includes('let edittextinput ='));
+  assert.ok(roleEnterHandler.includes('const code = e.keyCode || e.which;'));
+  assert.ok(!roleEnterHandler.includes('var code ='));
+  for (const declaration of [
+    'const row = $(this).parent();',
+    "const startingtextfield = row.find('.b2bking_text');",
+    "const edittextinput = row.find('.b2bking_edit_label_input');"
+  ]) {
+    assert.ok(labelQuickEditOpenHandler.includes(declaration));
+  }
+  assert.ok(!labelQuickEditOpenHandler.includes('let row ='));
+  assert.ok(!labelQuickEditOpenHandler.includes('let startingtextfield ='));
+  assert.ok(!labelQuickEditOpenHandler.includes('let edittextinput ='));
+});
