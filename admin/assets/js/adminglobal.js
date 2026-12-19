@@ -4521,7 +4521,7 @@
  			jQuery('.post-type-b2bking_custom_field .wp-list-table tbody, .b2bking_page_b2bking_custom_field .wp-list-table tbody, .post-type-b2bking_quote_field .wp-list-table tbody,  .b2bking_page_b2bking_quote_field .wp-list-table tbody, .post-type-b2bking_custom_role .wp-list-table tbody,  .b2bking_page_b2bking_custom_role .wp-list-table tbody').sortable({
  			    placeholder: {
  			        element: function(currentItem) {
- 			            var cols    =   jQuery(currentItem).children('td:visible').length + 1;
+ 			            const cols    =   jQuery(currentItem).children('td:visible').length + 1;
  			            return jQuery('<tr class="ui-sortable-placeholder"><td colspan="' + cols + '">&nbsp;</td></tr>')[0];
  			        },
  			        update: function(container, p) {
@@ -4537,10 +4537,10 @@
  			    },
  			    'update' : function(e, ui) {
  			       
- 			        var post_type           =   type;
- 				var $tbody = jQuery(this);
- 			        var order               =   jQuery('#the-list').sortable('serialize');
- 			        var queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : post_type, "order" : order};
+ 			        const post_type           =   type;
+ 				const $tbody = jQuery(this);
+ 			        const order               =   jQuery('#the-list').sortable('serialize');
+ 			        const queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : post_type, "order" : order};
  			        //send the data through ajax
  			        jQuery.ajax({
  			          type: 'POST',
