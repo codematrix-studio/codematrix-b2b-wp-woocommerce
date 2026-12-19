@@ -2555,8 +2555,8 @@
 			bodyarray.push([{ text: b2bking.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
 
 			jQuery('.b2bking_offer_line_number').each(function(i){
-				let tempvalues = [];
-				let namevalue = namesArray[namenr];
+				const tempvalues = [];
+				const namevalue = namesArray[namenr];
 				namenr++;
 
 				if (parseInt(b2bking.offers_images_setting) === 1){
@@ -2607,9 +2607,9 @@
 					{ text: customtext, fontSize: 12, bold: false, margin: [0, 8, 0, 8] },
 				];
 
-			var mention_offer_requester = b2bking.mention_offer_requester;
-			var custom_content_after_logo_left_1 = b2bking.custom_content_after_logo_left_1;
-			var custom_content_after_logo_left_2 = b2bking.custom_content_after_logo_left_2;
+			const mention_offer_requester = b2bking.mention_offer_requester;
+			const custom_content_after_logo_left_1 = b2bking.custom_content_after_logo_left_1;
+			const custom_content_after_logo_left_2 = b2bking.custom_content_after_logo_left_2;
 			var custom_content_after_logo_center_1 = b2bking.custom_content_after_logo_center_1;
 			var custom_content_after_logo_center_2 = b2bking.custom_content_after_logo_center_2;
 			if (custom_content_after_logo_left_1.length !== 0){
