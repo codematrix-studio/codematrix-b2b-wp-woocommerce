@@ -93,6 +93,9 @@ const bulkOrderCreamSearchClearHandler = bulkOrderSection
 const bulkOrderNativeFilterSelectionHandler = bulkOrderSection
   .split('// Native delegated filter selection for the Indigo/Cream bulk-order form.')[1]
   .split('// search cream form')[0];
+const bulkOrderCreamSearchHandler = bulkOrderSection
+  .split('// search cream form')[1]
+  .split('// pagination')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -1172,4 +1175,25 @@ test('native Indigo/Cream filter selection uses scoped DOM and loop bindings', (
   assert.ok(bulkOrderNativeFilterSelectionHandler.includes("categoryValue.value = item.value;"));
   assert.ok(bulkOrderNativeFilterSelectionHandler.includes("sortValue.setAttribute('value', item.getAttribute('value'));"));
   assert.ok(bulkOrderNativeFilterSelectionHandler.includes("stockList.querySelectorAll('li')"));
+  assert.ok(bulkOrderNativeFilterSelectionHandler.includes("const stockValue = mainContainer.querySelector('.b2bking_bulkorder_instock');"));
+  assert.ok(!bulkOrderNativeFilterSelectionHandler.includes("var stockValue = mainContainer.querySelector('.b2bking_bulkorder_instock');"));
+  assert.ok(bulkOrderNativeFilterSelectionHandler.includes("stockValue.setAttribute('value', item.getAttribute('value'));"));
+});
+
+
+test('Cream product search uses immutable input snapshots', () => {
+  for (const declaration of [
+    "const creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream');",
+    'const searchToken = b2bking_begin_bulkorder_search(creamSearchField);',
+    "const searchValue = String(creamSearchField.value || '');",
+    'const mainthis = $(creamSearchField);'
+  ]) {
+    assert.ok(bulkOrderCreamSearchHandler.includes(declaration));
+  }
+  for (const name of ['creamSearchField', 'searchToken', 'searchValue', 'mainthis']) {
+    assert.ok(!bulkOrderCreamSearchHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_schedule_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue, 400'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('const requestBody = new URLSearchParams(datavar);'));
 });
