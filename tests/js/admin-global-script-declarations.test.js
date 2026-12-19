@@ -915,3 +915,22 @@ test('dynamic-rule option rendering uses immutable selected selector snapshots',
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedWho ='));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedApplies ='));
 });
+
+
+const conditionsHiddenFieldInitializer = source
+  .split('function updateConditionsHiddenField(){')[1]
+  .split('/* Offers */')[0];
+
+test('dynamic-rule condition serialization keeps mutable buffers and immutable parsed references distinct', () => {
+  assert.ok(dynamicRulesOptionsInitializer.includes('const selected = $(this).val();'));
+  assert.ok(dynamicRulesOptionsInitializer.includes('const selectedOption = $(this).find("option[value="+selected+"]");'));
+  assert.ok(!dynamicRulesOptionsInitializer.includes('let selected ='));
+  assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedOption ='));
+  assert.ok(conditionsHiddenFieldInitializer.includes("const classList = $(this).attr('class').split(/\\s+/);"));
+  assert.ok(conditionsHiddenFieldInitializer.includes('const itemArray = item.split("_");'));
+  assert.ok(conditionsHiddenFieldInitializer.includes("let conditions = '';"));
+  assert.ok(conditionsHiddenFieldInitializer.includes('let currentNumber;'));
+  assert.ok(conditionsHiddenFieldInitializer.includes('let numberField ='));
+  assert.ok(!conditionsHiddenFieldInitializer.includes('var itemArray ='));
+  assert.ok(!conditionsHiddenFieldInitializer.includes('let classList ='));
+});
