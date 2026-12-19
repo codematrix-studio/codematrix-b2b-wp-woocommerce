@@ -1522,3 +1522,16 @@ test('toolbar counts and order preference requests use immutable snapshots', () 
   assert.ok(!customerChangeHandler.includes('var datavar ='));
   assert.ok(customerChangeHandler.includes('customer: customer'));
 });
+
+
+const initialOrderCustomerSync = source
+  .split('// on document load, also get and set the current customer')[1]
+  .split('// Initialize user selector with AJAX search')[0];
+
+test('initial order customer synchronization uses immutable customer and request snapshots', () => {
+  assert.ok(initialOrderCustomerSync.includes("const customeruser = jQuery('#customer_user.wc-customer-search').val();"));
+  assert.ok(initialOrderCustomerSync.includes('const datavar = {'));
+  assert.ok(!initialOrderCustomerSync.includes('var customeruser ='));
+  assert.ok(!initialOrderCustomerSync.includes('var datavar ='));
+  assert.ok(initialOrderCustomerSync.includes('if (customeruser !== undefined)'));
+});
