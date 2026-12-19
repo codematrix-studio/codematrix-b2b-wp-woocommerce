@@ -2911,7 +2911,7 @@
 						processResults: function (data) {
 							if (data.success) {
 								// Store user_login mapping for later use
-								var results = data.data.map(function(item) {
+								const results = data.data.map(function(item) {
 									return {
 										id: item.id,
 										text: item.text,
@@ -2934,7 +2934,7 @@
 				
 				// Store user_login when a user is selected
 				$select.on('select2:select', function (e) {
-					var data = e.params.data;
+					const data = e.params.data;
 					if (data && data.user_login) {
 						$select.data('selected-user-login', data.user_login);
 					}
@@ -2957,9 +2957,9 @@
 		// On clicking the "Add user button in the Product Category User Visibility table"
 		addNativeDelegatedHandler('click', '#b2bking_category_add_user', function(){
 			// Find the closest dropdown relative to this button
-			var $button = $(this);
-			var $container = $button.closest('.b2bking_category_users_textarea_buttons_container');
-			var $select = $container.find('#b2bking_all_users_dropdown');
+			const $button = $(this);
+			const $container = $button.closest('.b2bking_category_users_textarea_buttons_container');
+			const $select = $container.find('#b2bking_all_users_dropdown');
 			
 			// Get username
 			let username = "";
