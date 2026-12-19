@@ -5728,7 +5728,7 @@
 			// Refresh search when checkboxes change
 			addNativeDelegatedHandler('change', '.b2bking_content_search_types input[type="checkbox"]', function() {
 				// Trigger a new search if there's a search term
-				var searchInput = $('.select2-search__field');
+				const searchInput = $('.select2-search__field');
 				if (searchInput.length && searchInput.val().length >= 3) {
 					$('#b2bking_content_selector').trigger('select2:open');
 					searchInput.trigger('input');
@@ -5739,10 +5739,10 @@
 		// Function to initialize offer product selectors
 		function initializeOfferProductSelectors() {
 			$('.b2bking_offer_product_selector_modern').each(function() {
-				var $selector = $(this);
-				var $container = $selector.closest('.b2bking_offer_product_selector_container');
-				var $textInput = $container.siblings('.b2bking_offer_item_name');
-				var existingValue = $textInput.val();
+				const $selector = $(this);
+				const $container = $selector.closest('.b2bking_offer_product_selector_container');
+				const $textInput = $container.siblings('.b2bking_offer_item_name');
+				const existingValue = $textInput.val();
 				
 				// Skip if already initialized
 				if ($selector.hasClass('select2-hidden-accessible')) {
