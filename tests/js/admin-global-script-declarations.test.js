@@ -70,3 +70,21 @@ test('Select2 transport keeps the request reference immutable', () => {
   assert.ok(select2Transport.includes('request.done(success);'));
   assert.ok(select2Transport.includes('return request;'));
 });
+
+
+const pageSwitchHandler = source
+  .split('window.page_switch = function(switchto, userid = 0, ruleid = 0){')[1]
+  .split('function initialize_elements')[0];
+
+test('admin page navigation keeps immutable request and DOM snapshots', () => {
+  for (const name of ['pageSwitchRequestId', 'datavar', 'errorHtml', 'disableAjaxButton', 'originalButtonText']) {
+    assert.ok(pageSwitchHandler.includes('const ' + name + ' ='));
+    assert.ok(!pageSwitchHandler.includes('var ' + name + ' ='));
+    assert.ok(!pageSwitchHandler.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(pageSwitchHandler.includes('pageSwitchRequestId !== b2bkingPageSwitchRequestId'));
+  assert.ok(pageSwitchHandler.includes('jQuery.post(ajaxurl, datavar, function(response)'));
+  assert.ok(pageSwitchHandler.includes("jQuery('#b2bking_admin_overlay').html(errorHtml);"));
+  assert.ok(pageSwitchHandler.includes("jQuery(disableAjaxButton).text(originalButtonText).prop('disabled', false);"));
+});
