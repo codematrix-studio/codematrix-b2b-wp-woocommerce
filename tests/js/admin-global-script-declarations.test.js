@@ -642,12 +642,14 @@ test('offer PDF logo setup uses immutable references and a mutable data URL', ()
     'const logoimg = b2bking.offers_logo;',
     "const imgToExport = document.getElementById('b2bking_img_logo');",
     "const canvas = document.createElement('canvas');",
-    'const thumbnails = [];'
+    'const thumbnails = [];',
+    'const bodyarray = [];',
+    'const contentarray =['
     "const field = $('#b2bking_offers_thumbnails_str').val();",
     "const itemsArray = field.split('|');",
     "const names = $('#b2bking_offers_names_str').val();",
     "const namesArray = names.split('*|||*');",
-    "const customtext = jQuery('#b2bking_offer_customtext_textarea').val();"
+    "const customtext = jQuery('#b2bking_offer_customtext_textarea').val();",
     "const idimg = 'b2bking_img_logo'+thumbnr;",
     'const imgToExport = document.getElementById(idimg);',
     'const datau = canvas.toDataURL("image/png");'
@@ -659,4 +661,18 @@ test('offer PDF logo setup uses immutable references and a mutable data URL', ()
   assert.ok(!offerPdfInitializer.includes("var imgToExport = document.getElementById('b2bking_img_logo');"));
   assert.ok(!offerPdfInitializer.includes("var canvas = document.createElement('canvas');"));
   assert.ok(!offerPdfInitializer.includes('var thumbnails ='));
+});
+
+
+test('offer PDF counters and mutable title use let declarations', () => {
+  for (const declaration of [
+    'let thumbnr = 0;',
+    'let namenr=0;',
+    'let customtexttitle = b2bking.offer_custom_text;'
+  ]) {
+    assert.ok(offerPdfInitializer.includes(declaration));
+  }
+  for (const name of ['thumbnr', 'namenr', 'customtexttitle']) {
+    assert.ok(!offerPdfInitializer.includes('var ' + name + ' ='));
+  }
 });
