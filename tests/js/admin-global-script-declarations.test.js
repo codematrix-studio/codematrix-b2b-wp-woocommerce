@@ -550,6 +550,12 @@ const currentMonthQuickLink = reportsQuickLinksHandler
   .split("if (quicklink === 'thismonth'){")[1]
   .split("if (quicklink === 'lastmonth'){")[0];
 
+test('reports quick-link selector is immutable', () => {
+  assert.ok(reportsQuickLinksHandler.includes("const quicklink = jQuery(this).prop('hreflang');"));
+  assert.ok(!reportsQuickLinksHandler.includes("let quicklink ="));
+  assert.ok(!reportsQuickLinksHandler.includes("var quicklink ="));
+});
+
 test('reports current-month shortcut uses immutable date boundaries', () => {
   for (const declaration of [
     'const date = new Date(), y = date.getFullYear(), m = date.getMonth();',
