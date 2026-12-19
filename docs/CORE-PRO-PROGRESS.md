@@ -1,3 +1,20 @@
+## 338. JavaScript — Admin UI, reporting and offer PDF bindings (2026-12-19)
+
+**Source commits**
+- Customer table and CRM references: `cae14c18256ffc3da77822329f37b0cd54e06f7f`, `439fce3080f13e35f6a23349db7778814244689c`, `4fe97182f02681fd42fe4b52232c2848d3129973`.
+- Reporting quick links and admin top-menu URL parsing: `4ba471d790eab0b1ec9b0105326ece072d8b4f75`, `a4dc4c6c24f7bb3745fe7ed6a30fca4098b602eb`, `03cc8cabda2f4d350981b5ef06553b1499d2aae1`, `70639aa05ee5bd76b8d97e2650eaf55e300f96eb`, `dac96870d32d5954c5da722212dcbe4e9f91eee7`, `4ca30654dbe7ffc4e4e364f5c4a8c924629282bc`, `d4acb798ad08cf77e32549e24c9b654e8ba39902`.
+- Offer PDF generation, email/download and admin page reload/settings handlers: `aba51548adcf69a62c122f6e128541a9c1f75e6b`, `30baf2e6da1ea4e5e5dbfaddeebaf80426df23c0`, `2287f70ad192298ccbd38822e528dd363856c5c9`, `2117c8be61f722aac84b1ce2977ce67f9a05bc08`, `fdadaeb73111571bcf6e57f991d406b5ac510fff`, `64139a6c30fe0d8c0e8189c941706f2afc608218`, `2586dbe05f6ddc508c4493401296d3fb6b5deb2a`, `7aa683a6adec11eab58f9034e8f1c2c64e02bc17`, `15522f25961ed1227b430ca71a51fec9e23f4817`, `aaf34569994f0976fefaf2bc00d5353ac254e7a1`.
+
+**Regression-test work**
+Added assertions for immutable customer-table/CRM references, report period date boundaries and mutable day/month formatting, admin top-menu URL parsing, offer PDF inputs/arrays/custom content/font overrides, offer email/download request snapshots, AJAX page reload and logged-out group settings. Updated stale CRM section markers and declaration expectations as the source migrated from `var`/unnecessary `let` to block-scoped declarations. Test maintenance commits include `a0e4611de736821069cc77a8557f9200e087210f`, `525c3772a8fa27fe71dac716876bc0fc87c062f5`, `3ca433fd0160704d512e885af949a731182d3604`, `b9ed020e552219d5071917700055b36da2cba955`, `26a6604ccc925dcc985d689cf414b9019929aaad`, `94ff9e0dbb65409192ee9a3bdecb1ecd4f3ab9aa`, `ac7c485475b74ba77335d36b56948d6946e58c25`, `b4acbffb0062b8a272f8d261640bbbaa3646c49d`, `dce6eb86b5c50f5b98a039e44699233047042f4f`, `767ac9512b354acf6016b27c72ae3636f9d61738`, `01fe9a5595e3efd5efed8d5808d59c0eb876f4db`, `619a2ceed0011310821fe5c2006a5f491e998544`, `5eb55de2db4dcf75525fe0f958495134b52a04ae`, `f0efebfe6cf57a9aa231bc46d96c7df6a2ff9c71`, `866482206edc29fa99a9f4cd9cca243671810a33`, `8dfd9a4891d1df1eb8bee21564527368a17f1549`, `2ffbafccf429b89287258873d0408c323a2b1187`, `035207fe81d2cd35edbccbe5426e52bce5659a1d`, `d532c116ee4122cef45d00e27310d6cbbf2eaba1`, `bfa5436b90c3aeed6bac7f266ebc3db8fe95350d`, `ef6e5f33dc22257e3192ff586bd7b7f05877e96f`, `f56cbcafda91bebc4e13e82178bad6d136ee0981`.
+
+**Validation status**
+- Previous static-check runs #3107–#3110 passed for the earlier page-switch/navigation cleanup.
+- Newer runs after the customer-table/report/PDF changes are still queued or in progress. Latest visible Static checks #3155 (head `f56cbcaf`) and runtime smoke #1353 (head `aaf34569`) were **QUEUED** at the time of this entry.
+- Local Herd/browser acceptance: **NOT TESTED**.
+
+---
+
 ## 337. JavaScript — Admin page-switch immutable references (2026-12-19)
 
 **Source commits:** `5ddb437d26942461e6b246a4deff5513f3332af3`, `141055632e2944bbf89136221f75d04d7a1866c8`.
