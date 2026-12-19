@@ -248,7 +248,7 @@ test('Group Rule target and preview input snapshots are immutable const locals',
     'Group Rule preview input snapshots'
   );
 
-  assert.ok(targetSelection.includes("const selectedValue = jQuery('input[name=\\"b2bking_rule_target_group\\"]:checked').val() || jQuery('#b2bking_rule_target_group').val();"));
+  assert.ok(targetSelection.includes(String.raw`const selectedValue = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();`));
   assert.ok(!targetSelection.includes('var selectedValue ='));
   assert.ok(previewInputs.includes("const ruleName = jQuery('#b2bking_rule_name').val();"));
   assert.ok(previewInputs.includes("const conditionType = jQuery('#b2bking_rule_select_applies').val();"));
