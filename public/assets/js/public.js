@@ -5295,8 +5295,8 @@ const datavar = {
 			$('.b2bking_bulkorder_form_container_content_line_product').css('font-weight', 'bold' );
 			// get pricing details that will allow to calculate subtotals - OPTIMIZED BATCH CALL
 			// Collect all search terms first
-			var searchTerms = [];
-			var textInputs = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product');
+			const searchTerms = [];
+			const textInputs = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product');
 			
 			textInputs.forEach(function(textinput) {
 				let inputValue = $(textinput).val().split(' (')[0];
@@ -5305,7 +5305,7 @@ const datavar = {
 			
 			// Make single batch AJAX call
 			if (searchTerms.length > 0) {
-				var batchData = {
+				const batchData = {
 					action: 'b2bking_ajax_batch_search',
 					security: b2bking_display_settings.security,
 					searchValues: searchTerms,
@@ -5329,10 +5329,10 @@ const datavar = {
 					// Process each result
 					textInputs.forEach(function(textinput, index) {
 						let inputValue = $(textinput).val().split(' (')[0];
-						let results = response[inputValue];
+						const results = response[inputValue];
 						
 						if (results && results !== '"empty"'){
-							let resultsObject = JSON.parse(results);
+							const resultsObject = JSON.parse(results);
 							Object.keys(resultsObject).forEach(function (index) {
 								if (index.includes('B2BKINGPRICE')){
 									prices[index] = resultsObject[index];
