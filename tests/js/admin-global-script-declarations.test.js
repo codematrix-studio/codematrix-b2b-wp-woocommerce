@@ -876,3 +876,24 @@ test('All Products Except Select2 filter uses immutable rule snapshots', () => {
   assert.ok(!select2AllProductsExceptFilter.includes('var selectedWhat ='));
   assert.ok(!select2AllProductsExceptFilter.includes('var hideForRuleTypes ='));
 });
+
+
+const valueConditionValidationHandler = source
+  .split("addNativeDelegatedHandler('click', '#publish'")[1]
+  .split('// initialize multiple products / categories selector as Select2')[0];
+const deleteDynamicConditionHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_dynamic_rule_condition_delete_button'")[1]
+  .split('// On Rule selector change, update dynamic rule conditions')[0];
+
+test('dynamic-rule validation and deletion handlers use immutable parsed values', () => {
+  assert.ok(valueConditionValidationHandler.includes("const value = jQuery(this).find('.b2bking_dynamic_rule_condition_number').val();"));
+  assert.ok(valueConditionValidationHandler.includes("const cond = jQuery(this).find('.b2bking_dynamic_rule_condition_name').val();"));
+  assert.ok(!valueConditionValidationHandler.includes('let value ='));
+  assert.ok(!valueConditionValidationHandler.includes('let cond ='));
+  assert.ok(deleteDynamicConditionHandler.includes("const classList = $(this).attr('class').split(/\\s+/);"));
+  assert.ok(deleteDynamicConditionHandler.includes('const itemArray = item.split("_");'));
+  assert.ok(!deleteDynamicConditionHandler.includes('var itemArray ='));
+  assert.ok(!deleteDynamicConditionHandler.includes('let classList ='));
+  assert.ok(oneTimeFeeVisibilityInitializer.includes("const taxOptgroupHtml = '<optgroup label=\"Tax Options\""));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var taxOptgroupHtml ='));
+});
