@@ -1999,7 +1999,7 @@
 		}
 
 		addNativeDelegatedHandler('click', '.b2bking_reports_link', function(){
-		   	let quicklink = jQuery(this).prop('hreflang');
+		   	const quicklink = jQuery(this).prop('hreflang');
 
 		   	if (quicklink === 'thismonth'){
 		   		const date = new Date(), y = date.getFullYear(), m = date.getMonth();
