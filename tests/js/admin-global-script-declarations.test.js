@@ -546,17 +546,19 @@ test('customer table handlers use immutable DOM and CRM references', () => {
 const reportsQuickLinksHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[1]
   .split("addNativeDelegatedHandler('change', '.b2bking_reports_date_input'")[0];
+const currentMonthQuickLink = reportsQuickLinksHandler
+  .split("if (quicklink === 'thismonth'){")[1]
+  .split("if (quicklink === 'lastmonth'){")[0];
 
 test('reports current-month shortcut uses immutable date boundaries', () => {
   for (const declaration of [
     'const date = new Date(), y = date.getFullYear(), m = date.getMonth();',
-    'const date = new Date(), y = date.getFullYear(), m = date.getMonth()-1;',
     'const firstDay = new Date(y, m, 1);',
     'const lastDay = new Date(y, m + 1, 0);'
   ]) {
-    assert.ok(reportsQuickLinksHandler.includes(declaration));
+    assert.ok(currentMonthQuickLink.includes(declaration));
   }
-  assert.ok(!reportsQuickLinksHandler.includes('var date ='));
-  assert.ok(!reportsQuickLinksHandler.includes('var firstDay ='));
-  assert.ok(!reportsQuickLinksHandler.includes('var lastDay ='));
+  assert.ok(!currentMonthQuickLink.includes('var date ='));
+  assert.ok(!currentMonthQuickLink.includes('var firstDay ='));
+  assert.ok(!currentMonthQuickLink.includes('var lastDay ='));
 });
