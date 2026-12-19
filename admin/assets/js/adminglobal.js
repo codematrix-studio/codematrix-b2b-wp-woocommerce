@@ -3798,15 +3798,15 @@
 		});
 		
 		function offerCalculateTotals(){
-			var currency_symbol_used = b2bking.currency_symbol;
+			let currency_symbol_used = b2bking.currency_symbol;
 			if (currency_symbol_used === 'ر.س'){
 				currency_symbol_used = b2bking.modified_currency_symbol;
 			}
 			let total = 0;
 			// foreach item calculate subtotal
 			$('.b2bking_offer_item_quantity').each(function(){
-				let quantity = $(this).val();
-				let price = $(this).parent().parent().find('.b2bking_offer_item_price').val();
+				const quantity = $(this).val();
+				const price = $(this).parent().parent().find('.b2bking_offer_item_price').val();
 				if (quantity !== undefined && price !== undefined){
 					// set subtotal
 					total+=price*quantity;
@@ -3824,8 +3824,8 @@
 			$('#b2bking_admin_offer_textarea').val('');
 			// go through all items and list them IF they have PRICE AND QUANTITY
 			$('.b2bking_offer_item_quantity').each(function(){
-				let quantity = $(this).val();
-				let price = $(this).parent().parent().find('.b2bking_offer_item_price').val();
+				const quantity = $(this).val();
+				const price = $(this).parent().parent().find('.b2bking_offer_item_price').val();
 				if (quantity !== undefined && price !== undefined && quantity !== null && price !== null && quantity !== '' && price !== ''){
 					// Add it to string
 					let name = $(this).parent().parent().find('.b2bking_offer_item_name').val();
