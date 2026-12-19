@@ -5574,7 +5574,7 @@
 
 			// Update hidden input when selection changes
 			$('#b2bking_user_selector').on('change', function() {
-				var selectedIds = $(this).val();
+				const selectedIds = $(this).val();
 				if (selectedIds && selectedIds.length > 0) {
 					$('#b2bking_rule_select_who_replaced').val(selectedIds.join(','));
 				} else {
@@ -5592,8 +5592,8 @@
 			$('.b2bking_product_variation_ids_title').hide();
 			
 			// Add toggle button for switching between search selector and text input
-			var $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');
-			var $toggleButton = $('<button type="button" class="b2bking-toggle-input b2bking-rules-toggle" title="'+b2bking.switch_to_text+'" style="position: absolute; right: 6px; top: 2px; background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
+			const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');
+			const $toggleButton = $('<button type="button" class="b2bking-toggle-input b2bking-rules-toggle" title="'+b2bking.switch_to_text+'" style="position: absolute; right: 6px; top: 2px; background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
 			$rulesContainer.css('position', 'relative').prepend($toggleButton);
 			
 			// Toggle functionality for rules
@@ -5633,7 +5633,7 @@
 						},
 					data: function (params) {
 						// Get selected search types
-						var searchTypes = [];
+						const searchTypes = [];
 						if ($('#search_products').is(':checked')) searchTypes.push('products');
 						if ($('#search_categories').is(':checked')) searchTypes.push('categories');
 						if ($('#search_tags').is(':checked')) searchTypes.push('tags');
@@ -5664,7 +5664,7 @@
 
 			// Update hidden input when selection changes
 			$('#b2bking_content_selector').on('change', function() {
-				var selectedIds = $(this).val();
+				const selectedIds = $(this).val();
 				if (selectedIds && selectedIds.length > 0) {
 					$('#b2bking_rule_select_applies_replaced').val(selectedIds.join(','));
 				} else {
