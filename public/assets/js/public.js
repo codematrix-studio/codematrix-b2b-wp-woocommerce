@@ -5459,15 +5459,15 @@ const datavar = {
 
 		// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.
 		document.body.addEventListener('change', function(event){
-			var select = event.target.closest('.b2bking_purchaselist_productpage_select');
+			const select = event.target.closest('.b2bking_purchaselist_productpage_select');
 			if (!select) return;
-			var wrap = select.closest('.b2bking_purchaselist_productpage_wrap');
+			const wrap = select.closest('.b2bking_purchaselist_productpage_wrap');
 			if (!wrap) return;
-			var status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
+			const status = wrap.querySelector('.b2bking_purchaselist_productpage_status');
 			if (status) status.textContent = '';
 			updateProductPagePurchaseList(wrap);
 			if (select.value === 'create'){
-				var nameInput = wrap.querySelector('.b2bking_purchaselist_productpage_name');
+				const nameInput = wrap.querySelector('.b2bking_purchaselist_productpage_name');
 				if (nameInput) nameInput.focus();
 			}
 		});
