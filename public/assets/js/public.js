@@ -5739,7 +5739,7 @@ const datavar = {
 				});
 
 				if (parseInt(b2bking_display_settings.tiered_active_price_overwrite_range) === 1){
-					var activeprice = $('.b2bking_tiered_active_price').text();
+					const activeprice = $('.b2bking_tiered_active_price').text();
 					if ($.trim(activeprice) !== ''){
 						$('.b2bking_tiered_active_price').css('display','none');
 						$('.b2bking_tiered_range_replaced').css('display','none');
@@ -5757,13 +5757,13 @@ const datavar = {
 		function b2bkingGetRangePriceText($el){
 		    if (!$el.length) return '';
 		    // Prefer sale price (ins) over regular (del) when both exist
-		    var $ins = $el.find('ins').first();
-		    var raw;
+		    const $ins = $el.find('ins').first();
+		    let raw;
 		    if ($ins.length){
 		        raw = $ins.text();
 		    } else {
 		        // Clone and strip <del> so we don't pick it up on non-sale items either
-		        var $clone = $el.clone();
+		        const $clone = $el.clone();
 		        $clone.find('del').remove();
 		        raw = $clone.text();
 		    }
