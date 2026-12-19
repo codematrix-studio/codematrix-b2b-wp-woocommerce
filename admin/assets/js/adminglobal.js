@@ -3037,7 +3037,7 @@
 
 		// Checks the selected Product Visibility option and hides or shows Automatic / Manual visibility options
 		function updateProductVisibilityOptions(){
-			let selectedValue = $("#b2bking_product_visibility_override").children("option:selected").val();
+			const selectedValue = $("#b2bking_product_visibility_override").children("option:selected").val();
 			if(selectedValue === "manual") {
 		      	$("#b2bking_metabox_product_categories_wrapper").css("display","none");
 		      	$("#b2bking_product_visibility_override_options_wrapper").css("display","block");
@@ -3062,7 +3062,7 @@
 		showHideMultipleAgentsSelector();
 		addNativeDelegatedHandler('change', '#b2bking_rule_select_agents_who', showHideMultipleAgentsSelector);
 		function showHideMultipleAgentsSelector(){
-			let selectedValue = $('#b2bking_rule_select_agents_who').val();
+			const selectedValue = $('#b2bking_rule_select_agents_who').val();
 			if (selectedValue === 'multiple_options'){
 				$('#b2bking_select_multiple_agents_selector').css('display','block');
 			} else {
@@ -3118,9 +3118,9 @@
 		// #b2bking_rule_select_applies is initialized with Select2; retain its jQuery change event.
 		$('#b2bking_rule_select_applies').on('change', showHideMultipleProductsCategoriesSelector);
 		function showHideMultipleProductsCategoriesSelector(){
-			let selectedValue = $('#b2bking_rule_select_applies').val();
-			let hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];
-			let selectedWhat = $('#b2bking_rule_select_what').val();
+			const selectedValue = $('#b2bking_rule_select_applies').val();
+			const hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];
+			const selectedWhat = $('#b2bking_rule_select_what').val();
 			if ( (selectedValue === 'multiple_options' && selectedWhat !== 'tax_exemption_user') || (selectedValue === 'excluding_multiple_options' && selectedWhat !== 'tax_exemption_user')){
 				$('#b2bking_select_multiple_product_categories_selector').css('display','block');
 			} else {
