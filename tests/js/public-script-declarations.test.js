@@ -1705,4 +1705,19 @@ test('variation Required Multiple handler uses immutable form and utility snapsh
   assert.ok(variationRequiredMultipleHandler.includes("quantityInput.attr('step', step)") || variationRequiredMultipleHandler.includes(".attr('step', step)"));
   assert.ok(variationRequiredMultipleHandler.includes(".attr('min', minQuantity)"));
   assert.ok(variationRequiredMultipleHandler.includes(".attr('max', maxQuantity)"));
+
+  assert.ok(variationRequiredMultipleHandler.includes("let maxQuantity = variation.max_qty === '' || variation.max_qty === null || typeof variation.max_qty === 'undefined'"));
+  assert.ok(variationRequiredMultipleHandler.includes('maxQuantity = Math.max(minQuantity, maxQuantity);'));
+  assert.ok(!variationRequiredMultipleHandler.includes('var maxQuantity ='));
+
+  assert.ok(variationRequiredMultipleHandler.includes("let step = variation.step === '' || variation.step === null || typeof variation.step === 'undefined'"));
+  assert.ok(variationRequiredMultipleHandler.includes('step = 1;'));
+  assert.ok(!variationRequiredMultipleHandler.includes('var step ='));
+
+  assert.ok(variationRequiredMultipleHandler.includes('let quantity = quantityUtils.parseQuantity(quantityInput.val(), minQuantity);'));
+  assert.ok(variationRequiredMultipleHandler.includes('quantity = Math.min(maxQuantity, Math.max(minQuantity, quantity));'));
+  assert.ok(!variationRequiredMultipleHandler.includes('var quantity ='));
+
+  assert.ok(variationRequiredMultipleHandler.includes("const roundedUpQuantity = quantityUtils.alignQuantity(quantity, minQuantity, step, 'ceil');"));
+  assert.ok(!variationRequiredMultipleHandler.includes('var roundedUpQuantity ='));
 });
