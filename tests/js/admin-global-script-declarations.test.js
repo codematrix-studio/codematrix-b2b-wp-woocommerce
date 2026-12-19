@@ -369,3 +369,16 @@ test('reports loader captures immutable page, request and error-handler snapshot
   assert.ok(reportsRequestInitializer.includes('reportsRequest.fail(function(xhr, status, error)'));
   assert.ok(reportsRequestInitializer.includes('latest_reports_data = data;'));
 });
+
+
+const reportExportInitializer = source
+  .split('function create_download_report(format){')[1]
+  .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[0];
+
+test('report export keeps the DataTables instance reference immutable through destruction', () => {
+  assert.ok(reportExportInitializer.includes("const reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({"));
+  assert.ok(!reportExportInitializer.includes("var reportstable ="));
+  assert.ok(!reportExportInitializer.includes("let reportstable ="));
+  assert.ok(reportExportInitializer.includes("reportstable.destroy();"));
+  assert.ok(reportExportInitializer.includes("jQuery('#b2bking_admin_reports_export_table').css('display','none');"));
+});
