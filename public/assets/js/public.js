@@ -5666,21 +5666,21 @@ const datavar = {
 					inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantity, 0);
 				}
 
-				var cartQuantity = 0;
+				let cartQuantity = 0;
 				if (parseInt(b2bking_display_settings.add_cart_quantity_tiered_table) === 1){
 					if (b2bking_display_settings.cart_quantities[productid] !== undefined){
 						cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productid], 0);
 					}
-					var totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+					const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
 					if (totalCartQuantity !== 0){
 						cartQuantity = totalCartQuantity;
 					}
 				}
 
-				var totalQuantity = inputQuantity + cartQuantity;
-				var setOriginalPrice = false;
+				const totalQuantity = inputQuantity + cartQuantity;
+				let setOriginalPrice = false;
 
-				var originalPriceAttempt = b2bkingGetRangePriceText($('.summary .b2bking_tiered_range_replaced').first());
+				const originalPriceAttempt = b2bkingGetRangePriceText($('.summary .b2bking_tiered_range_replaced').first());
 				if (originalPriceAttempt){
 					$('.b2bking_tiered_active_price').text(originalPriceAttempt);
 					setOriginalPrice = true;
