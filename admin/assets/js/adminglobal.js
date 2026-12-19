@@ -4340,10 +4340,10 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-			  		var fields = $('#b2bking_admin_user_fields_string').val();
-		    		var fieldsArray = fields.split(',');
+			  		const fields = $('#b2bking_admin_user_fields_string').val();
+		    		const fieldsArray = fields.split(',');
 
-					var datavar = {
+					const datavar = {
 			            action: 'b2bkingupdateuserdata',
 			            security: b2bking.security,
 			            userid: $('#b2bking_admin_user_id').val(),
@@ -4355,8 +4355,8 @@
 
 			        function myFunction(item, index) {
 			        	if (item.length !== 0) {
-			        		let key = 'field_' + item;
-			        		var checkboxInputs = $('input[name="b2bking_custom_field_' + item + '[]"]');
+			        		const key = 'field_' + item;
+			        		const checkboxInputs = $('input[name="b2bking_custom_field_' + item + '[]"]');
 			        		if (checkboxInputs.length !== 0) {
 			        			var values = {};
 			        			checkboxInputs.each(function() {
