@@ -4654,7 +4654,7 @@ const datavar = {
 				const searchToken = b2bking_begin_bulkorder_search(creamSearchField);
 				const searchValue = String(creamSearchField.value || '');
 				const mainthis = $(creamSearchField);
-				var mainthisparent = $(mainthis).parent().parent().parent().parent();
+				const mainthisparent = $(mainthis).parent().parent().parent().parent();
 
 		        if (mainthis.length > 0){ // min x chars
 
@@ -4668,11 +4668,11 @@ const datavar = {
 		        		// if in the last 2 seconds there's been no new searches or input
 		        		if (b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)){
 
-		        			var excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();
-		        			var productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();
-		        			var tagval = $(mainthisparent).find('.b2bking_bulkorder_tag').val();
+		        			const excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();
+		        			const productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();
+		        			const tagval = $(mainthisparent).find('.b2bking_bulkorder_tag').val();
 
-		        			var categoryval = $(mainthisparent).find('.b2bking_bulkorder_category').val();
+		        			const categoryval = $(mainthisparent).find('.b2bking_bulkorder_category').val();
 		        			var sortby = $(mainthisparent).find('.b2bking_bulkorder_sortby').val();
 		        			var instock = $(mainthisparent).find('.b2bking_bulkorder_instock').val();
 
