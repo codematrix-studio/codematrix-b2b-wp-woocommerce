@@ -643,6 +643,9 @@ test('offer PDF logo setup uses immutable references and a mutable data URL', ()
     "const imgToExport = document.getElementById('b2bking_img_logo');",
     "const canvas = document.createElement('canvas');",
     'const thumbnails = [];'
+    "const idimg = 'b2bking_img_logo'+thumbnr;",
+    'const imgToExport = document.getElementById(idimg);',
+    'const datau = canvas.toDataURL("image/png");'
   ]) {
     assert.ok(offerPdfInitializer.includes(declaration));
   }
