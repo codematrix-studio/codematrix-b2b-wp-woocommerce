@@ -5720,21 +5720,21 @@ const datavar = {
 				$('.b2bking_tiered_total_price').html(totalpricevalue2.toFixed(b2bking_display_settings.woo_price_decimals) + ' <span class="b2bking_total_price_currency_symbol">' + b2bking_display_settings.currency_symbol + '</span>');
 
 				$('.b2bking_shop_table.b2bking_productid_' + productid + ' tr td:nth-child(1)').each(function(){
-					var rangeText = $(this).data('range').toString();
+					const rangeText = $(this).data('range').toString();
 					if (!window.B2bkingTieredPricingUtils.matchesRange(totalQuantity, rangeText)){
 						return;
 					}
 
 					$(this).parent().find('td').addClass('b2bking_has_color');
-					var priceColumn = parseInt(b2bking_display_settings.is_enabled_discount_table) === 1 ? 3 : 2;
-					var priceCell = $(this).parent().find('td:nth-child(' + priceColumn + ')');
-					var textuse = priceCell.find('ins').text();
+					const priceColumn = parseInt(b2bking_display_settings.is_enabled_discount_table) === 1 ? 3 : 2;
+					const priceCell = $(this).parent().find('td:nth-child(' + priceColumn + ')');
+					let textuse = priceCell.find('ins').text();
 					if ($.trim(textuse) === ''){
 						textuse = priceCell.text();
 					}
 					$('.b2bking_tiered_active_price').text(textuse);
 
-					var totalpricevalue = priceCell.find('.b2bking_hidden_tier_value').val() * inputQuantity;
+					const totalpricevalue = priceCell.find('.b2bking_hidden_tier_value').val() * inputQuantity;
 					$('.b2bking_tiered_total_price').html(totalpricevalue.toFixed(b2bking_display_settings.woo_price_decimals) + ' <span class="b2bking_total_price_currency_symbol">' + b2bking_display_settings.currency_symbol + '</span>');
 				});
 
