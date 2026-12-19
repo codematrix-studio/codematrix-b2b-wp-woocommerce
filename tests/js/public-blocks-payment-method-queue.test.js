@@ -12,7 +12,7 @@ const source = fs.readFileSync(
 );
 
 function extractQueueSource() {
-  const startMarker = 'var b2bkingBlocksPaymentMethodUpdateGeneration = 0;';
+  const startMarker = 'let b2bkingBlocksPaymentMethodUpdateGeneration = 0;';
   const endMarker = '\n\t\t\t});\n\t\t\t\n\t\t}';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Blocks payment-method queue must exist');
