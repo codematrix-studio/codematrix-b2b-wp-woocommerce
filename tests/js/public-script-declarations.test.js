@@ -69,6 +69,9 @@ const variationRequiredMultipleHandler = source
 const blocksPaymentMethodUpdateHandler = source
   .split('// Serialize Store API payment-method session updates.')[1]
   .split('function refreshmethods()')[0];
+const paymentMethodSharedState = source
+  .split('// payment method discounts fees on order pay page')[1]
+  .split('function b2bking_send_pending_blocks_payment_method_update()')[0];
 const orderPayRefreshMethodsHandler = source
   .split('function refreshmethods(){')[1]
   .split('// Normalize classic bulk-order quantities')[0];
@@ -1847,4 +1850,28 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   assert.ok(!bulkVariationVisibilityHelper.includes('var attributeClass ='));
   assert.ok(!bulkVariationVisibilityHelper.includes('var anyClass ='));
   assert.ok(bulkVariationVisibilityHelper.includes('if (!$row.hasClass(attributeClass) && !$row.hasClass(anyClass))'));
+});
+
+
+test('payment method refresh and Blocks queue state remains mutable with let', () => {
+  for (const declaration of [
+    'let b2bkingOrderPayRefreshGeneration = 0;',
+    'let b2bkingBlocksPaymentMethodUpdateGeneration = 0;',
+    'let b2bkingBlocksPaymentMethodUpdateInFlight = false;',
+    'let b2bkingBlocksPaymentMethodUpdatePending = null;'
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  for (const name of [
+    'b2bkingOrderPayRefreshGeneration',
+    'b2bkingBlocksPaymentMethodUpdateGeneration',
+    'b2bkingBlocksPaymentMethodUpdateInFlight',
+    'b2bkingBlocksPaymentMethodUpdatePending'
+  ]) {
+    assert.ok(!source.includes('var ' + name + ' ='));
+  }
+  assert.ok(source.includes('b2bkingOrderPayRefreshGeneration += 1') || source.includes('++b2bkingOrderPayRefreshGeneration'));
+  assert.ok(paymentMethodSharedState.includes('b2bkingBlocksPaymentMethodUpdatePending = null;'));
+  assert.ok(paymentMethodSharedState.includes('b2bkingBlocksPaymentMethodUpdateInFlight = true;'));
+  assert.ok(blocksPaymentMethodUpdateHandler.includes('b2bkingBlocksPaymentMethodUpdateGeneration += 1;'));
 });
