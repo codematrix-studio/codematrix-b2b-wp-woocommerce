@@ -1182,3 +1182,26 @@ test('bulk variation request and registration print snapshots use immutable refe
   assert.ok(printRegistrationDataHandler.includes('document.body.innerHTML = printContents;'));
   assert.ok(printRegistrationDataHandler.includes('document.body.innerHTML = originalContents;'));
 });
+
+
+const sortableTypeInitializer = source
+  .split('function enable_sortable_type(type){')[1]
+  .split("if (parseInt(jQuery('.post-type-b2bking_custom_field').length)")[0];
+
+test('admin list sorting uses immutable row, table and request snapshots', () => {
+  for (const declaration of [
+    "const cols    =   jQuery(currentItem).children('td:visible').length + 1;",
+    'const post_type           =   type;',
+    'const $tbody = jQuery(this);',
+    "const order               =   jQuery('#the-list').sortable('serialize');",
+    'const queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : post_type, "order" : order};'
+  ]) {
+    assert.ok(sortableTypeInitializer.includes(declaration));
+  }
+  assert.ok(!sortableTypeInitializer.includes('var cols'));
+  assert.ok(!sortableTypeInitializer.includes('var post_type'));
+  assert.ok(!sortableTypeInitializer.includes('var $tbody'));
+  assert.ok(!sortableTypeInitializer.includes('var order'));
+  assert.ok(!sortableTypeInitializer.includes('var queryString'));
+  assert.ok(sortableTypeInitializer.includes('var previousRows = $tbody.data'));
+});
