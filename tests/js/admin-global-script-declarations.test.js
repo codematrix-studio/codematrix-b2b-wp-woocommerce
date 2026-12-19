@@ -412,7 +412,7 @@ test('dashboard chart uses immutable selector, date and SVG definitions referenc
     assert.ok(dashboardChartInitializer.includes(declaration));
   }
 
-  for (const name of ['selectValue', 'date', 'd', 'defs']) {
+  for (const name of ['selectValue', 'date', 'd', 'defs', 'chart']) {
     assert.ok(!dashboardChartInitializer.includes('var ' + name + ' ='));
   }
 
@@ -1737,4 +1737,18 @@ test('reports chart keeps a single mutable chart reference across its two plots'
   assert.ok(reportsChartInitializer.includes('chart = [chart];'));
   assert.ok(!reportsChartInitializer.includes('var chart ='));
   assert.equal((reportsChartInitializer.match(/let chart =/g) || []).length, 1);
+});
+
+
+test('dashboard chart series use one mutable binding per period-dependent value', () => {
+  for (const declaration of ['let labelsdraw;', 'let seriesdrawb2b;', 'let seriesdrawb2c;']) {
+    assert.ok(dashboardChartInitializer.includes(declaration));
+    assert.equal(dashboardChartInitializer.split(declaration).length - 1, 1);
+  }
+  for (const name of ['labelsdraw', 'seriesdrawb2b', 'seriesdrawb2c']) {
+    assert.ok(!dashboardChartInitializer.includes('var ' + name + ' ='));
+  }
+  assert.ok(dashboardChartInitializer.includes("let chart = new Chartist.Line('.campaign', {"));
+  assert.ok(dashboardChartInitializer.includes('chart = [chart];'));
+  assert.ok(!dashboardChartInitializer.includes('var chart ='));
 });
