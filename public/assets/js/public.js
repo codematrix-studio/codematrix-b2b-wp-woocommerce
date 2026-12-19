@@ -5791,10 +5791,10 @@ const datavar = {
 		}
 
 		function showHideCheckout(){
-			var createAccountCheckbox = document.getElementById('createaccount');
-			var shouldShowFields = !createAccountCheckbox || createAccountCheckbox.checked;
-			var registrationFields = document.querySelectorAll('#b2bking_checkout_registration_main_container_fields, .b2bking_registration_roles_dropdown_section');
-			var requiredFields = document.querySelectorAll('.b2bking_custom_field_req_required');
+			const createAccountCheckbox = document.getElementById('createaccount');
+			const shouldShowFields = !createAccountCheckbox || createAccountCheckbox.checked;
+			const registrationFields = document.querySelectorAll('#b2bking_checkout_registration_main_container_fields, .b2bking_registration_roles_dropdown_section');
+			const requiredFields = document.querySelectorAll('.b2bking_custom_field_req_required');
 
 			registrationFields.forEach(function(element){
 				element.style.display = shouldShowFields ? 'block' : 'none';
