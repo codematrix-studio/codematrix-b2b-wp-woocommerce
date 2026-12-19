@@ -78,6 +78,9 @@ const bulkOrderAddMultipleCartHandler = bulkOrderSection
 const bulkOrderSingleIndigoAddHandler = bulkOrderSection
   .split('// add to cart button')[1]
   .split('function stock_order_form_add(qtyaddable')[0];
+const bulkOrderStockAddHandler = bulkOrderSection
+  .split('function stock_order_form_add(qtyaddable')[1]
+  .split('function orderformadd(datavar')[0];
 const bulkOrderVariationVisibilityHandler = bulkOrderSection.split('// Переключение видимости вариаций в cream bulk-order.')[1].split('// Возврат к началу bulk-order списка.')[0];
 const bulkOrderBackTopHandler = bulkOrderSection.split('// Возврат к началу bulk-order списка.')[1].split('// Запускаем первый поиск стандартным DOM-событием.')[0];
 const createSubaccountHandler = subaccountsSection.split('// On clicking "Create new subaccount"')[1].split('// On clicking "Update subaccount"')[0];
@@ -1036,4 +1039,22 @@ test('single Indigo add-to-cart handler uses scoped click and fallback bindings'
   assert.ok(bulkOrderSingleIndigoAddHandler.includes("let theme = '';"));
   assert.ok(bulkOrderSingleIndigoAddHandler.includes("theme = 'cream';"));
   assert.ok(!bulkOrderSingleIndigoAddHandler.includes("var theme = '';"));
+});
+
+
+test('stock_order_form_add uses immutable request and collection bindings', () => {
+  assert.ok(bulkOrderStockAddHandler.includes('const datavar = {'));
+  assert.ok(!bulkOrderStockAddHandler.includes('var datavar = {'));
+  assert.ok(bulkOrderStockAddHandler.includes('datavar.attributes = attributes;'));
+  assert.ok(bulkOrderStockAddHandler.includes('datavar.customdata = customdata;'));
+  assert.ok(bulkOrderStockAddHandler.includes('datavar.qtyaddable = qtyaddable;'));
+  assert.ok(bulkOrderStockAddHandler.includes('datavar.thisbutton = thisbutton;'));
+
+  assert.ok(bulkOrderStockAddHandler.includes('const attributes = [];'));
+  assert.ok(!bulkOrderStockAddHandler.includes('var attributes = [];'));
+  assert.ok(bulkOrderStockAddHandler.includes("attributes.push($(this).attr('id')+'='+$(this).val());"));
+
+  assert.ok(bulkOrderStockAddHandler.includes('const customdata = [];'));
+  assert.ok(!bulkOrderStockAddHandler.includes('var customdata = [];'));
+  assert.ok(bulkOrderStockAddHandler.includes('customdata.push($(this).val());'));
 });
