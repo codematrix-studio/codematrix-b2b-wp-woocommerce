@@ -6082,15 +6082,15 @@ const datavar = {
 		// Увеличение изображения товара в bulk-order форме.
 		document.addEventListener('mousemove', function(event){
 			if (!event.target.closest) return;
-			var image = event.target.closest('.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image');
+			const image = event.target.closest('.b2bking_bulkorder_indigo_product_container .b2bking_bulkorder_indigo_image');
 			if (!image) return;
-			var container = image.closest('.b2bking_bulkorder_indigo_product_container');
-			var preview = container ? container.querySelector('.b2bking_image_preview') : null;
-			var imageSource = image.getAttribute('src');
+			const container = image.closest('.b2bking_bulkorder_indigo_product_container');
+			const preview = container ? container.querySelector('.b2bking_image_preview') : null;
+			const imageSource = image.getAttribute('src');
 			if (!preview || !imageSource) return;
 			preview.style.display = '';
 			preview.style.backgroundImage = 'url("' + imageSource.replace('-150x150', '') + '")';
-			var bounds = container.getBoundingClientRect();
+			const bounds = container.getBoundingClientRect();
 			preview.style.left = (event.clientX - bounds.left + 20) + 'px';
 			preview.style.top = (event.clientY - bounds.top + 20) + 'px';
 		});
