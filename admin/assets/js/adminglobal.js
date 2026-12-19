@@ -2429,7 +2429,7 @@
 
 		/* Special Groups: B2C Users and Guests - Payment and Shipping Methods */
 		addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button', function(){
-			let datavar = {
+			const datavar = {
 	            action: 'b2bking_b2c_special_group_save_settings',
 	            security: b2bking.security,
 	        };
