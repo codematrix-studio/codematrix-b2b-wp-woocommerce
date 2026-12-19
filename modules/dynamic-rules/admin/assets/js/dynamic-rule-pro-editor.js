@@ -2469,7 +2469,7 @@ function initializeSelect2Search() {
                 return;
             }
 
-            var searchInput = jQuery('.select2-search__field');
+            const searchInput = jQuery('.select2-search__field');
             if (searchInput.length && searchInput.val().length >= 3) {
                 jQuery('#b2bking_content_selector_pro').trigger('select2:open');
                 searchInput.trigger('input');
@@ -2512,7 +2512,7 @@ function initializeSpecificUsersSelector() {
         
         // Handle select2 clear (general X button) by destroying and recreating
         jQuery('#b2bking_specific_users_selector_pro').on('select2:clear', function() {
-            var $select = jQuery(this);
+            const $select = jQuery(this);
             isClearing = true;
             
             scheduleDynamicRuleEditorTimeout(function() {
@@ -2553,12 +2553,12 @@ function initializeSpecificUsersSelector() {
                 return;
             }
             
-            var $select = jQuery(this);
-            var unselectedValue = e.params.data.id;
+            const $select = jQuery(this);
+            const unselectedValue = e.params.data.id;
             
             scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened
-                var currentValues = $select.val() || [];
+                const currentValues = $select.val() || [];
                 
                 $select.select2('destroy');
                 $select.select2({

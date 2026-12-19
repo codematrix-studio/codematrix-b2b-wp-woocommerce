@@ -783,3 +783,22 @@ test('Dynamic Rules Select2 selection handlers use const for selected-value snap
   assert.ok(initializer.includes('const unselectedValue = e.params.data.id;'));
   assert.doesNotMatch(initializer, /var (data|newValues|selectedIds|unselectedValue) =/);
 });
+
+
+test('Dynamic Rules user Select2 handlers use const for search and selection snapshots', () => {
+  const searchInitializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSelect2Search() {'),
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
+  );
+  const userInitializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {'),
+    dynamicEditor.indexOf('function initializeMultipleOptionsSelector() {')
+  );
+
+  assert.ok(searchInitializer.includes("const searchInput = jQuery('.select2-search__field');"));
+  assert.equal((userInitializer.match(/const \$select = jQuery\(this\);/g) || []).length, 2);
+  assert.ok(userInitializer.includes('const unselectedValue = e.params.data.id;'));
+  assert.ok(userInitializer.includes('const currentValues = $select.val() || [];'));
+  assert.doesNotMatch(searchInitializer, /var searchInput =/);
+  assert.doesNotMatch(userInitializer, /var (unselectedValue|currentValues) =/);
+});
