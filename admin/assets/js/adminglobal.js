@@ -5361,7 +5361,7 @@
 			
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
-					let status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
+					const status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
 					if (!$(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
@@ -5379,7 +5379,7 @@
 		addNativeDelegatedHandler('click', '.b2bking_toolbar_disable', function(){
 			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
 				if ($(this).is(':checked')){
-					let status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
+					const status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
 					if ($(status).is(':checked')){
 						// add rules in queue 
 						if (jQuery('.type-b2bking_rule').length > 0){
@@ -5420,7 +5420,7 @@
 
 		// search bar searches real post
 		addNativeDelegatedHandler('input', '.b2bking_searchbar_input', function(){
-			let text = $(this).val();
+			const text = $(this).val();
 			$('#post-search-input').val(text);
 		});
 
@@ -5440,7 +5440,7 @@
 		// Hide toolbar settings on outside click. This listener belongs to the current
 		// initialize_elements() pass and is aborted when AJAX navigation reinitializes the page.
 		document.addEventListener('click', function(event) {
-			var target = event.target instanceof Element ? event.target : null;
+			const target = event.target instanceof Element ? event.target : null;
 			if (target && target.id !== 'b2bking_toolbar_settings_tab' && target.id !== 'b2bking_toolbar_settings') {
 				$("#b2bking_toolbar_settings_tab").addClass('b2bking_toolbar_settings_tab_inactive');
 				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
@@ -5448,7 +5448,7 @@
 		}, { signal: b2bkingAdminEventsController.signal });
 		// on click on number of posts per page
 		addNativeDelegatedHandler('click', '.b2bking_show_per_page_number', function(){
-			let value = parseInt($(this).text());
+			const value = parseInt($(this).text());
 			// save and show "saved successfully"
 			var datavar = {
 		        action: 'b2bking_save_posts_per_page',
