@@ -655,6 +655,7 @@ test('offer PDF logo setup uses immutable references and a mutable data URL', ()
     'const custom_content_center_1 = b2bking.custom_content_center_1;',
     'const custom_content_center_2 = b2bking.custom_content_center_2;',
     'const custom_content_left_1 = b2bking.custom_content_left_1;',
+    'const custom_content_left_2 = b2bking.custom_content_left_2;',
     "const field = $('#b2bking_offers_thumbnails_str').val();",
     "const itemsArray = field.split('|');",
     "const names = $('#b2bking_offers_names_str').val();",
@@ -685,4 +686,13 @@ test('offer PDF counters and mutable title use let declarations', () => {
   for (const name of ['thumbnr', 'namenr', 'customtexttitle']) {
     assert.ok(!offerPdfInitializer.includes('var ' + name + ' ='));
   }
+});
+
+
+test('offer PDF document definition remains mutable for font overrides', () => {
+  assert.ok(offerPdfInitializer.includes('let docDefinition = {'));
+  assert.ok(!offerPdfInitializer.includes('var docDefinition = {'));
+  assert.ok(offerPdfInitializer.includes("docDefinition = {"));
+  assert.ok(offerPdfInitializer.includes("if(b2bking.pdf_download_lang === 'thai')"));
+  assert.ok(offerPdfInitializer.includes("if(b2bking.pdf_download_font !== 'standard')"));
 });
