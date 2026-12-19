@@ -1729,3 +1729,12 @@ test('placeholder Enter handler uses an immutable key code and offer selector mo
   assert.ok(offerProductSelectorInitializer.includes('isTextMode = false;'));
   assert.ok(offerProductSelectorInitializer.includes('isTextMode = true;'));
 });
+
+
+test('reports chart keeps a single mutable chart reference across its two plots', () => {
+  assert.ok(reportsChartInitializer.includes("let chart = new Chartist.Line('.campaign', {"));
+  assert.ok(reportsChartInitializer.includes("chart = new Chartist.Line('.campaign2', {"));
+  assert.ok(reportsChartInitializer.includes('chart = [chart];'));
+  assert.ok(!reportsChartInitializer.includes('var chart ='));
+  assert.equal((reportsChartInitializer.match(/let chart =/g) || []).length, 1);
+});
