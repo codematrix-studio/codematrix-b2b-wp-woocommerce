@@ -822,3 +822,25 @@ test('dynamic-rule condition setup uses immutable parsed snapshots and mutable c
   assert.ok(!dynamicConditionSetup.includes('var itemArray ='));
   assert.ok(!dynamicConditionSetup.includes('let conditionsArray ='));
 });
+
+
+const oneTimeFeeVisibilityInitializer = source
+  .split('function updateOneTimeFeeVisibility() {')[1]
+  .split('function updateAllProductsExceptVisibility() {')[0];
+
+test('one-time fee visibility uses immutable rule and DOM references', () => {
+  for (const declaration of [
+    "const selectedWhat = $('#b2bking_rule_select_what').val();",
+    "const oneTimeOption = $('#b2bking_one_time');",
+    "const taxOptgroup = $('#b2bking_tax_options_optgroup');",
+    "const appliesSelect = $('#b2bking_rule_select_applies');",
+    "const cartOptgroup = $('#b2bking_cart_total_optgroup');"
+  ]) {
+    assert.ok(oneTimeFeeVisibilityInitializer.includes(declaration));
+  }
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var selectedWhat ='));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var oneTimeOption ='));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var taxOptgroup ='));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var appliesSelect ='));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var cartOptgroup ='));
+});
