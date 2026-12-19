@@ -2519,7 +2519,7 @@
 
 			// get all thumbnails 
 			const thumbnails = [];
-			var thumbnr = 0;
+			let thumbnr = 0;
 			if (parseInt(b2bking.offers_images_setting) === 1){
 				const field = $('#b2bking_offers_thumbnails_str').val();
 				const itemsArray = field.split('|');
@@ -2542,16 +2542,16 @@
 
 			const names = $('#b2bking_offers_names_str').val();
 			const namesArray = names.split('*|||*');
-			var namenr=0;
+			let namenr=0;
 
 			thumbnr = 0;
 			const customtext = jQuery('#b2bking_offer_customtext_textarea').val();
-			var customtexttitle = b2bking.offer_custom_text;
+			let customtexttitle = b2bking.offer_custom_text;
 			if (customtext.length === 0){
 				customtexttitle = '';
 			}
 
-			var bodyarray = [];
+			const bodyarray = [];
 			bodyarray.push([{ text: b2bking.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
 
 			jQuery('.b2bking_offer_line_number').each(function(i){
@@ -2591,7 +2591,7 @@
 				};
 			}
 
-			var contentarray =[
+			const contentarray =[
 					{ text: b2bking.offer_details, fontSize: 14, bold: true, margin: [0, 20, 0, 20] },
 					{
 						style: 'tableExample',
