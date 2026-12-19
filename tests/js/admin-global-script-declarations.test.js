@@ -819,7 +819,7 @@ test('dynamic-rule condition setup uses immutable parsed snapshots and mutable c
   assert.ok(dynamicConditionSetup.includes('let i=1;'));
   assert.ok(addDynamicConditionHandler.includes('let currentNumber;'));
   assert.ok(addDynamicConditionHandler.includes('let nextNumber;'));
-  assert.ok(!dynamicConditionSetup.includes('var itemArray ='));
+  assert.ok(!addDynamicConditionHandler.includes('var itemArray ='));
   assert.ok(!dynamicConditionSetup.includes('let conditionsArray ='));
 });
 
