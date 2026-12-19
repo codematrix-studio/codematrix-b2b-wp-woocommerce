@@ -3721,13 +3721,13 @@
 			if (parseInt(b2bking.offers_disable_ajax) === 0){
 				// Add a fresh, empty modern product selector
 				const $textInput = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_item_name');
-				let $modernSelectorHtml = '<div class="b2bking_offer_product_selector_container"><select class="b2bking_offer_product_selector_modern" multiple="multiple" style="width: 100%;display:none"></select></div>';
+				const $modernSelectorHtml = '<div class="b2bking_offer_product_selector_container"><select class="b2bking_offer_product_selector_modern" multiple="multiple" style="width: 100%;display:none"></select></div>';
 				$textInput.after($modernSelectorHtml);
 				
 				// Add toggle button for new row
-				let $container = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector_container');
-				let $inputContainer = $container.closest('.b2bking_offer_input_container');
-				let $toggleButton = $('<button type="button" class="b2bking-toggle-input" title="'+b2bking.switch_to_text+'" style="position: absolute; left: 210px; top: 9px; transform: translateY(-50%); background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
+				const $container = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector_container');
+				const $inputContainer = $container.closest('.b2bking_offer_input_container');
+				const $toggleButton = $('<button type="button" class="b2bking-toggle-input" title="'+b2bking.switch_to_text+'" style="position: absolute; left: 210px; top: 9px; transform: translateY(-50%); background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
 				$inputContainer.append($toggleButton);
 				
 				// Toggle functionality for new row
@@ -3774,7 +3774,7 @@
 		jQuery('body')
 			.off('change.b2bkingOfferProductSelector', '.b2bking_offer_product_selector')
 			.on('change.b2bkingOfferProductSelector', '.b2bking_offer_product_selector', function(){
-				let price = jQuery(this).find('option:selected').data('price');
+				const price = jQuery(this).find('option:selected').data('price');
 				if (price !== '' && price !== undefined){
 					$(this).parent().parent().find('.b2bking_offer_item_price').val(price);
 					$(this).parent().parent().find('.b2bking_offer_item_quantity').val(1); // set qty to 1 by default
