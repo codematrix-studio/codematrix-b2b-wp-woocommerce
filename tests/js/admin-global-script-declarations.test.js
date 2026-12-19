@@ -514,3 +514,18 @@ test('product form compaction uses immutable entry references while mutating col
   assert.ok(productFormCompactionInitializer.includes('compactNames[name] = true;'));
   assert.ok(productFormCompactionInitializer.includes('entries: compactEntries'));
 });
+
+
+test('product form payload encoding uses immutable byte and DOM references with mutable buffers', () => {
+  assert.ok(productFormCompactionInitializer.includes('const bytes = new TextEncoder().encode(json);'));
+  assert.ok(productFormCompactionInitializer.includes("let binary = '';"));
+  assert.ok(productFormCompactionInitializer.includes('for (let offset = 0; offset < bytes.length; offset += 32768) {'));
+  assert.ok(productFormCompactionInitializer.includes("const payload = window.btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');"));
+  assert.ok(productFormCompactionInitializer.includes('const keyField = row.querySelector('));
+  for (const name of ['bytes', 'payload', 'keyField']) {
+    assert.ok(!productFormCompactionInitializer.includes('var ' + name + ' ='));
+    assert.ok(!productFormCompactionInitializer.includes('let ' + name + ' ='));
+  }
+  assert.ok(productFormCompactionInitializer.includes('binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 32768));'));
+  assert.ok(productFormCompactionInitializer.includes('keyField.value === keyField.defaultValue'));
+});
