@@ -1836,3 +1836,17 @@ test('admin navigation timer and reports request state uses mutable bindings', (
   assert.ok(source.includes('b2bkingPageSwitchRenderTimer = null;'));
   assert.ok(source.includes('b2bkingReportsDataRequest = reportsRequest;'));
 });
+
+
+const adminToolbarHtmlInitializer = source
+  .split('// toolbar')[1]
+  .split('const regformsvg =')[0];
+
+test('admin toolbar and searchbar HTML snapshots use immutable bindings', () => {
+  assert.ok(adminToolbarHtmlInitializer.includes('const toolbarhtml = b2bking.toolbarhtml;'));
+  assert.ok(adminToolbarHtmlInitializer.includes('const searchbarhtml = b2bking.searchbarhtml;'));
+  assert.ok(!adminToolbarHtmlInitializer.includes('let toolbarhtml ='));
+  assert.ok(!adminToolbarHtmlInitializer.includes('let searchbarhtml ='));
+  assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(toolbarhtml\)/g) || []).length, 6);
+  assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(searchbarhtml\)/g) || []).length, 3);
+});
