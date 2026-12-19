@@ -5058,9 +5058,9 @@ const datavar = {
 				return;
 			}
 
-			var returnAgentWasDisabled = returnAgentButton.disabled;
+			const returnAgentWasDisabled = returnAgentButton.disabled;
 			returnAgentButton.disabled = true;
-			var registeredField = document.querySelector('#b2bking_return_agent_registered');
+			const registeredField = document.querySelector('#b2bking_return_agent_registered');
 			const datavar = new URLSearchParams({
 				action: 'b2bkingswitchtoagent',
 				security: b2bking_display_settings.security,
