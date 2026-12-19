@@ -1230,4 +1230,14 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(bulkOrderCreamSearchHandler.includes("datavar['attr_'+item] = $('.b2bking_attribute_value_'+item).val();"));
   assert.ok(bulkOrderCreamSearchHandler.includes('sortby: sortby'));
   assert.ok(bulkOrderCreamSearchHandler.includes('instock: instock'));
+
+  assert.ok(bulkOrderCreamSearchHandler.includes("const multiselect = jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';"));
+  assert.ok(!bulkOrderCreamSearchHandler.includes("var multiselect = 'yes';"));
+  assert.ok(!bulkOrderCreamSearchHandler.includes("var multiselect = 'no';"));
+  assert.ok(bulkOrderCreamSearchHandler.includes('const results = response;'));
+  assert.ok(!bulkOrderCreamSearchHandler.includes('let results = response;'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('const resultsObject = JSON.parse(results);'));
+  assert.ok(!bulkOrderCreamSearchHandler.includes('let resultsObject = JSON.parse(results);'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('Object.keys(resultsObject).forEach(function (index) {'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('html = resultsObject[index];'));
 });
