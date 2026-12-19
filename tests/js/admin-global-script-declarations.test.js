@@ -396,3 +396,27 @@ test('reports chart uses an immutable SVG definitions reference inside its creat
   assert.ok(reportsChartInitializer.includes("defs.elem('linearGradient'"));
   assert.ok(reportsChartInitializer.includes("'stop-color': 'rgba(64, 196, 255, 1)'"));
 });
+
+
+const dashboardChartInitializer = source
+  .split('function drawDashboardSalesChart(){')[1]
+  .split('// Native delegated handler keeps plugin menu navigation available after admin AJAX updates.')[0];
+
+test('dashboard chart uses immutable selector, date and SVG definitions references', () => {
+  for (const declaration of [
+    "const selectValue = parseInt($('#b2bking_dashboard_days_select').val());",
+    "const date = new Date();",
+    "const d = date.getDate();",
+    "const defs = ctx.svg.elem('defs');"
+  ]) {
+    assert.ok(dashboardChartInitializer.includes(declaration));
+  }
+
+  for (const name of ['selectValue', 'date', 'd', 'defs']) {
+    assert.ok(!dashboardChartInitializer.includes('var ' + name + ' ='));
+  }
+
+  assert.ok(dashboardChartInitializer.includes('labelsdraw = [1, 2, 3, 4, 5, 6, 7, 8];'));
+  assert.ok(dashboardChartInitializer.includes("chart.on('created', function(ctx)"));
+  assert.ok(dashboardChartInitializer.includes("defs.elem('linearGradient'"));
+});
