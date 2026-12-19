@@ -1074,7 +1074,23 @@ test('cart and checkout navigation handlers use immutable target snapshots', () 
     assert.ok(bulkOrderCartNavigationHandlers.includes(declaration));
   }
   assert.equal(bulkOrderCartNavigationHandlers.split('const currentTarget = event.target.closest(').length - 1, 3);
-  assert.equal(bulkOrderCartNavigationHandlers.split('const mainthisparent = $(currentTarget)').length - 1, 2);
+  assert.equal(bulkOrderCartNavigationHandlers.split('const mainthisparent = $(currentTarget)').length - 1, 3);
   assert.ok(bulkOrderCartNavigationHandlers.includes('window.location = b2bking_display_settings.carturl;'));
   assert.ok(bulkOrderCartNavigationHandlers.includes('window.location = b2bking_display_settings.checkouturl;'));
+
+  assert.ok(bulkOrderSection.includes('const quantityField = event.target;'));
+  assert.ok(!bulkOrderSection.includes('var quantityField = event.target;'));
+  assert.ok(bulkOrderSection.includes('jQuery(quantityField).val()'));
+
+  assert.ok(bulkOrderSection.includes('const checkbox = event.target;'));
+  assert.ok(!bulkOrderSection.includes('var checkbox = event.target;'));
+  assert.ok(bulkOrderSection.includes('currentline = $(checkbox).parent().parent().parent();'));
+
+  assert.ok(bulkOrderSection.includes('const activenr = get_cream_active_items_nr();'));
+  assert.ok(!bulkOrderSection.includes('var activenr = get_cream_active_items_nr();'));
+  assert.ok(bulkOrderSection.includes('if (activenr > 0)'));
+
+  assert.ok(bulkOrderSection.includes("const creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');"));
+  assert.ok(!bulkOrderSection.includes("var creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');"));
+  assert.ok(bulkOrderSection.includes('creamBottomTotalElement.innerHTML = response;'));
 });
