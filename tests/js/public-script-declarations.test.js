@@ -1196,4 +1196,21 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_schedule_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue, 400'));
   assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)'));
   assert.ok(bulkOrderCreamSearchHandler.includes('const requestBody = new URLSearchParams(datavar);'));
+
+  for (const declaration of [
+    "const mainthisparent = $(mainthis).parent().parent().parent().parent();",
+    "const excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();",
+    "const productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();",
+    "const tagval = $(mainthisparent).find('.b2bking_bulkorder_tag').val();",
+    "const categoryval = $(mainthisparent).find('.b2bking_bulkorder_category').val();"
+  ]) {
+    assert.ok(bulkOrderCreamSearchHandler.includes(declaration));
+  }
+  for (const name of ['mainthisparent', 'excludeval', 'productlistval', 'tagval', 'categoryval']) {
+    assert.ok(!bulkOrderCreamSearchHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_schedule_bulkorder_search(creamSearchField, mainthisparent[0]'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('exclude: excludeval'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('productlist: productlistval'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('category: categoryval'));
 });
