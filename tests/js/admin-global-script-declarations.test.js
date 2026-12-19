@@ -1166,3 +1166,19 @@ test('bulk variation price action uses immutable prompt and parsed value snapsho
   assert.ok(!bulkVariationPriceHandler.includes('var productid ='));
   assert.ok(!bulkVariationPriceHandler.includes('var groupid ='));
 });
+
+
+const printRegistrationDataHandler = source
+  .split("addNativeDelegatedHandler('click', '#b2bking_print_user_data'")[1]
+  .split('// on click Select all')[0];
+
+test('bulk variation request and registration print snapshots use immutable references', () => {
+  assert.ok(bulkVariationPriceHandler.includes('const datavar = {'));
+  assert.ok(!bulkVariationPriceHandler.includes('var datavar ='));
+  assert.ok(printRegistrationDataHandler.includes("const printContents = document.getElementById('b2bking_registration_data_container').innerHTML;"));
+  assert.ok(printRegistrationDataHandler.includes('const originalContents = document.body.innerHTML;'));
+  assert.ok(!printRegistrationDataHandler.includes('var printContents ='));
+  assert.ok(!printRegistrationDataHandler.includes('var originalContents ='));
+  assert.ok(printRegistrationDataHandler.includes('document.body.innerHTML = printContents;'));
+  assert.ok(printRegistrationDataHandler.includes('document.body.innerHTML = originalContents;'));
+});
