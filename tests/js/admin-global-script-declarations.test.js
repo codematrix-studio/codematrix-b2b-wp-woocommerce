@@ -535,8 +535,8 @@ const customerTableInitializer = source
   .split('// Custom toolbar bindings for customers table')[1]
   .split('// CRM Hub interactions use delegated native events')[0];
 
-test('customer table initialization uses immutable table and CRM references', () => {
-  for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup']) {
+test('customer table handlers use immutable DOM and CRM references', () => {
+  for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup', 'responseMessage', 'searchToggle', 'searchInput', 'exportItem', 'colvisButton']) {
     assert.ok(customerTableInitializer.includes('const ' + name + ' ='));
     assert.ok(!customerTableInitializer.includes('var ' + name + ' ='));
   }
