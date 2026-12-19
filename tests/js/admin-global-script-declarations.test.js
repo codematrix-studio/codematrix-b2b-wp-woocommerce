@@ -457,3 +457,12 @@ test('admin settings handlers use immutable values and mutable checkbox payload 
   assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 0;'));
   assert.ok(adminSettingsInteractionHandlers.includes("const b2bkingSettingsNativeControls = '.toplevel_page_b2bking"));
 });
+
+
+test('registration shortcode button reuses an immutable SVG template', () => {
+  assert.match(source, /const regformsvg = '<svg fill="#fff"/);
+  assert.doesNotMatch(source, /var regformsvg =/);
+  assert.doesNotMatch(source, /let regformsvg =/);
+  assert.ok(source.includes("b2bking.registration_form_shortcodes_text"));
+  assert.ok(source.includes("b2bking.bulkorder_form_shortcodes_text"));
+});
