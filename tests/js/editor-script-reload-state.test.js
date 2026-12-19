@@ -428,3 +428,18 @@ test('Dynamic Rules save handler uses const for rule and button state snapshots'
   assert.match(saveFunction, /const isEditing = jQuery\('input\[name="rule_id"\]'\)\.val\(\) \? true : false;/);
   assert.doesNotMatch(saveFunction, /var (ruleId|saveButton|saveButtonTop|loadingStartTime|isEditing) =/);
 });
+
+
+test('Dynamic Rules save response uses const for new-rule and URL snapshots', () => {
+  const saveFunction = dynamicEditor.slice(
+    dynamicEditor.indexOf('function saveRule() {'),
+    dynamicEditor.indexOf('function clearCardError($field) {')
+  );
+
+  assert.ok(saveFunction.includes('const wasNewRule = !ruleId && response.data && response.data.rule_id;'));
+  assert.ok(saveFunction.includes('const newRuleId = response.data.rule_id;'));
+  assert.ok(saveFunction.includes('const currentUrl = new URL(window.location.href);'));
+  assert.ok(saveFunction.includes('const updateText = b2bking.drpro_update_rule;'));
+  assert.ok(saveFunction.includes('const updatingText = b2bking.drpro_updating;'));
+  assert.doesNotMatch(saveFunction, /var (wasNewRule|newRuleId|currentUrl|updateText|updatingText) =/);
+});

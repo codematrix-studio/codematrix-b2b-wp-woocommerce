@@ -1294,9 +1294,9 @@ function saveRule() {
                 scrollEditorToTop();
                 
                 // If this was a new rule, update the page to reflect edit mode
-                var wasNewRule = !ruleId && response.data && response.data.rule_id;
+                const wasNewRule = !ruleId && response.data && response.data.rule_id;
                 if (wasNewRule) {
-                    var newRuleId = response.data.rule_id;
+                    const newRuleId = response.data.rule_id;
                     
                     // Add hidden input field for rule_id if it doesn't exist
                     if (!jQuery('input[name="rule_id"]').length) {
@@ -1306,7 +1306,7 @@ function saveRule() {
                     }
                     
                     // Update URL to include rule_id (WordPress-style)
-                    var currentUrl = new URL(window.location.href);
+                    const currentUrl = new URL(window.location.href);
                     currentUrl.searchParams.set('rule_id', newRuleId);
                     window.history.pushState({}, '', currentUrl.toString());
                     
@@ -1314,8 +1314,8 @@ function saveRule() {
                     jQuery('.b2bking_dynamic_rule_pro_editor_header_text h1').text(b2bking.drpro_edit_dynamic_rule);
                     
                     // Update button texts from "Create & Activate Rule" to "Update Rule"
-                    var updateText = b2bking.drpro_update_rule;
-                    var updatingText = b2bking.drpro_updating;
+                    const updateText = b2bking.drpro_update_rule;
+                    const updatingText = b2bking.drpro_updating;
                     
                     jQuery('#b2bking_dynamic_rule_pro_editor_save .btn-text').text(updateText);
                     jQuery('#b2bking_dynamic_rule_pro_editor_save_top .btn-text').text(updateText);
