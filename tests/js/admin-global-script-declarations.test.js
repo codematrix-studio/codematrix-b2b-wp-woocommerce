@@ -215,3 +215,17 @@ test('CRM Hub upload flow captures immutable media and upload-response reference
   assert.ok(crmHubInteractionBlock.includes("action: 'b2bking_crm_upload_file'"));
   assert.ok(crmHubInteractionBlock.includes('if (!uploadResponse.ok || !uploadResult.success)'));
 });
+
+
+test('CRM Hub upload refresh keeps an immutable popup and panel response snapshot', () => {
+  for (const name of ['crmPopup', 'panelResponse', 'panelHtml']) {
+    assert.ok(crmHubInteractionBlock.includes('const ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('var ' + name + ' ='));
+    assert.ok(!crmHubInteractionBlock.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(crmHubInteractionBlock.includes('const crmPopup = Swal.getPopup();'));
+  assert.ok(crmHubInteractionBlock.includes("tab: 'files'"));
+  assert.ok(crmHubInteractionBlock.includes('if (Swal.getPopup() !== crmPopup)'));
+  assert.ok(crmHubInteractionBlock.includes('Swal.update({ html: panelHtml'));
+});
