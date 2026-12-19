@@ -39,6 +39,16 @@ const vatValidationClickHandler = customRegistrationFieldsSection
   .split('// VALIDATE VAT AT CHECKOUT REGISTRATION')[1]
   .split('function createCookie(name, value, days)')[0];
 const subaccountsSection = source.split('/* Subaccounts START */')[1].split('/* Subaccounts END */')[0];
+const subaccountSwitchHandlers = source
+  .split('// Subaccounts Login as Sub')[1]
+  .split('/* Purchase Lists START */')[0];
+const subaccountLoginHandler = subaccountSwitchHandlers
+  .split('// when clicking shop as customer')[1]
+  .split("document.addEventListener('click', function(event){")[0];
+const returnAgentHandler =
+  "const returnAgentButton = event.target.closest('#b2bking_return_agent');" +
+  subaccountSwitchHandlers
+    .split("const returnAgentButton = event.target.closest('#b2bking_return_agent');")[1];
 const bulkOrderSection = source.split('/* Bulk order form START */')[1].split('/* Bulk order form END */')[0];
 const sumUpVariationHelper = source
   .split('function get_sumupvar_qty_other_elements(textinputparent)')[1]
@@ -1291,4 +1301,29 @@ test('bulk-order pagination uses immutable click and request snapshots', () => {
   assert.ok(bulkOrderPaginationLogic.includes('const resultsObject = JSON.parse(results);'));
   assert.ok(!bulkOrderPaginationLogic.includes('let resultsObject = JSON.parse(results);'));
   assert.ok(bulkOrderPaginationLogic.includes('html = resultsObject[index];'));
+});
+
+
+test('subaccount login and return-agent handlers use immutable snapshots', () => {
+  for (const declaration of [
+    "const loginButton = event.target.closest('.b2bking_subaccounts_account_button_login');",
+    'const loginButtonWasDisabled = loginButton.disabled;',
+    'const customerid = loginButton.value;',
+    'const datavar = new URLSearchParams({'
+  ]) {
+    assert.ok(subaccountLoginHandler.includes(declaration));
+  }
+  for (const name of ['loginButton', 'loginButtonWasDisabled', 'customerid', 'datavar']) {
+    assert.ok(!subaccountLoginHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(subaccountLoginHandler.includes('customer: customerid,'));
+  assert.ok(subaccountLoginHandler.includes('body: datavar.toString(),'));
+  assert.ok(subaccountLoginHandler.includes('loginButton.disabled = loginButtonWasDisabled;'));
+
+  assert.ok(returnAgentHandler.includes("const returnAgentButton = event.target.closest('#b2bking_return_agent');"));
+  assert.ok(!returnAgentHandler.includes("var returnAgentButton = event.target.closest('#b2bking_return_agent');"));
+  assert.ok(returnAgentHandler.includes('const datavar = new URLSearchParams({'));
+  assert.ok(!returnAgentHandler.includes('var datavar = new URLSearchParams({'));
+  assert.ok(returnAgentHandler.includes('agent: returnAgentButton.value,'));
+  assert.ok(returnAgentHandler.includes('returnAgentButton.disabled = returnAgentWasDisabled;'));
 });
