@@ -5508,14 +5508,14 @@ const datavar = {
 			const quantityInput = document.querySelector('form.cart input[name="quantity"]');
 			const quantity = quantityInput && quantityInput.value ? quantityInput.value : 1;
 			const variationData = {};
-			var cartForm = document.querySelector('form.cart');
+			const cartForm = document.querySelector('form.cart');
 			if (cartForm){
 				cartForm.querySelectorAll('select[name^="attribute_"], input[type="radio"][name^="attribute_"]:checked, input[type="hidden"][name^="attribute_"]').forEach(function(field){
 					if (field.value !== '') variationData[field.name] = field.value;
 				});
 			}
-			var variationIdInput = document.querySelector('form.cart input[name="variation_id"]');
-			var variationId = variationIdInput ? parseInt(variationIdInput.value, 10) || 0 : 0;
+			const variationIdInput = document.querySelector('form.cart input[name="variation_id"]');
+			const variationId = variationIdInput ? parseInt(variationIdInput.value, 10) || 0 : 0;
 
 			function showError(){
 				if (button.isConnected) delete button.dataset.requestPending;
@@ -5529,7 +5529,7 @@ const datavar = {
 				status.textContent = '';
 				button.textContent = b2bking_display_settings.adding_to_list;
 				button.disabled = true;
-				var requestData = new URLSearchParams();
+				const requestData = new URLSearchParams();
 				Object.keys(data).forEach(function(key){ requestData.append(key, data[key]); });
 				fetch(b2bking_display_settings.ajaxurl, {
 					method: 'POST',
@@ -5539,7 +5539,7 @@ const datavar = {
 				})
 				.then(function(response){
 					if (!response.ok) throw new Error('HTTP ' + response.status);
-					var contentType = response.headers.get('content-type') || '';
+					const contentType = response.headers.get('content-type') || '';
 					return response.text().then(function(responseText){
 						return contentType.indexOf('application/json') !== -1 ? JSON.parse(responseText) : responseText;
 					});
