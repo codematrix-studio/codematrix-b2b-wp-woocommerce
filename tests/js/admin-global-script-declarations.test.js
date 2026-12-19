@@ -1561,3 +1561,25 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(!contentSelectorInitializer.includes('var selectedIds ='));
   assert.ok(contentSelectorInitializer.includes('let isTextMode = false;'));
 });
+
+
+const tagBrandExclusivityHandler = source
+  .split("addNativeDelegatedHandler('change', '#search_tags, #search_brands'")[1]
+  .split('// Refresh search when checkboxes change')[0];
+
+test('tag/brand mutual exclusion keeps immutable checkbox rollback snapshots', () => {
+  for (const declaration of [
+    'const $this = $(this);',
+    "const $other = $this.attr('id') === 'search_tags' ? $('#search_brands') : $('#search_tags');",
+    "const previousCurrentChecked = !$this.is(':checked');",
+    "const previousOtherChecked = $other.is(':checked');",
+    "const message = $this.attr('id') === 'search_brands'"
+  ]) {
+    assert.ok(tagBrandExclusivityHandler.includes(declaration));
+  }
+  for (const name of ['$this', '$other', 'previousCurrentChecked', 'previousOtherChecked', 'message']) {
+    assert.ok(!tagBrandExclusivityHandler.includes('var ' + name + ' ='));
+  }
+  assert.ok(tagBrandExclusivityHandler.includes('restoreBrandSettingCheckboxes();'));
+  assert.ok(tagBrandExclusivityHandler.includes('restoreBrandSettingCheckboxes = function()') || tagBrandExclusivityHandler.includes('function restoreBrandSettingCheckboxes()'));
+});
