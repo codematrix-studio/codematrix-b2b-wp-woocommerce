@@ -3499,8 +3499,8 @@ const datavar = {
 						.catch(function(error) {
 							console.warn('CodeMatrix B2B: purchase-list product data lookup failed.', error);
 						});
-				var productID = 0;
-				var classList = $(textinput).attr('class').split(/\s+/);
+				let productID = 0;
+				const classList = $(textinput).attr('class').split(/\s+/);
 				$.each(classList, function(index, item) {
 				    if (item.includes('b2bking_selected_product_id_')) {
 				    	productID = item.split('_')[4];
@@ -3521,9 +3521,9 @@ const datavar = {
 
 			// Plus/minus controls use native DOM and preserve the input event contract.
 			document.body.addEventListener('click', function(event){
-				var plusButton = event.target.closest('.b2bking_cream_input_plus_button');
-				var minusButton = event.target.closest('.b2bking_cream_input_minus_button');
-				var stepButton = plusButton || minusButton;
+				const plusButton = event.target.closest('.b2bking_cream_input_plus_button');
+				const minusButton = event.target.closest('.b2bking_cream_input_minus_button');
+				const stepButton = plusButton || minusButton;
 				if (!stepButton) return;
 
 				var quantityInput = stepButton.parentElement ? stepButton.parentElement.querySelector('input') : null;
