@@ -4143,7 +4143,7 @@
 			}).then((result) => {
 			  if (result.isConfirmed) {
 
-		  			var datavar = {
+		  			const datavar = {
 		  	            action: 'b2bkingbulksetusers',
 		  	            security: b2bking.security,
 		  	            chosen_group: $('#b2bking_customergroup').val(),
@@ -4184,7 +4184,7 @@
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
-  	    			var datavar = {
+  	    			const datavar = {
   	    	            action: 'b2bkingbulksetcategory',
   	    	            security: b2bking.security,
   	    	            chosen_option: $('#b2bking_categorybulk').val(),
@@ -4224,7 +4224,7 @@
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
-		  			var datavar = {
+		  			const datavar = {
 		  	            action: 'b2bkingbulksetsubaccounts',
 		  	            security: b2bking.security,
 		  	            option_first: $('#b2bking_set_user_subaccounts_first').val(),
@@ -4266,7 +4266,7 @@
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
-		  			var datavar = {
+		  			const datavar = {
 		  	            action: 'b2bkingbulksetsubaccountsregular',
 		  	            security: b2bking.security,
 		  	            option_first: $('#b2bking_set_subaccounts_regular_input').val(),
@@ -4306,7 +4306,7 @@
     		}).then((result) => {
     		  if (result.isConfirmed) {
 
-		  			var datavar = {
+		  			const datavar = {
 		  	            action: 'b2bkingtransfersubaccounts',
 		  	            security: b2bking.security,
 		  	            option_first: $('#b2bking_transfer_subaccounts_from').val(),
