@@ -5483,11 +5483,11 @@ const datavar = {
 		});
 
 		document.body.addEventListener('keydown', function(event){
-			var input = event.target.closest('.b2bking_purchaselist_productpage_name');
+			const input = event.target.closest('.b2bking_purchaselist_productpage_name');
 			if (!input || event.key !== 'Enter') return;
 			event.preventDefault();
-			var wrap = input.closest('.b2bking_purchaselist_productpage_wrap');
-			var button = wrap ? wrap.querySelector('.b2bking_purchaselist_productpage_add_button') : null;
+			const wrap = input.closest('.b2bking_purchaselist_productpage_wrap');
+			const button = wrap ? wrap.querySelector('.b2bking_purchaselist_productpage_add_button') : null;
 			if (button) button.click();
 		});
 
