@@ -48,7 +48,7 @@ test('reports response errors release the request, hide the loader, restore opac
 
 test('WordPress JSON error objects are rejected before split or chart DOM updates', () => {
   const typeCheck = reports.indexOf("if (typeof response !== 'string')");
-  const split = reports.indexOf("let data = response.split('*')");
+  const split = reports.indexOf("const data = response.split('*')");
   const htmlUpdate = reports.indexOf("$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html");
   assert.ok(typeCheck !== -1 && split !== -1 && htmlUpdate !== -1);
   assert.ok(typeCheck < split && split < htmlUpdate);
@@ -67,7 +67,7 @@ test('short report responses are rejected before any chart or summary DOM update
   const branch = section(
     reports,
     "if (data.length < 16)",
-    '\n\t\t\t\t\tlet parsedArrays = {};',
+    '\n\t\t\t\t\tconst parsedArrays = {};',
   );
   assert.ok(branch.includes('reportResponseError(b2bking.error);'));
   assert.ok(branch.includes('return;'));
@@ -80,10 +80,10 @@ test('all chart and export JSON segments are parsed and checked as arrays before
     'if (!Array.isArray(parsedArrays[index]))',
     'throw new Error',
     'reportResponseError(error);',
-    'let labels = parsedArrays[0];',
-    'let grosssalestotal = parsedArrays[1];',
-    'let netsalestotal = parsedArrays[2];',
-    'let ordernumbers = parsedArrays[3];'
+    'const labels = parsedArrays[0];',
+    'const grosssalestotal = parsedArrays[1];',
+    'const netsalestotal = parsedArrays[2];',
+    'const ordernumbers = parsedArrays[3];'
   ];
   for (const token of required) {
     assert.ok(reports.includes(token), 'Expected report response validation token: ' + token);

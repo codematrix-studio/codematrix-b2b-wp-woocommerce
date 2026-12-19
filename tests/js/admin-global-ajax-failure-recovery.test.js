@@ -163,7 +163,7 @@ test('bulk variation price update reports request failure', () => {
 
 test('required-field toggle restores checkbox and preview after request failure', () => {
   const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input_required'", '// on clicking Registration Form Shortcodes button');
-  assert.match(code, /var previousRequired = !datavar\.enabled/);
+  assert.match(code, /const previousRequired = !datavar\.enabled/);
   assert.match(code, /checkbox\.prop\('checked', previousRequired\)/);
   assert.match(code, /\.b2bking_preview \.required/);
   assert.match(code, /Required-field toggle/);
@@ -179,7 +179,7 @@ test('registration data update reports network failure and never logs submitted 
 
 test('registration-field status toggle restores the old checkbox and status after failure', () => {
   const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input'", "addNativeDelegatedHandler('change', '.b2bking_switch_input_required'");
-  assert.match(code, /var previousEnabled = !datavar\.enabled/);
+  assert.match(code, /const previousEnabled = !datavar\.enabled/);
   assert.match(code, /checkbox\.prop\('checked', previousEnabled\)/);
   assert.match(code, /set_registration_fields_opacity\(\)/);
   assert.match(code, /Registration field status toggle/);
@@ -201,8 +201,8 @@ test('placeholder save failure reopens the editor and restores the preview place
 
 test('role save failure restores the previous label and keeps the role selector available', () => {
   const code = section("addNativeDelegatedHandler('change', '.b2bking_edit_role_input'", '/* registration fields on click quick edit LABEL */');
-  assert.match(code, /var previousRoleText/);
-  assert.match(code, /var roleSelect = \$\(this\)/);
+  assert.match(code, /const previousRoleText/);
+  assert.match(code, /const roleSelect = \$\(this\)/);
   assert.match(code, /roleRow\.find\('\.b2bking_text'\)\.text\(previousRoleText\)/);
   assert.match(code, /roleSelect\.css\('display', 'block'\)/);
   assert.match(code, /Registration field role save/);
@@ -358,7 +358,7 @@ test('offer product prepopulation reports a failed exact product lookup', () => 
 
 test('offer product prepopulation keeps the stored value intact when its exact lookup fails', () => {
   const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
-  assert.match(code, /var existingValue = \$textInput\.val\(\)/);
+  assert.match(code, /const existingValue = \$textInput\.val\(\)/);
   assert.match(code, /showB2BKingAdminRequestError\('Offer product prepopulation'/);
   assert.match(code, /\$selector\[0\]\.isConnected/);
   assert.match(code, /\$textInput\.val\(\) === existingValue/);
@@ -387,8 +387,8 @@ test('admin sortable restores the original row order and reports a failed save',
 
 test('Dynamic Rules editor Brands/Tags switch snapshots both checkbox states before saving', () => {
   const code = section('// Handle mutual exclusivity between tags and brands', '// Refresh search when checkboxes change');
-  assert.match(code, /var previousCurrentChecked = !\$this\.is\(':checked'\)/);
-  assert.match(code, /var previousOtherChecked = \$other\.is\(':checked'\)/);
+  assert.match(code, /const previousCurrentChecked = !\$this\.is\(':checked'\)/);
+  assert.match(code, /const previousOtherChecked = \$other\.is\(':checked'\)/);
 });
 
 test('Dynamic Rules editor Brands/Tags save failure restores both previous checkbox states', () => {

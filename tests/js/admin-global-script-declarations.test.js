@@ -1572,7 +1572,7 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(!userSelectorChangeHandler.includes('var selectedIds ='));
   for (const declaration of [
     "const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');",
-    "const $toggleButton = $('<button type="button" class="b2bking-toggle-input b2bking-rules-toggle"",
+    "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input b2bking-rules-toggle\"",
     'const searchTypes = [];',
     'const selectedIds = $(this).val();'
   ]) {

@@ -35,11 +35,11 @@ const downloadPhpHandler = section(
 );
 
 test('registration attachment download validates a non-empty HTTP or HTTPS response before creating a link', () => {
-  assert.match(downloadHandler, /var responseUrl = typeof response === 'string' \? response\.trim\(\) : ''/);
+  assert.match(downloadHandler, /const responseUrl = typeof response === 'string' \? response\.trim\(\) : ''/);
   assert.match(downloadHandler, /responseUrl\.indexOf\('http:\/\/'\) !== 0/);
   assert.match(downloadHandler, /responseUrl\.indexOf\('https:\/\/'\) !== 0/);
   assert.match(downloadHandler, /if \(!responseUrl \|\| \(responseUrl\.indexOf/);
-  assert.match(downloadHandler, /var url = responseUrl/);
+  assert.match(downloadHandler, /const url = responseUrl/);
   assert.match(downloadHandler, /a\.href = url/);
 });
 
@@ -47,7 +47,7 @@ test('WordPress JSON errors report the attachment-download failure and return be
   const errorBranch = section(
     downloadHandler,
     'if (!responseUrl ||',
-    '\n\t\t\t\t\tvar url = responseUrl'
+    '\n\t\t\t\t\tconst url = responseUrl'
   );
   assert.match(errorBranch, /showB2BKingAdminRequestError\(/);
   assert.match(errorBranch, /'Registration attachment download'/);

@@ -28,8 +28,8 @@ const exportClick = section(
 );
 
 test('report export snapshot starts unavailable until a valid response is received', () => {
-  assert.match(source, /var latest_reports_data = null;/);
-  assert.doesNotMatch(source, /var latest_reports_data = '';/);
+  assert.match(source, /let latest_reports_data = null;/);
+  assert.doesNotMatch(source, /let latest_reports_data = '';/);
 });
 
 test('starting a new report request invalidates the previous export snapshot before aborting old work', () => {
