@@ -5685,21 +5685,21 @@ const datavar = {
 					$('.b2bking_tiered_active_price').text(originalPriceAttempt);
 					setOriginalPrice = true;
 				} else {
-					var originalPriceAttempt2 = b2bkingGetRangePriceText($('.b2bking_tiered_range_replaced').first());
+					const originalPriceAttempt2 = b2bkingGetRangePriceText($('.b2bking_tiered_range_replaced').first());
 					if (originalPriceAttempt2){
 						$('.b2bking_tiered_active_price').text(originalPriceAttempt2);
 						setOriginalPrice = true;
 					}
 				}
 
-				var variation_price = b2bkingGetRangePriceText($('.woocommerce-variation-price .price').first());
+				const variation_price = b2bkingGetRangePriceText($('.woocommerce-variation-price .price').first());
 				if (variation_price){
 					$('.b2bking_tiered_active_price').text(variation_price);
 					setOriginalPrice = true;
 				}
 
 				if (parseInt(b2bking_display_settings.productid) !== 0){
-					var rangereplaced = jQuery('.b2bking_tiered_price_range_replaced_' + b2bking_display_settings.productid + ':first').text().replace(' – ', ' - ').split(' - ')[1];
+					const rangereplaced = jQuery('.b2bking_tiered_price_range_replaced_' + b2bking_display_settings.productid + ':first').text().replace(' – ', ' - ').split(' - ')[1];
 					if (rangereplaced !== undefined && rangereplaced !== ''){
 						$('.b2bking_tiered_active_price').text(rangereplaced);
 						setOriginalPrice = true;
@@ -5707,13 +5707,13 @@ const datavar = {
 				}
 
 				if (!setOriginalPrice){
-					var original_price_display = $('.b2bking_tiered_range_original_price_display').val();
+					const original_price_display = $('.b2bking_tiered_range_original_price_display').val();
 					if (original_price_display !== ''){
 						$('.b2bking_tiered_active_price').text(original_price_display);
 					}
 				}
 
-				var totalpricevalue2 = $('.b2bking_tiered_range_original_price').val() * inputQuantity;
+				let totalpricevalue2 = $('.b2bking_tiered_range_original_price').val() * inputQuantity;
 				if (!$.isNumeric(totalpricevalue2)){
 					totalpricevalue2 = 0;
 				}
