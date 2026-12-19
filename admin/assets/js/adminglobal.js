@@ -385,7 +385,7 @@
 
 				// Handle dashboard/reports (no asset waiting needed)
 				if (switchto === 'dashboard' || switchto === 'reports'){
-					let preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
+					const preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
 					jQuery('#wpbody-content').html(preloaderhtml);
 					b2bkingPageSwitchRenderTimer = setTimeout(function(){
 						b2bkingPageSwitchRenderTimer = null;
@@ -603,7 +603,7 @@
 					event.preventDefault();
 					page_switch(action.page);
 					if (action.after) {
-						var afterRequestId = b2bkingPageSwitchRequestId;
+						const afterRequestId = b2bkingPageSwitchRequestId;
 						setTimeout(function() {
 							if (afterRequestId === b2bkingPageSwitchRequestId) {
 								action.after();
