@@ -90,9 +90,11 @@ const bulkVariationVisibilityHelper = source
 const creamFilterPanelToggleHelper = source
   .split('function toggleCreamFilterPanel(button, type){')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
-const creamFiltersClickHandler = source
-  .split("document.body.addEventListener('click', function(event){\\n\\t\\t\\t\\tvar button = event.target.closest('.b2bking_orderform_filters');")[1]
-  .split("document.body.addEventListener('click', function(event){")[0];
+const creamFiltersClickHandler =
+  "const button = event.target.closest('.b2bking_orderform_filters');" +
+  source
+    .split("const button = event.target.closest('.b2bking_orderform_filters');")[1]
+    .split("document.body.addEventListener('click', function(event){")[0];
 const purchaseListProductPageStateHelper = source
   .split('// Обновляет состояние добавления товара в список покупок на странице товара.')[1]
   .split('// Выбор списка, ввод названия нового списка и Enter обрабатываются делегированно.')[0];
