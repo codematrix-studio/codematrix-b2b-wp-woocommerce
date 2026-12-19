@@ -191,7 +191,7 @@ function bindEditorEvents() {
         if (b2bkingGroupRuleEditorThresholdTimeout) {
             clearTimeout(b2bkingGroupRuleEditorThresholdTimeout);
         }
-        var editorGeneration = b2bkingGroupRuleEditorGeneration;
+        const editorGeneration = b2bkingGroupRuleEditorGeneration;
         b2bkingGroupRuleEditorThresholdTimeout = setTimeout(function() {
             b2bkingGroupRuleEditorThresholdTimeout = null;
             if (editorGeneration === b2bkingGroupRuleEditorGeneration && document.getElementById('b2bking_group_rule_pro_editor_form')) {
@@ -204,7 +204,7 @@ function bindEditorEvents() {
     addNativeEditorListener('click', '.group-option', function() {
         jQuery('.group-option').removeClass('selected');
         jQuery(this).addClass('selected');
-        var targetValue = jQuery(this).data('group');
+        const targetValue = jQuery(this).data('group');
         // Sync hidden radios for native validation
         jQuery('input[name="b2bking_rule_target_group"]').prop('checked', false);
         jQuery('input[name="b2bking_rule_target_group"][value="' + targetValue + '"]').prop('checked', true);
@@ -233,7 +233,7 @@ function bindEditorEvents() {
         e.preventDefault();
         
         // Create a temporary submit button to trigger native validation
-        var tempSubmitBtn = document.createElement('button');
+        const tempSubmitBtn = document.createElement('button');
         tempSubmitBtn.type = 'submit';
         tempSubmitBtn.style.display = 'none';
         jQuery('#b2bking_group_rule_pro_editor_form').append(tempSubmitBtn);
@@ -264,8 +264,8 @@ function bindEditorEvents() {
 }
 
 function updateRollingPeriodVisibility() {
-    var conditionType = jQuery('#b2bking_rule_select_applies').val();
-    var rollingGroup = jQuery('#rolling-period-group');
+    const conditionType = jQuery('#b2bking_rule_select_applies').val();
+    const rollingGroup = jQuery('#rolling-period-group');
     
     if (conditionType === 'spent_rolling' || conditionType === 'order_count_rolling') {
         rollingGroup.show();

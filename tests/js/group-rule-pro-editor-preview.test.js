@@ -174,3 +174,38 @@ test('Group Rule editor captures immutable DOM and generation snapshots with con
   assert.ok(ruleNameHandler.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
   assert.ok(rollingDaysHandler.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
 });
+
+
+test('Group Rule editor keeps immutable handler and visibility snapshots const', () => {
+  const thresholdHandler = extractBetween(
+    "addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_threshold, #b2bking_rule_threshold_min, #b2bking_rule_threshold_max'",
+    '// Group selection',
+    'Group Rule threshold listener'
+  );
+  const groupSelectionHandler = extractBetween(
+    "addNativeEditorListener('click', '.group-option'",
+    '// "All Groups" is exclusive;',
+    'Group Rule target group listener'
+  );
+  const topSaveHandler = extractBetween(
+    "addNativeEditorListener('click', '#b2bking_group_rule_pro_editor_save_top'",
+    '// Cancel button',
+    'Group Rule top save listener'
+  );
+  const rollingVisibility = extractBetween(
+    'function updateRollingPeriodVisibility() {',
+    'function updateBetweenValuesVisibility() {',
+    'Group Rule rolling period visibility helper'
+  );
+
+  assert.ok(thresholdHandler.includes('const editorGeneration = b2bkingGroupRuleEditorGeneration;'));
+  assert.ok(!thresholdHandler.includes('var editorGeneration ='));
+  assert.ok(groupSelectionHandler.includes("const targetValue = jQuery(this).data('group');"));
+  assert.ok(!groupSelectionHandler.includes('var targetValue ='));
+  assert.ok(topSaveHandler.includes("const tempSubmitBtn = document.createElement('button');"));
+  assert.ok(!topSaveHandler.includes('var tempSubmitBtn ='));
+  assert.ok(rollingVisibility.includes("const conditionType = jQuery('#b2bking_rule_select_applies').val();"));
+  assert.ok(rollingVisibility.includes("const rollingGroup = jQuery('#rolling-period-group');"));
+  assert.ok(!rollingVisibility.includes('var conditionType ='));
+  assert.ok(!rollingVisibility.includes('var rollingGroup ='));
+});
