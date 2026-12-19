@@ -264,3 +264,25 @@ test('Rules Pro navigation uses scoped mutable page state and immutable event re
   assert.ok(rulesProNavigationHandler.includes("rulePage = 'dynamic_rule_pro_editor';"));
   assert.ok(rulesProNavigationHandler.includes('page_switch(rulePage, 0, ruleId);'));
 });
+
+
+const groupRuleProEditorInitializer = source
+  .split('function initB2BKingGroupRuleProEditor(){')[1]
+  .split('function initB2BKingDynamicRulesPro(){')[0];
+
+test('Group Rule Pro editor separates mutable rule ID from immutable DOM and URL snapshots', () => {
+  assert.ok(groupRuleProEditorInitializer.includes('let ruleId = 0;'));
+  assert.ok(!groupRuleProEditorInitializer.includes('var ruleId = 0;'));
+  assert.ok(!groupRuleProEditorInitializer.includes('const ruleId = 0;'));
+
+  for (const name of ['urlParams', 'existingRuleIdInput', 'css', 'existingScript']) {
+    assert.ok(groupRuleProEditorInitializer.includes('const ' + name + ' ='));
+    assert.ok(!groupRuleProEditorInitializer.includes('var ' + name + ' ='));
+    assert.ok(!groupRuleProEditorInitializer.includes('let ' + name + ' ='));
+  }
+
+  assert.ok(groupRuleProEditorInitializer.includes("ruleId = parseInt(urlParams.get('rule_id'), 10) || 0;"));
+  assert.ok(groupRuleProEditorInitializer.includes("existingRuleIdInput.val(ruleId);"));
+  assert.ok(groupRuleProEditorInitializer.includes("existingScript.remove();"));
+  assert.ok(groupRuleProEditorInitializer.includes("showB2BKingAdminRequestError('Group Rule Pro editor script loading'"));
+});
