@@ -24,7 +24,7 @@ function extractPageSwitch() {
 
 test('admin page switch aborts the previous AJAX request before starting a new one', () => {
   const block = extractPageSwitch();
-  const requestId = block.indexOf('var pageSwitchRequestId = ++b2bkingPageSwitchRequestId;');
+  const requestId = block.indexOf('const pageSwitchRequestId = ++b2bkingPageSwitchRequestId;');
   const abort = block.indexOf('b2bkingPageSwitchRequest.abort();');
   const post = block.indexOf('var pageSwitchRequest = jQuery.post(');
 
