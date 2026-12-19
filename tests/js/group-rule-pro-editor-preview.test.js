@@ -259,3 +259,19 @@ test('Group Rule target and preview input snapshots are immutable const locals',
   assert.ok(!previewInputs.includes('var operator ='));
   assert.ok(!previewInputs.includes('var rollingDays ='));
 });
+
+
+test('Group Rule preview uses const for immutable group and condition-label snapshots', () => {
+  const previewFunction = extractBetween(
+    'function updateRulePreview() {',
+    'function saveRule() {',
+    'Group Rule preview renderer'
+  );
+
+  assert.match(previewFunction, /const targetGroup = jQuery\('input\[name="b2bking_rule_target_group"\]:checked'\)/);
+  assert.match(previewFunction, /const allGroupsSelected = jQuery\('input\[name="b2bking_rule_source_groups"\]:checked'\)/);
+  assert.match(previewFunction, /const selectedSourceGroupIds = jQuery\('input\[name="b2bking_rule_source_group_ids\[\]"\]:checked'\)\.map/);
+  assert.ok(previewFunction.includes('const sourceGroupsConfigured = allGroupsSelected || selectedSourceGroupIds.length > 0;'));
+  assert.ok(previewFunction.includes('const conditionLabels = {'));
+  assert.doesNotMatch(previewFunction, /var (targetGroup|allGroupsSelected|selectedSourceGroupIds|sourceGroupsConfigured|conditionLabels) =/);
+});

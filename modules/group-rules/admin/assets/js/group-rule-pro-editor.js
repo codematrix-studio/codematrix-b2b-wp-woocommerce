@@ -363,17 +363,17 @@ function updateRulePreview() {
         : '$';
     var thresholdMin = jQuery('#b2bking_rule_threshold_min').val();
     var thresholdMax = jQuery('#b2bking_rule_threshold_max').val();
-    var targetGroup = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
-    var allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
-    var selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
+    const targetGroup = jQuery('input[name="b2bking_rule_target_group"]:checked').val() || jQuery('#b2bking_rule_target_group').val();
+    const allGroupsSelected = jQuery('input[name="b2bking_rule_source_groups"]:checked').val() === 'all_groups';
+    const selectedSourceGroupIds = jQuery('input[name="b2bking_rule_source_group_ids[]"]:checked').map(function() {
         return jQuery(this).val();
     }).get();
-    var sourceGroupsConfigured = allGroupsSelected || selectedSourceGroupIds.length > 0;
+    const sourceGroupsConfigured = allGroupsSelected || selectedSourceGroupIds.length > 0;
     
     // Build condition text
     var conditionText = '';
     if (conditionType) {
-        var conditionLabels = {
+        const conditionLabels = {
             'total_spent': b2bking.grpro_total_amount_spent,
             'spent_rolling': b2bking.grpro_amount_spent_rolling.replace('%d', rollingDays || '90'),
             'spent_yearly': b2bking.grpro_amount_spent_yearly,
