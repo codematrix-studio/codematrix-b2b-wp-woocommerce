@@ -44,7 +44,7 @@ test('Order rejection blocks duplicate requests and restores the button after fa
 });
 
 test('Return-to-agent action blocks duplicates and restores the button after failure', () => {
-  const code = section("var returnAgentButton = event.target.closest", '/* Purchase Lists START */');
+  const code = section("const returnAgentButton = event.target.closest", '/* Purchase Lists START */');
   assert.match(code, /returnAgentButton\.disabled = true/);
   assert.match(code, /returnAgentButton\.disabled = returnAgentWasDisabled/);
   assert.match(code, /returnAgentButton\.isConnected/);
@@ -70,7 +70,7 @@ test('Subaccount update blocks duplicate submissions and restores retry state', 
 });
 
 test('Product-page add-to-list ignores clicks while the request button is disabled', () => {
-  const code = section("var button = event.target.closest('.b2bking_purchaselist_productpage_add_button')", '// Tiered Pricing Table Active Color Hover Script');
+  const code = section("const button = event.target.closest('.b2bking_purchaselist_productpage_add_button')", '// Tiered Pricing Table Active Color Hover Script');
   assert.match(code, /if \(!button \|\| button\.disabled \|\| button\.dataset\.requestPending === '1'\) return/);
   assert.match(code, /button\.disabled = true/);
   assert.match(code, /\.catch\(showError\)/);
@@ -137,7 +137,7 @@ test('Cream pagination blocks duplicate requests and unlocks on success, empty r
 });
 
 test('Product-page add-to-list tracks its pending request and releases it after completion', () => {
-  const code = section("var button = event.target.closest('.b2bking_purchaselist_productpage_add_button')", '// Tiered Pricing Table Active Color Hover Script');
+  const code = section("const button = event.target.closest('.b2bking_purchaselist_productpage_add_button')", '// Tiered Pricing Table Active Color Hover Script');
   assert.match(code, /button\.dataset\.requestPending === '1'/);
   assert.match(code, /button\.dataset\.requestPending = '1'/);
   assert.match(code, /delete button\.dataset\.requestPending/);
