@@ -371,3 +371,15 @@ test('Dynamic Rules preview uses const for method match, display flags and outpu
   assert.ok(preview.includes('const previewParts = [];'));
   assert.doesNotMatch(preview, /var (methodNameMatch|hasPaymentShippingMethod|actualItems|ruleTypeIcon|previewParts) =/);
 });
+
+
+test('Dynamic Rules preview uses const for selected option and group-name references', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.equal((preview.match(/const option = jQuery\(/g) || []).length, 4);
+  assert.ok(preview.includes('const groupName = jQuery('));
+  assert.doesNotMatch(preview, /var (option|groupName) =/);
+});

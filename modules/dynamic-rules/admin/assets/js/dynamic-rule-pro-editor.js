@@ -892,7 +892,7 @@ function updateRulePreview() {
                 if (selectedItems.length <= 2) {
                     // Show actual item names for 1-2 items
                     const itemNames = selectedItems.map(function(itemId) {
-                        var option = jQuery('#b2bking_content_selector_pro option[value="' + itemId + '"]');
+                        const option = jQuery('#b2bking_content_selector_pro option[value="' + itemId + '"]');
                         return option.text() || b2bking.drpro_item + ' ' + itemId;
                     });
                     appliesToText = itemNames.join(', ');
@@ -910,7 +910,7 @@ function updateRulePreview() {
                 if (selectedItems.length <= 2) {
                     // Show actual item names for 1-2 items
                     const itemNames = selectedItems.map(function(itemId) {
-                        var option = jQuery('#b2bking_content_selector_pro option[value="' + itemId + '"]');
+                        const option = jQuery('#b2bking_content_selector_pro option[value="' + itemId + '"]');
                         return option.text() || b2bking.drpro_item + ' ' + itemId;
                     });
                     appliesToText = b2bking.drpro_all_products_except + ' ' + itemNames.join(', ');
@@ -944,7 +944,7 @@ function updateRulePreview() {
                 if (selectedAudiences.length <= 2) {
                     // Show actual audience names for 1-2 selections
                     const audienceNames = selectedAudiences.map(function(audienceId) {
-                        var option = jQuery('.b2bking-pro-select-multiple-options option[value="' + audienceId + '"]');
+                        const option = jQuery('.b2bking-pro-select-multiple-options option[value="' + audienceId + '"]');
                         return option.text() || b2bking.drpro_audience + ' ' + audienceId;
                     });
                     customerGroupText = audienceNames.join(', ');
@@ -962,7 +962,7 @@ function updateRulePreview() {
                 if (selectedUsers.length <= 2) {
                     // Show actual user names for 1-2 users
                     const userNames = selectedUsers.map(function(userId) {
-                        var option = jQuery('#b2bking_specific_users_selector_pro option[value="' + userId + '"]');
+                        const option = jQuery('#b2bking_specific_users_selector_pro option[value="' + userId + '"]');
                         return option.text() || b2bking.drpro_user + ' ' + userId;
                     });
                     customerGroupText = userNames.join(', ');
@@ -975,7 +975,7 @@ function updateRulePreview() {
             }
         } else if (customerGroup.startsWith('group_')) {
             const groupId = customerGroup.replace('group_', '');
-            var groupName = jQuery('#b2bking_rule_select_who_pro option[value="' + customerGroup + '"]').text();
+            const groupName = jQuery('#b2bking_rule_select_who_pro option[value="' + customerGroup + '"]').text();
             customerGroupText = groupName || b2bking.drpro_selected_b2b_group;
         }
     }
