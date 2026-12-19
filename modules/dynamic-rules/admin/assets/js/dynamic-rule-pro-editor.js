@@ -31,12 +31,12 @@ function isDynamicRuleEditorRequestCurrent(generation) {
 }
 
 function removeDynamicRuleEditorTimeoutId(timerId) {
-    var timeoutIndex = b2bkingDynamicRuleEditorTimeouts.indexOf(timerId);
+    const timeoutIndex = b2bkingDynamicRuleEditorTimeouts.indexOf(timerId);
     if (timeoutIndex !== -1) {
         b2bkingDynamicRuleEditorTimeouts.splice(timeoutIndex, 1);
     }
 
-    var previewIndex = previewRefreshFallbackTimers.indexOf(timerId);
+    const previewIndex = previewRefreshFallbackTimers.indexOf(timerId);
     if (previewIndex !== -1) {
         previewRefreshFallbackTimers.splice(previewIndex, 1);
     }
@@ -51,8 +51,8 @@ function cancelDynamicRuleEditorTimeout(timerId) {
 }
 
 function scheduleDynamicRuleEditorTimeout(callback, delay) {
-    var generation = b2bkingDynamicRuleEditorGeneration;
-    var timerId = window.setTimeout(function() {
+    const generation = b2bkingDynamicRuleEditorGeneration;
+    const timerId = window.setTimeout(function() {
         removeDynamicRuleEditorTimeoutId(timerId);
         if (!isDynamicRuleEditorRequestCurrent(generation)) {
             return;
@@ -81,7 +81,7 @@ function isRuleIndividualEditorInitialized(root) {
         return false;
     }
 
-    var hasRuleTypeSelect = !!root.querySelector('#b2bking_rule_select_what_pro');
+    const hasRuleTypeSelect = !!root.querySelector('#b2bking_rule_select_what_pro');
     return !hasRuleTypeSelect ||
         (!!b2bkingCustomRuleTypeDropdownController && !b2bkingCustomRuleTypeDropdownController.signal.aborted);
 }
