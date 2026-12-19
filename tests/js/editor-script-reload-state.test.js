@@ -645,3 +645,18 @@ test('Dynamic Rules card visibility uses const for tax, discount and condition c
   assert.ok(visibility.includes("const conditionsCard = jQuery('#conditions-card');"));
   assert.doesNotMatch(visibility, /var (taxableCard|oneTimeOption|discountCard|additionalOptionsCard|conditionsCard) =/);
 });
+
+
+test('Dynamic Rules visibility uses const for priority card and initial rule groups', () => {
+  const visibility = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showHideDiscountOptions() {'),
+    dynamicEditor.indexOf('function ', dynamicEditor.indexOf('function showHideDiscountOptions() {') + 10)
+  );
+
+  assert.ok(visibility.includes("const priorityCard = jQuery('#priority-card');"));
+  assert.ok(visibility.includes("const discountRules = ['discount_amount', 'discount_percentage'];"));
+  assert.ok(visibility.includes("const standardRules = ['raise_price', 'bogo_discount', 'fixed_price'];"));
+  assert.ok(visibility.includes("const hiddenPriceRule = ['hidden_price'];"));
+  assert.ok(visibility.includes("const unpurchasableRule = ['unpurchasable'];"));
+  assert.doesNotMatch(visibility, /var (priorityCard|discountRules|standardRules|hiddenPriceRule|unpurchasableRule) =/);
+});

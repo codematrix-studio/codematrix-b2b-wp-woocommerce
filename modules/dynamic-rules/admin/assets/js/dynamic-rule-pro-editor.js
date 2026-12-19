@@ -1855,7 +1855,7 @@ function showHideDiscountOptions() {
     const discountCard = jQuery('#discount_options_card');
     const additionalOptionsCard = jQuery('#additional-options-card');
     const conditionsCard = jQuery('#conditions-card');
-    var priorityCard = jQuery('#priority-card');
+    const priorityCard = jQuery('#priority-card');
     
     // Reset all cards to default state (hidden initially, will show based on rule type)
     // Always show for who
@@ -1894,10 +1894,10 @@ function showHideDiscountOptions() {
     }
     
     // Define rule type groups
-    var discountRules = ['discount_amount', 'discount_percentage'];
-    var standardRules = ['raise_price', 'bogo_discount', 'fixed_price'];
-    var hiddenPriceRule = ['hidden_price'];
-    var unpurchasableRule = ['unpurchasable'];
+    const discountRules = ['discount_amount', 'discount_percentage'];
+    const standardRules = ['raise_price', 'bogo_discount', 'fixed_price'];
+    const hiddenPriceRule = ['hidden_price'];
+    const unpurchasableRule = ['unpurchasable'];
     var tieredPriceRule = ['tiered_price'];
     var freeShippingRule = ['free_shipping'];
     var minMaxOrderRules = ['minimum_order', 'maximum_order'];
