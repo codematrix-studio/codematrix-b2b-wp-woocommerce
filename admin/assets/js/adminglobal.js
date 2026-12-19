@@ -3679,7 +3679,7 @@
 
 		if (b2bking.current_post_type === 'b2bking_offer' || $('#b2bking_offer_access_metabox').length){
 			// On load, retrieve offers
-			var offerItemsCounter = 1;
+			let offerItemsCounter = 1;
 			offerRetrieveHiddenField();
 			offerCalculateTotals();
 			
@@ -3700,12 +3700,12 @@
 			$('.b2bking_offer_product_selector').select2();
 			$('.b2bking_offer_product_selector').select2('destroy');
 
-			let currentItem = offerItemsCounter;
-			let nextItem = currentItem+1;
+			const currentItem = offerItemsCounter;
+			const nextItem = currentItem+1;
 			offerItemsCounter++;
 			
 			// Clone the first row but remove the modern product selector
-			let $clonedRow = $('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem);
+			const $clonedRow = $('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem);
 			
 			// Remove the modern product selector from the cloned row
 			$clonedRow.find('.b2bking_offer_product_selector_modern').remove();
@@ -3720,7 +3720,7 @@
 			
 			if (parseInt(b2bking.offers_disable_ajax) === 0){
 				// Add a fresh, empty modern product selector
-				let $textInput = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_item_name');
+				const $textInput = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_item_name');
 				let $modernSelectorHtml = '<div class="b2bking_offer_product_selector_container"><select class="b2bking_offer_product_selector_modern" multiple="multiple" style="width: 100%;display:none"></select></div>';
 				$textInput.after($modernSelectorHtml);
 				
