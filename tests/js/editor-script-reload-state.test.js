@@ -973,3 +973,18 @@ test('Dynamic Rules condition serialization and insertion use const for local sn
   assert.doesNotMatch(updateConditions, /var (name|operator|number) =/);
   assert.doesNotMatch(addCondition, /var (conditionCount|newCondition) =/);
 });
+
+
+test('Dynamic Rules help tips use const for tooltip and position snapshots', () => {
+  const helpTips = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeHelpTips() {'),
+    dynamicEditor.indexOf('function bindGoldBorderEvents() {')
+  );
+
+  assert.ok(helpTips.includes("const $tip = jQuery(this);"));
+  assert.ok(helpTips.includes("const $content = $tip.find('.b2bking-help-tip-content');"));
+  assert.ok(helpTips.includes('const rect = this.getBoundingClientRect();'));
+  assert.ok(helpTips.includes('const left = rect.right + 10;'));
+  assert.ok(helpTips.includes('const top = rect.top;'));
+  assert.doesNotMatch(helpTips, /var (\$tip|\$content|rect|left|top) =/);
+});

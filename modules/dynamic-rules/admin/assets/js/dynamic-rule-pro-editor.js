@@ -3078,19 +3078,19 @@ function addNewCondition() {
 
 function initializeHelpTips() {
     jQuery('.b2bking-help-tip').each(function() {
-        var $tip = jQuery(this);
-        var $content = $tip.find('.b2bking-help-tip-content');
+        const $tip = jQuery(this);
+        const $content = $tip.find('.b2bking-help-tip-content');
         
         if ($content.length > 0) {
             // Move tooltip to body to escape overflow hidden and mark it for AJAX-page cleanup.
             $content.addClass('b2bking-rule-editor-help-tip-detached').appendTo('body');
             
             $tip[0].addEventListener('mouseenter', function() {
-                var rect = this.getBoundingClientRect();
+                const rect = this.getBoundingClientRect();
 
                 // Position relative to viewport
-                var left = rect.right + 10;
-                var top = rect.top;
+                const left = rect.right + 10;
+                const top = rect.top;
 
                 $content.css({
                     'position': 'fixed',
