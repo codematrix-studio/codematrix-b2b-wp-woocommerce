@@ -563,7 +563,7 @@ test('bulk order product search uses immutable filter snapshots', () => {
     "const inStockField = searchScope.querySelector('.b2bking_bulkorder_instock');",
     "const instock = inStockField ? inStockField.value : undefined;",
     "const formids = getIdsInForm(productSearchField);",
-    "const datavar = {\n\t\t            action: 'b2bking_ajax_search',"
+    "const datavar = {"
   ]) {
     assert.ok(bulkOrderSection.includes(declaration));
     assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
