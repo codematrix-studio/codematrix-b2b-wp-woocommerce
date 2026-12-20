@@ -2858,16 +2858,16 @@ const datavar = {
 			}
 		});
 
-		const prices = Object;
-		const stock = Object;
-		const pricetiers = Object;
-		const urls = Object;
-		const images = Object;
+		const prices = {};
+		const stock = {};
+		const pricetiers = {};
+		const urls = {};
+		const images = {};
 
-		const min = Object;
-		const max = Object;
-		const step = Object;
-		const val = Object;
+		const min = {};
+		const max = {};
+		const step = {};
+		const val = {};
 
 		let currentline;
 
