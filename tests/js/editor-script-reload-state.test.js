@@ -953,3 +953,23 @@ test('Dynamic Rules condition helpers use const for generated markup and collect
   assert.doesNotMatch(createCondition, /var (conditionHtml|newCondition|lastCondition|conditionsCardBody) =/);
   assert.doesNotMatch(updateConditions, /var conditions =/);
 });
+
+
+test('Dynamic Rules condition serialization and insertion use const for local snapshots', () => {
+  const updateConditions = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateConditionsHiddenField() {'),
+    dynamicEditor.indexOf('function addNewCondition() {')
+  );
+  const addCondition = dynamicEditor.slice(
+    dynamicEditor.indexOf('function addNewCondition() {'),
+    dynamicEditor.indexOf('function initializeHelpTips() {')
+  );
+
+  assert.ok(updateConditions.includes("const name = jQuery(this).find('.b2bking_pro_rule_condition_name').val();"));
+  assert.ok(updateConditions.includes("const operator = jQuery(this).find('.b2bking_pro_rule_condition_operator').val();"));
+  assert.ok(updateConditions.includes("const number = jQuery(this).find('.b2bking_pro_rule_condition_number').val();"));
+  assert.ok(addCondition.includes("const conditionCount = jQuery('.b2bking_rule_condition_container').length + 1;"));
+  assert.ok(addCondition.includes("const newCondition = jQuery('#b2bking_condition_number_1_pro').clone();"));
+  assert.doesNotMatch(updateConditions, /var (name|operator|number) =/);
+  assert.doesNotMatch(addCondition, /var (conditionCount|newCondition) =/);
+});

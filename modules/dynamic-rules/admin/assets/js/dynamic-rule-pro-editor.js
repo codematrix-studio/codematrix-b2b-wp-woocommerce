@@ -3033,9 +3033,9 @@ function updateConditionsHiddenField() {
     const conditions = [];
     
     jQuery('.b2bking_rule_condition_container').each(function() {
-        var name = jQuery(this).find('.b2bking_pro_rule_condition_name').val();
-        var operator = jQuery(this).find('.b2bking_pro_rule_condition_operator').val();
-        var number = jQuery(this).find('.b2bking_pro_rule_condition_number').val();
+        const name = jQuery(this).find('.b2bking_pro_rule_condition_name').val();
+        const operator = jQuery(this).find('.b2bking_pro_rule_condition_operator').val();
+        const number = jQuery(this).find('.b2bking_pro_rule_condition_number').val();
         
         if (name && operator && number) {
             conditions.push(name + ';' + operator + ';' + number);
@@ -3047,8 +3047,8 @@ function updateConditionsHiddenField() {
 
 // Add new condition
 function addNewCondition() {
-    var conditionCount = jQuery('.b2bking_rule_condition_container').length + 1;
-    var newCondition = jQuery('#b2bking_condition_number_1_pro').clone();
+    const conditionCount = jQuery('.b2bking_rule_condition_container').length + 1;
+    const newCondition = jQuery('#b2bking_condition_number_1_pro').clone();
     
     newCondition.attr('id', 'b2bking_condition_number_' + conditionCount + '_pro');
     newCondition.find('.b2bking_condition_identifier_1').removeClass('b2bking_condition_identifier_1').addClass('b2bking_condition_identifier_' + conditionCount);
