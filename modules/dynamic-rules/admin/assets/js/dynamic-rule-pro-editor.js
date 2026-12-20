@@ -1740,13 +1740,13 @@ function updateCardNumbers() {
                 return;
             }
 
-            var allCards = jQuery('.b2bking-card').not('.final-card');
+            const allCards = jQuery('.b2bking-card').not('.final-card');
             var cardNumber = 1;
 
             allCards.each(function() {
-                var $card = jQuery(this);
-                var cardNumberElement = $card.find('.card-number');
-                var isVisible = $card.is(':visible') &&
+                const $card = jQuery(this);
+                const cardNumberElement = $card.find('.card-number');
+                const isVisible = $card.is(':visible') &&
                     $card.css('display') !== 'none' &&
                     !$card.hasClass('hidden') &&
                     $card.outerWidth() > 0 &&
@@ -2714,7 +2714,7 @@ function initializeCardToggles() {
 // Toggle card visibility
 function toggleCard(targetId, show) {
     const cardBody = jQuery('#' + targetId);
-    var toggleBtn = jQuery('[data-target="' + targetId + '"]');
+    const toggleBtn = jQuery('[data-target="' + targetId + '"]');
     const toggleIcon = toggleBtn.find('.toggle-icon');
     const toggleText = toggleBtn.find('.toggle-text');
     

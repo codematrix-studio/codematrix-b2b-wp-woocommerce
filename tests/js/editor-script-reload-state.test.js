@@ -1067,3 +1067,23 @@ test('Dynamic Rules custom dropdown uses const for placeholder snapshots', () =>
   assert.ok(dropdownChecker.includes("const isDefaultOption = firstOptionText.includes('select')"));
   assert.doesNotMatch(dropdownChecker, /var (firstOption|firstOptionText|isDefaultOption) =/);
 });
+
+
+test('Dynamic Rules card numbering uses const for card snapshots but preserves counter mutability', () => {
+  const numbering = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateCardNumbers() {'),
+    dynamicEditor.indexOf('function initializeCountriesSelect2(retryCount) {')
+  );
+  const toggleCard = dynamicEditor.slice(
+    dynamicEditor.indexOf('function toggleCard(targetId, show) {'),
+    dynamicEditor.indexOf('function initializeExistingConditions() {')
+  );
+
+  assert.ok(numbering.includes("const allCards = jQuery('.b2bking-card').not('.final-card');"));
+  assert.ok(numbering.includes('const $card = jQuery(this);'));
+  assert.ok(numbering.includes("const cardNumberElement = $card.find('.card-number');"));
+  assert.ok(numbering.includes("const isVisible = $card.is(':visible')"));
+  assert.ok(numbering.includes('var cardNumber = 1;'));
+  assert.ok(toggleCard.includes("const toggleBtn = jQuery('[data-target="' + targetId + '"]');"));
+  assert.doesNotMatch(numbering, /var (allCards|\$card|cardNumberElement|isVisible) =/);
+});
