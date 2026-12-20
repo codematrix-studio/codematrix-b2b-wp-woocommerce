@@ -142,7 +142,7 @@ const sumUpVariationHelper = source
   .split('// on product or quantity change, calculate totals')[0];
 const bulkOrderQuantityStockHandler = source
   .split('// on product or quantity change, calculate totals')[1]
-  .split('function getIdsInForm()')[0];
+  .split('function getIdsInForm(formElement)')[0];
 const bulkOrderProductSearchHandler = bulkOrderSection
   .split("const productSearchField = event.target.closest('.b2bking_bulkorder_form_container_content_line_product')")[1]
   .split('// on click add to cart')[0];
@@ -156,7 +156,7 @@ const bulkOrderAddCartHandler = bulkOrderSection.split('// on click add to cart'
 const bulkOrderCreamMultiAddHandler = bulkOrderSection.split('// add to cart button MULTIPLE addition')[1].split('function orderformaddmultiple')[0];
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
-const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
+const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm(formElement)')[0];
 const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm(formElement)')[1].split('function calculateBulkOrderTotals()')[0];
 const bulkOrderTotalsFirstPass = bulkOrderSection
   .split('function calculateBulkOrderTotals()')[1]
@@ -470,17 +470,26 @@ test('bulk order variation quantity helper scopes loop and total state', () => {
 test('bulk order add-to-cart uses immutable input snapshots', () => {
   for (const declaration of [
     'const bulkorderAddButton = this;',
-    "const quantityRulesField = document.getElementById('b2bking_purchase_list_quantity_rules');",
-    "const invalidQuantity = quantityRulesField",
+    "const bulkOrderForm = bulkorderAddButton.closest('.b2bking_bulkorder_form_container');",
+    "const bulkOrderContainer = bulkorderAddButton.closest('.b2bking_bulkorder_container_final');",
+    'const bulkOrderScope = bulkOrderForm || document;',
+    "const quantityRulesField = (bulkOrderContainer && bulkOrderContainer.querySelector('#b2bking_purchase_list_quantity_rules')) ||",
+    'const invalidQuantity = quantityRulesField',
+    "bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')",
     'const listval = bulkorderAddButton.value;',
     'const classList = Array.from(textinput.classList);',
     "const productID = item.split('_')[4];",
-    "const quantityField = textinput.parentElement"
+    "const quantityField = textinput.parentElement",
+    "bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"
   ]) {
-    assert.ok(bulkOrderSection.includes(declaration));
+    assert.ok(bulkOrderAddCartHandler.includes(declaration));
   }
-  assert.ok(bulkOrderSection.includes("let productString = '';"));
-  assert.ok(bulkOrderSection.includes("productString+=productID+':'+quantity+'|';"));
+  assert.ok(bulkOrderAddCartHandler.includes("let productString = '';"));
+  assert.ok(bulkOrderAddCartHandler.includes("productString+=productID+':'+quantity+'|';"));
+  assert.equal(
+    bulkOrderAddCartHandler.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"),
+    false
+  );
 });
 
 test('bulk order add-to-cart request uses immutable local bindings', () => {
@@ -494,7 +503,8 @@ test('bulk order add-to-cart request uses immutable local bindings', () => {
 
 test('bulk order add-to-cart reads form state through native DOM and retains WooCommerce refresh bridge', () => {
   assert.ok(bulkOrderAddCartHandler.includes("document.getElementById('b2bking_purchase_list_quantity_rules')"));
-  assert.ok(bulkOrderAddCartHandler.includes("document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')"));
+  assert.ok(bulkOrderAddCartHandler.includes("bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')"));
+  assert.ok(bulkOrderAddCartHandler.includes("bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"));
   assert.ok(bulkOrderAddCartHandler.includes('const listval = bulkorderAddButton.value;'));
   assert.ok(bulkOrderAddCartHandler.includes('Array.from(textinput.classList)'));
   assert.ok(bulkOrderAddCartHandler.includes("textinput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')"));
