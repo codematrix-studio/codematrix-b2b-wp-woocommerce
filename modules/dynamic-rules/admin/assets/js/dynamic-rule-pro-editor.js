@@ -3243,9 +3243,9 @@ function checkCustomDropdownContent() {
     
     if (selectedValue) {
         // Check if it's not the default "select x" option
-        var firstOption = $originalSelect.find('option:first');
-        var firstOptionText = firstOption.text().toLowerCase();
-        var isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
+        const firstOption = $originalSelect.find('option:first');
+        const firstOptionText = firstOption.text().toLowerCase();
+        const isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
         
         if (isDefaultOption) {
             hasContent = selectedValue !== '' && selectedValue !== firstOption.val();

@@ -1055,3 +1055,15 @@ test('Dynamic Rules custom Select2 and dropdown checks use const for field snaps
   assert.doesNotMatch(select2Checker, /var (firstOptionText|isDefaultOption) =/);
   assert.doesNotMatch(dropdownChecker, /var (\$customDropdown|\$originalSelect|selectedValue) =/);
 });
+
+
+test('Dynamic Rules custom dropdown uses const for placeholder snapshots', () => {
+  const dropdownChecker = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkCustomDropdownContent() {')
+  );
+
+  assert.ok(dropdownChecker.includes("const firstOption = $originalSelect.find('option:first');"));
+  assert.ok(dropdownChecker.includes('const firstOptionText = firstOption.text().toLowerCase();'));
+  assert.ok(dropdownChecker.includes("const isDefaultOption = firstOptionText.includes('select')"));
+  assert.doesNotMatch(dropdownChecker, /var (firstOption|firstOptionText|isDefaultOption) =/);
+});
