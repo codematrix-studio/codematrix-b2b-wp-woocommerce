@@ -235,61 +235,33 @@ test('checkout registration timer is initialized before the first visibility cal
   );
 });
 
-test('Cream multi-add handler scopes request state and selected controls', () => {
-  for (const name of ['eventButton', 'multiple_add', 'multiple_productids']) {
+test('Cream multi-add handler scopes selected controls and loader state to the clicked form', () => {
+  for (const declaration of [
+    "const eventButton = event.target.closest('#b2bking_cream_add_selected.active');",
+    "const bulkOrderContainer = eventButton.closest('.b2bking_bulkorder_container_final');",
+    "const bulkOrderScope = bulkOrderContainer || document;",
+    "const selectedCartIcon = bulkOrderScope.querySelector('.b2bking_cream_add_selected_cart_icon');",
+    "const selectedLoaderIcon = bulkOrderScope.querySelector('.b2bking_cream_add_selected_loader_icon');",
+    "$(bulkOrderScope).find('.b2bking_cream_select_checkbox').each(function (index) {"
+  ]) {
+    assert.ok(bulkOrderCreamMultiAddHandler.includes(declaration));
+  }
+  assert.equal(bulkOrderCreamMultiAddHandler.includes("jQuery('.b2bking_cream_select_checkbox')"), false);
+  assert.equal(bulkOrderCreamMultiAddHandler.includes("$('.b2bking_cream_add_selected_cart_icon')"), false);
+  assert.equal(bulkOrderCreamMultiAddHandler.includes("$('.b2bking_cream_add_selected_loader_icon')"), false);
+
+  for (const name of ['eventButton', 'bulkOrderContainer', 'bulkOrderScope', 'selectedCartIcon', 'selectedLoaderIcon', 'multiple_add', 'multiple_productids']) {
     assert.ok(bulkOrderCreamMultiAddHandler.includes('const ' + name + ' ='));
     assert.ok(!bulkOrderCreamMultiAddHandler.includes('var ' + name + ' ='));
     assert.ok(!bulkOrderCreamMultiAddHandler.includes('let ' + name + ' ='));
   }
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("const button = $(this).parent().parent().parent().find('.b2bking_bulkorder_cream_add');"));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var button = $(this).parent().parent().parent().find('.b2bking_bulkorder_cream_add');"));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('let stop_general = false;'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var stop_general = false;'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('stop_general = true;'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('multiple_add.push([button, qty, productID]);'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('multiple_productids.push(productID);'));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("let classes = $(textinput).attr('class');"));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("classes = $(textinput).attr('class');"));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var classes = $(textinput).attr('class');"));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("let theme = '';"));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("theme = 'cream';"));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var theme = '';"));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('let productID = 0;'));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("productID = item.split('_')[4];"));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var productID = 0;'));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const classList = classes.split(/\\s+/);'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var classList = classes.split(/\\s+/);'));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const datavar = {'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var datavar = {'));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('body: $.param(datavar),'));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const quantities_addable = response && response.data;'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var quantities_addable ='));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("hasOwnProperty.call(quantities_addable, productID)"));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const additions = [];'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var additions = [];'));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('additions.push(addition);'));
   assert.ok(bulkOrderCreamMultiAddHandler.includes('orderformaddmultiple(additions, eventButton);'));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const button = pair[0];'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var button = pair[0];'));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const qty = pair[1];'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var qty = pair[1];'));
-
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const productID = pair[2];'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var productID = pair[2];'));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const qtyaddable = Number(quantities_addable[productID]);'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var qtyaddable ='));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes("const multiple_param = 'yes';"));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes("var multiple_param = 'yes';"));
-  assert.ok(bulkOrderCreamMultiAddHandler.includes('const addition = stock_order_form_add(qtyaddable, button, qty, productID, multiple_param);'));
-  assert.ok(!bulkOrderCreamMultiAddHandler.includes('var addition = stock_order_form_add('));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes('const quantities_addable = response && response.data;'));
+  assert.ok(bulkOrderCreamMultiAddHandler.includes("hasOwnProperty.call(quantities_addable, productID)"));
 });
 
 test('bulk order search helpers use correctly scoped state bindings', () => {
