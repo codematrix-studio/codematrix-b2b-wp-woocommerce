@@ -158,14 +158,16 @@ const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order p
 const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
 const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
-const bulkOrderTotalsFirstPass = bulkOrderSection.split('function calculateBulkOrderTotals()')[1].split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[0];
+const bulkOrderTotalsFirstPass = bulkOrderSection
+  .split('function calculateBulkOrderTotals()')[1]
+  .split('const bulkOrderProductFields = currentBulkOrderForm')[0];
 const bulkOrderTotalsFunction = bulkOrderSection
   .split('function calculateBulkOrderTotals()')[1]
   .split("// if this is indigo order form")[0];
 const bulkOrderTotalsSecondPass = bulkOrderSection
   .split('function calculateBulkOrderTotals()')[1]
   .split("// if this is indigo order form")[0]
-  .split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[1];
+  .split('const bulkOrderProductFields = currentBulkOrderForm')[1];
 const bulkOrderPurchaseListProductDataHandler = bulkOrderSection
   .split("console.warn('CodeMatrix B2B: purchase-list product data lookup failed.', error);")[1]
   .split('// Plus/minus controls use native DOM and preserve the input event contract.')[0];
