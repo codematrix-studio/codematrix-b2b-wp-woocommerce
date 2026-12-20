@@ -1203,3 +1203,22 @@ test('Dynamic Rules content checks and event timers use let for reassigned state
   assert.ok(dynamicEditor.includes('let howMuchTimeout;'));
   assert.doesNotMatch(dynamicEditor, /var (ruleNameTimeout|howMuchTimeout);/);
 });
+
+
+test('Dynamic Rules preview labels use let for values selected by rule type', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  for (const declaration of [
+    "let ruleTypeText = '';",
+    'let setCurrencyWithCode = false;',
+    "let currencyCodeText = '';",
+    "let appliesToText = '';",
+    "let customerGroupText = '';"
+  ]) {
+    assert.ok(preview.includes(declaration), 'Missing block-scoped declaration: ' + declaration);
+  }
+  assert.doesNotMatch(preview, /var (ruleTypeText|setCurrencyWithCode|currencyCodeText|appliesToText|customerGroupText) =/);
+});
