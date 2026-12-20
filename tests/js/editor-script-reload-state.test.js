@@ -716,8 +716,8 @@ test('Dynamic Rules visibility uses const for tax conditions and excluding-optio
   assert.ok(visibility.includes("const addTaxPercentageRule = ['add_tax_percentage'];"));
   assert.ok(visibility.includes("const addTaxAmountRule = ['add_tax_amount'];"));
   assert.ok(visibility.includes('const isAddTaxRule = addTaxPercentageRule.indexOf(ruleType)'));
-  assert.ok(visibility.includes("const excludingOption = jQuery('.applies-option[data-applies="excluding_multiple_options"]');"));
-  assert.ok(visibility.includes("const excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');"));
+  assert.ok(visibility.includes(`const excludingOption = jQuery('.applies-option[data-applies="excluding_multiple_options"]');`));
+  assert.ok(visibility.includes(`const excludingSelectOption = jQuery('#b2bking_rule_select_applies_pro option[value="excluding_multiple_options"]');`));
   assert.doesNotMatch(visibility, /var (addTaxPercentageRule|addTaxAmountRule|isAddTaxRule|excludingOption|excludingSelectOption) =/);
 });
 
@@ -1084,7 +1084,7 @@ test('Dynamic Rules card numbering uses const for card snapshots but preserves c
   assert.ok(numbering.includes("const cardNumberElement = $card.find('.card-number');"));
   assert.ok(numbering.includes("const isVisible = $card.is(':visible')"));
   assert.ok(numbering.includes('var cardNumber = 1;'));
-  assert.ok(toggleCard.includes("const toggleBtn = jQuery('[data-target="' + targetId + '"]');"));
+  assert.ok(toggleCard.includes(`const toggleBtn = jQuery('[data-target="' + targetId + '"]');`));
   assert.doesNotMatch(numbering, /var (allCards|\$card|cardNumberElement|isVisible) =/);
 });
 
