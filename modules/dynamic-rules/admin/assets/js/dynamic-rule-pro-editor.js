@@ -1741,7 +1741,7 @@ function updateCardNumbers() {
             }
 
             const allCards = jQuery('.b2bking-card').not('.final-card');
-            var cardNumber = 1;
+            let cardNumber = 1;
 
             allCards.each(function() {
                 const $card = jQuery(this);
@@ -1784,7 +1784,7 @@ function initializeCountriesSelect2(retryCount) {
     const dataCountries = $countriesSelect.data('selected-countries') || 
                      $countriesSelect.attr('data-selected-countries') ||
                      $countriesSelect[0].getAttribute('data-selected-countries');
-    var selectedValues = [];
+    let selectedValues = [];
     
     if (dataCountries && dataCountries.trim() !== '') {
         // Parse comma-separated string and trim whitespace
@@ -2129,14 +2129,14 @@ function showHideDiscountOptions() {
         excludingOption.show();
         // Restore the option in the hidden select dropdown if it was removed
         if (excludingSelectOption.length === 0) {
-            var optgroup = jQuery('#b2bking_rule_select_applies_pro optgroup[label="Cart"]');
+            let optgroup = jQuery('#b2bking_rule_select_applies_pro optgroup[label="Cart"]');
             if (optgroup.length === 0) {
                 // Try to find the optgroup by checking all optgroups
                 optgroup = jQuery('#b2bking_rule_select_applies_pro optgroup').first();
             }
             if (optgroup.length > 0) {
                 // Use stored text or get from action-grid option, or use default
-                var optionText = b2bking.drpro_all_products_except_specific_dots;
+                let optionText = b2bking.drpro_all_products_except_specific_dots;
                 if (excludingOption.length > 0) {
                     // Try to get text from the action-grid option's description or name
                     const descText = excludingOption.find('.applies-description').text();
@@ -2860,7 +2860,7 @@ function addPriceTierRow() {
     const minQuantityText = b2bking.drpro_min_quantity_text;
     const finalPriceText = b2bking.drpro_final_price_text;
     
-    var newRow = jQuery('<div class="b2bking-price-tier-row">' +
+    const newRow = jQuery('<div class="b2bking-price-tier-row">' +
         '<input name="b2bking_price_tiers_quantity_pro[]" ' +
         'placeholder="' + minQuantityText + '" ' +
         'class="b2bking-price-tier-quantity" ' +
