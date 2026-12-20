@@ -933,3 +933,23 @@ test('Dynamic Rules info-table row helpers use const for DOM and label snapshots
   assert.ok(addHandler.includes('const textText = b2bking.drpro_text_text;'));
   assert.ok(addHandler.includes("const newRow = jQuery('<div class=\"b2bking-info-table-row\">' +"));
 });
+
+
+test('Dynamic Rules condition helpers use const for generated markup and collection references', () => {
+  const createCondition = dynamicEditor.slice(
+    dynamicEditor.indexOf('function createConditionContainer(conditionNumber) {'),
+    dynamicEditor.indexOf('function updateConditionsHiddenField() {')
+  );
+  const updateConditions = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateConditionsHiddenField() {'),
+    dynamicEditor.indexOf('function addNewCondition() {')
+  );
+
+  assert.ok(createCondition.includes('const conditionHtml = `'));
+  assert.ok(createCondition.includes('const newCondition = jQuery(conditionHtml);'));
+  assert.ok(createCondition.includes("const lastCondition = jQuery('.b2bking_rule_condition_container').last();"));
+  assert.ok(createCondition.includes("const conditionsCardBody = jQuery('#conditions-card-body');"));
+  assert.ok(updateConditions.includes('const conditions = [];'));
+  assert.doesNotMatch(createCondition, /var (conditionHtml|newCondition|lastCondition|conditionsCardBody) =/);
+  assert.doesNotMatch(updateConditions, /var conditions =/);
+});

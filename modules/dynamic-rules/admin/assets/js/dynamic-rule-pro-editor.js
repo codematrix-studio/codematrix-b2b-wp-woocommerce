@@ -2953,7 +2953,7 @@ function addInfoTableRow() {
 // Create a new condition container
 function createConditionContainer(conditionNumber) {
     // Create the condition container HTML
-    var conditionHtml = `
+    const conditionHtml = `
         <div id="b2bking_condition_number_${conditionNumber}_pro" class="b2bking_rule_condition_container">
             <select class="b2bking_pro_rule_condition_name b2bking_condition_identifier_${conditionNumber}" style="width: 200px; margin-right: 10px;">
                 <option value="cart_total_quantity">Cart Total Quantity</option>
@@ -2974,7 +2974,7 @@ function createConditionContainer(conditionNumber) {
         </div>
     `;
     
-    var newCondition = jQuery(conditionHtml);
+    const newCondition = jQuery(conditionHtml);
     
     // If this is not the first condition, change the button to "Remove"
     if (conditionNumber > 1) {
@@ -2982,12 +2982,12 @@ function createConditionContainer(conditionNumber) {
     }
     
     // Insert after the last condition container or append to the conditions card body
-    var lastCondition = jQuery('.b2bking_rule_condition_container').last();
+    const lastCondition = jQuery('.b2bking_rule_condition_container').last();
     if (lastCondition.length > 0) {
         newCondition.insertAfter(lastCondition);
     } else {
         // Find the conditions card body and append to it
-        var conditionsCardBody = jQuery('#conditions-card-body');
+        const conditionsCardBody = jQuery('#conditions-card-body');
         if (conditionsCardBody.length > 0) {
             newCondition.appendTo(conditionsCardBody);
         } else {
@@ -3030,7 +3030,7 @@ function populateConditionContainer(container, name, operator, number) {
 
 // Update conditions hidden field
 function updateConditionsHiddenField() {
-    var conditions = [];
+    const conditions = [];
     
     jQuery('.b2bking_rule_condition_container').each(function() {
         var name = jQuery(this).find('.b2bking_pro_rule_condition_name').val();
