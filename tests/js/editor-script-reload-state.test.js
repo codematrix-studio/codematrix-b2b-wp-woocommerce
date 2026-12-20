@@ -1297,3 +1297,50 @@ test('Dynamic Rules message preview and Select2 clearing flags use let for mutab
   }
   assert.doesNotMatch(messageEditor, /var (previewElement|previewWasVisible) =/);
 });
+
+
+test('Group Rules editor uses let for reassigned preview, save and UI state', () => {
+  const fieldDescription = groupEditor.slice(
+    groupEditor.indexOf('function updateFieldDescription() {'),
+    groupEditor.indexOf('function updateSourceOptionSelection() {')
+  );
+  const preview = groupEditor.slice(
+    groupEditor.indexOf('function updateRulePreview() {'),
+    groupEditor.indexOf('function saveRule() {')
+  );
+  const save = groupEditor.slice(
+    groupEditor.indexOf('function saveRule() {'),
+    groupEditor.indexOf('function validateGroupRuleForm() {')
+  );
+  const message = groupEditor.slice(
+    groupEditor.indexOf('function showMessageEditor('),
+    groupEditor.indexOf('function showSaveSuccessNotification() {')
+  );
+  const contentCheck = groupEditor.slice(
+    groupEditor.indexOf('function checkElementContent($element) {')
+  );
+
+  assert.ok(fieldDescription.includes('let prefix = currencySymbol;'));
+  for (const declaration of [
+    "let conditionText = '';",
+    "let operatorText = '';",
+    "let valueText = '';",
+    "let targetGroupText = '';",
+    "let sourceGroupsText = '';",
+    "let previewText = '';",
+    "let fullPreviewText = '';"
+  ]) {
+    assert.ok(preview.includes(declaration), 'Missing declaration: ' + declaration);
+  }
+  assert.equal((preview.match(/let prefix = '';/g) || []).length, 2);
+  assert.ok(save.includes("let originalText = saveButton.find('.btn-text').text();"));
+  assert.ok(message.includes('let previewElement = null;'));
+  assert.ok(message.includes('let previewWasVisible = false;'));
+  assert.ok(contentCheck.includes('let hasContent = false;'));
+
+  assert.doesNotMatch(fieldDescription, /var prefix =/);
+  assert.doesNotMatch(preview, /var (conditionText|operatorText|valueText|prefix|targetGroupText|sourceGroupsText|previewText|fullPreviewText) =/);
+  assert.doesNotMatch(save, /var originalText =/);
+  assert.doesNotMatch(message, /var (previewElement|previewWasVisible) =/);
+  assert.doesNotMatch(contentCheck, /var hasContent =/);
+});

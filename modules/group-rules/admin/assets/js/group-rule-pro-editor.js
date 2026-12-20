@@ -296,7 +296,7 @@ function updateFieldDescription() {
     const currencySymbol = (typeof b2bking_group_rule_pro_editor !== 'undefined' && b2bking_group_rule_pro_editor.currency_symbol)
         ? b2bking_group_rule_pro_editor.currency_symbol
         : '$';
-    var prefix = currencySymbol;
+    let prefix = currencySymbol;
     const isIntegerThreshold = conditionType && (
         conditionType.includes('order_count') || conditionType.includes('days_since')
     );
@@ -371,7 +371,7 @@ function updateRulePreview() {
     const sourceGroupsConfigured = allGroupsSelected || selectedSourceGroupIds.length > 0;
     
     // Build condition text
-    var conditionText = '';
+    let conditionText = '';
     if (conditionType) {
         const conditionLabels = {
             'total_spent': b2bking.grpro_total_amount_spent,
@@ -398,7 +398,7 @@ function updateRulePreview() {
     }
     
     // Build operator text
-    var operatorText = '';
+    let operatorText = '';
     if (operator) {
         const operatorLabels = {
             'greater': b2bking.grpro_greater_than,
@@ -412,9 +412,9 @@ function updateRulePreview() {
     }
     
     // Build value text
-    var valueText = '';
+    let valueText = '';
     if (operator === 'between') {
-        var prefix = '';
+        let prefix = '';
         if (conditionType && conditionType.includes('order_count')) {
             prefix = '#';
         } else if (conditionType && conditionType.includes('spent')) {
@@ -422,7 +422,7 @@ function updateRulePreview() {
         }
         valueText = prefix + (thresholdMin || '0') + ' ' + b2bking.grpro_and + ' ' + prefix + (thresholdMax || '0');
     } else {
-        var prefix = '';
+        let prefix = '';
         if (conditionType && conditionType.includes('order_count')) {
             prefix = '#';
         } else if (conditionType && conditionType.includes('spent')) {
@@ -432,14 +432,14 @@ function updateRulePreview() {
     }
     
     // Build target group text
-    var targetGroupText = '';
+    let targetGroupText = '';
     if (targetGroup) {
         const selectedGroup = jQuery('.group-option[data-group="' + targetGroup + '"] .group-name').text();
         targetGroupText = selectedGroup || b2bking.grpro_selected_group;
     }
     
     // Build source groups text
-    var sourceGroupsText = '';
+    let sourceGroupsText = '';
     if (allGroupsSelected) {
         sourceGroupsText = b2bking.grpro_all_groups;
     } else if (selectedSourceGroupIds.length === 1) {
@@ -450,7 +450,7 @@ function updateRulePreview() {
     
     // Progressive preview - show what's configured so far
     const previewParts = [];
-    var previewText = '';
+    let previewText = '';
     
     if (conditionType) {
         previewParts.push('<strong>' + escapeGroupRuleEditorPreviewText(conditionText) + '</strong>');
@@ -479,7 +479,7 @@ function updateRulePreview() {
     }
     
     // Add rule name if provided, with visual separation
-    var fullPreviewText = '';
+    let fullPreviewText = '';
     if (ruleName && ruleName.trim() !== '') {
         fullPreviewText = '<div style="font-size: 15px; font-weight: 600; color: #191821; margin-bottom: 8px;">' + escapeGroupRuleEditorPreviewText(ruleName) + '</div>' + previewText;
     } else {
@@ -553,7 +553,7 @@ function saveRule() {
     // Show loading state for both buttons
     const saveButton = jQuery('#b2bking_group_rule_pro_editor_save');
     const saveButtonTop = jQuery('#b2bking_group_rule_pro_editor_save_top');
-    var originalText = saveButton.find('.btn-text').text();
+    let originalText = saveButton.find('.btn-text').text();
     const loadingStartTime = Date.now();
     const isEditing = jQuery('input[name="rule_id"]').val() ? true : false;
     
@@ -713,8 +713,8 @@ function scrollEditorToTop() {
 }
 
 function showMessageEditor(type, message, time = 3000, hidepreview = false) {
-    var previewElement = null;
-    var previewWasVisible = false;
+    let previewElement = null;
+    let previewWasVisible = false;
 
     if (hidepreview === true) {
         previewElement = jQuery('.b2bking-rule-preview');
@@ -829,7 +829,7 @@ function checkAllFormElements() {
 }
 
 function checkElementContent($element) {
-    var hasContent = false;
+    let hasContent = false;
     const elementType = $element.prop('tagName').toLowerCase();
     const elementValue = $element.val();
     
