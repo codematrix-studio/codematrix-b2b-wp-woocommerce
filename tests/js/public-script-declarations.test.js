@@ -301,6 +301,24 @@ test('bulk order search helpers use correctly scoped state bindings', () => {
   assert.ok(!bulkOrderSearchStateHelpers.includes('var timerId = window.setTimeout'));
 });
 
+test('bulk-order product search scopes selected IDs and filters to the active form', () => {
+  assert.match(bulkOrderGetIdsHelper, /function getIdsInForm\(formElement\)/);
+  assert.match(bulkOrderGetIdsHelper, /formElement\.closest\('\.b2bking_bulkorder_form_container'\)/);
+  assert.match(bulkOrderGetIdsHelper, /bulkOrderForm\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
+  assert.match(bulkOrderGetIdsHelper, /document\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
+
+  assert.match(bulkOrderProductSearchHandler, /const bulkOrderForm = productSearchField\.closest\('\.b2bking_bulkorder_form_container'\)/);
+  assert.match(bulkOrderProductSearchHandler, /const searchScope = bulkOrderForm \|\| document/);
+  assert.match(bulkOrderProductSearchHandler, /getIdsInForm\(productSearchField\)/);
+  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_exclude'\)/);
+  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_product_list'\)/);
+  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_tag'\)/);
+  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_sortby'\)/);
+  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_instock'\)/);
+  assert.match(bulkOrderProductSearchHandler, /bulkOrderForm && bulkOrderForm\.classList\.contains\('nonadaptive'\)/);
+  assert.doesNotMatch(bulkOrderProductSearchHandler, /document\.querySelector\('\.b2bking_bulkorder_form_container'\)/);
+});
+
 test('bulk-order template and search request state use correct mutability', () => {
   assert.ok(bulkOrderPriceTemplateState.includes("let pricetextvar = b2bking_display_settings.currency_symbol+'0';"));
   assert.ok(!bulkOrderPriceTemplateState.includes("var pricetextvar ="));
