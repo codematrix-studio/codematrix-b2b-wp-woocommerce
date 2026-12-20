@@ -2405,8 +2405,8 @@ function initializeSelect2Search() {
 
             const $this = jQuery(checkbox);
             const $other = $this.attr('id') === 'search_tags_pro' ? jQuery('#search_brands_pro') : jQuery('#search_tags_pro');
-            var previousCurrentChecked = !$this.is(':checked');
-            var previousOtherChecked = $other.is(':checked');
+            const previousCurrentChecked = !$this.is(':checked');
+            const previousOtherChecked = $other.is(':checked');
 
             function restoreBrandSettingCheckboxes() {
                 if (!$this[0] || !$this[0].isConnected) {
@@ -2427,7 +2427,7 @@ function initializeSelect2Search() {
 
             if ($this.is(':checked')) {
                 if ($other.is(':checked')) {
-                    var message = $this.attr('id') === 'search_brands_pro'
+                    const message = $this.attr('id') === 'search_brands_pro'
                         ? b2bking.drpro_switch_to_brands
                         : b2bking.drpro_switch_to_tags;
 
@@ -2857,8 +2857,8 @@ function initializePriceTiers() {
 // Add a new price tier row
 function addPriceTierRow() {
     const $container = jQuery('#b2bking_price_tiers_container_pro');
-    var minQuantityText = b2bking.drpro_min_quantity_text;
-    var finalPriceText = b2bking.drpro_final_price_text;
+    const minQuantityText = b2bking.drpro_min_quantity_text;
+    const finalPriceText = b2bking.drpro_final_price_text;
     
     var newRow = jQuery('<div class="b2bking-price-tier-row">' +
         '<input name="b2bking_price_tiers_quantity_pro[]" ' +
