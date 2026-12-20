@@ -1002,3 +1002,18 @@ test('Dynamic Rules gold-border binding uses const for selectors and delegated t
   assert.ok(goldBorders.includes("const selectEvents = 'input.b2bkingDynamicRuleGoldBorders change.b2bkingDynamicRuleGoldBorders keyup.b2bkingDynamicRuleGoldBorders';"));
   assert.doesNotMatch(goldBorders, /var (regularInputSelector|target|selectSelector|selectEvents) =/);
 });
+
+
+test('Dynamic Rules input-content helper uses const for immutable element snapshots', () => {
+  const contentChecker = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkElementContent($element) {'),
+    dynamicEditor.indexOf('function checkSelect2Content($select2Container) {')
+  );
+
+  assert.ok(contentChecker.includes("const elementType = $element.prop('tagName').toLowerCase();"));
+  assert.ok(contentChecker.includes('const elementValue = $element.val();'));
+  assert.ok(contentChecker.includes("const inputType = $element.attr('type');"));
+  assert.ok(contentChecker.includes("const firstOption = $element.find('option:first');"));
+  assert.ok(contentChecker.includes("const firstOptionText = firstOption.text().toLowerCase();"));
+  assert.doesNotMatch(contentChecker, /var (elementType|elementValue|inputType|firstOption|firstOptionText) =/);
+});
