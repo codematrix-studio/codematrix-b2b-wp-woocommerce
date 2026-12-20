@@ -2564,6 +2564,8 @@ const datavar = {
 			if (!saveButton || saveButton.dataset.requestPending === '1'){
 				return;
 			}
+			const bulkOrderForm = saveButton.closest('.b2bking_bulkorder_form_container');
+			const bulkOrderScope = bulkOrderForm || document;
 
 			const title = window.prompt(b2bking_display_settings.save_list_name, "");
 			if (title === '' || title === null){
@@ -2571,7 +2573,7 @@ const datavar = {
 			}
 
 			let productString = '';
-			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productElement){
+			bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productElement){
 				const selectedProductClass = Array.from(productElement.classList).find(function(className){
 					return className.includes('b2bking_selected_product_id_');
 				});
@@ -2972,9 +2974,13 @@ const datavar = {
 			button.addEventListener('click', function(){
 			const bulkorderAddButton = this;
 			if (bulkorderAddButton.dataset.requestPending === '1') return;
-			const quantityRulesField = document.getElementById('b2bking_purchase_list_quantity_rules');
+			const bulkOrderForm = bulkorderAddButton.closest('.b2bking_bulkorder_form_container');
+			const bulkOrderContainer = bulkorderAddButton.closest('.b2bking_bulkorder_container_final');
+			const bulkOrderScope = bulkOrderForm || document;
+			const quantityRulesField = (bulkOrderContainer && bulkOrderContainer.querySelector('#b2bking_purchase_list_quantity_rules')) ||
+				document.getElementById('b2bking_purchase_list_quantity_rules');
 			const invalidQuantity = quantityRulesField
-				? document.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
+				? bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')
 				: null;
 			if (invalidQuantity){
 				invalidQuantity.reportValidity();
@@ -2984,7 +2990,7 @@ const datavar = {
 			let productString = ''; 
 			const listval = bulkorderAddButton.value;
 			// loop through all bulk order form lines
-			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
+			bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
 				const classList = Array.from(textinput.classList);
 				classList.forEach(function(item) {
 					// foreach line if it has selected class, get selected product ID 
