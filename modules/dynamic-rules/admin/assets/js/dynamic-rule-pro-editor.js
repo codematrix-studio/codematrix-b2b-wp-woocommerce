@@ -824,7 +824,7 @@ function updateRulePreview() {
     
     
     // Build rule type text
-    var ruleTypeText = '';
+    let ruleTypeText = '';
     if (ruleType) {
         const ruleTypeLabels = {
             'discount_amount': b2bking.drpro_rule_type_discount_amount,
@@ -858,8 +858,8 @@ function updateRulePreview() {
     }
     
     // For set_currency_symbol rule, track if we need special formatting
-    var setCurrencyWithCode = false;
-    var currencyCodeText = '';
+    let setCurrencyWithCode = false;
+    let currencyCodeText = '';
     if (ruleType === 'set_currency_symbol') {
         const currencySelector = jQuery('#b2bking_rule_currency_pro');
         const selectedCurrencyValue = currencySelector.val();
@@ -879,7 +879,7 @@ function updateRulePreview() {
     }
     
     // Build applies to text (only if applies-to card is visible)
-    var appliesToText = '';
+    let appliesToText = '';
     if (appliesTo && isCardVisible('#applies-to-card')) {
         if (appliesTo === 'cart_total') {
             appliesToText = b2bking.drpro_cart_total_all_products;
@@ -927,7 +927,7 @@ function updateRulePreview() {
     }
     
     // Build customer group text (only if for-who card is visible)
-    var customerGroupText = '';
+    let customerGroupText = '';
     if (customerGroup && isCardVisible('#for-who-card')) {
         if (customerGroup === 'all_registered') {
             customerGroupText = b2bking.drpro_all_logged_in_users;
