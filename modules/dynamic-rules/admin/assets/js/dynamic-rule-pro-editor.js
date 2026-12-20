@@ -673,7 +673,7 @@ function bindEditorEvents() {
     jQuery('#b2bking_specific_users_selector_pro').off('change.b2bkingDynamicRuleEditor').on('change.b2bkingDynamicRuleEditor', function() {
         const selectedValues = jQuery(this).val();
         // Format user IDs with 'user_' prefix
-        var formattedValues = selectedValues ? selectedValues.map(function(id) {
+        const formattedValues = selectedValues ? selectedValues.map(function(id) {
             return 'user_' + id;
         }).join(',') : '';
         jQuery('#b2bking_rule_who_multiple_options_pro').val(formattedValues);
@@ -1492,7 +1492,7 @@ function validateDynamicRuleForm() {
     const requiresQuantityValue = ['minimum_order', 'maximum_order'].indexOf(ruleType) !== -1;
     
     if (requiresQuantityValue) {
-        var $quantityValue = jQuery('#b2bking_rule_quantity_value_pro');
+        const $quantityValue = jQuery('#b2bking_rule_quantity_value_pro');
         if (!$quantityValue.val()) {
             markCardAsInvalid($quantityValue);
             if ($quantityValue[0] && $quantityValue[0].reportValidity) {
@@ -2787,10 +2787,10 @@ function initializeExistingConditions() {
                 if (parts.length === 3) {
                     const name = parts[0];
                     const operator = parts[1];
-                    var number = parts[2];
+                    const number = parts[2];
                     
                     // Create condition container for each condition
-                    var conditionContainer = createConditionContainer(index + 1);
+                    const conditionContainer = createConditionContainer(index + 1);
                     if (conditionContainer) {
                         populateConditionContainer(conditionContainer, name, operator, number);
                     }
@@ -2856,7 +2856,7 @@ function initializePriceTiers() {
 
 // Add a new price tier row
 function addPriceTierRow() {
-    var $container = jQuery('#b2bking_price_tiers_container_pro');
+    const $container = jQuery('#b2bking_price_tiers_container_pro');
     var minQuantityText = b2bking.drpro_min_quantity_text;
     var finalPriceText = b2bking.drpro_final_price_text;
     

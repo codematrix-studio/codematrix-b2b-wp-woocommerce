@@ -1113,3 +1113,30 @@ test('Dynamic Rules tag-brand and Select2 unselect handlers use const for state 
   assert.ok(initializer.includes('const currentValues = $select.val() || [];'));
   assert.doesNotMatch(initializer, /var (checkbox|\$this|\$other|currentValues) =/);
 });
+
+
+test('Dynamic Rules user formatting and condition/price DOM snapshots use const', () => {
+  const userChange = dynamicEditor.slice(
+    dynamicEditor.indexOf("jQuery('#b2bking_specific_users_selector_pro').off('change.b2bkingDynamicRuleEditor')"),
+    dynamicEditor.indexOf('// Content selector change')
+  );
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {'),
+    dynamicEditor.indexOf('function showMessageEditor(')
+  );
+  const conditions = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeExistingConditions() {'),
+    dynamicEditor.indexOf('function initializePriceTiers() {')
+  );
+  const priceRow = dynamicEditor.slice(
+    dynamicEditor.indexOf('function addPriceTierRow() {'),
+    dynamicEditor.indexOf('function initializeInfoTableRows() {')
+  );
+
+  assert.ok(userChange.includes('const formattedValues = selectedValues ?'));
+  assert.ok(validation.includes("const $quantityValue = jQuery('#b2bking_rule_quantity_value_pro');"));
+  assert.ok(conditions.includes('const number = parts[2];'));
+  assert.ok(conditions.includes('const conditionContainer = createConditionContainer(index + 1);'));
+  assert.ok(priceRow.includes("const $container = jQuery('#b2bking_price_tiers_container_pro');"));
+  assert.doesNotMatch(validation, /var \$quantityValue =/);
+});
