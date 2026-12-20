@@ -266,7 +266,7 @@ test('Dynamic Rules preview uses const for type labels and currency option snaps
   assert.ok(preview.includes('const ruleTypeLabels = {'));
   assert.ok(preview.includes("const currencySelector = jQuery('#b2bking_rule_currency_pro');"));
   assert.ok(preview.includes('const selectedCurrencyValue = currencySelector.val();'));
-  assert.ok(preview.includes("const selectedOption = currencySelector.find('option[value="' + selectedCurrencyValue + '"]');"));
+  assert.ok(preview.includes(`const selectedOption = currencySelector.find('option[value="' + selectedCurrencyValue + '"]');`));
   assert.ok(preview.includes('const optionText = selectedOption.text();'));
   assert.doesNotMatch(preview, /var (ruleTypeLabels|currencySelector|selectedCurrencyValue|selectedOption|optionText) =/);
 });
