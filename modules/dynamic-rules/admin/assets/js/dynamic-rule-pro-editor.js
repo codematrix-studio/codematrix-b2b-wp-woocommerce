@@ -2824,8 +2824,8 @@ function initializePriceTiers() {
         const removeButton = target.closest('.b2bking-remove-tier-btn');
         if (removeButton) {
             event.preventDefault();
-            var row = jQuery(removeButton).closest('.b2bking-price-tier-row');
-            var container = jQuery('#b2bking_price_tiers_container_pro');
+            const row = jQuery(removeButton).closest('.b2bking-price-tier-row');
+            const container = jQuery('#b2bking_price_tiers_container_pro');
 
             if (container.find('.b2bking-price-tier-row').length > 1) {
                 row.fadeOut(200, function() {
@@ -2891,19 +2891,19 @@ function initializeInfoTableRows() {
     b2bkingDynamicRuleInfoTableEventController = new AbortController();
 
     document.addEventListener('click', function(event) {
-        var target = event.target instanceof Element ? event.target : null;
+        const target = event.target instanceof Element ? event.target : null;
         if (!target) {
             return;
         }
 
-        var addButton = target.closest('#b2bking_add_info_table_row_pro');
+        const addButton = target.closest('#b2bking_add_info_table_row_pro');
         if (addButton) {
             event.preventDefault();
             addInfoTableRow();
             return;
         }
 
-        var removeButton = target.closest('.b2bking-remove-info-table-row-btn');
+        const removeButton = target.closest('.b2bking-remove-info-table-row-btn');
         if (!removeButton) {
             return;
         }

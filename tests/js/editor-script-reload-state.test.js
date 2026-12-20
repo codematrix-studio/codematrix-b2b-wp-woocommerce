@@ -896,3 +896,21 @@ test('Dynamic Rules price-tier listeners use const for event targets and buttons
   assert.ok(priceTiers.includes("const removeButton = target.closest('.b2bking-remove-tier-btn');"));
   assert.doesNotMatch(priceTiers, /var (target|addButton|removeButton) =/);
 });
+
+
+test('Dynamic Rules tier and info-table handlers use const for row and event references', () => {
+  const priceTiers = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializePriceTiers() {'),
+    dynamicEditor.indexOf('function addPriceTierRow() {')
+  );
+  const infoRows = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeInfoTableRows() {'),
+    dynamicEditor.indexOf('function addInfoTableRow() {')
+  );
+
+  assert.ok(priceTiers.includes("const row = jQuery(removeButton).closest('.b2bking-price-tier-row');"));
+  assert.ok(priceTiers.includes("const container = jQuery('#b2bking_price_tiers_container_pro');"));
+  assert.ok(infoRows.includes('const target = event.target instanceof Element ? event.target : null;'));
+  assert.ok(infoRows.includes("const addButton = target.closest('#b2bking_add_info_table_row_pro');"));
+  assert.ok(infoRows.includes("const removeButton = target.closest('.b2bking-remove-info-table-row-btn');"));
+});
