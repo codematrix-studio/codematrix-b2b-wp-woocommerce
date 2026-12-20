@@ -302,7 +302,7 @@ test('bulk order search helpers use correctly scoped state bindings', () => {
 });
 
 test('bulk-order product search scopes selected IDs and filters to the active form', () => {
-  assert.match(bulkOrderGetIdsHelper, /function getIdsInForm\(formElement\)/);
+  assert.match(bulkOrderSection, /function getIdsInForm\(formElement\)/);
   assert.match(bulkOrderGetIdsHelper, /formElement\.closest\('\.b2bking_bulkorder_form_container'\)/);
   assert.match(bulkOrderGetIdsHelper, /bulkOrderForm\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
   assert.match(bulkOrderGetIdsHelper, /document\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
