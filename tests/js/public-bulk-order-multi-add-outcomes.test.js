@@ -52,8 +52,8 @@ test('Cream multi-add only submits product additions that passed stock eligibili
 test('Cream multi-add skips an empty cart request and restores the add-selected control', () => {
   const emptyResult = stockResponseHandler.slice(stockResponseHandler.indexOf('if (additions.length === 0)'));
   assert.match(emptyResult, /delete eventButton\.dataset\.requestPending/);
-  assert.match(emptyResult, /b2bking_cream_add_selected_cart_icon/);
-  assert.match(emptyResult, /b2bking_cream_add_selected_loader_icon/);
+  assert.match(emptyResult, /selectedCartIcon\.classList\.remove\('b2bking_invisible_img'\)/);
+  assert.match(emptyResult, /selectedLoaderIcon\.classList\.add\('b2bking_invisible_img'\)/);
   assert.match(emptyResult, /trigger\('b2bking_multiadded_item_cart'\)/);
   assert.ok(emptyResult.indexOf('return;') < emptyResult.indexOf('orderformaddmultiple(additions, eventButton)'));
 });
