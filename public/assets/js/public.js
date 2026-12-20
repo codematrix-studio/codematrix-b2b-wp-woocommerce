@@ -3220,54 +3220,23 @@ const datavar = {
 	    				let tieredprice = pricetiers[indexTiers];
 	    				// if have tiered price
 
-	    				if (tieredprice !== 0){
+	    				if (typeof tieredprice === 'string' && tieredprice.trim() !== '' && tieredprice.trim() !== '0'){
 	    					// get total quantity (form + cart)
 	    					let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantity, 0);
 	    					if (b2bking_display_settings.cart_quantities[productID] !== undefined){
-	    						let cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
+	    						const cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
 	    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 	    					}
 
-	    					let totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+	    					const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
 	    					if (totalCartQuantity !== 0){
 	    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
 	    					}
 
-	    					// additionally, get sum up variations quantity (other variations of the same product)
-	    					let sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
+	    					// Include other variations of the same product in the tier threshold.
+	    					const sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
 	    					totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, sumupvarqty);
-
-	    					// get all ranges
-	    					let ranges = tieredprice.split(';');
-	    					let quantities_array = [];
-	    					let prices_array = [];
-	    					// first eliminate all quantities larger than the total quantity
-	    					$.each(ranges, function(index, item) {
-	    						let tier_values = item.split(':');
-	    						tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);
-
-	    						let tempvalue = tier_values[1];
-	    						if (tempvalue !== undefined){
-	    							tempvalue = tempvalue.toString().replace(',', '.');
-	    						}
-	    						tier_values[1] = parseFloat(tempvalue);
-
-
-	    						if (tier_values[0] <= totalQuantity ){
-	    							quantities_array.push(tier_values[0]);
-	    							prices_array[tier_values[0]] = tier_values[1];
-	    						}
-	    					});
-	    					
-	    					if (quantities_array.length > 0){
-	    						// continue and try to find price
-	    						let largest = Math.max(...quantities_array);
-	    						let finalpricetier = prices_array[largest];
-	    						// only set it if the tier price is smaller than the group price
-	    						if (price > finalpricetier){
-	    							price = finalpricetier;
-	    						}
-	    					}
+	    					price = window.B2bkingTieredPricingUtils.resolveTieredPrice(price, tieredprice, totalQuantity);
 	    				}
 
 	    				let subtotal = price * quantity;
@@ -3343,53 +3312,23 @@ const datavar = {
 		    				let tieredprice = pricetiers[indexTiers];
 
 		    				// if have tiered price
-		    				if (tieredprice !== 0){
+		    				if (typeof tieredprice === 'string' && tieredprice.trim() !== '' && tieredprice.trim() !== '0'){
 		    					// get total quantity (form + cart)
 		    					let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantity, 0);
 		    					if (b2bking_display_settings.cart_quantities[productID] !== undefined){
-		    						let cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
+		    						const cartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities[productID], 0);
 		    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, cartQuantity);
 		    					}
 
-		    					let totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
+		    					const totalCartQuantity = window.B2bkingTieredPricingUtils.parseQuantity(b2bking_display_settings.cart_quantities_cartqty, 0);
 		    					if (totalCartQuantity !== 0){
 		    						totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);
 		    					}
 
-		    					// additionally, get sum up variations quantity (other variations of the same product)
+		    					// Include other variations of the same product in the tier threshold.
 		    					const sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);
 		    					totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, sumupvarqty);
-
-		    					// get all ranges
-		    					let ranges = tieredprice.split(';');
-		    					let quantities_array = [];
-		    					let prices_array = [];
-		    					// first eliminate all quantities larger than the total quantity
-		    					$.each(ranges, function(index, item) {
-		    						let tier_values = item.split(':');
-		    						tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);
-
-		    						let tempvalue = tier_values[1];
-		    						if (tempvalue !== undefined){
-		    							tempvalue = tempvalue.toString().replace(',', '.');
-		    						}
-		    						tier_values[1] = parseFloat(tempvalue);
-
-		    						if (tier_values[0] <= totalQuantity ){
-		    							quantities_array.push(tier_values[0]);
-		    							prices_array[tier_values[0]] = tier_values[1];
-		    						}
-		    					});
-		    					
-		    					if (quantities_array.length > 0){
-		    						// continue and try to find price
-		    						let largest = Math.max(...quantities_array);
-		    						let finalpricetier = prices_array[largest];
-		    						// only set it if the tier price is smaller than the group price
-		    						if (price > finalpricetier){
-		    							price = finalpricetier;
-		    						}
-		    					}
+		    					price = window.B2bkingTieredPricingUtils.resolveTieredPrice(price, tieredprice, totalQuantity);
 		    				}
 
 

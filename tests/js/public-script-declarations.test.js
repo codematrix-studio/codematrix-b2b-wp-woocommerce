@@ -484,6 +484,16 @@ test('bulk order product data maps use isolated object literals', () => {
   assert.ok(bulkOrderSection.includes("max[productID + 'B2BKINGMAX']"));
 });
 
+
+test('bulk-order totals guard optional tier data and share the tested resolver in both passes', () => {
+  for (const handler of [bulkOrderTotalsFirstPass, bulkOrderTotalsSecondPass]) {
+    assert.ok(handler.includes("if (typeof tieredprice === 'string' && tieredprice.trim() !== '' && tieredprice.trim() !== '0'){"));
+    assert.ok(handler.includes('price = window.B2bkingTieredPricingUtils.resolveTieredPrice(price, tieredprice, totalQuantity);'));
+    assert.equal((handler.match(/resolveTieredPrice\(/g) || []).length, 1);
+    assert.equal(handler.includes('tieredprice.split(\';\')'), false);
+  }
+});
+
 test('bulk-order quantity helpers use explicit mutable and immutable bindings', () => {
   assert.ok(sumUpVariationHelper.includes('let variationClass = null;'));
   assert.ok(!sumUpVariationHelper.includes('var variationClass = null;'));

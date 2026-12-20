@@ -24,6 +24,37 @@
 		return Number(total.toFixed(8));
 	}
 
+	function resolveTieredPrice(basePrice, tierText, quantity) {
+		const base = Number.parseFloat(String(basePrice).trim().replace(',', '.'));
+		if (!Number.isFinite(base) || typeof tierText !== 'string' || tierText.trim() === '') {
+			return base;
+		}
+
+		const totalQuantity = parseQuantity(quantity, 0);
+		let selectedThreshold = -Infinity;
+		let selectedPrice = base;
+
+		tierText.split(';').forEach(function (entry) {
+			const values = entry.split(':');
+			if (values.length !== 2 || values[0].trim() === '' || values[1].trim() === '') {
+				return;
+			}
+
+			const threshold = Number(values[0].trim().replace(',', '.'));
+			const tierPrice = Number(values[1].trim().replace(',', '.'));
+			if (!Number.isFinite(threshold) || !Number.isFinite(tierPrice) || threshold < 0) {
+				return;
+			}
+
+			if (threshold <= totalQuantity && threshold >= selectedThreshold) {
+				selectedThreshold = threshold;
+				selectedPrice = tierPrice < base ? tierPrice : base;
+			}
+		});
+
+		return selectedPrice;
+	}
+
 	function matchesRange(quantity, rangeText) {
 		const value = parseQuantity(quantity, 0);
 		const normalized = String(rangeText).replace(' – ', ' - ').trim();
@@ -61,6 +92,7 @@
 		parseQuantity: parseQuantity,
 		sumQuantities: sumQuantities,
 		matchesRange: matchesRange,
-		alignQuantity: alignQuantity
+		alignQuantity: alignQuantity,
+		resolveTieredPrice: resolveTieredPrice
 	};
 });
