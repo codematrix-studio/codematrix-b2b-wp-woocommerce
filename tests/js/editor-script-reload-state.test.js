@@ -1140,3 +1140,23 @@ test('Dynamic Rules user formatting and condition/price DOM snapshots use const'
   assert.ok(priceRow.includes("const $container = jQuery('#b2bking_price_tiers_container_pro');"));
   assert.doesNotMatch(validation, /var \$quantityValue =/);
 });
+
+
+test('Dynamic Rules search confirmations and price-tier labels use const for stable snapshots', () => {
+  const searchHandlers = dynamicEditor.slice(
+    dynamicEditor.indexOf('// Handle mutual exclusivity between tags and brands'),
+    dynamicEditor.indexOf('// Content selector change')
+  );
+  const priceRow = dynamicEditor.slice(
+    dynamicEditor.indexOf('function addPriceTierRow() {'),
+    dynamicEditor.indexOf('function initializeInfoTableRows() {')
+  );
+
+  assert.ok(searchHandlers.includes("const previousCurrentChecked = !$this.is(':checked');"));
+  assert.ok(searchHandlers.includes("const previousOtherChecked = $other.is(':checked');"));
+  assert.ok(searchHandlers.includes("const message = $this.attr('id') === 'search_brands_pro'"));
+  assert.doesNotMatch(searchHandlers, /var (previousCurrentChecked|previousOtherChecked|message) =/);
+  assert.ok(priceRow.includes('const minQuantityText = b2bking.drpro_min_quantity_text;'));
+  assert.ok(priceRow.includes('const finalPriceText = b2bking.drpro_final_price_text;'));
+  assert.doesNotMatch(priceRow, /var (minQuantityText|finalPriceText) =/);
+});
