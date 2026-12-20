@@ -1222,3 +1222,27 @@ test('Dynamic Rules preview labels use let for values selected by rule type', ()
   }
   assert.doesNotMatch(preview, /var (ruleTypeText|setCurrencyWithCode|currencyCodeText|appliesToText|customerGroupText) =/);
 });
+
+
+test('Dynamic Rules preview formatting and retry loop use let for mutable local state', () => {
+  const refresh = dynamicEditor.slice(
+    dynamicEditor.indexOf('function refreshPreviewReliably(options) {'),
+    dynamicEditor.indexOf('function scrollEditorToTop() {')
+  );
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+
+  assert.ok(refresh.includes('for (let i = 0; i < attempts; i++) {'));
+  for (const declaration of [
+    "let howMuchText = '';",
+    "let tieredPriceRangeText = '';",
+    "let previewText = '';",
+    "let paymentMethodName = '';"
+  ]) {
+    assert.ok(preview.includes(declaration), 'Missing block-scoped declaration: ' + declaration);
+  }
+  assert.doesNotMatch(refresh, /for \(var i =/);
+  assert.doesNotMatch(preview, /var (howMuchText|tieredPriceRangeText|previewText|paymentMethodName) =/);
+});

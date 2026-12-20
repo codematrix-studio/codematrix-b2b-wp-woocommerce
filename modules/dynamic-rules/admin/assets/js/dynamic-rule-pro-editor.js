@@ -799,7 +799,7 @@ function refreshPreviewReliably(options) {
     
     clearPreviewRefreshFallbackTimers();
     
-    for (var i = 0; i < attempts; i++) {
+    for (let i = 0; i < attempts; i++) {
         (function(attemptIndex) {
             const timeoutId = scheduleDynamicRuleEditorTimeout(function() {
                 updateRulePreview();
@@ -981,7 +981,7 @@ function updateRulePreview() {
     }
     
     // Build how much text (only if how-much card is visible)
-    var howMuchText = '';
+    let howMuchText = '';
     if (howMuch && isCardVisible('#how-much-card')) {
         // Special handling for minimum_order and maximum_order - check if it's quantity or value
         if (ruleType === 'minimum_order' || ruleType === 'maximum_order') {
@@ -1014,7 +1014,7 @@ function updateRulePreview() {
     }
     
     // Build tiered price range text (for tiered_price rule type)
-    var tieredPriceRangeText = '';
+    let tieredPriceRangeText = '';
     if (ruleType === 'tiered_price' && isCardVisible('#price-tiers-card')) {
         const prices = [];
         jQuery('#b2bking_price_tiers_container_pro .b2bking-price-tier-row').each(function() {
@@ -1053,7 +1053,7 @@ function updateRulePreview() {
     
     // Progressive preview - show what's configured so far
     const previewParts = [];
-    var previewText = '';
+    let previewText = '';
     
     if (ruleType) {
         // Special handling for set_currency_symbol with currency code
@@ -1079,7 +1079,7 @@ function updateRulePreview() {
     }
     
     // Get payment method name for payment method related rules
-    var paymentMethodName = '';
+    let paymentMethodName = '';
     const paymentShippingRuleTypes = ['rename_purchase_order', 'payment_method_minmax_order', 'payment_method_discount', 'payment_method_restriction'];
     if (paymentShippingRuleTypes.indexOf(ruleType) !== -1 && isCardVisible('#payment-method-card')) {
         const paymentMethodSelector = jQuery('#b2bking_rule_paymentmethod_pro');
