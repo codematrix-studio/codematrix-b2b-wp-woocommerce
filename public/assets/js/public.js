@@ -6066,16 +6066,30 @@ const datavar = {
 				const input = event.target instanceof Element ? event.target : null;
 				if (!input || !input.matches('.b2bking_bulkorder_form_container_content_line_qty_classic')) return;
 
-				const min = parseFloat(input.getAttribute('min')) || 0;
-				const max = parseFloat(input.getAttribute('max')) || Infinity;
-				const step = parseFloat(input.getAttribute('step')) || 1;
-				let value = parseFloat(input.value);
-				if (isNaN(value)){
+				const parsedMin = Number.parseFloat(input.getAttribute('min'));
+				const min = Number.isFinite(parsedMin) ? parsedMin : 0;
+				const parsedMax = Number.parseFloat(input.getAttribute('max'));
+				const max = Number.isFinite(parsedMax) ? Math.max(min, parsedMax) : Infinity;
+				const stepAttribute = input.getAttribute('step');
+				let step = stepAttribute === 'any' ? 0 : Number.parseFloat(stepAttribute);
+				if (!Number.isFinite(step) || step <= 0){
+					step = 1;
+				}
+
+				let value = Number.parseFloat(input.value);
+				if (!Number.isFinite(value)){
 					input.value = min;
 					return;
 				}
-				value = Math.round((value - min) / step) * step + min;
-				input.value = Math.max(min, Math.min(value, max));
+
+				if (step > 0){
+					value = Math.round((value - min) / step) * step + min;
+					if (Number.isFinite(max)){
+						const maxAligned = Math.floor((max - min) / step + 1e-8) * step + min;
+						value = Math.min(value, maxAligned);
+					}
+				}
+				input.value = Number(Math.max(min, Math.min(value, max)).toFixed(8));
 			});
 		}
 
