@@ -157,7 +157,7 @@ const bulkOrderCreamMultiAddHandler = bulkOrderSection.split('// add to cart but
 const bulkOrderSearchStateHelpers = bulkOrderSection.split('// Each bulk-order product search input owns its own debounce timer')[1].split('// При включённом режиме целых значений убираем дробную часть количества.')[0];
 const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_sumupvar_qty_other_elements')[1].split('// on product or quantity change, calculate totals')[0];
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
-const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
+const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm(formElement)')[1].split('function calculateBulkOrderTotals()')[0];
 const bulkOrderTotalsFirstPass = bulkOrderSection
   .split('function calculateBulkOrderTotals()')[1]
   .split('const bulkOrderProductFields = currentBulkOrderForm')[0];
