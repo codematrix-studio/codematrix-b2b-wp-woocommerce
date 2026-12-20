@@ -1036,3 +1036,22 @@ test('Dynamic Rules Select2 content helper uses const for source and option snap
   assert.ok(select2Checker.includes("const firstOption = $select.find('option:first');"));
   assert.doesNotMatch(select2Checker, /var (selectedValues|isMultiple|firstOption) =/);
 });
+
+
+test('Dynamic Rules custom Select2 and dropdown checks use const for field snapshots', () => {
+  const select2Checker = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkSelect2Content($select2Container) {'),
+    dynamicEditor.indexOf('function checkCustomDropdownContent() {')
+  );
+  const dropdownChecker = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkCustomDropdownContent() {')
+  );
+
+  assert.ok(select2Checker.includes('const firstOptionText = firstOption.text().toLowerCase();'));
+  assert.ok(select2Checker.includes("const isDefaultOption = firstOptionText.includes('select')"));
+  assert.ok(dropdownChecker.includes("const $customDropdown = jQuery('.b2bking-custom-rule-type-dropdown');"));
+  assert.ok(dropdownChecker.includes("const $originalSelect = jQuery('#b2bking_rule_select_what_pro');"));
+  assert.ok(dropdownChecker.includes('const selectedValue = $originalSelect.val();'));
+  assert.doesNotMatch(select2Checker, /var (firstOptionText|isDefaultOption) =/);
+  assert.doesNotMatch(dropdownChecker, /var (\$customDropdown|\$originalSelect|selectedValue) =/);
+});

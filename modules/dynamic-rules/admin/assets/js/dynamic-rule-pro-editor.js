@@ -3213,8 +3213,8 @@ function checkSelect2Content($select2Container) {
         } else {
             // Check if it's not the default "select x" option
             const firstOption = $select.find('option:first');
-            var firstOptionText = firstOption.text().toLowerCase();
-            var isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
+            const firstOptionText = firstOption.text().toLowerCase();
+            const isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
             
             if (isDefaultOption) {
                 hasContent = selectedValues && selectedValues !== '' && selectedValues !== firstOption.val();
@@ -3233,13 +3233,13 @@ function checkSelect2Content($select2Container) {
 }
 
 function checkCustomDropdownContent() {
-    var $customDropdown = jQuery('.b2bking-custom-rule-type-dropdown');
-    var $originalSelect = jQuery('#b2bking_rule_select_what_pro');
+    const $customDropdown = jQuery('.b2bking-custom-rule-type-dropdown');
+    const $originalSelect = jQuery('#b2bking_rule_select_what_pro');
     
     if ($customDropdown.length === 0 || $originalSelect.length === 0) return;
     
     var hasContent = false;
-    var selectedValue = $originalSelect.val();
+    const selectedValue = $originalSelect.val();
     
     if (selectedValue) {
         // Check if it's not the default "select x" option
