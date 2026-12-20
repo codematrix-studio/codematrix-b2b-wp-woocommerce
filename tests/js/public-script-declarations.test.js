@@ -96,11 +96,11 @@ const creamFilterPanelToggleHelper = source
   .split('function toggleCreamFilterPanel(button, type){')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
 const creamActiveItemsCountHelper = source
-  .split('function get_cream_active_items_nr(){')[1]
+  .split('function get_cream_active_items_nr(bulkOrderScope){')[1]
   .split('function get_cream_active_items_total(){')[0];
 const creamActiveItemsTotalHelper = source
-  .split('function get_cream_active_items_total(){')[1]
-  .split('function activate_multiselect(){')[0];
+  .split('function get_cream_active_items_total(bulkOrderScope){')[1]
+  .split('function activate_multiselect(bulkOrderScope){')[0];
 const creamFiltersClickHandler =
   "const button = event.target.closest('.b2bking_orderform_filters');" +
   source
@@ -1054,6 +1054,26 @@ test('bulk order cream variation visibility is scoped to the clicked form', () =
   assert.equal(bulkOrderVariationVisibilityHandler.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId)"), false);
   assert.ok(bulkOrderVariationVisibilityHandler.includes("row.classList.remove('b2bking_bulkorder_form_container_content_line_cream_hidden')"));
   assert.ok(bulkOrderVariationVisibilityHandler.includes("row.classList.add('b2bking_bulkorder_form_container_content_line_cream_hidden')"));
+});
+
+test('Cream clear-all selection only clears checkboxes in the clicked form', () => {
+  const handler = source.split("const clearAllButton = event.target.closest('#b2bking_cream_clear_all_selected');")[1]
+    .split("document.body.addEventListener('click', function(event){")[0];
+  assert.ok(handler.includes("const bulkOrderContainer = clearAllButton.closest('.b2bking_bulkorder_container_final');"));
+  assert.ok(handler.includes('const bulkOrderScope = bulkOrderContainer || document;'));
+  assert.ok(handler.includes("jQuery(bulkOrderScope).find('.b2bking_cream_select_checkbox').prop('checked', false);"));
+  assert.ok(handler.includes('activate_multiselect(bulkOrderScope);'));
+  assert.equal(handler.includes("document.querySelectorAll('.b2bking_cream_select_checkbox')"), false);
+});
+
+test('Cream floating add-selected buttons are checked independently per form', () => {
+  const handler = source.split('function checkButtonVisibility(bulkOrderScope){')[1]
+    .split('// END float add selected button END')[0];
+  assert.ok(handler.includes("jQuery(scope).find('#b2bking_cream_add_selected')"));
+  assert.ok(handler.includes("jQuery(scope).find('.b2bking_bulkorder_form_container_bottom')"));
+  assert.ok(handler.includes("jQuery(scope).find('.b2bking_bulkorder_form_container')"));
+  assert.ok(handler.includes("document.querySelectorAll('.b2bking_bulkorder_container_final').forEach(function(container){"));
+  assert.equal(handler.includes("$('#b2bking_cream_add_selected')"), false);
 });
 
 test('bulk order back-to-top handler uses an immutable click target', () => {
@@ -2094,13 +2114,33 @@ test('tiered pricing quantity listeners use immutable event and threshold snapsh
 });
 
 
-test('Cream multiselect totals use mutable block-scoped accumulators', () => {
-  assert.ok(creamActiveItemsCountHelper.includes('let total = 0;'));
+test('Cream multiselect counts and totals are scoped to the active bulk-order form', () => {
+  for (const helper of [creamActiveItemsCountHelper, creamActiveItemsTotalHelper]) {
+    assert.ok(helper.includes('const scope = bulkOrderScope || document;'));
+    assert.ok(helper.includes("jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {"));
+    assert.equal(helper.includes("jQuery('.b2bking_cream_select_checkbox')"), false);
+    assert.ok(helper.includes('let total = 0;'));
+    assert.ok(!helper.includes('var total = 0;'));
+  }
   assert.ok(creamActiveItemsCountHelper.includes("total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());"));
-  assert.ok(!creamActiveItemsCountHelper.includes('var total = 0;'));
-
-  assert.ok(creamActiveItemsTotalHelper.includes('let total = 0;'));
+  assert.ok(creamActiveItemsTotalHelper.includes('const qty = parseFloat('));
   assert.ok(creamActiveItemsTotalHelper.includes('if (qty > 0){'));
   assert.ok(creamActiveItemsTotalHelper.includes("total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));"));
-  assert.ok(!creamActiveItemsTotalHelper.includes('var total = 0;'));
+
+  const activation = source.split('function activate_multiselect(bulkOrderScope){')[1].split('function set_cream_bottom_totals(bulkOrderScope)')[0];
+  for (const declaration of [
+    "const activeButton = jQuery(scope).find('#b2bking_cream_add_selected');",
+    "const autoAddToggle = jQuery(scope).find('.b2bking_auto_add_to_cart');",
+    "const activeItemsLabel = jQuery(scope).find('.b2bking_cream_add_selected_number');",
+    "const viewCartButton = jQuery(scope).find('#b2bking_cream_view_cart');",
+    'const activenr = get_cream_active_items_nr(scope);',
+    'checkButtonVisibility(scope);',
+    'get_cream_active_items_total(scope)'
+  ]) assert.ok(activation.includes(declaration), declaration);
+  assert.equal(activation.includes("jQuery('#b2bking_cream_add_selected"), false);
+  assert.equal(activation.includes("jQuery('.b2bking_cream_add_selected_number')"), false);
+
+  const bottomTotals = source.split('function set_cream_bottom_totals(bulkOrderScope)')[1].split("document.body.addEventListener('click', function(event){")[0];
+  assert.ok(bottomTotals.includes("scope.querySelector('.b2bking_bulkorder_bottom_total_value')"));
+  assert.ok(bottomTotals.includes("jQuery(scope).find('.b2bking_bulkorder_bottom_total').toggleClass"));
 });
