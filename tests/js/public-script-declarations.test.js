@@ -301,22 +301,23 @@ test('bulk order search helpers use correctly scoped state bindings', () => {
   assert.ok(!bulkOrderSearchStateHelpers.includes('var timerId = window.setTimeout'));
 });
 
-test('bulk-order product search scopes selected IDs and filters to the active form', () => {
-  assert.match(bulkOrderSection, /function getIdsInForm\(formElement\)/);
-  assert.match(bulkOrderGetIdsHelper, /formElement\.closest\('\.b2bking_bulkorder_form_container'\)/);
-  assert.match(bulkOrderGetIdsHelper, /bulkOrderForm\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
-  assert.match(bulkOrderGetIdsHelper, /document\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
+test('bulk-order product search scopes IDs to the form and filters to its outer container', () => {
+  assert.match(bulkOrderSection, /function getIdsInForm\\(formElement\\)/);
+  assert.match(bulkOrderGetIdsHelper, /formElement\\.closest\\('\\.b2bking_bulkorder_form_container'\\)/);
+  assert.match(bulkOrderGetIdsHelper, /bulkOrderForm\\.querySelectorAll\\('\\.b2bking_bulkorder_form_container_content_line_product'\\)/);
+  assert.match(bulkOrderGetIdsHelper, /document\\.querySelectorAll\\('\\.b2bking_bulkorder_form_container_content_line_product'\\)/);
 
-  assert.match(bulkOrderProductSearchHandler, /const bulkOrderForm = productSearchField\.closest\('\.b2bking_bulkorder_form_container'\)/);
-  assert.match(bulkOrderProductSearchHandler, /const searchScope = bulkOrderForm \|\| document/);
-  assert.match(bulkOrderProductSearchHandler, /getIdsInForm\(productSearchField\)/);
-  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_exclude'\)/);
-  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_product_list'\)/);
-  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_tag'\)/);
-  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_sortby'\)/);
-  assert.match(bulkOrderProductSearchHandler, /searchScope\.querySelector\('\.b2bking_bulkorder_instock'\)/);
-  assert.match(bulkOrderProductSearchHandler, /bulkOrderForm && bulkOrderForm\.classList\.contains\('nonadaptive'\)/);
-  assert.doesNotMatch(bulkOrderProductSearchHandler, /document\.querySelector\('\.b2bking_bulkorder_form_container'\)/);
+  assert.match(bulkOrderProductSearchHandler, /const bulkOrderForm = productSearchField\\.closest\\('\\.b2bking_bulkorder_form_container'\\)/);
+  assert.match(bulkOrderProductSearchHandler, /const bulkOrderContainer = productSearchField\\.closest\\('\\.b2bking_bulkorder_container_final'\\)/);
+  assert.match(bulkOrderProductSearchHandler, /const searchScope = bulkOrderContainer \\|\\| bulkOrderForm \\|\\| document/);
+  assert.match(bulkOrderProductSearchHandler, /bulkOrderForm && bulkOrderForm\\.querySelector\\('#b2bking_bulkorder_searchby_select'\\)/);
+  assert.match(bulkOrderProductSearchHandler, /getIdsInForm\\(productSearchField\\)/);
+  for (const field of ['exclude','product_list','category','tag','sortby','instock']) {
+    assert.ok(bulkOrderProductSearchHandler.includes("searchScope.querySelector('.b2bking_bulkorder_" + field + "')"));
+  }
+  assert.match(bulkOrderProductSearchHandler, /bulkOrderForm && bulkOrderForm\\.classList\\.contains\\('nonadaptive'\\)/);
+  assert.match(bulkOrderProductSearchHandler, /searchScope\\.querySelector\\('#purchase_list_id'\\)/);
+  assert.doesNotMatch(bulkOrderProductSearchHandler, /document\\.querySelector\\('\\.b2bking_bulkorder_form_container'\\)/);
 });
 
 test('bulk-order template and search request state use correct mutability', () => {
@@ -585,16 +586,19 @@ test('bulk order input and product-search lookups use const', () => {
   }
 });
 
-test('bulk order add-line handler uses immutable template bindings', () => {
+test('bulk order add-line handler scopes its template and insertion point to the active form', () => {
   for (const declaration of [
     "const button = event.target.closest('.b2bking_bulkorder_form_container_newline_button');",
-    "const templateElement = document.querySelector('.b2bking_bulkorder_form_newline_template');",
-    "const insertionPoint = document.querySelector('.b2bking_bulkorder_form_container_newline_container');",
+    "const bulkOrderForm = button.closest('.b2bking_bulkorder_form_container');",
+    "const searchScope = bulkOrderForm || document;",
+    "const templateElement = searchScope.querySelector('.b2bking_bulkorder_form_newline_template');",
+    "const insertionPoint = searchScope.querySelector('.b2bking_bulkorder_form_container_newline_container');",
     "const template = templateElement.innerHTML.replace('pricetext', pricetextvar).replace('display:none', 'display:initial');"
   ]) {
     assert.ok(bulkOrderAddLineHandler.includes(declaration));
   }
-  assert.doesNotMatch(bulkOrderAddLineHandler, /\\bvar\\s+(?:button|templateElement|insertionPoint|template)\\s*=/);
+  assert.doesNotMatch(bulkOrderAddLineHandler, /document\\.querySelector\\(/);
+  assert.doesNotMatch(bulkOrderAddLineHandler, /\\bvar\\s+(?:button|bulkOrderForm|searchScope|templateElement|insertionPoint|template)\\s*=/);
 });
 
 test('bulk order quantity clamp uses immutable input snapshots', () => {

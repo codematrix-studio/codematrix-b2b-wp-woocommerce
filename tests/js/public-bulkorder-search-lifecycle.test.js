@@ -92,11 +92,13 @@ test('classic bulk-order product search reads inputs and controls through native
 
   assert.ok(block.includes('const parent = productSearchField.parentElement;'));
   assert.ok(block.includes('let inputValue = productSearchField.value;'));
+  assert.ok(block.includes("bulkOrderForm.querySelector('#b2bking_bulkorder_searchby_select')"));
+  assert.ok(block.includes("productSearchField.closest('.b2bking_bulkorder_container_final')"));
   assert.ok(block.includes("searchScope.querySelector('#b2bking_bulkorder_searchby_select')"));
   assert.ok(block.includes("parent.querySelector('.b2bking_bulkorder_form_container_content_line_livesearch')"));
   assert.ok(block.includes("searchScope.querySelector('.b2bking_bulkorder_exclude')"));
   assert.ok(block.includes("searchScope.querySelector('.b2bking_bulkorder_product_list')"));
-  assert.ok(block.includes("categoryContainer.querySelector('.b2bking_bulkorder_category')"));
+  assert.ok(block.includes("searchScope.querySelector('.b2bking_bulkorder_category')"));
   assert.ok(block.includes("document.getElementById('purchase_list_id')"));
   assert.ok(block.includes("bulkOrderForm && bulkOrderForm.classList.contains('nonadaptive')"));
   assert.ok(block.includes('liveSearchContainer.innerHTML = display'));

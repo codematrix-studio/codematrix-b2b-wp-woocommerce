@@ -2544,8 +2544,10 @@ const datavar = {
 		document.addEventListener('click', function(event){
 			const button = event.target.closest('.b2bking_bulkorder_form_container_newline_button');
 			if (!button) return;
-			const templateElement = document.querySelector('.b2bking_bulkorder_form_newline_template');
-			const insertionPoint = document.querySelector('.b2bking_bulkorder_form_container_newline_container');
+			const bulkOrderForm = button.closest('.b2bking_bulkorder_form_container');
+			const searchScope = bulkOrderForm || document;
+			const templateElement = searchScope.querySelector('.b2bking_bulkorder_form_newline_template');
+			const insertionPoint = searchScope.querySelector('.b2bking_bulkorder_form_container_newline_container');
 			if (!templateElement || !insertionPoint) return;
 			const template = templateElement.innerHTML.replace('pricetext', pricetextvar).replace('display:none', 'display:initial');
 			insertionPoint.insertAdjacentHTML('beforebegin', template);
@@ -2712,10 +2714,12 @@ const datavar = {
 			const searchToken = b2bking_begin_bulkorder_search(productSearchField);
 			const parent = productSearchField.parentElement;
 			const bulkOrderForm = productSearchField.closest('.b2bking_bulkorder_form_container');
-			const searchScope = bulkOrderForm || document;
+			const bulkOrderContainer = productSearchField.closest('.b2bking_bulkorder_container_final');
+			const searchScope = bulkOrderContainer || bulkOrderForm || document;
 			let inputValue = productSearchField.value;
 			const searchValue = String(inputValue || '');
-			const searchByField = searchScope.querySelector('#b2bking_bulkorder_searchby_select');
+			const searchByField = (bulkOrderForm && bulkOrderForm.querySelector('#b2bking_bulkorder_searchby_select')) ||
+				searchScope.querySelector('#b2bking_bulkorder_searchby_select');
 			let searchbyval = searchByField ? searchByField.value : undefined;
 			if (typeof(searchbyval) === "undefined"){
 				searchbyval = 'productname';
@@ -2732,19 +2736,13 @@ const datavar = {
 			const productlistval = productListField ? productListField.value : undefined;
 			const tagField = searchScope.querySelector('.b2bking_bulkorder_tag');
 			const tagval = tagField ? tagField.value : undefined;
-			let categoryContainer = productSearchField;
-			for (let i = 0; i < 4 && categoryContainer; i++){
-				categoryContainer = categoryContainer.parentElement;
-			}
-			const categoryField = bulkOrderForm
-				? bulkOrderForm.querySelector('.b2bking_bulkorder_category')
-				: (categoryContainer ? categoryContainer.querySelector('.b2bking_bulkorder_category') : null);
+			const categoryField = searchScope.querySelector('.b2bking_bulkorder_category');
 			const categoryval = categoryField ? categoryField.value : undefined;
 			const sortByField = searchScope.querySelector('.b2bking_bulkorder_sortby');
 			const sortby = sortByField ? sortByField.value : undefined;
 			const inStockField = searchScope.querySelector('.b2bking_bulkorder_instock');
 			const instock = inStockField ? inStockField.value : undefined;
-			const purchaseListField = (bulkOrderForm && bulkOrderForm.querySelector('#purchase_list_id')) || document.getElementById('purchase_list_id');
+			const purchaseListField = searchScope.querySelector('#purchase_list_id') || document.getElementById('purchase_list_id');
 
 
 			if (inputValue.length > 0){ // min x chars
