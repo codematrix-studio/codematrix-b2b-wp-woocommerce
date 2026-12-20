@@ -302,32 +302,49 @@ test('bulk order search helpers use correctly scoped state bindings', () => {
 });
 
 test('bulk-order add-to-cart serializes and validates only the clicked form', () => {
-  assert.match(bulkOrderAddCartHandler, /const bulkOrderForm = bulkorderAddButton\.closest\('\.b2bking_bulkorder_form_container'\)/);
-  assert.match(bulkOrderAddCartHandler, /const bulkOrderContainer = bulkorderAddButton\.closest\('\.b2bking_bulkorder_container_final'\)/);
-  assert.match(bulkOrderAddCartHandler, /const bulkOrderScope = bulkOrderForm \|\| document/);
-  assert.match(bulkOrderAddCartHandler, /bulkOrderContainer && bulkOrderContainer\.querySelector\('#b2bking_purchase_list_quantity_rules'\)/);
-  assert.match(bulkOrderAddCartHandler, /bulkOrderScope\.querySelector\('\.b2bking_bulkorder_form_container_content_line_qty:invalid'\)/);
-  assert.match(bulkOrderAddCartHandler, /bulkOrderScope\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
-  assert.doesNotMatch(bulkOrderAddCartHandler, /document\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
+  for (const declaration of [
+    "const bulkOrderForm = bulkorderAddButton.closest('.b2bking_bulkorder_form_container');",
+    "const bulkOrderContainer = bulkorderAddButton.closest('.b2bking_bulkorder_container_final');",
+    "const bulkOrderScope = bulkOrderForm || document;",
+    "const quantityRulesField = (bulkOrderContainer && bulkOrderContainer.querySelector('#b2bking_purchase_list_quantity_rules')) ||",
+    "const invalidQuantity = quantityRulesField",
+    "bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')",
+    "bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"
+  ]) {
+    assert.ok(bulkOrderAddCartHandler.includes(declaration));
+  }
+  assert.equal(
+    bulkOrderAddCartHandler.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"),
+    false
+  );
 });
 
 test('bulk-order product search scopes IDs to the form and filters to its outer container', () => {
-  assert.match(bulkOrderSection, /function getIdsInForm\\(formElement\\)/);
-  assert.match(bulkOrderGetIdsHelper, /formElement\\.closest\\('\\.b2bking_bulkorder_form_container'\\)/);
-  assert.match(bulkOrderGetIdsHelper, /bulkOrderForm\\.querySelectorAll\\('\\.b2bking_bulkorder_form_container_content_line_product'\\)/);
-  assert.match(bulkOrderGetIdsHelper, /document\\.querySelectorAll\\('\\.b2bking_bulkorder_form_container_content_line_product'\\)/);
+  assert.ok(bulkOrderSection.includes('function getIdsInForm(formElement)'));
+  assert.ok(bulkOrderGetIdsHelper.includes("formElement.closest('.b2bking_bulkorder_form_container')"));
+  assert.ok(bulkOrderGetIdsHelper.includes("bulkOrderForm.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"));
+  assert.ok(bulkOrderGetIdsHelper.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"));
 
-  assert.match(bulkOrderProductSearchHandler, /const bulkOrderForm = productSearchField\\.closest\\('\\.b2bking_bulkorder_form_container'\\)/);
-  assert.match(bulkOrderProductSearchHandler, /const bulkOrderContainer = productSearchField\\.closest\\('\\.b2bking_bulkorder_container_final'\\)/);
-  assert.match(bulkOrderProductSearchHandler, /const searchScope = bulkOrderContainer \\|\\| bulkOrderForm \\|\\| document/);
-  assert.match(bulkOrderProductSearchHandler, /bulkOrderForm && bulkOrderForm\\.querySelector\\('#b2bking_bulkorder_searchby_select'\\)/);
-  assert.match(bulkOrderProductSearchHandler, /getIdsInForm\\(productSearchField\\)/);
+  for (const declaration of [
+    "const bulkOrderForm = productSearchField.closest('.b2bking_bulkorder_form_container');",
+    "const bulkOrderContainer = productSearchField.closest('.b2bking_bulkorder_container_final');",
+    "const searchScope = bulkOrderContainer || bulkOrderForm || document;",
+    "bulkOrderForm.querySelector('#b2bking_bulkorder_searchby_select')",
+    "getIdsInForm(productSearchField)",
+    "const categoryField = searchScope.querySelector('.b2bking_bulkorder_category');",
+    "const purchaseListField = searchScope.querySelector('#purchase_list_id') || document.getElementById('purchase_list_id');",
+    "bulkOrderForm && bulkOrderForm.classList.contains('nonadaptive')"
+  ]) {
+    assert.ok(bulkOrderProductSearchHandler.includes(declaration));
+  }
+
   for (const field of ['exclude','product_list','category','tag','sortby','instock']) {
     assert.ok(bulkOrderProductSearchHandler.includes("searchScope.querySelector('.b2bking_bulkorder_" + field + "')"));
   }
-  assert.match(bulkOrderProductSearchHandler, /bulkOrderForm && bulkOrderForm\\.classList\\.contains\\('nonadaptive'\\)/);
-  assert.match(bulkOrderProductSearchHandler, /searchScope\\.querySelector\\('#purchase_list_id'\\)/);
-  assert.doesNotMatch(bulkOrderProductSearchHandler, /document\\.querySelector\\('\\.b2bking_bulkorder_form_container'\\)/);
+  assert.equal(
+    bulkOrderProductSearchHandler.includes("document.querySelector('.b2bking_bulkorder_form_container')"),
+    false
+  );
 });
 
 test('bulk-order template and search request state use correct mutability', () => {
@@ -346,13 +363,18 @@ test('bulk-order template and search request state use correct mutability', () =
 });
 
 test('bulk-order save-list collects products only from the clicked form', () => {
-  assert.match(bulkOrderSaveListHandler, /const bulkOrderForm = saveButton\.closest\('\.b2bking_bulkorder_form_container'\)/);
-  assert.match(bulkOrderSaveListHandler, /const bulkOrderScope = bulkOrderForm \|\| document/);
-  assert.match(bulkOrderSaveListHandler, /bulkOrderScope\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
-  assert.doesNotMatch(bulkOrderSaveListHandler, /document\.querySelectorAll\('\.b2bking_bulkorder_form_container_content_line_product'\)/);
+  for (const declaration of [
+    "const bulkOrderForm = saveButton.closest('.b2bking_bulkorder_form_container');",
+    "const bulkOrderScope = bulkOrderForm || document;",
+    "bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"
+  ]) {
+    assert.ok(bulkOrderSaveListHandler.includes(declaration));
+  }
+  assert.equal(
+    bulkOrderSaveListHandler.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"),
+    false
+  );
 });
-
-
 
 test('bulk order shared state and initial price values use block scope', () => {
   assert.ok(bulkOrderSection.includes('let currentline;'));
@@ -551,8 +573,9 @@ test('bulk order product search response uses immutable bindings', () => {
 
 test('bulk order product search uses immutable filter snapshots', () => {
   for (const declaration of [
-    "const searchScope = bulkOrderForm || document;",
     "const bulkOrderForm = productSearchField.closest('.b2bking_bulkorder_form_container');",
+    "const bulkOrderContainer = productSearchField.closest('.b2bking_bulkorder_container_final');",
+    "const searchScope = bulkOrderContainer || bulkOrderForm || document;",
     "const searchValue = String(inputValue || '');",
     "const excludeField = searchScope.querySelector('.b2bking_bulkorder_exclude');",
     "const excludeval = excludeField ? excludeField.value : undefined;",
@@ -560,18 +583,19 @@ test('bulk order product search uses immutable filter snapshots', () => {
     "const productlistval = productListField ? productListField.value : undefined;",
     "const tagField = searchScope.querySelector('.b2bking_bulkorder_tag');",
     "const tagval = tagField ? tagField.value : undefined;",
-    "const categoryField = bulkOrderForm",
+    "const categoryField = searchScope.querySelector('.b2bking_bulkorder_category');",
     "const categoryval = categoryField ? categoryField.value : undefined;",
     "const sortByField = searchScope.querySelector('.b2bking_bulkorder_sortby');",
     "const sortby = sortByField ? sortByField.value : undefined;",
     "const inStockField = searchScope.querySelector('.b2bking_bulkorder_instock');",
     "const instock = inStockField ? inStockField.value : undefined;",
+    "const purchaseListField = searchScope.querySelector('#purchase_list_id') || document.getElementById('purchase_list_id');",
     "const formids = getIdsInForm(productSearchField);",
     "const datavar = {"
   ]) {
-    assert.ok(bulkOrderSection.includes(declaration));
-    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'var ')));
-    assert.ok(!bulkOrderSection.includes(declaration.replace('const ', 'let ')));
+    assert.ok(bulkOrderProductSearchHandler.includes(declaration));
+    assert.ok(!bulkOrderProductSearchHandler.includes(declaration.replace('const ', 'var ')));
+    assert.ok(!bulkOrderProductSearchHandler.includes(declaration.replace('const ', 'let ')));
   }
 });
 
