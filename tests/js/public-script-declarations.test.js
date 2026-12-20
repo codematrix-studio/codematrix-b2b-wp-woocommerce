@@ -547,20 +547,22 @@ test('bulk order product search response uses immutable bindings', () => {
 
 test('bulk order product search uses immutable filter snapshots', () => {
   for (const declaration of [
+    "const searchScope = bulkOrderForm || document;",
+    "const bulkOrderForm = productSearchField.closest('.b2bking_bulkorder_form_container');",
     "const searchValue = String(inputValue || '');",
-    "const excludeField = document.querySelector('.b2bking_bulkorder_exclude');",
+    "const excludeField = searchScope.querySelector('.b2bking_bulkorder_exclude');",
     "const excludeval = excludeField ? excludeField.value : undefined;",
-    "const productListField = document.querySelector('.b2bking_bulkorder_product_list');",
+    "const productListField = searchScope.querySelector('.b2bking_bulkorder_product_list');",
     "const productlistval = productListField ? productListField.value : undefined;",
-    "const tagField = document.querySelector('.b2bking_bulkorder_tag');",
+    "const tagField = searchScope.querySelector('.b2bking_bulkorder_tag');",
     "const tagval = tagField ? tagField.value : undefined;",
-    "const categoryField = categoryContainer ? categoryContainer.querySelector('.b2bking_bulkorder_category') : null;",
+    "const categoryField = bulkOrderForm",
     "const categoryval = categoryField ? categoryField.value : undefined;",
-    "const sortByField = document.querySelector('.b2bking_bulkorder_sortby');",
+    "const sortByField = searchScope.querySelector('.b2bking_bulkorder_sortby');",
     "const sortby = sortByField ? sortByField.value : undefined;",
-    "const inStockField = document.querySelector('.b2bking_bulkorder_instock');",
+    "const inStockField = searchScope.querySelector('.b2bking_bulkorder_instock');",
     "const instock = inStockField ? inStockField.value : undefined;",
-    "const formids = getIdsInForm();",
+    "const formids = getIdsInForm(productSearchField);",
     "const datavar = {\n\t\t            action: 'b2bking_ajax_search',"
   ]) {
     assert.ok(bulkOrderSection.includes(declaration));

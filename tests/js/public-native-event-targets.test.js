@@ -37,7 +37,7 @@ function assertUsesCapturedTarget(block, targetName, description) {
 test('bulk-order stock and quantity handler uses the actual changed input', () => {
   const block = extractBlock(
     "document.body.addEventListener('input', function(event){\n\t\t\tif (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty')) return;",
-    "\n\t\t});\n\n\t\tfunction getIdsInForm()",
+    "\n\t\t});\n\n\t\tfunction getIdsInForm(formElement)",
     'bulk-order quantity stock handler'
   );
 
