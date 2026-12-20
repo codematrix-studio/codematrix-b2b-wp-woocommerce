@@ -3183,7 +3183,7 @@ function checkElementContent($element) {
         // Check if it's not the default "select x" option
         const firstOption = $element.find('option:first');
         const firstOptionText = firstOption.text().toLowerCase();
-        var isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
+        const isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
         
         if (isDefaultOption) {
             hasContent = elementValue && elementValue !== '' && elementValue !== firstOption.val();
@@ -3202,17 +3202,17 @@ function checkElementContent($element) {
 
 function checkSelect2Content($select2Container) {
     var hasContent = false;
-    var $select = $select2Container.prev('select');
+    const $select = $select2Container.prev('select');
     
     if ($select.length > 0) {
-        var selectedValues = $select.val();
-        var isMultiple = $select.prop('multiple');
+        const selectedValues = $select.val();
+        const isMultiple = $select.prop('multiple');
         
         if (isMultiple) {
             hasContent = selectedValues && selectedValues.length > 0;
         } else {
             // Check if it's not the default "select x" option
-            var firstOption = $select.find('option:first');
+            const firstOption = $select.find('option:first');
             var firstOptionText = firstOption.text().toLowerCase();
             var isDefaultOption = firstOptionText.includes('select') || firstOptionText.includes('—') || firstOptionText === '';
             

@@ -1017,3 +1017,22 @@ test('Dynamic Rules input-content helper uses const for immutable element snapsh
   assert.ok(contentChecker.includes("const firstOptionText = firstOption.text().toLowerCase();"));
   assert.doesNotMatch(contentChecker, /var (elementType|elementValue|inputType|firstOption|firstOptionText) =/);
 });
+
+
+test('Dynamic Rules Select2 content helper uses const for source and option snapshots', () => {
+  const inputChecker = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkElementContent($element) {'),
+    dynamicEditor.indexOf('function checkSelect2Content($select2Container) {')
+  );
+  const select2Checker = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkSelect2Content($select2Container) {'),
+    dynamicEditor.indexOf('function checkCustomDropdownContent() {')
+  );
+
+  assert.ok(inputChecker.includes("const isDefaultOption = firstOptionText.includes('select')"));
+  assert.ok(select2Checker.includes("const $select = $select2Container.prev('select');"));
+  assert.ok(select2Checker.includes('const selectedValues = $select.val();'));
+  assert.ok(select2Checker.includes("const isMultiple = $select.prop('multiple');"));
+  assert.ok(select2Checker.includes("const firstOption = $select.find('option:first');"));
+  assert.doesNotMatch(select2Checker, /var (selectedValues|isMultiple|firstOption) =/);
+});
