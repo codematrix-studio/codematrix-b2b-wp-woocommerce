@@ -159,6 +159,9 @@ const bulkOrderVariationQuantityHelper = bulkOrderSection.split('function get_su
 const bulkOrderQuantityChangeHandler = bulkOrderSection.split('// on product or quantity change, calculate totals')[1].split('function getIdsInForm()')[0];
 const bulkOrderGetIdsHelper = bulkOrderSection.split('function getIdsInForm()')[1].split('function calculateBulkOrderTotals()')[0];
 const bulkOrderTotalsFirstPass = bulkOrderSection.split('function calculateBulkOrderTotals()')[1].split("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {")[0];
+const bulkOrderTotalsFunction = bulkOrderSection
+  .split('function calculateBulkOrderTotals()')[1]
+  .split("// if this is indigo order form")[0];
 const bulkOrderTotalsSecondPass = bulkOrderSection
   .split('function calculateBulkOrderTotals()')[1]
   .split("// if this is indigo order form")[0]
@@ -402,7 +405,9 @@ test('bulk order variation quantity helper scopes loop and total state', () => {
   assert.ok(bulkOrderVariationQuantityHelper.includes("const classes = $(textinputparent).attr('class').split(/\\s+/);"));
   assert.ok(bulkOrderVariationQuantityHelper.includes('for (let i = 0; i < classes.length; i++) {'));
   assert.ok(bulkOrderVariationQuantityHelper.includes('const match = classes[i].match(/^sum_up_variations_(\\d+)$/);'));
-  assert.ok(bulkOrderVariationQuantityHelper.includes("const matchingElements = $('.' + variationClass).not(textinputparent);"));
+  assert.ok(bulkOrderVariationQuantityHelper.includes("const currentBulkOrderForm = $(textinputparent).closest('.b2bking_bulkorder_form_container');"));
+  assert.ok(bulkOrderVariationQuantityHelper.includes("currentBulkOrderForm.find('.' + variationClass).not(textinputparent)"));
+  assert.ok(bulkOrderVariationQuantityHelper.includes("$('.' + variationClass).not(textinputparent)"));
   assert.ok(bulkOrderVariationQuantityHelper.includes('let totalQuantity = 0;'));
   assert.ok(bulkOrderVariationQuantityHelper.includes('totalQuantity += quantity;'));
   for (const declaration of [
@@ -1058,14 +1063,17 @@ test('bulk order totals second pass uses correctly scoped bindings', () => {
   assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+subtotalElement\\s*=/);
   assert.ok(bulkOrderTotalsSecondPass.includes('subtotalElement.innerHTML = response;'));
 
-  assert.ok(bulkOrderTotalsSecondPass.includes("const currentBulkOrderForm = currentline && currentline.length"));
-  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+currentBulkOrderForm\\s*=/);
-  assert.ok(bulkOrderTotalsSecondPass.includes("currentline.closest('.b2bking_bulkorder_form_container')[0]"));
-  assert.ok(bulkOrderTotalsSecondPass.includes("currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')"));
+  assert.ok(bulkOrderTotalsFunction.includes("const currentBulkOrderForm = currentline && currentline.length"));
+  assert.doesNotMatch(bulkOrderTotalsFunction, /\\bvar\\s+currentBulkOrderForm\\s*=/);
+  assert.ok(bulkOrderTotalsFunction.includes("currentline.closest('.b2bking_bulkorder_form_container')[0]"));
+  assert.ok(bulkOrderTotalsSecondPass.includes("const bulkOrderProductFields = currentBulkOrderForm"));
+  assert.ok(bulkOrderTotalsSecondPass.includes("currentBulkOrderForm.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"));
+  assert.ok(bulkOrderTotalsSecondPass.includes("bulkOrderProductFields.forEach(function(textinput)"));
 
   assert.ok(bulkOrderTotalsSecondPass.includes("const bottomTotalElement = currentBulkOrderForm"));
-  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+bottomTotalElement\\s*=/);
+  assert.doesNotMatch(bulkOrderTotalsFunction, /\\bvar\\s+bottomTotalElement\\s*=/);
   assert.ok(bulkOrderTotalsSecondPass.includes('bottomTotalElement.innerHTML = response;'));
+  assert.ok(bulkOrderTotalsSecondPass.includes('bottomTotalElement.textContent = b2bking_display_settings.currency_symbol+total;'));
 });
 
 

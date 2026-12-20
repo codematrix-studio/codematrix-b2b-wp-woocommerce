@@ -3075,7 +3075,10 @@ const datavar = {
 
 		    if (variationClass) {
 		        // Find all elements that have the same variation class, excluding the current element
-		        const matchingElements = $('.' + variationClass).not(textinputparent);
+		        const currentBulkOrderForm = $(textinputparent).closest('.b2bking_bulkorder_form_container');
+		        const matchingElements = currentBulkOrderForm.length
+		            ? currentBulkOrderForm.find('.' + variationClass).not(textinputparent)
+		            : $('.' + variationClass).not(textinputparent);
 		        
 		        let totalQuantity = 0;
 
@@ -3201,6 +3204,9 @@ const datavar = {
 
 		function calculateBulkOrderTotals(){
 			let total = 0;
+			const currentBulkOrderForm = currentline && currentline.length
+				? currentline.closest('.b2bking_bulkorder_form_container')[0]
+				: null;
 			// loop through all bulk order form lines
 			let textinput = currentline.find('.b2bking_bulkorder_form_container_content_line_product');
 			let textinputparent = $(textinput).parent();
@@ -3293,7 +3299,10 @@ const datavar = {
 			    }
 			});
 
-			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
+			const bulkOrderProductFields = currentBulkOrderForm
+				? currentBulkOrderForm.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')
+				: document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product');
+			bulkOrderProductFields.forEach(function(textinput) {
 				let textinputparent = $(textinput).parent();
 
 				const classList = $(textinput).attr('class').split(/\s+/);
@@ -3362,9 +3371,6 @@ const datavar = {
 
 
 			if (parseInt(b2bking_display_settings.accountingsubtotals) === 1){
-				const currentBulkOrderForm = currentline && currentline.length
-					? currentline.closest('.b2bking_bulkorder_form_container')[0]
-					: null;
 				const bottomTotalElement = currentBulkOrderForm
 					? currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')
 					: document.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount');
@@ -3375,7 +3381,14 @@ const datavar = {
 					}, 'bottom_total', bottomTotalElement);
 				}
 			} else {
-				$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').text(b2bking_display_settings.currency_symbol+total);	
+				const bottomTotalElement = currentBulkOrderForm
+					? currentBulkOrderForm.querySelector('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')
+					: null;
+				if (bottomTotalElement){
+					bottomTotalElement.textContent = b2bking_display_settings.currency_symbol+total;
+				} else if (!currentBulkOrderForm){
+					$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').text(b2bking_display_settings.currency_symbol+total);
+				}
 			}
 
 			$( document.body ).trigger( 'b2bking_calculate_orderform_end' );
