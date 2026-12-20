@@ -74,7 +74,7 @@ test('only the validated report response replaces the export snapshot', () => {
 
 
 test('report export keeps its DataTable instance local to the export function', () => {
-  assert.doesNotMatch(source, /^\\s*var reportstable;\\s*$/m);
-  assert.match(source, /const reportstable = jQuery\\('#b2bking_admin_reports_export_table'\\)\\.DataTable\\(/);
-  assert.match(source, /reportstable\\.destroy\\(\\);/);
+  assert.equal(source.includes('var reportstable;'), false);
+  assert.ok(source.includes("const reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({"));
+  assert.ok(source.includes('reportstable.destroy();'));
 });
