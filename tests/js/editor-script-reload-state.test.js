@@ -988,3 +988,17 @@ test('Dynamic Rules help tips use const for tooltip and position snapshots', () 
   assert.ok(helpTips.includes('const top = rect.top;'));
   assert.doesNotMatch(helpTips, /var (\$tip|\$content|rect|left|top) =/);
 });
+
+
+test('Dynamic Rules gold-border binding uses const for selectors and delegated targets', () => {
+  const goldBorders = dynamicEditor.slice(
+    dynamicEditor.indexOf('function bindGoldBorderEvents() {'),
+    dynamicEditor.indexOf('function checkElementContent($element) {')
+  );
+
+  assert.ok(goldBorders.includes("const regularInputSelector = '#b2bking_dynamic_rule_pro_editor_main_container input';"));
+  assert.ok(goldBorders.includes('const target = event.target instanceof Element ? event.target : null;'));
+  assert.ok(goldBorders.includes("const selectSelector = '#b2bking_dynamic_rule_pro_editor_main_container select';"));
+  assert.ok(goldBorders.includes("const selectEvents = 'input.b2bkingDynamicRuleGoldBorders change.b2bkingDynamicRuleGoldBorders keyup.b2bkingDynamicRuleGoldBorders';"));
+  assert.doesNotMatch(goldBorders, /var (regularInputSelector|target|selectSelector|selectEvents) =/);
+});

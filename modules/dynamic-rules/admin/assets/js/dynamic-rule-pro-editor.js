@@ -3128,10 +3128,10 @@ function bindGoldBorderEvents() {
     b2bkingDynamicRuleGoldBorderEventController = new AbortController();
 
     // Ordinary inputs use native events, including fields added after initialization.
-    var regularInputSelector = '#b2bking_dynamic_rule_pro_editor_main_container input';
+    const regularInputSelector = '#b2bking_dynamic_rule_pro_editor_main_container input';
     ['input', 'change', 'keyup'].forEach(function(type) {
         document.addEventListener(type, function(event) {
-            var target = event.target instanceof Element ? event.target : null;
+            const target = event.target instanceof Element ? event.target : null;
             if (target && target.matches(regularInputSelector)) {
                 checkElementContent(jQuery(target));
             }
@@ -3139,8 +3139,8 @@ function bindGoldBorderEvents() {
     });
 
     // Keep select changes on jQuery because Select2 emits jQuery-only change notifications.
-    var selectSelector = '#b2bking_dynamic_rule_pro_editor_main_container select';
-    var selectEvents = 'input.b2bkingDynamicRuleGoldBorders change.b2bkingDynamicRuleGoldBorders keyup.b2bkingDynamicRuleGoldBorders';
+    const selectSelector = '#b2bking_dynamic_rule_pro_editor_main_container select';
+    const selectEvents = 'input.b2bkingDynamicRuleGoldBorders change.b2bkingDynamicRuleGoldBorders keyup.b2bkingDynamicRuleGoldBorders';
     jQuery(document)
         .off(selectEvents, selectSelector)
         .on(selectEvents, selectSelector, function() {
