@@ -4438,7 +4438,7 @@ const datavar = {
 				jQuery(scope).find('.b2bking_bulkorder_bottom_total').toggleClass('inactive', !(total > 0));
 			}
 			
-			document.body.addEventListener('click', function(event){document.body.addEventListener('click', function(event){
+			document.body.addEventListener('click', function(event){
 				const clearAllButton = event.target.closest('#b2bking_cream_clear_all_selected');
 				if (!clearAllButton) return;
 				const bulkOrderContainer = clearAllButton.closest('.b2bking_bulkorder_container_final');
