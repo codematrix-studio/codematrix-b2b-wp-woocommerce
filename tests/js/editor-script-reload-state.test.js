@@ -1246,3 +1246,27 @@ test('Dynamic Rules preview formatting and retry loop use let for mutable local 
   assert.doesNotMatch(refresh, /for \(var i =/);
   assert.doesNotMatch(preview, /var (howMuchText|tieredPriceRangeText|previewText|paymentMethodName) =/);
 });
+
+
+test('Dynamic Rules shipping preview, save label and validation state use let', () => {
+  const preview = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateRulePreview() {'),
+    dynamicEditor.indexOf('function saveRule() {')
+  );
+  const save = dynamicEditor.slice(
+    dynamicEditor.indexOf('function saveRule() {'),
+    dynamicEditor.indexOf('function markCardAsInvalid(')
+  );
+  const validation = dynamicEditor.slice(
+    dynamicEditor.indexOf('function validateDynamicRuleForm() {')
+  );
+
+  assert.ok(preview.includes("let shippingMethodName = '';"));
+  assert.ok(preview.includes("let fullPreviewText = '';"));
+  assert.ok(save.includes("let originalText = saveButton.find('.btn-text').text();"));
+  assert.ok(validation.includes('let isValid = true;'));
+  assert.ok(validation.includes('let firstInvalidCard = null;'));
+  assert.doesNotMatch(preview, /var (shippingMethodName|fullPreviewText) =/);
+  assert.doesNotMatch(save, /var originalText =/);
+  assert.doesNotMatch(validation, /var (isValid|firstInvalidCard) =/);
+});

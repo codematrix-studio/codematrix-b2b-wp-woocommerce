@@ -1093,7 +1093,7 @@ function updateRulePreview() {
     }
     
     // Get shipping method name for shipping method restriction rules
-    var shippingMethodName = '';
+    let shippingMethodName = '';
     if (ruleType === 'shipping_method_restriction' && isCardVisible('#shipping-method-card')) {
         const shippingMethodSelector = jQuery('#b2bking_rule_shippingmethod_pro');
         const selectedShippingMethodId = shippingMethodSelector.val();
@@ -1145,7 +1145,7 @@ function updateRulePreview() {
     }
     
     // Add rule name if provided, with visual separation
-    var fullPreviewText = '';
+    let fullPreviewText = '';
     if (ruleName && ruleName.trim() !== '') {
         fullPreviewText = '<div style="font-size: 15px; font-weight: 600; color: #191821; margin-bottom: 8px;">' + ruleName + '</div>' + previewText;
     } else {
@@ -1260,7 +1260,7 @@ function saveRule() {
     // Show loading state for both buttons
     const saveButton = jQuery('#b2bking_dynamic_rule_pro_editor_save');
     const saveButtonTop = jQuery('#b2bking_dynamic_rule_pro_editor_save_top');
-    var originalText = saveButton.find('.btn-text').text();
+    let originalText = saveButton.find('.btn-text').text();
     const loadingStartTime = Date.now();
     const isEditing = jQuery('input[name="rule_id"]').val() ? true : false;
     
@@ -1392,8 +1392,8 @@ function clearCardError($field) {
 }
 
 function validateDynamicRuleForm() {
-    var isValid = true;
-    var firstInvalidCard = null;
+    let isValid = true;
+    let firstInvalidCard = null;
     
     // Helper function to find parent card and add error badge
     function markCardAsInvalid($field) {
