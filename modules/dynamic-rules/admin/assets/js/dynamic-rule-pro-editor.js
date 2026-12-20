@@ -2348,7 +2348,7 @@ function initializeSelect2Search() {
             
             scheduleDynamicRuleEditorTimeout(function() {
                 // Get values after the unselect has actually happened
-                var currentValues = $select.val() || [];
+                const currentValues = $select.val() || [];
                 
                 $select.select2('destroy');
                 $select.select2({
@@ -2398,13 +2398,13 @@ function initializeSelect2Search() {
         b2bkingDynamicRuleSearchEventController = new AbortController();
         document.addEventListener('change', function(event) {
             const target = event.target instanceof Element ? event.target : null;
-            var checkbox = target ? target.closest('#search_tags_pro, #search_brands_pro') : null;
+            const checkbox = target ? target.closest('#search_tags_pro, #search_brands_pro') : null;
             if (!checkbox) {
                 return;
             }
 
-            var $this = jQuery(checkbox);
-            var $other = $this.attr('id') === 'search_tags_pro' ? jQuery('#search_brands_pro') : jQuery('#search_tags_pro');
+            const $this = jQuery(checkbox);
+            const $other = $this.attr('id') === 'search_tags_pro' ? jQuery('#search_brands_pro') : jQuery('#search_tags_pro');
             var previousCurrentChecked = !$this.is(':checked');
             var previousOtherChecked = $other.is(':checked');
 
@@ -2464,7 +2464,7 @@ function initializeSelect2Search() {
         // controller instead of the editor-scoped addNativeEditorListener helper.
         document.addEventListener('change', function(event) {
             const target = event.target instanceof Element ? event.target : null;
-            var checkbox = target ? target.closest('.b2bking_content_search_types input[type="checkbox"]') : null;
+            const checkbox = target ? target.closest('.b2bking_content_search_types input[type="checkbox"]') : null;
             if (!checkbox) {
                 return;
             }

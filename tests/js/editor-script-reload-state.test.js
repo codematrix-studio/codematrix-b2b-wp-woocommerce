@@ -1099,3 +1099,17 @@ test('Dynamic Rules Select2 search handlers use const for search arrays and sele
   assert.equal(initializer.split('const $select = jQuery(this);').length - 1, 2);
   assert.doesNotMatch(initializer, /var (searchTypes|\$select) =/);
 });
+
+
+test('Dynamic Rules tag-brand and Select2 unselect handlers use const for state snapshots', () => {
+  const initializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSelect2Search() {'),
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
+  );
+
+  assert.equal((initializer.match(/const checkbox =/g) || []).length, 2);
+  assert.ok(initializer.includes('const $this = jQuery(checkbox);'));
+  assert.ok(initializer.includes("const $other = $this.attr('id') === 'search_tags_pro'"));
+  assert.ok(initializer.includes('const currentValues = $select.val() || [];'));
+  assert.doesNotMatch(initializer, /var (checkbox|\$this|\$other|currentValues) =/);
+});
