@@ -319,7 +319,7 @@ function bindEditorEvents() {
         });
     }
     // Rule name change - immediate preview updates
-    var ruleNameTimeout;
+    let ruleNameTimeout;
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name_pro', function() {
         cancelDynamicRuleEditorTimeout(ruleNameTimeout);
         clearCardError(jQuery(this));
@@ -649,7 +649,7 @@ function bindEditorEvents() {
     });
     
     // How much change - multiple events for immediate feedback
-    var howMuchTimeout;
+    let howMuchTimeout;
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_select_howmuch_pro', function() {
         clearCardError(jQuery(this));
         cancelDynamicRuleEditorTimeout(howMuchTimeout);
@@ -3168,7 +3168,7 @@ function checkAllFormElements() {
 }
 
 function checkElementContent($element) {
-    var hasContent = false;
+    let hasContent = false;
     const elementType = $element.prop('tagName').toLowerCase();
     const elementValue = $element.val();
     
@@ -3201,7 +3201,7 @@ function checkElementContent($element) {
 }
 
 function checkSelect2Content($select2Container) {
-    var hasContent = false;
+    let hasContent = false;
     const $select = $select2Container.prev('select');
     
     if ($select.length > 0) {
@@ -3238,7 +3238,7 @@ function checkCustomDropdownContent() {
     
     if ($customDropdown.length === 0 || $originalSelect.length === 0) return;
     
-    var hasContent = false;
+    let hasContent = false;
     const selectedValue = $originalSelect.val();
     
     if (selectedValue) {
