@@ -2909,8 +2909,8 @@ function initializeInfoTableRows() {
         }
 
         event.preventDefault();
-        var row = jQuery(removeButton).closest('.b2bking-info-table-row');
-        var container = jQuery('#b2bking_info_table_rows_container_pro');
+        const row = jQuery(removeButton).closest('.b2bking-info-table-row');
+        const container = jQuery('#b2bking_info_table_rows_container_pro');
 
         if (container.find('.b2bking-info-table-row').length > 1) {
             row.fadeOut(200, function() {
@@ -2925,11 +2925,11 @@ function initializeInfoTableRows() {
 
 // Add a new info table row
 function addInfoTableRow() {
-    var $container = jQuery('#b2bking_info_table_rows_container_pro');
-    var labelText = b2bking.drpro_label_text;
-    var textText = b2bking.drpro_text_text;
+    const $container = jQuery('#b2bking_info_table_rows_container_pro');
+    const labelText = b2bking.drpro_label_text;
+    const textText = b2bking.drpro_text_text;
     
-    var newRow = jQuery('<div class="b2bking-info-table-row">' +
+    const newRow = jQuery('<div class="b2bking-info-table-row">' +
         '<input name="b2bking_info_table_rows_label_pro[]" ' +
         'placeholder="' + labelText + '" ' +
         'class="b2bking-info-table-label" ' +

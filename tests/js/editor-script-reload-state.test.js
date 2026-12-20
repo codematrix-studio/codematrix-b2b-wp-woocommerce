@@ -914,3 +914,22 @@ test('Dynamic Rules tier and info-table handlers use const for row and event ref
   assert.ok(infoRows.includes("const addButton = target.closest('#b2bking_add_info_table_row_pro');"));
   assert.ok(infoRows.includes("const removeButton = target.closest('.b2bking-remove-info-table-row-btn');"));
 });
+
+
+test('Dynamic Rules info-table row helpers use const for DOM and label snapshots', () => {
+  const removeHandler = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeInfoTableRows() {'),
+    dynamicEditor.indexOf('function addInfoTableRow() {')
+  );
+  const addHandler = dynamicEditor.slice(
+    dynamicEditor.indexOf('function addInfoTableRow() {'),
+    dynamicEditor.indexOf('function createConditionContainer(conditionNumber) {')
+  );
+
+  assert.ok(removeHandler.includes("const row = jQuery(removeButton).closest('.b2bking-info-table-row');"));
+  assert.ok(removeHandler.includes("const container = jQuery('#b2bking_info_table_rows_container_pro');"));
+  assert.ok(addHandler.includes("const $container = jQuery('#b2bking_info_table_rows_container_pro');"));
+  assert.ok(addHandler.includes('const labelText = b2bking.drpro_label_text;'));
+  assert.ok(addHandler.includes('const textText = b2bking.drpro_text_text;'));
+  assert.ok(addHandler.includes("const newRow = jQuery('<div class=\"b2bking-info-table-row\">' +"));
+});
