@@ -134,7 +134,6 @@
 
 		let last_reports_loading_time = 0;
 		let latest_reports_data = null;
-		var reportstable;
 		let rules_in_queue = 0;
 		let last_toast_success_fired_time = Date.now();
 		let page_slug = b2bking.pageslug;

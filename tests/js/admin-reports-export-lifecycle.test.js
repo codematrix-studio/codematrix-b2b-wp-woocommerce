@@ -71,3 +71,10 @@ test('only the validated report response replaces the export snapshot', () => {
   assert.ok(snapshotUpdate > arrayValidation);
   assert.match(reportsRequest, /if \(!Array\.isArray\(parsedArrays\[index\]\)\)/);
 });
+
+
+test('report export keeps its DataTable instance local to the export function', () => {
+  assert.doesNotMatch(source, /^\\s*var reportstable;\\s*$/m);
+  assert.match(source, /const reportstable = jQuery\\('#b2bking_admin_reports_export_table'\\)\\.DataTable\\(/);
+  assert.match(source, /reportstable\\.destroy\\(\\);/);
+});
