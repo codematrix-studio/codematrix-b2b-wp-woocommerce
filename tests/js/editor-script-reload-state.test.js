@@ -1269,3 +1269,31 @@ test('Dynamic Rules shipping preview, save label and validation state use let', 
   assert.doesNotMatch(save, /var originalText =/);
   assert.doesNotMatch(validation, /var (isValid|firstInvalidCard) =/);
 });
+
+
+test('Dynamic Rules message preview and Select2 clearing flags use let for mutable state', () => {
+  const messageEditor = dynamicEditor.slice(
+    dynamicEditor.indexOf('function showMessageEditor('),
+    dynamicEditor.indexOf('function showSaveSuccessNotification(')
+  );
+  const contentSearch = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSelect2Search() {'),
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
+  );
+  const specificUsers = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {'),
+    dynamicEditor.indexOf('function initializeMultipleOptionsSelector() {')
+  );
+  const multipleOptions = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeMultipleOptionsSelector() {'),
+    dynamicEditor.indexOf('function initializeCardToggles() {')
+  );
+
+  assert.ok(messageEditor.includes('let previewElement = null;'));
+  assert.ok(messageEditor.includes('let previewWasVisible = false;'));
+  for (const section of [contentSearch, specificUsers, multipleOptions]) {
+    assert.ok(section.includes('let isClearing = false;'));
+    assert.doesNotMatch(section, /var isClearing = false;/);
+  }
+  assert.doesNotMatch(messageEditor, /var (previewElement|previewWasVisible) =/);
+});

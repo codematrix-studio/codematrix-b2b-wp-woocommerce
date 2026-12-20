@@ -1643,8 +1643,8 @@ function validateDynamicRuleForm() {
 }
 
 function showMessageEditor(type, message, time = 3000, hidepreview = false) {
-    var previewElement = null;
-    var previewWasVisible = false;
+    let previewElement = null;
+    let previewWasVisible = false;
 
     if (hidepreview === true) {
         previewElement = jQuery('.b2bking-rule-preview');
@@ -2209,7 +2209,7 @@ function showHideUserSelectors() {
 // Initialize Select2 search functionality
 function initializeSelect2Search() {
     if (jQuery('#b2bking_content_selector_pro').length) {
-        var isClearing = false;
+        let isClearing = false;
         jQuery('#b2bking_content_selector_pro').select2({
             ajax: {
                 url: ajaxurl,
@@ -2481,7 +2481,7 @@ function initializeSelect2Search() {
 // Initialize specific users selector
 function initializeSpecificUsersSelector() {
     if (jQuery('#b2bking_specific_users_selector_pro').length) {
-        var isClearing = false;
+        let isClearing = false;
         jQuery('#b2bking_specific_users_selector_pro').select2({
             ajax: {
                 url: ajaxurl,
@@ -2600,7 +2600,7 @@ function initializeSpecificUsersSelector() {
 function initializeMultipleOptionsSelector() {
     if (jQuery('.b2bking-pro-select-multiple-options').length) {
         const $selector = jQuery('.b2bking-pro-select-multiple-options');
-        var isClearing = false;
+        let isClearing = false;
         
         // Get existing selected values from the hidden field
         const existingValues = jQuery('#b2bking_rule_who_multiple_options_pro').val();
