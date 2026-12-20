@@ -435,10 +435,17 @@ check_result(
 	2,
 	substr_count( $bulk_totals_js, 'totalQuantity = window.B2bkingTieredPricingUtils.sumQuantities(totalQuantity, totalCartQuantity);' )
 );
+$tiered_utils_js = file_get_contents( dirname( __DIR__, 2 ) . '/public/assets/js/tiered-pricing-utils.js' );
 check_result(
-	'Bulk-order tier calculation parses fractional tier thresholds in both passes',
+	'Bulk-order tier calculation resolves tier prices through the shared utility in both passes',
 	2,
-	substr_count( $bulk_totals_js, 'tier_values[0] = window.B2bkingTieredPricingUtils.parseQuantity(tier_values[0], 0);' )
+	substr_count( $bulk_totals_js, 'resolveTieredPrice(price, tieredprice, totalQuantity)' )
+);
+check_result(
+	'Shared tier utility parses fractional thresholds and prices without integer truncation',
+	2,
+	substr_count( $tiered_utils_js, "Number(values[0].trim().replace(',', '.'))" )
+		+ substr_count( $tiered_utils_js, "Number(values[1].trim().replace(',', '.'))" )
 );
 check_result(
 	'Bulk-order tier calculation does not truncate cart quantities with parseInt',
