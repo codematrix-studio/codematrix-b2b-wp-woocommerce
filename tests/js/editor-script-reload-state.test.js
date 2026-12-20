@@ -1180,3 +1180,26 @@ test('Dynamic Rules tier rows and mutable local state use block-scoped declarati
   assert.ok(dynamicEditor.includes('let optionText = b2bking.drpro_all_products_except_specific_dots;'));
   assert.doesNotMatch(dynamicEditor, /var (cardNumber|selectedValues|optgroup|optionText) =/);
 });
+
+
+test('Dynamic Rules content checks and event timers use let for reassigned state', () => {
+  const elementCheck = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkElementContent($element) {'),
+    dynamicEditor.indexOf('function checkSelect2Content($select2Container) {')
+  );
+  const select2Check = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkSelect2Content($select2Container) {'),
+    dynamicEditor.indexOf('function checkCustomDropdownContent() {')
+  );
+  const dropdownCheck = dynamicEditor.slice(
+    dynamicEditor.indexOf('function checkCustomDropdownContent() {')
+  );
+
+  assert.ok(elementCheck.includes('let hasContent = false;'));
+  assert.ok(select2Check.includes('let hasContent = false;'));
+  assert.ok(dropdownCheck.includes('let hasContent = false;'));
+  assert.doesNotMatch(dynamicEditor, /var hasContent =/);
+  assert.ok(dynamicEditor.includes('let ruleNameTimeout;'));
+  assert.ok(dynamicEditor.includes('let howMuchTimeout;'));
+  assert.doesNotMatch(dynamicEditor, /var (ruleNameTimeout|howMuchTimeout);/);
+});
