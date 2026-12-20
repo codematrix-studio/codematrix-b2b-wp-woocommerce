@@ -1087,3 +1087,15 @@ test('Dynamic Rules card numbering uses const for card snapshots but preserves c
   assert.ok(toggleCard.includes("const toggleBtn = jQuery('[data-target="' + targetId + '"]');"));
   assert.doesNotMatch(numbering, /var (allCards|\$card|cardNumberElement|isVisible) =/);
 });
+
+
+test('Dynamic Rules Select2 search handlers use const for search arrays and select references', () => {
+  const initializer = dynamicEditor.slice(
+    dynamicEditor.indexOf('function initializeSelect2Search() {'),
+    dynamicEditor.indexOf('function initializeSpecificUsersSelector() {')
+  );
+
+  assert.equal(initializer.split('const searchTypes = [];').length - 1, 3);
+  assert.equal(initializer.split('const $select = jQuery(this);').length - 1, 2);
+  assert.doesNotMatch(initializer, /var (searchTypes|\$select) =/);
+});

@@ -2217,7 +2217,7 @@ function initializeSelect2Search() {
                 delay: 300,
                 data: function (params) {
                     // Get selected search types
-                    var searchTypes = [];
+                    const searchTypes = [];
                     if (jQuery('#search_products_pro').is(':checked')) searchTypes.push('products');
                     if (jQuery('#search_categories_pro').is(':checked')) searchTypes.push('categories');
                     if (jQuery('#search_tags_pro').is(':checked')) searchTypes.push('tags');
@@ -2292,7 +2292,7 @@ function initializeSelect2Search() {
         
         // Handle select2 clear (general X button) by destroying and recreating
         jQuery('#b2bking_content_selector_pro').on('select2:clear', function() {
-            var $select = jQuery(this);
+            const $select = jQuery(this);
             isClearing = true;
             
             scheduleDynamicRuleEditorTimeout(function() {
@@ -2303,7 +2303,7 @@ function initializeSelect2Search() {
                         dataType: 'json',
                         delay: 300,
                         data: function (params) {
-                            var searchTypes = [];
+                            const searchTypes = [];
                             if (jQuery('#search_products_pro').is(':checked')) searchTypes.push('products');
                             if (jQuery('#search_categories_pro').is(':checked')) searchTypes.push('categories');
                             if (jQuery('#search_tags_pro').is(':checked')) searchTypes.push('tags');
@@ -2343,7 +2343,7 @@ function initializeSelect2Search() {
                 return;
             }
             
-            var $select = jQuery(this);
+            const $select = jQuery(this);
             const unselectedValue = e.params.data.id;
             
             scheduleDynamicRuleEditorTimeout(function() {
@@ -2357,7 +2357,7 @@ function initializeSelect2Search() {
                         dataType: 'json',
                         delay: 300,
                         data: function (params) {
-                            var searchTypes = [];
+                            const searchTypes = [];
                             if (jQuery('#search_products_pro').is(':checked')) searchTypes.push('products');
                             if (jQuery('#search_categories_pro').is(':checked')) searchTypes.push('categories');
                             if (jQuery('#search_tags_pro').is(':checked')) searchTypes.push('tags');
