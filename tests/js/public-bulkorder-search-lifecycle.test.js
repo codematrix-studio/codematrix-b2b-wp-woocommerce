@@ -74,7 +74,7 @@ function extractClassicProductSearchHandler() {
   assert.notEqual(fieldIndex, -1, 'Classic bulk-order product search field must exist');
   const start = source.lastIndexOf(listenerMarker, fieldIndex);
   assert.notEqual(start, -1, 'Classic bulk-order product search listener must exist');
-  const end = source.indexOf('const prices = Object;', fieldIndex);
+  const end = source.indexOf('const prices = {};', fieldIndex);
   assert.notEqual(end, -1, 'Classic product search handler must end before price state initialization');
   return source.slice(start, end);
 }
