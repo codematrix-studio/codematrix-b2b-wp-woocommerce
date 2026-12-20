@@ -358,10 +358,9 @@ test('bulk order totals first pass uses immutable product lookups', () => {
     assert.ok(bulkOrderTotalsFirstPass.includes(declaration));
   }
 
-  assert.ok(bulkOrderTotalsFirstPass.includes('let tempvalue = tier_values[1];'));
-  assert.ok(!bulkOrderTotalsFirstPass.includes('var tempvalue ='));
-  assert.ok(!bulkOrderTotalsFirstPass.includes('const tempvalue ='));
-  assert.ok(bulkOrderTotalsFirstPass.includes("tempvalue = tempvalue.toString().replace(',', '.');"));
+  assert.ok(bulkOrderTotalsFirstPass.includes("if (typeof tieredprice === 'string' && tieredprice.trim() !== '' && tieredprice.trim() !== '0'){"));
+  assert.ok(bulkOrderTotalsFirstPass.includes('price = window.B2bkingTieredPricingUtils.resolveTieredPrice(price, tieredprice, totalQuantity);'));
+  assert.equal(bulkOrderTotalsFirstPass.includes("tieredprice.split(';')"), false);
 
   assert.ok(bulkOrderTotalsFirstPass.includes("let emptyProductID = 'unknown';"));
   assert.ok(!bulkOrderTotalsFirstPass.includes("var emptyProductID = 'unknown';"));
@@ -1051,9 +1050,9 @@ test('bulk order totals second pass uses correctly scoped bindings', () => {
   assert.ok(bulkOrderTotalsSecondPass.includes('const sumupvarqty = get_sumupvar_qty_other_elements(textinputparent);'));
   assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+sumupvarqty\\s*=/);
 
-  assert.ok(bulkOrderTotalsSecondPass.includes('let tempvalue = tier_values[1];'));
-  assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+tempvalue\\s*=/);
-  assert.ok(bulkOrderTotalsSecondPass.includes("tempvalue = tempvalue.toString().replace(',', '.');"));
+  assert.ok(bulkOrderTotalsSecondPass.includes("if (typeof tieredprice === 'string' && tieredprice.trim() !== '' && tieredprice.trim() !== '0'){"));
+  assert.ok(bulkOrderTotalsSecondPass.includes('price = window.B2bkingTieredPricingUtils.resolveTieredPrice(price, tieredprice, totalQuantity);'));
+  assert.equal(bulkOrderTotalsSecondPass.includes("tieredprice.split(';')"), false);
 
   assert.ok(bulkOrderTotalsSecondPass.includes("const subtotalElement = $(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_subtotal')[0];"));
   assert.doesNotMatch(bulkOrderTotalsSecondPass, /\\bvar\\s+subtotalElement\\s*=/);
