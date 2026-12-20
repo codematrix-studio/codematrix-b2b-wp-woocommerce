@@ -1281,12 +1281,12 @@ test('cart and checkout navigation handlers use immutable target snapshots', () 
   assert.ok(!bulkOrderSection.includes('var checkbox = event.target;'));
   assert.ok(bulkOrderSection.includes('currentline = $(checkbox).parent().parent().parent();'));
 
-  assert.ok(bulkOrderSection.includes('const activenr = get_cream_active_items_nr();'));
-  assert.ok(!bulkOrderSection.includes('var activenr = get_cream_active_items_nr();'));
+  assert.ok(bulkOrderSection.includes('const activenr = get_cream_active_items_nr(scope);'));
+  assert.ok(!bulkOrderSection.includes('var activenr = get_cream_active_items_nr(scope);'));
   assert.ok(bulkOrderSection.includes('if (activenr > 0)'));
 
-  assert.ok(bulkOrderSection.includes("const creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');"));
-  assert.ok(!bulkOrderSection.includes("var creamBottomTotalElement = document.querySelector('.b2bking_bulkorder_bottom_total_value');"));
+  assert.ok(bulkOrderSection.includes("const creamBottomTotalElement = scope.querySelector('.b2bking_bulkorder_bottom_total_value');"));
+  assert.ok(!bulkOrderSection.includes("var creamBottomTotalElement = scope.querySelector('.b2bking_bulkorder_bottom_total_value');"));
   assert.ok(bulkOrderSection.includes('creamBottomTotalElement.innerHTML = response;'));
 });
 
