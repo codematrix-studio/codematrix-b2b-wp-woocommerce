@@ -1042,12 +1042,16 @@ test('custom quote submission uses immutable local references', () => {
 });
 
 
-test('bulk order cream variation visibility uses immutable DOM references', () => {
-  for (const name of ['button', 'parentId', 'variations', 'parentContainer']) {
+test('bulk order cream variation visibility is scoped to the clicked form', () => {
+  for (const name of ['button', 'bulkOrderContainer', 'bulkOrderScope', 'parentId', 'variations', 'parentContainer']) {
     assert.ok(bulkOrderVariationVisibilityHandler.includes('const ' + name + ' ='));
     assert.ok(!bulkOrderVariationVisibilityHandler.includes('var ' + name + ' ='));
     assert.ok(!bulkOrderVariationVisibilityHandler.includes('let ' + name + ' ='));
   }
+  assert.ok(bulkOrderVariationVisibilityHandler.includes("const bulkOrderContainer = button.closest('.b2bking_bulkorder_container_final');"));
+  assert.ok(bulkOrderVariationVisibilityHandler.includes('const bulkOrderScope = bulkOrderContainer || document;'));
+  assert.ok(bulkOrderVariationVisibilityHandler.includes("bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId)"));
+  assert.equal(bulkOrderVariationVisibilityHandler.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId)"), false);
   assert.ok(bulkOrderVariationVisibilityHandler.includes("row.classList.remove('b2bking_bulkorder_form_container_content_line_cream_hidden')"));
   assert.ok(bulkOrderVariationVisibilityHandler.includes("row.classList.add('b2bking_bulkorder_form_container_content_line_cream_hidden')"));
 });
@@ -1398,46 +1402,63 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(bulkOrderCreamSearchHandler.includes('html = resultsObject[index];'));
 });
 
-test('bulk-order pagination uses immutable click and request snapshots', () => {
+test('bulk-order pagination scopes filters, auto-add controls and completion events to the clicked form', () => {
   for (const declaration of [
     "const paginationButton = event.target.closest('.b2bking_bulkorder_pagination_button');",
-    'const mainthisparent = $(paginationButton).parent().parent().parent().parent().parent().parent().parent();',
-    'const clickedButton = $(paginationButton);'
-  ]) {
-    assert.ok(bulkOrderPaginationClickHandler.includes(declaration));
-  }
-  for (const name of ['paginationButton', 'mainthisparent', 'clickedButton']) {
+    "const bulkOrderContainer = paginationButton.closest('.b2bking_bulkorder_container_final');",
+    'const mainthisparent = bulkOrderContainer',
+    'const bulkOrderScope = mainthisparent.length ? mainthisparent[0] : document;',
+    "const autoAddCheckbox = bulkOrderScope.querySelector('#b2bking_auto_add_to_cart_checkbox');",
+    "const autoAddToggle = bulkOrderScope.querySelector('.b2bking_auto_add_to_cart');",
+    "const addSelectedButton = bulkOrderScope.querySelector('#b2bking_cream_add_selected');",
+    "const multiAddCompleteHandler = function(event, outcome) {",
+    'outcome.sourceButton !== addSelectedButton',
+    "$(document.body).off('b2bking_multiadded_item_cart.creamPagination', multiAddCompleteHandler);"
+  ]) assert.ok(bulkOrderPaginationClickHandler.includes(declaration), declaration);
+  for (const name of ['paginationButton','bulkOrderContainer','mainthisparent','bulkOrderScope','clickedButton','autoAddCheckbox','autoAddToggle','addSelectedButton','multiAddCompleteHandler']) {
     assert.ok(!bulkOrderPaginationClickHandler.includes('var ' + name + ' ='));
   }
   assert.ok(bulkOrderPaginationClickHandler.includes('executePaginationLogic(mainthisparent, clickedButton);'));
-  assert.ok(bulkOrderPaginationClickHandler.includes('if (outcome && outcome.failed) return;'));
+  assert.ok(bulkOrderPaginationClickHandler.includes('if (outcome.failed) return;'));
+  assert.equal(bulkOrderPaginationClickHandler.includes("$('.b2bking_auto_add_to_cart')"),false);
+  assert.equal(bulkOrderPaginationClickHandler.includes("$('#b2bking_auto_add_to_cart_checkbox')"),false);
+  assert.equal(bulkOrderPaginationClickHandler.includes("$('#b2bking_cream_add_selected')"),false);
 
-  assert.ok(bulkOrderPaginationLogic.includes('const paginationElement = clickedButton && clickedButton[0] ? clickedButton[0] : null;'));
-  assert.ok(!bulkOrderPaginationLogic.includes('var paginationElement ='));
-  assert.ok(bulkOrderPaginationLogic.includes('paginationElement.dataset.requestPending = \'1\';'));
-  assert.ok(bulkOrderPaginationLogic.includes("const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();"));
-  assert.ok(!bulkOrderPaginationLogic.includes("var attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();"));
   for (const declaration of [
-    "const attributes = attributesval.split(',');",
-    "const multiselect = $('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';",
+    'const bulkOrderScope = mainthisparent && mainthisparent[0] ? mainthisparent[0] : mainthisparent;',
+    "const formContainer = bulkOrderScope.querySelector('.b2bking_bulkorder_form_container');",
+    "const autoAddCheckbox = bulkOrderScope.querySelector('#b2bking_auto_add_to_cart_checkbox');",
+    "const autoAddToggle = bulkOrderScope.querySelector('.b2bking_auto_add_to_cart');",
+    'const scrollToCurrentForm = function() {',
+    "const attributesval = $(bulkOrderScope).find('.b2bking_bulkorder_attributes').val() || '';",
+    "const attributes = attributesval ? attributesval.split(',') : [];",
+    "const multiselect = bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_header_multiselect_cream') ? 'yes' : 'no';",
     'const datavar = {',
-    "const previousPageContent = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html();",
-    "const contentContainer = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo');"
-  ]) {
-    assert.ok(bulkOrderPaginationLogic.includes(declaration));
-  }
-  for (const name of ['attributes', 'multiselect', 'datavar', 'previousPageContent', 'contentContainer']) {
+    "nonadaptive: formContainer && formContainer.classList.contains('nonadaptive') ? 1 : 0,",
+    "const previousPageContent = $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo').html();",
+    "const contentContainer = $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo');"
+  ]) assert.ok(bulkOrderPaginationLogic.includes(declaration), declaration);
+  for (const name of ['paginationElement','bulkOrderScope','formContainer','autoAddCheckbox','autoAddToggle','scrollToCurrentForm','formOffset','attributesval','attributes','multiselect','datavar','previousPageContent','contentContainer']) {
     assert.ok(!bulkOrderPaginationLogic.includes('var ' + name + ' ='));
   }
-  assert.ok(bulkOrderPaginationLogic.includes("attributes.forEach(function(item) {"));
-  assert.ok(bulkOrderPaginationLogic.includes("datavar['attr_' + item] = $('.b2bking_attribute_value_' + item).val();"));
+  assert.ok(bulkOrderPaginationLogic.includes("datavar['attr_' + item] = $(bulkOrderScope).find('.b2bking_attribute_value_' + item).val();"));
   assert.ok(bulkOrderPaginationLogic.includes('body: $.param(datavar)'));
   assert.ok(bulkOrderPaginationLogic.includes('contentContainer.html(previousPageContent);'));
+  assert.equal(bulkOrderPaginationLogic.includes("jQuery('.b2bking_bulkorder_form_container').offset()"),false);
+  assert.equal(bulkOrderPaginationLogic.includes("$('.b2bking_bulkorder_form_container_content_header_multiselect_cream')"),false);
+  assert.equal(bulkOrderPaginationLogic.includes("$('.b2bking_attribute_value_' + item).val()"),false);
   assert.ok(bulkOrderPaginationLogic.includes('const results = response;'));
   assert.ok(!bulkOrderPaginationLogic.includes('let results = response;'));
   assert.ok(bulkOrderPaginationLogic.includes('const resultsObject = JSON.parse(results);'));
   assert.ok(!bulkOrderPaginationLogic.includes('let resultsObject = JSON.parse(results);'));
   assert.ok(bulkOrderPaginationLogic.includes('html = resultsObject[index];'));
+
+  assert.ok(bulkOrderSection.includes("{failed: true, sourceButton: eventButton}"));
+  assert.ok(bulkOrderSection.includes("{sourceButton: eventButton}"));
+  assert.ok(bulkOrderSection.includes("{sourceButton: addSelectedButton}"));
+  assert.ok(bulkOrderSection.includes("{failed: true, sourceButton: addSelectedButton}"));
+  assert.ok(bulkOrderSection.includes("$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function (index) {"));
+  assert.ok(bulkOrderSection.includes("const selectedCartIcon = addSelectedScope.querySelector('.b2bking_cream_add_selected_cart_icon');"));
 });
 
 

@@ -3592,14 +3592,14 @@ const datavar = {
 				if (stop_general){
 					// Release the one-shot pagination waiter without advancing after invalid input.
 					window.setTimeout(function(){
-						$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true}]);
+						$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true, sourceButton: eventButton}]);
 					}, 0);
 					return;
 				}
 				if (multiple_add.length === 0){
 					// Auto-pagination may be waiting for the multi-add completion event.
 					window.setTimeout(function(){
-						$(document.body).trigger('b2bking_multiadded_item_cart');
+						$(document.body).trigger('b2bking_multiadded_item_cart', [{sourceButton: eventButton}]);
 					}, 0);
 					return;
 				}
@@ -3658,7 +3658,7 @@ const datavar = {
 			        		if (eventButton.isConnected) delete eventButton.dataset.requestPending;
 			        		if (selectedCartIcon) selectedCartIcon.classList.remove('b2bking_invisible_img');
 			        		if (selectedLoaderIcon) selectedLoaderIcon.classList.add('b2bking_invisible_img');
-			        		$(document.body).trigger('b2bking_multiadded_item_cart');
+			        		$(document.body).trigger('b2bking_multiadded_item_cart', [{sourceButton: eventButton}]);
 			        		return;
 			        	}
 			        	orderformaddmultiple(additions, eventButton);
@@ -3666,7 +3666,7 @@ const datavar = {
 			        .catch(function(error) {
 			        	console.warn('CodeMatrix B2B: bulk-order stock lookup failed.', error);
 			        	if (eventButton.isConnected) delete eventButton.dataset.requestPending;
-			        	$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true}]);
+			        	$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true, sourceButton: eventButton}]);
 			        	if (selectedCartIcon) selectedCartIcon.classList.remove('b2bking_invisible_img');
 			        	if (selectedLoaderIcon) selectedLoaderIcon.classList.add('b2bking_invisible_img');
 			        });
@@ -3679,6 +3679,12 @@ const datavar = {
 			});
 
 			function orderformaddmultiple(additions, addSelectedButton){
+				const addSelectedContainer = addSelectedButton
+					? addSelectedButton.closest('.b2bking_bulkorder_container_final')
+					: null;
+				const addSelectedScope = addSelectedContainer || document;
+				const selectedCartIcon = addSelectedScope.querySelector('.b2bking_cream_add_selected_cart_icon');
+				const selectedLoaderIcon = addSelectedScope.querySelector('.b2bking_cream_add_selected_loader_icon');
 
 				const datavar = {
 		            action: 'b2bking_bulkorder_add_multiple',
@@ -3780,7 +3786,7 @@ const datavar = {
 					});
 
 					$( document.body ).trigger( 'b2bking_added_item_cart' );
-					$( document.body ).trigger( 'b2bking_multiadded_item_cart' );
+					$( document.body ).trigger( 'b2bking_multiadded_item_cart', [{sourceButton: addSelectedButton}] );
 
 					// Refresh cart fragments
 					$( document.body ).trigger( 'wc_fragment_refresh' );
@@ -3791,26 +3797,27 @@ const datavar = {
 
 
 					// deselect checkboxes
-					jQuery('.b2bking_cream_select_checkbox').each(function (index) {
-						jQuery(this).prop('checked', false).trigger('input');
+					$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function (index) {
+						$(this).prop('checked', false).trigger('input');
 					});
 
 					// clear multi add button loader
 					if (addSelectedButton && addSelectedButton.isConnected) delete addSelectedButton.dataset.requestPending;
-					$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
-					$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
+					if (selectedCartIcon) selectedCartIcon.classList.remove('b2bking_invisible_img');
+					if (selectedLoaderIcon) selectedLoaderIcon.classList.add('b2bking_invisible_img');
 					
 					// show viewcart button
-					jQuery('#b2bking_cream_view_cart').removeClass('hidden');
-					jQuery('.b2bking_cream_view_cart_price').html(subtotal);
+					const viewCartButton = addSelectedScope.querySelector('#b2bking_cream_view_cart');
+					if (viewCartButton) viewCartButton.classList.remove('hidden');
+					$(addSelectedScope).find('.b2bking_cream_view_cart_price').html(subtotal);
 
 				})
 				.catch(function(error) {
 					console.warn('CodeMatrix B2B: adding multiple products failed.', error);
 					if (addSelectedButton && addSelectedButton.isConnected) delete addSelectedButton.dataset.requestPending;
-					$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true}]);
-					$('.b2bking_cream_add_selected_cart_icon').removeClass('b2bking_invisible_img');
-					$('.b2bking_cream_add_selected_loader_icon').addClass('b2bking_invisible_img');
+					$(document.body).trigger('b2bking_multiadded_item_cart', [{failed: true, sourceButton: addSelectedButton}]);
+					if (selectedCartIcon) selectedCartIcon.classList.remove('b2bking_invisible_img');
+					if (selectedLoaderIcon) selectedLoaderIcon.classList.add('b2bking_invisible_img');
 				});
 
 			}
@@ -4773,27 +4780,34 @@ const datavar = {
 		document.body.addEventListener('click', function(event){
 			const paginationButton = event.target.closest('.b2bking_bulkorder_pagination_button');
 			if (!paginationButton) return;
-		    const mainthisparent = $(paginationButton).parent().parent().parent().parent().parent().parent().parent();
-		    
-		    // Store the current clicked pagination button
-		    const clickedButton = $(paginationButton);
-		    
-		    // Check if the checkbox exists and is checked
-		    if ($('.b2bking_auto_add_to_cart').hasClass('active') && $('#b2bking_auto_add_to_cart_checkbox').length && $('#b2bking_auto_add_to_cart_checkbox').is(':checked')) {
-		        // Trigger the click on #b2bking_cream_add_selected
-		        $('#b2bking_cream_add_selected').click();
-		        
-		        // Wait for the 'b2bking_added_item_cart' event
-		        $(document.body).one('b2bking_multiadded_item_cart', function(event, outcome) { // "one", not "on", as we need this to only run once.
-		            // Do not advance when multi-add was blocked or failed.
-		            if (outcome && outcome.failed) return;
-		            executePaginationLogic(mainthisparent, clickedButton);
-		        });
-		    } else {
-		        // Proceed directly with the pagination logic
-		       
-		        executePaginationLogic(mainthisparent, clickedButton);
-		    }
+			const bulkOrderContainer = paginationButton.closest('.b2bking_bulkorder_container_final');
+			const mainthisparent = bulkOrderContainer
+				? $(bulkOrderContainer)
+				: $(paginationButton).parent().parent().parent().parent().parent().parent().parent();
+			const bulkOrderScope = mainthisparent.length ? mainthisparent[0] : document;
+
+			// Store the current clicked pagination button.
+			const clickedButton = $(paginationButton);
+			const autoAddCheckbox = bulkOrderScope.querySelector('#b2bking_auto_add_to_cart_checkbox');
+			const autoAddToggle = bulkOrderScope.querySelector('.b2bking_auto_add_to_cart');
+			const addSelectedButton = bulkOrderScope.querySelector('#b2bking_cream_add_selected');
+
+			if (autoAddToggle && autoAddToggle.classList.contains('active') &&
+				autoAddCheckbox && autoAddCheckbox.checked && addSelectedButton &&
+				addSelectedButton.dataset.requestPending !== '1') {
+				// Wait only for the multi-add started by this form.
+				const multiAddCompleteHandler = function(event, outcome) {
+					if (!outcome || outcome.sourceButton !== addSelectedButton) return;
+					$(document.body).off('b2bking_multiadded_item_cart.creamPagination', multiAddCompleteHandler);
+					if (outcome.failed) return;
+					executePaginationLogic(mainthisparent, clickedButton);
+				};
+				$(document.body).on('b2bking_multiadded_item_cart.creamPagination', multiAddCompleteHandler);
+				addSelectedButton.click();
+			} else if (!addSelectedButton || addSelectedButton.dataset.requestPending !== '1') {
+				// Proceed directly with pagination when auto-add is disabled.
+				executePaginationLogic(mainthisparent, clickedButton);
+			}
 		});
 
 		function executePaginationLogic(mainthisparent, clickedButton) {
@@ -4801,15 +4815,28 @@ const datavar = {
 			if (!paginationElement || paginationElement.dataset.requestPending === '1') return;
 			paginationElement.dataset.requestPending = '1';
 
-	        // scroll to top first
-			jQuery('html, body').animate({
-			    scrollTop: jQuery('.b2bking_bulkorder_form_container').offset().top - 150
-			}, 100);
-			
-		    const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();
-		    const attributes = attributesval.split(',');
+			const bulkOrderScope = mainthisparent && mainthisparent[0] ? mainthisparent[0] : mainthisparent;
+			if (!bulkOrderScope || typeof bulkOrderScope.querySelector !== 'function') {
+				delete paginationElement.dataset.requestPending;
+				return;
+			}
+			const formContainer = bulkOrderScope.querySelector('.b2bking_bulkorder_form_container');
+			const autoAddCheckbox = bulkOrderScope.querySelector('#b2bking_auto_add_to_cart_checkbox');
+			const autoAddToggle = bulkOrderScope.querySelector('.b2bking_auto_add_to_cart');
+			const scrollToCurrentForm = function() {
+				if (!formContainer || !formContainer.isConnected) return;
+				const formOffset = jQuery(formContainer).offset();
+				if (formOffset) {
+					jQuery('html, body').animate({scrollTop: formOffset.top - 150}, 100);
+				}
+			};
 
-		    const multiselect = $('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';
+			// Scroll to the form that owns this pagination control.
+			scrollToCurrentForm();
+
+			const attributesval = $(bulkOrderScope).find('.b2bking_bulkorder_attributes').val() || '';
+			const attributes = attributesval ? attributesval.split(',') : [];
+			const multiselect = bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_header_multiselect_cream') ? 'yes' : 'no';
 
 		    const datavar = {
 		        action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
@@ -4830,20 +4857,20 @@ const datavar = {
 		        attributes: attributesval,
 		        paginationdata: b2bking_pagination_data, // should be at the end to prevent issues
 		        is_product: b2bking_display_settings.bulkorder_is_product,
-		        nonadaptive: $('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0,
-		        autoadd: ($('#b2bking_auto_add_to_cart_checkbox').length && $('#b2bking_auto_add_to_cart_checkbox').is(':checked')) ? 'yes' : 'no',
-		        autoaddset: ($('#b2bking_auto_add_to_cart_checkbox').length && $('.b2bking_auto_add_to_cart').hasClass('active')) ? 'yes' : 'no'
+		        nonadaptive: formContainer && formContainer.classList.contains('nonadaptive') ? 1 : 0,
+		        autoadd: autoAddCheckbox && autoAddCheckbox.checked ? 'yes' : 'no',
+		        autoaddset: autoAddCheckbox && autoAddToggle && autoAddToggle.classList.contains('active') ? 'yes' : 'no'
 		    };
 
 		    attributes.forEach(function(item) {
-		        datavar['attr_' + item] = $('.b2bking_attribute_value_' + item).val();
+		        datavar['attr_' + item] = $(bulkOrderScope).find('.b2bking_attribute_value_' + item).val();
 		    });
 
 		    // Preserve the current page so a failed pagination request does not leave the loader visible.
-		    const previousPageContent = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html();
+		    const previousPageContent = $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo').html();
 
 		    // Show loader
-		    $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html('<div class="b2bking_loader_indigo_content b2bking_loader_cream_content"><img class="b2bking_loader_icon_button_indigo" src="' + b2bking_display_settings.loadertransparenturl + '"></div>');
+		    $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo').html('<div class="b2bking_loader_indigo_content b2bking_loader_cream_content"><img class="b2bking_loader_icon_button_indigo" src="' + b2bking_display_settings.loadertransparenturl + '"></div>');
 
 		    fetch(b2bking_display_settings.ajaxurl, {
 		    method: 'POST',
@@ -4888,18 +4915,16 @@ const datavar = {
 
 		            // 2. show html and products
 		            if (paginationElement.isConnected) delete paginationElement.dataset.requestPending;
-		            $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html(html);
+		            $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo').html(html);
 
 		            $(document.body).trigger('b2bking_set_cream_table_finish');
 
 		            // scroll top of page
-                    jQuery('html, body').animate({
-                        scrollTop: jQuery('.b2bking_bulkorder_form_container').offset().top - 150
-                    }, 100);
+                    scrollToCurrentForm();
 
 		        } else {
 		            if (paginationElement.isConnected) delete paginationElement.dataset.requestPending;
-		            $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo').html(
+		            $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo').html(
 		                '<div class="b2bking_bulkorder_indigo_noproducts">' + b2bking_display_settings.no_products_found + '</div><div class="b2bking_bulkorder_form_container_bottom b2bking_bulkorder_form_container_bottom_indigo"></div>'
 		            );
 		        }
@@ -4908,7 +4933,7 @@ const datavar = {
 		    .catch(function(error) {
 		        console.warn('CodeMatrix B2B: Cream bulk-order pagination failed.', error);
 		        if (paginationElement && paginationElement.isConnected) delete paginationElement.dataset.requestPending;
-		        const contentContainer = $(mainthisparent).find('.b2bking_bulkorder_form_container_content_indigo');
+		        const contentContainer = $(bulkOrderScope).find('.b2bking_bulkorder_form_container_content_indigo');
 		        if (contentContainer.length && contentContainer[0].isConnected) {
 		            contentContainer.html(previousPageContent);
 		        }
@@ -4921,8 +4946,10 @@ const datavar = {
 		document.body.addEventListener('click', function(event){
 			const button = event.target.closest('.b2bking_cream_view_options_button');
 			if (!button) return;
+			const bulkOrderContainer = button.closest('.b2bking_bulkorder_container_final');
+			const bulkOrderScope = bulkOrderContainer || document;
 			const parentId = button.value;
-			const variations = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId);
+			const variations = bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_cream_' + parentId);
 			const parentContainer = button.parentElement && button.parentElement.parentElement
 				? button.parentElement.parentElement.parentElement
 				: null;
