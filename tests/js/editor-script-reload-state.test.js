@@ -95,7 +95,7 @@ test('Dynamic Rules save callbacks are invalidated when AJAX navigation leaves t
   assert.match(cleanup, /window\.b2bkingDynamicRuleEditorSubmitting = false/);
   assert.match(cleanup, /clearTimeout\(b2bkingDynamicRuleEditorRestoreButtonTimeout\)/);
 
-  assert.match(dynamicEditor, /var editorGeneration = b2bkingDynamicRuleEditorGeneration;/);
+  assert.match(dynamicEditor, /const editorGeneration = b2bkingDynamicRuleEditorGeneration;/);
   assert.equal(
     (dynamicEditor.match(/if \(!isDynamicRuleEditorRequestCurrent\(editorGeneration\)\)/g) || []).length,
     3,
@@ -1083,7 +1083,7 @@ test('Dynamic Rules card numbering uses const for card snapshots but preserves c
   assert.ok(numbering.includes('const $card = jQuery(this);'));
   assert.ok(numbering.includes("const cardNumberElement = $card.find('.card-number');"));
   assert.ok(numbering.includes("const isVisible = $card.is(':visible')"));
-  assert.ok(numbering.includes('var cardNumber = 1;'));
+  assert.ok(numbering.includes('let cardNumber = 1;'));
   assert.ok(toggleCard.includes(`const toggleBtn = jQuery('[data-target="' + targetId + '"]');`));
   assert.doesNotMatch(numbering, /var (allCards|\$card|cardNumberElement|isVisible) =/);
 });
@@ -1143,10 +1143,9 @@ test('Dynamic Rules user formatting and condition/price DOM snapshots use const'
 
 
 test('Dynamic Rules search confirmations and price-tier labels use const for stable snapshots', () => {
-  const searchHandlers = dynamicEditor.slice(
-    dynamicEditor.indexOf('// Handle mutual exclusivity between tags and brands'),
-    dynamicEditor.indexOf('// Content selector change')
-  );
+  const searchStart = dynamicEditor.indexOf('// Handle mutual exclusivity between tags and brands');
+  const searchEnd = dynamicEditor.indexOf('// Refresh search when checkboxes change.', searchStart);
+  const searchHandlers = dynamicEditor.slice(searchStart, searchEnd);
   const priceRow = dynamicEditor.slice(
     dynamicEditor.indexOf('function addPriceTierRow() {'),
     dynamicEditor.indexOf('function initializeInfoTableRows() {')
