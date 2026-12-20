@@ -59,19 +59,19 @@ test('Cream quantity multiselect handler uses the changed quantity input', () =>
 
   assertUsesCapturedTarget(block, 'quantityField', 'Cream quantity multiselect handler');
   assert.match(block, /\.b2bking_cream_select_checkbox/);
-  assert.match(block, /activate_multiselect\(\)/);
+  assert.match(block, /activate_multiselect\(bulkOrderScope\)/);
 });
 
 test('Cream checkbox multiselect handler uses the changed checkbox', () => {
   const block = extractBlock(
     "document.addEventListener('input', function(event){\n\t\t\t\tif (!event.target.matches('.b2bking_cream_select_checkbox')) return;",
-    "\n\t\t\tfunction get_cream_active_items_nr()",
+    "\n\t\t\tfunction get_cream_active_items_nr(bulkOrderScope)",
     'Cream checkbox multiselect handler'
   );
 
   assertUsesCapturedTarget(block, 'checkbox', 'Cream checkbox multiselect handler');
   assert.match(block, /currentline = \$\(checkbox\)/);
-  assert.match(block, /activate_multiselect\(\)/);
+  assert.match(block, /activate_multiselect\(bulkOrderScope\)/);
 });
 
 test('WooCommerce Blocks payment handler reads the changed input and serializes session updates', () => {
