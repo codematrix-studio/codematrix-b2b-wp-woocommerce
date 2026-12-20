@@ -362,11 +362,14 @@ test('bulk-order template and search request state use correct mutability', () =
   assert.ok(bulkOrderProductSearchHandler.includes('const requestBody = new URLSearchParams(datavar);'));
 });
 
-test('bulk-order save-list collects products only from the clicked form', () => {
+test('bulk-order save-list collects products and prices only from the clicked form', () => {
   for (const declaration of [
     "const bulkOrderForm = saveButton.closest('.b2bking_bulkorder_form_container');",
     "const bulkOrderScope = bulkOrderForm || document;",
-    "bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"
+    "const selectedProductIds = new Set();",
+    "bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')",
+    "selectedProductIds.add(productID);",
+    "if (!selectedProductIds.has(id)) return;"
   ]) {
     assert.ok(bulkOrderSaveListHandler.includes(declaration));
   }

@@ -2573,6 +2573,7 @@ const datavar = {
 			}
 
 			let productString = '';
+			const selectedProductIds = new Set();
 			bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(productElement){
 				const selectedProductClass = Array.from(productElement.classList).find(function(className){
 					return className.includes('b2bking_selected_product_id_');
@@ -2589,6 +2590,7 @@ const datavar = {
 				const quantity = quantityField ? quantityField.value : '';
 
 				if (quantity > 0 || parseInt(b2bking_display_settings.lists_zero_qty) === 1){
+					selectedProductIds.add(productID);
 					productString += productID + ':' + quantity + '|';
 				}
 			});
@@ -2614,6 +2616,7 @@ const datavar = {
 				const idString = entry[0];
 				const price = entry[1];
 				const id = idString.split('B2BKINGPRICE')[0];
+				if (!selectedProductIds.has(id)) return;
 				priceListString += id + ':' + price + '|';
 			});
 
