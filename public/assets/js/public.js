@@ -6072,7 +6072,7 @@ const datavar = {
 				const max = Number.isFinite(parsedMax) ? Math.max(min, parsedMax) : Infinity;
 				const stepAttribute = input.getAttribute('step');
 				let step = stepAttribute === 'any' ? 0 : Number.parseFloat(stepAttribute);
-				if (!Number.isFinite(step) || step <= 0){
+				if (stepAttribute !== 'any' && (!Number.isFinite(step) || step <= 0)){
 					step = 1;
 				}
 

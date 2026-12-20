@@ -1827,22 +1827,29 @@ test('order-pay refresh keeps changing payment method values mutable', () => {
 });
 
 
-test('classic bulk-order quantity normalizer uses immutable limits and mutable parsed value', () => {
+test('classic bulk-order quantity normalizer handles any and off-grid step constraints', () => {
   for (const declaration of [
     'const input = event.target instanceof Element ? event.target : null;',
-    "const min = parseFloat(input.getAttribute('min')) || 0;",
-    "const max = parseFloat(input.getAttribute('max')) || Infinity;",
-    "const step = parseFloat(input.getAttribute('step')) || 1;",
-    'let value = parseFloat(input.value);'
+    "const parsedMin = Number.parseFloat(input.getAttribute('min'));",
+    'const min = Number.isFinite(parsedMin) ? parsedMin : 0;',
+    "const parsedMax = Number.parseFloat(input.getAttribute('max'));",
+    'const max = Number.isFinite(parsedMax) ? Math.max(min, parsedMax) : Infinity;',
+    "const stepAttribute = input.getAttribute('step');",
+    "let step = stepAttribute === 'any' ? 0 : Number.parseFloat(stepAttribute);",
+    'let value = Number.parseFloat(input.value);',
+    'const maxAligned = Math.floor((max - min) / step + 1e-8) * step + min;'
   ]) {
     assert.ok(classicBulkOrderQuantityNormalizer.includes(declaration));
   }
-  for (const name of ['input', 'min', 'max', 'step']) {
+  for (const name of ['input', 'parsedMin', 'min', 'parsedMax', 'max', 'stepAttribute']) {
     assert.ok(!classicBulkOrderQuantityNormalizer.includes('var ' + name + ' ='));
   }
+  assert.ok(!classicBulkOrderQuantityNormalizer.includes('var step ='));
   assert.ok(!classicBulkOrderQuantityNormalizer.includes('var value ='));
+  assert.ok(classicBulkOrderQuantityNormalizer.includes('if (stepAttribute !== \'any\' && (!Number.isFinite(step) || step <= 0))'));
   assert.ok(classicBulkOrderQuantityNormalizer.includes('value = Math.round((value - min) / step) * step + min;'));
-  assert.ok(classicBulkOrderQuantityNormalizer.includes('input.value = Math.max(min, Math.min(value, max));'));
+  assert.ok(classicBulkOrderQuantityNormalizer.includes('value = Math.min(value, maxAligned);'));
+  assert.ok(classicBulkOrderQuantityNormalizer.includes('input.value = Number(Math.max(min, Math.min(value, max)).toFixed(8));'));
 });
 
 
