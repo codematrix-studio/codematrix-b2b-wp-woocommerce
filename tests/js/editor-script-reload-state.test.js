@@ -1160,3 +1160,23 @@ test('Dynamic Rules search confirmations and price-tier labels use const for sta
   assert.ok(priceRow.includes('const finalPriceText = b2bking.drpro_final_price_text;'));
   assert.doesNotMatch(priceRow, /var (minQuantityText|finalPriceText) =/);
 });
+
+
+test('Dynamic Rules tier rows and mutable local state use block-scoped declarations', () => {
+  const priceRow = dynamicEditor.slice(
+    dynamicEditor.indexOf('function addPriceTierRow() {'),
+    dynamicEditor.indexOf('function initializeInfoTableRows() {')
+  );
+  const numbering = dynamicEditor.slice(
+    dynamicEditor.indexOf('function updateCardNumbers() {'),
+    dynamicEditor.indexOf('function initializeCountriesSelect2(retryCount) {')
+  );
+
+  assert.ok(priceRow.includes('const newRow = jQuery(\'<div class="b2bking-price-tier-row">\' +'));
+  assert.doesNotMatch(priceRow, /var newRow =/);
+  assert.ok(numbering.includes('let cardNumber = 1;'));
+  assert.ok(dynamicEditor.includes('let selectedValues = [];'));
+  assert.ok(dynamicEditor.includes('let optgroup = jQuery(\'#b2bking_rule_select_applies_pro optgroup[label="Cart"]\');'));
+  assert.ok(dynamicEditor.includes('let optionText = b2bking.drpro_all_products_except_specific_dots;'));
+  assert.doesNotMatch(dynamicEditor, /var (cardNumber|selectedValues|optgroup|optionText) =/);
+});
