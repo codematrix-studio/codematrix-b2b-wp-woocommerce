@@ -597,8 +597,11 @@ test('bulk order add-line handler scopes its template and insertion point to the
   ]) {
     assert.ok(bulkOrderAddLineHandler.includes(declaration));
   }
-  assert.doesNotMatch(bulkOrderAddLineHandler, /document\\.querySelector\\(/);
-  assert.doesNotMatch(bulkOrderAddLineHandler, /\\bvar\\s+(?:button|bulkOrderForm|searchScope|templateElement|insertionPoint|template)\\s*=/);
+  assert.equal(bulkOrderAddLineHandler.includes('document.querySelector('), false);
+  assert.doesNotMatch(
+    bulkOrderAddLineHandler,
+    /\bvar\s+(?:button|bulkOrderForm|searchScope|templateElement|insertionPoint|template)\s*=/
+  );
 });
 
 test('bulk order quantity clamp uses immutable input snapshots', () => {
