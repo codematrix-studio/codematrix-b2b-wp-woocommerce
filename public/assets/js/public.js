@@ -4623,7 +4623,9 @@ const datavar = {
 				const searchToken = b2bking_begin_bulkorder_search(creamSearchField);
 				const searchValue = String(creamSearchField.value || '');
 				const mainthis = $(creamSearchField);
-				const mainthisparent = $(mainthis).parent().parent().parent().parent();
+				const legacyBulkOrderContainer = $(mainthis).parent().parent().parent().parent()[0];
+				const bulkOrderContainer = creamSearchField.closest('.b2bking_bulkorder_container_final') || legacyBulkOrderContainer;
+				const mainthisparent = $(bulkOrderContainer || document);
 
 		        if (mainthis.length > 0){ // min x chars
 
@@ -4637,7 +4639,9 @@ const datavar = {
 		        		// if in the last 2 seconds there's been no new searches or input
 		        		if (b2bking_is_current_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue)){
 
-		        			const excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();
+		        			const bulkOrderScope = mainthisparent[0];
+							const bulkOrderForm = bulkOrderScope ? bulkOrderScope.querySelector('.b2bking_bulkorder_form_container') : null;
+							const excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();
 		        			const productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();
 		        			const tagval = $(mainthisparent).find('.b2bking_bulkorder_tag').val();
 
@@ -4649,7 +4653,9 @@ const datavar = {
 		        			const attributes = attributesval.split(',');
 
 		        					        			// multiselect
-		        			const multiselect = jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';
+		        			const multiselectField = bulkOrderScope ? bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_header_multiselect_cream') : null;
+							const multiselect = multiselectField ? 'yes' : 'no';
+							const purchaseListIdField = bulkOrderScope ? bulkOrderScope.querySelector('#purchase_list_id') : null;
 
 		        			const datavar = {
 					            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
@@ -4663,18 +4669,19 @@ const datavar = {
 					            exclude: excludeval,
 					            productlist: productlistval,
 					            tag: tagval,
-					            purchaselistid: $('#purchase_list_id').val(),
+					            purchaselistid: purchaseListIdField ? purchaseListIdField.value : undefined,
 					            category: categoryval,
 					            attributes: attributesval,
 					            sortby: sortby,
 					            instock: instock,
 					            is_product: b2bking_display_settings.bulkorder_is_product,
-					            nonadaptive: jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0
+					            nonadaptive: bulkOrderForm && bulkOrderForm.classList.contains('nonadaptive') ? 1 : 0
 					        };
 
 					        attributes.forEach(function(item){
 					        	item = item.trim();
-					        	datavar['attr_'+item] = $('.b2bking_attribute_value_'+item).val();
+					        	const attributeField = bulkOrderScope ? bulkOrderScope.querySelector('.b2bking_attribute_value_'+item) : null;
+						        	datavar['attr_'+item] = attributeField ? attributeField.value : undefined;
 					        });
 
 							const requestBody = new URLSearchParams(datavar);

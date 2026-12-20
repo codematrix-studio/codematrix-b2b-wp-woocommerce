@@ -1376,11 +1376,14 @@ test('Cream product search uses immutable input snapshots', () => {
     "const creamSearchField = event.target.closest('.b2bking_bulkorder_search_text_indigo.b2bking_bulkorder_search_text_cream');",
     'const searchToken = b2bking_begin_bulkorder_search(creamSearchField);',
     "const searchValue = String(creamSearchField.value || '');",
-    'const mainthis = $(creamSearchField);'
+    'const mainthis = $(creamSearchField);',
+    'const legacyBulkOrderContainer = $(mainthis).parent().parent().parent().parent()[0];',
+    "const bulkOrderContainer = creamSearchField.closest('.b2bking_bulkorder_container_final') || legacyBulkOrderContainer;",
+    'const mainthisparent = $(bulkOrderContainer || document);'
   ]) {
     assert.ok(bulkOrderCreamSearchHandler.includes(declaration));
   }
-  for (const name of ['creamSearchField', 'searchToken', 'searchValue', 'mainthis']) {
+  for (const name of ['creamSearchField', 'searchToken', 'searchValue', 'mainthis', 'legacyBulkOrderContainer', 'bulkOrderContainer', 'mainthisparent']) {
     assert.ok(!bulkOrderCreamSearchHandler.includes('var ' + name + ' ='));
   }
   assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_schedule_bulkorder_search(creamSearchField, mainthisparent[0], searchToken, searchValue, 400'));
@@ -1388,42 +1391,33 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(bulkOrderCreamSearchHandler.includes('const requestBody = new URLSearchParams(datavar);'));
 
   for (const declaration of [
-    "const mainthisparent = $(mainthis).parent().parent().parent().parent();",
+    'const bulkOrderScope = mainthisparent[0];',
+    "const bulkOrderForm = bulkOrderScope ? bulkOrderScope.querySelector('.b2bking_bulkorder_form_container') : null;",
     "const excludeval = $(mainthisparent).find('.b2bking_bulkorder_exclude').val();",
     "const productlistval = $(mainthisparent).find('.b2bking_bulkorder_product_list').val();",
     "const tagval = $(mainthisparent).find('.b2bking_bulkorder_tag').val();",
-    "const categoryval = $(mainthisparent).find('.b2bking_bulkorder_category').val();"
-  ]) {
-    assert.ok(bulkOrderCreamSearchHandler.includes(declaration));
-  }
-  for (const name of ['mainthisparent', 'excludeval', 'productlistval', 'tagval', 'categoryval']) {
-    assert.ok(!bulkOrderCreamSearchHandler.includes('var ' + name + ' ='));
-  }
-  assert.ok(bulkOrderCreamSearchHandler.includes('b2bking_schedule_bulkorder_search(creamSearchField, mainthisparent[0]'));
-  assert.ok(bulkOrderCreamSearchHandler.includes('exclude: excludeval'));
-  assert.ok(bulkOrderCreamSearchHandler.includes('productlist: productlistval'));
-  assert.ok(bulkOrderCreamSearchHandler.includes('category: categoryval'));
-
-  for (const declaration of [
+    "const categoryval = $(mainthisparent).find('.b2bking_bulkorder_category').val();",
     "const sortby = $(mainthisparent).find('.b2bking_bulkorder_sortby').val();",
     "const instock = $(mainthisparent).find('.b2bking_bulkorder_instock').val();",
     "const attributesval = $(mainthisparent).find('.b2bking_bulkorder_attributes').val();",
     "const attributes = attributesval.split(',');",
-    'const datavar = {'
+    "const multiselectField = bulkOrderScope ? bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_header_multiselect_cream') : null;",
+    "const multiselect = multiselectField ? 'yes' : 'no';",
+    "const purchaseListIdField = bulkOrderScope ? bulkOrderScope.querySelector('#purchase_list_id') : null;",
+    "const attributeField = bulkOrderScope ? bulkOrderScope.querySelector('.b2bking_attribute_value_'+item) : null;"
   ]) {
     assert.ok(bulkOrderCreamSearchHandler.includes(declaration));
   }
-  for (const name of ['sortby', 'instock', 'attributesval', 'attributes', 'datavar']) {
+  for (const name of ['bulkOrderScope', 'bulkOrderForm', 'excludeval', 'productlistval', 'tagval', 'categoryval', 'sortby', 'instock', 'attributesval', 'attributes', 'datavar', 'multiselectField', 'multiselect', 'purchaseListIdField', 'attributeField']) {
     assert.ok(!bulkOrderCreamSearchHandler.includes('var ' + name + ' ='));
   }
-  assert.ok(bulkOrderCreamSearchHandler.includes("attributes.forEach(function(item){"));
-  assert.ok(bulkOrderCreamSearchHandler.includes("datavar['attr_'+item] = $('.b2bking_attribute_value_'+item).val();"));
-  assert.ok(bulkOrderCreamSearchHandler.includes('sortby: sortby'));
-  assert.ok(bulkOrderCreamSearchHandler.includes('instock: instock'));
+  assert.ok(bulkOrderCreamSearchHandler.includes('purchaselistid: purchaseListIdField ? purchaseListIdField.value : undefined'));
+  assert.ok(bulkOrderCreamSearchHandler.includes("nonadaptive: bulkOrderForm && bulkOrderForm.classList.contains('nonadaptive') ? 1 : 0"));
+  assert.equal(bulkOrderCreamSearchHandler.includes("jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream')"), false);
+  assert.equal(bulkOrderCreamSearchHandler.includes("$('#purchase_list_id').val()"), false);
+  assert.equal(bulkOrderCreamSearchHandler.includes("jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive')"), false);
+  assert.equal(bulkOrderCreamSearchHandler.includes("$('.b2bking_attribute_value_'+item).val()"), false);
 
-  assert.ok(bulkOrderCreamSearchHandler.includes("const multiselect = jQuery('.b2bking_bulkorder_form_container_content_header_multiselect_cream').length ? 'yes' : 'no';"));
-  assert.ok(!bulkOrderCreamSearchHandler.includes("var multiselect = 'yes';"));
-  assert.ok(!bulkOrderCreamSearchHandler.includes("var multiselect = 'no';"));
   assert.ok(bulkOrderCreamSearchHandler.includes('const results = response;'));
   assert.ok(!bulkOrderCreamSearchHandler.includes('let results = response;'));
   assert.ok(bulkOrderCreamSearchHandler.includes('const resultsObject = JSON.parse(results);'));
@@ -1431,7 +1425,6 @@ test('Cream product search uses immutable input snapshots', () => {
   assert.ok(bulkOrderCreamSearchHandler.includes('Object.keys(resultsObject).forEach(function (index) {'));
   assert.ok(bulkOrderCreamSearchHandler.includes('html = resultsObject[index];'));
 });
-
 
 test('bulk-order pagination uses immutable click and request snapshots', () => {
   for (const declaration of [
