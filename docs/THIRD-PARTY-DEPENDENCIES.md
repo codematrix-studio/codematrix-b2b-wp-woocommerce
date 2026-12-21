@@ -55,7 +55,7 @@
 
 **CI для этого изменения:**
 - Static run [#50803733117](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50803733117) — success на PHP 8.2, 8.3, 8.4, 8.5.
-- Runtime run [#50803726962](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50803726962) — PHP 8.5 success, 28/28 шагов. В первом проходе DataTables browser scenario прошёл также на PHP 8.2; позднее в том же suite упал отдельный timing-тест Group Rules. Повторный запуск только failed PHP 8.2 job выполняется; итоговую полную Runtime-приёмку считать завершённой после его результата.
+- Runtime run [#50803726962](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50803726962), attempt 2 — PHP 8.2 и 8.5 success, оба job 28/28 шагов. Browser suite: 43/43 на PHP 8.2 и 43/43 на PHP 8.5; DataTables scenario test 21/43 прошёл в обеих матрицах. Первый PHP 8.2 attempt имел отдельный timing failure в Group Rules; rerun failed job passed.
 
 ### Следующие кандидаты на сужение загрузки
 
