@@ -51,6 +51,25 @@ test('WordPress color picker is omitted from CRM profile script dependencies', (
   assert.ok(enqueue.includes('!$is_user_profile_screen'), 'color-picker JavaScript must stay off profile screens');
 });
 
+test('B2BKing global admin stylesheet is scoped to screens that render its UI', () => {
+  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueue = adminPhpSource.slice(enqueueStart);
+  const globalStylesStart = enqueue.indexOf("$load_b2bking_global_styles = apply_filters(");
+  const globalStylesEnd = enqueue.indexOf("if ( $load_b2bking_global_styles )", globalStylesStart);
+  const globalStyles = enqueue.slice(globalStylesStart, globalStylesEnd);
+
+  assert.ok(globalStylesStart >= 0, 'the global stylesheet must have an explicit screen-scope decision');
+  assert.ok(globalStyles.includes("'b2bking_load_global_admin_styles'"), 'integrations must be able to opt into the shared styles');
+  assert.ok(globalStyles.includes('$is_b2bking_admin_screen'), 'all B2BKing admin screens must retain their styles');
+  assert.ok(globalStyles.includes('$is_user_profile_screen'), 'user profiles must retain CRM styles');
+  assert.ok(globalStyles.includes('$is_b2bking_user_list_screen'), 'the WordPress Users list must retain its B2BKing columns');
+  assert.ok(globalStyles.includes('$is_b2bking_product_category_screen'), 'product category screens must retain visibility controls');
+  assert.ok(globalStyles.includes('$is_b2bking_product_editor_screen'), 'product editors must retain B2BKing metabox styles');
+  assert.ok(globalStyles.includes('$show_b2bking_global_notice_styles'), 'global onboarding and dependency notices must retain their formatting');
+  assert.ok(globalStylesEnd > globalStylesStart, 'the enqueue decision must precede the conditional stylesheet enqueue');
+  assert.ok(globalStyles.includes("'woocommerce_page_wc-orders'"), 'HPOS order screens must retain compatibility styles');
+});
+
 test('CRM Hub stylesheet is scoped to customer and profile screens', () => {
   const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);

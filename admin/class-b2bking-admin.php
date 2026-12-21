@@ -15627,7 +15627,6 @@ class B2bking_Admin{
 
 	function load_global_admin_resources( $hook ){
 
-		wp_enqueue_style ( 'b2bking_global_admin_style', plugins_url('assets/css/adminglobal.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 
 		if ($hook === strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_tools'){
 
@@ -15716,6 +15715,64 @@ class B2bking_Admin{
 				substr( $type, 0, 7 ) === substr( 'b2bking', 0, 7 ) ||
 				strpos( $hook, 'b2bking' ) !== false
 			);
+
+			// Shared admin styles are needed only where B2BKing adds controls or metaboxes.
+			$is_b2bking_user_list_screen = ( 'users.php' === $hook );
+			$taxonomy = isset( $_GET['taxonomy'] ) ? sanitize_key( wp_unslash( $_GET['taxonomy'] ) ) : '';
+			$is_b2bking_product_category_screen = (
+				in_array( $hook, array( 'edit-tags.php', 'term.php' ), true ) &&
+				'product_cat' === $taxonomy
+			);
+			$is_b2bking_order_screen = (
+				( 'edit.php' === $hook && 'shop_order' === $type ) ||
+				( 'post.php' === $hook && 'shop_order' === $post_type ) ||
+				'woocommerce_page_wc-orders' === $hook
+			);
+			$is_b2bking_variation_options_screen = (
+				'woocommerce_page_woocommerce_single_variations_options_options' === $hook
+			);
+
+			// Preserve shared notice design while onboarding or the WooCommerce dependency
+			// notice is visible on otherwise unrelated WordPress admin screens.
+			$show_b2bking_global_notice_styles = false;
+			if ( defined( 'WC_PLUGIN_FILE' ) ) {
+				$activation_time = (int) get_option( 'b2bking_first_activation_time', 0 );
+				$show_b2bking_global_notice_styles = (
+					1 !== (int) get_user_meta( get_current_user_id(), 'b2bking_dismiss_onboarding_notice', true ) &&
+					( 0 === $activation_time || time() <= $activation_time + ( 10 * DAY_IN_SECONDS ) )
+				);
+			} else {
+				$show_b2bking_global_notice_styles = (
+					1 !== (int) get_user_meta( get_current_user_id(), 'b2bking_dismiss_activate_woocommerce_notice', true )
+				);
+			}
+
+			$load_b2bking_global_styles = apply_filters(
+				'b2bking_load_global_admin_styles',
+				(
+					$is_b2bking_admin_screen ||
+					$is_user_profile_screen ||
+					$is_b2bking_product_editor_screen ||
+					$is_b2bking_user_list_screen ||
+					$is_b2bking_product_category_screen ||
+					$is_b2bking_order_screen ||
+					$is_b2bking_variation_options_screen ||
+					'toplevel_page_b2bkingcore' === $hook ||
+					$show_b2bking_global_notice_styles
+				),
+				$hook,
+				$is_b2bking_admin_screen,
+				$post_type
+			);
+
+			if ( $load_b2bking_global_styles ) {
+				wp_enqueue_style(
+					'b2bking_global_admin_style',
+					plugins_url( 'assets/css/adminglobal.css', __FILE__ ),
+					array(),
+					B2BKING_VERSION
+				);
+			}
 			// jQuery UI Sortable is only needed by the three reorderable B2BKing lists.
 			$is_b2bking_sortable_post_types = array(
 				'b2bking_custom_field',

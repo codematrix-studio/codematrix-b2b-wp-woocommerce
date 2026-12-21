@@ -121,6 +121,40 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
   expect(mediaLibraryAvailable, 'Settings screen must not enqueue the WordPress Media Library by default').toBe(false);
 });
 
+test('Unrelated WordPress admin screens omit B2BKing global CSS after its onboarding notice is dismissed', async ({ page }) => {
+  const dashboardResponse = await page.goto(`${baseUrl}/wp-admin/index.php`, { waitUntil: 'networkidle' });
+  expect(dashboardResponse?.status(), 'WordPress Dashboard HTTP status').toBe(200);
+
+  const onboardingDismissButton = page.locator('.b2bking_dismiss_onboarding_notice button.notice-dismiss').first();
+  if (await onboardingDismissButton.isVisible().catch(() => false)) {
+    const dismissalResponse = page.waitForResponse(response =>
+      response.url().includes('admin-ajax.php') &&
+      (response.request().postData() || '').includes('action=b2bking_dismiss_onboarding_admin_notice')
+    );
+    await onboardingDismissButton.click();
+    const response = await dismissalResponse;
+    expect(response.ok(), 'Onboarding notice dismissal must be saved before checking unrelated screens').toBe(true);
+  }
+
+  const response = await page.goto(`${baseUrl}/wp-admin/options-general.php`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'WordPress General Settings HTTP status').toBe(200);
+  const globalStyles = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/adminglobal.css'))
+  );
+  expect(globalStyles, 'Unrelated WordPress settings screens must not load the 160 KB B2BKing stylesheet').toEqual([]);
+});
+
+for (const screen of [
+  { label: 'WordPress Users list', path: '/wp-admin/users.php' },
+  { label: 'Product categories', path: '/wp-admin/edit-tags.php?taxonomy=product_cat&post_type=product' },
+]) {
+  test(`${screen.label} retains B2BKing shared admin styles`, async ({ page }) => {
+    const response = await page.goto(`${baseUrl}${screen.path}`, { waitUntil: 'networkidle' });
+    expect(response?.status(), `${screen.label} HTTP status`).toBe(200);
+    await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/adminglobal.css"]')).toHaveCount(1);
+  });
+}
+
 test('Reports load CSV/PDF export assets without print or column-visibility extensions', async ({ page }) => {
   const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_reports`, { waitUntil: 'networkidle' });
   expect(response?.status(), 'Reports page HTTP status').toBe(200);
@@ -441,6 +475,7 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
 
   const response = await page.goto(`${baseUrl}/wp-admin/post-new.php?post_type=product`, { waitUntil: 'networkidle' });
   expect(response?.status(), 'new WooCommerce product page HTTP status').toBe(200);
+  await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/adminglobal.css"]')).toHaveCount(1);
   await page.waitForFunction(() => window.b2bking_product_form?.enabled === 'yes');
 
   const transportAsset = await page.locator('script[src*="product-form-transport.js"]').getAttribute('src');
