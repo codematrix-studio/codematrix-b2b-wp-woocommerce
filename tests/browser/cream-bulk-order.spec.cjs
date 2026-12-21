@@ -1,0 +1,157 @@
+const { test, expect } = require('@playwright/test');
+const { loginAsAdmin } = require('./helpers/admin-login');
+
+const baseUrl = process.env.WP_BASE_URL || 'http://127.0.0.1:8080';
+const adminUser = process.env.WP_ADMIN_USER || 'admin';
+const adminPassword = process.env.WP_ADMIN_PASSWORD || 'ci-test-password';
+
+function matchesCreamSearch(response, productList) {
+  const params = new URLSearchParams(response.request().postData() || '');
+  return response.url().includes('/wp-admin/admin-ajax.php') &&
+    params.get('action') === 'b2bking_ajax_search' &&
+    params.get('theme') === 'cream' &&
+    params.get('searchValue') === 'CM Cream Bulk Browser' &&
+    params.get('productlist') === productList &&
+    response.status() === 200;
+}
+
+function matchesCreamAjaxAction(response, action) {
+  const params = new URLSearchParams(response.request().postData() || '');
+  return response.url().includes('/wp-admin/admin-ajax.php') &&
+    params.get('action') === action &&
+    response.status() === 200;
+}
+
+async function loadCreamFormProducts(page, form, expectedProductList, expectedCount) {
+  const searchInput = form.locator('input.b2bking_bulkorder_search_text_cream');
+  const searchResponse = page.waitForResponse(response =>
+    matchesCreamSearch(response, expectedProductList)
+  );
+
+  await searchInput.fill('CM Cream Bulk Browser');
+  const response = await searchResponse;
+  expect(response.status(), 'Cream product search HTTP status').toBe(200);
+
+  await expect(form.locator('.b2bking_cream_select_checkbox')).toHaveCount(expectedCount, {
+    timeout: 15000
+  });
+}
+
+test('Cream bulk-order keeps form state isolated, clears invalid quantities and adds selected products', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
+
+  const pageResponse = await page.goto(baseUrl + '/cm-cream-bulk-order-browser/', {
+    waitUntil: 'domcontentloaded'
+  });
+  expect(pageResponse?.status(), 'Cream bulk-order fixture page HTTP status').toBe(200);
+
+  const firstWrapper = page.locator('#cm-cream-bulkorder-form-alpha');
+  const secondWrapper = page.locator('#cm-cream-bulkorder-form-beta');
+  const firstForm = firstWrapper.locator('.b2bking_bulkorder_container_final');
+  const secondForm = secondWrapper.locator('.b2bking_bulkorder_container_final');
+
+  await expect(firstForm).toBeVisible({ timeout: 15000 });
+  await expect(secondForm).toBeVisible({ timeout: 15000 });
+
+  const firstProductList = await firstForm.locator('.b2bking_bulkorder_product_list').inputValue();
+  const secondProductList = await secondForm.locator('.b2bking_bulkorder_product_list').inputValue();
+  expect(firstProductList.split(',')).toHaveLength(2);
+  expect(secondProductList).not.toBe('');
+
+  await loadCreamFormProducts(page, firstForm, firstProductList, 2);
+  await loadCreamFormProducts(page, secondForm, secondProductList, 1);
+
+  await expect(firstForm.locator('.b2bking_bulkorder_form_container_content_indigo'))
+    .toContainText('CM Cream Bulk Browser Alpha');
+  await expect(firstForm.locator('.b2bking_bulkorder_form_container_content_indigo'))
+    .toContainText('CM Cream Bulk Browser Beta');
+  await expect(secondForm.locator('.b2bking_bulkorder_form_container_content_indigo'))
+    .toContainText('CM Cream Bulk Browser Gamma');
+
+  const firstCheckboxes = firstForm.locator('.b2bking_cream_select_checkbox');
+  const secondCheckboxes = secondForm.locator('.b2bking_cream_select_checkbox');
+  const firstQuantities = firstForm.locator('.b2bking_bulkorder_form_container_content_line_qty_cream');
+  const secondQuantity = secondForm.locator('.b2bking_bulkorder_form_container_content_line_qty_cream');
+  const firstAddButton = firstForm.locator('[id="b2bking_cream_add_selected"]');
+  const secondAddButton = secondForm.locator('[id="b2bking_cream_add_selected"]');
+
+  expect(await firstQuantities.count(), 'Two quantity fields belong to the first Cream form').toBe(2);
+  expect(await secondQuantity.count(), 'One quantity field belongs to the second Cream form').toBe(1);
+
+  // A positive quantity selects only the matching rows in the first form.
+  await firstQuantities.nth(0).fill('2');
+  await expect(firstCheckboxes.nth(0)).toBeChecked();
+  await firstQuantities.nth(1).fill('3');
+  await expect(firstCheckboxes.nth(1)).toBeChecked();
+  await expect(firstAddButton).toHaveClass(/active/);
+  await expect(secondAddButton).not.toHaveClass(/active/);
+  await expect(secondCheckboxes.first()).not.toBeChecked();
+
+  // Selecting a row in the second form must not alter the first form's selection.
+  await secondQuantity.first().fill('4');
+  await expect(secondCheckboxes.first()).toBeChecked();
+  await expect(secondAddButton).toHaveClass(/active/);
+  await expect(firstCheckboxes.nth(0)).toBeChecked();
+  await expect(firstCheckboxes.nth(1)).toBeChecked();
+
+  // Clear All is scoped to the form whose control was clicked.
+  await firstForm.locator('[id="b2bking_cream_clear_all_selected"]').click();
+  await expect(firstCheckboxes.nth(0)).not.toBeChecked();
+  await expect(firstCheckboxes.nth(1)).not.toBeChecked();
+  await expect(firstAddButton).not.toHaveClass(/active/);
+  await expect(secondCheckboxes.first()).toBeChecked();
+  await expect(secondAddButton).toHaveClass(/active/);
+
+  // A zero quantity must deselect the row and deactivate only its own form.
+  await secondQuantity.first().fill('0');
+  await expect(secondCheckboxes.first()).not.toBeChecked();
+  await expect(secondAddButton).not.toHaveClass(/active/);
+
+  // Add two selected products through the real stock-lookup and bulk-add AJAX requests.
+  await firstQuantities.nth(0).fill('2');
+  await firstQuantities.nth(1).fill('3');
+  await expect(firstAddButton).toHaveClass(/active/);
+  await expect(firstCheckboxes.nth(0)).toBeChecked();
+  await expect(firstCheckboxes.nth(1)).toBeChecked();
+
+  const stockResponsePromise = page.waitForResponse(response =>
+    matchesCreamAjaxAction(response, 'b2bking_get_stock_quantity_addable_multiple')
+  );
+  const addMultipleResponsePromise = page.waitForResponse(response =>
+    matchesCreamAjaxAction(response, 'b2bking_bulkorder_add_multiple')
+  );
+
+  await firstAddButton.click();
+
+  const stockResponse = await stockResponsePromise;
+  expect(stockResponse.status(), 'Bulk stock-availability lookup HTTP status').toBe(200);
+  const addMultipleResponse = await addMultipleResponsePromise;
+  expect(addMultipleResponse.status(), 'Bulk add-to-cart HTTP status').toBe(200);
+  expect((await addMultipleResponse.text()).trim(), 'Bulk add-to-cart returns the cart subtotal')
+    .not.toBe('');
+
+  await expect(firstCheckboxes.nth(0)).not.toBeChecked();
+  await expect(firstCheckboxes.nth(1)).not.toBeChecked();
+  await expect(firstAddButton).not.toHaveClass(/active/);
+  await expect(firstAddButton).not.toHaveAttribute('data-request-pending', '1');
+
+  const cart = await page.evaluate(async () => {
+    const response = await fetch(window.location.origin + '/wp-json/wc/store/v1/cart', {
+      credentials: 'same-origin'
+    });
+    return { status: response.status, data: await response.json() };
+  });
+
+  expect(cart.status, 'WooCommerce Store API cart HTTP status').toBe(200);
+  const cartItems = Array.isArray(cart.data.items) ? cart.data.items : [];
+  const cartQuantities = Object.fromEntries(
+    cartItems.map(item => [item.name, Number(item.quantity)])
+  );
+  expect(cartQuantities['CM Cream Bulk Browser Alpha']).toBe(2);
+  expect(cartQuantities['CM Cream Bulk Browser Beta']).toBe(3);
+
+  expect(pageErrors, 'Uncaught Cream bulk-order browser JavaScript errors').toEqual([]);
+});
