@@ -479,10 +479,15 @@ test('bulk order add-to-cart request uses immutable local bindings', () => {
   assert.ok(bulkOrderAddCartHandler.includes("action: 'b2bking_bulkorder_add_cart',"));
 });
 
+test('Cream single-item cart add dispatches a native input event after deselection', () => {
+  const handler = source.split('function orderformadd(datavar, thisbutton, qty, qtyaddable){')[1];
+  assert.ok(handler);
+  assert.ok(handler.includes("const checkbox = $(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox')[0];"));
+  assert.ok(handler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
+  assert.equal(handler.includes(".find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input')"), false);
+});
+
 test('bulk order add-to-cart reads form state through native DOM and retains WooCommerce refresh bridge', () => {
-  assert.ok(bulkOrderAddCartHandler.includes("const checkbox = $(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox')[0];"));
-  assert.ok(bulkOrderAddCartHandler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
-  assert.equal(bulkOrderAddCartHandler.includes(".find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input')"), false);
   assert.ok(bulkOrderAddCartHandler.includes("document.getElementById('b2bking_purchase_list_quantity_rules')"));
   assert.ok(bulkOrderAddCartHandler.includes("bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')"));
   assert.ok(bulkOrderAddCartHandler.includes("bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"));
