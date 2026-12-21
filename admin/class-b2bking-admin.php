@@ -500,9 +500,20 @@ class B2bking_Admin{
 					}
 				</style>
 				<script type="text/javascript">
-					jQuery(document).ready(function(){
-						jQuery('#b2bking_group_b2c').parent().hide();
-					});
+				(function() {
+					const hideB2CGroup = function() {
+						const b2cGroupField = document.querySelector('#b2bking_group_b2c');
+						if (b2cGroupField && b2cGroupField.parentElement) {
+							b2cGroupField.parentElement.style.display = 'none';
+						}
+					};
+
+					if (document.readyState === 'loading') {
+						document.addEventListener('DOMContentLoaded', hideB2CGroup, { once: true });
+					} else {
+						hideB2CGroup();
+					}
+				})();
 				</script>
 				<?php
 			}
@@ -544,29 +555,39 @@ class B2bking_Admin{
 	    
 	    ?>
 	    <script type="text/javascript">
-	    jQuery(document).ready(function($) {
-	        var gatewaysToFix = <?php echo json_encode($gateways_to_fix); ?>;
-	        
-	        $('body').on('click', 'button.is-secondary', function(e) {
-	            var $gatewayContainer = $(this).closest('[id]');
-	            
-	            if ($gatewayContainer.length > 0) {
-	                var gatewayId = $gatewayContainer.attr('id');
-	                
-	                // Check if this is one of our gateways that needs fixing
-	                if (gatewaysToFix.indexOf(gatewayId) !== -1) {
-	                    
-	                    e.preventDefault();
-	                    e.stopPropagation();
-	                    
-	                    var redirectUrl = '<?php echo admin_url('admin.php?page=wc-settings&tab=checkout&section='); ?>' + gatewayId + '&from=WCADMIN_PAYMENT_SETTINGS';
-	                    
-	                    window.location.href = redirectUrl;
-	                }
-	            }
-	        });
-	    });
+	    (function() {
+	        const gatewaysToFix = <?php echo wp_json_encode( $gateways_to_fix ); ?>;
+	        const redirectBaseUrl = <?php echo wp_json_encode( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' ) ); ?>;
 
+	        const bindGatewayButtonHandler = function() {
+	            if (!document.body) {
+	                return;
+	            }
+
+	            document.body.addEventListener('click', function(event) {
+	                const target = event.target instanceof Element ? event.target : null;
+	                const button = target ? target.closest('button.is-secondary') : null;
+	                if (!button) {
+	                    return;
+	                }
+
+	                const gatewayContainer = button.closest('[id]');
+	                if (!gatewayContainer || gatewaysToFix.indexOf(gatewayContainer.id) === -1) {
+	                    return;
+	                }
+
+	                event.preventDefault();
+	                event.stopPropagation();
+	                window.location.href = redirectBaseUrl + gatewayContainer.id + '&from=WCADMIN_PAYMENT_SETTINGS';
+	            });
+	        };
+
+	        if (document.readyState === 'loading') {
+	            document.addEventListener('DOMContentLoaded', bindGatewayButtonHandler, { once: true });
+	        } else {
+	            bindGatewayButtonHandler();
+	        }
+	    })();
 	    </script>
 	    <?php
 	}
@@ -15620,7 +15641,7 @@ class B2bking_Admin{
 
 		}
 
-		wp_enqueue_script('jquery');
+			// jQuery loads through the dependencies of the admin scripts that require it.
 			// jquery-ui-sortable loads jquery-ui-core only on reorderable list screens.
 
 			if (isset($_GET['post_type'])){
@@ -16425,8 +16446,6 @@ class B2bking_Admin{
 				unset($wp_scripts->queue[$index]);
 			}
 		}
-
-		wp_enqueue_script('jquery');
 
 		wp_enqueue_script('semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.js', __FILE__), array('jquery'), false, true);
 		wp_enqueue_style( 'semantic', plugins_url('../includes/assets/lib/semantic/semantic.min.css', __FILE__));

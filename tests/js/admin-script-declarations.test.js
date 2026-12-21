@@ -51,6 +51,43 @@ test('WordPress color picker is omitted from CRM profile script dependencies', (
   assert.ok(enqueue.includes('!$is_user_profile_screen'), 'color-picker JavaScript must stay off profile screens');
 });
 
+test('Admin PHP scripts use native DOM APIs and do not enqueue jQuery globally', () => {
+  assert.equal(
+    /wp_enqueue_script\s*\(\s*['"]jquery['"]/.test(adminPhpSource),
+    false,
+    'admin PHP must not enqueue jQuery unconditionally; dependent scripts declare their own requirements'
+  );
+
+  const dependenciesStart = adminPhpSource.indexOf('private static function get_global_admin_script_dependencies(');
+  const dependenciesEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', dependenciesStart);
+  const dependencies = adminPhpSource.slice(dependenciesStart, dependenciesEnd);
+  assert.ok(dependencies.includes("$dependencies = array( 'jquery' );"), 'shared admin JS must keep its explicit jQuery dependency');
+
+  const b2cBlock = adminPhpSource
+    .split('function b2bking_completely_remove_b2c_options(){')[1]
+    .split('\n\tfunction sort_backend_drag_drop_menu_order')[0];
+  assert.ok(b2cBlock.includes("document.querySelector('#b2bking_group_b2c')"));
+  assert.ok(b2cBlock.includes("b2cGroupField.parentElement.style.display = 'none'"));
+  assert.ok(b2cBlock.includes("document.addEventListener('DOMContentLoaded', hideB2CGroup"));
+  assert.equal(/\b(?:jQuery\s*\(|\$\s*\()/.test(b2cBlock), false, 'B2C visibility must not require jQuery');
+
+  const gatewayBlock = adminPhpSource
+    .split('function b2bking_fix_gateway_manage_buttons_precise() {')[1]
+    .split('\n\tfunction coupon_options_b2b_groups')[0];
+  assert.ok(gatewayBlock.includes("document.body.addEventListener('click'"));
+  assert.ok(gatewayBlock.includes("target.closest('button.is-secondary')"));
+  assert.ok(gatewayBlock.includes("button.closest('[id]')"));
+  assert.ok(gatewayBlock.includes('event.preventDefault();'));
+  assert.ok(gatewayBlock.includes('event.stopPropagation();'));
+  assert.ok(gatewayBlock.includes('redirectBaseUrl + gatewayContainer.id'));
+  assert.equal(/\b(?:jQuery\s*\(|\$\s*\()/.test(gatewayBlock), false, 'gateway compatibility handler must use native event delegation');
+
+  const toolsBlock = adminPhpSource
+    .split("wp_enqueue_script('semantic'")[1]
+    .split("wp_enqueue_script( 'b2bking_admin_script'")[0];
+  assert.ok(toolsBlock.includes("array('jquery')"), 'Semantic UI must retain its declared jQuery dependency');
+});
+
 test('WordPress Media assets load on CRM profiles by default and remain opt-in elsewhere', () => {
   const mediaStart = adminPhpSource.indexOf("$load_b2bking_admin_media = apply_filters(");
   const mediaEnd = adminPhpSource.indexOf("if ( $load_b2bking_admin_media ) {", mediaStart);
