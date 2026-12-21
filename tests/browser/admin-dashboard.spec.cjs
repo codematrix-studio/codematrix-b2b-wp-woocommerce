@@ -173,6 +173,8 @@ test('B2BKing settings scripts load jQuery and Semantic UI before admin.js', asy
   expect(adminIndex, 'B2BKing admin.js must be loaded after Semantic UI').toBeGreaterThan(semanticIndex);
   expect(scripts.some(item => item.src.includes('/chartist/chartist.min.js')), 'Chartist must not load on the Settings screen').toBe(false);
   expect(scripts.some(item => item.src.includes('/chartist/chartist-plugin-tooltip.min.js')), 'The Chartist tooltip must not load on the Settings screen').toBe(false);
+  const chartistStyles = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes => nodes.map(node => node.href).filter(url => url.includes('/chartist/chartist.min.css')));
+  expect(chartistStyles, 'Chartist CSS must not load on the Settings screen').toEqual([]);
   expect(pageErrors, 'B2BKing settings uncaught browser JavaScript errors').toEqual([]);
 });
 
@@ -181,7 +183,7 @@ test('B2BKing AJAX navigation lazily loads Chartist before rendering Dashboard c
   const chartistResponses = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
-    if (response.url().includes('chartist.min.js') || response.url().includes('chartist-plugin-tooltip.min.js')) {
+    if (response.url().includes('chartist.min.js') || response.url().includes('chartist-plugin-tooltip.min.js') || response.url().includes('chartist.min.css')) {
       chartistResponses.push({ url: response.url(), status: response.status() });
     }
   });
@@ -204,6 +206,7 @@ test('B2BKing AJAX navigation lazily loads Chartist before rendering Dashboard c
 
   expect(chartistResponses.map(item => item.url).filter(url => url.includes('chartist.min.js'))).toHaveLength(1);
   expect(chartistResponses.map(item => item.url).filter(url => url.includes('chartist-plugin-tooltip.min.js'))).toHaveLength(1);
+  expect(chartistResponses.map(item => item.url).filter(url => url.includes('chartist.min.css'))).toHaveLength(1);
   expect(chartistResponses.every(item => item.status === 200), JSON.stringify(chartistResponses)).toBe(true);
   expect(pageErrors, 'AJAX Dashboard uncaught browser JavaScript errors').toEqual([]);
 });

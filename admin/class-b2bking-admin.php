@@ -15751,8 +15751,10 @@ class B2bking_Admin{
 			}
 
 			if ( $is_b2bking_admin_screen ) {
-				// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.
-				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
+				// Load Chartist resources only on direct Dashboard/Reports requests.
+				if ( $is_b2bking_dashboard_or_reports_screen ) {
+					wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
+				}
 
 				// Load chart JavaScript only for a direct Dashboard/Reports request.
 				// AJAX navigation loads these assets on demand from adminglobal.js.
@@ -15953,6 +15955,7 @@ class B2bking_Admin{
 			    'ajax_pages_load' => apply_filters('b2bking_ajax_pages_load', get_option('b2bking_ajax_pages_load', 'enabled')), // disable ajax backend page load via snippets
 			    'dashboardstyleurl' => plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__),
 			    'chartisturl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__)),
+			    'chartiststyleurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__)),
 			    'chartisttooltipurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__)),
 			    // Report export assets are loaded on demand when Reports is opened through AJAX navigation.
 			    'reportdatatablesurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__)),

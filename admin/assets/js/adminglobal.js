@@ -164,13 +164,26 @@
 		}
 
 		function ensureB2BKingChartistAssets() {
-			if (window.Chartist && typeof window.Chartist.Line === 'function' &&
-				window.Chartist.plugins && typeof window.Chartist.plugins.tooltip === 'function') {
-				return Promise.resolve();
-			}
-
 			if (b2bkingChartistAssetsPromise) {
 				return b2bkingChartistAssetsPromise;
+			}
+
+			if (!b2bking.chartiststyleurl) {
+				return Promise.reject(new Error('Dashboard chart stylesheet URL is unavailable.'));
+			}
+
+			const existingChartistStyle = document.querySelector('link[href*="chartist.min.css"]');
+			const chartistStylePromise = existingChartistStyle && existingChartistStyle.sheet
+				? Promise.resolve()
+				: loadB2BKingAdminStyle(b2bking.chartiststyleurl, 'b2bking-chartist-ajax-css');
+
+			if (window.Chartist && typeof window.Chartist.Line === 'function' &&
+				window.Chartist.plugins && typeof window.Chartist.plugins.tooltip === 'function') {
+				b2bkingChartistAssetsPromise = chartistStylePromise.then(function() {});
+				return b2bkingChartistAssetsPromise.catch(function(error) {
+					b2bkingChartistAssetsPromise = null;
+					throw error;
+				});
 			}
 
 			if (!b2bking.chartisturl || !b2bking.chartisttooltipurl) {
@@ -182,7 +195,9 @@
 				chartistPromise = loadB2BKingAdminScript(b2bking.chartisturl, 'b2bking-chartist-ajax-js');
 			}
 
-			b2bkingChartistAssetsPromise = chartistPromise.then(function() {
+			b2bkingChartistAssetsPromise = chartistStylePromise.then(function() {
+				return chartistPromise;
+			}).then(function() {
 				if (!window.Chartist || typeof window.Chartist.Line !== 'function') {
 					throw new Error('Chartist did not initialize after its script loaded.');
 				}
