@@ -5288,3 +5288,22 @@ Browser fixture временно включает \`b2bking_order_form_creme_car
 - Playwright browser suite: 42/42 passed on PHP 8.2 and 42/42 passed on PHP 8.5, including both bulk-add and single-add cart-icon assertions.
 - Production bundle workflow [#50797170280](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50797170280) passed and committed generated bundle \`6b8edc2af55e6652675268078576c4108a75f6aa\`.
 - No local Herd/manual storefront acceptance was performed in this pass.
+
+
+## 350. Cream View Cart — scope close action to the owning shortcode form (2026-12-21)
+
+**Production source:** \`public/assets/js/public.js\`.
+**Generated bundle:** \`public/assets/js/public.min.js\`.
+**Browser acceptance:** \`tests/browser/cream-bulk-order.spec.cjs\`.
+**Static regression:** \`tests/js/public-script-declarations.test.js\`.
+
+Найдено повторное межформенное воздействие: делегированный обработчик \`b2bking_cream_view_cart_close\` закрывал все элементы \`#b2bking_cream_view_cart\` на странице через глобальный \`document.querySelectorAll\`. Исправлено: обработчик находит ближайший \`#b2bking_cream_view_cart\` от нажатого крестика и скрывает только эту кнопку.
+
+Browser acceptance поднимает две реальные Cream-формы, показывает обе кнопки View Cart через добавление товаров в разные формы, затем последовательно закрывает каждую кнопку. После закрытия первой вторая обязана оставаться видимой; после закрытия второй обе должны быть скрыты. Событие крестика отправляется через Playwright \`dispatchEvent('click')\`: обычный pointer click в headless CI не мог дождаться геометрической стабильности вложенного span из-за динамического repositioning кнопки, что не относилось к проверяемому обработчику.
+
+**Validation:**
+- Static CI [#50801613801](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50801613801) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50801613823](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50801613823) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps with zero failures.
+- Playwright browser suite: 42/42 passed on PHP 8.2 and 42/42 passed on PHP 8.5; Cream multi-form cart-icon, bulk/single add, and per-form View Cart close scenario passed.
+- Production bundle workflow [#50799642921](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50799642921) passed; generated minified source contains the scoped close handler.
+- No local Herd/manual storefront acceptance was performed in this pass.
