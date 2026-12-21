@@ -603,6 +603,7 @@ test('Saved Offer editor loads and runs its dedicated PDF builder', async ({ pag
   const offerId = Number(process.env.OFFER_PDF_FIXTURE_ID || 0);
   expect(Number.isInteger(offerId) && offerId > 0, 'PHP seed must provide a saved Offer fixture ID').toBe(true);
 
+  // Register before navigation: these scripts are requested while the document loads.
   const requestedAssets = [];
   page.on('response', response => {
     if (/offer-pdf\\.js|pdfmake\\.min\\.js|vfs_fonts\\.js/i.test(response.url())) {
