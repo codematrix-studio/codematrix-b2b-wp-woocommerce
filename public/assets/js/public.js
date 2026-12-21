@@ -4384,9 +4384,9 @@ const datavar = {
 				let total = 0;
 				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
-						const qty = parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+						const qty = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
 						const subtotal = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));
-						if (qty > 0 && Number.isFinite(subtotal)){
+						if (Number.isFinite(qty) && qty > 0 && Number.isFinite(subtotal)){
 							total += subtotal;
 						}
 					}
