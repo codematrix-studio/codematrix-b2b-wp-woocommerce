@@ -480,7 +480,9 @@ test('bulk order add-to-cart request uses immutable local bindings', () => {
 });
 
 test('Cream single-item cart add dispatches a native input event after deselection', () => {
-  const handler = source.split('function orderformadd(datavar, thisbutton, qty, qtyaddable){')[1];
+  const handler = source
+    .split('function orderformadd(datavar, thisbutton, qty, qtyaddable){')[1]
+    .split('// cream order form go cart')[0];
   assert.ok(handler);
   assert.ok(handler.includes("const checkbox = $(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox')[0];"));
   assert.ok(handler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
