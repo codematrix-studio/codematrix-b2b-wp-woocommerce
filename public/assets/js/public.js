@@ -4368,7 +4368,10 @@ const datavar = {
 				let total = 0;
 				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
-						total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+						const quantity = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+						if (Number.isFinite(quantity) && quantity > 0){
+							total += quantity;
+						}
 						jQuery(this).parent().parent().parent().addClass('b2bking_multiselected_row');
 					} else {
 						jQuery(this).parent().parent().parent().removeClass('b2bking_multiselected_row');
@@ -4382,8 +4385,9 @@ const datavar = {
 				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
 					if(jQuery(this).prop('checked')){
 						const qty = parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
-						if (qty > 0){
-							total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));
+						const subtotal = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));
+						if (qty > 0 && Number.isFinite(subtotal)){
+							total += subtotal;
 						}
 					}
 				});
