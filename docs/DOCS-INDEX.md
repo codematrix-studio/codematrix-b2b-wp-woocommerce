@@ -34,6 +34,7 @@ CodeMatrix B2B разрабатывается и поставляется как
 | [CORE-PRO-RUNTIME-CHECKLIST.md](CORE-PRO-RUNTIME-CHECKLIST.md) | Подробный перечень runtime- и browser-проверок. Выполненное отмечается только при наличии результата. |
 | [TESTING.md](TESTING.md) | Как запускаются Static CI и WordPress/WooCommerce Runtime CI, что именно они проверяют и чего не доказывают. |
 | [THIRD-PARTY-DEPENDENCIES.md](THIRD-PARTY-DEPENDENCIES.md) | Инвентаризация vendored библиотек, версий, загрузки, лицензий и известных security advisory; безопасные кандидаты на обновление. |
+| [ADMIN-EXPORT-ASSET-AUDIT.md](ADMIN-EXPORT-ASSET-AUDIT.md) | Карта фактического использования DataTables Buttons/pdfmake и целевые границы загрузки admin export assets. |
 | [TEST-COVERAGE-AUDIT.md](TEST-COVERAGE-AUDIT.md) | Подробная карта автоматизированного покрытия и непокрытых сценариев. |
 | [CORE-PRO-MERGE-AUDIT.md](CORE-PRO-MERGE-AUDIT.md) | Исторический подробный журнал объединения и последующих исправлений. Не использовать его старые промежуточные статусы вместо сводки. |
 
