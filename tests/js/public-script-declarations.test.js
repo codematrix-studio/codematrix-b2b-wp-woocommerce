@@ -2152,6 +2152,9 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
   assert.equal(creamActiveItemsCountHelper.includes('function get_cream_active_items_total'), false);
   assert.ok(creamQuantityInputHandler.includes('const value = Number.parseFloat(quantityField.value);'));
   assert.ok(creamQuantityInputHandler.includes('!Number.isFinite(value) || value <= 0'));
+  assert.ok(creamQuantityInputHandler.includes('activate_multiselect(bulkOrderScope);'));
+  assert.ok(creamQuantityInputHandler.includes('if (line_has_sumup_variations(quantityLine)){'));
+  assert.ok(creamQuantityInputHandler.includes('calculateBulkOrderTotals();'));
   assert.ok(creamActiveItemsTotalHelper.includes('const qty = Number.parseFloat('));
   assert.ok(creamActiveItemsTotalHelper.includes('Number.isFinite(qty) && qty > 0 && Number.isFinite(subtotal)'));
   assert.ok(creamActiveItemsTotalHelper.includes('const subtotal = Number.parseFloat('));
