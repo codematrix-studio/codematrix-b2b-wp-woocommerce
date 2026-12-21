@@ -2004,7 +2004,10 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   assert.ok(bulkVariationVisibilityHelper.includes('selectedAttributes[attributeName] = selectedValue;'));
   assert.ok(bulkVariationVisibilityHelper.includes('visibleVariations++;'));
   assert.ok(bulkVariationVisibilityHelper.includes("showRow = false;"));
-  assert.ok(bulkVariationVisibilityHelper.includes("trigger('input')"));
+  assert.ok(bulkVariationVisibilityHelper.includes("const checkbox = $row.find('.b2bking_cream_select_checkbox')[0];"));
+  assert.ok(bulkVariationVisibilityHelper.includes('if (checkbox && checkbox.checked){'));
+  assert.ok(bulkVariationVisibilityHelper.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
+  assert.equal(bulkVariationVisibilityHelper.includes("prop('checked', false).trigger('input')"), false);
 
   assert.ok(bulkVariationVisibilityHelper.includes('let showRow = true;'));
   assert.ok(bulkVariationVisibilityHelper.includes('showRow = false;'));
