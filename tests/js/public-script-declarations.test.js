@@ -97,7 +97,7 @@ const creamFilterPanelToggleHelper = source
   .split("document.body.addEventListener('click', function(event){")[0];
 const creamActiveItemsCountHelper = source
   .split('function get_cream_active_items_nr(bulkOrderScope){')[1]
-  .split('function get_cream_active_items_total(){')[0];
+  .split('function get_cream_active_items_total(bulkOrderScope){')[0];
 const creamQuantityInputHandler = source
   .split("if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty_cream')) return;")[1]
   .split("\n\t\t\tdocument.addEventListener('input', function(event){")[0];
@@ -2125,9 +2125,12 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
     assert.ok(helper.includes('let total = 0;'));
     assert.ok(!helper.includes('var total = 0;'));
   }
+  assert.ok(creamActiveItemsCountHelper.includes('const scope = bulkOrderScope || document;'));
+  assert.ok(creamActiveItemsCountHelper.includes("jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {"));
   assert.ok(creamActiveItemsCountHelper.includes('const quantity = Number.parseFloat('));
   assert.ok(creamActiveItemsCountHelper.includes('Number.isFinite(quantity) && quantity > 0'));
   assert.ok(creamActiveItemsCountHelper.includes('total += quantity;'));
+  assert.equal(creamActiveItemsCountHelper.includes('function get_cream_active_items_total'), false);
   assert.ok(creamQuantityInputHandler.includes('const value = Number.parseFloat(quantityField.value);'));
   assert.ok(creamQuantityInputHandler.includes('!Number.isFinite(value) || value <= 0'));
   assert.ok(creamActiveItemsTotalHelper.includes('const qty = Number.parseFloat('));
