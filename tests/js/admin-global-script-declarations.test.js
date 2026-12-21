@@ -10,6 +10,30 @@ const source = fs.readFileSync(
   'utf8'
 );
 
+
+const productFormTransportSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/product-form-transport.js'),
+  'utf8'
+);
+const productFormAdminSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/class-b2bking-admin.php'),
+  'utf8'
+);
+
+test('oversized product form transport is isolated and enqueued only on product editors', () => {
+  assert.ok(productFormAdminSource.includes("( $hook === 'post.php' && 'product' === $post_type )"));
+  assert.ok(productFormAdminSource.includes("( $hook === 'post-new.php' && 'product' === $type )"));
+  assert.ok(productFormAdminSource.includes("'assets/js/product-form-transport.js'"));
+  assert.ok(productFormAdminSource.includes("'max_input_vars' => max( 0, (int) ini_get( 'max_input_vars' ) )"));
+  assert.ok(productFormAdminSource.includes("'enabled'        => apply_filters( 'b2bking_compact_oversized_product_requests', true ) ? 'yes' : 'no'"));
+  assert.ok(!source.includes("const productForm = document.querySelector('form#post')"));
+  assert.ok(productFormTransportSource.includes("productForm.addEventListener('formdata'"));
+  assert.ok(productFormTransportSource.includes("formData.set('b2bking_product_form_transport', 'compact-v1')"));
+  assert.ok(productFormTransportSource.includes("formData.set('b2bking_product_form_payload', payload)"));
+  assert.ok(productFormTransportSource.includes("name !== 'b2bking_product_form_transport'"));
+  assert.ok(productFormTransportSource.includes("name !== 'b2bking_product_form_payload'"));
+});
+
 const scheduleAdminPageTimeout = source
   .split('function scheduleAdminPageTimeout(callback, delay) {')[1]
   .split('function addNativeDelegatedHandler(type, selector, handler) {')[0];

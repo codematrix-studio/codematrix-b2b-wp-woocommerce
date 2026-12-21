@@ -298,6 +298,55 @@ for (const screen of [
   });
 }
 
+
+test('WooCommerce product editor loads only the compact B2BKing form transport', async ({ page }) => {
+  const loadedAssets = [];
+  page.on('response', response => {
+    if (/product-form-transport\.js|adminglobal\.js|sweetalert2|select2(?:\.min)?\.js|tippy\.min\.js/i.test(response.url())) {
+      loadedAssets.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/post-new.php?post_type=product`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'new WooCommerce product page HTTP status').toBe(200);
+  await expect(page.locator('form#post')).toBeVisible();
+  await expect(page.locator('form#post input[name="b2bking_product_form_transport"]')).toHaveValue('legacy');
+  await page.waitForFunction(() => window.b2bking_product_form?.enabled === 'yes');
+
+  expect(loadedAssets.some(item => item.url.includes('product-form-transport.js')), 'dedicated product form transport script is loaded').toBe(true);
+  expect(loadedAssets.some(item => item.url.includes('adminglobal.js')), 'large shared admin script stays off standard product editor').toBe(false);
+  expect(loadedAssets.every(item => item.status === 200), JSON.stringify(loadedAssets)).toBe(true);
+
+  const compacted = await page.locator('form#post').evaluate(form => {
+    const config = window.b2bking_product_form;
+    const fieldCount = Math.max(config.max_input_vars + 10, 1100);
+    for (let index = 0; index < fieldCount; index++) {
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = 'b2bking_browser_test_' + index;
+      field.value = 'value-' + index;
+      form.appendChild(field);
+    }
+
+    const data = new FormData(form);
+    const payload = data.get('b2bking_product_form_payload');
+    const binary = atob(String(payload).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(payload).length % 4) % 4));
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    const decoded = JSON.parse(new TextDecoder().decode(bytes));
+    return {
+      transport: data.get('b2bking_product_form_transport'),
+      payloadEntries: decoded.entries.length,
+      originalFieldRetained: data.has('b2bking_browser_test_0'),
+      payloadVersion: decoded.v
+    };
+  });
+
+  expect(compacted.transport).toBe('compact-v1');
+  expect(compacted.payloadVersion).toBe(1);
+  expect(compacted.payloadEntries).toBeGreaterThan(1000);
+  expect(compacted.originalFieldRetained).toBe(false);
+});
+
 for (const screen of [
   { label: 'Legacy WooCommerce orders', path: '/wp-admin/edit.php?post_type=shop_order' },
   { label: 'HPOS WooCommerce orders', path: '/wp-admin/admin.php?page=wc-orders' },
