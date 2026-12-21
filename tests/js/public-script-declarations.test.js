@@ -104,6 +104,9 @@ const creamQuantityInputHandler = source
 const creamActiveItemsTotalHelper = source
   .split('function get_cream_active_items_total(bulkOrderScope){')[1]
   .split('function activate_multiselect(bulkOrderScope){')[0];
+const creamCartIconCounterHelpers = source
+  .split('function get_cream_cart_icon_count(bulkOrderScope){')[1]
+  .split("document.body.addEventListener('click', function(event){")[0];
 const creamFiltersClickHandler =
   "const button = event.target.closest('.b2bking_orderform_filters');" +
   source
@@ -2177,4 +2180,27 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
   const bottomTotals = source.split('function set_cream_bottom_totals(bulkOrderScope)')[1].split("document.body.addEventListener('click', function(event){")[0];
   assert.ok(bottomTotals.includes("scope.querySelector('.b2bking_bulkorder_bottom_total_value')"));
   assert.ok(bottomTotals.includes("jQuery(scope).find('.b2bking_bulkorder_bottom_total').toggleClass"));
+});
+
+
+test('Cream cart-icon counts read from the active form and synchronize all form indicators', () => {
+  assert.ok(creamCartIconCounterHelpers.includes("bulkOrderScope.querySelector('[id=\"b2bking_bulkorder_cream_filter_cart_text\"]')"));
+  assert.ok(creamCartIconCounterHelpers.includes("document.querySelectorAll('[id=\"b2bking_bulkorder_cream_filter_cart_text\"]')"));
+  assert.ok(creamCartIconCounterHelpers.includes('Number.isFinite(value) ? value : 0'));
+  assert.ok(creamCartIconCounterHelpers.includes('counter.textContent = String(value);'));
+
+  const multiAdd = source
+    .split('function orderformaddmultiple(additions, addSelectedButton){')[1]
+    .split('// add to cart button')[0];
+  assert.ok(multiAdd.includes('get_cream_cart_icon_count(addSelectedScope)'));
+  assert.ok(multiAdd.includes('set_cream_cart_icon_count(newcurrentqtycorner)'));
+  assert.equal(multiAdd.includes("$('#b2bking_bulkorder_cream_filter_cart_text')"), false);
+
+  const singleAdd = source
+    .split('function orderformadd(datavar, thisbutton, qty, qtyaddable){')[1]
+    .split('// cream order form go cart')[0];
+  assert.ok(singleAdd.includes("thisbutton[0].closest('.b2bking_bulkorder_container_final')"));
+  assert.ok(singleAdd.includes('get_cream_cart_icon_count(creamBulkOrderScope)'));
+  assert.ok(singleAdd.includes('set_cream_cart_icon_count(newcurrentqtycorner)'));
+  assert.equal(singleAdd.includes("$('#b2bking_bulkorder_cream_filter_cart_text')"), false);
 });
