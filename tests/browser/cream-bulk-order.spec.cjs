@@ -147,7 +147,7 @@ test('Cream bulk-order keeps form state isolated, clears invalid quantities and 
   await expect(firstAddButton).not.toHaveAttribute('data-request-pending', '1');
 
   const cart = await page.evaluate(async () => {
-    const response = await fetch(window.location.origin + '/wp-json/wc/store/v1/cart', {
+    const response = await fetch(window.location.origin + '/?rest_route=/wc/store/v1/cart', {
       credentials: 'same-origin'
     });
     return { status: response.status, data: await response.json() };
