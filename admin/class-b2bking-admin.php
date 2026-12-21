@@ -15964,7 +15964,20 @@ class B2bking_Admin{
 				);
 			}
 
+			$is_b2bking_crm_hub_screen = ( $is_user_profile_screen || $is_b2bking_customers_screen );
+			if ( $is_b2bking_crm_hub_screen ) {
+				wp_enqueue_script(
+					'b2bking_crm_hub_admin_script',
+					plugins_url( 'assets/js/crm-hub-admin.js', __FILE__ ),
+					array( 'jquery', 'b2bking-sweetalert2' ),
+					B2BKING_VERSION,
+					true
+				);
+			}
 			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );
+			if ( $is_b2bking_crm_hub_screen ) {
+				$global_admin_dependencies[] = 'b2bking_crm_hub_admin_script';
+			}
 			if ( $is_b2bking_offer_screen ) {
 				$global_admin_dependencies[] = 'b2bking_offer_product_selectors';
 			}
@@ -16100,6 +16113,7 @@ class B2bking_Admin{
 			    'chartiststyleurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__)),
 			    'customerstableurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/css/customers-table.css', __FILE__)),
 			    'crmhubstyleurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/css/crm-hub.css', __FILE__)),
+			    'crmhubadminscripturl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/js/crm-hub-admin.js', __FILE__)),
 			    'chartisttooltipurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__)),
 			    // Report export assets are loaded on demand when Reports is opened through AJAX navigation.
 			    'reportdatatablesurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__)),

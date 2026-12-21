@@ -20,6 +20,11 @@ const offerProductSelectorsSource = fs.readFileSync(
   'utf8'
 );
 
+const crmHubAdminSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/crm-hub-admin.js'),
+  'utf8'
+);
+
 
 const productFormTransportSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/product-form-transport.js'),
@@ -30,6 +35,18 @@ const productFormAdminSource = fs.readFileSync(
   'utf8'
 );
 
+
+test('CRM Hub admin script loads only on Customers and profile screens', () => {
+  assert.ok(productFormAdminSource.includes("$is_b2bking_crm_hub_screen = ( $is_user_profile_screen || $is_b2bking_customers_screen );"));
+  assert.ok(productFormAdminSource.includes("plugins_url( 'assets/js/crm-hub-admin.js', __FILE__ )"));
+  assert.ok(productFormAdminSource.includes("array( 'jquery', 'b2bking-sweetalert2' )"));
+  assert.ok(productFormAdminSource.includes("$global_admin_dependencies[] = 'b2bking_crm_hub_admin_script';"));
+  assert.ok(productFormAdminSource.includes("'crmhubadminscripturl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/js/crm-hub-admin.js', __FILE__))"));
+  assert.ok(source.includes('ensureB2BKingCrmHubScript()'));
+  assert.ok(source.includes('.then(ensureB2BKingCrmHubScript).then(renderCustomersAjaxPage)'));
+  assert.ok(source.includes('window.b2bkingInitializeCrmHubAdmin(showB2BKingAdminRequestError)'));
+  assert.equal(source.includes('// CRM Hub interactions use delegated native events'), false);
+});
 
 test('CRM profile screens omit Select2 and tooltip libraries', () => {
   assert.ok(productFormAdminSource.includes("if ( !$is_user_profile_screen && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {"));
@@ -186,9 +203,18 @@ test('customer table column-visibility helper uses immutable menu and column sna
 });
 
 
-const crmHubInteractionBlock = source
-  .split('// CRM Hub interactions use delegated native events so dynamically loaded profile panels work.')[1]
-  .split('// Dashboard')[0];
+const crmHubInteractionBlock = crmHubAdminSource
+  .split('window.b2bkingInitializeCrmHubAdmin = function(showRequestError) {')[1]
+  .split('\n\t};')[0];
+
+test('CRM Hub module exports a guarded initializer with explicit shared error handling', () => {
+  assert.ok(crmHubAdminSource.includes('window.b2bkingInitializeCrmHubAdmin = function(showRequestError)'));
+  assert.ok(crmHubAdminSource.includes("if (typeof showRequestError !== 'function')"));
+  assert.ok(crmHubAdminSource.includes('const b2bking = window.b2bking || {};'));
+  assert.ok(crmHubAdminSource.includes('const Swal = window.Swal;'));
+  assert.ok(crmHubAdminSource.includes('const wp = window.wp || {};'));
+  assert.ok(crmHubAdminSource.includes("if (!document.documentElement.dataset.b2bkingCrmHandlersBound)"));
+});
 
 test('CRM Hub helpers and delegated events capture immutable local references', () => {
   for (const name of ['crmPost', 'body', 'crmTriggerDownload', 'link', 'eventTarget']) {
@@ -284,7 +310,7 @@ test('CRM Hub file deletion uses immutable request and response references', () 
 
   assert.ok(crmHubInteractionBlock.includes("action: 'b2bking_crm_remove_file'"));
   assert.ok(crmHubInteractionBlock.includes('if (!removeResponse.ok || !removeResult.success)'));
-  assert.ok(crmHubInteractionBlock.includes("showB2BKingAdminRequestError('CRM file deletion', error)"));
+  assert.ok(crmHubInteractionBlock.includes("showRequestError('CRM file deletion', error)"));
 });
 
 
