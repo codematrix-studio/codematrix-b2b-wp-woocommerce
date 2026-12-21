@@ -64,12 +64,20 @@ test('Cream bulk-order keeps form state isolated, clears invalid quantities and 
   await loadCreamFormProducts(page, firstForm, firstProductList, 2);
   await loadCreamFormProducts(page, secondForm, secondProductList, 1);
 
-  await expect(firstForm.locator('.b2bking_bulkorder_form_container_content_indigo'))
-    .toContainText('CM Cream Bulk Browser Alpha');
-  await expect(firstForm.locator('.b2bking_bulkorder_form_container_content_indigo'))
-    .toContainText('CM Cream Bulk Browser Beta');
-  await expect(secondForm.locator('.b2bking_bulkorder_form_container_content_indigo'))
-    .toContainText('CM Cream Bulk Browser Gamma');
+  // The Cream row template exposes the product ID in its selected-product marker.
+  // Assert those stable identifiers instead of relying on the localized product-name text.
+  const firstProductIds = firstProductList.split(',').map(value => value.trim());
+  const secondProductIds = secondProductList.split(',').map(value => value.trim());
+
+  expect(firstProductIds).toHaveLength(2);
+  expect(secondProductIds).toHaveLength(1);
+
+  for (const productId of firstProductIds) {
+    await expect(firstForm.locator('.b2bking_selected_product_id_' + productId)).toHaveCount(1);
+  }
+  for (const productId of secondProductIds) {
+    await expect(secondForm.locator('.b2bking_selected_product_id_' + productId)).toHaveCount(1);
+  }
 
   const firstCheckboxes = firstForm.locator('.b2bking_cream_select_checkbox');
   const secondCheckboxes = secondForm.locator('.b2bking_cream_select_checkbox');
