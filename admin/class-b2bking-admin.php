@@ -15703,11 +15703,16 @@ class B2bking_Admin{
 			}
 
 
-			if ( $is_user_profile_screen ) {
-				wp_enqueue_media();
-			}
-
-			if ( $is_b2bking_admin_screen ) {
+			// CRM Hub uses the WordPress Media Library on profile screens.
+			// Other admin screens can opt in when an integration needs it.
+			$load_b2bking_admin_media = apply_filters(
+				'b2bking_load_admin_media_assets',
+				$is_user_profile_screen,
+				$hook,
+				$is_b2bking_admin_screen,
+				$post_type
+			);
+			if ( $load_b2bking_admin_media ) {
 				wp_enqueue_media();
 			}
 

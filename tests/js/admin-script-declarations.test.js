@@ -51,6 +51,23 @@ test('WordPress color picker is omitted from CRM profile script dependencies', (
   assert.ok(enqueue.includes('!$is_user_profile_screen'), 'color-picker JavaScript must stay off profile screens');
 });
 
+test('WordPress Media assets load on CRM profiles by default and remain opt-in elsewhere', () => {
+  const mediaStart = adminPhpSource.indexOf("$load_b2bking_admin_media = apply_filters(");
+  const mediaEnd = adminPhpSource.indexOf("if ( $load_b2bking_admin_media ) {", mediaStart);
+  const mediaEnqueue = adminPhpSource.slice(mediaStart, mediaEnd);
+
+  assert.ok(mediaStart > -1, 'the Media Library enqueue must have an explicit screen-aware filter');
+  assert.ok(mediaEnqueue.includes("'b2bking_load_admin_media_assets'"));
+  assert.ok(mediaEnqueue.includes('$is_user_profile_screen'), 'CRM profile screens must receive Media Library assets by default');
+  assert.ok(mediaEnqueue.includes('$is_b2bking_admin_screen'), 'integrations must be able to identify B2BKing admin screens');
+  assert.ok(mediaEnqueue.includes('$hook'));
+  assert.ok(mediaEnqueue.includes('$post_type'));
+  assert.equal((adminPhpSource.match(/wp_enqueue_media\(\)/g) || []).length, 1, 'Media Library must have one guarded enqueue point');
+  assert.ok(adminPhpSource.slice(mediaEnd, mediaEnd + 180).includes('wp_enqueue_media()'));
+  assert.ok(adminGlobalSource.includes("if (typeof wp === 'undefined' || !wp.media)"));
+  assert.ok(adminGlobalSource.includes("const frame = wp.media({"), 'the CRM file uploader must continue to use WordPress Media');
+});
+
 test('jQuery UI Sortable is scoped to reorderable B2BKing lists', () => {
   const sortableEnqueue = adminPhpSource.indexOf("wp_enqueue_script( 'jquery-ui-sortable' );");
   const sortableScreenGuard = adminPhpSource.lastIndexOf('$is_b2bking_sortable_list_screen = (', sortableEnqueue);

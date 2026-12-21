@@ -98,6 +98,9 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
       .filter(url => /jquery\.dataTables|dataTables\.buttons|pdfmake|vfs_fonts|buttons\.(print|colVis|html5)/i.test(url))
   );
   expect(exportAssets, 'Settings screen must not request DataTables or PDF export assets').toEqual([]);
+
+  const mediaLibraryAvailable = await page.evaluate(() => typeof window.wp?.media !== 'undefined');
+  expect(mediaLibraryAvailable, 'Settings screen must not enqueue the WordPress Media Library by default').toBe(false);
 });
 
 test('Reports load CSV/PDF export assets without print or column-visibility extensions', async ({ page }) => {
