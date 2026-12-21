@@ -28,7 +28,7 @@
 | Select2 | 4.0.13 | includes/assets/lib/select2/select2.min.js, CSS | Admin UI, кроме экрана совместимости с Welaunch Single Variations; на frontend для WooCommerce country/state используется штатный SelectWoo |
 | Semantic UI | 2.4.1 | includes/assets/lib/semantic/semantic.min.js, CSS | Страница B2BKing Tools и top-level admin interface |
 | SweetAlert2 | 11.7.20 | includes/assets/lib/sweetalert/sweetalert2.all.min.js | Общие admin confirmations/alerts; загрузка пропускается на отдельных несовместимых экранах |
-| Chartist | 0.11.0 | admin/assets/dashboard/chartist/chartist.min.js, CSS | Dashboard/Reports charts; CSS остаётся enqueue на B2BKing admin screens для AJAX-переходов, core JS загружается только при прямом открытии Dashboard/Reports или лениво по AJAX |
+| Chartist | 0.11.0 + local CVE-2024-45435 guard backport | admin/assets/dashboard/chartist/chartist.min.js, CSS | Dashboard/Reports charts; local backport защищает recursive extend merge; CSS остаётся доступен для AJAX-переходов, core JS загружается только на Dashboard/Reports и лениво по AJAX |
 | chartist-plugin-tooltip | 0.0.17 | admin/assets/dashboard/chartist/chartist-plugin-tooltip.min.js | Tooltip-плагин для Chartist Dashboard/Reports |
 | Plugin Update Checker | Namespace v5p0; точный patch version не зафиксирован | includes/assets/lib/plugin-update-checker/Puc/v5p0/ | Vendored MIT library. composer.json указывает PHP >=5.6.20, ext-json и autoload load-v5p0.php; явных ссылок на loader/factory в основных entrypoints и текущем code search не найдено. Рассматривать как неиспользуемый кандидат, но не удалять до отдельной проверки динамических загрузчиков и релизного update flow. |
 
@@ -83,11 +83,27 @@ Browser acceptance проверяет отсутствие Chartist на Setting
 - Эта оптимизация уменьшает обычный JS payload и область загрузки, но не обновляет Chartist 0.11.0 и не устраняет CVE-2024-45435.
 - Локальная Herd/manual admin-приёмка не выполнялась.
 
+### Уже сделано: local backport guard для CVE-2024-45435
+
+Vendored bundle остаётся Chartist 0.11.0, но vulnerable recursive merge в Chartist.extend() получил backport официального upstream guard из commit 5a24b933d2ab4a97c30a24e9fa1da21c9c8083f1:
+- перед merge определяется Object.getPrototypeOf(target);
+- ключи, присутствующие в prototype chain target, пропускаются;
+- проверка в браузере подтверждает, что JSON payloads с __proto__ и constructor.prototype не создают свойств в Object.prototype.
+
+Это targeted backport конкретного исправления CVE-2024-45435, а не переход на новую версию Chartist и не полный SCA.
+
+**CI:**
+- Static [#50811725744](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50811725744) — success на PHP 8.2, 8.3, 8.4, 8.5.
+- Runtime [#50811714817](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50811714817) — success на PHP 8.2 и 8.5; 28/28 шагов в каждом job.
+- Playwright 45/45 на PHP 8.2 и 45/45 на PHP 8.5, включая оба prototype-pollution payloads и Dashboard/Reports lazy-load tests.
+
+**Оставшееся ограничение:** Chartist 0.11.0 и tooltip plugin 0.0.17 сохранены из-за legacy API (new Chartist.Line) и старой plugin integration. Полноценную миграцию на Chartist 1.x/2.x следует проводить отдельно с совместимым tooltip adapter, Dashboard/Reports acceptance и экспортом всех графиков. Local CVE guard не является обновлением версии или гарантией отсутствия других уязвимостей.
+
 ## Security triage
 
 ### Chartist 0.11.0 — приоритетное обновление
 
-CVE-2024-45435 описывает prototype pollution в extend и затрагивает Chartist 1.0.0–1.3.0. В bundle проекта находится Chartist 0.11.0, то есть версия попадает в опубликованный affected range. Upstream changelog отмечает исправление в 1.3.1; Snyk также указывает upgrade path 1.3.1 или выше.
+CVE-2024-45435 описывает prototype pollution в extend и затрагивает Chartist 1.0.0–1.3.0. В bundle проекта исходно находился Chartist 0.11.0. В текущий 0.11.0 bundle внесён targeted backport upstream guard из commit 5a24b933d2ab4a97c30a24e9fa1da21c9c8083f1; browser tests подтверждают блокировку payloads через __proto__ и constructor.prototype. Таким образом, конкретный vulnerable merge path исправлен локальным backport, однако официальная версия остаётся 0.11.0, что не равнозначно полному обновлению или полному SCA. Upstream changelog отмечает исправление в 1.3.1.
 
 - [CVE-2024-45435 — NVD data mirror](https://avd.aquasec.com/nvd/2024/cve-2024-45435/)
 - [Chartist changelog: fix in 1.3.1](https://github.com/chartist-js/chartist/blob/main/CHANGELOG.md)
@@ -140,7 +156,7 @@ CVE-2024-45435 описывает prototype pollution в extend и затраг�
 
 ## Следующие действия
 
-1. Обновить Chartist до patched 1.3.1+ отдельным проходом: подготовить production distribution из официального upstream source, проверить совместимость vendored tooltip plugin и покрыть Dashboard/Reports на PHP 8.2/8.5. Не считать lazy-load заменой исправления CVE.
+1. Спланировать полноценную миграцию Chartist 0.11.0 на актуальную API-совместимую версию только вместе с adapter для legacy new Chartist.Line / tooltip plugin 0.0.17 и Dashboard/Reports acceptance. Targeted CVE-2024-45435 guard backport уже внесён и протестирован; не считать его полной миграцией или полным SCA.
 2. Для JSZip определить исправленный release, учитывающий CVE-2026-152875; обновлять только вместе с Buttons/XLSX export acceptance.
 3. Сузить DataTables Buttons / JSZip / pdfmake к реально используемым admin surfaces после карты таблиц и export actions.
 4. Рассмотреть Semantic UI 2.5.0 с проверкой B2BKing Tools UI.
