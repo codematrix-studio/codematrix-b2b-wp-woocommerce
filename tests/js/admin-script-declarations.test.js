@@ -51,6 +51,17 @@ test('WordPress color picker is omitted from CRM profile script dependencies', (
   assert.ok(enqueue.includes('!$is_user_profile_screen'), 'color-picker JavaScript must stay off profile screens');
 });
 
+test('CRM Hub stylesheet is scoped to customer and profile screens', () => {
+  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueue = adminPhpSource.slice(enqueueStart);
+
+  assert.ok(enqueue.includes('$is_b2bking_customers_screen'), 'the customer list must be identified for CRM Hub styles');
+  assert.ok(enqueue.includes("'b2bking_page_b2bking_customers'"), 'the customer list hook must be supported');
+  assert.ok(enqueue.includes('$is_user_profile_screen || $is_b2bking_customers_screen'), 'CRM Hub styles must be limited to customer and profile screens');
+  assert.ok(enqueue.includes("plugins_url( 'assets/css/crm-hub.css', __FILE__ )"), 'the dedicated CRM Hub stylesheet must be enqueued');
+  assert.ok(enqueue.includes("array( 'b2bking_global_admin_style' )"), 'CRM Hub styles must follow the shared admin stylesheet');
+});
+
 test('Admin PHP scripts use native DOM APIs and do not enqueue jQuery globally', () => {
   assert.equal(
     /wp_enqueue_script\s*\(\s*['"]jquery['"]/.test(adminPhpSource),

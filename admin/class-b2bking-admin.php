@@ -15667,6 +15667,20 @@ class B2bking_Admin{
 			// Keep CRM Hub resources available on user profile screens without loading
 			// the B2BKing table and dashboard libraries there.
 			$is_user_profile_screen = ( $hook === 'user-edit.php' || $hook === 'profile.php' );
+			$is_b2bking_customers_screen = in_array( $hook, array(
+				strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_customers',
+				'b2bking_page_b2bking_customers',
+			), true );
+
+			// CRM Hub panel and customer-table column styles are only needed on these screens.
+			if ( $is_user_profile_screen || $is_b2bking_customers_screen ) {
+				wp_enqueue_style(
+					'b2bking_crm_hub_style',
+					plugins_url( 'assets/css/crm-hub.css', __FILE__ ),
+					array( 'b2bking_global_admin_style' ),
+					B2BKING_VERSION
+				);
+			}
 			// Load the compact transport separately on classic WooCommerce product editors.
 			$is_b2bking_product_editor_screen = (
 				( $hook === 'post.php' && 'product' === $post_type ) ||

@@ -92,6 +92,11 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
   const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
   expect(response?.status(), 'B2BKing settings page HTTP status').toBe(200);
 
+  const crmHubStyles = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/crm-hub.css'))
+  );
+  expect(crmHubStyles, 'CRM Hub stylesheet must stay off general settings screens').toEqual([]);
+
   const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
     nodes
       .map(node => node.src || node.href)
@@ -282,6 +287,24 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('B2B Customers page loads the dedicated CRM Hub stylesheet', async ({ page }) => {
+  const assetResponses = [];
+  page.on('response', response => {
+    if (response.url().includes('/admin/assets/css/crm-hub.css')) {
+      assetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_customers`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'B2B Customers page HTTP status').toBe(200);
+  await expect(page.locator('#b2bking_admin_customers_table')).toBeVisible();
+  await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]')).toHaveCount(1);
+  expect(assetResponses).toHaveLength(1);
+  expect(assetResponses[0].status).toBe(200);
+});
+
 test('CRM profile loads Customer Pricing dependencies before their consumer scripts', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];
@@ -295,6 +318,7 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
 
   const response = await page.goto(`${baseUrl}/wp-admin/profile.php`, { waitUntil: 'networkidle' });
   expect(response?.status(), 'WordPress profile page HTTP status').toBe(200);
+  await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]'), 'CRM profile must load its dedicated stylesheet').toHaveCount(1);
   await expect(page.locator('#wpbody-content')).toBeVisible();
   await page.waitForFunction(() =>
     typeof window.Swal?.fire === 'function' &&
