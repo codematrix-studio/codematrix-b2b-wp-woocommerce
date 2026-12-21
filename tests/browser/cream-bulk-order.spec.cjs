@@ -87,6 +87,8 @@ test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and
   const secondCartIconCount = secondForm.locator('[id="b2bking_bulkorder_cream_filter_cart_text"]');
   const firstAddButton = firstForm.locator('[id="b2bking_cream_add_selected"]');
   const secondAddButton = secondForm.locator('[id="b2bking_cream_add_selected"]');
+  const firstViewCartButton = firstForm.locator('[id="b2bking_cream_view_cart"]');
+  const secondViewCartButton = secondForm.locator('[id="b2bking_cream_view_cart"]');
 
   expect(await firstQuantities.count(), 'Two quantity fields belong to the first Cream form').toBe(2);
   expect(await secondQuantity.count(), 'One quantity field belongs to the second Cream form').toBe(1);
@@ -153,6 +155,8 @@ test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and
   // Cart-icon counters are duplicated across shortcode instances and must all reflect the same cart.
   await expect(firstCartIconCount).toHaveText('5');
   await expect(secondCartIconCount).toHaveText('5');
+  await expect(firstViewCartButton).toBeVisible();
+  await expect(secondViewCartButton).toBeHidden();
 
   const cart = await page.evaluate(async () => {
     const response = await fetch(window.location.origin + '/?rest_route=/wc/store/v1/cart', {
@@ -209,7 +213,39 @@ test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and
   );
   expect(updatedCartQuantities['CM Cream Bulk Browser Alpha']).toBe(2);
   expect(updatedCartQuantities['CM Cream Bulk Browser Beta']).toBe(3);
-  expect(updatedCartQuantities['CM Cream Bulk Browser Gamma']).toBe(1);
+  // Add Gamma once more through the second form so both View Cart buttons are visible.
+  await secondCheckboxes.first().check();
+  await expect(secondAddButton).toHaveClass(/active/);
+  const secondStockResponsePromise = page.waitForResponse(response =>
+    matchesCreamAjaxAction(response, 'b2bking_get_stock_quantity_addable_multiple')
+  );
+  const secondBulkAddResponsePromise = page.waitForResponse(response =>
+    matchesCreamAjaxAction(response, 'b2bking_bulkorder_add_multiple')
+  );
+  await secondAddButton.click();
+  const secondStockResponse = await secondStockResponsePromise;
+  expect(secondStockResponse.status(), 'Second-form stock lookup HTTP status').toBe(200);
+  const secondBulkAddResponse = await secondBulkAddResponsePromise;
+  expect(secondBulkAddResponse.status(), 'Second-form bulk add HTTP status').toBe(200);
+  await expect(secondViewCartButton).toBeVisible();
+  await expect(firstCartIconCount).toHaveText('7');
+  await expect(secondCartIconCount).toHaveText('7');
+
+  // Closing one form's View Cart must not hide the other form's button.
+  await firstViewCartButton.locator('.b2bking_cream_view_cart_close').click();
+  await expect(firstViewCartButton).toBeHidden();
+  await expect(secondViewCartButton).toBeVisible();
+
+  const finalCart = await page.evaluate(async () => {
+    const response = await fetch(window.location.origin + '/?rest_route=/wc/store/v1/cart', { credentials: 'same-origin' });
+    return { status: response.status, data: await response.json() };
+  });
+  expect(finalCart.status, 'WooCommerce Store API cart after second-form bulk add HTTP status').toBe(200);
+  const finalCartItems = Array.isArray(finalCart.data.items) ? finalCart.data.items : [];
+  const finalCartQuantities = Object.fromEntries(finalCartItems.map(item => [item.name, Number(item.quantity)]));
+  expect(finalCartQuantities['CM Cream Bulk Browser Alpha']).toBe(2);
+  expect(finalCartQuantities['CM Cream Bulk Browser Beta']).toBe(3);
+  expect(finalCartQuantities['CM Cream Bulk Browser Gamma']).toBe(2);
 
   expect(pageErrors, 'Uncaught Cream bulk-order browser JavaScript errors').toEqual([]);
 });
