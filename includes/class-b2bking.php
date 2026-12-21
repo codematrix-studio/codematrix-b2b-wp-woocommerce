@@ -1501,6 +1501,15 @@ class B2bking {
 
 	function b2bking_tax_toggle_ajax() {
 	    check_ajax_referer('b2bking_vat_toggle', 'nonce');
+
+	    if ( ! function_exists( 'WC' ) ) {
+	        wp_send_json_error( 'WooCommerce is unavailable.', 503 );
+	    }
+	    $woocommerce = WC();
+	    if ( ! $woocommerce ) {
+	        wp_send_json_error( 'WooCommerce is unavailable.', 503 );
+	    }
+
 	    $vat = isset($_POST['vat']) ? sanitize_key(wp_unslash($_POST['vat'])) : 'excl';
 	    $vat = in_array($vat, array('incl', 'excl'), true) ? $vat : 'excl';
 
@@ -1511,10 +1520,10 @@ class B2bking {
 	    }
 	    $_COOKIE['b2bking_vat_display'] = $vat;
 
-	    if (WC()->session) {
-	        WC()->session->set('b2bking_vat_display', $vat);
-	        if (!is_user_logged_in() && method_exists(WC()->session, 'set_customer_session_cookie')) {
-	            WC()->session->set_customer_session_cookie(true);
+	    if ( isset( $woocommerce->session ) && $woocommerce->session ) {
+	        $woocommerce->session->set('b2bking_vat_display', $vat);
+	        if (!is_user_logged_in() && method_exists($woocommerce->session, 'set_customer_session_cookie')) {
+	            $woocommerce->session->set_customer_session_cookie(true);
 	        }
 	    }
 	    wp_send_json_success();
