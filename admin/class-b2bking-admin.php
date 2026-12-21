@@ -15936,26 +15936,29 @@ class B2bking_Admin{
 			if ( $load_b2bking_color_picker ) {
 				wp_enqueue_style( 'wp-color-picker' );
 			}
+			// PDF builder and pdfMake are required only when editing a saved Offer.
+			$is_b2bking_offer_editor_screen = ( 'post.php' === $hook && 'b2bking_offer' === $post_type );
+			if ( $is_b2bking_offer_editor_screen ) {
+				wp_enqueue_script( 'pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), array(), false, true );
+				wp_enqueue_script( 'vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), array( 'pdfmake' ), false, true );
+				wp_enqueue_script(
+					'b2bking_offer_pdf',
+					plugins_url( 'assets/js/offer-pdf.js', __FILE__ ),
+					array( 'jquery', 'pdfmake', 'vfsfonts' ),
+					B2BKING_VERSION,
+					true
+				);
+			}
+
 			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );
+			if ( $is_b2bking_offer_editor_screen ) {
+				$global_admin_dependencies[] = 'b2bking_offer_pdf';
+			}
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
 			'collapse_all' => __( 'Collapse all', 'b2bking' ),
 		) );
-
-
-			// only in offers
-			// Global object containing current admin page
-		    global $pagenow;
-
-		    // If current page is post.php and post isset than query for its post type 
-		    // if the post type is 'event' do something
-		    if ( 'post.php' === $pagenow && isset($_GET['post']) && 'b2bking_offer' === get_post_type( $_GET['post'] ) ){
-		        // Do something
-		        wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), array(), false, true);
-		        wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), array('pdfmake'), false, true);
-		    }
-
 		    if ( defined( 'WC_PLUGIN_FILE' ) ) {
 		    	$symbol = get_woocommerce_currency_symbol();
 		    	$offerslink = apply_filters('b2bking_offers_link',  rtrim(get_permalink( wc_get_page_id( 'myaccount' ) ),'/').'/'.get_option('b2bking_offers_endpoint_setting','offers'));

@@ -17,6 +17,10 @@ const adminGlobalSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/adminglobal.js'),
   'utf8'
 );
+const offerPdfSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/offer-pdf.js'),
+  'utf8'
+);
 const adminGlobalCssSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/css/adminglobal.css'),
   'utf8'
@@ -75,6 +79,25 @@ test('WordPress Color Picker assets are opt-in for admin integrations', () => {
   assert.ok(pickerBlock.includes("wp_enqueue_style( 'wp-color-picker' )"), 'the Color Picker style must remain available to integrations');
   assert.ok(dependencyHelper.includes('$load_color_picker = false'), 'the shared admin script must not depend on Color Picker by default');
   assert.ok(dependencyHelper.includes("array( 'wp-color-picker' )"), 'the opt-in dependency must remain available to integrations');
+});
+
+
+test('Offer PDF generation is isolated to the saved Offer editor', () => {
+  assert.ok(offerPdfSource.includes('window.b2bkingGenerateOfferPdfDefinition = function()'), 'the dedicated Offer PDF builder must export its function');
+  assert.ok(offerPdfSource.includes('const b2bking = window.b2bking || {};'), 'localized Offer settings are read when the builder is called');
+  assert.ok(offerPdfSource.includes('const pdfMake = window.pdfMake;'), 'the builder must use the pdfMake library provided by its dependencies');
+  assert.equal(adminGlobalSource.includes('function generateOfferPdfDefinition()'), false, 'the shared admin script must not contain the Offer PDF builder');
+  assert.equal((adminGlobalSource.match(/window\\.b2bkingGenerateOfferPdfDefinition\\(\\)/g) || []).length, 2, 'email and download actions must use the extracted builder');
+
+  const enqueueStart = adminPhpSource.indexOf("$is_b2bking_offer_editor_screen = (");
+  const globalEnqueueStart = adminPhpSource.indexOf("wp_enqueue_script( 'b2bking_global_admin_script'", enqueueStart);
+  const offerEnqueue = adminPhpSource.slice(enqueueStart, globalEnqueueStart);
+  assert.ok(enqueueStart > -1 && globalEnqueueStart > enqueueStart, 'the Offer screen guard must be declared before the global script');
+  assert.ok(offerEnqueue.includes("'post.php' === $hook && 'b2bking_offer' === $post_type"), 'PDF resources must be limited to saved Offer edit screens');
+  assert.ok(offerEnqueue.includes("plugins_url( 'assets/js/offer-pdf.js', __FILE__ )"), 'the extracted builder must be enqueued on Offer edit screens');
+  assert.ok(offerEnqueue.includes("array( 'jquery', 'pdfmake', 'vfsfonts' )"), 'the builder must load after jQuery, pdfMake and its font definitions');
+  assert.ok(offerEnqueue.includes("$global_admin_dependencies[] = 'b2bking_offer_pdf';"), 'the shared event handlers must run after the extracted builder');
+  assert.equal(adminPhpSource.includes("wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js'"), false, 'the old late pdfMake enqueue must be removed');
 });
 
 test('B2BKing global admin stylesheet is scoped to screens that render its UI', () => {
