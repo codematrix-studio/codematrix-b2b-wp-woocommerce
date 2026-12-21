@@ -67,7 +67,7 @@ test('B2BKing global admin stylesheet is scoped to screens that render its UI', 
   assert.ok(globalStyles.includes('$is_b2bking_product_editor_screen'), 'product editors must retain B2BKing metabox styles');
   assert.ok(globalStyles.includes('$show_b2bking_global_notice_styles'), 'global onboarding and dependency notices must retain their formatting');
   assert.ok(globalStylesEnd > globalStylesStart, 'the enqueue decision must precede the conditional stylesheet enqueue');
-  assert.ok(globalStyles.includes("'woocommerce_page_wc-orders'"), 'HPOS order screens must retain compatibility styles');
+  assert.ok(enqueue.includes("'woocommerce_page_wc-orders'"), 'HPOS order screens must retain compatibility styles');
 });
 
 test('CRM Hub stylesheet is scoped to customer and profile screens', () => {

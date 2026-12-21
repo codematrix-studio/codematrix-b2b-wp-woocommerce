@@ -403,7 +403,7 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
     sweetalert: indexOfScript('/sweetalert/sweetalert2.all.min.js'),
     popper: indexOfScript('/popper/popper.min.js'),
     tippy: indexOfScript('/popper/tippy.min.js'),
-    select2: resources.findIndex(item => /\\/(?:select2\\/select2|selectWoo\\/selectWoo)(?:\\.full)?\\.min\\.js(?:\\?|$)/i.test(item.url)),
+    select2: resources.findIndex(item => /\/(?:select2\/select2|selectWoo\/selectWoo)(?:\.full)?\.min\.js(?:\?|$)/i.test(item.url)),
     customerPricing: indexOfScript('/modules/customer-pricing/customer-pricing.js'),
     admin: indexOfScript('/admin/assets/js/adminglobal.js')
   };
