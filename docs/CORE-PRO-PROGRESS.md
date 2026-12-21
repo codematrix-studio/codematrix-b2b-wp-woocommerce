@@ -5164,3 +5164,13 @@ Added a regression test to prohibit `var` declarations and verify representative
 В подсчёте выбранных строк Cream multiselect невалидное, пустое, нулевое или отрицательное количество больше не передаётся в сумму как `NaN` или отрицательное значение. При расчёте суммы выбранных товаров дополнительно проверяется конечность subtotal. Это предотвращает повреждение счётчика и итоговой суммы при временно пустом/некорректном поле количества или отсутствующем значении subtotal. Нормальный расчёт положительных количеств и цен не меняется.
 
 **Validation:** ожидается запуск Static CI и production minification после коммита. Herd/browser acceptance не запускались.
+
+
+## 342. Cream multiselect — reject non-finite quantities in totals (2026-12-21)
+
+**Production file:** `public/assets/js/public.js`.
+**Regression tests:** `tests/js/public-script-declarations.test.js`.
+
+Расчёт суммы выбранных позиций теперь проверяет не только положительность количества, но и его конечность. Значение `Infinity` больше не позволяет добавить subtotal в сумму; парсер приведён к `Number.parseFloat`. Проверка subtotal сохранена. Обычные положительные числовые значения обрабатываются как прежде.
+
+**Validation:** CI запускается после коммитов; локальный Herd/browser acceptance не запускался.
