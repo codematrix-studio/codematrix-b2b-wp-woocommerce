@@ -85,6 +85,19 @@ test('DataTables HTML5 exports do not load JSZip unless an extension opts in', (
     'The HTML5 Buttons bundle must not require JSZip for CSV/PDF exports'
   );
 
+  const customerResources = adminPhpSource
+    .split('function load_customers_resources($hook)')[1]
+    .split('function b2bking_plugin_dependencies()')[0];
+  assert.ok(customerResources.includes("apply_filters('b2bking_load_jszip', false, $hook)"));
+  assert.ok(customerResources.includes("$html5_button_dependencies[] = 'jszip'"));
+  assert.ok(customerResources.includes("wp_enqueue_script('jszip'"));
+  assert.ok(customerResources.includes("wp_enqueue_script('dataTablesButtonsHTML'"));
+  assert.equal(
+    customerResources.includes("array('dataTablesButtons', 'jszip', 'vfsfonts')"),
+    false,
+    'The Customers-specific hook must not force JSZip for CSV/PDF exports'
+  );
+
   const customersTableConfig = adminGlobalSource
     .split("/* Customers */")[1]
     .split('// Custom toolbar bindings for customers table')[0];
