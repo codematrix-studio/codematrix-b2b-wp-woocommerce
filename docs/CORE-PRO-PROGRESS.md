@@ -5186,3 +5186,17 @@ Added a regression test to prohibit `var` declarations and verify representative
 Добавлены регрессионные проверки нового условия. Поведение для положительного количества и пересчёт итогов не менялись.
 
 **Validation:** CI ожидает запуска после коммитов; Herd/browser acceptance не запускался.
+
+
+## 344. Cream multiselect — narrow the quantity-count regression test (2026-12-21)
+
+**Regression-test commit:** `c87dfffb70c766610326778da79fa4294cffc23b`.
+**Files:** `tests/js/public-script-declarations.test.js`.
+
+Исправлена устаревшая граница извлечения `get_cream_active_items_nr()`: тест ранее искал прежнюю сигнатуру `get_cream_active_items_total()` без аргумента, тогда как фактическая функция принимает `bulkOrderScope`. Из-за этого тестовый фрагмент не заканчивался на границе helper и мог находить проверяемые выражения в последующем коде файла. Теперь фрагмент ограничен реальным объявлением следующей функции, а assertions дополнительно проверяют наличие локальной области и отсутствие выхода в следующий helper.
+
+Производственный JavaScript в этом проходе не менялся.
+
+**Validation:** Static CI [#50782850594](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50782850594) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Локальная проверка:** Herd/browser acceptance не запускались.
