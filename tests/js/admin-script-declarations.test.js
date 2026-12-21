@@ -88,6 +88,25 @@ test('vendored Chartist 0.11.0 carries the upstream CVE-2024-45435 prototype gua
 });
 
 
+test('Customers export assets use the dedicated loader without duplicate shared enqueues', () => {
+  const sharedExportScreens = adminPhpSource
+    .split('$is_b2bking_export_table_screen = in_array( $hook, array(')[1]
+    .split('), true );')[0];
+
+  assert.ok(sharedExportScreens.includes("_page_b2bking_reports"));
+  assert.ok(sharedExportScreens.includes("'b2bking_page_b2bking_reports'"));
+  assert.equal(sharedExportScreens.includes('_page_b2bking_customers'), false);
+  assert.equal(sharedExportScreens.includes("'b2bking_page_b2bking_customers'"), false);
+
+  const customerResources = adminPhpSource
+    .split('function load_customers_resources($hook)')[1]
+    .split('function b2bking_plugin_dependencies()')[0];
+  assert.ok(customerResources.includes("wp_enqueue_script('dataTables'"));
+  assert.ok(customerResources.includes("wp_enqueue_script('dataTablesButtonsHTML'"));
+  assert.ok(customerResources.includes("wp_enqueue_script('pdfmake'"));
+  assert.ok(customerResources.includes("wp_enqueue_script('vfsfonts'"));
+});
+
 test('DataTables HTML5 exports do not load JSZip unless an extension opts in', () => {
   const enqueueBlock = adminPhpSource
     .split("if ( $is_b2bking_admin_screen ) {")[1]

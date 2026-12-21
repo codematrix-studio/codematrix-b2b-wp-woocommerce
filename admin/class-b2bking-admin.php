@@ -15678,12 +15678,10 @@ class B2bking_Admin{
 				wp_enqueue_media();
 			}
 
-			// Export libraries are needed by Customers, Reports and the Offer editor,
-			// not by every B2BKing admin screen. Integrations can opt in on other screens.
+			// Reports uses the shared export loader. Customers and the Offer editor
+			// retain their dedicated resource paths below. Integrations can opt in on other screens.
 			$b2bking_page_prefix = strtolower( esc_html__( 'b2bking', 'b2bking' ) );
 			$is_b2bking_export_table_screen = in_array( $hook, array(
-				$b2bking_page_prefix . '_page_b2bking_customers',
-				'b2bking_page_b2bking_customers',
 				$b2bking_page_prefix . '_page_b2bking_reports',
 				'b2bking_page_b2bking_reports',
 			), true );
