@@ -10,12 +10,25 @@ const source = fs.readFileSync(
   'utf8'
 );
 
+const offerProductSelectorsSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/offer-product-selectors.js'),
+  'utf8'
+);
+
 function section(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Expected section start: ' + startMarker);
   const end = source.indexOf(endMarker, start);
   assert.notEqual(end, -1, 'Expected section end: ' + endMarker);
   return source.slice(start, end);
+}
+
+function offerSelectorSection(startMarker, endMarker) {
+  const start = offerProductSelectorsSource.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Expected Offer selector section start: ' + startMarker);
+  const end = offerProductSelectorsSource.indexOf(endMarker, start);
+  assert.notEqual(end, -1, 'Expected Offer selector section end: ' + endMarker);
+  return offerProductSelectorsSource.slice(start, end);
 }
 
 test('Admin page navigation restores the previous page and ignores stale request failures', () => {
@@ -316,8 +329,8 @@ test('Dynamic Rules content selector reports failed product and taxonomy searche
 });
 
 test('offer product selector reports failed remote product searches', () => {
-  const code = section('// Function to initialize offer product selectors', '// Handle when options are selected from AJAX results');
-  assert.match(code, /b2bkingAdminSelect2Transport\(params, success, failure, 'Offer product selector search'\)/);
+  const code = offerSelectorSection('window.b2bkingInitializeOfferProductSelectors = function(helpers) {', '// Handle when options are selected from AJAX results');
+  assert.match(code, /requestTransport\(params, success, failure, 'Offer product selector search'\)/);
 });
 
 test('shared Select2 transport passes the original failure callback through to Select2', () => {
@@ -351,15 +364,15 @@ test('disable-AJAX request locks the button during the pending request to preven
 });
 
 test('offer product prepopulation reports a failed exact product lookup', () => {
-  const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
+  const code = offerSelectorSection('window.b2bkingInitializeOfferProductSelectors = function(helpers) {', '\n\t};');
   assert.match(code, /search: 'exact'\s*\+\s*productId[\s\S]*?\.fail\(function\(xhr, status, error\)/);
-  assert.match(code, /Offer product prepopulation/);
+  assert.match(code, /showRequestError\('Offer product prepopulation'/);
 });
 
 test('offer product prepopulation keeps the stored value intact when its exact lookup fails', () => {
-  const code = section('// Function to initialize offer product selectors', '// Re-initialize selectors when offer rows are inserted');
+  const code = offerSelectorSection('window.b2bkingInitializeOfferProductSelectors = function(helpers) {', '\n\t};');
   assert.match(code, /const existingValue = \$textInput\.val\(\)/);
-  assert.match(code, /showB2BKingAdminRequestError\('Offer product prepopulation'/);
+  assert.match(code, /showRequestError\('Offer product prepopulation'/);
   assert.match(code, /\$selector\[0\]\.isConnected/);
   assert.match(code, /\$textInput\.val\(\) === existingValue/);
 });
