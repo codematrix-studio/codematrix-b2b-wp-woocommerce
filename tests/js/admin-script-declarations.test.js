@@ -36,21 +36,24 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 });
 
 
-test('jQuery UI Sortable is scoped to B2BKing admin screens', () => {
+test('jQuery UI Sortable is scoped to reorderable B2BKing lists', () => {
   const sortableEnqueue = adminPhpSource.indexOf("wp_enqueue_script( 'jquery-ui-sortable' );");
-  const b2bkingScreenGuard = adminPhpSource.lastIndexOf('if ( $is_b2bking_admin_screen ) {', sortableEnqueue);
-  const nextAdminResourceBlock = adminPhpSource.indexOf('// Keep Chartist CSS available', sortableEnqueue);
+  const sortableScreenGuard = adminPhpSource.lastIndexOf('$is_b2bking_sortable_list_screen = (', sortableEnqueue);
+  const sortableScreenDetection = adminPhpSource.slice(sortableScreenGuard, sortableEnqueue);
 
-  assert.ok(sortableEnqueue > -1, 'Sortable must remain available for B2BKing sortable lists');
-  assert.ok(b2bkingScreenGuard > -1 && b2bkingScreenGuard < sortableEnqueue, 'Sortable must be enqueued inside the B2BKing screen guard');
-  assert.ok(nextAdminResourceBlock > sortableEnqueue, 'Sortable enqueue must stay in the guarded resource block');
+  assert.ok(sortableEnqueue > -1, 'Sortable must remain available for reorderable B2BKing lists');
+  assert.ok(sortableScreenGuard > -1, 'Sortable must have a dedicated screen guard');
+  for (const postType of ['b2bking_custom_field', 'b2bking_custom_role', 'b2bking_quote_field']) {
+    assert.ok(sortableScreenDetection.includes(postType), postType + ' must retain sortable support');
+  }
+  assert.ok(sortableScreenDetection.includes('in_array( $type'), 'Custom post type list screens must be supported');
+  assert.ok(sortableScreenDetection.includes('in_array( $hook'), 'B2BKing plugin list screens must be supported');
   assert.equal(
     adminPhpSource.slice(0, sortableEnqueue).includes("wp_enqueue_script('jquery-ui-sortable')"),
     false,
-    'Sortable must not be enqueued globally before the B2BKing screen is identified'
+    'Sortable must not be enqueued globally'
   );
 });
-
 test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loaded for AJAX navigation', () => {
   const enqueueBlock = adminPhpSource
     .split('// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.')[1]

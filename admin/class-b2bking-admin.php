@@ -15648,6 +15648,27 @@ class B2bking_Admin{
 				substr( $type, 0, 7 ) === substr( 'b2bking', 0, 7 ) ||
 				strpos( $hook, 'b2bking' ) !== false
 			);
+			// jQuery UI Sortable is only needed by the three reorderable B2BKing lists.
+			$is_b2bking_sortable_post_types = array(
+				'b2bking_custom_field',
+				'b2bking_custom_role',
+				'b2bking_quote_field',
+			);
+			$is_b2bking_sortable_list_screen = (
+				in_array( $type, $is_b2bking_sortable_post_types, true ) ||
+				in_array( $hook, array(
+					strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_custom_field',
+					strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_custom_role',
+					strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_quote_field',
+					'b2bking_page_b2bking_custom_field',
+					'b2bking_page_b2bking_custom_role',
+					'b2bking_page_b2bking_quote_field',
+				), true )
+			);
+			if ( $is_b2bking_sortable_list_screen ) {
+				wp_enqueue_script( 'jquery-ui-sortable' );
+			}
+
 
 			if ( $is_user_profile_screen ) {
 				wp_enqueue_media();
@@ -15695,9 +15716,6 @@ class B2bking_Admin{
 			}
 
 			if ( $is_b2bking_admin_screen ) {
-				// Sortable is used by the custom fields, quote fields and custom roles lists.
-				wp_enqueue_script( 'jquery-ui-sortable' );
-
 				// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 
