@@ -1032,7 +1032,9 @@
 					// Replace empty-table message with image on each draw;
 					// also re-inject the length wrapper inside dataTables_info (DT overwrites it on draw)
 					const noProductsImg = $('#b2bking_admin_customers_table').data('noproducts-img');
-					customersTable.on('draw', function() {
+					// Keep one namespaced draw handler when AJAX navigation reuses the DataTable instance.
+					customersTable.off('draw.dt.b2bkingCustomers');
+					customersTable.on('draw.dt.b2bkingCustomers', function() {
 						const $empty = $('#b2bking_admin_customers_table tbody td.dataTables_empty');
 						if ($empty.length) {
 							$empty.html('<img src="' + noProductsImg + '" class="b2bking-dt-noresults-img" alt=""><span class="b2bking-dt-noresults-text">' + b2bking.no_customers_found + '</span>');
