@@ -68,3 +68,34 @@ test('vendored Chartist 0.11.0 carries the upstream CVE-2024-45435 prototype gua
   assert.ok(chartistVendorSource.includes('g!==null&&f in g'));
   assert.ok(chartistVendorSource.includes('version:"0.11.0"'));
 });
+
+
+test('DataTables HTML5 exports do not load JSZip unless an extension opts in', () => {
+  const enqueueBlock = adminPhpSource
+    .split("if ( $is_b2bking_admin_screen ) {")[1]
+    .split('// Keep Chartist CSS available')[0];
+
+  assert.ok(enqueueBlock.includes("apply_filters('b2bking_load_jszip', false, $hook)"));
+  assert.ok(enqueueBlock.includes("$html5_button_dependencies = array('dataTablesButtons', 'vfsfonts')"));
+  assert.ok(enqueueBlock.includes("$html5_button_dependencies[] = 'jszip'"));
+  assert.ok(enqueueBlock.includes("wp_enqueue_script('dataTablesButtonsHTML'"));
+  assert.equal(
+    enqueueBlock.includes("array('dataTablesButtons', 'jszip', 'vfsfonts')"),
+    false,
+    'The HTML5 Buttons bundle must not require JSZip for CSV/PDF exports'
+  );
+
+  const customersTableConfig = adminGlobalSource
+    .split("/* Customers */")[1]
+    .split('// Custom toolbar bindings for customers table')[0];
+  assert.ok(customersTableConfig.includes("extend: 'csvHtml5'"));
+  assert.ok(customersTableConfig.includes("extend: 'pdfHtml5'"));
+  assert.equal(customersTableConfig.includes("extend: 'excelHtml5'"), false);
+
+  const reportsExportConfig = adminGlobalSource
+    .split('function create_download_report(format)')[1]
+    .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[0];
+  assert.ok(reportsExportConfig.includes("extend: 'csvHtml5'"));
+  assert.ok(reportsExportConfig.includes("extend: 'pdfHtml5'"));
+  assert.equal(reportsExportConfig.includes("extend: 'excelHtml5'"), false);
+});
