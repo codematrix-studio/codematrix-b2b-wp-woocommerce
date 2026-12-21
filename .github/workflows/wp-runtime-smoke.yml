@@ -110,6 +110,11 @@ jobs:
           echo "CRM_FIXTURE_ATTACHMENT_ID=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo (int) ($d["attachment_id"] ?? 0);' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
           echo "CRM_FIXTURE_PRODUCT_IDS=$(php -r '$d=json_decode(stream_get_contents(STDIN), true); echo implode(",", array_map("intval", $d["product_ids"] ?? array()));' <<< "$FIXTURE_JSON")" >> "$GITHUB_ENV"
 
+      - name: Seed Cream bulk-order browser fixtures
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-cream-bulk-order-browser-seed.php
+
       - name: Run Dynamic Rules browser acceptance tests
         id: browser_acceptance
         continue-on-error: true
@@ -161,6 +166,12 @@ jobs:
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-crm-hub-browser-cleanup.php
+
+      - name: Clean up Cream bulk-order browser fixtures
+        if: always()
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-cream-bulk-order-browser-cleanup.php
 
       - name: Exercise Dynamic Rules admin-ajax over HTTP
         env:
