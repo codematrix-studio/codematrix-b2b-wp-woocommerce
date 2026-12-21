@@ -5200,3 +5200,20 @@ Added a regression test to prohibit `var` declarations and verify representative
 **Validation:** Static CI [#50782850594](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50782850594) passed on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+## 345. Cream bulk-order — dispatch native input events for programmatic deselection (2026-12-21)
+
+**Production files:** `public/assets/js/public.js`, generated `public/assets/js/public.min.js`.
+**Production commits:** `86ae7e9347f7607d666e7304bbf030620956cd6e`, `bc60da2b32be9d8809bf2f0da1dd1f6fa9c85950`.
+**Regression-test commits:** `9e155a85c01c85578f0e11520a2c79da8321df94`, `62d7a401705063039f14ad2ee17936d6dc5481cf`.
+
+Исправлены программные снятия выделения Cream checkbox в четырёх сценариях: успешное одиночное добавление товара, успешное массовое добавление, команда «снять все выделения» и скрытие несовпадающих вариаций. Вместо jQuery `.trigger('input')` используется изменение `checked` и всплывающее нативное событие `input`, которое гарантированно достигает обработчика `document.addEventListener('input', ...)`. В сценариях массового снятия события отправляются только для реально отмеченных checkbox.
+
+Обновлены регрессионные проверки: добавлены assertions для одиночного добавления и снятия выделения при скрытии вариаций; существующие тесты приведены к фактической сигнатуре цикла. Дополнительно исправлена граница извлечения функции в тесте, чтобы assertions не захватывали соседние обработчики.
+
+**Validation:**
+- Static CI [#50783804624](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783804624) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Production minification [#50783775860](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783775860) passed; generated bundle committed as `bcfbf1fdd3315d44f79b8ccaa50110c0b8bbd883`.
+- WordPress/WooCommerce runtime smoke tests passed on PHP 8.2 and 8.5. The full runtime workflow [#50783775903](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783775903) is still running its Playwright acceptance steps.
+- Local Herd/manual browser acceptance was not run.
