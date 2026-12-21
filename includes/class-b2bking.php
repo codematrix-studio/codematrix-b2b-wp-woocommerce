@@ -7215,6 +7215,7 @@ class B2bking {
 	        if (empty($company_name)){
 	            $company_name = '-';
 	        }
+	        $company_name = esc_html( $company_name );
 
 	        $b2b_enabled = get_user_meta($user_id, 'b2bking_b2buser', true);
 	        if ($b2b_enabled === 'yes'){
@@ -7232,6 +7233,7 @@ class B2bking {
 	                $group_name = 'B2C Users';
 	            }
 	        }
+	        $group_name = esc_html( $group_name );
 
 	        $approval_raw = get_user_meta($user_id, 'b2bking_account_approved', true);
 	        if (empty($approval_raw) || $approval_raw === 'yes'){
@@ -7242,7 +7244,7 @@ class B2bking {
 	            $approval_class = 'pending';
 	        }
 	        if ($approval_class === 'pending'){
-	            $approval_inner = '<a href="' . esc_attr(get_edit_user_link($user_id) . '#b2bking_registration_data_container') . '">' . $approval_text . '</a>';
+	            $approval_inner = '<a href="' . esc_url( get_edit_user_link( $user_id ) . '#b2bking_registration_data_container' ) . '">' . $approval_text . '</a>';
 	        } else {
 	            $approval_inner = $approval_text;
 	        }
@@ -7255,7 +7257,7 @@ class B2bking {
 	            $total_spent = b2bking()->get_customer_total_spent_without_tax($user_id);
 	        }
 
-	        $name_link = '<a href="'.esc_attr(get_edit_user_link($original_user_id)).'">'.esc_html($username).'</a>';
+	        $name_link = '<a href="' . esc_url( get_edit_user_link( $original_user_id ) ) . '">' . esc_html( $username ) . '</a>';
 
 	        // Rest of your row building code remains the same...
 	        $crm_hub_cell = '<div class="b2bking-crm-icons">'
@@ -7273,7 +7275,7 @@ class B2bking {
 	        		$credit_balance = 0;
 	        	}
 
-	        	$creditstring = '<td data-order="'.$credit_balance.'"><a href="'.get_edit_user_link($user_id).'#b2bking_user_credit_container">';
+	        	$creditstring = '<td data-order="' . esc_attr( $credit_balance ) . '"><a href="' . esc_url( get_edit_user_link( $user_id ) . '#b2bking_user_credit_container' ) . '">';
 
 	        	if ($credit_balance > 0){
 	        		$creditstring .= '-'.wc_price($credit_balance);
@@ -7294,7 +7296,7 @@ class B2bking {
 	        		$agent = '-';
 	        	} else {
 	        		$agent = new WP_User($agent);
-	        		$agent = '<td><a href="'.esc_attr(get_edit_user_link($agent->ID)).'">'.esc_html( $agent->user_login ).'</a></td>';
+	        		$agent = '<td><a href="' . esc_url( get_edit_user_link( $agent->ID ) ) . '">' . esc_html( $agent->user_login ) . '</a></td>';
 	        	}
 	        }
 
