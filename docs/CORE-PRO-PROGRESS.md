@@ -5217,3 +5217,15 @@ Added a regression test to prohibit `var` declarations and verify representative
 - Production minification [#50783775860](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783775860) passed; generated bundle committed as `bcfbf1fdd3315d44f79b8ccaa50110c0b8bbd883`.
 - WordPress/WooCommerce runtime smoke tests passed on PHP 8.2 and 8.5. The full runtime workflow [#50783775903](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783775903) is still running its Playwright acceptance steps.
 - Local Herd/manual browser acceptance was not run.
+
+
+## 346. Cream bulk-order — verify isolation between multiple forms (2026-12-21)
+
+**Files reviewed:** `public/assets/js/public.js`, `tests/js/public-script-declarations.test.js`.
+**Production code:** no changes required in this pass.
+
+Проверена изоляция нескольких Cream/bulk-order блоков на одной странице. Счётчик выбранных позиций и сумма работают с переданным `bulkOrderScope`; `activate_multiselect()` обновляет кнопку массового добавления, переключатель auto-add, подпись счётчика и окно корзины внутри той же области. Нижняя сумма выбирается через `scope.querySelector()`, а её состояние и оформление — через `jQuery(scope)`. Плавающая кнопка также получает локальные элементы активной формы.
+
+Для пересчёта вариаций используется текущая строка `currentline` и найденная через неё `currentBulkOrderForm`; второй проход и нижний итог ограничены текущей формой. Подсчёт количества других вариаций также ограничен ближайшей формой, когда она присутствует. Существующие регрессионные тесты проверяют scoping этих helpers, контролов и итогов; повторное изменение production-кода не потребовалось.
+
+**Validation:** Static CI [#50784073540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50784073540) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full runtime workflow [#50783775903](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783775903) remains in Playwright acceptance for Dynamic Rules / CRM Hub; WordPress/WooCommerce runtime smoke steps themselves passed on PHP 8.2 and 8.5.
