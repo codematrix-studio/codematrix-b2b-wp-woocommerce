@@ -1198,30 +1198,24 @@
 						}
 					}, { signal: b2bkingAdminEventsController.signal });
 
-					// Column visibility — custom dropdown using DataTableses'
-								});
-								if (!panelResponse.ok) {
-									throw new Error('CRM files panel request failed');
-								}
-								const panelHtml = await panelResponse.text();
-								if (Swal.getPopup() !== crmPopup) {
-									return;
-								}
-								Swal.update({ html: panelHtml, showCloseButton: true, showConfirmButton: false });
-								Swal.hideLoading();
-							} else {
-								window.location.reload();
-							}
-						} catch (error) {
-							if (typeof Swal !== 'undefined' && Swal.isVisible()) {
-								Swal.hideLoading();
-							}
-							showB2BKingAdminRequestError('CRM file upload or panel refresh', error);
-						}
-					});
-					frame.open();
+					// Column visibility — custom dropdown using DataTables column API.
+					function bkBuildColvisMenu() {
+						const $menu = $('#b2bking_dt_colvis_menu').empty();
+						customersTable.columns().every(function() {
+							const col = this;
+							const title = $(col.header()).text().trim();
+							const item = $('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
+								.toggleClass('b2bking-dt-colvis-active', col.visible())
+								.text(title);
+							item[0].addEventListener('click', function(event) {
+								event.stopPropagation();
+								col.visible(!col.visible());
+								this.classList.toggle('b2bking-dt-colvis-active', col.visible());
+							});
+							item.appendTo($menu);
+						});
 					}
-				});
+				}
 			}
 
 			// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.
