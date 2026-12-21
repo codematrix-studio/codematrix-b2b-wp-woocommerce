@@ -369,7 +369,8 @@ test('B2B Customers page loads the dedicated CRM Hub and table stylesheets', asy
   page.on('response', response => {
     if (
       response.url().includes('/admin/assets/css/crm-hub.css') ||
-      response.url().includes('/admin/assets/css/customers-table.css')
+      response.url().includes('/admin/assets/css/customers-table.css') ||
+      response.url().includes('/admin/assets/js/crm-hub-admin.js')
     ) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
@@ -380,14 +381,17 @@ test('B2B Customers page loads the dedicated CRM Hub and table stylesheets', asy
   });
   expect(response?.status(), 'B2B Customers page HTTP status').toBe(200);
   await expect(page.locator('#b2bking_admin_customers_table')).toBeVisible();
+  await page.waitForFunction(() => typeof window.b2bkingInitializeCrmHubAdmin === 'function');
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]')).toHaveCount(1);
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/customers-table.css"]')).toHaveCount(1);
 
-  expect(assetResponses).toHaveLength(2);
+  expect(assetResponses).toHaveLength(3);
   const crmStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/crm-hub.css'));
   const customersStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/customers-table.css'));
+  const crmScriptResponse = assetResponses.find(item => item.url.includes('/admin/assets/js/crm-hub-admin.js'));
   expect(crmStyleResponse?.status, 'CRM Hub stylesheet must load successfully').toBe(200);
   expect(customersStyleResponse?.status, 'Customers table stylesheet must load successfully').toBe(200);
+  expect(crmScriptResponse?.status, 'CRM Hub admin module must load successfully').toBe(200);
 
 });
 
@@ -397,7 +401,8 @@ test('Customers AJAX navigation loads its table stylesheet on demand', async ({ 
   page.on('response', response => {
     if (
       response.url().includes('/admin/assets/css/crm-hub.css') ||
-      response.url().includes('/admin/assets/css/customers-table.css')
+      response.url().includes('/admin/assets/css/customers-table.css') ||
+      response.url().includes('/admin/assets/js/crm-hub-admin.js')
     ) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
@@ -411,19 +416,22 @@ test('Customers AJAX navigation loads its table stylesheet on demand', async ({ 
 
   await page.evaluate(() => window.page_switch('customers'));
   await expect(page.locator('#b2bking_admin_customers_table')).toBeVisible({ timeout: 30000 });
+  await page.waitForFunction(() => typeof window.b2bkingInitializeCrmHubAdmin === 'function');
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]')).toHaveCount(1);
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/customers-table.css"]')).toHaveCount(1);
-  expect(assetResponses).toHaveLength(2);
+  expect(assetResponses).toHaveLength(3);
   const crmStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/crm-hub.css'));
   const customersStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/customers-table.css'));
+  const crmScriptResponse = assetResponses.find(item => item.url.includes('/admin/assets/js/crm-hub-admin.js'));
   expect(crmStyleResponse?.status).toBe(200);
   expect(customersStyleResponse?.status).toBe(200);
+  expect(crmScriptResponse?.status, 'CRM Hub module must load before AJAX Customers content is initialized').toBe(200);
 });
 
 test('CRM profile loads Customer Pricing dependencies before their consumer scripts', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];
-  const requiredAssetPattern = /sweetalert2\.all\.min\.js|adminglobal\.js|select2(?:\.full)?\.min\.(?:js|css)|popper\.min\.js|tippy\.min\.js|customer-pricing\.js/i;
+  const requiredAssetPattern = /crm-hub-admin\\.js|sweetalert2\.all\.min\.js|adminglobal\.js|select2(?:\.full)?\.min\.(?:js|css)|popper\.min\.js|tippy\.min\.js|customer-pricing\.js/i;
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
     if (requiredAssetPattern.test(response.url())) {
@@ -449,6 +457,7 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
     item.id.endsWith('-js') && item.url.includes(needle)
   );
   const positions = {
+    crmHubAdmin: indexOfScript('/admin/assets/js/crm-hub-admin.js'),
     sweetalert: indexOfScript('/sweetalert/sweetalert2.all.min.js'),
     popper: indexOfScript('/popper/popper.min.js'),
     tippy: indexOfScript('/popper/tippy.min.js'),
@@ -457,6 +466,8 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
     admin: indexOfScript('/admin/assets/js/adminglobal.js')
   };
 
+  expect(positions.crmHubAdmin, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
+  expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(positions.crmHubAdmin);
   expect(positions.sweetalert, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
   expect(positions.popper, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
   expect(positions.tippy, JSON.stringify(positions)).toBeGreaterThan(positions.popper);
@@ -490,7 +501,7 @@ for (const screen of [
 
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('response', response => {
-      if (response.url().includes('adminglobal.js') || response.url().includes('sweetalert2') || response.url().includes('chartist') || response.url().includes('jquery.dataTables') || response.url().includes('color-picker.min.js')) {
+      if (response.url().includes('crm-hub-admin.js') || response.url().includes('adminglobal.js') || response.url().includes('sweetalert2') || response.url().includes('chartist') || response.url().includes('jquery.dataTables') || response.url().includes('color-picker.min.js')) {
         loadedAssets.push({ url: response.url(), status: response.status() });
       }
     });
@@ -505,6 +516,7 @@ for (const screen of [
     );
 
     expect(loadedAssets.some(item => item.url.includes('adminglobal.js')), 'shared B2BKing admin script is loaded').toBe(true);
+    expect(loadedAssets.some(item => item.url.includes('crm-hub-admin.js')), 'dedicated CRM Hub interaction module is loaded').toBe(true);
     expect(loadedAssets.some(item => item.url.includes('sweetalert2')), 'SweetAlert2 is loaded').toBe(true);
     expect(loadedAssets.filter(item => item.url.includes('adminglobal.js') || item.url.includes('sweetalert2')).every(item => item.status === 200)).toBe(true);
     expect(loadedAssets.some(item => item.url.includes('chartist') || item.url.includes('jquery.dataTables')), 'dashboard and DataTables libraries stay off user profile screens').toBe(false);
