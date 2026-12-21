@@ -2205,3 +2205,14 @@ test('Cream cart-icon counts read from the active form and synchronize all form 
   assert.ok(singleAdd.includes('set_cream_cart_icon_count(newcurrentqtycorner)'));
   assert.equal(singleAdd.includes("$('#b2bking_bulkorder_cream_filter_cart_text')"), false);
 });
+
+
+test('Cream View Cart close hides only the button in the clicked form', () => {
+  const closeHandler = source
+    .split("const closeButton = event.target.closest('.b2bking_cream_view_cart_close');")[1]
+    .split('event.stopPropagation();')[0];
+
+  assert.ok(closeHandler.includes("closeButton.closest('#b2bking_cream_view_cart')"));
+  assert.ok(closeHandler.includes("viewCartButton.classList.add('hidden')"));
+  assert.equal(closeHandler.includes("document.querySelectorAll('#b2bking_cream_view_cart')"), false);
+});
