@@ -151,6 +151,13 @@ JSZip 3.1.3 попадает в два прежних advisory:
 
 **Risk conclusion:** собственные штатные CSV/PDF сценарии не вызывают JSZip и не попадают в описанный loadAsync path. Тем не менее vendored 3.1.3 остаётся устаревшим; integrations, которые opt in filter для XLSX, должны учитывать старые advisory. Не заменять автоматически на 3.10.2: advisory CVE-2026-152875 затрагивает именно диапазон 3.8.0–3.10.2 и patched release пока не указан. Удаление файла или обновление выполняется отдельно после решения по compatibility/API и расширения export acceptance.
 
+**Validation:**
+- Static CI [#50817115891](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50817115891) passed on PHP 8.2, 8.3, 8.4 and 8.5; regression covers both admin enqueue methods and verifies the opt-in dependency contract.
+- Runtime CI [#50817116080](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50817116080) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps.
+- Playwright browser suite: 46/46 passed on PHP 8.2 and 46/46 passed on PHP 8.5. Test 22/46 confirms JSZip is not requested on the built-in Customers page, the JSZip global is absent, and CSV/PDF exports still trigger browser downloads.
+- The opt-in=true path is retained by filter and covered statically; a third-party integration enabling XLSX has not been separately exercised in Runtime CI.
+- No local Herd/manual export acceptance was performed in this pass.
+
 ### Прочие версии
 
 - **pdfmake 0.2.8:** CVE-2026-155673 в этом проходе перечисляет диапазон 0.3.8–0.3.16; текущий 0.2.8 не входит в указанный диапазон. Это не означает отсутствия любых других уязвимостей.
