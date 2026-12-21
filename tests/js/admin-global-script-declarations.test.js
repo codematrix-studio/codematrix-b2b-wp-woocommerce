@@ -22,10 +22,10 @@ const productFormAdminSource = fs.readFileSync(
 
 
 test('CRM profile screens omit Select2 because their controls use native selects', () => {
-  assert.ok(source.includes("if ( !$is_user_profile_screen && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {"));
-  assert.ok(source.includes("self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen, !$is_user_profile_screen );"));
-  assert.ok(source.includes("$load_select2 && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options'"));
-  assert.ok(source.includes("$load_select2 = true"));
+  assert.ok(productFormAdminSource.includes("if ( !$is_user_profile_screen && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {"));
+  assert.ok(productFormAdminSource.includes("self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen, !$is_user_profile_screen );"));
+  assert.ok(productFormAdminSource.includes("$load_select2 && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options'"));
+  assert.ok(productFormAdminSource.includes("$load_select2 = true"));
 });
 
 test('oversized product form transport is isolated and enqueued only on product editors', () => {
