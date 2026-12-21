@@ -5229,3 +5229,15 @@ Added a regression test to prohibit `var` declarations and verify representative
 Для пересчёта вариаций используется текущая строка `currentline` и найденная через неё `currentBulkOrderForm`; второй проход и нижний итог ограничены текущей формой. Подсчёт количества других вариаций также ограничен ближайшей формой, когда она присутствует. Существующие регрессионные тесты проверяют scoping этих helpers, контролов и итогов; повторное изменение production-кода не потребовалось.
 
 **Validation:** Static CI [#50784073540](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50784073540) passed on PHP 8.2, 8.3, 8.4 and 8.5. Full runtime workflow [#50783775903](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50783775903) remains in Playwright acceptance for Dynamic Rules / CRM Hub; WordPress/WooCommerce runtime smoke steps themselves passed on PHP 8.2 and 8.5.
+
+
+## 347. Cream quantity handler — lock in explicit state refresh (2026-12-21)
+
+**Regression-test file:** `tests/js/public-script-declarations.test.js`.
+**Test commit:** `b3c12bf206924d6e57352f52db8823af0bc1a48e`.
+
+В повторном аудите проверены оставшиеся вызовы jQuery `.trigger('input')` в Cream quantity handler. Они используются только при синхронизации checkbox с введённым количеством. После смены состояния обработчик явно вызывает `activate_multiselect(bulkOrderScope)`; для строк с суммируемыми вариациями отдельно вызывает `calculateBulkOrderTotals()`. Поэтому эти вызовы не являются пропущенным обновлением счётчиков или цены, в отличие от программных снятий выделения в остальных обработчиках, для которых ранее добавлена нативная отправка события.
+
+Регрессионный тест теперь прямо проверяет оба пути обновления: активацию multiselect и пересчёт суммируемых вариаций.
+
+**Final verification:** Static CI [#50785867917](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50785867917) passed on PHP 8.2, 8.3, 8.4 and 8.5. Each matrix job passed all 14 steps. Standalone validation tests: 100 passed, 0 failed. JavaScript regression tests: 777 passed, 0 failed. Production bundle verification and syntax checks passed.
