@@ -5241,3 +5241,24 @@ Added a regression test to prohibit `var` declarations and verify representative
 Регрессионный тест теперь прямо проверяет оба пути обновления: активацию multiselect и пересчёт суммируемых вариаций.
 
 **Final verification:** Static CI [#50785867917](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50785867917) passed on PHP 8.2, 8.3, 8.4 and 8.5. Each matrix job passed all 14 steps. Standalone validation tests: 100 passed, 0 failed. JavaScript regression tests: 777 passed, 0 failed. Production bundle verification and syntax checks passed.
+
+
+## 348. Cream bulk-order — add full browser acceptance for multi-form selection and cart submission (2026-12-21)
+
+**Browser test:** `tests/browser/cream-bulk-order.spec.cjs`.
+**Fixture seed/cleanup:** `tests/runtime/wp-cream-bulk-order-browser-seed.php`, `tests/runtime/wp-cream-bulk-order-browser-cleanup.php`.
+**Workflow:** `.github/workflows/wp-runtime-smoke.yml`.
+**Test commits:** `3597992149f850ab71ac479b59a8c80ae4d0bb69`, `6a3e844d2f0a3864891835f3a241cf70e4a45d64`, `0e05e97a1718b2966934fa7f3e0f9321676b7bfb`, `5bdbc73d4bed4aaee7d87589ae4426d215527de1`.
+
+Добавлен полноценный Playwright acceptance-сценарий Cream bulk-order на реальном WordPress + WooCommerce стенде. Seed создаёт три одноразовых товара и страницу с двумя независимыми Cream-формами; cleanup удаляет страницу/товары и восстанавливает исходные значения затрагиваемых настроек даже при неуспешной browser-проверке.
+
+Сценарий проверяет загрузку товаров реальным `b2bking_ajax_search`, соответствие строк идентификаторам товаров, независимость выбранного состояния между двумя формами, действие Clear All только внутри активной формы, снятие выделения при нулевом количестве, а также массовое добавление двух выбранных товаров через реальные stock-lookup и bulk-add AJAX actions. После добавления тест читает WooCommerce Store API cart и подтверждает количество Alpha = 2 и Beta = 3.
+
+Для CI-установки WordPress без pretty permalinks используются query URL для страницы fixture и `?rest_route=/wc/store/v1/cart` для Store API. Это не изменяет production-поведение сайта и позволяет проверить корзину без зависимости от rewrite rules.
+
+**Validation:**
+- Static CI [#50795366004](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50795366004) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- WordPress/WooCommerce Runtime [#50795366123](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50795366123) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps with zero failures.
+- Playwright browser acceptance: 42/42 passed on PHP 8.2 and 42/42 passed on PHP 8.5. Cream bulk-order is test 20/42 in both runs.
+- Runtime smoke, fixtures seed/cleanup, Dynamic Rules HTTP, MyISAM Price Storage, MCP transport, deactivation/reactivation and activation without WooCommerce all passed.
+- Production JavaScript was not changed in this pass. Local Herd/manual acceptance was not run.
