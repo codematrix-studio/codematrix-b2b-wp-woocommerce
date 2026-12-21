@@ -211,7 +211,7 @@ test('B2BKing AJAX navigation lazily loads Chartist before rendering Dashboard c
 test('B2BKing AJAX navigation loads report CSV/PDF export assets on demand', async ({ page }) => {
   const assetResponses = [];
   page.on('response', response => {
-    if (/jquery\\.dataTables|dataTables\\.buttons|pdfmake|vfs_fonts|buttons\\.(print|colVis|html5)/i.test(response.url())) {
+    if (['jquery.dataTables', 'dataTables.buttons', 'pdfmake', 'vfs_fonts', 'buttons.print', 'buttons.colVis', 'buttons.html5'].some(asset => response.url().includes(asset))) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
   });
@@ -232,12 +232,12 @@ test('B2BKing AJAX navigation loads report CSV/PDF export assets on demand', asy
   })).toBe(true);
 
   const requestedUrls = assetResponses.map(item => item.url);
-  expect(requestedUrls.some(url => /jquery\\.dataTables\\.min\\.js/i.test(url))).toBe(true);
-  expect(requestedUrls.some(url => /dataTables\\.buttons\\.min\\.js/i.test(url))).toBe(true);
-  expect(requestedUrls.some(url => /pdfmake\\.min\\.js/i.test(url))).toBe(true);
-  expect(requestedUrls.some(url => /vfs_fonts\\.js/i.test(url))).toBe(true);
-  expect(requestedUrls.some(url => /buttons\\.html5\\.min\\.js/i.test(url))).toBe(true);
-  expect(requestedUrls.some(url => /buttons\\.(print|colVis)\\.min\\.js/i.test(url))).toBe(false);
+  expect(requestedUrls.some(url => url.includes('jquery.dataTables.min.js'))).toBe(true);
+  expect(requestedUrls.some(url => url.includes('dataTables.buttons.min.js'))).toBe(true);
+  expect(requestedUrls.some(url => url.includes('pdfmake.min.js'))).toBe(true);
+  expect(requestedUrls.some(url => url.includes('vfs_fonts.js'))).toBe(true);
+  expect(requestedUrls.some(url => url.includes('buttons.html5.min.js'))).toBe(true);
+  expect(requestedUrls.some(url => url.includes('buttons.print.min.js') || url.includes('buttons.colVis.min.js'))).toBe(false);
   expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
 });
 
