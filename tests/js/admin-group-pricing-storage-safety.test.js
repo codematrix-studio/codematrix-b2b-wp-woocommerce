@@ -23,7 +23,7 @@ function extractBetween(startMarker, endMarker, label) {
 test('Admin group-pricing collapse preferences tolerate blocked localStorage', () => {
   const storageHelpers = extractBetween(
     '\t\tfunction getB2BKingAdminLocalStorageItem(key) {',
-    '\t\t// Compact only classic product forms',
+    '\t\tconst buttonclass = \'b2bking-btn-gray\';',
     'Admin group-pricing storage helpers'
   );
 
