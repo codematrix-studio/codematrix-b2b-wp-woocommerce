@@ -6179,7 +6179,11 @@ const datavar = {
 	       	            }
 	       	        } else {
 	       	            $row.attr('style', 'display: none !important');
-	       	            $row.find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
+	       	            const checkbox = $row.find('.b2bking_cream_select_checkbox')[0];
+	       	            if (checkbox && checkbox.checked){
+	       	                checkbox.checked = false;
+	       	                checkbox.dispatchEvent(new Event('input', {bubbles:true}));
+	       	            }
 	       	        }
 	       	    });
 
