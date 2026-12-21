@@ -9,6 +9,14 @@ const source = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/admin.js'),
   'utf8'
 );
+const adminPhpSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/class-b2bking-admin.php'),
+  'utf8'
+);
+const adminGlobalSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/adminglobal.js'),
+  'utf8'
+);
 
 test('B2BKing admin.js uses block-scoped declarations for local state', () => {
   assert.doesNotMatch(source, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -21,4 +29,29 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
       name + ' must remain a mutable block-scoped binding'
     );
   }
+});
+
+
+test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loaded for AJAX navigation', () => {
+  const enqueueBlock = adminPhpSource
+    .split("if ( $is_b2bking_admin_screen ) {")[1]
+    .split("// The shared script and its localized data")[0];
+
+  assert.ok(enqueueBlock.includes("wp_enqueue_style ('chartist'"));
+  assert.ok(enqueueBlock.includes('if ( $is_b2bking_dashboard_or_reports_screen ) {'));
+  assert.ok(enqueueBlock.includes("wp_enqueue_script('chartist'"));
+  assert.ok(enqueueBlock.includes("wp_enqueue_script('chartist-plugin-tooltip'"));
+
+  const dependencies = adminPhpSource
+    .split('private static function get_global_admin_script_dependencies')[1]
+    .split('function load_global_admin_resources')[0];
+  assert.ok(dependencies.includes('if ( $is_dashboard_or_reports_page )'));
+  assert.ok(dependencies.includes("$dependencies[] = 'chartist-plugin-tooltip';"));
+  assert.ok(adminPhpSource.includes("'chartisturl' => add_query_arg("));
+  assert.ok(adminPhpSource.includes("'chartisttooltipurl' => add_query_arg("));
+
+  assert.ok(adminGlobalSource.includes('function ensureB2BKingChartistAssets()'));
+  assert.ok(adminGlobalSource.includes("loadB2BKingAdminScript(b2bking.chartisturl, 'b2bking-chartist-ajax-js')"));
+  assert.ok(adminGlobalSource.includes("loadB2BKingAdminScript(b2bking.chartisttooltipurl, 'b2bking-chartist-tooltip-ajax-js')"));
+  assert.ok(adminGlobalSource.includes('ensureB2BKingChartistAssets().then(function()'));
 });
