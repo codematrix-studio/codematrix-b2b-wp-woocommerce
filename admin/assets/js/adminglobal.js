@@ -193,6 +193,74 @@
 				controller === b2bkingAdminEventsController &&
 				!!controller && !controller.signal.aborted;
 		}
+
+		let b2bkingChartistAssetsPromise = null;
+
+		function loadB2BKingAdminScript(url, scriptId) {
+			return new Promise(function(resolve, reject) {
+				const existingScript = document.getElementById(scriptId);
+				if (existingScript && existingScript.dataset.b2bkingLoaded === '1') {
+					resolve();
+					return;
+				}
+
+				const script = existingScript || document.createElement('script');
+				script.id = scriptId;
+				script.src = url;
+				script.async = false;
+				script.addEventListener('load', function() {
+					script.dataset.b2bkingLoaded = '1';
+					resolve();
+				}, { once: true });
+				script.addEventListener('error', function() {
+					if (script.parentNode) script.parentNode.removeChild(script);
+					reject(new Error('Dashboard chart asset could not be loaded.'));
+				}, { once: true });
+
+				if (!existingScript) {
+					document.head.appendChild(script);
+				}
+			});
+		}
+
+		function ensureB2BKingChartistAssets() {
+			if (window.Chartist && typeof window.Chartist.Line === 'function' &&
+				window.Chartist.plugins && typeof window.Chartist.plugins.tooltip === 'function') {
+				return Promise.resolve();
+			}
+
+			if (b2bkingChartistAssetsPromise) {
+				return b2bkingChartistAssetsPromise;
+			}
+
+			if (!b2bking.chartisturl || !b2bking.chartisttooltipurl) {
+				return Promise.reject(new Error('Dashboard chart asset URLs are unavailable.'));
+			}
+
+			let chartistPromise = Promise.resolve();
+			if (!window.Chartist || typeof window.Chartist.Line !== 'function') {
+				chartistPromise = loadB2BKingAdminScript(b2bking.chartisturl, 'b2bking-chartist-ajax-js');
+			}
+
+			b2bkingChartistAssetsPromise = chartistPromise.then(function() {
+				if (!window.Chartist || typeof window.Chartist.Line !== 'function') {
+					throw new Error('Chartist did not initialize after its script loaded.');
+				}
+				if (window.Chartist.plugins && typeof window.Chartist.plugins.tooltip === 'function') {
+					return;
+				}
+				return loadB2BKingAdminScript(b2bking.chartisttooltipurl, 'b2bking-chartist-tooltip-ajax-js');
+			}).then(function() {
+				if (!window.Chartist.plugins || typeof window.Chartist.plugins.tooltip !== 'function') {
+					throw new Error('Chartist tooltip plugin did not initialize.');
+				}
+			});
+
+			return b2bkingChartistAssetsPromise.catch(function(error) {
+				b2bkingChartistAssetsPromise = null;
+				throw error;
+			});
+		}
 		const availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
 		const availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
 		const availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
@@ -1221,52 +1289,63 @@
 				});
 			}
 
-			// Dashboard
+			// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.
 			if ($(".b2bkingpreloader").val()!== undefined){
-				if (jQuery('#b2bking_admin_dashboard-css').val() === undefined){
-					// add it to page
-					jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+b2bking.dashboardstyleurl+'" media="all">');
-				}
-				jQuery('#b2bking_admin_dashboard-css').prop('disabled', false);
+				const dashboardPageGeneration = b2bkingAdminPageGeneration;
 
-				scheduleAdminPageTimeout(function(){
-					// hide preloader and show page
-					$(".b2bkingpreloader").fadeOut();
-					$(".b2bking_dashboard_page_wrapper").show();
-
-					if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
-						// reports
-					} else {
-						// dashboard
-						// draw chart
-						drawDashboardSalesChart();
-						document.getElementById('b2bking_dashboard_days_select')?.addEventListener('change', drawDashboardSalesChart);
+				ensureB2BKingChartistAssets().then(function(){
+					if (dashboardPageGeneration !== b2bkingAdminPageGeneration) {
+						return;
 					}
-					
-					//failsafe in case the page did not show, try again in 50 ms
+
+					if (jQuery('#b2bking_admin_dashboard-css').val() === undefined){
+						jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+b2bking.dashboardstyleurl+'" media="all">');
+					}
+					jQuery('#b2bking_admin_dashboard-css').prop('disabled', false);
+
 					scheduleAdminPageTimeout(function(){
-						dashboard_failsafe();
-					}, 60);	
-					scheduleAdminPageTimeout(function(){
-						dashboard_failsafe();
-					}, 110);
-					scheduleAdminPageTimeout(function(){
-						dashboard_failsafe();
-					}, 150);
-					scheduleAdminPageTimeout(function(){
-						dashboard_failsafe();
-					}, 350);		
-					
-				}, 35);
-				
+						$(".b2bkingpreloader").fadeOut();
+						$(".b2bking_dashboard_page_wrapper").show();
+
+						if (!jQuery('body').hasClass('b2bking_page_b2bking_reports')){
+							drawDashboardSalesChart();
+							document.getElementById('b2bking_dashboard_days_select')?.addEventListener('change', drawDashboardSalesChart);
+						}
+
+						scheduleAdminPageTimeout(function(){ dashboard_failsafe(); }, 60);
+						scheduleAdminPageTimeout(function(){ dashboard_failsafe(); }, 110);
+						scheduleAdminPageTimeout(function(){ dashboard_failsafe(); }, 150);
+						scheduleAdminPageTimeout(function(){ dashboard_failsafe(); }, 350);
+					}, 35);
+				}).catch(function(error){
+					if (dashboardPageGeneration !== b2bkingAdminPageGeneration) {
+						return;
+					}
+					jQuery(".b2bkingpreloader").hide();
+					jQuery(".b2bking_dashboard_page_wrapper").show();
+					showB2BKingAdminRequestError('Dashboard chart library loading', error);
+				});
 			} else {
 				jQuery('#b2bking_admin_dashboard-css').prop('disabled', true);
 			}
 
-			// reports
-			// load first chart in reports
+			// Reports data requests can start as soon as the chart library and tooltip plugin are ready.
+			const reportsPageGeneration = b2bkingAdminPageGeneration;
 			scheduleAdminPageTimeout(function(){
-				$('#b2bking_reports_link_thismonth').click();
+				if (!jQuery('.b2bking_reports_page_wrapper').length) {
+					return;
+				}
+				ensureB2BKingChartistAssets().then(function(){
+					if (reportsPageGeneration !== b2bkingAdminPageGeneration ||
+						!jQuery('.b2bking_reports_page_wrapper').length) {
+						return;
+					}
+					$('#b2bking_reports_link_thismonth').click();
+				}).catch(function(error){
+					if (reportsPageGeneration === b2bkingAdminPageGeneration) {
+						showB2BKingAdminRequestError('Reports chart library loading', error);
+					}
+				});
 			}, 150);
 
 			set_registration_fields_opacity();
