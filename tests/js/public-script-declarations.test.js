@@ -480,6 +480,9 @@ test('bulk order add-to-cart request uses immutable local bindings', () => {
 });
 
 test('bulk order add-to-cart reads form state through native DOM and retains WooCommerce refresh bridge', () => {
+  assert.ok(bulkOrderAddCartHandler.includes("const checkbox = $(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox')[0];"));
+  assert.ok(bulkOrderAddCartHandler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
+  assert.equal(bulkOrderAddCartHandler.includes(".find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input')"), false);
   assert.ok(bulkOrderAddCartHandler.includes("document.getElementById('b2bking_purchase_list_quantity_rules')"));
   assert.ok(bulkOrderAddCartHandler.includes("bulkOrderScope.querySelector('.b2bking_bulkorder_form_container_content_line_qty:invalid')"));
   assert.ok(bulkOrderAddCartHandler.includes("bulkOrderScope.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product')"));
@@ -1064,8 +1067,11 @@ test('Cream clear-all selection only clears checkboxes in the clicked form', () 
     .split("document.body.addEventListener('click', function(event){")[0];
   assert.ok(handler.includes("const bulkOrderContainer = clearAllButton.closest('.b2bking_bulkorder_container_final');"));
   assert.ok(handler.includes('const bulkOrderScope = bulkOrderContainer || document;'));
-  assert.ok(handler.includes("jQuery(bulkOrderScope).find('.b2bking_cream_select_checkbox').prop('checked', false);"));
+  assert.ok(handler.includes("jQuery(bulkOrderScope).find('.b2bking_cream_select_checkbox').each(function(){"));
+  assert.ok(handler.includes('checkbox.checked = false;'));
+  assert.ok(handler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
   assert.ok(handler.includes('activate_multiselect(bulkOrderScope);'));
+  assert.equal(handler.includes(".prop('checked', false).trigger('input')"), false);
   assert.equal(handler.includes("document.querySelectorAll('.b2bking_cream_select_checkbox')"), false);
 });
 
@@ -1192,6 +1198,9 @@ test('Cream multi-add cart submission uses immutable request and response snapsh
 
   assert.ok(bulkOrderAddMultipleCartHandler.includes('newqtyaddable = qtyaddable-qty;'));
   assert.ok(bulkOrderAddMultipleCartHandler.includes('newqtyaddable > 0'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('if (!checkbox.checked) return;'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
+  assert.equal(bulkOrderAddMultipleCartHandler.includes(".prop('checked', false).trigger('input')"), false);
 
   assert.ok(bulkOrderAddMultipleCartHandler.includes('let currentqty = parseInt('));
   assert.ok(bulkOrderAddMultipleCartHandler.includes('currentqty = parseFloat('));
