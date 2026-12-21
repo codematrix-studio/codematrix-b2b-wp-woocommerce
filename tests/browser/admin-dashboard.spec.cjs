@@ -350,7 +350,10 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
 test('B2B Customers page loads the dedicated CRM Hub and table stylesheets', async ({ page }) => {
   const assetResponses = [];
   page.on('response', response => {
-    if (response.url().includes('/admin/assets/css/crm-hub.css')) {
+    if (
+      response.url().includes('/admin/assets/css/crm-hub.css') ||
+      response.url().includes('/admin/assets/css/customers-table.css')
+    ) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
   });
@@ -363,9 +366,10 @@ test('B2B Customers page loads the dedicated CRM Hub and table stylesheets', asy
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]')).toHaveCount(1);
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/customers-table.css"]')).toHaveCount(1);
 
-  expect(assetResponses).toHaveLength(1);
-  expect(assetResponses[0].status).toBe(200);
+  expect(assetResponses).toHaveLength(2);
+  const crmStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/crm-hub.css'));
   const customersStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/customers-table.css'));
+  expect(crmStyleResponse?.status, 'CRM Hub stylesheet must load successfully').toBe(200);
   expect(customersStyleResponse?.status, 'Customers table stylesheet must load successfully').toBe(200);
 
 });
