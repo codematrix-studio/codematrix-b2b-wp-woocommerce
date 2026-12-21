@@ -266,7 +266,7 @@ test('Shared CRM admin script loads on profiles without optional Select2 and too
   const pluginOptionalAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
     nodes
       .map(node => node.src || node.href)
-      .filter(url => /\\/includes\\/assets\\/lib\\/(?:select2|popper)\\//i.test(url))
+      .filter(url => url.includes('/includes/assets/lib/select2/') || url.includes('/includes/assets/lib/popper/'))
   );
   expect(pluginOptionalAssets, 'B2BKing optional Select2 and tooltip assets stay off CRM profile screens').toEqual([]);
   expect(assetResponses.some(item => item.url.includes('/sweetalert/sweetalert2.all.min.js')), 'SweetAlert2 must load for CRM actions').toBe(true);
