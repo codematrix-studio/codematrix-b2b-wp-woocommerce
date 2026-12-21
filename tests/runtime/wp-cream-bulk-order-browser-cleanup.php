@@ -6,6 +6,13 @@ if (!defined('ABSPATH')) {
     exit(1);
 }
 
+foreach (array('cm-cream-public-no-datatables', 'cm-cream-public-purchase-lists') as $slug) {
+    $fixture_page = get_page_by_path($slug, OBJECT, 'page');
+    if ($fixture_page) {
+        wp_delete_post($fixture_page->ID, true);
+    }
+}
+
 $page = get_page_by_path('cm-cream-bulk-order-browser', OBJECT, 'page');
 if ($page) {
     wp_delete_post($page->ID, true);
@@ -29,6 +36,7 @@ $fixture_options = array(
     'b2bking_all_products_visible_all_users_setting',
     'b2bking_search_each_variation_setting',
     'b2bking_order_form_creme_cart_button_setting',
+    'b2bking_enable_purchase_lists_setting',
 );
 
 foreach ($fixture_options as $option_name) {
