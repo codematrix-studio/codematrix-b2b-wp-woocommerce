@@ -10,6 +10,11 @@ const source = fs.readFileSync(
   'utf8'
 );
 
+const publicPhpSource = fs.readFileSync(
+  path.resolve(__dirname, '../../public/class-b2bking-public.php'),
+  'utf8'
+);
+
 const accountingSubtotalState = source.split('function b2bking_format_price_via_ajax')[0];
 const vatPreferenceHelper = source.split('function b2bking_get_vat(){')[1].split('// Blocks Cart')[0];
 const themeIntegrationSetup = source.split('// Интеграции с темами')[1].split('// Amedeo:')[0];
@@ -2215,4 +2220,17 @@ test('Cream View Cart close hides only the button in the clicked form', () => {
   assert.ok(closeHandler.includes("closeButton.closest('#b2bking_cream_view_cart')"));
   assert.ok(closeHandler.includes("viewCartButton.classList.add('hidden')"));
   assert.equal(closeHandler.includes("document.querySelectorAll('#b2bking_cream_view_cart')"), false);
+});
+
+
+test('public DataTables enqueue is scoped to purchase-lists surfaces by default', () => {
+  const enqueueBlock = publicPhpSource
+    .split('// only load for B2B users')[1]
+    .split('// if offers shortcode is used')[0];
+
+  assert.ok(enqueueBlock.includes("get_option('b2bking_purchaselists_endpoint_setting', 'purchase-lists')"));
+  assert.ok(enqueueBlock.includes('is_account_page() && is_wc_endpoint_url($purchase_lists_endpoint)'));
+  assert.ok(enqueueBlock.includes("has_shortcode($queried_object->post_content, 'b2bking_purchaselists')"));
+  assert.ok(enqueueBlock.includes("apply_filters('b2bking_load_datatables', $should_load_datatables)"));
+  assert.equal(enqueueBlock.includes("apply_filters('b2bking_load_datatables', true)"), false);
 });
