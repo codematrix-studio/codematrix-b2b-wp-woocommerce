@@ -3,7 +3,7 @@
 **Дата:** 2026-12-21  
 **Ветка:** main  
 **Базовый commit:** febfa74b8d8f1ce14c4cefff41563e45c1dff1b9  
-**Статус:** source audit completed; production loading rules not changed in this pass.
+**Статус:** scoped loading implemented; automated regression added; CI result pending.
 
 ## Цель
 
@@ -20,9 +20,9 @@
 
 ## Текущая загрузка
 
-В `admin/class-b2bking-admin.php::load_global_admin_resources($hook)` все DataTables assets, Buttons extensions, pdfmake и VFS подключаются внутри общего условия `$is_b2bking_admin_screen`. Оно охватывает значительно больше экранов, чем найденные штатные места использования.
+В `admin/class-b2bking-admin.php::load_global_admin_resources($hook)` DataTables assets, Buttons extensions, pdfmake и VFS теперь подключаются по целевым экранам Customers/Reports и редактору Offer. На остальных экранах эти зависимости не запрашиваются по умолчанию.
 
-Отдельный `load_customers_resources($hook)` повторно регистрирует DataTables/Buttons/pdfmake на странице Customers. WordPress handles не загружаются дважды, но логика загрузки распределена между двумя методами.
+`load_customers_resources($hook)` сохраняет собственную загрузку ресурсов Customers. Повторные enqueue в общем методе безопасны благодаря WordPress script/style handles.
 
 Offer editor отдельно получает pdfmake/VFS при открытии `post.php` для post type `b2bking_offer`.
 
@@ -37,10 +37,10 @@ Offer editor отдельно получает pdfmake/VFS при открыти
 1. DataTables core, Buttons core, HTML5 Buttons, Print и ColVis оставить на Customers и Reports — до отдельного решения о совместимости внешних расширений.
 2. pdfmake и VFS оставить на Customers, Reports и редакторе B2BKing Offer.
 3. На остальных B2BKing admin screens не загружать эти export dependencies по умолчанию.
-4. Перед изменением предусмотреть документированный filter для интеграций, которым нужно принудительно подключать admin export assets на других экранах. Не менять существующий `b2bking_load_jszip` contract.
+4. Для интеграций предусмотрен filter `b2bking_load_admin_export_assets` (аргументы: default, hook, признак B2BKing admin screen, post type). Не менять существующий `b2bking_load_jszip` contract.
 5. Не удалять DataTables, Buttons, pdfmake или их vendor-файлы в рамках оптимизации загрузки.
 
-Это целевая схема, а не уже внесённое изменение.
+Изменение реализовано в `load_global_admin_resources($hook)`. Browser regression проверяет отсутствие DataTables/pdfmake на Settings; полный CI и локальная Herd-приёмка должны быть подтверждены отдельно.
 
 ## Обязательная приёмка до/после изменения
 

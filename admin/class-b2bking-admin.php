@@ -15656,7 +15656,27 @@ class B2bking_Admin{
 
 			if ( $is_b2bking_admin_screen ) {
 				wp_enqueue_media();
+			}
 
+			// Export libraries are needed by Customers, Reports and the Offer editor,
+			// not by every B2BKing admin screen. Integrations can opt in on other screens.
+			$b2bking_page_prefix = strtolower( esc_html__( 'b2bking', 'b2bking' ) );
+			$is_b2bking_export_table_screen = in_array( $hook, array(
+				$b2bking_page_prefix . '_page_b2bking_customers',
+				'b2bking_page_b2bking_customers',
+				$b2bking_page_prefix . '_page_b2bking_reports',
+				'b2bking_page_b2bking_reports',
+			), true );
+			$is_b2bking_offer_editor_screen = ( $hook === 'post.php' && $post_type === 'b2bking_offer' );
+			$load_b2bking_admin_export_assets = apply_filters(
+				'b2bking_load_admin_export_assets',
+				( $is_b2bking_export_table_screen || $is_b2bking_offer_editor_screen ),
+				$hook,
+				$is_b2bking_admin_screen,
+				$post_type
+			);
+
+			if ( $load_b2bking_admin_export_assets ) {
 				wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), array('jquery'), false, true);
 				wp_enqueue_style( 'dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__));
 
@@ -15674,7 +15694,9 @@ class B2bking_Admin{
 					$html5_button_dependencies[] = 'jszip';
 				}
 				wp_enqueue_script('dataTablesButtonsHTML', plugins_url('../includes/assets/lib/dataTables/buttons.html5.min.js', __FILE__), $html5_button_dependencies, false, true);
+			}
 
+			if ( $is_b2bking_admin_screen ) {
 				// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 

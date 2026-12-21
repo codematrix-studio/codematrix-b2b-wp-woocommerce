@@ -88,6 +88,18 @@ for (const screen of [
 }
 
 
+test('B2BKing settings do not load admin export libraries', async ({ page }) => {
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'B2BKing settings page HTTP status').toBe(200);
+
+  const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes
+      .map(node => node.src || node.href)
+      .filter(url => /jquery\\.dataTables|dataTables\\.buttons|pdfmake|vfs_fonts|buttons\\.(print|colVis|html5)/i.test(url))
+  );
+  expect(exportAssets, 'Settings screen must not request DataTables or PDF export assets').toEqual([]);
+});
+
 test('B2BKing settings scripts load jQuery and Semantic UI before admin.js', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
