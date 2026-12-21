@@ -14829,8 +14829,14 @@ class B2bking_Admin{
 		$wc_customer  = new WC_Customer($user_id);
 		$total_spent  = wc_price($wc_customer->get_total_spent());
 		$recent_orders   = wc_get_orders(['customer' => $user_id, 'limit' => 10, 'orderby' => 'date', 'order' => 'DESC']);
-		$all_order_ids   = wc_get_orders(['customer' => $user_id, 'limit' => -1, 'return' => 'ids']);
-		$total_orders    = count($all_order_ids);
+		$order_count_result = wc_get_orders([
+			'customer' => $user_id,
+			'limit'    => 1,
+			'paginate' => true,
+		]);
+		$total_orders = is_object( $order_count_result ) && isset( $order_count_result->total )
+			? absint( $order_count_result->total )
+			: 0;
 		$last_order_date = !empty($recent_orders) ? $recent_orders[0]->get_date_created()->date_i18n(get_option('date_format')) : '-';
 		$hpos_enabled    = class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
 		$all_orders_url  = $hpos_enabled
