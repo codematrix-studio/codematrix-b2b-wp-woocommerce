@@ -40,3 +40,14 @@ test('admin menu reorder client request sends the WordPress security nonce', () 
     /const queryString = \{\s*"action": "b2bking_update_sort_menu_order",\s*"security": b2bking\.security,/
   );
 });
+
+test('VAT toggle AJAX returns a controlled error when WooCommerce is unavailable', () => {
+  const vatStart = php.indexOf('function b2bking_tax_toggle_ajax()');
+  const vatEnd = php.indexOf('\n\tfunction b2b_toggle_tax_display', vatStart);
+  assert.notEqual(vatStart, -1, 'Missing VAT toggle AJAX handler');
+  assert.notEqual(vatEnd, -1, 'Missing end of VAT toggle AJAX handler');
+  const vatHandler = php.slice(vatStart, vatEnd);
+  assert.match(vatHandler, /function_exists\(\s*'WC'\s*\)/);
+  assert.match(vatHandler, /wp_send_json_error\(\s*'WooCommerce is unavailable\.',\s*503\s*\)/);
+  assert.match(vatHandler, /isset\(\s*\$woocommerce->session\s*\)/);
+});
