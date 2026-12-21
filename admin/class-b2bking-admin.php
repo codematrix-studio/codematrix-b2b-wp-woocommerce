@@ -15612,7 +15612,6 @@ class B2bking_Admin{
 
 		wp_enqueue_script('jquery');
 			wp_enqueue_script('jquery-ui-core');
-			wp_enqueue_script('jquery-ui-sortable');
 
 			if (isset($_GET['post_type'])){
 				$type = sanitize_text_field($_GET['post_type']);
@@ -15696,6 +15695,9 @@ class B2bking_Admin{
 			}
 
 			if ( $is_b2bking_admin_screen ) {
+				// Sortable is used by the custom fields, quote fields and custom roles lists.
+				wp_enqueue_script( 'jquery-ui-sortable' );
+
 				// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 

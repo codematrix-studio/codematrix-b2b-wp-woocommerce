@@ -36,6 +36,21 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 });
 
 
+test('jQuery UI Sortable is scoped to B2BKing admin screens', () => {
+  const sortableEnqueue = adminPhpSource.indexOf("wp_enqueue_script( 'jquery-ui-sortable' );");
+  const b2bkingScreenGuard = adminPhpSource.indexOf('if ( $is_b2bking_admin_screen ) {', sortableEnqueue);
+  const nextAdminResourceBlock = adminPhpSource.indexOf('// Keep Chartist CSS available', b2bkingScreenGuard);
+
+  assert.ok(sortableEnqueue > -1, 'Sortable must remain available for B2BKing sortable lists');
+  assert.ok(b2bkingScreenGuard > sortableEnqueue, 'Sortable must be enqueued inside the B2BKing screen guard');
+  assert.ok(nextAdminResourceBlock > b2bkingScreenGuard, 'Sortable enqueue must stay in the guarded resource block');
+  assert.equal(
+    adminPhpSource.slice(0, sortableEnqueue).includes("wp_enqueue_script('jquery-ui-sortable')"),
+    false,
+    'Sortable must not be enqueued globally before the B2BKing screen is identified'
+  );
+});
+
 test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loaded for AJAX navigation', () => {
   const enqueueBlock = adminPhpSource
     .split('// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.')[1]
