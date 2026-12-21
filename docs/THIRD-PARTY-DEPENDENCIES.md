@@ -28,7 +28,7 @@
 | Select2 | 4.0.13 | includes/assets/lib/select2/select2.min.js, CSS | Admin UI, кроме экрана совместимости с Welaunch Single Variations; на frontend для WooCommerce country/state используется штатный SelectWoo |
 | Semantic UI | 2.4.1 | includes/assets/lib/semantic/semantic.min.js, CSS | Страница B2BKing Tools и top-level admin interface |
 | SweetAlert2 | 11.7.20 | includes/assets/lib/sweetalert/sweetalert2.all.min.js | Общие admin confirmations/alerts; загрузка пропускается на отдельных несовместимых экранах |
-| Chartist | 0.11.0 | admin/assets/dashboard/chartist/chartist.min.js, CSS | Dashboard и Reports charts; JavaScript сейчас enqueue-ится шире, чем stylesheet |
+| Chartist | 0.11.0 | admin/assets/dashboard/chartist/chartist.min.js, CSS | Dashboard/Reports charts; CSS остаётся enqueue на B2BKing admin screens для AJAX-переходов, core JS загружается только при прямом открытии Dashboard/Reports или лениво по AJAX |
 | chartist-plugin-tooltip | 0.0.17 | admin/assets/dashboard/chartist/chartist-plugin-tooltip.min.js | Tooltip-плагин для Chartist Dashboard/Reports |
 | Plugin Update Checker | Namespace v5p0; точный patch version не зафиксирован | includes/assets/lib/plugin-update-checker/Puc/v5p0/ | Vendored MIT library. composer.json указывает PHP >=5.6.20, ext-json и autoload load-v5p0.php; явных ссылок на loader/factory в основных entrypoints и текущем code search не найдено. Рассматривать как неиспользуемый кандидат, но не удалять до отдельной проверки динамических загрузчиков и релизного update flow. |
 
@@ -63,6 +63,25 @@
 - **DataTables Buttons / JSZip / pdfmake:** сейчас несколько export dependencies подключаются для B2BKing admin screens шире, чем подтверждённые места их использования. Перед сужением нужно составить карту таблиц и экспорт-кнопок (Customers, admin purchase lists и другие экраны), затем тестировать каждый экран и формат экспорта.
 - **Semantic UI:** ограничить существующей областью Tools/top-level admin; при изменениях не переносить её в общую admin-зависимость.
 - **Tippy / Popper / SweetAlert2 / Select2:** в этом проходе не менялись; требуется отдельная карта вызовов и конфликтов с WooCommerce/WP Core before any removal or version update.
+
+### Уже сделано: Chartist admin JavaScript lazy loading
+
+Раньше Chartist core и tooltip plugin enqueue-ились на всех B2BKing admin screens. В собственном adminglobal.js Chartist.Line используется только на Dashboard/Reports.
+
+Теперь:
+- На прямом открытии Dashboard/Reports Chartist и tooltip остаются штатными WordPress script handles с dependency-цепочкой.
+- На обычных B2BKing admin screens Chartist JavaScript/tooltip не enqueue-ятся.
+- При AJAX-переходе Settings → Dashboard/Reports adminglobal.js последовательно загружает core и tooltip, проверяет globals и только затем запускает chart initialization / reports data request.
+- Chartist CSS намеренно остаётся доступным на B2BKing admin screens, чтобы AJAX-вставленный график имел стили до отрисовки.
+
+Browser acceptance проверяет отсутствие Chartist на Settings, ленивую загрузку после AJAX-перехода и реальное появление SVG-графика. Прямые Dashboard/Reports tests также остаются включены.
+
+**CI:**
+- Static [#50807976994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50807976994) — success на PHP 8.2, 8.3, 8.4, 8.5.
+- Runtime [#50807968300](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50807968300) — success на PHP 8.2 и 8.5; 28/28 шагов в каждом job.
+- Playwright 44/44 на PHP 8.2 и 44/44 на PHP 8.5, включая AJAX Chartist lazy-load test.
+- Эта оптимизация уменьшает обычный JS payload и область загрузки, но не обновляет Chartist 0.11.0 и не устраняет CVE-2024-45435.
+- Локальная Herd/manual admin-приёмка не выполнялась.
 
 ## Security triage
 
@@ -121,11 +140,11 @@ CVE-2024-45435 описывает prototype pollution в extend и затраг�
 
 ## Следующие действия
 
-1. Закрыть повторный PHP 8.2 Runtime по DataTables loading change.
-2. Сузить загрузку Chartist и tooltip до Dashboard/Reports, сохраняя текущие версии; добавить admin browser/static regressions.
-3. Обновить Chartist до patched 1.3.1+ как отдельную задачу с проверкой tooltip compatibility и Dashboard/Reports.
-4. Для JSZip определить исправленный release, учитывающий CVE-2026-152875; обновить только вместе с Buttons/export acceptance.
-5. Дособрать лицензионный реестр для Material Design Iconic Font и проверки self-hosted DM Sans/Roboto/Nunito Sans.
+1. Обновить Chartist до patched 1.3.1+ отдельным проходом: подготовить production distribution из официального upstream source, проверить совместимость vendored tooltip plugin и покрыть Dashboard/Reports на PHP 8.2/8.5. Не считать lazy-load заменой исправления CVE.
+2. Для JSZip определить исправленный release, учитывающий CVE-2026-152875; обновлять только вместе с Buttons/XLSX export acceptance.
+3. Сузить DataTables Buttons / JSZip / pdfmake к реально используемым admin surfaces после карты таблиц и export actions.
+4. Рассмотреть Semantic UI 2.5.0 с проверкой B2BKing Tools UI.
+5. Дособрать лицензионный реестр для Material Design Iconic Font и проверить self-hosting DM Sans/Roboto/Nunito Sans.
 6. Проверить необходимость Plugin Update Checker loader: vendored tree существует, но явных ссылок из основных entrypoints/code search в текущей ревизии не найдено. Не удалять до полной проверки dynamic loading и update path.
 
 **Ограничения этого прохода:** версии и места загрузки сверены по GitHub-файлам репозитория; локальная проверка Herd, полный software composition analysis всех vendor-файлов и ручная проверка каждого export flow не выполнялись.
