@@ -17,6 +17,10 @@ const adminGlobalSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/adminglobal.js'),
   'utf8'
 );
+const adminGlobalCssSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/css/adminglobal.css'),
+  'utf8'
+);
 const chartistVendorSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/dashboard/chartist/chartist.min.js'),
   'utf8'
