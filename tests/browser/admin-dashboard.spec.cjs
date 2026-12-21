@@ -9,6 +9,49 @@ test.beforeEach(async ({ page }) => {
   await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 });
 
+test('vendored Chartist extend blocks prototype-pollution keys without losing its legacy API', async ({ page }) => {
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_dashboard`, {
+    waitUntil: 'networkidle'
+  });
+  expect(response?.status(), 'Dashboard HTTP status for Chartist security regression').toBe(200);
+  await page.waitForFunction(() =>
+    typeof window.Chartist?.extend === 'function' &&
+    typeof window.Chartist?.Line === 'function'
+  );
+
+  const pollutionResults = await page.evaluate(() => {
+    const probes = [
+      ['__proto__', '{"__proto__":{"__cmChartistCve45435ProtoProbe":"polluted"}}'],
+      ['constructor.prototype', '{"constructor":{"prototype":{"__cmChartistCve45435ConstructorProbe":"polluted"}}}']
+    ];
+
+    return probes.map(([label, payload]) => {
+      const marker = label === '__proto__'
+        ? '__cmChartistCve45435ProtoProbe'
+        : '__cmChartistCve45435ConstructorProbe';
+
+      try {
+        window.Chartist.extend({}, JSON.parse(payload));
+        return {
+          label,
+          polluted: Object.prototype.hasOwnProperty.call(Object.prototype, marker)
+        };
+      } finally {
+        if (Object.prototype.hasOwnProperty.call(Object.prototype, marker)) {
+          delete Object.prototype[marker];
+        }
+      }
+    });
+  });
+
+  expect(pollutionResults).toEqual([
+    { label: '__proto__', polluted: false },
+    { label: 'constructor.prototype', polluted: false }
+  ]);
+  expect(await page.evaluate(() => window.Chartist.version)).toBe('0.11.0');
+  expect(await page.evaluate(() => typeof window.Chartist.Line)).toBe('function');
+});
+
 for (const screen of [
   { label: 'Dashboard', slug: 'b2bking_dashboard' },
   { label: 'Reports', slug: 'b2bking_reports' },
