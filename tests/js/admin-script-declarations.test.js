@@ -123,7 +123,7 @@ test('Offer PDF generation remains isolated to the saved Offer editor', () => {
   assert.ok(enqueueStart > -1 && globalEnqueueStart > enqueueStart, 'PDF resources must be guarded before the shared script');
   assert.ok(offerEnqueue.includes("'post.php' === $hook && 'b2bking_offer' === $post_type"), 'PDF resources must be limited to saved Offer edit screens');
   assert.ok(offerEnqueue.includes("plugins_url( 'assets/js/offer-pdf.js', __FILE__ )"), 'the extracted builder must be enqueued on saved Offer editors');
-  assert.ok(offerEnqueue.includes("array( 'jquery', 'pdfmake', 'vfsfonts' )"), 'the builder must load after jQuery, pdfMake and its font definitions');
+  assert.ok(offerEnqueue.includes("array( 'pdfmake', 'vfsfonts' )"), 'the native DOM builder must load after pdfMake and its font definitions without a jQuery dependency');
   assert.ok(offerEnqueue.includes("$global_admin_dependencies[] = 'b2bking_offer_pdf';"), 'shared event handlers must run after the PDF builder');
   assert.equal(adminPhpSource.includes("if ( 'post.php' === $pagenow && isset($_GET['post'])"), false, 'the old unscoped Offer-only enqueue branch must be removed');
 });
