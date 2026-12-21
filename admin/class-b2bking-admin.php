@@ -15954,6 +15954,13 @@ class B2bking_Admin{
 			    'dashboardstyleurl' => plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__),
 			    'chartisturl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__)),
 			    'chartisttooltipurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__)),
+			    // Report export assets are loaded on demand when Reports is opened through AJAX navigation.
+			    'reportdatatablesurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__)),
+			    'reportdatatablesbuttonsurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/dataTables.buttons.min.js', __FILE__)),
+			    'reportpdfmakeurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__)),
+			    'reportvfsfontsurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__)),
+			    'reportdatatableshtml5url' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/buttons.html5.min.js', __FILE__)),
+			    'reportdatatablescssurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__)),
 			    'inlineeditpostjsurl' => admin_url('js/inline-edit-post.js'),
 			    'commonjsurl' => plugins_url('assets/js/common.js', __FILE__),
 			    'groupspage' => admin_url( 'admin.php?page=b2bking_groups'),

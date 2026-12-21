@@ -208,6 +208,39 @@ test('B2BKing AJAX navigation lazily loads Chartist before rendering Dashboard c
   expect(pageErrors, 'AJAX Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('B2BKing AJAX navigation loads report CSV/PDF export assets on demand', async ({ page }) => {
+  const assetResponses = [];
+  page.on('response', response => {
+    if (/jquery\\.dataTables|dataTables\\.buttons|pdfmake|vfs_fonts|buttons\\.(print|colVis|html5)/i.test(response.url())) {
+      assetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'B2BKing Settings HTTP status').toBe(200);
+  await page.waitForFunction(() => typeof window.page_switch === 'function');
+  expect(await page.evaluate(() => typeof window.jQuery.fn.DataTable)).toBe('undefined');
+
+  await page.evaluate(() => window.page_switch('reports'));
+  await expect(page.locator('.b2bking_reports_page_wrapper')).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => {
+    const buttons = window.jQuery.fn.dataTable?.ext?.buttons;
+    return typeof window.jQuery.fn.DataTable === 'function' &&
+      !!buttons?.csvHtml5 &&
+      !!buttons?.pdfHtml5 &&
+      typeof window.pdfMake?.createPdf === 'function';
+  })).toBe(true);
+
+  const requestedUrls = assetResponses.map(item => item.url);
+  expect(requestedUrls.some(url => /jquery\\.dataTables\\.min\\.js/i.test(url))).toBe(true);
+  expect(requestedUrls.some(url => /dataTables\\.buttons\\.min\\.js/i.test(url))).toBe(true);
+  expect(requestedUrls.some(url => /pdfmake\\.min\\.js/i.test(url))).toBe(true);
+  expect(requestedUrls.some(url => /vfs_fonts\\.js/i.test(url))).toBe(true);
+  expect(requestedUrls.some(url => /buttons\\.html5\\.min\\.js/i.test(url))).toBe(true);
+  expect(requestedUrls.some(url => /buttons\\.(print|colVis)\\.min\\.js/i.test(url))).toBe(false);
+  expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
+});
+
 test('Admin Tippy waits for its Popper dependency before initialization', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];

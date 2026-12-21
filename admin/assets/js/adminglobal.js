@@ -154,7 +154,7 @@
 				}, { once: true });
 				script.addEventListener('error', function() {
 					if (script.parentNode) script.parentNode.removeChild(script);
-					reject(new Error('Dashboard chart asset could not be loaded.'));
+					reject(new Error('Admin script could not be loaded.'));
 				}, { once: true });
 
 				if (!existingScript) {
@@ -201,6 +201,85 @@
 				throw error;
 			});
 		}
+		let b2bkingReportExportAssetsPromise = null;
+
+		function loadB2BKingAdminStyle(url, styleId) {
+			return new Promise(function(resolve, reject) {
+				const existingStyle = document.getElementById(styleId);
+				if (existingStyle && existingStyle.dataset.b2bkingLoaded === '1') {
+					resolve();
+					return;
+				}
+
+				const style = existingStyle || document.createElement('link');
+				style.id = styleId;
+				style.rel = 'stylesheet';
+				style.href = url;
+				style.addEventListener('load', function() {
+					style.dataset.b2bkingLoaded = '1';
+					resolve();
+				}, { once: true });
+				style.addEventListener('error', function() {
+					if (style.parentNode) style.parentNode.removeChild(style);
+					reject(new Error('Reports export stylesheet could not be loaded.'));
+				}, { once: true });
+
+				if (!existingStyle) {
+					document.head.appendChild(style);
+				}
+			});
+		}
+
+		function ensureB2BKingReportExportAssets() {
+			const buttons = window.jQuery && window.jQuery.fn.dataTable &&
+				window.jQuery.fn.dataTable.ext && window.jQuery.fn.dataTable.ext.buttons;
+			if (window.jQuery && typeof window.jQuery.fn.DataTable === 'function' &&
+				buttons && buttons.csvHtml5 && buttons.pdfHtml5 &&
+				window.pdfMake && typeof window.pdfMake.createPdf === 'function') {
+				return Promise.resolve();
+			}
+
+			if (b2bkingReportExportAssetsPromise) {
+				return b2bkingReportExportAssetsPromise;
+			}
+
+			const assets = {
+				datatable: b2bking.reportdatatablesurl,
+				buttons: b2bking.reportdatatablesbuttonsurl,
+				pdfmake: b2bking.reportpdfmakeurl,
+				fonts: b2bking.reportvfsfontsurl,
+				html5: b2bking.reportdatatableshtml5url,
+				css: b2bking.reportdatatablescssurl
+			};
+			if (Object.keys(assets).some(function(key) { return !assets[key]; })) {
+				return Promise.reject(new Error('Reports export asset URLs are unavailable.'));
+			}
+
+			b2bkingReportExportAssetsPromise = Promise.all([
+				loadB2BKingAdminScript(assets.datatable, 'b2bking-report-datatables-js'),
+				loadB2BKingAdminScript(assets.pdfmake, 'b2bking-report-pdfmake-js'),
+				loadB2BKingAdminStyle(assets.css, 'b2bking-report-datatables-css')
+			]).then(function() {
+				return loadB2BKingAdminScript(assets.buttons, 'b2bking-report-datatables-buttons-js');
+			}).then(function() {
+				return loadB2BKingAdminScript(assets.fonts, 'b2bking-report-vfs-fonts-js');
+			}).then(function() {
+				return loadB2BKingAdminScript(assets.html5, 'b2bking-report-datatables-html5-js');
+			}).then(function() {
+				const loadedButtons = window.jQuery && window.jQuery.fn.dataTable &&
+					window.jQuery.fn.dataTable.ext && window.jQuery.fn.dataTable.ext.buttons;
+				if (!loadedButtons || !loadedButtons.csvHtml5 || !loadedButtons.pdfHtml5 ||
+					!window.pdfMake || typeof window.pdfMake.createPdf !== 'function') {
+					throw new Error('Reports CSV/PDF export extensions did not initialize.');
+				}
+			}).catch(function(error) {
+				b2bkingReportExportAssetsPromise = null;
+				throw error;
+			});
+
+			return b2bkingReportExportAssetsPromise;
+		}
+
 		const availablepages = ['groups', 'b2c_users', 'logged_out_users', 'customers', 'dashboard', 'reports', 'group_rules_pro', 'group_rules_pro_log', 'group_rule_pro_editor', 'dynamic_rules_pro', 'dynamic_rule_pro_editor', 'early_access'];
 		const availablepagesb2bking = ['b2bking_groups', 'b2bking_b2c_users', 'b2bking_logged_out_users', 'b2bking_customers', 'b2bking_dashboard', 'b2bking_reports','b2bking_group_rules_pro','b2bking_group_rules_log','b2bking_group_rule_pro_editor', 'b2bking_dynamic_rules_pro', 'b2bking_dynamic_rule_pro_editor','b2bking_early_access'];
 		const availableposts = ['b2bking_conversation', 'b2bking_offer', 'b2bking_rule', 'b2bking_custom_role', 'b2bking_custom_field','b2bking_group','b2bking_grule'];
@@ -390,10 +469,15 @@
 				// the current one becomes the old one
 				old_page_slug = page_slug;
 
-				// Handle dashboard/reports (no asset waiting needed)
+				// Dashboard and Reports need page-specific assets when opened through AJAX navigation.
 				if (switchto === 'dashboard' || switchto === 'reports'){
 					const preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
 					jQuery('#wpbody-content').html(preloaderhtml);
+
+					const renderAjaxAdminPage = function() {
+						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+							return;
+						}
 					b2bkingPageSwitchRenderTimer = setTimeout(function(){
 						b2bkingPageSwitchRenderTimer = null;
 						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
@@ -403,6 +487,20 @@
 						// Notify editor modules after AJAX content has replaced the previous page.
 						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					}, 10);
+					};
+
+					if (switchto === 'reports') {
+						ensureB2BKingReportExportAssets().then(renderAjaxAdminPage).catch(function(error) {
+							if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+								return;
+							}
+						// Keep the report page usable even if an export library fails to load.
+						renderAjaxAdminPage();
+						showB2BKingAdminRequestError('Reports CSV/PDF export assets', error.message);
+					});
+					} else {
+						renderAjaxAdminPage();
+					}
 				} else {
 					// if pages have assets, show overlay until assets are loaded
 					if (pages_have_assets.includes(switchto)){
