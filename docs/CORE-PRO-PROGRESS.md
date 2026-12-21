@@ -5395,3 +5395,34 @@ Browser regression:
 - The old API and vendored tooltip plugin remain in place; a full upstream Chartist version migration is still open.
 - No local Herd/manual admin acceptance was performed in this pass.
 
+
+## 355. JSZip — disable default loading for built-in CSV/PDF exports (2026-12-21)
+
+**Production source:** admin/class-b2bking-admin.php (load_global_admin_resources() and load_customers_resources()).
+**Browser acceptance:** tests/browser/admin-dashboard.spec.cjs.
+**Static regression:** tests/js/admin-script-declarations.test.js.
+**Dependency/security record:** docs/THIRD-PARTY-DEPENDENCIES.md.
+
+The repository's built-in Customers and Reports DataTables configurations use CSV/PDF/Print/column-visibility actions; none configures the Buttons excelHtml5 action. The vendored Buttons HTML5 bundle uses JSZip only for the Excel/XLSX action (new JSZip(), file/folder, generateAsync). No project-owned loadAsync() or ZIP-reading use was found.
+
+Both B2BKing admin enqueue paths had loaded JSZip unconditionally:
+- shared load_global_admin_resources() for B2BKing admin screens;
+- separate load_customers_resources() for the Customers page.
+
+Both now build the HTML5 Buttons dependency list without JSZip by default (dataTablesButtons, vfsfonts). An extension can opt in with b2bking_load_jszip; if that filter returns true, the JSZip file is enqueued and added to the dependency list. The vendored JSZip 3.1.3 file remains in the package for backwards compatibility with opt-in XLSX extensions; it is not removed or upgraded.
+
+Browser acceptance on the real Customers admin screen verifies:
+- no request for jszip.min.js;
+- window.JSZip is undefined;
+- DataTables initializes;
+- CSV and PDF export actions trigger actual downloads with the expected extensions.
+
+**Validation:**
+- Static CI [#50817115891](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50817115891) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50817116080](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50817116080) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps.
+- Playwright browser suite: 46/46 passed on PHP 8.2 and 46/46 passed on PHP 8.5, including the JSZip unloaded / CSV-PDF download scenario.
+- The b2bking_load_jszip=true opt-in branch is statically guarded but a third-party XLSX extension has not been separately exercised in Runtime CI.
+- No local Herd/manual export acceptance was performed in this pass.
+
+**Security interpretation:** the default built-in CSV/PDF path no longer downloads or executes JSZip 3.1.3. The old advisory exposure remains for extensions that explicitly opt in to the vendored JSZip file. Do not replace it blindly with 3.10.2 while CVE-2026-152875 has no patched release.
+
