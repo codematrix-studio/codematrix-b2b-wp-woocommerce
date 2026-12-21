@@ -87,7 +87,7 @@ test('Offer PDF generation is isolated to the saved Offer editor', () => {
   assert.ok(offerPdfSource.includes('const b2bking = window.b2bking || {};'), 'localized Offer settings are read when the builder is called');
   assert.ok(offerPdfSource.includes('const pdfMake = window.pdfMake;'), 'the builder must use the pdfMake library provided by its dependencies');
   assert.equal(adminGlobalSource.includes('function generateOfferPdfDefinition()'), false, 'the shared admin script must not contain the Offer PDF builder');
-  assert.equal((adminGlobalSource.match(/window\\.b2bkingGenerateOfferPdfDefinition\\(\\)/g) || []).length, 2, 'email and download actions must use the extracted builder');
+  assert.equal(adminGlobalSource.split('window.b2bkingGenerateOfferPdfDefinition();').length - 1, 2, 'email and download actions must use the extracted builder');
 
   const enqueueStart = adminPhpSource.indexOf("$is_b2bking_offer_editor_screen = (");
   const globalEnqueueStart = adminPhpSource.indexOf("wp_enqueue_script( 'b2bking_global_admin_script'", enqueueStart);
@@ -97,7 +97,7 @@ test('Offer PDF generation is isolated to the saved Offer editor', () => {
   assert.ok(offerEnqueue.includes("plugins_url( 'assets/js/offer-pdf.js', __FILE__ )"), 'the extracted builder must be enqueued on Offer edit screens');
   assert.ok(offerEnqueue.includes("array( 'jquery', 'pdfmake', 'vfsfonts' )"), 'the builder must load after jQuery, pdfMake and its font definitions');
   assert.ok(offerEnqueue.includes("$global_admin_dependencies[] = 'b2bking_offer_pdf';"), 'the shared event handlers must run after the extracted builder');
-  assert.equal(adminPhpSource.includes("wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js'"), false, 'the old late pdfMake enqueue must be removed');
+  assert.equal(adminPhpSource.includes("if ( 'post.php' === $pagenow && isset($_GET['post'])"), false, 'the old unscoped Offer-only enqueue branch must be removed');
 });
 
 test('B2BKing global admin stylesheet is scoped to screens that render its UI', () => {

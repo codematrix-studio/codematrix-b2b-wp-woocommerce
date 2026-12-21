@@ -10,6 +10,11 @@ const source = fs.readFileSync(
   'utf8'
 );
 
+const offerPdfSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/offer-pdf.js'),
+  'utf8'
+);
+
 
 const productFormTransportSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/product-form-transport.js'),
@@ -670,9 +675,9 @@ test('reports quick-link date formatting uses mutable block-scoped day and month
 });
 
 
-const offerPdfInitializer = source
-  .split('function generateOfferPdfDefinition() {')[1]
-  .split("addNativeDelegatedHandler('click', '.b2bking_email_offer_button'")[0];
+const offerPdfInitializer = offerPdfSource
+  .split('window.b2bkingGenerateOfferPdfDefinition = function() {')[1]
+  .split('\n\t};')[0];
 
 test('offer PDF logo setup uses immutable references and a mutable data URL', () => {
   for (const declaration of [
@@ -753,14 +758,14 @@ test('offer email and download handlers use immutable request and document refer
   for (const declaration of [
     "const attachPdf = $('#b2bking_email_offer_attach_pdf').is(':checked');",
     'const datavar = {',
-    'const docDefinition = generateOfferPdfDefinition();'
+    'const docDefinition = window.b2bkingGenerateOfferPdfDefinition();'
   ]) {
     assert.ok(emailOfferHandler.includes(declaration));
   }
   assert.ok(!emailOfferHandler.includes('var attachPdf ='));
   assert.ok(!emailOfferHandler.includes('var datavar ='));
   assert.ok(!emailOfferHandler.includes('var docDefinition ='));
-  assert.ok(downloadOfferHandler.includes('const docDefinition = generateOfferPdfDefinition();'));
+  assert.ok(downloadOfferHandler.includes('const docDefinition = window.b2bkingGenerateOfferPdfDefinition();'));
   assert.ok(!downloadOfferHandler.includes('var docDefinition ='));
 });
 
