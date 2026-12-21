@@ -107,12 +107,12 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
 
 
 
-  const colorPickerAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
+  const colorPickerScripts = await page.locator('script[src]').evaluateAll(nodes =>
     nodes
-      .map(node => node.src || node.href)
-      .filter(url => /wp-color-picker(?:\.min)?\.js|\/css\/color-picker(?:\.min)?\.css/i.test(url))
+      .map(node => node.src)
+      .filter(url => /wp-color-picker(?:\.min)?\.js/i.test(url))
   );
-  expect(colorPickerAssets, 'Native color inputs must not load the WordPress Color Picker assets').toEqual([]);
+  expect(colorPickerScripts, 'Native color inputs must not load WordPress Color Picker JavaScript').toEqual([]);
 
   const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
     nodes

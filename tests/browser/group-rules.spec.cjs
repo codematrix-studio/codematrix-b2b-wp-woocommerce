@@ -176,11 +176,18 @@ test('Group Rules list aborts page handlers and timers when AJAX navigation leav
     window.__b2bkingPreviousGroupRulesGeneration = instance.pageGeneration;
     window.__b2bkingGroupRulesOldTimerRan = false;
 
-    // Keep this callback pending long enough for the real AJAX navigation and
-    // response checks to finish on slower PHP/browser runners.
-    instance.schedulePageTimeout(() => {
+    // Record timer cancellation so this lifecycle check does not depend on
+    // how long the real AJAX navigation takes on a particular PHP runner.
+    window.__b2bkingClearedGroupRulesTimerIds = [];
+    window.__b2bkingOriginalClearTimeout = window.clearTimeout;
+    window.clearTimeout = function(timerId) {
+      window.__b2bkingClearedGroupRulesTimerIds.push(timerId);
+      return window.__b2bkingOriginalClearTimeout.call(window, timerId);
+    };
+
+    window.__b2bkingGroupRulesOldTimerId = instance.schedulePageTimeout(() => {
       window.__b2bkingGroupRulesOldTimerRan = true;
-    }, 5000);
+    }, 60000);
 
     window.__b2bkingGroupRulesOldTimerCount = instance.pageTimeouts.size;
   });
@@ -217,9 +224,20 @@ test('Group Rules list aborts page handlers and timers when AJAX navigation leav
     'Leaving Group Rules must invalidate its page generation and release root, listeners and timers'
   ).toBe(true);
 
-  await page.waitForTimeout(5100);
+  const timerCleanup = await page.evaluate(() => {
+    const wasCleared = window.__b2bkingClearedGroupRulesTimerIds.includes(
+      window.__b2bkingGroupRulesOldTimerId
+    );
+    const callbackRan = window.__b2bkingGroupRulesOldTimerRan;
+    window.clearTimeout = window.__b2bkingOriginalClearTimeout;
+    return { wasCleared, callbackRan };
+  });
   expect(
-    await page.evaluate(() => window.__b2bkingGroupRulesOldTimerRan),
+    timerCleanup.wasCleared,
+    'The timer owned by the previous Group Rules page must be cancelled during navigation'
+  ).toBe(true);
+  expect(
+    timerCleanup.callbackRan,
     'A delayed callback owned by the previous Group Rules page must not run after navigation'
   ).toBe(false);
   expect(pageErrors, 'Uncaught browser JavaScript errors').toEqual([]);
