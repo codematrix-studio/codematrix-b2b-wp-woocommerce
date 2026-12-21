@@ -115,9 +115,14 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
   expect(colorPickerScripts, 'Native color inputs must not load WordPress Color Picker JavaScript').toEqual([]);
 
   const offerPdfAssets = await page.locator('script[src]').evaluateAll(nodes =>
-    nodes.map(node => node.src).filter(url => /offer-pdf\\.js|pdfmake\\.min\\.js|vfs_fonts\\.js/i.test(url))
+    nodes.map(node => node.src).filter(url => /offer-pdf\.js|pdfmake\.min\.js|vfs_fonts\.js/i.test(url))
   );
   expect(offerPdfAssets, 'General B2BKing settings must not load Offer-only PDF assets').toEqual([]);
+
+  const offerProductSelectorAssets = await page.locator('script[src]').evaluateAll(nodes =>
+    nodes.map(node => node.src).filter(url => /offer-product-selectors\.js/i.test(url))
+  );
+  expect(offerProductSelectorAssets, 'General settings must not load the Offer-only product selector initializer').toEqual([]);
 
   const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
     nodes
@@ -597,6 +602,28 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
 
 
 
+test('New Offer editor loads product selectors without PDF libraries', async ({ page }) => {
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
+
+  const requestedAssets = [];
+  page.on('response', response => {
+    if (/offer-product-selectors\.js|offer-pdf\.js|pdfmake\.min\.js|vfs_fonts\.js/i.test(response.url())) {
+      requestedAssets.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/post-new.php?post_type=b2bking_offer`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'new Offer editor HTTP status').toBe(200);
+  await page.waitForFunction(() => typeof window.b2bkingInitializeOfferProductSelectors === 'function');
+
+  const selectorAssets = requestedAssets.filter(asset => /offer-product-selectors\.js/i.test(asset.url));
+  const pdfAssets = requestedAssets.filter(asset => /offer-pdf\.js|pdfmake\.min\.js|vfs_fonts\.js/i.test(asset.url));
+  expect(selectorAssets.length, 'new Offer editor must load its dedicated product selector asset').toBe(1);
+  expect(selectorAssets.every(asset => asset.status === 200), JSON.stringify(selectorAssets)).toBe(true);
+  expect(pdfAssets, 'PDF libraries are not needed before an Offer is saved').toEqual([]);
+});
+
+
 test('Saved Offer editor loads and runs its dedicated PDF builder', async ({ page }) => {
   await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
@@ -606,7 +633,7 @@ test('Saved Offer editor loads and runs its dedicated PDF builder', async ({ pag
   // Register before navigation: these scripts are requested while the document loads.
   const requestedAssets = [];
   page.on('response', response => {
-    if (/offer-pdf\\.js|pdfmake\\.min\\.js|vfs_fonts\\.js/i.test(response.url())) {
+    if (/offer-product-selectors\.js|offer-pdf\.js|pdfmake\.min\.js|vfs_fonts\.js/i.test(response.url())) {
       requestedAssets.push({ url: response.url(), status: response.status() });
     }
   });
@@ -669,7 +696,8 @@ test('Saved Offer editor loads and runs its dedicated PDF builder', async ({ pag
 
   expect(generated.hasContent, 'PDF builder returns a document content array').toBe(true);
   expect(generated.tableRows, 'PDF builder includes the header, offer item and total rows').toBe(3);
-  expect(requestedAssets.length).toBeGreaterThanOrEqual(3);
+  expect(requestedAssets.length).toBeGreaterThanOrEqual(4);
+  expect(requestedAssets.some(asset => /offer-product-selectors\.js/i.test(asset.url)), 'saved Offer editor must load the dedicated product selector asset').toBe(true);
   expect(requestedAssets.every(asset => asset.status === 200), JSON.stringify(requestedAssets)).toBe(true);
 });
 
