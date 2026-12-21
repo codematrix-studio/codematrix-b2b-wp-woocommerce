@@ -83,11 +83,15 @@ test('Cream bulk-order keeps form state isolated, clears invalid quantities and 
   const secondCheckboxes = secondForm.locator('.b2bking_cream_select_checkbox');
   const firstQuantities = firstForm.locator('.b2bking_bulkorder_form_container_content_line_qty_cream');
   const secondQuantity = secondForm.locator('.b2bking_bulkorder_form_container_content_line_qty_cream');
+  const firstCartIconCount = firstForm.locator('[id="b2bking_bulkorder_cream_filter_cart_text"]');
+  const secondCartIconCount = secondForm.locator('[id="b2bking_bulkorder_cream_filter_cart_text"]');
   const firstAddButton = firstForm.locator('[id="b2bking_cream_add_selected"]');
   const secondAddButton = secondForm.locator('[id="b2bking_cream_add_selected"]');
 
   expect(await firstQuantities.count(), 'Two quantity fields belong to the first Cream form').toBe(2);
   expect(await secondQuantity.count(), 'One quantity field belongs to the second Cream form').toBe(1);
+  await expect(firstCartIconCount).toHaveText('0');
+  await expect(secondCartIconCount).toHaveText('0');
 
   // A positive quantity selects only the matching rows in the first form.
   await firstQuantities.nth(0).fill('2');
@@ -145,6 +149,10 @@ test('Cream bulk-order keeps form state isolated, clears invalid quantities and 
   await expect(firstCheckboxes.nth(1)).not.toBeChecked();
   await expect(firstAddButton).not.toHaveClass(/active/);
   await expect(firstAddButton).not.toHaveAttribute('data-request-pending', '1');
+
+  // Cart-icon counters are duplicated across shortcode instances and must all reflect the same cart.
+  await expect(firstCartIconCount).toHaveText('5');
+  await expect(secondCartIconCount).toHaveText('5');
 
   const cart = await page.evaluate(async () => {
     const response = await fetch(window.location.origin + '/?rest_route=/wc/store/v1/cart', {
