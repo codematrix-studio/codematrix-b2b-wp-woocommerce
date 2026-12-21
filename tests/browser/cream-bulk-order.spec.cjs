@@ -43,7 +43,7 @@ test('Cream bulk-order keeps form state isolated, clears invalid quantities and 
 
   await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
-  const pageResponse = await page.goto(baseUrl + '/cm-cream-bulk-order-browser/', {
+  const pageResponse = await page.goto(baseUrl + '/?pagename=cm-cream-bulk-order-browser', {
     waitUntil: 'domcontentloaded'
   });
   expect(pageResponse?.status(), 'Cream bulk-order fixture page HTTP status').toBe(200);
