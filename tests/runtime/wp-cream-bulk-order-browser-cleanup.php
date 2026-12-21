@@ -28,6 +28,7 @@ $fixture_options = array(
     'b2bking_enable_bulk_order_form_setting',
     'b2bking_all_products_visible_all_users_setting',
     'b2bking_search_each_variation_setting',
+    'b2bking_order_form_creme_cart_button_setting',
 );
 
 foreach ($fixture_options as $option_name) {
