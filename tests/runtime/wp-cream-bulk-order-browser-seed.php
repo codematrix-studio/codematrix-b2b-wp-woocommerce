@@ -17,6 +17,7 @@ $fixture_options = array(
     'b2bking_enable_bulk_order_form_setting' => 1,
     'b2bking_all_products_visible_all_users_setting' => 1,
     'b2bking_search_each_variation_setting' => 0,
+    'b2bking_order_form_creme_cart_button_setting' => 'carticon',
 );
 
 foreach ($fixture_options as $option_name => $fixture_value) {
