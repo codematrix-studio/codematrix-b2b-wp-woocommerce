@@ -275,7 +275,7 @@ for (const screen of [
 
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('response', response => {
-      if (response.url().includes('adminglobal.js') || response.url().includes('sweetalert2') || response.url().includes('chartist') || response.url().includes('jquery.dataTables')) {
+      if (response.url().includes('adminglobal.js') || response.url().includes('sweetalert2') || response.url().includes('chartist') || response.url().includes('jquery.dataTables') || response.url().includes('color-picker.min.js')) {
         loadedAssets.push({ url: response.url(), status: response.status() });
       }
     });
@@ -293,6 +293,7 @@ for (const screen of [
     expect(loadedAssets.some(item => item.url.includes('sweetalert2')), 'SweetAlert2 is loaded').toBe(true);
     expect(loadedAssets.filter(item => item.url.includes('adminglobal.js') || item.url.includes('sweetalert2')).every(item => item.status === 200)).toBe(true);
     expect(loadedAssets.some(item => item.url.includes('chartist') || item.url.includes('jquery.dataTables')), 'dashboard and DataTables libraries stay off user profile screens').toBe(false);
+    expect(loadedAssets.some(item => item.url.includes('color-picker.min.js')), 'WordPress color-picker JavaScript stays off CRM profile screens').toBe(false);
     expect(pageErrors, `${screen.label} uncaught browser JavaScript errors`).toEqual([]);
   });
 }

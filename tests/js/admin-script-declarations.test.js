@@ -36,6 +36,21 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 });
 
 
+test('WordPress color picker is omitted from CRM profile script dependencies', () => {
+  const helperStart = adminPhpSource.indexOf('private static function get_global_admin_script_dependencies(');
+  const helperEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', helperStart);
+  const helper = adminPhpSource.slice(helperStart, helperEnd);
+  assert.ok(helper.includes('$load_color_picker'), 'the shared dependency builder must accept a color-picker requirement');
+  assert.ok(helper.includes("array( 'wp-color-picker' )"), 'plugin admin screens must retain the color-picker dependency');
+
+  const enqueue = adminPhpSource.slice(
+    adminPhpSource.indexOf('// CRM profile screens do not render color-picker controls.'),
+    adminPhpSource.indexOf("wp_enqueue_script( 'b2bking_global_admin_script'")
+  );
+  assert.ok(enqueue.includes('if ( ! $is_user_profile_screen )'), 'color-picker CSS must stay off profile screens');
+  assert.ok(enqueue.includes('!$is_user_profile_screen'), 'color-picker JavaScript must stay off profile screens');
+});
+
 test('jQuery UI Sortable is scoped to reorderable B2BKing lists', () => {
   const sortableEnqueue = adminPhpSource.indexOf("wp_enqueue_script( 'jquery-ui-sortable' );");
   const sortableScreenGuard = adminPhpSource.lastIndexOf('$is_b2bking_sortable_list_screen = (', sortableEnqueue);

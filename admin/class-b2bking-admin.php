@@ -15576,8 +15576,12 @@ class B2bking_Admin{
 	 * @param bool   $load_sweetalert              Whether the shared SweetAlert2 handle is enqueued.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert ) {
-		$dependencies = array( 'jquery', 'wp-color-picker', 'b2bking-popper', 'b2bking-tippy' );
+	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker ) {
+		$dependencies = array( 'jquery', 'b2bking-popper', 'b2bking-tippy' );
+
+		if ( $load_color_picker ) {
+			array_splice( $dependencies, 1, 0, array( 'wp-color-picker' ) );
+		}
 
 		if ( $load_sweetalert ) {
 			$dependencies[] = 'b2bking-sweetalert2';
@@ -15769,9 +15773,11 @@ class B2bking_Admin{
 				wp_enqueue_script('select2', plugins_url('../includes/assets/lib/select2/select2.min.js', __FILE__), array('jquery') );
 			}
 			
-			// Enqueue color picker
-			wp_enqueue_style( 'wp-color-picker' );
-			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load );
+			// CRM profile screens do not render color-picker controls.
+			if ( ! $is_user_profile_screen ) {
+				wp_enqueue_style( 'wp-color-picker' );
+			}
+			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen );
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
