@@ -38,8 +38,8 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 
 test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loaded for AJAX navigation', () => {
   const enqueueBlock = adminPhpSource
-    .split("if ( $is_b2bking_admin_screen ) {")[1]
-    .split("// The shared script and its localized data")[0];
+    .split('// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.')[1]
+    .split('// The shared script and its localized data')[0];
 
   assert.ok(enqueueBlock.includes("wp_enqueue_style ('chartist'"));
   assert.ok(enqueueBlock.includes('if ( $is_b2bking_dashboard_or_reports_screen ) {'));

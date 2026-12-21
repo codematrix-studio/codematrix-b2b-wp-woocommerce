@@ -15667,7 +15667,6 @@ class B2bking_Admin{
 				$b2bking_page_prefix . '_page_b2bking_reports',
 				'b2bking_page_b2bking_reports',
 			), true );
-			$is_b2bking_offer_editor_screen = ( $hook === 'post.php' && $post_type === 'b2bking_offer' );
 			$load_b2bking_admin_export_assets = apply_filters(
 				'b2bking_load_admin_export_assets',
 				$is_b2bking_export_table_screen,
