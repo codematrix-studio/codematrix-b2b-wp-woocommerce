@@ -15670,7 +15670,7 @@ class B2bking_Admin{
 			$is_b2bking_offer_editor_screen = ( $hook === 'post.php' && $post_type === 'b2bking_offer' );
 			$load_b2bking_admin_export_assets = apply_filters(
 				'b2bking_load_admin_export_assets',
-				( $is_b2bking_export_table_screen || $is_b2bking_offer_editor_screen ),
+				$is_b2bking_export_table_screen,
 				$hook,
 				$is_b2bking_admin_screen,
 				$post_type

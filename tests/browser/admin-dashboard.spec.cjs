@@ -95,7 +95,7 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
   const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
     nodes
       .map(node => node.src || node.href)
-      .filter(url => /jquery\\.dataTables|dataTables\\.buttons|pdfmake|vfs_fonts|buttons\\.(print|colVis|html5)/i.test(url))
+      .filter(url => /jquery\.dataTables|dataTables\.buttons|pdfmake|vfs_fonts|buttons\.(print|colVis|html5)/i.test(url))
   );
   expect(exportAssets, 'Settings screen must not request DataTables or PDF export assets').toEqual([]);
 });

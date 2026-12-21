@@ -20,7 +20,7 @@
 
 ## Текущая загрузка
 
-В `admin/class-b2bking-admin.php::load_global_admin_resources($hook)` DataTables assets, Buttons extensions, pdfmake и VFS теперь подключаются по целевым экранам Customers/Reports и редактору Offer. На остальных экранах эти зависимости не запрашиваются по умолчанию.
+В `admin/class-b2bking-admin.php::load_global_admin_resources($hook)` DataTables assets, Buttons extensions, pdfmake и VFS теперь подключаются на Customers/Reports. Редактор Offer отдельно получает только pdfmake/VFS через существующую точечную загрузку. На остальных экранах export dependencies не запрашиваются по умолчанию.
 
 `load_customers_resources($hook)` сохраняет собственную загрузку ресурсов Customers. Повторные enqueue в общем методе безопасны благодаря WordPress script/style handles.
 
@@ -37,7 +37,7 @@ Offer editor отдельно получает pdfmake/VFS при открыти
 1. DataTables core, Buttons core, HTML5 Buttons, Print и ColVis оставить на Customers и Reports — до отдельного решения о совместимости внешних расширений.
 2. pdfmake и VFS оставить на Customers, Reports и редакторе B2BKing Offer.
 3. На остальных B2BKing admin screens не загружать эти export dependencies по умолчанию.
-4. Для интеграций предусмотрен filter `b2bking_load_admin_export_assets` (аргументы: default, hook, признак B2BKing admin screen, post type). Не менять существующий `b2bking_load_jszip` contract.
+4. Для интеграций предусмотрен filter `b2bking_load_admin_export_assets` (аргументы: default, hook, признак B2BKing admin screen, post type); по умолчанию он включён только на Customers/Reports. Не менять существующий `b2bking_load_jszip` contract.
 5. Не удалять DataTables, Buttons, pdfmake или их vendor-файлы в рамках оптимизации загрузки.
 
 Изменение реализовано в `load_global_admin_resources($hook)`. Browser regression проверяет отсутствие DataTables/pdfmake на Settings; полный CI и локальная Herd-приёмка должны быть подтверждены отдельно.
