@@ -2122,10 +2122,13 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
     assert.ok(helper.includes('let total = 0;'));
     assert.ok(!helper.includes('var total = 0;'));
   }
-  assert.ok(creamActiveItemsCountHelper.includes("total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());"));
+  assert.ok(creamActiveItemsCountHelper.includes('const quantity = Number.parseFloat('));
+  assert.ok(creamActiveItemsCountHelper.includes('Number.isFinite(quantity) && quantity > 0'));
+  assert.ok(creamActiveItemsCountHelper.includes('total += quantity;'));
   assert.ok(creamActiveItemsTotalHelper.includes('const qty = parseFloat('));
-  assert.ok(creamActiveItemsTotalHelper.includes('if (qty > 0){'));
-  assert.ok(creamActiveItemsTotalHelper.includes("total += parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));"));
+  assert.ok(creamActiveItemsTotalHelper.includes('const subtotal = Number.parseFloat('));
+  assert.ok(creamActiveItemsTotalHelper.includes('qty > 0 && Number.isFinite(subtotal)'));
+  assert.ok(creamActiveItemsTotalHelper.includes('total += subtotal;'));
 
   const activation = source.split('function activate_multiselect(bulkOrderScope){')[1].split('function set_cream_bottom_totals(bulkOrderScope)')[0];
   for (const declaration of [
