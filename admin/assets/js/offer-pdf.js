@@ -1,4 +1,4 @@
-(function($) {
+(function() {
 	'use strict';
 
 	// Создаёт структуру PDF для сохранённого коммерческого предложения.
@@ -21,7 +21,7 @@
 			const thumbnails = [];
 			let thumbnr = 0;
 			if (parseInt(b2bking.offers_images_setting) === 1){
-				const field = $('#b2bking_offers_thumbnails_str').val();
+				const field = document.getElementById('b2bking_offers_thumbnails_str').value;
 				const itemsArray = field.split('|');
 				itemsArray.forEach(function(item){
 					if (item !== 'no'){
@@ -40,12 +40,12 @@
 				});
 			}
 
-			const names = $('#b2bking_offers_names_str').val();
+			const names = document.getElementById('b2bking_offers_names_str').value;
 			const namesArray = names.split('*|||*');
 			let namenr=0;
 
 			thumbnr = 0;
-			const customtext = jQuery('#b2bking_offer_customtext_textarea').val();
+			const customtext = document.getElementById('b2bking_offer_customtext_textarea').value;
 			let customtexttitle = b2bking.offer_custom_text;
 			if (customtext.length === 0){
 				customtexttitle = '';
@@ -54,7 +54,7 @@
 			const bodyarray = [];
 			bodyarray.push([{ text: b2bking.item_name, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_quantity, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.unit_price, style: 'tableHeader', margin: [7, 7, 7, 7] }, { text: b2bking.item_subtotal, style: 'tableHeader', margin: [7, 7, 7, 7] }]);
 
-			jQuery('.b2bking_offer_line_number').each(function(i){
+			document.querySelectorAll('.b2bking_offer_line_number').forEach(function(line){
 				const tempvalues = [];
 				const namevalue = namesArray[namenr];
 				namenr++;
@@ -74,13 +74,13 @@
 					tempvalues.push({ text: namevalue, margin: [7, 7, 7, 7] });
 				}
 
-				tempvalues.push({ text: jQuery(this).find('.b2bking_offer_item_quantity').val(), margin: [7, 7, 7, 7] });
-				tempvalues.push({ text: jQuery(this).find('.b2bking_offer_item_price').val(), margin: [7, 7, 7, 7] });
-				tempvalues.push({ text: jQuery(this).find('.b2bking_item_subtotal').text(), margin: [7, 7, 7, 7] });
+				tempvalues.push({ text: line.querySelector('.b2bking_offer_item_quantity').value, margin: [7, 7, 7, 7] });
+				tempvalues.push({ text: line.querySelector('.b2bking_offer_item_price').value, margin: [7, 7, 7, 7] });
+				tempvalues.push({ text: line.querySelector('.b2bking_item_subtotal').textContent, margin: [7, 7, 7, 7] });
 				bodyarray.push(tempvalues);
 			});
 
-			bodyarray.push(['','',{ text: b2bking.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: jQuery('#b2bking_offer_total_text_number').text(), margin: [7, 7, 7, 7], bold: true }]);
+			bodyarray.push(['','',{ text: b2bking.offer_total+': ', margin: [7, 7, 7, 7], bold: true },{ text: document.getElementById('b2bking_offer_total_text_number').textContent, margin: [7, 7, 7, 7], bold: true }]);
 
 			let imgobj = null;
 			if (dataURL && dataURL.length > 0) {
@@ -197,4 +197,4 @@
 
 			return docDefinition;
 	};
-})(window.jQuery);
+})();

@@ -15964,7 +15964,7 @@ class B2bking_Admin{
 				wp_enqueue_script(
 					'b2bking_offer_pdf',
 					plugins_url( 'assets/js/offer-pdf.js', __FILE__ ),
-					array( 'jquery', 'pdfmake', 'vfsfonts' ),
+					array( 'pdfmake', 'vfsfonts' ),
 					B2BKING_VERSION,
 					true
 				);
