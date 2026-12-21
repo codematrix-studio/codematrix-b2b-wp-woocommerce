@@ -37,7 +37,7 @@ async function loadCreamFormProducts(page, form, expectedProductList, expectedCo
   });
 }
 
-test('Cream bulk-order keeps form state isolated, clears invalid quantities and adds selected products', async ({ page }) => {
+test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and single additions', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -168,6 +168,48 @@ test('Cream bulk-order keeps form state isolated, clears invalid quantities and 
   );
   expect(cartQuantities['CM Cream Bulk Browser Alpha']).toBe(2);
   expect(cartQuantities['CM Cream Bulk Browser Beta']).toBe(3);
+
+  // Add one item through the single-product button in the second form.
+  const singleAddButton = secondForm.locator('.b2bking_bulkorder_cream_add').first();
+  await secondQuantity.first().fill('1');
+  await expect(secondCheckboxes.first()).toBeChecked();
+  await expect(singleAddButton).toBeEnabled();
+
+  const singleStockResponsePromise = page.waitForResponse(response =>
+    matchesCreamAjaxAction(response, 'b2bking_get_stock_quantity_addable')
+  );
+  const singleAddResponsePromise = page.waitForResponse(response =>
+    matchesCreamAjaxAction(response, 'b2bking_bulkorder_add_cart_item')
+  );
+
+  await singleAddButton.click();
+
+  const singleStockResponse = await singleStockResponsePromise;
+  expect(singleStockResponse.status(), 'Single-item stock lookup HTTP status').toBe(200);
+  const singleAddResponse = await singleAddResponsePromise;
+  expect(singleAddResponse.status(), 'Single-item add-to-cart HTTP status').toBe(200);
+  expect((await singleAddResponse.text()).trim(), 'Single-item add-to-cart returns the cart subtotal')
+    .not.toBe('');
+
+  await expect(secondCheckboxes.first()).not.toBeChecked();
+  await expect(firstCartIconCount).toHaveText('6');
+  await expect(secondCartIconCount).toHaveText('6');
+
+  const updatedCart = await page.evaluate(async () => {
+    const response = await fetch(window.location.origin + '/?rest_route=/wc/store/v1/cart', {
+      credentials: 'same-origin'
+    });
+    return { status: response.status, data: await response.json() };
+  });
+
+  expect(updatedCart.status, 'WooCommerce Store API cart after single add HTTP status').toBe(200);
+  const updatedCartItems = Array.isArray(updatedCart.data.items) ? updatedCart.data.items : [];
+  const updatedCartQuantities = Object.fromEntries(
+    updatedCartItems.map(item => [item.name, Number(item.quantity)])
+  );
+  expect(updatedCartQuantities['CM Cream Bulk Browser Alpha']).toBe(2);
+  expect(updatedCartQuantities['CM Cream Bulk Browser Beta']).toBe(3);
+  expect(updatedCartQuantities['CM Cream Bulk Browser Gamma']).toBe(1);
 
   expect(pageErrors, 'Uncaught Cream bulk-order browser JavaScript errors').toEqual([]);
 });
