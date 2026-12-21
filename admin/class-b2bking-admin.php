@@ -15611,7 +15611,7 @@ class B2bking_Admin{
 		}
 
 		wp_enqueue_script('jquery');
-			wp_enqueue_script('jquery-ui-core');
+			// jquery-ui-sortable loads jquery-ui-core only on reorderable list screens.
 
 			if (isset($_GET['post_type'])){
 				$type = sanitize_text_field($_GET['post_type']);

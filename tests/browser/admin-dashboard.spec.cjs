@@ -116,6 +116,22 @@ test('B2BKing settings do not load jQuery UI Sortable', async ({ page }) => {
   expect(requestedAssets, 'Settings screen must not request jQuery UI Sortable').toEqual([]);
 });
 
+test('B2BKing settings do not load jQuery UI Core without Sortable', async ({ page }) => {
+  const requestedAssets = [];
+  page.on('request', request => {
+    if (/jquery-ui-core/i.test(request.url())) {
+      requestedAssets.push(request.url());
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, {
+    waitUntil: 'networkidle',
+  });
+
+  expect(response?.status(), 'B2BKing settings page HTTP status').toBe(200);
+  expect(requestedAssets, 'Settings screen must not request jQuery UI Core').toEqual([]);
+});
+
 test('B2BKing settings scripts load jQuery and Semantic UI before admin.js', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

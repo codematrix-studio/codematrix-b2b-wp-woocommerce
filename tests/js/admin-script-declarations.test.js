@@ -54,6 +54,19 @@ test('jQuery UI Sortable is scoped to reorderable B2BKing lists', () => {
     'Sortable must not be enqueued globally'
   );
 });
+test('jQuery UI Core is loaded through Sortable only on reorderable lists', () => {
+  assert.equal(
+    adminPhpSource.includes("wp_enqueue_script('jquery-ui-core')") ||
+      adminPhpSource.includes("wp_enqueue_script( 'jquery-ui-core' )"),
+    false,
+    'jQuery UI Core must not be enqueued globally'
+  );
+  assert.ok(
+    adminPhpSource.includes("wp_enqueue_script( 'jquery-ui-sortable' );"),
+    'Sortable must remain enqueued on reorderable lists and load its registered dependencies'
+  );
+});
+
 test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loaded for AJAX navigation', () => {
   const enqueueBlock = adminPhpSource
     .split('// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.')[1]
