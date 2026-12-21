@@ -40,7 +40,7 @@ const panelAjaxHandler = section(
 const saveNotesAjaxHandler = section(
   ajaxSource,
   'function b2bking_crm_save_notes_ajax(){',
-  'function b2bking_crm_download_file_ajax()'
+  'function b2bking_admin_customers_ajax(){'
 );
 const panelRenderer = section(
   panelRendererSource,
