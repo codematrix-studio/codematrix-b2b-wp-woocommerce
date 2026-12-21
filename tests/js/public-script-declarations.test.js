@@ -1489,7 +1489,7 @@ test('bulk-order pagination scopes filters, auto-add controls and completion eve
   assert.ok(bulkOrderSection.includes("{sourceButton: eventButton}"));
   assert.ok(bulkOrderSection.includes("{sourceButton: addSelectedButton}"));
   assert.ok(bulkOrderSection.includes("{failed: true, sourceButton: addSelectedButton}"));
-  assert.ok(bulkOrderSection.includes("$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function (index) {"));
+  assert.ok(bulkOrderSection.includes("$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function () {"));
   assert.ok(bulkOrderSection.includes("const selectedCartIcon = addSelectedScope.querySelector('.b2bking_cream_add_selected_cart_icon');"));
 });
 
