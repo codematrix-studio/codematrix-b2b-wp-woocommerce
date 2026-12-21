@@ -38,12 +38,12 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 
 test('jQuery UI Sortable is scoped to B2BKing admin screens', () => {
   const sortableEnqueue = adminPhpSource.indexOf("wp_enqueue_script( 'jquery-ui-sortable' );");
-  const b2bkingScreenGuard = adminPhpSource.indexOf('if ( $is_b2bking_admin_screen ) {', sortableEnqueue);
-  const nextAdminResourceBlock = adminPhpSource.indexOf('// Keep Chartist CSS available', b2bkingScreenGuard);
+  const b2bkingScreenGuard = adminPhpSource.lastIndexOf('if ( $is_b2bking_admin_screen ) {', sortableEnqueue);
+  const nextAdminResourceBlock = adminPhpSource.indexOf('// Keep Chartist CSS available', sortableEnqueue);
 
   assert.ok(sortableEnqueue > -1, 'Sortable must remain available for B2BKing sortable lists');
-  assert.ok(b2bkingScreenGuard > sortableEnqueue, 'Sortable must be enqueued inside the B2BKing screen guard');
-  assert.ok(nextAdminResourceBlock > b2bkingScreenGuard, 'Sortable enqueue must stay in the guarded resource block');
+  assert.ok(b2bkingScreenGuard > -1 && b2bkingScreenGuard < sortableEnqueue, 'Sortable must be enqueued inside the B2BKing screen guard');
+  assert.ok(nextAdminResourceBlock > sortableEnqueue, 'Sortable enqueue must stay in the guarded resource block');
   assert.equal(
     adminPhpSource.slice(0, sortableEnqueue).includes("wp_enqueue_script('jquery-ui-sortable')"),
     false,
