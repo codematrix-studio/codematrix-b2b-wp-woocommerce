@@ -826,3 +826,56 @@ test('Customer Pricing CRM editor saves all fixture prices and removes a cleared
 
   expect(pageErrors, 'Customer Pricing Save All/clear uncaught browser errors').toEqual([]);
 });
+
+
+test('Customer CSV and PDF exports remain available without loading JSZip', async ({ page }) => {
+  test.skip(!crmFixtureUserId, 'CRM Hub browser customer fixture is not seeded');
+
+  const pageErrors = [];
+  const loadedZipAssets = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (response.url().includes('/dataTables/jszip.min.js')) {
+      loadedZipAssets.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_customers`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'B2B Customers page HTTP status').toBe(200);
+
+  const table = page.locator('#b2bking_admin_customers_table');
+  await expect(table).toBeVisible();
+  await expect.poll(() => page.evaluate(() =>
+    typeof window.jQuery?.fn?.DataTable === 'function' &&
+    window.jQuery.fn.DataTable.isDataTable('#b2bking_admin_customers_table')
+  )).toBe(true);
+
+  expect(loadedZipAssets, 'JSZip must remain unloaded for the built-in CSV/PDF table').toEqual([]);
+  expect(
+    await page.evaluate(() => typeof window.JSZip),
+    'JSZip global must not be present on the built-in Customers page'
+  ).toBe('undefined');
+
+  const exportMenu = page.locator('#b2bking_dt_export_menu');
+  await page.locator('#b2bking_dt_export_toggle').click();
+  await expect(exportMenu.locator('[data-export="csv"]')).toBeVisible();
+  await expect(exportMenu.locator('[data-export="pdf"]')).toBeVisible();
+  await expect(exportMenu.locator('[data-export="print"]')).toBeVisible();
+
+  const csvDownloadPromise = page.waitForEvent('download');
+  await exportMenu.locator('[data-export="csv"]').click();
+  const csvDownload = await csvDownloadPromise;
+  expect(csvDownload.suggestedFilename()).toMatch(/\.csv$/i);
+
+  await page.locator('#b2bking_dt_export_toggle').click();
+  const pdfDownloadPromise = page.waitForEvent('download');
+  await page.locator('#b2bking_dt_export_toggle').click();
+  await exportMenu.locator('[data-export="pdf"]').click();
+  const pdfDownload = await pdfDownloadPromise;
+  expect(pdfDownload.suggestedFilename()).toMatch(/\.pdf$/i);
+
+  expect(loadedZipAssets, 'CSV and PDF export must not request JSZip').toEqual([]);
+  expect(pageErrors, 'Customer CSV/PDF export uncaught browser errors').toEqual([]);
+});
