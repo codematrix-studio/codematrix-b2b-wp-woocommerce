@@ -15577,7 +15577,7 @@ class B2bking_Admin{
 	 * @param bool   $load_color_picker           Whether the WordPress color picker is enqueued. Defaults to true for compatibility.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = true ) {
+	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = true, $load_select2 = true ) {
 		$dependencies = array( 'jquery', 'b2bking-popper', 'b2bking-tippy' );
 
 		if ( $load_color_picker ) {
@@ -15588,7 +15588,7 @@ class B2bking_Admin{
 			$dependencies[] = 'b2bking-sweetalert2';
 		}
 
-		if ( $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {
+		if ( $load_select2 && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {
 			$dependencies[] = 'select2';
 		}
 
@@ -15792,7 +15792,7 @@ class B2bking_Admin{
 
 
 			// compatibility with welaunch single variations plugin
-			if ($hook !== 'woocommerce_page_woocommerce_single_variations_options_options'){
+			if ( !$is_user_profile_screen && $hook !== 'woocommerce_page_woocommerce_single_variations_options_options' ) {
 				wp_enqueue_style('select2', plugins_url('../includes/assets/lib/select2/select2.min.css', __FILE__) );
 				wp_enqueue_script('select2', plugins_url('../includes/assets/lib/select2/select2.min.js', __FILE__), array('jquery') );
 			}
@@ -15801,7 +15801,7 @@ class B2bking_Admin{
 			if ( ! $is_user_profile_screen ) {
 				wp_enqueue_style( 'wp-color-picker' );
 			}
-			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen );
+			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen, !$is_user_profile_screen );
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
