@@ -70,6 +70,23 @@ test('B2BKing global admin stylesheet is scoped to screens that render its UI', 
   assert.ok(enqueue.includes("'woocommerce_page_wc-orders'"), 'HPOS order screens must retain compatibility styles');
 });
 
+test('Groups dashboard stylesheet is scoped to its own admin screens', () => {
+  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueue = adminPhpSource.slice(enqueueStart);
+  const groupsStart = enqueue.indexOf("$is_b2bking_groups_dashboard_screen = in_array( $hook");
+  const groupsEnd = enqueue.indexOf("if ( $is_b2bking_groups_dashboard_screen )", groupsStart);
+  const groupsEnqueue = enqueue.slice(groupsStart, groupsEnd);
+
+  assert.ok(groupsStart >= 0, 'Groups dashboard screen detection must exist');
+  assert.ok(groupsEnqueue.includes("'b2bking_page_b2bking_groups'"), 'Groups dashboard hook must be supported');
+  assert.ok(groupsEnqueue.includes("'admin_page_b2bking_b2c_users'"), 'B2C users settings hook must be supported');
+  assert.ok(groupsEnqueue.includes("'admin_page_b2bking_logged_out_users'"), 'Logged-out users settings hook must be supported');
+  assert.ok(groupsEnqueue.includes("plugins_url( 'assets/css/groups-dashboard.css', __FILE__ )"), 'dedicated Groups CSS must be enqueued');
+  assert.ok(groupsEnqueue.includes("array( 'b2bking_global_admin_style' )"), 'Groups CSS must follow shared admin styles');
+
+  assert.equal(adminGlobalCssSource.includes('/* Groups dashboard, B2C users and logged-out users.'), false, 'Groups dashboard CSS must not remain in the global stylesheet');
+});
+
 test('CRM Hub stylesheet is scoped to customer and profile screens', () => {
   const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);

@@ -100,6 +100,11 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
     nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/customers-table.css'))
   );
   expect(customersTableStyles, 'Customers table stylesheet must stay off general settings screens').toEqual([]);
+  const groupsDashboardStyles = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/groups-dashboard.css'))
+  );
+  expect(groupsDashboardStyles, 'Groups dashboard stylesheet must stay off general settings screens').toEqual([]);
+
 
 
   const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
@@ -152,6 +157,18 @@ for (const screen of [
     const response = await page.goto(`${baseUrl}${screen.path}`, { waitUntil: 'networkidle' });
     expect(response?.status(), `${screen.label} HTTP status`).toBe(200);
     await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/adminglobal.css"]')).toHaveCount(1);
+  });
+}
+
+for (const screen of [
+  { label: 'Groups dashboard', path: '/wp-admin/admin.php?page=b2bking_groups' },
+  { label: 'B2C users settings', path: '/wp-admin/admin.php?page=b2bking_b2c_users' },
+  { label: 'Logged-out users settings', path: '/wp-admin/admin.php?page=b2bking_logged_out_users' },
+]) {
+  test(`${screen.label} loads its dedicated stylesheet`, async ({ page }) => {
+    const response = await page.goto(`${baseUrl}${screen.path}`, { waitUntil: 'networkidle' });
+    expect(response?.status(), `${screen.label} HTTP status`).toBe(200);
+    await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/groups-dashboard.css"]')).toHaveCount(1);
   });
 }
 

@@ -15773,6 +15773,23 @@ class B2bking_Admin{
 					B2BKING_VERSION
 				);
 			}
+
+			// Groups dashboard and B2C/guest settings have a small, dedicated stylesheet.
+			$is_b2bking_groups_dashboard_screen = in_array( $hook, array(
+				'b2bking_page_b2bking_groups',
+				'admin_page_b2bking_b2c_users',
+				'admin_page_b2bking_logged_out_users',
+				'b2bking_page_b2bking_b2c_users',
+				'b2bking_page_b2bking_logged_out_users',
+			), true );
+			if ( $is_b2bking_groups_dashboard_screen ) {
+				wp_enqueue_style(
+					'b2bking_groups_dashboard_style',
+					plugins_url( 'assets/css/groups-dashboard.css', __FILE__ ),
+					array( 'b2bking_global_admin_style' ),
+					B2BKING_VERSION
+				);
+			}
 			// jQuery UI Sortable is only needed by the three reorderable B2BKing lists.
 			$is_b2bking_sortable_post_types = array(
 				'b2bking_custom_field',

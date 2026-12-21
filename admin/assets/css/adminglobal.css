@@ -1227,9 +1227,6 @@ button#b2bking_registration_form_shortcode_button, button#b2bking_bulkorder_form
     background: #dfc493;
 }
 
-.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_admin_groups_main_container_main_row_right_box {
-    border-radius: 3px;
-}
 
 button#b2bking_registration_form_shortcode_button:hover, button#b2bking_bulkorder_form_shortcode_button:hover, 
 .post-type-b2bking_custom_role.b2bking_page_initial button#b2bking_registration_form_shortcode_button:hover, 
@@ -4359,169 +4356,14 @@ span.b2bking_discount_box_text {
     margin-bottom: 10px;
     position: relative;
 }
-/* 15. Groups page */
-.b2bking_page_b2bking_groups, .admin_page_b2bking_b2c_users, .admin_page_b2bking_logged_out_users, .b2bking_page_b2bking_b2c_users, .b2bking_page_b2bking_logged_out_users, .b2bking_page_b2bking_customers{
+.b2bking_page_b2bking_customers {
     background-color:#202224;
 }
+
 .post-type-b2bking_rule .notice.error, .post-type-b2bking_custom_role .notice.error, .post-type-b2bking_custom_field .notice.error, .post-type-b2bking_conversation .notice.error, .post-type-b2bking_grule .notice.error, .post-type-b2bking_offer .notice.error, .b2bking-core_page_b2bking_group .notice.error, .post-type-b2bking_group .notice.error, .b2bking-core_page_b2bking_rule .notice.error, .b2bking-core_page_b2bking_custom_role .notice.error{
     display:none !important;
 }
-div#b2bking_admin_groups_main_container {
-    margin: 50px 100px;
-}
-.b2bking_admin_groups_main_title {
-    font-style: normal;
-    font-weight: 500;
-    font-size: 43px;
-    line-height: 76px;
-    color: #E7E7E7;
-}
-.b2bking_admin_groups_main_container_main_row {
-    margin-top: 80px;
-    justify-content: space-between;
-}
-.b2bking_admin_groups_main_container_main_row_left, .b2bking_admin_groups_main_container_main_row_right{
-    width: 50%;
-    min-width: 355px;
-    margin-right: 50px;
-}
-.b2bking_admin_groups_main_container_main_row_left_box {
-    background: #0D3C83;
-    min-height: 150px;
-    margin-top: 10px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 17px;
-    line-height: 33px;
-    color: #E4EDF8;
-    flex-flow: column;
-}
-.b2bking_admin_groups_box_link{
-    text-decoration: none;
-    display: contents;
-}
-.b2bking_admin_groups_box_link:focus, .b2bking_admin_groups_box_link:active, .b2bking_admin_groups_main_container_main_row_right_box:focus, .b2bking_admin_groups_main_container_main_row_right_box:active{
-    outline: 0;
-    border: none;
-    -moz-outline-style: none; 
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-    box-shadow: none;
-}
-.b2bking_admin_groups_main_container_main_row_left_box:hover, .b2bking_admin_groups_main_container_main_row_right_box:hover {
-    cursor: pointer;
-    background:#1654b2;
-}
-.b2bking_admin_groups_main_container_main_row_left_box:hover .b2bking_admin_groups_main_container_main_row_left_box_icon{
-    fill: #fff;
-}
-.b2bking_admin_groups_main_container_main_row_left_box:hover .b2bking_admin_groups_main_container_main_row_box_text{
-    color:#fff;
-}
-.b2bking_admin_groups_main_container_main_row_right_box_first:hover .b2bking_admin_groups_main_container_main_row_right_box_icon_first{
-    fill: #fff;
-}
-.b2bking_admin_groups_main_container_main_row_right_box_second:hover .b2bking_admin_groups_main_container_main_row_right_box_icon_second{
-    fill: #fff;
-}
-.b2bking_admin_groups_main_container_main_row_right_box_first:hover .b2bking_admin_groups_main_container_main_row_right_box_first_text{
-    color: #fff;
-}
-.b2bking_admin_groups_main_container_main_row_right_box_second:hover .b2bking_admin_groups_main_container_main_row_right_box_second_text{
-    color: #fff;
-}
 
-.b2bking_admin_groups_main_container_main_row_right_box {
-    background: #282A2D;
-    min-height: 150px;
-    margin-top: 10px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 17px;
-    line-height: 33px;
-    color: #B7BBC0;
-    flex-flow: column;
-}
-svg.b2bking_admin_groups_main_container_main_row_left_box_icon {
-    width: 45px;
-}
-svg.b2bking_admin_groups_main_container_main_row_right_box_icon_first{
-    width: 32px;
-}
-svg.b2bking_admin_groups_main_container_main_row_right_box_icon_second {
-    width: 30px;
-    position: relative;
-    top: 3px;
-}
-.b2bking_admin_groups_main_container_main_row_title {
-    font-family: "Roboto Medium",Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 24px;
-    line-height: 42px;
-    color: #E7E7E7;
-}
-.b2bking_admin_groups_main_container_main_row_subtitle {
-    font-family: "Roboto Medium",Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 28px;
-    color: #797B7E;
-}
-.b2bking_special_group_container {
-    margin: 100px 75px 10px 75px;
-    position: relative;
-}
-.b2bking_above_top_title_button {
-    display: flex;
-    justify-content: space-between;
-    position: absolute;
-    width: 100%;
-    top: -50px;
-    align-items: center;
-}
-.b2bking_above_top_title_button_left {
-    font-family: "Roboto Medium", Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 25px;
-    line-height: 45px;
-    color: #ffffff;
-}
-button.b2bking_above_top_title_button_right_button {
-    line-height: 15px;
-    width: 130px;
-    background: #9E9E9E;
-    text-align: end;
-    height: 35px;
-    color: #FFFFFF;
-    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.12);
-    border-radius: 3px;
-    position: relative;
-    outline: none;
-    border: none;
-    font-family: "Roboto";
-    font-weight: 500;
-    font-size: 15.5px;
-    padding: 5px 16px;
-    text-transform: none;
-    min-height: 0;
-}
-button.b2bking_above_top_title_button_right_button:hover{
-    background-color: #6c6c6c;
-    cursor: pointer;
-}
-button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_logged_out_special_group_container_save_settings_button {
-    margin: 5px 75px;
-}
 /* 16. Product Page */
 .b2bking_options.b2bking_tab a::before {
     background-image: url('../../../includes/assets/images/b2bking-icon-gray2.svg') !important;
@@ -4720,9 +4562,6 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
 
 /* 17. Media Queries */
 @media screen and (max-width: 500px) { 
-    div#b2bking_admin_groups_main_container {
-        margin: 20px 21px;
-    }
 }
 
 @media screen and (max-width: 780px) { 
@@ -4796,16 +4635,6 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
     } 
 } 
 @media screen and (min-width: 1290px) { 
-    .b2bking_admin_groups_main_container_main_row{
-        display: flex;
-    }
-    .b2bking_admin_groups_main_container_main_row_right{
-        margin-top: 0px;
-    }
-    .b2bking_admin_groups_main_container_main_row_right_box{
-        margin-right: 45px;
-        width: 38%;
-    }
     .b2bking_offer_product_selector_container {
         min-width: 230px;
         margin-right: 10px;
@@ -4822,22 +4651,8 @@ button.b2bking_b2c_special_group_container_save_settings_button, button.b2bking_
     }
 } 
 @media screen and (max-width: 1290px) { 
-    .b2bking_admin_groups_main_container_main_row{
-        display: block;
-    }
     .b2bking_product_wrap{
         width:80%;
-    }
-    .b2bking_admin_groups_main_container_main_row_right{
-        margin-top: 30px;
-    }
-    .b2bking_admin_groups_main_container_main_row_right_box{
-        margin-right: 5px;
-        width: 45%;
-    }
-    .b2bking_admin_groups_main_container_main_row_right_boxes{
-        display: flex;
-        justify-content: space-between;
     }
 } 
 /* needed to maintain correct registration field size on mobile */
