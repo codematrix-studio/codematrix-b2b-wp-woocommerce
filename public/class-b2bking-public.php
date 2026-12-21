@@ -19430,11 +19430,24 @@ class B2bking_Public{
 		if (get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'b2b' || (get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid' && (get_user_meta( $user_data_current_user_id, 'b2bking_b2buser', true ) === 'yes'))){
 
 			if (is_user_logged_in()){
-				if (apply_filters('b2bking_load_datatables', true)){
+				// The front-end DataTables instance is used by the purchase-lists table only.
+				$purchase_lists_endpoint = get_option('b2bking_purchaselists_endpoint_setting', 'purchase-lists');
+				$should_load_datatables = function_exists('is_account_page') && function_exists('is_wc_endpoint_url')
+					&& is_account_page() && is_wc_endpoint_url($purchase_lists_endpoint);
+
+				if (!$should_load_datatables){
+					$queried_object = get_queried_object();
+					if ($queried_object instanceof WP_Post && has_shortcode($queried_object->post_content, 'b2bking_purchaselists')){
+						$should_load_datatables = true;
+					}
+				}
+
+				// Integrations that render a DataTables instance elsewhere can opt in with this filter.
+				if (apply_filters('b2bking_load_datatables', $should_load_datatables)){
 					wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), array('jquery'), false, true);
 					wp_enqueue_style( 'dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__));
 				}
-			}			
+			}
 		}
 
 
