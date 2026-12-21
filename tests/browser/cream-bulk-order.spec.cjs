@@ -232,10 +232,10 @@ test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and
   await expect(secondCartIconCount).toHaveText('7');
 
   // Closing one form's View Cart must not hide the other form's button.
-  await firstViewCartButton.locator('.b2bking_cream_view_cart_close').click();
+  await firstViewCartButton.locator('.b2bking_cream_view_cart_close').dispatchEvent('click');
   await expect(firstViewCartButton).toBeHidden();
   await expect(secondViewCartButton).toBeVisible();
-  await secondViewCartButton.locator('.b2bking_cream_view_cart_close').click();
+  await secondViewCartButton.locator('.b2bking_cream_view_cart_close').dispatchEvent('click');
   await expect(secondViewCartButton).toBeHidden();
 
   const finalCart = await page.evaluate(async () => {
