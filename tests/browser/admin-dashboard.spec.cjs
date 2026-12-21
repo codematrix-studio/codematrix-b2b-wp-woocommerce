@@ -852,7 +852,30 @@ test('Customer CSV and PDF exports remain available without loading JSZip', asyn
     window.jQuery.fn.DataTable.isDataTable('#b2bking_admin_customers_table')
   )).toBe(true);
 
-  expect(loadedZipAssets, 'JSZip must remain unloaded for the built-in CSV/PDF table').toEqual([]);
+  const jszipDiagnostics = await page.evaluate(() => {
+    const scripts = Array.from(document.scripts).map(script => ({
+      id: script.id,
+      src: script.src,
+      deps: script.dataset?.deps || null
+    }));
+    const registry = window.wp?.scripts?.registered || {};
+    const registered = Object.keys(registry)
+      .filter(handle => handle.toLowerCase().includes('zip') || handle.toLowerCase().includes('button'))
+      .map(handle => ({
+        handle,
+        src: registry[handle]?.src || null,
+        deps: registry[handle]?.deps || []
+      }));
+    return {
+      requested: scripts.filter(item => item.src.includes('jszip')),
+      related: scripts.filter(item => /dataTablesButtonsHTML|dataTablesButtons|jszip/i.test(item.id + ' ' + item.src)),
+      registered
+    };
+  });
+  expect(
+    loadedZipAssets,
+    'JSZip must remain unloaded for the built-in CSV/PDF table; diagnostics=' + JSON.stringify(jszipDiagnostics)
+  ).toEqual([]);
   expect(
     await page.evaluate(() => typeof window.JSZip),
     'JSZip global must not be present on the built-in Customers page'
