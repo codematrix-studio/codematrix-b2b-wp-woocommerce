@@ -30,10 +30,9 @@ class B2BKing_Customer_Pricing_Module {
 
 	public function enqueue($hook) {
 		$screen = function_exists('get_current_screen') ? get_current_screen() : false;
-		$page = sanitize_key($_GET['page'] ?? '');
 		$post_type = $screen && !empty($screen->post_type) ? $screen->post_type : '';
-		$is_b2bking_page = strpos($hook, 'b2bking') !== false || strpos($page, 'b2bking') === 0 || strpos($post_type, 'b2bking') === 0;
-		$is_customer_pricing_page = $is_b2bking_page || $hook === 'user-edit.php' || $hook === 'profile.php' || $post_type === 'product';
+		// Customer Pricing UI is rendered only in CRM profiles and product editors.
+		$is_customer_pricing_page = in_array( $hook, array( 'user-edit.php', 'profile.php' ), true ) || $post_type === 'product';
 		if (!$is_customer_pricing_page) {
 			return;
 		}

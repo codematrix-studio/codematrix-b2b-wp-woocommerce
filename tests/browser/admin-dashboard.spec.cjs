@@ -99,6 +99,14 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
   );
   expect(exportAssets, 'Settings screen must not request DataTables or PDF export assets').toEqual([]);
 
+  const customerPricingAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes
+      .map(node => node.src || node.href)
+      .filter(url => url.includes('/modules/customer-pricing/customer-pricing.js') ||
+        url.includes('/modules/customer-pricing/customer-pricing.css'))
+  );
+  expect(customerPricingAssets, 'Customer Pricing assets must stay off unrelated B2BKing settings screens').toEqual([]);
+
   const mediaLibraryAvailable = await page.evaluate(() => typeof window.wp?.media !== 'undefined');
   expect(mediaLibraryAvailable, 'Settings screen must not enqueue the WordPress Media Library by default').toBe(false);
 });
@@ -370,7 +378,7 @@ for (const screen of [
 test('WooCommerce product editor loads only the compact B2BKing form transport', async ({ page }) => {
   const loadedAssets = [];
   page.on('response', response => {
-    if (/product-form-transport\.js|adminglobal\.js|sweetalert2|select2(?:\.min)?\.js|tippy\.min\.js/i.test(response.url())) {
+    if (/product-form-transport\.js|adminglobal\.js|sweetalert2|select2(?:\.min)?\.js|tippy\.min\.js|customer-pricing\.js/i.test(response.url())) {
       loadedAssets.push({ url: response.url(), status: response.status() });
     }
   });
@@ -383,6 +391,7 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
   expect(transportAsset, 'dedicated product form transport script is enqueued').toBeTruthy();
   expect(loadedAssets.some(item => item.url.includes('product-form-transport.js')), 'dedicated product form transport script is loaded').toBe(true);
   expect(loadedAssets.some(item => item.url.includes('adminglobal.js')), 'large shared admin script stays off standard product editor').toBe(false);
+  expect(loadedAssets.some(item => item.url.includes('/modules/customer-pricing/customer-pricing.js')), 'Customer Pricing actions must remain available on product editors').toBe(true);
   expect(loadedAssets.every(item => item.status === 200), JSON.stringify(loadedAssets)).toBe(true);
 
   // WooCommerce may render its modern product editor without the classic #post form.
