@@ -67,7 +67,41 @@ test('B2BKing settings scripts load jQuery and Semantic UI before admin.js', asy
   expect(jqueryIndex, 'WordPress jQuery core script must be present').toBeGreaterThanOrEqual(0);
   expect(semanticIndex, 'Semantic UI must be loaded').toBeGreaterThan(jqueryIndex);
   expect(adminIndex, 'B2BKing admin.js must be loaded after Semantic UI').toBeGreaterThan(semanticIndex);
+  expect(scripts.some(item => item.src.includes('/chartist/chartist.min.js')), 'Chartist must not load on the Settings screen').toBe(false);
+  expect(scripts.some(item => item.src.includes('/chartist/chartist-plugin-tooltip.min.js')), 'The Chartist tooltip must not load on the Settings screen').toBe(false);
   expect(pageErrors, 'B2BKing settings uncaught browser JavaScript errors').toEqual([]);
+});
+
+test('B2BKing AJAX navigation lazily loads Chartist before rendering Dashboard charts', async ({ page }) => {
+  const pageErrors = [];
+  const chartistResponses = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (response.url().includes('chartist.min.js') || response.url().includes('chartist-plugin-tooltip.min.js')) {
+      chartistResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const settingsResponse = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, {
+    waitUntil: 'networkidle'
+  });
+  expect(settingsResponse?.status(), 'B2BKing Settings HTTP status').toBe(200);
+  await page.waitForFunction(() => typeof window.page_switch === 'function');
+  expect(await page.evaluate(() => typeof window.Chartist)).toBe('undefined');
+
+  await page.evaluate(() => window.page_switch('dashboard'));
+
+  await expect(page.locator('.b2bking_dashboard_page_wrapper')).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => page.evaluate(() =>
+    typeof window.Chartist?.Line === 'function' &&
+    typeof window.Chartist?.plugins?.tooltip === 'function'
+  )).toBe(true);
+  await expect(page.locator('.campaign svg')).toBeVisible({ timeout: 15000 });
+
+  expect(chartistResponses.map(item => item.url).filter(url => url.includes('chartist.min.js'))).toHaveLength(1);
+  expect(chartistResponses.map(item => item.url).filter(url => url.includes('chartist-plugin-tooltip.min.js'))).toHaveLength(1);
+  expect(chartistResponses.every(item => item.status === 200), JSON.stringify(chartistResponses)).toBe(true);
+  expect(pageErrors, 'AJAX Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
 test('Admin Tippy waits for its Popper dependency before initialization', async ({ page }) => {
