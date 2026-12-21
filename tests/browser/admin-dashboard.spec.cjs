@@ -218,7 +218,7 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
-test('Shared CRM admin script waits for its required UI libraries without Select2', async ({ page }) => {
+test('Shared CRM admin script loads on profiles without optional Select2 and tooltip libraries', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -233,8 +233,6 @@ test('Shared CRM admin script waits for its required UI libraries without Select
   await expect(page.locator('#wpbody-content')).toBeVisible();
   await page.waitForFunction(() =>
     typeof window.Swal?.fire === 'function' &&
-    typeof window.Popper !== 'undefined' &&
-    typeof window.tippy === 'function' &&
     typeof window.b2bking !== 'undefined'
   );
 
@@ -242,19 +240,17 @@ test('Shared CRM admin script waits for its required UI libraries without Select
   const indexOf = needle => scripts.findIndex(item => item.src.includes(needle));
   const positions = {
     sweetalert: indexOf('/sweetalert/sweetalert2.all.min.js'),
-    popper: indexOf('/popper/popper.min.js'),
-    tippy: indexOf('/popper/tippy.min.js'),
     admin: indexOf('/admin/assets/js/adminglobal.js')
   };
 
   expect(positions.sweetalert, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
-  expect(positions.popper, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
-  expect(positions.tippy, JSON.stringify(positions)).toBeGreaterThan(positions.popper);
-  expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(Math.max(positions.sweetalert, positions.tippy));
+  expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(positions.sweetalert);
   expect(typeof window.jQuery?.fn?.select2, 'Select2 is not required on CRM profile screens').toBe('undefined');
+  expect(typeof window.Popper, 'Popper is not required on CRM profile screens').toBe('undefined');
+  expect(typeof window.tippy, 'Tippy is not required on CRM profile screens').toBe('undefined');
   expect(assetResponses.some(item => /sweetalert2/i.test(item.url)), 'SweetAlert2 must load for CRM actions').toBe(true);
-  expect(assetResponses.some(item => /select2|selectWoo/i.test(item.url)), 'Select2 must stay off CRM profile screens').toBe(false);
-  expect(assetResponses.filter(item => !/select2|selectWoo/i.test(item.url)).every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
+  expect(assetResponses.some(item => /select2|selectWoo|popper|tippy/i.test(item.url)), 'Optional UI libraries must stay off CRM profile screens').toBe(false);
+  expect(assetResponses.filter(item => !/select2|selectWoo|popper|tippy/i.test(item.url)).every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
   expect(pageErrors, 'WordPress profile uncaught browser JavaScript errors').toEqual([]);
 });
 

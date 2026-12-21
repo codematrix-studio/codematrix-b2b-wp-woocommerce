@@ -15577,8 +15577,13 @@ class B2bking_Admin{
 	 * @param bool   $load_color_picker           Whether the WordPress color picker is enqueued. Defaults to true for compatibility.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = true, $load_select2 = true ) {
-		$dependencies = array( 'jquery', 'b2bking-popper', 'b2bking-tippy' );
+	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = true, $load_select2 = true, $load_tooltips = true ) {
+		$dependencies = array( 'jquery' );
+
+		if ( $load_tooltips ) {
+			$dependencies[] = 'b2bking-popper';
+			$dependencies[] = 'b2bking-tippy';
+		}
 
 		if ( $load_color_picker ) {
 			array_splice( $dependencies, 1, 0, array( 'wp-color-picker' ) );
@@ -15787,8 +15792,10 @@ class B2bking_Admin{
 				wp_enqueue_script('b2bking-sweetalert2', plugins_url('../includes/assets/lib/sweetalert/sweetalert2.all.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION );
 			}
 
-			wp_enqueue_script('b2bking-popper', plugins_url('../includes/assets/lib/popper/popper.min.js', __FILE__) );
-			wp_enqueue_script('b2bking-tippy', plugins_url('../includes/assets/lib/popper/tippy.min.js', __FILE__), array('b2bking-popper') );
+			if ( ! $is_user_profile_screen ) {
+				wp_enqueue_script('b2bking-popper', plugins_url('../includes/assets/lib/popper/popper.min.js', __FILE__) );
+				wp_enqueue_script('b2bking-tippy', plugins_url('../includes/assets/lib/popper/tippy.min.js', __FILE__), array('b2bking-popper') );
+			}
 
 
 			// compatibility with welaunch single variations plugin
@@ -15801,7 +15808,7 @@ class B2bking_Admin{
 			if ( ! $is_user_profile_screen ) {
 				wp_enqueue_style( 'wp-color-picker' );
 			}
-			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen, !$is_user_profile_screen );
+			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen, !$is_user_profile_screen, !$is_user_profile_screen );
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
