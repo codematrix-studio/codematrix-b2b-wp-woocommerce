@@ -5346,3 +5346,27 @@ Security triage:
 
 В этом проходе сторонние библиотеки не обновлялись. Реестр содержит версии, точки загрузки, найденные license files/headers, известные advisory и последующие действия. Полный SCA всех vendor bundles, локальная Herd-приёмка и ручная проверка всех export formats остаются отдельными задачами.
 
+
+
+## 353. Chartist admin assets — defer JavaScript until Dashboard/Reports are opened (2026-12-21)
+
+**Production files:** admin/class-b2bking-admin.php, admin/assets/js/adminglobal.js.
+**Browser acceptance:** tests/browser/admin-dashboard.spec.cjs.
+**Static regression:** tests/js/admin-script-declarations.test.js.
+
+Chartist и tooltip plugin раньше загружались на всех B2BKing admin screens, хотя вызовы Chartist.Line в собственном adminglobal.js выполняются только на Dashboard/Reports. Простое ограничение enqueue по текущему URL было бы несовместимо с внутренней AJAX-навигацией B2BKing: Dashboard/Reports могут быть вставлены без полной перезагрузки страницы.
+
+Реализовано:
+- Для прямого открытия Dashboard/Reports Chartist и chartist-plugin-tooltip остаются штатными WordPress script handles с явной dependency-цепочкой.
+- На остальных B2BKing admin screens оба JavaScript handles больше не enqueue-ятся.
+- Chartist CSS пока остаётся доступным на B2BKing admin screens, чтобы AJAX-переход мог сразу отобразить график без отдельной CSS-загрузки.
+- Добавлены локализованные chartisturl/chartisttooltipurl и singleton loader в adminglobal.js. При AJAX-переходе loader загружает Chartist core, затем tooltip plugin; Dashboard/Reports initialization и data request продолжаются только после проверки соответствующих globals.
+- При ошибке загрузки preloader снимается, страница остаётся доступной, показывается штатное admin error notice.
+- Существующие прямые Dashboard/Reports tests сохранены; добавлен browser test для Settings → AJAX Dashboard, который подтверждает отсутствие Chartist при открытии Settings, загрузку обоих scripts по требованию и фактическое появление SVG-графика.
+
+**Validation:**
+- Static CI [#50807976994](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50807976994) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50807968300](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50807968300) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps with zero failures.
+- Playwright browser suite: 44/44 passed on PHP 8.2 and 44/44 passed on PHP 8.5. Added AJAX Chartist test passed in both environments.
+- Chartist remains at vendored version 0.11.0; this pass only narrows loading. Upgrade to upstream patched 1.3.1+ remains a separate security task because the repository’s vendored tooltip plugin compatibility and production distribution need independent validation.
+- No local Herd/manual admin acceptance was performed in this pass.
