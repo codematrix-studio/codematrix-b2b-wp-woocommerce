@@ -5307,3 +5307,42 @@ Browser acceptance поднимает две реальные Cream-формы, 
 - Playwright browser suite: 42/42 passed on PHP 8.2 and 42/42 passed on PHP 8.5; Cream multi-form cart-icon, bulk/single add, and per-form View Cart close scenario passed.
 - Production bundle workflow [#50799642921](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50799642921) passed; generated minified source contains the scoped close handler.
 - No local Herd/manual storefront acceptance was performed in this pass.
+
+## 351. Frontend DataTables — load only on Purchase Lists surfaces (2026-12-21)
+
+**Production source:** public/class-b2bking-public.php, enqueue_public_resources().
+**Fixtures:** tests/runtime/wp-cream-bulk-order-browser-seed.php, tests/runtime/wp-cream-bulk-order-browser-cleanup.php.
+**Browser acceptance:** tests/browser/cream-bulk-order.spec.cjs.
+**Static regression:** tests/js/public-script-declarations.test.js.
+
+Раньше DataTables enqueue-ился для каждого залогиненного B2B-пользователя, даже если на публичной странице отсутствовала таблица. В собственном frontend-коде DataTables используется только для #b2bking_purchase_lists_table.
+
+Изменение:
+- Default load разрешён только для настроенного WooCommerce My Account Purchase Lists endpoint или страницы, содержимое которой содержит shortcode [b2bking_purchaselists].
+- Существующий filter b2bking_load_datatables сохранён как override для сторонних интеграций.
+- Добавлены fixture pages: обычная публичная страница и страница с Purchase Lists shortcode; cleanup удаляет обе страницы и восстанавливает опцию включения Purchase Lists.
+- Browser acceptance проверяет отсутствие DataTables на обычной странице, наличие скрипта и реальную инициализацию DataTable на Purchase Lists странице.
+
+**Validation:**
+- Static CI [#50803733117](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50803733117) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50803726962](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50803726962), attempt 2, passed on PHP 8.2 and 8.5; both jobs passed all 28 steps.
+- Browser suite: 43/43 passed on PHP 8.2 and 43/43 passed on PHP 8.5. DataTables loading-scope scenario is test 21/43 in both jobs.
+- PHP 8.2 attempt 1 hit one unrelated, timing-sensitive Group Rules delayed-callback test after the DataTables scenario had passed; rerunning only the failed job (attempt 2) passed.
+- No local Herd/manual storefront acceptance was performed in this pass.
+
+
+## 352. Third-party / vendor dependency inventory and security triage (2026-12-21)
+
+**Audit document:** docs/THIRD-PARTY-DEPENDENCIES.md.
+
+Создан отдельный реестр vendored frontend-библиотек и ресурсов: DataTables 1.13.8, Buttons 1.7.1, JSZip 3.1.3, pdfmake 0.2.8, Popper 2.11.7, Select2 4.0.13, Semantic UI 2.4.1, SweetAlert2 11.7.20, Chartist 0.11.0, chartist-plugin-tooltip 0.0.17, Plugin Update Checker namespace v5p0 и локальные/внешние шрифты.
+
+Security triage:
+- Chartist 0.11.0 входит в affected range CVE-2024-45435 (Chartist 1.0.0–1.3.0); upstream fix отмечен в 1.3.1. Планировать отдельное обновление с проверкой tooltip compatibility и Dashboard/Reports charts.
+- JSZip 3.1.3 входит в диапазоны CVE-2021-23413 и CVE-2022-48285. Новый CVE-2026-152875 касается 3.8.0–3.10.2; не обновлять автоматически до 3.10.2, пока не определена исправленная версия и не пройдены export regressions.
+- pdfmake 0.2.8 не входит в опубликованный для CVE-2026-155673 диапазон 0.3.8–0.3.16; это не является общей гарантией отсутствия других уязвимостей.
+- Уточнить лицензирование Material Design Iconic Font и рассмотреть self-hosting Nunito Sans, который сейчас запрашивается с fonts.gstatic.com.
+- Vendored Plugin Update Checker loader не найден по прямым ссылкам из основных entrypoints/code search; считать кандидатом на дополнительную проверку, но не удалять без проверки dynamic update path.
+
+В этом проходе сторонние библиотеки не обновлялись. Реестр содержит версии, точки загрузки, найденные license files/headers, известные advisory и последующие действия. Полный SCA всех vendor bundles, локальная Herd-приёмка и ручная проверка всех export formats остаются отдельными задачами.
+
