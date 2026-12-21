@@ -3797,8 +3797,11 @@ const datavar = {
 
 
 					// deselect checkboxes
-					$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function (index) {
-						$(this).prop('checked', false).trigger('input');
+					$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function () {
+						const checkbox = this;
+						if (!checkbox.checked) return;
+						checkbox.checked = false;
+						checkbox.dispatchEvent(new Event('input', {bubbles:true}));
 					});
 
 					// clear multi add button loader
@@ -4044,7 +4047,11 @@ const datavar = {
 						jQuery('.b2bking_cream_view_cart_price').html(subtotal);
 
 						// deselect item for multiselect
-						$(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
+						const checkbox = $(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox')[0];
+						if (checkbox){
+							checkbox.checked = false;
+							checkbox.dispatchEvent(new Event('input', {bubbles:true}));
+						}
 
 						$(thisbutton).removeClass('b2bking_low_in_stock');
 						$(thisbutton).removeClass('b2bking_none_in_stock');
@@ -4447,7 +4454,12 @@ const datavar = {
 				if (!clearAllButton) return;
 				const bulkOrderContainer = clearAllButton.closest('.b2bking_bulkorder_container_final');
 				const bulkOrderScope = bulkOrderContainer || document;
-				jQuery(bulkOrderScope).find('.b2bking_cream_select_checkbox').prop('checked', false);
+				jQuery(bulkOrderScope).find('.b2bking_cream_select_checkbox').each(function(){
+					const checkbox = this;
+					if (!checkbox.checked) return;
+					checkbox.checked = false;
+					checkbox.dispatchEvent(new Event('input', {bubbles:true}));
+				});
 				activate_multiselect(bulkOrderScope);
 			});
 
