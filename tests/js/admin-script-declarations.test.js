@@ -87,7 +87,7 @@ test('Groups dashboard stylesheet is scoped to its own admin screens', () => {
   const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
   const groupsStart = enqueue.indexOf("$is_b2bking_groups_dashboard_screen = in_array( $hook");
-  const groupsEnd = enqueue.indexOf("if ( $is_b2bking_groups_dashboard_screen )", groupsStart);
+  const groupsEnd = enqueue.indexOf("// jQuery UI Sortable", groupsStart);
   const groupsEnqueue = enqueue.slice(groupsStart, groupsEnd);
 
   assert.ok(groupsStart >= 0, 'Groups dashboard screen detection must exist');
