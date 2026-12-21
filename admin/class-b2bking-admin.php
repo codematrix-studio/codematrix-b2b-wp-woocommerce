@@ -15571,12 +15571,12 @@ class B2bking_Admin{
 	/**
 	 * Build the shared admin script dependency list from the handles actually enqueued.
 	 *
-	 * @param string $hook                    Current admin screen hook.
-	 * @param bool   $is_b2bking_admin_screen Whether B2BKing dashboard libraries are available.
-	 * @param bool   $load_sweetalert         Whether the shared SweetAlert2 handle is enqueued.
+	 * @param string $hook                         Current admin screen hook.
+	 * @param bool   $is_dashboard_or_reports_page Whether Chartist is enqueued on this initial page.
+	 * @param bool   $load_sweetalert              Whether the shared SweetAlert2 handle is enqueued.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_b2bking_admin_screen, $load_sweetalert ) {
+	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert ) {
 		$dependencies = array( 'jquery', 'wp-color-picker', 'b2bking-popper', 'b2bking-tippy' );
 
 		if ( $load_sweetalert ) {
@@ -15587,7 +15587,7 @@ class B2bking_Admin{
 			$dependencies[] = 'select2';
 		}
 
-		if ( $is_b2bking_admin_screen ) {
+		if ( $is_dashboard_or_reports_page ) {
 			$dependencies[] = 'chartist-plugin-tooltip';
 		}
 
@@ -15625,7 +15625,12 @@ class B2bking_Admin{
 				$post_type = get_post_type(sanitize_text_field($_GET['post'] ));
 			}
 
-			if ($hook === strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_dashboard' || $hook === strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_reports'){
+			$is_b2bking_dashboard_or_reports_screen = (
+				$hook === strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_dashboard' ||
+				$hook === strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_reports'
+			);
+
+			if ( $is_b2bking_dashboard_or_reports_screen ) {
 				wp_enqueue_style( 'b2bking_admin_dashboard', plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
 			}
 
@@ -15666,10 +15671,15 @@ class B2bking_Admin{
 				wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), array(), false, true);
 				wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), array('pdfmake'), false, true);
 
-				// Dashboard
+				// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.
 				wp_enqueue_style ('chartist', plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__), $deps = array(), $ver = B2BKING_VERSION);
-				wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
-				wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), array('chartist'), false, true);
+
+				// Load chart JavaScript only for a direct Dashboard/Reports request.
+				// AJAX navigation loads these assets on demand from adminglobal.js.
+				if ( $is_b2bking_dashboard_or_reports_screen ) {
+					wp_enqueue_script('chartist', plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__), $deps = array(), $ver = B2BKING_VERSION, $in_footer =true);
+					wp_enqueue_script('chartist-plugin-tooltip', plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__), array('chartist'), false, true);
+				}
 			}
 
 			// The shared script and its localized data are required by CRM Hub on
@@ -15718,7 +15728,7 @@ class B2bking_Admin{
 			
 			// Enqueue color picker
 			wp_enqueue_style( 'wp-color-picker' );
-			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_admin_screen, !$do_not_load );
+			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load );
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),
@@ -15858,6 +15868,8 @@ class B2bking_Admin{
 			    'loaderurl' => plugins_url('../includes/assets/images/loaderpagegold5.svg', __FILE__),
 			    'ajax_pages_load' => apply_filters('b2bking_ajax_pages_load', get_option('b2bking_ajax_pages_load', 'enabled')), // disable ajax backend page load via snippets
 			    'dashboardstyleurl' => plugins_url('assets/dashboard/cssjs/dashboardstyle.min.css', __FILE__),
+			    'chartisturl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__)),
+			    'chartisttooltipurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__)),
 			    'inlineeditpostjsurl' => admin_url('js/inline-edit-post.js'),
 			    'commonjsurl' => plugins_url('assets/js/common.js', __FILE__),
 			    'groupspage' => admin_url( 'admin.php?page=b2bking_groups'),
