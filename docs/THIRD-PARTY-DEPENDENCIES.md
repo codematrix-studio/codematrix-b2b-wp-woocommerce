@@ -10,7 +10,7 @@
 
 1. DataTables на публичной части сайта использовался только таблицей Purchase Lists, но загружался для всех авторизованных B2B-пользователей. Загрузка уже ограничена endpoint Purchase Lists и страницами с шорткодом [b2bking_purchaselists]; фильтр b2bking_load_datatables оставлен для интеграций.
 2. Vendored Chartist 0.11.0 содержит точечный backport upstream prototype guard для CVE-2024-45435; браузерные регрессионные тесты подтверждают блокировку __proto__ и constructor.prototype payloads. Upstream version number остаётся 0.11.0, поэтому SBOM может продолжать отмечать старую версию; переход на 1.x/2.x требует отдельной проверки legacy tooltip plugin.
-3. Vendored JSZip 3.1.3 попадает в диапазоны двух старых advisories. Более новый advisory CVE-2026-152875 затрагивает 3.8.0–3.10.2 и пока не указывает исправленную версию. Поэтому простое обновление до 3.10.2 не является безопасным завершённым решением.
+3. Vendored JSZip 3.1.3 остаётся в составе дистрибутива, но исключён из штатной загрузки: built-in Customers/Reports exports используют CSV/PDF, не XLSX. Загрузка JSZip оставлена opt-in через filter b2bking_load_jszip. CVE-2026-152875 затрагивает loadAsync в 3.8.0–3.10.2; собственная интеграция использует generateAsync, а вызовов loadAsync не найдено. Старые advisory для 3.1.3 остаются security debt, если интеграция явно включает JSZip.
 4. DataTables Buttons, JSZip, pdfmake, Chartist и ряд остальных библиотек загружаются шире, чем требуют отдельные страницы. Дальнейшая оптимизация должна идти по одной библиотеке и с браузерной проверкой соответствующей функции.
 5. Корневого package.json/package-lock.json или composer.lock в репозитории нет. Версии клиентских библиотек в основном зафиксированы заголовками самих vendored-файлов, а не централизованным lock-файлом.
 
@@ -122,23 +122,34 @@ Backport получает `Object.getPrototypeOf(target)` перед копир�
 - Playwright: 45/45 passed on PHP 8.2 and 45/45 on PHP 8.5, including both prototype-pollution regression payloads and legacy `Chartist.Line` API assertions.
 - No local Herd/manual admin acceptance was performed in this pass.
 
-### JSZip 3.1.3 — обновлять не вслепую
+### JSZip 3.1.3 — removed from default runtime loading
 
-Для 3.1.3 релевантны два старых advisory:
+JSZip 3.1.3 попадает в два прежних advisory:
 - CVE-2021-23413: prototype pollution в JSZip до 3.7.0.
 - CVE-2022-48285: Directory Traversal в loadAsync до 3.8.0.
 
 Источники:
 - [NVD: JSZip 3.1.3 version search](https://nvd.nist.gov/vuln/search?cpeFilterMode=cpe&cpeName=cpe%3A2.3%3Aa%3Ajszip_project%3Ajszip%3A3.1.3%3A%2A%3A%2A%3A%2A%3A%2A%3Anode.js%3A%2A%3A%2A&resultType=records)
 - [CVE-2021-23413 advisory](https://github.com/advisories/GHSA-jg8v-48h5-wgxg)
+- [CVE-2022-48285 advisory](https://github.com/advisories/GHSA-36fh-84j7-cv5h)
 
-Новый advisory CVE-2026-152875 указывает path traversal в JSZip 3.8.0–3.10.2 через loadAsync; в публикации пока не указана patched version:
+Новый advisory CVE-2026-152875 опубликован 2026-12-15. Он описывает path traversal в loadAsync для JSZip 3.8.0–3.10.2; GitHub Advisory Database пока не указывает patched version:
 - [GitHub Advisory CVE-2026-152875](https://github.com/advisories/GHSA-j83x-g55v-wv2r)
-- [Red Hat Bugzilla CVE-2026-152875](https://bugzilla.redhat.com/show_bug.cgi?id=2601147)
+- [JSZip changelog](https://stuk.github.io/jszip/CHANGES.html)
 
-Текущая DataTables HTML5 export integration использует JSZip для генерации export archive; прямых вызовов loadAsync в связанном wrapper не найдено. Это уменьшает прямую применимость path-traversal advisory к проверенной интеграции, но не отменяет того, что версия 3.1.3 попадает в старые advisory ranges.
+**Фактическая интеграция проверена:**
+- В собственных DataTables-конфигурациях есть только csvHtml5 и pdfHtml5; ни Customers, ни Reports не конфигурируют excelHtml5.
+- Vendored DataTables Buttons HTML5 bundle обращается к JSZip только внутри excelHtml5 action; там вызывает new JSZip(), добавляет фиксированные XLSX workbook paths через file/folder и вызывает generateAsync.
+- Прямых вызовов loadAsync и чтения пользовательских ZIP-файлов в собственном проектном коде не найдено.
+- XLSX workbook path values в штатном Buttons action — константы; значения таблицы передаются как workbook cell content, а не имена ZIP entries.
 
-**Вывод:** не подменять библиотеку автоматически на 3.10.2. Перед обновлением определить доступную версию с исправлением всех релевантных advisory, сверить её с DataTables Buttons и покрыть XLSX/CSV/PDF export acceptance. До этого считать JSZip зависимостью с открытым security debt.
+**Принятое изменение:**
+- JSZip больше не enqueue-ится штатно ни на одной B2BKing admin page.
+- DataTables HTML5 Buttons handle не зависит от JSZip для CSV/PDF; зависимость добавляется только если сторонняя интеграция включает filter b2bking_load_jszip.
+- Файл JSZip 3.1.3 пока сохранён в дистрибутиве для совместимости с opt-in integrations; он не удалён и не объявляется обновлённым.
+- Новый browser test проверяет, что Customers table не загружает JSZip, а CSV/PDF файлы по-прежнему скачиваются.
+
+**Risk conclusion:** собственные штатные CSV/PDF сценарии не вызывают JSZip и не попадают в описанный loadAsync path. Тем не менее vendored 3.1.3 остаётся устаревшим; integrations, которые opt in filter для XLSX, должны учитывать старые advisory. Не заменять автоматически на 3.10.2: advisory CVE-2026-152875 затрагивает именно диапазон 3.8.0–3.10.2 и patched release пока не указан. Удаление файла или обновление выполняется отдельно после решения по compatibility/API и расширения export acceptance.
 
 ### Прочие версии
 
