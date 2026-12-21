@@ -15574,9 +15574,10 @@ class B2bking_Admin{
 	 * @param string $hook                         Current admin screen hook.
 	 * @param bool   $is_dashboard_or_reports_page Whether Chartist is enqueued on this initial page.
 	 * @param bool   $load_sweetalert              Whether the shared SweetAlert2 handle is enqueued.
+	 * @param bool   $load_color_picker           Whether the WordPress color picker is enqueued. Defaults to true for compatibility.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker ) {
+	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = true ) {
 		$dependencies = array( 'jquery', 'b2bking-popper', 'b2bking-tippy' );
 
 		if ( $load_color_picker ) {

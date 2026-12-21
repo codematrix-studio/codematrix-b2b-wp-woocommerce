@@ -27,16 +27,16 @@ codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file
 codematrix_runtime_assert( class_exists( 'B2BKing_Admin' ), 'B2BKing admin class is loaded for asset dependency checks' );
 $admin_dependency_method = new ReflectionMethod( 'B2BKing_Admin', 'get_global_admin_script_dependencies' );
 $admin_dependency_method->setAccessible( true );
-$admin_profile_dependencies = $admin_dependency_method->invoke( null, 'profile.php', false, true );
+$admin_profile_dependencies = $admin_dependency_method->invoke( null, 'profile.php', false, true, false );
 codematrix_runtime_assert(
     in_array( 'jquery', $admin_profile_dependencies, true )
-    && in_array( 'wp-color-picker', $admin_profile_dependencies, true )
+    && ! in_array( 'wp-color-picker', $admin_profile_dependencies, true )
     && in_array( 'b2bking-sweetalert2', $admin_profile_dependencies, true )
     && in_array( 'b2bking-popper', $admin_profile_dependencies, true )
     && in_array( 'b2bking-tippy', $admin_profile_dependencies, true )
     && in_array( 'select2', $admin_profile_dependencies, true )
     && ! in_array( 'chartist-plugin-tooltip', $admin_profile_dependencies, true ),
-    'Shared profile admin dependencies include only libraries enqueued on profile screens'
+    'Shared profile admin dependencies omit the unused color picker on profile screens'
 );
 $admin_shell_no_sweetalert_dependencies = $admin_dependency_method->invoke( null, 'toplevel_page_b2bking', true, false );
 codematrix_runtime_assert(
