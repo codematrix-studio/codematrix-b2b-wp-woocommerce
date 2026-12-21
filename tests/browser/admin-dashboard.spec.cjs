@@ -274,13 +274,13 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
-test('Shared CRM admin script loads on profiles without optional Select2 and tooltip libraries', async ({ page }) => {
+test('CRM profile loads Customer Pricing dependencies before their consumer scripts', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];
+  const requiredAssetPattern = /sweetalert2\.all\.min\.js|adminglobal\.js|select2\.min\.(?:js|css)|popper\.min\.js|tippy\.min\.js|customer-pricing\.js/i;
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
-    if (response.url().includes('/sweetalert/sweetalert2.all.min.js') ||
-      response.url().includes('/admin/assets/js/adminglobal.js')) {
+    if (requiredAssetPattern.test(response.url())) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
   });
@@ -290,25 +290,45 @@ test('Shared CRM admin script loads on profiles without optional Select2 and too
   await expect(page.locator('#wpbody-content')).toBeVisible();
   await page.waitForFunction(() =>
     typeof window.Swal?.fire === 'function' &&
-    typeof window.b2bking !== 'undefined'
+    typeof window.b2bking !== 'undefined' &&
+    typeof window.tippy === 'function' &&
+    typeof window.jQuery?.fn?.select2 === 'function'
   );
 
-  const scripts = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => ({ id: node.id, src: node.src })));
-  const indexOf = needle => scripts.findIndex(item => item.src.includes(needle));
+  const resources = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes.map(node => ({ id: node.id || '', url: node.src || node.href }))
+  );
+  const indexOfScript = needle => resources.findIndex(item =>
+    item.id.endsWith('-js') && item.url.includes(needle)
+  );
   const positions = {
-    sweetalert: indexOf('/sweetalert/sweetalert2.all.min.js'),
-    admin: indexOf('/admin/assets/js/adminglobal.js')
+    sweetalert: indexOfScript('/sweetalert/sweetalert2.all.min.js'),
+    popper: indexOfScript('/popper/popper.min.js'),
+    tippy: indexOfScript('/popper/tippy.min.js'),
+    select2: indexOfScript('/select2/select2.min.js'),
+    customerPricing: indexOfScript('/modules/customer-pricing/customer-pricing.js'),
+    admin: indexOfScript('/admin/assets/js/adminglobal.js')
   };
 
   expect(positions.sweetalert, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
+  expect(positions.popper, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
+  expect(positions.tippy, JSON.stringify(positions)).toBeGreaterThan(positions.popper);
+  expect(positions.select2, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
+  expect(positions.customerPricing, JSON.stringify(positions)).toBeGreaterThan(positions.tippy);
+  expect(positions.customerPricing, JSON.stringify(positions)).toBeGreaterThan(positions.select2);
+  expect(positions.customerPricing, JSON.stringify(positions)).toBeGreaterThan(positions.sweetalert);
   expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(positions.sweetalert);
-  const pluginOptionalAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
-    nodes
-      .map(node => node.src || node.href)
-      .filter(url => url.includes('/includes/assets/lib/select2/') || url.includes('/includes/assets/lib/popper/'))
+
+  const select2StylesheetLoaded = resources.some(item =>
+    item.url.includes('/includes/assets/lib/select2/select2.min.css')
   );
-  expect(pluginOptionalAssets, 'B2BKing optional Select2 and tooltip assets stay off CRM profile screens').toEqual([]);
+  expect(select2StylesheetLoaded, 'Customer Pricing Select2 styles must be present for CRM controls').toBe(true);
   expect(assetResponses.some(item => item.url.includes('/sweetalert/sweetalert2.all.min.js')), 'SweetAlert2 must load for CRM actions').toBe(true);
+  expect(assetResponses.some(item => item.url.includes('/select2/select2.min.js')), 'Select2 must load for Customer Pricing').toBe(true);
+  expect(assetResponses.some(item => item.url.includes('/popper/popper.min.js')), 'Popper must load before Tippy').toBe(true);
+  expect(assetResponses.some(item => item.url.includes('/popper/tippy.min.js')), 'Tippy must load for Customer Pricing tooltips').toBe(true);
+  expect(assetResponses.some(item => item.url.includes('/modules/customer-pricing/customer-pricing.js')), 'Customer Pricing CRM script must load').toBe(true);
+  expect(assetResponses.some(item => item.url.includes('/admin/assets/js/adminglobal.js')), 'Shared CRM admin script must load').toBe(true);
   expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
   expect(pageErrors, 'WordPress profile uncaught browser JavaScript errors').toEqual([]);
 });
@@ -368,6 +388,9 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
   // WooCommerce may render its modern product editor without the classic #post form.
   // Build a minimal classic-editor fixture to exercise the transport listener itself.
   await page.evaluate(() => {
+    // WordPress may already render a #post form. Remove it so the fixture is unique,
+    // then re-evaluate the transport script against this minimal classic-editor form.
+    document.querySelectorAll('form#post').forEach(form => form.remove());
     const form = document.createElement('form');
     form.id = 'post';
     form.innerHTML = '<input type="hidden" name="post_type" value="product">' +
