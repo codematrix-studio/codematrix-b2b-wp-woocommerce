@@ -15598,7 +15598,7 @@ class B2bking_Admin{
 	 * @param bool   $load_color_picker           Whether the WordPress color picker is enqueued. Defaults to true for compatibility.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = true, $load_select2 = true, $load_tooltips = true ) {
+	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = false, $load_select2 = true, $load_tooltips = true ) {
 		$dependencies = array( 'jquery' );
 
 		if ( $load_tooltips ) {
@@ -15924,11 +15924,19 @@ class B2bking_Admin{
 				wp_enqueue_script('select2', plugins_url('../includes/assets/lib/select2/select2.min.js', __FILE__), array('jquery') );
 			}
 			
-			// CRM profile screens do not render color-picker controls.
-			if ( ! $is_user_profile_screen ) {
+			// Built-in color controls use native input[type="color"].
+			// Extensions can opt in to WordPress Color Picker assets when needed.
+			$load_b2bking_color_picker = apply_filters(
+				'b2bking_load_color_picker_assets',
+				false,
+				$hook,
+				$is_b2bking_admin_screen,
+				$post_type
+			);
+			if ( $load_b2bking_color_picker ) {
 				wp_enqueue_style( 'wp-color-picker' );
 			}
-			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, !$is_user_profile_screen, !$is_user_profile_screen, !$is_user_profile_screen );
+			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);
 		wp_localize_script( 'b2bking_global_admin_script', 'b2bking_params', array(
 			'expand_all'   => __( 'Expand all', 'b2bking' ),

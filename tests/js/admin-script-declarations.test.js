@@ -55,6 +55,24 @@ test('WordPress color picker is omitted from CRM profile script dependencies', (
   assert.ok(enqueue.includes('!$is_user_profile_screen'), 'color-picker JavaScript must stay off profile screens');
 });
 
+test('WordPress Color Picker assets are opt-in for admin integrations', () => {
+  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueue = adminPhpSource.slice(enqueueStart);
+  const pickerStart = enqueue.indexOf("$load_b2bking_color_picker = apply_filters(");
+  const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::get_global_admin_script_dependencies", pickerStart);
+  const pickerBlock = enqueue.slice(pickerStart, pickerEnd);
+  const dependencyHelperStart = adminPhpSource.indexOf('private static function get_global_admin_script_dependencies');
+  const dependencyHelperEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', dependencyHelperStart);
+  const dependencyHelper = adminPhpSource.slice(dependencyHelperStart, dependencyHelperEnd);
+
+  assert.ok(pickerStart >= 0, 'Color Picker assets must have an explicit compatibility filter');
+  assert.ok(pickerBlock.includes("'b2bking_load_color_picker_assets'"), 'integrations must be able to opt into Color Picker assets');
+  assert.ok(pickerBlock.includes('false'), 'Color Picker assets must be disabled by default');
+  assert.ok(pickerBlock.includes("wp_enqueue_style( 'wp-color-picker' )"), 'the Color Picker style must remain available to integrations');
+  assert.ok(dependencyHelper.includes('$load_color_picker = false'), 'the shared admin script must not depend on Color Picker by default');
+  assert.ok(dependencyHelper.includes("array( 'wp-color-picker' )"), 'the opt-in dependency must remain available to integrations');
+});
+
 test('B2BKing global admin stylesheet is scoped to screens that render its UI', () => {
   const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
