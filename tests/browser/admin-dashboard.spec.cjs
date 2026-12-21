@@ -245,9 +245,14 @@ test('Shared CRM admin script loads on profiles without optional Select2 and too
 
   expect(positions.sweetalert, JSON.stringify(positions)).toBeGreaterThanOrEqual(0);
   expect(positions.admin, JSON.stringify(positions)).toBeGreaterThan(positions.sweetalert);
-  expect(typeof window.jQuery?.fn?.select2, 'Select2 is not required on CRM profile screens').toBe('undefined');
-  expect(typeof window.Popper, 'Popper is not required on CRM profile screens').toBe('undefined');
-  expect(typeof window.tippy, 'Tippy is not required on CRM profile screens').toBe('undefined');
+  const optionalLibraries = await page.evaluate(() => ({
+    select2: typeof window.jQuery?.fn?.select2,
+    popper: typeof window.Popper,
+    tippy: typeof window.tippy
+  }));
+  expect(optionalLibraries.select2, 'Select2 is not required on CRM profile screens').toBe('undefined');
+  expect(optionalLibraries.popper, 'Popper is not required on CRM profile screens').toBe('undefined');
+  expect(optionalLibraries.tippy, 'Tippy is not required on CRM profile screens').toBe('undefined');
   expect(assetResponses.some(item => /sweetalert2/i.test(item.url)), 'SweetAlert2 must load for CRM actions').toBe(true);
   expect(assetResponses.some(item => /select2|selectWoo|popper|tippy/i.test(item.url)), 'Optional UI libraries must stay off CRM profile screens').toBe(false);
   expect(assetResponses.filter(item => !/select2|selectWoo|popper|tippy/i.test(item.url)).every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
@@ -308,6 +313,15 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
 
   const compacted = await page.locator('form#post').evaluate(form => {
     const config = window.b2bking_product_form;
+
+    // Keep the real form and its transport listener, but remove unrelated WooCommerce
+    // editor controls before building a deterministic oversized fixture.
+    form.querySelectorAll('input, select, textarea, button').forEach(field => {
+      if (!['post_type', 'b2bking_product_form_transport', 'b2bking_product_form_payload'].includes(field.name)) {
+        field.remove();
+      }
+    });
+
     const fieldCount = Math.max(config.max_input_vars + 10, 1100);
     for (let index = 0; index < fieldCount; index++) {
       const field = document.createElement('input');
