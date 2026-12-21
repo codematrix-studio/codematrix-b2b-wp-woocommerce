@@ -16353,11 +16353,17 @@ class B2bking_Admin{
 		wp_enqueue_style( 'dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__));
 
 		wp_enqueue_script('dataTablesButtons', plugins_url('../includes/assets/lib/dataTables/dataTables.buttons.min.js', __FILE__), array('dataTables'), false, true);
-		wp_enqueue_script('dataTablesButtonsHTML', plugins_url('../includes/assets/lib/dataTables/buttons.html5.min.js', __FILE__), array('dataTablesButtons', 'jszip', 'vfsfonts'), false, true);
+
+		// The built-in Customers table uses CSV and PDF only; XLSX extensions opt in to JSZip.
+		$html5_button_dependencies = array('dataTablesButtons', 'vfsfonts');
+		if (apply_filters('b2bking_load_jszip', false, $hook)) {
+			wp_enqueue_script('jszip', plugins_url('../includes/assets/lib/dataTables/jszip.min.js', __FILE__), array(), false, true);
+			$html5_button_dependencies[] = 'jszip';
+		}
+		wp_enqueue_script('dataTablesButtonsHTML', plugins_url('../includes/assets/lib/dataTables/buttons.html5.min.js', __FILE__), $html5_button_dependencies, false, true);
 		wp_enqueue_script('dataTablesButtonsPrint', plugins_url('../includes/assets/lib/dataTables/buttons.print.min.js', __FILE__), array('dataTablesButtons'), false, true);
 		wp_enqueue_script('dataTablesButtonsColvis', plugins_url('../includes/assets/lib/dataTables/buttons.colVis.min.js', __FILE__), array('dataTablesButtons'), false, true);
 
-		wp_enqueue_script('jszip', plugins_url('../includes/assets/lib/dataTables/jszip.min.js', __FILE__), array(), false, true);
 		wp_enqueue_script('pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), array(), false, true);
 		wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), array('pdfmake'), false, true);
 	}
