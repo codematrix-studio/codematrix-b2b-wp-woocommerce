@@ -2125,7 +2125,8 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
   assert.ok(creamActiveItemsCountHelper.includes('const quantity = Number.parseFloat('));
   assert.ok(creamActiveItemsCountHelper.includes('Number.isFinite(quantity) && quantity > 0'));
   assert.ok(creamActiveItemsCountHelper.includes('total += quantity;'));
-  assert.ok(creamActiveItemsTotalHelper.includes('const qty = parseFloat('));
+  assert.ok(creamActiveItemsTotalHelper.includes('const qty = Number.parseFloat('));
+  assert.ok(creamActiveItemsTotalHelper.includes('Number.isFinite(qty) && qty > 0 && Number.isFinite(subtotal)'));
   assert.ok(creamActiveItemsTotalHelper.includes('const subtotal = Number.parseFloat('));
   assert.ok(creamActiveItemsTotalHelper.includes('qty > 0 && Number.isFinite(subtotal)'));
   assert.ok(creamActiveItemsTotalHelper.includes('total += subtotal;'));
