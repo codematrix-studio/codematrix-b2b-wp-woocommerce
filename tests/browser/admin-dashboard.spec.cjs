@@ -285,7 +285,7 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
 test('CRM profile loads Customer Pricing dependencies before their consumer scripts', async ({ page }) => {
   const pageErrors = [];
   const assetResponses = [];
-  const requiredAssetPattern = /sweetalert2\.all\.min\.js|adminglobal\.js|select2\.min\.(?:js|css)|popper\.min\.js|tippy\.min\.js|customer-pricing\.js/i;
+  const requiredAssetPattern = /sweetalert2\.all\.min\.js|adminglobal\.js|select2(?:\.full)?\.min\.(?:js|css)|popper\.min\.js|tippy\.min\.js|customer-pricing\.js/i;
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('response', response => {
     if (requiredAssetPattern.test(response.url())) {
@@ -313,7 +313,7 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
     sweetalert: indexOfScript('/sweetalert/sweetalert2.all.min.js'),
     popper: indexOfScript('/popper/popper.min.js'),
     tippy: indexOfScript('/popper/tippy.min.js'),
-    select2: indexOfScript('/select2/select2.min.js'),
+    select2: resources.findIndex(item => item.id === 'select2-js' && /\/select2\/select2(?:\.full)?\.min\.js(?:\?|$)/i.test(item.url)),
     customerPricing: indexOfScript('/modules/customer-pricing/customer-pricing.js'),
     admin: indexOfScript('/admin/assets/js/adminglobal.js')
   };
@@ -332,7 +332,7 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
   );
   expect(select2StylesheetLoaded, 'Customer Pricing Select2 styles must be present for CRM controls').toBe(true);
   expect(assetResponses.some(item => item.url.includes('/sweetalert/sweetalert2.all.min.js')), 'SweetAlert2 must load for CRM actions').toBe(true);
-  expect(assetResponses.some(item => item.url.includes('/select2/select2.min.js')), 'Select2 must load for Customer Pricing').toBe(true);
+  expect(assetResponses.some(item => /\/select2\/select2(?:\.full)?\.min\.js(?:\?|$)/i.test(item.url)), 'Select2 must load for Customer Pricing, using the already registered WooCommerce copy when available').toBe(true);
   expect(assetResponses.some(item => item.url.includes('/popper/popper.min.js')), 'Popper must load before Tippy').toBe(true);
   expect(assetResponses.some(item => item.url.includes('/popper/tippy.min.js')), 'Tippy must load for Customer Pricing tooltips').toBe(true);
   expect(assetResponses.some(item => item.url.includes('/modules/customer-pricing/customer-pricing.js')), 'Customer Pricing CRM script must load').toBe(true);
@@ -394,19 +394,18 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
   expect(loadedAssets.some(item => item.url.includes('/modules/customer-pricing/customer-pricing.js')), 'Customer Pricing actions must remain available on product editors').toBe(true);
   expect(loadedAssets.every(item => item.status === 200), JSON.stringify(loadedAssets)).toBe(true);
 
-  // WooCommerce may render its modern product editor without the classic #post form.
-  // Build a minimal classic-editor fixture to exercise the transport listener itself.
-  await page.evaluate(() => {
-    // WordPress may already render a #post form. Remove it so the fixture is unique,
-    // then re-evaluate the transport script against this minimal classic-editor form.
-    document.querySelectorAll('form#post').forEach(form => form.remove());
-    const form = document.createElement('form');
-    form.id = 'post';
-    form.innerHTML = '<input type="hidden" name="post_type" value="product">' +
-      '<input type="hidden" name="b2bking_product_form_transport" value="legacy">' +
-      '<input type="hidden" name="b2bking_product_form_payload" value="">';
-    document.body.appendChild(form);
-  });
+  // WooCommerce's block editor can replace its document while React mounts.
+  // Isolate the classic-editor fixture so the transport test is deterministic.
+  const transportConfig = await page.evaluate(() => window.b2bking_product_form);
+  await page.setContent(`<!doctype html>
+    <html><body>
+      <script>window.b2bking_product_form = ${JSON.stringify(transportConfig)};</script>
+      <form id="post">
+        <input type="hidden" name="post_type" value="product">
+        <input type="hidden" name="b2bking_product_form_transport" value="legacy">
+        <input type="hidden" name="b2bking_product_form_payload" value="">
+      </form>
+    </body></html>`);
   await page.addScriptTag({ url: transportAsset });
 
   const compacted = await page.locator('form#post').evaluate(form => {
