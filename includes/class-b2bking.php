@@ -7064,7 +7064,8 @@ class B2bking {
 			wp_die(); 
 		}
 		$user_id = intval($_POST['user_id']);
-		$notes   = sanitize_textarea_field($_POST['notes'] ?? '');
+		$notes_raw = isset($_POST['notes']) && is_scalar($_POST['notes']) ? wp_unslash((string) $_POST['notes']) : '';
+		$notes   = sanitize_textarea_field($notes_raw);
 		update_user_meta($user_id, 'b2bking_crm_notes', $notes);
 		wp_send_json_success();
 	}

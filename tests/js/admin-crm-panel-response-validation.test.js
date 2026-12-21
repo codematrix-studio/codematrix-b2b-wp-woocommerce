@@ -37,6 +37,11 @@ const panelAjaxHandler = section(
   'function b2bking_crm_panel_ajax(){',
   '// CRM file download'
 );
+const saveNotesAjaxHandler = section(
+  ajaxSource,
+  'function b2bking_crm_save_notes_ajax(){',
+  'function b2bking_crm_download_file_ajax()'
+);
 const panelRenderer = section(
   panelRendererSource,
   'static function b2bking_render_crm_panel(',
@@ -79,6 +84,11 @@ test('valid CRM panel HTML keeps the original update and loaded-event lifecycle'
   assert.ok(responseCheck !== -1 && htmlUpdate > responseCheck);
   assert.ok(hideLoading > htmlUpdate);
   assert.ok(loadedEvent > hideLoading);
+});
+
+test('CRM notes endpoint unslashes scalar input before sanitizing and saving it', () => {
+  assert.match(saveNotesAjaxHandler, /\$notes_raw\s*=\s*isset\(\$_POST\['notes'\]\)\s*&&\s*is_scalar\(\$_POST\['notes'\]\)\s*\?\s*wp_unslash\(\(string\)\s*\$_POST\['notes'\]\)\s*:\s*''/);
+  assert.match(saveNotesAjaxHandler, /sanitize_textarea_field\(\$notes_raw\)/);
 });
 
 test('CRM panel PHP endpoint defines JSON errors for nonce/capability failures and HTML for valid requests', () => {

@@ -1100,7 +1100,7 @@ test('CRM Hub tabs switch and customer notes persist through AJAX', async ({ pag
   }
 
   await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="notes"]').click();
-  const notes = 'CRM Hub browser acceptance saved note';
+  const notes = 'CRM Hub browser acceptance: customer\'s "priority" note';
   await page.locator('.b2bking-crm-notes-textarea').fill(notes);
   const saveResponsePromise = page.waitForResponse(response =>
     response.url().includes('admin-ajax.php') &&
