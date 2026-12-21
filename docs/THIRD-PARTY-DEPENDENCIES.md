@@ -9,7 +9,7 @@
 В репозитории есть несколько больших вручную vendored frontend-библиотек. Наиболее важные выводы этого прохода:
 
 1. DataTables на публичной части сайта использовался только таблицей Purchase Lists, но загружался для всех авторизованных B2B-пользователей. Загрузка уже ограничена endpoint Purchase Lists и страницами с шорткодом [b2bking_purchaselists]; фильтр b2bking_load_datatables оставлен для интеграций.
-2. Vendored Chartist 0.11.0 попадает в диапазон версий, затронутых CVE-2024-45435. Upstream changelog указывает исправление в 1.3.1. Это главный security-кандидат для планового обновления.
+2. Vendored Chartist 0.11.0 содержит точечный backport upstream prototype guard для CVE-2024-45435; браузерные регрессионные тесты подтверждают блокировку __proto__ и constructor.prototype payloads. Upstream version number остаётся 0.11.0, поэтому SBOM может продолжать отмечать старую версию; переход на 1.x/2.x требует отдельной проверки legacy tooltip plugin.
 3. Vendored JSZip 3.1.3 попадает в диапазоны двух старых advisories. Более новый advisory CVE-2026-152875 затрагивает 3.8.0–3.10.2 и пока не указывает исправленную версию. Поэтому простое обновление до 3.10.2 не является безопасным завершённым решением.
 4. DataTables Buttons, JSZip, pdfmake, Chartist и ряд остальных библиотек загружаются шире, чем требуют отдельные страницы. Дальнейшая оптимизация должна идти по одной библиотеке и с браузерной проверкой соответствующей функции.
 5. Корневого package.json/package-lock.json или composer.lock в репозитории нет. Версии клиентских библиотек в основном зафиксированы заголовками самих vendored-файлов, а не централизованным lock-файлом.
@@ -101,16 +101,26 @@ Vendored bundle остаётся Chartist 0.11.0, но vulnerable recursive merg
 
 ## Security triage
 
-### Chartist 0.11.0 — приоритетное обновление
+### Chartist 0.11.0 — локальный security backport; major upgrade отдельно
 
-CVE-2024-45435 описывает prototype pollution в extend и затрагивает Chartist 1.0.0–1.3.0. В bundle проекта исходно находился Chartist 0.11.0. В текущий 0.11.0 bundle внесён targeted backport upstream guard из commit 5a24b933d2ab4a97c30a24e9fa1da21c9c8083f1; browser tests подтверждают блокировку payloads через __proto__ и constructor.prototype. Таким образом, конкретный vulnerable merge path исправлен локальным backport, однако официальная версия остаётся 0.11.0, что не равнозначно полному обновлению или полному SCA. Upstream changelog отмечает исправление в 1.3.1.
+CVE-2024-45435 описывает prototype pollution в `extend` и затрагивает upstream Chartist 1.0.0–1.3.0. В vendored bundle проекта сохранена версия 0.11.0; в неё вручную внесён targeted backport upstream исправления из commit `5a24b933d2ab4a97c30a24e9fa1da21c9c8083f1`.
+
+Backport получает `Object.getPrototypeOf(target)` перед копированием свойств и пропускает source keys, присутствующие в target prototype. Это тот же основной guard, который добавлен в upstream 1.3.1. Static CI проверяет наличие самого guard и маркера backport. Browser acceptance на реальном Dashboard передаёт JSON-derived `__proto__` и `constructor.prototype` payloads в `Chartist.extend`, затем проверяет, что `Object.prototype` не изменился и legacy API `Chartist.Line` остался доступен.
+
+**Результат:** известный vulnerable merge path закрыт targeted backport и воспроизводимой browser regression. Это не означает обновления официальной версии, полного security-аудита Chartist или отсутствия иных уязвимостей; scanners, ориентированные только на version string 0.11.0, могут продолжить показывать устаревший advisory. Upstream changelog указывает на исправление в 1.3.1.
 
 - [CVE-2024-45435 — NVD data mirror](https://avd.aquasec.com/nvd/2024/cve-2024-45435/)
-- [Chartist changelog: fix in 1.3.1](https://github.com/chartist-js/chartist/blob/main/CHANGELOG.md)
-- [Chartist upstream issue #1427 / fix #1433](https://github.com/chartist-js/chartist/issues/1427)
-- [Snyk advisory](https://security.snyk.io/vuln/SNYK-JS-CHARTIST-7850459)
+- [Upstream Chartist 1.3.1 changelog](https://github.com/chartist-js/chartist/blob/v1.3.1/CHANGELOG.md)
+- [Upstream fix commit #1433](https://github.com/chartist-js/chartist/commit/5a24b933d2ab4a97c30a24e9fa1da21c9c8083f1)
+- [Chartist v2 compatibility notes](https://github.com/chartist-js/chartist/blob/main/apps/docs/src/content/docs/coming-from-1x.mdx)
 
-**Вывод:** запланировать upgrade до версии не ниже 1.3.1 с проверкой старого tooltip plugin 0.0.17 и графиков Dashboard/Reports. Факт попадания версии в affected range подтверждён; отдельная эксплуатационная проверка в текущей интеграции не выполнялась.
+**Следующий шаг:** не выполнять безусловный upgrade поверх рабочего backport. Планировать отдельную migration на поддерживаемую upstream-версию с явным решением по legacy `chartist-plugin-tooltip 0.0.17`, сохранением `Chartist.Line` contract и визуальными browser tests Dashboard/Reports.
+
+**Validation:**
+- Static CI [#50811725744](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50811725744) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50811714817](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50811714817) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps.
+- Playwright: 45/45 passed on PHP 8.2 and 45/45 on PHP 8.5, including both prototype-pollution regression payloads and legacy `Chartist.Line` API assertions.
+- No local Herd/manual admin acceptance was performed in this pass.
 
 ### JSZip 3.1.3 — обновлять не вслепую
 
