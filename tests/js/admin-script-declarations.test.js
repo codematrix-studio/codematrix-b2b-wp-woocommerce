@@ -17,6 +17,10 @@ const adminGlobalSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/adminglobal.js'),
   'utf8'
 );
+const chartistVendorSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/dashboard/chartist/chartist.min.js'),
+  'utf8'
+);
 
 test('B2BKing admin.js uses block-scoped declarations for local state', () => {
   assert.doesNotMatch(source, /\bvar\s+[A-Za-z_$][\w$]*/);
@@ -54,4 +58,13 @@ test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loa
   assert.ok(adminGlobalSource.includes("loadB2BKingAdminScript(b2bking.chartisturl, 'b2bking-chartist-ajax-js')"));
   assert.ok(adminGlobalSource.includes("loadB2BKingAdminScript(b2bking.chartisttooltipurl, 'b2bking-chartist-tooltip-ajax-js')"));
   assert.ok(adminGlobalSource.includes('ensureB2BKingChartistAssets().then(function()'));
+});
+
+
+test('vendored Chartist 0.11.0 carries the upstream CVE-2024-45435 prototype guard', () => {
+  assert.ok(chartistVendorSource.includes('CodeMatrix security backport'));
+  assert.ok(chartistVendorSource.includes('CVE-2024-45435'));
+  assert.ok(chartistVendorSource.includes('g=Object.getPrototypeOf(a)'));
+  assert.ok(chartistVendorSource.includes('g!==null&&f in g'));
+  assert.ok(chartistVendorSource.includes('version:"0.11.0"'));
 });
