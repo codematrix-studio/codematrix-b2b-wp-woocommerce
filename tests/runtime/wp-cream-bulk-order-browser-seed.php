@@ -18,6 +18,7 @@ $fixture_options = array(
     'b2bking_all_products_visible_all_users_setting' => 1,
     'b2bking_search_each_variation_setting' => 0,
     'b2bking_order_form_creme_cart_button_setting' => 'carticon',
+    'b2bking_enable_purchase_lists_setting' => 1,
 );
 
 foreach ($fixture_options as $option_name => $fixture_value) {
@@ -129,6 +130,39 @@ $page_id = wp_insert_post(array(
 if (is_wp_error($page_id) || !$page_id) {
     fwrite(STDERR, 'Could not create Cream bulk-order browser fixture page' . PHP_EOL);
     exit(1);
+}
+
+$dependency_fixture_pages = array(
+    array(
+        'slug' => 'cm-cream-public-no-datatables',
+        'title' => 'CM Cream Public Page Without DataTables',
+        'content' => '<p>Ordinary front-end fixture page.</p>',
+    ),
+    array(
+        'slug' => 'cm-cream-public-purchase-lists',
+        'title' => 'CM Cream Public Purchase Lists Fixture',
+        'content' => '[b2bking_purchaselists]',
+    ),
+);
+
+foreach ($dependency_fixture_pages as $fixture_page) {
+    $old_page = get_page_by_path($fixture_page['slug'], OBJECT, 'page');
+    if ($old_page) {
+        wp_delete_post($old_page->ID, true);
+    }
+
+    $fixture_page_id = wp_insert_post(array(
+        'post_type' => 'page',
+        'post_status' => 'publish',
+        'post_title' => $fixture_page['title'],
+        'post_name' => $fixture_page['slug'],
+        'post_content' => $fixture_page['content'],
+    ), true);
+
+    if (is_wp_error($fixture_page_id) || !$fixture_page_id) {
+        fwrite(STDERR, 'Could not create public dependency fixture page: ' . $fixture_page['slug'] . PHP_EOL);
+        exit(1);
+    }
 }
 
 echo 'PASS: seeded two Cream bulk-order forms and three disposable products; page ID '
