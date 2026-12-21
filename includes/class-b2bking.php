@@ -7083,10 +7083,13 @@ class B2bking {
 	        wp_die();
 	    }
 
-	    $start = sanitize_text_field($_POST['start']);
-	    $length = sanitize_text_field($_POST['length']);
-	    $search = sanitize_text_field($_POST['search']['value']);
-	    $pagenr = ($start/$length)+1;
+	    $start_input = isset( $_POST['start'] ) && is_scalar( $_POST['start'] ) ? wp_unslash( $_POST['start'] ) : 0;
+	    $length_input = isset( $_POST['length'] ) && is_scalar( $_POST['length'] ) ? (int) wp_unslash( $_POST['length'] ) : 10;
+	    $search_input = isset( $_POST['search'] ) && is_array( $_POST['search'] ) && isset( $_POST['search']['value'] ) && is_scalar( $_POST['search']['value'] ) ? wp_unslash( $_POST['search']['value'] ) : '';
+	    $start = absint( $start_input );
+	    $length = $length_input > 0 ? min( 100, $length_input ) : 10;
+	    $search = sanitize_text_field( (string) $search_input );
+	    $pagenr = (int) floor( $start / $length ) + 1;
 
 	    // We'll need to do two queries and merge results if there's a search term
 	    if (!empty($search)) {
@@ -7141,11 +7144,13 @@ class B2bking {
 	        $users = array();
 	        $seen_ids = array();
 	        
-	        foreach ($users_combined as $user) {
-	            if (!in_array($user->ID, $seen_ids)) {
-	                $users[] = $user;
-	                $seen_ids[] = $user->ID;
+	        foreach ( $users_combined as $user ) {
+	            $user_id = (int) $user->ID;
+	            if ( isset( $seen_ids[ $user_id ] ) ) {
+	                continue;
 	            }
+	            $seen_ids[ $user_id ] = true;
+	            $users[] = $user;
 	        }
 
 	        // Handle pagination manually since we merged results
