@@ -100,6 +100,23 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
   expect(exportAssets, 'Settings screen must not request DataTables or PDF export assets').toEqual([]);
 });
 
+test('Reports load CSV/PDF export assets without print or column-visibility extensions', async ({ page }) => {
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking_reports`, { waitUntil: 'networkidle' });
+  expect(response?.status(), 'Reports page HTTP status').toBe(200);
+
+  const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes
+      .map(node => node.src || node.href)
+      .filter(url => /dataTables\.buttons|pdfmake|vfs_fonts|buttons\.(print|colVis|html5)/i.test(url))
+  );
+
+  expect(exportAssets.some(url => /dataTables\.buttons\.min\.js/i.test(url))).toBe(true);
+  expect(exportAssets.some(url => /buttons\.html5\.min\.js/i.test(url))).toBe(true);
+  expect(exportAssets.some(url => /pdfmake\.min\.js/i.test(url))).toBe(true);
+  expect(exportAssets.some(url => /vfs_fonts\.js/i.test(url))).toBe(true);
+  expect(exportAssets.some(url => /buttons\.(print|colVis)\.min\.js/i.test(url))).toBe(false);
+});
+
 test('B2BKing settings do not load jQuery UI Sortable', async ({ page }) => {
   const requestedAssets = [];
   page.on('request', request => {

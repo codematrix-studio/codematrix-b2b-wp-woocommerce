@@ -2014,3 +2014,16 @@ test('B2C special group settings uses an immutable request object reference', ()
   assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = 1;"));
   assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = 0;"));
 });
+
+test('reports export loader omits print and column-visibility extensions', () => {
+  const exportLoader = productFormAdminSource
+    .split("$load_b2bking_admin_export_assets = apply_filters(")[1]
+    .split("if ( $is_b2bking_admin_screen ) {")[0];
+
+  assert.ok(exportLoader.includes("if ( ! $is_b2bking_export_table_screen )"));
+  assert.ok(exportLoader.includes("wp_enqueue_script('dataTablesButtonsPrint'"));
+  assert.ok(exportLoader.includes("wp_enqueue_script('dataTablesButtonsColvis'"));
+  assert.ok(exportLoader.includes("wp_enqueue_script('dataTablesButtonsHTML'"));
+  assert.ok(exportLoader.includes("wp_enqueue_script('pdfmake'"));
+});
+
