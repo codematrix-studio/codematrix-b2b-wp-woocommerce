@@ -5262,3 +5262,29 @@ Added a regression test to prohibit `var` declarations and verify representative
 - Playwright browser acceptance: 42/42 passed on PHP 8.2 and 42/42 passed on PHP 8.5. Cream bulk-order is test 20/42 in both runs.
 - Runtime smoke, fixtures seed/cleanup, Dynamic Rules HTTP, MyISAM Price Storage, MCP transport, deactivation/reactivation and activation without WooCommerce all passed.
 - Production JavaScript was not changed in this pass. Local Herd/manual acceptance was not run.
+
+
+## 349. Cream cart-icon — synchronize repeated counters across multiple shortcode forms (2026-12-21)
+
+**Production source:** \`public/assets/js/public.js\`.
+**Generated bundle:** \`public/assets/js/public.min.js\`.
+**Browser acceptance:** \`tests/browser/cream-bulk-order.spec.cjs\`.
+**Static regression:** \`tests/js/public-script-declarations.test.js\`.
+**Fixture option lifecycle:** \`tests/runtime/wp-cream-bulk-order-browser-seed.php\`, \`tests/runtime/wp-cream-bulk-order-browser-cleanup.php\`.
+
+Обнаружен дефект нескольких Cream shortcode на одной странице в режиме cart icon. PHP-шаблон повторяет \`id="b2bking_bulkorder_cream_filter_cart_text"\` для каждой формы, тогда как одиночное и массовое добавление использовали jQuery ID selector \`$('#b2bking_bulkorder_cream_filter_cart_text')\`, обновлявший только первый найденный элемент. В остальных формах счётчик оставался устаревшим.
+
+Исправление:
+- Добавлен \`get_cream_cart_icon_count(bulkOrderScope)\`: сначала читает счётчик из активной формы, проверяет числовое значение и возвращает безопасный fallback.
+- Добавлен \`set_cream_cart_icon_count(value)\`: синхронизирует все cart-icon индикаторы на странице через \`querySelectorAll\`.
+- Оба пути добавления — \`orderformaddmultiple\` и \`orderformadd\` — используют общие helpers; одиночный путь получает scope от кнопки через ближайший \`.b2bking_bulkorder_container_final\`.
+- Разметка и CSS селекторы не менялись; существующий формат количества и дробных значений сохранён.
+
+Browser fixture временно включает \`b2bking_order_form_creme_cart_button_setting=carticon\` и восстанавливает исходное значение при cleanup. Playwright проверяет две независимые Cream-формы: после bulk-add Alpha ×2 и Beta ×3 оба счётчика показывают 5; затем после single-add Gamma ×1 из второй формы оба показывают 6. WooCommerce Store API подтверждает конечные количества Alpha = 2, Beta = 3, Gamma = 1.
+
+**Validation:**
+- Static CI [#50797914330](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50797914330) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50797914328](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50797914328) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps with zero failures.
+- Playwright browser suite: 42/42 passed on PHP 8.2 and 42/42 passed on PHP 8.5, including both bulk-add and single-add cart-icon assertions.
+- Production bundle workflow [#50797170280](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50797170280) passed and committed generated bundle \`6b8edc2af55e6652675268078576c4108a75f6aa\`.
+- No local Herd/manual storefront acceptance was performed in this pass.
