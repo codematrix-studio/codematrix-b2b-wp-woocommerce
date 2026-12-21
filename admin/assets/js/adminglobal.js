@@ -135,6 +135,33 @@
 		}
 
 		let b2bkingChartistAssetsPromise = null;
+		let b2bkingCustomersTableStylePromise = null;
+
+		function ensureB2BKingCustomersTableStyle() {
+			const existingStyle = document.querySelector('link[href*="customers-table.css"]');
+			if (existingStyle && existingStyle.sheet) {
+				return Promise.resolve();
+			}
+
+			if (b2bkingCustomersTableStylePromise) {
+				return b2bkingCustomersTableStylePromise;
+			}
+
+			if (!b2bking.customerstableurl) {
+				return Promise.reject(new Error('Customers table stylesheet URL is unavailable.'));
+			}
+
+			b2bkingCustomersTableStylePromise = loadB2BKingAdminStyle(
+				b2bking.customerstableurl,
+				'b2bking-customers-table-ajax-css'
+			).catch(function(error) {
+				b2bkingCustomersTableStylePromise = null;
+				throw error;
+			});
+
+			return b2bkingCustomersTableStylePromise;
+		}
+
 
 		function loadB2BKingAdminScript(url, scriptId) {
 			return new Promise(function(resolve, reject) {
@@ -484,8 +511,29 @@
 				// the current one becomes the old one
 				old_page_slug = page_slug;
 
-				// Dashboard and Reports need page-specific assets when opened through AJAX navigation.
-				if (switchto === 'dashboard' || switchto === 'reports'){
+				// Customers table styles are loaded on demand for AJAX navigation.
+				if (switchto === 'customers') {
+					const preloaderhtml = '<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="' + b2bking.loaderurl + '"></div>';
+					jQuery('#wpbody-content').html(preloaderhtml + '<div style="display:none">' + response + '</div>');
+
+					const renderCustomersAjaxPage = function() {
+						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+							return;
+						}
+						jQuery('#b2bking_admin_overlay').remove();
+						jQuery('#wpbody-content div[style*="display:none"]').show().removeAttr('style');
+						jQuery(document).trigger('b2bking_ajax_page_loaded');
+					};
+
+					ensureB2BKingCustomersTableStyle().then(renderCustomersAjaxPage).catch(function(error) {
+						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
+							return;
+						}
+					// Keep the Customers page usable even if its optional stylesheet fails.
+						renderCustomersAjaxPage();
+						showB2BKingAdminRequestError('Customers table stylesheet loading', error.message);
+					});
+				} else if (switchto === 'dashboard' || switchto === 'reports'){
 					const preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
 					jQuery('#wpbody-content').html(preloaderhtml);
 

@@ -96,6 +96,11 @@ test('B2BKing settings do not load admin export libraries', async ({ page }) => 
     nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/crm-hub.css'))
   );
   expect(crmHubStyles, 'CRM Hub stylesheet must stay off general settings screens').toEqual([]);
+  const customersTableStyles = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/customers-table.css'))
+  );
+  expect(customersTableStyles, 'Customers table stylesheet must stay off general settings screens').toEqual([]);
+
 
   const exportAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes =>
     nodes
@@ -287,7 +292,7 @@ test('Admin Tippy waits for its Popper dependency before initialization', async 
   expect(pageErrors, 'Dashboard uncaught browser JavaScript errors').toEqual([]);
 });
 
-test('B2B Customers page loads the dedicated CRM Hub stylesheet', async ({ page }) => {
+test('B2B Customers page loads the dedicated CRM Hub and table stylesheets', async ({ page }) => {
   const assetResponses = [];
   page.on('response', response => {
     if (response.url().includes('/admin/assets/css/crm-hub.css')) {
@@ -301,6 +306,33 @@ test('B2B Customers page loads the dedicated CRM Hub stylesheet', async ({ page 
   expect(response?.status(), 'B2B Customers page HTTP status').toBe(200);
   await expect(page.locator('#b2bking_admin_customers_table')).toBeVisible();
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/customers-table.css"]')).toHaveCount(1);
+
+  expect(assetResponses).toHaveLength(1);
+  expect(assetResponses[0].status).toBe(200);
+  const customersStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/customers-table.css'));
+  expect(customersStyleResponse?.status, 'Customers table stylesheet must load successfully').toBe(200);
+
+});
+
+
+test('Customers AJAX navigation loads its table stylesheet on demand', async ({ page }) => {
+  const assetResponses = [];
+  page.on('response', response => {
+    if (response.url().includes('/admin/assets/css/customers-table.css')) {
+      assetResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  const response = await page.goto(`${baseUrl}/wp-admin/admin.php?page=b2bking`, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status(), 'B2BKing settings page HTTP status').toBe(200);
+  await expect.poll(() => page.evaluate(() => typeof window.page_switch)).toBe('function');
+
+  await page.evaluate(() => window.page_switch('customers'));
+  await expect(page.locator('#b2bking_admin_customers_table')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/customers-table.css"]')).toHaveCount(1);
   expect(assetResponses).toHaveLength(1);
   expect(assetResponses[0].status).toBe(200);
 });

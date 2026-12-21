@@ -1,0 +1,751 @@
+/* Customers list and DataTables styling. Loaded only on the Customers screen. */
+
+.b2bking_page_b2bking_customers .dt-button.buttons-columnVisibility {
+    margin-top: 40px !important;
+    background: #ccc;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px 10px;
+}
+
+div#b2bking_admin_customers_table_filter label {
+    color: #2f2f2f;
+}
+div#b2bking_admin_customers_table_info {
+    margin-top: 15px;
+}
+div#b2bking_admin_customers_table_paginate {
+    margin-top: 15px;
+}
+div#b2bking_admin_customers_table_length {
+    float: right;
+    margin-left: 20px;
+}
+select[name="b2bking_admin_customers_table_length"] {
+    border: 1px solid #d1d1d1;
+    min-height: 31px;
+}
+.b2bking_customers_export_text{
+    margin-right:5px;
+    font-weight:bold;
+}
+.b2bking_page_b2bking_customers input[type="search"] {
+    border: 1px solid #d1d1d1;
+    min-height: 31px;
+}
+
+.b2bking-wp-7-plus div#b2bking_admin_customers_table_container #b2bking_dt_length_select {
+    min-height: 31px !important;
+    line-height: 2 !important;
+    border-radius: 4px !important;
+    padding-right: 20px !important;
+}
+
+.b2bking_page_b2bking_customers .notice{
+    margin-left: 50px;
+    margin-right: 50px;
+}
+
+/* 14. Customers */
+div#b2bking_admin_customers_table_container {
+    margin: 0px 50px 50px 50px;
+    padding: 20px;
+    font-size: 14px;
+    border-radius: 5px;
+    max-width: 1600px;
+}
+div#b2bking_admin_customers_table_container td {
+    padding: 11px 13px;
+}
+div#b2bking_admin_customers_table_container th {
+    text-align: left;
+}
+table#b2bking_admin_customers_table {
+    border-top: ;
+    width: 100%;
+}
+
+/* B2BKING NEW CUSTOMERS PANEL and CRM */
+
+table#b2bking_admin_customers_table thead svg {
+    margin-right: 8px;
+    width: 15px;
+    position: relative;
+    top: 5px;
+}
+
+#b2bking_admin_customers_table_container {
+  /* surfaces */
+  --bk-bg-card:        #ffffff;
+  --bk-bg-hover:       #f9fafb;
+  --bk-bg-active:      #f0f2f5;
+  --bk-bg-input:       #f4f5f7;
+
+  /* borders */
+  --bk-border:         #e8eaef;
+  --bk-border-light:   #f0f1f4;
+  --bk-border-focus:   #c5c9d6;
+
+  /* text */
+  --bk-text-primary:   #1a1d26;
+  --bk-text-secondary: #6b7080;
+  --bk-text-tertiary:  #7e818e;
+  --bk-text-link:      #4361ee;
+  --bk-text-link-hover:#2d46c9;
+
+  /* gold brand palette */
+  --bk-gold:           #b8860b;
+  --bk-gold-dark:      #906a1d;
+  --bk-gold-light:     #c9991f;
+  --bk-gold-soft:      #faf5eb;
+  --bk-gold-border:    #e8d5a8;
+  --bk-gold-gradient:  linear-gradient(135deg, #906a1d, #b8860b);
+  --bk-gold-glow:      0 2px 8px rgba(184,134,11,.22);
+  --bk-gold-ring:      0 0 0 3px rgba(184,134,11,.10);
+
+  /* accent (non-gold, kept for secondary elements) */
+  --bk-accent:         #4361ee;
+  --bk-accent-hover:   #3651d4;
+
+  /* shadows */
+  --bk-shadow-md:      0 4px 12px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.03);
+  --bk-shadow-lg:      0 10px 32px rgba(0,0,0,.06), 0 2px 6px rgba(0,0,0,.03);
+
+  /* radii */
+  --bk-radius-sm:      8px;
+  --bk-radius-md:      8px;
+  --bk-radius-lg:      16px;
+  --bk-radius-xl:      20px;
+  --bk-radius-full:    9999px;
+
+  /* motion */
+  --bk-ease:           cubic-bezier(.4,0,.2,1);
+  --bk-dur:            .18s;
+}
+
+
+#b2bking_admin_customers_table_container {
+  border-radius: var(--bk-radius-xl);
+  padding: 28px 28px 20px;
+}
+.approval_badge{
+    cursor: default;
+    padding: 4px 12px !important;
+    border-radius: 20px !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    text-align: center;
+    min-width: 65px;
+}
+.approval_badge.active{
+    background: #f4f6f5 !important;
+    border: 1px solid #e5e9e7 !important;
+    color: #5d7466 !important;
+}
+.approval_badge.pending{
+    background: #fff8e5 !important;
+    border: 1px solid #f2dfad !important;
+    color: #9a6a00 !important;
+    cursor: pointer;
+    position: relative;
+}
+svg.pending_icon {
+    width: 13px !important;
+    position: absolute;
+    right: 1px;
+    display: block;
+    top: -1px;
+}
+
+
+#b2bking_admin_customers_table_container #b2bking_admin_customers_table_wrapper {
+  color: var(--bk-text-primary);
+}
+
+/* ── Show N entries ── */
+#b2bking_admin_customers_table_container .dataTables_length {
+  margin-bottom: 18px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_length label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bk-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_length select {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bk-text-primary);
+  background: var(--bk-bg-input);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-radius-sm);
+  padding: 6px 28px 6px 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7080' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+  transition: all var(--bk-dur) var(--bk-ease);
+}
+
+#b2bking_admin_customers_table_container .dataTables_length select:focus {
+  outline: none;
+  border-color: var(--bk-gold);
+  box-shadow: var(--bk-gold-ring);
+}
+
+/* ── Export buttons ── */
+#b2bking_admin_customers_table_container .b2bking_customers_export_text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bk-text-tertiary);
+}
+
+#b2bking_admin_customers_table_container .dt-button,
+#b2bking_admin_customers_table_container .dt-button.b2bking-btn-gray {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: var(--bk-text-secondary) !important;
+  background: var(--bk-bg-input) !important;
+  border: 1px solid var(--bk-border) !important;
+  border-radius: var(--bk-radius-sm) !important;
+  padding: 7px 14px !important;
+  cursor: pointer;
+  transition: all var(--bk-dur) var(--bk-ease) !important;
+  box-shadow: none !important;
+}
+
+#b2bking_admin_customers_table_container .dt-button:hover,
+#b2bking_admin_customers_table_container .dt-button.b2bking-btn-gray:hover {
+  color: var(--bk-gold-dark) !important;
+  background: var(--bk-gold-soft) !important;
+  border-color: var(--bk-gold-border) !important;
+}
+
+/* ── Search ── */
+#b2bking_admin_customers_table_container .dataTables_filter {
+  margin-bottom: 16px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_filter label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bk-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_filter input[type="search"] {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--bk-text-primary);
+  background: var(--bk-bg-input);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-radius-sm);
+  padding: 8px 14px;
+  min-width: 240px;
+  transition: all var(--bk-dur) var(--bk-ease);
+  height: 40px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_filter input[type="search"]::placeholder {
+  color: var(--bk-text-tertiary);
+}
+
+#b2bking_admin_customers_table_container .dataTables_filter input[type="search"]:focus {
+  outline: none;
+  background: var(--bk-bg-card);
+  border-color: var(--bk-gold);
+  box-shadow: var(--bk-gold-ring);
+}
+#b2bking_admin_customers_table_container div[role="menu"] .dt-button:not(.active) {
+    background: #d1d4da !important;
+    color: #545454 !important;
+    border: 1px solid #c4c4c4 !important;
+}
+
+
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table {
+  width: 99% !important;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  border: 1px solid var(--bk-border);
+  border-top: 4px solid #bcbcbc;
+  border-radius: var(--bk-radius-md);
+  overflow: hidden;
+  margin-top: 21px;
+  box-shadow: 0px 6px 16px 3px rgba(0,0,0,.06);
+  padding: 2px 13px 13px 13px;
+  background: #f9fafb;
+
+}
+
+/* ── Head ── */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th {
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: .045em;
+  color: var(--bk-text-tertiary);
+  background: var(--bk-bg-hover);
+  border-bottom: 1px solid var(--bk-border);
+  padding: 7px 18px 12px 18px;
+  white-space: nowrap;
+  transition: color var(--bk-dur) var(--bk-ease),
+              background var(--bk-dur) var(--bk-ease);
+  position: relative;
+  width: auto !important;
+  height: 27px;
+}
+
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th:hover {
+  color: var(--bk-text-secondary);
+}
+
+#b2bking_admin_customers_table td.dataTables_empty {
+    padding: 50px !important;
+}
+
+/* sorting indicators */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting::after,
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_asc::after,
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_desc::after {
+  position: absolute;
+  right: 10px;
+  opacity: .45;
+  font-size: 10px;
+  top: 16px;
+}
+
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting::after         { content: '\2195'; }
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_asc::after     { content: '\2191'; opacity: .8; color: #54524d; font-size: 13px; top: 13px; }
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table thead th.sorting_desc::after    { content: '\2193'; opacity: .8; color: #54524d; font-size: 13px; top: 13px; }
+
+/* remove default DT sort background-images */
+#b2bking_admin_customers_table_container table.dataTable thead .sorting,
+#b2bking_admin_customers_table_container table.dataTable thead .sorting_asc,
+#b2bking_admin_customers_table_container table.dataTable thead .sorting_desc {
+  background-image: none !important;
+}
+
+/* ── Body rows ── */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody td {
+  color: var(--bk-text-primary);
+  background: var(--bk-bg-card);
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--bk-border-light);
+  transition: background var(--bk-dur) var(--bk-ease);
+  max-width: 160px;
+}
+
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* hover */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr:hover td {
+  background: var(--bk-bg-hover);
+}
+
+/* zebra – very subtle */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr.even td {
+  background: #fcfcfd;
+}
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tbody tr.even:hover td {
+  background: var(--bk-bg-hover);
+}
+
+/* ── Footer ── */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table tfoot th {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--bk-text-tertiary);
+  background: var(--bk-bg-hover);
+  border-top: 1px solid var(--bk-border);
+  padding: 12px 18px;
+}
+
+/* ── Links inside cells ── */
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table a {
+  color: #b8860b;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--bk-dur) var(--bk-ease);
+}
+
+#b2bking_admin_customers_table_container table#b2bking_admin_customers_table a:hover {
+    color: #82600c !important;
+    text-underline-offset: 2px;
+}
+
+/* ── Currency / price — gold highlight ── */
+#b2bking_admin_customers_table_container .woocommerce-Price-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+#b2bking_admin_customers_table_container .woocommerce-Price-currencySymbol {
+  font-size: .88em;
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+
+#b2bking_admin_customers_table_container .dataTables_paginate.paging_simple_numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #787b85 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--bk-radius-sm) !important;
+  padding: 6px 12px !important;
+  cursor: pointer;
+  transition: all var(--bk-dur) var(--bk-ease) !important;
+  box-shadow: none !important;
+  min-width: 36px;
+  text-align: center;
+}
+
+#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button:hover {
+    color: #cbcbcb !important;
+    background: #545454 !important;
+    border-color: #606060 !important;
+}
+
+/* ── Active page – gold gradient ── */
+#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.current {
+    color: #afafaf !important;
+    background: #202224 !important;
+    border-color: #545454 !important;
+}
+
+#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.current:hover {
+  filter: brightness(1.08);
+}
+
+#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.disabled,
+#b2bking_admin_customers_table_container .dataTables_paginate .paginate_button.disabled:hover {
+  color: #787b85 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  cursor: default;
+  filter: none;
+}
+
+#b2bking_admin_customers_table_container .dataTables_paginate .ellipsis {
+  color: var(--bk-text-tertiary);
+  padding: 6px 4px;
+  font-size: 13px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_info {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #787b85;
+  margin-top: 14px;
+  padding-top: 14px;
+  margin-left: 2px;
+}
+
+#b2bking_admin_customers_table_container .dataTables_processing {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bk-text-secondary);
+  background: rgba(255,255,255,.85) !important;
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-radius-sm);
+  padding: 55px 0px 40px 0px!important;
+  box-shadow: var(--bk-shadow-lg);
+}
+
+#b2bking_admin_customers_table_container ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+#b2bking_admin_customers_table_container ::-webkit-scrollbar-track {
+  background: transparent;
+}
+#b2bking_admin_customers_table_container ::-webkit-scrollbar-thumb {
+  background: var(--bk-border);
+  border-radius: var(--bk-radius-full);
+}
+#b2bking_admin_customers_table_container ::-webkit-scrollbar-thumb:hover {
+  background: var(--bk-border-focus);
+}
+
+/* ── Customers table custom toolbar ──────────────────────────────────────── */
+
+/* Title + toolbar header row */
+.b2bking-customers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 50px 53px -19px 73px;
+  max-width: 1600px;
+}
+
+.b2bking-customers-header .b2bking_page_title {
+  margin: 0;
+}
+
+/* Hide all default DataTables controls — colvis is now fully custom */
+#b2bking_admin_customers_table_wrapper .dt-buttons,
+#b2bking_admin_customers_table_wrapper .dataTables_filter,
+#b2bking_admin_customers_table_wrapper .dataTables_length {
+  display: none !important;
+}
+
+/* Bottom info bar — wrapper lives inside dataTables_info, re-injected on each draw */
+#b2bking_admin_customers_table_container .dataTables_info {
+  display: flex;
+  align-items: center;
+}
+
+.b2bking-dt-length-wrapper {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  margin-right: 11px;
+}
+
+.b2bking-dt-length-label {
+  color: #787b85;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.b2bking-dt-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+.b2bking-dt-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #3a3b3d;
+  border: 0;
+  border-radius: 5px;
+  color: #a1a1a1;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 5px 10px;
+  transition: background 0.15s ease, color 0.15s ease;
+  height: 28px;
+}
+
+.b2bking-dt-toolbar-btn--text {
+  padding: 5px 12px;
+}
+
+.b2bking-dt-toolbar-btn:hover {
+  background: #4a4b4d;
+  color: #e0e0e0;
+}
+
+.b2bking-dt-toolbar-select {
+  background: #3a3b3d !important;
+  border: 0 !important;
+  border-radius: 5px;
+  box-shadow: none !important;
+  color: #a1a1a1 !important;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 5px 8px;
+  transition: background 0.15s ease;
+}
+
+.b2bking-dt-toolbar-select:hover,
+.b2bking-dt-toolbar-select:focus {
+  background: #4a4b4d !important;
+  color: #e0e0e0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+/* Search expand/collapse */
+.b2bking-dt-toolbar-search {
+  display: flex;
+  align-items: center;
+  margin-right: 5px;
+}
+
+.b2bking-dt-search-input {
+  background: #3a3b3d !important;
+  border: 0 !important;
+  border-radius: 5px;
+  box-shadow: none !important;
+  color: #e0e0e0 !important;
+  font-size: 13px;
+  margin-left: 5px;
+  outline: none;
+  overflow: hidden;
+  padding: 5px 10px;
+  transition: width 0.25s ease, opacity 0.25s ease, padding 0.25s ease, margin-left 0.25s ease;
+  width: 160px;
+  height: 28px !important;
+  min-height: 24px !important;
+}
+
+.b2bking-dt-search-input::placeholder {
+  color: #a1a1a1;
+}
+
+.b2bking-dt-search-input:focus {
+  background: #4a4b4d !important;
+  box-shadow: none !important;
+}
+
+.b2bking-dt-search-collapsed {
+  margin-left: 0 !important;
+  opacity: 0;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  pointer-events: none;
+  width: 0 !important;
+}
+
+/* Export & Colvis dropdowns */
+.b2bking-dt-toolbar-dropdown {
+  position: relative;
+  margin-right: 6px;
+}
+
+.b2bking-dt-dropdown-menu {
+  background: #2e2f31;
+  border: 1px solid #4a4b4d;
+  border-radius: 5px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  min-width: 150px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 9999;
+}
+#b2bking_dt_export_menu.b2bking-dt-dropdown-menu{
+    min-width: 120px;
+}
+
+.b2bking-dt-dropdown-item {
+  background: none;
+  border: none;
+  color: #c0c0c0;
+  cursor: pointer;
+  display: block;
+  font-size: 13px;
+  padding: 8px 14px;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+  width: 100%;
+}
+
+.b2bking-dt-dropdown-item:hover {
+  background: #3a3b3d;
+  color: #e8e8e8;
+}
+
+/* Column visibility items — checkmark when visible */
+.b2bking-dt-colvis-item::before {
+  content: '\25CB\00a0';
+  color: #666;
+}
+
+.b2bking-dt-colvis-item.b2bking-dt-colvis-active::before {
+  content: '\25CF\00a0';
+  color: #9c7a35;
+  margin-right: 2px;
+}
+
+
+#b2bking_admin_customers_table tbody td.dataTables_empty {
+  text-align: center;
+  padding: 40px 0;
+}
+
+.b2bking-dt-noresults-img {
+  display: block;
+  height: 80px;
+  margin: 0 auto;
+  opacity: 0.7;
+  width: auto;
+}
+
+.b2bking-dt-noresults-text {
+    color: #9f9f9f;
+    display: block;
+    font-size: 15px;
+    margin-top: 21px;
+    font-weight: 200 !important;
+}
+
+.b2bking-groups-toolbar {
+    padding: 6px 13px 6px;
+    font-size: 12px;
+    color: #666;
+    text-align: right;
+    border-bottom: 1px solid #f0f0f0;
+    font-style: italic;
+}
+.b2bking-groups-toolbar-variation {
+    padding: 4px 0 6px 0;
+}
+.b2bking-expand-all,
+.b2bking-collapse-all {
+    color: #2271b1;
+    text-decoration: none;
+    cursor: pointer;
+}
+.b2bking-expand-all:hover,
+.b2bking-collapse-all:hover {
+    color: #135e96;
+    text-decoration: underline;
+}
+
+.options_group.pricing.show_if_simple.show_if_variable:nth-child(2) {
+    border-bottom: 0px !important;
+}
+
+@media (max-width: 1024px) {
+  #b2bking_admin_customers_table_container {
+    padding: 18px 16px 14px;
+    border-radius: var(--bk-radius-lg);
+    overflow-x: auto;
+  }
+
+  #b2bking_admin_customers_table_container table#b2bking_admin_customers_table {
+    min-width: 800px;
+  }
+}
+
+@media (max-width: 782px) {
+  .b2bking-customers-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .b2bking-customers-header .b2bking_page_title {
+    margin-bottom: 25px;
+  }
+}
