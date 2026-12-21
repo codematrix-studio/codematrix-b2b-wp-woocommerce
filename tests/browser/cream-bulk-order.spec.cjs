@@ -251,3 +251,38 @@ test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and
 
   expect(pageErrors, 'Uncaught Cream bulk-order browser JavaScript errors').toEqual([]);
 });
+
+
+test('front-end DataTables loads only when the purchase-lists table is present', async ({ page }) => {
+  await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
+
+  const plainResponse = await page.goto(baseUrl + '/?pagename=cm-cream-public-no-datatables', {
+    waitUntil: 'domcontentloaded'
+  });
+  expect(plainResponse?.status(), 'Ordinary front-end fixture page HTTP status').toBe(200);
+
+  const plainPageHasDataTables = await page.evaluate(() =>
+    Array.from(document.scripts).some(script => script.src.includes('jquery.dataTables.min.js'))
+  );
+  expect(plainPageHasDataTables, 'DataTables must not load on an ordinary front-end page').toBe(false);
+
+  const purchaseListsResponse = await page.goto(baseUrl + '/?pagename=cm-cream-public-purchase-lists', {
+    waitUntil: 'domcontentloaded'
+  });
+  expect(purchaseListsResponse?.status(), 'Purchase-lists shortcode page HTTP status').toBe(200);
+  await expect(page.locator('#b2bking_purchase_lists_table')).toBeVisible();
+
+  await expect.poll(() => page.evaluate(() =>
+    typeof window.jQuery !== 'undefined' && typeof window.jQuery.fn.DataTable
+  )).toBe('function');
+
+  const tableInitialized = await page.evaluate(() =>
+    window.jQuery.fn.DataTable.isDataTable('#b2bking_purchase_lists_table')
+  );
+  expect(tableInitialized, 'Purchase-lists table must initialize DataTables').toBe(true);
+
+  const purchaseListsPageHasDataTables = await page.evaluate(() =>
+    Array.from(document.scripts).some(script => script.src.includes('jquery.dataTables.min.js'))
+  );
+  expect(purchaseListsPageHasDataTables, 'DataTables must load for the purchase-lists shortcode').toBe(true);
+});
