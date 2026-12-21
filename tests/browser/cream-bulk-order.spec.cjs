@@ -235,6 +235,8 @@ test('Cream bulk-order isolates forms and synchronizes cart icons after bulk and
   await firstViewCartButton.locator('.b2bking_cream_view_cart_close').click();
   await expect(firstViewCartButton).toBeHidden();
   await expect(secondViewCartButton).toBeVisible();
+  await secondViewCartButton.locator('.b2bking_cream_view_cart_close').click();
+  await expect(secondViewCartButton).toBeHidden();
 
   const finalCart = await page.evaluate(async () => {
     const response = await fetch(window.location.origin + '/?rest_route=/wc/store/v1/cart', { credentials: 'same-origin' });
