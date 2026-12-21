@@ -4322,8 +4322,8 @@ const datavar = {
 				const quantityField = event.target;
 				const bulkOrderContainer = quantityField.closest('.b2bking_bulkorder_container_final');
 				const bulkOrderScope = bulkOrderContainer || document;
-				let value = parseFloat(jQuery(quantityField).val());
-				if (value === 0){
+				const value = Number.parseFloat(quantityField.value);
+				if (!Number.isFinite(value) || value <= 0){
 					jQuery(quantityField).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
 				} else {
 					jQuery(quantityField).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', true).trigger('input');
