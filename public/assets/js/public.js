@@ -4481,8 +4481,10 @@ const datavar = {
 			});
 
 			document.body.addEventListener('click', function(event){
-				if (!event.target.closest('.b2bking_cream_view_cart_close')) return;
-				document.querySelectorAll('#b2bking_cream_view_cart').forEach(function(cart){ cart.classList.add('hidden'); });
+				const closeButton = event.target.closest('.b2bking_cream_view_cart_close');
+				if (!closeButton) return;
+				const viewCartButton = closeButton.closest('#b2bking_cream_view_cart');
+				if (viewCartButton) viewCartButton.classList.add('hidden');
 				event.stopPropagation();
 				event.preventDefault();
 			});
