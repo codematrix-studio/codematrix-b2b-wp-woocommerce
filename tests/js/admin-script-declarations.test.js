@@ -84,7 +84,7 @@ test('jQuery UI Core is loaded through Sortable only on reorderable lists', () =
 
 test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loaded for AJAX navigation', () => {
   const enqueueBlock = adminPhpSource
-    .split('// Keep Chartist CSS available for in-app Dashboard/Reports AJAX navigation.')[1]
+    .split('// Load Chartist resources only on direct Dashboard/Reports requests.')[1]
     .split('// The shared script and its localized data')[0];
 
   assert.ok(enqueueBlock.includes("wp_enqueue_style ('chartist'"));
@@ -99,8 +99,10 @@ test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loa
   assert.ok(dependencies.includes("$dependencies[] = 'chartist-plugin-tooltip';"));
   assert.ok(adminPhpSource.includes("'chartisturl' => add_query_arg("));
   assert.ok(adminPhpSource.includes("'chartisttooltipurl' => add_query_arg("));
+  assert.ok(adminPhpSource.includes("'chartiststyleurl' => add_query_arg("));
 
   assert.ok(adminGlobalSource.includes('function ensureB2BKingChartistAssets()'));
+  assert.ok(adminGlobalSource.includes("loadB2BKingAdminStyle(b2bking.chartiststyleurl, 'b2bking-chartist-ajax-css')"));
   assert.ok(adminGlobalSource.includes("loadB2BKingAdminScript(b2bking.chartisturl, 'b2bking-chartist-ajax-js')"));
   assert.ok(adminGlobalSource.includes("loadB2BKingAdminScript(b2bking.chartisttooltipurl, 'b2bking-chartist-tooltip-ajax-js')"));
   assert.ok(adminGlobalSource.includes('ensureB2BKingChartistAssets().then(function()'));
