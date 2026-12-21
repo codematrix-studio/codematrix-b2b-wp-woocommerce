@@ -869,6 +869,8 @@ test('Customer CSV and PDF exports remain available without loading JSZip', asyn
   const csvDownload = await csvDownloadPromise;
   expect(csvDownload.suggestedFilename()).toMatch(/\.csv$/i);
 
+  // The export handler closes its dropdown after each download; reopen it for PDF.
+  await page.locator('#b2bking_dt_export_toggle').click();
   const pdfDownloadPromise = page.waitForEvent('download');
   await expect(exportMenu.locator('[data-export="pdf"]')).toBeVisible();
   await exportMenu.locator('[data-export="pdf"]').click();
