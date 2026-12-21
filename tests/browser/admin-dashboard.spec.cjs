@@ -183,6 +183,10 @@ test('Reports load CSV/PDF export assets without print or column-visibility exte
   );
 
   expect(exportAssets.some(url => /dataTables\.buttons\.min\.js/i.test(url))).toBe(true);
+  const customersTableStyles = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes =>
+    nodes.map(node => node.href).filter(url => url.includes('/admin/assets/css/customers-table.css'))
+  );
+  expect(customersTableStyles, 'Reports must not load the Customers-only stylesheet').toEqual([]);
   expect(exportAssets.some(url => /buttons\.html5\.min\.js/i.test(url))).toBe(true);
   expect(exportAssets.some(url => /pdfmake\.min\.js/i.test(url))).toBe(true);
   expect(exportAssets.some(url => /vfs_fonts\.js/i.test(url))).toBe(true);

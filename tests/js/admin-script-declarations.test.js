@@ -70,6 +70,19 @@ test('B2BKing global admin stylesheet is scoped to screens that render its UI', 
   assert.ok(enqueue.includes("'woocommerce_page_wc-orders'"), 'HPOS order screens must retain compatibility styles');
 });
 
+test('Customers table stylesheet is enqueued only by the Customers resource loader', () => {
+  const globalResources = adminPhpSource
+    .split("if ( $load_b2bking_admin_export_assets ) {")[1]
+    .split("if ( $is_b2bking_admin_screen ) {")[0];
+  const customersResources = adminPhpSource
+    .split('function load_customers_resources($hook)')[1]
+    .split('function b2bking_plugin_dependencies()')[0];
+
+  assert.equal(globalResources.includes('customers-table.css'), false, 'Reports export resources must not enqueue Customers-only CSS');
+  assert.ok(customersResources.includes("plugins_url( 'assets/css/customers-table.css', __FILE__ )"), 'the direct Customers screen must enqueue its dedicated stylesheet');
+  assert.ok(customersResources.includes("array( 'b2bking_global_admin_style', 'b2bking_crm_hub_style' )"), 'the Customers stylesheet must follow its shared and CRM styles');
+});
+
 test('Groups dashboard stylesheet is scoped to its own admin screens', () => {
   const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);

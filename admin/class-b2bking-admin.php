@@ -15843,7 +15843,6 @@ class B2bking_Admin{
 			if ( $load_b2bking_admin_export_assets ) {
 				wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), array('jquery'), false, true);
 				wp_enqueue_style( 'dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__));
-		wp_enqueue_style( 'b2bking_customers_table_style', plugins_url( 'assets/css/customers-table.css', __FILE__ ), array( 'b2bking_global_admin_style', 'b2bking_crm_hub_style' ), B2BKING_VERSION );
 
 				wp_enqueue_script('dataTablesButtons', plugins_url('../includes/assets/lib/dataTables/dataTables.buttons.min.js', __FILE__), array('dataTables'), false, true);
 
@@ -16555,6 +16554,7 @@ class B2bking_Admin{
 
 		wp_enqueue_script('dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__), array('jquery'), false, true);
 		wp_enqueue_style( 'dataTables', plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.css', __FILE__));
+		wp_enqueue_style( 'b2bking_customers_table_style', plugins_url( 'assets/css/customers-table.css', __FILE__ ), array( 'b2bking_global_admin_style', 'b2bking_crm_hub_style' ), B2BKING_VERSION );
 
 		wp_enqueue_script('dataTablesButtons', plugins_url('../includes/assets/lib/dataTables/dataTables.buttons.min.js', __FILE__), array('dataTables'), false, true);
 
