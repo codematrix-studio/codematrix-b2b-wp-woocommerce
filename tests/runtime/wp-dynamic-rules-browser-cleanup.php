@@ -358,4 +358,11 @@ if ($original_cart_redirect !== '__missing__') {
     delete_option('cm_browser_original_cart_redirect_after_add');
 }
 
-echo "Removed Dynamic Rules browser fixtures and restored WooCommerce cart options" . PHP_EOL;
+
+$offer_pdf_fixture_id = (int) get_option('cm_browser_offer_pdf_fixture_id', 0);
+if ($offer_pdf_fixture_id && get_post_type($offer_pdf_fixture_id) === 'b2bking_offer') {
+    wp_delete_post($offer_pdf_fixture_id, true);
+}
+delete_option('cm_browser_offer_pdf_fixture_id');
+
+echo "Removed Dynamic Rules browser fixtures, Offer PDF fixture and restored WooCommerce cart options" . PHP_EOL;

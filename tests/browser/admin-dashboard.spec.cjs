@@ -596,134 +596,80 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
 
 
 
+
 test('Saved Offer editor loads and runs its dedicated PDF builder', async ({ page }) => {
   await loginAsAdmin(page, { baseUrl, adminUser, adminPassword });
 
-  const editorBootstrapResponse = await page.goto(`${baseUrl}/wp-admin/post-new.php?post_type=b2bking_offer`, { waitUntil: 'networkidle' });
-  expect(editorBootstrapResponse?.status(), 'new Offer editor HTTP status').toBe(200);
-  await page.waitForFunction(() =>
-    window.wpApiSettings &&
-    typeof window.wpApiSettings.root === 'string' &&
-    typeof window.wpApiSettings.nonce === 'string' &&
-    window.wpApiSettings.nonce.length > 0
-  );
-
-  const fixture = await page.evaluate(async () => {
-    const apiSettings = window.wpApiSettings;
-    const makeEndpoint = (suffix = '') => {
-      const endpoint = new URL(apiSettings.root, window.location.origin);
-      const restRoute = endpoint.searchParams.get('rest_route');
-      if (restRoute !== null) {
-        endpoint.searchParams.set('rest_route', `${restRoute.replace(/\/+$/, '')}/wp/v2/b2bking_offer${suffix}`);
-      } else {
-        endpoint.pathname = `${endpoint.pathname.replace(/\/+$/, '')}/wp/v2/b2bking_offer${suffix}`;
-      }
-      return endpoint.toString();
-    };
-
-    const response = await fetch(makeEndpoint(), {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-WP-Nonce': apiSettings.nonce
-      },
-      body: JSON.stringify({
-        title: 'CM Browser Offer PDF Fixture',
-        slug: 'cm-browser-offer-pdf-fixture',
-        status: 'draft'
-      })
-    });
-    const data = await response.json();
-    return { status: response.status, id: Number(data.id || 0), nonce: apiSettings.nonce, message: data.message || '' };
-  });
-  expect(fixture.status, fixture.message || 'Offer browser fixture must be created through the WordPress REST API').toBe(201);
-  expect(fixture.id).toBeGreaterThan(0);
+  const offerId = Number(process.env.OFFER_PDF_FIXTURE_ID || 0);
+  expect(Number.isInteger(offerId) && offerId > 0, 'PHP seed must provide a saved Offer fixture ID').toBe(true);
 
   const requestedAssets = [];
   page.on('response', response => {
-    if (/offer-pdf\.js|pdfmake\.min\.js|vfs_fonts\.js/i.test(response.url())) {
+    if (/offer-pdf\\.js|pdfmake\\.min\\.js|vfs_fonts\\.js/i.test(response.url())) {
       requestedAssets.push({ url: response.url(), status: response.status() });
     }
   });
 
-  try {
-    const editResponse = await page.goto(`${baseUrl}/wp-admin/post.php?post=${fixture.id}&action=edit`, { waitUntil: 'networkidle' });
-    expect(editResponse?.status(), 'saved Offer editor HTTP status').toBe(200);
-    await expect(page.locator('.b2bking_download_offer_button')).toBeAttached();
-    await page.waitForFunction(() =>
-      typeof window.b2bkingGenerateOfferPdfDefinition === 'function' &&
-      window.pdfMake &&
-      typeof window.pdfMake.createPdf === 'function'
-    );
+  const editResponse = await page.goto(`${baseUrl}/wp-admin/post.php?post=${offerId}&action=edit`, { waitUntil: 'networkidle' });
+  expect(editResponse?.status(), 'saved Offer editor HTTP status').toBe(200);
+  await expect(page.locator('.b2bking_download_offer_button')).toBeAttached();
+  await page.waitForFunction(() =>
+    typeof window.b2bkingGenerateOfferPdfDefinition === 'function' &&
+    window.pdfMake &&
+    typeof window.pdfMake.createPdf === 'function'
+  );
 
-    const generated = await page.evaluate(() => {
-      const ensureInput = (id, value) => {
-        let element = document.getElementById(id);
-        if (!element) {
-          element = document.createElement('input');
-          element.id = id;
-          document.body.appendChild(element);
-        }
-        element.value = value;
-        return element;
-      };
-      ensureInput('b2bking_offers_names_str', 'Browser test item');
-      ensureInput('b2bking_offer_customtext_textarea', '');
-      let total = document.getElementById('b2bking_offer_total_text_number');
-      if (!total) {
-        total = document.createElement('span');
-        total.id = 'b2bking_offer_total_text_number';
-        document.body.appendChild(total);
+  const generated = await page.evaluate(() => {
+    const ensureInput = (id, value) => {
+      let element = document.getElementById(id);
+      if (!element) {
+        element = document.createElement('input');
+        element.id = id;
+        document.body.appendChild(element);
       }
-      total.textContent = '10.00';
+      element.value = value;
+      return element;
+    };
+    ensureInput('b2bking_offers_names_str', 'Browser test item');
+    ensureInput('b2bking_offer_customtext_textarea', '');
+    let total = document.getElementById('b2bking_offer_total_text_number');
+    if (!total) {
+      total = document.createElement('span');
+      total.id = 'b2bking_offer_total_text_number';
+      document.body.appendChild(total);
+    }
+    total.textContent = '10.00';
 
-      document.querySelectorAll('.b2bking_offer_line_number').forEach(row => row.remove());
-      const row = document.createElement('div');
-      row.className = 'b2bking_offer_line_number';
-      const quantity = document.createElement('input');
-      quantity.className = 'b2bking_offer_item_quantity';
-      quantity.value = '2';
-      const price = document.createElement('input');
-      price.className = 'b2bking_offer_item_price';
-      price.value = '5.00';
-      const subtotal = document.createElement('span');
-      subtotal.className = 'b2bking_item_subtotal';
-      subtotal.textContent = '10.00';
-      row.append(quantity, price, subtotal);
-      document.body.appendChild(row);
+    document.querySelectorAll('.b2bking_offer_line_number').forEach(row => row.remove());
+    const row = document.createElement('div');
+    row.className = 'b2bking_offer_line_number';
+    const quantity = document.createElement('input');
+    quantity.className = 'b2bking_offer_item_quantity';
+    quantity.value = '2';
+    const price = document.createElement('input');
+    price.className = 'b2bking_offer_item_price';
+    price.value = '5.00';
+    const subtotal = document.createElement('span');
+    subtotal.className = 'b2bking_item_subtotal';
+    subtotal.textContent = '10.00';
+    row.append(quantity, price, subtotal);
+    document.body.appendChild(row);
 
-      window.b2bking.offers_images_setting = '0';
-      window.b2bking.pdf_download_lang = 'english';
-      window.b2bking.pdf_download_font = 'standard';
-      const definition = window.b2bkingGenerateOfferPdfDefinition();
-      const table = definition.content.find(item => item && item.table);
-      return {
-        hasContent: Array.isArray(definition.content) && definition.content.length > 0,
-        tableRows: table ? table.table.body.length : 0
-      };
-    });
+    window.b2bking.offers_images_setting = '0';
+    window.b2bking.pdf_download_lang = 'english';
+    window.b2bking.pdf_download_font = 'standard';
+    const definition = window.b2bkingGenerateOfferPdfDefinition();
+    const table = definition.content.find(item => item && item.table);
+    return {
+      hasContent: Array.isArray(definition.content) && definition.content.length > 0,
+      tableRows: table ? table.table.body.length : 0
+    };
+  });
 
-    expect(generated.hasContent, 'PDF builder returns a document content array').toBe(true);
-    expect(generated.tableRows, 'PDF builder includes the header, offer item and total rows').toBe(3);
-    expect(requestedAssets.length).toBeGreaterThanOrEqual(3);
-    expect(requestedAssets.every(asset => asset.status === 200), JSON.stringify(requestedAssets)).toBe(true);
-  } finally {
-    await page.evaluate(async ({ id, nonce }) => {
-      const endpoint = new URL(window.wpApiSettings.root, window.location.origin);
-      const restRoute = endpoint.searchParams.get('rest_route');
-      if (restRoute !== null) {
-        endpoint.searchParams.set('rest_route', `${restRoute.replace(/\/+$/, '')}/wp/v2/b2bking_offer/${id}`);
-      } else {
-        endpoint.pathname = `${endpoint.pathname.replace(/\/+$/, '')}/wp/v2/b2bking_offer/${id}`;
-      }
-      await fetch(endpoint.toString(), {
-        method: 'DELETE',
-        credentials: 'same-origin',
-        headers: { 'X-WP-Nonce': nonce }
-      });
-    }, { id: fixture.id, nonce: fixture.nonce });
-  }
+  expect(generated.hasContent, 'PDF builder returns a document content array').toBe(true);
+  expect(generated.tableRows, 'PDF builder includes the header, offer item and total rows').toBe(3);
+  expect(requestedAssets.length).toBeGreaterThanOrEqual(3);
+  expect(requestedAssets.every(asset => asset.status === 200), JSON.stringify(requestedAssets)).toBe(true);
 });
 
 for (const screen of [

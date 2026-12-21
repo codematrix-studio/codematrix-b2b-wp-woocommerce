@@ -8,6 +8,24 @@ if (!defined('ABSPATH')) {
 
 update_option('b2bking_early_access_dynamic_rules', 'yes');
 
+$existing_offer_pdf_fixture = get_page_by_path('cm-browser-offer-pdf-fixture', OBJECT, 'b2bking_offer');
+if ($existing_offer_pdf_fixture) {
+    wp_delete_post($existing_offer_pdf_fixture->ID, true);
+}
+$offer_pdf_fixture_id = wp_insert_post(array(
+    'post_type' => 'b2bking_offer',
+    'post_status' => 'draft',
+    'post_title' => 'CM Browser Offer PDF Fixture',
+    'post_name' => 'cm-browser-offer-pdf-fixture',
+), true);
+if (is_wp_error($offer_pdf_fixture_id) || !$offer_pdf_fixture_id) {
+    $message = is_wp_error($offer_pdf_fixture_id) ? $offer_pdf_fixture_id->get_error_message() : 'unknown error';
+    fwrite(STDERR, 'Could not create CM Browser Offer PDF fixture: ' . $message . PHP_EOL);
+    exit(1);
+}
+$offer_pdf_fixture_id = (int) $offer_pdf_fixture_id;
+update_option('cm_browser_offer_pdf_fixture_id', $offer_pdf_fixture_id);
+
 $prefix = 'CM Browser Fixture ';
 for ($index = 1; $index <= 25; $index++) {
     $title = $prefix . str_pad((string) $index, 2, '0', STR_PAD_LEFT);
@@ -490,4 +508,5 @@ if (is_wp_error($classic_checkout_page_id)) {
 update_option('woocommerce_cart_redirect_after_add', 'no');
 wc_delete_product_transients($product_id);
 
-echo "Seeded 25 Dynamic Rules fixtures, storefront product and classic cart page" . PHP_EOL;
+echo "OFFER_PDF_FIXTURE_ID=" . $offer_pdf_fixture_id . PHP_EOL;
+echo "Seeded 25 Dynamic Rules fixtures, Offer PDF fixture, storefront product and classic cart page" . PHP_EOL;

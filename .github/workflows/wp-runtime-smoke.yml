@@ -97,7 +97,13 @@ jobs:
       - name: Seed Dynamic Rules browser fixtures
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
-        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-browser-seed.php
+        run: |
+          set -euo pipefail
+          FIXTURE_OUTPUT="$(php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-browser-seed.php)"
+          printf '%s\\n' "$FIXTURE_OUTPUT"
+          OFFER_PDF_FIXTURE_ID="$(printf '%s\\n' "$FIXTURE_OUTPUT" | sed -n 's/^OFFER_PDF_FIXTURE_ID=//p' | tail -n 1)"
+          test "$OFFER_PDF_FIXTURE_ID" -gt 0
+          echo "OFFER_PDF_FIXTURE_ID=$OFFER_PDF_FIXTURE_ID" >> "$GITHUB_ENV"
 
       - name: Seed CRM Hub browser fixtures
         env:
@@ -123,6 +129,7 @@ jobs:
           WP_BASE_URL: http://127.0.0.1:8080
           WP_ADMIN_USER: admin
           WP_ADMIN_PASSWORD: ci-test-password
+          OFFER_PDF_FIXTURE_ID: ${{ env.OFFER_PDF_FIXTURE_ID }}
           CRM_FIXTURE_USER_ID: ${{ env.CRM_FIXTURE_USER_ID }}
           CRM_FIXTURE_GROUP_ID: ${{ env.CRM_FIXTURE_GROUP_ID }}
           CRM_FIXTURE_ATTACHMENT_ID: ${{ env.CRM_FIXTURE_ATTACHMENT_ID }}
