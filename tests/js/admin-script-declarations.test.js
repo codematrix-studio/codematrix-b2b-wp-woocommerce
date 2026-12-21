@@ -25,6 +25,11 @@ const offerProductSelectorsSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/offer-product-selectors.js'),
   'utf8'
 );
+
+const crmHubAdminSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/crm-hub-admin.js'),
+  'utf8'
+);
 const adminGlobalCssSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/css/adminglobal.css'),
   'utf8'
@@ -151,7 +156,7 @@ test('Customers AJAX navigation loads CRM Hub and table styles in order', () => 
   assert.ok(adminGlobalSource.includes('function ensureB2BKingCrmHubStyle()'), 'the CRM Hub AJAX loader must exist');
   assert.ok(adminGlobalSource.includes('b2bking.crmhubstyleurl'), 'the CRM Hub AJAX loader must use its localized URL');
   assert.ok(
-    adminGlobalSource.includes('ensureB2BKingCrmHubStyle().then(ensureB2BKingCustomersTableStyle).then(renderCustomersAjaxPage)'),
+    adminGlobalSource.includes('ensureB2BKingCrmHubStyle().then(ensureB2BKingCustomersTableStyle).then(ensureB2BKingCrmHubScript).then(renderCustomersAjaxPage)'),
     'CRM Hub CSS must load before Customers table CSS and page rendering'
   );
 });
@@ -247,8 +252,8 @@ test('WordPress Media assets load on CRM profiles by default and remain opt-in e
   assert.ok(mediaEnqueue.includes('$post_type'));
   assert.equal((adminPhpSource.match(/wp_enqueue_media\(\)/g) || []).length, 1, 'Media Library must have one guarded enqueue point');
   assert.ok(adminPhpSource.slice(mediaEnd, mediaEnd + 180).includes('wp_enqueue_media()'));
-  assert.ok(adminGlobalSource.includes("if (typeof wp === 'undefined' || !wp.media)"));
-  assert.ok(adminGlobalSource.includes("const frame = wp.media({"), 'the CRM file uploader must continue to use WordPress Media');
+  assert.ok(crmHubAdminSource.includes("if (typeof wp === 'undefined' || !wp.media)"));
+  assert.ok(crmHubAdminSource.includes("const frame = wp.media({"), 'the CRM file uploader must continue to use WordPress Media');
 });
 
 test('jQuery UI Sortable is scoped to reorderable B2BKing lists', () => {

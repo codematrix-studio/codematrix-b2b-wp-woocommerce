@@ -11,6 +11,11 @@ const adminSource = fs.readFileSync(
   'utf8'
 );
 
+const crmHubAdminSource = fs.readFileSync(
+  path.join(repositoryRoot, 'admin/assets/js/crm-hub-admin.js'),
+  'utf8'
+);
+
 function extractPageSwitch() {
   const startMarker = 'window.page_switch = function(switchto, userid = 0, ruleid = 0){';
   const endMarker = '\n\t\tif (window.location.href.indexOf("b2bking") > -1) {';
@@ -160,10 +165,10 @@ test('initialize_elements invalidates timers before aborting the previous page c
   assert.match(block, /scheduleAdminPageTimeout\(/);
   assert.equal(
     (block.match(/\b(?:window\.)?setTimeout\s*\(/g) || []).length,
-    1,
-    'Only the independent CRM status-label reset may use a raw timeout inside initialize_elements()'
+    0,
+    'CRM status-label timeout belongs to the dedicated CRM module, not initialize_elements()'
   );
-  assert.match(block, /window\.setTimeout\(function\(\) \{ status\.style\.display = ''; \}, 2000\)/);
+  assert.match(crmHubAdminSource, /window\.setTimeout\(function\(\) \{ status\.style\.display = ''; \}, 2000\)/);
 });
 
 

@@ -188,7 +188,7 @@ test('customer table export handler captures immutable click and menu references
 
 const customerTableColvisHelper = source
   .split('// Column visibility — custom dropdown using DataTables column API.')[1]
-  .split('// CRM Hub interactions use delegated native events so dynamically loaded profile panels work.')[0];
+  .split('// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.')[0];
 
 test('customer table column-visibility helper uses immutable menu and column snapshots', () => {
   for (const name of ['$menu', 'col', 'title', 'item']) {
@@ -619,7 +619,7 @@ test('product form payload encoding uses immutable byte and DOM references with 
 
 const customerTableInitializer = source
   .split('// Custom toolbar bindings for customers table')[1]
-  .split('// CRM Hub interactions use delegated native events')[0];
+  .split('// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.')[0];
 
 test('customer table handlers use immutable DOM and CRM references', () => {
   for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup', 'responseMessage', 'searchToggle', 'searchInput', 'exportItem', 'colvisButton', '$lengthSelect', '$lengthWrapper', 'colvisMenu']) {

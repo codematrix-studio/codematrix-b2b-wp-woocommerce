@@ -5,17 +5,17 @@ const { test } = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const source = fs.readFileSync(
-  path.resolve(__dirname, '../../admin/assets/js/adminglobal.js'),
+const crmHubSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/crm-hub-admin.js'),
   'utf8'
 );
 
 function section(startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
+  const start = crmHubSource.indexOf(startMarker);
   assert.notEqual(start, -1, 'Expected section start: ' + startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
+  const end = crmHubSource.indexOf(endMarker, start + startMarker.length);
   assert.notEqual(end, -1, 'Expected section end: ' + endMarker);
-  return source.slice(start, end);
+  return crmHubSource.slice(start, end);
 }
 
 test('CRM registration attachment download checks the HTTP response before reading its URL', () => {
