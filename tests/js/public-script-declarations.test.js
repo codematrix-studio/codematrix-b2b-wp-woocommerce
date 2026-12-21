@@ -1278,7 +1278,7 @@ test('cart and checkout navigation handlers use immutable target snapshots', () 
 
   assert.ok(bulkOrderSection.includes('const quantityField = event.target;'));
   assert.ok(!bulkOrderSection.includes('var quantityField = event.target;'));
-  assert.ok(bulkOrderSection.includes('jQuery(quantityField).val()'));
+  assert.ok(bulkOrderSection.includes('Number.parseFloat(quantityField.value)'));
 
   assert.ok(bulkOrderSection.includes('const checkbox = event.target;'));
   assert.ok(!bulkOrderSection.includes('var checkbox = event.target;'));
