@@ -15936,9 +15936,23 @@ class B2bking_Admin{
 			if ( $load_b2bking_color_picker ) {
 				wp_enqueue_style( 'wp-color-picker' );
 			}
+			// Offer product selectors are used on both Add Offer and Edit Offer screens.
+			$is_b2bking_offer_screen = (
+				( 'post.php' === $hook && 'b2bking_offer' === $post_type ) ||
+				( 'post-new.php' === $hook && 'b2bking_offer' === $type )
+			);
+			$is_b2bking_saved_offer_editor_screen = ( 'post.php' === $hook && 'b2bking_offer' === $post_type );
+			if ( $is_b2bking_offer_screen ) {
+				wp_enqueue_script(
+					'b2bking_offer_product_selectors',
+					plugins_url( 'assets/js/offer-product-selectors.js', __FILE__ ),
+					array( 'jquery', 'select2' ),
+					B2BKING_VERSION,
+					true
+				);
+			}
 			// PDF builder and pdfMake are required only when editing a saved Offer.
-			$is_b2bking_offer_editor_screen = ( 'post.php' === $hook && 'b2bking_offer' === $post_type );
-			if ( $is_b2bking_offer_editor_screen ) {
+			if ( $is_b2bking_saved_offer_editor_screen ) {
 				wp_enqueue_script( 'pdfmake', plugins_url('../includes/assets/lib/pdfmake/pdfmake.min.js', __FILE__), array(), false, true );
 				wp_enqueue_script( 'vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), array( 'pdfmake' ), false, true );
 				wp_enqueue_script(
@@ -15951,7 +15965,10 @@ class B2bking_Admin{
 			}
 
 			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );
-			if ( $is_b2bking_offer_editor_screen ) {
+			if ( $is_b2bking_offer_screen ) {
+				$global_admin_dependencies[] = 'b2bking_offer_product_selectors';
+			}
+			if ( $is_b2bking_saved_offer_editor_screen ) {
 				$global_admin_dependencies[] = 'b2bking_offer_pdf';
 			}
 			wp_enqueue_script( 'b2bking_global_admin_script', plugins_url('assets/js/adminglobal.js', __FILE__), $global_admin_dependencies, B2BKING_VERSION, true);

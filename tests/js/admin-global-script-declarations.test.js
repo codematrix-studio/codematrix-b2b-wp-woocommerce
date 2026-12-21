@@ -15,6 +15,11 @@ const offerPdfSource = fs.readFileSync(
   'utf8'
 );
 
+const offerProductSelectorsSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/offer-product-selectors.js'),
+  'utf8'
+);
+
 
 const productFormTransportSource = fs.readFileSync(
   path.resolve(__dirname, '../../admin/assets/js/product-form-transport.js'),
@@ -1655,9 +1660,18 @@ test('tag/brand mutual exclusion keeps immutable checkbox rollback snapshots', (
 const contentSearchRefreshHandler = source
   .split("addNativeDelegatedHandler('change', '.b2bking_content_search_types input[type=\"checkbox\"]'")[1]
   .split('}\n\t\t\n\t\t// Function to initialize offer product selectors')[0];
-const offerProductSelectorInitializer = source
-  .split('function initializeOfferProductSelectors() {')[1]
-  .split('// Re-initialize selectors when offer rows are inserted')[0];
+const offerProductSelectorInitializer = offerProductSelectorsSource
+  .split('window.b2bkingInitializeOfferProductSelectors = function(helpers) {')[1]
+  .split('\n\t};')[0];
+
+test('shared admin script delegates Offer selector setup with explicit helper dependencies', () => {
+  assert.ok(source.includes('function initializeOfferProductSelectors() {'));
+  assert.ok(source.includes('window.b2bkingInitializeOfferProductSelectors({'));
+  assert.ok(source.includes('requestTransport: b2bkingAdminSelect2Transport,'));
+  assert.ok(source.includes('showRequestError: showB2BKingAdminRequestError,'));
+  assert.ok(source.includes('calculateTotals: offerCalculateTotals'));
+  assert.equal(source.includes("$('.b2bking_offer_product_selector_modern').each(function()"), false);
+});
 
 test('content search and modern offer selectors use immutable input references', () => {
   assert.ok(contentSearchRefreshHandler.includes("const searchInput = $('.select2-search__field');"));
