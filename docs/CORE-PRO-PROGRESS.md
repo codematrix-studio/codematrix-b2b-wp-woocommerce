@@ -5154,3 +5154,13 @@ Added a regression test to prohibit `var` declarations and verify representative
 **Validation:** Production Static CI [#50060827214](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060827214) passed on PHP 8.2, 8.3, 8.4 and 8.5; JS minification [#50060827272](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060827272) passed. Initial test-only CI [#50060826942](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060826942) выявил слишком широкую проверку имени `button`: внутри того же обработчика есть отдельное объявление с таким именем во вложенном callback. Проверка уточнена до точного инициализирующего выражения в коммите `71825c643adc8a1d18b351b421302998360d1e04`; повторный Static CI [#50060946504](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060946504) passed on PHP 8.2, 8.3, 8.4 and 8.5. WordPress/WooCommerce runtime smoke test [#50060827158](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060827158) ещё выполняется. Static CI документационного коммита [#50060985911](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50060985911) также выполняется.
 
 **Локальная проверка:** Herd/browser acceptance не запускались.
+
+
+## 341. Cream multiselect — guard invalid quantities and subtotals (2026-12-21)
+
+**Production file:** `public/assets/js/public.js`.
+**Regression tests:** `tests/js/public-script-declarations.test.js`.
+
+В подсчёте выбранных строк Cream multiselect невалидное, пустое, нулевое или отрицательное количество больше не передаётся в сумму как `NaN` или отрицательное значение. При расчёте суммы выбранных товаров дополнительно проверяется конечность subtotal. Это предотвращает повреждение счётчика и итоговой суммы при временно пустом/некорректном поле количества или отсутствующем значении subtotal. Нормальный расчёт положительных количеств и цен не меняется.
+
+**Validation:** ожидается запуск Static CI и production minification после коммита. Herd/browser acceptance не запускались.
