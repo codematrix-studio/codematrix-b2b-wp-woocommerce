@@ -403,7 +403,7 @@ test('CRM profile loads Customer Pricing dependencies before their consumer scri
     sweetalert: indexOfScript('/sweetalert/sweetalert2.all.min.js'),
     popper: indexOfScript('/popper/popper.min.js'),
     tippy: indexOfScript('/popper/tippy.min.js'),
-    select2: resources.findIndex(item => item.id === 'select2-js' && /\/select2\/select2(?:\.full)?\.min\.js(?:\?|$)/i.test(item.url)),
+    select2: resources.findIndex(item => /\\/(?:select2\\/select2|selectWoo\\/selectWoo)(?:\\.full)?\\.min\\.js(?:\\?|$)/i.test(item.url)),
     customerPricing: indexOfScript('/modules/customer-pricing/customer-pricing.js'),
     admin: indexOfScript('/admin/assets/js/adminglobal.js')
   };
@@ -485,43 +485,64 @@ test('WooCommerce product editor loads only the compact B2BKing form transport',
   expect(loadedAssets.some(item => item.url.includes('/modules/customer-pricing/customer-pricing.js')), 'Customer Pricing actions must remain available on product editors').toBe(true);
   expect(loadedAssets.every(item => item.status === 200), JSON.stringify(loadedAssets)).toBe(true);
 
-  // WooCommerce's block editor can replace its document while React mounts.
-  // Isolate the classic-editor fixture so the transport test is deterministic.
+  // Run the real transport script in an isolated same-origin document.
+  // The WooCommerce block editor cannot replace the iframe's classic form.
   const transportConfig = await page.evaluate(() => window.b2bking_product_form);
-  await page.setContent(`<!doctype html>
-    <html><body>
-      <script>window.b2bking_product_form = ${JSON.stringify(transportConfig)};</script>
-      <form id="post">
-        <input type="hidden" name="post_type" value="product">
-        <input type="hidden" name="b2bking_product_form_transport" value="legacy">
-        <input type="hidden" name="b2bking_product_form_payload" value="">
-      </form>
-    </body></html>`);
-  await page.addScriptTag({ url: transportAsset });
+  const compacted = await page.evaluate(async ({ transportAsset, transportConfig }) => {
+    const frame = document.createElement('iframe');
+    frame.src = 'about:blank';
+    document.body.appendChild(frame);
 
-  const compacted = await page.locator('form#post').evaluate(form => {
-    const config = window.b2bking_product_form;
-    const fieldCount = Math.max(config.max_input_vars + 10, 1100);
-    for (let index = 0; index < fieldCount; index++) {
-      const field = document.createElement('input');
-      field.type = 'hidden';
-      field.name = 'b2bking_browser_test_' + index;
-      field.value = 'value-' + index;
-      form.appendChild(field);
+    try {
+      const frameWindow = frame.contentWindow;
+      const frameDocument = frameWindow.document;
+      frameDocument.open();
+      frameDocument.write('<!doctype html><html><head></head><body>' +
+        '<form id="post">' +
+        '<input type="hidden" name="post_type" value="product">' +
+        '<input type="hidden" name="b2bking_product_form_transport" value="legacy">' +
+        '<input type="hidden" name="b2bking_product_form_payload" value="">' +
+        '</form></body></html>');
+      frameDocument.close();
+      frameWindow.b2bking_product_form = transportConfig;
+
+      await new Promise((resolve, reject) => {
+        const script = frameDocument.createElement('script');
+        script.src = transportAsset;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Product form transport script failed to load in the isolated test frame.'));
+        frameDocument.head.appendChild(script);
+      });
+
+      const form = frameDocument.querySelector('form#post');
+      if (!form) {
+        throw new Error('The isolated classic product form was not created.');
+      }
+
+      const fieldCount = Math.max(Number.parseInt(transportConfig.max_input_vars, 10) + 10, 1100);
+      for (let index = 0; index < fieldCount; index++) {
+        const field = frameDocument.createElement('input');
+        field.type = 'hidden';
+        field.name = 'b2bking_browser_test_' + index;
+        field.value = 'value-' + index;
+        form.appendChild(field);
+      }
+
+      const data = new frameWindow.FormData(form);
+      const payload = data.get('b2bking_product_form_payload');
+      const binary = frameWindow.atob(String(payload).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(payload).length % 4) % 4));
+      const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      const decoded = JSON.parse(new frameWindow.TextDecoder().decode(bytes));
+      return {
+        transport: data.get('b2bking_product_form_transport'),
+        payloadEntries: decoded.entries.length,
+        originalFieldRetained: data.has('b2bking_browser_test_0'),
+        payloadVersion: decoded.v
+      };
+    } finally {
+      frame.remove();
     }
-
-    const data = new FormData(form);
-    const payload = data.get('b2bking_product_form_payload');
-    const binary = atob(String(payload).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(payload).length % 4) % 4));
-    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-    const decoded = JSON.parse(new TextDecoder().decode(bytes));
-    return {
-      transport: data.get('b2bking_product_form_transport'),
-      payloadEntries: decoded.entries.length,
-      originalFieldRetained: data.has('b2bking_browser_test_0'),
-      payloadVersion: decoded.v
-    };
-  });
+  }, { transportAsset, transportConfig });
 
   expect(compacted.transport).toBe('compact-v1');
   expect(compacted.payloadVersion).toBe(1);
