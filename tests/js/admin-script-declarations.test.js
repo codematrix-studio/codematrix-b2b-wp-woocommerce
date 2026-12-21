@@ -55,7 +55,7 @@ test('WordPress Color Picker is disabled by default for CRM and standard admin s
   assert.ok(pickerBlock.includes('false'), 'the filter must default to disabled');
   assert.ok(pickerBlock.includes("if ( $load_b2bking_color_picker )"), 'the Color Picker stylesheet must be conditional');
   assert.ok(pickerBlock.includes("wp_enqueue_style( 'wp-color-picker' )"), 'integrations must retain the stylesheet when they opt in');
-  assert.ok(enqueue.includes(new RegExp('get_global_admin_script_dependencies\\([\\s\\S]*?\\$load_b2bking_color_picker')), 'the shared admin script must only depend on Color Picker when the filter enables it');
+  assert.ok(enqueue.includes("self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );"), 'the shared admin script must only depend on Color Picker when the filter enables it');
 });
 
 
