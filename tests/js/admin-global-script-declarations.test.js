@@ -171,7 +171,7 @@ test('customer table click handler captures immutable DOM and CRM references', (
 
 const customerTableExportHandler = source
   .split('// Export and column-visibility dropdown interactions use one native document listener.')[1]
-  .split('// Column visibility — custom dropdown using DataTables column API.')[0];
+  .split('// Column visibility — custom dropdown using DataTableses' column API.')[0];
 
 test('customer table export handler captures immutable click and menu references', () => {
   for (const name of ['target', 'exportToggle', 'exportMenu']) {
@@ -187,7 +187,7 @@ test('customer table export handler captures immutable click and menu references
 
 
 const customerTableColvisHelper = source
-  .split('// Column visibility — custom dropdown using DataTables column API.')[1]
+  .split('// Column visibility — custom dropdown using DataTableses' column API.')[1]
   .split('// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.')[0];
 
 test('customer table column-visibility helper uses immutable menu and column snapshots', () => {

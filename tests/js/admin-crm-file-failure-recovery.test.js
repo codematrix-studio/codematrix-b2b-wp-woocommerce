@@ -28,7 +28,7 @@ test('CRM registration attachment download checks the HTTP response before readi
   const readBody = code.indexOf('await registrationResponse.text()');
   assert.ok(responseCheck !== -1 && readBody !== -1 && responseCheck < readBody);
   assert.match(code, /if \(!registrationUrl\)/);
-  assert.match(code, /showB2BKingAdminRequestError\('CRM registration attachment download', error\)/);
+  assert.match(code, /showRequestError\('CRM registration attachment download', error\)/);
 });
 
 test('CRM file download and preview report HTTP, JSON and API failures', () => {
@@ -38,7 +38,7 @@ test('CRM file download and preview report HTTP, JSON and API failures', () => {
   );
 
   assert.match(code, /if \(!fileResponse\.ok \|\| !fileResult\.success \|\| !fileResult\.data \|\| !fileResult\.data\.url\)/);
-  assert.match(code, /showB2BKingAdminRequestError\('CRM file download or preview', error\)/);
+  assert.match(code, /showRequestError\('CRM file download or preview', error\)/);
   assert.match(code, /window\.open\(fileResult\.data\.url, '_blank'\)/);
   assert.match(code, /crmTriggerDownload\(fileResult\.data\.url/);
 });
@@ -51,7 +51,7 @@ test('CRM file row is removed only after a successful API response and while sti
 
   assert.match(code, /if \(!removeResponse\.ok \|\| !removeResult\.success\)/);
   assert.match(code, /if \(fileRow && fileRow\.isConnected\)\s*\{\s*fileRow\.remove\(\);/);
-  assert.match(code, /showB2BKingAdminRequestError\('CRM file deletion', error\)/);
+  assert.match(code, /showRequestError\('CRM file deletion', error\)/);
 });
 
 test('CRM upload and panel refresh report failures and ignore a replaced popup', () => {
@@ -63,7 +63,7 @@ test('CRM upload and panel refresh report failures and ignore a replaced popup',
   assert.match(code, /if \(!uploadResponse\.ok \|\| !uploadResult\.success\)\s*\{\s*throw new Error/);
   assert.match(code, /if \(!panelResponse\.ok\)/);
   assert.match(code, /if \(Swal\.getPopup\(\) !== crmPopup\)\s*\{\s*return;/);
-  assert.match(code, /showB2BKingAdminRequestError\('CRM file upload or panel refresh', error\)/);
+  assert.match(code, /showRequestError\('CRM file upload or panel refresh', error\)/);
   assert.match(code, /Swal\.hideLoading\(\)/);
 });
 
@@ -74,5 +74,5 @@ test('CRM attachment operations no longer swallow request failures silently', ()
   );
 
   assert.doesNotMatch(code, /catch \(error\) \{\s*\}/);
-  assert.equal((code.match(/showB2BKingAdminRequestError\(/g) || []).length, 4);
+  assert.equal((code.match(/showRequestError\(/g) || []).length, 4);
 });
