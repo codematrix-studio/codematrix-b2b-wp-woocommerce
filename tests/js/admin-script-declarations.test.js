@@ -74,6 +74,20 @@ test('B2BKing global admin stylesheet is scoped to screens that render its UI', 
   assert.ok(enqueue.includes("'woocommerce_page_wc-orders'"), 'HPOS order screens must retain compatibility styles');
 });
 
+test('Customers AJAX navigation loads CRM Hub and table styles in order', () => {
+  const customerUrlLine = "'customerstableurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/css/customers-table.css', __FILE__)),";
+  const crmUrlLine = "'crmhubstyleurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/css/crm-hub.css', __FILE__)),";
+  assert.ok(adminPhpSource.includes(customerUrlLine), 'the Customers table CSS URL must be localized');
+  assert.ok(adminPhpSource.includes(crmUrlLine), 'the CRM Hub CSS URL must be localized');
+
+  assert.ok(adminGlobalSource.includes('function ensureB2BKingCrmHubStyle()'), 'the CRM Hub AJAX loader must exist');
+  assert.ok(adminGlobalSource.includes('b2bking.crmhubstyleurl'), 'the CRM Hub AJAX loader must use its localized URL');
+  assert.ok(
+    adminGlobalSource.includes('ensureB2BKingCrmHubStyle().then(ensureB2BKingCustomersTableStyle).then(renderCustomersAjaxPage)'),
+    'CRM Hub CSS must load before Customers table CSS and page rendering'
+  );
+});
+
 test('Customers table stylesheet is enqueued only by the Customers resource loader', () => {
   const globalResources = adminPhpSource
     .split("if ( $load_b2bking_admin_export_assets ) {")[1]

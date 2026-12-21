@@ -16071,6 +16071,7 @@ class B2bking_Admin{
 			    'chartisturl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.js', __FILE__)),
 			    'chartiststyleurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist.min.css', __FILE__)),
 			    'customerstableurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/css/customers-table.css', __FILE__)),
+			    'crmhubstyleurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/css/crm-hub.css', __FILE__)),
 			    'chartisttooltipurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('assets/dashboard/chartist/chartist-plugin-tooltip.min.js', __FILE__)),
 			    // Report export assets are loaded on demand when Reports is opened through AJAX navigation.
 			    'reportdatatablesurl' => add_query_arg('ver', B2BKING_VERSION, plugins_url('../includes/assets/lib/dataTables/jquery.dataTables.min.js', __FILE__)),

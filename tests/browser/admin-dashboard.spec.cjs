@@ -378,7 +378,10 @@ test('B2B Customers page loads the dedicated CRM Hub and table stylesheets', asy
 test('Customers AJAX navigation loads its table stylesheet on demand', async ({ page }) => {
   const assetResponses = [];
   page.on('response', response => {
-    if (response.url().includes('/admin/assets/css/customers-table.css')) {
+    if (
+      response.url().includes('/admin/assets/css/crm-hub.css') ||
+      response.url().includes('/admin/assets/css/customers-table.css')
+    ) {
       assetResponses.push({ url: response.url(), status: response.status() });
     }
   });
@@ -391,9 +394,13 @@ test('Customers AJAX navigation loads its table stylesheet on demand', async ({ 
 
   await page.evaluate(() => window.page_switch('customers'));
   await expect(page.locator('#b2bking_admin_customers_table')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/crm-hub.css"]')).toHaveCount(1);
   await expect(page.locator('link[rel="stylesheet"][href*="/admin/assets/css/customers-table.css"]')).toHaveCount(1);
-  expect(assetResponses).toHaveLength(1);
-  expect(assetResponses[0].status).toBe(200);
+  expect(assetResponses).toHaveLength(2);
+  const crmStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/crm-hub.css'));
+  const customersStyleResponse = assetResponses.find(item => item.url.includes('/admin/assets/css/customers-table.css'));
+  expect(crmStyleResponse?.status).toBe(200);
+  expect(customersStyleResponse?.status).toBe(200);
 });
 
 test('CRM profile loads Customer Pricing dependencies before their consumer scripts', async ({ page }) => {

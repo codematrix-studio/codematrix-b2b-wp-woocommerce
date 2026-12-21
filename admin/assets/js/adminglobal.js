@@ -136,6 +136,33 @@
 
 		let b2bkingChartistAssetsPromise = null;
 		let b2bkingCustomersTableStylePromise = null;
+		let b2bkingCrmHubStylePromise = null;
+
+		function ensureB2BKingCrmHubStyle() {
+			const existingStyle = document.querySelector('link[href*="crm-hub.css"]');
+			if (existingStyle && existingStyle.sheet) {
+				return Promise.resolve();
+			}
+
+			if (b2bkingCrmHubStylePromise) {
+				return b2bkingCrmHubStylePromise;
+			}
+
+			if (!b2bking.crmhubstyleurl) {
+				return Promise.reject(new Error('CRM Hub stylesheet URL is unavailable.'));
+			}
+
+			b2bkingCrmHubStylePromise = loadB2BKingAdminStyle(
+				b2bking.crmhubstyleurl,
+				'b2bking-crm-hub-ajax-css'
+			).catch(function(error) {
+				b2bkingCrmHubStylePromise = null;
+				throw error;
+			});
+
+			return b2bkingCrmHubStylePromise;
+		}
+
 
 		function ensureB2BKingCustomersTableStyle() {
 			const existingStyle = document.querySelector('link[href*="customers-table.css"]');
@@ -525,7 +552,7 @@
 						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					};
 
-					ensureB2BKingCustomersTableStyle().then(renderCustomersAjaxPage).catch(function(error) {
+					ensureB2BKingCrmHubStyle().then(ensureB2BKingCustomersTableStyle).then(renderCustomersAjaxPage).catch(function(error) {
 						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
 							return;
 						}
