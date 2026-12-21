@@ -3990,67 +3990,95 @@ class B2bking {
 
 	function b2bking_update_sort_menu_order(){
 
-		// Capability check
-		if (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){
-			wp_send_json_error( 'Failed capability check.' );
-			wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
 		}
-	    
-	    set_time_limit(600);
-	    
-	    global $wpdb, $userdata;
-	    
-	    $post_type  =   sanitize_text_field($_POST['post_type']);
-	    $paged      =   1;
-	    
-	    parse_str($_POST['order'], $data);
-	    
-	    if (!is_array($data)    ||  count($data)    <   1){
-	        die();
-	    }
-	    
-	    //retrieve a list of all objects
-	    $mysql_query    =   $wpdb->prepare("SELECT ID FROM ". $wpdb->posts ." 
-			                    WHERE post_type = %s AND post_status IN ('publish', 'pending', 'draft', 'private', 'future', 'inherit')
-			                    ORDER BY menu_order, post_date DESC", $post_type);
-	    $results        =   $wpdb->get_results($mysql_query);
-	    
-	    if (!is_array($results)    ||  count($results)    <   1){
-	        die();
-	    }
-	    
-	    //create the list of ID's
-	    $objects_ids    =   array();
-	    foreach($results    as  $result) {
-	        $objects_ids[]  =   (int)$result->ID;   
-	    }
-	    
-	    global $userdata;
-	    $objects_per_page   =   get_user_meta($userdata->ID ,'edit_' .  $post_type  .'_per_page', TRUE);
-	    $objects_per_page   =   apply_filters( "edit_{$post_type}_per_page", $objects_per_page );
-	    if(empty($objects_per_page)){
-	        $objects_per_page   =   20;
-	    }
-	    
-	    $edit_start_at      =   $paged  *   $objects_per_page   -   $objects_per_page;
-	    $index              =   0;
-	    for($i  =   $edit_start_at; $i  <   ($edit_start_at +   $objects_per_page); $i++){
-	        if(!isset($objects_ids[$i]))
-	            break;
-	            
-	        $objects_ids[$i]    =   (int)$data['post'][$index];
-	        $index++;
-	    }
-	    
-	    //update the menu_order within database
-	    foreach( $objects_ids as $menu_order   =>  $id ){
-	        $data = array('menu_order' => $menu_order);
 
-	        $wpdb->update( $wpdb->posts, $data, array('ID' => $id) );
-	        
-	        clean_post_cache( $id );
-	    }
+		if ( ! current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) ) {
+			wp_send_json_error( 'Failed capability check.', 403 );
+		}
 
+		$post_type_input = isset( $_POST['post_type'] ) && is_scalar( $_POST['post_type'] )
+			? sanitize_key( wp_unslash( $_POST['post_type'] ) )
+			: '';
+		$post_type_object = $post_type_input ? get_post_type_object( $post_type_input ) : false;
+
+		if ( ! $post_type_object || ! current_user_can( $post_type_object->cap->edit_posts ) ) {
+			wp_send_json_error( 'Invalid or unauthorized post type.', 403 );
+		}
+
+		$order_input = isset( $_POST['order'] ) && is_scalar( $_POST['order'] )
+			? wp_unslash( $_POST['order'] )
+			: '';
+		$order_data = array();
+		if ( '' === $order_input ) {
+			wp_send_json_error( 'Invalid sort order.' );
+		}
+		parse_str( $order_input, $order_data );
+
+		if ( empty( $order_data['post'] ) || ! is_array( $order_data['post'] ) ) {
+			wp_send_json_error( 'Invalid sort order.' );
+		}
+
+		set_time_limit( 600 );
+
+		global $wpdb, $userdata;
+
+		$mysql_query = $wpdb->prepare(
+			"SELECT ID FROM {$wpdb->posts}
+			WHERE post_type = %s AND post_status IN ('publish', 'pending', 'draft', 'private', 'future', 'inherit')
+			ORDER BY menu_order, post_date DESC",
+			$post_type_input
+		);
+		$results = $wpdb->get_results( $mysql_query );
+
+		if ( ! is_array( $results ) || empty( $results ) ) {
+			wp_send_json_success();
+		}
+
+		$objects_ids = array_map( 'intval', wp_list_pluck( $results, 'ID' ) );
+
+		$objects_per_page = get_user_meta( $userdata->ID, 'edit_' . $post_type_input . '_per_page', true );
+		$objects_per_page = apply_filters( "edit_{$post_type_input}_per_page", $objects_per_page );
+		$objects_per_page = absint( $objects_per_page );
+		if ( 0 === $objects_per_page ) {
+			$objects_per_page = 20;
+		}
+
+		$edit_start_at = 0;
+		$page_ids = array_slice( $objects_ids, $edit_start_at, $objects_per_page );
+		$posted_ids = array_map( 'absint', array_values( $order_data['post'] ) );
+
+		if (
+			count( $posted_ids ) !== count( $page_ids )
+			|| count( array_unique( $posted_ids ) ) !== count( $posted_ids )
+			|| array_diff( $posted_ids, $page_ids )
+		) {
+			wp_send_json_error( 'Sort order contains invalid post IDs.' );
+		}
+
+		foreach ( $posted_ids as $post_id ) {
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+				wp_send_json_error( 'You are not allowed to reorder one or more posts.', 403 );
+			}
+		}
+
+		foreach ( $posted_ids as $index => $post_id ) {
+			$objects_ids[ $index ] = $post_id;
+		}
+
+		foreach ( $objects_ids as $menu_order => $post_id ) {
+			$wpdb->update(
+				$wpdb->posts,
+				array( 'menu_order' => $menu_order ),
+				array( 'ID' => $post_id ),
+				array( '%d' ),
+				array( '%d' )
+			);
+			clean_post_cache( $post_id );
+		}
+
+		wp_send_json_success();
 	}
 
 	function b2bking_hidden_items_not_purchasable($purchasable, $product){
