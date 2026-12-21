@@ -5370,3 +5370,28 @@ Chartist и tooltip plugin раньше загружались на всех B2B
 - Playwright browser suite: 44/44 passed on PHP 8.2 and 44/44 passed on PHP 8.5. Added AJAX Chartist test passed in both environments.
 - Chartist remains at vendored version 0.11.0; this pass only narrows loading. Upgrade to upstream patched 1.3.1+ remains a separate security task because the repository’s vendored tooltip plugin compatibility and production distribution need independent validation.
 - No local Herd/manual admin acceptance was performed in this pass.
+
+## 354. Chartist 0.11.0 — backport upstream CVE-2024-45435 prototype guard (2026-12-21)
+
+**Vendored bundle:** admin/assets/dashboard/chartist/chartist.min.js.
+**Browser acceptance:** tests/browser/admin-dashboard.spec.cjs.
+**Static regression:** tests/js/admin-script-declarations.test.js.
+**Upstream source commit:** chartist-js/chartist@5a24b933d2ab4a97c30a24e9fa1da21c9c8083f1.
+
+Vendored Chartist 0.11.0 contains a recursive Chartist.extend() merge that can recurse into inherited __proto__ and constructor.prototype objects. The official upstream CVE-2024-45435 fix adds an inherited-property guard: obtain Object.getPrototypeOf(target) and skip source keys present in that prototype.
+
+A targeted backport of that guard was applied to the existing 0.11.0 minified bundle. Existing Chartist version and legacy constructor API were deliberately preserved; this is not an upgrade to Chartist 1.x/2.x and does not claim broader coverage for unrelated Chartist advisories.
+
+Browser regression:
+- Opens the real Dashboard where the vendored Chartist bundle is loaded.
+- Passes JSON-derived __proto__ and constructor.prototype payloads into Chartist.extend.
+- Verifies neither payload creates a property on Object.prototype.
+- Verifies the library remains version 0.11.0 and Chartist.Line stays available for the legacy dashboard code and tooltip plugin.
+
+**Validation:**
+- Static CI [#50811725744](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50811725744) passed on PHP 8.2, 8.3, 8.4 and 8.5.
+- Runtime CI [#50811714817](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/50811714817) passed on PHP 8.2 and 8.5; both jobs passed all 28 steps.
+- Playwright: 45/45 passed on PHP 8.2 and 45/45 on PHP 8.5, including the two prototype-pollution regression payloads, Dashboard/Reports and lazy Chartist AJAX-load tests.
+- The old API and vendored tooltip plugin remain in place; a full upstream Chartist version migration is still open.
+- No local Herd/manual admin acceptance was performed in this pass.
+
