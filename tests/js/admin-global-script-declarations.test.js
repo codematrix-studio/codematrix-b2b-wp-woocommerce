@@ -1287,7 +1287,7 @@ test('admin list sorting uses immutable row, table and request snapshots', () =>
     'const post_type           =   type;',
     'const $tbody = jQuery(this);',
     "const order               =   jQuery('#the-list').sortable('serialize');",
-    'const queryString = { "action": "b2bking_update_sort_menu_order", "post_type" : post_type, "order" : order};'
+    'const queryString = { "action": "b2bking_update_sort_menu_order", "security": b2bking.security, "post_type" : post_type, "order" : order};'
   ]) {
     assert.ok(sortableTypeInitializer.includes(declaration));
   }
