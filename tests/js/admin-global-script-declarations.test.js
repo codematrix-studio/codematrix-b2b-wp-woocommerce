@@ -1448,8 +1448,8 @@ test('role quick edit open and close use immutable DOM references', () => {
   ]) {
     assert.ok(roleQuickEditOpenHandler.includes(declaration));
   }
-  assert.ok(roleQuickEditCloseHandler.includes('const row = $(this).parent();'));
-  assert.ok(roleQuickEditCloseHandler.includes("const startingtextfield = row.find('.b2bking_text');"));
+  assert.ok(roleQuickEditCloseHandler.includes('const row = this.parentElement;'));
+  assert.ok(roleQuickEditCloseHandler.includes("const startingtextfield = row.querySelector('.b2bking_text');"));
   assert.ok(!roleQuickEditOpenHandler.includes('let row ='));
   assert.ok(!roleQuickEditOpenHandler.includes('let startingtextfield ='));
   assert.ok(!roleQuickEditOpenHandler.includes('let edittextinput ='));
@@ -1481,7 +1481,7 @@ test('role save uses immutable selected role and rollback request snapshots', ()
   ]) {
     assert.ok(!roleSaveHandler.includes(oldDeclaration));
   }
-  assert.ok(roleSaveHandler.includes('roleSelect.style.display = 'block';'));
+  assert.ok(roleSaveHandler.includes("roleSelect.style.display = 'block';"));
 });
 
 
