@@ -3050,29 +3050,25 @@
 		// #b2bking_rule_select_applies is initialized with Select2; retain its jQuery change event.
 		$('#b2bking_rule_select_applies').on('change', showHideMultipleProductsCategoriesSelector);
 		function showHideMultipleProductsCategoriesSelector(){
-			const selectedValue = $('#b2bking_rule_select_applies').val();
+			const appliesSelect = document.getElementById('b2bking_rule_select_applies');
+			const whatSelect = document.getElementById('b2bking_rule_select_what');
+			const multipleProductsCategoriesSelector = document.getElementById('b2bking_select_multiple_product_categories_selector');
+			const selectedValue = appliesSelect ? appliesSelect.value : '';
 			const hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];
-			const selectedWhat = $('#b2bking_rule_select_what').val();
-			if ( (selectedValue === 'multiple_options' && selectedWhat !== 'tax_exemption_user') || (selectedValue === 'excluding_multiple_options' && selectedWhat !== 'tax_exemption_user')){
-				$('#b2bking_select_multiple_product_categories_selector').css('display','block');
-			} else {
-				$('#b2bking_select_multiple_product_categories_selector').css('display','none');
-			}
-
-			if (hiddenwhat.includes(selectedWhat)){
-				$('#b2bking_select_multiple_product_categories_selector').css('display','none');
-			}
+			const selectedWhat = whatSelect ? whatSelect.value : '';
+			if (!multipleProductsCategoriesSelector) return;
+			const shouldShowSelector = (selectedValue === 'multiple_options' || selectedValue === 'excluding_multiple_options') && selectedWhat !== 'tax_exemption_user' && !hiddenwhat.includes(selectedWhat);
+			multipleProductsCategoriesSelector.style.display = shouldShowSelector ? 'block' : 'none';
 		}
 
 		showHideMultipleUsersSelector();
+		// Keep the jQuery change binding for the Select2-enhanced selector.
 		$('#b2bking_rule_select_who').change(showHideMultipleUsersSelector);
 		function showHideMultipleUsersSelector(){
-			const selectedValue = $('#b2bking_rule_select_who').val();
-			if (selectedValue === 'multiple_options'){
-				$('#b2bking_select_multiple_users_selector').css('display','block');
-			} else {
-				$('#b2bking_select_multiple_users_selector').css('display','none');
-			}
+			const usersWhoSelect = document.getElementById('b2bking_rule_select_who');
+			const multipleUsersSelector = document.getElementById('b2bking_select_multiple_users_selector');
+			if (!usersWhoSelect || !multipleUsersSelector) return;
+			multipleUsersSelector.style.display = usersWhoSelect.value === 'multiple_options' ? 'block' : 'none';
 		}
 
 		function setUpConditionsFromHidden(){
