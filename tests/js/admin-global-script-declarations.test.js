@@ -538,8 +538,11 @@ const adminSettingsInteractionHandlers = source
 test('admin settings handlers use immutable values and mutable checkbox payload state', () => {
   assert.ok(adminSettingsInteractionHandlers.includes("const datavar = {\n\t            action: 'b2bkingclearcaches',"));
   assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bkingclearcaches',"));
-  assert.ok(adminSettingsInteractionHandlers.includes("const text = $('.template_html').html();"));
-  assert.ok(adminSettingsInteractionHandlers.includes('const newtext = text.replace("/woocommerce/", "/");'));
+  assert.ok(adminSettingsInteractionHandlers.includes('const isB2BKingEmailSettingsScreen = ['));
+  assert.ok(adminSettingsInteractionHandlers.includes("return document.getElementById(id) !== null;"));
+  assert.ok(adminSettingsInteractionHandlers.includes('emailTemplateHtml.innerHTML = emailTemplateHtml.innerHTML.replace("/woocommerce/", "/");'));
+  assert.ok(adminSettingsInteractionHandlers.includes("emailTemplateHtml.querySelectorAll('p a:nth-child(2), a')"));
+  assert.doesNotMatch(adminSettingsInteractionHandlers, /\$\('#woocommerce_b2bking_[^']+'\)\.val\(\)|\$\('\.template_html'\)/);
   assert.ok(adminSettingsInteractionHandlers.includes("const datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
   assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
   assert.ok(adminSettingsInteractionHandlers.includes("const name = checkbox.getAttribute('name') || undefined;"));
