@@ -215,9 +215,9 @@ test('placeholder save failure reopens the editor and restores the preview place
 test('role save failure restores the previous label and keeps the role selector available', () => {
   const code = section("addNativeDelegatedHandler('change', '.b2bking_edit_role_input'", '/* registration fields on click quick edit LABEL */');
   assert.match(code, /const previousRoleText/);
-  assert.match(code, /const roleSelect = \$\(this\)/);
-  assert.match(code, /roleRow\.find\('\.b2bking_text'\)\.text\(previousRoleText\)/);
-  assert.match(code, /roleSelect\.css\('display', 'block'\)/);
+  assert.match(code, /const roleSelect = this/);
+  assert.match(code, /roleText\.textContent = previousRoleText/);
+  assert.match(code, /roleSelect\.style\.display = 'block'/);
   assert.match(code, /Registration field role save/);
 });
 
