@@ -5654,7 +5654,14 @@ class B2bking {
 			wp_die();
 		}
 
-		$fieldid = intval($_POST['fieldid']); 
+		$fieldid_input = isset( $_POST['fieldid'] ) && is_scalar( $_POST['fieldid'] )
+			? trim( (string) wp_unslash( $_POST['fieldid'] ) )
+			: '';
+		$fieldid = ctype_digit( $fieldid_input ) ? absint( $fieldid_input ) : 0;
+		$allowed_post_types = array( 'b2bking_custom_field', 'b2bking_custom_role', 'b2bking_quote_field' );
+		if ( ! $fieldid || ! in_array( get_post_type( $fieldid ), $allowed_post_types, true ) || ! current_user_can( 'edit_post', $fieldid ) ) {
+			wp_send_json_error( 'Invalid or unauthorized field.', 403 );
+		}
 		b2bking()->duplicate_post($fieldid);
 
 		echo 'success';
