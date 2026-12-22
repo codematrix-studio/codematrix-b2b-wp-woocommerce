@@ -10235,7 +10235,11 @@ class B2bking_Admin{
 					}
 				}
 				foreach ( $shipping_methods as $shipping_method ) {
-					$save_method_setting( 'b2bking_user_shipping_method_' . $shipping_method->id . $shipping_method->instance_id );
+					if ( ! isset( $shipping_method->id ) ) {
+						continue;
+					}
+					$instance_id = isset( $shipping_method->instance_id ) ? $shipping_method->instance_id : '';
+					$save_method_setting( 'b2bking_user_shipping_method_' . $shipping_method->id . $instance_id );
 				}
 			} else {
 				$shipping_methods = WC()->shipping->get_shipping_methods();
