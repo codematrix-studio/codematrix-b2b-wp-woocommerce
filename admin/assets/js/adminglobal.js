@@ -4615,16 +4615,12 @@
 	    }
 
 	 	/* registration fields opacity */
-	 	function set_registration_fields_opacity(){
- 		 	jQuery('tr.type-b2bking_custom_field, tr.type-b2bking_custom_role, tr.type-b2bking_offer, tr.type-b2bking_grule, tr.type-b2bking_rule, tr.type-b2bking_quote_field').each(function(){
- 		 		const row = $(this);
- 				const checkbox = $(this).find('.b2bking_status .b2bking_switch_input');
- 				if (checkbox.is(':checked')){
- 					row.css('opacity','1');
- 				} else {
- 					row.css('opacity','0.45');
- 				}
- 			});
+	 		 	function set_registration_fields_opacity(){
+			 document.querySelectorAll('tr.type-b2bking_custom_field, tr.type-b2bking_custom_role, tr.type-b2bking_offer, tr.type-b2bking_grule, tr.type-b2bking_rule, tr.type-b2bking_quote_field').forEach(function(row) {
+				 const checkbox = row.querySelector('.b2bking_status .b2bking_switch_input');
+				 row.style.opacity = checkbox && checkbox.checked ? '1' : '0.45';
+			 });
+		 }
 	 	}
 	 	
 		addNativeDelegatedHandler('change', '.b2bking_switch_input', function(){
@@ -4633,20 +4629,20 @@
 			// call ajax
 			const datavar = {
 	            action: 'b2bkingchangefield',
-	            enabled: $(this).is(':checked'),
+	            enabled: this.checked,
 	            security: b2bking.security,
-	            fieldid: $(this).attr('id').split('_')[3]
+	            fieldid: this.id.split('_')[3]
 	        };
 
-	        const checkbox = $(this);
+	        const checkbox = this;
 			const previousEnabled = !datavar.enabled;
 
 	        // for dynamic rules, show/hide "disabled / draft" status.
-	        const poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');
+	        const poststate = this.parentElement?.parentElement?.parentElement?.querySelector('.type-b2bking_rule .post-state');
 	        if (datavar.enabled){
-	        	$(poststate).text(b2bking.enabled);
+	        	if (poststate) { poststate.textContent = b2bking.enabled; }
 	        } else {
-	        	$(poststate).text(b2bking.disabled);
+	        	if (poststate) { poststate.textContent = b2bking.disabled; }
 	        }
 
 	        	        
@@ -4731,9 +4727,9 @@
 					
 					
 				} else {
-					checkbox.prop('checked', previousEnabled);
+					checkbox.checked = previousEnabled;
 					set_registration_fields_opacity();
-					poststate.text(previousEnabled ? b2bking.enabled : b2bking.disabled);
+					if (poststate) { poststate.textContent = previousEnabled ? b2bking.enabled : b2bking.disabled; }
 					showB2BKingAdminRequestError('Registration field status toggle', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
@@ -4750,18 +4746,18 @@
 			// call ajax
 			const datavar = {
 	            action: 'b2bkingchangefieldrequired',
-	            enabled: $(this).is(':checked'),
+	            enabled: this.checked,
 	            security: b2bking.security,
-	            fieldid: $(this).attr('id').split('_')[4]
+	            fieldid: this.id.split('_')[4]
 	        };
 
 	        if (datavar.enabled){
-	        	$(this).parent().parent().find('.b2bking_preview .required').css('display','inline-block');
+	        	this.parentElement?.parentElement?.querySelector('.b2bking_preview .required')?.style.setProperty('display', 'inline-block');
 	        } else {
-	        	$(this).parent().parent().find('.b2bking_preview .required').css('display','none');
+	        	this.parentElement?.parentElement?.querySelector('.b2bking_preview .required')?.style.setProperty('display', 'none');
 	        }
 
-	        const checkbox = $(this);
+	        const checkbox = this;
 			const previousRequired = !datavar.enabled;
 	        	        
 			$.post(ajaxurl, datavar, function(response){
@@ -4784,8 +4780,8 @@
 					  title: b2bking.settings_saved
 					});
 				} else {
-					checkbox.prop('checked', previousRequired);
-					checkbox.parent().parent().find('.b2bking_preview .required').css('display', previousRequired ? 'inline-block' : 'none');
+					checkbox.checked = previousRequired;
+					checkbox.parentElement?.parentElement?.querySelector('.b2bking_preview .required')?.style.setProperty('display', previousRequired ? 'inline-block' : 'none');
 					showB2BKingAdminRequestError('Required-field toggle', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
