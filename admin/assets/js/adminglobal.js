@@ -3007,53 +3007,40 @@
 		showHideMultipleAgentsSelector();
 		addNativeDelegatedHandler('change', '#b2bking_rule_select_agents_who', showHideMultipleAgentsSelector);
 		function showHideMultipleAgentsSelector(){
-			const selectedValue = $('#b2bking_rule_select_agents_who').val();
-			if (selectedValue === 'multiple_options'){
-				$('#b2bking_select_multiple_agents_selector').css('display','block');
-			} else {
-				$('#b2bking_select_multiple_agents_selector').css('display','none');
-			}
+			const agentsWhoSelect = document.getElementById('b2bking_rule_select_agents_who');
+			const multipleAgentsSelector = document.getElementById('b2bking_select_multiple_agents_selector');
+			if (!agentsWhoSelect || !multipleAgentsSelector) return;
+			multipleAgentsSelector.style.display = agentsWhoSelect.value === 'multiple_options' ? 'block' : 'none';
 		}
 
 		// Value Condition Error - show discount everywhere
 		addNativeDelegatedHandler('click', '#publish', function(e){
+			const ruleWhatSelect = document.getElementById('b2bking_rule_select_what');
+			const showEverywhereCheckbox = document.getElementById('b2bking_dynamic_rule_discount_show_everywhere_checkbox_input');
+			const selectedWhat = ruleWhatSelect ? ruleWhatSelect.value : '';
+			if (selectedWhat !== 'discount_amount' && selectedWhat !== 'discount_percentage') return;
+			if (!showEverywhereCheckbox || !showEverywhereCheckbox.checked) return;
 
-			if (jQuery('#b2bking_rule_select_what').val() === 'discount_amount' || jQuery('#b2bking_rule_select_what').val() === 'discount_percentage'){
-
-				if (jQuery('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input').is(':checked')){
-				// check for value conditions
-
-					let have_value_conditions = 'no';
-					jQuery('.b2bking_rule_condition_container').each(function(){
-						const value = jQuery(this).find('.b2bking_dynamic_rule_condition_number').val();
-						if(value !== ''){
-							// check if condition is value condition
-							const cond = jQuery(this).find('.b2bking_dynamic_rule_condition_name').val();
-							if (cond === 'cart_total_value'){
-								have_value_conditions = 'yes';
-							} 
-							if (cond === 'category_product_value'){
-								have_value_conditions = 'yes';
-							} 
-							if (cond === 'product_value'){
-								have_value_conditions = 'yes';
-							} 
-						}
-					});
-					if (have_value_conditions === 'yes'){
-						e.preventDefault();
-
-		    				Swal.fire(
-		        	            b2bking.issue_occurred, 
-		        	            b2bking.value_conditions_error, 
-		        	            "warning"
-		        	        );
+			let have_value_conditions = 'no';
+			document.querySelectorAll('.b2bking_rule_condition_container').forEach(function(conditionContainer) {
+				const valueInput = conditionContainer.querySelector('.b2bking_dynamic_rule_condition_number');
+				if (valueInput && valueInput.value !== '') {
+					const conditionName = conditionContainer.querySelector('.b2bking_dynamic_rule_condition_name');
+					const conditionValue = conditionName ? conditionName.value : '';
+					if (['cart_total_value', 'category_product_value', 'product_value'].includes(conditionValue)) {
+						have_value_conditions = 'yes';
 					}
-					// if any value conditions, show error
 				}
+			});
+			if (have_value_conditions === 'yes'){
+				e.preventDefault();
+				Swal.fire(
+					b2bking.issue_occurred,
+					b2bking.value_conditions_error,
+					"warning"
+				);
 			}
 		});
-		
 
 		// initialize multiple products / categories selector as Select2
 		$('.b2bking_select_multiple_product_categories_selector_select, .b2bking_select_multiple_users_selector_select').select2({'width':'100%', 'theme':'classic'});
