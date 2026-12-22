@@ -12769,8 +12769,13 @@ class B2bking {
 			wp_die();
 		}
 
-		$user_id = sanitize_text_field($_POST['userid']);
-		$group = sanitize_text_field($_POST['group']);
+		$user_id = isset( $_POST['userid'] ) && is_scalar( $_POST['userid'] ) ? absint( wp_unslash( $_POST['userid'] ) ) : 0;
+		$group = isset( $_POST['group'] ) && is_scalar( $_POST['group'] ) ? sanitize_text_field( wp_unslash( $_POST['group'] ) ) : '';
+		if ( ! $user_id || ! get_userdata( $user_id ) || '' === $group ) {
+			wp_send_json_error( 'Invalid customer or group.' );
+		}
+		$field_strings = isset( $_POST['field_strings'] ) && is_scalar( $_POST['field_strings'] ) ? sanitize_text_field( wp_unslash( $_POST['field_strings'] ) ) : '';
+		$fields_array = '' === $field_strings ? array() : array_filter( array_map( 'absint', explode( ',', $field_strings ) ) );
 
 		// set group
 		if ($group === 'b2cuser'){
@@ -12781,12 +12786,12 @@ class B2bking {
 			update_user_meta($user_id, 'b2bking_b2buser', 'yes');
 		}
 
-		$fields_string = sanitize_text_field($_POST['field_strings']);
-		$fields_array = explode(',',$fields_string);
-		foreach ($fields_array as $field_id){
-			if ($field_id !== NULL && !empty($field_id)){
+		foreach ( $fields_array as $field_id ) {
+			if ( ! $field_id || 'b2bking_custom_field' !== get_post_type( $field_id ) || ! current_user_can( 'edit_post', $field_id ) ) {
+				continue;
+			}
 
-				$field_type = get_post_meta( $field_id, 'b2bking_custom_field_field_type', true );
+			$field_type = get_post_meta( $field_id, 'b2bking_custom_field_field_type', true );
 				if ( $field_type === 'file' ) {
 					continue;
 				}
