@@ -111,3 +111,18 @@ test('subaccount updates verify the numeric child ID, ownership metadata, and sc
   assert.match(handler, /\$required_fields = array\( 'name', 'lastName', 'jobTitle', 'phone' \)/);
   assert.match(handler, /is_wp_error\( \$update_result \)/);
 });
+
+
+test('bulk subaccount assignment validates IDs and prevents parent-child cycles', () => {
+  const assign = methodBody('b2bkingbulksetsubaccounts', 'b2bkingbulksetsubaccountsregular');
+  assert.match(assign, /is_scalar\( \$_POST\['option_first'\] \)/);
+  assert.match(assign, /ctype_digit\( \$option_second \)/);
+  assert.match(assign, /get_userdata\( \$parent_id \)/);
+  assert.match(assign, /$creates_cycle/);
+  assert.match(assign, /get_user_meta\( \$ancestor_id, 'b2bking_account_parent', true \)/);
+
+  const regular = methodBody('b2bkingbulksetsubaccountsregular', 'b2bkingtransfersubaccounts');
+  assert.match(regular, /is_scalar\( \$_POST\['option_first'\] \)/);
+  assert.match(regular, /ctype_digit\( \$subaccount_id_trimmed \)/);
+  assert.match(regular, /get_userdata\( absint\( \$subaccount_id_trimmed \) \)/);
+});
