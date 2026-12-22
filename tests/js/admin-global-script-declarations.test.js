@@ -2201,3 +2201,18 @@ test('report quick links keep date values in scope for all presets', () => {
   assert.ok(!quickLinks.includes('const firstDay ='));
   assert.ok(!quickLinks.includes('const lastDay ='));
 });
+
+
+test('quote field quick link is inserted with native DOM and duplicate protection', () => {
+  const quoteLink = source
+    .split('// Quote fields')[1]
+    .split('// In admin emails')[0];
+
+  assert.ok(quoteLink.includes("document.querySelectorAll('body.post-type-b2bking_quote_field .wrap a.page-title-action')"));
+  assert.ok(quoteLink.includes("document.createElement('a')"));
+  assert.ok(quoteLink.includes('link.href = b2bking.quote_fields_link'));
+  assert.ok(quoteLink.includes('link.textContent = b2bking.view_quote_fields'));
+  assert.ok(quoteLink.includes("target.insertAdjacentElement('afterend', link)"));
+  assert.ok(quoteLink.includes('b2bking_view_quote_fields_link'));
+  assert.ok(!quoteLink.includes('.after('));
+});
