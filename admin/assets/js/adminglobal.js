@@ -1572,13 +1572,17 @@
 			
 			// Add rule ID to form if it exists and form doesn't already have it
 			if (ruleId && ruleId !== '0') {
-				const existingRuleIdInput = $('input[name="rule_id"]');
-				if (existingRuleIdInput.length === 0) {
+				const existingRuleIdInput = document.querySelector('input[name="rule_id"]');
+				if (!existingRuleIdInput) {
 					// Add hidden input field for rule ID
-					$('#b2bking_group_rule_pro_editor_form').append('<input type="hidden" name="rule_id" value="' + ruleId + '">');
+					const ruleIdInput = document.createElement('input');
+					ruleIdInput.type = 'hidden';
+					ruleIdInput.name = 'rule_id';
+					ruleIdInput.value = ruleId;
+					document.getElementById('b2bking_group_rule_pro_editor_form')?.appendChild(ruleIdInput);
 				} else {
 					// Update existing input value
-					existingRuleIdInput.val(ruleId);
+					existingRuleIdInput.value = ruleId;
 				}
 			}
 			
@@ -1696,13 +1700,17 @@
 			
 			// Add rule ID to form if it exists and form doesn't already have it
 			if (ruleId && ruleId !== '0') {
-				const existingRuleIdInput = $('input[name="rule_id"]');
-				if (existingRuleIdInput.length === 0) {
+				const existingRuleIdInput = document.querySelector('input[name="rule_id"]');
+				if (!existingRuleIdInput) {
 					// Add hidden input field for rule ID
-					$('#b2bking_dynamic_rule_pro_editor_form').append('<input type="hidden" name="rule_id" value="' + ruleId + '">');
+					const ruleIdInput = document.createElement('input');
+					ruleIdInput.type = 'hidden';
+					ruleIdInput.name = 'rule_id';
+					ruleIdInput.value = ruleId;
+					document.getElementById('b2bking_dynamic_rule_pro_editor_form')?.appendChild(ruleIdInput);
 				} else {
 					// Update existing input value
-					existingRuleIdInput.val(ruleId);
+					existingRuleIdInput.value = ruleId;
 				}
 			}
 			
