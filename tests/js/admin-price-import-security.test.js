@@ -90,7 +90,7 @@ test('price import reads logical CSV records and supports quoted multiline field
   assert.ok(handler.includes("$csv_handle = fopen( $upload_tmp_name, 'rb' )"));
   assert.ok(handler.includes("while ( false !== ( $csv_row = fgetcsv("));
   assert.ok(handler.includes("preserving quoted multiline field contents"));
-  assert.ok(!/^\\s*\\$filearray\\s*=\\s*file\\(\\s*\\$upload_tmp_name/m.test(handler));
+  assert.ok(!handler.includes("$filearray = file( $upload_tmp_name"));
   assert.ok(!handler.includes("array_map(function($v){return str_getcsv"));
 });
 
