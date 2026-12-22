@@ -224,7 +224,8 @@ test('bulk category visibility validates option shape and published target group
   const handler = methodBody('b2bkingbulksetcategory', 'b2bkingbulksetsubaccounts');
   assert.match(handler, /is_scalar\( \$_POST\['chosen_option'\] \)/);
   assert.match(handler, /in_array\( \$option, \$special_options, true \)/);
-  assert.match(handler, /\^\(\?:not\|visible\)_\(\[1-9\]\[0-9\]\*\)\$/);
+  assert.match(handler, /notvisiblegroup\|visiblegroup/);
+  assert.match(handler, /_\(\[1-9\]\[0-9\]\*\)\$/);
   assert.match(handler, /'b2bking_group' !== get_post_type\( \$selected_group_id \)/);
   assert.match(handler, /'publish' !== get_post_status\( \$selected_group_id \)/);
   assert.match(handler, /is_wp_error\( \$terms \)/);
