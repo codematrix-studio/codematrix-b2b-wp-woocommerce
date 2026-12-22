@@ -69,7 +69,10 @@ test('transport failures remain handled separately from application-level failur
 test('duplicate request retains its action, nonce and source field identifier', () => {
   assert.match(duplicateHandler, /action: 'b2bkingduplicatefield'/);
   assert.match(duplicateHandler, /security: b2bking\.security/);
-  assert.match(duplicateHandler, /fieldid: \$\(this\)\.parent\(\)\.parent\(\)\.attr\('id'\)\.split\('-'\)\[1\]/);
+  assert.match(duplicateHandler, /const duplicateFieldRow = this\.parentElement && this\.parentElement\.parentElement/);
+  assert.match(duplicateHandler, /const duplicateFieldId = duplicateFieldRow \? duplicateFieldRow\.id\.split\('-'\)\[1\] : ''/);
+  assert.match(duplicateHandler, /fieldid: duplicateFieldId/);
+  assert.doesNotMatch(duplicateHandler, /\$\(this\)/);
 });
 
 test('PHP duplicate-field handler returns JSON errors for nonce/capability failures and plain success on completion', () => {
