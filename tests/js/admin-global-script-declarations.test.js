@@ -879,7 +879,7 @@ test('product and dynamic-rule visibility helpers use immutable selector snapsho
   for (const declaration of [
     "const agentsWhoSelect = document.getElementById('b2bking_rule_select_agents_who');",
     "multipleAgentsSelector.style.display = agentsWhoSelect.value === 'multiple_options' ? 'block' : 'none';",
-    "const selectedValue = $('#b2bking_rule_select_applies').val();",
+    "const selectedValue = appliesSelect ? appliesSelect.value : '';",
     "const hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];",
     "const selectedWhat = whatSelect ? whatSelect.value : '';",
     "const appliesSelect = document.getElementById('b2bking_rule_select_applies');",
