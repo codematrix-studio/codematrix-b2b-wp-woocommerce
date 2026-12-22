@@ -867,70 +867,79 @@ class B2bking_Admin{
 		return $bulk_actions;
 	}
 
-	function b2bking_handle_change_user_group_action($redirect_url, $action, $user_ids) {
-		if (substr($action, 0, 20) === 'b2bking_change_group') {
-
-			$group = explode('_', $action)[3];
-
-			$groups = get_posts([
-			  'post_type' => 'b2bking_group',
-			  'post_status' => 'publish',
-			  'numberposts' => -1,
-			  'fields' => 'ids',
-			]);
-
-			foreach ($user_ids as $user_id) {
-				if ($group === 'b2c'){
-					update_user_meta($user_id,'b2bking_b2buser', 'no');
-					update_user_meta($user_id,'b2bking_customergroup', 'no');
-
-					if (apply_filters('b2bking_use_wp_roles', false)){
-
-						// remove existing roles of b2bking, and add new role
-						$user_obj = new WP_User($user_id);
-						$user_obj->remove_role(apply_filters('b2bking_b2c_role_name', 'b2bking_role_b2cuser'));
-						foreach ($groups as $group2){
-							$user_obj->remove_role('b2bking_role_'.$group2);
-						}
-
-						// add role
-						$user_obj->add_role('b2bking_role_'.$group);
-
-						if (apply_filters('b2bking_use_wp_roles_only_b2b', false)){
-							$user_obj->set_role('b2bking_role_'.$group);
-						}
-					}
-				} else {
-					update_user_meta($user_id,'b2bking_b2buser', 'yes');
-
-					// place user in customer group 
-					b2bking()->update_user_group($user_id, $group);
-
-					if (apply_filters('b2bking_use_wp_roles', false)){
-
-						// remove existing roles of b2bking, and add new role
-						$user_obj = new WP_User($user_id);
-						$user_obj->remove_role(apply_filters('b2bking_b2c_role_name', 'b2bking_role_b2cuser'));
-						foreach ($groups as $group2){
-							$user_obj->remove_role('b2bking_role_'.$group2);
-						}
-
-						// add role
-						$user_obj->add_role('b2bking_role_'.$group);
-
-						if (apply_filters('b2bking_use_wp_roles_only_b2b', false)){
-							$user_obj->set_role('b2bking_role_'.$group);
-						}
-					}
-				}
-			}
-
-			$redirect_url = add_query_arg('b2bking_change_group', count($user_ids), $redirect_url);
-
-			b2bking()->clear_caches_transients();
+	function b2bking_handle_change_user_group_action( $redirect_url, $action, $user_ids ) {
+		if ( ! is_string( $action ) || ! preg_match( '/\\Ab2bking_change_group_(b2c|[1-9][0-9]*)\\z/', $action, $matches ) ) {
+			return $redirect_url;
+		}
+		if ( ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) ) || ! is_array( $user_ids ) ) {
+			return $redirect_url;
 		}
 
+		$group = $matches[1];
+		if ( 'b2c' === $group ) {
+			if ( get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'b2b' && absint( get_option( 'b2bking_b2b_shop_remove_b2c', 0 ) ) === 1 ) {
+				return $redirect_url;
+			}
+		} else {
+			$group_id = absint( $group );
+			$group_post = $group_id ? get_post( $group_id ) : null;
+			if ( ! $group_post || 'b2bking_group' !== $group_post->post_type || 'publish' !== $group_post->post_status ) {
+				return $redirect_url;
+			}
+			$group = (string) $group_id;
+		}
 
+		$groups = get_posts( array(
+			'post_type' => 'b2bking_group',
+			'post_status' => 'publish',
+			'numberposts' => -1,
+			'fields' => 'ids',
+		) );
+		$processed_user_ids = array();
+
+		foreach ( $user_ids as $user_id_input ) {
+			if ( ! is_scalar( $user_id_input ) || ! ctype_digit( (string) $user_id_input ) ) {
+				continue;
+			}
+			$user_id = absint( $user_id_input );
+			$user = $user_id ? get_userdata( $user_id ) : false;
+			if ( ! $user || ! current_user_can( 'edit_user', $user_id ) ) {
+				continue;
+			}
+			// Bulk group changes must never rewrite privileged store accounts.
+			if ( user_can( $user, 'manage_options' ) || user_can( $user, 'manage_woocommerce' ) ) {
+				continue;
+			}
+
+			if ( 'b2c' === $group ) {
+				update_user_meta( $user_id, 'b2bking_b2buser', 'no' );
+				update_user_meta( $user_id, 'b2bking_customergroup', 'no' );
+				$role_suffix = 'b2cuser';
+			} else {
+				update_user_meta( $user_id, 'b2bking_b2buser', 'yes' );
+				b2bking()->update_user_group( $user_id, $group );
+				$role_suffix = $group;
+			}
+
+			if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
+				$user_obj = new WP_User( $user_id );
+				$user_obj->remove_role( apply_filters( 'b2bking_b2c_role_name', 'b2bking_role_b2cuser' ) );
+				foreach ( $groups as $group_id ) {
+					$user_obj->remove_role( 'b2bking_role_' . absint( $group_id ) );
+				}
+				$user_obj->add_role( 'b2bking_role_' . $role_suffix );
+				if ( apply_filters( 'b2bking_use_wp_roles_only_b2b', false ) ) {
+					$user_obj->set_role( 'b2bking_role_' . $role_suffix );
+				}
+			}
+			$processed_user_ids[] = $user_id;
+		}
+
+		if ( ! empty( $processed_user_ids ) ) {
+			$redirect_url = add_query_arg( 'b2bking_change_group', count( $processed_user_ids ), $redirect_url );
+			b2bking()->clear_caches_transients();
+			b2bking()->b2bking_clear_rules_caches();
+		}
 		return $redirect_url;
 	}
 
