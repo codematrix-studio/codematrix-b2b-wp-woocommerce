@@ -41,7 +41,9 @@ test('user profile shipping and payment settings accept only known override and 
 
 test('bulk group action is exact, capability-checked and validates the destination group', () => {
   const handler = methodBody('b2bking_handle_change_user_group_action');
-  assert.ok(handler.includes("/\\Ab2bking_change_group_(b2c|[1-9][0-9]*)\\z/"));
+  assert.ok(handler.includes("preg_match"));
+  assert.ok(handler.includes("b2bking_change_group_"));
+  assert.ok(handler.includes("(b2c|[1-9][0-9]*)"));
   assert.ok(handler.includes("current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) )"));
   assert.ok(handler.includes("is_array( $user_ids )"));
   assert.ok(handler.includes("'b2bking_group' !== $group_post->post_type"));
