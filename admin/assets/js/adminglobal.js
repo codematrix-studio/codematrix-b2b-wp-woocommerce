@@ -2006,10 +2006,16 @@
 			const shipping = JSON.parse(data[15]);
 
 			// show table temporarily
-			jQuery('#b2bking_admin_reports_export_table').css('display','');
+			const exportTable = document.getElementById('b2bking_admin_reports_export_table');
+			if (exportTable) {
+				exportTable.style.display = '';
+			}
 
 			// clear existing table info 
-			jQuery('#b2bking_admin_reports_export_table tbody tr').remove();
+			const exportTableBody = document.querySelector('#b2bking_admin_reports_export_table tbody');
+			if (exportTableBody) {
+				exportTableBody.replaceChildren();
+			}
 
 			// build html row to add to exports table
 			labels.forEach(function(item, index){
@@ -2026,11 +2032,15 @@
 
 				row += '</tr>';
 
-				jQuery('#b2bking_admin_reports_export_table tbody').append(row);
+				if (exportTableBody) {
+					exportTableBody.insertAdjacentHTML('beforeend', row);
+				}
 			});
 
 			// make table into datatables
-			const filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();
+			const reportFromDate = document.querySelector('.b2bking_reports_date_input_from')?.value || '';
+			const reportToDate = document.querySelector('.b2bking_reports_date_input_to')?.value || '';
+			const filen = 'report-'+reportFromDate+'-to-'+reportToDate;
 			const reportstable = jQuery('#b2bking_admin_reports_export_table').DataTable({
 				dom: 'Bfrtip',
 				buttons: {
@@ -2055,7 +2065,9 @@
 			reportstable.destroy();
 
 			// hide table again
-			jQuery('#b2bking_admin_reports_export_table').css('display','none');
+			if (exportTable) {
+				exportTable.style.display = 'none';
+			}
 
 		}
 
