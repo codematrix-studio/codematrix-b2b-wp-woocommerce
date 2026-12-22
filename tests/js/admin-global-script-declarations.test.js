@@ -1387,7 +1387,7 @@ test('placeholder quick edit uses immutable initial DOM snapshots', () => {
     'const row = $(this).parent();',
     "const startingtextfield = row.find('.b2bking_text');",
     "const edittextinput = row.find('.b2bking_edit_placeholder_input');",
-    'const startingtext = startingtextfield.text();'
+    'const startingtext = startingtextfield.textContent;'
   ]) {
     assert.ok(placeholderQuickEditHandler.includes(declaration));
   }
@@ -1501,9 +1501,9 @@ test('role close and label edit handlers use immutable DOM snapshots', () => {
   assert.ok(roleEnterHandler.includes('const code = e.keyCode || e.which;'));
   assert.ok(!roleEnterHandler.includes('var code ='));
   for (const declaration of [
-    'const row = $(this).parent();',
-    "const startingtextfield = row.find('.b2bking_text');",
-    "const edittextinput = row.find('.b2bking_edit_label_input');"
+    'const row = this.parentElement;',
+    "const startingtextfield = row.querySelector('.b2bking_text');",
+    "const edittextinput = row.querySelector('.b2bking_edit_label_input');"
   ]) {
     assert.ok(labelQuickEditOpenHandler.includes(declaration));
   }
@@ -1521,9 +1521,8 @@ test('label quick edit uses immutable source text and live-preview snapshots', (
   assert.ok(labelQuickEditOpenHandler.includes('const startingtext = startingtextfield.text();'));
   assert.ok(!labelQuickEditOpenHandler.includes('let startingtext ='));
   for (const declaration of [
-    'const row = $(this).parent().parent();',
-    'const newtext = $(this).val();',
-    "const previewinput = row.find('.b2bking_field_preview .b2bking_label_text_preview');"
+    'const row = this.parentElement.parentElement;',
+    "const previewinput = row.querySelector('.b2bking_field_preview .b2bking_label_text_preview');"
   ]) {
     assert.ok(labelQuickEditPreviewHandler.includes(declaration));
   }
@@ -1539,19 +1538,21 @@ const saveLabelTextFunction = source
 
 test('label save uses immutable DOM and text snapshots for failure recovery', () => {
   for (const declaration of [
-    'const row = $(element).parent();',
-    "const startingtextfield = row.find('.b2bking_text');",
-    "const edittextinput = row.find('.b2bking_edit_label_input');",
-    'const startingtext = startingtextfield.text();',
-    'const editedtext = edittextinput.val();'
+    'const row = element.parentElement;',
+    "const startingtextfield = row.querySelector('.b2bking_text');",
+    "const edittextinput = row.querySelector('.b2bking_edit_label_input');",
+    'const startingtext = startingtextfield.textContent;',
+    'const editedtext = edittextinput.value;'
   ]) {
     assert.ok(saveLabelTextFunction.includes(declaration));
   }
   for (const name of ['row', 'startingtextfield', 'edittextinput', 'startingtext', 'editedtext']) {
     assert.ok(!saveLabelTextFunction.includes('let ' + name + ' ='));
   }
-  assert.ok(saveLabelTextFunction.includes("startingtextfield.text(startingtext).css('display', 'none');"));
-  assert.ok(saveLabelTextFunction.includes("edittextinput.val(editedtext).css('display', 'block');"));
+  assert.ok(saveLabelTextFunction.includes('startingtextfield.textContent = startingtext;'));
+  assert.ok(saveLabelTextFunction.includes("startingtextfield.style.display = 'none';"));
+  assert.ok(saveLabelTextFunction.includes('edittextinput.value = editedtext;'));
+  assert.ok(saveLabelTextFunction.includes("edittextinput.style.display = 'block';"));
 });
 
 
