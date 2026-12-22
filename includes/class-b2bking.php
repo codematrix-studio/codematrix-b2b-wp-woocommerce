@@ -12898,62 +12898,81 @@ class B2bking {
 		    wp_die();
 		}
 
+		if ( ! is_user_logged_in() ) {
+			wp_send_json_error( 'Not logged in.', 401 );
+			wp_die();
+		}
+		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->cart ) {
+			wp_send_json_error( 'WooCommerce cart is unavailable.', 503 );
+			wp_die();
+		}
+
 		$productstring = '';
 		$items = WC()->cart->get_cart();
-
-		$locked_list = 'no'; // if list has open attribute products, prevent it from being edited (except deletion) later on
+		$locked_list = 'no';
 		$variation_data = array();
 
-		foreach($items as $item => $values) { 
-
-			// skip composite product children and add only main product
-			if (isset($values['composite_parent'])){
+		foreach ( $items as $values ) {
+			// Skip composite product children and add only the main product.
+			if ( isset( $values['composite_parent'] ) ) {
+				continue;
+			}
+			if ( ! isset( $values['data'], $values['quantity'] ) || ! is_object( $values['data'] ) || ! method_exists( $values['data'], 'get_id' ) || ! is_numeric( $values['quantity'] ) || ! is_finite( (float) $values['quantity'] ) || (float) $values['quantity'] <= 0 ) {
 				continue;
 			}
 
-            $product_id = $values['data']->get_id(); 
-            $product_qty = $values['quantity'];
+			$product_id = absint( $values['data']->get_id() );
+			$product_qty = function_exists( 'wc_stock_amount' ) ? wc_stock_amount( $values['quantity'] ) : $values['quantity'];
+			if ( ! $product_id || ! is_numeric( $product_qty ) || (float) $product_qty <= 0 ) {
+				continue;
+			}
 
-            $variation = $values['variation'];
-            if (!empty($variation)){
-            	$locked_list = 'yes';
-            }
+			$variation = isset( $values['variation'] ) && is_array( $values['variation'] ) ? $values['variation'] : array();
+			$clean_variation = array();
+			foreach ( $variation as $attribute_name => $attribute_value ) {
+				if ( is_scalar( $attribute_name ) && is_scalar( $attribute_value ) ) {
+					$clean_variation[ sanitize_key( (string) $attribute_name ) ] = sanitize_text_field( (string) $attribute_value );
+				}
+			}
+			if ( ! empty( $clean_variation ) ) {
+				$locked_list = 'yes';
+			}
+			$variation_data[] = $clean_variation;
+			$productstring .= $product_id . ':' . $product_qty . '|';
+		}
 
-            array_push($variation_data, $variation);
+		if ( '' === $productstring ) {
+			wp_send_json_error( 'Your cart is empty.', 400 );
+			wp_die();
+		}
 
-            $productstring .= $product_id.':'.$product_qty.'|';
-        }
+		$title_input = isset( $_POST['title'] ) && is_scalar( $_POST['title'] ) ? wp_unslash( (string) $_POST['title'] ) : '';
+		$title = sanitize_text_field( $title_input );
+		if ( '' === trim( $title ) ) {
+			wp_send_json_error( 'A purchase list name is required.', 400 );
+			wp_die();
+		}
 
-        // Do not create or report a saved list when the cart has no products.
-        if ($productstring === '') {
-            wp_send_json_error('Your cart is empty.');
-        }
+		$current_user_id = get_current_user_id();
+		$purchase_list = array(
+			'post_title' => $title,
+			'post_status' => 'publish',
+			'post_type' => 'b2bking_list',
+			'post_author' => $current_user_id,
+		);
+		$purchase_list_id = wp_insert_post( $purchase_list, true );
+		if ( is_wp_error( $purchase_list_id ) || (int) $purchase_list_id <= 0 ) {
+			wp_send_json_error( 'Unable to create the purchase list.', 500 );
+			wp_die();
+		}
 
-        $title = isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '';
-        if ($title === '') {
-            wp_send_json_error('A purchase list name is required.');
-        }
+		update_post_meta( $purchase_list_id, 'b2bking_purchase_list_details', $productstring );
+		update_post_meta( $purchase_list_id, 'locked_list', $locked_list );
+		update_post_meta( $purchase_list_id, 'variation_data', $variation_data );
+		do_action( 'b2bking_purchase_list_created', $purchase_list_id, $current_user_id );
 
-        $purchase_list = array(
-            'post_title' => $title,
-            'post_status' => 'publish',
-            'post_type' => 'b2bking_list',
-            'post_author' => get_current_user_id(),
-        );
-        $purchase_list_id = wp_insert_post($purchase_list, true);
-
-        if (is_wp_error($purchase_list_id) || (int) $purchase_list_id <= 0) {
-            wp_send_json_error('Unable to create the purchase list.');
-        }
-
-        update_post_meta($purchase_list_id, 'b2bking_purchase_list_details', $productstring);
-        update_post_meta($purchase_list_id, 'locked_list', $locked_list);
-        update_post_meta($purchase_list_id, 'variation_data', $variation_data);
-
-        do_action('b2bking_purchase_list_created', $purchase_list_id, get_current_user_id());
-
-        echo (string) $purchase_list_id;
-        exit();
+		echo (string) $purchase_list_id;
+		exit();
     }
 
 	function b2bking_add_product_to_purchase_list(){
