@@ -5488,6 +5488,11 @@ codematrix_runtime_assert(
 	'Product editor quantity settings save callback is available'
 );
 $product_settings_admin = ( new ReflectionClass( 'B2bking_Admin' ) )->newInstanceWithoutConstructor();
+$previous_product_settings_user = get_current_user_id();
+$product_settings_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+if ( ! empty( $product_settings_admin_ids ) ) {
+	wp_set_current_user( (int) reset( $product_settings_admin_ids ) );
+}
 $product_settings_id = wp_insert_post(
 	array(
 		'post_type'   => 'product',
@@ -5502,16 +5507,18 @@ $had_product_quantity_meta = metadata_exists( 'post', $product_settings_id, $pro
 $previous_product_settings_post = $_POST;
 $previous_product_settings_request = $_REQUEST;
 $previous_minmax_force_disabled = get_option( 'b2bking_product_minmaxstep_force_disabled', '__codematrix_missing__' );
+$product_settings_nonce = wp_create_nonce( 'b2bking_save_metabox_product_' . $product_settings_id );
+$product_settings_nonce_fields = array( 'b2bking_metabox_nonce' => $product_settings_nonce );
 $previous_minmax_disabled_setting = get_option( 'b2bking_disable_product_level_minmaxstep_setting', '__codematrix_missing__' );
 
-$_POST = array( $product_quantity_meta_key => '1.25' );
+$_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => '1.25' ) );
 $product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'1.25' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
 	'Product editor saves a valid fractional minimum quantity'
 );
 
-$_POST = array( $product_quantity_meta_key => '0' );
+$_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => '0' ) );
 $product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'0' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
@@ -5520,7 +5527,7 @@ codematrix_runtime_assert(
 
 foreach ( array( '-1', 'not-a-number', '1e309', array( '1.5' ) ) as $invalid_product_quantity ) {
 	update_post_meta( $product_settings_id, $product_quantity_meta_key, '3.5' );
-	$_POST = array( $product_quantity_meta_key => $invalid_product_quantity );
+	$_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => $invalid_product_quantity ) );
 	$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
 	codematrix_runtime_assert(
 		'3.5' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
@@ -5528,7 +5535,7 @@ foreach ( array( '-1', 'not-a-number', '1e309', array( '1.5' ) ) as $invalid_pro
 	);
 }
 
-$_POST = array( $product_quantity_meta_key => '' );
+$_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => '' ) );
 $product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
@@ -5536,7 +5543,7 @@ codematrix_runtime_assert(
 );
 
 update_post_meta( $product_settings_id, $product_quantity_meta_key, '4.25' );
-$_POST = array();
+$_POST = $product_settings_nonce_fields;
 $product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'4.25' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
@@ -5545,6 +5552,7 @@ codematrix_runtime_assert(
 
 $_POST = $previous_product_settings_post;
 $_REQUEST = $previous_product_settings_request;
+wp_set_current_user( $previous_product_settings_user );
 if ( '__codematrix_missing__' === $previous_minmax_force_disabled ) {
 	delete_option( 'b2bking_product_minmaxstep_force_disabled' );
 } else {
@@ -5575,7 +5583,9 @@ $required_multiple_save_rule_id = wp_insert_post(
 codematrix_runtime_assert( $required_multiple_save_rule_id > 0, 'Required Multiple rule-save fixture is created' );
 $previous_rule_save_post = $_POST;
 $previous_rule_save_request = $_REQUEST;
+$required_multiple_save_nonce = wp_create_nonce( 'b2bking_save_metabox_b2bking_rule_' . $required_multiple_save_rule_id );
 $_POST = array(
+	'b2bking_metabox_nonce'       => $required_multiple_save_nonce,
 	'b2bking_rule_select_what'    => 'required_multiple',
 	'b2bking_rule_select_howmuch' => '4',
 );
