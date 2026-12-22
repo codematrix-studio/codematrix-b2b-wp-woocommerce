@@ -2420,16 +2420,24 @@
 
 		function quantityseparatestockvariable(){
 			
-			const val = $(this).val();
-			const id = $(this).attr('id');
+			const val = this.value;
+			const id = this.id || '';
 			const fieldnr = id.split('_')[3];
 
-			if (val === 'yes'){
-				$('.variable_stock_b2b_'+fieldnr+'_field').css('display','block');
-				$('.variable_stock_b2b_'+fieldnr+'_field').removeClass('b2bking_hidden_wrapper');
+			if (!fieldnr) {
+				return;
+			}
 
+			const stockFields = document.querySelectorAll('.variable_stock_b2b_' + fieldnr + '_field');
+			if (val === 'yes'){
+				stockFields.forEach(function(element) {
+					element.style.display = 'block';
+					element.classList.remove('b2bking_hidden_wrapper');
+				});
 			} else if (val === 'no'){
-				$('.variable_stock_b2b_'+fieldnr+'_field').css('display','none');
+				stockFields.forEach(function(element) {
+					element.style.display = 'none';
+				});
 			}
 
 		}
@@ -2441,11 +2449,16 @@
 
 		function quantityseparatestocksimple(){
 			
-			const val = $('#_separate_stock_quantities_b2b').val();
+			const stockSelect = document.getElementById('_separate_stock_quantities_b2b');
+			const val = stockSelect ? stockSelect.value : '';
 			if (val === 'yes'){
-				$('._stock_b2b_field').css('display','block');
+				document.querySelectorAll('._stock_b2b_field').forEach(function(element) {
+					element.style.display = 'block';
+				});
 			} else if (val === 'no'){
-				$('._stock_b2b_field').css('display','none');
+				document.querySelectorAll('._stock_b2b_field').forEach(function(element) {
+					element.style.display = 'none';
+				});
 			}
 
 		}
