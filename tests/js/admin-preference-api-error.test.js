@@ -26,7 +26,7 @@ function section(source, startMarker, endMarker) {
 const pageSize = section(
   adminSource,
   "addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'",
-  '// clear search button'
+  '// Clear search button.'
 );
 const dashboard = section(
   adminSource,
