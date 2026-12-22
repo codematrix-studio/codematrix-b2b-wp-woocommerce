@@ -5552,7 +5552,6 @@ codematrix_runtime_assert(
 
 $_POST = $previous_product_settings_post;
 $_REQUEST = $previous_product_settings_request;
-wp_set_current_user( $previous_product_settings_user );
 if ( '__codematrix_missing__' === $previous_minmax_force_disabled ) {
 	delete_option( 'b2bking_product_minmaxstep_force_disabled' );
 } else {
@@ -5573,6 +5572,11 @@ wp_delete_post( $product_settings_id, true );
 
  // Required Multiple rule save accepts finite positive integer/fractional steps
  // and leaves the previously saved value untouched for invalid submissions.
+$required_multiple_save_rule_previous_user = get_current_user_id();
+$required_multiple_save_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+if ( ! empty( $required_multiple_save_admin_ids ) ) {
+	wp_set_current_user( (int) reset( $required_multiple_save_admin_ids ) );
+}
 $required_multiple_save_rule_id = wp_insert_post(
 	array(
 		'post_type'   => 'b2bking_rule',
@@ -5613,6 +5617,8 @@ foreach ( array( '', 'not-a-number', '0', '-1', '1e309', array( '2' ) ) as $inva
 $_POST = $previous_rule_save_post;
 $_REQUEST = $previous_rule_save_request;
 wp_delete_post( $required_multiple_save_rule_id, true );
+wp_set_current_user( $required_multiple_save_rule_previous_user );
+wp_set_current_user( $previous_product_settings_user );
 $product_settings_admin->b2bking_calculate_rule_numbers_database();
 
 /*
