@@ -12943,73 +12943,117 @@ class B2bking {
     }
 
 	function b2bking_add_product_to_purchase_list(){
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-			wp_send_json_error( 'Invalid security token sent.' );
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
 			wp_die();
 		}
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( 'Not logged in.' );
+			wp_send_json_error( 'Not logged in.', 401 );
 			wp_die();
 		}
 
-		$product_id     = intval($_POST['product_id']);
-		$variation_id   = isset($_POST['variation_id']) ? intval($_POST['variation_id']) : 0;
-		// Store the variation ID as the product ID when available, matching the existing save-cart behaviour
-		$product_id_to_store = ($variation_id > 0) ? $variation_id : $product_id;
-		$quantity       = max(1, intval($_POST['quantity']));
-		$list_id        = isset($_POST['list_id']) ? intval($_POST['list_id']) : 0;
-		$list_title     = isset($_POST['list_title']) ? sanitize_text_field($_POST['list_title']) : '';
-		$variation_item = isset($_POST['variation_data']) ? json_decode(stripslashes($_POST['variation_data']), true) : array();
-		if ( ! is_array($variation_item) ) {
-			$variation_item = array();
+		$product_input = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? trim( (string) wp_unslash( $_POST['product_id'] ) ) : '';
+		$variation_input = isset( $_POST['variation_id'] ) && is_scalar( $_POST['variation_id'] ) ? trim( (string) wp_unslash( $_POST['variation_id'] ) ) : '0';
+		$quantity_input = isset( $_POST['quantity'] ) && is_scalar( $_POST['quantity'] ) ? trim( (string) wp_unslash( $_POST['quantity'] ) ) : '';
+		$list_id_input = isset( $_POST['list_id'] ) && is_scalar( $_POST['list_id'] ) ? trim( (string) wp_unslash( $_POST['list_id'] ) ) : '0';
+		$list_title_input = isset( $_POST['list_title'] ) && is_scalar( $_POST['list_title'] ) ? wp_unslash( (string) $_POST['list_title'] ) : '';
+		$variation_data_input = isset( $_POST['variation_data'] ) && is_scalar( $_POST['variation_data'] ) ? wp_unslash( (string) $_POST['variation_data'] ) : '';
+
+		$product_id = ctype_digit( $product_input ) ? absint( $product_input ) : 0;
+		$variation_id = ctype_digit( $variation_input ) ? absint( $variation_input ) : 0;
+		$quantity = ctype_digit( $quantity_input ) ? absint( $quantity_input ) : 0;
+		$list_id = ctype_digit( $list_id_input ) ? absint( $list_id_input ) : 0;
+		$list_title = sanitize_text_field( $list_title_input );
+
+		if ( ! $product_id || ! $quantity || $quantity > 1000000 || ( '' !== $list_id_input && '0' !== $list_id_input && ! $list_id ) ) {
+			wp_send_json_error( 'Invalid purchase list product data.', 400 );
+			wp_die();
 		}
-		// Sanitize each attribute value
-		$variation_item = array_map('sanitize_text_field', $variation_item);
-		$has_open_attributes = ! empty($variation_item);
-		if ($variation_id > 0) {
-			$has_open_attributes = in_array('', wc_get_product_variation_attributes($variation_id), true);
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			wp_send_json_error( 'WooCommerce is unavailable.', 503 );
+			wp_die();
 		}
 
-		if ($list_id) {
-			// Verify the list belongs to the current user
-			$list = get_post($list_id);
-			if ( ! $list || $list->post_type !== 'b2bking_list' || intval($list->post_author) !== get_current_user_id() ) {
-				wp_send_json_error( 'Unauthorized.' );
+		$product = wc_get_product( $product_id );
+		if ( ! $product || 'publish' !== get_post_status( $product_id ) ) {
+			wp_send_json_error( 'Invalid product.', 400 );
+			wp_die();
+		}
+		$product_id_to_store = $product_id;
+		if ( $variation_id ) {
+			$variation = wc_get_product( $variation_id );
+			if ( ! $variation || ! $variation->is_type( 'variation' ) || (int) $variation->get_parent_id() !== $product_id || 'publish' !== get_post_status( $variation_id ) ) {
+				wp_send_json_error( 'Invalid product variation.', 400 );
 				wp_die();
 			}
-			// Append product to existing list
-			$existing = get_post_meta($list_id, 'b2bking_purchase_list_details', true);
-			$existing .= $product_id_to_store . ':' . $quantity . '|';
-			update_post_meta($list_id, 'b2bking_purchase_list_details', $existing);
-			// Append variation data (keeps the parallel index in sync)
-			$existing_variations   = get_post_meta($list_id, 'variation_data', true);
-			$existing_variations   = is_array($existing_variations) ? $existing_variations : array();
-			$existing_variations[] = $variation_item;
-			update_post_meta($list_id, 'variation_data', $existing_variations);
-			// Lock the list only if this variation has an "Any..." attribute
-			if ($has_open_attributes) {
-				update_post_meta($list_id, 'locked_list', 'yes');
-			}
-			echo $list_id;
+			$product_id_to_store = $variation_id;
+		}
 
-		} elseif ($list_title !== '') {
-			// Create a new list with this product
+		$variation_item = array();
+		if ( '' !== $variation_data_input ) {
+			$decoded_variation = json_decode( $variation_data_input, true );
+			if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded_variation ) ) {
+				wp_send_json_error( 'Invalid variation attributes.', 400 );
+				wp_die();
+			}
+			foreach ( $decoded_variation as $attribute_name => $attribute_value ) {
+				if ( ! is_scalar( $attribute_name ) || ! is_scalar( $attribute_value ) ) {
+					wp_send_json_error( 'Invalid variation attributes.', 400 );
+					wp_die();
+				}
+				$variation_item[ sanitize_key( (string) $attribute_name ) ] = sanitize_text_field( (string) $attribute_value );
+			}
+		}
+		$has_open_attributes = ! empty( $variation_item );
+		if ( $variation_id ) {
+			$open_variation_attributes = wc_get_product_variation_attributes( $variation_id );
+			$has_open_attributes = is_array( $open_variation_attributes ) && in_array( '', $open_variation_attributes, true );
+		}
+
+		$current_user_id = get_current_user_id();
+		if ( $list_id ) {
+			// Verify that an existing list belongs to the current account.
+			$list = get_post( $list_id );
+			if ( ! $list || 'b2bking_list' !== $list->post_type || (int) $list->post_author !== $current_user_id ) {
+				wp_send_json_error( 'Unauthorized.', 403 );
+				wp_die();
+			}
+
+			$existing = get_post_meta( $list_id, 'b2bking_purchase_list_details', true );
+			$existing = is_string( $existing ) ? $existing : '';
+			$existing .= $product_id_to_store . ':' . $quantity . '|';
+			update_post_meta( $list_id, 'b2bking_purchase_list_details', $existing );
+
+			$existing_variations = get_post_meta( $list_id, 'variation_data', true );
+			$existing_variations = is_array( $existing_variations ) ? $existing_variations : array();
+			$existing_variations[] = $variation_item;
+			update_post_meta( $list_id, 'variation_data', $existing_variations );
+			if ( $has_open_attributes ) {
+				update_post_meta( $list_id, 'locked_list', 'yes' );
+			}
+			echo (string) $list_id;
+
+		} elseif ( '' !== $list_title ) {
 			$new_list = array(
 				'post_title'  => $list_title,
 				'post_status' => 'publish',
 				'post_type'   => 'b2bking_list',
-				'post_author' => get_current_user_id(),
+				'post_author' => $current_user_id,
 			);
-			$new_list_id = wp_insert_post($new_list);
-			update_post_meta($new_list_id, 'b2bking_purchase_list_details', $product_id_to_store . ':' . $quantity . '|');
-			update_post_meta($new_list_id, 'locked_list', $has_open_attributes ? 'yes' : 'no');
-			update_post_meta($new_list_id, 'variation_data', array($variation_item));
-			do_action('b2bking_purchase_list_created', $new_list_id, get_current_user_id());
-			echo $new_list_id;
+			$new_list_id = wp_insert_post( $new_list, true );
+			if ( is_wp_error( $new_list_id ) || (int) $new_list_id <= 0 ) {
+				wp_send_json_error( 'Unable to create the purchase list.', 500 );
+				wp_die();
+			}
+			update_post_meta( $new_list_id, 'b2bking_purchase_list_details', $product_id_to_store . ':' . $quantity . '|' );
+			update_post_meta( $new_list_id, 'locked_list', $has_open_attributes ? 'yes' : 'no' );
+			update_post_meta( $new_list_id, 'variation_data', array( $variation_item ) );
+			do_action( 'b2bking_purchase_list_created', $new_list_id, $current_user_id );
+			echo (string) $new_list_id;
 
 		} else {
-			wp_send_json_error( 'Invalid parameters.' );
+			wp_send_json_error( 'Invalid parameters.', 400 );
 		}
 
 		exit();
