@@ -154,7 +154,7 @@ test('subaccount updates re-check parent eligibility and unslash permission valu
     'permissionViewConversations',
     'permissionViewLists',
   ]) {
-    assert.match(handler, new RegExp("sanitize_text_field\\( wp_unslash\\( \\(string\\) \$_POST\\['" + field + "'\\] \\) \\)"), field);
+    assert.match(handler, new RegExp("sanitize_text_field\\( wp_unslash\\( \\(string\\) \\$_POST\\['" + field + "'\\] \\) \\)"), field);
   }
 });
 
