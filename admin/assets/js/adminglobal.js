@@ -1309,19 +1309,40 @@
 
 			set_registration_fields_opacity();
 
+			// Insert server-rendered admin fragments without depending on jQuery DOM manipulation.
+			function insertAdminMarkup(selector, markup, position) {
+				if (!markup) {
+					return;
+				}
+				const template = document.createElement('template');
+				template.innerHTML = markup;
+				document.querySelectorAll(selector).forEach(function(target) {
+					const fragment = template.content.cloneNode(true);
+					if (position === 'after') {
+						target.insertAdjacentElement('afterend', fragment.firstElementChild);
+						if (fragment.childNodes.length) {
+							target.parentNode.insertBefore(fragment, target.nextSibling);
+						}
+					} else {
+						target.parentNode.insertBefore(fragment, target);
+					}
+				});
+			}
+
 			// toolbar
 			const toolbarhtml = b2bking.toolbarhtml;
-			if ( ($('body').hasClass('post-type-b2bking_rule') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_rule') ){
-				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			if ( ($('body').hasClass('post-type-b2bking_grule') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_grule') ){
-				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			if ( ($('body').hasClass('post-type-b2bking_offer') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_offer') ){
-				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			if ( ($('body').hasClass('post-type-b2bking_quote_field') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_quote_field') ){
-				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
+			const bodyClasses = document.body.classList;
+			if (
+				(bodyClasses.contains('post-type-b2bking_rule') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_rule') ||
+				(bodyClasses.contains('post-type-b2bking_grule') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_grule') ||
+				(bodyClasses.contains('post-type-b2bking_offer') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_offer') ||
+				(bodyClasses.contains('post-type-b2bking_quote_field') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_quote_field')
+			) {
+				insertAdminMarkup('.tablenav.top .tablenav-pages', toolbarhtml, 'before');
 			}
 			// to add toolbar, activate this code
 			/*
@@ -1335,39 +1356,39 @@
 
 			// searchbar
 			const searchbarhtml = b2bking.searchbarhtml;
-			if ( ($('body').hasClass('post-type-b2bking_offer') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_offer') ){
-				jQuery(searchbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			if ( ($('body').hasClass('post-type-b2bking_conversation') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_conversation') ){
-				jQuery(searchbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			if ( ($('body').hasClass('post-type-b2bking_rule') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_rule') ){
-				jQuery(searchbarhtml).insertBefore('.tablenav.top .tablenav-pages');
+			if (
+				(bodyClasses.contains('post-type-b2bking_offer') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_offer') ||
+				(bodyClasses.contains('post-type-b2bking_conversation') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_conversation') ||
+				(bodyClasses.contains('post-type-b2bking_rule') && bodyClasses.contains('b2bking_page_initial')) ||
+				bodyClasses.contains('b2bking_page_b2bking_rule')
+			) {
+				insertAdminMarkup('.tablenav.top .tablenav-pages', searchbarhtml, 'before');
 			}
 
 			const regformsvg = '<svg fill="#fff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" enable-background="new 0 0 52 52" xml:space="preserve"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <path d="M31.4,15.3h8.2c0.6,0,1.1-0.5,1.1-1.1l0,0c0-0.3-0.1-0.5-0.3-0.8L30.2,3.3C29.9,3.1,29.7,3,29.4,3l0,0 c-0.6,0-1.1,0.5-1.1,1.1v8.1C28.3,13.9,29.7,15.3,31.4,15.3z"></path> <path d="M49.5,25.7l-0.9-0.9c-0.6-0.6-1.5-0.6-2.2,0L34.5,36.7c-0.1,0.1,0,0.2,0,0.3v2.5c0,0.2,0,0.4,0.2,0.4h2.6 c0.1,0,0.2-0.1,0.3-0.1L49.5,28C50.2,27.2,50.2,26.3,49.5,25.7z"></path> <path d="M39.9,44.4h-1.8h-3.6h-1.7c-1.6,0-2.9-1.3-2.9-2.9v-5.4c0-0.8,0.2-1.6,0.9-2.1l9.5-9.5 c0.3-0.3,0.5-0.7,0.5-1.1v-2c0-0.8-0.7-1.5-1.5-1.5H28.3c-2.6,0-4.6-2.1-4.6-4.6V4.5C23.7,3.7,23,3,22.1,3H6.6C4.1,3,2,5.1,2,7.6 v36.8C2,46.9,4.1,49,6.6,49h29.4c2.2,0,4.2-1.6,4.6-3.7C40.7,44.9,40.3,44.4,39.9,44.4z M8.2,16.8c0-0.8,0.7-1.5,1.5-1.5h6.2 c0.9,0,1.5,0.7,1.5,1.5v1.5c0,0.8-0.7,1.5-1.5,1.5H9.7c-0.9,0-1.5-0.7-1.5-1.5V16.8z M23.7,36.7c0,0.8-0.7,1.5-1.5,1.5H9.7 c-0.9,0-1.5-0.7-1.5-1.5v-1.5c0-0.8,0.7-1.5,1.5-1.5h12.4c0.9,0,1.5,0.7,1.5,1.5V36.7z M26.8,27.5c0,0.8-0.7,1.5-1.5,1.5H9.7 c-0.9,0-1.5-0.7-1.5-1.5V26c0-0.8,0.7-1.5,1.5-1.5h15.5c0.9,0,1.5,0.7,1.5,1.5V27.5z"></path> </g> </g></svg>';
 
 			// add registration form shortcodes button
-			if ($('body').hasClass('post-type-b2bking_custom_field') && $('body').hasClass('b2bking_page_initial')){
-				jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
-				jQuery('.top .tablenav-pages').css('display','none');
-			} else {
-				if ($('body').hasClass('b2bking_page_b2bking_custom_field') && $('body').hasClass('b2bking_page_not_initial')){
-					jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
-					jQuery('.top .tablenav-pages').css('display','none');
-				}
+			const bodyClasses = document.body.classList;
+			const registrationButton = '<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons">' + regformsvg + '</span> &nbsp;&nbsp;' + b2bking.registration_form_shortcodes_text + '</button>';
+			const isCustomFieldInitial = bodyClasses.contains('post-type-b2bking_custom_field') && bodyClasses.contains('b2bking_page_initial');
+			const isCustomFieldAjax = bodyClasses.contains('b2bking_page_b2bking_custom_field') && bodyClasses.contains('b2bking_page_not_initial');
+			const isCustomRoleInitial = bodyClasses.contains('post-type-b2bking_custom_role') && bodyClasses.contains('b2bking_page_initial');
+			const isCustomRoleAjax = bodyClasses.contains('b2bking_page_b2bking_custom_role') && bodyClasses.contains('b2bking_page_not_initial');
+
+			if (isCustomFieldInitial || isCustomFieldAjax || isCustomRoleInitial || isCustomRoleAjax) {
+				insertAdminMarkup('.tablenav.top .tablenav-pages', registrationButton, 'before');
+				document.querySelectorAll('.top .tablenav-pages').forEach(function(element) {
+					element.style.display = 'none';
+				});
 			}
-			if ($('body').hasClass('post-type-b2bking_custom_role') && $('body').hasClass('b2bking_page_initial')){
-				jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
-				jQuery('.top .tablenav-pages').css('display','none');
-			} else {
-				if ($('body').hasClass('b2bking_page_b2bking_custom_role') && $('body').hasClass('b2bking_page_not_initial')){
-					jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertBefore('.tablenav.top .tablenav-pages');
-					jQuery('.top .tablenav-pages').css('display','none');
-				}
-			}
-			jQuery('<button id="b2bking_registration_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span></span> &nbsp;&nbsp;'+b2bking.registration_form_shortcodes_text+'</button>').insertAfter('.b2bking_registrationsettings_tab h2.block.header .content');
-			jQuery('<button id="b2bking_bulkorder_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span></span> &nbsp;&nbsp;'+b2bking.bulkorder_form_shortcodes_text+'</button>').insertAfter('.b2bking_bulkordersettings_tab h2.block.header .content');
+			insertAdminMarkup('.b2bking_registrationsettings_tab h2.block.header .content', registrationButton, 'after');
+			insertAdminMarkup(
+				'.b2bking_bulkordersettings_tab h2.block.header .content',
+				'<button id="b2bking_bulkorder_form_shortcode_button" type="button"><span class="dashicons">' + regformsvg + '</span> &nbsp;&nbsp;' + b2bking.bulkorder_form_shortcodes_text + '</button>',
+				'after'
+			);
 
 			// init group rules pro module
 			if (document.querySelectorAll('#b2bking_group_rules_pro_main_container').length === 1){
