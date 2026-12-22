@@ -8963,6 +8963,13 @@ class B2bking {
 				wp_send_json_error( 'Invalid subaccount email.', 400 );
 			}
 
+			$permission_fields = array( 'permissionBuy', 'permissionBuyApproval', 'permissionViewOrders', 'permissionViewSubscriptions', 'permissionViewOffers', 'permissionViewConversations', 'permissionViewLists' );
+		foreach ( $permission_fields as $permission_field ) {
+			if ( isset( $_POST[ $permission_field ] ) && ( ! is_scalar( $_POST[ $permission_field ] ) || ! in_array( (string) wp_unslash( $_POST[ $permission_field ] ), array( 'true', 'false', 'yes', 'no', '1', '0' ), true ) ) ) {
+				wp_send_json_error( 'Invalid subaccount permissions.', 400 );
+			}
+		}
+
 			if ( isset( $_POST['permissionBuy'] ) ) {
 				if ( ! is_scalar( $_POST['permissionBuy'] ) || ! in_array( (string) wp_unslash( $_POST['permissionBuy'] ), array( 'true', 'false', 'yes', 'no', '1', '0' ), true ) ) {
 					wp_send_json_error( 'Invalid subaccount permissions.', 400 );
@@ -9045,10 +9052,16 @@ class B2bking {
 
 
 				// custom FIELDS
-				$custom_field_names = apply_filters('b2bking_custom_new_subaccount_field_names', array());
-				foreach ($custom_field_names as $field_name){
-					$value = sanitize_text_field($_POST[$field_name]);
-					update_user_meta($user_id, apply_filters('b2bking_custom_field_meta', $field_name), $value);
+				$custom_field_names = apply_filters( 'b2bking_custom_new_subaccount_field_names', array() );
+				foreach ( $custom_field_names as $field_name ) {
+					if ( ! is_string( $field_name ) || ! isset( $_POST[ $field_name ] ) || ! is_scalar( $_POST[ $field_name ] ) ) {
+						continue;
+					}
+					$value = sanitize_text_field( wp_unslash( (string) $_POST[ $field_name ] ) );
+					$meta_key = apply_filters( 'b2bking_custom_field_meta', $field_name );
+					if ( is_string( $meta_key ) && '' !== $meta_key ) {
+						update_user_meta( $user_id, $meta_key, $value );
+					}
 				}
 
 				// set parent subaccount details meta
@@ -9143,6 +9156,13 @@ class B2bking {
 		$last_name = sanitize_text_field( wp_unslash( (string) $_POST['lastName'] ) );
 		$job_title = sanitize_text_field( wp_unslash( (string) $_POST['jobTitle'] ) );
 		$phone = sanitize_text_field( wp_unslash( (string) $_POST['phone'] ) );
+
+		$permission_fields = array( 'permissionBuy', 'permissionBuyApproval', 'permissionViewOrders', 'permissionViewSubscriptions', 'permissionViewOffers', 'permissionViewConversations', 'permissionViewLists' );
+		foreach ( $permission_fields as $permission_field ) {
+			if ( isset( $_POST[ $permission_field ] ) && ( ! is_scalar( $_POST[ $permission_field ] ) || ! in_array( (string) wp_unslash( $_POST[ $permission_field ] ), array( 'true', 'false', 'yes', 'no', '1', '0' ), true ) ) ) {
+				wp_send_json_error( 'Invalid subaccount permissions.', 400 );
+			}
+		}
 		
 		if (isset($_POST['permissionBuy'])){
 			$permission_buy = sanitize_text_field($_POST['permissionBuy']);
@@ -9196,10 +9216,16 @@ class B2bking {
 			update_user_meta($subaccount_id, 'b2bking_account_permission_view_lists', $permission_view_lists); // true or false
 		}
 		
-		$custom_field_names = apply_filters('b2bking_custom_new_subaccount_field_names', array());
-		foreach ($custom_field_names as $field_name){
-			$value = sanitize_text_field($_POST[$field_name]);
-			update_user_meta($subaccount_id, apply_filters('b2bking_custom_field_meta', $field_name), $value);
+		$custom_field_names = apply_filters( 'b2bking_custom_new_subaccount_field_names', array() );
+		foreach ( $custom_field_names as $field_name ) {
+			if ( ! is_string( $field_name ) || ! isset( $_POST[ $field_name ] ) || ! is_scalar( $_POST[ $field_name ] ) ) {
+				continue;
+			}
+			$value = sanitize_text_field( wp_unslash( (string) $_POST[ $field_name ] ) );
+			$meta_key = apply_filters( 'b2bking_custom_field_meta', $field_name );
+			if ( is_string( $meta_key ) && '' !== $meta_key ) {
+				update_user_meta( $subaccount_id, $meta_key, $value );
+			}
 		}
 		$update_result = wp_update_user([
 			'ID' => $subaccount_id,
