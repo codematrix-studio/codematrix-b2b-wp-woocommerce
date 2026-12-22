@@ -2139,3 +2139,26 @@ test('sortable page detection and dashboard failsafe use native DOM APIs', () =>
   assert.ok(failsafe.includes("dashboardWrapper.style.display = 'block'"));
   assert.ok(!failsafe.includes("jQuery('.b2bking_dashboard_page_wrapper')"));
 });
+
+
+test('dashboard and reports initialization use native DOM APIs', () => {
+  const dashboard = source
+    .split('// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.')[1]
+    .split('// toolbar')[0];
+  const moduleInitialization = source
+    .split('// init group rules pro module')[1]
+    .split('function initialize_on_b2bking_page_load()')[0];
+
+  assert.ok(dashboard.includes("document.querySelector('.b2bkingpreloader')"));
+  assert.ok(dashboard.includes("document.getElementById('b2bking_admin_dashboard-css')"));
+  assert.ok(dashboard.includes("document.createElement('link')"));
+  assert.ok(dashboard.includes("chartistStylesheet.insertAdjacentElement('afterend', dashboardStylesheet)"));
+  assert.ok(dashboard.includes("document.body.classList.contains('b2bking_page_b2bking_reports')"));
+  assert.ok(dashboard.includes("document.querySelector('.b2bking_reports_page_wrapper')"));
+  assert.ok(dashboard.includes("document.getElementById('b2bking_reports_link_thismonth')?.click()"));
+  assert.ok(!dashboard.includes("jQuery('.b2bking_reports_page_wrapper')"));
+  assert.ok(!dashboard.includes("jQuery('#b2bking_admin_dashboard-css')"));
+  assert.ok(moduleInitialization.includes("document.querySelectorAll('#b2bking_group_rules_pro_main_container')"));
+  assert.ok(moduleInitialization.includes("document.querySelectorAll('.b2bking-early-access-container')"));
+  assert.ok(!moduleInitialization.includes("jQuery('#b2bking_group_rules_pro_main_container')"));
+});
