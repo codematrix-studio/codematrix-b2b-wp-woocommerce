@@ -786,7 +786,7 @@ const downloadOfferHandler = source
 
 test('offer email and download handlers use immutable request and document references', () => {
   for (const declaration of [
-    "const attachPdf = $('#b2bking_email_offer_attach_pdf').is(':checked');",
+    "const attachPdf = document.getElementById('b2bking_email_offer_attach_pdf')?.checked || false;",
     'const datavar = {',
     'const docDefinition = window.b2bkingGenerateOfferPdfDefinition();'
   ]) {
@@ -868,7 +868,7 @@ const dynamicRuleVisibilityHelpers = source
   .split('showHideMultipleUsersSelector();')[0];
 
 test('product and dynamic-rule visibility helpers use immutable selector snapshots', () => {
-  assert.ok(productVisibilityInitializer.includes('const selectedValue = $("#b2bking_product_visibility_override")'));
+  assert.ok(productVisibilityInitializer.includes("const visibilitySelect = document.getElementById('b2bking_product_visibility_override');"));
   assert.ok(!productVisibilityInitializer.includes('let selectedValue ='));
   for (const declaration of [
     "const selectedValue = $('#b2bking_rule_select_agents_who').val();",
