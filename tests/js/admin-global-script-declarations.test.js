@@ -1442,9 +1442,9 @@ const roleQuickEditCloseHandler = source
 
 test('role quick edit open and close use immutable DOM references', () => {
   for (const declaration of [
-    'const row = $(this).parent();',
-    "const startingtextfield = row.find('.b2bking_text');",
-    "const edittextinput = row.find('.b2bking_edit_role_input');"
+    'const row = this.parentElement;',
+    "const startingtextfield = row.querySelector('.b2bking_text');",
+    "const edittextinput = row.querySelector('.b2bking_edit_role_input');"
   ]) {
     assert.ok(roleQuickEditOpenHandler.includes(declaration));
   }
@@ -1464,10 +1464,10 @@ const roleSaveHandler = source
 
 test('role save uses immutable selected role and rollback request snapshots', () => {
   for (const declaration of [
-    'const newrole = $(this).val();',
-    "const newtext = $(this).find('option:selected').text();",
-    "const previousRoleText = $(this).parent().find('.b2bking_text').text();",
-    'const roleSelect = $(this);',
+    'const newrole = roleSelect.value;',
+    'const selectedOption = roleSelect.options[roleSelect.selectedIndex];',
+    "const previousRoleText = roleText ? roleText.textContent : '';",
+    'const roleSelect = this;',
     'const datavar = {'
   ]) {
     assert.ok(roleSaveHandler.includes(declaration));
@@ -1481,7 +1481,7 @@ test('role save uses immutable selected role and rollback request snapshots', ()
   ]) {
     assert.ok(!roleSaveHandler.includes(oldDeclaration));
   }
-  assert.ok(roleSaveHandler.includes('roleSelect.css(\'display\', \'block\');'));
+  assert.ok(roleSaveHandler.includes('roleSelect.style.display = 'block';'));
 });
 
 
@@ -1496,7 +1496,7 @@ const labelQuickEditOpenHandler = source
   .split('// save label text on focusout, eand on enter')[0];
 
 test('role close and label edit handlers use immutable DOM snapshots', () => {
-  assert.ok(roleFocusoutHandler.includes("const edittextinput = row.find('.b2bking_edit_role_input');"));
+  assert.ok(roleFocusoutHandler.includes("const edittextinput = row.querySelector('.b2bking_edit_role_input');"));
   assert.ok(!roleFocusoutHandler.includes('let edittextinput ='));
   assert.ok(roleEnterHandler.includes('const code = e.keyCode || e.which;'));
   assert.ok(!roleEnterHandler.includes('var code ='));
