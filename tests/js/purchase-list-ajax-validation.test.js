@@ -86,3 +86,34 @@ test('saving the cart as a purchase list requires a logged-in user, WooCommerce 
   assert.match(handler, /wp_insert_post\( \$purchase_list, true \)/);
   assert.match(handler, /is_wp_error\( \$purchase_list_id \)/);
 });
+
+test('purchase list download streams CSV only after nonce, login and account-family authorization', () => {
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  assert.match(handler, /check_ajax_referer\( 'b2bking_security_nonce', 'security', false \)/);
+  assert.match(handler, /! is_user_logged_in\(\)/);
+  assert.match(handler, /is_scalar\( \$_GET\['list'\] \)/);
+  assert.match(handler, /ctype_digit\( \$list_input \)/);
+  assert.match(handler, /'b2bking_list' !== \$list->post_type/);
+  assert.match(handler, /'publish' !== \$list->post_status/);
+  assert.match(handler, /in_array\( \(int\) \$list->post_author, \$allowed_accounts, true \)/);
+  assert.match(handler, /b2bking_account_permission_view_lists/);
+});
+
+test('purchase list download exports only valid products and quantities to CSV', () => {
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  assert.match(handler, /is_string\( \$list_details \)/);
+  assert.match(handler, /count\( \$item \) !== 2/);
+  assert.match(handler, /! ctype_digit\( trim\( \$item\[0\] \) \)/);
+  assert.match(handler, /! is_finite\( \(float\) \$item\[1\] \)/);
+  assert.match(handler, /wc_get_product\( \$product_id \)/);
+  assert.match(handler, /fputcsv\( \$output/);
+  assert.match(handler, /sanitize_file_name\( 'purchase-list-' \. \$list_id \. '\.csv' \)/);
+  assert.match(handler, /headers_sent\(\)/);
+  assert.match(handler, /'X-Content-Type-Options: nosniff'/);
+  assert.match(handler, /array\( '=', '\+', '-', '@'/);
+});
+
+test('purchase list download is registered to the implemented AJAX handler', () => {
+  assert.match(php, /add_action\( 'wp_ajax_b2bkingdownloadpurchaselist', array\(\$this, 'b2bkingdownloadpurchaselist'\) \)/);
+  assert.match(php, /function b2bkingdownloadpurchaselist\(\)/);
+});
