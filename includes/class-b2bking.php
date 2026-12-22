@@ -13877,19 +13877,29 @@ class B2bking {
 			wp_die();
 		}
 
-		$source_id = isset($_POST['option_first']) ? intval($_POST['option_first']) : 0;
-		$target_id = isset($_POST['option_second']) ? intval($_POST['option_second']) : 0;
+		$source_input = isset( $_POST['option_first'] ) && is_scalar( $_POST['option_first'] ) ? trim( (string) wp_unslash( $_POST['option_first'] ) ) : '';
+		$target_input = isset( $_POST['option_second'] ) && is_scalar( $_POST['option_second'] ) ? trim( (string) wp_unslash( $_POST['option_second'] ) ) : '';
+		$source_id = ctype_digit( $source_input ) ? absint( $source_input ) : 0;
+		$target_id = ctype_digit( $target_input ) ? absint( $target_input ) : 0;
 
-		if (!$source_id || !$target_id || $source_id === $target_id || !get_userdata($source_id) || !get_userdata($target_id)) {
-			wp_send_json_error(array('message' => esc_html__('Please select two different, valid accounts.', 'b2bking')));
+		if ( ! $source_id || ! $target_id || $source_id === $target_id || ! get_userdata( $source_id ) || ! get_userdata( $target_id ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Please select two different, valid accounts.', 'b2bking' ) ), 400 );
 		}
 
-		if (intval(get_user_meta($target_id, 'b2bking_account_parent', true)) === $source_id) {
-			wp_send_json_error(array('message' => esc_html__('The target account cannot be a subaccount of the source account.', 'b2bking')));
+		// Moving children beneath one of their own descendants would create a cycle.
+		$ancestor_id = $target_id;
+		$visited_ancestors = array();
+		while ( $ancestor_id && ! in_array( $ancestor_id, $visited_ancestors, true ) ) {
+			if ( $ancestor_id === $source_id ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'The target account cannot be a subaccount of the source account.', 'b2bking' ) ), 400 );
+			}
+			$visited_ancestors[] = $ancestor_id;
+			$ancestor_id = absint( get_user_meta( $ancestor_id, 'b2bking_account_parent', true ) );
 		}
 
-		$subaccounts_list = get_user_meta($source_id, 'b2bking_subaccounts_list', true);
-		$source_subaccounts_array = array_filter(array_map('trim', explode(',', $subaccounts_list)));
+		$subaccounts_list = get_user_meta( $source_id, 'b2bking_subaccounts_list', true );
+		$subaccounts_list = is_string( $subaccounts_list ) ? $subaccounts_list : '';
+		$source_subaccounts_array = array_filter( array_map( 'trim', explode( ',', $subaccounts_list ) ) );
 		$subaccount_ids = array();
 		$skipped_count = 0;
 		foreach ($source_subaccounts_array as $subaccount_id) {
