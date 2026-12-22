@@ -2006,6 +2006,14 @@ $customer_pricing_import_previous_user = get_current_user_id();
 $customer_pricing_import_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 $customer_pricing_import_admin_id = ! empty( $customer_pricing_import_admin_ids ) ? (int) $customer_pricing_import_admin_ids[0] : 1;
 $customer_pricing_import_nonce = wp_create_nonce( 'b2bking_price_security' );
+$customer_pricing_import_output = '';
+$customer_pricing_import_redirect = '';
+$customer_pricing_import_exception = '';
+$customer_pricing_imported_values = array();
+$customer_pricing_import_file = '';
+$customer_pricing_import_server_process = null;
+$customer_pricing_import_endpoint_path = '';
+try {
 $customer_pricing_import_endpoint_name = 'codematrix-price-import-' . wp_generate_password( 16, false, false ) . '.php';
 $customer_pricing_import_endpoint_path = ABSPATH . $customer_pricing_import_endpoint_name;
 $customer_pricing_import_endpoint_code = "<?php\n";
@@ -2057,16 +2065,11 @@ $customer_pricing_import_file = tempnam( sys_get_temp_dir(), 'b2bking-price-impo
 if ( false === $customer_pricing_import_file || false === file_put_contents( $customer_pricing_import_file, $customer_pricing_import_csv ) ) {
 	throw new RuntimeException( 'Could not prepare the CSV upload fixture.' );
 }
-$customer_pricing_import_output = '';
-$customer_pricing_import_redirect = '';
-$customer_pricing_import_exception = '';
-$customer_pricing_imported_values = array();
 $customer_pricing_export_stdout = '';
 $customer_pricing_export_stderr = '';
 $customer_pricing_export_exit_code = -1;
 $customer_pricing_export_error = '';
-try {
-	if ( ! function_exists( 'curl_init' ) || ! class_exists( 'CURLFile' ) ) {
+if ( ! function_exists( 'curl_init' ) || ! class_exists( 'CURLFile' ) ) {
 		throw new RuntimeException( 'The PHP cURL extension is required for the real multipart upload test.' );
 	}
 	$customer_pricing_import_curl = curl_init( 'http://127.0.0.1:' . $customer_pricing_import_server_port . '/' . rawurlencode( $customer_pricing_import_endpoint_name ) );
@@ -2151,18 +2154,12 @@ try {
 	}
 	$customer_pricing_import_exception = $exception->getMessage();
 } finally {
-	if ( is_string( $customer_pricing_import_file ) && file_exists( $customer_pricing_import_file ) ) { unlink( $customer_pricing_import_file ); }
-	if ( is_string( $customer_pricing_import_endpoint_path ) && file_exists( $customer_pricing_import_endpoint_path ) ) { unlink( $customer_pricing_import_endpoint_path ); }
+	if ( isset( $customer_pricing_import_file ) && is_string( $customer_pricing_import_file ) && '' !== $customer_pricing_import_file && file_exists( $customer_pricing_import_file ) ) { unlink( $customer_pricing_import_file ); }
+	if ( isset( $customer_pricing_import_endpoint_path ) && is_string( $customer_pricing_import_endpoint_path ) && '' !== $customer_pricing_import_endpoint_path && file_exists( $customer_pricing_import_endpoint_path ) ) { unlink( $customer_pricing_import_endpoint_path ); }
 	if ( isset( $customer_pricing_import_server_process ) && is_resource( $customer_pricing_import_server_process ) ) { proc_terminate( $customer_pricing_import_server_process ); proc_close( $customer_pricing_import_server_process ); }
 	if ( isset( $customer_pricing_import_server_pipes[1] ) && is_resource( $customer_pricing_import_server_pipes[1] ) ) { fclose( $customer_pricing_import_server_pipes[1] ); }
 	if ( isset( $customer_pricing_import_server_pipes[2] ) && is_resource( $customer_pricing_import_server_pipes[2] ) ) { fclose( $customer_pricing_import_server_pipes[2] ); }
 	wp_set_current_user( $customer_pricing_import_previous_user );
-	$_POST = $customer_pricing_import_previous_post;
-	$_FILES = $customer_pricing_import_previous_files;
-	wp_set_current_user( $customer_pricing_import_previous_user );
-	if ( is_string( $customer_pricing_import_file ) && file_exists( $customer_pricing_import_file ) ) {
-		unlink( $customer_pricing_import_file );
-	}
 	foreach ( $customer_pricing_import_original_meta as $meta_key => $meta_value ) {
 		if ( '' === $meta_value || null === $meta_value ) {
 			delete_post_meta( $customer_pricing_import_product_id, $meta_key );
