@@ -4048,14 +4048,22 @@
 
 		// Tools
 		addNativeDelegatedHandler('click', '.b2bking_price_import_batch_button', function() {
-			const method = $(this).data('method');
-			const page = $(this).closest('.b2bking_price_import_page');
-			page.find('.b2bking_price_import_flow').each(function() {
-				$(this).prop('hidden', $(this).data('method') !== method);
+			const method = this.dataset.method;
+			const page = this.closest('.b2bking_price_import_page');
+			if (!page) return;
+
+			const flows = Array.from(page.querySelectorAll('.b2bking_price_import_flow'));
+			const flow = flows.find(function(item) {
+				return item.dataset.method === method;
 			});
-			const flow = page.find('.b2bking_price_import_flow[data-method="'+method+'"]');
-			flow.find('button').first()[0].focus({preventScroll: true});
-			flow[0].scrollIntoView({block: 'nearest'});
+
+			flows.forEach(function(item) {
+				item.hidden = item.dataset.method !== method;
+			});
+
+			const firstButton = flow ? flow.querySelector('button') : null;
+			if (firstButton) firstButton.focus({preventScroll: true});
+			if (flow) flow.scrollIntoView({block: 'nearest'});
 		});
 
 		// On clicking download price list
