@@ -61,3 +61,14 @@ test('customer editor validates the target customer and editable custom fields',
   assert.match(editor, /'publish' !== get_post_status\(\s*\$group\s*\)/);
   assert.match(editor, /'b2cuser' === \$group_input/);
 });
+
+test('subaccount switching validates scalar numeric account IDs and guards WooCommerce cart access', () => {
+  const login = methodBody('b2bkingloginsubaccount', 'b2bkingswitchtoagent');
+  const back = methodBody('b2bkingswitchtoagent', 'b2bkingsaveordercustomer');
+  assert.match(login, /is_scalar\(\s*\$_POST\['customer'\]\s*\)/);
+  assert.match(login, /absint\(\s*wp_unslash\(\s*\$_POST\['customer'\]\s*\)\s*\)/);
+  assert.match(back, /is_scalar\(\s*\$_POST\['agent'\]\s*\)/);
+  assert.match(back, /Invalid account-switch details/);
+  assert.equal((login.match(/function_exists\( 'WC' \)/g) || []).length, 1);
+  assert.equal((back.match(/function_exists\( 'WC' \)/g) || []).length, 1);
+});
