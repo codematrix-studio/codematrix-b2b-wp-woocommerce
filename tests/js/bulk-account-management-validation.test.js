@@ -57,3 +57,15 @@ test('subaccount transfer requires valid non-privileged parent accounts and dire
   assert.match(handler, /! \$parent_id \|\| \( \$parent_id !== \$source_id && \$parent_id !== \$target_id \)/);
   assert.match(handler, /user_can\( \$subaccount_id, 'manage_woocommerce' \)/);
 });
+
+test('bulk variation price updates validate published group, variable product and price type', () => {
+  const handler = methodBody('b2bkingbulksetvariationprices', 'b2bkingdownloadpricelist');
+  assert.match(handler, /is_scalar\( \$_POST\['group_id'\] \)/);
+  assert.match(handler, /'b2bking_group' !== get_post_type\( \$groupid \)/);
+  assert.match(handler, /'publish' !== get_post_status\( \$groupid \)/);
+  assert.match(handler, /'product' !== get_post_type\( \$productid \)/);
+  assert.match(handler, /in_array\( \$regularsale, array\( 'regular', 'sale', 'tiered' \), true \)/);
+  assert.match(handler, /is_type\( 'variable' \)/);
+  assert.match(handler, /'product_variation' !== get_post_type\( \$variation_id \)/);
+  assert.match(handler, /clear_caches_transients/);
+});
