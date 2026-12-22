@@ -57,4 +57,7 @@ test('customer editor validates the target customer and editable custom fields',
   assert.match(editor, /get_userdata\(\s*\$user_id\s*\)/);
   assert.match(editor, /'b2bking_custom_field' !== get_post_type\(\s*\$field_id\s*\)/);
   assert.match(editor, /current_user_can\(\s*'edit_post',\s*\$field_id\s*\)/);
+  assert.match(editor, /'b2bking_group' !== get_post_type\(\s*\$group\s*\)/);
+  assert.match(editor, /'publish' !== get_post_status\(\s*\$group\s*\)/);
+  assert.match(editor, /'b2cuser' === \$group_input/);
 });
