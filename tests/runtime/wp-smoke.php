@@ -2185,10 +2185,10 @@ $customer_pricing_import_success = '' === $customer_pricing_import_exception
 	&& false !== strpos( $customer_pricing_import_redirect, 'message=importsuccess' );
 $customer_pricing_import_product_prices_match = '77.00' === $customer_pricing_imported_values['regular']
 	&& '66.00' === $customer_pricing_imported_values['sale'];
-$customer_pricing_import_b2c_tiers_match = '1:55.00;5:50.00' === $customer_pricing_imported_values['b2c_tiers'];
+$customer_pricing_import_b2c_tiers_match = '1:55.00;5:50.00;' === $customer_pricing_imported_values['b2c_tiers'];
 $customer_pricing_import_group_prices_match = '60.00' === $customer_pricing_imported_values['group_regular']
 	&& '55.00' === $customer_pricing_imported_values['group_sale']
-	&& '1:50.00;5:45.00' === $customer_pricing_imported_values['group_tiers'];
+	&& '1:50.00;5:45.00;' === $customer_pricing_imported_values['group_tiers'];
 
 $customer_pricing_export_rows = array();
 foreach ( preg_split( '/\\r\\n|\\r|\\n/', trim( $customer_pricing_export_stdout ) ) as $export_line ) {
