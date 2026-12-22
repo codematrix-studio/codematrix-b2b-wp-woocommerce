@@ -5524,14 +5524,23 @@ class B2bking {
 
 	public function b2bkingsaveordercustomer(){
 		// Check security nonce.
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
 		}
 
-		$customer = sanitize_text_field($_POST['customer']);
-		update_user_meta(get_current_user_id(), 'b2bking_backend_customer_order_search', $customer);
+		$customer_input = isset( $_POST['customer'] ) && is_scalar( $_POST['customer'] )
+			? trim( (string) wp_unslash( $_POST['customer'] ) )
+			: null;
+		if ( null === $customer_input || ( '' !== $customer_input && ! ctype_digit( $customer_input ) ) ) {
+			wp_send_json_error( 'Invalid customer selection.', 400 );
+		}
 
+		$customer_id = '' === $customer_input ? 0 : absint( $customer_input );
+		if ( $customer_id && ! get_userdata( $customer_id ) ) {
+			wp_send_json_error( 'Selected customer does not exist.', 400 );
+		}
+
+		update_user_meta( get_current_user_id(), 'b2bking_backend_customer_order_search', $customer_id );
 	}
 
 	// Auto-apply Tax Exemption dynamic rules to manual backend orders.
@@ -5664,9 +5673,24 @@ class B2bking {
 			wp_die();
 		}
 
+		// Validate the offer before reading its recipient settings or sending messages.
+		$offer_id_input = isset( $_POST['offerid'] ) && is_scalar( $_POST['offerid'] )
+			? trim( (string) wp_unslash( $_POST['offerid'] ) )
+			: '';
+		$offer_id = ctype_digit( $offer_id_input ) ? absint( $offer_id_input ) : 0;
+		if ( ! $offer_id || 'b2bking_offer' !== get_post_type( $offer_id ) || ! current_user_can( 'edit_post', $offer_id ) ) {
+			wp_send_json_error( 'Invalid or unauthorized offer.', 403 );
+		}
+
+		$offer_link_input = isset( $_POST['offerlink'] ) && is_scalar( $_POST['offerlink'] )
+			? wp_unslash( $_POST['offerlink'] )
+			: '';
+		$offer_link = esc_url_raw( $offer_link_input );
+		if ( '' === $offer_link ) {
+			wp_send_json_error( 'Invalid offer link.', 400 );
+		}
+
 		// get all recipients of the offer
-		$offer_id = sanitize_text_field($_POST['offerid']);
-		$offer_link = $_POST['offerlink'];
 		$emails_send_to = array();
 		$emails_send_to_guest = array();
 		
@@ -5676,8 +5700,12 @@ class B2bking {
 		$temp_dir = '';
 		
 		// Process PDF if provided and attachment is requested
-		if ($attach_pdf && isset($_POST['pdfdata']) && !empty($_POST['pdfdata'])) {
-			$pdf_base64 = wp_unslash($_POST['pdfdata']);
+		if ( $attach_pdf && isset( $_POST['pdfdata'] ) && is_scalar( $_POST['pdfdata'] ) && ! empty( $_POST['pdfdata'] ) ) {
+			$pdf_base64 = (string) wp_unslash( $_POST['pdfdata'] );
+			// Avoid excessive memory and disk use from oversized AJAX attachments.
+			if ( strlen( $pdf_base64 ) > 15 * 1024 * 1024 ) {
+				wp_send_json_error( 'The offer PDF is too large.', 413 );
+			}
 			$pdf_base64 = preg_replace('/\s+/', '', $pdf_base64);
 			$pdf_binary = base64_decode($pdf_base64, true);
 			
