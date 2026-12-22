@@ -69,7 +69,7 @@ test('save-cart endpoint confirms post insertion before storing metadata or retu
   assert.ok(saveCartEndpoint.includes('(int) $purchase_list_id <= 0'));
   assert.ok(
     saveCartEndpoint.indexOf('Unable to create the purchase list.') <
-    saveCartEndpoint.indexOf("update_post_meta($purchase_list_id, 'b2bking_purchase_list_details'")
+    saveCartEndpoint.indexOf("update_post_meta( $purchase_list_id, 'b2bking_purchase_list_details'")
   );
   assert.ok(saveCartEndpoint.includes('echo (string) $purchase_list_id;'));
   assert.ok(!saveCartEndpoint.includes("echo 'success';"));
