@@ -17968,8 +17968,21 @@ class B2bking {
 			wp_die();
 		}
 
-		$search_term = isset($_REQUEST['search']) ? sanitize_text_field($_REQUEST['search']) : '';
-		$search_types = isset($_REQUEST['types']) ? $_REQUEST['types'] : array('products', 'categories', 'tags');
+		$search_input = isset( $_REQUEST['search'] ) && is_scalar( $_REQUEST['search'] ) ? wp_unslash( (string) $_REQUEST['search'] ) : '';
+		$search_term = sanitize_text_field( $search_input );
+		$search_types_input = isset( $_REQUEST['types'] ) && is_array( $_REQUEST['types'] )
+			? wp_unslash( $_REQUEST['types'] )
+			: ( isset( $_REQUEST['types'] ) ? array() : array( 'products', 'categories', 'tags' ) );
+		$allowed_search_types = array( 'products', 'categories', 'tags', 'brands' );
+		$search_types = array();
+		foreach ( $search_types_input as $search_type ) {
+			if ( is_scalar( $search_type ) ) {
+				$search_type = sanitize_key( (string) $search_type );
+				if ( in_array( $search_type, $allowed_search_types, true ) && ! in_array( $search_type, $search_types, true ) ) {
+					$search_types[] = $search_type;
+				}
+			}
+		}
 		$results = array();
 		
 		// Check for exact search (format: exact1234)
@@ -17980,7 +17993,8 @@ class B2bking {
 			$exact_product_id = str_replace('exact', '', $search_term);
 		}
 
-		$products_results_number = apply_filters('b2bking_product_search_results', 20);
+		$products_results_number = apply_filters( 'b2bking_product_search_results', 20 );
+		$products_results_number = is_numeric( $products_results_number ) ? min( 100, max( 1, absint( $products_results_number ) ) ) : 20;
 
 		if (!empty($search_term) && (strlen($search_term) >= 3 || $exact_search)) {
 			
@@ -18134,6 +18148,9 @@ class B2bking {
 					'number' => $products_results_number,
 					'hide_empty' => false
 				));
+				if ( is_wp_error( $categories ) ) {
+					$categories = array();
+				}
 				
 				foreach ($categories as $category) {
 					$results[] = array(
@@ -18153,6 +18170,9 @@ class B2bking {
 					'number' => $products_results_number,
 					'hide_empty' => false
 				));
+				if ( is_wp_error( $tags ) ) {
+					$tags = array();
+				}
 				
 				foreach ($tags as $tag) {
 					$results[] = array(
@@ -18173,6 +18193,9 @@ class B2bking {
 					'number' => $products_results_number,
 					'hide_empty' => false
 				));
+				if ( is_wp_error( $brands ) ) {
+					$brands = array();
+				}
 				
 				foreach ($brands as $brand) {
 					$results[] = array(
