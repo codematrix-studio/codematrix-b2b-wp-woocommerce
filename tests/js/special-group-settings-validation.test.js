@@ -5,6 +5,11 @@ const { test } = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const adminJs = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/assets/js/adminglobal.js'),
+  'utf8'
+);
+
 const php = fs.readFileSync(
   path.resolve(__dirname, '../../includes/class-b2bking.php'),
   'utf8'
@@ -33,3 +38,13 @@ for (const [handlerName, nextName, prefix] of [
     assert.ok(!handler.includes('intval($user_setting)'));
   });
 }
+
+
+test('special-group settings serialize checkbox values with native DOM', () => {
+  const handlers = adminJs.split("addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button'")[1]
+    .split('/* Product Visibility */')[0];
+  assert.equal((handlers.match(/document\.querySelectorAll\('input\[type="checkbox"\]'\)/g) || []).length, 2);
+  assert.equal((handlers.match(/checkbox\.checked \? 1 : 0/g) || []).length, 2);
+  assert.doesNotMatch(handlers, /\$\(["']input:checkbox["']\)/);
+  assert.doesNotMatch(handlers, /\$\(this\)\.attr\('name'\)/);
+});
