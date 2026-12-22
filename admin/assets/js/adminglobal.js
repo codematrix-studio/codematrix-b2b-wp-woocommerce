@@ -857,7 +857,6 @@
 				{ selector: '.b2bking_go_edit_roles', page: 'edit_b2bking_custom_role', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_custom_role .page-title-action', b2bking.roles_link, 'b2bking_go_edit_roles'); } },
 				{ selector: '.b2bking_go_edit_fields', page: 'edit_b2bking_custom_field', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_custom_field .page-title-action', b2bking.roles_link, 'b2bking_go_edit_fields'); } },
 				{ selector: '.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_go_edit_groups', page: 'edit_b2bking_group', after: function() {
-					const backLink = '<a href="' + b2bking.groupspage + '" class="page-title-action b2bking_go_groups">' + b2bking.goback_text + '</a>';
 					setTimeout(function() { insertAdminBackLink('.page-title-action', b2bking.groupspage, 'b2bking_go_groups'); }, 650);
 				} }
 			];
