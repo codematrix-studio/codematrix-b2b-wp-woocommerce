@@ -5578,7 +5578,7 @@ class B2bking {
 		}
 		$field_id = isset( $_POST['fieldid'] ) && is_scalar( $_POST['fieldid'] ) ? absint( wp_unslash( $_POST['fieldid'] ) ) : 0;
 		$new_role = isset( $_POST['role'] ) && is_scalar( $_POST['role'] ) ? sanitize_text_field( wp_unslash( $_POST['role'] ) ) : '';
-		if ( ! $field_id || ! current_user_can( 'edit_post', $field_id ) || 'b2bking_custom_field' !== get_post_type( $field_id ) ) {
+		if ( ! $field_id || ! current_user_can( 'edit_post', $field_id ) || ! in_array( get_post_type( $field_id ), array( 'b2bking_custom_field', 'b2bking_quote_field' ), true ) ) {
 			wp_send_json_error( 'Invalid or unauthorized field.', 403 );
 		}
 		update_post_meta( $field_id, 'b2bking_custom_field_registration_role', $new_role );
@@ -5604,30 +5604,21 @@ class B2bking {
 		wp_send_json_success();
 	}
 	public function b2bkingsavefieldlabel(){
-		// Check security nonce. 
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
 		}
-
-		// Capability check
-		if (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){
-			wp_send_json_error( 'Failed capability check.' );
-			wp_die();
+		if ( ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) ) ) {
+			wp_send_json_error( 'Failed capability check.', 403 );
 		}
-
-		$text = sanitize_text_field($_POST['text']); // true or false
-		$fieldid = intval($_POST['fieldid']); 
-
-		update_post_meta( $fieldid, 'b2bking_custom_field_field_label', $text);
-
-		b2bking()->update_title($text, $fieldid);
-
-
-		echo 'success';
-		exit();
+		$field_id = isset( $_POST['fieldid'] ) && is_scalar( $_POST['fieldid'] ) ? absint( wp_unslash( $_POST['fieldid'] ) ) : 0;
+		$text = isset( $_POST['text'] ) && is_scalar( $_POST['text'] ) ? sanitize_text_field( wp_unslash( $_POST['text'] ) ) : '';
+		if ( ! $field_id || ! current_user_can( 'edit_post', $field_id ) || ! in_array( get_post_type( $field_id ), array( 'b2bking_custom_field', 'b2bking_quote_field' ), true ) ) {
+			wp_send_json_error( 'Invalid or unauthorized field.', 403 );
+		}
+		update_post_meta( $field_id, 'b2bking_custom_field_field_label', $text );
+		b2bking()->update_title( $text, $field_id );
+		wp_send_json_success();
 	}
-
 	public function b2bkingduplicatefield(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
