@@ -2546,13 +2546,9 @@
 	            security: b2bking.security,
 	        };
 
-    		$("input:checkbox").each(function(){
-    			const name = $(this).attr('name');
-    			if ($(this).is(':checked')){
-    				datavar[name] = 1;
-    			} else {
-    				datavar[name] = 0;
-    			}
+    		document.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+				const name = checkbox.getAttribute('name') || undefined;
+				datavar[name] = checkbox.checked ? 1 : 0;
             });
 
 			const Toast = Swal.mixin({
@@ -2761,13 +2757,9 @@
 	            security: b2bking.security,
 	        };
 
-    		$("input:checkbox").each(function(){
-    			const name = $(this).attr('name');
-    			if ($(this).is(':checked')){
-    				datavar[name] = 1;
-    			} else {
-    				datavar[name] = 0;
-    			}
+    		document.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+				const name = checkbox.getAttribute('name') || undefined;
+				datavar[name] = checkbox.checked ? 1 : 0;
             });
 
            const Toast = Swal.mixin({
