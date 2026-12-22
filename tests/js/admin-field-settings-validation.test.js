@@ -169,3 +169,27 @@ test('registration field duplication validates ID, supported type, and per-post 
   assert.match(handler, /b2bking_quote_field/);
   assert.match(handler, /current_user_can\( 'edit_post', \$fieldid \)/);
 });
+
+
+test('CRM AJAX handlers validate customer and attachment IDs before accessing records', () => {
+  const panel = methodBody('b2bking_crm_panel_ajax', 'b2bking_crm_download_file_ajax');
+  assert.match(panel, /is_scalar\( \\$_POST\['user_id'\] \)/);
+  assert.match(panel, /get_userdata\( \\$user_id \)/);
+
+  const download = methodBody('b2bking_crm_download_file_ajax', 'b2bking_crm_upload_file_ajax');
+  const upload = methodBody('b2bking_crm_upload_file_ajax', 'b2bking_crm_remove_file_ajax');
+  const remove = methodBody('b2bking_crm_remove_file_ajax', 'b2bking_crm_save_notes_ajax');
+  const notes = methodBody('b2bking_crm_save_notes_ajax', 'b2bking_admin_customers_ajax');
+
+  for (const handler of [download, upload, remove, notes]) {
+    assert.match(handler, /is_scalar\( \\$_POST\['user_id'\] \)/);
+    assert.match(handler, /get_userdata\( \\$user_id \)/);
+  }
+  for (const handler of [download, upload, remove]) {
+    assert.match(handler, /is_scalar\( \\$_POST\['attachment_id'\] \)/);
+    assert.match(handler, /ctype_digit\( \\$attachment_input \)/);
+  }
+  for (const handler of [download, upload]) {
+    assert.match(handler, /get_post_type\( \\$attachment_id \) !== 'attachment'/);
+  }
+});
