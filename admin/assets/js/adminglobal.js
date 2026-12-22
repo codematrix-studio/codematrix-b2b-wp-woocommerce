@@ -4621,7 +4621,6 @@
 				 row.style.opacity = checkbox && checkbox.checked ? '1' : '0.45';
 			 });
 		 }
-	 	}
 	 	
 		addNativeDelegatedHandler('change', '.b2bking_switch_input', function(){
 			set_registration_fields_opacity();
