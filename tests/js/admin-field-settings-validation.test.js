@@ -51,3 +51,10 @@ test('admin page size is validated and clamped to a safe range', () => {
   assert.match(settings, /is_numeric\(\s*\$value_input\s*\)/);
   assert.match(settings, /min\(\s*100,\s*max\(\s*1,/);
 });
+
+test('customer editor validates the target customer and editable custom fields', () => {
+  const editor = methodBody('b2bkingupdateuserdata', 'b2bking_dismiss_activate_woocommerce_admin_notice');
+  assert.match(editor, /get_userdata\(\s*\$user_id\s*\)/);
+  assert.match(editor, /'b2bking_custom_field' !== get_post_type\(\s*\$field_id\s*\)/);
+  assert.match(editor, /current_user_can\(\s*'edit_post',\s*\$field_id\s*\)/);
+});
