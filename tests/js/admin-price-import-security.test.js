@@ -93,3 +93,11 @@ test('price import reads logical CSV records and supports quoted multiline field
   assert.ok(!handler.includes("file( $upload_tmp_name"));
   assert.ok(!handler.includes("array_map(function($v){return str_getcsv"));
 });
+
+test('price import detects comma or semicolon delimiters from parsed header records', () => {
+  const handler = priceImportBody();
+  assert.ok(handler.includes("$cols_comma = is_array( $comma_header ) ? count( $comma_header ) : 0"));
+  assert.ok(handler.includes("$cols_semicolon = is_array( $semicolon_header ) ? count( $semicolon_header ) : 0"));
+  assert.ok(handler.includes("$filedelimiter = ( $cols_semicolon > $cols_comma ) ? ';' : ','"));
+  assert.ok(handler.includes("fgetcsv( $csv_handle, 0, $filedelimiter"));
+});
