@@ -2237,25 +2237,25 @@
 		}
 
 		function drawDashboardSalesChart(){
-		    const selectValue = parseInt($('#b2bking_dashboard_days_select').val());
+		    const dashboardDaysSelect = document.getElementById('b2bking_dashboard_days_select');
+		    const selectValue = parseInt(dashboardDaysSelect ? dashboardDaysSelect.value : '', 10);
 		    let labelsdraw;
 		    let seriesdrawb2b;
 		    let seriesdrawb2c;
-		    const dashboardDaysSelect = document.getElementById('b2bking_dashboard_days_select');
 		    const dashboardDaysButton = document.getElementById('b2bking_dashboard_blue_button');
 		    if (dashboardDaysSelect && dashboardDaysButton && dashboardDaysSelect.selectedOptions.length) {
 		        dashboardDaysButton.textContent = dashboardDaysSelect.selectedOptions[0].textContent;
 		    }
 
 		    if (selectValue === 0){
-		        $('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').css('display', 'none');
-		        $('.b2bking_total_b2b_sales_today, .b2bking_number_orders_today, .b2bking_number_customers_today, .b2bking_net_earnings_today').css('display', 'block');
+		        document.querySelectorAll('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').forEach(function(element) { element.style.display = 'none'; });
+		        document.querySelectorAll('.b2bking_total_b2b_sales_today, .b2bking_number_orders_today, .b2bking_number_customers_today, .b2bking_net_earnings_today').forEach(function(element) { element.style.display = 'block'; });
 		    } else if (selectValue === 1){
-		        $('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_today, .b2bking_number_orders_thirtyone, .b2bking_number_customers_today, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_today, .b2bking_net_earnings_thirtyone').css('display', 'none');
-		        $('.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_seven, .b2bking_number_customers_seven, .b2bking_net_earnings_seven').css('display', 'block');
+		        document.querySelectorAll('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_today, .b2bking_number_orders_thirtyone, .b2bking_number_customers_today, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_today, .b2bking_net_earnings_thirtyone').forEach(function(element) { element.style.display = 'none'; });
+		        document.querySelectorAll('.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_seven, .b2bking_number_customers_seven, .b2bking_net_earnings_seven').forEach(function(element) { element.style.display = 'block'; });
 		    } else if (selectValue === 2){
-		        $('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_today, .b2bking_number_orders_seven, .b2bking_number_customers_today, .b2bking_number_customers_seven, .b2bking_net_earnings_today, .b2bking_net_earnings_seven').css('display', 'none');
-		        $('.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_thirtyone, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_thirtyone').css('display', 'block');
+		        document.querySelectorAll('.b2bking_total_b2b_sales_today,.b2bking_total_b2b_sales_seven_days, .b2bking_number_orders_today, .b2bking_number_orders_seven, .b2bking_number_customers_today, .b2bking_number_customers_seven, .b2bking_net_earnings_today, .b2bking_net_earnings_seven').forEach(function(element) { element.style.display = 'none'; });
+		        document.querySelectorAll('.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_thirtyone, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_thirtyone').forEach(function(element) { element.style.display = 'block'; });
 		    }
 
 		    if (selectValue === 0){
