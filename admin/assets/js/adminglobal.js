@@ -5694,49 +5694,55 @@
 			
 			// Handle mutual exclusivity between tags and brands
 			addNativeDelegatedHandler('change', '#search_tags, #search_brands', function(event) {
-				const $this = $(this);
-				const $other = $this.attr('id') === 'search_tags' ? $('#search_brands') : $('#search_tags');
-				const previousCurrentChecked = !$this.is(':checked');
-				const previousOtherChecked = $other.is(':checked');
+				const currentCheckbox = this;
+				const otherCheckbox = document.getElementById(
+					currentCheckbox.id === 'search_tags' ? 'search_brands' : 'search_tags'
+				);
+				const previousCurrentChecked = !currentCheckbox.checked;
+				const previousOtherChecked = otherCheckbox ? otherCheckbox.checked : false;
 				function restoreBrandSettingCheckboxes() {
-					$this.prop('checked', previousCurrentChecked);
-					$other.prop('checked', previousOtherChecked);
+					currentCheckbox.checked = previousCurrentChecked;
+					if (otherCheckbox) {
+						otherCheckbox.checked = previousOtherChecked;
+					}
 				}
 				
-				if ($this.is(':checked')) {
+				if (currentCheckbox.checked) {
 					// If the other one is checked, we're switching - show warning
-					if ($other.is(':checked')) {
-						const message = $this.attr('id') === 'search_brands' 
+					if (otherCheckbox && otherCheckbox.checked) {
+						const message = currentCheckbox.id === 'search_brands'
 							? 'Switch to Brands? All existing dynamic rules will be converted from Tags to Brands. This change affects your entire workspace.'
 							: 'Switch to Tags? All existing dynamic rules will be converted from Brands to Tags. This change affects your entire workspace.';
 						
 						if (!confirm(message)) {
-							$this.prop('checked', false);
+							currentCheckbox.checked = false;
 							event.preventDefault();
 							event.stopPropagation();
 							return;
 						}
 						
-						$other.prop('checked', false);
+						otherCheckbox.checked = false;
 						$.post(ajaxurl, {
 							action: 'b2bking_save_brands_setting',
 							security: b2bking.security,
-							use_brands: $this.attr('id') === 'search_brands' ? 1 : 0
+							use_brands: currentCheckbox.id === 'search_brands' ? 1 : 0
 						}).fail(function(xhr, status, error) {
-							if (status !== 'abort' && $this[0].isConnected && $other[0] && $other[0].isConnected) {
+							if (status !== 'abort' && currentCheckbox.isConnected && otherCheckbox.isConnected) {
 								restoreBrandSettingCheckboxes();
 								showB2BKingAdminRequestError('Brand setting save after confirmed switch', error || status);
 							}
 						});
 					} else {
 						// Just ensuring the other is off and saving state
-						$other.prop('checked', false);
+						if (otherCheckbox) {
+							otherCheckbox.checked = false;
+						}
 						$.post(ajaxurl, {
 							action: 'b2bking_save_brands_setting',
 							security: b2bking.security,
-							use_brands: $this.attr('id') === 'search_brands' ? 1 : 0
+							use_brands: currentCheckbox.id === 'search_brands' ? 1 : 0
 						}).fail(function(xhr, status, error) {
-							if (status !== 'abort' && $this[0].isConnected && $other[0] && $other[0].isConnected) {
+							if (status !== 'abort' && currentCheckbox.isConnected && otherCheckbox && otherCheckbox.isConnected) {
 								restoreBrandSettingCheckboxes();
 								showB2BKingAdminRequestError('Brand setting save', error || status);
 							}
