@@ -5282,17 +5282,17 @@
 		// Toolbar actions
 		addNativeDelegatedHandler('click', '.b2bking_toolbar_select.b2bking_select', function(){
 			//$('.wp-list-table thead .check-column input').click();
-			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				$(this).prop('checked', true);
-				this.dispatchEvent(new Event('change', { bubbles: true }));
+			document.querySelectorAll(b2bkingToolbarRowCheckboxSelector).forEach(function(checkbox) {
+				checkbox.checked = true;
+				checkbox.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 			set_button_unselect();
 		});
 		addNativeDelegatedHandler('click', '.b2bking_toolbar_select.b2bking_unselect', function(){
 			//$('.wp-list-table thead .check-column input').click();
-			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				$(this).prop('checked', false);
-				this.dispatchEvent(new Event('change', { bubbles: true }));
+			document.querySelectorAll(b2bkingToolbarRowCheckboxSelector).forEach(function(checkbox) {
+				checkbox.checked = false;
+				checkbox.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 			set_button_select();
 		});
