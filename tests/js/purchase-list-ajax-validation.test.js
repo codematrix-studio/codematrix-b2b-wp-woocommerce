@@ -33,8 +33,8 @@ test('purchase list update validates scalar numeric ID and retains account owner
   const handler = methodBody('b2bking_purchase_list_update', 'b2bking_purchase_list_delete');
   assert.match(handler, /is_scalar\( \$_POST\['listid'\] \)/);
   assert.match(handler, /ctype_digit\( \$list_id_input \)/);
-  assert.match(handler, /\$list->post_type !== 'b2bking_list'/);
-  assert.match(handler, /in_array\( intval\( \$list->post_author \), \$allowed_accounts, true \)/);
+  assert.match(handler, /'b2bking_list' !== \$list->post_type/);
+  assert.match(handler, /in_array\( \(int\) \$list->post_author, \$allowed_accounts, true \)/);
   assert.match(handler, /is_scalar\( \$_POST\['productstring'\] \)/);
 });
 
