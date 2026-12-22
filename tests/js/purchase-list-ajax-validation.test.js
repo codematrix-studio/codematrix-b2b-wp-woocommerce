@@ -46,3 +46,14 @@ test('purchase list deletion validates scalar numeric ID and retains account own
   assert.match(handler, /in_array\( intval\( \$list->post_author \), \$allowed_accounts, true \)/);
   assert.match(handler, /wp_delete_post\( \$list_id \)/);
 });
+
+test('purchase list download validates scalar list ID, account ownership and item data', () => {
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bkingbulksetvariationprices');
+  assert.match(handler, /is_scalar\( \$_REQUEST\['list'\] \)/);
+  assert.match(handler, /ctype_digit\( \$list_input \)/);
+  assert.match(handler, /\$list->post_type !== 'b2bking_list'/);
+  assert.match(handler, /in_array\( intval\( \$list->post_author \), \$allowed_accounts, true \)/);
+  assert.match(handler, /is_string\( \$list_details \)/);
+  assert.match(handler, /ctype_digit\( trim\( \$item\[0\] \) \)/);
+  assert.match(handler, /is_finite\( \(float\) \$item\[1\] \)/);
+});
