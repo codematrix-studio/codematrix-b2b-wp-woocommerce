@@ -8879,14 +8879,18 @@ class B2bking {
 			wp_send_json_error( 'Invalid user.', 400 );
 			wp_die();
 		}
+		$is_subaccount_request = isset( $_POST['issubaccount'] )
+			&& is_scalar( $_POST['issubaccount'] )
+			&& 'yes' === sanitize_text_field( wp_unslash( (string) $_POST['issubaccount'] ) );
 		$is_current_users_subaccount = false;
-		if(isset($_POST['issubaccount'])){
+		if ( $is_subaccount_request && is_user_logged_in() ) {
 			$current_user = get_current_user_id();
-	    	$subaccounts_list = explode(',', get_user_meta($current_user, 'b2bking_subaccounts_list', true));
-	    	$subaccounts_list = array_filter($subaccounts_list); // filter blank, null, etc.
-	    	if (in_array($user_id, $subaccounts_list)){
-	    		$is_current_users_subaccount = true;
-	    	}
+			$subaccounts_meta = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
+			$subaccounts_list = is_string( $subaccounts_meta )
+				? array_filter( array_map( 'absint', explode( ',', $subaccounts_meta ) ) )
+				: array();
+			$is_current_users_subaccount = in_array( $user_id, $subaccounts_list, true )
+				&& (int) get_user_meta( $user_id, 'b2bking_account_parent', true ) === $current_user;
 		}
 
 		// check if either the current user has backend capability OR the user to be deleted is indeed its subaccount
@@ -8901,33 +8905,40 @@ class B2bking {
 			wp_die();
 		}
 
-		// check if this function is being run by delete subaccount in the frontend
-		if(isset($_POST['issubaccount'])){
+		// Self-service deletion is allowed only for the verified current user's subaccount.
+		if ( $is_subaccount_request ) {
+			if ( ! $is_current_users_subaccount ) {
+				wp_send_json_error( 'Unauthorized subaccount.', 403 );
+				wp_die();
+			}
+			if ( ! function_exists( 'wc_get_orders' ) ) {
+				wp_send_json_error( 'WooCommerce is unavailable.', 503 );
+				wp_die();
+			}
 			$current_user = get_current_user_id();
-			// remove subaccount from user meta
-			$subaccounts_number = intval(get_user_meta($current_user, 'b2bking_subaccounts_number', true));
-			$subaccounts_number = $subaccounts_number - 1;
-			update_user_meta($current_user, 'b2bking_subaccounts_number', sanitize_text_field($subaccounts_number));
+			$parent_user_id = absint( get_user_meta( $user_id, 'b2bking_account_parent', true ) );
+			if ( $parent_user_id !== $current_user || ! get_userdata( $parent_user_id ) ) {
+				wp_send_json_error( 'Invalid subaccount parent.', 400 );
+				wp_die();
+			}
 
-			$subaccounts_list = get_user_meta($current_user, 'b2bking_subaccounts_list', true);
-			$subaccounts_array = array_filter(explode(',', $subaccounts_list));
-			$subaccounts_array = array_diff($subaccounts_array, array($user_id));
-			$subaccounts_list = implode(',', $subaccounts_array);
-			update_user_meta($current_user, 'b2bking_subaccounts_list', sanitize_text_field($subaccounts_list));
+			$subaccounts_meta = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
+			$subaccounts_array = is_string( $subaccounts_meta )
+				? array_filter( array_map( 'trim', explode( ',', $subaccounts_meta ) ) )
+				: array();
+			$subaccounts_array = array_values( array_diff( $subaccounts_array, array( (string) $user_id ) ) );
+			$subaccounts_list = implode( ',', $subaccounts_array );
+			update_user_meta( $current_user, 'b2bking_subaccounts_list', $subaccounts_list );
+			update_user_meta( $current_user, 'b2bking_subaccounts_number', count( $subaccounts_array ) );
 
-			// assign orders to parent
-			$args = array(
-			    'customer_id' => $user_id,
-			    'limit' => -1,
-			    'type' => 'shop_order',
-
-			);
-			$orders = wc_get_orders($args);
-			foreach ($orders as $order){
-				$order_id = $order->get_id();
-				$parent_user_id = get_user_meta($user_id,'b2bking_account_parent', true);
-
-				$order->set_customer_id($parent_user_id);
+			// Reassign the deleted subaccount's orders to its verified parent.
+			$orders = wc_get_orders( array(
+				'customer_id' => $user_id,
+				'limit' => -1,
+				'type' => 'shop_order',
+			) );
+			foreach ( $orders as $order ) {
+				$order->set_customer_id( $parent_user_id );
 				$order->save();
 			}
 		} else {
@@ -8957,8 +8968,8 @@ class B2bking {
 		}
 		
 
-		if(!isset($_POST['issubaccount'])){
-			do_action('b2bking_reject_user_admin_after_delete', $user_id);
+		if ( ! $is_subaccount_request ) {
+			do_action( 'b2bking_reject_user_admin_after_delete', $user_id );
 		}
 
 		echo 'success';
@@ -13709,7 +13720,11 @@ class B2bking {
 		if (!empty($users)) {
 		    // loop trough each author
 		    foreach ($users as $user){
-		       // move all users to the group
+		       // Do not rewrite account classification for store administrators or shop managers.
+		       if ( user_can( $user, 'manage_options' ) || user_can( $user, 'manage_woocommerce' ) ) {
+		       		continue;
+		       }
+		       // move all eligible customer accounts to the group
 		       if ($group === 'b2cuser'){
 		       		b2bking()->update_user_group($user, 'no');
 		       		update_user_meta($user, 'b2bking_b2buser', 'no');
@@ -13880,6 +13895,20 @@ class B2bking {
 		if ( '' === $option_first || ! $parent_id || ! get_userdata( $parent_id ) ) {
 			wp_send_json_error( 'Please select valid subaccounts and a parent account.', 400 );
 		}
+		if ( user_can( $parent_id, 'manage_options' ) || user_can( $parent_id, 'manage_woocommerce' ) ) {
+			wp_send_json_error( 'A privileged store account cannot be a subaccount parent.', 400 );
+			wp_die();
+		}
+		$parent_account_type = get_user_meta( $parent_id, 'b2bking_account_type', true );
+		if ( 'subaccount' === $parent_account_type && ! apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
+			wp_send_json_error( 'Multiple subaccount levels are disabled.', 400 );
+			wp_die();
+		}
+		$plugin_status = get_option( 'b2bking_plugin_status_setting', 'b2b' );
+		if ( $plugin_status === 'hybrid' && get_user_meta( $parent_id, 'b2bking_b2buser', true ) !== 'yes' ) {
+			wp_send_json_error( 'A B2B account is required as the subaccount parent.', 400 );
+			wp_die();
+		}
 
 		$subaccount_ids = array_unique( array_filter( array_map( 'trim', explode( ',', $option_first ) ) ) );
 		foreach ( $subaccount_ids as $subaccount_id_trimmed ) {
@@ -13907,8 +13936,8 @@ class B2bking {
 				continue;
 			}
 
-			// Prevent setting administrators as subaccounts
-			if (user_can($subaccount_id_trimmed, 'manage_options')) {
+			// Never convert privileged store accounts into customer subaccounts.
+			if ( user_can( $subaccount_id_trimmed, 'manage_options' ) || user_can( $subaccount_id_trimmed, 'manage_woocommerce' ) ) {
 				continue;
 			}
 
@@ -14008,7 +14037,10 @@ class B2bking {
 				continue;
 			}
 			$subaccount_id_trimmed = absint( $subaccount_id_trimmed );
-			$parent_id = get_user_meta($subaccount_id_trimmed,'b2bking_account_parent', true);
+			if ( user_can( $subaccount_id_trimmed, 'manage_options' ) || user_can( $subaccount_id_trimmed, 'manage_woocommerce' ) ) {
+				continue;
+			}
+			$parent_id = absint( get_user_meta( $subaccount_id_trimmed, 'b2bking_account_parent', true ) );
 			update_user_meta($subaccount_id_trimmed,'b2bking_account_type', 'regular');
 			delete_user_meta($subaccount_id_trimmed,'b2bking_account_parent');
 
