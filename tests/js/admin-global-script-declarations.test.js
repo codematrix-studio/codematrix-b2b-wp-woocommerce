@@ -542,8 +542,9 @@ test('admin settings handlers use immutable values and mutable checkbox payload 
   assert.ok(adminSettingsInteractionHandlers.includes('const newtext = text.replace("/woocommerce/", "/");'));
   assert.ok(adminSettingsInteractionHandlers.includes("const datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
   assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
-  assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 1;'));
-  assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = 0;'));
+  assert.ok(adminSettingsInteractionHandlers.includes("const name = checkbox.getAttribute('name') || undefined;"));
+  assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = checkbox.checked ? 1 : 0;'));
+  assert.equal((adminSettingsInteractionHandlers.match(/datavar\[name\] = checkbox\.checked \? 1 : 0;/g) || []).length, 2);
   assert.ok(adminSettingsInteractionHandlers.includes("const b2bkingSettingsNativeControls = '.toplevel_page_b2bking"));
 });
 
@@ -824,7 +825,9 @@ const loggedOutGroupSettingsHandler = source
 
 test('logged-out group settings save uses an immutable request reference', () => {
   assert.ok(loggedOutGroupSettingsHandler.includes('const datavar = {'));
-  assert.ok(loggedOutGroupSettingsHandler.includes("const name = $(this).attr('name');"));
+  assert.ok(loggedOutGroupSettingsHandler.includes("const name = checkbox.getAttribute('name') || undefined;"));
+  assert.ok(loggedOutGroupSettingsHandler.includes('datavar[name] = checkbox.checked ? 1 : 0;'));
+  assert.doesNotMatch(loggedOutGroupSettingsHandler, /\$\(this\)\.attr\('name'\)|\.is\(':checked'\)/);
   assert.ok(!loggedOutGroupSettingsHandler.includes('var datavar ='));
   assert.ok(!loggedOutGroupSettingsHandler.includes('let name ='));
 });
