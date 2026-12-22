@@ -5587,11 +5587,17 @@
 		
 		// Initialize content selector with AJAX search (ajax backend rule search cs)
 		if ($('#b2bking_content_selector').length) {
+
+			function setDynamicRuleElementsVisibility(selector, isVisible) {
+				document.querySelectorAll(selector).forEach(function(element) {
+					element.style.display = isVisible ? '' : 'none';
+				});
+			}
 			// Hide the old content input initially
-			$('#b2bking_rule_select_applies_replaced').hide();
+			setDynamicRuleElementsVisibility('#b2bking_rule_select_applies_replaced', false);
 			
 			// Hide the old label text initially
-			$('.b2bking_product_variation_ids_title').hide();
+			setDynamicRuleElementsVisibility('.b2bking_product_variation_ids_title', false);
 			
 			// Add toggle button for switching between search selector and text input
 			const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');
@@ -5606,21 +5612,21 @@
 				
 				if (isTextMode) {
 					// Switch to search selector mode
-					$('#b2bking_rule_select_applies_replaced').hide();
-					$('.b2bking_text_input_label').hide(); // Hide text input label
-					$('#b2bking_content_selector_container').show();
-					$('.b2bking_content_search_types').show();
-					$('.b2bking_search_selector_label').show(); // Show "Search for products..." label
-					$(this).attr('title', b2bking.switch_to_text || 'Switch to text input');
+					setDynamicRuleElementsVisibility('#b2bking_rule_select_applies_replaced', false);
+					setDynamicRuleElementsVisibility('.b2bking_text_input_label', false); // Hide text input label
+					setDynamicRuleElementsVisibility('#b2bking_content_selector_container', true);
+					setDynamicRuleElementsVisibility('.b2bking_content_search_types', true);
+					setDynamicRuleElementsVisibility('.b2bking_search_selector_label', true); // Show "Search for products..." label
+					this.setAttribute('title', b2bking.switch_to_text || 'Switch to text input');
 					isTextMode = false;
 				} else {
 					// Switch to text input mode
-					$('#b2bking_content_selector_container').hide();
-					$('.b2bking_content_search_types').hide();
-					$('.b2bking_search_selector_label').hide(); // Hide "Search for products..." label
-					$('#b2bking_rule_select_applies_replaced').show();
-					$('.b2bking_text_input_label').show(); // Show text input label
-					$(this).attr('title', b2bking.switch_to_search || 'Switch to search selector');
+					setDynamicRuleElementsVisibility('#b2bking_content_selector_container', false);
+					setDynamicRuleElementsVisibility('.b2bking_content_search_types', false);
+					setDynamicRuleElementsVisibility('.b2bking_search_selector_label', false); // Hide "Search for products..." label
+					setDynamicRuleElementsVisibility('#b2bking_rule_select_applies_replaced', true);
+					setDynamicRuleElementsVisibility('.b2bking_text_input_label', true); // Show text input label
+					this.setAttribute('title', b2bking.switch_to_search || 'Switch to search selector');
 					isTextMode = true;
 				}
 			});
