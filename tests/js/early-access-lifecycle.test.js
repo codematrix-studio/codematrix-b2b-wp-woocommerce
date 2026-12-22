@@ -96,7 +96,7 @@ test('feature-info and feedback responses are guarded by page identity and conne
 
 test('admin AJAX loader calls Early Access cleanup when navigation leaves its root', () => {
   const block = extract(adminSource, 'function initB2BKingEarlyAccess(){', 'function initB2BKingGroupRulesProLog(){', 'Early Access AJAX page loader');
-  const noRoot = block.indexOf("if ($('.b2bking-early-access-container').length === 0)");
+  const noRoot = block.indexOf("if (!document.querySelector('.b2bking-early-access-container'))");
   const cleanup = block.indexOf('window.b2bkingEarlyAccessCleanup()');
   const earlyReturn = block.indexOf('return;', noRoot);
   assert.ok(noRoot !== -1 && cleanup !== -1 && earlyReturn !== -1);
