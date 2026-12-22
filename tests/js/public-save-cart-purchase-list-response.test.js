@@ -54,16 +54,18 @@ test('invalid save-cart responses restore the original button state', () => {
   assert.ok(saveCartHandler.includes('button.disabled = saveButtonWasDisabled'));
 });
 
-test('save-cart endpoint rejects invalid nonce, empty cart and empty sanitized title', () => {
-  assert.ok(saveCartEndpoint.includes("wp_send_json_error( 'Invalid security token sent.' )"));
-  assert.ok(saveCartEndpoint.includes("wp_send_json_error('Your cart is empty.')"));
-  assert.ok(saveCartEndpoint.includes("wp_send_json_error('A purchase list name is required.')"));
-  assert.ok(saveCartEndpoint.includes("sanitize_text_field(wp_unslash($_POST['title']))"));
+test('save-cart endpoint rejects invalid nonce, guests, unavailable cart, empty cart and empty sanitized title', () => {
+  assert.ok(saveCartEndpoint.includes("check_ajax_referer( 'b2bking_security_nonce', 'security' )"));
+  assert.ok(saveCartEndpoint.includes("! is_user_logged_in()"));
+  assert.ok(saveCartEndpoint.includes("! function_exists( 'WC' ) || ! WC() || ! WC()->cart"));
+  assert.ok(saveCartEndpoint.includes("wp_send_json_error( 'Your cart is empty.', 400 )"));
+  assert.ok(saveCartEndpoint.includes("wp_send_json_error( 'A purchase list name is required.', 400 )"));
+  assert.ok(saveCartEndpoint.includes("is_scalar( $_POST['title'] )"));
 });
 
 test('save-cart endpoint confirms post insertion before storing metadata or returning an ID', () => {
-  assert.ok(saveCartEndpoint.includes('$purchase_list_id = wp_insert_post($purchase_list, true)'));
-  assert.ok(saveCartEndpoint.includes('is_wp_error($purchase_list_id)'));
+  assert.ok(saveCartEndpoint.includes('wp_insert_post( $purchase_list, true )'));
+  assert.ok(saveCartEndpoint.includes('is_wp_error( $purchase_list_id )'));
   assert.ok(saveCartEndpoint.includes('(int) $purchase_list_id <= 0'));
   assert.ok(
     saveCartEndpoint.indexOf('Unable to create the purchase list.') <
