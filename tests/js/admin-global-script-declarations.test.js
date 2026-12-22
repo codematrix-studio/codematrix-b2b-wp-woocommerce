@@ -1564,7 +1564,7 @@ const duplicateLabelHandler = source
   .split('function save_label_text(element){')[0];
 
 test('role rollback, label Enter and label requests use immutable references', () => {
-  assert.equal((roleSaveHandler.match(/const roleRow = roleSelect.parent\(\);/g) || []).length, 2);
+  assert.equal((roleSaveHandler.match(/const roleRow = roleSelect.parentElement;/g) || []).length, 1);
   assert.ok(!roleSaveHandler.includes('var roleRow ='));
   assert.ok(labelEnterKeyHandler.includes('const code = e.keyCode || e.which;'));
   assert.ok(!labelEnterKeyHandler.includes('var code ='));
