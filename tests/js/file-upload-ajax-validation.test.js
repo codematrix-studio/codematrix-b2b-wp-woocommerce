@@ -31,7 +31,7 @@ test('quote attachment upload validates nonce, received file and protected-stora
 });
 
 test('checkout attachment upload validates context and preserves the MIME allowlist', () => {
-  const handler = methodBody('b2bking_checkout_ajax_file_upload', 'b2bkingdownloadpricelist');
+  const handler = methodBody('b2bking_checkout_ajax_file_upload', 'handle_form_become_b2b_loggedin');
   assert.match(handler, /check_ajax_referer\( 'b2bking_security_nonce', 'security', false \)/);
   assert.match(handler, /isset\( \$_FILES\['file'\] \) \|\| ! is_array\( \$_FILES\['file'\] \)/);
   assert.match(handler, /is_scalar\( \$_POST\['b2bking_registration_file'\] \)/);
