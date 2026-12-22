@@ -57,3 +57,22 @@ test('purchase list download validates scalar list ID, account ownership and ite
   assert.match(handler, /ctype_digit\( trim\( \$item\[0\] \) \)/);
   assert.match(handler, /is_finite\( \(float\) \$item\[1\] \)/);
 });
+
+test('adding products to purchase lists validates product, quantity, variation and list ownership', () => {
+  const handler = methodBody('b2bking_add_product_to_purchase_list', 'b2bking_send_feedback');
+  assert.match(handler, /is_scalar\( \$_POST\['product_id'\] \)/);
+  assert.match(handler, /is_finite\( \(float\) \$quantity_input \)/);
+  assert.match(handler, /wc_stock_amount/);
+  assert.match(handler, /'publish' !== get_post_status\( \$product_id \)/);
+  assert.match(handler, /\$variation->is_type\( 'variation' \)/);
+  assert.match(handler, /\(int\) \$variation->get_parent_id\(\) !== \$product_id/);
+  assert.match(handler, /\(int\) \$list->post_author !== \$current_user_id/);
+  assert.match(handler, /is_wp_error\( \$new_list_id \)/);
+});
+
+test('purchase list download validates saved product identifiers and positive quantities', () => {
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bkingbulksetvariationprices');
+  assert.match(handler, /count\( \$item \) !== 2/);
+  assert.match(handler, /! ctype_digit\( trim\( \$item\[0\] \) \)/);
+  assert.match(handler, /\(float\) \$item\[1\] <= 0/);
+});
