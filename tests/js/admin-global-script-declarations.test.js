@@ -1850,9 +1850,13 @@ test('offer prepopulation and group controls use immutable DOM references with a
   assert.ok(!offerProductSelectorInitializer.includes('var $toggleButton = $inputContainer'));
   assert.ok(offerSelectorObserverInitializer.includes('let hasNewOfferRow = false;'));
   assert.ok(!offerSelectorObserverInitializer.includes('var hasNewOfferRow ='));
-  assert.ok(groupHeaderToggleHandler.includes("const $container = $(this).closest('.b2bking-group-pricing-container');"));
+  assert.ok(groupHeaderToggleHandler.includes("const container = this.closest('.b2bking-group-pricing-container');"));
+  assert.ok(groupHeaderToggleHandler.includes("container.classList.toggle('collapsed');"));
+  assert.ok(groupHeaderToggleHandler.includes("container.querySelector('.b2bking-group-content')"));
+  assert.ok(groupHeaderToggleHandler.includes('jQuery(content).slideToggle(300)'));
+  assert.ok(groupHeaderToggleHandler.includes('container.dataset.groupId'));
+  assert.ok(!groupHeaderToggleHandler.includes('$(this)'));
   assert.ok(expandAllGroupsHandler.includes("const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');"));
-  assert.ok(!groupHeaderToggleHandler.includes('var $container ='));
   assert.ok(!expandAllGroupsHandler.includes('var $containers ='));
 });
 
