@@ -157,3 +157,15 @@ test('subaccount updates re-check parent eligibility and unslash permission valu
     assert.match(handler, new RegExp("sanitize_text_field\\( wp_unslash\\( \\(string\\) \\$_POST\\['" + field + "'\\] \\) \\)"), field);
   }
 });
+
+
+test('registration field duplication validates ID, supported type, and per-post permission', () => {
+  const handler = methodBody('b2bkingduplicatefield', 'b2bkingemailoffer');
+  assert.match(handler, /is_scalar\( \\$_POST\['fieldid'\] \)/);
+  assert.match(handler, /ctype_digit\( \\$fieldid_input \)/);
+  assert.match(handler, /get_post_type\( \\$fieldid \)/);
+  assert.match(handler, /b2bking_custom_field/);
+  assert.match(handler, /b2bking_custom_role/);
+  assert.match(handler, /b2bking_quote_field/);
+  assert.match(handler, /current_user_can\( 'edit_post', \\$fieldid \)/);
+});
