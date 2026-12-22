@@ -10235,7 +10235,11 @@ class B2bking_Admin{
 					}
 				}
 				foreach ( $shipping_methods as $shipping_method ) {
-					$save_method_setting( 'b2bking_user_shipping_method_' . $shipping_method->id . $shipping_method->instance_id );
+					if ( ! isset( $shipping_method->id ) ) {
+						continue;
+					}
+					$instance_id = isset( $shipping_method->instance_id ) ? $shipping_method->instance_id : '';
+					$save_method_setting( 'b2bking_user_shipping_method_' . $shipping_method->id . $instance_id );
 				}
 			} else {
 				$shipping_methods = WC()->shipping->get_shipping_methods();
@@ -10554,80 +10558,68 @@ class B2bking_Admin{
     }
 
 	// Save category visibility meta settings
-	function b2bking_save_category_visibility_meta_settings ($term_id) {
-
-		$is_new_category = current_filter() === 'create_product_cat';
-		$ajax_action = isset($_POST['action']) ? sanitize_key(wp_unslash($_POST['action'])) : '';
-		$set_visibility_defaults = $is_new_category && wp_doing_ajax() && $ajax_action === 'add-product_cat';
-
-		if (wp_doing_ajax() && !$is_new_category){
+	function b2bking_save_category_visibility_meta_settings( $term_id ) {
+		$term_id = absint( $term_id );
+		$taxonomy = get_taxonomy( 'product_cat' );
+		if ( ! $term_id || ! $taxonomy ) {
 			return;
 		}
-
-		if (isset($_POST['_inline_edit'])){
+		$term = get_term( $term_id, 'product_cat' );
+		if ( ! $term || is_wp_error( $term ) ) {
 			return;
 		}
-		if (isset($_REQUEST['bulk_edit'])){
-		    return;
+		$is_new_category = 'create_product_cat' === current_filter();
+		if ( $is_new_category ) {
+			if ( ! current_user_can( $taxonomy->cap->edit_terms ) ) {
+				return;
+			}
+		} elseif ( ! current_user_can( 'edit_term', $term_id ) ) {
+			return;
 		}
-
-		$continue = false;
-		if (intval(get_option('b2bking_disable_visibility_setting', 0)) === 0){
-			if (intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 )) !== 1){
-				$continue = true;
+		$ajax_action = isset( $_POST['action'] ) && is_scalar( $_POST['action'] )
+			? sanitize_key( wp_unslash( (string) $_POST['action'] ) )
+			: '';
+		$set_visibility_defaults = $is_new_category && wp_doing_ajax() && 'add-product_cat' === $ajax_action;
+		if ( wp_doing_ajax() && ! $is_new_category ) {
+			return;
+		}
+		if ( isset( $_POST['_inline_edit'] ) || isset( $_REQUEST['bulk_edit'] ) ) {
+			return;
+		}
+		if ( absint( get_option( 'b2bking_disable_visibility_setting', 0 ) ) !== 0
+			|| absint( get_option( 'b2bking_all_products_visible_all_users_setting', 1 ) ) === 1 ) {
+			return;
+		}
+		$save_visibility = static function( $key ) use ( $term_id, $set_visibility_defaults ) {
+			$value = isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] )
+				? sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) )
+				: null;
+			if ( null !== $value && in_array( $value, array( '0', '1' ), true ) ) {
+				update_term_meta( $term_id, $key, $value );
+			} elseif ( $set_visibility_defaults && ! metadata_exists( 'term', $term_id, $key ) ) {
+				update_term_meta( $term_id, $key, 1 );
+			}
+		};
+		$save_visibility( 'b2bking_group_b2c' );
+		$save_visibility( 'b2bking_group_0' );
+		$groups = get_posts( array(
+			'post_type' => 'b2bking_group',
+			'post_status' => 'publish',
+			'numberposts' => -1,
+		) );
+		foreach ( $groups as $group ) {
+			$save_visibility( 'b2bking_group_' . absint( $group->ID ) );
+		}
+		if ( isset( $_POST['b2bking_category_users_textarea'] ) && is_scalar( $_POST['b2bking_category_users_textarea'] ) ) {
+			$users_visibility = sanitize_text_field( wp_unslash( (string) $_POST['b2bking_category_users_textarea'] ) );
+			if ( strlen( $users_visibility ) <= 20000 ) {
+				update_term_meta( $term_id, 'b2bking_category_users_textarea', $users_visibility );
 			}
 		}
-		if (!$continue){
-			return;
+		if ( apply_filters( 'b2bking_sync_wpml_category_visibility_meta', true, $term_id ) ) {
+			$this->b2bking_sync_wpml_category_visibility_meta( $term_id, $groups );
 		}
-
-		// Save b2c group visibility
-		$meta_input = filter_input(INPUT_POST, 'b2bking_group_b2c');
-		if($meta_input !== NULL){
-			update_term_meta($term_id, 'b2bking_group_b2c', sanitize_text_field($meta_input));
-		} else if ($set_visibility_defaults && !metadata_exists('term', $term_id, 'b2bking_group_b2c')){
-			update_term_meta($term_id, 'b2bking_group_b2c', 1);
-		}
-
-		// Save guest group visibility
-		$meta_input = filter_input(INPUT_POST, 'b2bking_group_0');
-		if($meta_input !== NULL){
-			update_term_meta($term_id, 'b2bking_group_0', sanitize_text_field($meta_input));
-		} else if ($set_visibility_defaults && !metadata_exists('term', $term_id, 'b2bking_group_0')){
-			update_term_meta($term_id, 'b2bking_group_0', 1);
-		}
-
-		// Save groups visibility
-		$groups = get_posts([
-		  'post_type' => 'b2bking_group',
-		  'post_status' => 'publish',
-		  'numberposts' => -1
-		]);
-		foreach ($groups as $group){
-			$meta_input = filter_input(INPUT_POST, 'b2bking_group_'.$group->ID);
-			if($meta_input !== NULL){
-				update_term_meta($term_id, 'b2bking_group_'.$group->ID, sanitize_text_field($meta_input));
-			} else if ($set_visibility_defaults && !metadata_exists('term', $term_id, 'b2bking_group_'.$group->ID)){
-				update_term_meta($term_id, 'b2bking_group_'.$group->ID, 1);
-			}
-		}
-
-		// Save users visibility
-		$meta_users_visibility = filter_input(INPUT_POST, 'b2bking_category_users_textarea');
-		if ($meta_users_visibility !== NULL){
-			update_term_meta($term_id, 'b2bking_category_users_textarea', sanitize_text_field($meta_users_visibility));
-		}
-
-		if (apply_filters('b2bking_sync_wpml_category_visibility_meta', true, $term_id)){
-			$this->b2bking_sync_wpml_category_visibility_meta($term_id, $groups);
-		}
-
-		// clear cache and transients
-		// clear cache when saving products
-		
 		b2bking()->clear_caches_transients();
-
-			
 	}
 
 	function b2bking_sync_wpml_category_visibility_meta($term_id, $groups){
