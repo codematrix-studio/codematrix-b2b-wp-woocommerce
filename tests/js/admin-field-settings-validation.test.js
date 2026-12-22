@@ -230,3 +230,19 @@ test('bulk category visibility validates option shape and published target group
   assert.match(handler, /'publish' !== get_post_status\( \$selected_group_id \)/);
   assert.match(handler, /is_wp_error\( \$terms \)/);
 });
+
+test('B2B account upgrade requires a logged-in user and scalar redirect target', () => {
+  const source = fs.readFileSync(
+    require('node:path').resolve(__dirname, '../../includes/class-b2bking.php'),
+    'utf8'
+  );
+  const start = source.indexOf('function handle_form_become_b2b_loggedin(');
+  const end = source.indexOf('function b2bkingsaveordercustomer(', start + 1);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const handler = source.slice(start, end);
+  assert.match(handler, /check_admin_referer\( 'b2bking_become_b2b' \)/);
+  assert.match(handler, /! is_user_logged_in\(\)/);
+  assert.match(handler, /is_scalar\( \$_POST\['redirectto'\] \)/);
+  assert.match(handler, /wp_unslash\( \(string\) \$_POST\['redirectto'\] \)/);
+});
