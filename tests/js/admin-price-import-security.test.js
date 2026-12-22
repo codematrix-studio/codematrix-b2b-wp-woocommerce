@@ -35,7 +35,8 @@ test('price import accepts only a real uploaded CSV or TSV within WordPress uplo
   assert.ok(handler.includes("wp_check_filetype( $upload_name"));
   assert.ok(handler.includes("is_uploaded_file( $upload_tmp_name )"));
   assert.ok(handler.includes("wp_max_upload_size()"));
-  assert.ok(handler.includes("is_array( $filearray ) || empty( $filearray )"));
+  assert.ok(handler.includes("fgetcsv( $comma_handle, 0, ',', '\"', '\\\\' )"));
+  assert.ok(handler.includes("fgetcsv( $csv_handle, 0, $filedelimiter, '\"', '\\\\' )"));
 });
 
 test('price import resolves customer group IDs to published B2B group posts', () => {
@@ -82,4 +83,13 @@ test('price import validates and normalizes tiered quantity-price pairs before s
   assert.ok(handler.includes("(float) $quantity <= 0"));
   assert.ok(handler.includes("(float) $tier_price < 0"));
   assert.ok(handler.includes("$csv[ $linekey ][ $tier_column ] = implode( ';', $normalized_tiers )"));
+});
+
+test('price import reads logical CSV records and supports quoted multiline fields', () => {
+  const handler = priceImportBody();
+  assert.ok(handler.includes("$csv_handle = fopen( $upload_tmp_name, 'rb' )"));
+  assert.ok(handler.includes("while ( false !== ( $csv_row = fgetcsv("));
+  assert.ok(handler.includes("preserving quoted multiline field contents"));
+  assert.ok(!handler.includes("file( $upload_tmp_name"));
+  assert.ok(!handler.includes("array_map(function($v){return str_getcsv"));
 });
