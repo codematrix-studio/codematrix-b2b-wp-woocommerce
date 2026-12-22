@@ -633,63 +633,46 @@ test('customer table handlers use immutable DOM and CRM references', () => {
 const reportsQuickLinksHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[1]
   .split("addNativeDelegatedHandler('change', '.b2bking_reports_date_input'")[0];
-const currentMonthQuickLink = reportsQuickLinksHandler
-  .split("if (quicklink === 'thismonth'){")[1]
-  .split("if (quicklink === 'lastmonth'){")[0];
-
 test('reports quick-link selector is immutable', () => {
   assert.ok(reportsQuickLinksHandler.includes("const quicklink = jQuery(this).prop('hreflang');"));
   assert.ok(!reportsQuickLinksHandler.includes("let quicklink ="));
   assert.ok(!reportsQuickLinksHandler.includes("var quicklink ="));
 });
 
-test('reports current-month shortcut uses immutable date boundaries', () => {
-  for (const declaration of [
-    'const date = new Date(), y = date.getFullYear(), m = date.getMonth();',
-    'const firstDay = new Date(y, m, 1);',
-    'const lastDay = new Date(y, m + 1, 0);'
-  ]) {
-    assert.ok(currentMonthQuickLink.includes(declaration));
-  }
-  assert.ok(!currentMonthQuickLink.includes('var date ='));
-  assert.ok(!currentMonthQuickLink.includes('var firstDay ='));
-  assert.ok(!currentMonthQuickLink.includes('var lastDay ='));
+test('reports quick links declare date boundaries in the handler scope', () => {
+  assert.ok(reportsQuickLinksHandler.includes('let firstDay;'));
+  assert.ok(reportsQuickLinksHandler.includes('let lastDay;'));
+  assert.ok(!reportsQuickLinksHandler.includes('const firstDay ='));
+  assert.ok(!reportsQuickLinksHandler.includes('const lastDay ='));
+  assert.ok(!reportsQuickLinksHandler.includes('var firstDay ='));
+  assert.ok(!reportsQuickLinksHandler.includes('var lastDay ='));
 });
 
-
-const thisYearQuickLink = reportsQuickLinksHandler
-  .split("if (quicklink === 'thisyear'){")[1]
-  .split("if (quicklink === 'lastyear'){")[0];
-
-test('reports current-year shortcut uses immutable date boundaries', () => {
-  for (const declaration of [
-    'const date = new Date(), y = date.getFullYear();',
-    'const firstDay = new Date(y, 0, 1);',
-    'const lastDay = new Date(y, 11, 31);'
-  ]) {
-    assert.ok(thisYearQuickLink.includes(declaration));
-  }
-  assert.ok(!thisYearQuickLink.includes('var date ='));
-  assert.ok(!thisYearQuickLink.includes('var firstDay ='));
-  assert.ok(!thisYearQuickLink.includes('var lastDay ='));
+test('reports current-month shortcut assigns the correct date boundaries', () => {
+  const currentMonthQuickLink = reportsQuickLinksHandler
+    .split("if (quicklink === 'thismonth'){")[1]
+    .split("if (quicklink === 'lastmonth'){")[0];
+  assert.ok(currentMonthQuickLink.includes('const date = new Date(), y = date.getFullYear(), m = date.getMonth();'));
+  assert.ok(currentMonthQuickLink.includes('firstDay = new Date(y, m, 1);'));
+  assert.ok(currentMonthQuickLink.includes('lastDay = new Date(y, m + 1, 0);'));
 });
 
+test('reports current-year shortcut assigns the correct date boundaries', () => {
+  const thisYearQuickLink = reportsQuickLinksHandler
+    .split("if (quicklink === 'thisyear'){")[1]
+    .split("if (quicklink === 'lastyear'){")[0];
+  assert.ok(thisYearQuickLink.includes('const date = new Date(), y = date.getFullYear();'));
+  assert.ok(thisYearQuickLink.includes('firstDay = new Date(y, 0, 1);'));
+  assert.ok(thisYearQuickLink.includes('lastDay = new Date(y, 11, 31);'));
+});
 
-const lastYearQuickLink = reportsQuickLinksHandler
-  .split("if (quicklink === 'lastyear'){")[1]
-  .split("var day = firstDay.getDate();")[0];
-
-test('reports previous-year shortcut uses immutable date boundaries', () => {
-  for (const declaration of [
-    'const date = new Date(), y = date.getFullYear()-1;',
-    'const firstDay = new Date(y, 0, 1);',
-    'const lastDay = new Date(y, 11, 31);'
-  ]) {
-    assert.ok(lastYearQuickLink.includes(declaration));
-  }
-  assert.ok(!lastYearQuickLink.includes('var date ='));
-  assert.ok(!lastYearQuickLink.includes('var firstDay ='));
-  assert.ok(!lastYearQuickLink.includes('var lastDay ='));
+test('reports previous-year shortcut assigns the correct date boundaries', () => {
+  const lastYearQuickLink = reportsQuickLinksHandler
+    .split("if (quicklink === 'lastyear'){")[1]
+    .split('let day = firstDay.getDate();')[0];
+  assert.ok(lastYearQuickLink.includes('const date = new Date(), y = date.getFullYear()-1;'));
+  assert.ok(lastYearQuickLink.includes('firstDay = new Date(y, 0, 1);'));
+  assert.ok(lastYearQuickLink.includes('lastDay = new Date(y, 11, 31);'));
 });
 
 
