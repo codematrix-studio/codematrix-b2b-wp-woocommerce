@@ -13703,14 +13703,39 @@ class B2bking {
 			wp_die();
 		}
 
-		$option_first = trim(sanitize_text_field($_POST['option_first']));
-		$option_second = trim(sanitize_text_field($_POST['option_second']));
+		$option_first = isset( $_POST['option_first'] ) && is_scalar( $_POST['option_first'] ) ? trim( (string) wp_unslash( $_POST['option_first'] ) ) : '';
+		$option_second = isset( $_POST['option_second'] ) && is_scalar( $_POST['option_second'] ) ? trim( (string) wp_unslash( $_POST['option_second'] ) ) : '';
+		$parent_id = ctype_digit( $option_second ) ? absint( $option_second ) : 0;
 
-		$subaccount_ids = explode(',',$option_first);
-		$parent_id = trim($option_second);
+		if ( '' === $option_first || ! $parent_id || ! get_userdata( $parent_id ) ) {
+			wp_send_json_error( 'Please select valid subaccounts and a parent account.', 400 );
+		}
 
-		foreach ($subaccount_ids as $subaccount_id){
-			$subaccount_id_trimmed = trim($subaccount_id);
+		$subaccount_ids = array_unique( array_filter( array_map( 'trim', explode( ',', $option_first ) ) ) );
+		foreach ( $subaccount_ids as $subaccount_id_trimmed ) {
+			if ( ! ctype_digit( $subaccount_id_trimmed ) || ! get_userdata( absint( $subaccount_id_trimmed ) ) ) {
+				continue;
+			}
+			$subaccount_id_trimmed = absint( $subaccount_id_trimmed );
+			if ( $subaccount_id_trimmed === $parent_id ) {
+				continue;
+			}
+
+			// Prevent creating an account-parent cycle.
+			$ancestor_id = $parent_id;
+			$visited_ancestors = array();
+			$creates_cycle = false;
+			while ( $ancestor_id && ! in_array( $ancestor_id, $visited_ancestors, true ) ) {
+				if ( $ancestor_id === $subaccount_id_trimmed ) {
+					$creates_cycle = true;
+					break;
+				}
+				$visited_ancestors[] = $ancestor_id;
+				$ancestor_id = absint( get_user_meta( $ancestor_id, 'b2bking_account_parent', true ) );
+			}
+			if ( $creates_cycle ) {
+				continue;
+			}
 
 			// Prevent setting administrators as subaccounts
 			if (user_can($subaccount_id_trimmed, 'manage_options')) {
@@ -13802,15 +13827,17 @@ class B2bking {
 			wp_die();
 		}
 
-		$option_first = trim(sanitize_text_field($_POST['option_first']));
+		$option_first = isset( $_POST['option_first'] ) && is_scalar( $_POST['option_first'] ) ? trim( (string) wp_unslash( $_POST['option_first'] ) ) : '';
+		if ( '' === $option_first ) {
+			wp_send_json_error( 'Please select valid subaccounts.', 400 );
+		}
+		$subaccount_ids = array_unique( array_filter( array_map( 'trim', explode( ',', $option_first ) ) ) );
 
-		$subaccount_ids = explode(',',$option_first);
-
-		foreach ($subaccount_ids as $subaccount_id){
-			$subaccount_id_trimmed = trim($subaccount_id);
-			if (empty($subaccount_id_trimmed)){
+		foreach ( $subaccount_ids as $subaccount_id_trimmed ) {
+			if ( ! ctype_digit( $subaccount_id_trimmed ) || ! get_userdata( absint( $subaccount_id_trimmed ) ) ) {
 				continue;
 			}
+			$subaccount_id_trimmed = absint( $subaccount_id_trimmed );
 			$parent_id = get_user_meta($subaccount_id_trimmed,'b2bking_account_parent', true);
 			update_user_meta($subaccount_id_trimmed,'b2bking_account_type', 'regular');
 			delete_user_meta($subaccount_id_trimmed,'b2bking_account_parent');
