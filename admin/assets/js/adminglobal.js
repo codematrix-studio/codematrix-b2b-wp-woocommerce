@@ -3963,7 +3963,7 @@
 
 		// Download registration files
 		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_download', function(){
-			const attachment = $(this).val();
+			const attachment = this.value;
 			if (parseInt(b2bking.download_go_to_file) === 1){
 				const datavar = {
 		            action: 'b2bkinghandledownloadrequest',
