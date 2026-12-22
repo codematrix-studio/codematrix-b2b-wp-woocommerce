@@ -82,7 +82,7 @@ test('price import validates and normalizes tiered quantity-price pairs before s
   assert.ok(handler.includes("2 !== count( $tier_values )"));
   assert.ok(handler.includes("(float) $quantity <= 0"));
   assert.ok(handler.includes("(float) $tier_price < 0"));
-  assert.ok(handler.includes("$csv[ $linekey ][ $tier_column ] = implode( ';', $normalized_tiers ) . ';'"));
+  assert.ok(handler.includes("$csv[ $linekey ][ $tier_column ] = empty( $normalized_tiers ) ? '' : implode( ';', $normalized_tiers ) . ';'"));
 });
 
 test('price import reads logical CSV records and supports quoted multiline fields', () => {
