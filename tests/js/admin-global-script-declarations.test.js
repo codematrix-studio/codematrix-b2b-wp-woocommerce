@@ -2111,9 +2111,11 @@ test('admin back links are created and inserted with native DOM APIs', () => {
   assert.ok(navigation.includes('insertAdminBackLink('));
   assert.ok(!navigation.includes('.after('));
 
-  const initialBackLinks = source
-    .split('setTimeout(function() {\\n\\t\\t\\tinsertAdminBackLink(')[1]
-    .split('function initialize_elements()')[0];
+  const initialBackLinksStart = source.indexOf("insertAdminBackLink('.edit-php.post-type-b2bking_group");
+  const initialBackLinksEnd = source.indexOf('function initialize_elements()', initialBackLinksStart);
+  assert.notEqual(initialBackLinksStart, -1);
+  assert.notEqual(initialBackLinksEnd, -1);
+  const initialBackLinks = source.slice(initialBackLinksStart, initialBackLinksEnd);
 
   assert.ok(initialBackLinks.includes('b2bking_go_edit_fields'));
   assert.ok(!initialBackLinks.includes('.after('));
