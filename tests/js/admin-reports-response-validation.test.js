@@ -49,7 +49,7 @@ test('reports response errors release the request, hide the loader, restore opac
 test('WordPress JSON error objects are rejected before split or chart DOM updates', () => {
   const typeCheck = reports.indexOf("if (typeof response !== 'string')");
   const split = reports.indexOf("const data = response.split('*')");
-  const htmlUpdate = reports.indexOf("$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html");
+  const htmlUpdate = reports.indexOf("document.querySelectorAll('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today')");
   assert.ok(typeCheck !== -1 && split !== -1 && htmlUpdate !== -1);
   assert.ok(typeCheck < split && split < htmlUpdate);
 
