@@ -13383,17 +13383,18 @@ class B2bking {
 	        wp_die();
 	    }
 
-	    $listid = intval( $_REQUEST['list'] );
-	    $list   = get_post( $listid );
+	    $list_input = isset( $_REQUEST['list'] ) && is_scalar( $_REQUEST['list'] ) ? trim( (string) wp_unslash( $_REQUEST['list'] ) ) : '';
+	    $listid = ctype_digit( $list_input ) ? absint( $list_input ) : 0;
+	    $list   = $listid ? get_post( $listid ) : null;
 	    if ( ! $list || $list->post_type !== 'b2bking_list' ) {
 	        wp_send_json_error( 'Unauthorized.' );
 	        wp_die();
 	    }
 
 	    // Build the set of accounts whose lists the current user can manage.
-	    $current_user     = get_current_user_id();
-	    $allowed_accounts = explode( ',', get_user_meta( $current_user, 'b2bking_subaccounts_list', true ) );
-	    $allowed_accounts = array_filter( $allowed_accounts );
+	    $current_user = get_current_user_id();
+	    $subaccounts_meta = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
+	    $allowed_accounts = is_string( $subaccounts_meta ) ? array_filter( array_map( 'absint', explode( ',', $subaccounts_meta ) ) ) : array();
 	    $allowed_accounts[] = $current_user;
 
 	    if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
@@ -13404,19 +13405,23 @@ class B2bking {
 	    if ( $account_type === 'subaccount' ) {
 	        $permission_view_all_lists = filter_var( get_user_meta( $current_user, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN );
 	        if ( $permission_view_all_lists === true ) {
-	            $parent_account          = get_user_meta( $current_user, 'b2bking_account_parent', true );
-	            $parent_subaccounts_list = explode( ',', get_user_meta( $parent_account, 'b2bking_subaccounts_list', true ) );
-	            $parent_subaccounts_list = array_filter( $parent_subaccounts_list );
-	            $parent_subaccounts_list[] = $parent_account;
+	            $parent_account = absint( get_user_meta( $current_user, 'b2bking_account_parent', true ) );
+	            $parent_subaccounts_meta = $parent_account ? get_user_meta( $parent_account, 'b2bking_subaccounts_list', true ) : '';
+	            $parent_subaccounts_list = is_string( $parent_subaccounts_meta ) ? array_filter( array_map( 'absint', explode( ',', $parent_subaccounts_meta ) ) ) : array();
+	            if ( $parent_account && get_userdata( $parent_account ) ) {
+	            	$parent_subaccounts_list[] = $parent_account;
+	            }
 	            $allowed_accounts = array_merge( $allowed_accounts, $parent_subaccounts_list );
 
 	            if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
 	                $parent_account_type = get_user_meta( $parent_account, 'b2bking_account_type', true );
 	                if ( $parent_account_type === 'subaccount' ) {
-	                    $parent_parent_account          = get_user_meta( $parent_account, 'b2bking_account_parent', true );
-	                    $parent_parent_subaccounts_list = explode( ',', get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true ) );
-	                    $parent_parent_subaccounts_list = array_filter( $parent_parent_subaccounts_list );
-	                    $parent_parent_subaccounts_list[] = $parent_parent_account;
+	                    $parent_parent_account = absint( get_user_meta( $parent_account, 'b2bking_account_parent', true ) );
+	                    $parent_parent_subaccounts_meta = $parent_parent_account ? get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true ) : '';
+	                    $parent_parent_subaccounts_list = is_string( $parent_parent_subaccounts_meta ) ? array_filter( array_map( 'absint', explode( ',', $parent_parent_subaccounts_meta ) ) ) : array();
+	                    if ( $parent_parent_account && get_userdata( $parent_parent_account ) ) {
+	                    	$parent_parent_subaccounts_list[] = $parent_parent_account;
+	                    }
 	                    $allowed_accounts = array_merge( $allowed_accounts, $parent_parent_subaccounts_list );
 	                }
 	            }
@@ -13458,15 +13463,20 @@ class B2bking {
 	    fputcsv($output, $headerrow, $delimiter);
 	    
 	    // parse list and for each line write data
-	    $list_details = get_post_meta($listid,'b2bking_purchase_list_details', true);
-	    $list_items = explode('|', $list_details);
-	    $list_items = array_filter($list_items);
-	    
-	    foreach ($list_items as $list_item){
-	        $item = explode(':', $list_item);
-	        $product_id = $item[0];
-	        $product_qty = $item[1];
-	        $productobj = wc_get_product($product_id);
+	    $list_details = get_post_meta( $listid, 'b2bking_purchase_list_details', true );
+	    $list_items = is_string( $list_details ) ? array_filter( explode( '|', $list_details ) ) : array();
+
+	    foreach ( $list_items as $list_item ) {
+	        $item = explode( ':', $list_item, 2 );
+	        if ( count( $item ) !== 2 || ! ctype_digit( trim( $item[0] ) ) || ! is_numeric( $item[1] ) || ! is_finite( (float) $item[1] ) || (float) $item[1] <= 0 ) {
+	        	continue;
+	        }
+	        $product_id = absint( trim( $item[0] ) );
+	        $product_qty = wc_stock_amount( $item[1] );
+	        if ( ! $product_id || $product_qty <= 0 ) {
+	        	continue;
+	        }
+	        $productobj = wc_get_product( $product_id );
 	        
 	        if ($productobj){
 	            $product_title = $productobj -> get_name();
