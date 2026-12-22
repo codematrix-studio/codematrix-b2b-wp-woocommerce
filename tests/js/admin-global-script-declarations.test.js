@@ -858,10 +858,13 @@ test('user search and category visibility handlers use immutable response and DO
   assert.ok(userSearchDropdownInitializer.includes('const data = e.params.data;'));
   assert.ok(!userSearchDropdownInitializer.includes('var results ='));
   assert.ok(!userSearchDropdownInitializer.includes('var data ='));
-  for (const name of ['$button', '$container', '$select']) {
-    assert.ok(categoryAddUserHandler.includes('const ' + name + ' ='));
-    assert.ok(!categoryAddUserHandler.includes('var ' + name + ' ='));
-  }
+  assert.ok(categoryAddUserHandler.includes("const categoryUsersContainer = this.closest('.b2bking_category_users_textarea_buttons_container');"));
+  assert.ok(categoryAddUserHandler.includes("const categoryUsersSelect = categoryUsersContainer ? categoryUsersContainer.querySelector('#b2bking_all_users_dropdown') : null;"));
+  assert.ok(categoryAddUserHandler.includes('const $select = categoryUsersSelect ? $(categoryUsersSelect) : $();'));
+  assert.ok(categoryAddUserHandler.includes("categoryUsersSelect.classList.contains('select2-hidden-accessible')"));
+  assert.ok(categoryAddUserHandler.includes("document.getElementById('b2bking_offer_access_metabox')"));
+  assert.ok(!categoryAddUserHandler.includes('const $button ='));
+  assert.ok(!categoryAddUserHandler.includes('const $container ='));
 });
 
 
