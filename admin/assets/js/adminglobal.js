@@ -2718,8 +2718,10 @@
              }
            })
 
-           jQuery('.b2bking_settings_button').removeClass('active');
-           jQuery('.b2bking_settings_button').text('Save Settings');
+           document.querySelectorAll('.b2bking_settings_button').forEach(function(button) {
+               button.classList.remove('active');
+               button.textContent = 'Save Settings';
+           });
 
            Toast.fire({
              icon: 'info',
