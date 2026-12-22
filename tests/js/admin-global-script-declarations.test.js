@@ -2031,13 +2031,13 @@ const subaccountTransferHandler = source
 
 test('stock visibility and subaccount feedback use immutable value snapshots', () => {
   for (const declaration of [
-    'const val = $(this).val();',
-    "const id = $(this).attr('id');",
+    'const val = this.value;',
+    'const id = this.id || \'\';',
     "const fieldnr = id.split('_')[3];"
   ]) {
     assert.ok(variableStockVisibilityInitializer.includes(declaration));
   }
-  assert.ok(simpleStockVisibilityInitializer.includes("const val = $('#_separate_stock_quantities_b2b').val();"));
+  assert.ok(simpleStockVisibilityInitializer.includes("const stockSelect = document.getElementById('_separate_stock_quantities_b2b');"));
   assert.ok(subaccountTransferHandler.includes('const message = response && response.data && response.data.message ? response.data.message'));
   assert.ok(!variableStockVisibilityInitializer.includes('let val ='));
   assert.ok(!variableStockVisibilityInitializer.includes('let id ='));
