@@ -137,3 +137,23 @@ test('subaccount transfer validates scalar account IDs and blocks descendant cyc
   assert.match(handler, /get_user_meta\( \$ancestor_id, 'b2bking_account_parent', true \)/);
   assert.match(handler, /is_string\( \$subaccounts_list \)/);
 });
+
+
+test('subaccount updates re-check parent eligibility and unslash permission values', () => {
+  const handler = methodBody('b2bking_update_subaccount', 'b2king_approve_order');
+  assert.match(handler, /get_option\( 'b2bking_enable_subaccounts_setting', 1 \)/);
+  assert.match(handler, /b2bking_allow_subaccount_creation_editing/);
+  assert.match(handler, /b2bking_allow_multiple_subaccount_levels/);
+  assert.match(handler, /get_user_meta\(\s*\$current_user,\s*'b2bking_b2buser'/);
+  for (const field of [
+    'permissionBuy',
+    'permissionBuyApproval',
+    'permissionViewOrders',
+    'permissionViewSubscriptions',
+    'permissionViewOffers',
+    'permissionViewConversations',
+    'permissionViewLists',
+  ]) {
+    assert.match(handler, new RegExp("sanitize_text_field\\( wp_unslash\\( \\(string\\) \\$_POST\\['" + field + "'\\] \\) \\)"), field);
+  }
+});
