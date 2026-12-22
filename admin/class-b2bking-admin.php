@@ -1444,7 +1444,10 @@ class B2bking_Admin{
 			if (wp_is_post_revision($post_id)) {
 				return;
 			}
-			if (!isset($_POST['b2bking_group_rule_nonce']) || !wp_verify_nonce(wp_unslash($_POST['b2bking_group_rule_nonce']), 'b2bking_save_group_rule')) {
+			$group_rule_nonce = isset( $_POST['b2bking_group_rule_nonce'] ) && is_scalar( $_POST['b2bking_group_rule_nonce'] )
+				? sanitize_text_field( wp_unslash( (string) $_POST['b2bking_group_rule_nonce'] ) )
+				: '';
+			if ( '' === $group_rule_nonce || ! wp_verify_nonce( $group_rule_nonce, 'b2bking_save_group_rule' ) ) {
 				return;
 			}
 			if (!current_user_can('edit_post', $post_id)) {
@@ -10129,117 +10132,135 @@ class B2bking_Admin{
 		<?php 
 	}
 
-	function b2bking_save_user_meta_customer_group($user_id ){
-		if ( !current_user_can( 'edit_user', $user_id ) ) { 
-		    return false; 
-		}
-
-		if (!isset($_POST['b2bking_customergroup'])){
+	function b2bking_save_user_meta_customer_group( $user_id ) {
+		$user_id = absint( $user_id );
+		$target_user = $user_id ? get_userdata( $user_id ) : false;
+		if ( ! $target_user || ! current_user_can( 'edit_user', $user_id ) ) {
 			return false;
 		}
 
-		$customer_group = sanitize_text_field($_POST['b2bking_customergroup']);
-		$previous_group = b2bking()->get_user_group($user_id);
-		$previous_b2b = get_user_meta($user_id, 'b2bking_b2buser', true);
-		$new_group = $customer_group === 'b2cuser' ? 'no' : $customer_group;
-		$new_b2b = $customer_group === 'b2cuser' ? 'no' : 'yes';
-		if ($customer_group === 'b2cuser'){
-			update_user_meta( $user_id, 'b2bking_b2buser', 'no');
-			b2bking()->update_user_group($user_id, 'no');
+		if ( ! isset( $_POST['b2bking_customergroup'] ) || ! is_scalar( $_POST['b2bking_customergroup'] ) ) {
+			return false;
+		}
+		$customer_group = sanitize_text_field( wp_unslash( (string) $_POST['b2bking_customergroup'] ) );
+		if ( 'b2cuser' !== $customer_group ) {
+			if ( ! ctype_digit( $customer_group ) ) {
+				return false;
+			}
+			$group_id = absint( $customer_group );
+			$group = $group_id ? get_post( $group_id ) : null;
+			if ( ! $group || 'b2bking_group' !== $group->post_type || 'publish' !== $group->post_status ) {
+				return false;
+			}
+			$customer_group = (string) $group_id;
+		}
+
+		$previous_group = b2bking()->get_user_group( $user_id );
+		$previous_b2b = get_user_meta( $user_id, 'b2bking_b2buser', true );
+		$new_group = 'b2cuser' === $customer_group ? 'no' : $customer_group;
+		$new_b2b = 'b2cuser' === $customer_group ? 'no' : 'yes';
+
+		if ( 'b2cuser' === $customer_group ) {
+			update_user_meta( $user_id, 'b2bking_b2buser', 'no' );
+			b2bking()->update_user_group( $user_id, 'no' );
 		} else {
-			b2bking()->update_user_group($user_id, $customer_group);
-			update_user_meta( $user_id, 'b2bking_b2buser', 'yes');
+			b2bking()->update_user_group( $user_id, $customer_group );
+			update_user_meta( $user_id, 'b2bking_b2buser', 'yes' );
 		}
-		if (apply_filters('b2bking_use_wp_roles', false)){
 
-			// remove existing roles of b2bking, and add new role
-			$groups = get_posts([
-			  'post_type' => 'b2bking_group',
-			  'post_status' => 'publish',
-			  'numberposts' => -1,
-			  'fields' => 'ids',
-			]);
-
-			$user_obj = new WP_User($user_id);
-			$user_obj->remove_role(apply_filters('b2bking_b2c_role_name', 'b2bking_role_b2cuser'));
-			foreach ($groups as $group){
-				$user_obj->remove_role('b2bking_role_'.$group);
+		if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
+			$groups = get_posts( array(
+				'post_type' => 'b2bking_group',
+				'post_status' => 'publish',
+				'numberposts' => -1,
+				'fields' => 'ids',
+			) );
+			$user_obj = new WP_User( $user_id );
+			$user_obj->remove_role( apply_filters( 'b2bking_b2c_role_name', 'b2bking_role_b2cuser' ) );
+			foreach ( $groups as $group_id ) {
+				$user_obj->remove_role( 'b2bking_role_' . absint( $group_id ) );
 			}
-			$user_obj->add_role('b2bking_role_'.$customer_group);
-
-			if (apply_filters('b2bking_use_wp_roles_only_b2b', false)){
-				$user_obj->set_role('b2bking_role_'.$customer_group);
+			$user_obj->add_role( 'b2bking_role_' . $customer_group );
+			if ( apply_filters( 'b2bking_use_wp_roles_only_b2b', false ) ) {
+				$user_obj->set_role( 'b2bking_role_' . $customer_group );
 			}
 		}
-		
-		// Save Payment methods and Shipping Methods
-		$user_override = filter_input(INPUT_POST, 'b2bking_user_shipping_payment_methods_override'); 
-		if ($user_override !== NULL){
-			update_user_meta( $user_id, 'b2bking_user_shipping_payment_methods_override', $user_override);
+
+		// Only accept the two values exposed by the profile override selector.
+		if ( isset( $_POST['b2bking_user_shipping_payment_methods_override'] ) && is_scalar( $_POST['b2bking_user_shipping_payment_methods_override'] ) ) {
+			$override = sanitize_key( wp_unslash( (string) $_POST['b2bking_user_shipping_payment_methods_override'] ) );
+			if ( in_array( $override, array( 'default', 'manual' ), true ) ) {
+				update_user_meta( $user_id, 'b2bking_user_shipping_payment_methods_override', $override );
+			}
 		}
 
-		// list all shipping methods
+		$save_method_setting = static function( $meta_key ) use ( $user_id ) {
+			if ( ! isset( $_POST[ $meta_key ] ) || ! is_scalar( $_POST[ $meta_key ] ) ) {
+				return;
+			}
+			$value = (string) wp_unslash( $_POST[ $meta_key ] );
+			if ( in_array( $value, array( '0', '1' ), true ) ) {
+				update_user_meta( $user_id, $meta_key, (int) $value );
+			}
+		};
 
-		if (apply_filters('b2bking_use_zone_shipping_control', true)){
+		if ( function_exists( 'WC' ) && WC() && isset( WC()->shipping, WC()->payment_gateways ) ) {
 			$shipping_methods = array();
-
-			$delivery_zones = WC_Shipping_Zones::get_zones();
-	        foreach ($delivery_zones as $key => $the_zone) {
-	            foreach ($the_zone['shipping_methods'] as $value) {
-	                array_push($shipping_methods, $value);
-	            }
-	        }
-
-	        // add UPS exception
-			$shipping_methods_extra = WC()->shipping->get_shipping_methods();
-			foreach ($shipping_methods_extra as $shipping_method){
-				if ($shipping_method->id === 'wf_shipping_ups'){
-					array_push($shipping_methods, $shipping_method);
+			if ( apply_filters( 'b2bking_use_zone_shipping_control', true ) && class_exists( 'WC_Shipping_Zones' ) ) {
+				$delivery_zones = WC_Shipping_Zones::get_zones();
+				foreach ( $delivery_zones as $zone ) {
+					if ( empty( $zone['shipping_methods'] ) || ! is_array( $zone['shipping_methods'] ) ) {
+						continue;
+					}
+					foreach ( $zone['shipping_methods'] as $shipping_method ) {
+						if ( isset( $shipping_method->id, $shipping_method->instance_id ) ) {
+							$shipping_methods[] = $shipping_method;
+						}
+					}
+				}
+				// Preserve the existing UPS integration exception.
+				$extra_methods = WC()->shipping->get_shipping_methods();
+				foreach ( $extra_methods as $shipping_method ) {
+					if ( isset( $shipping_method->id ) && 'wf_shipping_ups' === $shipping_method->id ) {
+						$shipping_methods[] = $shipping_method;
+					}
+				}
+				foreach ( $shipping_methods as $shipping_method ) {
+					$save_method_setting( 'b2bking_user_shipping_method_' . $shipping_method->id . $shipping_method->instance_id );
+				}
+			} else {
+				$shipping_methods = WC()->shipping->get_shipping_methods();
+				foreach ( $shipping_methods as $shipping_method ) {
+					if ( isset( $shipping_method->id ) ) {
+						$save_method_setting( 'b2bking_user_shipping_method_' . $shipping_method->id );
+					}
 				}
 			}
 
-			foreach ($shipping_methods as $shipping_method){
-				$method = filter_input(INPUT_POST, 'b2bking_user_shipping_method_'.$shipping_method->id.$shipping_method->instance_id);
-				if ($method !== NULL){
-					update_user_meta( $user_id, 'b2bking_user_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, sanitize_text_field($method));
+			$payment_methods = WC()->payment_gateways->payment_gateways();
+			foreach ( $payment_methods as $payment_method ) {
+				if ( isset( $payment_method->id ) ) {
+					$save_method_setting( 'b2bking_user_payment_method_' . $payment_method->id );
 				}
 			}
-		} else {
-			// older mechanism here for cases where needed
-			$shipping_methods = WC()->shipping->get_shipping_methods();
-
-			foreach ($shipping_methods as $shipping_method){
-				$method = filter_input(INPUT_POST, 'b2bking_user_shipping_method_'.$shipping_method->id);
-				if ($method !== NULL){
-					update_user_meta( $user_id, 'b2bking_user_shipping_method_'.$shipping_method->id, sanitize_text_field($method));
-				}
+			if ( class_exists( 'WC_Cache_Helper' ) ) {
+				WC_Cache_Helper::get_transient_version( 'shipping', true );
 			}
 		}
 
-		$payment_methods = WC()->payment_gateways->payment_gateways();
-
-		foreach ($payment_methods as $payment_method){
-			$method = filter_input(INPUT_POST, 'b2bking_user_payment_method_'.$payment_method->id);
-			if ($method !== NULL){
-				update_user_meta( $user_id, 'b2bking_user_payment_method_'.$payment_method->id, sanitize_text_field($method));
-			}
-		}
-
-		// Must clear transients and rules cache when user group is changed because now new rules may apply.
-		if ($previous_group !== $new_group || $previous_b2b !== $new_b2b){
-			b2bking()->clear_caches_transients($user_id);
+		if ( $previous_group !== $new_group || $previous_b2b !== $new_b2b ) {
+			b2bking()->clear_caches_transients( $user_id );
 			b2bking()->b2bking_clear_rules_caches();
 		}
 
-		// run at the end of function
-		if (apply_filters('b2bking_use_wp_roles', false)){
-			$user_obj = new WP_User($user_id);
-			$user_obj->add_role('b2bking_role_'.$customer_group);
-			if (apply_filters('b2bking_use_wp_roles_only_b2b', false)){
-				$user_obj->set_role('b2bking_role_'.$customer_group);
+		if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {
+			$user_obj = new WP_User( $user_id );
+			$user_obj->add_role( 'b2bking_role_' . $customer_group );
+			if ( apply_filters( 'b2bking_use_wp_roles_only_b2b', false ) ) {
+				$user_obj->set_role( 'b2bking_role_' . $customer_group );
 			}
 		}
-		WC_Cache_Helper::get_transient_version( 'shipping', true );
+		return true;
 	}
 
 	function b2bking_add_columns_user_table ($columns){
@@ -11961,6 +11982,11 @@ class B2bking_Admin{
 	}
 
 	function save_variation_settings_fields( $post_id ){
+		$post_id = absint( $post_id );
+		$parent_product_id = $post_id ? absint( wp_get_post_parent_id( $post_id ) ) : 0;
+		if ( ! $parent_product_id || ! $this->b2bking_verify_admin_metabox_save( $parent_product_id, array( 'product' ) ) ) {
+			return;
+		}
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -15655,7 +15681,18 @@ class B2bking_Admin{
 
 	// save coupon restrictions
 	function b2bking_action_woocommerce_coupon_options_save( $post_id, $coupon ) {
-	    update_post_meta( $post_id, 'b2bking_customer_user_role', sanitize_text_field($_POST['b2bking_customer_user_role']) );
+		$post_id = absint( $post_id );
+		if ( ! $post_id || 'shop_coupon' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		if ( ! isset( $_POST['b2bking_customer_user_role'] ) || ! is_scalar( $_POST['b2bking_customer_user_role'] ) ) {
+			return;
+		}
+		$value = sanitize_text_field( wp_unslash( (string) $_POST['b2bking_customer_user_role'] ) );
+		if ( strlen( $value ) > 5000 ) {
+			return;
+		}
+		update_post_meta( $post_id, 'b2bking_customer_user_role', $value );
 	}
 
 	function load_global_admin_notice_resource(){
