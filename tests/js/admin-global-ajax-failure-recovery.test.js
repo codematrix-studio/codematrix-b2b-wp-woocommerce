@@ -208,7 +208,7 @@ test('placeholder save failure reopens the editor and restores the preview place
   const code = section('function save_placeholder_text(element){', '/* registration fields on click quick edit ROLE */');
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /attr\('placeholder', startingtext\)/);
-  assert.match(code, /edittextinput\.val\(editedtext\)/);
+  assert.match(code, /edittextinput\.value = editedtext/);
   assert.match(code, /Registration field placeholder save/);
 });
 
@@ -224,7 +224,7 @@ test('role save failure restores the previous label and keeps the role selector 
 test('label save failure restores the old preview and preserves the edited value for retry', () => {
   const code = section('function save_label_text(element){', 'function show_success_toast(text){');
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
-  assert.match(code, /\.b2bking_label_text_preview'\)\.text\(startingtext\)/);
+  assert.match(code, /b2bking_label_text_preview'\)\.textContent = startingtext/);
   assert.match(code, /edittextinput\.val\(editedtext\)/);
   assert.match(code, /Registration field label save/);
 });
