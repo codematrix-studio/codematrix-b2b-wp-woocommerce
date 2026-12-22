@@ -1016,11 +1016,11 @@ test('dynamic-rule condition serialization keeps mutable buffers and immutable p
   assert.ok(dynamicRulesOptionsInitializer.includes('const selectedOption = $(this).find("option[value="+selected+"]");'));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selected ='));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedOption ='));
-  assert.ok(conditionsHiddenFieldInitializer.includes("const classList = $(this).attr('class').split(/\\s+/);"));
-  assert.ok(conditionsHiddenFieldInitializer.includes('const itemArray = item.split("_");'));
+  assert.ok(conditionsHiddenFieldInitializer.includes("const conditionsField = document.getElementById('b2bking_rule_select_conditions');"));
+  assert.ok(conditionsHiddenFieldInitializer.includes("document.querySelectorAll('.b2bking_dynamic_rule_condition_name').forEach"));
   assert.ok(conditionsHiddenFieldInitializer.includes("let conditions = '';"));
-  assert.ok(conditionsHiddenFieldInitializer.includes('let currentNumber;'));
-  assert.ok(conditionsHiddenFieldInitializer.includes('let numberField ='));
+  assert.ok(conditionsHiddenFieldInitializer.includes("const identifierClass = Array.from(nameField.classList).find"));
+  assert.ok(conditionsHiddenFieldInitializer.includes("const numberField = Array.from(document.querySelectorAll('.b2bking_dynamic_rule_condition_number')).find"));
   assert.ok(!conditionsHiddenFieldInitializer.includes('var itemArray ='));
   assert.ok(!conditionsHiddenFieldInitializer.includes('let classList ='));
 });
