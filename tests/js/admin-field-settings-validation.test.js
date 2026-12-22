@@ -72,3 +72,21 @@ test('subaccount switching validates scalar numeric account IDs and guards WooCo
   assert.equal((login.match(/function_exists\( 'WC' \)/g) || []).length, 1);
   assert.equal((back.match(/function_exists\( 'WC' \)/g) || []).length, 1);
 });
+
+
+test('backend order customer selection accepts only an empty value or an existing numeric user ID', () => {
+  const handler = methodBody('b2bkingsaveordercustomer', 'b2bking_auto_apply_tax_exemption_manual_order');
+  assert.match(handler, /is_scalar\(\s*\$_POST\['customer'\]\s*\)/);
+  assert.match(handler, /ctype_digit\(\s*\$customer_input\s*\)/);
+  assert.match(handler, /get_userdata\(\s*\$customer_id\s*\)/);
+  assert.match(handler, /Invalid customer selection/);
+});
+
+test('offer email AJAX validates the editable offer, URL, and PDF payload size', () => {
+  const handler = methodBody('b2bkingemailoffer', 'b2bking_categories_restrict');
+  assert.match(handler, /'b2bking_offer' !== get_post_type\(\s*\$offer_id\s*\)/);
+  assert.match(handler, /current_user_can\(\s*'edit_post',\s*\$offer_id\s*\)/);
+  assert.match(handler, /esc_url_raw\(\s*\$offer_link_input\s*\)/);
+  assert.match(handler, /is_scalar\(\s*\$_POST\['pdfdata'\]\s*\)/);
+  assert.match(handler, /15 \* 1024 \* 1024/);
+});
