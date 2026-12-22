@@ -2058,6 +2058,21 @@ test('stock visibility and subaccount feedback use immutable value snapshots', (
 });
 
 
+
+const dynamicRuleValidationHandler = source
+  .split("// Value Condition Error - show discount everywhere")[1]
+  .split("// initialize multiple products / categories selector as Select2")[0];
+
+test('dynamic rule validation uses native DOM reads and condition traversal', () => {
+  assert.ok(dynamicRuleValidationHandler.includes("document.getElementById('b2bking_rule_select_what')"));
+  assert.ok(dynamicRuleValidationHandler.includes("showEverywhereCheckbox.checked"));
+  assert.ok(dynamicRuleValidationHandler.includes("document.querySelectorAll('.b2bking_rule_condition_container')"));
+  assert.ok(dynamicRuleValidationHandler.includes("conditionContainer.querySelector('.b2bking_dynamic_rule_condition_number')"));
+  assert.ok(dynamicRuleValidationHandler.includes("conditionContainer.querySelector('.b2bking_dynamic_rule_condition_name')"));
+  assert.ok(dynamicRuleValidationHandler.includes("e.preventDefault()"));
+  assert.ok(!/jQuery\(|\$\(/.test(dynamicRuleValidationHandler));
+});
+
 const b2cSpecialGroupSettingsHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_b2c_special_group_container_save_settings_button'")[1]
   .split('// settings have changed, you should save them')[0];
