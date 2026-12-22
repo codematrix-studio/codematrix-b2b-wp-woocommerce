@@ -5537,11 +5537,18 @@
 			});
 		}
 		
+		function setDynamicRuleElementsVisibility(selector, isVisible) {
+			document.querySelectorAll(selector).forEach(function(element) {
+				element.style.display = isVisible ? '' : 'none';
+			});
+		}
+
 		// Initialize user selector with AJAX search
-		if ($('#b2bking_user_selector').length) {
+		const userSelector = document.getElementById('b2bking_user_selector');
+		if (userSelector) {
 			// Hide the old "User ID(s) (comma-separated):" label and input
-			$('#b2bking_rule_select_who_replaced_container .b2bking_rule_label:first-child').hide();
-			$('#b2bking_rule_select_who_replaced').hide();
+			setDynamicRuleElementsVisibility('#b2bking_rule_select_who_replaced_container .b2bking_rule_label:first-child', false);
+			setDynamicRuleElementsVisibility('#b2bking_rule_select_who_replaced', false);
 			
 			$('#b2bking_user_selector').select2({
 				ajax: {
@@ -5575,24 +5582,20 @@
 			});
 
 			// Update hidden input when selection changes
-			$('#b2bking_user_selector').on('change', function() {
-				const selectedIds = $(this).val();
-				if (selectedIds && selectedIds.length > 0) {
-					$('#b2bking_rule_select_who_replaced').val(selectedIds.join(','));
-				} else {
-					$('#b2bking_rule_select_who_replaced').val('');
+			userSelector.addEventListener('change', function() {
+				const selectedIds = Array.from(this.selectedOptions, function(option) {
+					return option.value;
+				});
+				const hiddenUserIds = document.getElementById('b2bking_rule_select_who_replaced');
+				if (hiddenUserIds) {
+					hiddenUserIds.value = selectedIds.join(',');
 				}
 			});
 		}
 		
 		// Initialize content selector with AJAX search (ajax backend rule search cs)
-		if ($('#b2bking_content_selector').length) {
-
-			function setDynamicRuleElementsVisibility(selector, isVisible) {
-				document.querySelectorAll(selector).forEach(function(element) {
-					element.style.display = isVisible ? '' : 'none';
-				});
-			}
+		const contentSelector = document.getElementById('b2bking_content_selector');
+		if (contentSelector) {
 			// Hide the old content input initially
 			setDynamicRuleElementsVisibility('#b2bking_rule_select_applies_replaced', false);
 			
@@ -5671,12 +5674,13 @@
 			});
 
 			// Update hidden input when selection changes
-			$('#b2bking_content_selector').on('change', function() {
-				const selectedIds = $(this).val();
-				if (selectedIds && selectedIds.length > 0) {
-					$('#b2bking_rule_select_applies_replaced').val(selectedIds.join(','));
-				} else {
-					$('#b2bking_rule_select_applies_replaced').val('');
+			contentSelector.addEventListener('change', function() {
+				const selectedIds = Array.from(this.selectedOptions, function(option) {
+					return option.value;
+				});
+				const hiddenContentIds = document.getElementById('b2bking_rule_select_applies_replaced');
+				if (hiddenContentIds) {
+					hiddenContentIds.value = selectedIds.join(',');
 				}
 			});
 			
