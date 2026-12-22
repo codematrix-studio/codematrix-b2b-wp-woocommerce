@@ -118,7 +118,7 @@ test('bulk subaccount assignment validates IDs and prevents parent-child cycles'
   assert.match(assign, /is_scalar\( \$_POST\['option_first'\] \)/);
   assert.match(assign, /ctype_digit\( \$option_second \)/);
   assert.match(assign, /get_userdata\( \$parent_id \)/);
-  assert.match(assign, /\\$creates_cycle/);
+  assert.match(assign, /\$creates_cycle/);
   assert.match(assign, /get_user_meta\( \$ancestor_id, 'b2bking_account_parent', true \)/);
 
   const regular = methodBody('b2bkingbulksetsubaccountsregular', 'b2bkingtransfersubaccounts');
@@ -161,11 +161,11 @@ test('subaccount updates re-check parent eligibility and unslash permission valu
 
 test('registration field duplication validates ID, supported type, and per-post permission', () => {
   const handler = methodBody('b2bkingduplicatefield', 'b2bkingemailoffer');
-  assert.match(handler, /is_scalar\( \\$_POST\['fieldid'\] \)/);
-  assert.match(handler, /ctype_digit\( \\$fieldid_input \)/);
-  assert.match(handler, /get_post_type\( \\$fieldid \)/);
+  assert.match(handler, /is_scalar\( \$_POST\['fieldid'\] \)/);
+  assert.match(handler, /ctype_digit\( \$fieldid_input \)/);
+  assert.match(handler, /get_post_type\( \$fieldid \)/);
   assert.match(handler, /b2bking_custom_field/);
   assert.match(handler, /b2bking_custom_role/);
   assert.match(handler, /b2bking_quote_field/);
-  assert.match(handler, /current_user_can\( 'edit_post', \\$fieldid \)/);
+  assert.match(handler, /current_user_can\( 'edit_post', \$fieldid \)/);
 });
