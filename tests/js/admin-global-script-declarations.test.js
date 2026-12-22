@@ -645,6 +645,7 @@ test('settings change indicators use native DOM APIs', () => {
   assert.ok(settingsHandler.includes('button.textContent = b2bking.save_settings_first'));
   assert.ok(!settingsHandler.includes("jQuery('#b2bking-admin-submit')"));
   assert.ok(!settingsHandler.includes("jQuery('.b2bking_email_send_test')"));
+  assert.ok(!source.includes("jQuery('.b2bking_settings_button')"));
 });
 
 test('reports quick-link selector is immutable', () => {
