@@ -2892,15 +2892,15 @@
 		// On clicking the "Add user button in the Product Category User Visibility table"
 		addNativeDelegatedHandler('click', '#b2bking_category_add_user', function(){
 			// Find the closest dropdown relative to this button
-			const $button = $(this);
-			const $container = $button.closest('.b2bking_category_users_textarea_buttons_container');
-			const $select = $container.find('#b2bking_all_users_dropdown');
+			const categoryUsersContainer = this.closest('.b2bking_category_users_textarea_buttons_container');
+			const categoryUsersSelect = categoryUsersContainer ? categoryUsersContainer.querySelector('#b2bking_all_users_dropdown') : null;
+			const $select = categoryUsersSelect ? $(categoryUsersSelect) : $();
 			
 			// Get username
 			let username = "";
 			
 			// Check if Select2 is initialized (all instances now use Select2)
-			if ($select.length && $select.hasClass('select2-hidden-accessible')) {
+			if (categoryUsersSelect && categoryUsersSelect.classList.contains('select2-hidden-accessible')) {
 				// Use Select2 - get user_login from stored data attribute
 				username = $select.data('selected-user-login');
 				if (!username) {
@@ -2912,12 +2912,12 @@
 				}
 			} else {
 				// Fallback for non-Select2 selects (shouldn't happen now, but keeping for safety)
-				if (parseInt(jQuery('#b2bking_offer_access_metabox').length) === 1){
+				if (document.getElementById('b2bking_offer_access_metabox')){
 					// we are on offers page - use value
-					username = $select.val();
+					username = categoryUsersSelect ? categoryUsersSelect.value : '';
 				} else {
 					// Other pages - use text
-					username = $select.children("option:selected").text();
+					username = categoryUsersSelect && categoryUsersSelect.selectedOptions.length ? categoryUsersSelect.selectedOptions[0].textContent : '';
 				}
 			}
 
