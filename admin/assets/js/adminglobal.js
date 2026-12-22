@@ -5165,6 +5165,10 @@
 
 		// on click duplicate
 		addNativeDelegatedHandler('click', '.b2bking_duplicate_icon_hover_label', function(){
+			const duplicateFieldRow = this.parentElement && this.parentElement.parentElement;
+			const duplicateFieldId = duplicateFieldRow ? duplicateFieldRow.id.split('-')[1] : '';
+			if (!duplicateFieldId) return;
+
 			Swal.fire({
 			  title: b2bking.are_you_sure,
 			  text: b2bking.confirm_duplicate,
@@ -5180,7 +5184,7 @@
 				const datavar = {
 			        action: 'b2bkingduplicatefield',
 			        security: b2bking.security,
-			        fieldid: $(this).parent().parent().attr('id').split('-')[1],
+			        fieldid: duplicateFieldId,
 			    };
 
     			$.post(ajaxurl, datavar, function(response){
