@@ -60,7 +60,10 @@ test('PHP conversation message endpoint returns JSON for nonce errors and no bod
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const phpHandler = php.slice(start, end);
-  assert.ok(phpHandler.includes("wp_send_json_error( 'Invalid security token sent.' )"));
+  assert.ok(phpHandler.includes("check_ajax_referer( 'b2bking_security_nonce', 'security', false )"));
+  assert.ok(phpHandler.includes("wp_send_json_error( 'Invalid security token sent.', 403 )"));
+  assert.ok(phpHandler.includes("wp_send_json_error( 'Unauthorized conversation.', 403 )"));
+  assert.ok(phpHandler.includes('! is_user_logged_in()'));
   assert.ok(!phpHandler.includes('echo '));
   assert.ok(!phpHandler.includes('wp_send_json_success'));
 });
