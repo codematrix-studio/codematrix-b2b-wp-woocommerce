@@ -13663,7 +13663,31 @@ class B2bking {
 			wp_die();
 		}
 
-		$option = sanitize_text_field($_POST['chosen_option']);
+		$option_input = isset( $_POST['chosen_option'] ) && is_scalar( $_POST['chosen_option'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['chosen_option'] ) )
+			: '';
+		$special_options = array(
+			'allproductscategory',
+			'allproductsmanual',
+			'visibleallgroups',
+			'notvisibleallgroups',
+			'visibleb2c',
+			'notvisibleb2c',
+			'visibleloggedout',
+			'notvisibleloggedout',
+		);
+		$option = $option_input;
+		if ( ! in_array( $option, $special_options, true ) ) {
+			if ( ! preg_match( '/^(?:not|visible)_([1-9][0-9]*)$/', $option, $option_matches ) ) {
+				wp_send_json_error( 'Invalid category visibility option.', 400 );
+				wp_die();
+			}
+			$selected_group_id = absint( $option_matches[1] );
+			if ( ! $selected_group_id || 'b2bking_group' !== get_post_type( $selected_group_id ) || 'publish' !== get_post_status( $selected_group_id ) ) {
+				wp_send_json_error( 'Invalid customer group.', 400 );
+				wp_die();
+			}
+		}
 
 		if ($option === 'allproductscategory' or $option === 'allproductsmanual'){
 
@@ -13692,6 +13716,10 @@ class B2bking {
 				'numberposts' => -1,
 				'hide_empty' => false
 			));
+			if ( is_wp_error( $terms ) ) {
+				wp_send_json_error( 'Unable to load product categories.', 500 );
+				wp_die();
+			}
 
 			$groups = get_posts([
 			  'post_type' => 'b2bking_group',
