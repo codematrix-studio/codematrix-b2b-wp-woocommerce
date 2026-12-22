@@ -8605,9 +8605,18 @@ class B2bking {
 			wp_die();
 		}
 
-		// If nonce verification didn't fail, run further
-		$user_id = sanitize_text_field($_POST['user']);
-		$group = sanitize_text_field($_POST['chosen_group']);
+		// Validate the target user and selected group before changing account data.
+		$user_input = isset( $_POST['user'] ) && is_scalar( $_POST['user'] ) ? trim( (string) wp_unslash( $_POST['user'] ) ) : '';
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $user_id || ! get_userdata( $user_id ) ) {
+			wp_send_json_error( 'Invalid user.', 400 );
+			wp_die();
+		}
+		$group = isset( $_POST['chosen_group'] ) && is_scalar( $_POST['chosen_group'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['chosen_group'] ) ) : '';
+		if ( '' === $group ) {
+			wp_send_json_error( 'Invalid customer group.', 400 );
+			wp_die();
+		}
 
 		if (isset($_POST['credit'])){
 			$creditlimit = sanitize_text_field($_POST['credit']);
@@ -8707,9 +8716,13 @@ class B2bking {
 			wp_die();
 		}
 
-		// If nonce verification didn't fail, run further
-
-		$user_id = sanitize_text_field($_POST['user']);
+		// Validate the target user before changing account data.
+		$user_input = isset( $_POST['user'] ) && is_scalar( $_POST['user'] ) ? trim( (string) wp_unslash( $_POST['user'] ) ) : '';
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $user_id || ! get_userdata( $user_id ) ) {
+			wp_send_json_error( 'Invalid user.', 400 );
+			wp_die();
+		}
 
 		if (user_can($user_id, 'manage_options') || user_can($user_id, 'manage_woocommerce')){
 			wp_send_json_error( 'Unauthorized user.' );
@@ -8793,8 +8806,13 @@ class B2bking {
 		    wp_die();
 		}
 
-		// If nonce verification didn't fail, run further
-		$user_id = sanitize_text_field($_POST['user']);
+		// Validate the target user before checking permissions or deleting the account.
+		$user_input = isset( $_POST['user'] ) && is_scalar( $_POST['user'] ) ? trim( (string) wp_unslash( $_POST['user'] ) ) : '';
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $user_id || ! get_userdata( $user_id ) ) {
+			wp_send_json_error( 'Invalid user.', 400 );
+			wp_die();
+		}
 		$is_current_users_subaccount = false;
 		if(isset($_POST['issubaccount'])){
 			$current_user = get_current_user_id();
