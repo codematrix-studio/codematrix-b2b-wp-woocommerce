@@ -666,7 +666,7 @@
 								
 								// Scroll to top when opening rule editor
 								if (switchto === 'dynamic_rule_pro_editor' || switchto === 'group_rule_pro_editor') {
-									jQuery('html, body').scrollTop(0);
+									window.scrollTo({ top: 0, behavior: 'auto' });
 								}
 							} else {
 								// CSS not ready, check again in 100ms
@@ -685,21 +685,24 @@
 				let slugtemp = page_slug.split('&user=')[0];			
 
 				// remove current page slug and set new page slug
-				jQuery('body').removeClass('admin_page_'+slugtemp);
-				jQuery('body').removeClass('b2bking_page_'+slugtemp);
-				jQuery('body').removeClass('toplevel_page_b2bking');
+				document.body.classList.remove('admin_page_' + slugtemp);
+				document.body.classList.remove('b2bking_page_' + slugtemp);
+				document.body.classList.remove('toplevel_page_b2bking');
 
 				if (b2bking.whitelabelname !== 'b2bking'){
-					jQuery('body').removeClass(b2bking.whitelabelname+'_page_'+slugtemp);
+					document.body.classList.remove(b2bking.whitelabelname + '_page_' + slugtemp);
 				}
 
-				jQuery('#b2bking_admin_style-css').prop('disabled', true);
-				jQuery('#b2bking_style-css').prop('disabled', true);
-				jQuery('#semantic-css').prop('disabled', true);
+				const adminStyle = document.getElementById('b2bking_admin_style-css');
+				if (adminStyle) adminStyle.disabled = true;
+				const pluginStyle = document.getElementById('b2bking_style-css');
+				if (pluginStyle) pluginStyle.disabled = true;
+				const semanticStyle = document.getElementById('semantic-css');
+				if (semanticStyle) semanticStyle.disabled = true;
 
 
 				// remove post php because page switch can never switch to a single post yet
-				jQuery('body').removeClass('post-php');
+				document.body.classList.remove('post-php');
 
 				let new_page_slug = 'b2bking_'+switchto;
 
@@ -757,18 +760,22 @@
 
 				// if pageslug contains user, remove it
 				slugtemp = page_slug.split('&user=')[0];
-				jQuery('body').addClass('b2bking_page_'+slugtemp);
+				document.body.classList.add('b2bking_page_' + slugtemp);
 
-				jQuery('body').removeClass('b2bking_page_initial');
-				jQuery('body').addClass('b2bking_page_not_initial');
+				document.body.classList.remove('b2bking_page_initial');
+				document.body.classList.add('b2bking_page_not_initial');
 
 				if (b2bking.whitelabelname !== 'b2bking'){
-					jQuery('body').addClass(b2bking.whitelabelname+'_page_'+slugtemp);
+					document.body.classList.add(b2bking.whitelabelname + '_page_' + slugtemp);
 				}
 
 				// expand b2bking menu if not already open (expanded)
-				$('.toplevel_page_b2bking').removeClass('wp-not-current-submenu');
-				$('.toplevel_page_b2bking').addClass('wp-has-current-submenu wp-menu-open');
+				document.querySelectorAll('.toplevel_page_b2bking').forEach(function(menuItem) {
+					menuItem.classList.remove('wp-not-current-submenu');
+				});
+				document.querySelectorAll('.toplevel_page_b2bking').forEach(function(menuItem) {
+					menuItem.classList.add('wp-has-current-submenu', 'wp-menu-open');
+				});
 
 				
 				// initialize JS
@@ -778,7 +785,7 @@
 
 				// Scroll to top when opening rule editor
 				if (switchto === 'dynamic_rule_pro_editor' || switchto === 'group_rule_pro_editor') {
-					jQuery('html, body').scrollTop(0);
+					window.scrollTo({ top: 0, behavior: 'auto' });
 				}
 
 				// remove browser 'Leave Page?' warning
@@ -808,7 +815,9 @@
 					b2bkingPageSwitchRenderTimer = null;
 				}
 				// The previous page remains in the document beneath the overlay.
-				jQuery('#b2bking_admin_overlay, .b2bkingpreloader').remove();
+				document.querySelectorAll('#b2bking_admin_overlay, .b2bkingpreloader').forEach(function(element) {
+				element.remove();
+			});
 				showB2BKingAdminRequestError('admin page navigation', error || status);
 			});
 
@@ -816,7 +825,7 @@
 		};
 
 		if (window.location.href.indexOf("b2bking") > -1) {
-			jQuery('body').addClass('b2bking_page_initial');
+			document.body.classList.add('b2bking_page_initial');
 		}
 
 		initialize_elements();
