@@ -207,7 +207,7 @@ test('rule cache refresh failure is reported after registration-field status sav
 test('placeholder save failure reopens the editor and restores the preview placeholder', () => {
   const code = section('function save_placeholder_text(element){', '/* registration fields on click quick edit ROLE */');
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
-  assert.match(code, /attr\('placeholder', startingtext\)/);
+  assert.match(code, /b2bking_field_preview input'\)\.placeholder = startingtext/);
   assert.match(code, /edittextinput\.value = editedtext/);
   assert.match(code, /Registration field placeholder save/);
 });
