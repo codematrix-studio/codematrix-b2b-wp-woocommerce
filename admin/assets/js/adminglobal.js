@@ -2509,8 +2509,10 @@
 			  title: b2bking.saving
 			});
 
-			jQuery('.b2bking_settings_button').removeClass('active');
-			jQuery('.b2bking_settings_button').text('Save Settings');
+			document.querySelectorAll('.b2bking_settings_button').forEach(function(button) {
+				button.classList.remove('active');
+				button.textContent = 'Save Settings';
+			});
 	        
 			$.post(ajaxurl, datavar, function(response){
 				const Toast = Swal.mixin({
@@ -2538,9 +2540,15 @@
 		// settings have changed, you should save them
 		const b2bkingSettingsNativeControls = '.toplevel_page_b2bking #b2bking_admin_wrapper input[type="checkbox"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="radio"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="color"], .toplevel_page_b2bking #b2bking_admin_wrapper input[type="text"], .toplevel_page_b2bking #b2bking_admin_wrapper textarea';
 		function markB2bkingSettingsAsChanged() {
-			jQuery('#b2bking-admin-submit').addClass('active');
-			jQuery('#b2bking-admin-submit').val(b2bking.click_to_save_settings);
-			jQuery('.b2bking_email_send_test').prop('disabled', true).text(b2bking.save_settings_first);
+			const submitButton = document.getElementById('b2bking-admin-submit');
+			if (submitButton) {
+				submitButton.classList.add('active');
+				submitButton.value = b2bking.click_to_save_settings;
+			}
+			document.querySelectorAll('.b2bking_email_send_test').forEach(function(button) {
+				button.disabled = true;
+				button.textContent = b2bking.save_settings_first;
+			});
 		}
 		addNativeDelegatedHandler('change', b2bkingSettingsNativeControls, markB2bkingSettingsAsChanged);
 		addNativeDelegatedHandler('input', b2bkingSettingsNativeControls, markB2bkingSettingsAsChanged);
@@ -2549,8 +2557,10 @@
 		jQuery('.toplevel_page_b2bking #b2bking_admin_wrapper select').on('change input', markB2bkingSettingsAsChanged);
 
 		addNativeDelegatedHandler('change', '.b2bking_group_payment_shipping_methods_container_element_method_checkbox', function(){
-			jQuery('.b2bking_settings_button').addClass('active');
-			jQuery('.b2bking_settings_button').text(b2bking.click_to_save_settings);
+			document.querySelectorAll('.b2bking_settings_button').forEach(function(button) {
+				button.classList.add('active');
+				button.textContent = b2bking.click_to_save_settings;
+			});
 		});
 
 		
