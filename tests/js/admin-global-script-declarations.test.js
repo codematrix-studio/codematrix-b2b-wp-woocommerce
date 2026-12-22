@@ -1169,12 +1169,16 @@ test('role visibility and price import use immutable selector and flow reference
   assert.ok(!automaticApprovalVisibilityInitializer.includes('let selectedValue ='));
   assert.ok(!multipleRolesVisibilityInitializer.includes('let selectedValue ='));
   for (const declaration of [
-    "const method = $(this).data('method');",
-    "const page = $(this).closest('.b2bking_price_import_page');",
-    "const flow = page.find('.b2bking_price_import_flow[data-method=\"'+method+'\"]');"
+    "const method = this.dataset.method;",
+    "const page = this.closest('.b2bking_price_import_page');",
+    "const flows = Array.from(page.querySelectorAll('.b2bking_price_import_flow'));",
+    "const flow = flows.find(function(item) {",
+    "return item.dataset.method === method;"
   ]) {
     assert.ok(priceImportBatchHandler.includes(declaration));
   }
+  assert.ok(!priceImportBatchHandler.includes("$(this)"));
+  assert.ok(!priceImportBatchHandler.includes('page.find('));
   assert.ok(!priceImportBatchHandler.includes('let method ='));
   assert.ok(!priceImportBatchHandler.includes('let page ='));
   assert.ok(!priceImportBatchHandler.includes('let flow ='));
