@@ -1600,7 +1600,7 @@ const customerChangeHandler = source
   .split('// on document load, also get and set the current customer')[0];
 const postsPerPagePreferenceHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'")[1]
-  .split('// clear search button')[0];
+  .split('// Clear search button.')[0];
 const dashboardRefreshHandler = source
   .split("addNativeDelegatedHandler('click', '#b2bking_refresh_data_container'")[1]
   .split('// backend pricing save customer when searching in backend orders')[0];
