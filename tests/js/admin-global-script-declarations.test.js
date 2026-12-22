@@ -1682,8 +1682,9 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(userSelectorChangeHandler.includes("document.getElementById('b2bking_rule_select_who_replaced')"));
   assert.ok(!userSelectorChangeHandler.includes('$(this).val()'));
   for (const declaration of [
-    "const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');",
-    "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input b2bking-rules-toggle\"",
+    "const rulesContainer = document.getElementById('b2bking_rule_select_applies_replaced_container');",
+    "const toggleButton = document.createElement('button');",
+    "rulesContainer.prepend(toggleButton);",
     'const searchTypes = [];',
     "document.getElementById('search_products')?.checked",
     "document.getElementById('search_categories')?.checked",
@@ -1695,8 +1696,10 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   ]) {
     assert.ok(contentSelectorInitializer.includes(declaration));
   }
-  assert.ok(!contentSelectorInitializer.includes('var $rulesContainer ='));
-  assert.ok(!contentSelectorInitializer.includes('var $toggleButton ='));
+  assert.ok(!contentSelectorInitializer.includes('var rulesContainer ='));
+  assert.ok(!contentSelectorInitializer.includes('var toggleButton ='));
+  assert.ok(!contentSelectorInitializer.includes('$rulesContainer'));
+  assert.ok(!contentSelectorInitializer.includes('$toggleButton'));
   assert.ok(!contentSelectorInitializer.includes('var searchTypes ='));
   assert.ok(!contentSelectorInitializer.includes('var selectedIds ='));
   assert.ok(source.includes('function setDynamicRuleElementsVisibility(selector, isVisible) {'));
