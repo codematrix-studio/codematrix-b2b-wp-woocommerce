@@ -2184,3 +2184,17 @@ test('admin toolbar and shortcode fragments use native DOM insertion', () => {
   assert.ok(!insertion.includes('.insertBefore('));
   assert.ok(!insertion.includes('.insertAfter('));
 });
+
+
+test('report quick links keep date values in scope for all presets', () => {
+  const quickLinks = source
+    .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[1]
+    .split("addNativeDelegatedHandler('change', '.b2bking_reports_date_input'")[0];
+
+  assert.ok(quickLinks.includes('let firstDay;'));
+  assert.ok(quickLinks.includes('let lastDay;'));
+  assert.equal((quickLinks.match(/firstDay = new Date/g) || []).length, 4);
+  assert.equal((quickLinks.match(/lastDay = new Date/g) || []).length, 4);
+  assert.ok(!quickLinks.includes('const firstDay ='));
+  assert.ok(!quickLinks.includes('const lastDay ='));
+});
