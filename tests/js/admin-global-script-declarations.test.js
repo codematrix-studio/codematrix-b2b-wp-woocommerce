@@ -2162,3 +2162,25 @@ test('dashboard and reports initialization use native DOM APIs', () => {
   assert.ok(moduleInitialization.includes("document.querySelectorAll('.b2bking-early-access-container')"));
   assert.ok(!moduleInitialization.includes("jQuery('#b2bking_group_rules_pro_main_container')"));
 });
+
+
+test('admin toolbar and shortcode fragments use native DOM insertion', () => {
+  const insertion = source
+    .split('// Insert server-rendered admin fragments without depending on jQuery DOM manipulation.')[1]
+    .split('// init group rules pro module')[0];
+
+  assert.ok(insertion.includes("document.createElement('template')"));
+  assert.ok(insertion.includes('template.innerHTML = markup'));
+  assert.ok(insertion.includes('template.content.cloneNode(true)'));
+  assert.ok(insertion.includes('target.parentNode.insertBefore(fragment, target.nextSibling)'));
+  assert.ok(insertion.includes('target.parentNode.insertBefore(fragment, target)'));
+  assert.ok(insertion.includes("bodyClasses.contains('post-type-b2bking_rule')"));
+  assert.ok(insertion.includes("insertAdminMarkup('.tablenav.top .tablenav-pages', toolbarhtml, 'before')"));
+  assert.ok(insertion.includes("insertAdminMarkup('.tablenav.top .tablenav-pages', searchbarhtml, 'before')"));
+  assert.ok(insertion.includes("insertAdminMarkup('.b2bking_registrationsettings_tab h2.block.header .content', registrationButton, 'after')"));
+  assert.ok(insertion.includes("element.style.display = 'none'"));
+  assert.ok(!insertion.includes('jQuery(toolbarhtml)'));
+  assert.ok(!insertion.includes('jQuery(searchbarhtml)'));
+  assert.ok(!insertion.includes('.insertBefore('));
+  assert.ok(!insertion.includes('.insertAfter('));
+});
