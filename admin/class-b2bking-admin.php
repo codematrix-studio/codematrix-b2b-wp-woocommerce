@@ -2128,40 +2128,46 @@ class B2bking_Admin{
 
 	    	try{
 
-	    		$filearray = file( $upload_tmp_name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
-				if ( ! is_array( $filearray ) || empty( $filearray ) ) {
-					throw new Exception( esc_html__( 'The uploaded CSV file is empty or unreadable.', 'b2bking' ) );
-				}
-
-	    		// Auto-detect delimiter by parsing the header with both separators.
-	    		if (isset($filearray[0])){
-	    			$cols_comma     = count(str_getcsv($filearray[0], ',', '"', '\\'));
-	    			$cols_semicolon = count(str_getcsv($filearray[0], ';', '"', '\\'));
-	    			$filedelimiter  = ($cols_semicolon > $cols_comma) ? ';' : ',';
-	    		} else {
-	    			$filedelimiter = ',';
-	    		}
-
-	    		// Semicolon-delimited files are supported, but tiered price values also use ";"
-	    		// internally (e.g. "1:10;5:8;"), which would corrupt parsing. Detect this by
-	    		// checking whether any data row produces more columns than the header.
-	    		if ($filedelimiter === ';'){
-	    			$header_col_count = $cols_semicolon;
-	    			foreach ($filearray as $linekey => $line){
-	    				if ($linekey === 0) continue;
-	    				if (count(str_getcsv($line, ';', '"', '\\')) > $header_col_count){
-	    					throw new Exception(esc_html__('Import failed: your CSV file uses semicolons (;) as the field delimiter/separator, which is not compatible with tiered pricing. When saving or exporting the CSV file, open the format settings and choose comma (,) as the field delimiter/separator.','b2bking'));
-	    				}
+	    		// Detect the delimiter from the first logical CSV record, not a physical line.
+	    		$comma_handle = fopen( $upload_tmp_name, 'rb' );
+	    		$semicolon_handle = fopen( $upload_tmp_name, 'rb' );
+	    		if ( false === $comma_handle || false === $semicolon_handle ) {
+	    			if ( is_resource( $comma_handle ) ) {
+	    				fclose( $comma_handle );
 	    			}
+	    			if ( is_resource( $semicolon_handle ) ) {
+	    				fclose( $semicolon_handle );
+	    			}
+	    			throw new Exception( esc_html__( 'The uploaded CSV file is unreadable.', 'b2bking' ) );
 	    		}
+	    		$comma_header = fgetcsv( $comma_handle, 0, ',', '"', '\\' );
+	    		$semicolon_header = fgetcsv( $semicolon_handle, 0, ';', '"', '\\' );
+	    		fclose( $comma_handle );
+	    		fclose( $semicolon_handle );
+	    		if ( false === $comma_header && false === $semicolon_header ) {
+	    			throw new Exception( esc_html__( 'The uploaded CSV file is empty or unreadable.', 'b2bking' ) );
+	    		}
+	    		$cols_comma = is_array( $comma_header ) ? count( $comma_header ) : 0;
+	    		$cols_semicolon = is_array( $semicolon_header ) ? count( $semicolon_header ) : 0;
+	    		$filedelimiter = ( $cols_semicolon > $cols_comma ) ? ';' : ',';
 
-	    		if($filedelimiter === ','){
-	    		    $csv = array_map(function($v){return str_getcsv($v, ',', '"', '\\');}, $filearray);
-	    		} else if ($filedelimiter === ';'){
-	    		    $csv = array_map(function($v){return str_getcsv($v, ';', '"', '\\');}, $filearray);
+	    		// fgetcsv reads quoted multiline fields as a single CSV record.
+	    		$csv_handle = fopen( $upload_tmp_name, 'rb' );
+	    		if ( false === $csv_handle ) {
+	    			throw new Exception( esc_html__( 'The uploaded CSV file is unreadable.', 'b2bking' ) );
 	    		}
-	    		unset($filearray);
-	    		
+	    		$csv = array();
+	    		while ( false !== ( $csv_row = fgetcsv( $csv_handle, 0, $filedelimiter, '"', '\\' ) ) ) {
+	    			// Ignore genuinely blank records while preserving quoted multiline field contents.
+	    			if ( 1 === count( $csv_row ) && ( null === $csv_row[0] || '' === trim( (string) $csv_row[0] ) ) ) {
+	    				continue;
+	    			}
+	    			$csv[] = $csv_row;
+	    		}
+	    		fclose( $csv_handle );
+	    		if ( empty( $csv ) ) {
+	    			throw new Exception( esc_html__( 'The uploaded CSV file is empty or unreadable.', 'b2bking' ) );
+	    		}
 
 	    	    // parse header line
 	    	    $groups_ids_array = array();
