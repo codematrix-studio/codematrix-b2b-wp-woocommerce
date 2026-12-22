@@ -5392,8 +5392,8 @@ class B2bking {
 			wp_send_json_error( 'Invalid security token sent.' );
 		}
 
-		$subaccount_id = sanitize_text_field( $_POST['customer'] );
-		$subaccount = get_userdata( $subaccount_id );
+		$subaccount_id = isset( $_POST['customer'] ) && is_scalar( $_POST['customer'] ) ? absint( wp_unslash( $_POST['customer'] ) ) : 0;
+		$subaccount = $subaccount_id ? get_userdata( $subaccount_id ) : false;
 		if ( ! $subaccount ) {
 			wp_send_json_error( 'Selected subaccount does not exist.' );
 		}
@@ -5447,7 +5447,9 @@ class B2bking {
 		$cookie_data = $subaccount_id . '_' . $user_id . '_' . $registered_date;
 		setcookie( 'b2bking_switch_cookie', $cookie_data . '_' . wp_hash( $cookie_data, 'auth' ), time() + 86400, '/' );
 
-		WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
+		if ( function_exists( 'WC' ) && WC() && WC()->cart ) {
+			WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
+		}
 
 		echo 'success';
 		exit();
@@ -5459,8 +5461,11 @@ class B2bking {
 			wp_send_json_error( 'Invalid security token sent.' );
 		}
 
-		$agent_id = sanitize_text_field( $_POST['agent'] );
-		$date_registered = sanitize_text_field( $_POST['agentdate'] );
+		$agent_id = isset( $_POST['agent'] ) && is_scalar( $_POST['agent'] ) ? absint( wp_unslash( $_POST['agent'] ) ) : 0;
+		$date_registered = isset( $_POST['agentdate'] ) && is_scalar( $_POST['agentdate'] ) ? sanitize_text_field( wp_unslash( $_POST['agentdate'] ) ) : '';
+		if ( ! $agent_id || '' === $date_registered ) {
+			wp_send_json_error( 'Invalid account-switch details.' );
+		}
 
 		$customer_id = get_current_user_id();
 		$switch_cookie = isset( $_COOKIE['b2bking_switch_cookie'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['b2bking_switch_cookie'] ) ) : '';
@@ -5509,7 +5514,9 @@ class B2bking {
 		wp_set_current_user( $agent_id );
 		wp_set_auth_cookie( $agent_id );
 		setcookie( 'b2bking_switch_cookie', '', time() - 3600, '/' );
-		WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
+		if ( function_exists( 'WC' ) && WC() && WC()->cart ) {
+			WC()->cart->empty_cart( apply_filters( 'b2bking_empty_cart_on_switch', false ) );
+		}
 
 		echo 'success';
 		exit();
