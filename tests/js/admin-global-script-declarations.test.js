@@ -1346,8 +1346,10 @@ test('admin sorting recovery and registration opacity use immutable DOM snapshot
   assert.ok(sortableRecoveryInitializer.includes("const previousRows = $tbody.data('b2bkingPreviousSortRows') || [];"));
   assert.ok(!sortableRecoveryInitializer.includes('var previousRows ='));
   assert.ok(sortableRecoveryInitializer.includes('previousRows.forEach(function(row)'));
-  assert.ok(registrationFieldOpacityInitializer.includes('const row = $(this);'));
-  assert.ok(registrationFieldOpacityInitializer.includes("const checkbox = $(this).find('.b2bking_status .b2bking_switch_input');"));
+  assert.ok(registrationFieldOpacityInitializer.includes("document.querySelectorAll('tr.type-b2bking_custom_field"));
+  assert.ok(registrationFieldOpacityInitializer.includes("row.querySelector('.b2bking_status .b2bking_switch_input')"));
+  assert.ok(registrationFieldOpacityInitializer.includes("row.style.opacity = checkbox && checkbox.checked ? '1' : '0.45';"));
+  assert.ok(!registrationFieldOpacityInitializer.includes('$('));
   assert.ok(!registrationFieldOpacityInitializer.includes('let row ='));
   assert.ok(!registrationFieldOpacityInitializer.includes('let checkbox ='));
 });
@@ -1359,14 +1361,16 @@ const registrationStatusToggleHandler = source
 
 test('registration status toggle preserves immutable request and rollback snapshots', () => {
   assert.equal((registrationStatusToggleHandler.match(/const datavar = \{/g) || []).length, 2);
-  assert.ok(registrationStatusToggleHandler.includes('const checkbox = $(this);'));
+  assert.ok(registrationStatusToggleHandler.includes('enabled: this.checked,'));
+  assert.ok(registrationStatusToggleHandler.includes('const checkbox = this;'));
   assert.ok(registrationStatusToggleHandler.includes('const previousEnabled = !datavar.enabled;'));
-  assert.ok(registrationStatusToggleHandler.includes("const poststate = $(this).parent().parent().parent().find('.type-b2bking_rule .post-state');"));
+  assert.ok(registrationStatusToggleHandler.includes("this.parentElement?.parentElement?.parentElement?.querySelector('.type-b2bking_rule .post-state')"));
   assert.ok(!registrationStatusToggleHandler.includes('var datavar ='));
   assert.ok(!registrationStatusToggleHandler.includes('var checkbox ='));
   assert.ok(!registrationStatusToggleHandler.includes('var previousEnabled ='));
   assert.ok(!registrationStatusToggleHandler.includes('let poststate ='));
-  assert.ok(registrationStatusToggleHandler.includes('checkbox.prop(\'checked\', previousEnabled);'));
+  assert.ok(registrationStatusToggleHandler.includes('checkbox.checked = previousEnabled;'));
+  assert.ok(!registrationStatusToggleHandler.includes('$('));
 });
 
 
@@ -1378,12 +1382,15 @@ test('registration status success timers and required-field rollback use immutab
   assert.equal((registrationStatusToggleHandler.match(/const current_time = Date.now\(\);/g) || []).length, 2);
   assert.ok(!registrationStatusToggleHandler.includes('let current_time ='));
   assert.ok(requiredStatusToggleHandler.includes('const datavar = {'));
-  assert.ok(requiredStatusToggleHandler.includes('const checkbox = $(this);'));
+  assert.ok(requiredStatusToggleHandler.includes('enabled: this.checked,'));
+  assert.ok(requiredStatusToggleHandler.includes('const checkbox = this;'));
   assert.ok(requiredStatusToggleHandler.includes('const previousRequired = !datavar.enabled;'));
   assert.ok(!requiredStatusToggleHandler.includes('var datavar ='));
   assert.ok(!requiredStatusToggleHandler.includes('var checkbox ='));
   assert.ok(!requiredStatusToggleHandler.includes('var previousRequired ='));
-  assert.ok(requiredStatusToggleHandler.includes("checkbox.prop('checked', previousRequired);"));
+  assert.ok(requiredStatusToggleHandler.includes('checkbox.checked = previousRequired;'));
+  assert.ok(requiredStatusToggleHandler.includes("checkbox.parentElement?.parentElement?.querySelector('.b2bking_preview .required')"));
+  assert.ok(!requiredStatusToggleHandler.includes('$('));
 });
 
 
