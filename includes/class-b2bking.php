@@ -7482,103 +7482,132 @@ class B2bking {
 	// Create new conversation by user
 	function b2bkingsendinquiry(){
 
-    	// Check security nonce. 
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		// Check security nonce and require an authenticated customer.
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+			wp_die();
+		}
+		if ( ! is_user_logged_in() ) {
+			wp_send_json_error( 'Not logged in.', 401 );
+			wp_die();
 		}
 
-		do_action( 'b2bking_conversation_message_start');
-
-		// If nonce verification didn't fail, run further
-		$message = sanitize_textarea_field($_POST['message']);
-		$title = sanitize_text_field($_POST['title']);
-		$type = sanitize_text_field($_POST['type']);
-		$currentuser = wp_get_current_user()->user_login;
-		$conversationid = '';
-
-		// Check message not empty
-		if ($message !== NULL && trim($message) !== ''){
-			// Insert post
-			$args = array(
-				'post_title' => $title, 
-				'post_type' => 'b2bking_conversation',
-				'post_status' => 'publish', 
-			);
-			$conversationid = wp_insert_post( $args);
-
-			update_post_meta( $conversationid, 'b2bking_conversation_user', $currentuser);
-			update_post_meta( $conversationid, 'b2bking_conversation_status', 'new' );
-			update_post_meta( $conversationid, 'b2bking_conversation_type', $type );
-			update_post_meta( $conversationid, 'b2bking_conversation_message_1', $message);
-			update_post_meta( $conversationid, 'b2bking_conversation_messages_number', 1);
-			update_post_meta( $conversationid, 'b2bking_conversation_message_1_author', $currentuser );
-			update_post_meta( $conversationid, 'b2bking_conversation_message_1_time', time() );
-			update_post_meta( $conversationid, 'b2bking_conversation_last_reply_time', time() );
-
-			update_post_meta( $conversationid, 'b2bking_quote_requester', $currentuser);
-			update_post_meta( $conversationid, 'b2bking_quote_products', '|');
-
-			do_action( 'b2bking_conversation_after_message_inserted',$conversationid);
-
-			// Add vendor if DOKAN or WCFM
-			if (isset($_POST['vendor'])){
-				$vendor_id = sanitize_text_field($_POST['vendor']);
-				$vendor_username = get_user_meta($vendor_id,'dokan_store_name', true);
-
-				if (!empty($vendor_username)){
-					update_post_meta($conversationid,'b2bking_conversation_vendor', $vendor_username);
-					do_action('b2bking_send_inquiry_vendor_dokan', $conversationid, $vendor_id);
-
-					// add conversation to vendor's list of conversations
-					$list_conversations = get_user_meta($vendor_id,'b2bking_dokan_vendor_conversations_list_ids', true);
-					$list_conversations .= ','.$conversationid.',';
-					update_user_meta($vendor_id, 'b2bking_dokan_vendor_conversations_list_ids', $list_conversations);
-				} else {
-					// WCFM
-					$vendor_username = get_user_meta($vendor_id,'wcfmmp_store_name', true);
-					update_post_meta($conversationid,'b2bking_conversation_vendor', $vendor_username);
-					// add conversation to vendor's list of conversations
-					$list_conversations = get_user_meta($vendor_id,'b2bking_wcfm_vendor_conversations_list_ids', true);
-					$list_conversations .= ','.$conversationid.',';
-					update_user_meta($vendor_id, 'b2bking_wcfm_vendor_conversations_list_ids', $list_conversations);
-				}
-			}
-
-			// Add vendor if MarketKing
-			if (isset($_POST['vendor'])){
-				if (defined('MARKETKINGPRO_DIR')){
-					$vendor_id = sanitize_text_field($_POST['vendor']);
-					$vendor_username = marketking()->get_store_name_display($vendor_id);
-					update_post_meta($conversationid,'b2bking_conversation_vendor', $vendor_username);
-					// add conversation to vendor's list of conversations
-					$list_conversations = get_user_meta($vendor_id,'b2bking_marketking_vendor_conversations_list_ids', true);
-					$list_conversations .= ','.$conversationid.',';
-					update_user_meta($vendor_id, 'b2bking_marketking_vendor_conversations_list_ids', $list_conversations);
-				}
-				
-			}
-
-			$recipient = get_option( 'admin_email' );
-			$recipient = apply_filters('b2bking_recipient_new_message', $recipient, $conversationid);
-
-			if (apply_filters('b2bking_send_message_notification_assigned_salesking_agent', true)){
-				$agent_id = get_user_meta(get_current_user_id(),'salesking_assigned_agent', true);
-				if (!empty($agent_id)){
-					$agent_user = new WP_User($agent_id);
-					if ($agent_user){
-						$agent_email = $agent_user->user_email;
-						$recipient.=','.$agent_email;
-					}
-				}
-			}
-
-			// send email notification
-			do_action( 'b2bking_new_message', $recipient, $message, get_current_user_id(), $conversationid );
+		$message_input = isset( $_POST['message'] ) && is_scalar( $_POST['message'] ) ? wp_unslash( (string) $_POST['message'] ) : '';
+		$title_input = isset( $_POST['title'] ) && is_scalar( $_POST['title'] ) ? wp_unslash( (string) $_POST['title'] ) : '';
+		$type_input = isset( $_POST['type'] ) && is_scalar( $_POST['type'] ) ? wp_unslash( (string) $_POST['type'] ) : '';
+		if ( '' === trim( $message_input ) ) {
+			wp_send_json_error( 'A message is required.', 400 );
+			wp_die();
 		}
-		
-		// return conversation id URL
-		echo esc_url(add_query_arg('id', $conversationid, wc_get_account_endpoint_url(get_option('b2bking_conversation_endpoint_setting','conversation'))));
+
+		$current_user_id = get_current_user_id();
+		$current_user = get_userdata( $current_user_id );
+		if ( ! $current_user ) {
+			wp_send_json_error( 'Not logged in.', 401 );
+			wp_die();
+		}
+		$currentuser = $current_user->user_login;
+		$message = sanitize_textarea_field( $message_input );
+		$title = sanitize_text_field( $title_input );
+		$type = sanitize_key( $type_input );
+
+		$vendor_id = 0;
+		$vendor_name = '';
+		$vendor_platform = '';
+		if ( isset( $_POST['vendor'] ) ) {
+			$vendor_input = is_scalar( $_POST['vendor'] ) ? trim( (string) wp_unslash( $_POST['vendor'] ) ) : '';
+			$vendor_id = ctype_digit( $vendor_input ) ? absint( $vendor_input ) : 0;
+			$vendor_user = $vendor_id ? get_userdata( $vendor_id ) : false;
+			if ( ! $vendor_user ) {
+				wp_send_json_error( 'Invalid vendor.', 400 );
+				wp_die();
+			}
+
+			$dokan_vendor_name = get_user_meta( $vendor_id, 'dokan_store_name', true );
+			$wcfm_vendor_name = get_user_meta( $vendor_id, 'wcfmmp_store_name', true );
+			if ( is_string( $dokan_vendor_name ) && '' !== trim( $dokan_vendor_name ) ) {
+				$vendor_name = $dokan_vendor_name;
+				$vendor_platform = 'dokan';
+			} elseif ( is_string( $wcfm_vendor_name ) && '' !== trim( $wcfm_vendor_name ) ) {
+				$vendor_name = $wcfm_vendor_name;
+				$vendor_platform = 'wcfm';
+			} elseif ( defined( 'MARKETKINGPRO_DIR' ) && function_exists( 'marketking' ) ) {
+				$marketking_vendor_name = marketking()->get_store_name_display( $vendor_id );
+				if ( is_string( $marketking_vendor_name ) && '' !== trim( $marketking_vendor_name ) ) {
+					$vendor_name = $marketking_vendor_name;
+					$vendor_platform = 'marketking';
+				}
+			}
+			if ( '' === $vendor_platform ) {
+				wp_send_json_error( 'The selected user is not an available vendor.', 400 );
+				wp_die();
+			}
+		}
+
+		do_action( 'b2bking_conversation_message_start' );
+
+		$args = array(
+			'post_title' => $title,
+			'post_type' => 'b2bking_conversation',
+			'post_status' => 'publish',
+			'post_author' => $current_user_id,
+		);
+		$conversationid = wp_insert_post( $args, true );
+		if ( is_wp_error( $conversationid ) || (int) $conversationid <= 0 ) {
+			wp_send_json_error( 'Unable to create the conversation.', 500 );
+			wp_die();
+		}
+
+		update_post_meta( $conversationid, 'b2bking_conversation_user', $currentuser );
+		update_post_meta( $conversationid, 'b2bking_conversation_status', 'new' );
+		update_post_meta( $conversationid, 'b2bking_conversation_type', $type );
+		update_post_meta( $conversationid, 'b2bking_conversation_message_1', $message );
+		update_post_meta( $conversationid, 'b2bking_conversation_messages_number', 1 );
+		update_post_meta( $conversationid, 'b2bking_conversation_message_1_author', $currentuser );
+		update_post_meta( $conversationid, 'b2bking_conversation_message_1_time', time() );
+		update_post_meta( $conversationid, 'b2bking_conversation_last_reply_time', time() );
+		update_post_meta( $conversationid, 'b2bking_quote_requester', $currentuser );
+		update_post_meta( $conversationid, 'b2bking_quote_products', '|' );
+
+		do_action( 'b2bking_conversation_after_message_inserted', $conversationid );
+
+		if ( $vendor_id ) {
+			update_post_meta( $conversationid, 'b2bking_conversation_vendor', $vendor_name );
+			if ( 'dokan' === $vendor_platform ) {
+				do_action( 'b2bking_send_inquiry_vendor_dokan', $conversationid, $vendor_id );
+				$vendor_list_meta_key = 'b2bking_dokan_vendor_conversations_list_ids';
+			} elseif ( 'wcfm' === $vendor_platform ) {
+				$vendor_list_meta_key = 'b2bking_wcfm_vendor_conversations_list_ids';
+			} else {
+				$vendor_list_meta_key = 'b2bking_marketking_vendor_conversations_list_ids';
+			}
+
+			$vendor_conversations = get_user_meta( $vendor_id, $vendor_list_meta_key, true );
+			$vendor_conversations = is_string( $vendor_conversations )
+				? array_filter( array_map( 'absint', explode( ',', $vendor_conversations ) ) )
+				: array();
+			$vendor_conversations[] = (int) $conversationid;
+			$vendor_conversations = array_values( array_unique( $vendor_conversations ) );
+			update_user_meta( $vendor_id, $vendor_list_meta_key, implode( ',', $vendor_conversations ) );
+		}
+
+		$recipient = get_option( 'admin_email' );
+		$recipient = apply_filters( 'b2bking_recipient_new_message', $recipient, $conversationid );
+		if ( apply_filters( 'b2bking_send_message_notification_assigned_salesking_agent', true ) ) {
+			$agent_id = absint( get_user_meta( $current_user_id, 'salesking_assigned_agent', true ) );
+			$agent_user = $agent_id ? get_userdata( $agent_id ) : false;
+			if ( $agent_user && ! empty( $agent_user->user_email ) ) {
+				$recipient .= ',' . $agent_user->user_email;
+			}
+		}
+
+		do_action( 'b2bking_new_message', $recipient, $message, $current_user_id, $conversationid );
+
+		if ( ! function_exists( 'wc_get_account_endpoint_url' ) ) {
+			wp_send_json_error( 'WooCommerce account endpoints are unavailable.', 503 );
+			wp_die();
+		}
+		echo esc_url( add_query_arg( 'id', $conversationid, wc_get_account_endpoint_url( get_option( 'b2bking_conversation_endpoint_setting', 'conversation' ) ) ) );
 		exit();
 	}
 
