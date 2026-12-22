@@ -355,12 +355,14 @@ test('disable-AJAX recovery button reports a failed setting request', () => {
 test('disable-AJAX recovery button restores its original label and enabled state after failure', () => {
   const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'const pageSwitchRequest = jQuery.post(');
   assert.match(code, /originalButtonText/);
-  assert.match(code, /\.text\(originalButtonText\)\.prop\('disabled', false\)/);
+  assert.match(code, /disableAjaxButton\.textContent = originalButtonText/);
+  assert.match(code, /disableAjaxButton\.disabled = false/);
 });
 
 test('disable-AJAX request locks the button during the pending request to prevent duplicate submissions', () => {
   const code = section("const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');", 'const pageSwitchRequest = jQuery.post(');
-  assert.match(code, /\.prop\('disabled', true\)/);
+  assert.match(code, /this\.textContent = 'Disabling\.\.\.'/);
+  assert.match(code, /this\.disabled = true/);
 });
 
 test('offer product prepopulation reports a failed exact product lookup', () => {
