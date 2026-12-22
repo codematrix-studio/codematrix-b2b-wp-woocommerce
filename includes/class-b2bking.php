@@ -12613,17 +12613,27 @@ class B2bking {
 		    wp_die();
 		}
 
-		$productstring = sanitize_text_field($_POST['productstring']);
-		$title = sanitize_text_field($_POST['title']);
-		$prices = sanitize_text_field($_POST['pricelist']);
+		$current_user_id = get_current_user_id();
+		$productstring_input = isset( $_POST['productstring'] ) && is_scalar( $_POST['productstring'] ) ? wp_unslash( (string) $_POST['productstring'] ) : null;
+		$title_input = isset( $_POST['title'] ) && is_scalar( $_POST['title'] ) ? wp_unslash( (string) $_POST['title'] ) : null;
+		$prices_input = isset( $_POST['pricelist'] ) && is_scalar( $_POST['pricelist'] ) ? wp_unslash( (string) $_POST['pricelist'] ) : '';
+		if ( ! $current_user_id || null === $productstring_input || null === $title_input || '' === trim( $title_input ) ) {
+			wp_send_json_error( 'Invalid purchase list data.', 400 );
+		}
+		$productstring = sanitize_text_field( $productstring_input );
+		$title = sanitize_text_field( $title_input );
+		$prices = sanitize_text_field( $prices_input );
 
 		$purchase_list = array(
 		    'post_title' => $title,
 		    'post_status' => 'publish',
 		    'post_type' => 'b2bking_list',
-		    'post_author' => get_current_user_id(),
+		    'post_author' => $current_user_id,
 		);
-		$purchase_list_id = wp_insert_post($purchase_list);
+		$purchase_list_id = wp_insert_post( $purchase_list, true );
+		if ( is_wp_error( $purchase_list_id ) || (int) $purchase_list_id <= 0 ) {
+			wp_send_json_error( 'Unable to create the purchase list.', 500 );
+		}
 		update_post_meta($purchase_list_id, 'b2bking_purchase_list_details', $productstring);
 		// save prices for later retrieval
 		update_post_meta($purchase_list_id, 'b2bking_purchase_list_prices', $prices);
@@ -12647,8 +12657,9 @@ class B2bking {
 			wp_die();
 		}
 
-		$list_id = intval( $_POST['listid'] );
-		$list    = get_post( $list_id );
+		$list_id_input = isset( $_POST['listid'] ) && is_scalar( $_POST['listid'] ) ? trim( (string) wp_unslash( $_POST['listid'] ) ) : '';
+		$list_id = ctype_digit( $list_id_input ) ? absint( $list_id_input ) : 0;
+		$list    = $list_id ? get_post( $list_id ) : null;
 		if ( ! $list || $list->post_type !== 'b2bking_list' ) {
 			wp_send_json_error( 'Unauthorized.' );
 			wp_die();
@@ -12693,7 +12704,12 @@ class B2bking {
 			wp_die();
 		}
 
-		$productstring = sanitize_text_field($_POST['productstring']);
+		$productstring_input = isset( $_POST['productstring'] ) && is_scalar( $_POST['productstring'] ) ? wp_unslash( (string) $_POST['productstring'] ) : null;
+		if ( null === $productstring_input ) {
+			wp_send_json_error( 'Invalid purchase list data.', 400 );
+			wp_die();
+		}
+		$productstring = sanitize_text_field( $productstring_input );
 
 		update_post_meta($list_id, 'b2bking_purchase_list_details', $productstring);
 
@@ -12716,8 +12732,9 @@ class B2bking {
 			wp_die();
 		}
 
-		$list_id = intval( $_POST['listid'] );
-		$list    = get_post( $list_id );
+		$list_id_input = isset( $_POST['listid'] ) && is_scalar( $_POST['listid'] ) ? trim( (string) wp_unslash( $_POST['listid'] ) ) : '';
+		$list_id = ctype_digit( $list_id_input ) ? absint( $list_id_input ) : 0;
+		$list    = $list_id ? get_post( $list_id ) : null;
 		if ( ! $list || $list->post_type !== 'b2bking_list' ) {
 			wp_send_json_error( 'Unauthorized.' );
 			wp_die();
