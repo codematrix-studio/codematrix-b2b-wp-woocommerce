@@ -2083,5 +2083,10 @@ test('admin navigation loader and timeout overlay use native DOM APIs', () => {
   assert.ok(pageSwitch.includes('adminContent.prepend(overlay)'));
   assert.ok(pageSwitch.includes('adminOverlay.innerHTML = errorHtml'));
   assert.ok(pageSwitch.includes("this.textContent = 'Disabling...'"));
+  assert.ok(pageSwitch.includes("document.body.classList.remove('post-php')"));
+  assert.ok(pageSwitch.includes("document.body.classList.add('b2bking_page_not_initial')"));
+  assert.ok(pageSwitch.includes("document.querySelectorAll('.toplevel_page_b2bking')"));
+  assert.ok(pageSwitch.includes("window.scrollTo({ top: 0, behavior: 'auto' })"));
   assert.ok(!pageSwitch.includes('jQuery(this).css('));
+  assert.ok(!pageSwitch.includes("jQuery('body')."));
 });
