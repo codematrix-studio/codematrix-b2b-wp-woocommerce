@@ -5800,9 +5800,17 @@
 		// Group price collapse show/hide toggles
 		addNativeDelegatedHandler('click', '.b2bking-group-header, .b2bking-group-toggle', function(e) {
 		    e.stopPropagation();
-		    const $container = $(this).closest('.b2bking-group-pricing-container');
-		    $container.toggleClass('collapsed').find('.b2bking-group-content').slideToggle(300);
-		    setB2BKingAdminLocalStorageItem('b2bking_group_' + $container.data('group-id'), $container.hasClass('collapsed') ? 'collapsed' : 'expanded');
+		    const container = this.closest('.b2bking-group-pricing-container');
+		    if (!container) {
+		        return;
+		    }
+		    container.classList.toggle('collapsed');
+		    const content = container.querySelector('.b2bking-group-content');
+		    if (content) {
+		        // Keep jQuery only for the existing slide animation.
+		        jQuery(content).slideToggle(300);
+		    }
+		    setB2BKingAdminLocalStorageItem('b2bking_group_' + container.dataset.groupId, container.classList.contains('collapsed') ? 'collapsed' : 'expanded');
 		});
 
 		// Expand / Collapse all groups within the nearest scope
