@@ -95,6 +95,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Seed Dynamic Rules browser fixtures
+        id: seed_dynamic_rules
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: |
@@ -163,7 +164,7 @@ jobs:
           retention-days: 7
 
       - name: Clean up Dynamic Rules browser fixtures
-        if: always()
+        if: always() && steps.seed_dynamic_rules.outcome != 'skipped'
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-dynamic-rules-browser-cleanup.php
