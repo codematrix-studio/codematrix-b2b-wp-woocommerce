@@ -3734,13 +3734,20 @@ class B2bking {
 	}
 
 	function b2bking_checkout_ajax_file_upload(){
-		// Check security nonce.
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+			wp_die();
 		}
-		
-        require_once( ABSPATH . 'wp-admin/includes/image.php' );
+		if ( ! isset( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) || empty( $_FILES['file']['name'] ) || ! is_scalar( $_FILES['file']['name'] ) ) {
+			wp_send_json_error( 'No checkout file was received.', 400 );
+			wp_die();
+		}
+		if ( ! class_exists( 'B2bking_Registration_Files' ) ) {
+			wp_send_json_error( 'Secure file storage is unavailable.', 503 );
+			wp_die();
+		}
+
+		require_once( ABSPATH . 'wp-admin/includes/image.php' );
 		require_once( ABSPATH . 'wp-admin/includes/file.php' );
 		require_once( ABSPATH . 'wp-admin/includes/media.php' );
 
@@ -3763,22 +3770,37 @@ class B2bking {
 			'txt'          => 'text/plain',
 			'rtf'          => 'application/rtf',
 		) );
+		if ( ! is_array( $allowed_file_types ) ) {
+			wp_send_json_error( 'The allowed upload file types are misconfigured.', 500 );
+			wp_die();
+		}
+
+		$upload_context_input = isset( $_POST['b2bking_registration_file'] ) && is_scalar( $_POST['b2bking_registration_file'] )
+			? sanitize_key( wp_unslash( (string) $_POST['b2bking_registration_file'] ) )
+			: '1';
+		$allowed_contexts = apply_filters( 'b2bking_checkout_file_upload_contexts', array( '1', 'registration' ) );
+		if ( ! is_array( $allowed_contexts ) ) {
+			$allowed_contexts = array( '1', 'registration' );
+		}
+		$allowed_contexts = array_values( array_unique( array_filter( array_map( 'sanitize_key', array_filter( $allowed_contexts, 'is_string' ) ) ) ) );
+		if ( ! in_array( $upload_context_input, $allowed_contexts, true ) ) {
+			wp_send_json_error( 'Invalid file upload context.', 400 );
+			wp_die();
+		}
 
 		$overrides = array(
 			'test_form' => false,
-			'mimes'     => $allowed_file_types,
+			'mimes' => $allowed_file_types,
 		);
-
-		// Registration, checkout and Purchase Order uploads all use the protected-storage policy.
-		add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
-		$upload_context = isset( $_POST['b2bking_registration_file'] ) ? sanitize_key( wp_unslash( $_POST['b2bking_registration_file'] ) ) : 'registration';
-		$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, $overrides, $upload_context );
-
-		if ( is_wp_error( $attachment_id ) ) {
-			wp_send_json_error( $attachment_id->get_error_message() );
+		add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'b2bking_prefix_upload_filename' ) );
+		$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, $overrides, $upload_context_input );
+		if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 || 'attachment' !== get_post_type( $attachment_id ) ) {
+			$error_message = is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : __( 'The uploaded file could not be saved securely.', 'b2bking' );
+			wp_send_json_error( $error_message, 400 );
+			wp_die();
 		}
 
-		echo intval( $attachment_id );
+		echo (string) $attachment_id;
 		exit();
 	}
 
@@ -7613,37 +7635,54 @@ class B2bking {
 	}
 
 	function b2bkingquoteupload(){
-		// Check security nonce. 
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+			wp_die();
 		}
-		
-        require_once( ABSPATH . 'wp-admin/includes/image.php' );
+		// Quote attachments are permitted for guests too; validate the file itself.
+		if ( ! isset( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) || empty( $_FILES['file']['name'] ) || ! is_scalar( $_FILES['file']['name'] ) ) {
+			wp_send_json_error( 'No quote attachment was received.', 400 );
+			wp_die();
+		}
+		if ( ! class_exists( 'B2bking_Registration_Files' ) ) {
+			wp_send_json_error( 'Secure file storage is unavailable.', 503 );
+			wp_die();
+		}
+
+		require_once( ABSPATH . 'wp-admin/includes/image.php' );
 		require_once( ABSPATH . 'wp-admin/includes/file.php' );
 		require_once( ABSPATH . 'wp-admin/includes/media.php' );
 
-			if (apply_filters('b2bking_quote_upload_default_process', true)){
-				// Upload the file
-				add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
-		        $attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, array( 'test_form' => false ), 'quote' );
-		        if ( is_wp_error( $attachment_id ) ) {
-		        	wp_send_json_error( $attachment_id->get_error_message() );
-		        }
-		        // Set attachment author as the user who uploaded it
-		        $attachment_post = array(
-		            'ID'          => $attachment_id,
-	            'post_author' => get_current_user_id()
-	        );
-	        wp_update_post( $attachment_post );   
-	        
+		if ( apply_filters( 'b2bking_quote_upload_default_process', true ) ) {
+			add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'b2bking_prefix_upload_filename' ) );
+			$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, array( 'test_form' => false ), 'quote' );
+			if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 || 'attachment' !== get_post_type( $attachment_id ) ) {
+				$error_message = is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : __( 'The uploaded file could not be saved securely.', 'b2bking' );
+				wp_send_json_error( $error_message, 400 );
+				wp_die();
+			}
 
-			echo B2bking_Registration_Files::file_url($attachment_id);
+			$attachment_update = wp_update_post( array(
+				'ID' => $attachment_id,
+				'post_author' => get_current_user_id(),
+			), true );
+			if ( is_wp_error( $attachment_update ) || ! $attachment_update ) {
+				wp_send_json_error( 'The uploaded file could not be assigned to its owner.', 500 );
+				wp_die();
+			}
+
+			$file_url = B2bking_Registration_Files::file_url( $attachment_id );
+			if ( ! is_string( $file_url ) || '' === $file_url ) {
+				wp_send_json_error( 'The uploaded file URL is unavailable.', 500 );
+				wp_die();
+			}
+			echo esc_url_raw( $file_url );
 			exit();
-		} else {
-			do_action('b2bking_quote_upload_process_changed');
 		}
-		
+
+		do_action( 'b2bking_quote_upload_process_changed' );
+		wp_send_json_error( 'Quote file upload is unavailable.', 503 );
+		wp_die();
 	}
 
 	function b2bkingrequestquotecart(){
