@@ -7371,93 +7371,114 @@ class B2bking {
  	// Update conversation with user message meta
 	function b2bkingconversationmessage(){
 
-    	// Check security nonce. 
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		// Check security nonce.
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+			wp_die();
+		}
+		if ( ! is_user_logged_in() ) {
+			wp_send_json_error( 'Not logged in.', 401 );
+			wp_die();
 		}
 
-		do_action('b2bking_conversation_message_start');
+		$message_input = isset( $_POST['message'] ) && is_scalar( $_POST['message'] )
+			? wp_unslash( (string) $_POST['message'] )
+			: '';
+		$conversation_input = isset( $_POST['conversationid'] ) && is_scalar( $_POST['conversationid'] )
+			? trim( (string) wp_unslash( $_POST['conversationid'] ) )
+			: '';
+		$conversationid = ctype_digit( $conversation_input ) ? absint( $conversation_input ) : 0;
+		$conversation = $conversationid ? get_post( $conversationid ) : null;
+		if ( '' === trim( $message_input ) || ! $conversation || 'b2bking_conversation' !== $conversation->post_type ) {
+			wp_send_json_error( 'Invalid conversation or message.', 400 );
+			wp_die();
+		}
 
-		// If nonce verification didn't fail, run further
-		$message = sanitize_textarea_field($_POST['message']);
-		$conversationid = sanitize_text_field($_POST['conversationid']);
+		$current_user_id = get_current_user_id();
+		$current_user = get_userdata( $current_user_id );
+		if ( ! $current_user ) {
+			wp_send_json_error( 'Not logged in.', 401 );
+			wp_die();
+		}
+		$message = sanitize_textarea_field( $message_input );
+		$currentuser = $current_user->user_login;
+		$conversationuser = get_post_meta( $conversationid, 'b2bking_conversation_user', true );
+		if ( ! is_string( $conversationuser ) || '' === $conversationuser ) {
+			wp_send_json_error( 'Invalid conversation owner.', 400 );
+			wp_die();
+		}
 
-		$currentuser = wp_get_current_user()->user_login;
-		$conversationuser = get_post_meta ($conversationid, 'b2bking_conversation_user', true);
+		do_action( 'b2bking_conversation_message_start' );
 
-		// Check message not empty
-		if ($message !== NULL && trim($message) !== ''){
-			// Check user permission against Conversation user meta. Check subaccounts as well
-			$current_user_id = get_current_user_id();
-		    $subaccounts_list = get_user_meta($current_user_id,'b2bking_subaccounts_list', true);
-		    $subaccounts_list = explode(',', $subaccounts_list);
-		    $subaccounts_list = array_filter($subaccounts_list);
-		    array_push($subaccounts_list, $current_user_id);
+		// Check message permission against the current account and its authorized subaccounts.
+		$subaccounts_meta = get_user_meta( $current_user_id, 'b2bking_subaccounts_list', true );
+		$subaccounts_list = is_string( $subaccounts_meta )
+			? array_filter( array_map( 'trim', explode( ',', $subaccounts_meta ) ) )
+			: array();
+		$subaccounts_list[] = $current_user_id;
+		$subaccounts_list = apply_filters( 'b2bking_conversation_permission_list', $subaccounts_list, $conversationid, $current_user_id, $conversationuser );
+		$subaccounts_list = is_array( $subaccounts_list ) ? $subaccounts_list : array();
 
-		    $subaccounts_list = apply_filters('b2bking_conversation_permission_list', $subaccounts_list, $conversationid, $current_user_id, $conversationuser);
-
-		    // if current account is subaccount AND has permission to view all account conversations, add parent account+all subaccounts lists
-		    $account_type = get_user_meta($current_user_id, 'b2bking_account_type', true);
-		    if ($account_type === 'subaccount'){
-		    	$permission_view_all_conversations = filter_var(get_user_meta($current_user_id, 'b2bking_account_permission_view_conversations', true),FILTER_VALIDATE_BOOLEAN);
-		    	if ($permission_view_all_conversations === true){
-		    		// has permission
-		    		$parent_account = get_user_meta($current_user_id, 'b2bking_account_parent', true);
-		    		$parent_subaccounts_list = explode(',', get_user_meta($parent_account, 'b2bking_subaccounts_list', true));
-		    		$parent_subaccounts_list = array_filter($parent_subaccounts_list); // filter blank, null, etc.
-		    		array_push($parent_subaccounts_list, $parent_account); // add parent itself to form complete parent accounts list
-
-		    		$subaccounts_list = array_merge($subaccounts_list, $parent_subaccounts_list);
-		    	}
-		    }
-
-		    foreach ($subaccounts_list as $user){
-		    	$subaccounts_list[$user] = get_user_by('id', $user)->user_login;
-		    }
-
-		    if (in_array($conversationuser, $subaccounts_list)){
-				$nr_messages = get_post_meta ($conversationid, 'b2bking_conversation_messages_number', true);
-				$current_message_nr = $nr_messages+1;
-				update_post_meta( $conversationid, 'b2bking_conversation_message_'.$current_message_nr, $message);
-				update_post_meta( $conversationid, 'b2bking_conversation_messages_number', $current_message_nr);
-				update_post_meta( $conversationid, 'b2bking_conversation_message_'.$current_message_nr.'_author', $currentuser );
-				update_post_meta( $conversationid, 'b2bking_conversation_message_'.$current_message_nr.'_time', time() );
-				update_post_meta( $conversationid, 'b2bking_conversation_last_reply_time', time() );
-
-
-				do_action('b2bking_conversation_after_message_inserted', $conversationid, $current_message_nr, $message);
-
-				// if status is new, change to open
-				$status = get_post_meta ($conversationid, 'b2bking_conversation_status', true);
-				if ($status === 'new'){
-					update_post_meta( $conversationid, 'b2bking_conversation_status', 'open');
-				}
-
-				
-				$recipient = get_option( 'admin_email' );
-
-				$recipient = apply_filters('b2bking_recipient_new_message', $recipient, $conversationid);
-
-				if (apply_filters('b2bking_send_message_notification_assigned_salesking_agent', true)){
-					$agent_id = get_user_meta(get_current_user_id(),'salesking_assigned_agent', true);
-					if (!empty($agent_id)){
-						$agent_user = new WP_User($agent_id);
-						if ($agent_user){
-							$agent_email = $agent_user->user_email;
-							$recipient.=','.$agent_email;
-						}
-					}
-				}
-
-				do_action( 'b2bking_new_message', $recipient, $message, $current_user_id, $conversationid );
-
+		// If a subaccount can view all account conversations, include its parent and sibling accounts.
+		$account_type = get_user_meta( $current_user_id, 'b2bking_account_type', true );
+		if ( $account_type === 'subaccount' && filter_var( get_user_meta( $current_user_id, 'b2bking_account_permission_view_conversations', true ), FILTER_VALIDATE_BOOLEAN ) === true ) {
+			$parent_account = absint( get_user_meta( $current_user_id, 'b2bking_account_parent', true ) );
+			if ( $parent_account && get_userdata( $parent_account ) ) {
+				$parent_subaccounts_meta = get_user_meta( $parent_account, 'b2bking_subaccounts_list', true );
+				$parent_subaccounts_list = is_string( $parent_subaccounts_meta )
+					? array_filter( array_map( 'trim', explode( ',', $parent_subaccounts_meta ) ) )
+					: array();
+				$parent_subaccounts_list[] = $parent_account;
+				$subaccounts_list = array_merge( $subaccounts_list, $parent_subaccounts_list );
 			}
 		}
+
+		$allowed_user_logins = array();
+		foreach ( $subaccounts_list as $allowed_user_id ) {
+			if ( ! is_scalar( $allowed_user_id ) || ! ctype_digit( (string) $allowed_user_id ) ) {
+				continue;
+			}
+			$allowed_user = get_userdata( absint( $allowed_user_id ) );
+			if ( $allowed_user ) {
+				$allowed_user_logins[] = $allowed_user->user_login;
+			}
+		}
+
+		if ( ! in_array( $conversationuser, $allowed_user_logins, true ) ) {
+			wp_send_json_error( 'Unauthorized conversation.', 403 );
+			wp_die();
+		}
+
+		$nr_messages = absint( get_post_meta( $conversationid, 'b2bking_conversation_messages_number', true ) );
+		$current_message_nr = $nr_messages + 1;
+		update_post_meta( $conversationid, 'b2bking_conversation_message_' . $current_message_nr, $message );
+		update_post_meta( $conversationid, 'b2bking_conversation_messages_number', $current_message_nr );
+		update_post_meta( $conversationid, 'b2bking_conversation_message_' . $current_message_nr . '_author', $currentuser );
+		update_post_meta( $conversationid, 'b2bking_conversation_message_' . $current_message_nr . '_time', time() );
+		update_post_meta( $conversationid, 'b2bking_conversation_last_reply_time', time() );
+
+		do_action( 'b2bking_conversation_after_message_inserted', $conversationid, $current_message_nr, $message );
+
+		// If status is new, change to open.
+		$status = get_post_meta( $conversationid, 'b2bking_conversation_status', true );
+		if ( $status === 'new' ) {
+			update_post_meta( $conversationid, 'b2bking_conversation_status', 'open' );
+		}
+
+		$recipient = get_option( 'admin_email' );
+		$recipient = apply_filters( 'b2bking_recipient_new_message', $recipient, $conversationid );
+
+		if ( apply_filters( 'b2bking_send_message_notification_assigned_salesking_agent', true ) ) {
+			$agent_id = absint( get_user_meta( $current_user_id, 'salesking_assigned_agent', true ) );
+			$agent_user = $agent_id ? get_userdata( $agent_id ) : false;
+			if ( $agent_user && ! empty( $agent_user->user_email ) ) {
+				$recipient .= ',' . $agent_user->user_email;
+			}
+		}
+
+		do_action( 'b2bking_new_message', $recipient, $message, $current_user_id, $conversationid );
 	}
 
-
-	// Create new conversation by user
 	function b2bkingsendinquiry(){
 
     	// Check security nonce. 
