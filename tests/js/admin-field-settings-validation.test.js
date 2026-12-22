@@ -205,6 +205,10 @@ test('account approval, deactivation and rejection validate target user IDs', ()
     assert.match(handler, /get_userdata\( \$user_id \)/);
   }
   assert.match(approve, /is_scalar\( \$_POST\['chosen_group'\] \)/);
+  assert.match(approve, /'b2bking_group' === get_post_type\( \$group_id \)/);
+  assert.match(approve, /'salesking_group' === get_post_type\( \$salesking_group_id \)/);
+  assert.match(approve, /get_option\( 'b2bking_plugin_status_setting', 'b2b' \) === 'hybrid'/);
+  assert.match(approve, /b2bking_validate_registration_approval_group/);
 });
 
 test('bulk customer group assignment accepts only published B2B groups or the B2C sentinel', () => {
