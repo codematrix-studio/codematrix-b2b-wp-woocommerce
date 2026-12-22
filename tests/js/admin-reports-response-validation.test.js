@@ -41,8 +41,8 @@ test('reports response errors release the request, hide the loader, restore opac
     '\n\t\t\t};'
   );
   assert.ok(helper.includes('b2bkingReportsDataRequest = null;'));
-  assert.ok(helper.includes("$('.b2bking_reports_icon_loader').hide();"));
-  assert.ok(helper.includes("$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);"));
+  assert.ok(helper.includes("document.querySelectorAll('.b2bking_reports_icon_loader').forEach"));
+  assert.ok(helper.includes("document.querySelectorAll('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').forEach"));
   assert.ok(helper.includes("showB2BKingAdminRequestError('Reports data request', error || b2bking.error)"));
 });
 
