@@ -41,9 +41,9 @@ const label = section(
 
 test('placeholder API error restores preview and preserves the edited value for retry', () => {
   assert.match(placeholder, /if \(response === 'success'\)[\s\S]*?show_success_toast\(\);\s*\} else \{/);
-  assert.match(placeholder, /startingtextfield\.text\(startingtext\)\.css\('display', 'none'\)/);
-  assert.match(placeholder, /edittextinput\.val\(editedtext\)\.css\('display', 'block'\)/);
-  assert.match(placeholder, /b2bking_field_preview input'\)\.attr\('placeholder', startingtext\)/);
+  assert.match(placeholder, /startingtextfield\.textContent = startingtext;[\s\S]*?startingtextfield\.style\.display = 'none'/);
+  assert.match(placeholder, /edittextinput\.value = editedtext;[\s\S]*?edittextinput\.style\.display = 'block'/);
+  assert.match(placeholder, /b2bking_field_preview input'\)\.placeholder = startingtext/);
   assert.match(placeholder, /showB2BKingAdminRequestError\('Registration field placeholder save', \(response && response\.data\) \|\| b2bking\.error\)/);
 });
 
@@ -57,7 +57,7 @@ test('role API error restores the previous role label and reopens the selector',
 test('label API error restores the preview and keeps the edited label available for retry', () => {
   assert.match(label, /if \(response === 'success'\)[\s\S]*?show_success_toast\(\);\s*\} else \{/);
   assert.match(label, /edittextinput\.val\(editedtext\)\.css\('display', 'block'\)/);
-  assert.match(label, /b2bking_label_text_preview'\)\.text\(startingtext\)/);
+  assert.match(label, /b2bking_label_text_preview'\)\.textContent = startingtext/);
   assert.match(label, /b2bking_duplicate_icon_hover_label'\)\.css\('display', 'none'\)/);
   assert.match(label, /showB2BKingAdminRequestError\('Registration field label save', \(response && response\.data\) \|\| b2bking\.error\)/);
 });
