@@ -12962,11 +12962,12 @@ class B2bking {
 
 		$product_id = ctype_digit( $product_input ) ? absint( $product_input ) : 0;
 		$variation_id = ctype_digit( $variation_input ) ? absint( $variation_input ) : 0;
-		$quantity = ctype_digit( $quantity_input ) ? absint( $quantity_input ) : 0;
-		$list_id = ctype_digit( $list_id_input ) ? absint( $list_id_input ) : 0;
+		$quantity_value = is_numeric( $quantity_input ) && is_finite( (float) $quantity_input ) ? (float) $quantity_input : 0;
+		$quantity = function_exists( 'wc_stock_amount' ) ? wc_stock_amount( $quantity_value ) : $quantity_value;
+		$list_id = ( '' === $list_id_input || '0' === $list_id_input ) ? 0 : ( ctype_digit( $list_id_input ) ? absint( $list_id_input ) : -1 );
 		$list_title = sanitize_text_field( $list_title_input );
 
-		if ( ! $product_id || ! $quantity || $quantity > 1000000 || ( '' !== $list_id_input && '0' !== $list_id_input && ! $list_id ) ) {
+		if ( ! $product_id || ! is_numeric( $quantity ) || (float) $quantity <= 0 || (float) $quantity > 1000000 || $list_id < 0 ) {
 			wp_send_json_error( 'Invalid purchase list product data.', 400 );
 			wp_die();
 		}
