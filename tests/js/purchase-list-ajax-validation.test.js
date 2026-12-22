@@ -76,3 +76,13 @@ test('purchase list download validates saved product identifiers and positive qu
   assert.match(handler, /! ctype_digit\( trim\( \$item\[0\] \) \)/);
   assert.match(handler, /\(float\) \$item\[1\] <= 0/);
 });
+
+test('saving the cart as a purchase list requires a logged-in user, WooCommerce cart and scalar title', () => {
+  const handler = methodBody('b2bking_save_cart_to_purchase_list', 'b2bking_add_product_to_purchase_list');
+  assert.match(handler, /! is_user_logged_in\(\)/);
+  assert.match(handler, /! function_exists\( 'WC' \) \|\| ! WC\(\) \|\| ! WC\(\)->cart/);
+  assert.match(handler, /is_scalar\( \$_POST\['title'\] \)/);
+  assert.match(handler, /'' === trim\( \$title \)/);
+  assert.match(handler, /wp_insert_post\( \$purchase_list, true \)/);
+  assert.match(handler, /is_wp_error\( \$purchase_list_id \)/);
+});
