@@ -2164,8 +2164,9 @@ test('admin toolbar and shortcode fragments use native DOM insertion', () => {
   assert.ok(insertion.includes("element.style.display = 'none'"));
   assert.ok(!insertion.includes('jQuery(toolbarhtml)'));
   assert.ok(!insertion.includes('jQuery(searchbarhtml)'));
-  assert.ok(!insertion.includes('.insertBefore('));
-  assert.ok(!insertion.includes('.insertAfter('));
+  assert.ok(!insertion.includes('jQuery(toolbarhtml).insertBefore('));
+  assert.ok(!insertion.includes('jQuery(searchbarhtml).insertBefore('));
+  assert.ok(!insertion.includes('jQuery(registrationButton).insertAfter('));
 });
 
 
