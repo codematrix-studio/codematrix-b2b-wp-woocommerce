@@ -2090,3 +2090,31 @@ test('admin navigation loader and timeout overlay use native DOM APIs', () => {
   assert.ok(!pageSwitch.includes('jQuery(this).css('));
   assert.ok(!pageSwitch.includes("jQuery('body')."));
 });
+
+
+test('admin back links are created and inserted with native DOM APIs', () => {
+  const backLinkHelper = source
+    .split('function insertAdminBackLink(selector, href, className) {')[1]
+    .split('// Делегированная нативная обработка переходов')[0];
+
+  assert.ok(backLinkHelper.includes("document.querySelectorAll(selector)"));
+  assert.ok(backLinkHelper.includes("document.createElement('a')"));
+  assert.ok(backLinkHelper.includes("link.textContent = b2bking.goback_text"));
+  assert.ok(backLinkHelper.includes("target.insertAdjacentElement('afterend', link)"));
+  assert.ok(backLinkHelper.includes('nextElement.classList.contains(className)'));
+  assert.ok(!backLinkHelper.includes('.after('));
+
+  const navigation = source
+    .split('const navigationActions = [')[1]
+    .split('for (const action of navigationActions)')[0];
+
+  assert.ok(navigation.includes('insertAdminBackLink('));
+  assert.ok(!navigation.includes('.after('));
+
+  const initialBackLinks = source
+    .split('setTimeout(function() {\\n\\t\\t\\tinsertAdminBackLink(')[1]
+    .split('function initialize_elements()')[0];
+
+  assert.ok(initialBackLinks.includes('b2bking_go_edit_fields'));
+  assert.ok(!initialBackLinks.includes('.after('));
+});
