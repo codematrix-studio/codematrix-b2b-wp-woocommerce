@@ -633,6 +633,20 @@ test('customer table handlers use immutable DOM and CRM references', () => {
 const reportsQuickLinksHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_reports_link'")[1]
   .split("addNativeDelegatedHandler('change', '.b2bking_reports_date_input'")[0];
+test('settings change indicators use native DOM APIs', () => {
+  const settingsHandler = source
+    .split('// settings have changed, you should save them')[1]
+    .split("addNativeDelegatedHandler('click', '.b2bking_email_offer_button'")[0];
+  assert.ok(settingsHandler.includes("document.getElementById('b2bking-admin-submit')"));
+  assert.ok(settingsHandler.includes("submitButton.classList.add('active')"));
+  assert.ok(settingsHandler.includes('submitButton.value = b2bking.click_to_save_settings'));
+  assert.ok(settingsHandler.includes("document.querySelectorAll('.b2bking_email_send_test')"));
+  assert.ok(settingsHandler.includes('button.disabled = true'));
+  assert.ok(settingsHandler.includes('button.textContent = b2bking.save_settings_first'));
+  assert.ok(!settingsHandler.includes("jQuery('#b2bking-admin-submit')"));
+  assert.ok(!settingsHandler.includes("jQuery('.b2bking_email_send_test')"));
+});
+
 test('reports quick-link selector is immutable', () => {
   assert.ok(reportsQuickLinksHandler.includes("const quicklink = jQuery(this).prop('hreflang');"));
   assert.ok(!reportsQuickLinksHandler.includes("let quicklink ="));
