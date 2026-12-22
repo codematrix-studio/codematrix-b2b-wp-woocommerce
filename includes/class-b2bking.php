@@ -8512,9 +8512,18 @@ class B2bking {
 		}
 		// If nonce verification didn't fail, run further
 
-		$vat_number_inputted = sanitize_text_field($_POST['vat']);
-		$vat_number_inputted = strtoupper(str_replace(array('.', ' '), '', $vat_number_inputted));
-		$country_inputted = sanitize_text_field($_POST['country']);
+		$vat_input = isset( $_POST['vat'] ) && is_scalar( $_POST['vat'] ) ? wp_unslash( (string) $_POST['vat'] ) : '';
+		$country_input = isset( $_POST['country'] ) && is_scalar( $_POST['country'] ) ? wp_unslash( (string) $_POST['country'] ) : '';
+		$vat_number_inputted = strtoupper( str_replace( array( '.', ' ' ), '', sanitize_text_field( $vat_input ) ) );
+		$country_inputted = sanitize_text_field( $country_input );
+		if ( strlen( $vat_number_inputted ) > 64 || strlen( $country_inputted ) > 64 ) {
+			echo 'invalid';
+			exit();
+		}
+		if ( ! function_exists( 'WC' ) || ! WC() || ! isset( WC()->countries ) ) {
+			echo 'invalid';
+			exit();
+		}
 		$reason = '';
 
 		if ($country_inputted === 'none' || empty($country_inputted)){
