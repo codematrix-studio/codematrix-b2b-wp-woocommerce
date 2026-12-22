@@ -2229,6 +2229,44 @@ class B2bking_Admin{
 						}
 						$csv[ $linekey ][ $price_column ] = $normalized_price;
 					}
+
+					// Tiered prices use quantity:price pairs separated by semicolons.
+					$tier_columns = array( 3 );
+					for ( $group_column = 6; $group_column < count( $lineelementsarray ); $group_column += 3 ) {
+						$tier_columns[] = $group_column;
+					}
+					foreach ( $tier_columns as $tier_column ) {
+						if ( ! isset( $lineelementsarray[ $tier_column ] ) || ! is_scalar( $lineelementsarray[ $tier_column ] ) ) {
+							throw new Exception( esc_html__( 'Import failed: a tiered price value is invalid. No prices were changed.', 'b2bking' ) );
+						}
+						$raw_tiers = trim( (string) $lineelementsarray[ $tier_column ] );
+						if ( '' === $raw_tiers ) {
+							continue;
+						}
+						$normalized_tiers = array();
+						foreach ( explode( ';', $raw_tiers ) as $raw_tier ) {
+							$raw_tier = trim( $raw_tier );
+							if ( '' === $raw_tier ) {
+								continue;
+							}
+							$tier_values = explode( ':', $raw_tier );
+							if ( 2 !== count( $tier_values ) ) {
+								throw new Exception( esc_html__( 'Import failed: tiered prices must use quantity:price pairs. No prices were changed.', 'b2bking' ) );
+							}
+							$raw_quantity = trim( $tier_values[0] );
+							$raw_tier_price = trim( $tier_values[1] );
+							if ( ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_quantity ) || ! preg_match( '/^\\d+(?:[.,]\\d+)?$/D', $raw_tier_price ) ) {
+								throw new Exception( esc_html__( 'Import failed: tier quantities and prices must be valid numbers. No prices were changed.', 'b2bking' ) );
+							}
+							$quantity = wc_format_decimal( $raw_quantity );
+							$tier_price = wc_format_decimal( $raw_tier_price );
+							if ( '' === $quantity || ! is_numeric( $quantity ) || (float) $quantity <= 0 || '' === $tier_price || ! is_numeric( $tier_price ) || (float) $tier_price < 0 ) {
+								throw new Exception( esc_html__( 'Import failed: tier quantities must be greater than zero and tier prices cannot be negative. No prices were changed.', 'b2bking' ) );
+							}
+							$normalized_tiers[] = $quantity . ':' . $tier_price;
+						}
+						$csv[ $linekey ][ $tier_column ] = implode( ';', $normalized_tiers );
+					}
 				}
 
 				// parse each line
