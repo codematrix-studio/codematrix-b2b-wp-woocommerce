@@ -193,3 +193,16 @@ test('CRM AJAX handlers validate customer and attachment IDs before accessing re
     assert.match(handler, /get_post_type\( \$attachment_id \) !== 'attachment'/);
   }
 });
+
+test('account approval, deactivation and rejection validate target user IDs', () => {
+  const approve = methodBody('b2bkingapproveuser', 'b2bkingdeactivateuser');
+  const deactivate = methodBody('b2bkingdeactivateuser', 'b2bking_prevent_deactivated_user_login');
+  const reject = methodBody('b2bkingrejectuser', 'b2bkinghandledownloadrequest');
+
+  for (const handler of [approve, deactivate, reject]) {
+    assert.match(handler, /is_scalar\( \$_POST\['user'\] \)/);
+    assert.match(handler, /ctype_digit\( \$user_input \)/);
+    assert.match(handler, /get_userdata\( \$user_id \)/);
+  }
+  assert.match(approve, /is_scalar\( \$_POST\['chosen_group'\] \)/);
+});
