@@ -1384,14 +1384,14 @@ const placeholderEnterHandler = source
 
 test('placeholder quick edit uses immutable initial DOM snapshots', () => {
   for (const declaration of [
-    'const row = $(this).parent();',
-    "const startingtextfield = row.find('.b2bking_text');",
-    "const edittextinput = row.find('.b2bking_edit_placeholder_input');",
+    'const row = this.parentElement;',
+    "const startingtextfield = row.querySelector('.b2bking_text');",
+    "const edittextinput = row.querySelector('.b2bking_edit_placeholder_input');",
     'const startingtext = startingtextfield.textContent;'
   ]) {
     assert.ok(placeholderQuickEditHandler.includes(declaration));
   }
-  assert.ok(placeholderPreviewHandler.includes('const row = $(this).parent().parent();'));
+  assert.ok(placeholderPreviewHandler.includes('const row = this.parentElement.parentElement;'));
   assert.ok(!placeholderQuickEditHandler.includes('let row ='));
   assert.ok(!placeholderQuickEditHandler.includes('let startingtextfield ='));
   assert.ok(!placeholderQuickEditHandler.includes('let edittextinput ='));
@@ -1405,19 +1405,19 @@ const placeholderSaveFunction = source
   .split('/* registration fields on click quick edit ROLE */')[0];
 
 test('placeholder preview and save use immutable DOM references', () => {
-  assert.ok(placeholderPreviewHandler.includes('const newtext = $(this).val();'));
-  assert.ok(placeholderPreviewHandler.includes("const previewinput = row.find('.b2bking_field_preview input');"));
+  assert.ok(placeholderPreviewHandler.includes("const previewinput = row.querySelector('.b2bking_field_preview input');"));
+  assert.ok(placeholderPreviewHandler.includes('previewinput.placeholder = this.value;'));
   assert.ok(!placeholderPreviewHandler.includes('let newtext ='));
   assert.ok(!placeholderPreviewHandler.includes('let previewinput ='));
   for (const declaration of [
-    'const row = $(element).parent();',
-    "const startingtextfield = row.find('.b2bking_text');",
-    "const edittextinput = row.find('.b2bking_edit_placeholder_input');"
+    'const row = element.parentElement;',
+    "const startingtextfield = row.querySelector('.b2bking_text');",
+    "const edittextinput = row.querySelector('.b2bking_edit_placeholder_input');"
   ]) {
     assert.ok(placeholderSaveFunction.includes(declaration));
   }
-  assert.ok(placeholderSaveFunction.includes('const startingtext = startingtextfield.text();'));
-  assert.ok(placeholderSaveFunction.includes('const editedtext = edittextinput.val();'));
+  assert.ok(placeholderSaveFunction.includes('const startingtext = startingtextfield.textContent;'));
+  assert.ok(placeholderSaveFunction.includes('const editedtext = edittextinput.value;'));
 });
 
 
@@ -1428,8 +1428,8 @@ test('placeholder save keeps immutable text and request snapshots for failure re
   assert.ok(!placeholderSaveFunction.includes('let startingtext ='));
   assert.ok(!placeholderSaveFunction.includes('let editedtext ='));
   assert.ok(!placeholderSaveFunction.includes('var datavar ='));
-  assert.ok(placeholderSaveFunction.includes('startingtextfield.text(startingtext).css(\'display\', \'none\');'));
-  assert.ok(placeholderSaveFunction.includes('edittextinput.val(editedtext).css(\'display\', \'block\');'));
+  assert.ok(placeholderSaveFunction.includes('startingtextfield.textContent = startingtext;'));
+  assert.ok(placeholderSaveFunction.includes('edittextinput.value = editedtext;'));
 });
 
 
