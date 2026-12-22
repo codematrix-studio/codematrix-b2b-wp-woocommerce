@@ -1252,7 +1252,7 @@
 
 					scheduleAdminPageTimeout(function(){
 						$(".b2bkingpreloader").fadeOut();
-						$(".b2bking_dashboard_page_wrapper").show();
+						dashboardWrapper.style.display = 'block';
 
 						if (!jQuery('body').hasClass('b2bking_page_b2bking_reports')){
 							drawDashboardSalesChart();
@@ -1399,33 +1399,34 @@
 			});
 
 			/* sort drag drop backend */
-	 		if (parseInt(jQuery('.post-type-b2bking_custom_field').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_custom_field').length) !== 0){
+	 		if (document.querySelector('.post-type-b2bking_custom_field, .b2bking_page_b2bking_custom_field')){
 	 			enable_sortable_type('b2bking_custom_field');
 	 		}
 
-	 		if (parseInt(jQuery('.post-type-b2bking_custom_role').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_custom_role').length) !== 0){
+	 		if (document.querySelector('.post-type-b2bking_custom_role, .b2bking_page_b2bking_custom_role')){
 	 			enable_sortable_type('b2bking_custom_role');
 	 		}
 
-	 		if (parseInt(jQuery('.post-type-b2bking_quote_field').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_quote_field').length) !== 0){
+	 		if (document.querySelector('.post-type-b2bking_quote_field, .b2bking_page_b2bking_quote_field')){
 	 			enable_sortable_type('b2bking_quote_field');
 	 		}
 
 		}
 
 		function dashboard_failsafe(){
-			if ($(".b2bking_dashboard_page_wrapper").css('display') !== 'block'){
+			const dashboardWrapper = document.querySelector('.b2bking_dashboard_page_wrapper');
+			if (dashboardWrapper && window.getComputedStyle(dashboardWrapper).display !== 'block'){
 
-				if (jQuery('body').hasClass('b2bking_page_b2bking_reports')){
+				if (document.body.classList.contains('b2bking_page_b2bking_reports')){
 					// reports
 					scheduleAdminPageTimeout(function(){
-						$(".b2bking_dashboard_page_wrapper").show();
+						dashboardWrapper.style.display = 'block';
 
 					}, 50);	
 				} else {
 					// dashboard
 					scheduleAdminPageTimeout(function(){
-						$(".b2bking_dashboard_page_wrapper").show();
+						dashboardWrapper.style.display = 'block';
 						drawDashboardSalesChart();
 					}, 50);	
 				}
@@ -4455,13 +4456,13 @@
 	 		}
 
  		}
- 		if (parseInt(jQuery('.post-type-b2bking_custom_field').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_custom_field').length) !== 0){
+ 		if (document.querySelector('.post-type-b2bking_custom_field, .b2bking_page_b2bking_custom_field')){
  			enable_sortable_type('b2bking_custom_field');
  		}
- 		if (parseInt(jQuery('.post-type-b2bking_quote_field').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_quote_field').length) !== 0){
+ 		if (document.querySelector('.post-type-b2bking_quote_field, .b2bking_page_b2bking_quote_field')){
  			enable_sortable_type('b2bking_quote_field');
  		}
- 		if (parseInt(jQuery('.post-type-b2bking_custom_role').length) !== 0 || parseInt(jQuery('.b2bking_page_b2bking_custom_role').length) !== 0){
+ 		if (document.querySelector('.post-type-b2bking_custom_role, .b2bking_page_b2bking_custom_role')){
  			enable_sortable_type('b2bking_custom_role');
  		}
 
