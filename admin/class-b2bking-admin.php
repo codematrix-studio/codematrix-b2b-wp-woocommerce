@@ -12333,8 +12333,6 @@ class B2bking_Admin{
 	}
 
 	function b2bking_additional_panel_product_save($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
-
 	    if (isset($_POST['_inline_edit'])){
 	        return;
 	    }
@@ -12344,7 +12342,10 @@ class B2bking_Admin{
 	    if (is_a($post_id,'WC_Product') || is_a($post_id,'WC_Product_Variation')){
 	        $post_id = $post_id->get_id();
 	    }
-	        
+	    if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) {
+	        return;
+	    }
+
 	    $postobj = get_post($post_id);
 	    if ( $postobj->post_status === 'trash' ) {
 	        return;
